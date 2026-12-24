@@ -1,0 +1,81 @@
+"""UX P1-4：代码后置真资源化门（UxText -> Strings/{zh-CN,en-US}/Resources.resw）。"""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+APP = ROOT / "app" / "windows" / "src" / "NFStudio.App"
+PAGES = APP / "Pages"
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
+RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+MIGRATED = ("WorkbenchPage.xaml.cs", "ComboWorkbenchPage.xaml.cs")
+
+
+def _resw(lang: str) -> dict[str, str]:
+    tree = ET.parse(APP / "Strings" / lang / "Resources.resw")
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+
+
+def _ux_code_keys() -> set[str]:
+    zh = _resw("zh-CN")
+    return {k for k in zh if k.startswith("UxCode_")}
+
+
+def _code_refs() -> set[str]:
+    refs: set[str] = set()
+    for p in sorted(APP.rglob("*.cs")):
+        if any(part in ("bin", "obj") for part in p.parts):
+            continue
+        refs.update(RES_REF.findall(p.read_text(encoding="utf-8", errors="ignore")))
+    return refs
+
+
+def test_ux_text_helper_uses_windows_app_sdk_resource_loader() -> None:
+    src = (APP / "UxText.cs").read_text(encoding="utf-8")
+    assert "Microsoft.Windows.ApplicationModel.Resources" in src
+    assert "new ResourceLoader()" in src
+    assert "GetString(key)" in src
+
+
+def test_ux_code_keys_exist_in_both_languages_and_are_all_referenced() -> None:
+    zh = _resw("zh-CN")
+    en = _resw("en-US")
+    keys = _ux_code_keys()
+    assert len(keys) >= 274, f"UxCode_ 资源 key 数量异常: {len(keys)}"
+    assert all(k in zh and k in en for k in keys), "UxCode_ key 未同时存在于 zh-CN/en-US"
+    for k in sorted(keys):
+        assert zh[k], f"zh-CN 值为空: {k}"
+        assert en[k], f"en-US 值为空: {k}"
+        assert not CJK.search(en[k]), f"en-US 仍含中文: {k}"
+        assert zh[k] != en[k], f"en-US 与 zh-CN 完全相同（未翻译？）: {k}"
+    refs = _code_refs()
+    assert keys == refs, f"UxCode_ 资源与代码引用不一致: 资源多 {sorted(keys - refs)[:5]}, 代码多 {sorted(refs - keys)[:5]}"
+
+
+def test_ux_code_keys_stay_out_of_page_uid_namespace() -> None:
+    stems = {p.stem for p in PAGES.glob("*.xaml")}
+    for k in _ux_code_keys():
+        assert not any(k.startswith(stem + "_") for stem in stems), f"UxCode_ key 落入页面 x:Uid 命名空间: {k}"
+        assert k.startswith("UxCode_")
+
+
+def test_migrated_pages_have_no_cjk_string_literal_in_code_behind() -> None:
+    for name in MIGRATED:
+        text = (PAGES / name).read_text(encoding="utf-8")
+        left = [m.group(0) for m in LITERAL.finditer(text) if CJK.search(m.group(0))]
+        assert not left, f"{name} 仍含 CJK 字符串字面量（前 5 个）：{left[:5]}"
+        assert "UxText." in text, f"{name} 未接入 UxText"
+
+
+def test_migrated_pages_still_route_resource_text_through_code_behind() -> None:
+    wb = (PAGES / "WorkbenchPage.xaml.cs").read_text(encoding="utf-8")
+    cb = (PAGES / "ComboWorkbenchPage.xaml.cs").read_text(encoding="utf-8")
+    assert "UxCode_Workbench_CoreNotLoaded" in wb
+    assert "UxCode_Workbench_AdeEntered" in wb
+    assert "UxCode_Combo_CompatReportTitle" in cb
+    assert 'UxText.Format("UxCode_Workbench_DocumentOpened"' in wb
+    assert 'UxText.Get("UxCode_Combo_SepModules")' in cb

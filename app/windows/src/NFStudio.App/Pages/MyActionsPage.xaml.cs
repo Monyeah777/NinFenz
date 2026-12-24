@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -26,10 +27,19 @@ public sealed partial class MyActionsPage : Page
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<string> _stepIds = new();
     private readonly List<bool> _stepWrite = new();
+    private bool _fillingSpec;
 
     public MyActionsPage()
     {
         InitializeComponent();
+        // UX P1-2：规格编辑器改动 → 壳层「未保存的修改」；保存/更新走壳层保存状态。
+        SpecBox.TextChanged += OnSpecTextChanged;
+    }
+
+    private void OnSpecTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_fillingSpec) return;
+        ShellActivity.ReportDirty();
     }
 
 
@@ -41,6 +51,7 @@ public sealed partial class MyActionsPage : Page
         RootText.Text = "数据根：" + (_svc.MyActions?.Root ?? "(未就绪)") +
             " · list/show 只读零写；save/update 写 op（fs_write + capability edit + consent + confirm + 非空 reason）" +
             " · run 每步经同一 core op 分派层：只读步骤直接；写步骤必须显式选中该步骤作为 approve_steps + 会话 grant 允许该 op 能力桶 + 该步有效参数显式 confirm=true/reason；缺任一该步 blocked 并停";
+        ShellActivity.ResetSave();
     }
 
 
@@ -176,9 +187,10 @@ public sealed partial class MyActionsPage : Page
                 ["params"] = rec["params"]?.DeepClone(),
                 ["steps"] = rec["steps"]?.DeepClone(),
             };
-            SpecBox.Text = spec.ToJsonString();
+            _fillingSpec = true; try { SpecBox.Text = spec.ToJsonString(); } finally { _fillingSpec = false; }  // P1-2：回填已保存版本不算未保存修改
             NameBox.Text = S(rec["name"]);
             IdBox.Text = S(rec["id"]);
+            ShellActivity.ResetSave();
         }
         _stepIds.Clear();
         _stepWrite.Clear();
@@ -254,10 +266,12 @@ public sealed partial class MyActionsPage : Page
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         var spec = ParseSpec();
         if (spec is null) return;
+        ShellActivity.ReportSaving();
         var r = _svc.MyActions.Require().Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); return; }
+        if (!r.Ok) { ShowError(r); ShellActivity.ReportSaveFailed(r.Error?.Code ?? ""); return; }
         ErrorText.Text = "";
         RenderOperation(r.Result);
+        ShellActivity.ReportSaved(S(r.Result?["name"]));
     }
 
     private void OnUpdate(object sender, RoutedEventArgs e)
@@ -272,10 +286,12 @@ public sealed partial class MyActionsPage : Page
             if (int.TryParse(rawEv, out var ev) && ev >= 1) expected = ev;
             else { ErrorText.Text = "[NF-MA-001] expected_version 必须是 ≥1 的整数"; return; }
         }
+        ShellActivity.ReportSaving();
         var r = _svc.MyActions.Require().Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); return; }
+        if (!r.Ok) { ShowError(r); ShellActivity.ReportSaveFailed(r.Error?.Code ?? ""); return; }
         ErrorText.Text = "";
         RenderOperation(r.Result);
+        ShellActivity.ReportSaved(S(r.Result?["name"]));
     }
 
     private void RenderOperation(JsonNode? res)

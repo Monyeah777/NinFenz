@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -241,6 +242,7 @@ public sealed partial class AiActionsPage : Page
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "apply 被拒绝（target 未改动）"; return; }
         RenderAction(r);
         VerdictText.Text = "已应用：target 已写，journal 已追加 apply 事件；result_digest=" + S(r["result_digest"]) + " · already=" + S(r["already"]);
+        ShellActivity.NotifyActionJournalChanged();
     }
 
     private void OnUndo(object sender, RoutedEventArgs e)
@@ -252,6 +254,7 @@ public sealed partial class AiActionsPage : Page
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "undo 被拒绝（target 未改动）"; return; }
         RenderAction(r);
         VerdictText.Text = "已撤销：target 恢复 preview.before_digest，journal 追加 undo 事件；status=" + S(r["status"]) + " · already=" + S(r["already"]);
+        ShellActivity.NotifyActionJournalChanged();
     }
 
     private void OnRedo(object sender, RoutedEventArgs e)
@@ -263,6 +266,7 @@ public sealed partial class AiActionsPage : Page
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "redo 被拒绝（target 未改动）"; return; }
         RenderAction(r);
         VerdictText.Text = "已重做：target 回到 preview.after_digest，journal 追加 redo 事件；redo_count=" + S(r["redo_count"]) + " · already=" + S(r["already"]);
+        ShellActivity.NotifyActionJournalChanged();
     }
 
     private void OnReject(object sender, RoutedEventArgs e)
@@ -293,5 +297,6 @@ public sealed partial class AiActionsPage : Page
             lines.Add("  restored " + S(so["path"]) + " digest=" + S(so["digest"]));
         PreviewText.Text = string.Join("\n", lines);
         VerdictText.Text = "整会话已撤销到 seq=" + S(r["to_seq"]) + "：journal 保留全部旧事件（append-only），每个 target 恢复到该 seq 的状态 digest";
+        ShellActivity.NotifyActionJournalChanged();
     }
 }

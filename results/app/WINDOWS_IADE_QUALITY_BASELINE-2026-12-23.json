@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T16:36:57.784594+00:00",
-  "head": "86d6532f240d0021e1f677f535b9923155b07ed6",
+  "generated_at": "2026-12-24T17:21:37.604598+00:00",
+  "head": "5907792e512f0e1db4390f772cfd6233d5c68c13",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -19,7 +19,7 @@
       "todo_markers": 0
     },
     "members": {
-      "total": 3893,
+      "total": 3930,
       "max_lines": 123,
       "ge_60": 21,
       "ge_100": 1,
@@ -51,7 +51,7 @@
         {
           "lines": 79,
           "file": "NFStudio.App/MainWindow.xaml.cs",
-          "start": 94,
+          "start": 95,
           "signature": "public async Task BeginStartupAsync()"
         },
         {
@@ -100,12 +100,12 @@
     },
     "layers": {
       "NFStudio.App": {
-        "cs_files": 106,
-        "cs_lines": 24996
+        "cs_files": 108,
+        "cs_lines": 25334
       },
       "NFStudio.App.Core": {
-        "cs_files": 184,
-        "cs_lines": 21569
+        "cs_files": 186,
+        "cs_lines": 21893
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 332
+      "app_test_files": 336
     }
   },
   "targets": {

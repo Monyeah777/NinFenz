@@ -1990,4 +1990,291 @@
   <data name="WorkspaceBundlePage_TextBlock_02.Text" xml:space="preserve"><value>1) 导出单项目包（写：workspace-bundle-export；需 confirm+reason；只带本项目生产单/做法/输入/run/锁/历史摘要，不带无关项目）</value></data>
   <data name="WorkspaceBundlePage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
   <data name="WorkspaceBundlePage_TextBlock_01.Text" xml:space="preserve"><value>工作区便携包：换台机器也能继续</value></data>
+  <data name="UxCode_Workbench_RollbackRestored" xml:space="preserve"><value>已恢复回滚栈 {0} 层（跨进程）</value></data>
+  <data name="UxCode_Workbench_LayoutPresetSaved" xml:space="preserve"><value>布局：{0}（已保存）</value></data>
+  <data name="UxCode_Workbench_ImportFolderSummary" xml:space="preserve"><value>导入文件夹：新增 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="UxCode_Workbench_RepairSummary" xml:space="preserve"><value>修复：重建 {0} 个块缓存，缺失对象 {1}，孤儿标注 {2}</value></data>
+  <data name="UxCode_Workbench_HitsRangeMore" xml:space="preserve"><value>显示 {0}-{1}/{2} 个命中（可下一页）</value></data>
+  <data name="UxCode_Workbench_HitsRangeLast" xml:space="preserve"><value>显示 {0}-{1}/{2} 个命中（已到末页）</value></data>
+  <data name="UxCode_Workbench_HitPosition" xml:space="preserve"><value>命中 {0}/{1} · {2} @ {3}</value></data>
+  <data name="UxCode_Workbench_PagingSampleBody" xml:space="preserve"><value>NEEDLE paragraph {0}: 这是第 {0} 段用于验证搜索分页的正文。</value></data>
+  <data name="UxCode_Workbench_ThreeSourceSummary" xml:space="preserve"><value>三源 demo：导入 {0} 篇，各 1 标注/claim；PDF+MD+HTML</value></data>
+  <data name="UxCode_Workbench_Status_DocumentStats" xml:space="preserve"><value>文档 {0} · 块 {1} · 标注 {2}</value></data>
+  <data name="UxCode_Workbench_Status_DocumentCount" xml:space="preserve"><value>文档 {0} 篇</value></data>
+  <data name="UxCode_Workbench_ModuleMeta" xml:space="preserve"><value>document · {0} 块 · {1} 标注</value></data>
+  <data name="UxCode_Workbench_DocumentOpened" xml:space="preserve"><value>已打开：{0} 块 / {1} 标注</value></data>
+  <data name="UxCode_Workbench_FormalMeta" xml:space="preserve"><value>formal · {0} · {1} 节点 · {2} 标注 · {3} claim</value></data>
+  <data name="UxCode_Workbench_ClaimCreatedSelected" xml:space="preserve"><value>claim 已创建（选中 {0} 字）</value></data>
+  <data name="UxCode_Workbench_ClaimTextSelected" xml:space="preserve"><value>已选中 claim 文本 {0} 字；可继续创建子 claim</value></data>
+  <data name="UxCode_Workbench_AdeEntered" xml:space="preserve"><value>已进入 {0} · {1}（{2} 个后代节点）</value></data>
+  <data name="UxCode_Workbench_CoreNotLoaded" xml:space="preserve"><value>core 未加载</value></data>
+  <data name="UxCode_Workbench_ThemeDark" xml:space="preserve"><value>深色</value></data>
+  <data name="UxCode_Workbench_ThemeLight" xml:space="preserve"><value>浅色</value></data>
+  <data name="UxCode_Workbench_LayoutScopePrefix" xml:space="preserve"><value>布局作用域：</value></data>
+  <data name="UxCode_Workbench_Global" xml:space="preserve"><value>全局</value></data>
+  <data name="UxCode_Workbench_LayoutSaved" xml:space="preserve"><value>布局已保存。</value></data>
+  <data name="UxCode_Workbench_StudioLayoutRestored" xml:space="preserve"><value>已恢复 Studio 默认布局。</value></data>
+  <data name="UxCode_Workbench_ModuleFormPrefix" xml:space="preserve"><value>模块形态：</value></data>
+  <data name="UxCode_Workbench_CardDensityPrefix" xml:space="preserve"><value>卡片密度：</value></data>
+  <data name="UxCode_Workbench_DensityComfortable" xml:space="preserve"><value>舒适</value></data>
+  <data name="UxCode_Workbench_SyncBackToEditor" xml:space="preserve"><value>同步回主编辑器</value></data>
+  <data name="UxCode_Workbench_FloatEditorSynced" xml:space="preserve"><value>浮出编辑器已同步回主编辑区；保存仍需主界面“保存块”/apply。</value></data>
+  <data name="UxCode_Workbench_FloatCanvasTitle" xml:space="preserve"><value>IADE · 画布/文档（可编辑浮出）</value></data>
+  <data name="UxCode_Workbench_FloatCanvasWindowTitle" xml:space="preserve"><value>IADE · 画布/文档</value></data>
+  <data name="UxCode_Workbench_CanvasCurrentBlock" xml:space="preserve"><value> · 当前块：</value></data>
+  <data name="UxCode_Workbench_NotSelected" xml:space="preserve"><value>未选择</value></data>
+  <data name="UxCode_Workbench_NoAssemblyResult" xml:space="preserve"><value>尚无装配结果</value></data>
+  <data name="UxCode_Workbench_HasAssemblyResult" xml:space="preserve"><value>已有装配结果</value></data>
+  <data name="UxCode_Workbench_FloatCanvasStatus" xml:space="preserve"><value>已浮出可编辑画布/文档；同步按钮回写主编辑区，关闭回停靠。</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceSwitched" xml:space="preserve"><value>浮出工作区已切换文档：</value></data>
+  <data name="UxCode_Workbench_RefreshList" xml:space="preserve"><value>刷新列表</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceTitle" xml:space="preserve"><value>IADE · 工作区（可切换文档）</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceWindowTitle" xml:space="preserve"><value>IADE · 工作区</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceStatus" xml:space="preserve"><value>已浮出工作区；可在浮窗切换文档，关闭回停靠。</value></data>
+  <data name="UxCode_Workbench_AgentGoalPlaceholder" xml:space="preserve"><value>给 agent 的目标</value></data>
+  <data name="UxCode_Workbench_GeneratePlan" xml:space="preserve"><value>生成计划</value></data>
+  <data name="UxCode_Workbench_AgentGenerateReport" xml:space="preserve"><value>Agent 生成报告</value></data>
+  <data name="UxCode_Workbench_FloatAgentTitle" xml:space="preserve"><value>IADE · Agent / 检查器（可操作浮出）</value></data>
+  <data name="UxCode_Workbench_FloatPanelWindowTitle" xml:space="preserve"><value>IADE · 浮出面板</value></data>
+  <data name="UxCode_Workbench_ResultPreview" xml:space="preserve"><value>结果预览：</value></data>
+  <data name="UxCode_Workbench_FloatAgentStatus" xml:space="preserve"><value>已浮出 Agent/检查器实时面板；关闭浮窗会停靠回右车道。</value></data>
+  <data name="UxCode_Workbench_BriefTitle" xml:space="preserve"><value>简报体</value></data>
+  <data name="UxCode_Workbench_HandleModulePrefix" xml:space="preserve"><value>处理模块 </value></data>
+  <data name="UxCode_Workbench_AgentGoalSuffix" xml:space="preserve"><value>：生成/审阅对应报告内容</value></data>
+  <data name="UxCode_Workbench_HandModuleToAgent" xml:space="preserve"><value>模块交给 Agent？</value></data>
+  <data name="UxCode_Workbench_AgentDialogBody" xml:space="preserve"><value>将使用当前模块生成报告，并按当前权限策略决定是否写盘。</value></data>
+  <data name="UxCode_Workbench_GenerateReport" xml:space="preserve"><value>生成报告</value></data>
+  <data name="UxCode_Workbench_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="UxCode_Workbench_ModulePrefix" xml:space="preserve"><value>模块 </value></data>
+  <data name="UxCode_Workbench_PlanNotGeneratedSuffix" xml:space="preserve"><value>：计划未生成</value></data>
+  <data name="UxCode_Workbench_PlacedPrefix" xml:space="preserve"><value>已把 </value></data>
+  <data name="UxCode_Workbench_AgentLaneSuffix" xml:space="preserve"><value> 放入 Agent 车道：计划已生成并按当前策略执行，可回滚模块运行。</value></data>
+  <data name="UxCode_Workbench_SelectDocFirst" xml:space="preserve"><value>先选文档</value></data>
+  <data name="UxCode_Workbench_DocumentNamePlaceholder" xml:space="preserve"><value>文档名</value></data>
+  <data name="UxCode_Workbench_RenameDocument" xml:space="preserve"><value>重命名文档</value></data>
+  <data name="UxCode_Workbench_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="UxCode_Workbench_DocumentNameRequired" xml:space="preserve"><value>文档名不能为空</value></data>
+  <data name="UxCode_Workbench_DocumentRenamed" xml:space="preserve"><value>文档已改名：</value></data>
+  <data name="UxCode_Workbench_RenameFailed" xml:space="preserve"><value>改名失败：</value></data>
+  <data name="UxCode_Workbench_SelectAdeNodeFirst" xml:space="preserve"><value>先选 ADE 节点</value></data>
+  <data name="UxCode_Workbench_NodeNoChildren" xml:space="preserve"><value> 节点没有子层级</value></data>
+  <data name="UxCode_Workbench_NoModuleRun" xml:space="preserve"><value>没有模块运行记录</value></data>
+  <data name="UxCode_Workbench_RunRecordNoSnapshot" xml:space="preserve"><value>运行记录缺快照</value></data>
+  <data name="UxCode_Workbench_ModuleRunRolledBack" xml:space="preserve"><value>已回滚模块运行快照：</value></data>
+  <data name="UxCode_Workbench_BlocksSuffix" xml:space="preserve"><value> 块</value></data>
+  <data name="UxCode_Workbench_RollbackFailed" xml:space="preserve"><value>回滚失败：</value></data>
+  <data name="UxCode_Workbench_Imported" xml:space="preserve"><value>已导入：</value></data>
+  <data name="UxCode_Workbench_SampleDocument" xml:space="preserve"><value># IADE 统一工作台示例
+
+Q3 revenue was 100, growth 10%.
+
+Q1 and Q2 are out of scope.</value></data>
+  <data name="UxCode_Workbench_SampleImported" xml:space="preserve"><value>已导入示例；这是本地 demo，不是真实研究。</value></data>
+  <data name="UxCode_Workbench_RepairFailed" xml:space="preserve"><value>修复失败：</value></data>
+  <data name="UxCode_Workbench_SearchCleared" xml:space="preserve"><value>搜索已清空</value></data>
+  <data name="UxCode_Workbench_SelectSearchHistory" xml:space="preserve"><value>先选择一条搜索历史</value></data>
+  <data name="UxCode_Workbench_HistoryDeleted" xml:space="preserve"><value>已删除历史：</value></data>
+  <data name="UxCode_Workbench_SearchHistoryCleared" xml:space="preserve"><value>搜索历史已清空</value></data>
+  <data name="UxCode_Workbench_NoHits" xml:space="preserve"><value>命中 0 个块</value></data>
+  <data name="UxCode_Workbench_PagingSampleHeading" xml:space="preserve"><value># 分页样本</value></data>
+  <data name="UxCode_Workbench_PagingSampleImported" xml:space="preserve"><value>已导入分页样本：60 段 NEEDLE；可搜索并翻页。</value></data>
+  <data name="UxCode_Workbench_SelectDocumentFirst" xml:space="preserve"><value>先选择文档</value></data>
+  <data name="UxCode_Workbench_AssetExportFailed" xml:space="preserve"><value>资产导出失败：</value></data>
+  <data name="UxCode_Workbench_AssetExported" xml:space="preserve"><value>资产已导出：</value></data>
+  <data name="UxCode_Workbench_AssetExportFirst" xml:space="preserve"><value>先导出资产，或 manifest 不存在</value></data>
+  <data name="UxCode_Workbench_AssetVerified" xml:space="preserve"><value>资产验证通过：</value></data>
+  <data name="UxCode_Workbench_AssetVerifyFailed" xml:space="preserve"><value>资产验证失败：</value></data>
+  <data name="UxCode_Workbench_ThreeSourceImportFailed" xml:space="preserve"><value>三源导入失败：</value></data>
+  <data name="UxCode_Workbench_ThreeSourceDemoError" xml:space="preserve"><value>三源 demo 异常：</value></data>
+  <data name="UxCode_Workbench_StructureModuleTitle" xml:space="preserve"><value>文档结构模块</value></data>
+  <data name="UxCode_Workbench_FormalGraphFailed" xml:space="preserve"><value>formal · mod-brief · 图投影失败：</value></data>
+  <data name="UxCode_Workbench_FormalGraphError" xml:space="preserve"><value>formal · mod-brief · 投影异常：</value></data>
+  <data name="UxCode_Workbench_SelectDocumentAndBlock" xml:space="preserve"><value>先选择文档和块</value></data>
+  <data name="UxCode_Workbench_BlockSaved" xml:space="preserve"><value>块已保存</value></data>
+  <data name="UxCode_Workbench_SelectBlockAndAnnotation" xml:space="preserve"><value>先选择块并填写标注</value></data>
+  <data name="UxCode_Workbench_AnnotationSaved" xml:space="preserve"><value>标注已保存</value></data>
+  <data name="UxCode_Workbench_ModuleFileNotSchema" xml:space="preserve"><value>模块文件不是 nf-module/1</value></data>
+  <data name="UxCode_Workbench_ModuleLoaded" xml:space="preserve"><value>已载入模块：</value></data>
+  <data name="UxCode_Workbench_ModuleParseFailed" xml:space="preserve"><value>模块解析失败：</value></data>
+  <data name="UxCode_Workbench_EditFormalModuleHint" xml:space="preserve"><value>编辑正式模块（nf-module/1）。保存到 &lt;home&gt;/iade/modules/&lt;id&gt;.json；标题/槽位模板即改即生效。</value></data>
+  <data name="UxCode_Workbench_EditFormalModule" xml:space="preserve"><value>编辑正式模块</value></data>
+  <data name="UxCode_Workbench_ModuleSchemaRequired" xml:space="preserve"><value>模块必须是 nf-module/1 JSON</value></data>
+  <data name="UxCode_Workbench_ModuleIdInvalid" xml:space="preserve"><value>模块 id 为空或含非法字符</value></data>
+  <data name="UxCode_Workbench_FormalModuleSaved" xml:space="preserve"><value>已保存正式模块：</value></data>
+  <data name="UxCode_Workbench_ModuleSaveFailed" xml:space="preserve"><value>模块保存失败：</value></data>
+  <data name="UxCode_Workbench_FormalModuleSelected" xml:space="preserve"><value>已选择正式模块 简报体；W5 接入计划/执行，当前不伪造运行。</value></data>
+  <data name="UxCode_Workbench_EditStructureModuleHint" xml:space="preserve"><value>编辑文档结构模块的标题块（【模块A】/ # 标题 会重新识别为模块）；保存即写回块。</value></data>
+  <data name="UxCode_Workbench_EditStructureModule" xml:space="preserve"><value>编辑文档结构模块</value></data>
+  <data name="UxCode_Workbench_ModuleTitleBlockSaved" xml:space="preserve"><value>模块标题块已保存</value></data>
+  <data name="UxCode_Workbench_StructureModuleHint" xml:space="preserve"><value>文档结构模块：先在 ADE 图选择一个 module 节点再编辑标题/块。</value></data>
+  <data name="UxCode_Workbench_StructureModuleSelected" xml:space="preserve"><value>已选择文档结构模块；W5 接入计划/执行，当前不伪造运行。</value></data>
+  <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>证据层：开（W4 接入 claim 回指）</value></data>
+  <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>证据层：关</value></data>
+  <data name="UxCode_Workbench_ClaimTextEmpty" xml:space="preserve"><value>claim 文本为空</value></data>
+  <data name="UxCode_Workbench_ClaimCreated" xml:space="preserve"><value>claim 已创建</value></data>
+  <data name="UxCode_Workbench_SelectClaimFirst" xml:space="preserve"><value>先选择 claim</value></data>
+  <data name="UxCode_Workbench_ClaimNoSpan" xml:space="preserve"><value>claim 没有可定位的 span</value></data>
+  <data name="UxCode_Workbench_ClaimUpdated" xml:space="preserve"><value>claim 已更新：</value></data>
+  <data name="UxCode_Workbench_PolicyDisclaimerFallback" xml:space="preserve"><value>Power/Custom 需要免责声明；已回退 Safe。</value></data>
+  <data name="UxCode_Workbench_PolicyResolved" xml:space="preserve"><value>权限解析：</value></data>
+  <data name="UxCode_Workbench_FloatPanelClosed" xml:space="preserve"><value>已关闭浮出面板</value></data>
+  <data name="UxCode_Workbench_WorkbenchShortcutsTitle" xml:space="preserve"><value>工作台快捷键</value></data>
+  <data name="UxCode_Workbench_ShortcutSaveBlock" xml:space="preserve"><value>Ctrl+S 保存块</value></data>
+  <data name="UxCode_Workbench_ShortcutAssemble" xml:space="preserve"><value>Ctrl+Enter 装配</value></data>
+  <data name="UxCode_Workbench_ShortcutExport" xml:space="preserve"><value>Ctrl+E 导出</value></data>
+  <data name="UxCode_Workbench_ShortcutSearch" xml:space="preserve"><value>Ctrl+F 搜索</value></data>
+  <data name="UxCode_Workbench_ShortcutNextHit" xml:space="preserve"><value>F3 下一个命中 / Shift+F3 上一个</value></data>
+  <data name="UxCode_Workbench_ShortcutRefresh" xml:space="preserve"><value>F5 刷新</value></data>
+  <data name="UxCode_Workbench_ShortcutCloseFloat" xml:space="preserve"><value>Esc 关闭浮出面板</value></data>
+  <data name="UxCode_Workbench_ShortcutAdeTask" xml:space="preserve"><value>Ctrl+Shift+T ADE 任务</value></data>
+  <data name="UxCode_Workbench_ShortcutAdeApply" xml:space="preserve"><value>Ctrl+Shift+A ADE 应用</value></data>
+  <data name="UxCode_Workbench_ShortcutAdeRollback" xml:space="preserve"><value>Ctrl+Shift+Z ADE 回滚</value></data>
+  <data name="UxCode_Workbench_Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="UxCode_Workbench_CommandPaletteEntry" xml:space="preserve"><value>命令面板在 W1 仅保留入口；W2 接入对象命令。</value></data>
+  <data name="UxCode_Combo_DataRootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_Combo_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Combo_RootStorageHint" xml:space="preserve"><value> · 工作台存 combos/workbenches/&lt;cwb_id&gt;.json（旧 revision 存 revisions/）；物化写 community/；建单写 orders/。</value></data>
+  <data name="UxCode_Combo_ComboServiceNotReady" xml:space="preserve"><value>组合工作台服务未就绪：</value></data>
+  <data name="UxCode_Combo_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Combo_CatalogLoadFailed" xml:space="preserve"><value>候选目录载入失败：</value></data>
+  <data name="UxCode_Combo_CatalogLoadedPrefix" xml:space="preserve"><value>候选已载入：包 </value></data>
+  <data name="UxCode_Combo_SepModules" xml:space="preserve"><value> · 模块 </value></data>
+  <data name="UxCode_Combo_SepAssets" xml:space="preserve"><value> · 资产 </value></data>
+  <data name="UxCode_Combo_LocalFilterSuffix" xml:space="preserve"><value>（本地过滤，不逐键重扫求解）</value></data>
+  <data name="UxCode_Combo_ModuleCountMiddle" xml:space="preserve"><value> 模块 · </value></data>
+  <data name="UxCode_Combo_AssetCountSuffix" xml:space="preserve"><value> 资产</value></data>
+  <data name="UxCode_Combo_LayerPrefix" xml:space="preserve"><value> · 层 </value></data>
+  <data name="UxCode_Combo_VisibleCandidatesPrefix" xml:space="preserve"><value>当前可见候选：包 </value></data>
+  <data name="UxCode_Combo_SelectedPacksSuffix" xml:space="preserve"><value>；已选：包 </value></data>
+  <data name="UxCode_Combo_SelectedPrefix" xml:space="preserve"><value>已选：包 </value></data>
+  <data name="UxCode_Combo_ReselectSolveSaveSuffix" xml:space="preserve"><value>（改选后请重新求解/保存）</value></data>
+  <data name="UxCode_Combo_ServiceNotReady" xml:space="preserve"><value>服务未就绪</value></data>
+  <data name="UxCode_Combo_SolveFailed" xml:space="preserve"><value>求解失败：</value></data>
+  <data name="UxCode_Combo_ReadOnlySolvePrefix" xml:space="preserve"><value>只读试算（未保存）：legal=</value></data>
+  <data name="UxCode_Combo_CreateNameRequired" xml:space="preserve"><value>新建工作台需要名称（name 只是标签）</value></data>
+  <data name="UxCode_Combo_CreateConfirmRequired" xml:space="preserve"><value>新建工作台会写盘：请先勾选「我确认写盘」</value></data>
+  <data name="UxCode_Combo_CreateFailed" xml:space="preserve"><value>新建失败：</value></data>
+  <data name="UxCode_Combo_CreatedRevisionOne" xml:space="preserve"><value>已新建并保存 revision 1：</value></data>
+  <data name="UxCode_Combo_StateParenPrefix" xml:space="preserve"><value>（state=</value></data>
+  <data name="UxCode_Combo_CloseParen" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_Combo_SaveRevisionConfirm" xml:space="preserve"><value>保存新 revision 会写盘：请先勾选「我确认写盘」</value></data>
+  <data name="UxCode_Combo_SaveFailedExpectedRevision" xml:space="preserve"><value>保存失败（expected_revision=</value></data>
+  <data name="UxCode_Combo_CloseParenColon" xml:space="preserve"><value>）：</value></data>
+  <data name="UxCode_Combo_SavedNewRevision" xml:space="preserve"><value>已保存新 revision：</value></data>
+  <data name="UxCode_Combo_ListFailed" xml:space="preserve"><value>列表失败：</value></data>
+  <data name="UxCode_Combo_BadFilesPrefix" xml:space="preserve"><value>坏文件 </value></data>
+  <data name="UxCode_Combo_BadFilesSuffix" xml:space="preserve"><value> 个（未静默跳过；见 list --json 的 invalid[]）</value></data>
+  <data name="UxCode_Combo_ReopenFailed" xml:space="preserve"><value>重开失败：</value></data>
+  <data name="UxCode_Combo_ReopenedPrefix" xml:space="preserve"><value>已重开 </value></data>
+  <data name="UxCode_Combo_ReopenBeforeOldRevision" xml:space="preserve"><value>先重开一个工作台再查旧 revision</value></data>
+  <data name="UxCode_Combo_OldRevisionPositive" xml:space="preserve"><value>旧 revision 号需为正整数</value></data>
+  <data name="UxCode_Combo_OldRevisionReadFailed" xml:space="preserve"><value>旧 revision 读取失败：</value></data>
+  <data name="UxCode_Combo_ViewingOldRevision" xml:space="preserve"><value>只读查看旧 revision：</value></data>
+  <data name="UxCode_Combo_CurrentFileUnchangedSuffix" xml:space="preserve"><value>（当前文件未改动）</value></data>
+  <data name="UxCode_Combo_FreshnessReadOnly" xml:space="preserve"><value>freshness：只读试算（未保存）</value></data>
+  <data name="UxCode_Combo_FreshnessFreshPrefix" xml:space="preserve"><value>freshness：fresh=</value></data>
+  <data name="UxCode_Combo_OldComboDigestSuffix" xml:space="preserve"><value> · 旧 combo_digest=</value></data>
+  <data name="UxCode_Combo_CurrentDigestSuffix" xml:space="preserve"><value> · 当前=</value></data>
+  <data name="UxCode_Combo_UnionPrefix" xml:space="preserve"><value>【并集】模块 </value></data>
+  <data name="UxCode_Combo_CountAssetsMiddle" xml:space="preserve"><value> 个 · 资产 </value></data>
+  <data name="UxCode_Combo_UnionSuffix" xml:space="preserve"><value> 个（certificate.modules 去重全集 + 资产来源归属）</value></data>
+  <data name="UxCode_Combo_DedupePrefix" xml:space="preserve"><value>【去重】raw 模块提及 </value></data>
+  <data name="UxCode_Combo_ArrowUnique" xml:space="preserve"><value> → 唯一 </value></data>
+  <data name="UxCode_Combo_DuplicatesPrefix" xml:space="preserve"><value>（重复项 </value></data>
+  <data name="UxCode_Combo_UnknownMentionsPrefix" xml:space="preserve"><value>，未知提及 </value></data>
+  <data name="UxCode_Combo_CloseParenRawAssets" xml:space="preserve"><value>）· raw 资产 </value></data>
+  <data name="UxCode_Combo_UnresolvedPrefix" xml:space="preserve"><value>（未解析 </value></data>
+  <data name="UxCode_Combo_CloseParenBorrowedModules" xml:space="preserve"><value>）· 借入模块 </value></data>
+  <data name="UxCode_Combo_UsagePrefix" xml:space="preserve"><value>【用量】模块 </value></data>
+  <data name="UxCode_Combo_UsageBorrowed" xml:space="preserve"><value> · 借入 </value></data>
+  <data name="UxCode_Combo_ByPackPrefix" xml:space="preserve"><value>
+  by_pack：</value></data>
+  <data name="UxCode_Combo_ByLayerPrefix" xml:space="preserve"><value>
+  by_layer：</value></data>
+  <data name="UxCode_Combo_BorrowedWhyHeading" xml:space="preserve"><value>
+  借入 why：
+</value></data>
+  <data name="UxCode_Combo_GapsPrefix" xml:space="preserve"><value>【缺口】</value></data>
+  <data name="UxCode_Combo_GapCountSuffix" xml:space="preserve"><value> 条</value></data>
+  <data name="UxCode_Combo_GapsNoneSuffix" xml:space="preserve"><value>（无，合法；可物化/建单）</value></data>
+  <data name="UxCode_Combo_GapsIllegalSuffix" xml:space="preserve"><value>（非法：不能物化/建单）</value></data>
+  <data name="UxCode_Combo_NotMaterialized" xml:space="preserve"><value>尚未物化</value></data>
+  <data name="UxCode_Combo_MaterializedPrefix" xml:space="preserve"><value>已物化：</value></data>
+  <data name="UxCode_Combo_CreatedOrderDraft" xml:space="preserve"><value>已建生产单 draft：</value></data>
+  <data name="UxCode_Combo_NotReleasedNotRunSuffix" xml:space="preserve"><value>（未 release / 未 run）</value></data>
+  <data name="UxCode_Combo_OrderAddressPrefix" xml:space="preserve"><value>V6-07 对象地址：</value></data>
+  <data name="UxCode_Combo_RecipeCardLinkedHint" xml:space="preserve"><value>V6-08 做法卡：若该单带 recipe，可用 nf-app recipe card &lt;recipe_id&gt; --root &lt;数据根&gt; --json 看 nf-recipe-card/1；ComboWorkbenchPage 与订单详情互链。</value></data>
+  <data name="UxCode_Combo_OrderAddressMissing" xml:space="preserve"><value>V6-07 地址：尚未建单（建单后给出 nf://order/&lt;id&gt;@&lt;rev&gt;）</value></data>
+  <data name="UxCode_Combo_RecipeCardHint" xml:space="preserve"><value>V6-08 做法卡：建单 patch 带 recipe 后可看做法卡（recipe card）。</value></data>
+  <data name="UxCode_Combo_SaveReopenFirst" xml:space="preserve"><value>先保存/重开一个工作台</value></data>
+  <data name="UxCode_Combo_PreviewRejected" xml:space="preserve"><value>物化预览被拒：</value></data>
+  <data name="UxCode_Combo_DryRunPreviewPrefix" xml:space="preserve"><value>dry-run 预览（不写盘）：package=</value></data>
+  <data name="UxCode_Combo_DryRunFilesPrefix" xml:space="preserve"><value> · 文件 </value></data>
+  <data name="UxCode_Combo_FilesToWrite" xml:space="preserve"><value> 件 · 待写 </value></data>
+  <data name="UxCode_Combo_DryRunLegalDigestPrefix" xml:space="preserve"><value> · 合法且当前（digest=</value></data>
+  <data name="UxCode_Combo_MaterializeConfirmRequired" xml:space="preserve"><value>物化写盘前请先勾选确认（不勾选只做 dry-run 预览）</value></data>
+  <data name="UxCode_Combo_MaterializeFailed" xml:space="preserve"><value>物化失败（已回滚，无半成品）：</value></data>
+  <data name="UxCode_Combo_MaterializedWrittenPrefix" xml:space="preserve"><value> · 已写 </value></data>
+  <data name="UxCode_Combo_WrittenPackageDigest" xml:space="preserve"><value> 件 · package_digest=</value></data>
+  <data name="UxCode_Combo_SaveReopenValidFirst" xml:space="preserve"><value>先保存/重开一个合法且当前的工作台</value></data>
+  <data name="UxCode_Combo_OrderConfirmRequired" xml:space="preserve"><value>建单前请先勾选确认（只建 draft，不 release / 不 run）</value></data>
+  <data name="UxCode_Combo_CreateOrderFailed" xml:space="preserve"><value>建单失败（已回滚）：</value></data>
+  <data name="UxCode_Combo_CreatedOrderDraftPoId" xml:space="preserve"><value>已建生产单 draft：po id=</value></data>
+  <data name="UxCode_Combo_DraftNotReleasedDigest" xml:space="preserve"><value> · 未 release / 未 run · combo_digest=</value></data>
+  <data name="UxCode_Combo_RecipeCardEntryPrefix" xml:space="preserve"><value>V6-08 做法卡入口：nf-app recipe card </value></data>
+  <data name="UxCode_Combo_RecipeRootSuffix" xml:space="preserve"><value> --root &lt;数据根&gt; --json（nf-recipe-card/1）</value></data>
+  <data name="UxCode_Combo_RecipeCardAbsent" xml:space="preserve"><value>V6-08 做法卡：本单未带 recipe（可在 patch 里给 recipe.id/version/digest 后再建单）</value></data>
+  <data name="UxCode_Combo_NoOrderToOpen" xml:space="preserve"><value>还没有从本页建出的生产单可打开</value></data>
+  <data name="UxCode_Combo_NoCompatReportHint" xml:space="preserve"><value>尚无相容性报告：物化/建单前先「重新生成报告」→ soft 需勾选确认并「保存报告/记录 ack」；hard 必须按 fix 改选择后重算。</value></data>
+  <data name="UxCode_Combo_CompatReportTitle" xml:space="preserve"><value>【相容性报告】</value></data>
+  <data name="UxCode_Combo_CompatBlockedSuffix" xml:space="preserve"><value> · 硬冲突：物化/建单已禁用（改选择后重算）</value></data>
+  <data name="UxCode_Combo_CompatWarnSuffix" xml:space="preserve"><value> · 软告警未 ack：物化/建单已禁用</value></data>
+  <data name="UxCode_Combo_CompatStaleSuffix" xml:space="preserve"><value> · stale：旧报告不可作通过凭据，需重新生成</value></data>
+  <data name="UxCode_Combo_CompatPassedSuffix" xml:space="preserve"><value> · 可通过门</value></data>
+  <data name="UxCode_Combo_BoundWorkbench" xml:space="preserve"><value> · 绑定 workbench </value></data>
+  <data name="UxCode_Combo_CoverageNone" xml:space="preserve"><value>【交付形态覆盖】无声明/无证据（不写 covered）</value></data>
+  <data name="UxCode_Combo_CoverageTitle" xml:space="preserve"><value>【交付形态覆盖】</value></data>
+  <data name="UxCode_Combo_CoverageSource" xml:space="preserve"><value> · 来源 </value></data>
+  <data name="UxCode_Combo_CoverageGaps" xml:space="preserve"><value> · 缺口 </value></data>
+  <data name="UxCode_Combo_FindingsShowing" xml:space="preserve"><value>findings 显示 </value></data>
+  <data name="UxCode_Combo_FindingsCountFilter" xml:space="preserve"><value> 条（筛选=</value></data>
+  <data name="UxCode_Combo_All" xml:space="preserve"><value>全部</value></data>
+  <data name="UxCode_Combo_FindingsFilterSuffix" xml:space="preserve"><value>）；选中一条可看位置/证据/修法并定位或 ack。</value></data>
+  <data name="UxCode_Combo_BracketOpen" xml:space="preserve"><value>【</value></data>
+  <data name="UxCode_Combo_BracketClose" xml:space="preserve"><value>】</value></data>
+  <data name="UxCode_Combo_FindingPathPrefix" xml:space="preserve"><value>
+位置 path=</value></data>
+  <data name="UxCode_Combo_FindingReasonPrefix" xml:space="preserve"><value>
+原因：</value></data>
+  <data name="UxCode_Combo_FindingFixPrefix" xml:space="preserve"><value>
+修法 fix：</value></data>
+  <data name="UxCode_Combo_FindingEvidencePrefix" xml:space="preserve"><value>
+证据 evidence：</value></data>
+  <data name="UxCode_Combo_GapsV614Prefix" xml:space="preserve"><value>
+V6-14 gaps：</value></data>
+  <data name="UxCode_Combo_SaveReopenBeforeCompat" xml:space="preserve"><value>先保存/重开一个工作台再生成相容性报告</value></data>
+  <data name="UxCode_Combo_GenerateFailed" xml:space="preserve"><value>生成失败：</value></data>
+  <data name="UxCode_Combo_CompatGeneratedUnsaved" xml:space="preserve"><value>已生成（未保存）：soft 需勾选确认后保存并 ack；hard 不可 ack，按 fix 改选择后重新保存/生成。</value></data>
+  <data name="UxCode_Combo_SaveReopenBeforeSaveReport" xml:space="preserve"><value>先保存/重开一个工作台再保存报告</value></data>
+  <data name="UxCode_Combo_SaveCompatConfirm" xml:space="preserve"><value>保存相容性报告会写盘：请先勾选「我确认写盘」</value></data>
+  <data name="UxCode_Combo_SaveReportFailed" xml:space="preserve"><value>保存报告失败：</value></data>
+  <data name="UxCode_Combo_ReportSaved" xml:space="preserve"><value>报告已保存：</value></data>
+  <data name="UxCode_Combo_ReportSavedSuffix" xml:space="preserve"><value>（combos/compat_reports/）；未 ack soft 仍会拦物化/建单。</value></data>
+  <data name="UxCode_Combo_ListOldReportsFailed" xml:space="preserve"><value>列出旧报告失败：</value></data>
+  <data name="UxCode_Combo_SavedOldReportsPrefix" xml:space="preserve"><value>已保存旧报告 </value></data>
+  <data name="UxCode_Combo_OldReportsCountSuffix" xml:space="preserve"><value> 个（坏文件见 compat-list JSON 的 invalid）。</value></data>
+  <data name="UxCode_Combo_OldReportIdRequired" xml:space="preserve"><value>给一个旧报告 id（ccp_...）或从旧报告列表选</value></data>
+  <data name="UxCode_Combo_ReopenReportFailed" xml:space="preserve"><value>重开报告失败：</value></data>
+  <data name="UxCode_Combo_ReopenedOldReport" xml:space="preserve"><value>已重开旧报告 </value></data>
+  <data name="UxCode_Combo_StaleOldReportSuffix" xml:space="preserve"><value>（stale 旧报告只读保留，不可作通过凭据）</value></data>
+  <data name="UxCode_Combo_RegenOrOpenCompat" xml:space="preserve"><value>先重新生成/打开相容性报告</value></data>
+  <data name="UxCode_Combo_SelectSoftFindingInList" xml:space="preserve"><value>先在 findings 列表选中一条 soft finding</value></data>
+  <data name="UxCode_Combo_OnlySoftAck" xml:space="preserve"><value>只有 soft finding 可 ack；hard/info 不可 ack（hard 请按 fix 改选择后重算）</value></data>
+  <data name="UxCode_Combo_AckConfirmRequired" xml:space="preserve"><value>ack 前请先勾选「我已知悉该提示的风险并显式确认」</value></data>
+  <data name="UxCode_Combo_AckFailed" xml:space="preserve"><value>ack 失败：</value></data>
+  <data name="UxCode_Combo_AckRecorded" xml:space="preserve"><value>已记录显式 ack：</value></data>
+  <data name="UxCode_Combo_AckRecordedSuffix" xml:space="preserve"><value>（acks 带 finding_id/report_digest/by/at）；全部 soft ack 后放行。</value></data>
+  <data name="UxCode_Combo_SelectFindingFirst" xml:space="preserve"><value>先选中一条 finding</value></data>
+  <data name="UxCode_Combo_LocatePrefix" xml:space="preserve"><value>定位：</value></data>
+  <data name="UxCode_Combo_CompatFixSuffix" xml:space="preserve"><value> · 修法：</value></data>
 </root>

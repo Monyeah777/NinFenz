@@ -39,8 +39,8 @@ public sealed partial class ComboWorkbenchPage : Page
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.ComboWorkbenches?.Root ?? "(未就绪)") +
-            " · 工作台存 combos/workbenches/<cwb_id>.json（旧 revision 存 revisions/）；物化写 community/；建单写 orders/。";
+        RootText.Text = UxText.Get("UxCode_Combo_DataRootPrefix") + (_svc.ComboWorkbenches?.Root ?? UxText.Get("UxCode_Combo_NotReadyParen")) +
+            UxText.Get("UxCode_Combo_RootStorageHint");
         _ = LoadCatalogAsync();
         RefreshList();
     }
@@ -49,17 +49,17 @@ public sealed partial class ComboWorkbenchPage : Page
     private async Task LoadCatalogAsync()
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null) { StatusText.Text = "组合工作台服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_Combo_ComboServiceNotReady") + (_svc.Error ?? UxText.Get("UxCode_Combo_TryAgainLater")); return; }
         try
         {
             // Python CLI 是同步 WaitForExit 的：放到后台线程，别冻住 UI 线程。
             var res = await Task.Run(() => svc.Catalog());
-            if (!res.Ok) { StatusText.Text = "候选目录载入失败：" + Err(res); return; }
+            if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_CatalogLoadFailed") + Err(res); return; }
             _vm.ApplyCatalog(ComboWorkbenchParser.Catalog(res));
             RebuildLists(SearchBox.Text ?? "");
             var cat = _vm.Catalog;
-            StatusText.Text = "候选已载入：包 " + (cat?.PackCount ?? 0) + " · 模块 " + (cat?.ModuleCount ?? 0) +
-                " · 资产 " + (cat?.AssetCount ?? 0) + "（本地过滤，不逐键重扫求解）";
+            StatusText.Text = UxText.Get("UxCode_Combo_CatalogLoadedPrefix") + (cat?.PackCount ?? 0) + UxText.Get("UxCode_Combo_SepModules") + (cat?.ModuleCount ?? 0) +
+                UxText.Get("UxCode_Combo_SepAssets") + (cat?.AssetCount ?? 0) + UxText.Get("UxCode_Combo_LocalFilterSuffix");
         }
         catch (Exception ex) { App.ReportUiException(ex, "ComboWorkbenchPage.LoadCatalog"); }
     }
@@ -80,7 +80,7 @@ public sealed partial class ComboWorkbenchPage : Page
                 {
                     var name = p.Name;
                     if (!Match(name, q)) continue;
-                    var label = name + " · " + p.ModuleCount + " 模块 · " + p.AssetCount + " 资产";
+                    var label = name + " · " + p.ModuleCount + UxText.Get("UxCode_Combo_ModuleCountMiddle") + p.AssetCount + UxText.Get("UxCode_Combo_AssetCountSuffix");
                     _visPacks.Add(label); PacksList.Items.Add(label);
                     if (_selPacks.Contains(name)) PacksList.SelectedItems.Add(label);
                 }
@@ -88,7 +88,7 @@ public sealed partial class ComboWorkbenchPage : Page
                 {
                     var id = m.Id;
                     if (!Match(id, q) && !Match(m.Pack, q)) continue;
-                    var label = id + " · 层 " + m.Layer;
+                    var label = id + UxText.Get("UxCode_Combo_LayerPrefix") + m.Layer;
                     _visModules.Add(label); ModulesList.Items.Add(label);
                     if (_selModules.Contains(id)) ModulesList.SelectedItems.Add(label);
                 }
@@ -100,8 +100,8 @@ public sealed partial class ComboWorkbenchPage : Page
                     if (_selAssets.Contains(spec)) AssetsList.SelectedItems.Add(spec);
                 }
             }
-            StatusText.Text = "当前可见候选：包 " + _visPacks.Count + " · 模块 " + _visModules.Count + " · 资产 " + _visAssets.Count +
-                "；已选：包 " + _selPacks.Count + " · 模块 " + _selModules.Count + " · 资产 " + _selAssets.Count;
+            StatusText.Text = UxText.Get("UxCode_Combo_VisibleCandidatesPrefix") + _visPacks.Count + UxText.Get("UxCode_Combo_SepModules") + _visModules.Count + UxText.Get("UxCode_Combo_SepAssets") + _visAssets.Count +
+                UxText.Get("UxCode_Combo_SelectedPacksSuffix") + _selPacks.Count + UxText.Get("UxCode_Combo_SepModules") + _selModules.Count + UxText.Get("UxCode_Combo_SepAssets") + _selAssets.Count;
         }
         finally { _vm.Suppress = false; }
     }
@@ -120,7 +120,7 @@ public sealed partial class ComboWorkbenchPage : Page
             var key = keyKind == "pack" ? label.Split(" · ")[0] : keyKind == "module" ? label.Split(" · ")[0] : label;
             if (list.SelectedItems.Contains(label)) set.Add(key); else set.Remove(key);
         }
-        StatusText.Text = "已选：包 " + _selPacks.Count + " · 模块 " + _selModules.Count + " · 资产 " + _selAssets.Count + "（改选后请重新求解/保存）";
+        StatusText.Text = UxText.Get("UxCode_Combo_SelectedPrefix") + _selPacks.Count + UxText.Get("UxCode_Combo_SepModules") + _selModules.Count + UxText.Get("UxCode_Combo_SepAssets") + _selAssets.Count + UxText.Get("UxCode_Combo_ReselectSolveSaveSuffix");
     }
 
     private void OnPackSelectionChanged(object sender, SelectionChangedEventArgs e) => SyncSelection(PacksList, _visPacks, _selPacks, "pack");
@@ -130,40 +130,40 @@ public sealed partial class ComboWorkbenchPage : Page
     private void OnSolve(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null) { StatusText.Text = "服务未就绪"; return; }
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_Combo_ServiceNotReady"); return; }
         var res = svc.Solve(_selPacks, _selModules, _selAssets);
-        if (!res.Ok) { StatusText.Text = "求解失败：" + Err(res); return; }
+        if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_SolveFailed") + Err(res); return; }
         var r = ComboWorkbenchParser.Solve(res);
         RenderResult(r?.Result);
-        StatusText.Text = "只读试算（未保存）：legal=" + (r?.Legal ?? "") + " · state=" + (r?.State ?? "") +
+        StatusText.Text = UxText.Get("UxCode_Combo_ReadOnlySolvePrefix") + (r?.Legal ?? "") + " · state=" + (r?.State ?? "") +
             " · selection_digest=" + (r?.SelectionDigest ?? "") + " · combo_digest=" + (r?.Result?.ComboDigest ?? "");
     }
 
     private void OnNew(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null) { StatusText.Text = "服务未就绪"; return; }
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_Combo_ServiceNotReady"); return; }
         var name = (NameBox.Text ?? "").Trim();
-        if (name.Length == 0) { StatusText.Text = "新建工作台需要名称（name 只是标签）"; return; }
-        if (ConfirmEditCheck.IsChecked != true) { StatusText.Text = "新建工作台会写盘：请先勾选「我确认写盘」"; return; }
+        if (name.Length == 0) { StatusText.Text = UxText.Get("UxCode_Combo_CreateNameRequired"); return; }
+        if (ConfirmEditCheck.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Combo_CreateConfirmRequired"); return; }
         var res = svc.New(name, _selPacks, _selModules, _selAssets, true);
-        if (!res.Ok) { StatusText.Text = "新建失败：" + Err(res); return; }
+        if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_CreateFailed") + Err(res); return; }
         SetDoc(ComboWorkbenchParser.Show(res));
-        StatusText.Text = "已新建并保存 revision 1：" + _vm.Id + "（state=" + (_vm.Doc?.State ?? "") + "）";
+        StatusText.Text = UxText.Get("UxCode_Combo_CreatedRevisionOne") + _vm.Id + UxText.Get("UxCode_Combo_StateParenPrefix") + (_vm.Doc?.State ?? "") + UxText.Get("UxCode_Combo_CloseParen");
         RefreshList();
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null) { StatusText.Text = "服务未就绪"; return; }
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_Combo_ServiceNotReady"); return; }
         if (_vm.Id.Length == 0) { OnNew(sender, e); return; }
         var rev = _vm.Doc?.Revision ?? 0;
-        if (ConfirmEditCheck.IsChecked != true) { StatusText.Text = "保存新 revision 会写盘：请先勾选「我确认写盘」"; return; }
+        if (ConfirmEditCheck.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Combo_SaveRevisionConfirm"); return; }
         var res = svc.Edit(_vm.Id, rev, (NameBox.Text ?? "").Trim(), _selPacks, _selModules, _selAssets, true);
-        if (!res.Ok) { StatusText.Text = "保存失败（expected_revision=" + rev + "）：" + Err(res); return; }
+        if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_SaveFailedExpectedRevision") + rev + UxText.Get("UxCode_Combo_CloseParenColon") + Err(res); return; }
         SetDoc(ComboWorkbenchParser.Show(res));
-        StatusText.Text = "已保存新 revision：" + _vm.Id + " → r" + (_vm.Doc?.Revision ?? 0) + "（state=" + (_vm.Doc?.State ?? "") + "）";
+        StatusText.Text = UxText.Get("UxCode_Combo_SavedNewRevision") + _vm.Id + " → r" + (_vm.Doc?.Revision ?? 0) + UxText.Get("UxCode_Combo_StateParenPrefix") + (_vm.Doc?.State ?? "") + UxText.Get("UxCode_Combo_CloseParen");
         RefreshList();
     }
 
@@ -174,7 +174,7 @@ public sealed partial class ComboWorkbenchPage : Page
         var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var res = svc.List();
-        if (!res.Ok) { StatusText.Text = "列表失败：" + Err(res); return; }
+        if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_ListFailed") + Err(res); return; }
         var list = ComboWorkbenchParser.WorkbenchList(res);
         _vm.Suppress = true;
         try
@@ -189,7 +189,7 @@ public sealed partial class ComboWorkbenchPage : Page
                         " · legal=" + (w.Legal ? "true" : "false") + " · " + w.SelectionDigest.PadRight(8)[..8]);
                 }
                 if (list.InvalidCount > 0)
-                    StatusText.Text = "坏文件 " + list.InvalidCount + " 个（未静默跳过；见 list --json 的 invalid[]）";
+                    StatusText.Text = UxText.Get("UxCode_Combo_BadFilesPrefix") + list.InvalidCount + UxText.Get("UxCode_Combo_BadFilesSuffix");
             }
         }
         finally { _vm.Suppress = false; }
@@ -203,20 +203,20 @@ public sealed partial class ComboWorkbenchPage : Page
         var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var res = svc.Show(_wbIds[idx]);
-        if (!res.Ok) { StatusText.Text = "重开失败：" + Err(res); return; }
+        if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_ReopenFailed") + Err(res); return; }
         SetDoc(ComboWorkbenchParser.Show(res));
-        StatusText.Text = "已重开 " + _vm.Id + " · r" + (_vm.Doc?.Revision ?? 0) + " · state=" + (_vm.Doc?.State ?? "");
+        StatusText.Text = UxText.Get("UxCode_Combo_ReopenedPrefix") + _vm.Id + " · r" + (_vm.Doc?.Revision ?? 0) + " · state=" + (_vm.Doc?.State ?? "");
     }
 
     private void OnShowRevision(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Id.Length == 0) { StatusText.Text = "先重开一个工作台再查旧 revision"; return; }
-        if (!int.TryParse((RevisionBox.Text ?? "").Trim(), out var rev) || rev < 1) { StatusText.Text = "旧 revision 号需为正整数"; return; }
+        if (svc is null || _vm.Id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Combo_ReopenBeforeOldRevision"); return; }
+        if (!int.TryParse((RevisionBox.Text ?? "").Trim(), out var rev) || rev < 1) { StatusText.Text = UxText.Get("UxCode_Combo_OldRevisionPositive"); return; }
         var res = svc.Show(_vm.Id, rev);
-        if (!res.Ok) { StatusText.Text = "旧 revision 读取失败：" + Err(res); return; }
+        if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_OldRevisionReadFailed") + Err(res); return; }
         SetDoc(ComboWorkbenchParser.Show(res));
-        StatusText.Text = "只读查看旧 revision：" + _vm.Id + "@r" + (_vm.Doc?.Revision ?? 0) + "（当前文件未改动）";
+        StatusText.Text = UxText.Get("UxCode_Combo_ViewingOldRevision") + _vm.Id + "@r" + (_vm.Doc?.Revision ?? 0) + UxText.Get("UxCode_Combo_CurrentFileUnchangedSuffix");
     }
 
     private void SetDoc(ComboWorkbenchDoc? d)
@@ -234,9 +234,9 @@ public sealed partial class ComboWorkbenchPage : Page
             " · combo_digest=" + (d.Result?.ComboDigest ?? "") +
             " · engine_cert=" + (d.Result?.EngineCertificateDigest ?? "");
         var fr = d.Freshness;
-        FreshnessText.Text = fr is null ? "freshness：只读试算（未保存）" :
-            "freshness：fresh=" + fr.Fresh + (fr.FreshIsTrue ? "" : (" · reason=" + fr.Reason +
-            " · 旧 combo_digest=" + fr.StoredComboDigest + " · 当前=" + fr.CurrentComboDigest));
+        FreshnessText.Text = fr is null ? UxText.Get("UxCode_Combo_FreshnessReadOnly") :
+            UxText.Get("UxCode_Combo_FreshnessFreshPrefix") + fr.Fresh + (fr.FreshIsTrue ? "" : (" · reason=" + fr.Reason +
+            UxText.Get("UxCode_Combo_OldComboDigestSuffix") + fr.StoredComboDigest + UxText.Get("UxCode_Combo_CurrentDigestSuffix") + fr.CurrentComboDigest));
         RenderResult(d.Result);
         RenderSide(d);
         ResetCompat();  // 选择/重开变了：旧相容性报告不再对应当前 revision，物化/建单按钮先禁用直到重新生成
@@ -247,25 +247,25 @@ public sealed partial class ComboWorkbenchPage : Page
         if (r is null) return;
         var sb = new StringBuilder();
         var union = r.Union;
-        UnionText.Text = "【并集】模块 " + (union?.ModuleCount ?? 0) + " 个 · 资产 " + (union?.AssetCount ?? 0) +
-            " 个（certificate.modules 去重全集 + 资产来源归属）";
+        UnionText.Text = UxText.Get("UxCode_Combo_UnionPrefix") + (union?.ModuleCount ?? 0) + UxText.Get("UxCode_Combo_CountAssetsMiddle") + (union?.AssetCount ?? 0) +
+            UxText.Get("UxCode_Combo_UnionSuffix");
         UnionList.Items.Clear();
         if (union is not null) foreach (var m in union.Modules) UnionList.Items.Add(m);
         var dd = r.Dedupe;
-        DedupeText.Text = "【去重】raw 模块提及 " + (dd?.RawModuleMentions ?? 0) + " → 唯一 " + (dd?.UniqueModules ?? 0) +
-            "（重复项 " + (dd?.DuplicatesCount?.ToString() ?? "") + "，未知提及 " + (dd?.UnknownModuleMentions ?? 0) + "）· raw 资产 " +
-            (dd?.RawAssets ?? 0) + " → 唯一 " + (dd?.UniqueAssets ?? 0) + "（未解析 " + (dd?.UnresolvedAssetMentions ?? 0) +
-            "）· 借入模块 " + (dd?.BorrowedModules ?? 0);
+        DedupeText.Text = UxText.Get("UxCode_Combo_DedupePrefix") + (dd?.RawModuleMentions ?? 0) + UxText.Get("UxCode_Combo_ArrowUnique") + (dd?.UniqueModules ?? 0) +
+            UxText.Get("UxCode_Combo_DuplicatesPrefix") + (dd?.DuplicatesCount?.ToString() ?? "") + UxText.Get("UxCode_Combo_UnknownMentionsPrefix") + (dd?.UnknownModuleMentions ?? 0) + UxText.Get("UxCode_Combo_CloseParenRawAssets") +
+            (dd?.RawAssets ?? 0) + UxText.Get("UxCode_Combo_ArrowUnique") + (dd?.UniqueAssets ?? 0) + UxText.Get("UxCode_Combo_UnresolvedPrefix") + (dd?.UnresolvedAssetMentions ?? 0) +
+            UxText.Get("UxCode_Combo_CloseParenBorrowedModules") + (dd?.BorrowedModules ?? 0);
         var u = r.Usage;
         var byPackText = u is null ? "" : string.Join(" ", u.ByPack.Select(kv => kv.Key + "=" + kv.Value));
         var byLayerText = u is null ? "" : string.Join(" ", u.ByLayer.Select(kv => kv.Key + "=" + kv.Value));
-        UsageText.Text = "【用量】模块 " + (u?.Modules ?? 0) + " · 资产 " + (u?.Assets ?? 0) + " · by_origin " +
-            (u?.ByOrigin ?? "") + " · 借入 " + (u?.Borrowed ?? "") + " · references " + (u?.References ?? 0) +
-            "\n  by_pack：" + byPackText + "\n  by_layer：" + byLayerText;
+        UsageText.Text = UxText.Get("UxCode_Combo_UsagePrefix") + (u?.Modules ?? 0) + UxText.Get("UxCode_Combo_SepAssets") + (u?.Assets ?? 0) + " · by_origin " +
+            (u?.ByOrigin ?? "") + UxText.Get("UxCode_Combo_UsageBorrowed") + (u?.Borrowed ?? "") + " · references " + (u?.References ?? 0) +
+            UxText.Get("UxCode_Combo_ByPackPrefix") + byPackText + UxText.Get("UxCode_Combo_ByLayerPrefix") + byLayerText;
         foreach (var kv in u?.ModulesBorrowed ?? Array.Empty<ComboBorrowedModule>())
             sb.AppendLine(kv.Module + " ← " + kv.From + " · " + kv.Mode + " · why: " + kv.Why);
-        if (sb.Length > 0) UsageText.Text += "\n  借入 why：\n" + sb.ToString();
-        GapsSummaryText.Text = "【缺口】" + r.GapCount + " 条" + (r.GapCount == 0 ? "（无，合法；可物化/建单）" : "（非法：不能物化/建单）");
+        if (sb.Length > 0) UsageText.Text += UxText.Get("UxCode_Combo_BorrowedWhyHeading") + sb.ToString();
+        GapsSummaryText.Text = UxText.Get("UxCode_Combo_GapsPrefix") + r.GapCount + UxText.Get("UxCode_Combo_GapCountSuffix") + (r.GapCount == 0 ? UxText.Get("UxCode_Combo_GapsNoneSuffix") : UxText.Get("UxCode_Combo_GapsIllegalSuffix"));
         GapsList.Items.Clear();
         foreach (var g in r.Gaps)
             GapsList.Items.Add(g.Kind + " · " + g.Target + " · " + g.Detail + " · fix: " + g.Fix);
@@ -274,35 +274,35 @@ public sealed partial class ComboWorkbenchPage : Page
     private void RenderSide(ComboWorkbenchDoc d)
     {
         var m = d.Materialized;
-        MaterializeStatusText.Text = m is null ? "尚未物化" :
-            "已物化：" + m.Package + " · " + m.Path + " · pipeline " + m.Pipeline +
+        MaterializeStatusText.Text = m is null ? UxText.Get("UxCode_Combo_NotMaterialized") :
+            UxText.Get("UxCode_Combo_MaterializedPrefix") + m.Package + " · " + m.Path + " · pipeline " + m.Pipeline +
             " · package_digest=" + m.Digest + " · combo_digest=" + m.ComboDigest;
         var o = d.OrderRef;
         if (o is not null)
         {
             _vm.LastOrderId = o.OrderId;
-            OrderStatusText.Text = "已建生产单 draft：" + _vm.LastOrderId + "@r" + o.Revision + "（未 release / 未 run）";
-            OrderLinkText.Text = "V6-07 对象地址：" + o.Address + " · selection_digest=" + o.SelectionDigest +
+            OrderStatusText.Text = UxText.Get("UxCode_Combo_CreatedOrderDraft") + _vm.LastOrderId + "@r" + o.Revision + UxText.Get("UxCode_Combo_NotReleasedNotRunSuffix");
+            OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressPrefix") + o.Address + " · selection_digest=" + o.SelectionDigest +
                 " · combo_digest=" + o.ComboDigest;
-            RecipeLinkText.Text = "V6-08 做法卡：若该单带 recipe，可用 nf-app recipe card <recipe_id> --root <数据根> --json 看 nf-recipe-card/1；ComboWorkbenchPage 与订单详情互链。";
+            RecipeLinkText.Text = UxText.Get("UxCode_Combo_RecipeCardLinkedHint");
         }
         else
         {
-            OrderLinkText.Text = "V6-07 地址：尚未建单（建单后给出 nf://order/<id>@<rev>）";
-            RecipeLinkText.Text = "V6-08 做法卡：建单 patch 带 recipe 后可看做法卡（recipe card）。";
+            OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressMissing");
+            RecipeLinkText.Text = UxText.Get("UxCode_Combo_RecipeCardHint");
         }
     }
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Id.Length == 0) { MaterializeStatusText.Text = "先保存/重开一个工作台"; return; }
+        if (svc is null || _vm.Id.Length == 0) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_SaveReopenFirst"); return; }
         var res = svc.PreviewMaterialize(_vm.Id, PackageNameBox.Text ?? "");
-        if (!res.Ok) { MaterializeStatusText.Text = "物化预览被拒：" + Err(res); FilesList.Items.Clear(); return; }
+        if (!res.Ok) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_PreviewRejected") + Err(res); FilesList.Items.Clear(); return; }
         var p = ComboWorkbenchParser.PreviewMaterialize(res);
-        MaterializeStatusText.Text = "dry-run 预览（不写盘）：package=" + (p?.Package ?? "") + " · pipeline=" + (p?.Pipeline ?? "") +
-            " · 文件 " + (p?.Files ?? 0) + " 件 · 待写 " + (p?.WillWrite ?? 0) + " · references " + (p?.References ?? 0) +
-            " · 合法且当前（digest=" + (p?.ComboDigest ?? "") + "）";
+        MaterializeStatusText.Text = UxText.Get("UxCode_Combo_DryRunPreviewPrefix") + (p?.Package ?? "") + " · pipeline=" + (p?.Pipeline ?? "") +
+            UxText.Get("UxCode_Combo_DryRunFilesPrefix") + (p?.Files ?? 0) + UxText.Get("UxCode_Combo_FilesToWrite") + (p?.WillWrite ?? 0) + " · references " + (p?.References ?? 0) +
+            UxText.Get("UxCode_Combo_DryRunLegalDigestPrefix") + (p?.ComboDigest ?? "") + UxText.Get("UxCode_Combo_CloseParen");
         FilesList.Items.Clear();
         if (p is not null) foreach (var x in p.Paths) FilesList.Items.Add(x);
     }
@@ -310,13 +310,13 @@ public sealed partial class ComboWorkbenchPage : Page
     private void OnMaterialize(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Id.Length == 0) { MaterializeStatusText.Text = "先保存/重开一个工作台"; return; }
-        if (ConfirmWriteCheck.IsChecked != true) { MaterializeStatusText.Text = "物化写盘前请先勾选确认（不勾选只做 dry-run 预览）"; return; }
+        if (svc is null || _vm.Id.Length == 0) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_SaveReopenFirst"); return; }
+        if (ConfirmWriteCheck.IsChecked != true) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializeConfirmRequired"); return; }
         var res = svc.Materialize(_vm.Id, _vm.Doc?.Revision ?? 0, PackageNameBox.Text ?? "", _vm.Compat?.Id ?? "", true);
-        if (!res.Ok) { MaterializeStatusText.Text = "物化失败（已回滚，无半成品）：" + Err(res); return; }
+        if (!res.Ok) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializeFailed") + Err(res); return; }
         var p = ComboWorkbenchParser.Materialize(res);
-        MaterializeStatusText.Text = "已物化：" + (p?.Package ?? "") + " · " + (p?.Path ?? "") + " · pipeline " + (p?.Pipeline ?? "") +
-            " · 已写 " + (p?.Written ?? 0) + " 件 · package_digest=" + (p?.PackageDigest ?? "") + " · registered=" + (p?.Registered ?? "");
+        MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializedPrefix") + (p?.Package ?? "") + " · " + (p?.Path ?? "") + " · pipeline " + (p?.Pipeline ?? "") +
+            UxText.Get("UxCode_Combo_MaterializedWrittenPrefix") + (p?.Written ?? 0) + UxText.Get("UxCode_Combo_WrittenPackageDigest") + (p?.PackageDigest ?? "") + " · registered=" + (p?.Registered ?? "");
         FilesList.Items.Clear();
         if (p is not null)
         {
@@ -329,20 +329,20 @@ public sealed partial class ComboWorkbenchPage : Page
     private void OnCreateOrder(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Id.Length == 0) { OrderStatusText.Text = "先保存/重开一个合法且当前的工作台"; return; }
-        if (ConfirmOrderCheck.IsChecked != true) { OrderStatusText.Text = "建单前请先勾选确认（只建 draft，不 release / 不 run）"; return; }
+        if (svc is null || _vm.Id.Length == 0) { OrderStatusText.Text = UxText.Get("UxCode_Combo_SaveReopenValidFirst"); return; }
+        if (ConfirmOrderCheck.IsChecked != true) { OrderStatusText.Text = UxText.Get("UxCode_Combo_OrderConfirmRequired"); return; }
         var res = svc.CreateOrder(_vm.Id, _vm.Doc?.Revision ?? 0, OrderIdBox.Text ?? "", TitleBox.Text ?? "", PatchPathBox.Text ?? "", _vm.Compat?.Id ?? "", true);
-        if (!res.Ok) { OrderStatusText.Text = "建单失败（已回滚）：" + Err(res); return; }
+        if (!res.Ok) { OrderStatusText.Text = UxText.Get("UxCode_Combo_CreateOrderFailed") + Err(res); return; }
         var o = ComboWorkbenchParser.CreateOrder(res);
         _vm.LastOrderId = o?.OrderId ?? "";
-        OrderStatusText.Text = "已建生产单 draft：po id=" + _vm.LastOrderId + " · state=" + (o?.OrderState ?? "") +
-            " · 未 release / 未 run · combo_digest=" + (o?.ComboDigest ?? "");
-        OrderLinkText.Text = "V6-07 对象地址：" + (o?.OrderLink ?? "") +
+        OrderStatusText.Text = UxText.Get("UxCode_Combo_CreatedOrderDraftPoId") + _vm.LastOrderId + " · state=" + (o?.OrderState ?? "") +
+            UxText.Get("UxCode_Combo_DraftNotReleasedDigest") + (o?.ComboDigest ?? "");
+        OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressPrefix") + (o?.OrderLink ?? "") +
             " · selection_digest=" + (o?.SelectionDigest ?? "");
         var recipeId = o?.RecipeId ?? "";
         RecipeLinkText.Text = recipeId.Length > 0
-            ? "V6-08 做法卡入口：nf-app recipe card " + recipeId + " --root <数据根> --json（nf-recipe-card/1）"
-            : "V6-08 做法卡：本单未带 recipe（可在 patch 里给 recipe.id/version/digest 后再建单）";
+            ? UxText.Get("UxCode_Combo_RecipeCardEntryPrefix") + recipeId + UxText.Get("UxCode_Combo_RecipeRootSuffix")
+            : UxText.Get("UxCode_Combo_RecipeCardAbsent");
         if (o?.Workbench is not null) SetDoc(o.Workbench);
         RefreshList();
     }
@@ -350,7 +350,7 @@ public sealed partial class ComboWorkbenchPage : Page
     private void OnOpenOrder(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.LastOrderId.Length == 0) { OrderStatusText.Text = "还没有从本页建出的生产单可打开"; return; }
+        if (svc is null || _vm.LastOrderId.Length == 0) { OrderStatusText.Text = UxText.Get("UxCode_Combo_NoOrderToOpen"); return; }
         var path = System.IO.Path.Combine(svc.Root, "orders", _vm.LastOrderId + ".json");
         Frame.Navigate(typeof(OrderDetailPage), path);
     }
@@ -368,7 +368,7 @@ public sealed partial class ComboWorkbenchPage : Page
     {
         _vm.ResetCompat();
         CompatFindingsList.Items.Clear();
-        CompatSummaryText.Text = "尚无相容性报告：物化/建单前先「重新生成报告」→ soft 需勾选确认并「保存报告/记录 ack」；hard 必须按 fix 改选择后重算。";
+        CompatSummaryText.Text = UxText.Get("UxCode_Combo_NoCompatReportHint");
         CompatIdText.Text = ""; CompatFindingDetailText.Text = ""; CompatCoverageText.Text = ""; CompatCoverageList.Items.Clear();
         CompatStatusText.Text = ""; SetGateButtons(false, false);
     }
@@ -380,27 +380,27 @@ public sealed partial class ComboWorkbenchPage : Page
         if (rep is null) { ResetCompat(); return; }
         var s = rep.Summary;
         var state = rep.State; var fresh = rep.Fresh;
-        CompatSummaryText.Text = "【相容性报告】" + rep.Id + " · state=" + state + " · fresh=" + fresh +
+        CompatSummaryText.Text = UxText.Get("UxCode_Combo_CompatReportTitle") + rep.Id + " · state=" + state + " · fresh=" + fresh +
             " · hard=" + (s?.Hard ?? 0) + " · soft=" + (s?.Soft ?? 0) + " · info=" + (s?.Info ?? 0) +
             " · acked=" + (s?.Acked ?? 0) + " · soft_unacked=" + (s?.SoftUnacked ?? 0) +
             " · can_materialize=" + (s?.CanMaterialize ?? "") + " · can_create_order=" + (s?.CanCreateOrder ?? "") +
-            (state == "blocked" ? " · 硬冲突：物化/建单已禁用（改选择后重算）" :
-             state == "warn" ? " · 软告警未 ack：物化/建单已禁用" :
-             state == "stale" ? " · stale：旧报告不可作通过凭据，需重新生成" : " · 可通过门");
-        CompatIdText.Text = "report_digest=" + rep.ReportDigest + " · 绑定 workbench " + (rep.WorkbenchRef?.WorkbenchId ?? "") +
+            (state == "blocked" ? UxText.Get("UxCode_Combo_CompatBlockedSuffix") :
+             state == "warn" ? UxText.Get("UxCode_Combo_CompatWarnSuffix") :
+             state == "stale" ? UxText.Get("UxCode_Combo_CompatStaleSuffix") : UxText.Get("UxCode_Combo_CompatPassedSuffix"));
+        CompatIdText.Text = "report_digest=" + rep.ReportDigest + UxText.Get("UxCode_Combo_BoundWorkbench") + (rep.WorkbenchRef?.WorkbenchId ?? "") +
             "@r" + (rep.WorkbenchRef?.WorkbenchRevision ?? 0) + " · combo_digest=" + (rep.WorkbenchRef?.ComboDigest ?? "") +
             (rep.StaleReason.Length > 0 ? " · stale_reason=" + rep.StaleReason : "");
         bool can = fresh == "true" && state == "ok" && (s?.CanMaterializeIsTrue ?? false);
         SetGateButtons(can, can && (s?.CanCreateOrderIsTrue ?? false));
         RenderCompatFindings();
         CompatCoverageList.Items.Clear();
-        if (rep.DeliveryCoverage.Count == 0) { CompatCoverageText.Text = "【交付形态覆盖】无声明/无证据（不写 covered）"; }
+        if (rep.DeliveryCoverage.Count == 0) { CompatCoverageText.Text = UxText.Get("UxCode_Combo_CoverageNone"); }
         else
         {
-            CompatCoverageText.Text = "【交付形态覆盖】" + string.Join(" · ", rep.DeliveryCoverage.Select(x => x.Form + "=" + x.Status));
+            CompatCoverageText.Text = UxText.Get("UxCode_Combo_CoverageTitle") + string.Join(" · ", rep.DeliveryCoverage.Select(x => x.Form + "=" + x.Status));
             foreach (var c in rep.DeliveryCoverage)
-                CompatCoverageList.Items.Add(c.Form + " · " + c.Status + " · 来源 " + c.SourcesJson +
-                    " · 缺口 " + c.GapsJson);
+                CompatCoverageList.Items.Add(c.Form + " · " + c.Status + UxText.Get("UxCode_Combo_CoverageSource") + c.SourcesJson +
+                    UxText.Get("UxCode_Combo_CoverageGaps") + c.GapsJson);
         }
     }
 
@@ -414,8 +414,8 @@ public sealed partial class ComboWorkbenchPage : Page
             CompatFindingsList.Items.Add("[" + severity + "] " + f.Id + " · " + f.Code + " · " + f.Category +
                 " · " + f.Target + " · " + f.Message);
         }
-        CompatStatusText.Text = "findings 显示 " + _vm.CompatFindings.Count + " / " + _vm.Compat.FindingsCount +
-            " 条（筛选=" + (_vm.CompatFilter.Length == 0 ? "全部" : _vm.CompatFilter) + "）；选中一条可看位置/证据/修法并定位或 ack。";
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_FindingsShowing") + _vm.CompatFindings.Count + " / " + _vm.Compat.FindingsCount +
+            UxText.Get("UxCode_Combo_FindingsCountFilter") + (_vm.CompatFilter.Length == 0 ? UxText.Get("UxCode_Combo_All") : _vm.CompatFilter) + UxText.Get("UxCode_Combo_FindingsFilterSuffix");
     }
 
     private ComboCompatFinding? SelectedCompatFinding() => _vm.SelectedCompatFinding(CompatFindingsList.SelectedIndex);
@@ -431,33 +431,33 @@ public sealed partial class ComboWorkbenchPage : Page
         var f = SelectedCompatFinding();
         if (f is null) { CompatFindingDetailText.Text = ""; return; }
         var severity = f.Severity;
-        CompatFindingDetailText.Text = "【" + severity + "】" + f.Id + " · " + f.Code + " · " + f.Category +
-            "\n位置 path=" + f.Path + " · target=" + f.Target +
-            "\n原因：" + f.Message +
-            "\n修法 fix：" + f.Fix +
-            "\n证据 evidence：" + EvSummary(f) +
-            "\nV6-14 gaps：" + f.GapsJson;
+        CompatFindingDetailText.Text = UxText.Get("UxCode_Combo_BracketOpen") + severity + UxText.Get("UxCode_Combo_BracketClose") + f.Id + " · " + f.Code + " · " + f.Category +
+            UxText.Get("UxCode_Combo_FindingPathPrefix") + f.Path + " · target=" + f.Target +
+            UxText.Get("UxCode_Combo_FindingReasonPrefix") + f.Message +
+            UxText.Get("UxCode_Combo_FindingFixPrefix") + f.Fix +
+            UxText.Get("UxCode_Combo_FindingEvidencePrefix") + EvSummary(f) +
+            UxText.Get("UxCode_Combo_GapsV614Prefix") + f.GapsJson;
     }
 
     private void OnCompatRegen(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Id.Length == 0) { CompatStatusText.Text = "先保存/重开一个工作台再生成相容性报告"; return; }
+        if (svc is null || _vm.Id.Length == 0) { CompatStatusText.Text = UxText.Get("UxCode_Combo_SaveReopenBeforeCompat"); return; }
         var res = svc.Compat(_vm.Id);
-        if (!res.Ok) { CompatStatusText.Text = "生成失败：" + Err(res); ResetCompat(); return; }
+        if (!res.Ok) { CompatStatusText.Text = UxText.Get("UxCode_Combo_GenerateFailed") + Err(res); ResetCompat(); return; }
         RenderCompat(ComboWorkbenchParser.Compat(res));
-        CompatStatusText.Text = "已生成（未保存）：soft 需勾选确认后保存并 ack；hard 不可 ack，按 fix 改选择后重新保存/生成。";
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_CompatGeneratedUnsaved");
     }
 
     private void OnCompatSave(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Id.Length == 0) { CompatStatusText.Text = "先保存/重开一个工作台再保存报告"; return; }
-        if (ConfirmEditCheck.IsChecked != true) { CompatStatusText.Text = "保存相容性报告会写盘：请先勾选「我确认写盘」"; return; }
+        if (svc is null || _vm.Id.Length == 0) { CompatStatusText.Text = UxText.Get("UxCode_Combo_SaveReopenBeforeSaveReport"); return; }
+        if (ConfirmEditCheck.IsChecked != true) { CompatStatusText.Text = UxText.Get("UxCode_Combo_SaveCompatConfirm"); return; }
         var res = svc.CompatSave(_vm.Id, true);
-        if (!res.Ok) { CompatStatusText.Text = "保存报告失败：" + Err(res); return; }
+        if (!res.Ok) { CompatStatusText.Text = UxText.Get("UxCode_Combo_SaveReportFailed") + Err(res); return; }
         RenderCompat(ComboWorkbenchParser.Compat(res));
-        CompatStatusText.Text = "报告已保存：" + (_vm.Compat?.Id ?? "") + "（combos/compat_reports/）；未 ack soft 仍会拦物化/建单。";
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_ReportSaved") + (_vm.Compat?.Id ?? "") + UxText.Get("UxCode_Combo_ReportSavedSuffix");
     }
 
     private void OnCompatList(object sender, RoutedEventArgs e)
@@ -465,7 +465,7 @@ public sealed partial class ComboWorkbenchPage : Page
         var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var res = svc.CompatList();
-        if (!res.Ok) { CompatStatusText.Text = "列出旧报告失败：" + Err(res); return; }
+        if (!res.Ok) { CompatStatusText.Text = UxText.Get("UxCode_Combo_ListOldReportsFailed") + Err(res); return; }
         CompatReportList.Items.Clear(); _compatIds.Clear();
         var list = ComboWorkbenchParser.CompatList(res);
         if (list is not null)
@@ -474,7 +474,7 @@ public sealed partial class ComboWorkbenchPage : Page
                 _compatIds.Add(r.Id);
                 CompatReportList.Items.Add(r.Id + " · r" + r.WorkbenchRevision + " · state=" + r.State + " · fresh=" + r.Fresh);
             }
-        CompatStatusText.Text = "已保存旧报告 " + _compatIds.Count + " 个（坏文件见 compat-list JSON 的 invalid）。";
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_SavedOldReportsPrefix") + _compatIds.Count + UxText.Get("UxCode_Combo_OldReportsCountSuffix");
     }
 
     private void OnCompatReportSelected(object sender, SelectionChangedEventArgs e)
@@ -488,37 +488,37 @@ public sealed partial class ComboWorkbenchPage : Page
         var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var rid = (CompatReportIdBox.Text ?? "").Trim();
-        if (rid.Length == 0) { CompatStatusText.Text = "给一个旧报告 id（ccp_...）或从旧报告列表选"; return; }
+        if (rid.Length == 0) { CompatStatusText.Text = UxText.Get("UxCode_Combo_OldReportIdRequired"); return; }
         var res = svc.CompatShow(rid);
-        if (!res.Ok) { CompatStatusText.Text = "重开报告失败：" + Err(res); return; }
+        if (!res.Ok) { CompatStatusText.Text = UxText.Get("UxCode_Combo_ReopenReportFailed") + Err(res); return; }
         RenderCompat(ComboWorkbenchParser.Compat(res));
-        CompatStatusText.Text = "已重开旧报告 " + rid + " · fresh=" + (_vm.Compat?.Fresh ?? "") + " · state=" + (_vm.Compat?.State ?? "") +
-            "（stale 旧报告只读保留，不可作通过凭据）";
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_ReopenedOldReport") + rid + " · fresh=" + (_vm.Compat?.Fresh ?? "") + " · state=" + (_vm.Compat?.State ?? "") +
+            UxText.Get("UxCode_Combo_StaleOldReportSuffix");
     }
 
     private void OnCompatAck(object sender, RoutedEventArgs e)
     {
         var svc = _svc.ComboWorkbenches;
-        if (svc is null || _vm.Compat is null) { CompatStatusText.Text = "先重新生成/打开相容性报告"; return; }
+        if (svc is null || _vm.Compat is null) { CompatStatusText.Text = UxText.Get("UxCode_Combo_RegenOrOpenCompat"); return; }
         var f = SelectedCompatFinding();
-        if (f is null) { CompatStatusText.Text = "先在 findings 列表选中一条 soft finding"; return; }
+        if (f is null) { CompatStatusText.Text = UxText.Get("UxCode_Combo_SelectSoftFindingInList"); return; }
         var severity = f.Severity;
-        if (severity != "soft") { CompatStatusText.Text = "只有 soft finding 可 ack；hard/info 不可 ack（hard 请按 fix 改选择后重算）"; return; }
-        if (CompatAckCheck.IsChecked != true) { CompatStatusText.Text = "ack 前请先勾选「我已知悉该提示的风险并显式确认」"; return; }
+        if (severity != "soft") { CompatStatusText.Text = UxText.Get("UxCode_Combo_OnlySoftAck"); return; }
+        if (CompatAckCheck.IsChecked != true) { CompatStatusText.Text = UxText.Get("UxCode_Combo_AckConfirmRequired"); return; }
         var res = svc.CompatAck(_vm.Compat.Id, f.Id, "local-user", true);
-        if (!res.Ok) { CompatStatusText.Text = "ack 失败：" + Err(res); return; }
+        if (!res.Ok) { CompatStatusText.Text = UxText.Get("UxCode_Combo_AckFailed") + Err(res); return; }
         var keep = CompatFindingsList.SelectedIndex;
         RenderCompat(ComboWorkbenchParser.Compat(res));
         if (keep >= 0 && keep < _vm.CompatFindings.Count) CompatFindingsList.SelectedIndex = keep;
-        CompatStatusText.Text = "已记录显式 ack：" + f.Id + "（acks 带 finding_id/report_digest/by/at）；全部 soft ack 后放行。";
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_AckRecorded") + f.Id + UxText.Get("UxCode_Combo_AckRecordedSuffix");
     }
 
     private void OnCompatLocate(object sender, RoutedEventArgs e)
     {
         var f = SelectedCompatFinding();
-        if (f is null) { CompatStatusText.Text = "先选中一条 finding"; return; }
+        if (f is null) { CompatStatusText.Text = UxText.Get("UxCode_Combo_SelectFindingFirst"); return; }
         var path = f.Path;
-        CompatStatusText.Text = "定位：" + path + " · target=" + f.Target + " · 修法：" + f.Fix;
+        CompatStatusText.Text = UxText.Get("UxCode_Combo_LocatePrefix") + path + " · target=" + f.Target + UxText.Get("UxCode_Combo_CompatFixSuffix") + f.Fix;
         if (path.StartsWith("selection.packs[", StringComparison.Ordinal)) PacksList.Focus(FocusState.Programmatic);
         else if (path.StartsWith("selection.modules[", StringComparison.Ordinal)) ModulesList.Focus(FocusState.Programmatic);
         else if (path.StartsWith("selection.assets[", StringComparison.Ordinal)) AssetsList.Focus(FocusState.Programmatic);

@@ -1990,4 +1990,291 @@
   <data name="WorkspaceBundlePage_TextBlock_02.Text" xml:space="preserve"><value>1) Export a single-project bundle (write: workspace-bundle-export; requires confirm+reason; only includes this project's production order/practice/input/run/lock/history summary, excluding unrelated projects)</value></data>
   <data name="WorkspaceBundlePage_BackButton.Content" xml:space="preserve"><value>← Back</value></data>
   <data name="WorkspaceBundlePage_TextBlock_01.Text" xml:space="preserve"><value>Workspace Bundle: continue on another machine</value></data>
+  <data name="UxCode_Workbench_RollbackRestored" xml:space="preserve"><value>Restored rollback stack: {0} levels (cross-process)</value></data>
+  <data name="UxCode_Workbench_LayoutPresetSaved" xml:space="preserve"><value>Layout: {0} (saved)</value></data>
+  <data name="UxCode_Workbench_ImportFolderSummary" xml:space="preserve"><value>Import folder: added {0}, skipped {1}, failed {2}</value></data>
+  <data name="UxCode_Workbench_RepairSummary" xml:space="preserve"><value>Repair: rebuilt {0} block caches, missing objects {1}, orphan annotations {2}</value></data>
+  <data name="UxCode_Workbench_HitsRangeMore" xml:space="preserve"><value>Showing {0}-{1}/{2} hits (more pages available)</value></data>
+  <data name="UxCode_Workbench_HitsRangeLast" xml:space="preserve"><value>Showing {0}-{1}/{2} hits (last page)</value></data>
+  <data name="UxCode_Workbench_HitPosition" xml:space="preserve"><value>Hit {0}/{1} · {2} @ {3}</value></data>
+  <data name="UxCode_Workbench_PagingSampleBody" xml:space="preserve"><value>NEEDLE paragraph {0}: paragraph {0} of the text used to verify search pagination.</value></data>
+  <data name="UxCode_Workbench_ThreeSourceSummary" xml:space="preserve"><value>Three-source demo: imported {0} documents, 1 annotation/claim each; PDF+MD+HTML</value></data>
+  <data name="UxCode_Workbench_Status_DocumentStats" xml:space="preserve"><value>Documents {0} · blocks {1} · annotations {2}</value></data>
+  <data name="UxCode_Workbench_Status_DocumentCount" xml:space="preserve"><value>Documents: {0}</value></data>
+  <data name="UxCode_Workbench_ModuleMeta" xml:space="preserve"><value>document · {0} blocks · {1} annotations</value></data>
+  <data name="UxCode_Workbench_DocumentOpened" xml:space="preserve"><value>Opened: {0} blocks / {1} annotations</value></data>
+  <data name="UxCode_Workbench_FormalMeta" xml:space="preserve"><value>formal · {0} · {1} nodes · {2} annotations · {3} claims</value></data>
+  <data name="UxCode_Workbench_ClaimCreatedSelected" xml:space="preserve"><value>Claim created ({0} characters selected)</value></data>
+  <data name="UxCode_Workbench_ClaimTextSelected" xml:space="preserve"><value>Selected {0} characters of claim text; you can continue creating child claims</value></data>
+  <data name="UxCode_Workbench_AdeEntered" xml:space="preserve"><value>Entered {0} · {1} ({2} descendant nodes)</value></data>
+  <data name="UxCode_Workbench_CoreNotLoaded" xml:space="preserve"><value>Core not loaded</value></data>
+  <data name="UxCode_Workbench_ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="UxCode_Workbench_ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="UxCode_Workbench_LayoutScopePrefix" xml:space="preserve"><value>Layout scope: </value></data>
+  <data name="UxCode_Workbench_Global" xml:space="preserve"><value>Global</value></data>
+  <data name="UxCode_Workbench_LayoutSaved" xml:space="preserve"><value>Layout saved.</value></data>
+  <data name="UxCode_Workbench_StudioLayoutRestored" xml:space="preserve"><value>Studio default layout restored.</value></data>
+  <data name="UxCode_Workbench_ModuleFormPrefix" xml:space="preserve"><value>Module form: </value></data>
+  <data name="UxCode_Workbench_CardDensityPrefix" xml:space="preserve"><value>Card density: </value></data>
+  <data name="UxCode_Workbench_DensityComfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="UxCode_Workbench_SyncBackToEditor" xml:space="preserve"><value>Sync back to main editor</value></data>
+  <data name="UxCode_Workbench_FloatEditorSynced" xml:space="preserve"><value>Detached editor synced back to the main editor area; saving still needs Save block/apply in the main window.</value></data>
+  <data name="UxCode_Workbench_FloatCanvasTitle" xml:space="preserve"><value>IADE · Canvas / document (detachable editing)</value></data>
+  <data name="UxCode_Workbench_FloatCanvasWindowTitle" xml:space="preserve"><value>IADE · Canvas / document</value></data>
+  <data name="UxCode_Workbench_CanvasCurrentBlock" xml:space="preserve"><value> · Current block: </value></data>
+  <data name="UxCode_Workbench_NotSelected" xml:space="preserve"><value>Not selected</value></data>
+  <data name="UxCode_Workbench_NoAssemblyResult" xml:space="preserve"><value>No assembly result yet</value></data>
+  <data name="UxCode_Workbench_HasAssemblyResult" xml:space="preserve"><value>Assembly result available</value></data>
+  <data name="UxCode_Workbench_FloatCanvasStatus" xml:space="preserve"><value>Detached the editable canvas/document; Sync writes back to the main editor area and closing docks it back.</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceSwitched" xml:space="preserve"><value>Detached workspace switched to document: </value></data>
+  <data name="UxCode_Workbench_RefreshList" xml:space="preserve"><value>Refresh list</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceTitle" xml:space="preserve"><value>IADE · Workspace (switch documents)</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceWindowTitle" xml:space="preserve"><value>IADE · Workspace</value></data>
+  <data name="UxCode_Workbench_FloatWorkspaceStatus" xml:space="preserve"><value>Detached the workspace; switch documents in the floating window and closing docks it back.</value></data>
+  <data name="UxCode_Workbench_AgentGoalPlaceholder" xml:space="preserve"><value>Goal for the agent</value></data>
+  <data name="UxCode_Workbench_GeneratePlan" xml:space="preserve"><value>Generate plan</value></data>
+  <data name="UxCode_Workbench_AgentGenerateReport" xml:space="preserve"><value>Agent: generate report</value></data>
+  <data name="UxCode_Workbench_FloatAgentTitle" xml:space="preserve"><value>IADE · Agent / inspector (detachable, interactive)</value></data>
+  <data name="UxCode_Workbench_FloatPanelWindowTitle" xml:space="preserve"><value>IADE · Floating panel</value></data>
+  <data name="UxCode_Workbench_ResultPreview" xml:space="preserve"><value>Result preview: </value></data>
+  <data name="UxCode_Workbench_FloatAgentStatus" xml:space="preserve"><value>Detached the live Agent/inspector panel; closing the floating window docks it back to the right lane.</value></data>
+  <data name="UxCode_Workbench_BriefTitle" xml:space="preserve"><value>Brief</value></data>
+  <data name="UxCode_Workbench_HandleModulePrefix" xml:space="preserve"><value>Handle module </value></data>
+  <data name="UxCode_Workbench_AgentGoalSuffix" xml:space="preserve"><value>: generate/review the corresponding report content</value></data>
+  <data name="UxCode_Workbench_HandModuleToAgent" xml:space="preserve"><value>Hand module to Agent?</value></data>
+  <data name="UxCode_Workbench_AgentDialogBody" xml:space="preserve"><value>A report will be generated from the current module; whether to write to disk is decided by the current permission policy.</value></data>
+  <data name="UxCode_Workbench_GenerateReport" xml:space="preserve"><value>Generate report</value></data>
+  <data name="UxCode_Workbench_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="UxCode_Workbench_ModulePrefix" xml:space="preserve"><value>Module </value></data>
+  <data name="UxCode_Workbench_PlanNotGeneratedSuffix" xml:space="preserve"><value>: the plan was not generated</value></data>
+  <data name="UxCode_Workbench_PlacedPrefix" xml:space="preserve"><value>Placed </value></data>
+  <data name="UxCode_Workbench_AgentLaneSuffix" xml:space="preserve"><value> in the Agent lane: the plan is generated and executed under the current policy; the module run can be rolled back.</value></data>
+  <data name="UxCode_Workbench_SelectDocFirst" xml:space="preserve"><value>Select a document first</value></data>
+  <data name="UxCode_Workbench_DocumentNamePlaceholder" xml:space="preserve"><value>Document name</value></data>
+  <data name="UxCode_Workbench_RenameDocument" xml:space="preserve"><value>Rename document</value></data>
+  <data name="UxCode_Workbench_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="UxCode_Workbench_DocumentNameRequired" xml:space="preserve"><value>Document name cannot be empty</value></data>
+  <data name="UxCode_Workbench_DocumentRenamed" xml:space="preserve"><value>Document renamed: </value></data>
+  <data name="UxCode_Workbench_RenameFailed" xml:space="preserve"><value>Rename failed: </value></data>
+  <data name="UxCode_Workbench_SelectAdeNodeFirst" xml:space="preserve"><value>Select an ADE node first</value></data>
+  <data name="UxCode_Workbench_NodeNoChildren" xml:space="preserve"><value> node has no child levels</value></data>
+  <data name="UxCode_Workbench_NoModuleRun" xml:space="preserve"><value>No module run record</value></data>
+  <data name="UxCode_Workbench_RunRecordNoSnapshot" xml:space="preserve"><value>Run record is missing its snapshot</value></data>
+  <data name="UxCode_Workbench_ModuleRunRolledBack" xml:space="preserve"><value>Module run snapshot rolled back: </value></data>
+  <data name="UxCode_Workbench_BlocksSuffix" xml:space="preserve"><value> blocks</value></data>
+  <data name="UxCode_Workbench_RollbackFailed" xml:space="preserve"><value>Rollback failed: </value></data>
+  <data name="UxCode_Workbench_Imported" xml:space="preserve"><value>Imported: </value></data>
+  <data name="UxCode_Workbench_SampleDocument" xml:space="preserve"><value># IADE unified workbench sample
+
+Q3 revenue was 100, growth 10%.
+
+Q1 and Q2 are out of scope.</value></data>
+  <data name="UxCode_Workbench_SampleImported" xml:space="preserve"><value>Sample imported; this is a local demo, not real research.</value></data>
+  <data name="UxCode_Workbench_RepairFailed" xml:space="preserve"><value>Repair failed: </value></data>
+  <data name="UxCode_Workbench_SearchCleared" xml:space="preserve"><value>Search cleared</value></data>
+  <data name="UxCode_Workbench_SelectSearchHistory" xml:space="preserve"><value>Select a search history entry first</value></data>
+  <data name="UxCode_Workbench_HistoryDeleted" xml:space="preserve"><value>History deleted: </value></data>
+  <data name="UxCode_Workbench_SearchHistoryCleared" xml:space="preserve"><value>Search history cleared</value></data>
+  <data name="UxCode_Workbench_NoHits" xml:space="preserve"><value>0 blocks matched</value></data>
+  <data name="UxCode_Workbench_PagingSampleHeading" xml:space="preserve"><value># Paging sample</value></data>
+  <data name="UxCode_Workbench_PagingSampleImported" xml:space="preserve"><value>Paging sample imported: 60 NEEDLE paragraphs; searchable and pageable.</value></data>
+  <data name="UxCode_Workbench_SelectDocumentFirst" xml:space="preserve"><value>Select a document first</value></data>
+  <data name="UxCode_Workbench_AssetExportFailed" xml:space="preserve"><value>Asset export failed: </value></data>
+  <data name="UxCode_Workbench_AssetExported" xml:space="preserve"><value>Asset exported: </value></data>
+  <data name="UxCode_Workbench_AssetExportFirst" xml:space="preserve"><value>Export an asset first, or the manifest does not exist</value></data>
+  <data name="UxCode_Workbench_AssetVerified" xml:space="preserve"><value>Asset verified: </value></data>
+  <data name="UxCode_Workbench_AssetVerifyFailed" xml:space="preserve"><value>Asset verification failed: </value></data>
+  <data name="UxCode_Workbench_ThreeSourceImportFailed" xml:space="preserve"><value>Three-source import failed: </value></data>
+  <data name="UxCode_Workbench_ThreeSourceDemoError" xml:space="preserve"><value>Three-source demo error: </value></data>
+  <data name="UxCode_Workbench_StructureModuleTitle" xml:space="preserve"><value>Document structure module</value></data>
+  <data name="UxCode_Workbench_FormalGraphFailed" xml:space="preserve"><value>formal · mod-brief · graph projection failed: </value></data>
+  <data name="UxCode_Workbench_FormalGraphError" xml:space="preserve"><value>formal · mod-brief · projection error: </value></data>
+  <data name="UxCode_Workbench_SelectDocumentAndBlock" xml:space="preserve"><value>Select a document and a block first</value></data>
+  <data name="UxCode_Workbench_BlockSaved" xml:space="preserve"><value>Block saved</value></data>
+  <data name="UxCode_Workbench_SelectBlockAndAnnotation" xml:space="preserve"><value>Select a block and enter an annotation first</value></data>
+  <data name="UxCode_Workbench_AnnotationSaved" xml:space="preserve"><value>Annotation saved</value></data>
+  <data name="UxCode_Workbench_ModuleFileNotSchema" xml:space="preserve"><value>Module file is not nf-module/1</value></data>
+  <data name="UxCode_Workbench_ModuleLoaded" xml:space="preserve"><value>Module loaded: </value></data>
+  <data name="UxCode_Workbench_ModuleParseFailed" xml:space="preserve"><value>Module parse failed: </value></data>
+  <data name="UxCode_Workbench_EditFormalModuleHint" xml:space="preserve"><value>Edit the formal module (nf-module/1). Saved to &lt;home&gt;/iade/modules/&lt;id&gt;.json; title/slot templates take effect immediately.</value></data>
+  <data name="UxCode_Workbench_EditFormalModule" xml:space="preserve"><value>Edit formal module</value></data>
+  <data name="UxCode_Workbench_ModuleSchemaRequired" xml:space="preserve"><value>Module must be nf-module/1 JSON</value></data>
+  <data name="UxCode_Workbench_ModuleIdInvalid" xml:space="preserve"><value>Module id is empty or contains invalid characters</value></data>
+  <data name="UxCode_Workbench_FormalModuleSaved" xml:space="preserve"><value>Formal module saved: </value></data>
+  <data name="UxCode_Workbench_ModuleSaveFailed" xml:space="preserve"><value>Module save failed: </value></data>
+  <data name="UxCode_Workbench_FormalModuleSelected" xml:space="preserve"><value>Formal module (Brief) selected; W5 connects plan/execute, no run is faked for now.</value></data>
+  <data name="UxCode_Workbench_EditStructureModuleHint" xml:space="preserve"><value>Edit the title block of the document structure module ([Module A] / # title is re-recognized as a module); saving writes back to the block.</value></data>
+  <data name="UxCode_Workbench_EditStructureModule" xml:space="preserve"><value>Edit document structure module</value></data>
+  <data name="UxCode_Workbench_ModuleTitleBlockSaved" xml:space="preserve"><value>Module title block saved</value></data>
+  <data name="UxCode_Workbench_StructureModuleHint" xml:space="preserve"><value>Document structure module: select a module node in the ADE graph before editing its title/block.</value></data>
+  <data name="UxCode_Workbench_StructureModuleSelected" xml:space="preserve"><value>Document structure module selected; W5 connects plan/execute, no run is faked for now.</value></data>
+  <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>Evidence layer: on (W4 connects claim back-references)</value></data>
+  <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>Evidence layer: off</value></data>
+  <data name="UxCode_Workbench_ClaimTextEmpty" xml:space="preserve"><value>Claim text is empty</value></data>
+  <data name="UxCode_Workbench_ClaimCreated" xml:space="preserve"><value>Claim created</value></data>
+  <data name="UxCode_Workbench_SelectClaimFirst" xml:space="preserve"><value>Select a claim first</value></data>
+  <data name="UxCode_Workbench_ClaimNoSpan" xml:space="preserve"><value>Claim has no locatable span</value></data>
+  <data name="UxCode_Workbench_ClaimUpdated" xml:space="preserve"><value>Claim updated: </value></data>
+  <data name="UxCode_Workbench_PolicyDisclaimerFallback" xml:space="preserve"><value>Power/Custom require a disclaimer; falling back to Safe.</value></data>
+  <data name="UxCode_Workbench_PolicyResolved" xml:space="preserve"><value>Policy resolved: </value></data>
+  <data name="UxCode_Workbench_FloatPanelClosed" xml:space="preserve"><value>Floating panel closed</value></data>
+  <data name="UxCode_Workbench_WorkbenchShortcutsTitle" xml:space="preserve"><value>Workbench shortcuts</value></data>
+  <data name="UxCode_Workbench_ShortcutSaveBlock" xml:space="preserve"><value>Ctrl+S Save block</value></data>
+  <data name="UxCode_Workbench_ShortcutAssemble" xml:space="preserve"><value>Ctrl+Enter Assemble</value></data>
+  <data name="UxCode_Workbench_ShortcutExport" xml:space="preserve"><value>Ctrl+E Export</value></data>
+  <data name="UxCode_Workbench_ShortcutSearch" xml:space="preserve"><value>Ctrl+F Search</value></data>
+  <data name="UxCode_Workbench_ShortcutNextHit" xml:space="preserve"><value>F3 Next hit / Shift+F3 Previous hit</value></data>
+  <data name="UxCode_Workbench_ShortcutRefresh" xml:space="preserve"><value>F5 Refresh</value></data>
+  <data name="UxCode_Workbench_ShortcutCloseFloat" xml:space="preserve"><value>Esc Close floating panel</value></data>
+  <data name="UxCode_Workbench_ShortcutAdeTask" xml:space="preserve"><value>Ctrl+Shift+T ADE task</value></data>
+  <data name="UxCode_Workbench_ShortcutAdeApply" xml:space="preserve"><value>Ctrl+Shift+A ADE apply</value></data>
+  <data name="UxCode_Workbench_ShortcutAdeRollback" xml:space="preserve"><value>Ctrl+Shift+Z ADE rollback</value></data>
+  <data name="UxCode_Workbench_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="UxCode_Workbench_CommandPaletteEntry" xml:space="preserve"><value>In W1 the command palette only keeps an entry point; W2 connects object commands.</value></data>
+  <data name="UxCode_Combo_DataRootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_Combo_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Combo_RootStorageHint" xml:space="preserve"><value> · Workbenches are stored in combos/workbenches/&lt;cwb_id&gt;.json (old revisions in revisions/); materialization writes community/; order creation writes orders/.</value></data>
+  <data name="UxCode_Combo_ComboServiceNotReady" xml:space="preserve"><value>Combo Workbench service not ready: </value></data>
+  <data name="UxCode_Combo_TryAgainLater" xml:space="preserve"><value>Please try again shortly</value></data>
+  <data name="UxCode_Combo_CatalogLoadFailed" xml:space="preserve"><value>Failed to load candidate catalog: </value></data>
+  <data name="UxCode_Combo_CatalogLoadedPrefix" xml:space="preserve"><value>Candidates loaded: packs </value></data>
+  <data name="UxCode_Combo_SepModules" xml:space="preserve"><value> · modules </value></data>
+  <data name="UxCode_Combo_SepAssets" xml:space="preserve"><value> · assets </value></data>
+  <data name="UxCode_Combo_LocalFilterSuffix" xml:space="preserve"><value> (local filter; no per-key rescans or solves)</value></data>
+  <data name="UxCode_Combo_ModuleCountMiddle" xml:space="preserve"><value> modules · </value></data>
+  <data name="UxCode_Combo_AssetCountSuffix" xml:space="preserve"><value> assets</value></data>
+  <data name="UxCode_Combo_LayerPrefix" xml:space="preserve"><value> · layer </value></data>
+  <data name="UxCode_Combo_VisibleCandidatesPrefix" xml:space="preserve"><value>Visible candidates: packs </value></data>
+  <data name="UxCode_Combo_SelectedPacksSuffix" xml:space="preserve"><value>; selected: packs </value></data>
+  <data name="UxCode_Combo_SelectedPrefix" xml:space="preserve"><value>Selected: packs </value></data>
+  <data name="UxCode_Combo_ReselectSolveSaveSuffix" xml:space="preserve"><value> (after changing the selection, re-solve/save)</value></data>
+  <data name="UxCode_Combo_ServiceNotReady" xml:space="preserve"><value>Service not ready</value></data>
+  <data name="UxCode_Combo_SolveFailed" xml:space="preserve"><value>Solve failed: </value></data>
+  <data name="UxCode_Combo_ReadOnlySolvePrefix" xml:space="preserve"><value>Read-only solve (not saved): legal=</value></data>
+  <data name="UxCode_Combo_CreateNameRequired" xml:space="preserve"><value>Creating a workbench requires a name (name is just a label)</value></data>
+  <data name="UxCode_Combo_CreateConfirmRequired" xml:space="preserve"><value>Creating a workbench writes to disk: tick "I confirm the disk write" first</value></data>
+  <data name="UxCode_Combo_CreateFailed" xml:space="preserve"><value>Create failed: </value></data>
+  <data name="UxCode_Combo_CreatedRevisionOne" xml:space="preserve"><value>Created and saved revision 1: </value></data>
+  <data name="UxCode_Combo_StateParenPrefix" xml:space="preserve"><value> (state=</value></data>
+  <data name="UxCode_Combo_CloseParen" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_Combo_SaveRevisionConfirm" xml:space="preserve"><value>Saving a new revision writes to disk: tick "I confirm the disk write" first</value></data>
+  <data name="UxCode_Combo_SaveFailedExpectedRevision" xml:space="preserve"><value>Save failed (expected_revision=</value></data>
+  <data name="UxCode_Combo_CloseParenColon" xml:space="preserve"><value>): </value></data>
+  <data name="UxCode_Combo_SavedNewRevision" xml:space="preserve"><value>Saved new revision: </value></data>
+  <data name="UxCode_Combo_ListFailed" xml:space="preserve"><value>List failed: </value></data>
+  <data name="UxCode_Combo_BadFilesPrefix" xml:space="preserve"><value>Bad files: </value></data>
+  <data name="UxCode_Combo_BadFilesSuffix" xml:space="preserve"><value> (not silently skipped; see invalid[] in list --json)</value></data>
+  <data name="UxCode_Combo_ReopenFailed" xml:space="preserve"><value>Reopen failed: </value></data>
+  <data name="UxCode_Combo_ReopenedPrefix" xml:space="preserve"><value>Reopened </value></data>
+  <data name="UxCode_Combo_ReopenBeforeOldRevision" xml:space="preserve"><value>Reopen a workbench before viewing an old revision</value></data>
+  <data name="UxCode_Combo_OldRevisionPositive" xml:space="preserve"><value>Old revision number must be a positive integer</value></data>
+  <data name="UxCode_Combo_OldRevisionReadFailed" xml:space="preserve"><value>Failed to read old revision: </value></data>
+  <data name="UxCode_Combo_ViewingOldRevision" xml:space="preserve"><value>Viewing old revision (read-only): </value></data>
+  <data name="UxCode_Combo_CurrentFileUnchangedSuffix" xml:space="preserve"><value> (the current file is unchanged)</value></data>
+  <data name="UxCode_Combo_FreshnessReadOnly" xml:space="preserve"><value>freshness: read-only solve (not saved)</value></data>
+  <data name="UxCode_Combo_FreshnessFreshPrefix" xml:space="preserve"><value>freshness: fresh=</value></data>
+  <data name="UxCode_Combo_OldComboDigestSuffix" xml:space="preserve"><value> · old combo_digest=</value></data>
+  <data name="UxCode_Combo_CurrentDigestSuffix" xml:space="preserve"><value> · current=</value></data>
+  <data name="UxCode_Combo_UnionPrefix" xml:space="preserve"><value>[Union] modules </value></data>
+  <data name="UxCode_Combo_CountAssetsMiddle" xml:space="preserve"><value> · assets </value></data>
+  <data name="UxCode_Combo_UnionSuffix" xml:space="preserve"><value> (deduplicated certificate.modules full set + asset provenance)</value></data>
+  <data name="UxCode_Combo_DedupePrefix" xml:space="preserve"><value>[Dedupe] raw module mentions </value></data>
+  <data name="UxCode_Combo_ArrowUnique" xml:space="preserve"><value> → unique </value></data>
+  <data name="UxCode_Combo_DuplicatesPrefix" xml:space="preserve"><value> (duplicates </value></data>
+  <data name="UxCode_Combo_UnknownMentionsPrefix" xml:space="preserve"><value>, unknown mentions </value></data>
+  <data name="UxCode_Combo_CloseParenRawAssets" xml:space="preserve"><value>) · raw assets </value></data>
+  <data name="UxCode_Combo_UnresolvedPrefix" xml:space="preserve"><value> (unresolved </value></data>
+  <data name="UxCode_Combo_CloseParenBorrowedModules" xml:space="preserve"><value>) · borrowed modules </value></data>
+  <data name="UxCode_Combo_UsagePrefix" xml:space="preserve"><value>[Usage] modules </value></data>
+  <data name="UxCode_Combo_UsageBorrowed" xml:space="preserve"><value> · borrowed </value></data>
+  <data name="UxCode_Combo_ByPackPrefix" xml:space="preserve"><value>
+  by_pack: </value></data>
+  <data name="UxCode_Combo_ByLayerPrefix" xml:space="preserve"><value>
+  by_layer: </value></data>
+  <data name="UxCode_Combo_BorrowedWhyHeading" xml:space="preserve"><value>
+  borrowed why:
+</value></data>
+  <data name="UxCode_Combo_GapsPrefix" xml:space="preserve"><value>[Gaps] </value></data>
+  <data name="UxCode_Combo_GapCountSuffix" xml:space="preserve"><value> entries</value></data>
+  <data name="UxCode_Combo_GapsNoneSuffix" xml:space="preserve"><value> (none; legal; materialize/order allowed)</value></data>
+  <data name="UxCode_Combo_GapsIllegalSuffix" xml:space="preserve"><value> (illegal; cannot materialize/create order)</value></data>
+  <data name="UxCode_Combo_NotMaterialized" xml:space="preserve"><value>Not materialized yet</value></data>
+  <data name="UxCode_Combo_MaterializedPrefix" xml:space="preserve"><value>Materialized: </value></data>
+  <data name="UxCode_Combo_CreatedOrderDraft" xml:space="preserve"><value>Created production order draft: </value></data>
+  <data name="UxCode_Combo_NotReleasedNotRunSuffix" xml:space="preserve"><value> (not released / not run)</value></data>
+  <data name="UxCode_Combo_OrderAddressPrefix" xml:space="preserve"><value>V6-07 object address: </value></data>
+  <data name="UxCode_Combo_RecipeCardLinkedHint" xml:space="preserve"><value>V6-08 recipe card: if this order carries a recipe, run nf-app recipe card &lt;recipe_id&gt; --root &lt;data root&gt; --json to view nf-recipe-card/1; ComboWorkbenchPage and order details link to each other.</value></data>
+  <data name="UxCode_Combo_OrderAddressMissing" xml:space="preserve"><value>V6-07 address: no order yet (after creating one, nf://order/&lt;id&gt;@&lt;rev&gt; is provided)</value></data>
+  <data name="UxCode_Combo_RecipeCardHint" xml:space="preserve"><value>V6-08 recipe card: available once the order patch carries a recipe.</value></data>
+  <data name="UxCode_Combo_SaveReopenFirst" xml:space="preserve"><value>Save/reopen a workbench first</value></data>
+  <data name="UxCode_Combo_PreviewRejected" xml:space="preserve"><value>Materialize preview rejected: </value></data>
+  <data name="UxCode_Combo_DryRunPreviewPrefix" xml:space="preserve"><value>dry-run preview (no disk write): package=</value></data>
+  <data name="UxCode_Combo_DryRunFilesPrefix" xml:space="preserve"><value> · files </value></data>
+  <data name="UxCode_Combo_FilesToWrite" xml:space="preserve"><value> files · to write </value></data>
+  <data name="UxCode_Combo_DryRunLegalDigestPrefix" xml:space="preserve"><value> · legal and current (digest=</value></data>
+  <data name="UxCode_Combo_MaterializeConfirmRequired" xml:space="preserve"><value>Tick to confirm before materializing to disk (without it only a dry-run preview is produced)</value></data>
+  <data name="UxCode_Combo_MaterializeFailed" xml:space="preserve"><value>Materialization failed (rolled back, no partial output): </value></data>
+  <data name="UxCode_Combo_MaterializedWrittenPrefix" xml:space="preserve"><value> · written </value></data>
+  <data name="UxCode_Combo_WrittenPackageDigest" xml:space="preserve"><value> files · package_digest=</value></data>
+  <data name="UxCode_Combo_SaveReopenValidFirst" xml:space="preserve"><value>Save/reopen a legal and current workbench first</value></data>
+  <data name="UxCode_Combo_OrderConfirmRequired" xml:space="preserve"><value>Before creating an order, tick to confirm (draft only; no release / no run)</value></data>
+  <data name="UxCode_Combo_CreateOrderFailed" xml:space="preserve"><value>Order creation failed (rolled back): </value></data>
+  <data name="UxCode_Combo_CreatedOrderDraftPoId" xml:space="preserve"><value>Created production order draft: po id=</value></data>
+  <data name="UxCode_Combo_DraftNotReleasedDigest" xml:space="preserve"><value> · not released / not run · combo_digest=</value></data>
+  <data name="UxCode_Combo_RecipeCardEntryPrefix" xml:space="preserve"><value>V6-08 recipe card entry: nf-app recipe card </value></data>
+  <data name="UxCode_Combo_RecipeRootSuffix" xml:space="preserve"><value> --root &lt;data root&gt; --json (nf-recipe-card/1)</value></data>
+  <data name="UxCode_Combo_RecipeCardAbsent" xml:space="preserve"><value>V6-08 recipe card: this order carries no recipe (add recipe.id/version/digest to the patch, then create the order)</value></data>
+  <data name="UxCode_Combo_NoOrderToOpen" xml:space="preserve"><value>There is no production order created from this page to open</value></data>
+  <data name="UxCode_Combo_NoCompatReportHint" xml:space="preserve"><value>No compatibility report yet: before materializing/creating an order, click Regenerate report first → soft findings need confirmation and Save report/record ack; for hard findings, change the selection as the fix says and recompute.</value></data>
+  <data name="UxCode_Combo_CompatReportTitle" xml:space="preserve"><value>[Compatibility report] </value></data>
+  <data name="UxCode_Combo_CompatBlockedSuffix" xml:space="preserve"><value> · hard conflict: materialize/order disabled (change the selection and recompute)</value></data>
+  <data name="UxCode_Combo_CompatWarnSuffix" xml:space="preserve"><value> · soft warnings not acked: materialize/order disabled</value></data>
+  <data name="UxCode_Combo_CompatStaleSuffix" xml:space="preserve"><value> · stale: an old report cannot serve as pass evidence; regenerate it</value></data>
+  <data name="UxCode_Combo_CompatPassedSuffix" xml:space="preserve"><value> · passes the gate</value></data>
+  <data name="UxCode_Combo_BoundWorkbench" xml:space="preserve"><value> · bound workbench </value></data>
+  <data name="UxCode_Combo_CoverageNone" xml:space="preserve"><value>[Delivery form coverage] no declarations/evidence (covered is not written)</value></data>
+  <data name="UxCode_Combo_CoverageTitle" xml:space="preserve"><value>[Delivery form coverage] </value></data>
+  <data name="UxCode_Combo_CoverageSource" xml:space="preserve"><value> · source </value></data>
+  <data name="UxCode_Combo_CoverageGaps" xml:space="preserve"><value> · gaps </value></data>
+  <data name="UxCode_Combo_FindingsShowing" xml:space="preserve"><value>findings shown </value></data>
+  <data name="UxCode_Combo_FindingsCountFilter" xml:space="preserve"><value> entries (filter=</value></data>
+  <data name="UxCode_Combo_All" xml:space="preserve"><value>All</value></data>
+  <data name="UxCode_Combo_FindingsFilterSuffix" xml:space="preserve"><value>); select one to see its location/evidence/fix and locate or ack it.</value></data>
+  <data name="UxCode_Combo_BracketOpen" xml:space="preserve"><value>[</value></data>
+  <data name="UxCode_Combo_BracketClose" xml:space="preserve"><value>]</value></data>
+  <data name="UxCode_Combo_FindingPathPrefix" xml:space="preserve"><value>
+location path=</value></data>
+  <data name="UxCode_Combo_FindingReasonPrefix" xml:space="preserve"><value>
+reason: </value></data>
+  <data name="UxCode_Combo_FindingFixPrefix" xml:space="preserve"><value>
+fix: </value></data>
+  <data name="UxCode_Combo_FindingEvidencePrefix" xml:space="preserve"><value>
+evidence: </value></data>
+  <data name="UxCode_Combo_GapsV614Prefix" xml:space="preserve"><value>
+V6-14 gaps: </value></data>
+  <data name="UxCode_Combo_SaveReopenBeforeCompat" xml:space="preserve"><value>Save/reopen a workbench before generating a compatibility report</value></data>
+  <data name="UxCode_Combo_GenerateFailed" xml:space="preserve"><value>Generation failed: </value></data>
+  <data name="UxCode_Combo_CompatGeneratedUnsaved" xml:space="preserve"><value>Generated (not saved): soft findings need confirmation before saving and acking; hard findings cannot be acked—change the selection as the fix says, then save/regenerate.</value></data>
+  <data name="UxCode_Combo_SaveReopenBeforeSaveReport" xml:space="preserve"><value>Save/reopen a workbench before saving a report</value></data>
+  <data name="UxCode_Combo_SaveCompatConfirm" xml:space="preserve"><value>Saving the compatibility report writes to disk: tick "I confirm the disk write" first</value></data>
+  <data name="UxCode_Combo_SaveReportFailed" xml:space="preserve"><value>Save report failed: </value></data>
+  <data name="UxCode_Combo_ReportSaved" xml:space="preserve"><value>Report saved: </value></data>
+  <data name="UxCode_Combo_ReportSavedSuffix" xml:space="preserve"><value> (combos/compat_reports/); unacked soft findings still block materialize/order.</value></data>
+  <data name="UxCode_Combo_ListOldReportsFailed" xml:space="preserve"><value>Failed to list old reports: </value></data>
+  <data name="UxCode_Combo_SavedOldReportsPrefix" xml:space="preserve"><value>Saved old reports: </value></data>
+  <data name="UxCode_Combo_OldReportsCountSuffix" xml:space="preserve"><value> (see invalid in compat-list JSON for bad files).</value></data>
+  <data name="UxCode_Combo_OldReportIdRequired" xml:space="preserve"><value>Provide an old report id (ccp_...) or pick one from the old report list</value></data>
+  <data name="UxCode_Combo_ReopenReportFailed" xml:space="preserve"><value>Reopen report failed: </value></data>
+  <data name="UxCode_Combo_ReopenedOldReport" xml:space="preserve"><value>Reopened old report </value></data>
+  <data name="UxCode_Combo_StaleOldReportSuffix" xml:space="preserve"><value> (stale old reports are kept read-only and cannot serve as pass evidence)</value></data>
+  <data name="UxCode_Combo_RegenOrOpenCompat" xml:space="preserve"><value>Regenerate/open a compatibility report first</value></data>
+  <data name="UxCode_Combo_SelectSoftFindingInList" xml:space="preserve"><value>Select a soft finding in the findings list first</value></data>
+  <data name="UxCode_Combo_OnlySoftAck" xml:space="preserve"><value>Only soft findings can be acked; hard/info cannot be acked (for hard findings, change the selection as the fix says and recompute)</value></data>
+  <data name="UxCode_Combo_AckConfirmRequired" xml:space="preserve"><value>Before acking, tick "I understand the risk of this notice and explicitly confirm"</value></data>
+  <data name="UxCode_Combo_AckFailed" xml:space="preserve"><value>Ack failed: </value></data>
+  <data name="UxCode_Combo_AckRecorded" xml:space="preserve"><value>Explicit ack recorded: </value></data>
+  <data name="UxCode_Combo_AckRecordedSuffix" xml:space="preserve"><value> (acks carry finding_id/report_digest/by/at); once all soft findings are acked, materialize/order is allowed.</value></data>
+  <data name="UxCode_Combo_SelectFindingFirst" xml:space="preserve"><value>Select a finding first</value></data>
+  <data name="UxCode_Combo_LocatePrefix" xml:space="preserve"><value>Locate: </value></data>
+  <data name="UxCode_Combo_CompatFixSuffix" xml:space="preserve"><value> · fix: </value></data>
 </root>

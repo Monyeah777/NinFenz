@@ -8,6 +8,10 @@
             <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnCommandAccelerator" />
             <!-- P1-5：Ctrl+B 收起/展开导航（宽窗停靠折叠；窄窗抽屉开合） -->
             <KeyboardAccelerator Key="B" Modifiers="Control" Invoked="OnNavToggleAccelerator" />
+            <!-- P1-2：Ctrl+Z 撤销 / Ctrl+Y 或 Ctrl+Shift+Z 重做（文本控件聚焦时让给控件自身的文本撤销） -->
+            <KeyboardAccelerator Key="Z" Modifiers="Control" Invoked="OnUndoAccelerator" />
+            <KeyboardAccelerator Key="Y" Modifiers="Control" Invoked="OnRedoAccelerator" />
+            <KeyboardAccelerator Key="Z" Modifiers="Control,Shift" Invoked="OnRedoAccelerator" />
         </Grid.KeyboardAccelerators>
         <Grid.ColumnDefinitions>
             <!-- P1-5：宽窗 208 停靠列；窄窗代码置 0，导航改抽屉覆盖（不挤压内容）。 -->
@@ -65,9 +69,19 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <HyperlinkButton x:Name="NavToggleButton" Grid.Column="0" VerticalAlignment="Center" Padding="6,2" MinHeight="28" Foreground="White" Content="☰ 导航" Click="OnNavToggleClick" AutomationProperties.Name="收起或展开导航（Ctrl+B）" />
                     <TextBlock x:Name="ShellContextText" Grid.Column="1" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    <!-- P1-2：保存状态 + 最近可撤销/可重做动作 + 撤销/重做/我的动作入口（全部 HyperlinkButton/TextBlock，不进 77 Button 基线） -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock x:Name="ShellSaveText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="ActionStatusText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="360" Margin="8,0,4,0" AutomationProperties.LiveSetting="Polite" />
+                        <HyperlinkButton x:Name="UndoLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↶ 撤销" Click="OnUndoClick" AutomationProperties.Name="撤销（Ctrl+Z）" />
+                        <HyperlinkButton x:Name="RedoLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↷ 重做" Click="OnRedoClick" AutomationProperties.Name="重做（Ctrl+Y）" />
+                        <HyperlinkButton x:Name="HistoryLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="我的动作" Click="OnShellHistoryClick" AutomationProperties.Name="打开我的动作（保存的命名动作组合）" />
+                        <HyperlinkButton x:Name="HistoryRefreshLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↻" Click="OnShellHistoryRefreshClick" AutomationProperties.Name="刷新可撤销动作（读 action journal）" />
+                    </StackPanel>
                 </Grid>
             </Border>
             <InfoBar x:Name="StartupBanner" Grid.Row="1" IsOpen="False" IsClosable="False" Title="启动" />

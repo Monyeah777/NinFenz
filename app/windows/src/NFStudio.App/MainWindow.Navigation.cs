@@ -74,6 +74,7 @@ public sealed partial class MainWindow
             AppSettings.RecordRecentPage(e.SourcePageType.Name);
             RenderRecent();
             UpdateShellContext(e.SourcePageType.Name);
+            OnShellPageChanged(e.SourcePageType.Name);
         }
         CloseOverlays();
     }

@@ -37,6 +37,7 @@ public sealed partial class MainWindow : Window
                         navButton.Content = navEn;
                 }
         BuildNavigationShell();
+        InitializeActionHistory();
         ModeBox.SelectedIndex = 2;
         ModeBox.SelectionChanged += OnModeChanged;
         ApplyMode("Expert");
@@ -341,6 +342,7 @@ public sealed partial class MainWindow : Window
         _coreAbi = abi;
         _coreFailure = failure;
         RenderModeText();
+        if (state == CoreLoadState.Ready) OnCoreReadyForActionHistory();
     }
 
     /// <summary>P0-4：唯一写 ModeText 的地方。三态 = Idle / Loading / Ready；失败挂在 Idle 上显示 Degraded。</summary>

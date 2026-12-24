@@ -69,7 +69,7 @@ public sealed partial class WorkbenchPage : Page
     private sealed record AdeRollback(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
     private sealed record AdeTaskStep(string NodeId, string Type, string Ref, string Text, string? DocId);
 
-    private const string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"简报体\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
+    private static readonly string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"" + UxText.Get("UxCode_Workbench_BriefTitle") + "\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
 
     public WorkbenchPage()
     {
@@ -93,7 +93,7 @@ public sealed partial class WorkbenchPage : Page
         ApplyPolicy();
         if (!_svc.Ensure())
         {
-            SetStatus(_svc.Error ?? "core 未加载");
+            SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"));
             return;
         }
         LoadSearchHistory();
@@ -114,7 +114,7 @@ public sealed partial class WorkbenchPage : Page
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         if (!_initialized) return; // 首次进入由 OnLoaded 全量初始化
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         Refresh();
         try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
@@ -156,7 +156,7 @@ public sealed partial class WorkbenchPage : Page
             _adeHistory.Push(new AdeRollback(entry.Kind, entry.Before, entry.BlockId, entry.ClaimId, entry.ArtifactPath, entry.Diff));
         }
         if (_adeHistory.Count > 0)
-            AdeStatus.Text = $"已恢复回滚栈 {_adeHistory.Count} 层（跨进程）";
+            AdeStatus.Text = UxText.Format("UxCode_Workbench_RollbackRestored", _adeHistory.Count);
         if (!string.IsNullOrWhiteSpace(session.DocumentId))
             SelectDocById(session.DocumentId);
     }
@@ -184,7 +184,7 @@ public sealed partial class WorkbenchPage : Page
         LeftLane.Visibility = _layout.LeftCollapsed ? Visibility.Collapsed : Visibility.Visible;
         RightLane.Visibility = _layout.RightCollapsed ? Visibility.Collapsed : Visibility.Visible;
         RequestedTheme = _layout.DarkTheme ? ElementTheme.Dark : ElementTheme.Light;
-        ThemeButton.Content = _layout.DarkTheme ? "深色" : "浅色";
+        ThemeButton.Content = _layout.DarkTheme ? UxText.Get("UxCode_Workbench_ThemeDark") : UxText.Get("UxCode_Workbench_ThemeLight");
         CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
         ApplyCardDensity();
         WorkspaceTitle.Text = _layout.Preset switch
@@ -220,7 +220,7 @@ public sealed partial class WorkbenchPage : Page
         if (!_layoutReady) return;
         _layout = _layoutStore.LoadScope(LayoutScopeKey());
         ApplyLayout();
-        SetStatus("布局作用域：" + ((LayoutScopeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "全局"));
+        SetStatus(UxText.Get("UxCode_Workbench_LayoutScopePrefix") + ((LayoutScopeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? UxText.Get("UxCode_Workbench_Global")));
     }
 
     private void OnSimple(object sender, RoutedEventArgs e) => ApplyPreset(WorkbenchPreset.Simple);
@@ -232,13 +232,13 @@ public sealed partial class WorkbenchPage : Page
         _layout = WorkbenchLayoutStore.Default(preset);
         ApplyLayout();
         SaveLayout();
-        SetStatus($"布局：{preset}（已保存）");
+        SetStatus(UxText.Format("UxCode_Workbench_LayoutPresetSaved", preset));
     }
 
     private void OnSaveLayout(object sender, RoutedEventArgs e)
     {
         SaveLayout();
-        SetStatus("布局已保存。");
+        SetStatus(UxText.Get("UxCode_Workbench_LayoutSaved"));
     }
 
     private void OnResetLayout(object sender, RoutedEventArgs e)
@@ -246,7 +246,7 @@ public sealed partial class WorkbenchPage : Page
         _layout = WorkbenchLayoutStore.Default();
         ApplyLayout();
         SaveLayout();
-        SetStatus("已恢复 Studio 默认布局。");
+        SetStatus(UxText.Get("UxCode_Workbench_StudioLayoutRestored"));
     }
 
     private void OnCollapseLeft(object sender, RoutedEventArgs e)
@@ -313,7 +313,7 @@ public sealed partial class WorkbenchPage : Page
                 break;
         }
         ApplyCardDensity();
-        SetStatus("模块形态：" + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
+        SetStatus(UxText.Get("UxCode_Workbench_ModuleFormPrefix") + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
     }
 
     private void OnCardDensityChanged(object sender, SelectionChangedEventArgs e)
@@ -322,7 +322,7 @@ public sealed partial class WorkbenchPage : Page
         _layout.CompactCards = CardDensityBox.SelectedIndex == 1;
         ApplyCardDensity();
         SaveLayout();
-        SetStatus("卡片密度：" + ((CardDensityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "舒适"));
+        SetStatus(UxText.Get("UxCode_Workbench_CardDensityPrefix") + ((CardDensityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? UxText.Get("UxCode_Workbench_DensityComfortable")));
     }
 
     private void ApplyCardDensity()
@@ -349,24 +349,24 @@ public sealed partial class WorkbenchPage : Page
             TextWrapping = TextWrapping.Wrap,
             MinHeight = 320
         };
-        var sync = new Button { Content = "同步回主编辑器" };
+        var sync = new Button { Content = UxText.Get("UxCode_Workbench_SyncBackToEditor") };
         sync.Click += (_, _) =>
         {
             BlockText.Text = editor.Text;
-            SetStatus("浮出编辑器已同步回主编辑区；保存仍需主界面“保存块”/apply。");
+            SetStatus(UxText.Get("UxCode_Workbench_FloatEditorSynced"));
         };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · 画布/文档（可编辑浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_FloatCanvasTitle"), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         panel.Children.Add(status);
         panel.Children.Add(editor);
         panel.Children.Add(sync);
-        var window = new Window { Title = "IADE · 画布/文档", Content = new ScrollViewer { Content = panel } };
+        var window = new Window { Title = UxText.Get("UxCode_Workbench_FloatCanvasWindowTitle"), Content = new ScrollViewer { Content = panel } };
         var timer = DispatcherQueue.CreateTimer();
         timer.Interval = TimeSpan.FromMilliseconds(700);
         timer.Tick += (_, _) =>
         {
-            status.Text = DocTitleText.Text + " · 当前块：" + (SelectedBlockId ?? "未选择")
-                + Environment.NewLine + (string.IsNullOrWhiteSpace(ResultBox.Text) ? "尚无装配结果" : "已有装配结果");
+            status.Text = DocTitleText.Text + UxText.Get("UxCode_Workbench_CanvasCurrentBlock") + (SelectedBlockId ?? UxText.Get("UxCode_Workbench_NotSelected"))
+                + Environment.NewLine + (string.IsNullOrWhiteSpace(ResultBox.Text) ? UxText.Get("UxCode_Workbench_NoAssemblyResult") : UxText.Get("UxCode_Workbench_HasAssemblyResult"));
         };
         CenterLane.Visibility = Visibility.Collapsed;
         LaneGrid.ColumnDefinitions[2].Width = new GridLength(0);
@@ -378,7 +378,7 @@ public sealed partial class WorkbenchPage : Page
         };
         _floatCenterWindow = window; _floatCenterTimer = timer;
         timer.Start(); window.Activate();
-        SetStatus("已浮出可编辑画布/文档；同步按钮回写主编辑区，关闭回停靠。");
+        SetStatus(UxText.Get("UxCode_Workbench_FloatCanvasStatus"));
     }
 
     private void OnFloatLeft(object sender, RoutedEventArgs e)
@@ -393,10 +393,10 @@ public sealed partial class WorkbenchPage : Page
             if (docs.SelectedIndex >= 0 && docs.SelectedIndex < _documents.Count)
             {
                 DocList.SelectedIndex = docs.SelectedIndex;
-                SetStatus("浮出工作区已切换文档：" + (_documents[docs.SelectedIndex]["name"]?.GetValue<string>() ?? ""));
+                SetStatus(UxText.Get("UxCode_Workbench_FloatWorkspaceSwitched") + (_documents[docs.SelectedIndex]["name"]?.GetValue<string>() ?? ""));
             }
         };
-        var refresh = new Button { Content = "刷新列表" };
+        var refresh = new Button { Content = UxText.Get("UxCode_Workbench_RefreshList") };
         refresh.Click += (_, _) =>
         {
             docs.Items.Clear();
@@ -404,10 +404,10 @@ public sealed partial class WorkbenchPage : Page
             docs.SelectedIndex = DocList.SelectedIndex;
         };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · 工作区（可切换文档）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_FloatWorkspaceTitle"), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         panel.Children.Add(refresh);
         panel.Children.Add(docs);
-        var window = new Window { Title = "IADE · 工作区", Content = new ScrollViewer { Content = panel } };
+        var window = new Window { Title = UxText.Get("UxCode_Workbench_FloatWorkspaceWindowTitle"), Content = new ScrollViewer { Content = panel } };
         _floatLeftWidth = _layout.LeftWidth;
         _floatLeftHidden = true;
         LeftLane.Visibility = Visibility.Collapsed;
@@ -419,7 +419,7 @@ public sealed partial class WorkbenchPage : Page
         };
         _floatLeftWindow = window;
         window.Activate();
-        SetStatus("已浮出工作区；可在浮窗切换文档，关闭回停靠。");
+        SetStatus(UxText.Get("UxCode_Workbench_FloatWorkspaceStatus"));
     }
 
     private void OnFloatRight(object sender, RoutedEventArgs e)
@@ -430,20 +430,20 @@ public sealed partial class WorkbenchPage : Page
             return;
         }
         var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
-        var goal = new TextBox { Text = AgentGoalBox.Text, PlaceholderText = "给 agent 的目标" };
-        var planButton = new Button { Content = "生成计划" };
-        var reportButton = new Button { Content = "Agent 生成报告" };
+        var goal = new TextBox { Text = AgentGoalBox.Text, PlaceholderText = UxText.Get("UxCode_Workbench_AgentGoalPlaceholder") };
+        var planButton = new Button { Content = UxText.Get("UxCode_Workbench_GeneratePlan") };
+        var reportButton = new Button { Content = UxText.Get("UxCode_Workbench_AgentGenerateReport") };
         planButton.Click += (_, _) => { AgentGoalBox.Text = goal.Text; OnAgentPlan(this, new RoutedEventArgs()); };
         reportButton.Click += (_, _) => { AgentGoalBox.Text = goal.Text; OnAgentReport(this, new RoutedEventArgs()); };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · Agent / 检查器（可操作浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_FloatAgentTitle"), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         panel.Children.Add(text);
         panel.Children.Add(goal);
         panel.Children.Add(planButton);
         panel.Children.Add(reportButton);
         var window = new Window
         {
-            Title = "IADE · 浮出面板",
+            Title = UxText.Get("UxCode_Workbench_FloatPanelWindowTitle"),
             Content = new ScrollViewer { Content = panel }
         };
         var timer = DispatcherQueue.CreateTimer();
@@ -451,7 +451,7 @@ public sealed partial class WorkbenchPage : Page
         timer.Tick += (_, _) =>
         {
             var plan = _agentPlan is null ? "" : Environment.NewLine + "Agent plan: " + _agentPlan.ToJsonString();
-            var result = string.IsNullOrWhiteSpace(ResultBox.Text) ? "" : Environment.NewLine + "结果预览：" + Environment.NewLine + ResultBox.Text;
+            var result = string.IsNullOrWhiteSpace(ResultBox.Text) ? "" : Environment.NewLine + UxText.Get("UxCode_Workbench_ResultPreview") + Environment.NewLine + ResultBox.Text;
             text.Text = RightStatus.Text + plan + result;
         };
         window.Closed += (_, _) =>
@@ -475,14 +475,14 @@ public sealed partial class WorkbenchPage : Page
         _floatTimer = timer;
         timer.Start();
         window.Activate();
-        SetStatus("已浮出 Agent/检查器实时面板；关闭浮窗会停靠回右车道。");
+        SetStatus(UxText.Get("UxCode_Workbench_FloatAgentStatus"));
     }
 
     private void OnModuleDragStarting(UIElement sender, DragStartingEventArgs e)
     {
         var node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count) ? _adeView[AdeGraphList.SelectedIndex] : null;
         var moduleId = node is { Type: "module" } && node.Ref.Length > 0 ? node.Ref : (_module["id"]?.GetValue<string>() ?? "mod-brief");
-        var moduleTitle = node is { Type: "module" } ? node.Label : (_module["title"]?.GetValue<string>() ?? "简报体");
+        var moduleTitle = node is { Type: "module" } ? node.Label : (_module["title"]?.GetValue<string>() ?? UxText.Get("UxCode_Workbench_BriefTitle"));
         e.Data.SetText(moduleId);
         e.Data.Properties["module_id"] = moduleId;
         e.Data.Properties["module_title"] = moduleTitle;
@@ -506,13 +506,13 @@ public sealed partial class WorkbenchPage : Page
                     module = await e.DataView.GetTextAsync();
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            AgentGoalBox.Text = "处理模块 " + module + "：生成/审阅对应报告内容";
+            AgentGoalBox.Text = UxText.Get("UxCode_Workbench_HandleModulePrefix") + module + UxText.Get("UxCode_Workbench_AgentGoalSuffix");
             var dialog = new ContentDialog
             {
-                Title = "模块交给 Agent？",
-                Content = "将使用当前模块生成报告，并按当前权限策略决定是否写盘。",
-                PrimaryButtonText = "生成报告",
-                CloseButtonText = "取消",
+                Title = UxText.Get("UxCode_Workbench_HandModuleToAgent"),
+                Content = UxText.Get("UxCode_Workbench_AgentDialogBody"),
+                PrimaryButtonText = UxText.Get("UxCode_Workbench_GenerateReport"),
+                CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"),
                 DefaultButton = ContentDialogButton.Primary,
                 XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
             };
@@ -522,7 +522,7 @@ public sealed partial class WorkbenchPage : Page
             foreach (var b in _blocks)
                 before.Add(new JsonObject { ["id"] = b["id"]?.GetValue<string>() ?? "", ["text"] = b["text"]?.GetValue<string>() ?? "" });
             OnAgentPlan(this, new RoutedEventArgs());
-            if (_agentPlan is null) { SetStatus("模块 " + module + "：计划未生成"); return; }
+            if (_agentPlan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
             OnAgentExecute(this, new RoutedEventArgs());
             try
             {
@@ -540,7 +540,7 @@ public sealed partial class WorkbenchPage : Page
                     snapshot.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            SetStatus("已把 " + module + " 放入 Agent 车道：计划已生成并按当前策略执行，可回滚模块运行。");
+            SetStatus(UxText.Get("UxCode_Workbench_PlacedPrefix") + module + UxText.Get("UxCode_Workbench_AgentLaneSuffix"));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnAgentDrop"); }
     }
@@ -549,18 +549,18 @@ public sealed partial class WorkbenchPage : Page
     {
         try
         {
-            if (SelectedDocId is null) { SetStatus("先选文档"); return; }
-            var box = new TextBox { Text = DocTitleText.Text, PlaceholderText = "文档名" };
+            if (SelectedDocId is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocFirst")); return; }
+            var box = new TextBox { Text = DocTitleText.Text, PlaceholderText = UxText.Get("UxCode_Workbench_DocumentNamePlaceholder") };
             var dialog = new ContentDialog
             {
-                Title = "重命名文档", Content = box,
-                PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
+                Title = UxText.Get("UxCode_Workbench_RenameDocument"), Content = box,
+                PrimaryButtonText = UxText.Get("UxCode_Workbench_Save"), CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"), XamlRoot = XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var name = box.Text.Trim();
-            if (name.Length == 0) { SetStatus("文档名不能为空"); return; }
+            if (name.Length == 0) { SetStatus(UxText.Get("UxCode_Workbench_DocumentNameRequired")); return; }
             var response = _svc.IadeWorkspace.Require().RenameDocument(SelectedDocId, name);
-            SetStatus(response.Ok ? "文档已改名：" + name : ("改名失败：" + response.Error?.Code + " " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_DocumentRenamed") + name : (UxText.Get("UxCode_Workbench_RenameFailed") + response.Error?.Code + " " + response.Error?.Message));
             if (response.Ok) Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDocTitleTapped"); }
@@ -568,12 +568,12 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnAdeEnter(object sender, RoutedEventArgs e)
     {
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = UxText.Get("UxCode_Workbench_SelectAdeNodeFirst"); return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
-        if (!_adeChildren.ContainsKey(node.NodeId)) { AdeStatus.Text = node.Type + " 节点没有子层级"; return; }
+        if (!_adeChildren.ContainsKey(node.NodeId)) { AdeStatus.Text = node.Type + UxText.Get("UxCode_Workbench_NodeNoChildren"); return; }
         _adeScope = node.NodeId;
         ApplyAdeFilter(announce: true);
-        AdeStatus.Text = "已进入 " + node.Type + " · " + node.Label + "（" + _adeView.Count + " 个后代节点）";
+        AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeEntered", node.Type, node.Label, _adeView.Count);
     }
 
     private void OnAdeBack(object sender, RoutedEventArgs e)
@@ -584,15 +584,15 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnRollbackModuleRun(object sender, RoutedEventArgs e)
     {
-        if (SelectedDocId is null) { AdeStatus.Text = "先选文档"; return; }
+        if (SelectedDocId is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_SelectDocFirst"); return; }
         var dir = Path.Combine(HomePaths.DataHome(), "iade", "module-runs");
-        if (!Directory.Exists(dir)) { AdeStatus.Text = "没有模块运行记录"; return; }
+        if (!Directory.Exists(dir)) { AdeStatus.Text = UxText.Get("UxCode_Workbench_NoModuleRun"); return; }
         var file = Directory.EnumerateFiles(dir, "*.json").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-        if (file is null) { AdeStatus.Text = "没有模块运行记录"; return; }
+        if (file is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_NoModuleRun"); return; }
         try
         {
             var doc = JsonNode.Parse(File.ReadAllText(file)) as JsonObject;
-            if (doc?["blocks_before"] is not JsonArray rows) { AdeStatus.Text = "运行记录缺快照"; return; }
+            if (doc?["blocks_before"] is not JsonArray rows) { AdeStatus.Text = UxText.Get("UxCode_Workbench_RunRecordNoSnapshot"); return; }
             var n = 0;
             foreach (var row in rows.OfType<JsonObject>())
             {
@@ -603,9 +603,9 @@ public sealed partial class WorkbenchPage : Page
                 if (r.Ok) n++;
             }
             OnDocSelected(this, null!);
-            AdeStatus.Text = "已回滚模块运行快照：" + n + " 块";
+            AdeStatus.Text = UxText.Get("UxCode_Workbench_ModuleRunRolledBack") + n + UxText.Get("UxCode_Workbench_BlocksSuffix");
         }
-        catch (Exception ex) { AdeStatus.Text = "回滚失败：" + ex.Message; }
+        catch (Exception ex) { AdeStatus.Text = UxText.Get("UxCode_Workbench_RollbackFailed") + ex.Message; }
     }
 
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
@@ -628,7 +628,7 @@ public sealed partial class WorkbenchPage : Page
 
     private async Task ImportAsync()
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         foreach (var ext in new[] { ".md", ".markdown", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".htm", ".docx", ".epub", ".pdf" })
             picker.FileTypeFilter.Add(ext);
@@ -639,14 +639,14 @@ public sealed partial class WorkbenchPage : Page
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
-        SetStatus("已导入：" + file.Name);
+        SetStatus(UxText.Get("UxCode_Workbench_Imported") + file.Name);
     }
 
     private async void OnImportFolder(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+            if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
             var picker = new Windows.Storage.Pickers.FolderPicker();
             picker.FileTypeFilter.Add("*");
             WindowInterop.InitializePicker(picker, this);
@@ -658,35 +658,35 @@ public sealed partial class WorkbenchPage : Page
             var skipped = response.Result?["skipped"]?.GetValue<int>() ?? 0;
             var errors = response.Result?["errors"] as JsonArray;
             Refresh();
-            SetStatus($"导入文件夹：新增 {imported}，跳过 {skipped}，失败 {errors?.Count ?? 0}");
+            SetStatus(UxText.Format("UxCode_Workbench_ImportFolderSummary", imported, skipped, errors?.Count ?? 0));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnImportFolder"); }
     }
 
     private void OnSample(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().ImportText(
             "iade-workbench-sample.md",
-            "# IADE 统一工作台示例\n\nQ3 revenue was 100, growth 10%.\n\nQ1 and Q2 are out of scope.");
+            UxText.Get("UxCode_Workbench_SampleDocument"));
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
-        SetStatus("已导入示例；这是本地 demo，不是真实研究。");
+        SetStatus(UxText.Get("UxCode_Workbench_SampleImported"));
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
 
     private void OnRepair(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().Repair();
-        if (!response.Ok) { SetStatus("修复失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_RepairFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
         var rebuilt = response.Result?["rebuilt_blocks"]?.GetValue<int>() ?? 0;
         var missing = response.Result?["missing_objects"] is JsonArray missingArr ? missingArr.Count : 0;
         var orphans = response.Result?["orphan_annotations"] is JsonArray arr ? arr.Count : 0;
         Refresh();
-        SetStatus($"修复：重建 {rebuilt} 个块缓存，缺失对象 {missing}，孤儿标注 {orphans}");
+        SetStatus(UxText.Format("UxCode_Workbench_RepairSummary", rebuilt, missing, orphans));
     }
 
     private void OnClearSearch(object sender, RoutedEventArgs e)
@@ -697,7 +697,7 @@ public sealed partial class WorkbenchPage : Page
         _searchTotal = 0;
         _hits.Clear();
         HitsList.Items.Clear();
-        SetStatus("搜索已清空");
+        SetStatus(UxText.Get("UxCode_Workbench_SearchCleared"));
     }
 
     private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
@@ -745,11 +745,11 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnDeleteSearchHistory(object sender, RoutedEventArgs e)
     {
-        if (SearchHistoryBox.SelectedItem is not string query) { SetStatus("先选择一条搜索历史"); return; }
+        if (SearchHistoryBox.SelectedItem is not string query) { SetStatus(UxText.Get("UxCode_Workbench_SelectSearchHistory")); return; }
         _searchHistory.Remove(query);
         RefreshSearchHistory();
         PersistSearchHistory();
-        SetStatus("已删除历史：" + query);
+        SetStatus(UxText.Get("UxCode_Workbench_HistoryDeleted") + query);
     }
 
     private void OnClearSearchHistory(object sender, RoutedEventArgs e)
@@ -757,7 +757,7 @@ public sealed partial class WorkbenchPage : Page
         _searchHistory.Clear();
         RefreshSearchHistory();
         try { if (File.Exists(SearchHistoryPath)) File.Delete(SearchHistoryPath); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-        SetStatus("搜索历史已清空");
+        SetStatus(UxText.Get("UxCode_Workbench_SearchHistoryCleared"));
     }
 
     private void OnSearchHistory(object sender, SelectionChangedEventArgs e)
@@ -834,9 +834,9 @@ public sealed partial class WorkbenchPage : Page
             }
         }
         _searchTotal = response.Result?["total"]?.GetValue<int>() ?? n;
-        if (_searchTotal == 0) SetStatus("命中 0 个块");
-        else if (_searchOffset + n < _searchTotal) SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（可下一页）");
-        else SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（已到末页）");
+        if (_searchTotal == 0) SetStatus(UxText.Get("UxCode_Workbench_NoHits"));
+        else if (_searchOffset + n < _searchTotal) SetStatus(UxText.Format("UxCode_Workbench_HitsRangeMore", _searchOffset + 1, _searchOffset + n, _searchTotal));
+        else SetStatus(UxText.Format("UxCode_Workbench_HitsRangeLast", _searchOffset + 1, _searchOffset + n, _searchTotal));
     }
 
     private static Microsoft.UI.Xaml.Controls.RichTextBlock HitView(string name, string text, string query)
@@ -885,7 +885,7 @@ public sealed partial class WorkbenchPage : Page
                 BlockText.Focus(FocusState.Programmatic);
                 BlockText.SelectionStart = at;
                 BlockText.SelectionLength = _lastSearch.Length;
-                SetStatus($"命中 {HitsList.SelectedIndex + 1}/{_hits.Count} · {_lastSearch} @ {at}");
+                SetStatus(UxText.Format("UxCode_Workbench_HitPosition", HitsList.SelectedIndex + 1, _hits.Count, _lastSearch, at));
             }
         }
     }
@@ -898,32 +898,32 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnPagingSample(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("# 分页样本");
+        sb.AppendLine(UxText.Get("UxCode_Workbench_PagingSampleHeading"));
         sb.AppendLine();
         for (var i = 1; i <= 60; i++)
         {
-            sb.AppendLine($"NEEDLE paragraph {i}: 这是第 {i} 段用于验证搜索分页的正文。");
+            sb.AppendLine(UxText.Format("UxCode_Workbench_PagingSampleBody", i));
             sb.AppendLine();
         }
         var response = _svc.IadeWorkspace.Require().ImportText("iade-paging-sample.md", sb.ToString());
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
-        SetStatus("已导入分页样本：60 段 NEEDLE；可搜索并翻页。");
+        SetStatus(UxText.Get("UxCode_Workbench_PagingSampleImported"));
     }
 
     private void OnExportAssetDefault(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var doc = SelectedDocId;
-        if (doc is null) { SetStatus("先选择文档"); return; }
+        if (doc is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentFirst")); return; }
         var outDir = Path.Combine(HomePaths.DataHome(), "assets", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(outDir);
         var block = SelectedBlockId;
         var response = _svc.IadeWorkspace.Require().CreateAsset(doc, outDir, block is null ? null : new[] { block });
-        if (!response.Ok) { SetStatus("资产导出失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_AssetExportFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
         var manifest = response.Result?["path"]?.GetValue<string>()
             ?? response.Result?["manifest_path"]?.GetValue<string>()
             ?? outDir;
@@ -940,27 +940,27 @@ public sealed partial class WorkbenchPage : Page
             });
             RefreshFormalModule();
         }
-        SetStatus("资产已导出：" + manifest);
+        SetStatus(UxText.Get("UxCode_Workbench_AssetExported") + manifest);
     }
 
     private void OnVerifyAsset(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_lastAssetManifest) || !File.Exists(_lastAssetManifest))
         {
-            SetStatus("先导出资产，或 manifest 不存在");
+            SetStatus(UxText.Get("UxCode_Workbench_AssetExportFirst"));
             return;
         }
         var response = _svc.IadeWorkspace.Require().VerifyAsset(_lastAssetManifest);
         SetStatus(response.Ok
-            ? "资产验证通过：" + (response.Result?["id"]?.GetValue<string>() ?? _lastAssetManifest)
-            : "资产验证失败：" + response.Error?.Code + " " + response.Error?.Message);
+            ? UxText.Get("UxCode_Workbench_AssetVerified") + (response.Result?["id"]?.GetValue<string>() ?? _lastAssetManifest)
+            : UxText.Get("UxCode_Workbench_AssetVerifyFailed") + response.Error?.Code + " " + response.Error?.Message);
     }
 
     private void OnThreeSourceDemo(object sender, RoutedEventArgs e)
     {
         try
         {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var dir = Path.Combine(HomePaths.DataHome(), "three-source-demo");
         Directory.CreateDirectory(dir);
         var pdf = Path.Combine(dir, "q3-paper.pdf");
@@ -975,7 +975,7 @@ public sealed partial class WorkbenchPage : Page
         foreach (var path in new[] { pdf, md, html })
         {
             var response = _svc.IadeWorkspace.Require().ImportFile(path);
-            if (!response.Ok) { SetStatus("三源导入失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_ThreeSourceImportFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
             var docId = response.Result?["document"]?["id"]?.GetValue<string>();
             if (string.IsNullOrWhiteSpace(docId)) continue;
             imported.Add(docId);
@@ -990,7 +990,7 @@ public sealed partial class WorkbenchPage : Page
         {
             Refresh();
             if (firstDoc is not null) SelectDocById(firstDoc);
-            SetStatus($"三源 demo：导入 {imported.Count} 篇，各 1 标注/claim；PDF+MD+HTML");
+            SetStatus(UxText.Format("UxCode_Workbench_ThreeSourceSummary", imported.Count));
         });
         }
         catch (Exception ex)
@@ -1000,7 +1000,7 @@ public sealed partial class WorkbenchPage : Page
                 SafeLog.Append(Path.Combine(HomePaths.DataHome(), "workbench-error.log"), DateTimeOffset.Now + " " + ex);
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            SetStatus("三源 demo 异常：" + ex.Message);
+            SetStatus(UxText.Get("UxCode_Workbench_ThreeSourceDemoError") + ex.Message);
         }
     }
 
@@ -1028,7 +1028,7 @@ public sealed partial class WorkbenchPage : Page
 
     private void Refresh()
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().List();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _documents.Clear();
@@ -1044,9 +1044,9 @@ public sealed partial class WorkbenchPage : Page
         if (DocList.Items.Count > 0 && DocList.SelectedIndex < 0) DocList.SelectedIndex = 0;
         var stats = _svc.IadeWorkspace.Require().Stats();
         if (stats.Ok)
-            SetStatus($"文档 {stats.Result?["documents"]?.GetValue<int>() ?? _documents.Count} · 块 {stats.Result?["blocks"]?.GetValue<int>() ?? 0} · 标注 {stats.Result?["annotations"]?.GetValue<int>() ?? 0}");
+            SetStatus(UxText.Format("UxCode_Workbench_Status_DocumentStats", stats.Result?["documents"]?.GetValue<int>() ?? _documents.Count, stats.Result?["blocks"]?.GetValue<int>() ?? 0, stats.Result?["annotations"]?.GetValue<int>() ?? 0));
         else
-            SetStatus($"文档 {_documents.Count} 篇");
+            SetStatus(UxText.Format("UxCode_Workbench_Status_DocumentCount", _documents.Count));
     }
 
     private void SelectDocById(string id)
@@ -1096,11 +1096,11 @@ public sealed partial class WorkbenchPage : Page
             }
         }
         DocTitleText.Text = response.Result?["document"]?["name"]?.GetValue<string>() ?? id;
-        ModuleTitle.Text = "文档结构模块";
-        ModuleMeta.Text = $"document · {_blocks.Count} 块 · {_annotations.Count} 标注";
+        ModuleTitle.Text = UxText.Get("UxCode_Workbench_StructureModuleTitle");
+        ModuleMeta.Text = UxText.Format("UxCode_Workbench_ModuleMeta", _blocks.Count, _annotations.Count);
         if (BlockList.Items.Count > 0) BlockList.SelectedIndex = 0;
         RefreshFormalModule();
-        SetStatus($"已打开：{_blocks.Count} 块 / {_annotations.Count} 标注");
+        SetStatus(UxText.Format("UxCode_Workbench_DocumentOpened", _blocks.Count, _annotations.Count));
         SaveSession();
     }
 
@@ -1115,7 +1115,7 @@ public sealed partial class WorkbenchPage : Page
             var response = _svc.IadeWorkspace.Require().WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn, _artifacts);
             if (!response.Ok)
             {
-                FormalModuleMeta.Text = "formal · mod-brief · 图投影失败：" + (response.Error?.Code ?? "unknown");
+                FormalModuleMeta.Text = UxText.Get("UxCode_Workbench_FormalGraphFailed") + (response.Error?.Code ?? "unknown");
                 return;
             }
             var nodes = response.Result?["graph"]?["nodes"] as JsonArray;
@@ -1123,17 +1123,17 @@ public sealed partial class WorkbenchPage : Page
             var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
             var claimCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "claim") ?? 0;
             var moduleId = module["id"]?.GetValue<string>() ?? "mod-brief";
-            var moduleTitle = module["title"]?.GetValue<string>() ?? "简报体";
+            var moduleTitle = module["title"]?.GetValue<string>() ?? UxText.Get("UxCode_Workbench_BriefTitle");
             FormalModuleTitle.Text = moduleTitle;
             FormalCardTitle.Text = FormalBracketTitle.Text = FormalStackTitle.Text = moduleTitle;
-            FormalModuleMeta.Text = $"formal · {moduleId} · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
+            FormalModuleMeta.Text = UxText.Format("UxCode_Workbench_FormalMeta", moduleId, nodeCount, annotationCount, claimCount);
             FormalCardMeta.Text = FormalBracketMeta.Text = FormalStackMeta.Text = FormalModuleMeta.Text;
             FormalCardStatus.Text = claimCount > 0 ? "verified · " + claimCount : "candidate";
             FillAdeNodes(response);
         }
         catch (Exception ex)
         {
-            FormalModuleMeta.Text = "formal · mod-brief · 投影异常：" + ex.Message;
+            FormalModuleMeta.Text = UxText.Get("UxCode_Workbench_FormalGraphError") + ex.Message;
         }
     }
 
@@ -1148,9 +1148,9 @@ public sealed partial class WorkbenchPage : Page
     {
         var doc = SelectedDocId;
         var block = SelectedBlockId;
-        if (doc is null || block is null) { SetStatus("先选择文档和块"); return; }
+        if (doc is null || block is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentAndBlock")); return; }
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
-        SetStatus(response.Ok ? "块已保存" : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_BlockSaved") : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -1158,9 +1158,9 @@ public sealed partial class WorkbenchPage : Page
     {
         var doc = SelectedDocId;
         var block = SelectedBlockId;
-        if (doc is null || block is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) { SetStatus("先选择块并填写标注"); return; }
+        if (doc is null || block is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) { SetStatus(UxText.Get("UxCode_Workbench_SelectBlockAndAnnotation")); return; }
         var response = _svc.IadeWorkspace.Require().Annotate(doc, block, AnnotationBox.Text.Trim());
-        SetStatus(response.Ok ? "标注已保存" : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_AnnotationSaved") : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok)
         {
             AnnotationBox.Text = "";
@@ -1188,16 +1188,16 @@ public sealed partial class WorkbenchPage : Page
                 var parsed = JsonNode.Parse(File.ReadAllText(file.Path)) as JsonObject;
                 if (parsed is null || parsed["schema"]?.GetValue<string>() != "nf-module/1")
                 {
-                    SetStatus("模块文件不是 nf-module/1");
+                    SetStatus(UxText.Get("UxCode_Workbench_ModuleFileNotSchema"));
                     return;
                 }
                 _module = parsed;
                 RefreshFormalModule();
-                SetStatus("已载入模块：" + (parsed["title"]?.GetValue<string>() ?? file.Name));
+                SetStatus(UxText.Get("UxCode_Workbench_ModuleLoaded") + (parsed["title"]?.GetValue<string>() ?? file.Name));
             }
             catch (Exception ex)
             {
-                SetStatus("模块解析失败：" + ex.Message);
+                SetStatus(UxText.Get("UxCode_Workbench_ModuleParseFailed") + ex.Message);
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnLoadModule"); }
@@ -1216,35 +1216,35 @@ public sealed partial class WorkbenchPage : Page
             var panel = new StackPanel { Spacing = 8 };
             panel.Children.Add(new TextBlock
             {
-                Text = "编辑正式模块（nf-module/1）。保存到 <home>/iade/modules/<id>.json；标题/槽位模板即改即生效。",
+                Text = UxText.Get("UxCode_Workbench_EditFormalModuleHint"),
                 TextWrapping = TextWrapping.Wrap
             });
             panel.Children.Add(box);
             var dialog = new ContentDialog
             {
-                Title = "编辑正式模块", Content = panel,
-                PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
+                Title = UxText.Get("UxCode_Workbench_EditFormalModule"), Content = panel,
+                PrimaryButtonText = UxText.Get("UxCode_Workbench_Save"), CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"), XamlRoot = XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             try
             {
                 if (JsonNode.Parse(box.Text) is not JsonObject parsed ||
                     parsed["schema"]?.GetValue<string>() != "nf-module/1")
-                { SetStatus("模块必须是 nf-module/1 JSON"); return; }
+                { SetStatus(UxText.Get("UxCode_Workbench_ModuleSchemaRequired")); return; }
                 var mid = parsed["id"]?.GetValue<string>() ?? "";
                 if (mid.Length == 0 || !mid.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.'))
-                { SetStatus("模块 id 为空或含非法字符"); return; }
+                { SetStatus(UxText.Get("UxCode_Workbench_ModuleIdInvalid")); return; }
                 var dir = Path.Combine(HomePaths.DataHome(), "iade", "modules");
                 Directory.CreateDirectory(dir);
                 var path = Path.Combine(dir, mid + ".json");
                 AtomicFile.WriteAllText(path, parsed.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
                 _module = parsed;
                 RefreshFormalModule();
-                SetStatus("已保存正式模块：" + path);
+                SetStatus(UxText.Get("UxCode_Workbench_FormalModuleSaved") + path);
             }
             catch (Exception ex)
             {
-                SetStatus("模块保存失败：" + ex.Message);
+                SetStatus(UxText.Get("UxCode_Workbench_ModuleSaveFailed") + ex.Message);
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnEditFormalModule"); }
@@ -1252,7 +1252,7 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnDragFormalToAgent(object sender, RoutedEventArgs e)
     {
-        RightStatus.Text = "已选择正式模块 简报体；W5 接入计划/执行，当前不伪造运行。";
+        RightStatus.Text = UxText.Get("UxCode_Workbench_FormalModuleSelected");
     }
 
     private async void OnEditModule(object sender, RoutedEventArgs e)
@@ -1268,28 +1268,28 @@ public sealed partial class WorkbenchPage : Page
                 var block = _blocks.First(b => b["id"]?.GetValue<string>() == node.Ref);
                 var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, Text = block["text"]?.GetValue<string>() ?? "" };
                 var panel = new StackPanel { Spacing = 8 };
-                panel.Children.Add(new TextBlock { Text = "编辑文档结构模块的标题块（【模块A】/ # 标题 会重新识别为模块）；保存即写回块。", TextWrapping = TextWrapping.Wrap });
+                panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_EditStructureModuleHint"), TextWrapping = TextWrapping.Wrap });
                 panel.Children.Add(box);
                 var dialog = new ContentDialog
                 {
-                    Title = "编辑文档结构模块", Content = panel,
-                    PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
+                    Title = UxText.Get("UxCode_Workbench_EditStructureModule"), Content = panel,
+                    PrimaryButtonText = UxText.Get("UxCode_Workbench_Save"), CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"), XamlRoot = XamlRoot
                 };
                 if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
                 var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, node.Ref, box.Text);
-                SetStatus(response.Ok ? "模块标题块已保存" : ("模块保存失败：" + response.Error?.Code + " " + response.Error?.Message));
+                SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ModuleTitleBlockSaved") : (UxText.Get("UxCode_Workbench_ModuleSaveFailed") + response.Error?.Code + " " + response.Error?.Message));
                 if (response.Ok) OnDocSelected(this, null!);
                 return;
             }
             BlockText.Focus(FocusState.Programmatic);
-            SetStatus("文档结构模块：先在 ADE 图选择一个 module 节点再编辑标题/块。");
+            SetStatus(UxText.Get("UxCode_Workbench_StructureModuleHint"));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnEditModule"); }
     }
 
     private void OnDragToAgent(object sender, RoutedEventArgs e)
     {
-        RightStatus.Text = "已选择文档结构模块；W5 接入计划/执行，当前不伪造运行。";
+        RightStatus.Text = UxText.Get("UxCode_Workbench_StructureModuleSelected");
     }
 
     private void OnEvidenceToggled(object sender, RoutedEventArgs e)
@@ -1297,19 +1297,19 @@ public sealed partial class WorkbenchPage : Page
         var on = EvidenceToggle.IsOn;
         if (!on) ClaimPreview.Visibility = Visibility.Collapsed; else RenderClaimPreview();
         RefreshFormalModule();
-        SetStatus(on ? "证据层：开（W4 接入 claim 回指）" : "证据层：关");
+        SetStatus(on ? UxText.Get("UxCode_Workbench_EvidenceOn") : UxText.Get("UxCode_Workbench_EvidenceOff"));
     }
 
     private void OnClaimCreate(object sender, RoutedEventArgs e)
     {
         var doc = SelectedDocId;
         var block = SelectedBlockId;
-        if (doc is null || block is null) { SetStatus("先选择文档和块"); return; }
+        if (doc is null || block is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentAndBlock")); return; }
         var selected = BlockText.SelectionLength > 0 ? BlockText.SelectedText.Trim() : "";
         var text = !string.IsNullOrWhiteSpace(selected)
             ? selected
             : string.IsNullOrWhiteSpace(AnnotationBox.Text) ? BlockText.Text.Trim() : AnnotationBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(text)) { SetStatus("claim 文本为空"); return; }
+        if (string.IsNullOrWhiteSpace(text)) { SetStatus(UxText.Get("UxCode_Workbench_ClaimTextEmpty")); return; }
         var chosen = ClaimEvidenceList.SelectedItems.OfType<string>()
             .Select(item => item.Split(" · ")[0])
             .Where(id => id.Length > 0)
@@ -1318,7 +1318,7 @@ public sealed partial class WorkbenchPage : Page
         var evidence = chosen.Length > 0 ? chosen : refs.Length > 0 ? refs : new[] { block };
         var response = _svc.IadeWorkspace.Require().ClaimCreate(doc, block, text, evidence);
         SetStatus(response.Ok
-            ? (selected.Length > 0 ? $"claim 已创建（选中 {selected.Length} 字）" : "claim 已创建")
+            ? (selected.Length > 0 ? UxText.Format("UxCode_Workbench_ClaimCreatedSelected", selected.Length) : UxText.Get("UxCode_Workbench_ClaimCreated"))
             : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
@@ -1359,16 +1359,16 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnSelectClaimText(object sender, RoutedEventArgs e)
     {
-        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus("先选择 claim"); return; }
+        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus(UxText.Get("UxCode_Workbench_SelectClaimFirst")); return; }
         var claim = _claims[ClaimList.SelectedIndex];
         var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
-        if (anchor is null || anchor.Count != 2) { SetStatus("claim 没有可定位的 span"); return; }
+        if (anchor is null || anchor.Count != 2) { SetStatus(UxText.Get("UxCode_Workbench_ClaimNoSpan")); return; }
         var start = Math.Clamp(anchor[0]?.GetValue<int>() ?? 0, 0, BlockText.Text.Length);
         var end = Math.Clamp(anchor[1]?.GetValue<int>() ?? start, start, BlockText.Text.Length);
         BlockText.Focus(FocusState.Programmatic);
         BlockText.SelectionStart = start;
         BlockText.SelectionLength = end - start;
-        SetStatus($"已选中 claim 文本 {end - start} 字；可继续创建子 claim");
+        SetStatus(UxText.Format("UxCode_Workbench_ClaimTextSelected", end - start));
     }
 
     private void OnClaimAccept(object sender, RoutedEventArgs e) => ReviewClaim("supported");
@@ -1376,11 +1376,11 @@ public sealed partial class WorkbenchPage : Page
 
     private void ReviewClaim(string status)
     {
-        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus("先选择 claim"); return; }
+        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus(UxText.Get("UxCode_Workbench_SelectClaimFirst")); return; }
         var id = _claims[ClaimList.SelectedIndex]["id"]?.GetValue<string>();
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().ClaimUpdate(id, status);
-        SetStatus(response.Ok ? "claim 已更新：" + status : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ClaimUpdated") + status : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -1407,8 +1407,8 @@ public sealed partial class WorkbenchPage : Page
         AgentRunButton.IsEnabled = false;
         AgentPlanButton.IsEnabled = true;
         AgentStatus.Text = resolved.NeedsDisclaimer
-            ? "Power/Custom 需要免责声明；已回退 Safe。"
-            : "权限解析：" + resolved.Summary;
+            ? UxText.Get("UxCode_Workbench_PolicyDisclaimerFallback")
+            : UxText.Get("UxCode_Workbench_PolicyResolved") + resolved.Summary;
     }
 
     private void OnPolicyChanged(object sender, SelectionChangedEventArgs e)
@@ -1482,7 +1482,7 @@ public sealed partial class WorkbenchPage : Page
         _floatWindow?.Close();
         _floatLeftWindow?.Close();
         _floatCenterWindow?.Close();
-        SetStatus("已关闭浮出面板");
+        SetStatus(UxText.Get("UxCode_Workbench_FloatPanelClosed"));
     }
 
     private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -1523,14 +1523,14 @@ public sealed partial class WorkbenchPage : Page
         {
             var dialog = new ContentDialog
             {
-                Title = "工作台快捷键",
+                Title = UxText.Get("UxCode_Workbench_WorkbenchShortcutsTitle"),
                 Content = string.Join(Environment.NewLine, new[]
                 {
-                    "Ctrl+S 保存块", "Ctrl+Enter 装配", "Ctrl+E 导出", "Ctrl+F 搜索",
-                    "F3 下一个命中 / Shift+F3 上一个", "F5 刷新", "Esc 关闭浮出面板",
-                    "Ctrl+Shift+T ADE 任务", "Ctrl+Shift+A ADE 应用", "Ctrl+Shift+Z ADE 回滚"
+                    UxText.Get("UxCode_Workbench_ShortcutSaveBlock"), UxText.Get("UxCode_Workbench_ShortcutAssemble"), UxText.Get("UxCode_Workbench_ShortcutExport"), UxText.Get("UxCode_Workbench_ShortcutSearch"),
+                    UxText.Get("UxCode_Workbench_ShortcutNextHit"), UxText.Get("UxCode_Workbench_ShortcutRefresh"), UxText.Get("UxCode_Workbench_ShortcutCloseFloat"),
+                    UxText.Get("UxCode_Workbench_ShortcutAdeTask"), UxText.Get("UxCode_Workbench_ShortcutAdeApply"), UxText.Get("UxCode_Workbench_ShortcutAdeRollback")
                 }),
-                CloseButtonText = "关闭",
+                CloseButtonText = UxText.Get("UxCode_Workbench_Close"),
                 XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
             };
             await dialog.ShowAsync();
@@ -1540,6 +1540,6 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnCommand(object sender, RoutedEventArgs e)
     {
-        SetStatus("命令面板在 W1 仅保留入口；W2 接入对象命令。");
+        SetStatus(UxText.Get("UxCode_Workbench_CommandPaletteEntry"));
     }
 }

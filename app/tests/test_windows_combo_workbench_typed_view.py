@@ -19,12 +19,24 @@ DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "ComboWorkbench"
 PAGE = SRC / "NFStudio.App" / "Pages" / "ComboWorkbenchPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "ComboWorkbenchPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw_text() -> str:
+    import xml.etree.ElementTree as ET
+    root = ET.parse(RESW_ZH).getroot()
+    values = []
+    for data in root.findall("data"):
+        node = data.find("value")
+        if node is not None and node.text:
+            values.append(node.text.replace("\r", "").replace("\n", "\\n"))
+    return "\n".join(values)
 
 
 def test_combo_domain_files_exist() -> None:
@@ -103,18 +115,19 @@ def test_page_keeps_combo_workbench_service_and_state_anchors() -> None:
         assert call in page, f"ComboWorkbenchPage 缺既有 ComboWorkbenchService 调用锚点 {call}"
     assert page.count("_svc.ComboWorkbenches") >= 10, "页面应经 ServiceGraph 快照直调 ComboWorkbenches"
     assert "_svc = e.Parameter as ServiceGraph ?? _svc;" in page
+    text = page + "\n" + _resw_text()
     for token in (
         "_selPacks", "_selModules", "_selAssets", "OnPreview", "OnMaterialize", "OnCreateOrder", "OnSave",
         "OnShowRevision", "nf://order/", "recipe card", "expected_revision",
     ):
-        assert token in page, f"ComboWorkbenchPage 缺 V6-14 契约/文案锚点 {token}"
+        assert token in text, f"ComboWorkbenchPage 缺 V6-14 契约/文案锚点 {token}"
     for token in (
         "OnCompatRegen", "OnCompatSave", "OnCompatList", "OnCompatOpen", "OnCompatAck", "OnCompatLocate",
         "OnCompatFilter", "OnCompatFindingSelected", "OnCompatReportSelected", "MaterializeButton.IsEnabled",
         "CreateOrderButton.IsEnabled", "ResetCompat", "RenderCompat", "can_materialize", "can_create_order",
         "只有 soft finding 可 ack", "stale", "severity", "evidence", "fix", "_compat?[\"id\"]",
     ):
-        assert token in page, f"ComboWorkbenchPage 缺 V6-15 契约/文案锚点 {token}"
+        assert token in text, f"ComboWorkbenchPage 缺 V6-15 契约/文案锚点 {token}"
     # V6-15 旧读法 _compat?["id"] 只能作为文档锚点出现（注释），不能是 JSON 节点访问。
     anchor_lines = [ln for ln in page.splitlines() if '_compat?["id"]' in ln]
     assert anchor_lines and all(ln.strip().startswith("//") for ln in anchor_lines), "旧 _compat?[\"id\"] 锚点不应是活代码"
@@ -162,6 +175,7 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
     ):
         assert control in page, f"ComboWorkbenchPage 未使用控件 {control}"
     assert xaml.count("AutomationProperties.Name=") >= 40
+    copy_text = page + "\n" + _resw_text()
     for anchor in (
         "数据根：", " · 工作台存 combos/workbenches/<cwb_id>.json（旧 revision 存 revisions/）；物化写 community/；建单写 orders/。",
         "组合工作台服务未就绪：", "候选目录载入失败：", "候选已载入：包 ", "（本地过滤，不逐键重扫求解）",
@@ -198,7 +212,7 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         " · 修法：", "select", "\\n位置 path=", "\\n原因：", "\\n修法 fix：", "\\n证据 evidence：", "\\nV6-14 gaps：",
         "【", "】", " · ", " ← ", " · why: ",
     ):
-        assert anchor in page, f"ComboWorkbenchPage 缺旧文案 {anchor!r}"
+        assert anchor in copy_text, f"ComboWorkbenchPage 缺旧文案（page 或 zh resw） {anchor!r}"
 
 
 def test_combo_core_tests_wired() -> None:
