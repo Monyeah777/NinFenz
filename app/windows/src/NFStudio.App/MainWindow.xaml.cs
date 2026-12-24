@@ -35,7 +35,7 @@ public sealed partial class MainWindow : Window
         // 验收/审计面是可选面：设置里打开才出现在导航里（默认关闭，门禁仍在后台静默跑）。
         _onSettingsChanged = () => ApplyMode(_mode);
         AppSettings.Changed += _onSettingsChanged;
-        Closed += (_, _) => AppSettings.Changed -= _onSettingsChanged;
+        Closed += (_, _) => { AppSettings.Changed -= _onSettingsChanged; NFStudio.App.Core.ProcessRegistry.KillAll(); };
         VersionText.Text = BuildInfo.Display;
         // 首屏 ImportPage 延迟到 RootGrid.Loaded（T2 之后）再导航：构造只做窗壳。
         RootGrid.Loaded += OnRootGridLoaded;

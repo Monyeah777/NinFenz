@@ -80,26 +80,20 @@ public sealed class ComboWorkbenchService
         psi.ArgumentList.Add("--json");
         try
         {
-            using var proc = Process.Start(psi);
-            if (proc is null) return Err("NF-E-005", "无法启动组合工作台 CLI（python）", "检查 NF_PYTHON / PATH", 4);
-            var so = proc.StandardOutput.ReadToEndAsync();
-            var se = proc.StandardError.ReadToEndAsync();
-            if (!proc.WaitForExit(180000))
-            {
-                try { proc.Kill(true); } catch { /* best effort */ }
+            var run = ProcessRunner.Run(psi, default, TimeSpan.FromSeconds(180));
+            if (run.TimedOut)
                 return Err("NF-E-005", "组合工作台 CLI 超时（180s）", "缩小选择规模或检查本机 Python/磁盘", 4);
-            }
-            var stdout = so.GetAwaiter().GetResult().Trim();
-            var stderr = se.GetAwaiter().GetResult().Trim();
+            var stdout = run.StdOut.Trim();
+            var stderr = run.StdErr.Trim();
             JsonNode? node = null;
             try { node = stdout.Length > 0 ? JsonNode.Parse(stdout) : null; } catch { /* 下方统一报错 */ }
-            if (proc.ExitCode != 0) // SR-16: exit code gate，任意带 schema 的 stdout 不再直接当成功
+            if (run.ExitCode != 0) // SR-16: exit code gate，任意带 schema 的 stdout 不再直接当成功
             {
                 var exitObj = node as JsonObject;
                 var exitErr = exitObj?["error"] as JsonObject;
                 var exitMsg = S(exitErr?["message"]);
-                if (exitMsg.Length == 0) exitMsg = "组合工作台 CLI 退出码 " + proc.ExitCode + "：" + (stdout.Length > 200 ? stdout[..200] : stdout);
-                return Err(S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), proc.ExitCode);
+                if (exitMsg.Length == 0) exitMsg = "组合工作台 CLI 退出码 " + run.ExitCode + "：" + (stdout.Length > 200 ? stdout[..200] : stdout);
+                return Err(S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), run.ExitCode);
             }
             if (node is JsonObject okObj && okObj["schema"] is not null)
                 return new CoreResponse(true, 0, okObj, null);

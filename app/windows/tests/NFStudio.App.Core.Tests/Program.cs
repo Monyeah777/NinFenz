@@ -271,6 +271,7 @@ finally { try { Directory.Delete(szdir, true); } catch { } try { File.Delete(szd
 
 // 2026-12-23 安全整改续回归（新文件 SecurityRegressions.cs）
 NFStudio.App.Core.Tests.SecurityRegressions.Run(Check);
+NFStudio.App.Core.Tests.ProcessRunnerTests.Run(Check);
 
 // 2026-12-24 A-08：FailureKind / Retryable 单测
 {

@@ -105,6 +105,6 @@ public static class StartupDiag
             foreach (var m in marks) if (m.boot == BootId) m.completed = true;
             AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
         }
-        catch { }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.CompleteBoot: " + ex.Message); }
     }
 }

@@ -76,21 +76,15 @@ public sealed class DomainPackWizardService
         psi.ArgumentList.Add("--json");
         try
         {
-            using var proc = Process.Start(psi);
-            if (proc is null) return Err("NF-E-005", "无法启动域包向导 CLI（python）", "检查 NF_PYTHON / PATH", 4);
-            var so = proc.StandardOutput.ReadToEndAsync();
-            var se = proc.StandardError.ReadToEndAsync();
-            if (!proc.WaitForExit(180000))
-            {
-                try { proc.Kill(true); } catch { /* best effort */ }
+            var run = ProcessRunner.Run(psi, default, TimeSpan.FromSeconds(180));
+            if (run.TimedOut)
                 return Err("NF-E-005", "域包向导 CLI 超时（180s）", "缩小草案规模或检查本机 Python/磁盘", 4);
-            }
-            var stdout = so.GetAwaiter().GetResult().Trim();
-            var stderr = se.GetAwaiter().GetResult().Trim();
+            var stdout = run.StdOut.Trim();
+            var stderr = run.StdErr.Trim();
             JsonNode? node = null;
             try { node = stdout.Length > 0 ? JsonNode.Parse(stdout) : null; } catch { /* 下方统一报错 */ }
             if (node is JsonObject okObj && (okObj["schema"] is not null || okObj["kind"] is not null))
-                return new CoreResponse(proc.ExitCode == 0, proc.ExitCode, okObj, null);
+                return new CoreResponse(run.ExitCode == 0, run.ExitCode, okObj, null);
             if (node is JsonObject badObj && badObj["ok"] is not null && badObj["ok"]!.ToJsonString() == "false")
             {
                 var err = badObj["error"] as JsonObject;
