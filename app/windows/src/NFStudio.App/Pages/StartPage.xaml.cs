@@ -281,7 +281,7 @@ public sealed partial class StartPage : Page
         if (!evaluated)
             StatusText.Text = "已创建真实 draft 订单（delivery_form 已归档）：can_build 未评估（缺 plan/inventory），不宣称可装配；见 blockers 与 fix。";
         else if (passed)
-            StatusText.Text = "已创建真实订单且真实 can-build verdict=can_build：可装配（witness 与 can_build_digest 见上）；重复同一请求返回 already 同 order_id。";
+            StatusText.Text = "已创建生产单，预检通过：可以开始装配；重复同一请求会复用同一张单。";
         else
             StatusText.Text = "已创建真实订单，但 can-build verdict=" + verdict + "（passed=false）：按 blockers 修复，不宣称可装配。";
     }

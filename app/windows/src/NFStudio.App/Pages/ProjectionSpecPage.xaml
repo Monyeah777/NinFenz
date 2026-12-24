@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_01" Text="形态投影声明（V6-35；nf-projection-spec/1 纯数据：source_kind→form/unit/path/template/order/limit；只改声明换投影；不写死三形；不 eval）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态投影声明标题：声明是纯数据 可校验 有只读预览 确认后应用 仅改声明即可换投影 支持域包新注册形态 模板只允许白名单占位符 不做脚本或表达式求值" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_01" Text="形态投影声明：用数据描述如何呈现" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态投影声明标题：声明是纯数据 可校验 有只读预览 确认后应用 仅改声明即可换投影 支持域包新注册形态 模板只允许白名单占位符 不做脚本或表达式求值" />
             <Button x:Uid="ProjectionSpecPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源：builtin spec_core_three spec_longform_compact 与 root/projection-specs；source/path/digest 可追" />
 

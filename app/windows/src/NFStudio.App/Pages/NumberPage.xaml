@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="NumberPage_TextBlock_01" Text="可复算数字（V6-23；nf-computed-number/1：受限公式 AST → 精确求值 → recomputable 节点）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可复算数字工作台标题：受限公式 AST 求值 recomputable 标记 回溯 三格式一致" />
+            <TextBlock x:Uid="NumberPage_TextBlock_01" Text="可复算数字：公式透明，结果可验" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可复算数字工作台标题：受限公式 AST 求值 recomputable 标记 回溯 三格式一致" />
             <Button x:Uid="NumberPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：computed-numbers 节点与 computed-number-traces 快照" />
             <TextBlock x:Uid="NumberPage_HintText" x:Name="HintText" Text="可复算数字 = 受限公式 AST（op 白名单 sum/count/avg/min/max/ratio/percent/round/growth/yoy）＋列/where/期间/精度；无字符串 eval/脚本。空集/全 null/除 0/缺列/非数值列/缺上期 → 明确错误，不造假 0。成功节点带 recomputable=true + formula_digest/value_digest/computed_digest + dataset_digest；数据换版（nf dataset swap apply）后节点自动重算，旧值/旧 trace 保留；三格式 md/html/docx 从同一 AST 取同一显示串。" TextWrapping="Wrap" AutomationProperties.Name="可复算数字功能说明：受限公式 精确十进制 不造假 0 数据变自动重算 旧 trace 保留 三格式同串" />

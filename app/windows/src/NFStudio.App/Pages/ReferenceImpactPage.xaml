@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_01" Text="引用影响面 · 谁在用（V6-19；nf-reference-impact/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_01" Text="引用影响：谁在用这份内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Uid="ReferenceImpactPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与扫描范围" />
             <TextBlock x:Uid="ReferenceImpactPage_TextBlock_02" Text="目标：任选做法资产（module / asset / template / constraint / recipe / spec / graph / pack / protocol / project / workbench / document / order …）。constraint 用 acceptance id（如 A-01）或 constraints/0 / slots/SLT-01/constraints/0，同名跨 spec 必须填 scope（spec id）。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -68,7 +68,7 @@
             <TextBlock x:Name="SaveResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保存结果：report_id 路径 摘要" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReferenceImpactPage_ReportIdBox" x:Name="ReportIdBox" Header="已保存 report_id（ref_&lt;16hex&gt;）" Width="300" AutomationProperties.Name="要复核的已保存报告 id" />
-                <Button x:Uid="ReferenceImpactPage_VerifyButton" x:Name="VerifyButton" Content="复核报告（digest / stale）" Click="OnVerify" AutomationProperties.Name="复核已保存报告的摘要并检测过期 stale" />
+                <Button x:Uid="ReferenceImpactPage_VerifyButton" x:Name="VerifyButton" Content="复核报告" Click="OnVerify" AutomationProperties.Name="复核已保存报告的摘要并检测过期 stale" />
             </StackPanel>
             <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：verdict digest_match stale 当前重算数量 修复指引" />
             <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="交叉入口：V6-07 地址 V6-18 迁移 V6-16 锁 V6-14 工作台" />

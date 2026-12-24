@@ -11,6 +11,7 @@ public static class AppSettings
 {
     private static bool _loaded;
     private static bool _showAuditSurface;
+    private static List<string> _recentPages = new();
     private static string? _path;
 
     /// <summary>设置变化时触发（界面据此重排导航）。</summary>
@@ -22,6 +23,24 @@ public static class AppSettings
     }
 
     private static string FilePath => _path ??= Path.Combine(HomePaths.DataHome(), "settings.json");
+
+    /// <summary>P0-2 最近访问的页面类型名（最新在前，最多 AppNavigation.MaxRecent 条；随 settings.json 持久化）。</summary>
+    public static IReadOnlyList<string> RecentPages
+    {
+        get { EnsureLoaded(); return _recentPages.ToList(); }
+    }
+
+    /// <summary>记一次页面访问：置顶、去重、截断；只写偏好文件，不触发 Changed（避免重排导航）。</summary>
+    public static void RecordRecentPage(string pageKey)
+    {
+        if (string.IsNullOrWhiteSpace(pageKey)) return;
+        EnsureLoaded();
+        _recentPages.Remove(pageKey);
+        _recentPages.Insert(0, pageKey);
+        if (_recentPages.Count > AppNavigation.MaxRecent)
+            _recentPages.RemoveRange(AppNavigation.MaxRecent, _recentPages.Count - AppNavigation.MaxRecent);
+        Save();
+    }
 
     public static void SetShowAuditSurface(bool value)
     {
@@ -40,7 +59,12 @@ public static class AppSettings
         {
             if (!File.Exists(FilePath)) return;
             var doc = JsonSerializer.Deserialize<Model>(File.ReadAllText(FilePath));
-            if (doc is not null) _showAuditSurface = doc.ShowAuditSurface;
+            if (doc is not null)
+            {
+                _showAuditSurface = doc.ShowAuditSurface;
+                if (doc.RecentPages is not null)
+                    _recentPages = doc.RecentPages.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(AppNavigation.MaxRecent).ToList();
+            }
         }
         catch
         {
@@ -54,7 +78,7 @@ public static class AppSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface },
+            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages },
                 new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -66,5 +90,6 @@ public static class AppSettings
     private sealed class Model
     {
         public bool ShowAuditSurface { get; set; }
+        public List<string>? RecentPages { get; set; }
     }
 }

@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ProtectionLockPage_TextBlock_01" Text="锁定槽位 / 保护对象（V6-61 · nf-protection-lock/1）：锁定 path/field/block/slot · 原因与具名人类锁定人 · 写入前公共 guard 阻塞零写" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProtectionLockPage_TextBlock_01" Text="保护锁定：锁定受保护的内容与字段" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ProtectionLockPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：保护锁返回" />
                 <Button x:Uid="ProtectionLockPage_HelpButton" x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏保护锁帮助：锁定 创建 列表 原因 释放 留痕 阻塞提示 修复" />

@@ -1,7 +1,8 @@
 <Page
     x:Class="NFStudio.App.Pages.OrdersPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:orders="using:NFStudio.App.Core.Domain.Orders">
     <Grid Padding="24" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -23,7 +24,7 @@
                 <Button x:Uid="OrdersPage_AddressOpenButton" x:Name="AddressOpenButton" Content="按地址打开" Click="OnAddressOpen" AutomationProperties.Name="按地址打开对象" />
             </StackPanel>
             <TextBlock x:Name="AddressOpenStatusText" TextWrapping="Wrap" />
-            <Button x:Uid="OrdersPage_FromGoalToggleButton" x:Name="FromGoalToggleButton" Content="展开「从目标倒推」(V6-06)" Click="OnFromGoalToggle" AutomationProperties.Name="展开或收起从目标倒推" />
+            <Button x:Uid="OrdersPage_FromGoalToggleButton" x:Name="FromGoalToggleButton" Content="展开「从目标倒推」" Click="OnFromGoalToggle" AutomationProperties.Name="展开或收起从目标倒推" />
             <StackPanel x:Name="FromGoalPanel" Spacing="6" Visibility="Collapsed">
                 <TextBlock x:Uid="OrdersPage_TextBlock_03" Text="从目标倒推（V6-06：样张 / nf-md-spec → 可编辑提案 → 确认后建 draft；只读分析，不自动 release）" FontWeight="Bold" TextWrapping="Wrap" />
                 <TextBox x:Uid="OrdersPage_FromGoalSamplePathBox" x:Name="FromGoalSamplePathBox" PlaceholderText="目标样张 markdown 文件路径" AutomationProperties.Name="样张路径" />
@@ -53,7 +54,64 @@
                 <Button x:Uid="OrdersPage_FromGoalBuildButton" x:Name="FromGoalBuildButton" Content="确认建单（draft）" Click="OnFromGoalBuild" AutomationProperties.Name="确认建单（仅 draft）" />
                 <TextBlock x:Name="FromGoalResultText" TextWrapping="Wrap" />
             </StackPanel>
+            <Grid x:Name="ListToolbar" ColumnSpacing="8" RowSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBox x:Name="SearchBox" Grid.ColumnSpan="3" TextChanged="OnSearchChanged" AutomationProperties.Name="搜索生产单，按标题或对象地址" />
+                <ComboBox x:Name="StatusFilterBox" Grid.Row="1" Width="170" SelectionChanged="OnFilterChanged" AutomationProperties.Name="按状态筛选生产单" />
+                <ComboBox x:Name="SortBox" Grid.Row="1" Grid.Column="1" Width="190" SelectionChanged="OnSortChanged" AutomationProperties.Name="生产单排序方式" />
+                <TextBlock x:Name="ListSummaryText" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Grid>
         </StackPanel>
-        <ListView x:Name="OrderList" Grid.Row="1" IsItemClickEnabled="True" ItemClick="OnOrderClick" SelectionMode="Single" KeyDown="OnOrderKeyDown" AutomationProperties.Name="生产单列表" />
+        <ListView x:Name="OrderList" Grid.Row="1" IsItemClickEnabled="True" ItemClick="OnOrderClick" SelectionMode="Single" KeyDown="OnOrderKeyDown" ContainerContentChanging="OnOrderCardChanging" AutomationProperties.Name="生产单列表">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="8,4" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="orders:OrderListRow">
+                    <Grid ColumnSpacing="12" Padding="4,8" AutomationProperties.Name="{x:Bind AutomationName}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" VerticalAlignment="Top" CornerRadius="12" Padding="10,4" BorderThickness="1" BorderBrush="{ThemeResource TextFillColorSecondaryBrush}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock x:Name="CardStatusGlyph" />
+                                <TextBlock x:Name="CardStatusLabel" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock x:Name="CardTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="CardSubtitle" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center" Width="84">
+                            <TextBlock x:Name="CardProgressText" FontSize="12" />
+                            <ProgressBar Value="{x:Bind ProgressPercent}" Maximum="100" />
+                        </StackPanel>
+                        <TextBlock x:Name="CardUpdated" Grid.Column="3" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="CardAction" Grid.Column="4" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <StackPanel x:Name="EmptyStatePanel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Padding="24" Visibility="Collapsed">
+            <TextBlock x:Name="EmptyStateGlyph" HorizontalAlignment="Center" FontSize="36" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="EmptyStateTitle" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock x:Name="EmptyStateExplain" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <HyperlinkButton x:Name="EmptyStateCta" Click="OnEmptyStateCta" HorizontalAlignment="Center" />
+        </StackPanel>
     </Grid>
 </Page>

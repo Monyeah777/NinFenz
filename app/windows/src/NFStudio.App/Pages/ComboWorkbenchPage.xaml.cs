@@ -504,7 +504,7 @@ public sealed partial class ComboWorkbenchPage : Page
         if (f is null) { CompatStatusText.Text = "先在 findings 列表选中一条 soft finding"; return; }
         var severity = f.Severity;
         if (severity != "soft") { CompatStatusText.Text = "只有 soft finding 可 ack；hard/info 不可 ack（hard 请按 fix 改选择后重算）"; return; }
-        if (CompatAckCheck.IsChecked != true) { CompatStatusText.Text = "ack 前请先勾选「我已知悉该 soft 风险并显式确认」"; return; }
+        if (CompatAckCheck.IsChecked != true) { CompatStatusText.Text = "ack 前请先勾选「我已知悉该提示的风险并显式确认」"; return; }
         var res = svc.CompatAck(_vm.Compat.Id, f.Id, "local-user", true);
         if (!res.Ok) { CompatStatusText.Text = "ack 失败：" + Err(res); return; }
         var keep = CompatFindingsList.SelectedIndex;

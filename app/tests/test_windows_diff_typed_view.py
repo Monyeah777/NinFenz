@@ -101,11 +101,11 @@ def test_page_keeps_v6_43_diff_service_and_state_anchors() -> None:
     ):
         assert call in page, f"DiffPage 缺既有 DiffService 调用锚点 {call}"
     assert "_svc = e.Parameter as ServiceGraph ?? _svc;" in page
+    # P0-1：状态栏提示改用人话；其余 NF-AD-* 仍由 Err(res) / issues 从核心响应输出，不再要求字面锚定在页内。
     for token in (
-        "VirtualKey.Escape", "VirtualKey.Enter", "NF-AD-001", "NF-AD-002", "NF-AD-003", "NF-AD-005", "NF-AD-006",
-        "NF-AD-007", "NF-AD-008", "NF-AD-009", "NF-AD-011", "NF-AD-012", "NF-AD-013", "NF-AD-014", "NF-AD-016",
+        "VirtualKey.Escape", "VirtualKey.Enter", "NF-AD-001", "NF-AD-007", "NF-AD-008", "NF-AD-011", "NF-AD-012",
         "line_diff", "source_refs", "report_digest", "[CHANGED]", "[ADDED]", "[REMOVED]", "[IDENTICAL]", "[?]",
-        "StateTag(", "diff 服务未就绪：",
+        "StateTag(", "diff 服务未就绪：", "比较失败：请查看上方错误说明后重试", "Err(res)",
     ):
         assert token in page, f"DiffPage 缺旧契约/文案锚点 {token}"
 
@@ -129,26 +129,26 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
     for anchor in (
         "数据根：", " · diff build/show/verify/list/source 只读不写数据根、不改交付指针；只有显式保存才写 assembly-diffs/；只有显式选侧 + 确认的 accept 才写 delivery-acceptances/ 记录与 current.json 指针",
         "[NF-AD-001] 需要 from 与 to（如 run:runs/po_demo/r1 与 run:runs/po_demo/r2，或 output:out/from.md 与 output:out/to.md）",
-        "比较失败（见错误码与修复；形态不一致 NF-AD-016，输入不安全 NF-AD-002，摘要不符 NF-AD-003）",
+        "比较失败：请查看上方错误说明后重试",
         "（只读：未写数据根、未改交付指针）", "line_diff algorithm=", "@@ -", " · state=",
         "[before] digest=", "[after]  digest=", " ordinal=",
         "（无 before：added）", "（无 after：removed）", "[IDENTICAL] 0 changes · from/to 内容 digest 相同 → identical=",
         "两侧装配结果一致：没有 [CHANGED] / [ADDED] / [REMOVED]；identical 只在 0 changes 且内容 digest 相同 时为 true",
         "diff 报告清单：共 ", "[DIFF] ", "[INVALID] ", "已列出 diff 报告", "需要报告 id（ad_...）或先比较一次",
-        "显示失败：报告被改（NF-AD-005）或不存在（NF-AD-006）", "已显示并复核 diff 报告 ",
+        "显示失败：报告不存在或内容已被改动，请重新比较生成", "已显示并复核 diff 报告 ",
         " · current=", " · recomputed=", " · verify_digest=", "[INPUT ", " resolved=", "[ISSUE] ",
         "已复核 diff 报告：valid=", "stale=", "需要 change id（chg_...）或先选中一条 change", "source ",
         " · source_digest=", " · excerpt=", "已回源：", " fresh",
         "[NF-AD-007] 保存 diff 报告被拒绝：缺少显式确认（勾选确认框）；修复：先看报告，再勾选确认并填非空原因",
         "未保存：缺确认", "[NF-AD-008] 保存 diff 报告被拒绝：原因不能为空；修复：填写非空保存原因", "未保存：空原因",
         "没有可保存的 diff 报告：先比较一次",
-        "保存失败：报告被改 NF-AD-005 / 同 id 异内容 NF-AD-009 / 写盘失败；未改交付指针",
+        "保存失败：报告不存在、内容已被改动或保存失败；当前交付版本未变",
         "已保存 diff 报告：", "保存未改交付指针）", "需要已保存报告 id（ad_...）：接受只针对已保存报告",
         "未接受：未选侧",
         "[NF-AD-011] 接受 diff 结果被拒绝：必须显式选择 side=from 或 side=to（绝不默认选边/不自动选新）",
         "未接受：缺确认",
         "[NF-AD-012] 接受 diff 结果被拒绝：缺少显式确认（勾选确认框）；修复：先看差异，再勾选确认并填原因",
-        "接受被拒绝：stale NF-AD-013 / 被改 NF-AD-005 / 冲突 NF-AD-014（见错误码与修复）",
+        "接受被拒绝：报告已过期、被改动或与当前记录冲突，详见错误说明",
         "已显式接受：side=", " · acceptance=", " · accepted_by=", " · accept_digest=",
         " · 记录存于 delivery-acceptances/", ".json，current.json 指针指向它（比较/保存从未改指针）",
         "已接受 diff 结果：side=", "接受记录：共 ", " 条 · invalid ", "[CURRENT] valid=", " · acceptance=",

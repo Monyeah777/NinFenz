@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="RecordingPage_TextBlock_01" Text="录制为做法（V6-13）" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_01" Text="录制为做法：把操作变成可复用流程" Style="{StaticResource TitleTextBlockStyle}" />
             <Button x:Uid="RecordingPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" TabIndex="0" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="RecordingPage_RecordingBannerText" x:Name="RecordingBannerText" Text="○ 未在录制" FontWeight="Bold" AutomationProperties.Name="录制状态条：录制中显示 ● 录制中 · N 步；否则显示停止/已冻结状态" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
@@ -59,7 +59,7 @@
             <TextBlock x:Name="IssuesText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 
             <TextBlock x:Uid="RecordingPage_TextBlock_09" Text="⑤ 保存为新做法：仅 replay_ok 后可保存；新 id/version；derived_from 指 recording；旧 order/recipe 不变" FontWeight="Bold" />
-            <CheckBox x:Uid="RecordingPage_ConfirmSaveCheck" x:Name="ConfirmSaveCheck" Content="我确认写盘（回放写回录制草稿 / 保存为新的 nf-recipe；不覆盖旧对象）" AutomationProperties.Name="确认回放写盘及保存为新做法" TabIndex="23" />
+            <CheckBox x:Uid="RecordingPage_ConfirmSaveCheck" x:Name="ConfirmSaveCheck" Content="我确认写盘（回放写回录制草稿 / 保存为新的做法；不覆盖旧对象）" AutomationProperties.Name="确认回放写盘及保存为新做法" TabIndex="23" />
             <Button x:Uid="RecordingPage_SaveButton" x:Name="SaveButton" Content="保存为做法（Save）" Click="OnSave" AutomationProperties.Name="保存为新的做法 recipe" TabIndex="24" />
             <TextBlock x:Name="SaveStatusText" TextWrapping="Wrap" />
             <TextBlock x:Uid="RecordingPage_TextBlock_10" Text="键盘：Tab 依次到标题/开始/动作/值/记录/步骤列表/编辑/删除/恢复/校验/重算/回放/确认/保存；F5 回放、Ctrl+S 保存；操作可用 Enter/Space。状态与错误均文字显示（不只颜色）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

@@ -305,6 +305,9 @@ NFStudio.App.Core.Tests.ComboWorkbenchViewTests.Run(Check);
 // 2026-12-24 A-02：CandidatesPage typed view / parser 单测
 NFStudio.App.Core.Tests.CandidatesViewTests.Run(Check);
 
+// 2026-12-24 P0-2：导航索引 8 个一级入口 + 77 个专家工具 + 最近/全局搜索纯逻辑单测
+NFStudio.App.Core.Tests.AppNavigationTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

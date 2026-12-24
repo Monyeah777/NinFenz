@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ProjectionPage_TextBlock_01" Text="同源多形投影（V6-30；nf-projection-graph/1：来源图 → longform/cards/qa placements；改 source 只重投影 affected；每 placement 可本地微调并保留来源链）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="同源多形投影标题：同一来源图投影到长文 卡片 问答三形态 改一个事实列出三形态受影响位置 重投影只动 affected 本地微调保留来源链" />
+            <TextBlock x:Uid="ProjectionPage_TextBlock_01" Text="同源多形投影：一次编辑，多处更新" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="同源多形投影标题：同一来源图投影到长文 卡片 问答三形态 改一个事实列出三形态受影响位置 重投影只动 affected 本地微调保留来源链" />
             <Button x:Uid="ProjectionPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源本体：point-units computed-numbers 只读引用 不复制正文；投影存于 root/projections" />
             <StackPanel Orientation="Horizontal" Spacing="8">

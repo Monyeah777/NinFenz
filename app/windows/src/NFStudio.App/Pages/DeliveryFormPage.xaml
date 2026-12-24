@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="DeliveryFormPage_TextBlock_01" Text="交付形态注册表（V6-29；nf-delivery-form/1：内置 longform/cards/qa + 已装域包 forms/*.json 纯数据新形态）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="交付形态注册表标题：形态列表来自注册表 内置三形态 域包只写数据新增第四形态 生产单必选一个形态 预检拦截" />
+            <TextBlock x:Uid="DeliveryFormPage_TextBlock_01" Text="交付形态注册表：选择内容的交付样式" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="交付形态注册表标题：形态列表来自注册表 内置三形态 域包只写数据新增第四形态 生产单必选一个形态 预检拦截" />
             <Button x:Uid="DeliveryFormPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与注册表来源：&lt;root&gt;/domain_packs/installed/&lt;pack&gt;/forms/*.json；builtin 为内置数据；source/version/form_digest 可追" />
             <TextBlock x:Uid="DeliveryFormPage_TextBlock_02" Text="形态注册表列表（只读；来自 form-list 注册表，不是硬编码 enum）：source / version / form_digest / units / target_formats" FontWeight="Bold" TextWrapping="Wrap" />

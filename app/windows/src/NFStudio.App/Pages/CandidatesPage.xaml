@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="CandidatesPage_TextBlock_01" Text="候选区与真源隔离（V6-46 · nf-candidate-batch/1）：Agent/AI 的输出先写入独立候选区 candidates/（不改目标、不写 source）；候选保留 target+baseline_digest、task_id、来源 actor/model/provider/context_digest/input_refs 与相对目标的 Myers 行级对照 diff；只有显式 接受（勾选确认+非空原因，target baseline 仍匹配且输出校验通过）才写接受记录并把 output.text 应用到目标；拒绝不进源；再改留历史（revision+1）；整批丢弃一次丢弃 pending/needs_revision，已接受保留；过期/被改拒绝" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="候选区与真源隔离标题：V6-46：候选 独立存储 不改目标 保留 来源 模型 上下文 对照 diff 显式接受 确认 原因 基线 匹配 否则 过期 拒绝 不进源 再改 留历史 整批 丢弃 已接受 保留 被改 拒绝 摘要 一致" />
+            <TextBlock x:Uid="CandidatesPage_TextBlock_01" Text="候选区：AI 的改动先审后合" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="候选区：AI 的改动先审后合" />
             <Button x:Uid="CandidatesPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：list show diff verify 只读不写；submit 只写候选区 batches 文件；accept 写 acceptances 并把已接受文本应用到目标；reject revise discard 只改候选区；全部不经过接受进不了正文" />
 

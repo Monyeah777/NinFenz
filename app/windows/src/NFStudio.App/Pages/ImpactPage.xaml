@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ImpactPage_TextBlock_01" Text="输入→产物影响面（V6-40 · nf-change-impact/1）：先看后改；给定 proposed change 只读预演 slot/段/卡/问答/预览/输出 全量受影响清单（含 form、kind、path、source、old→new digest、reason、rebuild_op）；确认后只重建受影响项（projection→card→qa reproject，未受影响不重写，失败原子回滚）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入到产物影响面标题：先看后改 只读预演 跨形态 受影响清单 槽位 段 卡片 问答 预览 输出 旧新摘要 原因 重建操作 确认后 只重建受影响项 未受影响不重写 失败原子回滚" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_01" Text="影响面分析：改动前先看会影响什么" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入到产物影响面标题：先看后改 只读预演 跨形态 受影响清单 槽位 段 卡片 问答 预览 输出 旧新摘要 原因 重建操作 确认后 只重建受影响项 未受影响不重写 失败原子回滚" />
             <Button x:Uid="ImpactPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：读取 input-lock 数据槽 要点 可复算数字 投影图 卡组 问答集 一致性报告 预览 运行输出；只读预演不写；保存或重建才写数据根" />
 

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_01" Text="域包制作向导（V6-17 参数化脚手架 → 真实校验 → 本地安装 / 复制现有包）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_01" Text="域包制作向导：从模板到本地安装" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Uid="DomainPackWizardPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与本地库路径" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="向导状态文字（含 state 与步骤结果）" />
@@ -32,7 +32,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DomainPackWizardPage_CheckButton" x:Name="CheckButton" Content="查重并给可用号建议（只读）" Click="OnCheck" AutomationProperties.Name="检查编号命名空间冲突并给出可用号建议" />
                 <Button x:Uid="DomainPackWizardPage_NewButton" x:Name="NewButton" Content="生成完整草案（protocol/modules/pipelines/assets/samples/README）" Click="OnNew" AutomationProperties.Name="按参数生成域包完整草案" />
-                <Button x:Uid="DomainPackWizardPage_TemplatesButton" x:Name="TemplatesButton" Content="查看内置模板版本/digest" Click="OnTemplates" AutomationProperties.Name="查看内置模板版本与摘要" />
+                <Button x:Uid="DomainPackWizardPage_TemplatesButton" x:Name="TemplatesButton" Content="查看内置模板版本" Click="OnTemplates" AutomationProperties.Name="查看内置模板版本与摘要" />
             </StackPanel>
             <TextBlock x:Name="CheckResultText" TextWrapping="Wrap" AutomationProperties.Name="编号查重结果：冲突项与可用号建议" />
             <TextBlock x:Name="TemplatesText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="内置模板清单" />
@@ -71,7 +71,7 @@
             <CheckBox x:Uid="DomainPackWizardPage_InstallConfirmCheck" x:Name="InstallConfirmCheck" Content="我确认把当前 validated 草案安装到本地域包库（不覆盖已有包；源 community 只读）" AutomationProperties.Name="显式确认本地安装" />
             <Button x:Uid="DomainPackWizardPage_InstallButton" x:Name="InstallButton" Content="安装到本地域包库" Click="OnInstall" AutomationProperties.Name="确认安装当前已验证草案到本地库" />
             <TextBlock x:Name="InstalledText" TextWrapping="Wrap" AutomationProperties.Name="安装结果：本地路径 tree digest" />
-            <Button x:Uid="DomainPackWizardPage_RepoButton" x:Name="RepoButton" Content="显示本地仓库视图（供 V6-14 工作台选中）" Click="OnRepo" AutomationProperties.Name="显示本地仓库视图路径与工作台命令" />
+            <Button x:Uid="DomainPackWizardPage_RepoButton" x:Name="RepoButton" Content="显示本地仓库视图" Click="OnRepo" AutomationProperties.Name="显示本地仓库视图路径与工作台命令" />
             <TextBlock x:Name="RepoText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="本地仓库视图路径与用法" />
 
             <TextBlock x:Uid="DomainPackWizardPage_TextBlock_07" Text="已保存草案（重开）" FontWeight="Bold" />

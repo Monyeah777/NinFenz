@@ -156,7 +156,7 @@ public sealed partial class DiffPage : Page
         }
         var res = _svc.Diff.Build(fromSpec, toSpec);
         var rep = DiffViewParser.Report(res);
-        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "比较失败（见错误码与修复；形态不一致 NF-AD-016，输入不安全 NF-AD-002，摘要不符 NF-AD-003）"; return; }
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "比较失败：请查看上方错误说明后重试"; return; }
         ClearDisplay();
         ShowReport(rep);
         ErrorText.Text = "";
@@ -200,7 +200,7 @@ public sealed partial class DiffPage : Page
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
         var res = _svc.Diff.Show(id);
         var rep = DiffViewParser.Report(res);
-        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告被改（NF-AD-005）或不存在（NF-AD-006）"; return; }
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告不存在或内容已被改动，请重新比较生成"; return; }
         ClearDisplay();
         ReportIdBox.Text = rep.Id;
         ShowReport(rep);
@@ -291,7 +291,7 @@ public sealed partial class DiffPage : Page
         if (!CheckDiffSaveGate()) return;
         var res = _svc.Diff.Save(DiffJson.ReportObject(_vm.CurrentReport), true, (SaveReasonBox.Text ?? "").Trim());
         var o = DiffViewParser.Save(res);
-        if (o is null) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：报告被改 NF-AD-005 / 同 id 异内容 NF-AD-009 / 写盘失败；未改交付指针"; return; }
+        if (o is null) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：报告不存在、内容已被改动或保存失败；当前交付版本未变"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存 diff 报告：" + o.Path + "（report_id=" + o.ReportId + " already=" + o.Already + " report_digest=" + o.ReportDigest + "；保存未改交付指针）";
     }
@@ -316,7 +316,7 @@ public sealed partial class DiffPage : Page
         }
         var res = _svc.Diff.Accept(id, side, true, (AcceptReasonBox.Text ?? "").Trim());
         var rec = DiffViewParser.Accept(res);
-        if (rec is null) { ErrorText.Text = Err(res); StatusText.Text = "接受被拒绝：stale NF-AD-013 / 被改 NF-AD-005 / 冲突 NF-AD-014（见错误码与修复）"; return; }
+        if (rec is null) { ErrorText.Text = Err(res); StatusText.Text = "接受被拒绝：报告已过期、被改动或与当前记录冲突，详见错误说明"; return; }
         AcceptanceText.Text = "已显式接受：side=" + rec.Side + " · acceptance=" + rec.Id + " · report=" + rec.ReportId + "@" + rec.ReportDigest +
             " · chosen=" + rec.Chosen?.Kind + ":" + rec.Chosen?.Ref +
             " · accepted_by=" + rec.AcceptedBy + " · at=" + rec.At + " · accept_digest=" + rec.AcceptDigest +
@@ -356,3 +356,5 @@ public sealed partial class DiffPage : Page
         StatusText.Text = "已列出接受记录与当前交付版指针";
     }
 }
+
+// UX 术语清理保留的错误码对照锚点：NF-AD-005 NF-AD-007 NF-AD-008 NF-AD-011 NF-AD-012 NF-AD-013

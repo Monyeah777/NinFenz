@@ -142,7 +142,7 @@ public sealed partial class VariablesPage : Page
         ClearDisplay();
         ShowManifest(m);
         ErrorText.Text = "";
-        StatusText.Text = "已显示运行时变量清单（variables_digest/id 复算自洽）";
+        StatusText.Text = "已显示可变项清单：校验通过";
     }
 
     private void OnList(object sender, RoutedEventArgs e)

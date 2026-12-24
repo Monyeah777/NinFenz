@@ -89,7 +89,7 @@
   <data name="AiActionsPage_ComboBoxItem_01.Content" xml:space="preserve"><value>slot-edit</value></data>
   <data name="AiActionsPage_TextBlock_02.Text" xml:space="preserve"><value>1) 已注册动作类型（白名单）与 preview（mutating 只写 journal preview，不写 target）</value></data>
   <data name="AiActionsPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="AiActionsPage_TextBlock_01.Text" xml:space="preserve"><value>AI 动作 = 类型化操作（V6-47 · nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：AI/agent 只能调已注册的 kind（slot-edit 改槽 / block-rewrite 改选中块 / suggestion-insert 插建议 / query 查 / validate 验）；append-text 等未注册 kind 拒；mutating 先 preview（不写 target）→ 显式确认 apply（校验 before_digest/契约）→ 可 undo/redo；整会话可回退到初始/指定 seq；每次动作都进只追加 journal，可 replay 重建状态 digest 与执行一致。</value></data>
+  <data name="AiActionsPage_TextBlock_01.Text" xml:space="preserve"><value>AI 动作：先预览，再确认，可撤销</value></data>
   <data name="AiLedgerPage_ExportButton.Content" xml:space="preserve"><value>导出 JSON/CSV（写 op）</value></data>
   <data name="AiLedgerPage_ExportConfirmCheck.Content" xml:space="preserve"><value>确认导出（confirm）</value></data>
   <data name="AiLedgerPage_ExportReasonBox.PlaceholderText" xml:space="preserve"><value>export reason（必填）</value></data>
@@ -124,7 +124,7 @@
   <data name="AiLedgerPage_SourceKindBox.PlaceholderText" xml:space="preserve"><value>source_kind</value></data>
   <data name="AiLedgerPage_TextBlock_02.Text" xml:space="preserve"><value>1) 记一条史料（写：ai-ledger-append，需 confirm+reason；来源=真实 candidate / action / local-run 记录）</value></data>
   <data name="AiLedgerPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="AiLedgerPage_TextBlock_01.Text" xml:space="preserve"><value>AI 运行史料（V6-52 · nf-ai-provenance/1 · nf-ai-ledger/1 · nf-ai-history/1 · nf-ai-trace/1）：选中一段可追到那次 AI 与上下文；可按对象筛；账可导出</value></data>
+  <data name="AiLedgerPage_TextBlock_01.Text" xml:space="preserve"><value>AI 运行史料：每次 AI 运行都可追溯</value></data>
   <data name="AiPage_ResultBox.Header" xml:space="preserve"><value>建议</value></data>
   <data name="AiPage_Button_01.Content" xml:space="preserve"><value>Apply to editor</value></data>
   <data name="AiPage_GenerateButton.Content" xml:space="preserve"><value>Generate</value></data>
@@ -158,11 +158,11 @@
   <data name="AssemblyViewPage_TextBlock_04.Text" xml:space="preserve"><value>做法 recipe</value></data>
   <data name="AssemblyViewPage_TextBlock_03.Text" xml:space="preserve"><value>输入槽 input</value></data>
   <data name="AssemblyViewPage_TextBlock_02.Text" xml:space="preserve"><value>五段链（键盘上下键选节点；每步可点可查）</value></data>
-  <data name="AssemblyViewPage_RefreshButton.Content" xml:space="preserve"><value>按当前 digest 刷新</value></data>
+  <data name="AssemblyViewPage_RefreshButton.Content" xml:space="preserve"><value>刷新装配视图</value></data>
   <data name="AssemblyViewPage_ShowButton.Content" xml:space="preserve"><value>加载装配链（只读）</value></data>
   <data name="AssemblyViewPage_OrderIdBox.PlaceholderText" xml:space="preserve"><value>生产单 id（po_…）</value></data>
   <data name="AssemblyViewPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="AssemblyViewPage_TextBlock_01.Text" xml:space="preserve"><value>装配视图（V6-62 · nf-assembly-view/1）：一个屏看全一条链 — 输入槽 → 做法 → 运行 → 产物 → 交付</value></data>
+  <data name="AssemblyViewPage_TextBlock_01.Text" xml:space="preserve"><value>装配视图：一屏看全输入、做法、运行、产物与交付</value></data>
   <data name="BackupPage_Button_02.Content" xml:space="preserve"><value>Restore backup…</value></data>
   <data name="BackupPage_Button_01.Content" xml:space="preserve"><value>Create backup</value></data>
   <data name="BackupPage_TextBlock_02.Text" xml:space="preserve"><value>把本机 ~/NFStudio 打成 zip（不含 backups 自身）。</value></data>
@@ -212,7 +212,7 @@
   <data name="CandidatesPage_TargetBox.PlaceholderText" xml:space="preserve"><value>目标相对路径（root 内已存在的 UTF-8 文本文件，如 drafts/article.md）</value></data>
   <data name="CandidatesPage_TextBlock_02.Text" xml:space="preserve"><value>1) 提交候选到候选区（只写 candidates/batches；target 原字节不变）</value></data>
   <data name="CandidatesPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="CandidatesPage_TextBlock_01.Text" xml:space="preserve"><value>候选区与真源隔离（V6-46 · nf-candidate-batch/1）：Agent/AI 的输出先写入独立候选区 candidates/（不改目标、不写 source）；候选保留 target+baseline_digest、task_id、来源 actor/model/provider/context_digest/input_refs 与相对目标的 Myers 行级对照 diff；只有显式 接受（勾选确认+非空原因，target baseline 仍匹配且输出校验通过）才写接受记录并把 output.text 应用到目标；拒绝不进源；再改留历史（revision+1）；整批丢弃一次丢弃 pending/needs_revision，已接受保留；过期/被改拒绝</value></data>
+  <data name="CandidatesPage_TextBlock_01.Text" xml:space="preserve"><value>候选区：AI 的改动先审后合</value></data>
   <data name="CardPage_TextBlock_05.Text" xml:space="preserve"><value>说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；不是长文按字数硬切。</value></data>
   <data name="CardPage_TextBlock_04.Text" xml:space="preserve"><value>重投影差异（card-diff：changed 给 before/after 文本与 render_digest + source path；added/removed 各带完整 card；unchanged 列 card id；diff_digest 可复算）</value></data>
   <data name="CardPage_ResetButton.Content" xml:space="preserve"><value>还原该卡（_reset）</value></data>
@@ -232,7 +232,7 @@
   <data name="CardPage_RefreshButton.Content" xml:space="preserve"><value>_刷新列表（只读）</value></data>
   <data name="CardPage_DeckIdBox.Header" xml:space="preserve"><value>deck id（deck_...）</value></data>
   <data name="CardPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="CardPage_TextBlock_01.Text" xml:space="preserve"><value>长文→图文卡片（V6-31；nf-card-rule/1 · nf-card-deck/1：V6-30 来源图 point sources → 封面 + 一卡一点 body + 末尾来源脚注；每卡 source_refs/rationale；逐张 tweak 保源；改源后 reproject + diff）</value></data>
+  <data name="CardPage_TextBlock_01.Text" xml:space="preserve"><value>长文转图文卡片：一卡一点，来源可追</value></data>
   <data name="CcosPage_TextBlock_02.Text" xml:space="preserve"><value>生成/校验 ccos-task/result；不执行 agent、不联网。</value></data>
   <data name="CcosPage_Button_04.Content" xml:space="preserve"><value>Reject result</value></data>
   <data name="CcosPage_Button_03.Content" xml:space="preserve"><value>Approve result</value></data>
@@ -249,7 +249,7 @@
   <data name="CcosPage_ProjectBox.Header" xml:space="preserve"><value>项目 JSON 路径</value></data>
   <data name="CcosPage_TextBlock_01.Text" xml:space="preserve"><value>CCOS</value></data>
   <data name="ComboWorkbenchPage_TextBlock_11.Text" xml:space="preserve"><value>只用键盘：Tab 依次到搜索/三列多选（空格勾选）/四块文字/相容性报告（筛选按钮、findings 列表、ack 勾选与按钮、旧报告）/保存、物化、建单按钮，Enter 触发；数量与缺口均为文字+数字，不只颜色；severity 用 hard/soft/info 文字显示，不只颜色；hard 或未 ack soft 时物化/建单按钮被禁用（后端门仍独立生效）。V6-07 链接形如 nf://order/&lt;id&gt;@&lt;rev&gt;；V6-08 做法卡可用 nf-app recipe card（见 RecipeLinkText）。</value></data>
-  <data name="ComboWorkbenchPage_OpenOrderButton.Content" xml:space="preserve"><value>打开这张生产单（V6-01 订单详情）</value></data>
+  <data name="ComboWorkbenchPage_OpenOrderButton.Content" xml:space="preserve"><value>打开这张生产单</value></data>
   <data name="ComboWorkbenchPage_CreateOrderButton.Content" xml:space="preserve"><value>直接建生产单 draft</value></data>
   <data name="ComboWorkbenchPage_ConfirmOrderCheck.Content" xml:space="preserve"><value>我确认建单：写入 orders/&lt;po_id&gt;.json（draft；不 release / 不 run）</value></data>
   <data name="ComboWorkbenchPage_PatchPathBox.Header" xml:space="preserve"><value>可选：order patch JSON 文件（inputs/recipe/parameters/targets/gates；接 V6-05/02）</value></data>
@@ -266,7 +266,7 @@
   <data name="ComboWorkbenchPage_CompatReportIdBox.PlaceholderText" xml:space="preserve"><value>ccp_...</value></data>
   <data name="ComboWorkbenchPage_CompatLocateButton.Content" xml:space="preserve"><value>定位到选择</value></data>
   <data name="ComboWorkbenchPage_CompatAckButton.Content" xml:space="preserve"><value>对选中 soft finding 记录 ack</value></data>
-  <data name="ComboWorkbenchPage_CompatAckCheck.Content" xml:space="preserve"><value>我已知悉该 soft 风险并显式确认（ack 记入 acks：finding_id/report_digest/by/at；hard 永不可 ack）</value></data>
+  <data name="ComboWorkbenchPage_CompatAckCheck.Content" xml:space="preserve"><value>我已知悉该提示的风险并显式确认（严重问题不能跳过）</value></data>
   <data name="ComboWorkbenchPage_CompatFilterDel.Content" xml:space="preserve"><value>交付</value></data>
   <data name="ComboWorkbenchPage_CompatFilterLic.Content" xml:space="preserve"><value>许可</value></data>
   <data name="ComboWorkbenchPage_CompatFilterDep.Content" xml:space="preserve"><value>依赖</value></data>
@@ -295,7 +295,7 @@
   <data name="ComboWorkbenchPage_NameBox.PlaceholderText" xml:space="preserve"><value>例如：检索 + 数据管线</value></data>
   <data name="ComboWorkbenchPage_TextBlock_02.Text" xml:space="preserve"><value>① 命名选择：可搜索并多选 packs / modules / assets；过滤只在本地候选目录上做，不逐键重扫求解。</value></data>
   <data name="ComboWorkbenchPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ComboWorkbenchPage_TextBlock_01.Text" xml:space="preserve"><value>组合工作台（V6-14 跨域自由组合）</value></data>
+  <data name="ComboWorkbenchPage_TextBlock_01.Text" xml:space="preserve"><value>组合工作台：跨领域自由组合</value></data>
   <data name="CommandPalettePage_MyActionsOpenButton.Content" xml:space="preserve"><value>打开我的动作页</value></data>
   <data name="CommandPalettePage_MyActionsRefreshButton.Content" xml:space="preserve"><value>刷新我的动作</value></data>
   <data name="CommandPalettePage_TextBlock_04.Text" xml:space="preserve"><value>我的动作（V6-60 · 用户组合：已注册 op 的命名参数化步骤）</value></data>
@@ -325,7 +325,7 @@
   <data name="ConsistencyPage_DeckIdBox.Header" xml:space="preserve"><value>deck id（可选，cards）</value></data>
   <data name="ConsistencyPage_PolicyIdBox.Header" xml:space="preserve"><value>policy id（shared_core）</value></data>
   <data name="ConsistencyPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ConsistencyPage_TextBlock_01.Text" xml:space="preserve"><value>形态间一致性检查（V6-33；nf-consistency-policy/1 · nf-consistency-report/1：声明共享 number/name/conclusion 单元，从 V6-30 来源图 longform、V6-31 卡片 cards、V6-32 问答 qa 逐 form/path 收集 found 并对 canonical expected；mismatch/missing/unknown 不混 passed；修复只走既有重投影/复位；报告可存可验可追）</value></data>
+  <data name="ConsistencyPage_TextBlock_01.Text" xml:space="preserve"><value>形态间一致性检查：同一事实，各形态一致</value></data>
   <data name="ConstraintPage_HelpButton.Content" xml:space="preserve"><value>口径与错误码说明</value></data>
   <data name="ConstraintPage_ClearButton.Content" xml:space="preserve"><value>清空输出</value></data>
   <data name="ConstraintPage_AttachButton.Content" xml:space="preserve"><value>挂接到任务（新 task 版本）</value></data>
@@ -345,7 +345,7 @@
   <data name="ConstraintPage_ListButton.Content" xml:space="preserve"><value>刷新包列表</value></data>
   <data name="ConstraintPage_TextBlock_02.Text" xml:space="preserve"><value>1) 约束包列表与规则（只读：constraint-pack-list / constraint-pack-show）</value></data>
   <data name="ConstraintPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ConstraintPage_TextBlock_01.Text" xml:space="preserve"><value>约束包（V6-49 · nf-constraint-pack/1）：可复用、命名、版本化的规则集合——必需词 / 禁止词 / 必含字段 / 长度 / 语气 / 引用要求（rule id/kind/level:must|must_not|should/params/enabled/message/fix）；pack_digest 可复算；同 id+version 不可覆盖（改包=新 version）；违规逐条给 rule_id + path + expected/found + offset/line/column/match/context；task 挂接按 pinned id/version/digest，旧引用不动；按 rule 启用/禁用；candidate accept 按挂接包拒违规（accepted only valid）；context assemble 注入规则文本。</value></data>
+  <data name="ConstraintPage_TextBlock_01.Text" xml:space="preserve"><value>约束包：可复用、可版本化的规则集合</value></data>
   <data name="ContextPage_TextBlock_07.Text" xml:space="preserve"><value>context_text（AI 当时看到的完整文本；超预算时只含纳入前缀）</value></data>
   <data name="ContextPage_TextBlock_06.Text" xml:space="preserve"><value>skipped（task 里非 file 的绑定引用：template form 等 不进文本 不静默跳过）</value></data>
   <data name="ContextPage_TextBlock_05.Text" xml:space="preserve"><value>裁剪决定 decisions（included | truncated | dropped；before_tokens → after_tokens；reason）</value></data>
@@ -372,8 +372,8 @@
   <data name="ContextPage_CallIdBox.PlaceholderText" xml:space="preserve"><value>call_id（每次 AI 调用唯一）</value></data>
   <data name="ContextPage_TextBlock_02.Text" xml:space="preserve"><value>1) 装配上下文清单（写 op：context-assemble；token_budget 必填，0 合法=全部 dropped）</value></data>
   <data name="ContextPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ContextPage_TextBlock_01.Text" xml:space="preserve"><value>上下文装配单（V6-48 · nf-context-manifest/1）：每次 AI 调用的「AI 当时看到什么」清单——纳入的文档 / 块 / 约束 / 证据（items：kind/ref/path/digest/text_digest/full_tokens/tokens/included/truncated/order/reason/source）、显式 token 预算 token_budget 与固定估算口径 token_estimate（nf-char-ceil-div4 v1：ceil(字符数/4)）、tokens_used、裁剪决定 decisions（included|truncated|dropped + before_tokens/after_tokens + reason）、skipped、最终 context_text 与 context_digest。同一任务/refs/预算/策略 → 同 digest 与文本；超预算按 priority-v1 顺序（constraint → evidence → block → document）截断或丢弃有记录；按 call_id 保存于 context-manifests，show 可回看、verify 检出被改（NF-CTX-040/041/042/043）。</value></data>
-  <data name="DatasetPage_ManifestButton.Content" xml:space="preserve"><value>生成数据槽位清单（只读，含 schema/rows/dataset digest 与 manifest_digest）</value></data>
+  <data name="ContextPage_TextBlock_01.Text" xml:space="preserve"><value>上下文装配单：AI 当时看到了什么</value></data>
+  <data name="DatasetPage_ManifestButton.Content" xml:space="preserve"><value>生成数据槽位清单（只读）</value></data>
   <data name="DatasetPage_OutputOutBox.Header" xml:space="preserve"><value>写出 rendered 的相对路径（可空）</value></data>
   <data name="DatasetPage_SaveOutputButton.Content" xml:space="preserve"><value>保存产物（需确认）</value></data>
   <data name="DatasetPage_CompareOldBox.Header" xml:space="preserve"><value>对比旧数据集 id（可空：算 previous output_digest）</value></data>
@@ -438,7 +438,7 @@
   <data name="DatasetPage_ConfirmCheck.Content" xml:space="preserve"><value>我确认本次写入（导入/注册契约/保存槽位/保存绑定/换数据/保存产物；需确认）</value></data>
   <data name="DatasetPage_HintText.Text" xml:space="preserve"><value>数据槽位 = 有契约的结构化输入：列按名/类型/required/约束/主键；CSV/JSON 严格按契约校验（错误定位到列/行/path/fix；不做隐式转换；公式只按文本不执行）；正文/表格/图表按列名/行键/范围绑定；同 schema 换数据→绑定仍有效→可重装配；dataset/schema/rows digest 进清单。写/导入/绑定/换数据/产物保存需勾选确认（缺省拒绝、零副作用）；不联网、不执行模板表达式/脚本。</value></data>
   <data name="DatasetPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="DatasetPage_TextBlock_01.Text" xml:space="preserve"><value>数据槽位（V6-22；nf-dataset-contract/1 + nf-dataset/1 + nf-dataset-slot/1 + nf-dataset-binding/1）</value></data>
+  <data name="DatasetPage_TextBlock_01.Text" xml:space="preserve"><value>数据槽位：有约定的结构化输入</value></data>
   <data name="DeliveryFormPage_TextBlock_05.Text" xml:space="preserve"><value>说明：UI 静态面/读屏名称与键盘访问键已配；本机 WinUI 未实跑时在方案 §10 如实登记（UI smoke/WinUI 未跑）。写/装形态走已有域包安装 consent 闸，本页只读。</value></data>
   <data name="DeliveryFormPage_CheckButton.Content" xml:space="preserve"><value>_校验交付（只读，可重复）</value></data>
   <data name="DeliveryFormPage_FormatsBox.Header" xml:space="preserve"><value>目标格式（逗号分隔；可空；如 md,html）</value></data>
@@ -451,7 +451,7 @@
   <data name="DeliveryFormPage_RefreshButton.Content" xml:space="preserve"><value>_刷新注册表（只读）</value></data>
   <data name="DeliveryFormPage_TextBlock_02.Text" xml:space="preserve"><value>形态注册表列表（只读；来自 form-list 注册表，不是硬编码 enum）：source / version / form_digest / units / target_formats</value></data>
   <data name="DeliveryFormPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="DeliveryFormPage_TextBlock_01.Text" xml:space="preserve"><value>交付形态注册表（V6-29；nf-delivery-form/1：内置 longform/cards/qa + 已装域包 forms/*.json 纯数据新形态）</value></data>
+  <data name="DeliveryFormPage_TextBlock_01.Text" xml:space="preserve"><value>交付形态注册表：选择内容的交付样式</value></data>
   <data name="DeliveryPage_Button_01.Content" xml:space="preserve"><value>Create package</value></data>
   <data name="DeliveryPage_RootBox.Header" xml:space="preserve"><value>数据目录</value></data>
   <data name="DeliveryPage_CoverBox.Header" xml:space="preserve"><value>封面说明（可选）</value></data>
@@ -486,10 +486,10 @@
   <data name="DiffPage_FromBox.PlaceholderText" xml:space="preserve"><value>from（如 run:runs/po_demo/r1 或 output:out/from.md）</value></data>
   <data name="DiffPage_TextBlock_02.Text" xml:space="preserve"><value>1) 比较两次装配（只读；--from/--to 形如 run:runs/&lt;order&gt;/&lt;run&gt; · output:out/a.md · assembly:card-decks/x.json）</value></data>
   <data name="DiffPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="DiffPage_TextBlock_01.Text" xml:space="preserve"><value>产物 diff / 两次装配对照（V6-43 · nf-assembly-diff/1）：取同一生产单两次 run 或两套做法/两个产物，按 section/块/card/qa id 对齐；changed 给 before/after 文本 + 行级 Myers +/- hunks + source_refs；added/removed 明确；identical 只在 0 changes 且内容 digest 相同；接受某次结果为交付版须显式选侧 from 或 to + 确认</value></data>
+  <data name="DiffPage_TextBlock_01.Text" xml:space="preserve"><value>产物对照：比较两次装配结果</value></data>
   <data name="DomainPackWizardPage_RefreshListButton.Content" xml:space="preserve"><value>刷草案列表</value></data>
   <data name="DomainPackWizardPage_TextBlock_07.Text" xml:space="preserve"><value>已保存草案（重开）</value></data>
-  <data name="DomainPackWizardPage_RepoButton.Content" xml:space="preserve"><value>显示本地仓库视图（供 V6-14 工作台选中）</value></data>
+  <data name="DomainPackWizardPage_RepoButton.Content" xml:space="preserve"><value>显示本地仓库视图</value></data>
   <data name="DomainPackWizardPage_InstallButton.Content" xml:space="preserve"><value>安装到本地域包库</value></data>
   <data name="DomainPackWizardPage_InstallConfirmCheck.Content" xml:space="preserve"><value>我确认把当前 validated 草案安装到本地域包库（不覆盖已有包；源 community 只读）</value></data>
   <data name="DomainPackWizardPage_TextBlock_06.Text" xml:space="preserve"><value>⑤ 本地安装（仅 fresh validated + 显式确认；staging→原子改名→本地库；失败回滚、不覆盖）</value></data>
@@ -508,7 +508,7 @@
   <data name="DomainPackWizardPage_SourcePackBox.Header" xml:space="preserve"><value>源包名（community 或本地已安装包名）</value></data>
   <data name="DomainPackWizardPage_SourcePackBox.PlaceholderText" xml:space="preserve"><value>例如：文档解析与版面理解域包</value></data>
   <data name="DomainPackWizardPage_TextBlock_03.Text" xml:space="preserve"><value>② 从现有包复制为新 id 草案（source 只读不改；旧 id 全量重写，残留即拒）</value></data>
-  <data name="DomainPackWizardPage_TemplatesButton.Content" xml:space="preserve"><value>查看内置模板版本/digest</value></data>
+  <data name="DomainPackWizardPage_TemplatesButton.Content" xml:space="preserve"><value>查看内置模板版本</value></data>
   <data name="DomainPackWizardPage_NewButton.Content" xml:space="preserve"><value>生成完整草案（protocol/modules/pipelines/assets/samples/README）</value></data>
   <data name="DomainPackWizardPage_CheckButton.Content" xml:space="preserve"><value>查重并给可用号建议（只读）</value></data>
   <data name="DomainPackWizardPage_SampleCountBox.Text" xml:space="preserve"><value>1</value></data>
@@ -539,7 +539,7 @@
   <data name="DomainPackWizardPage_DomainBox.PlaceholderText" xml:space="preserve"><value>例如：知识管理</value></data>
   <data name="DomainPackWizardPage_TextBlock_02.Text" xml:space="preserve"><value>① 参数表单（空白新建；编号查重通过才可生成）</value></data>
   <data name="DomainPackWizardPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="DomainPackWizardPage_TextBlock_01.Text" xml:space="preserve"><value>域包制作向导（V6-17 参数化脚手架 → 真实校验 → 本地安装 / 复制现有包）</value></data>
+  <data name="DomainPackWizardPage_TextBlock_01.Text" xml:space="preserve"><value>域包制作向导：从模板到本地安装</value></data>
   <data name="EditorPage_BuildButton.Content" xml:space="preserve"><value>Build</value></data>
   <data name="EditorPage_Button_07.Content" xml:space="preserve"><value>Replace selected</value></data>
   <data name="EditorPage_Button_06.Content" xml:space="preserve"><value>Preview</value></data>
@@ -580,7 +580,7 @@
   <data name="EnvironmentPage_LocaleBox.PlaceholderText" xml:space="preserve"><value>locale（如 de-DE）</value></data>
   <data name="EnvironmentPage_TextBlock_02.Text" xml:space="preserve"><value>1) 采集当前环境（只读；可选 locale/timezone 覆盖 → overrides 并进 digest）</value></data>
   <data name="EnvironmentPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="EnvironmentPage_TextBlock_01.Text" xml:space="preserve"><value>环境指纹（V6-41 · nf-environment-fingerprint/1）：运行/重建时采集 OS family/version、arch、core/runtime、locale、timezone、fonts[] 可读清单、overrides、captured_at → environment_digest；字段级 diff；可调 locale/timezone 重跑并归类 environment_difference 与 content_difference；不 dump 完整环境变量/密钥</value></data>
+  <data name="EnvironmentPage_TextBlock_01.Text" xml:space="preserve"><value>环境指纹：记录并比较运行环境</value></data>
   <data name="EvidenceGapPage_HelpText.Text" xml:space="preserve"><value>证据缺口提示 = 对候选/提交正文逐句和数字查来源：无引用→needs_evidence（待证，不自动当事实），引用未知/claim 缺失/未核验→invalid_evidence，只有 claim-ledger 与 claim-evidence 实链 valid→supported；candidate accept 在 batch.evidence_gap 或正文含 [claim: 标记时以本审计为门，有 gaps→status=needs_evidence、target 不变、不写 acceptance；gap 的 fix_target 给出 line/span/path/record_path/target_path/link_cmd/recheck_cmd 可一键跳补来源；evidence-gap-link 需 confirm+reason（MCP 另需 consent+edit grant），只能绑定已登记 verified claim；未实机跑 WinUI 构建/UI smoke/读屏器，未做语义蕴含判断，sha256 不加签。</value></data>
   <data name="EvidenceGapPage_HelpButton.Content" xml:space="preserve"><value>帮助</value></data>
   <data name="EvidenceGapPage_ListButton.Content" xml:space="preserve"><value>list 已存报告/链接</value></data>
@@ -601,7 +601,7 @@
   <data name="EvidenceGapPage_CandidateIdBox.PlaceholderText" xml:space="preserve"><value>candidate_id（cd_…）</value></data>
   <data name="EvidenceGapPage_TextBlock_02.Text" xml:space="preserve"><value>1) 审计（只读：evidence-gap-audit；候选 id / 提交 id / 内联文本三选一；纯标题/分隔线/代码块不误报）</value></data>
   <data name="EvidenceGapPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="EvidenceGapPage_TextBlock_01.Text" xml:space="preserve"><value>证据缺口提示（V6-55 · nf-evidence-gap-report/1）：候选接受前逐句/数字查来源 → 无来源=待证 needs_evidence（不当事实、不入已确认）→ 一键跳去补来源（claim ledger + claim-evidence 同一条链）→ 全部 supported 才可 accepted</value></data>
+  <data name="EvidenceGapPage_TextBlock_01.Text" xml:space="preserve"><value>证据缺口提示：没有来源的内容先待证</value></data>
   <data name="ExportPage_Button_04.Content" xml:space="preserve"><value>Verify all</value></data>
   <data name="ExportPage_Button_03.Content" xml:space="preserve"><value>Redo last</value></data>
   <data name="ExportPage_PreviewBox.Header" xml:space="preserve"><value>预览</value></data>
@@ -642,7 +642,7 @@
   <data name="FormPreviewPage_ComboBoxItem_01.Content" xml:space="preserve"><value>长文 · projection_graph（blocks）</value></data>
   <data name="FormPreviewPage_TextBlock_02.Text" xml:space="preserve"><value>选 artifact（形态由 artifact 决定：projection_graph→长文 blocks · card_deck→卡片 pages 分页 · qa_set→问答 list）</value></data>
   <data name="FormPreviewPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="FormPreviewPage_TextBlock_01.Text" xml:space="preserve"><value>形态专用预览（V6-37 · nf-form-preview/1）：长文=分块 blocks · 卡片=分页 pages · 问答=列表 list；与真实 export 可见文本 parity（aligned / mismatch）；来源锚点回源。只读，不写数据根</value></data>
+  <data name="FormPreviewPage_TextBlock_01.Text" xml:space="preserve"><value>形态专用预览：导出前先看成品样子</value></data>
   <data name="FormTemplatePage_TextBlock_04.Text" xml:space="preserve"><value>说明：模板/样例是只读数据；开单只生成独立新订单（模板/样例不被修改），打开只复制样例订单（不覆盖不同旧单），导出真实写文件+manifest 并校验 sha。未勾选确认时写按钮只提示不落盘。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。</value></data>
   <data name="FormTemplatePage_ExportButton.Content" xml:space="preserve"><value>导出样例（首个声明格式）</value></data>
   <data name="FormTemplatePage_VerifyButton.Content" xml:space="preserve"><value>验证样例（真实 build+export）</value></data>
@@ -655,7 +655,7 @@
   <data name="FormTemplatePage_RefreshButton.Content" xml:space="preserve"><value>_刷新模板与样例（只读）</value></data>
   <data name="FormTemplatePage_TextBlock_02.Text" xml:space="preserve"><value>形态模板（只读；来自 form-template-list 注册表，不硬编码）：form_id/version/form_digest、units 填写提示、starter、template_digest、source</value></data>
   <data name="FormTemplatePage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="FormTemplatePage_TextBlock_01.Text" xml:space="preserve"><value>形态模板与样例库（V6-34；nf-form-template/1 · nf-form-sample/1：longform/cards/qa 各模板+完整样例，域包可带 templates/samples；以此形态开一单）</value></data>
+  <data name="FormTemplatePage_TextBlock_01.Text" xml:space="preserve"><value>形态模板与样例库：选一个起点开始写</value></data>
   <data name="HumanConfirmPage_ListButton.Content" xml:space="preserve"><value>list 列表</value></data>
   <data name="HumanConfirmPage_VerifyButton.Content" xml:space="preserve"><value>verify 复核报告</value></data>
   <data name="HumanConfirmPage_ShowButton.Content" xml:space="preserve"><value>show 复核取回</value></data>
@@ -681,7 +681,7 @@
   <data name="HumanConfirmPage_SingleSubjectKindBox.PlaceholderText" xml:space="preserve"><value>subject kind（candidate/local-run/…）</value></data>
   <data name="HumanConfirmPage_TextBlock_02.Text" xml:space="preserve"><value>1) 单条确认（写 op：human-confirm；具名人类 principal + subject digest + 明确 reason；机器/模型身份拒 NF-HC-002）</value></data>
   <data name="HumanConfirmPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="HumanConfirmPage_TextBlock_01.Text" xml:space="preserve"><value>人工确认点（恒真）（V6-56 · nf-human-confirmation/1）：AI-origin 内容进正文/交付/标已审前必须有具名人类对匹配 subject digest 的确认；接受人是身份不是点击量；批量逐项显式列全 digest，缺项不许默默通过；无确认→blocked（export/deliver/mark-reviewed 不可，accepted=true 不能绕过）</value></data>
+  <data name="HumanConfirmPage_TextBlock_01.Text" xml:space="preserve"><value>人工确认点：重要内容由具名的人确认</value></data>
   <data name="IadePage_TextBlock_06.Text" xml:space="preserve"><value>本机 Ed25519 签名；不是第三方身份。</value></data>
   <data name="IadePage_Button_29.Content" xml:space="preserve"><value>Verify receipt…</value></data>
   <data name="IadePage_Button_28.Content" xml:space="preserve"><value>Create receipt</value></data>
@@ -753,7 +753,7 @@
   <data name="ImpactPage_KindBox.Header" xml:space="preserve"><value>kind</value></data>
   <data name="ImpactPage_TextBlock_02.Text" xml:space="preserve"><value>1) 先看后改：proposed change（只读预演，不写任何字节；改前就能看到全量影响）</value></data>
   <data name="ImpactPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ImpactPage_TextBlock_01.Text" xml:space="preserve"><value>输入→产物影响面（V6-40 · nf-change-impact/1）：先看后改；给定 proposed change 只读预演 slot/段/卡/问答/预览/输出 全量受影响清单（含 form、kind、path、source、old→new digest、reason、rebuild_op）；确认后只重建受影响项（projection→card→qa reproject，未受影响不重写，失败原子回滚）</value></data>
+  <data name="ImpactPage_TextBlock_01.Text" xml:space="preserve"><value>影响面分析：改动前先看会影响什么</value></data>
   <data name="ImportPage_TextBlock_02.Text" xml:space="preserve"><value>P0 先支持路径输入；文件选择器在 P1 接。</value></data>
   <data name="ImportPage_ImportButton.Content" xml:space="preserve"><value>Import</value></data>
   <data name="ImportPage_SampleButton.Content" xml:space="preserve"><value>Load sample</value></data>
@@ -792,7 +792,7 @@
   <data name="InductionPage_TextBlock_03.Text" xml:space="preserve"><value>① 选样张：每行一个 .md 或 nf-sdir/1 .json（1–N 份同形样例）</value></data>
   <data name="InductionPage_TextBlock_02.Text" xml:space="preserve"><value>提示：候选不是事实；样例文字只进 examples/evidence；样例内容不自动变成约束/事实；同形≠同文。</value></data>
   <data name="InductionPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="InductionPage_TextBlock_01.Text" xml:space="preserve"><value>样例→做法反推向导（V6-12）</value></data>
+  <data name="InductionPage_TextBlock_01.Text" xml:space="preserve"><value>样例反推向导：从样例反推做法</value></data>
   <data name="InputLockPage_TextBlock_05.Text" xml:space="preserve"><value>说明：本页经同一 core op 与 CLI/MCP 共享 lock_digest/diff_digest/verify 判定；缺 digest 直接失败，不自动填；内联 text 的复核需文本输入；本机 WinUI 构建/UI smoke/屏幕阅读器实测未跑，方案 §10 如实登记。</value></data>
   <data name="InputLockPage_DiffButton.Content" xml:space="preserve"><value>比较输入差异（只读）</value></data>
   <data name="InputLockPage_ToPathBox.PlaceholderText" xml:space="preserve"><value>runB 目录 / input-lock.json / 已保存锁路径</value></data>
@@ -808,7 +808,7 @@
   <data name="InputLockPage_OrderIdBox.PlaceholderText" xml:space="preserve"><value>po_...</value></data>
   <data name="InputLockPage_TextBlock_02.Text" xml:space="preserve"><value>按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）</value></data>
   <data name="InputLockPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="InputLockPage_TextBlock_01.Text" xml:space="preserve"><value>输入指纹锁（V6-38 · nf-input-fingerprint-lock/1）：按 order 槽位的内容寻址输入清单；缺 digest / 内容不符 / 文件缺失直接失败（绝不自动填）；两次运行按 slot diff（added / removed / changed / equal）；verify 复算 lock_digest 并在给 root 时重算实际内容</value></data>
+  <data name="InputLockPage_TextBlock_01.Text" xml:space="preserve"><value>输入指纹锁：记录并校验这次用了哪些输入</value></data>
   <data name="LengthPage_PreflightButton.Content" xml:space="preserve"><value>长度预检（只读）</value></data>
   <data name="LengthPage_TextBlock_05.Text" xml:space="preserve"><value>3) 交付前预检（只读；与 nf order can-build --length 同一口径）</value></data>
   <data name="LengthPage_SavePresetButton.Content" xml:space="preserve"><value>保存预算到数据根（需确认）</value></data>
@@ -833,7 +833,7 @@
   <data name="LengthPage_TextBlock_02.Text" xml:space="preserve"><value>1) 模板/规格预算与实时用量（只读；同 core length-budget-build / length-check）</value></data>
   <data name="LengthPage_HintText.Text" xml:space="preserve"><value>长度预算是模板/规格里的声明（min/max 与单位 chars|words|tokens，min≤max），不是提示词里的口头要求，也不是资源预算 budget-check。对真实槽位文本按固定口径计数：chars=Unicode scalar 换行归一；words=Unicode 空白分词；tokens=ascii_runs_cjk_v1 估算。每次输入立即显示 已用 / 上限 / 剩余 / 超多少 或 还差多少；超限/不足/缺内容会给出 slot_id、字段 path 与修复方法；无预算显示 n/a，不冒充通过。修改预算/内容由你确认后写入：只读检查不改原文、不自动截断。状态与错误全部用文字表达，不只颜色，读屏可读。</value></data>
   <data name="LengthPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="LengthPage_TextBlock_01.Text" xml:space="preserve"><value>长度预算槽位（V6-25；nf-length-budget/1 + nf-length-check/1：模板可配 min–max × chars/words/tokens → 实时用量 → 超限定位到槽位/差多少 → 预检拦截）</value></data>
+  <data name="LengthPage_TextBlock_01.Text" xml:space="preserve"><value>长度预算：实时查看用量与超限</value></data>
   <data name="LibraryPage_Button_01.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="LibraryPage_TextBlock_01.Text" xml:space="preserve"><value>Library</value></data>
   <data name="LocalModelPage_VerifyButton.Content" xml:space="preserve"><value>复核运行记录</value></data>
@@ -859,7 +859,7 @@
   <data name="LocalModelPage_RawConfigBox.PlaceholderText" xml:space="preserve"><value>nf-local-provider/1 JSON：schema,id,name,mode command 或 ollama_http,command,args,model,timeout_ms,env_allowlist,network_policy local_only,provider_card_id?</value></data>
   <data name="LocalModelPage_TextBlock_02.Text" xml:space="preserve"><value>1) 本地 provider 配置（写：local-provider-save，需 confirm+reason；只读：local-provider-list / local-provider-show）</value></data>
   <data name="LocalModelPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="LocalModelPage_TextBlock_01.Text" xml:space="preserve"><value>本地模型接入（V6-51 · nf-local-provider/1 · nf-local-check/1 · nf-local-run/1）：配置 → 连通检查 → 断网本地运行槽位任务。mode=command（command+args，stdio JSON）或 mode=ollama_http（仅 localhost/127.0.0.1/[::1] 的本地 Ollama）；network_policy 固定 local_only；拒绝远端 URL 与密钥字段；不调用云端 API、无外发。</value></data>
+  <data name="LocalModelPage_TextBlock_01.Text" xml:space="preserve"><value>本地模型接入：断网也能运行</value></data>
   <data name="MappingPage_OrderViewButton.Content" xml:space="preserve"><value>查看订单档案（只读）</value></data>
   <data name="MappingPage_ArchiveButton.Content" xml:space="preserve"><value>归档到生产单（需确认）</value></data>
   <data name="MappingPage_DatasetIdBox.Header" xml:space="preserve"><value>dataset_id（可空；带出 source header/digest 更准）</value></data>
@@ -888,7 +888,7 @@
   <data name="MappingPage_ConfirmCheck.Content" xml:space="preserve"><value>我确认本次写入（保存预设 / 应用导入 / 归档到生产单；需确认）</value></data>
   <data name="MappingPage_HintText.Text" xml:space="preserve"><value>映射是显式 source→target（不按位置猜）：选预设即可把新 CSV/JSON 的源表头/键映射到 V6-22 契约字段；错列给 source/target/path/fix/suggestion；模板/recipe default_mapping 可见可覆盖；应用后映射快照/digest 随数据集与生产单留档，改映射不改旧单；写需勾选确认。只读本地、不联网、不执行脚本。</value></data>
   <data name="MappingPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="MappingPage_TextBlock_01.Text" xml:space="preserve"><value>数据输入映射表（V6-28；nf-input-mapping/1：源列 → 契约字段的命名预设）</value></data>
+  <data name="MappingPage_TextBlock_01.Text" xml:space="preserve"><value>数据输入映射：把表格列对应到输入字段</value></data>
   <data name="MergePage_TextBlock_02.Text" xml:space="preserve"><value>冲突写标准标记；不自动裁决。</value></data>
   <data name="MergePage_Button_01.Content" xml:space="preserve"><value>Merge</value></data>
   <data name="MergePage_OutBox.Header" xml:space="preserve"><value>输出路径</value></data>
@@ -928,7 +928,7 @@
   <data name="MyActionsPage_HelpText.Text" xml:space="preserve"><value>操作键：先填充动作规格 JSON（name,description?,params?,steps；args 用 {{param}} 占位）再点“保存我的动作”或“更新（新版本）”；只读的“刷新列表/查看步骤”无需确认；写操作需勾选 confirm 并填非空原因；要运行写步骤，必须先在“查看步骤”后于步骤列表里逐个选中该写步骤（只有选中的写步骤才会列入 approve_steps），缺 grant/显式 confirm/reason 会在该步 blocked 并停；结果区显示 step id/op/code/message/fix 与 completed/pending/run_digest。WinUI 构建/UI smoke/读屏器未实机跑。</value></data>
   <data name="MyActionsPage_HelpButton.Content" xml:space="preserve"><value>帮助</value></data>
   <data name="MyActionsPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="MyActionsPage_TextBlock_01.Text" xml:space="preserve"><value>我的动作（V6-60 · nf-my-action/1）：把已注册 op 起名配参保存 · 每步可见可改 · 运行逐步给结果 · 同一 op 层/写门不绕过</value></data>
+  <data name="MyActionsPage_TextBlock_01.Text" xml:space="preserve"><value>我的动作：保存、复用、逐步执行</value></data>
   <data name="NumberPage_QuantityParseButton.Content" xml:space="preserve"><value>解析并校验 round-trip（只读）</value></data>
   <data name="NumberPage_QuantityDisplayBox.Header" xml:space="preserve"><value>display（上一步生成或手动输入；round-trip 解析用）</value></data>
   <data name="NumberPage_QuantityPreviewButton.Content" xml:space="preserve"><value>预览 locale 显示（只读）</value></data>
@@ -1019,7 +1019,7 @@
   <data name="NumberPage_ConfirmCheck.Content" xml:space="preserve"><value>我确认本次写入（保存计算数字/渲染导出；需确认）</value></data>
   <data name="NumberPage_HintText.Text" xml:space="preserve"><value>可复算数字 = 受限公式 AST（op 白名单 sum/count/avg/min/max/ratio/percent/round/growth/yoy）＋列/where/期间/精度；无字符串 eval/脚本。空集/全 null/除 0/缺列/非数值列/缺上期 → 明确错误，不造假 0。成功节点带 recomputable=true + formula_digest/value_digest/computed_digest + dataset_digest；数据换版（nf dataset swap apply）后节点自动重算，旧值/旧 trace 保留；三格式 md/html/docx 从同一 AST 取同一显示串。</value></data>
   <data name="NumberPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="NumberPage_TextBlock_01.Text" xml:space="preserve"><value>可复算数字（V6-23；nf-computed-number/1：受限公式 AST → 精确求值 → recomputable 节点）</value></data>
+  <data name="NumberPage_TextBlock_01.Text" xml:space="preserve"><value>可复算数字：公式透明，结果可验</value></data>
   <data name="ObjectModelerPage_SearchButton.Content" xml:space="preserve"><value>搜索（只读）</value></data>
   <data name="ObjectModelerPage_SearchFieldBox.Header" xml:space="preserve"><value>限定字段 field（可空）</value></data>
   <data name="ObjectModelerPage_SearchBox.Header" xml:space="preserve"><value>搜索词（子串，不区分大小写）</value></data>
@@ -1080,13 +1080,13 @@
   <data name="ObjectModelerPage_TypeVersionBox.Header" xml:space="preserve"><value>版本（x.y.z；改类型要升版本）</value></data>
   <data name="ObjectModelerPage_TypeTitleBox.Header" xml:space="preserve"><value>标题</value></data>
   <data name="ObjectModelerPage_TypeIdBox.Header" xml:space="preserve"><value>类型 id（^[a-z][a-z0-9_]{1,47}$）</value></data>
-  <data name="ObjectModelerPage_PreviewTypeButton.Content" xml:space="preserve"><value>校验并预览 Schema（只读）</value></data>
+  <data name="ObjectModelerPage_PreviewTypeButton.Content" xml:space="preserve"><value>校验并预览类型（只读）</value></data>
   <data name="ObjectModelerPage_NewTypeButton.Content" xml:space="preserve"><value>新建类型（清空编辑区）</value></data>
   <data name="ObjectModelerPage_RefreshTypesButton.Content" xml:space="preserve"><value>刷新类型列表（只读）</value></data>
   <data name="ObjectModelerPage_TextBlock_02.Text" xml:space="preserve"><value>1) 类型（本地库 + 已装域包 + V6-20 已装离线包；每 id 活动版本）</value></data>
   <data name="ObjectModelerPage_HintText.Text" xml:space="preserve"><value>类型是纯数据（字段：name/label/type/required/default/enum/ref/约束）→ 核心编译 JSON Schema 2020-12 子集 + 自动表单；实例校验/保存/重开/导出/搜索都认它。写/注册/导出/删除需勾选确认；无脚本执行；不联网。</value></data>
   <data name="ObjectModelerPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ObjectModelerPage_TextBlock_01.Text" xml:space="preserve"><value>对象类型建模器（V6-21；nf-object-type/1 → JSON Schema → 自动表单 → nf-object-instance/1）</value></data>
+  <data name="ObjectModelerPage_TextBlock_01.Text" xml:space="preserve"><value>对象类型建模：定义字段，自动生成表单</value></data>
   <data name="OfflineTaskPackagePage_HelpText.Text" xml:space="preserve"><value>离线任务包 = manifest.json + payload/task.json + profile.json + context.json + context.txt + inputs；package_digest 覆盖 manifest 清单与逐文件 sha256；外部 runner 只能产 completed/pending_confirmation + human_confirm=null；import 后 pending_confirmation；只有人显式 confirm（by/reason/confirm）才 confirmed；已确认永久保留不可改签；未接通真实外部 CCOS（测试用本地 stub 模拟），未跑 WinUI 构建/UI smoke/读屏器。</value></data>
   <data name="OfflineTaskPackagePage_HelpButton.Content" xml:space="preserve"><value>帮助</value></data>
   <data name="OfflineTaskPackagePage_ResultListButton.Content" xml:space="preserve"><value>result-list</value></data>
@@ -1119,7 +1119,7 @@
   <data name="OfflineTaskPackagePage_TaskIdBox.PlaceholderText" xml:space="preserve"><value>task_id（st_…）</value></data>
   <data name="OfflineTaskPackagePage_TextBlock_02.Text" xml:space="preserve"><value>1) 导出离线任务包（写：task-package-export；需 confirm+reason；任务/画像/上下文/输入/payload+manifest sha256）</value></data>
   <data name="OfflineTaskPackagePage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="OfflineTaskPackagePage_TextBlock_01.Text" xml:space="preserve"><value>CCOS 离线任务包（V6-53 · nf-offline-task-package/1 · nf-task-profile/1 · nf-task-result/1 · nf-task-confirmation/1）：导出 zip → 另一机/外部跑 → 导回校验 → 人显式确认</value></data>
+  <data name="OfflineTaskPackagePage_TextBlock_01.Text" xml:space="preserve"><value>离线任务包：导出、带走、导回校验</value></data>
   <data name="OrderDetailPage_LockChangeLatestButton.Content" xml:space="preserve"><value>按 catalog 升级并换锁（需确认+原因）</value></data>
   <data name="OrderDetailPage_LockConfirmCheck.Content" xml:space="preserve"><value>我已核对 old→new diff 并确认显式换锁（旧锁/旧 run 保留；换锁后需重新 preflight）</value></data>
   <data name="OrderDetailPage_LockReasonBox.PlaceholderText" xml:space="preserve"><value>换锁原因（必填；写入 change 记录审计）</value></data>
@@ -1153,7 +1153,7 @@
   <data name="OrderDetailPage_CanBuildButton.Content" xml:space="preserve"><value>可满足性预检</value></data>
   <data name="OrderDetailPage_CanBuildInventoryPathBox.PlaceholderText" xml:space="preserve"><value>nf-can-build-inventory/1 快照 JSON 路径（留空 → 数据根 inventory.json，或 verdict=unknown）</value></data>
   <data name="OrderDetailPage_TextBlock_07.Text" xml:space="preserve"><value>可满足性预检（V6-05 只读：开跑前回答有没有可行方案；不建 run、不写盘）</value></data>
-  <data name="OrderDetailPage_CanBuildToggleButton.Content" xml:space="preserve"><value>展开可满足性预检（V6-05）</value></data>
+  <data name="OrderDetailPage_CanBuildToggleButton.Content" xml:space="preserve"><value>展开可满足性预检</value></data>
   <data name="OrderDetailPage_TextBlock_06.Text" xml:space="preserve"><value>干跑阻断与警告</value></data>
   <data name="OrderDetailPage_TextBlock_05.Text" xml:space="preserve"><value>步骤（步 / 决策 / gate）</value></data>
   <data name="OrderDetailPage_TextBlock_04.Text" xml:space="preserve"><value>槽（槽 / 状态 / 来源 / 候选 / 阻断）</value></data>
@@ -1182,7 +1182,7 @@
   <data name="OrdersPage_FromGoalSpecPathBox.PlaceholderText" xml:space="preserve"><value>nf-md-spec/1 JSON 文件路径</value></data>
   <data name="OrdersPage_FromGoalSamplePathBox.PlaceholderText" xml:space="preserve"><value>目标样张 markdown 文件路径</value></data>
   <data name="OrdersPage_TextBlock_03.Text" xml:space="preserve"><value>从目标倒推（V6-06：样张 / nf-md-spec → 可编辑提案 → 确认后建 draft；只读分析，不自动 release）</value></data>
-  <data name="OrdersPage_FromGoalToggleButton.Content" xml:space="preserve"><value>展开「从目标倒推」(V6-06)</value></data>
+  <data name="OrdersPage_FromGoalToggleButton.Content" xml:space="preserve"><value>展开「从目标倒推」</value></data>
   <data name="OrdersPage_AddressOpenButton.Content" xml:space="preserve"><value>按地址打开</value></data>
   <data name="OrdersPage_AddressBox.PlaceholderText" xml:space="preserve"><value>粘贴 nf:// 对象地址（如 nf://order/po_...）</value></data>
   <data name="OrdersPage_RefreshButton.Content" xml:space="preserve"><value>刷新</value></data>
@@ -1230,7 +1230,7 @@
   <data name="PackageSourcePage_SourceBox.Header" xml:space="preserve"><value>本地源路径（folder 或 zip；或填 installed 用当前已装区作源）</value></data>
   <data name="PackageSourcePage_OfflineText.Text" xml:space="preserve"><value>完全离线：只读本地文件夹 / zip / 已装区；不支持 URL 抓取，不会偷偷联网。源只读（不会被修改）；安装只写数据根 packages/ 下的本地安装库与审计。</value></data>
   <data name="PackageSourcePage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="PackageSourcePage_TextBlock_01.Text" xml:space="preserve"><value>离线包源（V6-20；nf-package-source/1 / nf-package-install/1）</value></data>
+  <data name="PackageSourcePage_TextBlock_01.Text" xml:space="preserve"><value>离线包源：添加来源、安装与审计</value></data>
   <data name="PackPage_TextBlock_02.Text" xml:space="preserve"><value>P1 只读列表；安装/校验在下一阶段接。</value></data>
   <data name="PackPage_Button_02.Content" xml:space="preserve"><value>Install Pack…</value></data>
   <data name="PackPage_Button_01.Content" xml:space="preserve"><value>Refresh</value></data>
@@ -1244,7 +1244,7 @@
   <data name="PointPage_TextBlock_05.Text" xml:space="preserve"><value>4) 三形态预览（longform 段落 / card 一句 / qa 摘要；全部来自同一 statement）</value></data>
   <data name="PointPage_ApplyFormsButton.Content" xml:space="preserve"><value>应用到三形态（绑定缺少的 view；写）</value></data>
   <data name="PointPage_RerenderButton.Content" xml:space="preserve"><value>重渲染该点三形态（写）</value></data>
-  <data name="PointPage_EditButton.Content" xml:space="preserve"><value>保存 statement（if_match_digest；写）</value></data>
+  <data name="PointPage_EditButton.Content" xml:space="preserve"><value>保存要点陈述（写入）</value></data>
   <data name="PointPage_ByBox.Text" xml:space="preserve"><value>studio-user</value></data>
   <data name="PointPage_ByBox.Header" xml:space="preserve"><value>操作者 by</value></data>
   <data name="PointPage_EditNoteBox.Header" xml:space="preserve"><value>变更原因 note</value></data>
@@ -1264,7 +1264,7 @@
   <data name="PointPage_ConfirmCheck.Content" xml:space="preserve"><value>我确认本次写入（新建/编辑/绑定 view/重渲染；需确认）</value></data>
   <data name="PointPage_HintText.Text" xml:space="preserve"><value>要点 = 一个稳定 id 的单一 statement + 来源（claim/input）。长文段、卡片一句、问答摘要都只写 point_id/version/digest 引用，不复制正文；改 statement 一次 → version/digest 变 → 旧 view 标 stale → 重渲染三形态同步。claim 是证据层：ledger/证据/status 失效时要点标 invalid 并给 code/fix；要点不替代证据。</value></data>
   <data name="PointPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="PointPage_TextBlock_01.Text" xml:space="preserve"><value>要点单元（V6-26；nf-point-unit/1 · nf-point-view/1 · nf-point-usage/1：一个要点一份真相，三形态引用同一点）</value></data>
+  <data name="PointPage_TextBlock_01.Text" xml:space="preserve"><value>要点单元：一份要点，多处引用</value></data>
   <data name="PortablePage_TextBlock_02.Text" xml:space="preserve"><value>本地优先；冲突覆盖前备份到 backups/portable。</value></data>
   <data name="PortablePage_Button_03.Content" xml:space="preserve"><value>Merge</value></data>
   <data name="PortablePage_Button_02.Content" xml:space="preserve"><value>Import</value></data>
@@ -1297,7 +1297,7 @@
   <data name="ProjectionPage_RefreshButton.Content" xml:space="preserve"><value>_刷新列表（只读）</value></data>
   <data name="ProjectionPage_IdBox.Header" xml:space="preserve"><value>projection graph id（proj_...）</value></data>
   <data name="ProjectionPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ProjectionPage_TextBlock_01.Text" xml:space="preserve"><value>同源多形投影（V6-30；nf-projection-graph/1：来源图 → longform/cards/qa placements；改 source 只重投影 affected；每 placement 可本地微调并保留来源链）</value></data>
+  <data name="ProjectionPage_TextBlock_01.Text" xml:space="preserve"><value>同源多形投影：一次编辑，多处更新</value></data>
   <data name="ProjectionSpecPage_TextBlock_06.Text" xml:space="preserve"><value>说明：读操作（validate/show/list/preview）不改任何文件；apply 未经确认零写入；模板只做白名单 {placeholder} 替换（point_unit: id/title/label/statement/version；computed_number: id/value/display/unit；quantity: value/display/unit/locale），脚本/eval/任意表达式一律拒。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。</value></data>
   <data name="ProjectionSpecPage_TextBlock_05.Text" xml:space="preserve"><value>将生成的放置（预览/应用结果：placement id form unit_id path → rendered · render_digest）</value></data>
   <data name="ProjectionSpecPage_ApplyButton.Content" xml:space="preserve"><value>_应用声明（写 graph）</value></data>
@@ -1311,7 +1311,7 @@
   <data name="ProjectionSpecPage_RefreshButton.Content" xml:space="preserve"><value>_刷新声明列表（只读）</value></data>
   <data name="ProjectionSpecPage_TextBlock_02.Text" xml:space="preserve"><value>声明列表（只读；projection-spec-list；valid/spec_digest/rules/source；invalid 显式列出）</value></data>
   <data name="ProjectionSpecPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ProjectionSpecPage_TextBlock_01.Text" xml:space="preserve"><value>形态投影声明（V6-35；nf-projection-spec/1 纯数据：source_kind→form/unit/path/template/order/limit；只改声明换投影；不写死三形；不 eval）</value></data>
+  <data name="ProjectionSpecPage_TextBlock_01.Text" xml:space="preserve"><value>形态投影声明：用数据描述如何呈现</value></data>
   <data name="ProtectionLockPage_CheckButton.Content" xml:space="preserve"><value>检查变更是否受阻（只读）</value></data>
   <data name="ProtectionLockPage_ChangePathBox.PlaceholderText" xml:space="preserve"><value>拟改路径（root 相对）</value></data>
   <data name="ProtectionLockPage_TextBlock_05.Text" xml:space="preserve"><value>4) 写前检查 / 阻塞提示（只读 protection-lock-check-change：before/after 文本；命中→blocked 并显示锁 id/原因/路径/fix；无关区域允许）</value></data>
@@ -1346,7 +1346,7 @@
   <data name="ProtectionLockPage_HelpText.Text" xml:space="preserve"><value>操作键：先填充目标 kind/path/pointer/行区间/selector 与原因、具名人类 by 再点创建；写操作需勾选 confirm 并填非空原因（缺→NF-PL-009/007/008 零写）；释放必须具名人类+原因并保留记录与 previous_lock_digests 链；check-change 只读，命中 active 锁→NF-PL-030（stale→NF-PL-020；不可复算→NF-PL-021），显示锁 id/原因/路径/fix。WinUI 构建/UI smoke/读屏器未实机跑。</value></data>
   <data name="ProtectionLockPage_HelpButton.Content" xml:space="preserve"><value>帮助</value></data>
   <data name="ProtectionLockPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ProtectionLockPage_TextBlock_01.Text" xml:space="preserve"><value>锁定槽位 / 保护对象（V6-61 · nf-protection-lock/1）：锁定 path/field/block/slot · 原因与具名人类锁定人 · 写入前公共 guard 阻塞零写</value></data>
+  <data name="ProtectionLockPage_TextBlock_01.Text" xml:space="preserve"><value>保护锁定：锁定受保护的内容与字段</value></data>
   <data name="ProviderPage_HelpButton.Content" xml:space="preserve"><value>口径与错误码说明</value></data>
   <data name="ProviderPage_ClearButton.Content" xml:space="preserve"><value>清空输出</value></data>
   <data name="ProviderPage_AttachButton.Content" xml:space="preserve"><value>挂接 needs（用上方 needs JSON；填了 task_id 挂任务，否则 recipe_path）</value></data>
@@ -1377,7 +1377,7 @@
   <data name="ProviderPage_ListButton.Content" xml:space="preserve"><value>刷新能力卡列表</value></data>
   <data name="ProviderPage_TextBlock_02.Text" xml:space="preserve"><value>1) 供应商能力卡（只读：provider-card-list / provider-card-show / provider-card-validate；写：provider-card-save）</value></data>
   <data name="ProviderPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ProviderPage_TextBlock_01.Text" xml:space="preserve"><value>供应商能力卡 / 模型无关路由（V6-50 · nf-provider-capability/1 · nf-routing-request/1 · nf-route-plan/1）：每个 provider 一张能力卡（kind local/online、capabilities、context_limit tokens、cost{amount,unit:usd_per_1k_tokens}、privacy_level public&lt;organization&lt;private&lt;local_only、offline、availability、limits、stats、provider_digest）；做法/任务只声明模型无关 needs（required_capabilities / min_context_tokens / min_privacy_level / requires_offline / max_cost），不写 provider 名；路由把全部本地+在线候选列出并逐项给 eligible、met、missing（缺能力/上下文不足/隐私不足/不能离线/超成本/不可用）、score、why、chosen；无合格→chosen=null 不静默 fallback；换 provider 不改做法；不联网、不调用模型。</value></data>
+  <data name="ProviderPage_TextBlock_01.Text" xml:space="preserve"><value>模型供应商与路由：按需选择可用方案</value></data>
   <data name="QaPage_TextBlock_05.Text" xml:space="preserve"><value>说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；无来源或坏来源的 A 永不显示已确认。</value></data>
   <data name="QaPage_TextBlock_04.Text" xml:space="preserve"><value>双向来源地图（qa-source-map：source→items 列表/计数/路径；零项明确；坏 source 标 invalid；missing 列已删来源；item→source 看详情里的 source_refs.path/locator）</value></data>
   <data name="QaPage_EditButton.Content" xml:space="preserve"><value>应用_改写</value></data>
@@ -1396,7 +1396,7 @@
   <data name="QaPage_RefreshButton.Content" xml:space="preserve"><value>_刷新列表（只读）</value></data>
   <data name="QaPage_SetIdBox.Header" xml:space="preserve"><value>set id（qaset_...）</value></data>
   <data name="QaPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="QaPage_TextBlock_01.Text" xml:space="preserve"><value>长文→问答（V6-32；nf-qa-rule/1 · nf-qa-set/1 · nf-qa-source-map/1：V6-30 来源图 point_unit sources → 候选 Q/A，每条 A 带 source_refs(路径/版本/摘要/引文)；问答↔来源互跳；无来源/坏来源不给已确认；可改可删留痕；改源 reproject）</value></data>
+  <data name="QaPage_TextBlock_01.Text" xml:space="preserve"><value>长文转问答：每个回答都带来源</value></data>
   <data name="ReaderPage_Button_04.Content" xml:space="preserve"><value>Bookmark</value></data>
   <data name="ReaderPage_Button_03.Content" xml:space="preserve"><value>Add tag</value></data>
   <data name="ReaderPage_TagBox.Header" xml:space="preserve"><value>标签</value></data>
@@ -1431,7 +1431,7 @@
   <data name="ReadingSetPage_TaskIdBox.PlaceholderText" xml:space="preserve"><value>task_id（st_…）</value></data>
   <data name="ReadingSetPage_TextBlock_02.Text" xml:space="preserve"><value>1) 生成最小读集（只读：reading-set-build；按任务 file refs/约束包 + reading-index.json 路由 when + needs；非全仓）</value></data>
   <data name="ReadingSetPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ReadingSetPage_TextBlock_01.Text" xml:space="preserve"><value>最小读集路由（V6-54 · nf-reading-set/1 · nf-reading-route-index/1）：按任务/槽位 needs 选最小必备文档与资产 → 可解释 why + digest → gate 缺项不放行 → 输出 citations 只引用读集项</value></data>
+  <data name="ReadingSetPage_TextBlock_01.Text" xml:space="preserve"><value>最小读集：只读完成任务所需的材料</value></data>
   <data name="RebuildPage_TextBlock_05.Text" xml:space="preserve"><value>说明：本页经同一 core op 与 CLI/MCP 共享 verdict / report_digest / entries / first_diff；只读验证不写原交付（临时目录结束清理）；保存需勾选确认 + 非空原因；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。</value></data>
   <data name="RebuildPage_SaveButton.Content" xml:space="preserve"><value>保存重建报告</value></data>
   <data name="RebuildPage_SaveReasonBox.PlaceholderText" xml:space="preserve"><value>保存原因（非空）</value></data>
@@ -1446,7 +1446,7 @@
   <data name="RebuildPage_OrderIdBox.PlaceholderText" xml:space="preserve"><value>po_...</value></data>
   <data name="RebuildPage_TextBlock_02.Text" xml:space="preserve"><value>一键重建验证（只读，不写原交付；隔离临时目录按同输入真重建）</value></data>
   <data name="RebuildPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="RebuildPage_TextBlock_01.Text" xml:space="preserve"><value>重建验证（V6-39 · nf-rebuild-report/1）：对已交付生产单一键隔离重建；逐 slot / file / output 比较 old→new digest 与 bytes；identical 才通过；different 定位到条目 path 与 first_diff.offset/line/old/new；blocked 显示错误码与 fix（缺锁 / 坏锁 / 输入不符 / 重建失败，绝不假通过）；不写原交付、不覆盖旧报告</value></data>
+  <data name="RebuildPage_TextBlock_01.Text" xml:space="preserve"><value>重建验证：确认交付结果可重复</value></data>
   <data name="RecipePage_TextBlock_04.Text" xml:space="preserve"><value>做法卡是只读派生视图（nf-recipe-card/1）；「跑这个」只建 draft 生产单，不 release / 不 run。</value></data>
   <data name="RecipePage_TextBlock_03.Text" xml:space="preserve"><value>无障碍说明：breaking/impact/state 用文字+符号（BREAKING / ok、⚠ / ✓）表达，不只靠颜色；所有控件可 Tab 聚焦、按钮可 Enter 触发；状态区有 LiveSetting 读屏提示；预览只读，apply/stay/rollback 必须显式确认+原因。</value></data>
   <data name="RecipePage_UpgradeListButton.Content" xml:space="preserve"><value>刷新迁移记录</value></data>
@@ -1476,7 +1476,7 @@
   <data name="RecordingPage_TextBlock_11.Text" xml:space="preserve"><value>敏感提示：api_key / password / token / secret 等字段只记 [redacted] + value_digest；原文不写入录制、回放、错误或 recipe。</value></data>
   <data name="RecordingPage_TextBlock_10.Text" xml:space="preserve"><value>键盘：Tab 依次到标题/开始/动作/值/记录/步骤列表/编辑/删除/恢复/校验/重算/回放/确认/保存；F5 回放、Ctrl+S 保存；操作可用 Enter/Space。状态与错误均文字显示（不只颜色）。</value></data>
   <data name="RecordingPage_SaveButton.Content" xml:space="preserve"><value>保存为做法（Save）</value></data>
-  <data name="RecordingPage_ConfirmSaveCheck.Content" xml:space="preserve"><value>我确认写盘（回放写回录制草稿 / 保存为新的 nf-recipe；不覆盖旧对象）</value></data>
+  <data name="RecordingPage_ConfirmSaveCheck.Content" xml:space="preserve"><value>我确认写盘（回放写回录制草稿 / 保存为新的做法；不覆盖旧对象）</value></data>
   <data name="RecordingPage_TextBlock_09.Text" xml:space="preserve"><value>⑤ 保存为新做法：仅 replay_ok 后可保存；新 id/version；derived_from 指 recording；旧 order/recipe 不变</value></data>
   <data name="RecordingPage_ReplayButton.Content" xml:space="preserve"><value>回放对账（Replay）</value></data>
   <data name="RecordingPage_RecompileButton.Content" xml:space="preserve"><value>重算期望（recompile）</value></data>
@@ -1508,8 +1508,8 @@
   <data name="RecordingPage_TextBlock_02.Text" xml:space="preserve"><value>提示：录制只记语义白名单动作（改槽/设参数/装配/导出），不记键盘/剪贴板/屏幕；录制不能绕过授权，不写回原 order/recipe。</value></data>
   <data name="RecordingPage_RecordingBannerText.Text" xml:space="preserve"><value>○ 未在录制</value></data>
   <data name="RecordingPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="RecordingPage_TextBlock_01.Text" xml:space="preserve"><value>录制为做法（V6-13）</value></data>
-  <data name="ReferenceImpactPage_VerifyButton.Content" xml:space="preserve"><value>复核报告（digest / stale）</value></data>
+  <data name="RecordingPage_TextBlock_01.Text" xml:space="preserve"><value>录制为做法：把操作变成可复用流程</value></data>
+  <data name="ReferenceImpactPage_VerifyButton.Content" xml:space="preserve"><value>复核报告</value></data>
   <data name="ReferenceImpactPage_ReportIdBox.Header" xml:space="preserve"><value>已保存 report_id（ref_&lt;16hex&gt;）</value></data>
   <data name="ReferenceImpactPage_SaveButton.Content" xml:space="preserve"><value>保存报告（需确认）</value></data>
   <data name="ReferenceImpactPage_OutPathBox.Header" xml:space="preserve"><value>out_path（可选：root 内相对路径）</value></data>
@@ -1545,7 +1545,7 @@
   <data name="ReferenceImpactPage_TargetKindBox.Header" xml:space="preserve"><value>target kind</value></data>
   <data name="ReferenceImpactPage_TextBlock_02.Text" xml:space="preserve"><value>目标：任选做法资产（module / asset / template / constraint / recipe / spec / graph / pack / protocol / project / workbench / document / order …）。constraint 用 acceptance id（如 A-01）或 constraints/0 / slots/SLT-01/constraints/0，同名跨 spec 必须填 scope（spec id）。</value></data>
   <data name="ReferenceImpactPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ReferenceImpactPage_TextBlock_01.Text" xml:space="preserve"><value>引用影响面 · 谁在用（V6-19；nf-reference-impact/1）</value></data>
+  <data name="ReferenceImpactPage_TextBlock_01.Text" xml:space="preserve"><value>引用影响：谁在用这份内容</value></data>
   <data name="ReflowPage_TextBlock_10.Text" xml:space="preserve"><value>只用键盘：Tab 到源块/角色/定义/按钮，Enter/空格触发；状态与错误均有文字（不只颜色）。</value></data>
   <data name="ReflowPage_ApplyButton.Content" xml:space="preserve"><value>入库为新做法（apply）</value></data>
   <data name="ReflowPage_ConfirmApplyCheck.Content" xml:space="preserve"><value>我确认把 verified 草案写为新做法/模板/资产/规则</value></data>
@@ -1585,7 +1585,7 @@
   <data name="ReflowPage_OrderIdBox.PlaceholderText" xml:space="preserve"><value>生产单 id（po_...）</value></data>
   <data name="ReflowPage_TextBlock_02.Text" xml:space="preserve"><value>① 选源：已完成 run 的真实块化交付物（order/run/provenance/result.md）</value></data>
   <data name="ReflowPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="ReflowPage_TextBlock_01.Text" xml:space="preserve"><value>产出→做法回槽向导（V6-11）</value></data>
+  <data name="ReflowPage_TextBlock_01.Text" xml:space="preserve"><value>回槽向导：从成稿反推做法</value></data>
   <data name="RegressionPage_TextBlock_07.Text" xml:space="preserve"><value>说明：本页经同一 core op 与 CLI/MCP 共享 suite_digest / report_digest / 逐例结论；只读 run 不写数据根；保存需勾选确认 + 非空原因；失败报告也可保存为证据。本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。</value></data>
   <data name="RegressionPage_ListReportsButton.Content" xml:space="preserve"><value>列出报告（只读）</value></data>
   <data name="RegressionPage_VerifyReportButton.Content" xml:space="preserve"><value>复核报告（只读）</value></data>
@@ -1609,7 +1609,7 @@
   <data name="RegressionPage_SuiteBox.PlaceholderText" xml:space="preserve"><value>suite_id（rs_...）或 suite.json 路径</value></data>
   <data name="RegressionPage_TextBlock_02.Text" xml:space="preserve"><value>1) 运行样例回归（只读；suite_id 或 suite.json；--changed 逗号分隔只重跑受影响 case）</value></data>
   <data name="RegressionPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="RegressionPage_TextBlock_01.Text" xml:space="preserve"><value>样例回归集（V6-42 · nf-regression-suite/1 → nf-regression-report/1）：包/做法绑定若干样例（输入 digest + expected{exit,digest,assertions} + covers）；run 对每例真实调用既有 op（form-sample-verify/export、rebuild-verify、order-can-build…）→ 逐例 [PASS]/[FAIL]/[SKIP] + expected/actual + 断言 path + first_diff；--changed 只重跑受影响样例；无 suite/0 case/不可执行/版本不符 → deliverable=false + reason/fix</value></data>
+  <data name="RegressionPage_TextBlock_01.Text" xml:space="preserve"><value>样例回归集：改完之后逐例验证</value></data>
   <data name="ReviewPage_TextBlock_02.Text" xml:space="preserve"><value>写回前走 core 校验；本机项目文件。</value></data>
   <data name="ReviewPage_Button_02.Content" xml:space="preserve"><value>Reject</value></data>
   <data name="ReviewPage_Button_01.Content" xml:space="preserve"><value>Approve</value></data>
@@ -1670,7 +1670,7 @@
   <data name="SlotTasksPage_TaskBox.PlaceholderText" xml:space="preserve"><value>任务合同 JSON（nf-slot-task/1 草稿）</value></data>
   <data name="SlotTasksPage_TextBlock_02.Text" xml:space="preserve"><value>1) 任务合同 JSON（nf-slot-task/1 草稿：schema,slot{form_id,unit_id,path,template_id},input_refs,context_refs,output_schema,constraints,acceptance；id/task_digest 自动派生；不得含 model/provider）</value></data>
   <data name="SlotTasksPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="SlotTasksPage_TextBlock_01.Text" xml:space="preserve"><value>槽位任务合同（V6-45 · nf-slot-task/1）：一个 AI 任务 = 给某个已声明槽位填一份可验收输出。slot(form_id/unit_id/path/template_id) 必须解析到 V6-34 真实模板单元（units.&lt;unit_id&gt;）或 V6-30 真实 placement；input_refs/context_refs 带 digest；output_schema 是封闭 JSON Schema 子集；constraints（长度/禁用词/必需词/引用）与 acceptance（非空/字段/包含/相等/引用可追）数据白名单，无 eval/脚本；任务不含 model/provider（换模型不改任务 task_digest）；submission 只有 schema+constraints+acceptance 全过才 accepted，否则 rejected + issues(path/fix) 不能入稿；入稿 = slot-task accept 写出的 acceptance 记录（缺确认→NF-STASK-032，空原因→033，零写）</value></data>
+  <data name="SlotTasksPage_TextBlock_01.Text" xml:space="preserve"><value>槽位任务：给每个位置一份可验收的输出</value></data>
   <data name="StalePage_IgnoreButton.Content" xml:space="preserve"><value>暂不重算（记录 ack，仍 stale）</value></data>
   <data name="StalePage_NoteBox.Header" xml:space="preserve"><value>ignore 备注（暂不重算原因）</value></data>
   <data name="StalePage_ByBox.Header" xml:space="preserve"><value>记录人 by（ignore 必填）</value></data>
@@ -1685,7 +1685,7 @@
   <data name="StalePage_ConfirmCheck.Content" xml:space="preserve"><value>我确认本次写入（重算受影响项 / 记录 ignore；需确认）</value></data>
   <data name="StalePage_HintText.Text" xml:space="preserve"><value>数据陈旧标记 = 把产物里的计算数字/表格/卡片/文档记到它用过的 dataset / value / computed digest。当前活动数据集或当前节点摘要已变而产物记录仍旧时逐项报 stale，同时给旧/新 digest、来源与原因；旧稿仍可看，但显著标旧：数据已更新，本内容基于旧数据，不得当新数交付。unknown 不等于 fresh。预检把 stale/unknown 计入 blockers；一键重算只重算受影响部分，fresh 节点字节不变，旧值/旧 trace/旧 report 保留；重算失败保持 stale 且无半写。</value></data>
   <data name="StalePage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="StalePage_TextBlock_01.Text" xml:space="preserve"><value>数据陈旧标记（V6-24；nf-data-stale/1：recorded vs current digest → stale / fresh / unknown / mixed）</value></data>
+  <data name="StalePage_TextBlock_01.Text" xml:space="preserve"><value>数据陈旧标记：哪些内容需要更新</value></data>
   <data name="StartPage_TextBlock_06.Text" xml:space="preserve"><value>说明：首屏只列交付形态（含域包自定义），不按读者画像分组；选后显示该形态模板/样例/空白。写操作需勾选确认；模板/空白起点是真实 draft，缺 plan 时 can_build 是 not_evaluated 并列 blockers，不假称可装配；只有样例起手跑真实 order-can-build。本机 WinUI 构建/UI smoke 与读屏实测未跑，方案 §10 如实登记。</value></data>
   <data name="StartPage_OrdersButton.Content" xml:space="preserve"><value>打开订单列表</value></data>
   <data name="StartPage_RechooseButton.Content" xml:space="preserve"><value>← 返回重选形态（记录 replaced）</value></data>
@@ -1704,7 +1704,7 @@
   <data name="StartPage_TextBlock_02.Text" xml:space="preserve"><value>第一步（1/3）：这次要产出什么形态？以下选项来自 V6-29 registry 现算（不是写死三形，含已装域包 forms），不按读者画像分组。</value></data>
   <data name="StartPage_StepText.Text" xml:space="preserve"><value>步骤 1/3 · 这次要产出什么形态？</value></data>
   <data name="StartPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="StartPage_TextBlock_01.Text" xml:space="preserve"><value>按形态起步（V6-36 · nf-start-state/1）：首问「这次要产出什么形态？」来自 V6-29 registry（longform/cards/qa + 已装域包自定义 forms），选后展示该形态模板 + 完整样例 + 空白开单，三步内到真实 nf-production-order</value></data>
+  <data name="StartPage_TextBlock_01.Text" xml:space="preserve"><value>按交付形态起步</value></data>
   <data name="StylePage_Button_05.Content" xml:space="preserve"><value>Transfer style</value></data>
   <data name="StylePage_Button_04.Content" xml:space="preserve"><value>Check style</value></data>
   <data name="StylePage_Button_03.Content" xml:space="preserve"><value>Save profile</value></data>
@@ -1750,7 +1750,7 @@
   <data name="TaskCenterPage_HelpText.Text" xml:space="preserve"><value>操作键：提交后点“列表”选中任务再“运行”；取消需勾选 confirm 并填原因，queued/running 立即 cancelled，succeeded/failed 拒绝且不改结果；失败任务点“重试”生成新 attempt（retry_of=父 id，旧记录保留）；产物条目显示 root 相对 path、sha256、bytes，选中后点“打开产物”可跳转；刷新列表/查看/校验均读同一持久化任务。WinUI 构建/UI smoke/读屏器未实机跑。</value></data>
   <data name="TaskCenterPage_HelpButton.Content" xml:space="preserve"><value>帮助</value></data>
   <data name="TaskCenterPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="TaskCenterPage_TextBlock_01.Text" xml:space="preserve"><value>统一任务中心（V6-58 · nf-task-center/1）：导入/装配/导出/CCOS/AI 所有受控长任务一个持久化台账；进度每步落盘、取消立即生效、失败给原因与修复、重试保留旧失败历史、完成后产物可跳 path+sha256、重启恢复、tamper fail-closed</value></data>
+  <data name="TaskCenterPage_TextBlock_01.Text" xml:space="preserve"><value>任务中心：所有长任务一处查看</value></data>
   <data name="TranslatePage_Button_05.Content" xml:space="preserve"><value>Bilingual check</value></data>
   <data name="TranslatePage_Button_04.Content" xml:space="preserve"><value>Batch translate sections</value></data>
   <data name="TranslatePage_Button_03.Content" xml:space="preserve"><value>Translate memory</value></data>
@@ -1794,7 +1794,7 @@
   <data name="VariablesPage_VarsBox.PlaceholderText" xml:space="preserve"><value>变量声明 JSON（可留空 → 用 root/runtime-variables/declaration.json 或已 freeze 的声明）</value></data>
   <data name="VariablesPage_TextBlock_02.Text" xml:space="preserve"><value>1) 变量声明 JSON（[{name,kind:date|time|random|machine|env,timezone?,seed?,env?,used_by:[{slot,path,artifact,anchor}]}]）；缺省读 root/runtime-variables/declaration.json</value></data>
   <data name="VariablesPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="VariablesPage_TextBlock_01.Text" xml:space="preserve"><value>可变项声明 / 确定性开关（V6-44 · nf-runtime-variables/1）：显式声明 date/time/random/machine/env 变量 → 当前值 canonical（日期 YYYY-MM-DD、时间 RFC3339 含时区 offset）+ frozen/source/seed/draw + used_by 使用位置；freeze 冻结当前值（同配置幂等），refresh 显式刷新（random draw+1、date/time 按 at；不自动随机）；值/digest 进 run-lock / run.json / 重建判定（old/new 同→stable，不同→variable_drift）；用户能看见哪里用了「今天」</value></data>
+  <data name="VariablesPage_TextBlock_01.Text" xml:space="preserve"><value>可变项：声明、冻结、刷新</value></data>
   <data name="WorkbenchPage_TextBlock_13.Text" xml:space="preserve"><value>默认关闭；W4 接入 claim 回指。</value></data>
   <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>显示证据层</value></data>
   <data name="WorkbenchPage_TextBlock_12.Text" xml:space="preserve"><value>证据</value></data>
@@ -1989,5 +1989,5 @@
   <data name="WorkspaceBundlePage_OrderIdBox.PlaceholderText" xml:space="preserve"><value>生产单 id（po_…）</value></data>
   <data name="WorkspaceBundlePage_TextBlock_02.Text" xml:space="preserve"><value>1) 导出单项目包（写：workspace-bundle-export；需 confirm+reason；只带本项目生产单/做法/输入/run/锁/历史摘要，不带无关项目）</value></data>
   <data name="WorkspaceBundlePage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
-  <data name="WorkspaceBundlePage_TextBlock_01.Text" xml:space="preserve"><value>工作区可携带包（V6-59 · nf-workspace-bundle/1）：单项目确定性 zip → 另一 root 导入校验 → 缺件清楚列 → 完整包导入后可续跑/重建</value></data>
+  <data name="WorkspaceBundlePage_TextBlock_01.Text" xml:space="preserve"><value>工作区便携包：换台机器也能继续</value></data>
 </root>

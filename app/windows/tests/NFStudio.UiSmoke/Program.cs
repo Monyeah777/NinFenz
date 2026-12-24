@@ -100,6 +100,26 @@ void Check(bool ok, string label)
 }
 
 Check(ById("ModeBox") is not null, "shell:modeBox");
+// P0-2：旧 77 个导航按钮收进「专家工作台」覆盖面板；先打开它再做原有导航/页面冒烟。
+bool EnsureExpertNavOpen()
+{
+    if (ById("OrdersNav") is not null) return true;
+    var toggle = ById("ExpertWorkbenchToggle");
+    if (toggle is null) return false;
+    try { Invoke(toggle, "expert workbench open"); } catch { }
+    for (var wait = 0; wait < 15 && ById("OrdersNav") is null; wait++) Thread.Sleep(200);
+    return ById("OrdersNav") is not null;
+}
+AutomationElement? NavByName(string name)
+{
+    var el = ByName(name);
+    if (el is not null) return el;
+    EnsureExpertNavOpen();
+    Thread.Sleep(200);
+    return ByName(name);
+}
+Check(EnsureExpertNavOpen(), "shell:expert-workbench-toggle");
+Check(ById("PrimaryNavPanel") is not null, "shell:primary-nav-panel");
 Check(ByName("New Window") is not null, "shell:newWindow");
 
 // Expert 模式下应可见的导航（Validate 由审计面开关控制，默认必须不可见）。
@@ -108,7 +128,7 @@ foreach (var nav in new[] { "Search", "Commands", "Library", "Orders", "Import",
 Check(ByName("Validate") is null, "nav:Validate hidden by default");
 
 // 先造数据：示例导入 → 装配，供 Reader/Outline 有正文。
-var importNav = ByName("Import");
+var importNav = NavByName("Import");
 if (importNav is not null)
 {
     Invoke(importNav, "nav Import");
@@ -116,7 +136,7 @@ if (importNav is not null)
     if (sample is not null) Invoke(sample, "SampleButton");
     Check(Status("StatusText").Contains("已导入"), "import:sample");
 }
-var editorNav = ByName("Editor");
+var editorNav = NavByName("Editor");
 if (editorNav is not null)
 {
     Invoke(editorNav, "nav Editor");
@@ -127,7 +147,7 @@ if (editorNav is not null)
 
 void Page(string nav, string? id, string? name, string label)
 {
-    var entry = ByName(nav);
+    var entry = NavByName(nav);
     if (entry is null) { Check(false, "page:" + nav + " nav-missing"); return; }
     Invoke(entry, "nav " + nav);
     var present = id is not null ? ById(id) is not null : ByName(name!) is not null;
@@ -414,7 +434,7 @@ if (ById("BackButton") is not null)
 }
 
 // V6-06 从目标倒推：Orders 页 → 展开 → 填样张/spec/候选 → 分析 → 看 requirements / 要准备什么 → 改一条 → 确认全部 → 选路径 → 建单 → 详情 draft
-var fgOrdersNav = ByName("Orders");
+var fgOrdersNav = NavByName("Orders");
 if (fgOrdersNav is not null) Invoke(fgOrdersNav, "nav Orders from-goal");
 var fgToggle = ById("FromGoalToggleButton");
 Check(fgToggle is not null, "page:order-from-goal");
@@ -510,7 +530,7 @@ if (copyAddr is not null)
         Check(copyStatus.Contains("已复制"), "address:copy-status");
 }
 var addrUri = addrText.Replace("对象地址: ", "").Trim();
-Invoke(ByName("Orders")!, "nav Orders address");
+Invoke(NavByName("Orders")!, "nav Orders address");
 var addrBox = ById("AddressBox");
 var addrBtn = ById("AddressOpenButton");
 if (addrBox is not null && addrBtn is not null)
@@ -519,7 +539,7 @@ if (addrBox is not null && addrBtn is not null)
     Invoke(addrBtn, "address open");
     Check(ById("NextActionText") is not null, "kb:address-open-order");
     Check(Status("AddressText").Contains(addrUri), "address:opened-same-object");
-    Invoke(ByName("Orders")!, "nav Orders address-missing");
+    Invoke(NavByName("Orders")!, "nav Orders address-missing");
     var addrBox2 = ById("AddressBox");
     var addrBtn2 = ById("AddressOpenButton");
     if (addrBox2 is not null && addrBtn2 is not null)
@@ -612,6 +632,7 @@ foreach (System.Text.RegularExpressions.Match bm in System.Text.RegularExpressio
 foreach (var navLabel in v6NavLabels)
 {
     // 组合工作台 / 域包向导 的 OnNavigatedTo 已改 async（Task.Run 包 Python CLI）→ 可进 UIA 冒烟。
+    EnsureExpertNavOpen(); // P0-2：每次导航后覆盖面板会自动收起，这里重新打开
     AutomationElement? navEl = navIdByLabel.TryGetValue(navLabel, out var navId) ? ById(navId) : null;
     navEl ??= ByName(navLabel);
     Check(navEl is not null, "v6nav:" + navLabel);

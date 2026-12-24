@@ -283,7 +283,7 @@ public sealed partial class ReferenceImpactPage : Page
         SaveResultText.Text = "已保存 " + S(sv["report_id"]) + " → " + S(saved?["path"]) + " · " + S(saved?["bytes"]) +
             " bytes · sha256=" + ShortDigest(S(saved?["sha256"])) + " · already_saved=" + S(sv["already_saved"]) +
             " · report_digest=" + S(sv["report_digest"]);
-        StatusText.Text = "保存完成；可点「复核报告」确认 digest 与是否 fresh。";
+        StatusText.Text = "保存完成；可点「复核报告」确认报告是否仍然有效。";
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)

@@ -255,7 +255,7 @@ public sealed partial class RegressionPage : Page
         }
         if (suite is null) { ErrorText.Text = "[NF-REG-002] 没有可保存的 suite 对象"; return; }
         var res = _svc.Regression.SaveSuite(suite, true, (SaveReasonBox.Text ?? "").Trim());
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存 suite 失败：校验不过 / 同 id 异内容 NF-REG-007 / 写盘失败"; return; }
+        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存回归套件失败：校验未通过、同编号内容不同或保存失败"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存 suite：" + S(o["path"]) + "（suite_id=" + S(o["suite_id"]) + " already=" + S(o["already"]) + " suite_digest=" + S(o["suite_digest"]) + "）";
     }
@@ -266,7 +266,7 @@ public sealed partial class RegressionPage : Page
         if (_currentReport is null) { ErrorText.Text = "[NF-REG-001] 没有可保存的回归报告：先运行一次"; return; }
         if (!CheckSaveGate("NF-REG-008", "NF-REG-009")) return;
         var res = _svc.Regression.SaveReport(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存报告失败：被改/不自洽 NF-REG-011 零写 / 旧报告不覆盖"; return; }
+        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存报告失败：报告被改动或自检不一致，未写入，旧报告保持不变"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存报告：" + S(o["path"]) + "（report_id=" + S(o["report_id"]) + " already=" + S(o["already"]) + " verdict=" + S(o["verdict"]) + "）";
     }
@@ -280,7 +280,7 @@ public sealed partial class RegressionPage : Page
         if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "显示报告失败：不存在/被改/不自洽"; return; }
         ErrorText.Text = "";
         ShowReport(rep);
-        StatusText.Text = "已显示回归报告（report_digest/id/summary 复算自洽）";
+        StatusText.Text = "已显示回归报告：报告自检通过";
     }
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)

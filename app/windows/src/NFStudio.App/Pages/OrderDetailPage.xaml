@@ -35,7 +35,7 @@
             <ListView x:Name="DryRunStepsList" Height="140" AutomationProperties.Name="干跑步骤列表" />
             <TextBlock x:Uid="OrderDetailPage_TextBlock_06" Text="干跑阻断与警告" FontWeight="Bold" />
             <ListView x:Name="DryRunIssuesList" Height="120" AutomationProperties.Name="干跑阻断列表" />
-            <Button x:Uid="OrderDetailPage_CanBuildToggleButton" x:Name="CanBuildToggleButton" Content="展开可满足性预检（V6-05）" Click="OnCanBuildToggle" AutomationProperties.Name="展开或收起可满足性预检" />
+            <Button x:Uid="OrderDetailPage_CanBuildToggleButton" x:Name="CanBuildToggleButton" Content="展开可满足性预检" Click="OnCanBuildToggle" AutomationProperties.Name="展开或收起可满足性预检" />
             <StackPanel x:Name="CanBuildPanel" Spacing="6" Visibility="Collapsed">
                 <TextBlock x:Uid="OrderDetailPage_TextBlock_07" Text="可满足性预检（V6-05 只读：开跑前回答有没有可行方案；不建 run、不写盘）" FontWeight="Bold" />
                 <TextBox x:Uid="OrderDetailPage_CanBuildInventoryPathBox" x:Name="CanBuildInventoryPathBox" PlaceholderText="nf-can-build-inventory/1 快照 JSON 路径（留空 → 数据根 inventory.json，或 verdict=unknown）" AutomationProperties.Name="预检 inventory 快照路径" />

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="DatasetPage_TextBlock_01" Text="数据槽位（V6-22；nf-dataset-contract/1 + nf-dataset/1 + nf-dataset-slot/1 + nf-dataset-binding/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据槽位工作台标题：数据集 列契约 绑定 换数据 重装配 清单 digest" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_01" Text="数据槽位：有约定的结构化输入" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据槽位：有约定的结构化输入" />
             <Button x:Uid="DatasetPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与说明：数据集落盘目录与只读本地不联网" />
             <TextBlock x:Uid="DatasetPage_HintText" x:Name="HintText" Text="数据槽位 = 有契约的结构化输入：列按名/类型/required/约束/主键；CSV/JSON 严格按契约校验（错误定位到列/行/path/fix；不做隐式转换；公式只按文本不执行）；正文/表格/图表按列名/行键/范围绑定；同 schema 换数据→绑定仍有效→可重装配；dataset/schema/rows digest 进清单。写/导入/绑定/换数据/产物保存需勾选确认（缺省拒绝、零副作用）；不联网、不执行模板表达式/脚本。" TextWrapping="Wrap" AutomationProperties.Name="数据槽位功能说明：契约 校验 定位到列 绑定 换数据 重装配 digest 确认 不执行公式" />
@@ -122,7 +122,7 @@
             <TextBlock x:Name="ReassembleText" TextWrapping="Wrap" AutomationProperties.Name="重装配输出：rendered 正文 表格 图表与旧新 output_digest 对比" />
             <TextBlock x:Name="OutputDigestText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="产物 output_digest 与 dataset_digest rows_digest" />
             <TextBlock x:Name="OutputResultText" TextWrapping="Wrap" AutomationProperties.Name="保存产物结果" />
-            <Button x:Uid="DatasetPage_ManifestButton" x:Name="ManifestButton" Content="生成数据槽位清单（只读，含 schema/rows/dataset digest 与 manifest_digest）" Click="OnManifest" AutomationProperties.Name="生成数据槽位清单：contracts datasets slots bindings outputs 全 digest" />
+            <Button x:Uid="DatasetPage_ManifestButton" x:Name="ManifestButton" Content="生成数据槽位清单（只读）" Click="OnManifest" AutomationProperties.Name="生成数据槽位清单（只读）" />
             <TextBlock x:Name="ManifestText" TextWrapping="Wrap" AutomationProperties.Name="数据槽位清单输出与 manifest_digest" />
         </StackPanel>
     </ScrollViewer>

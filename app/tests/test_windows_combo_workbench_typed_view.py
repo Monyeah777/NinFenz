@@ -193,7 +193,7 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         "已保存旧报告 ", " 个（坏文件见 compat-list JSON 的 invalid）。", "给一个旧报告 id（ccp_...）或从旧报告列表选",
         "重开报告失败：", "已重开旧报告 ", "（stale 旧报告只读保留，不可作通过凭据）", "先重新生成/打开相容性报告",
         "先在 findings 列表选中一条 soft finding", "只有 soft finding 可 ack；hard/info 不可 ack（hard 请按 fix 改选择后重算）",
-        "ack 前请先勾选「我已知悉该 soft 风险并显式确认」", "ack 失败：", "已记录显式 ack：",
+        "ack 前请先勾选「我已知悉该提示的风险并显式确认」", "ack 失败：", "已记录显式 ack：",
         "（acks 带 finding_id/report_digest/by/at）；全部 soft ack 后放行。", "先选中一条 finding", "定位：",
         " · 修法：", "select", "\\n位置 path=", "\\n原因：", "\\n修法 fix：", "\\n证据 evidence：", "\\nV6-14 gaps：",
         "【", "】", " · ", " ← ", " · why: ",

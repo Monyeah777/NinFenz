@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="InductionPage_TextBlock_01" Text="样例→做法反推向导（V6-12）" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="InductionPage_TextBlock_01" Text="样例反推向导：从样例反推做法" Style="{StaticResource TitleTextBlockStyle}" />
             <Button x:Uid="InductionPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="InductionPage_TextBlock_02" Text="提示：候选不是事实；样例文字只进 examples/evidence；样例内容不自动变成约束/事实；同形≠同文。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="DiffPage_TextBlock_01" Text="产物 diff / 两次装配对照（V6-43 · nf-assembly-diff/1）：取同一生产单两次 run 或两套做法/两个产物，按 section/块/card/qa id 对齐；changed 给 before/after 文本 + 行级 Myers +/- hunks + source_refs；added/removed 明确；identical 只在 0 changes 且内容 digest 相同；接受某次结果为交付版须显式选侧 from 或 to + 确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="产物 diff 两次装配对照标题：按 section 块 card qa 对齐；changed 给 before after 文本 和 行级 Myers 加 减 hunks 与 source_refs；added removed 明确；identical 只在 零 changes 且 内容 digest 相同；接受某次结果 为交付版 须显式 选侧 from 或 to 加 确认" />
+            <TextBlock x:Uid="DiffPage_TextBlock_01" Text="产物对照：比较两次装配结果" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="产物对照：比较两次装配结果" />
             <Button x:Uid="DiffPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：diff build show verify list source 只读 不写数据根 不改交付指针；只有显式 save 才写 assembly-diffs；只有显式 accept 选侧并确认 才写 delivery-acceptances 记录 与 current 指针" />
 

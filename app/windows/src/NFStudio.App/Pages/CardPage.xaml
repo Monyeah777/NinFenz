@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="CardPage_TextBlock_01" Text="长文→图文卡片（V6-31；nf-card-rule/1 · nf-card-deck/1：V6-30 来源图 point sources → 封面 + 一卡一点 body + 末尾来源脚注；每卡 source_refs/rationale；逐张 tweak 保源；改源后 reproject + diff）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到图文卡片标题：规则化封面 一卡一点 来源脚注 每张卡为什么在这可解释 逐张微调保留来源链 改长文后重投影并看差异" />
+            <TextBlock x:Uid="CardPage_TextBlock_01" Text="长文转图文卡片：一卡一点，来源可追" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到图文卡片标题：规则化封面 一卡一点 来源脚注 每张卡为什么在这可解释 逐张微调保留来源链 改长文后重投影并看差异" />
             <Button x:Uid="CardPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；卡片规则在 card-rules 卡片组在 card-decks 旧版在 card-deck-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">

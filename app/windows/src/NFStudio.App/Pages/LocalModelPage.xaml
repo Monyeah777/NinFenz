@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="LocalModelPage_TextBlock_01" Text="本地模型接入（V6-51 · nf-local-provider/1 · nf-local-check/1 · nf-local-run/1）：配置 → 连通检查 → 断网本地运行槽位任务。mode=command（command+args，stdio JSON）或 mode=ollama_http（仅 localhost/127.0.0.1/[::1] 的本地 Ollama）；network_policy 固定 local_only；拒绝远端 URL 与密钥字段；不调用云端 API、无外发。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="本地模型接入标题：V6-51 本地 provider 配置 命令式 stdio JSON 或仅 localhost 的 Ollama endpoint；远端 URL 与密钥字段拒绝；连通检查 缺命令 超时 非零 无服务 不可用 给原因 与 修复；取 V6-45 槽位任务 与 V6-48 上下文清单 精确 context_text 与 context_digest；输出 schema 验收 约束包 校验；成功才写运行记录；失败零写 不入稿；断网可运行 无外发" />
+            <TextBlock x:Uid="LocalModelPage_TextBlock_01" Text="本地模型接入：断网也能运行" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="本地模型接入：断网也能运行" />
             <Button x:Uid="LocalModelPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：本地模型接入页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：local-provider-list show 与 local-model-check show list verify 只读不写；local-provider-save 与 local-model-run 是写 op 需要 capability edit 与 consent 以及 confirm 与 reason；缺 confirm 或 reason 零写 不写 acceptance" />
 

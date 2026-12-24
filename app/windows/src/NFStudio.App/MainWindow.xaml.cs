@@ -13,6 +13,14 @@ public sealed partial class MainWindow : Window
     private string _mode = "Expert";
     private readonly Action _onSettingsChanged;
 
+    /// <summary>P0-4：核心加载的三态。ModeText 只由 RenderModeText 按此状态渲染，模式切换不再写「准备中」。</summary>
+    private enum CoreLoadState { Idle, Loading, Ready }
+
+    private CoreLoadState _coreState = CoreLoadState.Idle;
+    private string? _coreAbi;
+    private string? _coreFailure;
+    private string? _activationNotice;
+
     public MainWindow()
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -28,6 +36,7 @@ public sealed partial class MainWindow : Window
                     if (!string.Equals(navEn, navText, StringComparison.Ordinal))
                         navButton.Content = navEn;
                 }
+        BuildNavigationShell();
         ModeBox.SelectedIndex = 2;
         ModeBox.SelectionChanged += OnModeChanged;
         ApplyMode("Expert");
@@ -84,6 +93,9 @@ public sealed partial class MainWindow : Window
         if (_startupStarted) return;
         _startupStarted = true;
         StartupDiag.Mark("orchestrator_begin");
+        _coreFailure = null;
+        _activationNotice = null;
+        SetCoreState(CoreLoadState.Loading);
         try
         {
             // 并行：boot 标记（读盘）与 core Ensure 同时开始；不等 boot 完成才加载 core。
@@ -112,7 +124,7 @@ public sealed partial class MainWindow : Window
                     DispatcherQueue.TryEnqueue(() =>
                     {
                         StartupDiag.Mark("core_ready_late", new() { ["ms"] = sw.ElapsedMilliseconds });
-                        ModeText.Text = _mode + Localization.T("main.mode_abi", " 模式；核心 ABI ") + _svc.Workbench.Require().AbiVersion;
+                        SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
                         StartupBanner.IsOpen = false;
                         StartupDiag.CompleteBoot();
                         StartupDiag.Mark("ready");
@@ -129,7 +141,7 @@ public sealed partial class MainWindow : Window
             }
             StartupBanner.ActionButton = null;
             StartupBanner.IsOpen = recovery;
-            ModeText.Text = _mode + Localization.T("main.mode_abi", " 模式；核心 ABI ") + _svc.Workbench.Require().AbiVersion;
+            SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
             // Recovery 真实降级：跳过可选预热；正常路径做一次工作区统计预热。
             if (recovery) StartupDiag.Mark("warmup_skipped");
             else
@@ -164,7 +176,7 @@ public sealed partial class MainWindow : Window
         StartupBanner.Title = title;
         StartupBanner.Message = message;
         StartupBanner.IsOpen = true;
-        ModeText.Text = _mode + " 模式；核心不可用（Degraded）";
+        SetCoreState(CoreLoadState.Idle, failure: message);
         if (StartupBanner.ActionButton is null)
         {
             var retry = new Button { Content = "重试" };
@@ -208,7 +220,10 @@ public sealed partial class MainWindow : Window
             {
                 var r = _svc.IadeWorkspace?.ImportFile(path);
                 if (r is not null)
-                    ModeText.Text = (r.Ok ? "已由激活导入：" : "激活导入失败：") + Path.GetFileName(path);
+                {
+                    _activationNotice = (r.Ok ? "已由激活导入：" : "激活导入失败：") + Path.GetFileName(path);
+                    RenderModeText();
+                }
             }
             catch (Exception ex)
             {
@@ -221,7 +236,7 @@ public sealed partial class MainWindow : Window
     private void OnCommands(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CommandPalettePage), ServiceGraph.Current);
     private void OnCommandAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ContentFrame.Navigate(typeof(CommandPalettePage), ServiceGraph.Current);
+        ToggleGlobalSearch();
         args.Handled = true;
     }
     private void OnLibrary(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LibraryPage), ServiceGraph.Current);
@@ -299,8 +314,16 @@ public sealed partial class MainWindow : Window
     private void ApplyMode(string mode)
     {
         _mode = mode;
-        var quick = mode == "Quick";
-        var expert = mode == "Expert";
+        ApplyLegacyVisibility();
+        if (ExpertWorkbenchPanel.Visibility == Visibility.Visible) ApplyExpertFilter(ExpertFilterBox.Text);
+        RenderModeText();
+    }
+
+    /// <summary>旧 77 按钮的模式可见性（仍在专家工作台内按 Quick/Studio/Expert 筛选；审计面另有开关）。</summary>
+    private void ApplyLegacyVisibility()
+    {
+        var quick = _mode == "Quick";
+        var expert = _mode == "Expert";
         var advanced = new[] { PacksNav, BatchNav, RecipesNav, SearchNav, CommandsNav, BoardNav, PerfNav, StyleNav, ShareNav, BackupNav, OrdersNav, AssemblyViewNav, ComboNav, DomainPackNav, RefsNav, PackagesNav, ModelerNav, DatasetNav, MappingNav, DeliveryFormNav, ProjectionNav, CardNav, QaNav, ConsistencyNav, FormTemplatesNav, StartNav, FormPreviewNav, InputLockNav, ImpactNav, RebuildNav, EnvironmentNav, SlotTasksNav, CandidatesNav, AiActionsNav, LocalModelNav, AiLedgerNav, OfflineTaskPackageNav, ReadingSetNav, EvidenceGapNav, TaskCenterNav, MyActionsNav, ProtectionLockNav, WorkspaceBundleNav, HumanConfirmNav, ContextNav, ConstraintNav, ProviderNav, VariablesNav, RegressionNav, DiffNav, ProjectionSpecNav, NumberNav, StaleNav, PointNav, LengthNav };
         var expertOnly = new[] { CCOSNav, IADENav, AgentNav, MergeNav, IncrementalNav, AINav, TranslateNav, SecurityNav, PortableNav, MigrationNav, DeliveryNav };
         foreach (var button in advanced) button.Visibility = quick ? Visibility.Collapsed : Visibility.Visible;
@@ -308,7 +331,30 @@ public sealed partial class MainWindow : Window
         // 验收/审计面：默认关闭；打开后才显示（与 Quick/Studio/Expert 无关）。
         foreach (var button in new[] { ValidateNav })
             button.Visibility = AppSettings.ShowAuditSurface ? Visibility.Visible : Visibility.Collapsed;
-        ModeText.Text = mode + Localization.T("main.mode_preparing", " 模式；核心准备中…（首帧后异步加载）");
+    }
+
+    private void SetCoreState(CoreLoadState state, string? abi = null, string? failure = null)
+    {
+        _coreState = state;
+        _coreAbi = abi;
+        _coreFailure = failure;
+        RenderModeText();
+    }
+
+    /// <summary>P0-4：唯一写 ModeText 的地方。三态 = Idle / Loading / Ready；失败挂在 Idle 上显示 Degraded。</summary>
+    private void RenderModeText()
+    {
+        var text = _mode + Localization.T("main.mode", " 模式");
+        if (_coreState == CoreLoadState.Loading)
+            text += Localization.T("main.mode_loading", "；核心加载中…");
+        else if (_coreState == CoreLoadState.Ready)
+            text += Localization.T("main.mode_abi_suffix", "；核心 ABI ") + (_coreAbi ?? "");
+        else if (!string.IsNullOrEmpty(_coreFailure))
+            text += Localization.T("main.mode_degraded", "；核心不可用（Degraded）");
+        else
+            text += Localization.T("main.mode_idle", "；核心尚未加载");
+        if (!string.IsNullOrEmpty(_activationNotice)) text += " · " + _activationNotice;
+        ModeText.Text = text;
     }
 
     private void OnAi(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiPage), ServiceGraph.Current);

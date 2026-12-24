@@ -8,7 +8,7 @@
             <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnCommandAccelerator" />
         </Grid.KeyboardAccelerators>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="208" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -18,15 +18,67 @@
         <Grid x:Name="AppTitleBar" Grid.Row="0" Grid.ColumnSpan="2" Height="32" Padding="12,0" Background="#111820">
             <TextBlock Text="NF Studio" Foreground="White" VerticalAlignment="Center" />
         </Grid>
-        <ScrollViewer Grid.Row="1" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="#111820">
-            <StackPanel x:Name="NavPanel" Padding="16" Spacing="8">
-            <TextBlock Text="NF Studio" Foreground="White" FontSize="20" FontWeight="Bold" />
-            <ComboBox x:Name="ModeBox" x:Uid="ModeBox" Header="模式">
-                <ComboBoxItem Content="Quick" />
-                <ComboBoxItem Content="Studio" />
-                <ComboBoxItem Content="Expert" />
-            </ComboBox>
-            <TextBlock x:Name="ModeText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+
+        <!-- P0-2：左侧只剩 8 个一级入口 + 最近（均由代码生成）；旧 77 个按钮收进「专家工作台」覆盖面板。 -->
+        <Grid Grid.Row="1" Grid.Column="0" Background="#111820">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Padding="16,16,16,8" Spacing="8">
+                <TextBlock Text="NF Studio" Foreground="White" FontSize="20" FontWeight="Bold" />
+                <ComboBox x:Name="ModeBox" x:Uid="ModeBox" Header="模式">
+                    <ComboBoxItem Content="Quick" />
+                    <ComboBoxItem Content="Studio" />
+                    <ComboBoxItem Content="Expert" />
+                </ComboBox>
+                <TextBlock x:Name="ModeText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                <HyperlinkButton x:Name="GlobalSearchHint" Content="⌘K 搜索" HorizontalAlignment="Left" Click="OnGlobalSearchClick" AutomationProperties.Name="打开全局搜索（Ctrl+K）：搜页面、工具、动作与最近访问" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Padding="16,0,16,16" Spacing="8">
+                    <StackPanel x:Name="PrimaryNavPanel" Spacing="4" />
+                    <TextBlock x:Name="RecentHeaderText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Margin="0,12,0,0" Text="最近" />
+                    <StackPanel x:Name="RecentPanel" Spacing="2" />
+                </StackPanel>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2" Padding="16,8,16,16" Spacing="6">
+                <HyperlinkButton x:Name="ExpertWorkbenchToggle" Content="专家工作台" HorizontalAlignment="Left" Click="OnExpertWorkbenchClick" AutomationProperties.Name="打开专家工作台：全部 V6 工具与审计页" />
+                <TextBlock x:Name="VersionText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <InfoBar x:Name="StartupBanner" Grid.Row="0" IsOpen="False" IsClosable="False" Title="启动" />
+            <Frame x:Name="ContentFrame" Grid.Row="1" />
+        </Grid>
+
+        <!-- 专家工作台：原 77 个导航按钮原样收进来（x:Name / x:Uid / AccessKey / AutomationProperties / Click 全部保留）。 -->
+        <Grid x:Name="ExpertWorkbenchPanel" Grid.Row="1" Grid.ColumnSpan="2" Background="#111820" RequestedTheme="Dark" Visibility="Collapsed" KeyDown="OnExpertWorkbenchKeyDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Padding="16,12" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="ExpertWorkbenchTitle" Text="专家工作台" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Name="ExpertWorkbenchHint" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <AutoSuggestBox x:Name="ExpertFilterBox" Grid.Column="1" Width="260" VerticalAlignment="Center" PlaceholderText="筛选工具…" TextChanged="OnExpertFilterChanged" AutomationProperties.Name="筛选专家工具" />
+                <HyperlinkButton x:Name="ExpertCloseButton" Grid.Column="2" VerticalAlignment="Center" Content="返回主界面" Click="OnExpertWorkbenchCloseClick" AutomationProperties.Name="关闭专家工作台，返回主界面" />
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="NavPanel" Padding="16" Spacing="8">
             <Button Content="New Window" HorizontalAlignment="Stretch" Click="OnNewWindow" />
             <Button x:Name="SearchNav" Content="Search" HorizontalAlignment="Stretch" Click="OnSearch" />
             <Button x:Name="CommandsNav" Content="Commands" HorizontalAlignment="Stretch" Click="OnCommands" />
@@ -104,16 +156,21 @@
             <Button x:Name="MigrationNav" Content="Migration" HorizontalAlignment="Stretch" Click="OnMigration" />
             <Button x:Name="DeliveryNav" Content="Delivery" HorizontalAlignment="Stretch" Click="OnDelivery" />
             <Button Content="Settings" HorizontalAlignment="Stretch" Click="OnSettings" />
-            <TextBlock x:Name="VersionText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,24,0,0" />
-            </StackPanel>
-        </ScrollViewer>
-        <Grid Grid.Row="1" Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <InfoBar x:Name="StartupBanner" Grid.Row="0" IsOpen="False" IsClosable="False" Title="启动" />
-            <Frame x:Name="ContentFrame" Grid.Row="1" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ⌘K 全局搜索：空查询=最近 → 8 个一级入口；非空=按标题/动作关键词/最近打分。Ctrl+K 切换。 -->
+        <Grid x:Name="CommandSearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC0B1016" RequestedTheme="Dark" Visibility="Collapsed" KeyDown="OnGlobalSearchKeyDown">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,64,0,0" Width="720" MaxHeight="640" Padding="16" CornerRadius="8" Background="#FF1F242B" BorderBrush="#FF3A4552" BorderThickness="1">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="GlobalSearchTitle" Text="全局搜索" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <AutoSuggestBox x:Name="GlobalSearchBox" PlaceholderText="搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）" QuerySubmitted="OnGlobalSearchQuerySubmitted" TextChanged="OnGlobalSearchTextChanged" AutomationProperties.Name="全局搜索：搜索页面、工具、动作或最近访问" />
+                    <TextBlock x:Name="GlobalSearchMeta" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
+                    <ListView x:Name="GlobalSearchList" Height="400" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnGlobalSearchItemClick" AutomationProperties.Name="全局搜索结果" />
+                    <TextBlock x:Name="GlobalSearchFooter" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="↑↓ 选择 · Enter 打开 · Esc 关闭" />
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

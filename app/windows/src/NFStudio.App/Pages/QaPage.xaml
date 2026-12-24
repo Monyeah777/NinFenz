@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="QaPage_TextBlock_01" Text="长文→问答（V6-32；nf-qa-rule/1 · nf-qa-set/1 · nf-qa-source-map/1：V6-30 来源图 point_unit sources → 候选 Q/A，每条 A 带 source_refs(路径/版本/摘要/引文)；问答↔来源互跳；无来源/坏来源不给已确认；可改可删留痕；改源 reproject）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到问答标题：规则化候选问答 每条答案必带来源块 问答与来源互跳 无来源不给已确认 可改可删保留 history 改源后重投影" />
+            <TextBlock x:Uid="QaPage_TextBlock_01" Text="长文转问答：每个回答都带来源" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到问答标题：规则化候选问答 每条答案必带来源块 问答与来源互跳 无来源不给已确认 可改可删保留 history 改源后重投影" />
             <Button x:Uid="QaPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；问答规则在 qa-rules 问答集在 qa-sets 旧版在 qa-set-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">

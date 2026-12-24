@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="MyActionsPage_TextBlock_01" Text="我的动作（V6-60 · nf-my-action/1）：把已注册 op 起名配参保存 · 每步可见可改 · 运行逐步给结果 · 同一 op 层/写门不绕过" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MyActionsPage_TextBlock_01" Text="我的动作：保存、复用、逐步执行" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="MyActionsPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：我的动作返回" />
                 <Button x:Uid="MyActionsPage_HelpButton" x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏我的动作帮助：保存/展示/改版/运行与显式批准写步骤" />

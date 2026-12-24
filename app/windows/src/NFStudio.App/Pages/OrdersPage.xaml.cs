@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Orders;
 namespace NFStudio.App.Pages;
 public sealed partial class OrdersPage : Page
@@ -17,20 +16,20 @@ public sealed partial class OrdersPage : Page
         RefreshList();
     }
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshList();
+    private void OnEmptyStateCta(object sender, RoutedEventArgs e) => HandleEmptyStateCta();
     private void OnOrderKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != Windows.System.VirtualKey.Enter || OrderList.SelectedIndex < 0 || _listVm is null) return;
         var idx = OrderList.SelectedIndex;
-        if (idx >= _listVm.Rows.Count) return;
+        if (idx >= _listVm.DisplayRows.Count) return;
         e.Handled = true;
-        Frame.Navigate(typeof(OrderDetailPage), _listVm.Rows[idx].Path);
+        Frame.Navigate(typeof(OrderDetailPage), _listVm.DisplayRows[idx].Path);
     }
     private void OnOrderClick(object sender, ItemClickEventArgs e)
     {
         if (_listVm is null) return;
-        var idx = OrderList.Items.IndexOf(e.ClickedItem as string);
-        if (idx >= 0 && idx < _listVm.Rows.Count)
-            Frame.Navigate(typeof(OrderDetailPage), _listVm.Rows[idx].Path);
+        if (e.ClickedItem is OrderListRow row)
+            Frame.Navigate(typeof(OrderDetailPage), row.Path);
     }
     private void LoadDeliveryForms()
     {
@@ -44,9 +43,10 @@ public sealed partial class OrdersPage : Page
         if (svc is null)
         {
             _listVm = null;
-            OrderList.Items.Clear();
+            OrderList.ItemsSource = null;
             InvalidText.Text = "";
             StatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试");
+            ApplyListChrome(null);
             return;
         }
         _listVm = new OrderListViewModel(svc);
@@ -57,10 +57,10 @@ public sealed partial class OrdersPage : Page
     {
         var vm = _listVm;
         if (vm is null) return;
-        OrderList.Items.Clear();
-        foreach (var row in vm.Rows) OrderList.Items.Add(row.DisplayText);
+        OrderList.ItemsSource = vm.DisplayRows;
         StatusText.Text = vm.StatusText;
         InvalidText.Text = vm.InvalidText;
+        ApplyListChrome(vm);
     }
     private void OnNewOrder(object sender, RoutedEventArgs e)
     {

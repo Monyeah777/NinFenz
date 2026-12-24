@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_01" Text="组合工作台（V6-14 跨域自由组合）" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_01" Text="组合工作台：跨领域自由组合" Style="{StaticResource TitleTextBlockStyle}" />
             <Button x:Uid="ComboWorkbenchPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_02" Text="① 命名选择：可搜索并多选 packs / modules / assets；过滤只在本地候选目录上做，不逐键重扫求解。" FontWeight="Bold" TextWrapping="Wrap" />
@@ -61,7 +61,7 @@
             </StackPanel>
             <ListView x:Name="CompatFindingsList" Height="160" SelectionMode="Single" SelectionChanged="OnCompatFindingSelected" AutomationProperties.Name="相容性 findings 列表：级别 编号 代码 类别 原因（可键盘筛选加展开）" />
             <TextBlock x:Name="CompatFindingDetailText" TextWrapping="Wrap" AutomationProperties.Name="选中 finding 的位置 证据 原因 修法" />
-            <CheckBox x:Uid="ComboWorkbenchPage_CompatAckCheck" x:Name="CompatAckCheck" Content="我已知悉该 soft 风险并显式确认（ack 记入 acks：finding_id/report_digest/by/at；hard 永不可 ack）" AutomationProperties.Name="显式确认选中的 soft finding" />
+            <CheckBox x:Uid="ComboWorkbenchPage_CompatAckCheck" x:Name="CompatAckCheck" Content="我已知悉该提示的风险并显式确认（严重问题不能跳过）" AutomationProperties.Name="显式确认选中的 soft finding" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ComboWorkbenchPage_CompatAckButton" x:Name="CompatAckButton" Content="对选中 soft finding 记录 ack" Click="OnCompatAck" AutomationProperties.Name="对选中的 soft finding 记录显式 ack" />
                 <Button x:Uid="ComboWorkbenchPage_CompatLocateButton" x:Name="CompatLocateButton" Content="定位到选择" Click="OnCompatLocate" AutomationProperties.Name="把选中 finding 的位置定位到工作台选择或说明修法" />
@@ -93,7 +93,7 @@
             <Button x:Uid="ComboWorkbenchPage_CreateOrderButton" x:Name="CreateOrderButton" Content="直接建生产单 draft" Click="OnCreateOrder" AutomationProperties.Name="从当前合法工作台直接建生产单草稿" />
             <TextBlock x:Name="OrderStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="OrderLinkText" TextWrapping="Wrap" />
-            <Button x:Uid="ComboWorkbenchPage_OpenOrderButton" x:Name="OpenOrderButton" Content="打开这张生产单（V6-01 订单详情）" Click="OnOpenOrder" AutomationProperties.Name="打开新建的生产单详情" />
+            <Button x:Uid="ComboWorkbenchPage_OpenOrderButton" x:Name="OpenOrderButton" Content="打开这张生产单" Click="OnOpenOrder" AutomationProperties.Name="打开新建的生产单详情" />
             <TextBlock x:Name="RecipeLinkText" TextWrapping="Wrap" />
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_11" Text="只用键盘：Tab 依次到搜索/三列多选（空格勾选）/四块文字/相容性报告（筛选按钮、findings 列表、ack 勾选与按钮、旧报告）/保存、物化、建单按钮，Enter 触发；数量与缺口均为文字+数字，不只颜色；severity 用 hard/soft/info 文字显示，不只颜色；hard 或未 ack soft 时物化/建单按钮被禁用（后端门仍独立生效）。V6-07 链接形如 nf://order/&lt;id&gt;@&lt;rev&gt;；V6-08 做法卡可用 nf-app recipe card（见 RecipeLinkText）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         </StackPanel>

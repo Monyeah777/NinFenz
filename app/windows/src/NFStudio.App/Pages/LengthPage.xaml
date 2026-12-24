@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="LengthPage_TextBlock_01" Text="长度预算槽位（V6-25；nf-length-budget/1 + nf-length-check/1：模板可配 min–max × chars/words/tokens → 实时用量 → 超限定位到槽位/差多少 → 预检拦截）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长度预算槽位工作台标题：模板可配最小最大长度 实时用量 超限定位到具体槽位与差多少 预检拦截 不修改原文 不自动截断" />
+            <TextBlock x:Uid="LengthPage_TextBlock_01" Text="长度预算：实时查看用量与超限" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长度预算槽位工作台标题：模板可配最小最大长度 实时用量 超限定位到具体槽位与差多少 预检拦截 不修改原文 不自动截断" />
             <Button x:Uid="LengthPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：模板 spec 与长度预算从该根内相对路径读取；写模板预算只改 slot.budget 不碰槽位正文" />
             <TextBlock x:Uid="LengthPage_HintText" x:Name="HintText" Text="长度预算是模板/规格里的声明（min/max 与单位 chars|words|tokens，min≤max），不是提示词里的口头要求，也不是资源预算 budget-check。对真实槽位文本按固定口径计数：chars=Unicode scalar 换行归一；words=Unicode 空白分词；tokens=ascii_runs_cjk_v1 估算。每次输入立即显示 已用 / 上限 / 剩余 / 超多少 或 还差多少；超限/不足/缺内容会给出 slot_id、字段 path 与修复方法；无预算显示 n/a，不冒充通过。修改预算/内容由你确认后写入：只读检查不改原文、不自动截断。状态与错误全部用文字表达，不只颜色，读屏可读。" TextWrapping="Wrap" AutomationProperties.Name="长度预算说明：min max unit chars words tokens 固定口径 实时用量 已用 上限 剩余 超 还差 定位 slot_id path 修复 无预算 n a 不只颜色 读屏 不自动截断" />

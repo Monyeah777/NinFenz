@@ -14,6 +14,23 @@ public static class Localization
         ["nav.orders"] = "Orders",
         ["main.mode_preparing"] = " mode; core is loading asynchronously after first frame…",
         ["main.mode_abi"] = " mode; core ABI ",
+        ["main.mode"] = " mode",
+        ["main.mode_idle"] = "; core not loaded yet",
+        ["main.mode_loading"] = "; loading core…",
+        ["main.mode_degraded"] = "; core unavailable (Degraded)",
+        ["main.mode_abi_suffix"] = "; core ABI ",
+        ["shell.recent"] = "Recent",
+        ["shell.recent_empty"] = "No recent pages yet",
+        ["shell.search_hint"] = "⌘K Search",
+        ["shell.expert_workbench"] = "Expert Workbench",
+        ["shell.expert_hint"] = "All V6 tools and audit pages; filter by name.",
+        ["shell.expert_filter"] = "Filter tools…",
+        ["shell.expert_close"] = "Back to main",
+        ["shell.search_title"] = "Global search",
+        ["shell.search_placeholder"] = "Search pages, tools, actions or recent… (Enter opens, Esc closes)",
+        ["shell.search_meta"] = " results",
+        ["shell.search_footer"] = "Up/Down select · Enter open · Esc close",
+        ["shell.palette_recent"] = "Recent · ",
     };
 
     private static readonly Dictionary<string, string> NavEn = new(StringComparer.Ordinal)
@@ -67,6 +84,9 @@ public static class Localization
 
     /// <summary>主窗口导航标签：英文模式查表，否则原样。</summary>
     public static string Nav(string zh) => IsEnglish && NavEn.TryGetValue(zh, out var en) ? en : zh;
+
+    /// <summary>导航中文名 → 英文名（与当前语言无关；全局面板搜索两种文案都要能搜到）。</summary>
+    public static string NavEnglish(string zh) => NavEn.TryGetValue(zh, out var en) ? en : zh;
 
     /// <summary>当前语言（默认 zh-CN；可由 NFSTUDIO_LANG 覆盖为 en-US 等）。</summary>
     public static string Language { get; private set; } = Detect();

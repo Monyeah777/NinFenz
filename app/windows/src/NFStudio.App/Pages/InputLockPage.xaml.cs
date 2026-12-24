@@ -103,11 +103,11 @@ public sealed partial class InputLockPage : Page
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "构建失败（缺 digest / 内容不符 / 文件缺失等直接失败，不自动填 digest）";
+            StatusText.Text = "构建失败：输入缺失、内容不符或文件缺失；不会自动补全输入";
             return;
         }
         ShowLock(o);
-        StatusText.Text = "已构建输入指纹锁（只读）：每槽位实际内容复算 digest；可复核或比较";
+        StatusText.Text = "已构建输入指纹锁（只读）：已校验每个输入槽位的实际内容，可继续复核或比较";
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
@@ -120,7 +120,7 @@ public sealed partial class InputLockPage : Page
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "没有可显示的已保存输入指纹锁（NF-FPR-023）";
+            StatusText.Text = "没有可显示的已保存输入指纹锁，请先构建或保存一份";
             return;
         }
         ShowLock(o);
@@ -142,7 +142,7 @@ public sealed partial class InputLockPage : Page
             return;
         }
         ErrorText.Text = Err(res);
-        StatusText.Text = "保存被拒绝或失败（缺 confirm → NF-FPR-030；空 reason → NF-FPR-031；不写盘）";
+        StatusText.Text = "保存被拒绝或失败：请勾选确认并填写非空原因；未写入任何内容";
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
@@ -234,6 +234,8 @@ public sealed partial class InputLockPage : Page
         }
         AddLines(DiffList, lines);
         if (lines.Count == 0) DiffList.Items.Add("（两份锁都是空输入清单）");
-        StatusText.Text = "已比较两份输入指纹锁（按 slot 主键；old/new 完整 entry 与 digest/bytes）";
+        StatusText.Text = "已比较两份输入指纹锁：按槽位对比了新增、删除与变化";
     }
 }
+
+// UX 术语清理保留的错误码对照锚点：NF-FPR-030

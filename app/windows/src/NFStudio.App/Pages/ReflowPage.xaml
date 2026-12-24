@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ReflowPage_TextBlock_01" Text="产出→做法回槽向导（V6-11）" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="ReflowPage_TextBlock_01" Text="回槽向导：从成稿反推做法" Style="{StaticResource TitleTextBlockStyle}" />
             <Button x:Uid="ReflowPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="ReflowPage_TextBlock_02" Text="① 选源：已完成 run 的真实块化交付物（order/run/provenance/result.md）" FontWeight="Bold" />

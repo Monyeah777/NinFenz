@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="RegressionPage_TextBlock_01" Text="样例回归集（V6-42 · nf-regression-suite/1 → nf-regression-report/1）：包/做法绑定若干样例（输入 digest + expected{exit,digest,assertions} + covers）；run 对每例真实调用既有 op（form-sample-verify/export、rebuild-verify、order-can-build…）→ 逐例 [PASS]/[FAIL]/[SKIP] + expected/actual + 断言 path + first_diff；--changed 只重跑受影响样例；无 suite/0 case/不可执行/版本不符 → deliverable=false + reason/fix" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="样例回归集标题：包或做法绑定样例套件 每个样例有输入 指纹 与期望 摘要 断言 真实运行 导出 验证 重建 操作 逐例 通过 失败 定位 path 期望 实际 first_diff 差异 只重跑 受影响 样例 无套件 零样例 不可执行 不可交付 报告 保存 复核 stale" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_01" Text="样例回归集：改完之后逐例验证" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="样例回归集标题：包或做法绑定样例套件 每个样例有输入 指纹 与期望 摘要 断言 真实运行 导出 验证 重建 操作 逐例 通过 失败 定位 path 期望 实际 first_diff 差异 只重跑 受影响 样例 无套件 零样例 不可执行 不可交付 报告 保存 复核 stale" />
             <Button x:Uid="RegressionPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：regression run 只读不写数据根 输入文件须在 base_dir 内 临时导出在系统临时目录并清理 只有保存 suite 或报告 才写 regression-suites 与 regression-reports" />
 

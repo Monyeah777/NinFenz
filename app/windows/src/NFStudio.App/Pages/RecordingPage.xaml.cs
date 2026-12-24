@@ -223,7 +223,7 @@ public sealed partial class RecordingPage : Page
         var res = svc.Step(_recId, action, input, (LabelBox.Text ?? "").Trim());
         if (!res.Ok) { StepStatusText.Text = "step 失败：" + Err(res) + "（值原文不会回显）"; return; }
         SetDraft(res.Result as JsonObject);
-        StepStatusText.Text = "已记录一步。敏感字段只记 [redacted] + value_digest（原文不写入录制/错误/recipe）。";
+        StepStatusText.Text = "已记录一步。敏感字段只记录脱敏占位，不保存原文。";
         ValueBox.Text = "";
         LabelBox.Text = "";
     }
@@ -320,7 +320,7 @@ public sealed partial class RecordingPage : Page
     {
         var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { SaveStatusText.Text = "先开始录制"; return; }
-        if (ConfirmSaveCheck.IsChecked != true) { SaveStatusText.Text = "先勾选「我确认保存为新的 nf-recipe」再保存（未确认不写任何文件）"; return; }
+        if (ConfirmSaveCheck.IsChecked != true) { SaveStatusText.Text = "先勾选「我确认保存为新的做法」再保存（未确认不写任何文件）"; return; }
         var res = svc.Save(_recId, true);
         if (!res.Ok) { SaveStatusText.Text = "保存失败：" + Err(res); return; }
         var r = res.Result as JsonObject;

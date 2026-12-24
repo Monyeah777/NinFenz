@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="AiLedgerPage_TextBlock_01" Text="AI 运行史料（V6-52 · nf-ai-provenance/1 · nf-ai-ledger/1 · nf-ai-history/1 · nf-ai-trace/1）：选中一段可追到那次 AI 与上下文；可按对象筛；账可导出" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 运行史料标题：V6-52 对象中心 provenance；每条记录绑定 subject kind id path digest_before digest_after；provider model prompt_version context manifest id context digest；usage token cost；output_digest；task_id；candidate_id action_ids；acceptance accepted_by accepted_at acceptance_digest；append-only 账本；按对象 路径 摘要 筛选；追源一跳回查 task context provider candidate action acceptance；JSON 或 CSV 导出带 manifest 与 digest；篡改复核；不改原对象" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_01" Text="AI 运行史料：每次 AI 运行都可追溯" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 运行史料：每次 AI 运行都可追溯" />
             <Button x:Uid="AiLedgerPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：AI 运行史料页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：ai-ledger-history trace verify 只读不写；ai-ledger-append 与 ai-ledger-export 是写 op 需要 capability edit 与 consent 以及 confirm 与 reason；缺 confirm 或 reason 零写；账本被改 fail-closed 不回显成功" />
 

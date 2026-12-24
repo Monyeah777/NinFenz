@@ -10,6 +10,7 @@ internal static class OrderViewModelTests
         try
         {
             ListVm(check);
+            ListUx(check);
             DetailVm(check);
         }
         catch (Exception ex)
@@ -88,6 +89,100 @@ internal static class OrderViewModelTests
         var wrongVm = new OrderListViewModel(wrongState);
         wrongVm.Refresh();
         check(wrongVm.ConfirmCreate() is null && wrongVm.State == OrderUiState.Error && wrongState.CreateCalls == 0, "confirm without pending does not write");
+    }
+
+    private static OrderRowView ListRow(string id, string title, OrderState state, string nextAction, string updatedAt) =>
+        new(OrderId.Parse(id), title, state, 2, nextAction, updatedAt, "", "/mem/" + id + ".json");
+
+    private static void ListUx(Action<bool, string> check)
+    {
+        var now = new DateTimeOffset(2026, 12, 24, 22, 0, 0, TimeSpan.Zero);
+        var rows = new[]
+        {
+            ListRow("po_alpha-0001", "Alpha 标准说明书", OrderState.Draft, "bind_inputs", "2026-12-24T20:00:00Z"),
+            ListRow("po_beta-0002", "Beta 交付包", OrderState.Draft, "add_target", "2026-12-24T21:30:00Z"),
+            ListRow("po_gamma-0003", "Gamma 草稿", OrderState.Draft, "release", "2026-12-23T22:00:00Z"),
+            ListRow("po_delta-0004", "Delta 运行单", OrderState.Released, "inspect_runs", "2026-12-20T10:00:00Z"),
+            ListRow("po_epsilon-0005", "Epsilon 已交付", OrderState.Closed, "archive", "2026-12-19T10:00:00Z"),
+            ListRow("po_zeta-0006", "Zeta 坏单", OrderState.Draft, "bogus_action", "2026-12-24T21:00:00Z"),
+            ListRow("po_eta-0007", "Eta 归档单", OrderState.Archived, "none", "2026-12-18T10:00:00Z"),
+        };
+        var fake = new FakeOrdersService { ListResult = new OrderListSnapshot(rows, Array.Empty<OrderIssueView>()) };
+        var vm = new OrderListViewModel(fake, () => now);
+        vm.Refresh();
+        check(vm.DisplayRows.Count == 7 && vm.TotalCount == 7 && vm.VisibleCount == 7, "list ux shows all rows by default");
+        check(vm.DisplayRows[0].Id == "po_beta-0002" && vm.DisplayRows[1].Id == "po_zeta-0006" && vm.DisplayRows[2].Id == "po_alpha-0001", "list ux default sort updated new to old");
+        check(vm.ListSummaryText == "共 7 条" && !vm.ShowEmptyState && !vm.HasActiveQuery, "list ux summary and empty flag");
+        OrderListRow Card(string id) => vm.DisplayRows.First(card => card.Id == id);
+        var alpha = Card("po_alpha-0001");
+        check(alpha.Status == OrderListStatus.NeedsInput && alpha.StatusLabel == "需要输入" && alpha.ProgressText == "1/5" && alpha.ProgressPercent == 20, "list ux card needs-input progress");
+        check(alpha.Subtitle.Contains("绑定输入", StringComparison.Ordinal) && alpha.UpdatedText == "2 小时前" && alpha.ActionText == "继续 →" && alpha.AutomationName.Contains("Alpha 标准说明书", StringComparison.Ordinal), "list ux card wording and relative time");
+        var beta = Card("po_beta-0002");
+        check(beta.Status == OrderListStatus.NeedsInput && beta.ProgressText == "3/5" && beta.Subtitle.Contains("添加目标", StringComparison.Ordinal), "list ux add-target progress");
+        var gamma = Card("po_gamma-0003");
+        check(gamma.Status == OrderListStatus.Draft && gamma.StatusLabel == "草稿" && gamma.ProgressText == "4/5" && gamma.UpdatedText == "昨天" && gamma.Subtitle.Contains("释放", StringComparison.Ordinal), "list ux draft release card");
+        var delta = Card("po_delta-0004");
+        check(delta.Status == OrderListStatus.Running && delta.StatusLabel == "运行中" && delta.ProgressText == "4/5" && delta.Subtitle.Contains("检查运行", StringComparison.Ordinal), "list ux released running card");
+        check(delta.UpdatedText == delta.UpdatedAtValue.ToLocalTime().ToString("MM-dd", System.Globalization.CultureInfo.InvariantCulture), "list ux older date text");
+        var epsilon = Card("po_epsilon-0005");
+        check(epsilon.Status == OrderListStatus.Delivered && epsilon.StatusLabel == "已交付" && epsilon.ProgressText == "5/5" && epsilon.ActionText == "查看证据" && epsilon.Subtitle.Contains("归档", StringComparison.Ordinal), "list ux closed delivered card");
+        var eta = Card("po_eta-0007");
+        check(eta.Status == OrderListStatus.Delivered && eta.ProgressText == "5/5" && eta.Subtitle.StartsWith("已归档", StringComparison.Ordinal), "list ux archived delivered card");
+        var zeta = Card("po_zeta-0006");
+        check(zeta.Status == OrderListStatus.Blocked && zeta.StatusLabel == "阻断" && zeta.ProgressText == "0/5" && zeta.ActionText == "查看原因 →" && zeta.Subtitle.Contains("检查生产单", StringComparison.Ordinal), "list ux unknown next action becomes blocked");
+        check(alpha.AddressText == "nf://order/po_alpha-0001" && alpha.StatusGlyph.Length > 0, "list ux address meta and glyph");
+
+        vm.SetSearch("说明书");
+        check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_alpha-0001" && vm.ListSummaryText == "显示 1 / 共 7 条" && vm.HasActiveQuery, "list ux search by title");
+        vm.SetSearch("po_beta");
+        check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_beta-0002", "list ux search by id");
+        vm.SetSearch("nf://order/po_gamma-0003");
+        check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_gamma-0003", "list ux search by object address");
+        vm.SetSearch("  no-such-order  ");
+        check(vm.DisplayRows.Count == 0 && vm.ShowEmptyState && vm.HasActiveQuery && vm.EmptyStateTitle == "没有符合条件的生产单" && vm.EmptyStateCtaText == "清除筛选" && vm.EmptyAction == OrderListEmptyAction.ClearFilters && vm.ListSummaryText == "显示 0 / 共 7 条", "list ux no-match empty state");
+        vm.ClearFilters();
+        check(vm.DisplayRows.Count == 7 && vm.SearchText == "" && vm.FilterIndex == 0 && !vm.ShowEmptyState && !vm.HasActiveQuery, "list ux clear filters restores all");
+
+        vm.SetFilter(1);
+        check(vm.DisplayRows.Count == 2 && vm.DisplayRows.All(card => card.Status == OrderListStatus.NeedsInput), "list ux filter needs-input");
+        vm.SetSearch("beta");
+        check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_beta-0002", "list ux search combines with status filter");
+        vm.ClearFilters();
+        vm.SetFilter(2); check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_gamma-0003", "list ux filter draft");
+        vm.SetFilter(3); check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_delta-0004", "list ux filter running");
+        vm.SetFilter(4); check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_zeta-0006", "list ux filter blocked");
+        vm.SetFilter(5); check(vm.DisplayRows.Count == 2 && vm.DisplayRows.All(card => card.Status == OrderListStatus.Delivered), "list ux filter delivered");
+        vm.SetFilter(99);
+        check(vm.FilterIndex == 0 && vm.DisplayRows.Count == 7, "list ux out-of-range filter falls back to all");
+
+        vm.SetSort(1);
+        check(vm.DisplayRows[0].Id == "po_eta-0007" && vm.DisplayRows[^1].Id == "po_beta-0002", "list ux sort updated old to new");
+        vm.SetSort(2);
+        check(vm.DisplayRows[0].Title.StartsWith("Alpha", StringComparison.Ordinal) && vm.DisplayRows[^1].Title.StartsWith("Zeta", StringComparison.Ordinal), "list ux sort title ascending");
+        vm.SetSort(3);
+        check(vm.DisplayRows[0].Title.StartsWith("Zeta", StringComparison.Ordinal) && vm.DisplayRows[^1].Title.StartsWith("Alpha", StringComparison.Ordinal), "list ux sort title descending");
+        vm.SetSort(99);
+        check(vm.SortIndex == 0 && vm.DisplayRows[0].Id == "po_beta-0002", "list ux out-of-range sort falls back to updated desc");
+
+        vm.SetFilter(1); vm.SetSort(2); vm.SetSearch("a");
+        vm.Refresh();
+        check(vm.FilterIndex == 1 && vm.SortIndex == 2 && vm.SearchText == "a" && vm.DisplayRows.Count == 2 && vm.DisplayRows.All(card => card.Status == OrderListStatus.NeedsInput), "list ux search/filter/sort survive refresh");
+        vm.ClearFilters();
+
+        var empty = new OrderListViewModel(new FakeOrdersService(), () => now);
+        empty.Refresh();
+        check(empty.ShowEmptyState && empty.EmptyAction == OrderListEmptyAction.NewOrder && empty.EmptyStateTitle == "还没有生产单" && empty.EmptyStateCtaText == "新建生产单" && empty.ListSummaryText == "共 0 条", "list ux empty list state");
+
+        var odd = new OrderListViewModel(new FakeOrdersService { ListResult = new OrderListSnapshot(new[] { ListRow("po_odd-0008", "Odd", OrderState.Draft, "release", "not-a-date") }, Array.Empty<OrderIssueView>()) }, () => now);
+        odd.Refresh();
+        check(odd.DisplayRows[0].UpdatedText == "not-a-date", "list ux invalid updated time stays readable");
+
+        var failing = new FakeOrdersService { ListResult = new OrderListSnapshot(rows, Array.Empty<OrderIssueView>()) };
+        var errorVm = new OrderListViewModel(failing, () => now);
+        errorVm.Refresh();
+        failing.ListException = new IOException("磁盘不可读");
+        errorVm.Refresh();
+        check(errorVm.State == OrderUiState.Error && errorVm.DisplayRows.Count == 0 && !errorVm.ShowEmptyState, "list ux error hides stale cards and empty state");
     }
 
     private static void DetailVm(Action<bool, string> check)

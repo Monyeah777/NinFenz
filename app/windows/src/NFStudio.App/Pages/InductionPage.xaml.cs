@@ -37,7 +37,7 @@ public sealed partial class InductionPage : Page
         var svc = _svc.Inductions;
         if (svc is null) { DraftStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var paths = (SamplesBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (paths.Length == 0) { DraftStatusText.Text = "start 需要至少一份样张文件（每行一个 .md 或 nf-sdir/1 .json）"; return; }
+        if (paths.Length == 0) { DraftStatusText.Text = "开始前需要至少一份样例文件（每行一个 .md 或样例 JSON 文件路径）"; return; }
         var res = svc.Start(paths, (TitleBox.Text ?? "").Trim());
         if (!res.Ok) { DraftStatusText.Text = "载入/起步失败：" + Err(res); return; }
         SetDraft(res.Result as JsonObject);
@@ -202,7 +202,7 @@ public sealed partial class InductionPage : Page
     {
         var svc = _svc.Inductions;
         if (svc is null || _indId.Length == 0) { ApplyStatusText.Text = "先载入样张生成候选"; return; }
-        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不写库（NF-IND-009）"; return; }
+        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不会写入"; return; }
         var res = svc.Apply(_indId, _lastDigest.Length > 0 ? _lastDigest : null, confirm: true);
         if (!res.Ok) { ApplyStatusText.Text = "apply 被拒：" + Err(res); return; }
         var r = res.Result as JsonObject;

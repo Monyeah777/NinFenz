@@ -224,7 +224,7 @@ public sealed partial class DomainPackWizardPage : Page
         if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
         if (!ReadInt(ModuleCountBox, "模块数", out var mc) || !ReadInt(PipelineCountBox, "管线数", out var pc) ||
             !ReadInt(AssetCountBox, "资产数", out var ac) || !ReadInt(SampleCountBox, "样例数", out var sc)) return;
-        StatusText.Text = "正在生成草案（查重 → 模板渲染 → 文件 digest/provenance）…";
+        StatusText.Text = "正在生成草案：查重并渲染模板…";
         var r = svc.New(DomainBox.Text.Trim(), CategoryBox.Text.Trim(), PackIdBox.Text.Trim(), TitleBox.Text.Trim(),
             ModulePrefixBox.Text.Trim(), VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(),
             DescriptionBox.Text.Trim(), mc, pc, ac, sc);
@@ -283,7 +283,7 @@ public sealed partial class DomainPackWizardPage : Page
         ClearError();
         var svc = _svc.DomainPackWizards;
         if (svc is null || _id.Length == 0) { StatusText.Text = "请先生成或重开一个草案。"; return; }
-        StatusText.Text = "正在实跑既有校验器（schema_lint / pipelinerun / conformance_scan / protocol_wizard / combo_workbench）…";
+        StatusText.Text = "正在运行内置校验…";
         var r = svc.Validate(_id);
         if (r.Result is JsonObject doc)
         {
@@ -305,7 +305,7 @@ public sealed partial class DomainPackWizardPage : Page
             StatusText.Text = "安装被拒：请先勾选「我确认…」再点安装（无确认零副作用）。";
             return;
         }
-        StatusText.Text = "正在安装：staging → 逐文件验 digest → 原子改名 → 本地 catalog（失败回滚，不覆盖）…";
+        StatusText.Text = "正在安装：校验文件并写入，失败会回滚，不覆盖已有内容…";
         var r = svc.Install(_id, InstallConfirmCheck.IsChecked == true);
         if (r.Result is JsonObject doc)
         {

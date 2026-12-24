@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="MappingPage_TextBlock_01" Text="数据输入映射表（V6-28；nf-input-mapping/1：源列 → 契约字段的命名预设）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据输入映射表工作台标题：命名预设 源列到契约字段 错列提示 模板默认 生产单档案 digest" />
+            <TextBlock x:Uid="MappingPage_TextBlock_01" Text="数据输入映射：把表格列对应到输入字段" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据输入映射：把表格列对应到输入字段" />
             <Button x:Uid="MappingPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：input-mappings 预设 input-mappings id at version 历史 datasets 归档 dataset.input_mapping orders 归档 input_mappings" />
             <TextBlock x:Uid="MappingPage_HintText" x:Name="HintText" Text="映射是显式 source→target（不按位置猜）：选预设即可把新 CSV/JSON 的源表头/键映射到 V6-22 契约字段；错列给 source/target/path/fix/suggestion；模板/recipe default_mapping 可见可覆盖；应用后映射快照/digest 随数据集与生产单留档，改映射不改旧单；写需勾选确认。只读本地、不联网、不执行脚本。" TextWrapping="Wrap" AutomationProperties.Name="输入映射功能说明：显式映射 预设复用 错列提示 默认映射 可覆盖 留档 旧单不变 确认" />

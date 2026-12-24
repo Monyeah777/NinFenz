@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="StalePage_TextBlock_01" Text="数据陈旧标记（V6-24；nf-data-stale/1：recorded vs current digest → stale / fresh / unknown / mixed）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据陈旧标记工作台标题：记录摘要对当前活动数据集摘要 旧稿可看但标 stale 交付前预检阻断 一键只重算受影响项" />
+            <TextBlock x:Uid="StalePage_TextBlock_01" Text="数据陈旧标记：哪些内容需要更新" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据陈旧标记工作台标题：记录摘要对当前活动数据集摘要 旧稿可看但标 stale 交付前预检阻断 一键只重算受影响项" />
             <Button x:Uid="StalePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：computed-numbers 节点、dataset-outputs 当前输出头、number-render manifest、data-stale 报告与 heads" />
             <TextBlock x:Uid="StalePage_HintText" x:Name="HintText" Text="数据陈旧标记 = 把产物里的计算数字/表格/卡片/文档记到它用过的 dataset / value / computed digest。当前活动数据集或当前节点摘要已变而产物记录仍旧时逐项报 stale，同时给旧/新 digest、来源与原因；旧稿仍可看，但显著标旧：数据已更新，本内容基于旧数据，不得当新数交付。unknown 不等于 fresh。预检把 stale/unknown 计入 blockers；一键重算只重算受影响部分，fresh 节点字节不变，旧值/旧 trace/旧 report 保留；重算失败保持 stale 且无半写。" TextWrapping="Wrap" AutomationProperties.Name="数据陈旧标记说明：stale fresh unknown mixed 旧稿可看但不得冒充新数 数据已更新 本内容基于旧数据 预检阻断 一键只重算受影响项 失败保持 stale 无半写" />

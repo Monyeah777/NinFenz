@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="AiActionsPage_TextBlock_01" Text="AI 动作 = 类型化操作（V6-47 · nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：AI/agent 只能调已注册的 kind（slot-edit 改槽 / block-rewrite 改选中块 / suggestion-insert 插建议 / query 查 / validate 验）；append-text 等未注册 kind 拒；mutating 先 preview（不写 target）→ 显式确认 apply（校验 before_digest/契约）→ 可 undo/redo；整会话可回退到初始/指定 seq；每次动作都进只追加 journal，可 replay 重建状态 digest 与执行一致。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 动作类型化操作标题：V6-47：已注册 kind 白名单 slot-edit block-rewrite suggestion-insert query validate；无直接追加文本后门；预览 不写目标；应用 需确认；可撤销 重做；整会话撤销；journal 只追加 可回放 篡改拒绝" />
+            <TextBlock x:Uid="AiActionsPage_TextBlock_01" Text="AI 动作：先预览，再确认，可撤销" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 动作：先预览，再确认，可撤销" />
             <Button x:Uid="AiActionsPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：kinds show journal sessions replay verify 只读不写；preview 只写 journal preview 事件不改 target；query validate 只读零写；apply undo redo session-undo 写 journal 与 target；reject 只写 journal" />
 

@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ContextPage_TextBlock_01" Text="上下文装配单（V6-48 · nf-context-manifest/1）：每次 AI 调用的「AI 当时看到什么」清单——纳入的文档 / 块 / 约束 / 证据（items：kind/ref/path/digest/text_digest/full_tokens/tokens/included/truncated/order/reason/source）、显式 token 预算 token_budget 与固定估算口径 token_estimate（nf-char-ceil-div4 v1：ceil(字符数/4)）、tokens_used、裁剪决定 decisions（included|truncated|dropped + before_tokens/after_tokens + reason）、skipped、最终 context_text 与 context_digest。同一任务/refs/预算/策略 → 同 digest 与文本；超预算按 priority-v1 顺序（constraint → evidence → block → document）截断或丢弃有记录；按 call_id 保存于 context-manifests，show 可回看、verify 检出被改（NF-CTX-040/041/042/043）。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="上下文装配单标题：V6-48：AI 当时看到什么；纳入 文档 块 约束 证据；token 预算 token_budget tokens_used；固定估算 token_estimate nf-char-ceil-div4；裁剪决定 included truncated dropped before after reason；context_text context_digest；同一输入预算策略 可复现；按 call_id 保存 回看 核验；被改 拒绝" />
+            <TextBlock x:Uid="ContextPage_TextBlock_01" Text="上下文装配单：AI 当时看到了什么" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="上下文装配单：AI 当时看到了什么" />
             <Button x:Uid="ContextPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：上下文装配单页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与只读写说明：context-show list verify 只读不写；context-assemble 是唯一写 op 保存 context-manifests 需 capability edit 与 consent" />
 

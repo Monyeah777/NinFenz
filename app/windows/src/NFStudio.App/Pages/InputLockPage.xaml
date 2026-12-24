@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="InputLockPage_TextBlock_01" Text="输入指纹锁（V6-38 · nf-input-fingerprint-lock/1）：按 order 槽位的内容寻址输入清单；缺 digest / 内容不符 / 文件缺失直接失败（绝不自动填）；两次运行按 slot diff（added / removed / changed / equal）；verify 复算 lock_digest 并在给 root 时重算实际内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁标题：按槽位内容寻址的输入清单，缺 digest 直接失败 不自动填 两次运行按槽位差异 补齐和校验" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_01" Text="输入指纹锁：记录并校验这次用了哪些输入" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁：记录并校验这次用了哪些输入" />
             <Button x:Uid="InputLockPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：输入文件从 root 相对路径读取；锁只读构建；保存写入 root/input-locks；不联网 不执行脚本" />
 

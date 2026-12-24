@@ -169,7 +169,7 @@ public sealed partial class ObjectModelerPage : Page
         else
         {
             SchemaDigestText.Text = "valid=false · issues=" + r.Issues.Count;
-            SchemaPreviewText.Text = "（校验未通过，暂无编译 schema；先修 issues）";
+            SchemaPreviewText.Text = "（校验未通过，暂无可用类型；请先修复问题）";
             if (fillError && r.Issues.Count > 0) ErrorText.Text = r.Issues[0].ErrorLine;
         }
     }
@@ -177,7 +177,7 @@ public sealed partial class ObjectModelerPage : Page
     private void OnPreviewType(object sender, RoutedEventArgs e)
     {
         PreviewType(true);
-        StatusText.Text = "已按当前字段表实时调用核心 object-type-validate（同一编译 schema；不写盘）。";
+        StatusText.Text = "已按当前字段表实时校验类型（只读，不写盘）。";
     }
 
     private void OnTypeSelected(object sender, SelectionChangedEventArgs e)
@@ -364,7 +364,7 @@ public sealed partial class ObjectModelerPage : Page
         if (!_vm.TryMoveSelectedField(delta)) return;
         RefreshFieldList();
         PreviewType(false);
-        StatusText.Text = "字段顺序已调整（上下移）；schema required 顺序随声明顺序变化，schema_digest 随之重算。";
+        StatusText.Text = "字段顺序已调整；必填字段的声明顺序已更新，相关校验结果会随之重算。";
     }
 
     private void OnTypeSave(object sender, RoutedEventArgs e)

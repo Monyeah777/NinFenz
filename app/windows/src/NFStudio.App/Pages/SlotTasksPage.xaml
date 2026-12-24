@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="SlotTasksPage_TextBlock_01" Text="槽位任务合同（V6-45 · nf-slot-task/1）：一个 AI 任务 = 给某个已声明槽位填一份可验收输出。slot(form_id/unit_id/path/template_id) 必须解析到 V6-34 真实模板单元（units.&lt;unit_id&gt;）或 V6-30 真实 placement；input_refs/context_refs 带 digest；output_schema 是封闭 JSON Schema 子集；constraints（长度/禁用词/必需词/引用）与 acceptance（非空/字段/包含/相等/引用可追）数据白名单，无 eval/脚本；任务不含 model/provider（换模型不改任务 task_digest）；submission 只有 schema+constraints+acceptance 全过才 accepted，否则 rejected + issues(path/fix) 不能入稿；入稿 = slot-task accept 写出的 acceptance 记录（缺确认→NF-STASK-032，空原因→033，零写）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="槽位任务合同标题：V6-45：任务绑定真实槽位 模板 单元 路径 placement 输入 上下文 摘要 输出模式 封闭子集 约束 验收 全部通过 才接受 入稿 拒绝 给 path 与 fix 任务不含 模型 供应商 换模型 不改任务 没有槽位 不能创建 不能提交 入稿 需 确认 与 原因" />
+            <TextBlock x:Uid="SlotTasksPage_TextBlock_01" Text="槽位任务：给每个位置一份可验收的输出" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="槽位任务：给每个位置一份可验收的输出" />
             <Button x:Uid="SlotTasksPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：slots validate show list submit verify chain 只读不写 数据根；只有 create 与 accept 写 slot-tasks slot-task-submissions slot-task-acceptances 目录" />
 

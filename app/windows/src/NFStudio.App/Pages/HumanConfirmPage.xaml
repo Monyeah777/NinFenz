@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="HumanConfirmPage_TextBlock_01" Text="人工确认点（恒真）（V6-56 · nf-human-confirmation/1）：AI-origin 内容进正文/交付/标已审前必须有具名人类对匹配 subject digest 的确认；接受人是身份不是点击量；批量逐项显式列全 digest，缺项不许默默通过；无确认→blocked（export/deliver/mark-reviewed 不可，accepted=true 不能绕过）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="HumanConfirmPage_TextBlock_01" Text="人工确认点：重要内容由具名的人确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Uid="HumanConfirmPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：人工确认点页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op 需 confirm 与 reason；机器身份 空 reason 无 digest 拒；确认只增不改不删" />
 

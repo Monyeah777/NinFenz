@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="EvidenceGapPage_TextBlock_01" Text="证据缺口提示（V6-55 · nf-evidence-gap-report/1）：候选接受前逐句/数字查来源 → 无来源=待证 needs_evidence（不当事实、不入已确认）→ 一键跳去补来源（claim ledger + claim-evidence 同一条链）→ 全部 supported 才可 accepted" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="EvidenceGapPage_TextBlock_01" Text="证据缺口提示：没有来源的内容先待证" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Uid="EvidenceGapPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：证据缺口提示页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：audit/show/list 只读零写；link 是写 op 需 confirm 与 reason；无来源只列缺口不当事实" />
 

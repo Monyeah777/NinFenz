@@ -150,7 +150,7 @@ public sealed partial class DeliveryFormPage : Page
         var line = (OrderFormBox.SelectedItem?.ToString() ?? "").Trim();
         if (line.Length == 0)
         {
-            SelectedFormText.Text = "尚未选择交付形态：新建生产单必选 delivery_form（未选不得建单 NF-DF-007）";
+            SelectedFormText.Text = "尚未选择交付形态：新建生产单前请先选一种";
             return;
         }
         var id = line.Split(' ')[0].Split('@')[0];

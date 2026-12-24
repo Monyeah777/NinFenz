@@ -1,19 +1,35 @@
 namespace NFStudio.App.Core.Domain.Orders;
 
-/// <summary>A-03：生产单列表 VM（无 XAML 类型）。状态：Loading→Loaded/Error；新建需经过 Confirm 显式确认后才写。</summary>
+/// <summary>空状态的唯一主动作（页面按它决定聚焦新建入口还是清除筛选）。</summary>
+public enum OrderListEmptyAction
+{
+    None,
+    NewOrder,
+    ClearFilters,
+}
+
+/// <summary>A-03：生产单列表 VM（无 XAML 类型）。状态：Loading→Loaded/Error；新建需经过 Confirm 显式确认后才写。
+/// UX P0-3：在 typed Row 之上提供搜索/状态筛选/排序/空状态文案；Rows 仍保留完整快照，DisplayRows 是当前可见卡片。</summary>
 public sealed class OrderListViewModel
 {
     private readonly IOrdersService _orders;
+    private readonly Func<DateTimeOffset> _clock;
+    private static readonly string[] Filters = { "全部", "需要输入", "草稿", "运行中", "阻断", "已交付" };
+    private static readonly string[] Sorts = { "更新时间：新→旧", "更新时间：旧→新", "标题：A→Z", "标题：Z→A" };
 
-    public OrderListViewModel(IOrdersService orders)
+    public OrderListViewModel(IOrdersService orders) : this(orders, null) { }
+
+    public OrderListViewModel(IOrdersService orders, Func<DateTimeOffset>? clock)
     {
         ArgumentNullException.ThrowIfNull(orders);
         _orders = orders;
+        _clock = clock ?? (() => DateTimeOffset.UtcNow);
     }
 
     public IOrdersService Orders => _orders;
     public OrderUiState State { get; private set; } = OrderUiState.Loading;
     public IReadOnlyList<OrderRowView> Rows { get; private set; } = Array.Empty<OrderRowView>();
+    public IReadOnlyList<OrderListRow> DisplayRows { get; private set; } = Array.Empty<OrderListRow>();
     public IReadOnlyList<OrderIssueView> Invalid { get; private set; } = Array.Empty<OrderIssueView>();
     public string StatusText { get; private set; } = "";
     public string InvalidText { get; private set; } = "";
@@ -21,7 +37,61 @@ public sealed class OrderListViewModel
     public string? CreatedPath { get; private set; }
     public OrderDraftRequest? PendingCreate { get; private set; }
 
-    /// <summary>重新读取列表；结果写入 Rows/Invalid/StatusText，异常转为 Error 状态（不冒泡到 UI 线程）。</summary>
+    // ---- UX P0-3：列表工具栏状态与文案（页面只绑定，不拼 UI 文案） ----
+    public IReadOnlyList<string> FilterOptions => Filters;
+    public IReadOnlyList<string> SortOptions => Sorts;
+    public string SearchPlaceholder => "搜索标题 / 对象地址";
+    public string FilterHeader => "状态";
+    public string SortHeader => "排序";
+    public string SearchText { get; private set; } = "";
+    public int FilterIndex { get; private set; }
+    public int SortIndex { get; private set; }
+    public int TotalCount => Rows.Count;
+    public int VisibleCount => DisplayRows.Count;
+    public bool HasActiveQuery => SearchText.Length > 0 || FilterIndex > 0;
+    public bool ShowEmptyState => State == OrderUiState.Loaded && ErrorMessage is null && DisplayRows.Count == 0;
+    public OrderListEmptyAction EmptyAction => Rows.Count == 0 ? OrderListEmptyAction.NewOrder : OrderListEmptyAction.ClearFilters;
+    public string EmptyStateGlyph => Rows.Count == 0 ? "＋" : "⌕";
+    public string EmptyStateTitle => Rows.Count == 0 ? "还没有生产单" : "没有符合条件的生产单";
+    public string EmptyStateExplain => Rows.Count == 0
+        ? "填写标题、选择交付形态，然后点「新建生产单」。空草稿会先进入 draft。"
+        : "换个关键词，或清除筛选查看全部 " + Rows.Count + " 张生产单。";
+    public string EmptyStateCtaText => Rows.Count == 0 ? "新建生产单" : "清除筛选";
+    public string ListSummaryText => Rows.Count == 0
+        ? "共 0 条"
+        : (HasActiveQuery ? "显示 " + DisplayRows.Count + " / 共 " + Rows.Count + " 条" : "共 " + Rows.Count + " 条");
+
+    /// <summary>搜索标题 / id / nf://order/ 对象地址 / 文件路径；空串恢复全部。</summary>
+    public void SetSearch(string? text)
+    {
+        SearchText = (text ?? "").Trim();
+        ApplyView();
+    }
+
+    /// <summary>0=全部，其余对应 <see cref="OrderListStatus"/> 的展示状态（+1）。越界回落到全部。</summary>
+    public void SetFilter(int index)
+    {
+        FilterIndex = index >= 0 && index < Filters.Length ? index : 0;
+        ApplyView();
+    }
+
+    /// <summary>0=更新时间新→旧（默认），1=旧→新，2=标题 A→Z，3=标题 Z→A。越界回落默认。</summary>
+    public void SetSort(int index)
+    {
+        SortIndex = index >= 0 && index < Sorts.Length ? index : 0;
+        ApplyView();
+    }
+
+    /// <summary>清除搜索与状态筛选，保留当前排序。</summary>
+    public void ClearFilters()
+    {
+        SearchText = "";
+        FilterIndex = 0;
+        ApplyView();
+    }
+
+    /// <summary>重新读取列表；结果写入 Rows/Invalid/StatusText，异常转为 Error 状态（不冒泡到 UI 线程）。
+    /// 搜索/筛选/排序偏好跨刷新保留，刷新后重算 DisplayRows。</summary>
     public void Refresh()
     {
         State = OrderUiState.Loading;
@@ -38,9 +108,14 @@ public sealed class OrderListViewModel
                 ? "还没有生产单。输入标题后点「新建生产单」；空草稿会先进入 draft。" + invalidPart
                 : "共 " + Rows.Count + " 张生产单" + invalidPart;
             State = OrderUiState.Loaded;
+            ApplyView();
         }
         catch (Exception ex)
         {
+            Rows = Array.Empty<OrderRowView>();
+            DisplayRows = Array.Empty<OrderListRow>();
+            Invalid = Array.Empty<OrderIssueView>();
+            InvalidText = "";
             Fail("加载失败：" + ex.Message);
         }
     }
@@ -107,5 +182,31 @@ public sealed class OrderListViewModel
         ErrorMessage = message;
         StatusText = message;
         State = OrderUiState.Error;
+        DisplayRows = Array.Empty<OrderListRow>();
+    }
+
+    private void ApplyView()
+    {
+        if (State == OrderUiState.Error)
+        {
+            DisplayRows = Array.Empty<OrderListRow>();
+            return;
+        }
+        var now = _clock();
+        IEnumerable<OrderListRow> cards = Rows.Select(row => OrderListPresentation.Card(row, now));
+        if (FilterIndex > 0)
+        {
+            var wanted = (OrderListStatus)(FilterIndex - 1);
+            cards = cards.Where(card => card.Status == wanted);
+        }
+        if (SearchText.Length > 0) cards = cards.Where(card => OrderListPresentation.Matches(card.Source, SearchText));
+        cards = SortIndex switch
+        {
+            1 => cards.OrderBy(card => card.UpdatedAtValue).ThenBy(card => card.Id, StringComparer.Ordinal),
+            2 => cards.OrderBy(card => card.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(card => card.Id, StringComparer.Ordinal),
+            3 => cards.OrderByDescending(card => card.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(card => card.Id, StringComparer.Ordinal),
+            _ => cards.OrderByDescending(card => card.UpdatedAtValue).ThenBy(card => card.Id, StringComparer.Ordinal),
+        };
+        DisplayRows = cards.ToList();
     }
 }

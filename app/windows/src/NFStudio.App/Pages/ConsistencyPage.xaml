@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ConsistencyPage_TextBlock_01" Text="形态间一致性检查（V6-33；nf-consistency-policy/1 · nf-consistency-report/1：声明共享 number/name/conclusion 单元，从 V6-30 来源图 longform、V6-31 卡片 cards、V6-32 问答 qa 逐 form/path 收集 found 并对 canonical expected；mismatch/missing/unknown 不混 passed；修复只走既有重投影/复位；报告可存可验可追）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态间一致性检查标题：声明共享数字 名称 结论单元 从长文 卡片 问答三形态逐位置比较 canonical 不一致精确定位 缺失与未知不判通过 修复用既有重投影 报告可保存可验" />
+            <TextBlock x:Uid="ConsistencyPage_TextBlock_01" Text="形态间一致性检查：同一事实，各形态一致" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态间一致性检查标题：声明共享数字 名称 结论单元 从长文 卡片 问答三形态逐位置比较 canonical 不一致精确定位 缺失与未知不判通过 修复用既有重投影 报告可保存可验" />
             <Button x:Uid="ConsistencyPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与输入说明：consistency-policies 策略 consistency-reports 报告；V6-30 projections V6-31 card-decks V6-32 qa-sets 只读" />
             <StackPanel Orientation="Horizontal" Spacing="8">

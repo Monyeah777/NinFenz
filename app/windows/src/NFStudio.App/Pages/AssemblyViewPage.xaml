@@ -9,12 +9,12 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Grid.ColumnDefinitions><ColumnDefinition Width="340"/><ColumnDefinition Width="*"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
         <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Spacing="6">
-            <TextBlock x:Uid="AssemblyViewPage_TextBlock_01" Text="装配视图（V6-62 · nf-assembly-view/1）：一个屏看全一条链 — 输入槽 → 做法 → 运行 → 产物 → 交付" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="装配视图标题：一屏看全输入槽做法运行产物交付五段链"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_01" Text="装配视图：一屏看全输入、做法、运行、产物与交付" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="装配视图标题：一屏看全输入槽做法运行产物交付五段链"/>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="AssemblyViewPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页"/>
                 <TextBox x:Uid="AssemblyViewPage_OrderIdBox" x:Name="OrderIdBox" Width="250" PlaceholderText="生产单 id（po_…）" TabIndex="1" KeyDown="OnOrderKeyDown" AutomationProperties.Name="生产单编号输入框：回车加载五段装配链"/>
                 <Button x:Uid="AssemblyViewPage_ShowButton" x:Name="ShowButton" Content="加载装配链（只读）" Click="OnShow" AccessKey="L" TabIndex="2" AutomationProperties.Name="加载装配链：调用 assembly-view-show 只读 op"/>
-                <Button x:Uid="AssemblyViewPage_RefreshButton" x:Name="RefreshButton" Content="按当前 digest 刷新" Click="OnShow" AccessKey="R" TabIndex="3" AutomationProperties.Name="刷新装配视图：外部变更后获得新 view_digest"/>
+                <Button x:Uid="AssemblyViewPage_RefreshButton" x:Name="RefreshButton" Content="刷新装配视图" Click="OnShow" AccessKey="R" TabIndex="3" AutomationProperties.Name="刷新装配视图"/>
             </StackPanel>
             <TextBlock x:Name="RootText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="数据根与读写说明：show/select/actions 只读；submit-task 写 V6-58 task-center；execute 走 V6-56 human gate"/>
             <TextBlock x:Name="ViewDigestText" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="当前 view_digest 与节点计数：选中详情必须来自同一快照"/>

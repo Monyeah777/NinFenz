@@ -1,0 +1,222 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core;
+using Windows.System;
+
+namespace NFStudio.App;
+
+/// <summary>
+/// P0-2 导航壳层（partial）：8 个一级入口 + 最近访问 + 专家工作台（旧 77 按钮）+ ⌘K 全局搜索。
+/// 旧按钮与处理器全部留在 MainWindow.xaml / MainWindow.xaml.cs 原处（合同与 i18n 基线不动）。
+/// </summary>
+public sealed partial class MainWindow
+{
+    private IReadOnlyList<NavItem> _navItems = Array.Empty<NavItem>();
+    private readonly List<PaletteRow> _paletteRows = new();
+
+    private sealed class PaletteRow
+    {
+        public PaletteRow(NavHit hit) { Hit = hit; }
+        public NavHit Hit { get; }
+        public override string ToString()
+        {
+            var recent = Hit.Recent ? Localization.T("shell.palette_recent", "最近 · ") : "";
+            var area = Hit.Item.Area;
+            return recent + AppNavigation.DisplayTitle(Hit.Item) + "   ·   " + area;
+        }
+    }
+
+    private void BuildNavigationShell()
+    {
+        _navItems = AppNavigation.All;
+        PrimaryNavPanel.Children.Clear();
+        foreach (var item in AppNavigation.Primary)
+        {
+            var button = new Button
+            {
+                Content = AppNavigation.DisplayTitle(item),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Tag = item.Id,
+            };
+            AutomationProperties.SetName(button, AppNavigation.DisplayTitle(item));
+            button.Click += (_, _) => ActivateDestination(item);
+            PrimaryNavPanel.Children.Add(button);
+        }
+        ApplyShellLanguage();
+        ContentFrame.Navigated += OnContentFrameNavigated;
+        RenderRecent();
+    }
+
+    private void ApplyShellLanguage()
+    {
+        RecentHeaderText.Text = Localization.T("shell.recent", "最近");
+        GlobalSearchHint.Content = Localization.T("shell.search_hint", "⌘K 搜索");
+        ExpertWorkbenchToggle.Content = Localization.T("shell.expert_workbench", "专家工作台");
+        ExpertWorkbenchTitle.Text = Localization.T("shell.expert_workbench", "专家工作台");
+        ExpertWorkbenchHint.Text = Localization.T("shell.expert_hint", "全部 V6 工具与审计页；按名称筛选。");
+        ExpertFilterBox.PlaceholderText = Localization.T("shell.expert_filter", "筛选工具…");
+        ExpertCloseButton.Content = Localization.T("shell.expert_close", "返回主界面");
+        GlobalSearchTitle.Text = Localization.T("shell.search_title", "全局搜索");
+        GlobalSearchBox.PlaceholderText = Localization.T("shell.search_placeholder", "搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）");
+        GlobalSearchFooter.Text = Localization.T("shell.search_footer", "↑↓ 选择 · Enter 打开 · Esc 关闭");
+    }
+
+    private void OnContentFrameNavigated(object sender, NavigationEventArgs e)
+    {
+        if (e.SourcePageType is not null)
+        {
+            AppSettings.RecordRecentPage(e.SourcePageType.Name);
+            RenderRecent();
+        }
+        CloseOverlays();
+    }
+
+    private void RenderRecent()
+    {
+        if (RecentPanel is null) return;
+        RecentPanel.Children.Clear();
+        var recent = AppSettings.RecentPages;
+        if (recent.Count == 0)
+        {
+            RecentPanel.Children.Add(new TextBlock
+            {
+                Text = Localization.T("shell.recent_empty", "还没有最近访问"),
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+            });
+            return;
+        }
+        foreach (var pageKey in recent.Take(6))
+        {
+            var title = AppNavigation.TitleForPageKey(pageKey);
+            var link = new HyperlinkButton
+            {
+                Content = title,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Tag = pageKey,
+            };
+            AutomationProperties.SetName(link, title);
+            link.Click += (_, _) => NavigateToPage(pageKey);
+            RecentPanel.Children.Add(link);
+        }
+    }
+
+    private void NavigateToPage(string pageKey)
+    {
+        if (string.IsNullOrWhiteSpace(pageKey)) return;
+        var pageType = typeof(MainWindow).Assembly.GetType("NFStudio.App.Pages." + pageKey, throwOnError: false);
+        if (pageType is null || !typeof(Page).IsAssignableFrom(pageType)) return;
+        ContentFrame.Navigate(pageType, ServiceGraph.Current);
+    }
+
+    private void ActivateDestination(NavItem item)
+    {
+        if (item.Id == AppNavigation.ExpertWorkbenchId) { OpenExpertWorkbench(); return; }
+        if (item.Id == "expert.newWindow") { App.OpenWindow(); CloseOverlays(); return; }
+        NavigateToPage(item.PageKey);
+    }
+
+    private void CloseOverlays()
+    {
+        ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
+        CommandSearchOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnExpertWorkbenchClick(object sender, RoutedEventArgs e) => OpenExpertWorkbench();
+
+    private void OnExpertWorkbenchCloseClick(object sender, RoutedEventArgs e) => CloseOverlays();
+
+    private void OnExpertWorkbenchKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Escape) return;
+        CloseOverlays();
+        e.Handled = true;
+    }
+
+    private void OpenExpertWorkbench()
+    {
+        CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        ExpertWorkbenchPanel.Visibility = Visibility.Visible;
+        ExpertFilterBox.Text = "";
+        ApplyExpertFilter("");
+        ExpertFilterBox.Focus(FocusState.Programmatic);
+    }
+
+    private void OnExpertFilterChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) ApplyExpertFilter(sender.Text);
+    }
+
+    /// <summary>专家工作台内按名称/说明筛选；先按当前模式恢复基线可见性，再隐藏不匹配项。</summary>
+    private void ApplyExpertFilter(string? query)
+    {
+        ApplyLegacyVisibility();
+        var q = (query ?? "").Trim();
+        if (q.Length == 0) return;
+        foreach (var button in NavPanel.Children.OfType<Button>())
+        {
+            var hay = (button.Content as string ?? "") + " " + AutomationProperties.GetName(button) + " " + button.Name;
+            if (!hay.Contains(q, StringComparison.OrdinalIgnoreCase)) button.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OpenGlobalSearch()
+    {
+        ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
+        CommandSearchOverlay.Visibility = Visibility.Visible;
+        GlobalSearchBox.Text = "";
+        RefreshGlobalSearch("");
+        GlobalSearchBox.Focus(FocusState.Programmatic);
+    }
+
+    private void ToggleGlobalSearch()
+    {
+        if (CommandSearchOverlay.Visibility == Visibility.Visible) CloseOverlays();
+        else OpenGlobalSearch();
+    }
+
+    private void OnGlobalSearchClick(object sender, RoutedEventArgs e) => OpenGlobalSearch();
+
+    private void OnGlobalSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) RefreshGlobalSearch(sender.Text);
+    }
+
+    private void OnGlobalSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        if (_paletteRows.Count == 0) RefreshGlobalSearch(args.QueryText ?? "");
+        if (_paletteRows.Count > 0) ActivateDestination(_paletteRows[0].Hit.Item);
+    }
+
+    private void OnGlobalSearchItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is PaletteRow row) ActivateDestination(row.Hit.Item);
+    }
+
+    private void OnGlobalSearchKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Escape) return;
+        CloseOverlays();
+        e.Handled = true;
+    }
+
+    private void RefreshGlobalSearch(string query)
+    {
+        var hits = AppNavigation.Search(query, _navItems, AppSettings.RecentPages, 12);
+        _paletteRows.Clear();
+        GlobalSearchList.Items.Clear();
+        foreach (var hit in hits)
+        {
+            var row = new PaletteRow(hit);
+            _paletteRows.Add(row);
+            GlobalSearchList.Items.Add(row);
+        }
+        GlobalSearchMeta.Text = hits.Count + Localization.T("shell.search_meta", " 条结果");
+        if (hits.Count > 0) GlobalSearchList.SelectedIndex = 0;
+    }
+}

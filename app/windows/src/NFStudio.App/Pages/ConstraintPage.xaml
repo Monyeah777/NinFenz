@@ -6,7 +6,7 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ConstraintPage_TextBlock_01" Text="约束包（V6-49 · nf-constraint-pack/1）：可复用、命名、版本化的规则集合——必需词 / 禁止词 / 必含字段 / 长度 / 语气 / 引用要求（rule id/kind/level:must|must_not|should/params/enabled/message/fix）；pack_digest 可复算；同 id+version 不可覆盖（改包=新 version）；违规逐条给 rule_id + path + expected/found + offset/line/column/match/context；task 挂接按 pinned id/version/digest，旧引用不动；按 rule 启用/禁用；candidate accept 按挂接包拒违规（accepted only valid）；context assemble 注入规则文本。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="约束包标题：V6-49；必需词 禁止词 必含字段 长度 语气 引用要求；规则 kind level enabled params message fix；pack_digest；版本化 id+version 不可变；违规定位 rule_id path offset line column context；挂接 task 钉住 id version digest；启用 禁用 开关；candidate accept 拒违规；context assemble 注入" />
+            <TextBlock x:Uid="ConstraintPage_TextBlock_01" Text="约束包：可复用、可版本化的规则集合" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="约束包：可复用、可版本化的规则集合" />
             <Button x:Uid="ConstraintPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：约束包页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：constraint-pack-list show validate eval 只读不写；constraint-attach 是写 op 需要 capability edit 与 consent 和 confirm reason；挂接生成新任务版本 旧任务文件不变 旧引用钉住旧包版本" />
 

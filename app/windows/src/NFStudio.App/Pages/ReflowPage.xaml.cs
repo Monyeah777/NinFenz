@@ -248,7 +248,7 @@ public sealed partial class ReflowPage : Page
     {
         var svc = _svc.Reflows;
         if (svc is null || _reflowId.Length == 0) { ApplyStatusText.Text = "先载入回槽草案"; return; }
-        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不写库（NF-RFL-009）"; return; }
+        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不会写入"; return; }
         var res = svc.Apply(_reflowId, _lastDigest.Length > 0 ? _lastDigest : null, confirm: true);
         if (!res.Ok) { ApplyStatusText.Text = "apply 被拒：" + Err(res); return; }
         var r = res.Result as JsonObject;

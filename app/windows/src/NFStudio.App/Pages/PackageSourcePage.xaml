@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_01" Text="离线包源（V6-20；nf-package-source/1 / nf-package-install/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="离线包源页面标题：本地文件夹 zip 已装区 看包 验签 安装 升级 卸载" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_01" Text="离线包源：添加来源、安装与审计" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="离线包源页面标题：本地文件夹 zip 已装区 看包 验签 安装 升级 卸载" />
             <Button x:Uid="PackageSourcePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与离线说明：全程只读本地源，不访问网络" />
             <TextBlock x:Uid="PackageSourcePage_OfflineText" x:Name="OfflineText" Text="完全离线：只读本地文件夹 / zip / 已装区；不支持 URL 抓取，不会偷偷联网。源只读（不会被修改）；安装只写数据根 packages/ 下的本地安装库与审计。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="离线说明：不联网 源只读 安装库独立" />

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="PointPage_TextBlock_01" Text="要点单元（V6-26；nf-point-unit/1 · nf-point-view/1 · nf-point-usage/1：一个要点一份真相，三形态引用同一点）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="要点单元工作台标题：一个稳定 id 的单一表述 长文段 卡片 问答只引用同一点，改一处三形态同步，来源可追，被谁引用可看" />
+            <TextBlock x:Uid="PointPage_TextBlock_01" Text="要点单元：一份要点，多处引用" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="要点单元工作台标题：一个稳定 id 的单一表述 长文段 卡片 问答只引用同一点，改一处三形态同步，来源可追，被谁引用可看" />
             <Button x:Uid="PointPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：point-units 只增不改的版本快照、point-views 只存引用模板与位置、claim-ledgers 与 claim-evidence 是证据层" />
             <TextBlock x:Uid="PointPage_HintText" x:Name="HintText" Text="要点 = 一个稳定 id 的单一 statement + 来源（claim/input）。长文段、卡片一句、问答摘要都只写 point_id/version/digest 引用，不复制正文；改 statement 一次 → version/digest 变 → 旧 view 标 stale → 重渲染三形态同步。claim 是证据层：ledger/证据/status 失效时要点标 invalid 并给 code/fix；要点不替代证据。" TextWrapping="Wrap" AutomationProperties.Name="要点单元说明：一处定义多处引用 改一次三形态同步 来源 claim input 证据层 旧 view stale 被谁引用可数可跳" />
@@ -41,7 +41,7 @@
             <TextBox x:Uid="PointPage_EditNoteBox" x:Name="EditNoteBox" Header="变更原因 note" AutomationProperties.Name="变更原因：可读审计记录" />
             <TextBox x:Uid="PointPage_ByBox" x:Name="ByBox" Header="操作者 by" Text="studio-user" AutomationProperties.Name="操作者：写入记录中的 by" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="PointPage_EditButton" x:Name="EditButton" Content="保存 statement（if_match_digest；写）" Click="OnEdit" AutomationProperties.Name="保存 statement 修改：带 if_match_digest 乐观并发，生成新版本，旧 view 变 stale" />
+                <Button x:Uid="PointPage_EditButton" x:Name="EditButton" Content="保存要点陈述（写入）" Click="OnEdit" AutomationProperties.Name="保存要点陈述（写入）" />
                 <Button x:Uid="PointPage_RerenderButton" x:Name="RerenderButton" Content="重渲染该点三形态（写）" Click="OnRerender" AutomationProperties.Name="重渲染该点全部 view：从当前 statement 同步长文段 卡片 问答并更新 render_digest" />
                 <Button x:Uid="PointPage_ApplyFormsButton" x:Name="ApplyFormsButton" Content="应用到三形态（绑定缺少的 view；写）" Click="OnApplyForms" AutomationProperties.Name="应用到三形态：给 longform 段落 card 一句 qa 摘要各绑定同一 point 的引用，不复制正文" />
             </StackPanel>
