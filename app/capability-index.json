@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "136434cd7585f8aa748bd51076fa13a39775947882325f4761361afd27ec5778"
+  "region_sha256": "e2a67987eaeb7019b5a06bd67b8ad31179a4a652dd00761bc5e3a8b6cb237b33"
  },
  "counts": {
   "examples": 51,
@@ -27,7 +27,7 @@
    "sha256": "309af206f864a305d05e8392d132ef2d79da2b8daaf1bd3457c5d4d047eae647"
   },
   "registry": {
-   "digest": "ad5a0b6fc7d3129fa67a8521dd6eab0513330af945122a564a51872bf9868e5f",
+   "digest": "05eae08c3b6c1b29cc864d707e670444853959f853227822097b39f367c53a32",
    "entries": 855,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2108,8 +2108,8 @@
    "write": 0
   }
  ],
- "index_digest": "cc862ddcce185ae046ac24a3cb52fe26e3feaeeab1a925d032c6336f07c0e96e",
- "index_id": "ci_cc862ddcce185ae0",
+ "index_digest": "da0a4cf31c9c944b63117f35f70df092e2cc8150fa2e0ac0b21d354269ae5096",
+ "index_id": "ci_da0a4cf31c9c944b",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2117,7 +2117,7 @@
   "path": "llms.txt",
   "region_bytes": 3393,
   "region_lines": 13,
-  "region_sha256": "40a54fc7f83e1bf5db112ff619b0830ddf5f16ed63d851998429ae59830a78f0"
+  "region_sha256": "1ee87e571f39e806092aa5201833d5c4c59450396a204e15e149dee404dbb6a1"
  },
  "ops": [
   {
@@ -2493,8 +2493,8 @@
    "capability": null,
    "consent_required": false,
    "deprecated": false,
-   "description": "action-chain-list（`root`）",
-   "digest": "4111233279c11f1ca0df9c5f3a375afc4fcfda6f426d1d07ea5732b40798c00a",
+   "description": "action-chain-list（）",
+   "digest": "3d9945484a3b7d49d25e5595a8facd2f3b6dfe501ef85e89fad3784a9a67af4c",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2509,7 +2509,7 @@
     "required": [
      "root"
     ],
-    "sha256": "1c754deb13a40befe281ea08e9fda9be717d3f8a3cfa318f4b6b6ba163d38bd9"
+    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
    },
    "kind": "read",
    "llms": {
@@ -2521,7 +2521,7 @@
    "read_write": "read",
    "side_effect": "none",
    "status": "active",
-   "summary": "action-chain-list（`root`）",
+   "summary": "action-chain-list（）",
    "title": "action-chain-list"
   },
   {
@@ -2534,8 +2534,8 @@
    "capability": "edit",
    "consent_required": true,
    "deprecated": false,
-   "description": "action-chain-resume（`root`, `chain`）",
-   "digest": "e42dff9da9c504fbcd3ce3b5c6611b167dee4cd9a674aee096476562d69880e0",
+   "description": "action-chain-resume（）",
+   "digest": "fa715954dde963f3d40e1d2a0381cca0a76b43f99a1e356f934102801baddb38",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2551,10 +2551,10 @@
     "property_count": 2,
     "ref": "app/capability-registry.json#/entries/9/input_schema",
     "required": [
-     "chain",
-     "root"
+     "root",
+     "chain"
     ],
-    "sha256": "f01f9a2d9e9ccdd83c10b93443c6129b02d8c3c2c0f89a66ad922034f8af7c76"
+    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
    },
    "kind": "write",
    "llms": {
@@ -2566,7 +2566,7 @@
    "read_write": "write",
    "side_effect": "fs_write",
    "status": "active",
-   "summary": "action-chain-resume（`root`, `chain`）",
+   "summary": "action-chain-resume（）",
    "title": "action-chain-resume"
   },
   {
@@ -2579,8 +2579,8 @@
    "capability": null,
    "consent_required": false,
    "deprecated": false,
-   "description": "action-chain-show（`root`, `chain`）",
-   "digest": "44b6d95d35039992f39be53d10476eeca5f140177d8d161364e661b26c885c5b",
+   "description": "action-chain-show（）",
+   "digest": "30583684b5a20dd14d346fc066da866ac581521de4950b4787438ffee12bcbcf",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2596,10 +2596,10 @@
     "property_count": 2,
     "ref": "app/capability-registry.json#/entries/10/input_schema",
     "required": [
-     "chain",
-     "root"
+     "root",
+     "chain"
     ],
-    "sha256": "f01f9a2d9e9ccdd83c10b93443c6129b02d8c3c2c0f89a66ad922034f8af7c76"
+    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
    },
    "kind": "read",
    "llms": {
@@ -2611,7 +2611,7 @@
    "read_write": "read",
    "side_effect": "none",
    "status": "active",
-   "summary": "action-chain-show（`root`, `chain`）",
+   "summary": "action-chain-show（）",
    "title": "action-chain-show"
   },
   {
@@ -2624,8 +2624,8 @@
    "capability": "edit",
    "consent_required": true,
    "deprecated": false,
-   "description": "action-chain-step（`root`, `chain`）",
-   "digest": "dd64ece27b75e95388fffeb749539d61c78f644f63bd570c7d02a62e555921bf",
+   "description": "action-chain-step（）",
+   "digest": "9599ac6d0109c49dcd1c1bd1c98c9ab84948a6e2c35b27bd70f9cd58cbbacd9a",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2641,10 +2641,10 @@
     "property_count": 2,
     "ref": "app/capability-registry.json#/entries/11/input_schema",
     "required": [
-     "chain",
-     "root"
+     "root",
+     "chain"
     ],
-    "sha256": "f01f9a2d9e9ccdd83c10b93443c6129b02d8c3c2c0f89a66ad922034f8af7c76"
+    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
    },
    "kind": "write",
    "llms": {
@@ -2656,7 +2656,7 @@
    "read_write": "write",
    "side_effect": "fs_write",
    "status": "active",
-   "summary": "action-chain-step（`root`, `chain`）",
+   "summary": "action-chain-step（）",
    "title": "action-chain-step"
   },
   {
@@ -2669,8 +2669,8 @@
    "capability": null,
    "consent_required": false,
    "deprecated": false,
-   "description": "action-chain-verify（`root`, `chain`, `expect_digest?`）",
-   "digest": "7c49dd3a330cfc546c8f31a6f79d80c3ce8642836341d0e59595e55c8c60f14f",
+   "description": "action-chain-verify（）",
+   "digest": "0ca88a61f9213b2b738a7105f6dea94723f07f232398ec90dd1bcb92845d6b4c",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2689,10 +2689,10 @@
     "property_count": 3,
     "ref": "app/capability-registry.json#/entries/12/input_schema",
     "required": [
-     "chain",
-     "root"
+     "root",
+     "chain"
     ],
-    "sha256": "8668f6acc9389742ec190c4563f3cea9d138a81ff3f170a20703eb88dd91caed"
+    "sha256": "bc67d69ef2fd55401bb2fab9a7fcf60617ab56e066d7d392948a3e1d42a557fd"
    },
    "kind": "read",
    "llms": {
@@ -2704,7 +2704,7 @@
    "read_write": "read",
    "side_effect": "none",
    "status": "active",
-   "summary": "action-chain-verify（`root`, `chain`, `expect_digest?`）",
+   "summary": "action-chain-verify（）",
    "title": "action-chain-verify"
   },
   {

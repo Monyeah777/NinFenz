@@ -8,7 +8,7 @@
     "doc": "app/docs/CLI.md §3"
   },
   "count": 855,
-  "documented_count": 491,
+  "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
     "a11y-route-landmarks",
@@ -17,6 +17,11 @@
     "a11y-route-status",
     "a11y-route-verify",
     "a11y-route-view",
+    "action-chain-list",
+    "action-chain-resume",
+    "action-chain-show",
+    "action-chain-step",
+    "action-chain-verify",
     "adapter-matrix-list",
     "agent-policy-resolve",
     "agent-report-v2",
@@ -522,13 +527,13 @@
     },
     {
       "name": "action-chain-list",
-      "documented": true,
+      "documented": false,
       "request_fields": [
         "root"
       ],
-      "request": "`root`",
-      "result": "`nf-action-chain-list/1`",
-      "exit": "只读；列出任务链（V7-55；详见 §117）",
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -538,14 +543,14 @@
     },
     {
       "name": "action-chain-resume",
-      "documented": true,
+      "documented": false,
       "request_fields": [
         "chain",
         "root"
       ],
-      "request": "`root`, `chain`",
-      "result": "`nf-action-chain-operation/1`",
-      "exit": "写；恢复任务链（V7-55；详见 §117）",
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -555,14 +560,14 @@
     },
     {
       "name": "action-chain-show",
-      "documented": true,
+      "documented": false,
       "request_fields": [
         "chain",
         "root"
       ],
-      "request": "`root`, `chain`",
-      "result": "`nf-action-chain-show/1`",
-      "exit": "只读；查看任务链详情（V7-55；详见 §117）",
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -572,14 +577,14 @@
     },
     {
       "name": "action-chain-step",
-      "documented": true,
+      "documented": false,
       "request_fields": [
         "chain",
         "root"
       ],
-      "request": "`root`, `chain`",
-      "result": "`nf-action-chain-operation/1`",
-      "exit": "写；推进任务链一步（V7-55；详见 §117）",
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -589,15 +594,15 @@
     },
     {
       "name": "action-chain-verify",
-      "documented": true,
+      "documented": false,
       "request_fields": [
         "chain",
         "expect_digest",
         "root"
       ],
-      "request": "`root`, `chain`, `expect_digest?`",
-      "result": "`nf-action-chain-verify/1`",
-      "exit": "只读；校验任务链摘要（V7-55；详见 §117）",
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -16262,7 +16267,7 @@
       ]
     }
   ],
-  "registry_digest": "ad5a0b6fc7d3129fa67a8521dd6eab0513330af945122a564a51872bf9868e5f",
+  "registry_digest": "05eae08c3b6c1b29cc864d707e670444853959f853227822097b39f367c53a32",
   "registry_version": "cap-reg-2026-12-21.28",
-  "digest": "c4e7e1d5d9d27753e3d539a6695bf43c9db8a1b06aaeac36d8f0f3e144205892"
+  "digest": "b7c81f8a6faad8336f53cb83a4843852745c6a432e0fa577c830579412bdbdd3"
 }

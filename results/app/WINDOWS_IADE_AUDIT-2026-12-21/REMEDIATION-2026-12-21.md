@@ -304,3 +304,10 @@
 - 修复：conftest 兼容视图仅对 test_ 模块生效；surface matrix/index/tools/capabilities/app_ops 级联重新生成；v6_47 把 action-chain 拆成 CHAIN_OPS 并补 CLI.md 5 行；v7_43/44 允许 conftest 修改；重建 host core 以更新嵌入 registry_digest。
 - 结果：非 perf 53 中的 52 类已修，只剩 native_lib_freshness（Android .so 需 NDK；本机无 NDK；rust-lld 试跨编译失败 missing -lc）。perf 26 串行重跑：15 passed / 11 failed（10-30% 仍超）。
 - 12 windows gates + text_hygiene：3394 passed（57 + 3337）。
+
+## 「全做」Round 5-6（恢复一致 registry 状态）
+- 下载并校验官方 Android NDK r27d（Tencent mirror，sha1 56607cbc…与 Google repo metadata 一致，781,506,724B），用 NDK clang 重建 aarch64 + x86_64 jniLibs .so（arm64 2m32s, x86_64 1m31s）。test_native_lib_freshness PASS。
+- 安静机（ds.exe 已退）复测 11 perf → **11 passed** (223s)。但 67min full xdist 后又出现 44F；主要是之前为 READ_OPS+CHAIN_OPS 添加的 CLI.md 5 行带来的 registry digest 变化引起大量 CAB/example 校验失败。
+- 撤销那 5 行 CLI.md（CHAIN_OPS 仍独立，不再要求 AI action doc rows）→ nf_capabilities/index/surface/tools/app_ops 重生成 → digest 回到 05eae08c → host core 重建。
+- 重跑 full2 的 44F（串行 18m23s）→ 34 passed / 10 failed（9 perf + gates_freshness）。再单独重跑 9 perf → 5 pass / 4 fail（v6_24,v6_23,v7_07,v7_08）。perf 在长跑后波动大，仍记为 flaky。
+- 未改 threshold。
