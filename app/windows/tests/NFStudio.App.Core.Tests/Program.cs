@@ -283,6 +283,11 @@ NFStudio.App.Core.Tests.ProcessRunnerTests.Run(Check);
     Check(Err("NF-X-TIMEOUT", 1).Kind == NFStudio.CoreClient.FailureKind.Transient, "FailureKind timeout");
     Check(Err("NF-X-TIMEOUT", 1).Retryable && Err("NF-X-003", 3).Retryable == false, "Retryable classification");
 }
+
+// 2026-12-24 A-02/A-03：Orders typed 领域 + ViewModel 四态单测
+NFStudio.App.Core.Tests.OrderDomainTests.Run(Check);
+NFStudio.App.Core.Tests.OrderViewModelTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

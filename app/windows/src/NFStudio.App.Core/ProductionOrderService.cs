@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using NFStudio.CoreClient;
+using NFStudio.App.Core.Domain.Orders;
 using CoreNative = NFStudio.CoreClient.CoreClient;
 
 namespace NFStudio.App.Core;
@@ -24,7 +25,7 @@ public sealed record ProductionOrderList(
     IReadOnlyList<ProductionOrderIssue> Invalid);
 
 /// <summary>V6-01 Studio 面：读 &lt;data_root&gt;/orders/*.json，经核心 order-check 取派生值；新建走 order-new + canonical + 原子写。</summary>
-public sealed class ProductionOrderService
+public sealed class ProductionOrderService : IOrdersService
 {
     private readonly CoreNative _client;
     private readonly string _root;
@@ -91,6 +92,22 @@ public sealed class ProductionOrderService
         return new ProductionOrderList(items, invalid);
     }
 
+    /// <summary>A-02：列表 typed 读视图（OrderRowView/OrderIssueView）；订单摘要映射失败归入 invalid，不丢文件。</summary>
+    public OrderListSnapshot ListOrders()
+    {
+        var legacy = List();
+        var rows = new List<OrderRowView>();
+        var invalid = new List<OrderIssueView>();
+        foreach (var issue in legacy.Invalid)
+            invalid.Add(new OrderIssueView(issue.File, issue.Message));
+        foreach (var item in legacy.Items)
+        {
+            try { rows.Add(OrderRowView.FromSummary(item)); }
+            catch (OrderParseException ex) { invalid.Add(new OrderIssueView(Path.GetFileName(item.Path), ex.Message)); }
+        }
+        return new OrderListSnapshot(rows, invalid);
+    }
+
     /// <summary>读一个生产单：成功时 Result={valid,...order-check..., order:doc}；非法时 Ok=false + NF-ORD-007。</summary>
     public CoreResponse Read(string path)
     {
@@ -116,6 +133,24 @@ public sealed class ProductionOrderService
         var detail = check.Result!.DeepClone() as JsonObject ?? new JsonObject();
         detail["order"] = doc.DeepClone();
         return new CoreResponse(true, 0, detail, null);
+    }
+
+    /// <summary>A-02/A-03：详情 typed 读视图；先过 core order-check/Read，再由 OrderParser 解析（错误带 JSON 路径）。</summary>
+    public OrderDetailResult ReadOrderDetail(string path)
+    {
+        var res = Read(path);
+        if (!res.Ok) return OrderDetailResult.Fail(ToOrderFailure(res.Error));
+        if (res.Result?["order"] is not JsonObject doc)
+            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", "order-check 结果缺少 order", "检查核心版本"));
+        try
+        {
+            var view = OrderParser.Parse(doc);
+            return OrderDetailResult.Success(OrderDetailView.From(view, path));
+        }
+        catch (OrderParseException ex)
+        {
+            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", ex.Message, "按 " + ex.Path + " 修复生产单"));
+        }
     }
 
     /// <summary>新建空白 draft：order-new → canonical → 同目录临时文件 → File.Move 替换。</summary>
@@ -166,6 +201,15 @@ public sealed class ProductionOrderService
         var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
+    }
+
+    /// <summary>A-03：IOrdersService 的 typed 新建入口；委托既有 CreateDraft（order-new + canonical + 原子写）。</summary>
+    public OrderCreateResult CreateOrderDraft(string title, string? deliveryFormId)
+    {
+        var res = CreateDraft(title, deliveryFormId ?? "");
+        if (!res.Ok) return new OrderCreateResult(false, "", ToOrderFailure(res.Error));
+        var path = (string?)res.Result?["path"] ?? "";
+        return new OrderCreateResult(true, path, null);
     }
 
     /// <summary>V6-02 干跑：生产单 × nf-assembly-plan/2 → 核心 assemble-dry-run（nf-dry-run/1）。
@@ -641,6 +685,11 @@ public sealed class ProductionOrderService
 
     private static CoreResponse LockError(string code, string message, string fix, int exit) =>
         new CoreResponse(false, exit, null, new CoreError(code, message, fix, exit));
+
+    private static OrderFailure ToOrderFailure(CoreError? error) =>
+        error is null
+            ? new OrderFailure("NF-E-005", "未知错误", "")
+            : new OrderFailure(error.Code, error.Message, error.Fix);
 
     /// <summary>SR-24：损坏与不存在分开——返回 null 时 error 非空表示文件存在但解析失败/顶层非对象。</summary>
     private static JsonObject? ReadJsonObject(string path, out string? error)
