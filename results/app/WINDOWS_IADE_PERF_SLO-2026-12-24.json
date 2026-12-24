@@ -1,0 +1,28 @@
+{
+  "schema": "nf-windows-perf-slo/1",
+  "generated_at": "2026-12-24",
+  "entries": [
+    {
+      "id": "core-startup-abi",
+      "cmd": "nf-app-core --abi-version",
+      "runs": 20,
+      "warmups": 3,
+      "budget_p95_ms": 200,
+      "note": "Windows IADE 本地 core 启动 p95 预算（同机实测基线见 evidence）"
+    }
+  ],
+  "evidence": {
+    "core-startup-abi": {
+      "p50_ms": 10.4,
+      "p95_ms": 11.6,
+      "measured_at": "2026-12-23",
+      "source": "WINDOWS_IADE_PERFORMANCE_GAP-2026-12-23.md"
+    }
+  },
+  "known_flaky": [
+    "v6_24_1000_items_stale",
+    "v6_23_10k_reassemble",
+    "v7_07_q14_perf",
+    "v7_08_q14_perf"
+  ]
+}
