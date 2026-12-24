@@ -13,6 +13,7 @@ internal static class UxStatesTests
         {
             PageStateCopy(check);
             Chain(check);
+            UxIllustrationTests.Run(check);
         }
         catch (Exception ex)
         {

@@ -46,6 +46,8 @@ public sealed class OrderListViewModel
     public string SearchText { get; private set; } = "";
     public int FilterIndex { get; private set; }
     public int SortIndex { get; private set; }
+    /// <summary>UX P2-4：截图模式下卡片不复述修订号/证据入口/对象地址（Rows 完整快照不变）。</summary>
+    public bool ShareSafe { get; private set; }
     public int TotalCount => Rows.Count;
     public int VisibleCount => DisplayRows.Count;
     public bool HasActiveQuery => SearchText.Length > 0 || FilterIndex > 0;
@@ -87,6 +89,14 @@ public sealed class OrderListViewModel
     {
         SearchText = "";
         FilterIndex = 0;
+        ApplyView();
+    }
+
+    /// <summary>截图模式开关（只影响 DisplayRows 的展示派生；搜索/筛选/排序偏好与 Rows 不变）。</summary>
+    public void SetShareSafe(bool value)
+    {
+        if (ShareSafe == value) return;
+        ShareSafe = value;
         ApplyView();
     }
 
@@ -193,7 +203,7 @@ public sealed class OrderListViewModel
             return;
         }
         var now = _clock();
-        IEnumerable<OrderListRow> cards = Rows.Select(row => OrderListPresentation.Card(row, now));
+        IEnumerable<OrderListRow> cards = Rows.Select(row => OrderListPresentation.Card(row, now, ShareSafe));
         if (FilterIndex > 0)
         {
             var wanted = (OrderListStatus)(FilterIndex - 1);

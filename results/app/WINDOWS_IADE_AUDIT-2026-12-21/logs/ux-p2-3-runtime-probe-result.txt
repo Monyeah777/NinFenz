@@ -1,0 +1,12 @@
+started pid=16168 hwnd=14485518
+settings_bytes={"ShowAuditSurface":false,"RecentPages":[],"HomeOnboardingDone":true,"ScreenshotMode":false,"Theme":"Dark"}
+
+library_nav_invoked=true
+library_empty_headline=True
+library_empty_message=True
+library_empty_cta=True
+names_preview=Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close |  |  | NF Studio | NF Studio | 模式 | Expert 模式；核心 ABI nf-app-core/1 | 打开全局搜索（Ctrl+K）：搜页面、工具、动作与最近访问 |  | 主页 | 生产单 | 资料 | 工作台 | 交付 | 资产 | 设置 | 专家工作台 | 最近 | 资料 | 主页 | 打开专家工作台：全部 V6 工具与审计页 | 0.4.0-preview.2 | 收起导航（Ctrl+B） | 资料 | 没有可撤销的动作 | 打开帮助与快速说明（F1） | 开启截图模式：隐藏证据与内部编号，便于分享截图 | 撤销（Ctrl+Z）· 没有可撤销的动作 | 重做（Ctrl+Y）· 没有可重做的动作 | 打开我的动作（保存的命名动作组合） | 刷新可撤销动作（读 action journal） | 资料库 | D:\NinFenz\.ux-p2-3-probe-data\projects | Refresh | 还没有项目 | 导入一份 Markdown 并装配后，项目会出现在这里。 | 去导入资料 | 没有项目。
+window_rect=-11,-11,2582x1622
+printwindow=True
+screenshot=D:\NinFenz\results\app\WINDOWS_IADE_AUDIT-2026-12-21\logs\ux-p2-3-library-empty-dark.png
+probe_done=true

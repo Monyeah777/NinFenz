@@ -13,7 +13,7 @@ public sealed partial class OrdersPage : Page
     {
         InitializeComponent();
         LoadDeliveryForms();
-        RefreshList();
+        RefreshList(); AttachScreenshotMode();
     }
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshList();
     private void OnEmptyStateCta(object sender, RoutedEventArgs e) => HandleEmptyStateCta();
@@ -45,7 +45,7 @@ public sealed partial class OrdersPage : Page
             _listVm = null;
             OrderList.ItemsSource = null;
             InvalidText.Text = "";
-            StatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试");
+            ShowStatus("核心尚未就绪：" + (_svc.Error ?? "请稍后重试"));
             ApplyListChrome(null);
             return;
         }
@@ -57,15 +57,14 @@ public sealed partial class OrdersPage : Page
     {
         var vm = _listVm;
         if (vm is null) return;
+        ApplyScreenshotToList(vm);
         OrderList.ItemsSource = vm.DisplayRows;
-        StatusText.Text = vm.StatusText;
-        InvalidText.Text = vm.InvalidText;
         ApplyListChrome(vm);
     }
     private void OnNewOrder(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Orders;
-        if (svc is null) { StatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (svc is null) { ShowStatus("核心尚未就绪：" + (_svc.Error ?? "请稍后重试")); return; }
         if (_listVm is null || !ReferenceEquals(_listVm.Orders, svc)) _listVm = new OrderListViewModel(svc);
         var vm = _listVm;
         var formId = DeliveryFormBox.SelectedItem?.ToString() ?? "";

@@ -12,6 +12,11 @@ public static class AppSettings
     private static bool _loaded;
     private static bool _showAuditSurface;
     private static bool _homeOnboardingDone;
+    private static bool _screenshotMode;
+    private static string _theme = AppearanceOptions.ThemeSystem;
+    private static string _density = AppearanceOptions.DensityComfortable;
+    private static int _fontScalePercent = AppearanceOptions.DefaultFontScalePercent;
+    private static string _motion = AppearanceOptions.MotionSystem;
     private static List<string> _recentPages = new();
     private static string? _path;
 
@@ -31,6 +36,90 @@ public static class AppSettings
         get { EnsureLoaded(); return _homeOnboardingDone; }
     }
 
+    /// <summary>UX P2-4：可分享截图模式（隐藏证据/内部编号的壳层与页面展示；默认关闭，随 settings.json 持久化）。</summary>
+    public static bool ScreenshotMode
+    {
+        get { EnsureLoaded(); return _screenshotMode; }
+    }
+
+    /// <summary>开/关截图模式：只写偏好并通知界面重排；不写任何核心对象。</summary>
+    public static void SetScreenshotMode(bool value)
+    {
+        EnsureLoaded();
+        if (_screenshotMode == value) return;
+        _screenshotMode = value;
+        Save();
+        Changed?.Invoke();
+    }
+
+    /// <summary>工具条开关的语义化入口：在截图模式与普通模式之间切换。</summary>
+    public static void ToggleScreenshotMode() => SetScreenshotMode(!ScreenshotMode);
+
+    /// <summary>UX P2-1：System / Light / Dark；随 settings.json 持久化，启动即生效。</summary>
+    public static string Theme
+    {
+        get { EnsureLoaded(); return _theme; }
+    }
+
+    /// <summary>UX P2-1：壳层密度 Comfortable / Compact（字体缩放达到 130% 时按设计规则回退舒适）。</summary>
+    public static string InterfaceDensity
+    {
+        get { EnsureLoaded(); return _density; }
+    }
+
+    /// <summary>UX P2-1：界面字体缩放百分比（90-150，步进 10；100 为原样）。</summary>
+    public static int FontScalePercent
+    {
+        get { EnsureLoaded(); return _fontScalePercent; }
+    }
+
+    /// <summary>UX P2-1：动效偏好 System（跟随 Windows）/ Reduce / Allow。</summary>
+    public static string Motion
+    {
+        get { EnsureLoaded(); return _motion; }
+    }
+
+    /// <summary>切换主题并持久化；归一化后无变化则不写盘也不通知。</summary>
+    public static void SetTheme(string? value)
+    {
+        EnsureLoaded();
+        var next = AppearanceOptions.NormalizeTheme(value);
+        if (_theme == next) return;
+        _theme = next;
+        Save();
+        Changed?.Invoke();
+    }
+
+    public static void SetInterfaceDensity(string? value)
+    {
+        EnsureLoaded();
+        var next = AppearanceOptions.NormalizeDensity(value);
+        if (_density == next) return;
+        _density = next;
+        Save();
+        Changed?.Invoke();
+    }
+
+    public static void SetFontScalePercent(int value)
+    {
+        EnsureLoaded();
+        var next = AppearanceOptions.NormalizeFontScalePercent(value);
+        if (_fontScalePercent == next) return;
+        _fontScalePercent = next;
+        Save();
+        Changed?.Invoke();
+    }
+
+    public static void SetMotion(string? value)
+    {
+        EnsureLoaded();
+        var next = AppearanceOptions.NormalizeMotion(value);
+        if (_motion == next) return;
+        _motion = next;
+        Save();
+        Changed?.Invoke();
+    }
+
     /// <summary>记下导览已完成/跳过（幂等；不触发 Changed，不重排导航）。</summary>
     public static void CompleteHomeOnboarding()
     {
@@ -47,6 +136,11 @@ public static class AppSettings
         _loaded = false;
         _showAuditSurface = false;
         _homeOnboardingDone = false;
+        _screenshotMode = false;
+        _theme = AppearanceOptions.ThemeSystem;
+        _density = AppearanceOptions.DensityComfortable;
+        _fontScalePercent = AppearanceOptions.DefaultFontScalePercent;
+        _motion = AppearanceOptions.MotionSystem;
         _recentPages = new List<string>();
     }
 
@@ -89,6 +183,11 @@ public static class AppSettings
             {
                 _showAuditSurface = doc.ShowAuditSurface;
                 _homeOnboardingDone = doc.HomeOnboardingDone;
+                _screenshotMode = doc.ScreenshotMode;
+                _theme = AppearanceOptions.NormalizeTheme(doc.Theme);
+                _density = AppearanceOptions.NormalizeDensity(doc.Density);
+                _fontScalePercent = AppearanceOptions.NormalizeFontScalePercent(doc.FontScalePercent ?? AppearanceOptions.DefaultFontScalePercent);
+                _motion = AppearanceOptions.NormalizeMotion(doc.Motion);
                 if (doc.RecentPages is not null)
                     _recentPages = doc.RecentPages.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(AppNavigation.MaxRecent).ToList();
             }
@@ -97,6 +196,11 @@ public static class AppSettings
         {
             // 坏文件按默认值处理；不因为偏好读不出来挡住启动。
             _showAuditSurface = false;
+            _screenshotMode = false;
+            _theme = AppearanceOptions.ThemeSystem;
+            _density = AppearanceOptions.DensityComfortable;
+            _fontScalePercent = AppearanceOptions.DefaultFontScalePercent;
+            _motion = AppearanceOptions.MotionSystem;
         }
     }
 
@@ -105,7 +209,7 @@ public static class AppSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, HomeOnboardingDone = _homeOnboardingDone },
+            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
                 new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -119,5 +223,10 @@ public static class AppSettings
         public bool ShowAuditSurface { get; set; }
         public List<string>? RecentPages { get; set; }
         public bool HomeOnboardingDone { get; set; }
+        public bool ScreenshotMode { get; set; }
+        public string? Theme { get; set; }
+        public string? Density { get; set; }
+        public int? FontScalePercent { get; set; }
+        public string? Motion { get; set; }
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using System.Text.Json;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Sharing;
 using NFStudio.App.Pages;
 
 namespace NFStudio.App;
@@ -192,8 +193,10 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(HistoryRefreshLink, ActionUndoCopy.RefreshTooltip());
 
         var status = _actionNotice.Length > 0 ? _actionNotice : ActionUndoCopy.Status(_undoState);
-        ActionStatusText.Text = status;
-        AutomationProperties.SetName(ActionStatusText, status);
+        // P2-4：截图模式把动作状态里的路径/编号/错误码脱敏（普通模式原样）。
+        var shown = AppSettings.ScreenshotMode ? ShareSafeText.Sanitize(status) : status;
+        ActionStatusText.Text = shown;
+        AutomationProperties.SetName(ActionStatusText, shown);
     }
 
     /// <summary>撤销最近 applied 动作（core action-undo，confirm=true；只对所选 action_id+session_id 生效）。</summary>

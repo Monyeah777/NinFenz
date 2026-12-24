@@ -2,9 +2,11 @@
     x:Class="NFStudio.App.Controls.StateView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls"
     Visibility="Collapsed">
     <Border BorderBrush="{ThemeResource TextFillColorSecondaryBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
         <StackPanel Spacing="6" HorizontalAlignment="Center" MaxWidth="560">
+            <controls:StateIllustration x:Name="StateArt" />
             <TextBlock x:Name="StateGlyph" HorizontalAlignment="Center" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Name="StateHeadline" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" TextAlignment="Center" />
             <TextBlock x:Name="StateMessage" TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

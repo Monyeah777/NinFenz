@@ -2277,4 +2277,20 @@ V6-14 gaps：</value></data>
   <data name="UxCode_Combo_SelectFindingFirst" xml:space="preserve"><value>先选中一条 finding</value></data>
   <data name="UxCode_Combo_LocatePrefix" xml:space="preserve"><value>定位：</value></data>
   <data name="UxCode_Combo_CompatFixSuffix" xml:space="preserve"><value> · 修法：</value></data>
+  <data name="UxCode_Settings_AppearanceHeading" xml:space="preserve"><value>外观与可读性</value></data>
+  <data name="UxCode_Settings_AppearanceHint" xml:space="preserve"><value>这些偏好只保存在本机 settings.json，重启后保留。</value></data>
+  <data name="UxCode_Settings_DensityLabel" xml:space="preserve"><value>界面密度</value></data>
+  <data name="UxCode_Settings_DensityComfortable" xml:space="preserve"><value>舒适</value></data>
+  <data name="UxCode_Settings_DensityCompact" xml:space="preserve"><value>紧凑</value></data>
+  <data name="UxCode_Settings_DensityHint" xml:space="preserve"><value>紧凑只收紧标题栏、工具条与导航的间距；页面内容保持舒适阅读。字体缩放达到 130% 时自动回到舒适。</value></data>
+  <data name="UxCode_Settings_FontScaleLabel" xml:space="preserve"><value>界面字体缩放</value></data>
+  <data name="UxCode_Settings_FontScaleDecrease" xml:space="preserve"><value>缩小界面文字</value></data>
+  <data name="UxCode_Settings_FontScaleIncrease" xml:space="preserve"><value>放大界面文字</value></data>
+  <data name="UxCode_Settings_FontScaleHint" xml:space="preserve"><value>缩放窗口内当前可见的文字（按钮、标签与正文）；弹出层和稍后异步载入的内容会在下一次外观刷新时跟上。</value></data>
+  <data name="UxCode_Settings_FontScaleReadout" xml:space="preserve"><value>当前字体缩放：{0}</value></data>
+  <data name="UxCode_Settings_MotionLabel" xml:space="preserve"><value>动效</value></data>
+  <data name="UxCode_Settings_MotionSystem" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="UxCode_Settings_MotionReduce" xml:space="preserve"><value>减少动效</value></data>
+  <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>允许动效</value></data>
+  <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>跟随系统时读取 Windows 的「显示动画」开关；减少动效会让覆盖层直接出现，而不播放淡入。</value></data>
 </root>

@@ -2277,4 +2277,20 @@ V6-14 gaps: </value></data>
   <data name="UxCode_Combo_SelectFindingFirst" xml:space="preserve"><value>Select a finding first</value></data>
   <data name="UxCode_Combo_LocatePrefix" xml:space="preserve"><value>Locate: </value></data>
   <data name="UxCode_Combo_CompatFixSuffix" xml:space="preserve"><value> · fix: </value></data>
+  <data name="UxCode_Settings_AppearanceHeading" xml:space="preserve"><value>Appearance &amp; readability</value></data>
+  <data name="UxCode_Settings_AppearanceHint" xml:space="preserve"><value>These preferences live only in local settings.json and survive a restart.</value></data>
+  <data name="UxCode_Settings_DensityLabel" xml:space="preserve"><value>Interface density</value></data>
+  <data name="UxCode_Settings_DensityComfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="UxCode_Settings_DensityCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="UxCode_Settings_DensityHint" xml:space="preserve"><value>Compact only tightens the title bar, shell bar and navigation spacing; page content stays comfortable. At 130% text scale it falls back to Comfortable.</value></data>
+  <data name="UxCode_Settings_FontScaleLabel" xml:space="preserve"><value>Interface text scale</value></data>
+  <data name="UxCode_Settings_FontScaleDecrease" xml:space="preserve"><value>Decrease interface text size</value></data>
+  <data name="UxCode_Settings_FontScaleIncrease" xml:space="preserve"><value>Increase interface text size</value></data>
+  <data name="UxCode_Settings_FontScaleHint" xml:space="preserve"><value>Scales text currently visible in the window (buttons, labels and body copy); flyouts and content loaded later catch up on the next appearance refresh.</value></data>
+  <data name="UxCode_Settings_FontScaleReadout" xml:space="preserve"><value>Current text scale: {0}</value></data>
+  <data name="UxCode_Settings_MotionLabel" xml:space="preserve"><value>Motion</value></data>
+  <data name="UxCode_Settings_MotionSystem" xml:space="preserve"><value>Follow Windows</value></data>
+  <data name="UxCode_Settings_MotionReduce" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>Allow motion</value></data>
+  <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>Follow Windows reads the system "Show animations" switch; Reduce motion shows overlays immediately without a fade.</value></data>
 </root>

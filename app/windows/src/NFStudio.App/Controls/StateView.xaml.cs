@@ -21,7 +21,9 @@ public sealed partial class StateView : UserControl
     {
         ArgumentNullException.ThrowIfNull(state);
         State = state;
+        StateArt.Show(state.Illustration);
         StateGlyph.Text = state.Glyph;
+        StateGlyph.Visibility = state.Illustration == StateIllustrationKind.None ? Visibility.Visible : Visibility.Collapsed;
         StateHeadline.Text = state.Headline;
         StateMessage.Text = state.Message;
         StateAction.Content = state.ActionLabel;
@@ -34,6 +36,8 @@ public sealed partial class StateView : UserControl
     public void Hide()
     {
         State = null;
+        StateArt.Hide();
+        StateGlyph.Visibility = Visibility.Visible;
         Visibility = Visibility.Collapsed;
     }
 

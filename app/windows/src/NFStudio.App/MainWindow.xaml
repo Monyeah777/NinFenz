@@ -36,7 +36,7 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0" Padding="16,16,16,8" Spacing="8">
+            <StackPanel x:Name="NavHeaderPanel" Grid.Row="0" Padding="16,16,16,8" Spacing="8">
                 <TextBlock Text="NF Studio" Foreground="White" FontSize="20" FontWeight="Bold" />
                 <ComboBox x:Name="ModeBox" x:Uid="ModeBox" Header="模式">
                     <ComboBoxItem Content="Quick" />
@@ -44,16 +44,17 @@
                     <ComboBoxItem Content="Expert" />
                 </ComboBox>
                 <TextBlock x:Name="ModeText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock x:Name="ScreenshotModeBadge" Foreground="#FFFFD166" FontSize="12" Text="截图模式 · 已隐藏证据与内部编号" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
                 <HyperlinkButton x:Name="GlobalSearchHint" Content="⌘K 搜索" HorizontalAlignment="Left" Click="OnGlobalSearchClick" AutomationProperties.Name="打开全局搜索（Ctrl+K）：搜页面、工具、动作与最近访问" />
             </StackPanel>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Padding="16,0,16,16" Spacing="8">
+                <StackPanel x:Name="NavScrollPanel" Padding="16,0,16,16" Spacing="8">
                     <StackPanel x:Name="PrimaryNavPanel" Spacing="4" />
                     <TextBlock x:Name="RecentHeaderText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Margin="0,12,0,0" Text="最近" />
                     <StackPanel x:Name="RecentPanel" Spacing="2" />
                 </StackPanel>
             </ScrollViewer>
-            <StackPanel Grid.Row="2" Padding="16,8,16,16" Spacing="6">
+            <StackPanel x:Name="NavFooterPanel" Grid.Row="2" Padding="16,8,16,16" Spacing="6">
                 <HyperlinkButton x:Name="ExpertWorkbenchToggle" Content="专家工作台" HorizontalAlignment="Left" Click="OnExpertWorkbenchClick" AutomationProperties.Name="打开专家工作台：全部 V6 工具与审计页" />
                 <TextBlock x:Name="VersionText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
@@ -81,6 +82,8 @@
                         <TextBlock x:Name="ActionStatusText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="360" Margin="8,0,4,0" AutomationProperties.LiveSetting="Polite" />
                         <!-- P2-2：全局帮助入口（HyperlinkButton 不进 77 Button 基线；文案由 MainWindow.Help.cs 本地化） -->
                         <HyperlinkButton x:Name="HelpLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="帮助" Click="OnHelpClick" AutomationProperties.Name="打开帮助与快速说明（F1）" />
+                        <!-- P2-4：可分享截图模式开关（HyperlinkButton，不进 77 Button 基线）；开启态指示在导航栏 ModeText 下方 -->
+                        <HyperlinkButton x:Name="ScreenshotModeLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="截图模式" Click="OnScreenshotModeClick" AutomationProperties.Name="开启截图模式：隐藏证据与内部编号，便于分享截图" />
                         <HyperlinkButton x:Name="UndoLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↶ 撤销" Click="OnUndoClick" AutomationProperties.Name="撤销（Ctrl+Z）" />
                         <HyperlinkButton x:Name="RedoLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↷ 重做" Click="OnRedoClick" AutomationProperties.Name="重做（Ctrl+Y）" />
                         <HyperlinkButton x:Name="HistoryLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="我的动作" Click="OnShellHistoryClick" AutomationProperties.Name="打开我的动作（保存的命名动作组合）" />
@@ -90,6 +93,10 @@
             </Border>
             <InfoBar x:Name="StartupBanner" Grid.Row="1" IsOpen="False" IsClosable="False" Title="启动" />
             <Frame x:Name="ContentFrame" Grid.Row="2" />
+            <!-- P2-4：截图模式下非白名单页面的隐私遮罩（内容在代码里构建，无 XAML 静态文案 / Button / x:Uid 增量） -->
+            <Grid x:Name="ScreenshotPrivacyMask" Grid.Row="2" Background="#FF0B1016" RequestedTheme="Dark" Visibility="Collapsed">
+                <StackPanel x:Name="ScreenshotPrivacyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Spacing="10" Padding="24" />
+            </Grid>
         </Grid>
 
         <!-- P1-5：窄窗抽屉遮罩（只在抽屉打开时可见；点它/Esc 收起抽屉，不关覆盖层）。 -->

@@ -45,22 +45,23 @@ public static class OrderListPresentation
             || row.Path.Contains(query, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static OrderListRow Card(OrderRowView row, DateTimeOffset now)
+    /// <param name="shareSafe">UX P2-4：截图模式下不复述修订号、证据入口与本机对象地址，只保留标题/状态/进度/下一步人话。</param>
+    public static OrderListRow Card(OrderRowView row, DateTimeOffset now, bool shareSafe = false)
     {
         var (status, progress, glyph) = Classify(row);
         var label = Label(status);
         var updatedAt = ParseUpdatedAt(row.UpdatedAt);
         var updated = RelativeTime(updatedAt, row.UpdatedAt, now);
-        var subtitle = row.State == OrderState.Archived
-            ? "已归档 · r" + row.Revision
-            : "下一步：" + NextActionLabel(row.NextAction) + " · r" + row.Revision;
+        var subtitle = shareSafe
+            ? (row.State == OrderState.Archived ? "已归档" : "下一步：" + NextActionLabel(row.NextAction))
+            : (row.State == OrderState.Archived ? "已归档 · r" + row.Revision : "下一步：" + NextActionLabel(row.NextAction) + " · r" + row.Revision);
         var action = status switch
         {
-            OrderListStatus.Delivered => "查看证据",
+            OrderListStatus.Delivered => shareSafe ? "打开" : "查看证据",
             OrderListStatus.Blocked => "查看原因 →",
             _ => "继续 →",
         };
-        var address = "nf://order/" + row.Id.Value;
+        var address = shareSafe ? "" : "nf://order/" + row.Id.Value;
         var automation = label + "，" + row.Title + "，进度 " + progress + "/5，" + subtitle + "，更新 " + updated + "，" + action;
         return new OrderListRow(row, status, label, glyph, row.Title, subtitle, progress + "/5", progress * 20.0, updated, action, address, automation, updatedAt);
     }

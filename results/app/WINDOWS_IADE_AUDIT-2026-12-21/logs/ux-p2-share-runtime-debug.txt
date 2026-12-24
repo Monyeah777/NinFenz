@@ -1,0 +1,90 @@
+started pid=2764 hwnd=16582890
+--- dump before-toggle
+ControlType.Button | id=Minimize | name=Minimize
+ControlType.Button | id=Maximize | name=Maximize
+ControlType.Button | id=Close | name=Close
+ControlType.Hyperlink | id=NavToggleButton | name=打开导航抽屉（Ctrl+B）；Esc 关闭
+ControlType.Text | id=ShellContextText | name=主页
+ControlType.Text | id=ActionStatusText | name=没有可撤销的动作
+ControlType.Hyperlink | id=HelpLink | name=打开帮助与快速说明（F1）
+ControlType.Hyperlink | id=ScreenshotModeLink | name=开启截图模式：隐藏证据与内部编号，便于分享截图
+ControlType.Hyperlink | id=UndoLink | name=撤销（Ctrl+Z）· 没有可撤销的动作
+ControlType.Hyperlink | id=RedoLink | name=重做（Ctrl+Y）· 没有可重做的动作
+ControlType.Hyperlink | id=HistoryLink | name=打开我的动作（保存的命名动作组合）
+ControlType.Hyperlink | id=HistoryRefreshLink | name=刷新可撤销动作（读 action journal）
+ControlType.Text | id=PageTitleText | name=主页
+ControlType.Text | id= | name=从这里开始：新建或继续一张生产单，或者导入已有资料。
+ControlType.Button | id= | name=新建生产单：选一种交付形态，再填标题。
+ControlType.Text | id= | name=快速说明
+ControlType.Text | id= | name=•  新建生产单，或者直接导入已有资料；不确定时先用主页的试用样例（不在数据根里，可清除）。
+ControlType.Text | id= | name=阻断或等你补输入的生产单，先看最靠前的 3 张。
+ControlType.Text | id= | name=现在没有待处理的生产单。
+ControlType.Hyperlink | id= | name=查看全部生产单 →
+ControlType.Edit | id=PathBox | name=本地文件路径
+ControlType.Button | id=BrowseButton | name=选择文件…
+ControlType.Button | id=SampleButton | name=生成试用样例并导入
+ControlType.Button | id=ImportButton | name=导入
+ControlType.Text | id=StatusText | name=
+ControlType.Text | id=ImportHintText | name=把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+ControlType.ScrollBar | id=VerticalScrollBar | name=垂直
+toggle_invoked=true
+--- dump after-toggle
+ControlType.Button | id=Minimize | name=Minimize
+ControlType.Button | id=Maximize | name=Maximize
+ControlType.Button | id=Close | name=Close
+ControlType.Hyperlink | id=NavToggleButton | name=打开导航抽屉（Ctrl+B）；Esc 关闭
+ControlType.Text | id=ShellContextText | name=主页
+ControlType.Text | id=ActionStatusText | name=没有可撤销的动作
+ControlType.Hyperlink | id=HelpLink | name=打开帮助与快速说明（F1）
+ControlType.Text | id=ScreenshotModeBadge | name=截图模式 · 已隐藏证据与内部编号
+ControlType.Hyperlink | id=ScreenshotModeLink | name=退出截图模式：恢复显示证据与内部编号
+ControlType.Hyperlink | id=UndoLink | name=撤销（Ctrl+Z）· 没有可撤销的动作
+ControlType.Hyperlink | id=RedoLink | name=重做（Ctrl+Y）· 没有可重做的动作
+ControlType.Hyperlink | id=HistoryLink | name=打开我的动作（保存的命名动作组合）
+ControlType.Hyperlink | id=HistoryRefreshLink | name=刷新可撤销动作（读 action journal）
+ControlType.Text | id=PageTitleText | name=主页
+ControlType.Text | id= | name=从这里开始：新建或继续一张生产单，或者导入已有资料。
+ControlType.Button | id= | name=新建生产单：选一种交付形态，再填标题。
+ControlType.Text | id= | name=快速说明
+ControlType.Text | id= | name=•  新建生产单，或者直接导入已有资料；不确定时先用主页的试用样例（不在数据根里，可清除）。
+ControlType.Text | id= | name=阻断或等你补输入的生产单，先看最靠前的 3 张。
+ControlType.Text | id= | name=现在没有待处理的生产单。
+ControlType.Hyperlink | id= | name=查看全部生产单 →
+ControlType.Edit | id=PathBox | name=本地文件路径
+ControlType.Button | id=BrowseButton | name=选择文件…
+ControlType.Button | id=SampleButton | name=生成试用样例并导入
+ControlType.Button | id=ImportButton | name=导入
+ControlType.Text | id=StatusText | name=
+ControlType.Text | id=ImportHintText | name=把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+ControlType.ScrollBar | id=VerticalScrollBar | name=垂直
+wb_button_missing=true
+--- dump after-wb-nav
+ControlType.Button | id=Minimize | name=Minimize
+ControlType.Button | id=Maximize | name=Maximize
+ControlType.Button | id=Close | name=Close
+ControlType.Hyperlink | id=NavToggleButton | name=打开导航抽屉（Ctrl+B）；Esc 关闭
+ControlType.Text | id=ShellContextText | name=主页
+ControlType.Text | id=ActionStatusText | name=没有可撤销的动作
+ControlType.Hyperlink | id=HelpLink | name=打开帮助与快速说明（F1）
+ControlType.Text | id=ScreenshotModeBadge | name=截图模式 · 已隐藏证据与内部编号
+ControlType.Hyperlink | id=ScreenshotModeLink | name=退出截图模式：恢复显示证据与内部编号
+ControlType.Hyperlink | id=UndoLink | name=撤销（Ctrl+Z）· 没有可撤销的动作
+ControlType.Hyperlink | id=RedoLink | name=重做（Ctrl+Y）· 没有可重做的动作
+ControlType.Hyperlink | id=HistoryLink | name=打开我的动作（保存的命名动作组合）
+ControlType.Hyperlink | id=HistoryRefreshLink | name=刷新可撤销动作（读 action journal）
+ControlType.Text | id=PageTitleText | name=主页
+ControlType.Text | id= | name=从这里开始：新建或继续一张生产单，或者导入已有资料。
+ControlType.Button | id= | name=新建生产单：选一种交付形态，再填标题。
+ControlType.Text | id= | name=快速说明
+ControlType.Text | id= | name=•  新建生产单，或者直接导入已有资料；不确定时先用主页的试用样例（不在数据根里，可清除）。
+ControlType.Text | id= | name=阻断或等你补输入的生产单，先看最靠前的 3 张。
+ControlType.Text | id= | name=现在没有待处理的生产单。
+ControlType.Hyperlink | id= | name=查看全部生产单 →
+ControlType.Edit | id=PathBox | name=本地文件路径
+ControlType.Button | id=BrowseButton | name=选择文件…
+ControlType.Button | id=SampleButton | name=生成试用样例并导入
+ControlType.Button | id=ImportButton | name=导入
+ControlType.Text | id=StatusText | name=
+ControlType.Text | id=ImportHintText | name=把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+ControlType.ScrollBar | id=VerticalScrollBar | name=垂直
+debug_done=true

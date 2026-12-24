@@ -323,6 +323,12 @@ NFStudio.App.Core.Tests.ActionUndoTests.Run(Check);
 // 2026-12-25 P2-2：帮助内容 / 更新日志解析 / 壳层重看导览一次性请求（纯逻辑）单测
 NFStudio.App.Core.Tests.HelpUxTests.Run(Check);
 
+// 2026-12-25 P2-4：可分享截图模式（ShareSafeText / 页面白名单 / settings / 列表 ShareSafe 派生）单测
+NFStudio.App.Core.Tests.ScreenshotModeTests.Run(Check);
+
+// 2026-12-25 P2-1：外观偏好（主题/密度/字体缩放/reduced-motion）归一化 + AppSettings 持久化单测
+NFStudio.App.Core.Tests.AppearanceSettingsTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

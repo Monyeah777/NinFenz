@@ -39,12 +39,18 @@ public sealed partial class MainWindow : Window
         BuildNavigationShell();
         InitializeActionHistory();
         InitializeHelp();
+        InitializeAppearance();
         ModeBox.SelectedIndex = 2;
         ModeBox.SelectionChanged += OnModeChanged;
         ApplyMode("Expert");
         StartupDiag.Mark("window_mode_applied", new() { ["ms"] = sw.ElapsedMilliseconds });
         // 验收/审计面是可选面：设置里打开才出现在导航里（默认关闭，门禁仍在后台静默跑）。
-        _onSettingsChanged = () => ApplyMode(_mode);
+        // UX P2-1：同一 Changed 里重新套用主题 / 密度 / 字体缩放 / reduced-motion。
+        _onSettingsChanged = () =>
+        {
+            ApplyMode(_mode);
+            ApplyAppearance();
+        };
         AppSettings.Changed += _onSettingsChanged;
         Closed += (_, _) => { AppSettings.Changed -= _onSettingsChanged; NFStudio.App.Core.ProcessRegistry.KillAll(); };
         VersionText.Text = BuildInfo.Display;
@@ -319,6 +325,7 @@ public sealed partial class MainWindow : Window
     {
         _mode = mode;
         ApplyLegacyVisibility();
+        ApplyScreenshotMode();
         if (ExpertWorkbenchPanel.Visibility == Visibility.Visible) ApplyExpertFilter(ExpertFilterBox.Text);
         RenderModeText();
     }
@@ -353,12 +360,16 @@ public sealed partial class MainWindow : Window
         if (_coreState == CoreLoadState.Loading)
             text += Localization.T("main.mode_loading", "；核心加载中…");
         else if (_coreState == CoreLoadState.Ready)
-            text += Localization.T("main.mode_abi_suffix", "；核心 ABI ") + (_coreAbi ?? "");
+        {
+            // P2-4：截图模式不显示内部 ABI 编号（普通模式保持原样）。
+            if (!AppSettings.ScreenshotMode)
+                text += Localization.T("main.mode_abi_suffix", "；核心 ABI ") + (_coreAbi ?? "");
+        }
         else if (!string.IsNullOrEmpty(_coreFailure))
             text += Localization.T("main.mode_degraded", "；核心不可用（Degraded）");
         else
             text += Localization.T("main.mode_idle", "；核心尚未加载");
-        if (!string.IsNullOrEmpty(_activationNotice)) text += " · " + _activationNotice;
+        if (!AppSettings.ScreenshotMode && !string.IsNullOrEmpty(_activationNotice)) text += " · " + _activationNotice;
         ModeText.Text = text;
     }
 

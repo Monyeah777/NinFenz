@@ -1,0 +1,43 @@
+=== PHASE A: first launch (fresh settings) ===
+started pid=23116 hwnd=26675204
+nav_toggle_invoked=true
+settings_nav_invoked=true
+theme_box_found=True
+initial_theme_selection=System
+initial_density_selection=舒适
+initial_motion_selection=跟随系统
+initial_font_scale_readout=当前字体缩放：100%
+selected=ThemeBox:Dark
+theme_persisted=True value=Dark
+selected=AppearanceDensityBox:紧凑
+density_persisted=True value=Compact
+font_inc_1_invoked=true
+font_inc_2_invoked=true
+font_scale_persisted=True value=120
+font_scale_readout=当前字体缩放：120%
+selected=AppearanceMotionBox:减少动效
+motion_persisted=True value=Reduce
+theme_clicked=True density_clicked=True motion_clicked=True
+font_scale_readout_after=当前字体缩放：120%
+=== reload: navigate away and back ===
+nav_toggle_invoked=true
+home_nav_invoked=true
+nav_toggle_invoked=true
+settings_nav_invoked=true
+theme_box_found=True
+reloaded_theme_selection=Dark
+reloaded_density_selection=紧凑
+reloaded_motion_selection=减少动效
+reloaded_font_scale_readout=当前字体缩放：120%
+=== PHASE B: second launch with persisted settings.json ===
+persisted_file_theme=Dark density=Compact font=120 motion=Reduce
+started pid=9296 hwnd=28575482
+nav_toggle_invoked=true
+settings_nav_invoked=true
+theme_box_found=True
+restart_theme_selection=Dark
+restart_density_selection=紧凑
+restart_motion_selection=减少动效
+restart_font_scale_readout=当前字体缩放：120%
+restart_settings_unchanged=True
+probe_done=true

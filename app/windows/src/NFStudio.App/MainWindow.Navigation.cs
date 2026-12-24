@@ -75,6 +75,8 @@ public sealed partial class MainWindow
             RenderRecent();
             UpdateShellContext(e.SourcePageType.Name);
             OnShellPageChanged(e.SourcePageType.Name);
+            ApplyScreenshotMode();
+            ScheduleAppearanceRefresh();
         }
         CloseOverlays();
     }
@@ -212,6 +214,7 @@ public sealed partial class MainWindow
         HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         ExpertWorkbenchPanel.Visibility = Visibility.Visible;
+        PlayOverlayEntrance(ExpertWorkbenchPanel);
         ExpertFilterBox.Text = "";
         ApplyExpertFilter("");
         ExpertFilterBox.Focus(FocusState.Programmatic);
@@ -242,6 +245,7 @@ public sealed partial class MainWindow
         HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         CommandSearchOverlay.Visibility = Visibility.Visible;
+        PlayOverlayEntrance(CommandSearchOverlay);
         GlobalSearchBox.Text = "";
         RefreshGlobalSearch("");
         GlobalSearchBox.Focus(FocusState.Programmatic);
@@ -289,6 +293,7 @@ public sealed partial class MainWindow
             _paletteRows.Add(row);
             GlobalSearchList.Items.Add(row);
         }
+        ApplyFontScaleToTree(GlobalSearchList);
         GlobalSearchMeta.Text = hits.Count + Localization.T("shell.search_meta", " 条结果");
         if (hits.Count > 0) GlobalSearchList.SelectedIndex = 0;
     }

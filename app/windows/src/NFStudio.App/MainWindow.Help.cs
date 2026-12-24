@@ -45,6 +45,8 @@ public sealed partial class MainWindow
         CloseNavDrawer();
         BuildHelpOnce();
         HelpOverlay.Visibility = Visibility.Visible;
+        PlayOverlayEntrance(HelpOverlay);
+        ApplyFontScaleToTree(HelpOverlay);
         HelpCloseLink.Focus(FocusState.Programmatic);
     }
 
