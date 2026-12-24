@@ -20,6 +20,22 @@ public sealed class OrderDetailViewModel
     public string? ErrorFix { get; private set; }
     public string Path => _path;
 
+    // A-03：详情页绑定用展示属性（旧页面文案由 OrderDetailView 统一产出；无 View 时给空串）。
+    public string OrderIdText => View?.Id.Value ?? "";
+    public string TitleText => View?.Title ?? "";
+    public string StatusLineText => View?.StatusLine ?? "";
+    public string MetaText => View?.MetaLine ?? "";
+    public string NextActionText => View?.NextActionLine ?? "";
+    public string LastErrorText => View?.LastErrorLine ?? "";
+    public string DigestText => View?.DigestLine ?? "";
+    public string AddressText => View?.AddressLine ?? "";
+    public string RecipeText => View?.RecipeLine ?? "";
+    public IReadOnlyList<string> InputItems => View?.InputItems() ?? Array.Empty<string>();
+    public IReadOnlyList<string> TargetItems => View?.TargetItems() ?? Array.Empty<string>();
+    public IReadOnlyList<string> GateItems => View?.GateItems() ?? Array.Empty<string>();
+    public IReadOnlyList<string> RunItems => View?.RunItems() ?? Array.Empty<string>();
+    public IReadOnlyList<string> HistoryItems => View?.HistoryItems() ?? Array.Empty<string>();
+
     /// <summary>读取并解析详情。失败（缺文件/损坏/不合法/异常）统一落入 Error，带 code/message/fix。</summary>
     public void Load(string path)
     {

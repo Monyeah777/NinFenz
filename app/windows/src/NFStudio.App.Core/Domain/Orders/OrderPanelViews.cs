@@ -22,6 +22,9 @@ public sealed record OrderCanBuildView(
     IReadOnlyList<string> BlockerDetails,
     IReadOnlyList<string> BlockerPaths);
 
+/// <summary>A-03：V6-05 阻断定位的可绑定结果（页面只应用 SelectedIndex 与文本）。</summary>
+public sealed record OrderBlockerJump(bool SelectSlot, int SlotIndex, string DetailText, string JumpText);
+
 /// <summary>A-02：V6-03 装配解释的片段列表。</summary>
 public sealed record OrderExplainListView(
     string StatusText,

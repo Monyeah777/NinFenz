@@ -17,6 +17,7 @@ internal static class OrderDetailDisplayTests
             ParamForm(check);
             Repro(check);
             Lock(check);
+            PageFlow(check);
         }
         catch (Exception ex)
         {
@@ -212,5 +213,60 @@ internal static class OrderDetailDisplayTests
         check(change.UpgradeItems.SequenceEqual(new[] { "[兼容 · minor] k:i 1 → 2 · d1 → d2" }), "lock change items");
         var upgrades = OrderPanelParser.ReadLockUpgrades(Json("""{"lock_digest":"ld","available_upgrades":[]}"""));
         check(upgrades.DigestText == "lock_digest=ld · advisory=true · changes_lock=false" && upgrades.UpgradeItems.SequenceEqual(new[] { "（没有可用升级）" }), "lock upgrades empty");
+    }
+
+    private static void PageFlow(Action<bool, string> check)
+    {
+        var path = "/data/orders/po_test-0001.json";
+        var view = OrderDetailView.From(OrderTestData.View("released"), path, "cd", "lr");
+        var vm = new OrderDetailViewModel(new FakeOrdersService { DetailResult = OrderDetailResult.Success(view) });
+        vm.Load(path);
+        check(vm.OrderIdText == "po_test-0001" && vm.TitleText == view.Title && vm.StatusLineText == view.StatusLine, "detail vm header props");
+        check(vm.MetaText == view.MetaLine && vm.NextActionText == view.NextActionLine && vm.LastErrorText == view.LastErrorLine, "detail vm meta props");
+        check(vm.DigestText == view.DigestLine && vm.AddressText == view.AddressLine && vm.RecipeText == view.RecipeLine, "detail vm digest/address/recipe props");
+        check(vm.InputItems.SequenceEqual(view.InputItems()) && vm.TargetItems.SequenceEqual(view.TargetItems()), "detail vm input/target items");
+        check(vm.GateItems.SequenceEqual(view.GateItems()) && vm.RunItems.SequenceEqual(view.RunItems()) && vm.HistoryItems.SequenceEqual(view.HistoryItems()), "detail vm gate/run/history items");
+        var failed = new OrderDetailViewModel(new FakeOrdersService());
+        failed.Load(path);
+        check(failed.OrderIdText == "" && failed.TitleText == "" && failed.DigestText == "" && failed.InputItems.Count == 0 && failed.HistoryItems.Count == 0, "detail vm empty props on error");
+
+        check(OrderPageText.CoreNotReady(null) == "核心尚未就绪：请稍后重试" && OrderPageText.CoreNotReady("核心挂了") == "核心尚未就绪：核心挂了", "not-ready text");
+        check(OrderPageText.LockNotReady(null) == "核心/订单尚未就绪：请先载入订单" && OrderPageText.LockNotReady("x") == "核心/订单尚未就绪：x", "lock not-ready text");
+        check(OrderPageText.NoOrderPath == "没有生产单路径" && OrderPageText.UnknownReadFailure == "读取失败：未知错误", "read failure text");
+        check(OrderPageText.OrderNotLoaded == "订单尚未载入" && OrderPageText.NoAddressToCopy == "没有地址可复制", "reflow/copy empty text");
+        check(OrderPageText.CopyAddressText("对象地址: nf://order/po_test-0001") == "nf://order/po_test-0001" && OrderPageText.CopyAddressText(null) == "", "copy address text");
+        check(OrderPageText.Copied("nf://x") == "已复制: nf://x" && OrderPageText.CopyFailed("no") == "复制失败: no", "copy result text");
+
+        var panels = new OrderDetailPanelsViewModel(null);
+        check(panels.RunDryRun("x", ""), "dryrun first call binds");
+        check(!panels.RunDryRun("x", ""), "dryrun repeat call is content-gated");
+        check(panels.DryRun.StatusText == "干跑不可用：核心尚未就绪", "dryrun not-ready status");
+        check(panels.RunCanBuild("x", "", ""), "canbuild first call binds");
+        check(!panels.RunCanBuild("x", "", ""), "canbuild repeat call is content-gated");
+        check(panels.CanBuild.VerdictText == "预检不可用：核心尚未就绪", "canbuild not-ready status");
+        check(panels.LoadExplain("x"), "explain first call binds");
+        check(!panels.LoadExplain("x"), "explain repeat call is content-gated");
+        check(panels.Explain.StatusText == "解释不可用：核心尚未就绪", "explain not-ready status");
+        var noBlocker = panels.JumpToBlocker(-1, true);
+        check(!noBlocker.SelectSlot && noBlocker.SlotIndex == -1 && noBlocker.DetailText == "" && noBlocker.JumpText == "", "jump without blocker is empty");
+
+        var lockVm = new OrderLockViewModel(null);
+        lockVm.Show("po_test-0001", "核心未就绪");
+        check(lockVm.StatusText == "核心/订单尚未就绪：核心未就绪" && lockVm.DigestText == "", "lock show core error");
+        lockVm.Show("", null);
+        check(lockVm.StatusText == "核心/订单尚未就绪：请先载入订单", "lock show without order id");
+        lockVm.ShowUpgrades("");
+        check(lockVm.StatusText == "核心/订单尚未就绪：请先载入订单", "lock upgrades without order id");
+        lockVm.Verify("");
+        check(lockVm.StatusText == "核心/订单尚未就绪：请先载入订单", "lock verify without order id");
+        lockVm.ChangeLatest("", "r", true);
+        check(lockVm.StatusText == "核心/订单尚未就绪：请先载入订单", "lock change without order id");
+
+        var reproVm = new OrderReproViewModel(null);
+        check(!reproVm.Export("po_test-0001", "out", "核心未就绪") && reproVm.StatusText == "核心尚未就绪：核心未就绪", "repro export core error");
+        reproVm.Verify("dir", null);
+        check(reproVm.StatusText == "核心尚未就绪：请稍后重试", "repro verify not-ready");
+        reproVm.Rebuild("dir", "out", true, "boom");
+        check(reproVm.StatusText == "核心尚未就绪：boom", "repro rebuild core error");
     }
 }

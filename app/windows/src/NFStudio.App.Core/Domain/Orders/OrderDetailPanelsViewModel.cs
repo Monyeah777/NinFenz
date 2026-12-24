@@ -8,6 +8,10 @@ namespace NFStudio.App.Core.Domain.Orders;
 /// <summary>A-03：详情页辅助面板（干跑/预检/解释/参数/复现包/运行锁）的 VM 门面；页面只做控件绑定，JSON 访问与文案在 Core。</summary>
 public sealed class OrderDetailPanelsViewModel
 {
+    private int _dryVersion = -1;
+    private int _canBuildVersion = -1;
+    private int _explainVersion = -1;
+
     public OrderDetailPanelsViewModel(ProductionOrderService? orders)
     {
         Orders = orders;
@@ -26,6 +30,74 @@ public sealed class OrderDetailPanelsViewModel
     public OrderParamPanelViewModel Param { get; }
     public OrderReproViewModel Repro { get; }
     public OrderLockViewModel Lock { get; }
+
+    /// <summary>V6-02：运行干跑；仅当结果被替换/清空（内容代次变化）时返回 true 让页面重绑其它控件。</summary>
+    public bool RunDryRun(string orderPath, string planPathInput)
+    {
+        DryRun.Run(orderPath, planPathInput);
+        return ContentChanged(ref _dryVersion, DryRun.ContentVersion);
+    }
+
+    /// <summary>V6-05：运行可满足性预检（只读）；内容代次变化时才需要重绑其它控件。</summary>
+    public bool RunCanBuild(string orderPath, string planPathInput, string inventoryPathInput)
+    {
+        CanBuild.Run(orderPath, planPathInput, inventoryPathInput);
+        return ContentChanged(ref _canBuildVersion, CanBuild.ContentVersion);
+    }
+
+    /// <summary>V6-03：载入装配解释片段；内容代次变化时才需要重绑其它控件。</summary>
+    public bool LoadExplain(string orderPath)
+    {
+        Explain.Load(orderPath);
+        return ContentChanged(ref _explainVersion, Explain.ContentVersion);
+    }
+
+    public OrderCardApply ShowExplainCard(string orderPath, int index) => Explain.ShowCard(orderPath, index);
+
+    private static bool ContentChanged(ref int seen, int current)
+    {
+        if (seen == current) return false;
+        seen = current;
+        return true;
+    }
+
+    // ---- V6-05 阻断定位：pointer 文案/索引判定（与旧页面一致；页面只应用返回结果） ----
+    private static int PtrIndex(string p, int start)
+    {
+        if (start < 0 || start >= p.Length) return -1;
+        var end = p.IndexOf(']', start);
+        if (end <= start) return -1;
+        return int.TryParse(p.Substring(start, end - start), out var x) ? x : -1;
+    }
+
+    private static string JumpLabel(string p)
+    {
+        if (p.StartsWith("$.plan.slots[")) return "槽位 plan.slots[" + PtrIndex(p, "$.plan.slots[".Length) + "]";
+        if (p.StartsWith("$.plan.steps[")) return "步骤 plan.steps[" + PtrIndex(p, "$.plan.steps[".Length) + "]";
+        if (p.StartsWith("$.plan.assets[")) return "资产 plan.assets[" + PtrIndex(p, "$.plan.assets[".Length) + "]";
+        if (p.StartsWith("$.plan.modules[")) return "模块 plan.modules[" + PtrIndex(p, "$.plan.modules[".Length) + "]";
+        if (p.StartsWith("$.order.gates[")) return "门 order.gates[" + PtrIndex(p, "$.order.gates[".Length) + "]";
+        if (p.StartsWith("$.order.inputs[")) return "输入 order.inputs[" + PtrIndex(p, "$.order.inputs[".Length) + "]";
+        return "相关字段 " + p;
+    }
+
+    /// <summary>V6-05：按选中 blocker 生成详情/定位文案；jump=true 时给出要选中的干跑槽位。</summary>
+    public OrderBlockerJump JumpToBlocker(int index, bool jump)
+    {
+        var vm = CanBuild;
+        var detail = vm.BlockerDetailAt(index);
+        var p = vm.BlockerPathAt(index);
+        if (p is null) return new OrderBlockerJump(false, -1, detail, "");
+        if (!jump) return new OrderBlockerJump(false, -1, detail, "跳到：" + JumpLabel(p) + "（Enter 定位）");
+        // 跳到相关槽：干跑列表已有结果时直接选中对应项；资产/模块/门按 pointer 文案定位。
+        var idx = -1;
+        if (p.StartsWith("$.plan.slots[")) idx = PtrIndex(p, "$.plan.slots[".Length);
+        if (p.StartsWith("$.plan.slots[") && idx >= 0 && idx < DryRun.Slots.Count)
+            return new OrderBlockerJump(true, idx, detail, "跳到：槽位 plan.slots[" + idx + "] · 已在干跑槽列表定位（" + DryRun.Slots[idx] + "）");
+        if (p.StartsWith("$.plan.steps[") && idx >= 0 && idx < DryRun.Steps.Count)
+            return new OrderBlockerJump(false, -1, detail, "跳到：步骤 plan.steps[" + idx + "] · 已在干跑步骤列表定位");
+        return new OrderBlockerJump(false, -1, detail, "跳到：" + JumpLabel(p) + "（按 path 定位；干跑列表未加载时先点「干跑」）");
+    }
 }
 
 /// <summary>A-03：V6-02 干跑面板 VM（只读预演；状态在 VM，页面绑定字符串/列表）。</summary>
@@ -346,10 +418,10 @@ public sealed class OrderReproViewModel
         DivergenceItems = view.DivergenceItems;
     }
 
-    public bool Export(string orderId, string outDir)
+    public bool Export(string orderId, string outDir, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心尚未就绪：请稍后重试"; return false; }
+        if (_orders is null) { StatusText = OrderPageText.CoreNotReady(coreError); return false; }
         var res = _orders.ExportReproBundle(orderId, outDir);
         if (!res.Ok)
         {
@@ -360,10 +432,10 @@ public sealed class OrderReproViewModel
         return true;
     }
 
-    public void Verify(string dir)
+    public void Verify(string dir, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心尚未就绪：请稍后重试"; return; }
+        if (_orders is null) { StatusText = OrderPageText.CoreNotReady(coreError); return; }
         var res = _orders.VerifyReproBundle(dir);
         if (!res.Ok)
         {
@@ -373,10 +445,10 @@ public sealed class OrderReproViewModel
         Apply(OrderPanelParser.ReadRepro(res.Result, OrderReproMode.Verify));
     }
 
-    public void Rebuild(string dir, string outRoot, bool confirm)
+    public void Rebuild(string dir, string outRoot, bool confirm, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心尚未就绪：请稍后重试"; return; }
+        if (_orders is null) { StatusText = OrderPageText.CoreNotReady(coreError); return; }
         var res = _orders.RebuildReproBundle(dir, outRoot, confirm);
         if (!res.Ok)
         {
@@ -418,10 +490,10 @@ public sealed class OrderLockViewModel
         IssueItems = view.IssueItems;
     }
 
-    public void Show(string orderId)
+    public void Show(string orderId, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心/订单尚未就绪：请先载入订单"; return; }
+        if (_orders is null || string.IsNullOrWhiteSpace(orderId)) { StatusText = OrderPageText.LockNotReady(coreError); return; }
         var res = _orders.LockShow(orderId);
         if (!res.Ok)
         {
@@ -431,10 +503,10 @@ public sealed class OrderLockViewModel
         Apply(OrderPanelParser.ReadLockShow(res.Result));
     }
 
-    public void ShowUpgrades(string orderId)
+    public void ShowUpgrades(string orderId, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心/订单尚未就绪：请先载入订单"; return; }
+        if (_orders is null || string.IsNullOrWhiteSpace(orderId)) { StatusText = OrderPageText.LockNotReady(coreError); return; }
         var res = _orders.LockUpgrades(orderId);
         if (!res.Ok)
         {
@@ -444,10 +516,10 @@ public sealed class OrderLockViewModel
         Apply(OrderPanelParser.ReadLockUpgrades(res.Result));
     }
 
-    public void Verify(string orderId)
+    public void Verify(string orderId, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心/订单尚未就绪：请先载入订单"; return; }
+        if (_orders is null || string.IsNullOrWhiteSpace(orderId)) { StatusText = OrderPageText.LockNotReady(coreError); return; }
         var res = _orders.LockVerify(orderId);
         if (!res.Ok)
         {
@@ -457,10 +529,10 @@ public sealed class OrderLockViewModel
         Apply(OrderPanelParser.ReadLockVerify(res.Result));
     }
 
-    public void ChangeLatest(string orderId, string reason, bool confirm)
+    public void ChangeLatest(string orderId, string reason, bool confirm, string? coreError = null)
     {
         Clear();
-        if (_orders is null) { StatusText = "核心/订单尚未就绪：请先载入订单"; return; }
+        if (_orders is null || string.IsNullOrWhiteSpace(orderId)) { StatusText = OrderPageText.LockNotReady(coreError); return; }
         var res = _orders.LockChangeLatest(orderId, reason, "ui", confirm);
         if (!res.Ok)
         {

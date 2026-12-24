@@ -18,6 +18,11 @@ def _read(path: Path) -> str:
         return handle.read()
 
 
+def test_order_detail_page_code_behind_is_under_150_lines() -> None:
+    page = _read(PAGE)
+    assert len(page.splitlines()) <= 150, f"OrderDetailPage code-behind {len(page.splitlines())} 行 > 150"
+
+
 def test_order_detail_page_has_no_json_types_and_uses_typed_viewmodels() -> None:
     page = _read(PAGE)
     for forbidden in ("System.Text.Json", "JsonObject", "JsonNode", "JsonArray", "GetValue<"):
