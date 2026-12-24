@@ -299,6 +299,12 @@ NFStudio.App.Core.Tests.DiffViewTests.Run(Check);
 // 2026-12-24 A-02：FormTemplatePage typed view / parser / 文案单测
 NFStudio.App.Core.Tests.FormTemplateViewTests.Run(Check);
 
+// 2026-12-24 A-02：ComboWorkbenchPage typed view / parser / view model 单测
+NFStudio.App.Core.Tests.ComboWorkbenchViewTests.Run(Check);
+
+// 2026-12-24 A-02：CandidatesPage typed view / parser 单测
+NFStudio.App.Core.Tests.CandidatesViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
