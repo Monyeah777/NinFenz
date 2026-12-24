@@ -88,52 +88,64 @@ public sealed partial class WorkbenchPage
         }
         if (_adeTaskSteps.Count > 0)
         {
-            var diffs = new System.Text.StringBuilder();
-            var applied = 0;
-            foreach (var step in _adeTaskSteps)
-            {
-                if (step.Type is "artifact" or "code" or "dataset")
-                {
-                    var path = Path.GetFullPath(step.Ref);
-                    var root = Path.GetFullPath(HomePaths.DataHome());
-                    if (!NFStudio.App.Core.DataRootPath.IsInside(root, path) || !File.Exists(path)) continue;
-                    var before = File.ReadAllText(path);
-                    AtomicFile.WriteAllText(path, step.Text);
-                    var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(before, step.Text);
-                    _adeHistory.Push(new AdeRollback("artifact", before, null, null, path, diff));
-                    diffs.AppendLine(diff);
-                    applied++;
-                }
-                else if (step.Type == "claim")
-                {
-                    var claims = _svc.IadeWorkspace!.ClaimList().Result?["claims"] as JsonArray;
-                    var target = claims?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == step.Ref);
-                    var old = target?["text"]?.GetValue<string>();
-                    if (old is null) continue;
-                    if (!_svc.IadeWorkspace!.ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
-                    var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(old, step.Text);
-                    _adeHistory.Push(new AdeRollback("claim", old, null, step.Ref, null, diff));
-                    diffs.AppendLine(diff);
-                    applied++;
-                }
-                else if (step.Type == "block" && step.DocId is not null)
-                {
-                    var current = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == step.Ref)?["text"]?.GetValue<string>();
-                    if (current is null) continue;
-                    if (!_svc.IadeWorkspace!.UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
-                    var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(current, step.Text);
-                    _adeHistory.Push(new AdeRollback("block", current, step.Ref, null, null, diff));
-                    diffs.AppendLine(diff);
-                    applied++;
-                }
-            }
-            AdeDiffText.Text = diffs.ToString();
-            AdeStatus.Text = $"多步任务已应用 {applied}/{_adeTaskSteps.Count} · 回滚栈 {_adeHistory.Count}";
-            _adeTaskSteps.Clear();
-            AdeTaskList.Items.Clear();
-            OnDocSelected(this, null!);
+            ApplyAdeTaskSteps();
             return;
         }
+        ApplyAdeSelectedNode();
+    }
+
+    private void ApplyAdeTaskSteps()
+    {
+        var diffs = new System.Text.StringBuilder();
+        var applied = 0;
+        foreach (var step in _adeTaskSteps)
+        {
+            if (step.Type is "artifact" or "code" or "dataset")
+            {
+                var path = Path.GetFullPath(step.Ref);
+                var root = Path.GetFullPath(HomePaths.DataHome());
+                if (!NFStudio.App.Core.DataRootPath.IsInside(root, path) || !File.Exists(path)) continue;
+                var before = File.ReadAllText(path);
+                AtomicFile.WriteAllText(path, step.Text);
+                var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(before, step.Text);
+                _adeHistory.Push(new AdeRollback("artifact", before, null, null, path, diff));
+                diffs.AppendLine(diff);
+                applied++;
+            }
+            else if (step.Type == "claim")
+            {
+                var claims = _svc.IadeWorkspace!.ClaimList().Result?["claims"] as JsonArray;
+                var target = claims?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == step.Ref);
+                var old = target?["text"]?.GetValue<string>();
+                if (old is null) continue;
+                if (!_svc.IadeWorkspace!.ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
+                var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(old, step.Text);
+                _adeHistory.Push(new AdeRollback("claim", old, null, step.Ref, null, diff));
+                diffs.AppendLine(diff);
+                applied++;
+            }
+            else if (step.Type == "block" && step.DocId is not null)
+            {
+                var current = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == step.Ref)?["text"]?.GetValue<string>();
+                if (current is null) continue;
+                if (!_svc.IadeWorkspace!.UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
+                var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(current, step.Text);
+                _adeHistory.Push(new AdeRollback("block", current, step.Ref, null, null, diff));
+                diffs.AppendLine(diff);
+                applied++;
+            }
+        }
+        AdeDiffText.Text = diffs.ToString();
+        AdeStatus.Text = $"多步任务已应用 {applied}/{_adeTaskSteps.Count} · 回滚栈 {_adeHistory.Count}";
+        _adeTaskSteps.Clear();
+        AdeTaskList.Items.Clear();
+        OnDocSelected(this, null!);
+        return;
+    }
+
+    private void ApplyAdeSelectedNode()
+    {
+        if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
         if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeView[AdeGraphList.SelectedIndex];

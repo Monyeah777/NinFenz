@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T09:46:54.565804+00:00",
-  "head": "1021256122b76cb64f4658d763b96ebb751f01ea",
+  "generated_at": "2026-12-24T09:48:59.321026+00:00",
+  "head": "bebec574dce8b6cbce5e5a2b42c2022376bf2d9a",
   "metrics": {
     "smells": {
       "async_void": 44,
@@ -19,22 +19,22 @@
       "todo_markers": 0
     },
     "members": {
-      "total": 2313,
-      "max_lines": 143,
+      "total": 2315,
+      "max_lines": 123,
       "ge_60": 26,
-      "ge_100": 2,
+      "ge_100": 1,
       "top": [
-        {
-          "lines": 143,
-          "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
-          "start": 80,
-          "signature": "private void OnAdeApply(object sender, RoutedEventArgs e)"
-        },
         {
           "lines": 123,
           "file": "NFStudio.App/AppServices.cs",
           "start": 138,
           "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
+        },
+        {
+          "lines": 88,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
+          "start": 147,
+          "signature": "private void ApplyAdeSelectedNode()"
         },
         {
           "lines": 88,
@@ -101,7 +101,7 @@
     "layers": {
       "NFStudio.App": {
         "cs_files": 97,
-        "cs_lines": 24966
+        "cs_lines": 24978
       },
       "NFStudio.App.Core": {
         "cs_files": 122,
