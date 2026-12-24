@@ -20,7 +20,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import CLI_DIR, REPO, run_cli
+from conftest import CLI_DIR, REPO, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
 sys.path.insert(0, str(REPO / "scripts"))

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import jsonschema
 
-from conftest import FIXTURES, REPO, run_cli, run_core_raw
+from conftest import FIXTURES, REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA = REPO / "app" / "schema"
 

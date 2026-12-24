@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import REPO, run_cli, run_core_raw
+from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA = REPO / "app" / "schema"
 AT = "2026-12-17T01:00:00Z"

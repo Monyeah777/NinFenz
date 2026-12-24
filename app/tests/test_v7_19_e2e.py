@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from conftest import REPO, SCHEMA_DIR, run_cli
+from conftest import REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(REPO / "app" / "cli"))
 from nf_app import debug_session as dbg  # noqa: E402

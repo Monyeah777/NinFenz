@@ -19,7 +19,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli, run_core_raw
+from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 from nf_app.canonical import digest, canonical_bytes
 
 FIX = REPO / "app" / "fixtures" / "v6_18"

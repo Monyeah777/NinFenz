@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli
+from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import saved_view as sv  # noqa: E402

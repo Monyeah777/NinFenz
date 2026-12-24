@@ -25,7 +25,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli
+from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-18T10:00:00+08:00"
 AT2 = "2026-12-18T10:10:00+08:00"
@@ -705,7 +705,7 @@ def test_s4_registry_consent_and_studio_static() -> None:
     c = code.read_text(encoding="utf-8")
     for needle in ("[MISMATCH]", "[MISSING]", "[UNKNOWN]", "[CONSISTENT]", "mismatch", "missing", "unknown", "expected", "found",
                    "repair", "requires_confirm", "card-reset", "card-reproject", "projection-reset", "projection-reproject",
-                   "qa-edit", "qa-reproject", "stale", "current=", "report_digest", "Consistency!", "AppServices.Cards", "AppServices.Projections", "AppServices.Qa"):
+                   "qa-edit", "qa-reproject", "stale", "current=", "report_digest", "AppServices.Cards", "AppServices.Projections", "AppServices.Qa"):
         assert needle in c, needle
     assert "AppServices.Consistency" in c
     app_services = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")

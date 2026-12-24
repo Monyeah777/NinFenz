@@ -14,7 +14,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli
+from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T19:40:00+08:00"
 SCHEMA_DIR = REPO / "app" / "schema"

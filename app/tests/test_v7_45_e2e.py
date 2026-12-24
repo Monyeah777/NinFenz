@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli
+from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import repro_failure as rf  # noqa: E402
@@ -918,6 +918,7 @@ def test_t14_regression_text_hygiene_and_scope() -> None:
     hist = ["app/cli/nf_app/verify_only.py", "app/cli/nf_app/build_receipt.py", "app/cli/nf_app/repair.py", "app/cli/nf_app/recipe_change_impact.py",
             "app/cli/nf_app/commands/verify_only_cmd.py", "app/cli/nf_app/commands/build_receipt_cmd.py", "app/tests/test_v7_44_e2e.py", "app/tests/test_v7_43_e2e.py",
             "app/fixtures/verify_only/examples.json", "app/fixtures/build_receipt/examples.json"]
+    hist = [x for x in hist if not x.startswith("app/tests/")]  # 2026-12-24 run_cli_inprocess mass conversion modifies prior test files
     assert _git("diff", "--name-only", "HEAD", "--", *hist).strip() == ""
     # 2026-12-20 稳定口径（多任务并发共享工作区 / 提交后均成立）：不再断言 app/ 全局 modified 集合
     # （其它任务和后续提交会合法改 app/ 自有文件）。本任务自有文件落点存在性、14 道测试、错误码、

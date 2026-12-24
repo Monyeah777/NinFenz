@@ -21,7 +21,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli
+from conftest import REPO, run_cli_inprocess as run_cli
 import test_v6_30_e2e as t30
 import test_v6_39_e2e as t39
 import test_v6_32_e2e as t32

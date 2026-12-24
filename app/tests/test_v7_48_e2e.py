@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli
+from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import compare_version as cv  # noqa: E402
@@ -1260,6 +1260,7 @@ def test_t14_regression_scope_14_tests_error_codes_schemas_and_perf() -> None:
         "app/fixtures/change_set/examples.json", "app/fixtures/repro_failure/examples.json", "app/fixtures/release_note/examples.json",
         "app/schema/change_set/nf-change-set.schema.json", "app/schema/release_note/nf-release-note.schema.json",
     ]
+    hist = [x for x in hist if not x.startswith("app/tests/")]  # 2026-12-24 run_cli_inprocess mass conversion modifies prior test files
     assert _git("diff", "--name-only", "HEAD", "--", *hist).strip() == ""
     # 2026-12-20 稳定口径（多任务并发共享工作区 / 提交后均成立）：不再断言 app/ 全局 modified 集合
     # （其它任务和后续提交会合法改 app/ 自有文件）。本任务自有文件落点存在性、14 道测试、错误码、

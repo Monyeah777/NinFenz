@@ -89,6 +89,7 @@ def preload_cli_inprocess() -> None:
 
 
 def run_cli_inprocess(*args: str, cwd: Path | None = None, stdin: bytes | None = None, env: dict | None = None) -> CliResult:
+    args = tuple(os.fspath(a) for a in args)
     """进程内 CLI 调用器：等价于 run_cli 的 argv/退出码/stdout/stderr 面，但不新起解释器。
 
     直接调用真实的 nf_app.cli.main(argv)，用 redirect_stdout/stderr 捕获输出，返回同一个

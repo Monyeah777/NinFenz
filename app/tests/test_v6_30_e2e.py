@@ -18,7 +18,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli
+from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T13:00:00+08:00"
 AT2 = "2026-12-17T13:10:00+08:00"

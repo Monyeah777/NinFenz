@@ -17,7 +17,7 @@ from pathlib import Path
 
 import jsonschema
 
-from conftest import REPO, run_cli, run_core_raw
+from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCRIPTS = str(REPO / "scripts")
 if SCRIPTS not in sys.path:

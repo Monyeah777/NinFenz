@@ -20,7 +20,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli, run_core_raw
+from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures" / "input-lock"

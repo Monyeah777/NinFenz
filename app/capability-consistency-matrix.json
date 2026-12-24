@@ -1,5 +1,5 @@
 {
-  "digest": "3324498cc52812ed6747eda746c24c99a537cbb305f4ce85eb03f7a297c1204d",
+  "digest": "21591c7f5b75e95502f7d0a8a9557eff83b91d3be2d492d06bfa3c7d0a92ac37",
   "generated_by": "scripts/nf_surface_matrix.py --write",
   "ops": [
     {
@@ -1638,7 +1638,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_address_resolve at line 388",
+            "ref": "CoreOps.op_address_resolve at line 445",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -2778,7 +2778,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_dry_run at line 192",
+            "ref": "CoreOps.op_assemble_dry_run at line 248",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -2836,7 +2836,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_explain at line 237",
+            "ref": "CoreOps.op_assemble_explain at line 293",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -21529,7 +21529,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_induction_apply at line 184",
+            "ref": "CoreOps.op_induction_apply at line 187",
             "source": "app/windows/src/NFStudio.App.Core/InductionService.cs"
           },
           "status": "present"
@@ -21587,7 +21587,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_induction_check at line 164",
+            "ref": "CoreOps.op_induction_check at line 167",
             "source": "app/windows/src/NFStudio.App.Core/InductionService.cs"
           },
           "status": "present"
@@ -21645,7 +21645,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_induction_decide at line 122",
+            "ref": "CoreOps.op_induction_decide at line 124",
             "source": "app/windows/src/NFStudio.App.Core/InductionService.cs"
           },
           "status": "present"
@@ -21761,7 +21761,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_induction_start at line 104",
+            "ref": "CoreOps.op_induction_start at line 105",
             "source": "app/windows/src/NFStudio.App.Core/InductionService.cs"
           },
           "status": "present"
@@ -27048,7 +27048,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_can_build at line 294",
+            "ref": "CoreOps.op_order_can_build at line 350",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27106,7 +27106,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_check at line 63",
+            "ref": "CoreOps.op_order_check at line 65",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27221,7 +27221,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_edit at line 586",
+            "ref": "CoreOps.op_order_edit at line 652",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27335,7 +27335,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_from_goal at line 322",
+            "ref": "CoreOps.op_order_from_goal at line 378",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27393,7 +27393,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_from_proposal at line 355",
+            "ref": "CoreOps.op_order_from_proposal at line 411",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27620,7 +27620,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_new at line 144",
+            "ref": "CoreOps.op_order_new at line 190",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27735,7 +27735,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_proposal_edit at line 328",
+            "ref": "CoreOps.op_order_proposal_edit at line 384",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -29847,7 +29847,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_param_table at line 543",
+            "ref": "CoreOps.op_param_table at line 609",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -29905,7 +29905,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_param_validate at line 538",
+            "ref": "CoreOps.op_param_validate at line 604",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -37822,7 +37822,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_reflow_apply at line 272",
+            "ref": "CoreOps.op_reflow_apply at line 275",
             "source": "app/windows/src/NFStudio.App.Core/ReflowService.cs"
           },
           "status": "present"
@@ -37880,7 +37880,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_reflow_check at line 252",
+            "ref": "CoreOps.op_reflow_check at line 255",
             "source": "app/windows/src/NFStudio.App.Core/ReflowService.cs"
           },
           "status": "present"
@@ -37938,7 +37938,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_reflow_decide at line 183",
+            "ref": "CoreOps.op_reflow_decide at line 184",
             "source": "app/windows/src/NFStudio.App.Core/ReflowService.cs"
           },
           "status": "present"
@@ -37996,7 +37996,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_reflow_select at line 175",
+            "ref": "CoreOps.op_reflow_select at line 176",
             "source": "app/windows/src/NFStudio.App.Core/ReflowService.cs"
           },
           "status": "present"
@@ -39142,7 +39142,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_repro_export at line 620",
+            "ref": "CoreOps.op_repro_export at line 686",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -39425,7 +39425,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_repro_rebuild at line 632",
+            "ref": "CoreOps.op_repro_rebuild at line 698",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -39483,7 +39483,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_repro_verify at line 611",
+            "ref": "CoreOps.op_repro_verify at line 677",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40057,7 +40057,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_apply_upgrades at line 767",
+            "ref": "CoreOps.op_run_lock_apply_upgrades at line 845",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40172,7 +40172,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_change at line 781",
+            "ref": "CoreOps.op_run_lock_change at line 859",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40230,7 +40230,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_upgrades at line 723",
+            "ref": "CoreOps.op_run_lock_upgrades at line 801",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40288,7 +40288,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_verify at line 740",
+            "ref": "CoreOps.op_run_lock_verify at line 818",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"

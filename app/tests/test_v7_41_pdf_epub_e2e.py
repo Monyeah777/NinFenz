@@ -29,7 +29,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from pypdf import PdfReader
 
-from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli
+from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import multiform_export as mfx  # noqa: E402
