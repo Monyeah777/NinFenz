@@ -320,6 +320,9 @@ NFStudio.App.Core.Tests.AccessibilityTests.Run(Check);
 // 2026-12-25 P1-2：动作 journal → 可撤销/可重做快照；壳层保存状态机（纯逻辑）单测
 NFStudio.App.Core.Tests.ActionUndoTests.Run(Check);
 
+// 2026-12-25 P2-2：帮助内容 / 更新日志解析 / 壳层重看导览一次性请求（纯逻辑）单测
+NFStudio.App.Core.Tests.HelpUxTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

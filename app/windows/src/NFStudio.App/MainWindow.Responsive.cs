@@ -87,7 +87,7 @@ public sealed partial class MainWindow
     private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape) return;
-        if (CommandSearchOverlay.Visibility == Visibility.Visible || ExpertWorkbenchPanel.Visibility == Visibility.Visible)
+        if (CommandSearchOverlay.Visibility == Visibility.Visible || ExpertWorkbenchPanel.Visibility == Visibility.Visible || HelpOverlay.Visibility == Visibility.Visible)
         {
             CloseOverlays(restoreFocus: true);
             e.Handled = true;

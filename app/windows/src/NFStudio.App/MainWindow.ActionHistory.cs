@@ -103,6 +103,7 @@ public sealed partial class MainWindow
     private bool IsShellHistoryShortcutBlocked()
         => ExpertWorkbenchPanel.Visibility == Visibility.Visible
            || CommandSearchOverlay.Visibility == Visibility.Visible
+           || HelpOverlay.Visibility == Visibility.Visible
            || IsTextInputFocused();
 
     private void OnUndoAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

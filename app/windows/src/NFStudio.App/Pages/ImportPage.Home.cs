@@ -35,8 +35,11 @@ public sealed partial class ImportPage
         ApplyImportCopy();
         _tourHost = new StackPanel();
         HomeRoot.Children.Add(_tourHost);
+        // UX P2-2：壳层帮助里的「重看 3 步导览」只投递一次性请求；这里消费后从头展示既有 3 步（完成标记不动）。
+        if (HomeTourReplay.Consume()) { _tourReplay = true; _tour.Restart(); }
         RenderTour();
         HomeRoot.Children.Add(BuildHeroCard());
+        HomeRoot.Children.Add(BuildHelpCard());
         HomeRoot.Children.Add(BuildQueueCard());
         HomeRoot.Children.Add(BuildRecentCard());
         HomeRoot.Children.Add(BuildSampleCard());
@@ -124,6 +127,18 @@ public sealed partial class ImportPage
             }
             panel.Children.Add(row);
         }
+        return Card(panel);
+    }
+
+    /// <summary>UX P2-2：常驻 inline 快速说明（3 句 + F1 提示）；不折叠、不依赖覆盖层。</summary>
+    private Border BuildHelpCard()
+    {
+        var panel = new StackPanel { Spacing = 6 };
+        panel.Children.Add(Heading(HelpCenter.InlineTitle(), "SubtitleTextBlockStyle"));
+        panel.Children.Add(Hint(HelpCenter.InlineIntro()));
+        foreach (var tip in HelpCenter.InlineTips())
+            panel.Children.Add(Body("•  " + tip));
+        panel.Children.Add(Hint(HelpCenter.InlineFooter()));
         return Card(panel);
     }
 

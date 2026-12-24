@@ -8,6 +8,8 @@
             <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnCommandAccelerator" />
             <!-- P1-5：Ctrl+B 收起/展开导航（宽窗停靠折叠；窄窗抽屉开合） -->
             <KeyboardAccelerator Key="B" Modifiers="Control" Invoked="OnNavToggleAccelerator" />
+            <!-- P2-2：F1 打开帮助与快速说明（重看 3 步导览 + 更新日志） -->
+            <KeyboardAccelerator Key="F1" Invoked="OnHelpAccelerator" />
             <!-- P1-2：Ctrl+Z 撤销 / Ctrl+Y 或 Ctrl+Shift+Z 重做（文本控件聚焦时让给控件自身的文本撤销） -->
             <KeyboardAccelerator Key="Z" Modifiers="Control" Invoked="OnUndoAccelerator" />
             <KeyboardAccelerator Key="Y" Modifiers="Control" Invoked="OnRedoAccelerator" />
@@ -77,6 +79,8 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Name="ShellSaveText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="ActionStatusText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="360" Margin="8,0,4,0" AutomationProperties.LiveSetting="Polite" />
+                        <!-- P2-2：全局帮助入口（HyperlinkButton 不进 77 Button 基线；文案由 MainWindow.Help.cs 本地化） -->
+                        <HyperlinkButton x:Name="HelpLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="帮助" Click="OnHelpClick" AutomationProperties.Name="打开帮助与快速说明（F1）" />
                         <HyperlinkButton x:Name="UndoLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↶ 撤销" Click="OnUndoClick" AutomationProperties.Name="撤销（Ctrl+Z）" />
                         <HyperlinkButton x:Name="RedoLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="↷ 重做" Click="OnRedoClick" AutomationProperties.Name="重做（Ctrl+Y）" />
                         <HyperlinkButton x:Name="HistoryLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="我的动作" Click="OnShellHistoryClick" AutomationProperties.Name="打开我的动作（保存的命名动作组合）" />
@@ -203,6 +207,40 @@
                     <ListView x:Name="GlobalSearchList" Height="400" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnGlobalSearchItemClick" AutomationProperties.Name="全局搜索结果" />
                     <TextBlock x:Name="GlobalSearchFooter" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="↑↓ 选择 · Enter 打开 · Esc 关闭" />
                 </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- P2-2：帮助与快速说明覆盖层（F1 / 工具条「帮助」）。内容由 MainWindow.Help.cs 从 Core.HelpCenter 构建；不新增 Page / Button / x:Uid 基线。 -->
+        <Grid x:Name="HelpOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC0B1016" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" PreviewKeyDown="OnOverlayPreviewKeyDown" KeyDown="OnHelpOverlayKeyDown">
+            <Border HorizontalAlignment="Stretch" MaxWidth="760" VerticalAlignment="Top" Margin="24,40,24,24" Padding="20" CornerRadius="8" Background="#FF1F242B" BorderBrush="#FF3A4552" BorderThickness="1">
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Name="HelpTitle" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="HelpIntro" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <HyperlinkButton x:Name="HelpCloseLink" Grid.Column="1" VerticalAlignment="Center" Click="OnHelpCloseClick" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="HelpContent" Spacing="16" Padding="0,4,12,4" />
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <HyperlinkButton x:Name="HelpReplayTourLink" Click="OnHelpReplayTourClick" />
+                            <HyperlinkButton x:Name="HelpChangelogLink" Click="OnHelpChangelogClick" />
+                        </StackPanel>
+                        <TextBlock x:Name="HelpStatusText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

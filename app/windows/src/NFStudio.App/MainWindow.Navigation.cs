@@ -131,15 +131,17 @@ public sealed partial class MainWindow
     {
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         _overlayOpener = null;
     }
 
     private void CloseOverlays(bool restoreFocus)
     {
-        var wasOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible;
+        var wasOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible || HelpOverlay.Visibility == Visibility.Visible;
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         var opener = _overlayOpener;
         _overlayOpener = null;
@@ -150,7 +152,7 @@ public sealed partial class MainWindow
     /// <summary>打开覆盖层前记住焦点来源；从一个覆盖层切到另一个时保留最初来源。</summary>
     private void RememberOverlayOpener()
     {
-        var alreadyOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible;
+        var alreadyOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible || HelpOverlay.Visibility == Visibility.Visible;
         if (alreadyOpen) return;
         var xamlRoot = RootGrid.XamlRoot;
         if (xamlRoot is not null) _overlayOpener = FocusManager.GetFocusedElement(xamlRoot) as Control;
@@ -207,6 +209,7 @@ public sealed partial class MainWindow
     {
         RememberOverlayOpener();
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         ExpertWorkbenchPanel.Visibility = Visibility.Visible;
         ExpertFilterBox.Text = "";
@@ -236,6 +239,7 @@ public sealed partial class MainWindow
     {
         RememberOverlayOpener();
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
+        HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         CommandSearchOverlay.Visibility = Visibility.Visible;
         GlobalSearchBox.Text = "";

@@ -27,5 +27,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../../../version.properties" Link="version.properties" LogicalName="NFStudio.App.version.properties" />
     <Content Include="../../../capability-registry.json" Link="capability-registry.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- P2-2：更新日志随应用只读提供（帮助面板预览 + 打开完整文件）；真源仍是仓库根 CHANGELOG.md -->
+    <Content Include="../../../../CHANGELOG.md" Link="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

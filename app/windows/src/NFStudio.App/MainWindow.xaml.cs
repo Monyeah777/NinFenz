@@ -38,6 +38,7 @@ public sealed partial class MainWindow : Window
                 }
         BuildNavigationShell();
         InitializeActionHistory();
+        InitializeHelp();
         ModeBox.SelectedIndex = 2;
         ModeBox.SelectionChanged += OnModeChanged;
         ApplyMode("Expert");
