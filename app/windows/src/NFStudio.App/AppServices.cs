@@ -108,7 +108,7 @@ public static class AppServices
     }
 
     /// <summary>SR-20：启动/重试共享同一个在飞加载任务；超时可通过 CancelEnsure 协作取消（阶段边界检查 token，不发布已取消的加载）。</summary>
-    public static Task<bool> EnsureAsync()
+    public static Task<bool> EnsureAsync(CancellationToken cancellationToken = default)
     {
         if (Workbench is not null) return Task.FromResult(true);
         lock (EnsureTaskGate)
@@ -116,7 +116,7 @@ public static class AppServices
             if (_ensureTask is null || _ensureTask.IsCompleted && (!_ensureTask.IsCompletedSuccessfully || !_ensureTask.Result))
             {
                 _ensureCts?.Dispose();
-                _ensureCts = new CancellationTokenSource();
+                _ensureCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 _ensureTask = BackgroundWork.Run(() => Ensure(_ensureCts));
             }
             return _ensureTask;
