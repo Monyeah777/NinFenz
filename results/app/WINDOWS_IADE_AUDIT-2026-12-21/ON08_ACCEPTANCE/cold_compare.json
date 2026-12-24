@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "state": "UNKNOWN",
+  "eligibility_now": "incomplete",
+  "consumers": [
+    "cli",
+    "audit",
+    "ui"
+  ],
+  "view_digest": "sha256:bb1c6e22e52a28131f5214037761ab300ef99ba83099691a184e6548119c656f",
+  "view_digests": {
+    "cli": "sha256:bb1c6e22e52a28131f5214037761ab300ef99ba83099691a184e6548119c656f",
+    "audit": "sha256:bb1c6e22e52a28131f5214037761ab300ef99ba83099691a184e6548119c656f",
+    "ui": "sha256:bb1c6e22e52a28131f5214037761ab300ef99ba83099691a184e6548119c656f"
+  },
+  "problems": [],
+  "gate_ref": {
+    "id": "gate:windows-iade:g06-freshness",
+    "version": 1,
+    "digest": "sha256:27b624d233feaa0f01fab6e9f320b3076bc0680d526ede4ae931525e141ca01f"
+  },
+  "subject": {
+    "kind": "g06-freshness-input/1",
+    "digest": "sha256:cfe287f8db733ddb27699c261da8730c57a3dd8caf7aee58e5041b43bfe6ed75"
+  },
+  "prefix": {
+    "seq": 0,
+    "head_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "ledger_digest": "sha256:796dc6e5cba17c36b1f67e91100c0fadefd5625a447ffb801819d036b211da8a"
+  },
+  "reason_code": "NO_ADJUDICATION",
+  "outcome": null,
+  "native_verdict": null
+}

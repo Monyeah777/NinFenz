@@ -1,0 +1,226 @@
+{
+  "ok": true,
+  "schema": "nf-on06-acceptance/1",
+  "root": "D:\\NinFenz",
+  "workdir": "D:\\NinFenz\\.nf-logs\\on08-acceptance2\\matrix",
+  "run_dir": "D:\\NinFenz\\.nf-logs\\on08-acceptance2\\matrix\\acceptance-20261224T165832Z-783be8ad",
+  "generated_at": "2026-12-24T16:58:41Z",
+  "evaluator_raw_sha256": "sha256:8138a334300b2e925bead379edd897ec237d715eb2407526982b5373a100dd92",
+  "cases": [
+    {
+      "name": "cold_start_unknown",
+      "ok": true,
+      "state": "UNKNOWN",
+      "reason_code": "NO_ADJUDICATION",
+      "eligibility_now": "incomplete",
+      "view_digest": "sha256:33767ff1fdbe9d583f1044c3e9e396b024a24f711229b51478c82ff991f39270"
+    },
+    {
+      "name": "pass_fixture_eligible",
+      "ok": true,
+      "state": "PASS",
+      "eligibility_now": "eligible",
+      "view_digest": "sha256:d17a2ae860f71170faf1158dabd9394715ad5bcaf2f6ea5104ffd4811ba6fd4a",
+      "release_status": "released",
+      "adjudication_id": "adj:sha256:e247243348f40f04562b8335a527d3cc401dc1503abac8a3d177c38b6bddcd4c"
+    },
+    {
+      "name": "fail_fixture_blocked",
+      "ok": true,
+      "state": "FAIL",
+      "eligibility_now": "blocked",
+      "view_digest": "sha256:d27e49cbc095383545c7fa8cde3f2a0cac97a0b79f0f4f2076a9854a4cf6aa19",
+      "release_status": "withheld",
+      "exit_code": 1,
+      "outcome": "fail"
+    },
+    {
+      "name": "evaluator_error_blocked",
+      "ok": true,
+      "state": "ERROR",
+      "eligibility_now": "blocked",
+      "view_digest": "sha256:fb3d1919cc8579ef2d70103a048ee4df1a4610922b638cef2665dbbe90851ccd",
+      "exit_code": 2,
+      "outcome": "error"
+    },
+    {
+      "name": "stale_subject",
+      "ok": true,
+      "state": "STALE",
+      "eligibility_now": "stale",
+      "view_digest": "sha256:a8551565ac8f5d71de81dc63b6fca37d8213b5106ae91016f74b8d182bb21730",
+      "prior_subject": {
+        "kind": "g06-freshness-input/1",
+        "digest": "sha256:6c127f5400490f8f7edfa38ef1257f8201f3f9f0953c135f9435e0ba14b1f517"
+      },
+      "current_subject": {
+        "kind": "g06-freshness-input/1",
+        "digest": "sha256:4d302bbd079cf53f944ee4a84de416f816bebcd034259aa69e824c63af1a9e51"
+      }
+    },
+    {
+      "name": "gate_digest_mismatch_conflict",
+      "ok": true,
+      "state": "CONFLICT",
+      "eligibility_now": "blocked",
+      "view_digest": "sha256:5a5f33ab59a423c518cf9ef526b0c7686c3529e14ee045183b9efa8e258a0a17",
+      "reason_code": "DEFINITION_DIGEST_MISMATCH"
+    },
+    {
+      "name": "definition_bump_unknown",
+      "ok": true,
+      "state": "UNKNOWN",
+      "eligibility_now": "incomplete",
+      "view_digest": "sha256:1460fb283d0a4eec72b5887f6770217bbb11d117fe347646a2ab232044152ffe",
+      "reason_code": "NO_ADJUDICATION_CURRENT_DEFINITION"
+    },
+    {
+      "name": "missing_evidence_unknown",
+      "ok": true,
+      "state": "UNKNOWN",
+      "eligibility_now": "incomplete",
+      "view_digest": "sha256:efa795f7c2ef06f0e510a5a777c866f589dd97fbe22ce8503f145616fc7adaca",
+      "reason_code": "EVIDENCE_OR_EVALUATOR_UNAVAILABLE"
+    },
+    {
+      "name": "tampered_evidence_conflict",
+      "ok": true,
+      "state": "CONFLICT",
+      "eligibility_now": "blocked",
+      "view_digest": "sha256:7f92489d4319bd946b83c8ede8d4449d618f5a6a14cd0a23d7bc04843bacd3ec",
+      "reason_code": "EVIDENCE_INTEGRITY_INVALID"
+    },
+    {
+      "name": "missing_evaluator_unknown",
+      "ok": true,
+      "state": "UNKNOWN",
+      "eligibility_now": "incomplete",
+      "view_digest": "sha256:0e5e5f2617ad3c735fda362cc0aff4437d0632273b86dd665f663a4882faa740",
+      "reason_code": "EVIDENCE_OR_EVALUATOR_UNAVAILABLE"
+    },
+    {
+      "name": "conflicting_adjudications_conflict",
+      "ok": true,
+      "state": "CONFLICT",
+      "eligibility_now": "blocked",
+      "view_digest": "sha256:b365dc594038f7f5cf35ef28541bb4e5c176559b9e5b71b3a6361e2546ae5f4f",
+      "reason_code": "ADJUDICATION_RECOMPUTE_MISMATCH",
+      "adjudication_ids": [
+        "adj:sha256:0292a71a32006e2feec27d95dca211069e9ba446256f5d704dbe76c0af9a1b6a",
+        "adj:sha256:9b8fc8b22326bec0bbde5b9dbb361750300e1c1b4d095b40bc0eb5a99082fdac"
+      ]
+    },
+    {
+      "name": "real_snapshot",
+      "ok": true,
+      "cold_start_state": "UNKNOWN",
+      "cold_start_reason": "NO_ADJUDICATION",
+      "cold_start_view_digest": "sha256:bb1c6e22e52a28131f5214037761ab300ef99ba83099691a184e6548119c656f",
+      "subject_at_cold_capture": {
+        "kind": "g06-freshness-input/1",
+        "digest": "sha256:cfe287f8db733ddb27699c261da8730c57a3dd8caf7aee58e5041b43bfe6ed75"
+      },
+      "subject_at_live_run": {
+        "kind": "g06-freshness-input/1",
+        "digest": "sha256:cfe287f8db733ddb27699c261da8730c57a3dd8caf7aee58e5041b43bfe6ed75"
+      },
+      "snapshot_moved_between_cold_and_run": false,
+      "subject_still_current_at_end": true,
+      "head": "8a4e7ea91f4cba76c651747b24c48d1be00758f1",
+      "manifest": {
+        "schema": "nf-on06-g06-input/1",
+        "head": {
+          "object_format": "sha1",
+          "oid": "8a4e7ea91f4cba76c651747b24c48d1be00758f1"
+        },
+        "files": [
+          {
+            "path": "app/gates/gates.json",
+            "sha256": "sha256:6808ef633e6c9e476bb4b9251abba142244af7bac3ae2d3800a6021a17e439e3"
+          },
+          {
+            "path": "app/results/GATES.json",
+            "sha256": "sha256:3b2eb8b45a2457ab2634da13b1ce42de983965cdcb65db2864be0947da2a1f34"
+          },
+          {
+            "path": "app/results/SELF_AUDIT.json",
+            "sha256": "sha256:2b686050ea0a03dcded0bdd59005f49445db3fd291bd5b12ad29c7ae24ca7fb9"
+          }
+        ]
+      },
+      "exit_code": 1,
+      "outcome": "fail",
+      "native_verdict": "exit=1;ok=false",
+      "state": "FAIL",
+      "eligibility_now": "blocked",
+      "view_digest_before_release": "sha256:1a7a6d971d5a461824634304d9ec70031b144180576e0775691d94c2115b286c",
+      "view_digest_after_withheld": "sha256:6244f8aa7ab18f804743ac189876fdb41d923a76f511354c21e9d3257beb10c0",
+      "prefix_before_release": {
+        "seq": 3,
+        "head_digest": "sha256:81ffa73ebcdc0257b0f0e00194081d95eb40582195d95e9734c798333424aa68",
+        "ledger_digest": "sha256:97566d4e345cfe0fc1a3f67a919c2cdf168c282e79b1e13754a502a82083b6c3"
+      },
+      "prefix_after_withheld": {
+        "seq": 4,
+        "head_digest": "sha256:205284a9df073edec8a8150b877e4458e8a49b4715d69acd50ae19066d5887ba",
+        "ledger_digest": "sha256:62ba7b7c0a998e1d6bf82b930ddacd821def62e94f911baa5268ae7707553b49"
+      },
+      "evidence_id": "ev:sha256:2cfb0e1dfded750fcd5b35ab3da5bb22a8238d67824383df3d9483d5c55f9c7f",
+      "evidence_byte_length": 81617,
+      "run_id": "run:on06-runner:7f4534a09d674238a2336a2836903f6d",
+      "run_digest": "sha256:a228157f88d26d77d73ff0ff56352c2f7a22cf9a229315ae9fd12f24d3f346f0",
+      "adjudication_id": "adj:sha256:090090a441f70827f3a39227986f2b3923c31b4b1dba982f70c0dc72f0682ee2",
+      "adjudication_digest": "sha256:090090a441f70827f3a39227986f2b3923c31b4b1dba982f70c0dc72f0682ee2",
+      "release_status": "withheld",
+      "release_digest": "sha256:bcbf805f966ebfdd8a5e55ff0702c904ce7519047d0c79bd2ba3bb7ea8c1f4b3",
+      "blocked_released_attempt": true,
+      "ui_label": "FAIL／阻断",
+      "consumers": [
+        "cli",
+        "audit",
+        "ui"
+      ],
+      "report": {
+        "ok": false,
+        "git_head": "8a4e7ea91f4cba76c651747b24c48d1be00758f1",
+        "gates_head": "a1194815b5fc54be1f2263ff501521cf1396e07b",
+        "self_audit_head": "a1194815b5fc54be1f2263ff501521cf1396e07b",
+        "gates_present": [
+          "QA0",
+          "QA1",
+          "QA2",
+          "QA3",
+          "QA4",
+          "QA5",
+          "QA6",
+          "QA7",
+          "QA8"
+        ],
+        "gates_expected": [
+          "QA0",
+          "QA1",
+          "QA2",
+          "QA3",
+          "QA4",
+          "QA5",
+          "QA6",
+          "QA7",
+          "QA8"
+        ],
+        "gates_missing": [],
+        "open_items": [
+          "S3",
+          "S15",
+          "S19"
+        ],
+        "issues": [
+          "stale GATES.head: a1194815b5fc54be1f2263ff501521cf1396e07b != git HEAD 8a4e7ea91f4cba76c651747b24c48d1be00758f1",
+          "stale SELF_AUDIT.head: a1194815b5fc54be1f2263ff501521cf1396e07b != git HEAD 8a4e7ea91f4cba76c651747b24c48d1be00758f1"
+        ]
+      }
+    }
+  ],
+  "case_count": 12,
+  "passed": 12,
+  "failed": []
+}

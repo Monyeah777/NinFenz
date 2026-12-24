@@ -1,0 +1,39 @@
+{
+  "consumer": "cli",
+  "read_at": "2026-12-24T16:58:31Z",
+  "view_digest": "sha256:060a85db6c731ca0687c138e26956e82a640a068578afaa3ef1f492856d1bee0",
+  "view": {
+    "schema": "nf-on06-state-view/1",
+    "ledger_id": "ldg:on06-g06",
+    "prefix": {
+      "seq": 3,
+      "head_digest": "sha256:98bc8f7e09078c24db01aa2d3d97139d55c2dd98eb71a4dc20fe7090f9506825",
+      "ledger_digest": "sha256:09196ea010e4f62e866ef005436795588ab1b5823aaf40467218d7f1ffaa986a"
+    },
+    "authority_digest": "sha256:492dff90ea51da51f2c8ef656313e88160c0f6aff17144c4b074e0f417be8fbc",
+    "gate_ref": {
+      "id": "gate:windows-iade:g06-freshness",
+      "version": 1,
+      "digest": "sha256:27b624d233feaa0f01fab6e9f320b3076bc0680d526ede4ae931525e141ca01f"
+    },
+    "subject": {
+      "kind": "g06-freshness-input/1",
+      "digest": "sha256:cfe287f8db733ddb27699c261da8730c57a3dd8caf7aee58e5041b43bfe6ed75"
+    },
+    "evidence_set": [
+      "ev:sha256:2cfb0e1dfded750fcd5b35ab3da5bb22a8238d67824383df3d9483d5c55f9c7f"
+    ],
+    "evidence_set_digest": "sha256:0e7ada2c9d13d7a7ac199d48fd1c243891eb5f4733dd0ab77b0012aaf215c4e5",
+    "run_ids": [
+      "run:on06-runner:54083c3b121648c2a157c69b435f76ca"
+    ],
+    "adjudication_ids": [
+      "adj:sha256:8f214753cca250e7488369edfff751a714de7ebeb307caf218c521a92792dd3e"
+    ],
+    "state": "FAIL",
+    "reason_code": null,
+    "eligibility_now": "blocked",
+    "outcome": "fail",
+    "native_verdict": "exit=1;ok=false"
+  }
+}
