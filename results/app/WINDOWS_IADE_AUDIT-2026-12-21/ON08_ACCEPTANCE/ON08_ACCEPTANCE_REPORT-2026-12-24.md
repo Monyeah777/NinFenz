@@ -1,6 +1,6 @@
 # NF 本体 · ON-08 vertical slice 独立验收
 
-日期：2026-12-24 纽约? no 2026-12-25 +08  · HEAD `8a4e7ea91f4cba76c651747b24c48d1be00758f1`
+日期：2026-12-25 +08  · HEAD `8a4e7ea91f4cba76c651747b24c48d1be00758f1`
 范围：ON-06/07 的 G-06 freshness 只读链 + 三消费者同 state/同 evidence。
 
 ## 结论（限定范围）
