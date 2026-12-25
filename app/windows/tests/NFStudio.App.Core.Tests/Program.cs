@@ -359,6 +359,12 @@ NFStudio.App.Core.Tests.PackageSourceViewTests.Run(Check);
 // 2026-12-25 A-02: ReflowPage typed view / parser / decide 请求构造 / 文案单测
 NFStudio.App.Core.Tests.ReflowViewTests.Run(Check);
 
+// 2026-12-25 A-02: DomainPackWizardPage typed view / parser / 文本语义单测
+NFStudio.App.Core.Tests.DomainPackWizardViewTests.Run(Check);
+
+// 2026-12-25 A-02: ConsistencyPage typed view / parser / 文本语义单测
+NFStudio.App.Core.Tests.ConsistencyViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
