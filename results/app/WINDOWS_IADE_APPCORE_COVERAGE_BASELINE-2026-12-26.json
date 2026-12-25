@@ -1,0 +1,153 @@
+{
+  "schema": "nf-windows-csharp-coverage-baseline/1",
+  "generated_at": "2026-12-26T01:20:00+08:00",
+  "measured_at": "2026-12-26T01:13:32+08:00",
+  "head": "2356d95de62a9f7669f43984dc8a17e10289fa89",
+  "scope": {
+    "id": "appcore",
+    "project": "app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj",
+    "test_runner": "existing console exe (dotnet run -c Release --no-build); not xunit/vstest",
+    "measured_module": "NFStudio.App.Core.dll (415 source files, 1333 classes; 25360 coverable lines, 13572 branches)",
+    "collector": "dotnet-coverage 18.12.0 (dynamic instrumentation via Microsoft Instrumentation Engine; Cobertura output)",
+    "collection_command": "dotnet-coverage collect \"dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --no-build\" -f cobertura -o <coverage.cobertura.xml> -if <absolute path>/NFStudio.App.Core.dll",
+    "include_filter": "absolute path of app/windows/tests/NFStudio.App.Core.Tests/bin/Release/net8.0/NFStudio.App.Core.dll (a bare file name is treated as excluded: zero data)",
+    "not_measured": "NFStudio.App.Core.Tests, NFStudio.CoreClient, BouncyCastle and the BCL are not in the include filter; NFStudio.App (WinUI exe) is not measured"
+  },
+  "metric": "line_rate_percent / branch_rate_percent from the Cobertura <coverage> root",
+  "min_line_rate_percent": 60,
+  "min_branch_rate_percent": 59.7,
+  "targets": {
+    "line_rate_percent": 60,
+    "branch_rate_percent": 70,
+    "goal_percent": 80,
+    "line_target_met": true,
+    "branch_target_met": false,
+    "goal_met": false
+  },
+  "threshold_basis": "Line: declared floor raised to the 60% acceptance line for NFStudio.App.Core; measured 76.69% (19448/25360) is the ratchet floor via measured.line_rate_percent. Branch: measured 59.70% (8102/13572) is recorded as the branch ratchet floor (min_branch_rate_percent=59.7); the >=70% acceptance target is NOT met (gap 10.30 pp / 1399 branches, 80% goal needs 2756 more branches). No existing threshold was loosened and no product logic was changed.",
+  "measured": {
+    "status": "measured",
+    "measured_at": "2026-12-26T01:13:32+08:00",
+    "line_rate_percent": 76.69,
+    "lines_covered": 19448,
+    "lines_valid": 25360,
+    "branch_rate_percent": 59.7,
+    "branches_covered": 8102,
+    "branches_valid": 13572,
+    "tests": {
+      "runner": "NFStudio.App.Core.Tests.dll (net8.0, console exe)",
+      "result": "PASS (exit 0)",
+      "plain_run_duration_seconds": 3.06,
+      "coverage_run_duration_seconds": 3.6,
+      "note": "the console runner prints only PASS/FAIL, it does not report a test count; App.Core.Tests has 72 .cs files with ~5891 static check(...) call sites (source count, not runtime count)"
+    },
+    "per_file_summary": {
+      "files": 415,
+      "classes": 1333,
+      "zero_hit_files": 91,
+      "zero_hit_lines": 3882,
+      "zero_hit_branches": 3098,
+      "packages": [
+        "NFStudio.App.Core"
+      ]
+    },
+    "largest_branch_gaps": [
+      {
+        "file": "ProductionOrderService.cs",
+        "lines_covered": 0,
+        "lines_valid": 580,
+        "branches_covered": 0,
+        "branches_valid": 514
+      },
+      {
+        "file": "Domain/Orders/OrderDetailPanelsViewModel.cs",
+        "lines_covered": 102,
+        "lines_valid": 323,
+        "branches_covered": 15,
+        "branches_valid": 236
+      },
+      {
+        "file": "Domain/Orders/OrdersGoalViewModel.cs",
+        "lines_covered": 0,
+        "lines_valid": 195,
+        "branches_covered": 0,
+        "branches_valid": 206
+      },
+      {
+        "file": "ReflowService.cs",
+        "lines_covered": 0,
+        "lines_valid": 186,
+        "branches_covered": 0,
+        "branches_valid": 206
+      },
+      {
+        "file": "ComboWorkbenchService.cs",
+        "lines_covered": 8,
+        "lines_valid": 111,
+        "branches_covered": 3,
+        "branches_valid": 118
+      },
+      {
+        "file": "RecipeCardService.cs",
+        "lines_covered": 0,
+        "lines_valid": 103,
+        "branches_covered": 0,
+        "branches_valid": 108
+      },
+      {
+        "file": "Domain/Orders/OrderPanelParser.cs",
+        "lines_covered": 287,
+        "lines_valid": 291,
+        "branches_covered": 272,
+        "branches_valid": 378
+      },
+      {
+        "file": "InductionService.cs",
+        "lines_covered": 5,
+        "lines_valid": 121,
+        "branches_covered": 1,
+        "branches_valid": 104
+      },
+      {
+        "file": "RecipeUpgradeService.cs",
+        "lines_covered": 0,
+        "lines_valid": 105,
+        "branches_covered": 0,
+        "branches_valid": 96
+      },
+      {
+        "file": "HomePaths.cs",
+        "lines_covered": 92,
+        "lines_valid": 171,
+        "branches_covered": 40,
+        "branches_valid": 122
+      },
+      {
+        "file": "ProductionService.cs",
+        "lines_covered": 1,
+        "lines_valid": 93,
+        "branches_covered": 0,
+        "branches_valid": 78
+      },
+      {
+        "file": "QaService.cs",
+        "lines_covered": 0,
+        "lines_valid": 52,
+        "branches_covered": 0,
+        "branches_valid": 76
+      }
+    ],
+    "toolchain": "Windows 11; .NET SDK 9.0.321; dotnet-coverage 18.12.0; App.Core.Tests targets net8.0 and ran on the installed .NET 8 runtime",
+    "evidence": [
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/coverage.cobertura.xml",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/summary.json",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/README.md"
+    ],
+    "cobertura_sha256": "CF9CCFC8643C396BC1F507726BE8BE822E6419088408AFCDC39094430471B803",
+    "local_workarounds": [
+      "TEMP/TMP redirected into the workspace (.nf-logs/appcore-cov-tmp) because the normal user TEMP is not writable in this sandbox; dotnet-coverage could not create its session directory there.",
+      "dotnet-coverage could not write its -o file directly inside results/ in this sandbox (Access denied); it wrote .nf-logs/appcore-probe2.xml and the file was copied byte-for-byte to the evidence path. CI writes to RUNNER_TEMP.",
+      "dotnet-coverage 18.12.0 was installed with `dotnet tool install dotnet-coverage --version 18.12.0 --tool-path .nf-cache/dotnet-tools` (gitignored). A repo-local .config/dotnet-tools.json manifest was tried, but the sandbox blocked it as 'came from another computer'; the pinned install-step is used instead."
+    ]
+  }
+}

@@ -1,16 +1,28 @@
 #!/usr/bin/env python3
-"""G-04: Windows C# line-coverage evaluator (coverlet.collector Cobertura XML).
+"""G-04: Windows C# coverage evaluator (Cobertura XML).
 
-Why: the Windows C# suite had no coverage number or threshold. This script reads the
-coverage.cobertura.xml produced by `dotnet test --collect:"XPlat Code Coverage"` and
-compares the measured line rate with the recorded baseline (ratchet: never below
-the threshold, never below a previously recorded measurement).
+Two scopes are measured separately (never mixed into one rate):
+
+* ``coreclient`` — xunit/coverlet.collector output from
+  ``dotnet test app/tests/windows_csharp_coverage/NFStudio.WindowsCoverage.Tests.csproj
+  --collect "XPlat Code Coverage"``. Scope = NFStudio.CoreClient.
+* ``appcore`` — dotnet-coverage 18.12.0 attached to the existing console test runner
+  ``dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release``.
+  Scope = NFStudio.App.Core.dll only (the console runner itself is not measured).
+
+The evaluator compares the measured line rate with the recorded baseline
+(ratchet: never below the declared threshold, never below a previously recorded
+measurement). A scope may also declare ``min_branch_rate_percent``; the measured
+branch rate is then ratcheted the same way.
 
 Usage:
   python scripts/windows_csharp_coverage.py --check --results-dir <dir> [--summary-json <file>]
-  python scripts/windows_csharp_coverage.py --check --cobertura <coverage.cobertura.xml>
+  python scripts/windows_csharp_coverage.py --check --scope appcore --cobertura <coverage.cobertura.xml>
+  python scripts/windows_csharp_coverage.py --check --scope {coreclient,appcore} ...
   python scripts/windows_csharp_coverage.py --self-test
   python scripts/windows_csharp_coverage.py --cobertura <xml>            # print only
+
+The default scope is ``coreclient`` (the original 2026-12-23 measurement).
 
 Fail-closed: missing XML / malformed XML / zero coverable lines / missing baseline /
 rate below threshold all return non-zero. It never invents a number.
@@ -25,6 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_CSHARP_COVERAGE_BASELINE-2026-12-23.json"
+APP_CORE_BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_APPCORE_COVERAGE_BASELINE-2026-12-26.json"
+BASELINES = {"coreclient": BASELINE, "appcore": APP_CORE_BASELINE}
+DEFAULT_SCOPE = "coreclient"
 SCHEMA = "nf-windows-csharp-coverage-baseline/1"
 
 
@@ -75,6 +90,19 @@ def find_newest(results_dir: Path) -> Path | None:
     return hits[-1] if hits else None
 
 
+def ratchet_floor(baseline: dict, threshold_key: str, measured_key: str) -> float | None:
+    """Declared floor raised by the recorded measurement (None when no floor is declared)."""
+    threshold = baseline.get(threshold_key)
+    if not isinstance(threshold, (int, float)):
+        return None
+    measured = baseline.get("measured") or {}
+    prev = measured.get(measured_key) if isinstance(measured, dict) else None
+    floor = float(threshold)
+    if isinstance(prev, (int, float)):
+        floor = max(floor, float(prev))  # ratchet: once measured, never go below it
+    return floor
+
+
 def evaluate(current: dict, baseline: dict) -> list[str]:
     """Pure comparison used by --check and --self-test."""
     issues: list[str] = []
@@ -87,22 +115,31 @@ def evaluate(current: dict, baseline: dict) -> list[str]:
     if not isinstance(threshold, (int, float)):
         issues.append("baseline min_line_rate_percent missing/not numeric")
         return issues
-    measured = baseline.get("measured") or {}
-    prev = measured.get("line_rate_percent") if isinstance(measured, dict) else None
-    floor = float(threshold)
-    if isinstance(prev, (int, float)):
-        floor = max(floor, float(prev))  # ratchet: once measured, never go below it
+    floor = ratchet_floor(baseline, "min_line_rate_percent", "line_rate_percent") or 0.0
     cur = float(current.get("line_rate_percent", 0.0))
     if cur < floor:
         issues.append(f"line-rate {cur:.2f}% < floor {floor:.2f}%")
+    branch_threshold = baseline.get("min_branch_rate_percent")
+    if branch_threshold is not None:
+        if not isinstance(branch_threshold, (int, float)):
+            issues.append("baseline min_branch_rate_percent missing/not numeric")
+        elif not current.get("branches_valid"):
+            issues.append("branches_valid == 0: branch floor cannot be verified")
+        else:
+            bfloor = ratchet_floor(baseline, "min_branch_rate_percent", "branch_rate_percent") or 0.0
+            bcur = float(current.get("branch_rate_percent", 0.0))
+            if bcur < bfloor:
+                issues.append(f"branch-rate {bcur:.2f}% < floor {bfloor:.2f}%")
     return issues
 
 
 def check(args) -> int:
-    if not BASELINE.is_file():
-        print("CSHARP COVERAGE: baseline missing: " + str(BASELINE))
+    scope = getattr(args, "scope", None) or DEFAULT_SCOPE
+    baseline_path = BASELINES[scope]
+    if not baseline_path.is_file():
+        print("CSHARP COVERAGE: baseline missing: " + str(baseline_path))
         return 2
-    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
     xml: Path | None = None
     if args.cobertura:
         xml = Path(args.cobertura)
@@ -117,8 +154,11 @@ def check(args) -> int:
         print(f"CSHARP COVERAGE: FAIL - cannot parse {xml}: {exc}")
         return 2
     issues = evaluate(cur, baseline)
+    line_floor = ratchet_floor(baseline, "min_line_rate_percent", "line_rate_percent")
+    branch_floor = ratchet_floor(baseline, "min_branch_rate_percent", "branch_rate_percent")
     summary = {
         "schema": "nf-windows-csharp-coverage-summary/1",
+        "scope": scope,
         "line_rate_percent": cur["line_rate_percent"],
         "lines_covered": cur["lines_covered"],
         "lines_valid": cur["lines_valid"],
@@ -126,6 +166,9 @@ def check(args) -> int:
         "branches_covered": cur["branches_covered"],
         "branches_valid": cur["branches_valid"],
         "threshold_percent": baseline.get("min_line_rate_percent"),
+        "effective_line_floor_percent": line_floor,
+        "branch_threshold_percent": baseline.get("min_branch_rate_percent"),
+        "effective_branch_floor_percent": branch_floor,
         "ok": not issues,
         "issues": issues,
         "cobertura": str(xml),
@@ -138,7 +181,10 @@ def check(args) -> int:
     if issues:
         print("CSHARP COVERAGE: FAIL")
         return 1
-    print(f"CSHARP COVERAGE: ok (line {cur['line_rate_percent']:.2f}% >= {baseline.get('min_line_rate_percent')}%)")
+    message = f"CSHARP COVERAGE: ok (scope {scope}; line {cur['line_rate_percent']:.2f}% >= {line_floor:.2f}%"
+    if branch_floor is not None:
+        message += f"; branch {cur['branch_rate_percent']:.2f}% >= {branch_floor:.2f}%"
+    print(message + ")")
     return 0
 
 
@@ -156,7 +202,20 @@ def self_test() -> int:
     assert evaluate({"line_rate_percent": 30.0, "lines_valid": 68}, ratcheted) == [], "holding a recorded measurement passes"
     assert any("schema" in i for i in evaluate(ok, {**base, "schema": "bad"}))
     assert any("min_line_rate_percent" in i for i in evaluate(ok, {"schema": SCHEMA}))
-    print("CSHARP COVERAGE: self-test ok (threshold / ratchet / zero-lines / schema)")
+    # Optional branch floor (used by the NFStudio.App.Core baseline).
+    branch_floor = {**base, "min_branch_rate_percent": 70.0}
+    rated = {"line_rate_percent": 25.0, "lines_valid": 68,
+             "branch_rate_percent": 70.0, "branches_valid": 100}
+    assert evaluate(rated, branch_floor) == [], "branch rate at the floor passes"
+    assert any("branch-rate" in i for i in evaluate({**rated, "branch_rate_percent": 69.99}, branch_floor)), \
+        "branch rate below the floor must fail"
+    assert any("branches_valid" in i for i in evaluate({**rated, "branches_valid": 0}, branch_floor)), \
+        "zero branches must fail when a branch floor is declared"
+    assert evaluate(ok, base) == [], "a baseline without a branch floor keeps the old line-only contract"
+    ratcheted_branch = {**branch_floor, "measured": {"branch_rate_percent": 72.0}}
+    assert any("branch-rate" in i for i in evaluate({**rated, "branch_rate_percent": 71.0}, ratcheted_branch)), \
+        "dropping below a recorded branch measurement must fail"
+    print("CSHARP COVERAGE: self-test ok (threshold / ratchet / zero-lines / schema / branch floor)")
     return 0
 
 
@@ -164,6 +223,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Windows C# coverage evaluator (G-04)")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--scope", choices=sorted(BASELINES), default=DEFAULT_SCOPE,
+                    help="coverage scope whose baseline is evaluated (default: coreclient)")
     ap.add_argument("--cobertura", default=None)
     ap.add_argument("--results-dir", default=None)
     ap.add_argument("--summary-json", default=None)

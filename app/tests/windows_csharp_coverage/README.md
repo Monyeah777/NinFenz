@@ -7,6 +7,10 @@ measure them. This project links the existing `CoreResponseTests.cs` (no test lo
 duplicated) and adds `coverlet.collector` 6.0.0 so the same two tests emit
 `coverage.cobertura.xml`. Scope of the number = `NFStudio.CoreClient`.
 
+`NFStudio.App.Core` (the console runner, 2026-12-26) is measured separately with
+`dotnet-coverage` attached to the real `NFStudio.App.Core.Tests` exe — see the
+"NFStudio.App.Core coverage" section at the end of this file.
+
 Usage (Windows, nuget.org reachable or packages cached):
 
 ```powershell
@@ -53,3 +57,33 @@ folder's README: patch the build-output copy of testhost.dll to skip
 its hits file, and run `dotnet vstest ... --collect "XPlat Code Coverage"`. CI does not use
 that workaround: it runs the standard `dotnet test --collect` on a normal Windows runner.
 
+## NFStudio.App.Core coverage (2026-12-26, dotnet-coverage 18.12.0)
+
+`NFStudio.App.Core.Tests` is still a console exe; it runs with `dotnet run ... -c Release`
+and exits 0 with `PASS`. To measure the real `NFStudio.App.Core.dll` without adding an
+xunit copy, `dotnet-coverage` attaches its profiler to that process and instruments only
+the assembly (absolute `--include-files` path; a bare file name matches nothing):
+
+```powershell
+dotnet tool install dotnet-coverage --version 18.12.0 --tool-path .nf-cache/dotnet-tools
+dotnet build app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --nologo
+$dll = (Resolve-Path app/windows/tests/NFStudio.App.Core.Tests/bin/Release/net8.0/NFStudio.App.Core.dll).Path
+& ./.nf-cache/dotnet-tools/dotnet-coverage.exe collect `
+  "dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --no-build" `
+  -f cobertura -o .nf-logs/appcore-coverage/coverage.cobertura.xml -if $dll
+python scripts/windows_csharp_coverage.py --check --scope appcore `
+  --results-dir .nf-logs/appcore-coverage --summary-json .nf-logs/appcore-coverage/summary.json
+```
+
+Result: **line 76.69% (19,448 / 25,360), branch 59.70% (8,102 / 13,572)** across 415 files
+and 1,333 classes of `NFStudio.App.Core`. Line≥60% is met; branch≥70% is **not** met
+(gap 10.30pp, 1,399 branches; the 80% goal needs 840 more lines and 2,756 more branches).
+Recorded in `results/app/WINDOWS_IADE_APPCORE_COVERAGE_BASELINE-2026-12-26.json`
+(declared line floor 60, branch ratchet 59.7) and evidence in
+`results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/`. CI job:
+`coverage.yml` → `windows-appcore-coverage`.
+
+DSH-sandbox-only details: set `TEMP`/`TMP` to a workspace directory before the collect
+(the tool cannot create its session directory in the normal user TEMP here) and write the
+XML under `.nf-logs/` then copy it to `results/` (`dotnet-coverage` got Access denied
+writing directly into `results/`). CI writes to `RUNNER_TEMP` without these workarounds.
