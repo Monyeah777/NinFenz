@@ -1,0 +1,51 @@
+{
+  "schema": "nf-windows-nuget-audit/1",
+  "ok": true,
+  "projects": [
+    {
+      "project": "app/windows/src/NFStudio.App/NFStudio.App.csproj",
+      "ok": true,
+      "exit": 0,
+      "sources": [
+        "https://api.nuget.org/v3/index.json",
+        "C:/Program Files (x86)/Microsoft SDKs/NuGetPackages/"
+      ],
+      "vulnerabilities": [],
+      "issues": []
+    },
+    {
+      "project": "app/windows/src/NFStudio.App.Core/NFStudio.App.Core.csproj",
+      "ok": true,
+      "exit": 0,
+      "sources": [
+        "https://api.nuget.org/v3/index.json",
+        "C:/Program Files (x86)/Microsoft SDKs/NuGetPackages/"
+      ],
+      "vulnerabilities": [],
+      "issues": []
+    },
+    {
+      "project": "app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj",
+      "ok": true,
+      "exit": 0,
+      "sources": [
+        "https://api.nuget.org/v3/index.json",
+        "C:/Program Files (x86)/Microsoft SDKs/NuGetPackages/"
+      ],
+      "vulnerabilities": [],
+      "issues": []
+    },
+    {
+      "project": "app/tests/windows_csharp_coverage/NFStudio.WindowsCoverage.Tests.csproj",
+      "ok": true,
+      "exit": 0,
+      "sources": [
+        "https://api.nuget.org/v3/index.json",
+        "C:/Program Files (x86)/Microsoft SDKs/NuGetPackages/"
+      ],
+      "vulnerabilities": [],
+      "issues": []
+    }
+  ],
+  "vulnerability_count": 0
+}
