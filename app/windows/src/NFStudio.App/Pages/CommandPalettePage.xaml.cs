@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.CommandPalette;
 
 namespace NFStudio.App.Pages;
 
@@ -8,9 +9,7 @@ public sealed partial class CommandPalettePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly StudioWorkspace _workspace = new();
-    private CapabilityCatalog? _catalog;
-    private IReadOnlyList<StudioCapability> _shownCapabilities = Array.Empty<StudioCapability>();
-    private bool _fillingCapabilities;
+    private readonly CommandPalettePageViewModel _vm = new();
 
     public CommandPalettePage()
     {
@@ -25,15 +24,15 @@ public sealed partial class CommandPalettePage : CancellablePage
     {
         try
         {
-            _catalog = CapabilityCatalog.LoadDefault();
-            CapabilityMetaText.Text = _catalog.Entries.Count + " 个能力 · " + _catalog.RegistryVersion
-                + " · digest " + _catalog.RegistryDigest[..16] + "…";
+            var catalog = CapabilityCatalog.LoadDefault();
+            _vm.AcceptCatalog(catalog);
+            CapabilityMetaText.Text = catalog.Entries.Count + " 个能力 · " + catalog.RegistryVersion
+                + " · digest " + catalog.RegistryDigest[..16] + "…";
             ShowCapabilities("");
         }
         catch (Exception ex)
         {
-            _catalog = null;
-            _shownCapabilities = Array.Empty<StudioCapability>();
+            _vm.ClearCatalog();
             CapabilityList.Items.Clear();
             CapabilityMetaText.Text = "能力目录不可用（digest/文件校验失败）：" + ex.Message;
             CapabilityDetailBox.Text = "未加载任何能力；不会展示可能过期的菜单。";
@@ -48,36 +47,37 @@ public sealed partial class CommandPalettePage : CancellablePage
 
     private void ShowCapabilities(string query)
     {
-        _fillingCapabilities = true;
+        _vm.BeginCapabilities();
         try
         {
             CapabilityList.Items.Clear();
             CapabilityDetailBox.Text = "";
-            if (_catalog is null) return;
-            _shownCapabilities = _catalog.Search(query);
-            foreach (var cap in _shownCapabilities)
+            var catalog = _vm.Catalog;
+            if (catalog is null) return;
+            _vm.SearchCapabilities(query);
+            foreach (var cap in _vm.ShownCapabilities)
             {
                 var capability = cap.Capability ?? "只读/无桶";
                 var dep = cap.Deprecated ? " [deprecated→" + (cap.ReplacedBy ?? "-") + "]" : "";
                 CapabilityList.Items.Add("[" + cap.Risk + "] " + cap.Name + dep + " · " + capability
                     + " · " + string.Join("/", cap.Surfaces));
             }
-            CapabilityMetaText.Text = _shownCapabilities.Count + "/" + _catalog.Entries.Count
-                + " 个能力匹配 · " + _catalog.RegistryVersion + " · digest "
-                + _catalog.RegistryDigest[..16] + "…";
+            CapabilityMetaText.Text = _vm.ShownCapabilities.Count + "/" + catalog.Entries.Count
+                + " 个能力匹配 · " + catalog.RegistryVersion + " · digest "
+                + catalog.RegistryDigest[..16] + "…";
         }
         finally
         {
-            _fillingCapabilities = false;
+            _vm.EndCapabilities();
         }
     }
 
     private void OnCapabilitySelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_fillingCapabilities) return;
+        if (_vm.FillingCapabilities) return;
         var index = CapabilityList.SelectedIndex;
-        if (index < 0 || index >= _shownCapabilities.Count) return;
-        CapabilityDetailBox.Text = _shownCapabilities[index].Describe();
+        if (index < 0 || index >= _vm.ShownCapabilities.Count) return;
+        CapabilityDetailBox.Text = _vm.CapabilityAt(index).Describe();
     }
 
     private void OnQuery(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
@@ -90,7 +90,7 @@ public sealed partial class CommandPalettePage : CancellablePage
     private void OnCompose(object sender, RoutedEventArgs e)
     {
         var routes = PlanRoutesBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        PlanBox.Text = CommandPlanCompiler.Compile(routes).ToJsonString();
+        PlanBox.Text = CommandPalettePlanJson.PlanText(CommandPlanCompiler.Compile(routes));
         StatusText.Text = "已生成计划；未执行";
     }
 
@@ -100,8 +100,8 @@ public sealed partial class CommandPalettePage : CancellablePage
         if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }
         try
         {
-            var plan = System.Text.Json.Nodes.JsonNode.Parse(PlanBox.Text) as System.Text.Json.Nodes.JsonObject;
-            var response = plan is null ? null : _svc.Agent.Require().CheckPlanObject(plan);
+            var plan = CommandPalettePlanJson.Parse(PlanBox.Text);
+            var response = plan is null ? null : _svc.Agent.Require().CheckPlanObject(CommandPalettePlanJson.PlanObject(plan));
             StatusText.Text = response?.Ok == true ? "计划通过校验" : (response?.Error?.Code + ": " + response?.Error?.Message);
         }
         catch (Exception ex) { StatusText.Text = "计划解析失败：" + ex.Message; }
@@ -114,21 +114,15 @@ public sealed partial class CommandPalettePage : CancellablePage
         if (!_svc.Ensure()) { MyActionsMetaText.Text = "我的动作不可用：" + _svc.Error; return; }
         var r = _svc.MyActions.Require().List();
         if (!r.Ok) { MyActionsMetaText.Text = "我的动作不可用：" + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
-        var res = r.Result;
-        var shown = 0;
-        if (res?["actions"] is System.Text.Json.Nodes.JsonArray arr)
+        var view = CommandPaletteViewParser.MyActions(r) ?? new CommandPaletteMyActionsView();
+        foreach (var a in view.Actions)
         {
-            foreach (var it in arr)
-            {
-                if (it is not System.Text.Json.Nodes.JsonObject a) continue;
-                MyActionsList.Items.Add("[" + (a["id"]?.ToJsonString() ?? "").Trim('"') + "] " + (a["name"]?.ToJsonString() ?? "").Trim('"')
-                    + " · v" + (a["version"]?.ToJsonString() ?? "?") + " · 步骤 " + (a["step_count"]?.ToJsonString() ?? "0")
-                    + " · 写步骤 " + (a["write_step_count"]?.ToJsonString() ?? "0") + " · digest " + (a["action_digest"]?.ToJsonString() ?? "").Trim('"'));
-                shown++;
-            }
+            MyActionsList.Items.Add("[" + a.Id + "] " + a.Name
+                + " · v" + a.Version + " · 步骤 " + a.StepCount
+                + " · 写步骤 " + a.WriteStepCount + " · digest " + a.ActionDigest);
         }
-        MyActionsMetaText.Text = "我的动作 " + shown + "/" + (res?["total"]?.ToJsonString() ?? "0") + " · invalid=" + (res?["invalid_count"]?.ToJsonString() ?? "0")
-            + " · list_digest=" + (res?["list_digest"]?.ToJsonString() ?? "").Trim('"') + " · 点击条目进入我的动作页查看步骤与运行（写步骤必须逐个显式选中批准；不自动补 consent/confirm）";
+        MyActionsMetaText.Text = "我的动作 " + view.Shown + "/" + view.Total + " · invalid=" + view.InvalidCount
+            + " · list_digest=" + view.ListDigest + " · 点击条目进入我的动作页查看步骤与运行（写步骤必须逐个显式选中批准；不自动补 consent/confirm）";
     }
 
     private void OnMyActionsRefresh(object sender, RoutedEventArgs e) => LoadMyActions();

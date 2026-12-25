@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.OfflineTaskPackage;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -20,10 +20,12 @@ namespace NFStudio.App.Pages;
 /// 人工确认（by/reason/confirm 显式；机器不能代确认；确认永久保留）；结果复核与列表。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）
+/// A-02：读面经 Domain/OfflineTaskPackage 的 typed view / parser / ViewModel；页面不接触 JSON 节点。
 /// </summary>
 public sealed partial class OfflineTaskPackagePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private readonly OfflineTaskPackagePageViewModel _vm = new();
     public OfflineTaskPackagePage()
     {
         InitializeComponent();
@@ -79,14 +81,15 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         var r = _svc.OfflineTaskPackage.Export(TaskIdBox.Text ?? "", CallIdBox.Text ?? "", ExportOutBox.Text ?? "",
             ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "");
         if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ExportResultText.Text = "已导出离线任务包：" + S(c?["package_id"]) +
-            " · package_digest=" + S(c?["package_digest"]) +
-            " · task_digest=" + S(c?["task_digest"]) + " · context_digest=" + S(c?["context_digest"]) +
-            " · profile_digest=" + S(c?["profile_digest"]) +
-            " · zip_path=" + S(c?["zip_path"]) + " · zip_sha256=" + S(c?["zip_sha256"]) + " · zip_bytes=" + S(c?["zip_bytes"]) +
-            " · files=" + S(c?["file_count"]) + " · inputs=" + S(c?["input_count"]) + " · already=" + S(c?["already"]) +
-            " · export_digest=" + S(c?["export_digest"]);
+        var exp = OfflineTaskPackageViewParser.Export(r) ?? new OfflineTaskPackageExportView();
+        _vm.AcceptExport(exp);
+        ExportResultText.Text = "已导出离线任务包：" + exp.PackageId +
+            " · package_digest=" + exp.PackageDigest +
+            " · task_digest=" + exp.TaskDigest + " · context_digest=" + exp.ContextDigest +
+            " · profile_digest=" + exp.ProfileDigest +
+            " · zip_path=" + exp.ZipPath + " · zip_sha256=" + exp.ZipSha256 + " · zip_bytes=" + exp.ZipBytes +
+            " · files=" + exp.FileCount + " · inputs=" + exp.InputCount + " · already=" + exp.Already +
+            " · export_digest=" + exp.ExportDigest;
         ClearErrors();
         AutomationProperties.SetName(ExportResultText, ExportResultText.Text);
     }
@@ -98,18 +101,17 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.Inspect(ZipPathBox.Text ?? "");
         if (!r.Ok) { VerifyResultText.Text = "检查失败（坏 zip/路径穿越/重名/超限 拒）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var sum = c?["summary"] as JsonObject;
-        VerifyResultText.Text = "检查 ok=true：" + S(sum?["package_id"]) + " · package_digest=" + S(sum?["package_digest"]) +
-            " · task_digest=" + S(sum?["task_digest"]) + " · context_digest=" + S(sum?["context_digest"]) +
-            " · profile_digest=" + S(sum?["profile_digest"]) + " · file_count=" + S(sum?["file_count"]) +
-            " · input_count=" + S(sum?["input_count"]) + " · zip_sha256=" + S(c?["zip_sha256"]) +
-            " · inspect_digest=" + S(c?["inspect_digest"]);
+        var ins = OfflineTaskPackageViewParser.Inspect(r) ?? new OfflineTaskPackageInspectView();
+        _vm.AcceptInspect(ins);
+        var sum = ins.Summary;
+        VerifyResultText.Text = "检查 ok=true：" + (sum?.PackageId ?? "") + " · package_digest=" + (sum?.PackageDigest ?? "") +
+            " · task_digest=" + (sum?.TaskDigest ?? "") + " · context_digest=" + (sum?.ContextDigest ?? "") +
+            " · profile_digest=" + (sum?.ProfileDigest ?? "") + " · file_count=" + (sum?.FileCount ?? "") +
+            " · input_count=" + (sum?.InputCount ?? "") + " · zip_sha256=" + ins.ZipSha256 +
+            " · inspect_digest=" + ins.InspectDigest;
         PackageList.Items.Clear();
-        if (c?["entries"] is JsonArray arr)
-            foreach (var x in arr)
-                if (x is JsonObject o)
-                    PackageList.Items.Add(S(o?["role"]) + " · " + S(o?["path"]) + " · bytes=" + S(o?["bytes"]));
+        foreach (var entry in ins.Entries)
+            PackageList.Items.Add(entry.Role + " · " + entry.Path + " · bytes=" + entry.Bytes);
         ClearErrors();
         AutomationProperties.SetName(VerifyResultText, VerifyResultText.Text);
     }
@@ -119,18 +121,18 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.Verify(ZipPathBox.Text ?? "");
         if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var ok = Truth(c?["ok"]);
-        var text = "复核 ok=" + S(c?["ok"]) + " · package_digest=" + S(c?["package_digest"]) + " recomputed=" + S(c?["recomputed_package_digest"]) +
-            " · task_digest=" + S(c?["task_digest"]) + " recomputed=" + S(c?["recomputed_task_digest"]) +
-            " · context_digest=" + S(c?["context_digest"]) + " recomputed=" + S(c?["recomputed_context_digest"]) +
-            " · profile_digest=" + S(c?["profile_digest"]) + " recomputed=" + S(c?["recomputed_profile_digest"]) +
-            " · files_checked=" + S(c?["files_checked"]) + " · inputs_checked=" + S(c?["inputs_checked"]) +
-            " · verify_digest=" + S(c?["verify_digest"]);
-        if (!ok && c?["issues"] is JsonArray arr)
-            foreach (var x in arr)
-                if (x is JsonObject o)
-                    text += "\n[ISSUE] " + S(o?["code"]) + " @ " + S(o?["path"]) + "：" + S(o?["message"]) + " · fix=" + S(o?["fix"]);
+        var ver = OfflineTaskPackageViewParser.Verify(r) ?? new OfflineTaskPackageVerifyView();
+        _vm.AcceptVerify(ver);
+        var ok = ver.OkValue;
+        var text = "复核 ok=" + ver.Ok + " · package_digest=" + ver.PackageDigest + " recomputed=" + ver.RecomputedPackageDigest +
+            " · task_digest=" + ver.TaskDigest + " recomputed=" + ver.RecomputedTaskDigest +
+            " · context_digest=" + ver.ContextDigest + " recomputed=" + ver.RecomputedContextDigest +
+            " · profile_digest=" + ver.ProfileDigest + " recomputed=" + ver.RecomputedProfileDigest +
+            " · files_checked=" + ver.FilesChecked + " · inputs_checked=" + ver.InputsChecked +
+            " · verify_digest=" + ver.VerifyDigest;
+        if (!ok)
+            foreach (var issue in ver.Issues)
+                text += "\n[ISSUE] " + issue.Code + " @ " + issue.Path + "：" + issue.Message + " · fix=" + issue.Fix;
         VerifyResultText.Text = text;
         if (ok) ClearErrors(); else { ErrorText.Text = "复核未通过（ok=false）：包被改/缺件/摘要不符；拒收"; AutomationProperties.SetName(ErrorText, ErrorText.Text); }
         AutomationProperties.SetName(VerifyResultText, text);
@@ -141,19 +143,16 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.List();
         if (!r.Ok) { VerifyResultText.Text = "列出离线任务包失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        VerifyResultText.Text = "已存离线任务包 " + S(c?["count"]) + " 个 · invalid=" + ((c?["invalid"] as JsonArray)?.Count ?? 0) +
-            " · list_digest=" + S(c?["list_digest"]);
+        var list = OfflineTaskPackageViewParser.List(r) ?? new OfflineTaskPackageListView();
+        _vm.AcceptList(list);
+        VerifyResultText.Text = "已存离线任务包 " + list.Count + " 个 · invalid=" + list.InvalidCount +
+            " · list_digest=" + list.ListDigest;
         PackageList.Items.Clear();
-        if (c?["packages"] is JsonArray arr)
-            foreach (var x in arr)
-                if (x is JsonObject o)
-                    PackageList.Items.Add(S(o?["package_id"]) + " · digest=" + S(o?["package_digest"]) + " · task=" + S(o?["task_id"]) +
-                        " · zip=" + S(o?["zip_path"]) + " · bytes=" + S(o?["zip_bytes"]));
-        if (c?["invalid"] is JsonArray inv)
-            foreach (var x in inv)
-                if (x is JsonObject o)
-                    PackageList.Items.Add("[INVALID] " + S(o?["path"]) + " · " + S(o?["code"]) + "：" + S(o?["message"]));
+        foreach (var package in list.Packages)
+            PackageList.Items.Add(package.PackageId + " · digest=" + package.PackageDigest + " · task=" + package.TaskId +
+                " · zip=" + package.ZipPath + " · bytes=" + package.ZipBytes);
+        foreach (var inv in list.Invalid)
+            PackageList.Items.Add("[INVALID] " + inv.Path + " · " + inv.Code + "：" + inv.Message);
         ClearErrors();
         AutomationProperties.SetName(VerifyResultText, VerifyResultText.Text);
     }
@@ -163,10 +162,11 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.RunResult(ZipPathBox.Text ?? "", RunIdBox.Text ?? "");
         if (!r.Ok) { ImportResultText.Text = "run-result 失败（机器结果不产/不写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ImportResultText.Text = "机器结果（未写盘、未确认）：id=" + S(c?["id"]) + " · status=" + S(c?["status"]) + " · human_confirm=" + S(c?["human_confirm"]) +
-            " · result_digest=" + S(c?["result_digest"]) + " · output_digest=" + S(c?["output_digest"]) +
-            " · provider=" + S(c?["provider"]) + " · model=" + S(c?["model"]);
+        var rr = OfflineTaskPackageViewParser.RunResult(r) ?? new OfflineTaskPackageRunResultView();
+        _vm.AcceptRunResult(rr);
+        ImportResultText.Text = "机器结果（未写盘、未确认）：id=" + rr.Id + " · status=" + rr.Status + " · human_confirm=" + rr.HumanConfirm +
+            " · result_digest=" + rr.ResultDigest + " · output_digest=" + rr.OutputDigest +
+            " · provider=" + rr.Provider + " · model=" + rr.Model;
         ImportStatusText.Text = "这是机器结果：status=completed、human_confirm=null；只有显式 confirm 才能变成 confirmed。";
         ClearErrors();
         AutomationProperties.SetName(ImportResultText, ImportResultText.Text);
@@ -180,15 +180,16 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         var r = _svc.OfflineTaskPackage.ImportResult(ZipPathBox.Text ?? "", ResultPathBox.Text ?? "",
             ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
         if (!r.Ok) { ImportResultText.Text = "导回被拒（零写；错包/错摘要/无效输出/机器自确认均拒收）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var confirmed = Truth(c?["human_confirmed"]);
-        ImportResultText.Text = "已导回离线任务结果：" + S(c?["result_id"]) + " · accepted=" + S(c?["accepted"]) + " · already=" + S(c?["already"]) +
-            " · status=" + S(c?["status"]) + " · human_confirmed=" + S(c?["human_confirmed"]) +
-            " · result_digest=" + S(c?["result_digest"]) + " · output_digest=" + S(c?["output_digest"]) +
-            " · package_digest=" + S(c?["package_digest"]) + " · task_digest=" + S(c?["task_digest"]) + " · context_digest=" + S(c?["context_digest"]) +
-            " · result_path=" + S(c?["result_path"]) + " · import_digest=" + S(c?["import_digest"]);
+        var imp = OfflineTaskPackageViewParser.ImportResult(r) ?? new OfflineTaskPackageImportResultView();
+        _vm.AcceptImportResult(imp);
+        var confirmed = imp.HumanConfirmedValue;
+        ImportResultText.Text = "已导回离线任务结果：" + imp.ResultId + " · accepted=" + imp.Accepted + " · already=" + imp.Already +
+            " · status=" + imp.Status + " · human_confirmed=" + imp.HumanConfirmed +
+            " · result_digest=" + imp.ResultDigest + " · output_digest=" + imp.OutputDigest +
+            " · package_digest=" + imp.PackageDigest + " · task_digest=" + imp.TaskDigest + " · context_digest=" + imp.ContextDigest +
+            " · result_path=" + imp.ResultPath + " · import_digest=" + imp.ImportDigest;
         ImportStatusText.Text = confirmed
-            ? "status=confirmed：已有人工确认记录（confirmed_by=" + S((c?["human_confirm"] as JsonObject)?["confirmed_by"]) + "）；重复 import 不降级。"
+            ? "status=confirmed：已有人工确认记录（confirmed_by=" + (imp.HumanConfirm?.ConfirmedBy ?? "") + "）；重复 import 不降级。"
             : "status=pending_confirmation：accepted=true 只表示摘要/输出校验通过并保存，尚未人工确认，不能当作 confirmed；请由人显式确认。";
         ClearErrors();
         AutomationProperties.SetName(ImportResultText, ImportResultText.Text);
@@ -203,12 +204,13 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         var r = _svc.OfflineTaskPackage.Confirm(ResultIdBox.Text ?? "", ConfirmByBox.Text ?? "", ReasonBox.Text ?? "",
             ConfirmCheck.IsChecked == true);
         if (!r.Ok) { HumanConfirmText.Text = "人工确认被拒（零写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var hc = c?["human_confirm"] as JsonObject;
-        HumanConfirmText.Text = "人工确认 status=" + S(c?["status"]) + " · already=" + S(c?["already"]) +
-            " · confirmed_by=" + S(hc?["confirmed_by"]) + " · at=" + S(hc?["at"]) + " · reason=" + S(hc?["reason"]) +
-            " · confirm_digest=" + S(hc?["confirm_digest"]) + " · confirmation_path=" + S(c?["confirmation_path"]) +
-            " · result_digest=" + S(c?["result_digest"]) + " · receipt_digest=" + S(c?["receipt_digest"]);
+        var cf = OfflineTaskPackageViewParser.Confirm(r) ?? new OfflineTaskPackageConfirmView();
+        _vm.AcceptConfirm(cf);
+        var hc = cf.HumanConfirm;
+        HumanConfirmText.Text = "人工确认 status=" + cf.Status + " · already=" + cf.Already +
+            " · confirmed_by=" + (hc?.ConfirmedBy ?? "") + " · at=" + (hc?.At ?? "") + " · reason=" + (hc?.Reason ?? "") +
+            " · confirm_digest=" + (hc?.ConfirmDigest ?? "") + " · confirmation_path=" + cf.ConfirmationPath +
+            " · result_digest=" + cf.ResultDigest + " · receipt_digest=" + cf.ReceiptDigest;
         ClearErrors();
         AutomationProperties.SetName(HumanConfirmText, HumanConfirmText.Text);
     }
@@ -220,10 +222,11 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.ResultShow(ResultIdBox.Text ?? "");
         if (!r.Ok) { ResultVerifyText.Text = "读取结果失败（缺/被改/确认不一致）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ResultVerifyText.Text = "结果 " + S(c?["id"]) + " · status=" + S(c?["status"]) + " · human_confirm=" + (c?["human_confirm"]?.ToJsonString() ?? "null") +
-            " · result_digest=" + S(c?["result_digest"]) + " · output_digest=" + S(c?["output_digest"]) +
-            " · provider=" + S(c?["provider"]) + " · model=" + S(c?["model"]);
+        var show = OfflineTaskPackageViewParser.ResultShow(r) ?? new OfflineTaskPackageResultShowView();
+        _vm.AcceptResultShow(show);
+        ResultVerifyText.Text = "结果 " + show.Id + " · status=" + show.Status + " · human_confirm=" + show.HumanConfirmJson +
+            " · result_digest=" + show.ResultDigest + " · output_digest=" + show.OutputDigest +
+            " · provider=" + show.Provider + " · model=" + show.Model;
         ClearErrors();
         AutomationProperties.SetName(ResultVerifyText, ResultVerifyText.Text);
     }
@@ -233,17 +236,17 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.ResultVerify(ResultIdBox.Text ?? "");
         if (!r.Ok) { ResultVerifyText.Text = "结果复核调用失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var ok = Truth(c?["ok"]);
-        var text = "结果复核 ok=" + S(c?["ok"]) + " · status=" + S(c?["status"]) + " · human_confirmed=" + S(c?["human_confirmed"]) +
-            " · result_digest=" + S(c?["result_digest"]) + " recomputed=" + S(c?["recomputed_result_digest"]) +
-            " · output_digest=" + S(c?["output_digest"]) + " recomputed=" + S(c?["recomputed_output_digest"]) +
-            " · confirm_digest=" + S(c?["confirm_digest"]) + " recomputed=" + S(c?["recomputed_confirm_digest"]) +
-            " · confirmation_path=" + S(c?["confirmation_path"]);
-        if (!ok && c?["issues"] is JsonArray arr)
-            foreach (var x in arr)
-                if (x is JsonObject o)
-                    text += "\n[ISSUE] " + S(o?["code"]) + " @ " + S(o?["path"]) + "：" + S(o?["message"]) + " · fix=" + S(o?["fix"]);
+        var rv = OfflineTaskPackageViewParser.ResultVerify(r) ?? new OfflineTaskPackageResultVerifyView();
+        _vm.AcceptResultVerify(rv);
+        var ok = rv.OkValue;
+        var text = "结果复核 ok=" + rv.Ok + " · status=" + rv.Status + " · human_confirmed=" + rv.HumanConfirmed +
+            " · result_digest=" + rv.ResultDigest + " recomputed=" + rv.RecomputedResultDigest +
+            " · output_digest=" + rv.OutputDigest + " recomputed=" + rv.RecomputedOutputDigest +
+            " · confirm_digest=" + rv.ConfirmDigest + " recomputed=" + rv.RecomputedConfirmDigest +
+            " · confirmation_path=" + rv.ConfirmationPath;
+        if (!ok)
+            foreach (var issue in rv.Issues)
+                text += "\n[ISSUE] " + issue.Code + " @ " + issue.Path + "：" + issue.Message + " · fix=" + issue.Fix;
         ResultVerifyText.Text = text;
         if (ok) ClearErrors();
         AutomationProperties.SetName(ResultVerifyText, text);
@@ -254,20 +257,17 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
         if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.OfflineTaskPackage.ResultList();
         if (!r.Ok) { ResultVerifyText.Text = "列出结果失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ResultVerifyText.Text = "已导入任务结果 " + S(c?["count"]) + " 条 · invalid=" + ((c?["invalid"] as JsonArray)?.Count ?? 0) +
-            " · list_digest=" + S(c?["list_digest"]);
+        var rl = OfflineTaskPackageViewParser.ResultList(r) ?? new OfflineTaskPackageResultListView();
+        _vm.AcceptResultList(rl);
+        ResultVerifyText.Text = "已导入任务结果 " + rl.Count + " 条 · invalid=" + rl.InvalidCount +
+            " · list_digest=" + rl.ListDigest;
         ResultList.Items.Clear();
-        if (c?["results"] is JsonArray arr)
-            foreach (var x in arr)
-                if (x is JsonObject o)
-                    ResultList.Items.Add(S(o?["result_id"]) + " · status=" + S(o?["status"]) + " · human_confirmed=" + S(o?["human_confirmed"]) +
-                        " · confirmed_by=" + S(o?["confirmed_by"]) + " · package=" + S(o?["package_id"]) + " · output_digest=" + S(o?["output_digest"]) +
-                        " · path=" + S(o?["path"]));
-        if (c?["invalid"] is JsonArray inv)
-            foreach (var x in inv)
-                if (x is JsonObject o)
-                    ResultList.Items.Add("[INVALID] " + S(o?["path"]) + " · " + S(o?["code"]) + "：" + S(o?["message"]));
+        foreach (var entry in rl.Results)
+            ResultList.Items.Add(entry.ResultId + " · status=" + entry.Status + " · human_confirmed=" + entry.HumanConfirmed +
+                " · confirmed_by=" + entry.ConfirmedBy + " · package=" + entry.PackageId + " · output_digest=" + entry.OutputDigest +
+                " · path=" + entry.Path);
+        foreach (var inv in rl.Invalid)
+            ResultList.Items.Add("[INVALID] " + inv.Path + " · " + inv.Code + "：" + inv.Message);
         ClearErrors();
         AutomationProperties.SetName(ResultVerifyText, ResultVerifyText.Text);
     }

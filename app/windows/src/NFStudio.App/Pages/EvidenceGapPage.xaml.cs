@@ -1,11 +1,10 @@
 using System;
-using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.EvidenceGap;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -19,24 +18,17 @@ namespace NFStudio.App.Pages;
 /// 待证 needs_evidence 与已确认 supported/confirmed（只有全部 supported 后 accept 才 confirmed）；
 /// link（写 op：confirm+reason+edit grant+consent；只能绑定真实 verified claim + claim-evidence，伪造/缺失由核心拒绝零写）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
+/// typed 读面：Domain/EvidenceGap 的 parser / view model 一次读定字段，页面只读 typed 视图。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）
 /// </summary>
 public sealed partial class EvidenceGapPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonObject? _lastReport;
+    private readonly EvidenceGapPageViewModel _vm = new();
 
     public EvidenceGapPage()
     {
         InitializeComponent();
-    }
-
-
-    private static string Arr(JsonNode? n)
-    {
-        if (n is null) return "[]";
-        try { return n.ToJsonString(); }
-        catch { return "[]"; }
     }
 
 
@@ -82,32 +74,29 @@ public sealed partial class EvidenceGapPage : CancellablePage
 
     // ---------------------------------------------------------------- render report
 
-    private void RenderReport(JsonNode? c)
+    private void RenderReport(EvidenceGapReportView? c)
     {
-        _lastReport = c as JsonObject;
-        var sub = c?["subject"] as JsonObject;
-        var sm = c?["summary"] as JsonObject;
-        var id = S(c?["id"]);
-        ReportIdBox.Text = id;
-        AuditSummaryText.Text = "审计结果：report_id=" + id + " · status=" + S(c?["status"]) + " · ok=" + S(c?["ok"]) +
-            " · report_digest=" + S(c?["report_digest"]) + " · subject=" + S(sub?["kind"]) + ":" + S(sub?["id"]) +
-            " · total=" + S(sm?["total"]) + " · supported=" + S(sm?["supported"]) + " · needs_evidence=" + S(sm?["needs_evidence"]) +
-            " · invalid_evidence=" + S(sm?["invalid_evidence"]) + " · gaps=" + S(sm?["gaps"]);
+        _vm.AcceptReport(c);
+        var r = c ?? new EvidenceGapReportView();
+        ReportIdBox.Text = r.Id;
+        AuditSummaryText.Text = "审计结果：report_id=" + r.Id + " · status=" + r.Status + " · ok=" + r.Ok +
+            " · report_digest=" + r.ReportDigest + " · subject=" + r.Subject?.Kind + ":" + r.Subject?.Id +
+            " · total=" + r.Summary?.Total + " · supported=" + r.Summary?.Supported + " · needs_evidence=" + r.Summary?.NeedsEvidence +
+            " · invalid_evidence=" + r.Summary?.InvalidEvidence + " · gaps=" + r.Summary?.Gaps;
         AssertionsList.Items.Clear();
-        foreach (var a in (c?["assertions"]?.AsArray() ?? new JsonArray()))
+        foreach (var a in r.Assertions)
         {
-            var span = a?["span"] as JsonObject;
-            AssertionsList.Items.Add("[" + S(a?["state"]) + "] " + S(a?["id"]) + " · " + S(a?["kind"]) + " · line=" + S(a?["line"]) +
-                " · span=" + S(span?["start"]) + ".." + S(span?["end"]) + " · citations=" + Arr(a?["citations"]) + " · " + S(a?["text"]));
+            AssertionsList.Items.Add("[" + a.State + "] " + a.Id + " · " + a.Kind + " · line=" + a.Line +
+                " · span=" + a.Span?.Start + ".." + a.Span?.End + " · citations=" + a.Citations + " · " + a.Text);
         }
         GapsList.Items.Clear();
-        foreach (var g in (c?["gaps"]?.AsArray() ?? new JsonArray()))
+        foreach (var g in r.Gaps)
         {
-            var t = g?["fix_target"] as JsonObject;
-            GapsList.Items.Add("[GAP] " + S(g?["id"]) + " · " + S(g?["reason"]) + " · line=" + S(g?["line"]) + " · offset=" + S(g?["offset"]) + ".." + S(g?["end_offset"]) +
-                " · " + S(g?["text"]) + " · fix=" + S(g?["fix"]) + " · jump=" + S(t?["target_path"]) + " / " + S(t?["record_path"]));
+            var t = g.FixTarget;
+            GapsList.Items.Add("[GAP] " + g.Id + " · " + g.Reason + " · line=" + g.Line + " · offset=" + g.Offset + ".." + g.EndOffset +
+                " · " + g.Text + " · fix=" + g.Fix + " · jump=" + t?.TargetPath + " / " + t?.RecordPath);
         }
-        var gaps = c?["gaps"]?.AsArray().Count ?? 0;
+        var gaps = r.Gaps.Count;
         GapStateText.Text = gaps == 0
             ? "全部 supported（已证实）：可 candidate accept；accept 成功后才 confirmed"
             : "存在 " + gaps + " 处证据缺口：needs_evidence 待证，不得 accepted/confirmed；选中缺口查看一键跳转并补真实来源";
@@ -128,7 +117,7 @@ public sealed partial class EvidenceGapPage : CancellablePage
         else if (sid.Length > 0) r = _svc.EvidenceGap.AuditSubmission(sid);
         else r = _svc.EvidenceGap.AuditText(txt);
         if (!r.Ok) { AuditSummaryText.Text = "审计失败（零写）：" + Err(r); ShowError(r); return; }
-        RenderReport(r.StructuredContent);
+        RenderReport(EvidenceGapViewParser.Report(r));
         ClearErrors();
     }
 
@@ -137,17 +126,16 @@ public sealed partial class EvidenceGapPage : CancellablePage
     private void OnGapSelected(object sender, SelectionChangedEventArgs e)
     {
         var idx = GapsList.SelectedIndex;
-        var gaps = _lastReport?["gaps"]?.AsArray();
-        if (gaps is null || idx < 0 || idx >= gaps.Count) return;
-        var g = gaps[idx];
-        var t = g?["fix_target"] as JsonObject;
-        GapIdBox.Text = S(g?["id"]);
-        JumpText.Text = "一键跳转补来源：line=" + S(t?["line"]) + " · span=" + S(t?["span"]) + " · path=" + S(t?["text_path"]) +
-            " · 候选记录 =" + S(t?["record_path"]) + " · 待改文件=" + S(t?["target_path"]) +
-            " · claim ledgers 目录=" + S(t?["claim_ledgers_dir"]) + " · evidence 目录=" + S(t?["evidence_dir"]) +
-            " · link_cmd: " + S(t?["link_cmd"]) + " · recheck_cmd: " + S(t?["recheck_cmd"]) +
-            " · fix: " + S(g?["fix"]);
-        AutomationProperties.SetName(JumpText, "一键跳转目标：line " + S(t?["line"]) + " span " + S(t?["span"]) + " 候选记录 " + S(t?["record_path"]) + " 待改文件 " + S(t?["target_path"]) + "；只定位不改写正文");
+        var g = _vm.GapAt(idx);
+        if (g is null) return;
+        var t = g.FixTarget;
+        GapIdBox.Text = g.Id;
+        JumpText.Text = "一键跳转补来源：line=" + t?.Line + " · span=" + t?.Span + " · path=" + t?.TextPath +
+            " · 候选记录 =" + t?.RecordPath + " · 待改文件=" + t?.TargetPath +
+            " · claim ledgers 目录=" + t?.ClaimLedgersDir + " · evidence 目录=" + t?.EvidenceDir +
+            " · link_cmd: " + t?.LinkCmd + " · recheck_cmd: " + t?.RecheckCmd +
+            " · fix: " + g.Fix;
+        AutomationProperties.SetName(JumpText, "一键跳转目标：line " + t?.Line + " span " + t?.Span + " 候选记录 " + t?.RecordPath + " 待改文件 " + t?.TargetPath + "；只定位不改写正文");
     }
 
     // ---------------------------------------------------------------- link (write op)
@@ -158,14 +146,15 @@ public sealed partial class EvidenceGapPage : CancellablePage
         var r = _svc.EvidenceGap.LinkCandidate(CandidateIdBox.Text ?? "", GapIdBox.Text ?? "", ClaimIdBox.Text ?? "", LedgerIdBox.Text ?? "",
             ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { LinkResultText.Text = "补源被拒绝（零写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var cr = c?["claim_ref"] as JsonObject;
-        LinkResultText.Text = "已补源：link_id=" + S(c?["link_id"]) + " · link_digest=" + S(c?["link_digest"]) + " · gap=" + S(c?["gap_id"]) +
-            " · assertion=" + S(c?["assertion_id"]) + " · already=" + S(c?["already"]) + " · changed=" + S(c?["changed"]) +
-            " · claim=" + S(cr?["claim_id"]) + "@" + S(cr?["ledger_id"]) + " · evidence=" + S(cr?["evidence_sha256"]) +
-            " · 重检 status=" + S(c?["status"]) + " · gap_count=" + S(c?["gap_count"]) + " · report_id=" + S(c?["report_id"]) +
-            " · receipt_digest=" + S(c?["receipt_digest"]);
-        RenderReport(c?["report"]);
+        var c = EvidenceGapViewParser.Link(r);
+        _vm.AcceptLink(c);
+        var cr = c?.ClaimRef;
+        LinkResultText.Text = "已补源：link_id=" + c?.LinkId + " · link_digest=" + c?.LinkDigest + " · gap=" + c?.GapId +
+            " · assertion=" + c?.AssertionId + " · already=" + c?.Already + " · changed=" + c?.Changed +
+            " · claim=" + cr?.ClaimId + "@" + cr?.LedgerId + " · evidence=" + cr?.EvidenceSha256 +
+            " · 重检 status=" + c?.Status + " · gap_count=" + c?.GapCount + " · report_id=" + c?.ReportId +
+            " · receipt_digest=" + c?.ReceiptDigest;
+        RenderReport(c?.Report);
         ClearErrors();
     }
 
@@ -176,8 +165,9 @@ public sealed partial class EvidenceGapPage : CancellablePage
         if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.EvidenceGap.Show(ReportIdBox.Text ?? "");
         if (!r.Ok) { ReportDetailText.Text = "报告不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }
-        RenderReport(r.StructuredContent);
-        ReportDetailText.Text = "已存报告复核通过：" + S(r.StructuredContent?["id"]) + " · report_digest=" + S(r.StructuredContent?["report_digest"]) + " · status=" + S(r.StructuredContent?["status"]);
+        var report = EvidenceGapViewParser.Report(r);
+        RenderReport(report);
+        ReportDetailText.Text = "已存报告复核通过：" + report?.Id + " · report_digest=" + report?.ReportDigest + " · status=" + report?.Status;
         ClearErrors();
     }
 
@@ -186,15 +176,19 @@ public sealed partial class EvidenceGapPage : CancellablePage
         if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.EvidenceGap.List(CandidateIdBox.Text ?? "");
         if (!r.Ok) { ReportDetailText.Text = "列清单失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
+        var listing = EvidenceGapViewParser.Listing(r);
+        _vm.AcceptListing(listing);
         ReportsList.Items.Clear();
-        foreach (var x in (c?["reports"]?.AsArray() ?? new JsonArray()))
-            ReportsList.Items.Add("[REPORT] " + S(x?["report_id"]) + " · " + S(x?["status"]) + " · gaps=" + S(x?["gap_count"]) + " · subject=" + S(x?["subject"]?["kind"]) + ":" + S(x?["subject"]?["id"]) + " · " + S(x?["path"]));
-        foreach (var x in (c?["links"]?.AsArray() ?? new JsonArray()))
-            ReportsList.Items.Add("[LINK] " + S(x?["link_id"]) + " · links=" + S(x?["link_count"]) + " · subject=" + S(x?["subject"]?["kind"]) + ":" + S(x?["subject"]?["id"]) + " · " + S(x?["path"]));
-        foreach (var x in (c?["invalid"]?.AsArray() ?? new JsonArray()))
-            ReportsList.Items.Add("[INVALID] " + S(x?["path"]) + " · " + S(x?["code"]) + " · " + S(x?["message"]) + " · fix=" + S(x?["fix"]));
-        ReportDetailText.Text = "证据缺口报告/链接 " + S(c?["count"]) + " 条 · invalid=" + (c?["invalid"]?.AsArray().Count ?? 0) + " · list_digest=" + S(c?["list_digest"]);
+        if (listing is not null)
+        {
+            foreach (var x in listing.Reports)
+                ReportsList.Items.Add("[REPORT] " + x.ReportId + " · " + x.Status + " · gaps=" + x.GapCount + " · subject=" + x.Subject?.Kind + ":" + x.Subject?.Id + " · " + x.Path);
+            foreach (var x in listing.Links)
+                ReportsList.Items.Add("[LINK] " + x.LinkId + " · links=" + x.LinkCount + " · subject=" + x.Subject?.Kind + ":" + x.Subject?.Id + " · " + x.Path);
+            foreach (var x in listing.Invalid)
+                ReportsList.Items.Add("[INVALID] " + x.Path + " · " + x.Code + " · " + x.Message + " · fix=" + x.Fix);
+        }
+        ReportDetailText.Text = "证据缺口报告/链接 " + listing?.Count + " 条 · invalid=" + (listing?.InvalidCount ?? 0) + " · list_digest=" + listing?.ListDigest;
         ClearErrors();
     }
 }

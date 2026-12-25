@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.LocalModel;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -20,26 +19,19 @@ namespace NFStudio.App.Pages;
 /// 运行结果（run_id/status=accepted/task_digest/context_digest/output_digest/usage/network）、失败原因（NF-LMP-* + fix + path）、
 /// 运行记录查看/复核（run_digest/output_digest 被改 → ok=false + issues）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
+/// typed 读面：Domain/LocalModel 的 parser / view model 一次读定字段，页面只读 typed 视图。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）
 /// </summary>
 public sealed partial class LocalModelPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private readonly List<JsonObject> _providers = new();
-    private readonly List<JsonObject> _runs = new();
+    private readonly LocalModelPageViewModel _vm = new();
 
     public LocalModelPage()
     {
         InitializeComponent();
     }
 
-
-
-    private static string Arr(JsonNode? n)
-    {
-        if (n is not JsonArray a) return "[]";
-        return "[" + string.Join(", ", a.Select(x => S(x))) + "]";
-    }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -76,9 +68,8 @@ public sealed partial class LocalModelPage : CancellablePage
         ProviderListText.Text = "";
         RunListText.Text = "";
         ProviderList.Items.Clear();
-        _providers.Clear();
         RunList.Items.Clear();
-        _runs.Clear();
+        _vm.Clear();
     }
 
     private void OnClear(object sender, RoutedEventArgs e)
@@ -110,10 +101,11 @@ public sealed partial class LocalModelPage : CancellablePage
         var reason = ConfirmReasonBox.Text ?? "";
         var r = _svc.LocalModels.SaveConfig(RawConfigBox.Text ?? "", confirm, reason);
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        ConfigResultText.Text = c is null ? "" : "已保存本地 provider 配置：id=" + S(c["id"]) + " · mode=" + S(c["mode"]) + " · model=" + S(c["model"]) +
-            " · timeout_ms=" + S(c["timeout_ms"]) + " · env_allowlist=" + Arr(c["env_allowlist"]) + " · network_policy=" + S(c["network_policy"]) +
-            " · provider_card_id=" + S(c["provider_card_id"]) + " · config_digest=" + S(c["config_digest"]);
+        var view = LocalModelViewParser.Provider(r);
+        _vm.AcceptProvider(view);
+        ConfigResultText.Text = view is null ? "" : "已保存本地 provider 配置：id=" + view.Id + " · mode=" + view.Mode + " · model=" + view.Model +
+            " · timeout_ms=" + view.TimeoutMs + " · env_allowlist=" + view.EnvAllowlist + " · network_policy=" + view.NetworkPolicy +
+            " · provider_card_id=" + view.ProviderCardId + " · config_digest=" + view.ConfigDigest;
         ErrorText.Text = "";
         FailureReasonText.Text = "";
     }
@@ -123,23 +115,16 @@ public sealed partial class LocalModelPage : CancellablePage
         if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.LocalModels.List();
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        ProviderListText.Text = "本地 provider 配置数=" + S(c?["count"]) + " · invalid=" + (c?["invalid"] as JsonArray)?.Count + " · list_digest=" + S(c?["list_digest"]);
+        var listing = LocalModelViewParser.Listing(r);
+        ProviderListText.Text = "本地 provider 配置数=" + listing?.Count + " · invalid=" + (listing?.InvalidCount?.ToString() ?? "") + " · list_digest=" + listing?.ListDigest;
         ProviderList.Items.Clear();
-        _providers.Clear();
-        if (c?["providers"] is JsonArray arr)
+        _vm.AcceptProviderList(listing);
+        if (listing is not null)
         {
-            foreach (var x in arr)
-            {
-                if (x is not JsonObject o) continue;
-                _providers.Add(o);
-                ProviderList.Items.Add(S(o["id"]) + " · " + S(o["mode"]) + " · " + S(o["model"]) + " · " + S(o["config_digest"]));
-            }
-        }
-        if (c?["invalid"] is JsonArray bad)
-        {
-            foreach (var i in bad)
-                if (i is JsonObject b) ProviderList.Items.Add("[INVALID] " + S(b["provider_id"]) + " · " + S(b["code"]) + ": " + S(b["message"]) + " · fix: " + S(b["fix"]));
+            foreach (var x in listing.Providers)
+                ProviderList.Items.Add(x.Id + " · " + x.Mode + " · " + x.Model + " · " + x.ConfigDigest);
+            foreach (var b in listing.Invalid)
+                ProviderList.Items.Add("[INVALID] " + b.ProviderId + " · " + b.Code + ": " + b.Message + " · fix: " + b.Fix);
         }
         ErrorText.Text = "";
     }
@@ -149,10 +134,11 @@ public sealed partial class LocalModelPage : CancellablePage
         if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.LocalModels.Show(ProviderIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        ConfigResultText.Text = "本地 provider 配置：id=" + S(c?["id"]) + " · name=" + S(c?["name"]) + " · mode=" + S(c?["mode"]) +
-            " · model=" + S(c?["model"]) + " · timeout_ms=" + S(c?["timeout_ms"]) + " · env_allowlist=" + Arr(c?["env_allowlist"]) +
-            " · network_policy=" + S(c?["network_policy"]) + " · provider_card_id=" + S(c?["provider_card_id"]) + " · config_digest=" + S(c?["config_digest"]);
+        var view = LocalModelViewParser.Provider(r) ?? new LocalModelProviderView();
+        _vm.AcceptProvider(view);
+        ConfigResultText.Text = "本地 provider 配置：id=" + view.Id + " · name=" + view.Name + " · mode=" + view.Mode +
+            " · model=" + view.Model + " · timeout_ms=" + view.TimeoutMs + " · env_allowlist=" + view.EnvAllowlist +
+            " · network_policy=" + view.NetworkPolicy + " · provider_card_id=" + view.ProviderCardId + " · config_digest=" + view.ConfigDigest;
         ErrorText.Text = "";
         FailureReasonText.Text = "";
     }
@@ -160,7 +146,7 @@ public sealed partial class LocalModelPage : CancellablePage
     private void OnProviderSelected(object sender, SelectionChangedEventArgs e)
     {
         var i = ProviderList.SelectedIndex;
-        if (i >= 0 && i < _providers.Count) ProviderIdBox.Text = S(_providers[i]["id"]);
+        if (i >= 0 && i < _vm.ProviderIds.Count) ProviderIdBox.Text = _vm.ProviderIdAt(i);
     }
 
     // ---------------------------------------------------------------- check
@@ -175,12 +161,13 @@ public sealed partial class LocalModelPage : CancellablePage
             ShowError(r);
             return;
         }
-        var c = r.StructuredContent;
-        CheckResultText.Text = "连通检查：ok=" + S(c?["ok"]) + " · status=" + S(c?["status"]) + " · provider_id=" + S(c?["provider_id"]) +
-            " · mode=" + S(c?["mode"]) + " · model=" + S(c?["model"]) + " · transport=" + S(c?["transport"]) +
-            " · version=" + S(c?["version"]) + " · detail=" + S(c?["detail"]) + " · latency_ms=" + S(c?["latency_ms"]) +
-            " · checked_at=" + S(c?["checked_at"]) + " · config_digest=" + S(c?["config_digest"]) +
-            " · provider_card_digest=" + S(c?["provider_card_digest"]) + " · check_digest=" + S(c?["check_digest"]);
+        var view = LocalModelViewParser.Check(r) ?? new LocalModelCheckView();
+        _vm.AcceptCheck(view);
+        CheckResultText.Text = "连通检查：ok=" + view.Ok + " · status=" + view.Status + " · provider_id=" + view.ProviderId +
+            " · mode=" + view.Mode + " · model=" + view.Model + " · transport=" + view.Transport +
+            " · version=" + view.Version + " · detail=" + view.Detail + " · latency_ms=" + view.LatencyMs +
+            " · checked_at=" + view.CheckedAt + " · config_digest=" + view.ConfigDigest +
+            " · provider_card_digest=" + view.ProviderCardDigest + " · check_digest=" + view.CheckDigest;
         ErrorText.Text = "";
         FailureReasonText.Text = "";
         AutomationProperties.SetName(CheckResultText, CheckResultText.Text);
@@ -200,15 +187,16 @@ public sealed partial class LocalModelPage : CancellablePage
             ShowError(r);
             return;
         }
-        var c = r.StructuredContent;
-        RunResultText.Text = "本地运行：run_id=" + S(c?["run_id"]) + " · status=" + S(c?["status"]) +
-            " · provider_id=" + S(c?["provider_id"]) + " · mode=" + S(c?["mode"]) + " · model=" + S(c?["model"]) +
-            " · task_id=" + S(c?["task_id"]) + " · task_digest=" + S(c?["task_digest"]) +
-            " · context_call_id=" + S(c?["context_call_id"]) + " · context_digest=" + S(c?["context_digest"]) +
-            " · context_chars=" + S(c?["context_chars"]) + " · output_digest=" + S(c?["output_digest"]) +
-            " · duration_ms=" + S(c?["duration_ms"]) + " · run_digest=" + S(c?["run_digest"]) +
-            " · usage=" + (c?["usage"]?.ToJsonString() ?? "{}") + " · network=" + (c?["network"]?.ToJsonString() ?? "{}") +
-            " · output=" + (c?["output"]?.ToJsonString() ?? "null");
+        var view = LocalModelViewParser.Run(r) ?? new LocalModelRunView();
+        _vm.AcceptRun(view);
+        RunResultText.Text = "本地运行：run_id=" + view.RunId + " · status=" + view.Status +
+            " · provider_id=" + view.ProviderId + " · mode=" + view.Mode + " · model=" + view.Model +
+            " · task_id=" + view.TaskId + " · task_digest=" + view.TaskDigest +
+            " · context_call_id=" + view.ContextCallId + " · context_digest=" + view.ContextDigest +
+            " · context_chars=" + view.ContextChars + " · output_digest=" + view.OutputDigest +
+            " · duration_ms=" + view.DurationMs + " · run_digest=" + view.RunDigest +
+            " · usage=" + view.Usage + " · network=" + view.Network +
+            " · output=" + view.Output;
         ErrorText.Text = "";
         FailureReasonText.Text = "";
         AutomationProperties.SetName(RunResultText, RunResultText.Text);
@@ -221,23 +209,16 @@ public sealed partial class LocalModelPage : CancellablePage
         if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.LocalModels.ListRuns();
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        RunListText.Text = "本地运行记录数=" + S(c?["count"]) + " · invalid=" + (c?["invalid"] as JsonArray)?.Count + " · list_digest=" + S(c?["list_digest"]);
+        var listing = LocalModelViewParser.RunListing(r);
+        RunListText.Text = "本地运行记录数=" + listing?.Count + " · invalid=" + (listing?.InvalidCount?.ToString() ?? "") + " · list_digest=" + listing?.ListDigest;
         RunList.Items.Clear();
-        _runs.Clear();
-        if (c?["runs"] is JsonArray arr)
+        _vm.AcceptRunList(listing);
+        if (listing is not null)
         {
-            foreach (var x in arr)
-            {
-                if (x is not JsonObject o) continue;
-                _runs.Add(o);
-                RunList.Items.Add(S(o["run_id"]) + " · " + S(o["provider_id"]) + " · " + S(o["model"]) + " · status=" + S(o["status"]) + " · run_digest=" + S(o["run_digest"]));
-            }
-        }
-        if (c?["invalid"] is JsonArray bad)
-        {
-            foreach (var i in bad)
-                if (i is JsonObject b) RunList.Items.Add("[INVALID] " + S(b["run_id"]) + " · " + S(b["code"]) + ": " + S(b["message"]) + " · fix: " + S(b["fix"]));
+            foreach (var x in listing.Runs)
+                RunList.Items.Add(x.RunId + " · " + x.ProviderId + " · " + x.Model + " · status=" + x.Status + " · run_digest=" + x.RunDigest);
+            foreach (var b in listing.Invalid)
+                RunList.Items.Add("[INVALID] " + b.RunId + " · " + b.Code + ": " + b.Message + " · fix: " + b.Fix);
         }
         ErrorText.Text = "";
     }
@@ -245,7 +226,7 @@ public sealed partial class LocalModelPage : CancellablePage
     private void OnRunSelected(object sender, SelectionChangedEventArgs e)
     {
         var i = RunList.SelectedIndex;
-        if (i >= 0 && i < _runs.Count) RunIdBox.Text = S(_runs[i]["run_id"]);
+        if (i >= 0 && i < _vm.RunIds.Count) RunIdBox.Text = _vm.RunIdAt(i);
     }
 
     private void OnRunShow(object sender, RoutedEventArgs e)
@@ -253,13 +234,14 @@ public sealed partial class LocalModelPage : CancellablePage
         if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.LocalModels.ShowRun(RunIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        RunResultText.Text = "运行记录：run_id=" + S(c?["run_id"]) + " · status=" + S(c?["status"]) + " · provider_id=" + S(c?["provider_id"]) +
-            " · model=" + S(c?["model"]) + " · task_id=" + S(c?["task_id"]) + " · task_digest=" + S(c?["task_digest"]) +
-            " · context_call_id=" + S(c?["context_call_id"]) + " · context_digest=" + S(c?["context_digest"]) +
-            " · output_digest=" + S(c?["output_digest"]) + " · run_digest=" + S(c?["run_digest"]) +
-            " · at=" + S(c?["at"]) + " · by=" + S(c?["by"]) + " · reason=" + S(c?["reason"]) +
-            " · output=" + (c?["output"]?.ToJsonString() ?? "null");
+        var view = LocalModelViewParser.RunRecord(r) ?? new LocalModelRunView();
+        _vm.AcceptRun(view);
+        RunResultText.Text = "运行记录：run_id=" + view.RunId + " · status=" + view.Status + " · provider_id=" + view.ProviderId +
+            " · model=" + view.Model + " · task_id=" + view.TaskId + " · task_digest=" + view.TaskDigest +
+            " · context_call_id=" + view.ContextCallId + " · context_digest=" + view.ContextDigest +
+            " · output_digest=" + view.OutputDigest + " · run_digest=" + view.RunDigest +
+            " · at=" + view.At + " · by=" + view.By + " · reason=" + view.Reason +
+            " · output=" + view.Output;
         ErrorText.Text = "";
         FailureReasonText.Text = "";
     }
@@ -269,20 +251,18 @@ public sealed partial class LocalModelPage : CancellablePage
         if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.LocalModels.Verify(RunIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
+        var view = LocalModelViewParser.Verify(r) ?? new LocalModelVerifyView();
+        _vm.AcceptVerify(view);
         var lines = new List<string> {
-            "复核：ok=" + S(c?["ok"]) + " · source=" + S(c?["source"]) + " · run_id=" + S(c?["run_id"]) +
-            " · run_digest=" + S(c?["run_digest"]) + " · recomputed_run_digest=" + S(c?["recomputed_run_digest"]) +
-            " · verify_digest=" + S(c?["verify_digest"])
+            "复核：ok=" + view.Ok + " · source=" + view.Source + " · run_id=" + view.RunId +
+            " · run_digest=" + view.RunDigest + " · recomputed_run_digest=" + view.RecomputedRunDigest +
+            " · verify_digest=" + view.VerifyDigest
         };
-        if (c?["issues"] is JsonArray arr)
-        {
-            foreach (var i in arr)
-                if (i is JsonObject o) lines.Add("  [ISSUE] " + S(o["code"]) + " @ " + S(o["path"]) + ": " + S(o["message"]) + " · fix: " + S(o["fix"]));
-        }
+        foreach (var issue in view.Issues)
+            lines.Add("  [ISSUE] " + issue.Code + " @ " + issue.Path + ": " + issue.Message + " · fix: " + issue.Fix);
         VerifyText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        FailureReasonText.Text = c?["ok"]?.GetValue<bool>() == true ? "" : VerifyText.Text;
+        FailureReasonText.Text = view.OkStrict ? "" : VerifyText.Text;
         AutomationProperties.SetName(VerifyText, VerifyText.Text);
     }
 }

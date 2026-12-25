@@ -1,16 +1,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using System.Text.Json.Nodes;
+using NFStudio.App.Core.Domain.Iade;
 
 namespace NFStudio.App.Pages;
 
 public sealed partial class IadePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private readonly List<JsonObject> _documents = new();
-    private readonly List<JsonObject> _blocks = new();
-    private readonly List<JsonObject> _annotations = new();
-    private readonly List<JsonObject> _hits = new();
+    private readonly IadePageViewModel _vm = new();
     private const int SearchPageSize = 50;
     private string _lastSearch = "";
     private int _searchTotal;
@@ -23,12 +20,12 @@ public sealed partial class IadePage : CancellablePage
     }
 
     private string? SelectedDocId =>
-        DocList.SelectedIndex >= 0 && DocList.SelectedIndex < _documents.Count
-            ? _documents[DocList.SelectedIndex]["id"]?.GetValue<string>() : null;
+        DocList.SelectedIndex >= 0 && DocList.SelectedIndex < _vm.Documents.Count
+            ? _vm.Documents[DocList.SelectedIndex].Id : null;
 
     private string? SelectedBlockId =>
-        BlockList.SelectedIndex >= 0 && BlockList.SelectedIndex < _blocks.Count
-            ? _blocks[BlockList.SelectedIndex]["id"]?.GetValue<string>() : null;
+        BlockList.SelectedIndex >= 0 && BlockList.SelectedIndex < _vm.Blocks.Count
+            ? _vm.Blocks[BlockList.SelectedIndex].Id : null;
 
     private void SetStatus(string text) => StatusText.Text = text;
 
@@ -46,7 +43,7 @@ public sealed partial class IadePage : CancellablePage
         var response = _svc.IadeWorkspace.Require().ImportFile(file.Path);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
-        SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
+        SelectDocById(IadeViewParser.Import(response)?.DocumentId ?? "");
         SetStatus("已导入：" + file.Name); // 放在刷新/选中之后：这两步都会覆盖状态栏
     }
 
@@ -62,11 +59,12 @@ public sealed partial class IadePage : CancellablePage
             if (folder is null) return;
             var response = _svc.IadeWorkspace.Require().ImportFolder(folder.Path, RecursiveFolder.IsChecked == true);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-            var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
-            var skipped = response.Result?["skipped"]?.GetValue<int>() ?? 0;
-            var errors = response.Result?["errors"] as JsonArray;
+            var importedView = IadeViewParser.FolderImport(response);
+            var imported = importedView?.Imported ?? 0;
+            var skipped = importedView?.Skipped ?? 0;
+            var errors = importedView?.ErrorCount ?? 0;
             Refresh();
-            SetStatus($"导入文件夹：新增 {imported}，跳过 {skipped}，失败 {errors?.Count ?? 0}");
+            SetStatus($"导入文件夹：新增 {imported}，跳过 {skipped}，失败 {errors}");
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnImportFolder"); }
     }
@@ -78,7 +76,7 @@ public sealed partial class IadePage : CancellablePage
         var response = _svc.IadeWorkspace.Require().ImportText("iade-sample.md", text);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
-        SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
+        SelectDocById(IadeViewParser.Import(response)?.DocumentId ?? "");
         SetStatus("已导入示例；这是本地 demo，不是真实研究。");
     }
 
@@ -89,11 +87,12 @@ public sealed partial class IadePage : CancellablePage
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
         var response = _svc.IadeWorkspace.Require().Repair();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-        var rebuilt = response.Result?["rebuilt_blocks"]?.GetValue<int>() ?? 0;
-        var missing = response.Result?["missing_objects"] as JsonArray;
-        var orphans = response.Result?["orphan_annotations"] as JsonArray;
+        var repaired = IadeViewParser.Repair(response);
+        var rebuilt = repaired?.RebuiltBlocks ?? 0;
+        var missing = repaired?.MissingObjects ?? 0;
+        var orphans = repaired?.OrphanAnnotations ?? 0;
         Refresh(); // 先刷新列表：Refresh 会把状态栏改成统计行，修复结果必须写在它后面
-        SetStatus($"修复：重建 {rebuilt} 个块缓存，缺失对象 {missing?.Count ?? 0}，孤儿标注 {orphans?.Count ?? 0}");
+        SetStatus($"修复：重建 {rebuilt} 个块缓存，缺失对象 {missing}，孤儿标注 {orphans}");
     }
 
     private void Refresh()
@@ -101,16 +100,11 @@ public sealed partial class IadePage : CancellablePage
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
         var response = _svc.IadeWorkspace.Require().List();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-        _documents.Clear();
+        var listing = IadeViewParser.Documents(response) ?? new IadeDocumentListView();
+        _vm.AcceptDocuments(listing.Documents);
         DocList.Items.Clear();
-        if (response.Result?["documents"] is JsonArray docs)
-        {
-            foreach (var node in docs.OfType<JsonObject>())
-            {
-                _documents.Add(node);
-                DocList.Items.Add((node["name"]?.GetValue<string>() ?? "document") + " · " + (node["id"]?.GetValue<string>() ?? ""));
-            }
-        }
+        foreach (var doc in listing.Documents)
+            DocList.Items.Add((doc.Name ?? "document") + " · " + (doc.Id ?? ""));
         if (DocList.Items.Count > 0 && DocList.SelectedIndex < 0)
         {
             DocList.SelectedIndex = 0;
@@ -118,23 +112,24 @@ public sealed partial class IadePage : CancellablePage
         var stats = _svc.IadeWorkspace.Require().Stats();
         if (stats.Ok)
         {
-            SetStatus($"文档 {stats.Result?["documents"]?.GetValue<int>() ?? _documents.Count} · 块 {stats.Result?["blocks"]?.GetValue<int>() ?? 0} · 标注 {stats.Result?["annotations"]?.GetValue<int>() ?? 0}（候选 {stats.Result?["candidates"]?.GetValue<int>() ?? 0} / 接受 {stats.Result?["accepted"]?.GetValue<int>() ?? 0} / 拒绝 {stats.Result?["rejected"]?.GetValue<int>() ?? 0}）");
+            var st = IadeViewParser.Stats(stats) ?? new IadeStatsView();
+            SetStatus($"文档 {st.Documents ?? _vm.Documents.Count} · 块 {st.Blocks ?? 0} · 标注 {st.Annotations ?? 0}（候选 {st.Candidates ?? 0} / 接受 {st.Accepted ?? 0} / 拒绝 {st.Rejected ?? 0}）");
         }
         else
         {
-            SetStatus($"文档 {_documents.Count} 篇");
+            SetStatus($"文档 {_vm.Documents.Count} 篇");
         }
     }
 
     private void SelectBlockById(string id)
     {
-        var index = _blocks.FindIndex(b => b["id"]?.GetValue<string>() == id);
+        var index = _vm.FindBlockIndex(id);
         if (index >= 0) BlockList.SelectedIndex = index;
     }
 
     private void SelectDocById(string id)
     {
-        var index = _documents.FindIndex(d => d["id"]?.GetValue<string>() == id);
+        var index = _vm.FindDocumentIndex(id);
         if (index >= 0) DocList.SelectedIndex = index;
     }
 
@@ -144,37 +139,29 @@ public sealed partial class IadePage : CancellablePage
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().Open(id);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-        _blocks.Clear();
+        var open = IadeViewParser.Open(response) ?? new IadeOpenView();
+        _vm.AcceptOpen(open);
         BlockList.Items.Clear();
-        if (response.Result?["blocks"] is JsonArray blocks)
+        foreach (var block in open.Blocks)
         {
-            foreach (var node in blocks.OfType<JsonObject>())
-            {
-                _blocks.Add(node);
-                var text = node["text"]?.GetValue<string>() ?? "";
-                BlockList.Items.Add("[" + (node["kind"]?.GetValue<string>() ?? "?") + "] " + (text.Length > 120 ? text[..120] + "…" : text));
-            }
+            var text = block.Text ?? "";
+            BlockList.Items.Add("[" + (block.Kind ?? "?") + "] " + (text.Length > 120 ? text[..120] + "…" : text));
         }
-        _annotations.Clear();
         AnnotationList.Items.Clear();
-        if (response.Result?["annotations"] is JsonArray annotations)
+        foreach (var annotation in open.Annotations)
         {
-            foreach (var node in annotations.OfType<JsonObject>())
-            {
-                _annotations.Add(node);
-                var status = node["review_status"]?.GetValue<string>() ?? "candidate";
-                AnnotationList.Items.Add(status + " · " + (node["text"]?.GetValue<string>() ?? ""));
-            }
+            var status = annotation.ReviewStatus ?? "candidate";
+            AnnotationList.Items.Add(status + " · " + (annotation.Text ?? ""));
         }
-        DocTitleText.Text = response.Result?["document"]?["name"]?.GetValue<string>() ?? id;
+        DocTitleText.Text = open.DocumentName ?? id;
         if (BlockList.Items.Count > 0) BlockList.SelectedIndex = 0;
-        SetStatus($"已打开：{_blocks.Count} 块 / {_annotations.Count} 标注");
+        SetStatus($"已打开：{_vm.Blocks.Count} 块 / {_vm.Annotations.Count} 标注");
     }
 
     private void OnBlockSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (BlockList.SelectedIndex < 0 || BlockList.SelectedIndex >= _blocks.Count) return;
-        BlockText.Text = _blocks[BlockList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+        if (BlockList.SelectedIndex < 0 || BlockList.SelectedIndex >= _vm.Blocks.Count) return;
+        BlockText.Text = _vm.Blocks[BlockList.SelectedIndex].Text ?? "";
         BlockMetaText.Text = SelectedBlockId ?? "";
     }
 
@@ -227,14 +214,14 @@ public sealed partial class IadePage : CancellablePage
 
     private void OnAnnotationSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
-        AnnotationBox.Text = _annotations[AnnotationList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _vm.Annotations.Count) return;
+        AnnotationBox.Text = _vm.Annotations[AnnotationList.SelectedIndex].Text ?? "";
     }
 
     private void ReviewSelected(string decision)
     {
-        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
-        var id = _annotations[AnnotationList.SelectedIndex]["id"]?.GetValue<string>();
+        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _vm.Annotations.Count) return;
+        var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().ReviewAnnotation(id, decision);
         SetStatus(response.Ok ? (decision == "accept" ? "候选已接受" : "候选已拒绝") : (response.Error?.Code + ": " + response.Error?.Message));
@@ -247,8 +234,8 @@ public sealed partial class IadePage : CancellablePage
 
     private void OnUpdateAnnotation(object sender, RoutedEventArgs e)
     {
-        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
-        var id = _annotations[AnnotationList.SelectedIndex]["id"]?.GetValue<string>();
+        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _vm.Annotations.Count) return;
+        var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
         if (id is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) return;
         var response = _svc.IadeWorkspace.Require().UpdateAnnotation(id, AnnotationBox.Text.Trim());
         SetStatus(response.Ok ? "标注已更新" : (response.Error?.Code + ": " + response.Error?.Message));
@@ -257,8 +244,8 @@ public sealed partial class IadePage : CancellablePage
 
     private void OnDeleteAnnotation(object sender, RoutedEventArgs e)
     {
-        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
-        var id = _annotations[AnnotationList.SelectedIndex]["id"]?.GetValue<string>();
+        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _vm.Annotations.Count) return;
+        var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().DeleteAnnotation(id);
         SetStatus(response.Ok ? "标注已删除" : (response.Error?.Code + ": " + response.Error?.Message));
@@ -285,19 +272,15 @@ public sealed partial class IadePage : CancellablePage
     {
         var response = _svc.IadeWorkspace.Require().Search(_lastSearch, SearchPageSize, _searchOffset);
         HitsList.Items.Clear();
-        _hits.Clear();
+        _vm.ClearHits();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-        var n = 0;
-        if (response.Result?["hits"] is JsonArray hits)
-        {
-            foreach (var node in hits.OfType<JsonObject>())
-            {
-                n++;
-                _hits.Add(node);
-                HitsList.Items.Add((node["name"]?.GetValue<string>() ?? "?") + " · " + (node["text"]?.GetValue<string>() ?? ""));
-            }
-        }
-        _searchTotal = response.Result?["total"]?.GetValue<int>() ?? n;
+        var search = IadeViewParser.Search(response);
+        var hits = search?.Hits ?? Array.Empty<IadeHitView>();
+        _vm.AcceptHits(hits);
+        foreach (var hit in hits)
+            HitsList.Items.Add((hit.Name ?? "?") + " · " + (hit.Text ?? ""));
+        var n = hits.Count;
+        _searchTotal = search?.Total ?? n;
         if (_searchTotal == 0) SetStatus("命中 0 个块");
         else if (_searchOffset + n < _searchTotal) SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（可下一页）");
         else SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（已到末页）");
@@ -361,10 +344,11 @@ public sealed partial class IadePage : CancellablePage
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-            var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
-            var candidates = response.Result?["candidates"]?.GetValue<int>() ?? 0;
-            var conflicts = response.Result?["conflicts"] as JsonArray;
-            SetStatus($"CCOS 结果：候选 {imported}/{candidates}，冲突 {conflicts?.Count ?? 0}；均需人审");
+            var ccos = IadeViewParser.CcosImport(response);
+            var imported = ccos?.Imported ?? 0;
+            var candidates = ccos?.Candidates ?? 0;
+            var conflicts = ccos?.ConflictCount ?? 0;
+            SetStatus($"CCOS 结果：候选 {imported}/{candidates}，冲突 {conflicts}；均需人审");
             Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnImportCcosResult"); }
@@ -381,7 +365,8 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().VerifyCatalog(file.Path);
-            SetStatus(response.Ok ? ("资产目录校验通过：" + (response.Result?["assets"]?.GetValue<int>() ?? 0) + " 项") : (response.Error?.Code + ": " + response.Error?.Message));
+            var catalog = IadeViewParser.CatalogVerify(response);
+            SetStatus(response.Ok ? ("资产目录校验通过：" + (catalog?.Assets ?? 0) + " 项") : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnVerifyCatalog"); }
     }
@@ -417,7 +402,7 @@ public sealed partial class IadePage : CancellablePage
             var block = SelectedBlockId;
             var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, folder.Path, block is null ? null : new[] { block });
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-            var path = response.Result?["path"]?.GetValue<string>() ?? "";
+            var path = IadeViewParser.Path(response)?.Path ?? "";
             SetStatus("CCOS 任务已导出：" + path);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnCreateCcosTask"); }
@@ -438,7 +423,7 @@ public sealed partial class IadePage : CancellablePage
             var block = SelectedBlockId;
             var response = _svc.IadeWorkspace.Require().CreateAsset(doc, folder.Path, block is null ? null : new[] { block });
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-            var path = response.Result?["path"]?.GetValue<string>() ?? "";
+            var path = IadeViewParser.Path(response)?.Path ?? "";
             SetStatus("资产已导出：" + path);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnCreateAsset"); }
@@ -504,13 +489,14 @@ public sealed partial class IadePage : CancellablePage
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ImportSync(file.Path);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-            var conflicts = response.Result?["conflicts"] as JsonArray;
-            if (conflicts is { Count: > 0 })
+            var sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();
+            var conflictCount = sync.ConflictCount;
+            if (conflictCount > 0)
             {
                 var dialog = new ContentDialog
                 {
                     Title = "同步冲突",
-                    Content = $"有 {conflicts.Count} 篇文档正文摘要不同。默认保留本地；是否改为覆盖本地？",
+                    Content = $"有 {conflictCount} 篇文档正文摘要不同。默认保留本地；是否改为覆盖本地？",
                     PrimaryButtonText = "覆盖冲突",
                     SecondaryButtonText = "保留本地",
                     CloseButtonText = "取消",
@@ -522,12 +508,13 @@ public sealed partial class IadePage : CancellablePage
                     var overwrite = _svc.IadeWorkspace.Require().ImportSync(file.Path, "overwrite");
                     if (!overwrite.Ok) { SetStatus(overwrite.Error?.Code + ": " + overwrite.Error?.Message); return; }
                     response = overwrite;
+                    sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();
                 }
             }
-            var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
-            var skipped = response.Result?["skipped"]?.GetValue<int>() ?? 0;
-            var overwritten = response.Result?["overwritten"]?.GetValue<int>() ?? 0;
-            SetStatus($"同步导入：新增 {imported}，跳过 {skipped}，覆盖 {overwritten}，冲突 {conflicts?.Count ?? 0}");
+            var imported = sync.Imported;
+            var skipped = sync.Skipped;
+            var overwritten = sync.Overwritten;
+            SetStatus($"同步导入：新增 {imported}，跳过 {skipped}，覆盖 {overwritten}，冲突 {conflictCount}");
             Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnImportSync"); }
@@ -535,10 +522,10 @@ public sealed partial class IadePage : CancellablePage
 
     private void OnHitSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (HitsList.SelectedIndex < 0 || HitsList.SelectedIndex >= _hits.Count) return;
-        var hit = _hits[HitsList.SelectedIndex];
-        var docId = hit["document_id"]?.GetValue<string>();
-        var blockId = hit["block_id"]?.GetValue<string>();
+        if (HitsList.SelectedIndex < 0 || HitsList.SelectedIndex >= _vm.Hits.Count) return;
+        var hit = _vm.Hits[HitsList.SelectedIndex];
+        var docId = hit.DocumentId;
+        var blockId = hit.BlockId;
         if (docId is null) return;
         SelectDocById(docId);
         if (blockId is not null) SelectBlockById(blockId);
@@ -556,7 +543,7 @@ public sealed partial class IadePage : CancellablePage
             if (file is null) return;
             try
             {
-                var receipt = JsonNode.Parse(await File.ReadAllTextAsync(file.Path)) as JsonObject;
+                var receipt = IadeReceiptPayload.Parse(await File.ReadAllTextAsync(file.Path));
                 if (receipt is null) { ReceiptStatusText.Text = "回执不是 JSON object"; return; }
                 var response = _svc.IadeWorkspace.Require().VerifyReceipt(receipt);
                 ReceiptStatusText.Text = response.Ok ? "验签通过" : (response.Error?.Code + ": " + response.Error?.Message);
@@ -584,7 +571,7 @@ public sealed partial class IadePage : CancellablePage
         {
             var id = SelectedDocId;
             if (id is null) { SetStatus("先选文档"); return; }
-            var current = _documents.FirstOrDefault(d => d["id"]?.GetValue<string>() == id)?["name"]?.GetValue<string>() ?? "";
+            var current = _vm.FindDocument(id)?.Name ?? "";
             var box = new TextBox { Text = current, PlaceholderText = "文档名" };
             var dialog = new ContentDialog { Title = "重命名文档", Content = box, PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;

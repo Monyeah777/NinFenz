@@ -1,11 +1,10 @@
 using System;
-using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.ReadingSet;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -19,22 +18,17 @@ namespace NFStudio.App.Pages;
 /// 引用校验 cited/unused/issues；保存/挂接（confirm+reason+edit grant+consent）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）
+/// A-02：JSON 读取全部经 Domain/ReadingSet 的 typed view / parser / ViewModel。
 /// </summary>
 public sealed partial class ReadingSetPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private readonly ReadingSetPageViewModel _vm = new();
     public ReadingSetPage()
     {
         InitializeComponent();
     }
 
-
-    private static string Arr(JsonNode? n)
-    {
-        if (n is null) return "[]";
-        try { return n.ToJsonString(); }
-        catch { return "[]"; }
-    }
 
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -84,31 +78,32 @@ public sealed partial class ReadingSetPage : CancellablePage
         if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.ReadingSet.Build(TaskIdBox.Text ?? "", NeedsBox.Text ?? "", IndexPathBox.Text ?? "");
         if (!r.Ok) { BuildSummaryText.Text = "生成读集失败（零写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var id = S(c?["id"]);
+        var c = ReadingSetViewParser.Set(r) ?? new ReadingSetView();
+        _vm.AcceptSet(c);
+        var id = c.Id;
         SetIdInputBox.Text = id;
         SetIdBox.Text = id;
-        var te = c?["token_estimate"] as JsonObject;
+        var te = c.TokenEstimate;
         BuildSummaryText.Text = "已生成最小读集（只读，不落盘）：id=" + id +
-            " · task_id=" + S(c?["task_id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) +
-            " · required_tokens=" + S(te?["required"]) + " · optional_tokens=" + S(te?["optional"]) + " · total=" + S(te?["total"]) +
-            " · route_index=" + S(c?["route_index"]?["id"]) + " · matched_routes=" + Arr(c?["matched_routes"]) +
-            " · items=" + (c?["items"]?.AsArray().Count ?? 0) + " · optional=" + (c?["optional"]?.AsArray().Count ?? 0) +
-            " · skipped=" + (c?["skipped"]?.AsArray().Count ?? 0);
+            " · task_id=" + c.TaskId + " · reading_set_digest=" + c.ReadingSetDigest +
+            " · required_tokens=" + (te?.Required ?? "") + " · optional_tokens=" + (te?.Optional ?? "") + " · total=" + (te?.Total ?? "") +
+            " · route_index=" + (c.RouteIndex?.Id ?? "") + " · matched_routes=" + c.MatchedRoutes +
+            " · items=" + c.Items.Count + " · optional=" + c.Optional.Count +
+            " · skipped=" + c.Skipped.Count;
         ReadSetItems.Items.Clear();
-        foreach (var node in (c?["items"]?.AsArray() ?? new JsonArray())) AddItemLine("REQUIRED", node);
-        foreach (var node in (c?["optional"]?.AsArray() ?? new JsonArray())) AddItemLine("optional", node);
-        foreach (var node in (c?["skipped"]?.AsArray() ?? new JsonArray()))
-            ReadSetItems.Items.Add("skipped " + S(node?["field"]) + " id=" + S(node?["id"]) + " kind=" + S(node?["kind"]) + " path=" + S(node?["path"]) + " reason=" + S(node?["reason"]));
+        foreach (var node in c.Items) AddItemLine("REQUIRED", node);
+        foreach (var node in c.Optional) AddItemLine("optional", node);
+        foreach (var node in c.Skipped)
+            ReadSetItems.Items.Add("skipped " + node.Field + " id=" + node.Id + " kind=" + node.Kind + " path=" + node.Path + " reason=" + node.Reason);
         ClearErrors();
         AutomationProperties.SetName(ReadSetItems, "最小读集项列表（" + ReadSetItems.Items.Count + " 项）：每项含 required/optional、id、path、digest、why、tokens；空列表表示读集未生成");
     }
 
-    private void AddItemLine(string label, JsonNode? node)
+    private void AddItemLine(string label, ReadingSetItemView node)
     {
-        ReadSetItems.Items.Add("[" + label + "] " + S(node?["id"]) + " · " + S(node?["kind"]) + " · " + S(node?["path"]) +
-            " · tokens=" + S(node?["tokens"]) + " · digest=" + S(node?["digest"]) + " · role=" + S(node?["role"]) + " · source=" + S(node?["source"]) +
-            " · why=" + S(node?["why"]));
+        ReadSetItems.Items.Add("[" + label + "] " + node.Id + " · " + node.Kind + " · " + node.Path +
+            " · tokens=" + node.Tokens + " · digest=" + node.Digest + " · role=" + node.Role + " · source=" + node.Source +
+            " · why=" + node.Why);
     }
 
     // ---------------------------------------------------------------- show / verify / list
@@ -118,13 +113,14 @@ public sealed partial class ReadingSetPage : CancellablePage
         if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.ReadingSet.Show(SetIdInputBox.Text ?? "");
         if (!r.Ok) { VerifyText.Text = "读集不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        VerifyText.Text = "读集 " + S(c?["id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) + " · task_id=" + S(c?["task_id"]) +
-            " · task_digest=" + S(c?["task_digest"]) + " · matched_routes=" + Arr(c?["matched_routes"]) +
-            " · tokens=" + S(c?["token_estimate"]?["total"]);
+        var c = ReadingSetViewParser.Set(r) ?? new ReadingSetView();
+        _vm.AcceptSet(c);
+        VerifyText.Text = "读集 " + c.Id + " · reading_set_digest=" + c.ReadingSetDigest + " · task_id=" + c.TaskId +
+            " · task_digest=" + c.TaskDigest + " · matched_routes=" + c.MatchedRoutes +
+            " · tokens=" + (c.TokenEstimate?.Total ?? "");
         ReadSetItems.Items.Clear();
-        foreach (var node in (c?["items"]?.AsArray() ?? new JsonArray())) AddItemLine("REQUIRED", node);
-        foreach (var node in (c?["optional"]?.AsArray() ?? new JsonArray())) AddItemLine("optional", node);
+        foreach (var node in c.Items) AddItemLine("REQUIRED", node);
+        foreach (var node in c.Optional) AddItemLine("optional", node);
         ClearErrors();
     }
 
@@ -133,12 +129,13 @@ public sealed partial class ReadingSetPage : CancellablePage
         if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.ReadingSet.Verify(SetIdInputBox.Text ?? "");
         if (!r.Ok) { VerifyText.Text = "复核失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        VerifyText.Text = "读集复核 ok=" + S(c?["ok"]) + " · id=" + S(c?["reading_set_id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) +
-            " · recomputed_digest=" + S(c?["recomputed_digest"]) + " · verify_digest=" + S(c?["verify_digest"]);
+        var c = ReadingSetViewParser.Verify(r) ?? new ReadingSetVerifyView();
+        _vm.AcceptVerify(c);
+        VerifyText.Text = "读集复核 ok=" + c.Ok + " · id=" + c.ReadingSetId + " · reading_set_digest=" + c.ReadingSetDigest +
+            " · recomputed_digest=" + c.RecomputedDigest + " · verify_digest=" + c.VerifyDigest;
         SetList.Items.Clear();
-        foreach (var node in (c?["issues"]?.AsArray() ?? new JsonArray()))
-            SetList.Items.Add("[ISSUE] " + S(node?["code"]) + " @ " + S(node?["path"]) + ": " + S(node?["message"]) + " · fix: " + S(node?["fix"]));
+        foreach (var node in c.Issues)
+            SetList.Items.Add("[ISSUE] " + node.Code + " @ " + node.Path + ": " + node.Message + " · fix: " + node.Fix);
         ClearErrors();
     }
 
@@ -147,14 +144,15 @@ public sealed partial class ReadingSetPage : CancellablePage
         if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.ReadingSet.List();
         if (!r.Ok) { VerifyText.Text = "列表失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
+        var c = ReadingSetViewParser.Listing(r) ?? new ReadingSetListView();
+        _vm.AcceptList(c);
         SetList.Items.Clear();
-        foreach (var s in (c?["sets"]?.AsArray() ?? new JsonArray()))
-            SetList.Items.Add(S(s?["id"]) + " · task=" + S(s?["task_id"]) + " · digest=" + S(s?["reading_set_digest"]) +
-                " · items=" + S(s?["item_count"]) + " · optional=" + S(s?["optional_count"]) + " · tokens=" + S(s?["total_tokens"]) + " · path=" + S(s?["path"]));
-        foreach (var i in (c?["invalid"]?.AsArray() ?? new JsonArray()))
-            SetList.Items.Add("[INVALID] " + S(i?["path"]) + " id=" + S(i?["id"]) + " " + S(i?["code"]) + ": " + S(i?["message"]) + " · fix: " + S(i?["fix"]));
-        VerifyText.Text = "已存读集 " + S(c?["count"]) + " 份 · invalid=" + (c?["invalid"]?.AsArray().Count ?? 0) + " · list_digest=" + S(c?["list_digest"]);
+        foreach (var s in c.Sets)
+            SetList.Items.Add(s.Id + " · task=" + s.TaskId + " · digest=" + s.ReadingSetDigest +
+                " · items=" + s.ItemCount + " · optional=" + s.OptionalCount + " · tokens=" + s.TotalTokens + " · path=" + s.Path);
+        foreach (var i in c.Invalid)
+            SetList.Items.Add("[INVALID] " + i.Path + " id=" + i.Id + " " + i.Code + ": " + i.Message + " · fix: " + i.Fix);
+        VerifyText.Text = "已存读集 " + c.Count + " 份 · invalid=" + c.InvalidCount + " · list_digest=" + c.ListDigest;
         ClearErrors();
         AutomationProperties.SetName(SetList, "已存读集列表（" + SetList.Items.Count + " 行）：含摘要、items/optional 数、tokens 与 invalid 修复");
     }
@@ -168,19 +166,20 @@ public sealed partial class ReadingSetPage : CancellablePage
         var set = (SetIdInputBox.Text ?? "").Trim();
         var r = _svc.ReadingSet.Gate(task, set);
         if (!r.Ok) { GateStatusText.Text = "门禁执行失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var allowed = Truth(c?["allowed"]);
-        GateStatusText.Text = "门禁 allowed=" + S(c?["allowed"]) + " · status=" + S(c?["status"]) + " · reason=" + S(c?["reason"]) +
-            " · source=" + S(c?["source"]) + " · reading_set_id=" + S(c?["reading_set_id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) +
-            " · required=" + S(c?["counts"]?["required"]) + " ok=" + S(c?["counts"]?["required_ok"]) + " bad=" + S(c?["counts"]?["required_bad"]) +
-            " · optional=" + S(c?["counts"]?["optional"]) + " ok=" + S(c?["counts"]?["optional_ok"]) + " bad=" + S(c?["counts"]?["optional_bad"]) +
-            " · gate_digest=" + S(c?["gate_digest"]) + (allowed ? " · 放行" : " · 不放行（blocked）");
+        var c = ReadingSetViewParser.Gate(r) ?? new ReadingSetGateView();
+        _vm.AcceptGate(c);
+        var allowed = c.AllowedValue;
+        GateStatusText.Text = "门禁 allowed=" + c.Allowed + " · status=" + c.Status + " · reason=" + c.Reason +
+            " · source=" + c.Source + " · reading_set_id=" + c.ReadingSetId + " · reading_set_digest=" + c.ReadingSetDigest +
+            " · required=" + (c.Counts?.Required ?? "") + " ok=" + (c.Counts?.RequiredOk ?? "") + " bad=" + (c.Counts?.RequiredBad ?? "") +
+            " · optional=" + (c.Counts?.Optional ?? "") + " ok=" + (c.Counts?.OptionalOk ?? "") + " bad=" + (c.Counts?.OptionalBad ?? "") +
+            " · gate_digest=" + c.GateDigest + (allowed ? " · 放行" : " · 不放行（blocked）");
         MissingText.Text = "";
         var lines = new System.Collections.Generic.List<string>();
-        foreach (var m in (c?["missing"]?.AsArray() ?? new JsonArray()))
-            lines.Add("[MISSING] id=" + S(m?["id"]) + " path=" + S(m?["path"]) + " reason=" + S(m?["reason"]) + ": " + S(m?["message"]) + " · fix: " + S(m?["fix"]));
-        foreach (var i in (c?["issues"]?.AsArray() ?? new JsonArray()))
-            lines.Add("[ISSUE] " + S(i?["code"]) + " @ " + S(i?["path"]) + ": " + S(i?["message"]) + " · fix: " + S(i?["fix"]));
+        foreach (var m in c.Missing)
+            lines.Add("[MISSING] id=" + m.Id + " path=" + m.Path + " reason=" + m.Reason + ": " + m.Message + " · fix: " + m.Fix);
+        foreach (var i in c.Issues)
+            lines.Add("[ISSUE] " + i.Code + " @ " + i.Path + ": " + i.Message + " · fix: " + i.Fix);
         if (lines.Count == 0) lines.Add("无 missing · required 项全部存在/可读/digest 匹配/路径安全");
         MissingText.Text = string.Join("\n", lines);
         AutomationProperties.SetName(MissingText, "门禁缺失与修复：" + MissingText.Text);
@@ -196,15 +195,16 @@ public sealed partial class ReadingSetPage : CancellablePage
         var isArr = raw.StartsWith("[");
         var r = _svc.ReadingSet.Cites(SetIdInputBox.Text ?? "", isArr ? "" : raw, isArr ? raw : "");
         if (!r.Ok) { CitesResultText.Text = "引用校验失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        CitesResultText.Text = "引用校验 ok=" + S(c?["ok"]) + " · cited=" + Arr(c?["cited"]) + " · unused=" + Arr(c?["unused"]) +
-            " · counts=" + Arr(c?["counts"]) + " · cites_digest=" + S(c?["cites_digest"]);
+        var c = ReadingSetViewParser.Cites(r) ?? new ReadingSetCitesView();
+        _vm.AcceptCites(c);
+        CitesResultText.Text = "引用校验 ok=" + c.Ok + " · cited=" + c.Cited + " · unused=" + c.Unused +
+            " · counts=" + c.Counts + " · cites_digest=" + c.CitesDigest;
         SetList.Items.Clear();
-        foreach (var ci in (c?["citations"]?.AsArray() ?? new JsonArray()))
-            SetList.Items.Add("citation " + S(ci?["item_id"]) + ": " + S(ci?["status"]) + " path=" + S(ci?["path"]) + " kind=" + S(ci?["kind"]) + " required=" + S(ci?["required"]));
-        foreach (var i in (c?["issues"]?.AsArray() ?? new JsonArray()))
-            SetList.Items.Add("[ISSUE] " + S(i?["code"]) + " @ " + S(i?["path"]) + ": " + S(i?["message"]) + " · fix: " + S(i?["fix"]));
-        if (Truth(c?["ok"])) ClearErrors(); else ShowError(r);
+        foreach (var ci in c.Citations)
+            SetList.Items.Add("citation " + ci.ItemId + ": " + ci.Status + " path=" + ci.Path + " kind=" + ci.Kind + " required=" + ci.Required);
+        foreach (var i in c.Issues)
+            SetList.Items.Add("[ISSUE] " + i.Code + " @ " + i.Path + ": " + i.Message + " · fix: " + i.Fix);
+        if (c.OkValue) ClearErrors(); else ShowError(r);
     }
 
     // ---------------------------------------------------------------- save / attach
@@ -214,10 +214,11 @@ public sealed partial class ReadingSetPage : CancellablePage
         if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.ReadingSet.Save(SavePathBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { BuildSummaryText.Text = "保存失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        BuildSummaryText.Text = "已保存读集 " + S(c?["reading_set_id"]) + " → " + S(c?["path"]) + " · already=" + S(c?["already"]) + " · changed=" + S(c?["changed"]) +
-            " · reading_set_digest=" + S(c?["reading_set_digest"]) + " · receipt_digest=" + S(c?["receipt_digest"]);
-        SetIdInputBox.Text = S(c?["reading_set_id"]);
+        var c = ReadingSetViewParser.Operation(r) ?? new ReadingSetOperationView();
+        _vm.AcceptOperation(c);
+        BuildSummaryText.Text = "已保存读集 " + c.ReadingSetId + " → " + c.Path + " · already=" + c.Already + " · changed=" + c.Changed +
+            " · reading_set_digest=" + c.ReadingSetDigest + " · receipt_digest=" + c.ReceiptDigest;
+        SetIdInputBox.Text = c.ReadingSetId;
         ClearErrors();
         AutomationProperties.SetName(BuildSummaryText, "读集保存结果：" + BuildSummaryText.Text);
     }
@@ -227,10 +228,11 @@ public sealed partial class ReadingSetPage : CancellablePage
         if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.ReadingSet.Attach(TaskIdBox.Text ?? "", SetIdInputBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { GateStatusText.Text = "挂接失败（零写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        GateStatusText.Text = "已挂接读集 " + S(c?["reading_set_id"]) + " → 任务 " + S(c?["task_id"]) + " · attachment_path=" + S(c?["attachment_path"]) +
-            " · attachment_digest=" + S(c?["attachment_digest"]) + " · already=" + S(c?["already"]) + " · changed=" + S(c?["changed"]) +
-            " · previous_reading_set_id=" + S(c?["previous_reading_set_id"]) + " · receipt_digest=" + S(c?["receipt_digest"]) + " · 下一步点 gate 判定";
+        var c = ReadingSetViewParser.Operation(r) ?? new ReadingSetOperationView();
+        _vm.AcceptOperation(c);
+        GateStatusText.Text = "已挂接读集 " + c.ReadingSetId + " → 任务 " + c.TaskId + " · attachment_path=" + c.AttachmentPath +
+            " · attachment_digest=" + c.AttachmentDigest + " · already=" + c.Already + " · changed=" + c.Changed +
+            " · previous_reading_set_id=" + c.PreviousReadingSetId + " · receipt_digest=" + c.ReceiptDigest + " · 下一步点 gate 判定";
         ClearErrors();
         AutomationProperties.SetName(GateStatusText, "读集挂接结果：" + GateStatusText.Text);
     }

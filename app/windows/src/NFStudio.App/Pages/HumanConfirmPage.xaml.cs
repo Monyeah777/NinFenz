@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.HumanConfirm;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -19,10 +19,12 @@ namespace NFStudio.App.Pages;
 /// 已存确认可追到人（human id/name/role/at/reason/method/batch）；被改记录 tamper（invalid）不静默跳过。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// 本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑（仅静态面，方案 §10 如实登记）。
+/// A-02：JSON 读取全部经 Domain/HumanConfirm 的 typed view / parser / payload / ViewModel。
 /// </summary>
 public sealed partial class HumanConfirmPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private readonly HumanConfirmPageViewModel _vm = new();
     public HumanConfirmPage()
     {
         InitializeComponent();
@@ -60,13 +62,9 @@ public sealed partial class HumanConfirmPage : CancellablePage
         FailureReasonText.Text = "";
     }
 
-    private JsonObject? SingleSubject()
+    private HumanConfirmSubjectDraft? SingleSubject()
     {
-        var kind = SingleSubjectKindBox.Text.Trim();
-        var id = SingleSubjectIdBox.Text.Trim();
-        var digest = SingleDigestBox.Text.Trim();
-        if (kind.Length == 0 || id.Length == 0) return null;
-        return new JsonObject { ["kind"] = kind, ["id"] = id, ["digest"] = digest };
+        return HumanConfirmPayloads.Subject(SingleSubjectKindBox.Text, SingleSubjectIdBox.Text, SingleDigestBox.Text);
     }
 
     // ---------------------------------------------------------------- confirm
@@ -81,11 +79,12 @@ public sealed partial class HumanConfirmPage : CancellablePage
         var r = svc.Confirm(SingleSubjectKindBox.Text, SingleSubjectIdBox.Text, SingleDigestBox.Text,
             PrincipalIdBox.Text, PrincipalNameBox.Text, PrincipalRoleBox.Text, ReasonBox.Text, ConfirmCheck.IsChecked == true);
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        GateDecisionText.Text = "单条确认已写入：confirmation_id=" + S(c?["confirmation_ids"]?[0]) +
-            " · already=" + S(c?["already"]) + " · changed=" + S(c?["changed"]) +
-            " · principal=" + S(c?["principal"]?["name"]) + " <" + S(c?["principal"]?["id"]) + "> role=" + S(c?["principal"]?["role"]) +
-            " · reason=" + S(c?["reason"]) + " · receipt_digest=" + S(c?["receipt_digest"]);
+        var c = HumanConfirmViewParser.Operation(r) ?? new HumanConfirmOperationView();
+        _vm.AcceptOperation(c);
+        GateDecisionText.Text = "单条确认已写入：confirmation_id=" + c.FirstConfirmationId +
+            " · already=" + c.Already + " · changed=" + c.Changed +
+            " · principal=" + c.Principal.Name + " <" + c.Principal.Id + "> role=" + c.Principal.Role +
+            " · reason=" + c.Reason + " · receipt_digest=" + c.ReceiptDigest;
         AutomationProperties.SetName(GateDecisionText, "单条确认已写入：" + GateDecisionText.Text);
     }
 
@@ -97,19 +96,13 @@ public sealed partial class HumanConfirmPage : CancellablePage
         BatchStatusList.Items.Clear();
         var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
-        JsonArray? subjects = null;
-        try { subjects = JsonNode.Parse(BatchSubjectsBox.Text) as JsonArray; } catch { subjects = null; }
+        var subjects = HumanConfirmPayloads.ParseSubjects(BatchSubjectsBox.Text);
         if (subjects is null || subjects.Count == 0)
         {
             FailureReasonText.Text = "失败原因与修复：批量必须显式给 subjects JSON 数组（每项 kind/id/digest）；不能只给数量或默认全选（NF-HC-020/021）";
             return;
         }
-        var digests = new JsonArray();
-        foreach (var line in (BatchDigestsBox.Text ?? "").Split(new[] { '\n', '\r', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries))
-        {
-            var d = line.Trim();
-            if (d.Length > 0) digests.Add(d);
-        }
+        var digests = HumanConfirmPayloads.Digests(BatchDigestsBox.Text);
         var r = svc.Batch(subjects, digests, PrincipalIdBox.Text, PrincipalNameBox.Text, PrincipalRoleBox.Text,
             ReasonBox.Text, ConfirmCheck.IsChecked == true);
         if (!r.Ok)
@@ -119,15 +112,15 @@ public sealed partial class HumanConfirmPage : CancellablePage
             AutomationProperties.SetName(BatchStatusList, "批量确认被拒绝：缺项 missing digest 整批零写，阻断 blocked");
             return;
         }
-        var c = r.StructuredContent;
-        BatchStatusList.Items.Add("批次 " + S(c?["batch_id"]) + " · count=" + S(c?["count"]) + " · already=" + S(c?["already"]) + " · method=" + S(c?["method"]));
-        foreach (var s in (c?["subjects"]?.AsArray() ?? new JsonArray()))
+        var c = HumanConfirmViewParser.Operation(r) ?? new HumanConfirmOperationView();
+        _vm.AcceptOperation(c);
+        BatchStatusList.Items.Add("批次 " + c.BatchId + " · count=" + c.Count + " · already=" + c.Already + " · method=" + c.Method);
+        foreach (var s in c.Subjects)
         {
-            var sub = s?["subject"] ?? s;
-            BatchStatusList.Items.Add("[已确认 confirmed] " + S(sub?["kind"]) + ":" + S(sub?["id"]) + " digest=" + S(sub?["digest"]) +
-                " · 确认人=" + S(c?["principal"]?["name"]) + " <" + S(c?["principal"]?["id"]) + ">");
+            BatchStatusList.Items.Add("[已确认 confirmed] " + s.Kind + ":" + s.Id + " digest=" + s.Digest +
+                " · 确认人=" + c.Principal.Name + " <" + c.Principal.Id + ">");
         }
-        GateDecisionText.Text = "批量确认完成：count=" + S(c?["count"]) + " · batch_id=" + S(c?["batch_id"]) + " · 缺项=无（全部逐项显式确认）";
+        GateDecisionText.Text = "批量确认完成：count=" + c.Count + " · batch_id=" + c.BatchId + " · 缺项=无（全部逐项显式确认）";
         AutomationProperties.SetName(BatchStatusList, "批量确认状态：" + BatchStatusList.Items.Count + " 条，逐项已确认 confirmed");
     }
 
@@ -141,26 +134,27 @@ public sealed partial class HumanConfirmPage : CancellablePage
         var action = string.IsNullOrWhiteSpace(GateActionBox.Text) ? "export" : GateActionBox.Text.Trim();
         var sub = SingleSubject();
         if (sub is null) { FailureReasonText.Text = "失败原因与修复：gate 需要 subject kind/id/digest（无 digest 拒）"; return; }
-        var r = svc.Gate(action, new JsonArray { sub });
+        var r = svc.Gate(action, HumanConfirmPayloads.Subjects(sub));
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        var decision = S(c?["decision"]);
-        GateDecisionText.Text = "人工确认门（" + S(c?["action"]) + "）：decision=" + decision +
-            " · allowed=" + S(c?["allowed"]) + " · blocked=" + S(c?["blocked"]) +
-            " · 待确认 missing=" + S(c?["summary"]?["missing"]) + " · 已确认 confirmed=" + S(c?["summary"]?["confirmed"]) +
-            " · 非AI non_ai=" + S(c?["summary"]?["non_ai"]) + " · reasons=" + S(c?["reasons"]) +
-            " · gate_digest=" + S(c?["gate_digest"]);
+        var c = HumanConfirmViewParser.Gate(r) ?? new HumanConfirmGateView();
+        _vm.AcceptGate(c);
+        var decision = c.Decision;
+        GateDecisionText.Text = "人工确认门（" + c.Action + "）：decision=" + decision +
+            " · allowed=" + c.Allowed + " · blocked=" + c.Blocked +
+            " · 待确认 missing=" + (c.Summary?.Missing ?? "") + " · 已确认 confirmed=" + (c.Summary?.Confirmed ?? "") +
+            " · 非AI non_ai=" + (c.Summary?.NonAi ?? "") + " · reasons=" + c.Reasons +
+            " · gate_digest=" + c.GateDigest;
         BatchStatusList.Items.Clear();
-        foreach (var s in (c?["subjects"]?.AsArray() ?? new JsonArray()))
+        foreach (var s in c.Subjects)
         {
-            var state = S(s?["state"]);
+            var state = s.State;
             var label = state == "confirmed" ? "已确认 confirmed" : state == "non_ai" ? "非AI non_ai（免确认）"
                 : state == "invalid_confirmation" ? "被改 tampered / 无效确认" : "待确认 missing";
-            BatchStatusList.Items.Add("[" + label + "] " + S(s?["subject"]?["kind"]) + ":" + S(s?["subject"]?["id"]) +
-                " digest=" + S(s?["subject"]?["digest"]) + " · ai_origin=" + S(s?["ai_origin"]) + " · " + S(s?["reason"]));
-            foreach (var cf in (s?["confirmations"]?.AsArray() ?? new JsonArray()))
-                BatchStatusList.Items.Add("     确认人 " + S(cf?["principal"]?["name"]) + " <" + S(cf?["principal"]?["id"]) + "> role=" +
-                    S(cf?["principal"]?["role"]) + " at=" + S(cf?["at"]) + " reason=" + S(cf?["reason"]) + " method=" + S(cf?["method"]));
+            BatchStatusList.Items.Add("[" + label + "] " + s.Subject.Kind + ":" + s.Subject.Id +
+                " digest=" + s.Subject.Digest + " · ai_origin=" + s.AiOrigin + " · " + s.Reason);
+            foreach (var cf in s.Confirmations)
+                BatchStatusList.Items.Add("     确认人 " + cf.Principal.Name + " <" + cf.Principal.Id + "> role=" +
+                    cf.Principal.Role + " at=" + cf.At + " reason=" + cf.Reason + " method=" + cf.Method);
         }
         if (decision == "blocked")
             FailureReasonText.Text = "阻断 blocked：无匹配 subject digest 的具名人类确认，不可 export/deliver/mark-reviewed；accepted=true 不能绕过；请由具名人类执行 confirm 或 batch 逐项确认";
@@ -175,11 +169,12 @@ public sealed partial class HumanConfirmPage : CancellablePage
         var action = string.IsNullOrWhiteSpace(GateActionBox.Text) ? "deliver" : GateActionBox.Text.Trim();
         var sub = SingleSubject();
         if (sub is null) { FailureReasonText.Text = "失败原因与修复：gate-apply 需要 subject kind/id/digest"; return; }
-        var r = svc.GateApply(action, new JsonArray { sub }, ReasonBox.Text, ConfirmCheck.IsChecked == true, "studio");
+        var r = svc.GateApply(action, HumanConfirmPayloads.Subjects(sub), ReasonBox.Text, ConfirmCheck.IsChecked == true, "studio");
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        GateDecisionText.Text = "门放行 " + S(c?["action"]) + "：id=" + S(c?["id"]) + " · already=" + S(c?["already"]) +
-            " · action_digest=" + S(c?["action_digest"]) + " · gate_digest=" + S(c?["gate_digest"]) +
+        var c = HumanConfirmViewParser.GateApply(r) ?? new HumanConfirmGateApplyView();
+        _vm.AcceptGateApply(c);
+        GateDecisionText.Text = "门放行 " + c.Action + "：id=" + c.Id + " · already=" + c.Already +
+            " · action_digest=" + c.ActionDigest + " · gate_digest=" + c.GateDigest +
             " · 写入 human-gate-actions 回执（仅 allow 放行；blocked 零写 NF-HC-030）";
         AutomationProperties.SetName(GateDecisionText, "门放行：" + GateDecisionText.Text);
     }
@@ -193,14 +188,15 @@ public sealed partial class HumanConfirmPage : CancellablePage
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var r = svc.Show(ConfirmationIdBox.Text);
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
+        var c = HumanConfirmViewParser.Confirmation(r) ?? new HumanConfirmConfirmationView();
+        _vm.AcceptConfirmation(c);
         ConfirmationsList.Items.Clear();
-        ConfirmationsList.Items.Add("[已确认 confirmed] " + S(c?["id"]) + " · 确认人=" + S(c?["principal"]?["name"]) +
-            " <" + S(c?["principal"]?["id"]) + "> role=" + S(c?["principal"]?["role"]) + " · kind=" + S(c?["principal"]?["kind"]) +
-            " · at=" + S(c?["at"]) + " · reason=" + S(c?["reason"]) + " · method=" + S(c?["method"]) +
-            " · batch_id=" + S(c?["batch_id"]) + " · subject=" + S(c?["subject"]?["kind"]) + ":" + S(c?["subject"]?["id"]) +
-            " digest=" + S(c?["subject"]?["digest"]) + " · confirmation_digest=" + S(c?["confirmation_digest"]));
-        GateDecisionText.Text = "确认 " + S(c?["id"]) + " 复核通过（可追到人：" + S(c?["principal"]?["name"]) + " / " + S(c?["principal"]?["id"]) + "）";
+        ConfirmationsList.Items.Add("[已确认 confirmed] " + c.Id + " · 确认人=" + c.Principal.Name +
+            " <" + c.Principal.Id + "> role=" + c.Principal.Role + " · kind=" + c.Principal.Kind +
+            " · at=" + c.At + " · reason=" + c.Reason + " · method=" + c.Method +
+            " · batch_id=" + c.BatchId + " · subject=" + c.Subject.Kind + ":" + c.Subject.Id +
+            " digest=" + c.Subject.Digest + " · confirmation_digest=" + c.ConfirmationDigest);
+        GateDecisionText.Text = "确认 " + c.Id + " 复核通过（可追到人：" + c.Principal.Name + " / " + c.Principal.Id + "）";
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
@@ -210,14 +206,15 @@ public sealed partial class HumanConfirmPage : CancellablePage
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var r = svc.Verify(ConfirmationIdBox.Text);
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
-        var ok = S(c?["ok"]);
+        var c = HumanConfirmViewParser.Verify(r) ?? new HumanConfirmVerifyView();
+        _vm.AcceptVerify(c);
+        var ok = c.Ok;
         ConfirmationsList.Items.Clear();
         ConfirmationsList.Items.Add((ok == "true" ? "[已确认 confirmed]" : "[被改 tampered / 无效]") + " verify ok=" + ok +
-            " · confirmation_id=" + S(c?["confirmation_id"]) + " · digest=" + S(c?["confirmation_digest"]) +
-            " · recomputed=" + S(c?["recomputed_digest"]) + " · issues=" + (c?["issues"]?.AsArray().Count ?? 0));
-        foreach (var i in (c?["issues"]?.AsArray() ?? new JsonArray()))
-            ConfirmationsList.Items.Add("   [ISSUE] " + S(i?["code"]) + " " + S(i?["path"]) + " " + S(i?["message"]));
+            " · confirmation_id=" + c.ConfirmationId + " · digest=" + c.ConfirmationDigest +
+            " · recomputed=" + c.RecomputedDigest + " · issues=" + c.Issues.Count);
+        foreach (var i in c.Issues)
+            ConfirmationsList.Items.Add("   [ISSUE] " + i.Code + " " + i.Path + " " + i.Message);
         GateDecisionText.Text = ok == "true" ? "复核通过：确认记录未被改" : "复核失败：tamper fail（被改记录不会被视为有效确认）";
     }
 
@@ -228,23 +225,24 @@ public sealed partial class HumanConfirmPage : CancellablePage
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var r = svc.List();
         if (!r.Ok) { ShowError(r); return; }
-        var c = r.StructuredContent;
+        var c = HumanConfirmViewParser.Listing(r) ?? new HumanConfirmListView();
+        _vm.AcceptList(c);
         ConfirmationsList.Items.Clear();
-        ConfirmationsList.Items.Add("确认 " + S(c?["count"]) + " 条 · 批次 " + (c?["batches"]?.AsArray().Count ?? 0) +
-            " · invalid " + S(c?["invalid_count"]) + " · ok=" + S(c?["ok"]) + " · list_digest=" + S(c?["list_digest"]));
-        foreach (var cf in (c?["confirmations"]?.AsArray() ?? new JsonArray()))
+        ConfirmationsList.Items.Add("确认 " + c.Count + " 条 · 批次 " + c.Batches.Count +
+            " · invalid " + c.InvalidCount + " · ok=" + c.Ok + " · list_digest=" + c.ListDigest);
+        foreach (var cf in c.Confirmations)
         {
-            ConfirmationsList.Items.Add("[已确认 confirmed] " + S(cf?["id"]) + " · 确认人=" + S(cf?["principal"]?["name"]) +
-                " <" + S(cf?["principal"]?["id"]) + "> role=" + S(cf?["principal"]?["role"]) + " · at=" + S(cf?["at"]) +
-                " · reason=" + S(cf?["reason"]) + " · method=" + S(cf?["method"]) + " · subject=" +
-                S(cf?["subject"]?["kind"]) + ":" + S(cf?["subject"]?["id"]) + " digest=" + S(cf?["subject"]?["digest"]));
+            ConfirmationsList.Items.Add("[已确认 confirmed] " + cf.Id + " · 确认人=" + cf.Principal.Name +
+                " <" + cf.Principal.Id + "> role=" + cf.Principal.Role + " · at=" + cf.At +
+                " · reason=" + cf.Reason + " · method=" + cf.Method + " · subject=" +
+                cf.Subject.Kind + ":" + cf.Subject.Id + " digest=" + cf.Subject.Digest);
         }
-        foreach (var b in (c?["batches"]?.AsArray() ?? new JsonArray()))
-            ConfirmationsList.Items.Add("[BATCH] " + S(b?["batch_id"]) + " · 确认人=" + S(b?["principal"]?["name"]) +
-                " <" + S(b?["principal"]?["id"]) + "> · items=" + (b?["subject_digests"]?.AsArray().Count ?? 0) + " · at=" + S(b?["at"]));
-        foreach (var i in (c?["invalid"]?.AsArray() ?? new JsonArray()))
-            ConfirmationsList.Items.Add("[被改 tampered / INVALID] " + S(i?["path"]) + " " + S(i?["code"]) + ": " + S(i?["message"]));
-        if (!Truth(c?["ok"]))
+        foreach (var b in c.Batches)
+            ConfirmationsList.Items.Add("[BATCH] " + b.BatchId + " · 确认人=" + b.Principal.Name +
+                " <" + b.Principal.Id + "> · items=" + b.SubjectDigests.Count + " · at=" + b.At);
+        foreach (var i in c.Invalid)
+            ConfirmationsList.Items.Add("[被改 tampered / INVALID] " + i.Path + " " + i.Code + ": " + i.Message);
+        if (!c.OkValue)
             FailureReasonText.Text = "存在被改/损坏的确认记录（invalid）：tamper fail；请恢复原记录，不要手改 human-confirmations/";
         AutomationProperties.SetName(ConfirmationsList, "人工确认列表：" + ConfirmationsList.Items.Count + " 条（含已确认 confirmed / 批次 / tampered invalid）");
     }

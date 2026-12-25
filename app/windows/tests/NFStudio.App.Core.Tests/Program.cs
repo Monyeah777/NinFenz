@@ -443,6 +443,30 @@ NFStudio.App.Core.Tests.ProjectionSpecViewTests.Run(Check);
 // 2026-12-26 A-02: TaskCenterPage typed view / parser / operation / logs / verify / ViewModel 单测
 NFStudio.App.Core.Tests.TaskCenterViewTests.Run(Check);
 
+// 2026-12-26 A-02: AssemblyViewPage typed view / parser / 文本语义 / ViewModel 单测
+NFStudio.App.Core.Tests.AssemblyViewViewTests.Run(Check);
+
+// 2026-12-26 A-02: CommandPalettePage typed view / parser / plan payload / ViewModel 单测
+NFStudio.App.Core.Tests.CommandPaletteViewTests.Run(Check);
+
+// 2026-12-26 A-02: EvidenceGapPage typed view / parser / report / link / listing / ViewModel 单测
+NFStudio.App.Core.Tests.EvidenceGapViewTests.Run(Check);
+
+// 2026-12-26 A-02: LocalModelPage typed view / parser / provider / check / run / verify / ViewModel 单测
+NFStudio.App.Core.Tests.LocalModelViewTests.Run(Check);
+
+// 2026-12-26 A-02: HumanConfirmPage typed view / parser / payload / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.HumanConfirmViewTests.Run(Check);
+
+// 2026-12-26 A-02: ReadingSetPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.ReadingSetViewTests.Run(Check);
+
+// 2026-12-26 A-02: OfflineTaskPackagePage typed view / parser / inspect / verify / list / result / ViewModel 单测
+NFStudio.App.Core.Tests.OfflineTaskPackageViewTests.Run(Check);
+
+// 2026-12-26 A-02: IadePage typed view / parser / documents / open / search / stats / receipt payload / ViewModel 单测
+NFStudio.App.Core.Tests.IadeViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
