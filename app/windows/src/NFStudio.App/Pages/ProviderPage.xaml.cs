@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.Provider;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -18,14 +17,16 @@ namespace NFStudio.App.Pages;
 /// 路由候选表（全列 local+online、eligible、chosen、score、met、missing 缺项、why）、chosen/null、
 /// 缺项原因（缺能力/上下文不足/隐私不足/不能离线/超成本/不可用）、plan_digest/catalog/stale 复核。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
+/// A-02：读/展示路径全部经 Domain/Provider 的 typed view/parser/VM；页面不碰 JSON 节点。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记）。
 /// </summary>
 public sealed partial class ProviderPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private readonly List<JsonObject> _providers = new();
-    private readonly List<JsonObject> _candidates = new();
-    private readonly List<JsonObject> _plans = new();
+    private ProviderPageViewModel? _vm;
+    private readonly List<ProviderCardView> _providers = new();
+    private readonly List<ProviderCandidateView> _candidates = new();
+    private readonly List<ProviderPlanRowView> _plans = new();
 
     public ProviderPage()
     {
@@ -34,15 +35,10 @@ public sealed partial class ProviderPage : CancellablePage
 
 
 
-    private static string Arr(JsonNode? n)
-    {
-        if (n is not JsonArray a) return "[]";
-        return "[" + string.Join(", ", a.Select(x => S(x))) + "]";
-    }
-
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
+        _vm = _svc.Providers is null ? null : new ProviderPageViewModel(_svc.Providers);
         base.OnNavigatedTo(e);
         RootText.Text = "数据根：" + (_svc.Providers?.Root ?? "(未就绪)") +
             " · provider-card-list/show/validate、route-plan/show/list/verify 只读不写；provider-card-save / route-save / provider-needs-attach 是写 op（fs_write + capability edit + consent；attach-needs 还要 confirm+reason）；不联网、不调用真实 provider；换 provider 不改 task/recipe 做法或摘要";
@@ -94,309 +90,169 @@ public sealed partial class ProviderPage : CancellablePage
         HelpText.Visibility = Visibility.Collapsed;
     }
 
-    private void RenderCard(JsonObject c, bool prefix = false)
+    private void RenderCard(ProviderCardView c, bool prefix = false)
     {
-        var cost = c["cost"] as JsonObject;
-        var stats = c["stats"] as JsonObject;
-        var kind = S(c["kind"]).ToUpperInvariant();
-        CardSummaryText.Text =
-            (prefix ? "[" + kind + "] " : "") + "provider 能力卡 " + S(c["id"]) + " · " + S(c["name"]) +
-            " · kind=" + S(c["kind"]) + "（" + (kind == "LOCAL" ? "本地" : "在线") + "）· version=" + S(c["version"]) +
-            "\n  provider_digest=" + S(c["provider_digest"]) +
-            "\n  capabilities=" + Arr(c["capabilities"]) + " · context_limit=" + S(c["context_limit"]) + " tokens" +
-            "\n  cost=" + S(cost?["amount"]) + " " + S(cost?["unit"]) + " · privacy_level=" + S(c["privacy_level"]) +
-            " · offline=" + S(c["offline"]) + " · availability=" + S(c["availability"]) +
-            "\n  limits=" + Arr(c["limits"]) +
-            "\n  stats={\"latency_ms_p50\":" + S(stats?["latency_ms_p50"]) +
-            ",\"throughput_tokens_per_second\":" + S(stats?["throughput_tokens_per_second"]) +
-            ",\"max_output_tokens\":" + S(stats?["max_output_tokens"]) + "}";
+        CardSummaryText.Text = ProviderText.Card(c, prefix);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = _svc.Providers.List();
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        ProviderCall<ProviderListView> call = _vm.List();
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         ProviderList.Items.Clear();
         _providers.Clear();
-        if (r["providers"] is JsonArray pa)
+        foreach (var p in r.Providers)
         {
-            foreach (var node in pa)
-            {
-                if (node is not JsonObject p) continue;
-                _providers.Add(p);
-                var cost = p["cost"] as JsonObject;
-                ProviderList.Items.Add("[" + S(p["kind"]).ToUpperInvariant() + "] " + S(p["id"]) + " · " + S(p["name"]) +
-                    " · v" + S(p["version"]) + " · caps=" + Arr(p["capabilities"]) + " · ctx=" + S(p["context_limit"]) +
-                    " · cost=" + S(cost?["amount"]) + " " + S(cost?["unit"]) + " · privacy=" + S(p["privacy_level"]) +
-                    " · offline=" + S(p["offline"]) + " · availability=" + S(p["availability"]) +
-                    " · digest=" + S(p["provider_digest"]));
-            }
+            _providers.Add(p);
+            ProviderList.Items.Add(ProviderText.ListLine(p));
         }
-        var lines = new List<string>
-        {
-            "provider 能力卡共 " + S(r["count"]) + " 张（local=" + S(r["local_count"]) + " / online=" + S(r["online_count"]) +
-            "）· invalid=" + ((r["invalid"] as JsonArray)?.Count ?? 0) + " · list_digest=" + S(r["list_digest"])
-        };
-        if (r["invalid"] is JsonArray ia)
-        {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                var msg = "[INVALID] " + S(i["provider_id"]) + " · " + S(i["path"]) + " · " + S(i["code"]) + ": " + S(i["message"]) + " · fix: " + S(i["fix"]);
-                lines.Add(msg);
-                InvalidList.Items.Add(msg);
-            }
-        }
-        ProviderSummaryText.Text = string.Join("\n", lines);
+        ProviderSummaryText.Text = ProviderText.ListSummary(r);
+        foreach (var i in r.Invalid) InvalidList.Items.Add(ProviderText.InvalidLine(i));
     }
 
     private void OnProviderSelected(object sender, SelectionChangedEventArgs e)
     {
         var idx = ProviderList.SelectedIndex;
-        if (idx >= 0 && idx < _providers.Count) ProviderIdBox.Text = S(_providers[idx]["id"]);
+        if (idx >= 0 && idx < _providers.Count) ProviderIdBox.Text = _providers[idx].Id;
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
-        var res = _svc.Providers.Show(ProviderIdBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject c) { ErrorText.Text = Err(res); CardSummaryText.Text = "查看失败（能力卡不存在或被改）"; return; }
+        var call = _vm.Show(ProviderIdBox.Text);
+        if (call.Response.Error is not null || call.Value is not { } c) { ErrorText.Text = Err(call.Response); CardSummaryText.Text = "查看失败（能力卡不存在或被改）"; return; }
         RenderCard(c);
     }
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         var json = CardJsonBox.Text.Trim();
-        var res = json.Length > 0 ? _svc.Providers.Validate(json, null) : _svc.Providers.Validate(null, ProviderIdBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string>
-        {
-            "能力卡校验 ok=" + S(r["ok"]) + " · source=" + S(r["source"]) + " · provider_digest=" + S(r["provider_digest"]) +
-            " · validate_digest=" + S(r["validate_digest"])
-        };
-        if (r["card"] is JsonObject card) { RenderCard(card); }
-        if (r["issues"] is JsonArray ia)
-        {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                lines.Add("[" + S(i["severity"]) + "] " + S(i["code"]) + " @ " + S(i["path"]) + ": " + S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
-        }
+        ProviderCall<ProviderValidateView> call = json.Length > 0 ? _vm.Validate(json, null) : _vm.Validate(null, ProviderIdBox.Text);
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
+        var lines = new List<string> { ProviderText.ValidateHeader(r) };
+        if (r.Card is { } card) RenderCard(card);
+        foreach (var i in r.Issues) lines.Add(ProviderText.IssueLine(i));
         ProviderSummaryText.Text = string.Join("\n", lines);
     }
 
     private void OnSaveCard(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         if (CardJsonBox.Text.Trim().Length == 0) { ErrorText.Text = "请先在能力卡 JSON 输入框填写 nf-provider-capability/1 能力卡"; return; }
-        var res = _svc.Providers.SaveCard(CardJsonBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject c) { ErrorText.Text = Err(res); return; }
+        var call = _vm.SaveCard(CardJsonBox.Text);
+        if (call.Response.Error is not null || call.Value is not { } c) { ErrorText.Text = Err(call.Response); return; }
         RenderCard(c);
-        ProviderSummaryText.Text = "能力卡已保存：<root>/provider-cards/" + S(c["id"]) + ".json · provider_digest=" + S(c["provider_digest"]) +
-            " · 同 id 改卡会生成新 digest（旧 route plan 复核→stale）；用 provider-card-list 刷新。";
+        ProviderSummaryText.Text = ProviderText.CardSaved(c);
     }
 
-    private void RenderPlan(JsonObject r)
+    private void RenderPlan(ProviderPlanView r)
     {
-        LocalOnlineText.Text = "候选 " + S(r["candidate_count"]) + "（LOCAL " + S(r["local_count"]) + " / ONLINE " + S(r["online_count"]) +
-            "）· 合格 eligible=" + S(r["eligible_count"]) + " · routable=" + S(r["routable"]) + " · blocked=" + S(r["blocked"]) +
-            " · 全部本地与在线 provider 都列在候选表（不合格也列出）";
-        var chosen = r["chosen"] as JsonObject;
-        ChosenText.Text = chosen is null
-            ? "chosen = null（没有 provider 被选中；不静默 fallback；原因见缺项/无效卡：" + S(r["summary"]) + "）"
-            : "chosen = " + S(chosen["provider_id"]) + " · " + S(chosen["name"]) + " · [" + S(chosen["kind"]).ToUpperInvariant() +
-              "] · score=" + S(chosen["score"]) + " · provider_digest=" + S(chosen["provider_digest"]);
-        PlanDigestText.Text = "route plan " + S(r["id"]) + " · plan_digest=" + S(r["plan_digest"]) + " · scoring=" + S(r["scoring"]) +
-            " · catalog_digest=" + S(r["catalog_digest"]) + " · needs_digest=" + S(r["needs_digest"]) +
-            "\n  source=" + (r["source"]?.ToJsonString() ?? "{}") + "\n  needs=" + (r["needs"]?.ToJsonString() ?? "{}") +
-            "\n  summary: " + S(r["summary"]);
+        LocalOnlineText.Text = ProviderText.PlanCounts(r);
+        ChosenText.Text = ProviderText.Chosen(r);
+        PlanDigestText.Text = ProviderText.PlanDigest(r);
         CandidateList.Items.Clear();
         MissingList.Items.Clear();
         InvalidList.Items.Clear();
         _candidates.Clear();
-        if (r["candidates"] is JsonArray ca)
+        foreach (var c in r.Candidates)
         {
-            foreach (var node in ca)
-            {
-                if (node is not JsonObject c) continue;
-                _candidates.Add(c);
-                var cost = c["cost"] as JsonObject;
-                var kind = S(c["kind"]).ToUpperInvariant();
-                CandidateList.Items.Add("[" + kind + "] " + S(c["provider_id"]) + " · " + S(c["name"]) +
-                    " · eligible=" + S(c["eligible"]) + " · chosen=" + S(c["chosen"]) + " · score=" + S(c["score"]) +
-                    " · caps=" + Arr(c["capabilities"]) + " · ctx=" + S(c["context_limit"]) + " · cost=" + S(cost?["amount"]) +
-                    " · privacy=" + S(c["privacy_level"]) + " · offline=" + S(c["offline"]) + " · availability=" + S(c["availability"]));
-                if (c["missing"] is JsonArray ma)
-                {
-                    foreach (var mn in ma)
-                    {
-                        if (mn is not JsonObject m) continue;
-                        MissingList.Items.Add("MISSING " + S(c["provider_id"]) + " [" + kind + "]" +
-                            " · need=" + S(m["need"]) + " value=" + S(m["value"]) + " required=" + S(m["required"]) +
-                            " actual=" + S(m["actual"]) + " · " + S(m["message"]));
-                    }
-                }
-            }
+            _candidates.Add(c);
+            CandidateList.Items.Add(ProviderText.CandidateLine(c));
+            foreach (var m in c.Missing) MissingList.Items.Add(ProviderText.MissingLine(c, m));
         }
         if (CandidateList.Items.Count == 0) CandidateList.Items.Add("（无 provider 能力卡；先用 provider-card-save 保存本地/在线能力卡）");
         if (MissingList.Items.Count == 0) MissingList.Items.Add("（无缺项：候选满足全部 needs，或没有候选）");
-        if (r["invalid_providers"] is JsonArray ia)
-        {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                InvalidList.Items.Add("[INVALID] " + S(i["provider_id"]) + " · " + S(i["path"]) + " · " + S(i["code"]) + ": " +
-                    S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
-        }
+        foreach (var i in r.InvalidProviders) InvalidList.Items.Add(ProviderText.InvalidLine(i));
         if (CandidateList.Items.Count > 0 && _candidates.Count > 0) CandidateList.SelectedIndex = 0;
         else CandidateDetailText.Text = "";
     }
 
     private void OnPlan(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (NeedsBox.Text.Trim().Length == 0 && RequestBox.Text.Trim().Length == 0)
         {
             ErrorText.Text = "请填 needs JSON（required_capabilities/min_context_tokens/min_privacy_level/requires_offline/max_cost），或 nf-routing-request/1 JSON";
             return;
         }
-        var res = NeedsBox.Text.Trim().Length > 0
-            ? _svc.Providers.Plan(NeedsBox.Text)
-            : _svc.Providers.PlanFromRequest(RequestBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        var call = NeedsBox.Text.Trim().Length > 0 ? _vm.Plan(NeedsBox.Text) : _vm.PlanFromRequest(RequestBox.Text);
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         RenderPlan(r);
-        if (PlanIdBox.Text.Trim().Length == 0) PlanIdBox.Text = S(r["id"]);
+        if (PlanIdBox.Text.Trim().Length == 0) PlanIdBox.Text = r.Id;
     }
 
     private void OnSavePlan(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         if (NeedsBox.Text.Trim().Length == 0) { ErrorText.Text = "保存路线计划需要 needs JSON（NeedsBox）"; return; }
-        var res = _svc.Providers.SavePlan(NeedsBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        var call = _vm.SavePlan(NeedsBox.Text);
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         RenderPlan(r);
-        AttachSummaryText.Text = "路线计划已保存：<root>/route-plans/" + S(r["id"]) + ".json（同 id 同 digest 幂等；被改拒覆盖）";
-        PlanIdBox.Text = S(r["id"]);
+        AttachSummaryText.Text = ProviderText.PlanSaved(r);
+        PlanIdBox.Text = r.Id;
     }
 
     private void OnShowPlan(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         if (PlanIdBox.Text.Trim().Length == 0) { ErrorText.Text = "请填 plan_id（rp_…）或先计算/列出计划"; return; }
-        var res = _svc.Providers.ShowPlan(PlanIdBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        var call = _vm.ShowPlan(PlanIdBox.Text);
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         RenderPlan(r);
     }
 
     private void OnListPlans(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
-        var res = _svc.Providers.ListPlans();
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        var call = _vm.ListPlans();
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         PlanList.Items.Clear();
         _plans.Clear();
-        if (r["plans"] is JsonArray pa)
+        foreach (var p in r.Plans)
         {
-            foreach (var node in pa)
-            {
-                if (node is not JsonObject p) continue;
-                _plans.Add(p);
-                PlanList.Items.Add(S(p["id"]) + " · plan_digest=" + S(p["plan_digest"]) + " · chosen=" + (p["chosen_provider_id"] is null ? "null" : S(p["chosen_provider_id"])) +
-                    " · candidates=" + S(p["candidate_count"]) + " · eligible=" + S(p["eligible_count"]) +
-                    " · routable=" + S(p["routable"]) + " · blocked=" + S(p["blocked"]) + " · needs_digest=" + S(p["needs_digest"]));
-            }
+            _plans.Add(p);
+            PlanList.Items.Add(ProviderText.PlanRowLine(p));
         }
-        VerifyText.Text = "路线计划 " + S(r["count"]) + " 个 · invalid " + ((r["invalid"] as JsonArray)?.Count ?? 0) + " · list_digest=" + S(r["list_digest"]);
-        if (r["invalid"] is JsonArray ia)
-        {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                InvalidList.Items.Add("[INVALID] " + S(i["path"]) + " · " + S(i["code"]) + ": " + S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
-        }
+        VerifyText.Text = ProviderText.PlanListSummary(r);
+        foreach (var i in r.Invalid) InvalidList.Items.Add(ProviderText.PlanInvalidLine(i));
     }
 
     private void OnPlanSelected(object sender, SelectionChangedEventArgs e)
     {
         var idx = PlanList.SelectedIndex;
-        if (idx >= 0 && idx < _plans.Count) PlanIdBox.Text = S(_plans[idx]["id"]);
+        if (idx >= 0 && idx < _plans.Count) PlanIdBox.Text = _plans[idx].Id;
     }
 
     private void OnCandidateSelected(object sender, SelectionChangedEventArgs e)
     {
         var idx = CandidateList.SelectedIndex;
         if (idx < 0 || idx >= _candidates.Count) { CandidateDetailText.Text = ""; return; }
-        var c = _candidates[idx];
-        var lines = new List<string>
-        {
-            "[" + S(c["kind"]).ToUpperInvariant() + "] " + S(c["provider_id"]) + " · eligible=" + S(c["eligible"]) + " · chosen=" + S(c["chosen"]) +
-            " · score=" + S(c["score"]) + " · provider_digest=" + S(c["provider_digest"]),
-            "  why: " + S(c["why"]),
-            "  capabilities=" + Arr(c["capabilities"]) + " · context_limit=" + S(c["context_limit"]) + " · privacy_level=" + S(c["privacy_level"]) +
-            " · offline=" + S(c["offline"]) + " · availability=" + S(c["availability"]),
-            "  limits=" + Arr(c["limits"]),
-            "  met:",
-        };
-        if (c["met"] is JsonArray ma)
-        {
-            foreach (var node in ma)
-            {
-                if (node is not JsonObject m) continue;
-                lines.Add("    OK need=" + S(m["need"]) + " value=" + S(m["value"]) + " required=" + S(m["required"]) + " actual=" + S(m["actual"]));
-            }
-        }
-        lines.Add("  missing:");
-        if (c["missing"] is JsonArray ms)
-        {
-            foreach (var node in ms)
-            {
-                if (node is not JsonObject m) continue;
-                lines.Add("    MISSING need=" + S(m["need"]) + " value=" + S(m["value"]) + " required=" + S(m["required"]) + " actual=" + S(m["actual"]) + " · " + S(m["message"]));
-            }
-        }
-        CandidateDetailText.Text = string.Join("\n", lines);
+        CandidateDetailText.Text = ProviderText.CandidateDetail(_candidates[idx]);
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         var json = PlanJsonBox.Text.Trim();
-        var res = json.Length > 0 ? _svc.Providers.Verify(null, json) : _svc.Providers.Verify(PlanIdBox.Text, null);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string>
-        {
-            "复核 ok=" + S(r["ok"]) + " · source=" + S(r["source"]) + " · plan_id=" + S(r["plan_id"]) +
-            "\n  plan_digest=" + S(r["plan_digest"]) + " · recomputed_plan_digest=" + S(r["recomputed_plan_digest"]) +
-            "\n  current_catalog_digest=" + S(r["current_catalog_digest"]) + " · stale=" + S(r["stale"]) + " · verify_digest=" + S(r["verify_digest"])
-        };
-        if (r["issues"] is JsonArray ia)
-        {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                lines.Add("[" + S(i["severity"]) + "] " + S(i["code"]) + " @ " + S(i["path"]) + ": " + S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
-        }
-        VerifyText.Text = string.Join("\n", lines);
+        ProviderCall<ProviderVerifyView> call = json.Length > 0 ? _vm.Verify(null, json) : _vm.Verify(PlanIdBox.Text, null);
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
+        VerifyText.Text = ProviderText.Verify(r);
     }
 
     private void OnAttach(object sender, RoutedEventArgs e)
     {
-        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null || _vm is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         AttachSummaryText.Text = "";
         var tid = TaskIdBox.Text.Trim();
@@ -404,16 +260,11 @@ public sealed partial class ProviderPage : CancellablePage
         if (tid.Length == 0 && rp.Length == 0) { ErrorText.Text = "挂接 needs 需要 task_id（st_…）或 recipe_path（root 内相对路径）"; return; }
         if (NeedsBox.Text.Trim().Length == 0) { ErrorText.Text = "挂接 needs 需要 needs JSON（NeedsBox 只含能力/上下文/隐私/离线/成本）"; return; }
         var target = tid.Length > 0 ? "task" : "recipe";
-        var res = _svc.Providers.AttachNeeds(target, tid.Length > 0 ? tid : null, tid.Length > 0 ? null : rp,
+        ProviderCall<ProviderAttachView> call = _vm.AttachNeeds(target, tid.Length > 0 ? tid : null, tid.Length > 0 ? null : rp,
             NeedsBox.Text, ConfirmCheck.IsChecked == true, ReasonBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
-        AttachSummaryText.Text = "provider_needs 已挂接：target=" + S(r["target_kind"]) + " " + S(r["previous_target_id"]) + " -> " + S(r["target_id"]) +
-            " · already=" + S(r["already"]) + " · changed=" + S(r["changed"]) +
-            "\n  provider_needs=" + (r["provider_needs"]?.ToJsonString() ?? "{}") +
-            "\n  needs_digest=" + S(r["needs_digest"]) + " · target_path=" + S(r["target_path"]) + " · target_digest=" + S(r["target_digest"]) +
-            "\n  receipt_digest=" + S(r["receipt_digest"]) + " · by=" + S(r["by"]) + " at=" + S(r["at"]) + " reason=" + S(r["reason"]) +
-            "\n  换 provider 不改 provider_needs / task 合同摘要 / recipe 做法；更新能力卡后请重新 route plan。";
-        if (S(r["target_kind"]) == "task" && S(r["target_id"]) != S(r["previous_target_id"])) TaskIdBox.Text = S(r["target_id"]);
+        if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
+        AttachSummaryText.Text = ProviderText.AttachSummary(r);
+        if (r.TargetKind == "task" && r.TargetId != r.PreviousTargetId) TaskIdBox.Text = r.TargetId;
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)

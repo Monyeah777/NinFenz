@@ -365,6 +365,12 @@ NFStudio.App.Core.Tests.DomainPackWizardViewTests.Run(Check);
 // 2026-12-25 A-02: ConsistencyPage typed view / parser / 文本语义单测
 NFStudio.App.Core.Tests.ConsistencyViewTests.Run(Check);
 
+// 2026-12-25 A-02: ProviderPage typed view / parser / 文案单测
+NFStudio.App.Core.Tests.ProviderViewTests.Run(Check);
+
+// 2026-12-25 A-02: RegressionPage typed view / parser / 文本语义单测
+NFStudio.App.Core.Tests.RegressionViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

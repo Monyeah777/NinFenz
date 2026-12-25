@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.Regression;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -18,11 +17,12 @@ namespace NFStudio.App.Pages;
 /// --changed 选择结果（affected/unaffected/unknown）；交付门 deliverable + reason/fix；保存仅显式勾选确认 + 非空原因（NF-REG-005/006/008/009）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
+/// A-02：响应统一经 RegressionViewParser 解析为 Domain/Regression typed view；本页不接触 JSON 节点。
 /// </summary>
 public sealed partial class RegressionPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonObject? _currentReport;
+    private readonly RegressionPageViewModel _vm = new();
 
     public RegressionPage()
     {
@@ -52,7 +52,7 @@ public sealed partial class RegressionPage : CancellablePage
 
     private void ClearDisplay()
     {
-        _currentReport = null;
+        _vm.Reset();
         ErrorText.Text = "";
         SummaryText.Text = "";
         SelectionText.Text = "";
@@ -63,86 +63,91 @@ public sealed partial class RegressionPage : CancellablePage
         ResetStateViews();
     }
 
-    private static List<string> FailureLines(JsonObject rep)
+    private static List<string> FailureLines(RegressionReportView rep)
     {
         var lines = new List<string>();
-        if (rep["cases"] is not JsonArray cases) return lines;
-        foreach (var node in cases)
+        if (rep.Cases is null) return lines;
+        foreach (var c in rep.Cases)
         {
-            if (node is not JsonObject c) continue;
-            var status = S(c["status"]);
+            if (c is null) continue;
+            var status = c.Status ?? "";
             if (status != "fail" && status != "error") continue;
-            lines.Add("[FAIL] case=" + S(c["case_id"]) + " · status=" + status + " · kind=" + S(c["kind"]));
-            if (c["assertions"] is JsonArray checks)
+            lines.Add("[FAIL] case=" + (c.CaseId ?? "") + " · status=" + status + " · kind=" + (c.Kind ?? ""));
+            if (c.Assertions is not null)
             {
-                foreach (var cn in checks)
+                foreach (var chk in c.Assertions)
                 {
-                    if (cn is not JsonObject chk) continue;
-                    if (S(chk["state"]) != "fail") continue;
-                    lines.Add("  [FAIL-CHECK] kind=" + S(chk["kind"]) + " path=" + S(chk["path"]) + " op=" + S(chk["op"]) +
-                        " expected=" + S(chk["expected"]) + " actual=" + S(chk["actual"]));
+                    if (chk is null) continue;
+                    if ((chk.State ?? "") != "fail") continue;
+                    lines.Add("  [FAIL-CHECK] kind=" + (chk.Kind ?? "") + " path=" + (chk.Path ?? "") + " op=" + (chk.Op ?? "") +
+                        " expected=" + RegressionText.NodeText(chk.Expected) + " actual=" + RegressionText.NodeText(chk.Actual));
                 }
             }
-            if (c["diff"] is JsonObject d)
+            if (c.Diff is not null)
             {
-                lines.Add("  diff: kind=" + S(d["kind"]) + " path=" + S(d["path"]) + " expected=" + S(d["expected"]) +
-                    " actual=" + S(d["actual"]) + " · " + S(d["message"]));
+                var d = c.Diff;
+                lines.Add("  diff: kind=" + (d.Kind ?? "") + " path=" + (d.Path ?? "") + " expected=" + RegressionText.NodeText(d.Expected) +
+                    " actual=" + RegressionText.NodeText(d.Actual) + " · " + (d.Message ?? ""));
             }
-            if (c["first_diff"] is JsonObject fd)
+            if (c.FirstDiff is not null)
             {
-                lines.Add("  first_diff @ " + S(fd["path"]) + " · expected=" + S(fd["expected"]) + " · actual=" + S(fd["actual"]) +
-                    (string.IsNullOrEmpty(S(fd["char_offset"])) ? "" : " · char_offset=" + S(fd["char_offset"])));
-                if (fd["expected_context"] is not null) lines.Add("    expected_context=" + S(fd["expected_context"]));
-                if (fd["actual_context"] is not null) lines.Add("    actual_context=" + S(fd["actual_context"]));
+                var fd = c.FirstDiff;
+                lines.Add("  first_diff @ " + (fd.Path ?? "") + " · expected=" + RegressionText.NodeText(fd.Expected) + " · actual=" + RegressionText.NodeText(fd.Actual) +
+                    (string.IsNullOrEmpty(RegressionText.NodeText(fd.CharOffset)) ? "" : " · char_offset=" + RegressionText.NodeText(fd.CharOffset)));
+                if (RegressionText.Present(fd.ExpectedContext)) lines.Add("    expected_context=" + RegressionText.NodeText(fd.ExpectedContext));
+                if (RegressionText.Present(fd.ActualContext)) lines.Add("    actual_context=" + RegressionText.NodeText(fd.ActualContext));
             }
-            if (c["issues"] is JsonArray issues)
+            if (c.Issues is not null)
             {
-                foreach (var inode in issues)
+                foreach (var it in c.Issues)
                 {
-                    if (inode is not JsonObject it) continue;
-                    lines.Add("  [ISSUE] path=" + S(it["path"]) + " · code=" + S(it["code"]) + " · " + S(it["message"]) + " · fix=" + S(it["fix"]));
+                    if (it is null) continue;
+                    lines.Add("  [ISSUE] path=" + (it.Path ?? "") + " · code=" + (it.Code ?? "") + " · " + (it.Message ?? "") + " · fix=" + (it.Fix ?? ""));
                 }
             }
         }
         return lines;
     }
 
-    private void ShowReport(JsonObject rep)
+    private void ShowReport(RegressionReportSnapshot snapshot)
     {
-        _currentReport = rep;
-        var sm = rep["summary"] as JsonObject;
-        var sel = rep["selection"] as JsonObject;
-        SummaryText.Text = "verdict=" + S(sm?["verdict"]) + " · total=" + S(sm?["total"]) + " selected=" + S(sm?["selected"]) +
-            " passed=" + S(sm?["passed"]) + " failed=" + S(sm?["failed"]) + " skipped=" + S(sm?["skipped"]) +
-            " errors=" + S(sm?["errors"]) + " · assertions=" + S(sm?["assertions_total"]) + " failed_assertions=" + S(sm?["assertions_failed"]);
-        SelectionText.Text = "selection mode=" + S(sel?["mode"]) + " · changed=" + S(sel?["changed"]) +
-            " · affected=" + S(sel?["affected"]) + " · unaffected=" + S(sel?["unaffected"]) +
-            " · unknown=" + S(sel?["unknown"]) + " · policy=" + S(sel?["policy"]);
-        DigestText.Text = "报告 " + S(rep["id"]) + " · report_digest=" + S(rep["report_digest"]) +
-            " · suite=" + S(rep["suite_id"]) + "@" + S(rep["suite_version"]) + " · suite_digest=" + S(rep["suite_digest"]) +
-            " · created_at=" + S(rep["created_at"]);
+        _vm.ApplyReport(snapshot);
+        var rep = snapshot.View;
+        var sm = rep.Summary;
+        var sel = rep.Selection;
+        SummaryText.Text = "verdict=" + (sm?.Verdict ?? "") + " · total=" + RegressionText.Long(sm?.Total) + " selected=" + RegressionText.Long(sm?.Selected) +
+            " passed=" + RegressionText.Long(sm?.Passed) + " failed=" + RegressionText.Long(sm?.Failed) + " skipped=" + RegressionText.Long(sm?.Skipped) +
+            " errors=" + RegressionText.Long(sm?.Errors) + " · assertions=" + RegressionText.Long(sm?.AssertionsTotal) + " failed_assertions=" + RegressionText.Long(sm?.AssertionsFailed);
+        SelectionText.Text = "selection mode=" + (sel?.Mode ?? "") + " · changed=" + RegressionText.NodeText(sel?.Changed) +
+            " · affected=" + RegressionText.NodeText(sel?.Affected) + " · unaffected=" + RegressionText.NodeText(sel?.Unaffected) +
+            " · unknown=" + RegressionText.NodeText(sel?.Unknown) + " · policy=" + (sel?.Policy ?? "");
+        DigestText.Text = "报告 " + (rep.Id ?? "") + " · report_digest=" + (rep.ReportDigest ?? "") +
+            " · suite=" + (rep.SuiteId ?? "") + "@" + (rep.SuiteVersion ?? "") + " · suite_digest=" + (rep.SuiteDigest ?? "") +
+            " · created_at=" + (rep.CreatedAt ?? "");
         CasesList.Items.Clear();
-        if (rep["cases"] is JsonArray cases)
+        if (rep.Cases is not null)
         {
-            foreach (var node in cases)
+            foreach (var c in rep.Cases)
             {
-                if (node is not JsonObject c) continue;
-                var st = S(c["status"]);
+                if (c is null) continue;
+                var st = c.Status ?? "";
                 var tag = st == "pass" ? "[PASS]" : st == "fail" ? "[FAIL]" : st == "skipped" ? "[SKIP]" : "[ERROR]";
-                var actual = c["actual"] as JsonObject;
-                var line = tag + " " + S(c["case_id"]) + " · " + st;
-                if (st == "skipped") line += " · reason=" + S(c["skip_reason"]) + "（未重跑）";
-                else line += " · exit=" + S(actual?["exit"]) + " · digest=" + S(actual?["digest"]);
-                if (c["diff"] is JsonObject d && st == "fail") line += " · diff=" + S(d["kind"]) + "@" + S(d["path"]);
+                var actual = c.Actual;
+                var line = tag + " " + (c.CaseId ?? "") + " · " + st;
+                if (st == "skipped") line += " · reason=" + (c.SkipReason ?? "") + "（未重跑）";
+                else line += " · exit=" + RegressionText.NodeText(actual?.Exit) + " · digest=" + RegressionText.NodeText(actual?.Digest);
+                if (c.Diff is not null && st == "fail") line += " · diff=" + (c.Diff.Kind ?? "") + "@" + (c.Diff.Path ?? "");
                 CasesList.Items.Add(line);
             }
         }
         if (CasesList.Items.Count == 0) ShowCasesEmpty(); else HideCasesEmpty();
         var fl = FailureLines(rep);
-        foreach (var w in rep["warnings"] as JsonArray ?? new JsonArray())
-        {
-            if (w is JsonObject wo) fl.Add("[WARN] " + S(wo["code"]) + " · " + S(wo["case_id"]) + " · " + S(wo["message"]));
-        }
+        if (rep.Warnings is not null)
+            foreach (var wo in rep.Warnings)
+            {
+                if (wo is null) continue;
+                fl.Add("[WARN] " + (wo.Code ?? "") + " · " + (wo.CaseId ?? "") + " · " + (wo.Message ?? ""));
+            }
         FailureText.Text = fl.Count == 0 ? "（无失败：没有 [FAIL] 的样例）" : string.Join("\n", fl);
     }
 
@@ -154,12 +159,12 @@ public sealed partial class RegressionPage : CancellablePage
         var res = target.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
             ? _svc.Regression.Run(null, null, target, (ChangedBox.Text ?? "").Trim(), false, false, "")
             : _svc.Regression.Run(target, null, null, (ChangedBox.Text ?? "").Trim(), false, false, "");
-        if (res.Result is not JsonObject rep) { ShowRegressionFailure(Err(res)); StatusText.Text = "运行失败（见错误码与修复）"; return; }
+        if (RegressionViewParser.Report(res) is not RegressionReportSnapshot snapshot) { ShowRegressionFailure(Err(res)); StatusText.Text = "运行失败（见错误码与修复）"; return; }
         ErrorText.Text = "";
         ClearDisplay();
-        ShowReport(rep);
-        var sm = rep["summary"] as JsonObject;
-        StatusText.Text = "已运行：verdict=" + S(sm?["verdict"]) + " · passed=" + S(sm?["passed"]) + " failed=" + S(sm?["failed"]) + " skipped=" + S(sm?["skipped"]) +
+        ShowReport(snapshot);
+        var sm = snapshot.View.Summary;
+        StatusText.Text = "已运行：verdict=" + (sm?.Verdict ?? "") + " · passed=" + RegressionText.Long(sm?.Passed) + " failed=" + RegressionText.Long(sm?.Failed) + " skipped=" + RegressionText.Long(sm?.Skipped) +
             "（失败时看 [FAIL] 行与「失败定位」的 path/expected/actual/first_diff；未选样例显式 skipped）";
     }
 
@@ -167,24 +172,24 @@ public sealed partial class RegressionPage : CancellablePage
     {
         if (_svc.Regression is null) { ShowRegressionServiceUnavailable(); return; }
         var res = _svc.Regression.ListSuites();
-        if (res.Result is not JsonObject doc) { ShowRegressionFailure(Err(res)); return; }
-        var lines = new List<string> { "suite 清单：共 " + S(doc["count"]) + " 个 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
-        if (doc["suites"] is JsonArray suites)
+        if (RegressionViewParser.SuiteList(res) is not RegressionSuiteListView doc) { ShowRegressionFailure(Err(res)); return; }
+        var lines = new List<string> { "suite 清单：共 " + RegressionText.Long(doc.Count) + " 个 · invalid " + (doc.Invalid?.Count ?? 0) };
+        if (doc.Suites is not null)
         {
-            foreach (var node in suites)
+            foreach (var s in doc.Suites)
             {
-                if (node is not JsonObject s) continue;
-                lines.Add("[SUITE] " + S(s["id"]) + " · valid=" + S(s["valid"]) + " · issues=" + S(s["issues_count"]) + " · v" + S(s["version"]) +
-                    " · cases=" + S(s["case_count"]) + " · pack=" + S(s["pack_id"]) + "@" + S(s["pack_version"]) +
-                    " · recipe=" + S(s["recipe_id"]) + "@" + S(s["recipe_version"]) + " · digest=" + S(s["suite_digest"]) + " · " + S(s["path"]));
+                if (s is null) continue;
+                lines.Add("[SUITE] " + (s.Id ?? "") + " · valid=" + RegressionText.NodeText(s.Valid) + " · issues=" + RegressionText.Long(s.IssuesCount) + " · v" + (s.Version ?? "") +
+                    " · cases=" + RegressionText.Long(s.CaseCount) + " · pack=" + (s.PackId ?? "") + "@" + (s.PackVersion ?? "") +
+                    " · recipe=" + (s.RecipeId ?? "") + "@" + (s.RecipeVersion ?? "") + " · digest=" + (s.SuiteDigest ?? "") + " · " + (s.Path ?? ""));
             }
         }
-        if (doc["invalid"] is JsonArray inv)
+        if (doc.Invalid is not null)
         {
-            foreach (var node in inv)
+            foreach (var x in doc.Invalid)
             {
-                if (node is not JsonObject x) continue;
-                lines.Add("[INVALID] " + S(x["path"]) + " · " + S(x["code"]) + " · " + S(x["message"]));
+                if (x is null) continue;
+                lines.Add("[INVALID] " + (x.Path ?? "") + " · " + (x.Code ?? "") + " · " + (x.Message ?? ""));
             }
         }
         SelectionText.Text = string.Join("\n", lines);
@@ -198,27 +203,27 @@ public sealed partial class RegressionPage : CancellablePage
         if (_svc.Regression is null) { ShowRegressionServiceUnavailable(); return; }
         var res = _svc.Regression.Deliverable((PackIdBox.Text ?? "").Trim(), (PackVersionBox.Text ?? "").Trim(),
             (RecipeIdBox.Text ?? "").Trim(), "", "");
-        if (res.Result is not JsonObject o) { ShowRegressionFailure(Err(res)); StatusText.Text = "交付门检查失败（见错误码与修复）"; return; }
+        if (RegressionViewParser.Deliverable(res) is not RegressionDeliverableView o) { ShowRegressionFailure(Err(res)); StatusText.Text = "交付门检查失败（见错误码与修复）"; return; }
         var lines = new List<string>
         {
-            "deliverable=" + S(o["deliverable"]) + " · target=" + S(o["target_type"]) + " " + S(o["target_id"]) + "@" + S(o["target_version"]) +
-                "（version_source=" + S(o["version_source"]) + "）",
-            "suite=" + S(o["suite_id"]) + " v" + S(o["suite_version"]) + " · suite_digest=" + S(o["suite_digest"]) +
-                " · bound_version=" + S(o["suite_bound_version"]) + " · cases_total=" + S(o["cases_total"]) + " · cases_executable=" + S(o["cases_executable"]),
-            "reason=" + S(o["reason"]) + " · fix=" + S(o["fix"]),
+            "deliverable=" + RegressionText.NodeText(o.Deliverable) + " · target=" + (o.TargetType ?? "") + " " + (o.TargetId ?? "") + "@" + (o.TargetVersion ?? "") +
+                "（version_source=" + (o.VersionSource ?? "") + "）",
+            "suite=" + (o.SuiteId ?? "") + " v" + (o.SuiteVersion ?? "") + " · suite_digest=" + (o.SuiteDigest ?? "") +
+                " · bound_version=" + (o.SuiteBoundVersion ?? "") + " · cases_total=" + RegressionText.Long(o.CasesTotal) + " · cases_executable=" + RegressionText.Long(o.CasesExecutable),
+            "reason=" + (o.Reason ?? "") + " · fix=" + (o.Fix ?? ""),
         };
-        if (o["reasons"] is JsonArray reasons)
+        if (o.Reasons is not null)
         {
-            foreach (var node in reasons)
+            foreach (var r in o.Reasons)
             {
-                if (node is not JsonObject r) continue;
-                lines.Add("[REASON] " + S(r["code"]) + " · " + S(r["path"]) + " · " + S(r["message"]) + " · fix=" + S(r["fix"]));
+                if (r is null) continue;
+                lines.Add("[REASON] " + (r.Code ?? "") + " · " + (r.Path ?? "") + " · " + (r.Message ?? "") + " · fix=" + (r.Fix ?? ""));
             }
         }
         DeliverableText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
         ErrorState.Hide();
-        StatusText.Text = "已检查交付门：deliverable=" + S(o["deliverable"]);
+        StatusText.Text = "已检查交付门：deliverable=" + RegressionText.NodeText(o.Deliverable);
     }
 
     private bool CheckSaveGate(string confirmCode, string reasonCode)
@@ -244,36 +249,36 @@ public sealed partial class RegressionPage : CancellablePage
         if (!CheckSaveGate("NF-REG-005", "NF-REG-006")) return;
         var target = (SuiteBox.Text ?? "").Trim();
         if (target.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要 suite_id 或 suite.json 路径才能保存 suite"; return; }
-        JsonObject? suite = null;
+        RegressionSuiteSnapshot? suite = null;
         if (target.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
         {
-            try { suite = JsonNode.Parse(File.ReadAllText(target)) as JsonObject; }
-            catch (Exception ex) { ErrorText.Text = "[NF-REG-002] 读不到/解析不了 suite 文件：" + ex.Message; return; }
+            suite = RegressionViewParser.SuiteFile(target, out var fileError);
+            if (fileError is not null) { ErrorText.Text = "[NF-REG-002] 读不到/解析不了 suite 文件：" + fileError; return; }
         }
         else
         {
             var shown = _svc.Regression.ShowSuite(target);
-            if (shown.Result is JsonObject so) suite = so;
+            if (RegressionViewParser.Suite(shown) is RegressionSuiteSnapshot so) suite = so;
             else { ErrorText.Text = Err(shown); StatusText.Text = "保存 suite 失败：先显示/校验 suite"; return; }
         }
         if (suite is null) { ErrorText.Text = "[NF-REG-002] 没有可保存的 suite 对象"; return; }
-        var res = _svc.Regression.SaveSuite(suite, true, (SaveReasonBox.Text ?? "").Trim());
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存回归套件失败：校验未通过、同编号内容不同或保存失败"; return; }
+        var res = _svc.Regression.SaveSuite(RegressionJson.SuiteObject(suite), true, (SaveReasonBox.Text ?? "").Trim());
+        if (RegressionViewParser.SuiteSave(res) is not RegressionSuiteSaveView o) { ErrorText.Text = Err(res); StatusText.Text = "保存回归套件失败：校验未通过、同编号内容不同或保存失败"; return; }
         ErrorText.Text = "";
         ErrorState.Hide();
-        StatusText.Text = "已保存 suite：" + S(o["path"]) + "（suite_id=" + S(o["suite_id"]) + " already=" + S(o["already"]) + " suite_digest=" + S(o["suite_digest"]) + "）";
+        StatusText.Text = "已保存 suite：" + (o.Path ?? "") + "（suite_id=" + (o.SuiteId ?? "") + " already=" + RegressionText.NodeText(o.Already) + " suite_digest=" + (o.SuiteDigest ?? "") + "）";
     }
 
     private void OnSaveReport(object sender, RoutedEventArgs e)
     {
         if (_svc.Regression is null) { ShowRegressionServiceUnavailable(); return; }
-        if (_currentReport is null) { ErrorText.Text = "[NF-REG-001] 没有可保存的回归报告：先运行一次"; return; }
+        if (_vm.CurrentReport is null) { ErrorText.Text = "[NF-REG-001] 没有可保存的回归报告：先运行一次"; return; }
         if (!CheckSaveGate("NF-REG-008", "NF-REG-009")) return;
-        var res = _svc.Regression.SaveReport(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存报告失败：报告被改动或自检不一致，未写入，旧报告保持不变"; return; }
+        var res = _svc.Regression.SaveReport(RegressionJson.ReportObject(_vm.CurrentReport), true, (SaveReasonBox.Text ?? "").Trim());
+        if (RegressionViewParser.ReportSave(res) is not RegressionReportSaveView o) { ErrorText.Text = Err(res); StatusText.Text = "保存报告失败：报告被改动或自检不一致，未写入，旧报告保持不变"; return; }
         ErrorText.Text = "";
         ErrorState.Hide();
-        StatusText.Text = "已保存报告：" + S(o["path"]) + "（report_id=" + S(o["report_id"]) + " already=" + S(o["already"]) + " verdict=" + S(o["verdict"]) + "）";
+        StatusText.Text = "已保存报告：" + (o.Path ?? "") + "（report_id=" + (o.ReportId ?? "") + " already=" + RegressionText.NodeText(o.Already) + " verdict=" + (o.Verdict ?? "") + "）";
     }
 
     private void OnShowReport(object sender, RoutedEventArgs e)
@@ -282,10 +287,10 @@ public sealed partial class RegressionPage : CancellablePage
         var id = (ReportIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要报告 id（rr_...）；先运行并保存或 nf regression report list"; return; }
         var res = _svc.Regression.ShowReport(id);
-        if (res.Result is not JsonObject rep) { ShowRegressionFailure(Err(res)); StatusText.Text = "显示报告失败：不存在/被改/不自洽"; return; }
+        if (RegressionViewParser.Report(res) is not RegressionReportSnapshot snapshot) { ShowRegressionFailure(Err(res)); StatusText.Text = "显示报告失败：不存在/被改/不自洽"; return; }
         ErrorText.Text = "";
         ErrorState.Hide();
-        ShowReport(rep);
+        ShowReport(snapshot);
         StatusText.Text = "已显示回归报告：报告自检通过";
     }
 
@@ -295,50 +300,50 @@ public sealed partial class RegressionPage : CancellablePage
         var id = (ReportIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要报告 id（rr_...）才能复核"; return; }
         var res = _svc.Regression.VerifyReport(id);
-        if (res.Result is not JsonObject o) { ShowRegressionFailure(Err(res)); StatusText.Text = "复核失败：报告不存在/坏 JSON"; return; }
+        if (RegressionViewParser.ReportVerify(res) is not RegressionReportVerifyView o) { ShowRegressionFailure(Err(res)); StatusText.Text = "复核失败：报告不存在/坏 JSON"; return; }
         var lines = new List<string>
         {
-            "valid=" + S(o["valid"]) + " · report_id=" + S(o["report_id"]) + " · report_digest=" + S(o["report_digest"]) +
-                " · recomputed=" + S(o["recomputed_digest"]) + " · verify_digest=" + S(o["verify_digest"]),
-            "current=" + S(o["current"]) + " · stale=" + S(o["stale"]) + " · suite_found=" + S(o["suite_found"]) + " · suite_digest_matches=" + S(o["suite_digest_matches"]),
+            "valid=" + RegressionText.NodeText(o.Valid) + " · report_id=" + (o.ReportId ?? "") + " · report_digest=" + (o.ReportDigest ?? "") +
+                " · recomputed=" + (o.RecomputedDigest ?? "") + " · verify_digest=" + (o.VerifyDigest ?? ""),
+            "current=" + RegressionText.NodeText(o.Current) + " · stale=" + RegressionText.NodeText(o.Stale) + " · suite_found=" + RegressionText.NodeText(o.SuiteFound) + " · suite_digest_matches=" + RegressionText.NodeText(o.SuiteDigestMatches),
         };
-        if (o["issues"] is JsonArray issues)
+        if (o.Issues is not null)
         {
-            foreach (var node in issues)
+            foreach (var it in o.Issues)
             {
-                if (node is not JsonObject it) continue;
-                lines.Add("[ISSUE] " + S(it["path"]) + " · " + S(it["code"]) + " · " + S(it["message"]));
+                if (it is null) continue;
+                lines.Add("[ISSUE] " + (it.Path ?? "") + " · " + (it.Code ?? "") + " · " + (it.Message ?? ""));
             }
         }
-        if (Truth(o["valid"]) && Truth(o["stale"])) lines.Add("报告完整性通过但 suite 已变更/缺失 → stale=true：旧报告是当时证据，不得冒充当前 suite 结果");
+        if (RegressionText.Truth(o.Valid) && RegressionText.Truth(o.Stale)) lines.Add("报告完整性通过但 suite 已变更/缺失 → stale=true：旧报告是当时证据，不得冒充当前 suite 结果");
         FailureText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
         ErrorState.Hide();
-        StatusText.Text = "已复核回归报告：valid=" + S(o["valid"]) + " current=" + S(o["current"]) + " stale=" + S(o["stale"]);
+        StatusText.Text = "已复核回归报告：valid=" + RegressionText.NodeText(o.Valid) + " current=" + RegressionText.NodeText(o.Current) + " stale=" + RegressionText.NodeText(o.Stale);
     }
 
     private void OnListReports(object sender, RoutedEventArgs e)
     {
         if (_svc.Regression is null) { ShowRegressionServiceUnavailable(); return; }
         var res = _svc.Regression.ListReports();
-        if (res.Result is not JsonObject doc) { ShowRegressionFailure(Err(res)); return; }
-        var lines = new List<string> { "报告清单：共 " + S(doc["count"]) + " 份 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
-        if (doc["reports"] is JsonArray reports)
+        if (RegressionViewParser.ReportList(res) is not RegressionReportListView doc) { ShowRegressionFailure(Err(res)); return; }
+        var lines = new List<string> { "报告清单：共 " + RegressionText.Long(doc.Count) + " 份 · invalid " + (doc.Invalid?.Count ?? 0) };
+        if (doc.Reports is not null)
         {
-            foreach (var node in reports)
+            foreach (var r in doc.Reports)
             {
-                if (node is not JsonObject r) continue;
-                lines.Add("[REPORT] " + S(r["id"]) + " · valid=" + S(r["valid"]) + " · verdict=" + S(r["verdict"]) +
-                    " · passed=" + S(r["passed"]) + " failed=" + S(r["failed"]) + " skipped=" + S(r["skipped"]) +
-                    " · suite=" + S(r["suite_id"]) + " · digest=" + S(r["report_digest"]) + " · " + S(r["path"]));
+                if (r is null) continue;
+                lines.Add("[REPORT] " + (r.Id ?? "") + " · valid=" + RegressionText.NodeText(r.Valid) + " · verdict=" + (r.Verdict ?? "") +
+                    " · passed=" + RegressionText.Long(r.Passed) + " failed=" + RegressionText.Long(r.Failed) + " skipped=" + RegressionText.Long(r.Skipped) +
+                    " · suite=" + (r.SuiteId ?? "") + " · digest=" + (r.ReportDigest ?? "") + " · " + (r.Path ?? ""));
             }
         }
-        if (doc["invalid"] is JsonArray inv)
+        if (doc.Invalid is not null)
         {
-            foreach (var node in inv)
+            foreach (var x in doc.Invalid)
             {
-                if (node is not JsonObject x) continue;
-                lines.Add("[INVALID] " + S(x["path"]) + " · " + S(x["code"]) + " · " + S(x["message"]));
+                if (x is null) continue;
+                lines.Add("[INVALID] " + (x.Path ?? "") + " · " + (x.Code ?? "") + " · " + (x.Message ?? ""));
             }
         }
         SelectionText.Text = string.Join("\n", lines);
