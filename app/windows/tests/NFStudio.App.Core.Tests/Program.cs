@@ -401,6 +401,12 @@ NFStudio.App.Core.Tests.MappingViewTests.Run(Check);
 // 2026-12-25 A-02: StalePage typed view / parser / 文案 / ViewModel 单测
 NFStudio.App.Core.Tests.StaleViewTests.Run(Check);
 
+// 2026-12-25 A-02: AiLedgerPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.AiLedgerViewTests.Run(Check);
+
+// 2026-12-25 A-02: QaPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.QaViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

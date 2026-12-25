@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.AiLedger;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -19,17 +18,17 @@ namespace NFStudio.App.Pages;
 /// provider 能力卡 / candidate / action / acceptance accepted_by）、账本复核（被改 ok=false + issues）、导出 JSON/CSV（file_sha256/export_digest/manifest）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）
+/// A-02：JSON 读面全部经 Domain/AiLedger 的 typed view model/parser/text；页面不碰 JSON 节点，只保留静态文案与 CoreResponse 错误信封。
 /// </summary>
 public sealed partial class AiLedgerPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private readonly List<JsonObject> _records = new();
+    private readonly List<AiLedgerRecordView> _records = new();
 
     public AiLedgerPage()
     {
         InitializeComponent();
     }
-
 
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -90,43 +89,14 @@ public sealed partial class AiLedgerPage : CancellablePage
         AutomationProperties.SetName(HelpText, "帮助已切换；AI 运行史料 append-only 账本；同对象多记录按时间；追源一跳回查上下文与接受人；缺失状态不伪造");
     }
 
-    private static string RecordLine(JsonObject r)
-    {
-        var subject = r["subject"] as JsonObject;
-        var prov = r["provider"] as JsonObject;
-        var usage = r["usage"] as JsonObject;
-        var acc = r["acceptance"] as JsonObject;
-        var source = r["source"] as JsonObject;
-        var aids = r["action_ids"] is JsonArray aa ? "[" + string.Join(",", aa.Select(x => S(x))) + "]" : "[]";
-        return "#" + S(r["ledger_seq"]) + " " + S(r["id"]) + " · at=" + S(r["at"]) +
-            " · subject=" + S(subject?["kind"]) + ":" + S(subject?["id"]) + " (" + S(subject?["path"]) + ")" +
-            " · before=" + S(subject?["digest_before"]) + " → after=" + S(subject?["digest_after"]) +
-            " · provider=" + S(prov?["id"]) + "(" + S(prov?["kind"]) + ") card=" + S(prov?["card_id"]) + "/" + S(prov?["card_digest"]) +
-            " · model=" + S(r["model"]) + " · prompt_version=" + S(r["prompt_version"]) +
-            " · context_manifest_id=" + S(r["context_manifest_id"]) + " context_digest=" + S(r["context_digest"]) +
-            " · tokens=" + S(usage?["prompt_tokens"]) + "/" + S(usage?["completion_tokens"]) + "/" + S(usage?["total_tokens"]) +
-            " cost=" + S(usage?["cost"]) + " " + S(usage?["unit"]) + " src=" + S(usage?["source"]) +
-            " · output_digest=" + S(r["output_digest"]) + " · task_id=" + S(r["task_id"]) + " task_digest=" + S(r["task_digest"]) +
-            " · candidate_id=" + S(r["candidate_id"]) + " action_ids=" + aids +
-            " · accepted_by=" + S(acc?["accepted_by"]) + " accepted_at=" + S(acc?["accepted_at"]) + " acceptance_digest=" + S(acc?["acceptance_digest"]) +
-            " · source=" + S(source?["kind"]) + ":" + S(source?["id"]) + " " + S(source?["path"]) +
-            " · record_digest=" + S(r["record_digest"]);
-    }
-
     // ---------------------------------------------------------------- append
 
     private void OnAppend(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = _svc.AiLedger.Append(SourceKindBox.Text ?? "", SourceIdBox.Text ?? "", AppendConfirmCheck.IsChecked == true, AppendReasonBox.Text ?? "");
-        if (!r.Ok) { AppendResultText.Text = "追加史料失败（fail-closed 零写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        AppendResultText.Text = (Truth(c?["added"]) || Truth(c?["already"])
-                ? (Truth(c?["already"]) ? "同来源同内容已有史料（幂等 already=true）" : "已追加史料记录")
-                : "史料回执") +
-            "：record_id=" + S(c?["record_id"]) + " · seq=" + S(c?["seq"]) + " · count=" + S(c?["count"]) +
-            " · ledger_digest=" + S(c?["ledger_digest"]) + " · head_digest=" + S(c?["head_digest"]) +
-            " · append_digest=" + S(c?["append_digest"]) + "\n" + RecordLine(c?["record"] as JsonObject ?? new());
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        var call = new AiLedgerPageViewModel(ledger).Append(SourceKindBox.Text ?? "", SourceIdBox.Text ?? "", AppendConfirmCheck.IsChecked == true, AppendReasonBox.Text ?? "");
+        if (!call.Response.Ok) { AppendResultText.Text = "追加史料失败（fail-closed 零写）：" + Err(call.Response); ShowError(call.Response); return; }
+        AppendResultText.Text = AiLedgerText.Append(call.Value);
         ClearErrors();
         AutomationProperties.SetName(AppendResultText, AppendResultText.Text);
     }
@@ -135,29 +105,18 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnHistory(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = _svc.AiLedger.History(ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "",
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        var call = new AiLedgerPageViewModel(ledger).History(ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "",
             PathPrefixBox.Text ?? "", DigestBox.Text ?? "", TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
-        if (!r.Ok) { HistoryText.Text = "查询史料失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        HistoryText.Text = "史料 " + S(c?["count"]) + "/" + S(c?["total"]) + " 条 · ledger_digest=" + S(c?["ledger_digest"]) +
-            " · head_digest=" + S(c?["head_digest"]) + " · list_digest=" + S(c?["list_digest"]) +
-            " · filters=" + (c?["selection"]?.ToJsonString() ?? "{}");
+        if (!call.Response.Ok) { HistoryText.Text = "查询史料失败：" + Err(call.Response); ShowError(call.Response); return; }
+        var c = call.Value;
+        HistoryText.Text = AiLedgerText.History(c);
         HistoryList.Items.Clear();
         _records.Clear();
-        if (c?["records"] is JsonArray arr)
+        foreach (var o in c.Records)
         {
-            foreach (var x in arr)
-            {
-                if (x is not JsonObject o) continue;
-                _records.Add(o);
-                var subject = o["subject"] as JsonObject;
-                var prov = o["provider"] as JsonObject;
-                var acc = o["acceptance"] as JsonObject;
-                HistoryList.Items.Add("#" + S(o["ledger_seq"]) + " · " + S(o["id"]) + " · " + S(o["at"]) + " · " +
-                    S(subject?["kind"]) + ":" + S(subject?["id"]) + " · " + S(prov?["id"]) + "/" + S(o["model"]) +
-                    " · accepted_by=" + S(acc?["accepted_by"]) + " · " + S(o["record_digest"]));
-            }
+            _records.Add(o);
+            HistoryList.Items.Add(AiLedgerText.HistoryRow(o));
         }
         ClearErrors();
         AutomationProperties.SetName(HistoryText, HistoryText.Text);
@@ -168,8 +127,8 @@ public sealed partial class AiLedgerPage : CancellablePage
         var i = HistoryList.SelectedIndex;
         if (i >= 0 && i < _records.Count)
         {
-            RecordIdBox.Text = S(_records[i]["id"]);
-            TraceText.Text = RecordLine(_records[i]);
+            RecordIdBox.Text = _records[i].Id;
+            TraceText.Text = AiLedgerText.RecordLine(_records[i]);
         }
     }
 
@@ -177,42 +136,11 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnTrace(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = _svc.AiLedger.Trace(RecordIdBox.Text ?? "", ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "",
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        var call = new AiLedgerPageViewModel(ledger).Trace(RecordIdBox.Text ?? "", ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "",
             PathBox.Text ?? "", PathPrefixBox.Text ?? "", DigestBox.Text ?? "", TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
-        if (!r.Ok) { TraceText.Text = "追源失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var lines = new List<string>
-        {
-            "追源 " + S(c?["count"]) + " 条 · ledger_digest=" + S(c?["ledger_digest"]) + " · head_digest=" + S(c?["head_digest"]) + " · trace_digest=" + S(c?["trace_digest"]),
-        };
-        if (c?["items"] is JsonArray items)
-        {
-            foreach (var x in items)
-            {
-                if (x is not JsonObject it) continue;
-                var rec = it["record"] as JsonObject;
-                var ledger = it["ledger"] as JsonObject;
-                var live = it["subject_live"] as JsonObject;
-                var task = it["task"] as JsonObject;
-                var ctx = it["context"] as JsonObject;
-                var prov = it["provider"] as JsonObject;
-                lines.Add("记录 " + S(it["record_id"]) + " · ledger seq=" + S(ledger?["seq"]) + " verified=" + S(ledger?["verified"]) + " entry_digest=" + S(ledger?["entry_digest"]) +
-                    " · trace_digest=" + S(it["trace_digest"]));
-                lines.Add("  subject_live: exists=" + S(live?["exists"]) + " path=" + S(live?["path"]) + " digest=" + S(live?["digest"]) + " matches_recorded_after=" + S(live?["matches_digest_after"]));
-                lines.Add("  task: status=" + S(task?["status"]) + " task_id=" + S(task?["task_id"]) + " task_digest=" + S(task?["task_digest"]) + " actual=" + S(task?["actual_digest"]) + " path=" + S(task?["path"]));
-                lines.Add("  context: status=" + S(ctx?["status"]) + " manifest_id=" + S(ctx?["context_manifest_id"]) + " call_id=" + S(ctx?["call_id"]) +
-                    " context_digest=" + S(ctx?["context_digest"]) + " digest_matches=" + S(ctx?["digest_matches"]) +
-                    " manifest_path=" + S(ctx?["manifest_path"]) + " manifest_digest=" + S(ctx?["manifest_digest"]) + " · proof=" + S(ctx?["proof"]));
-                lines.Add("  provider: status=" + S(prov?["status"]) + " provider_id=" + S(prov?["provider_id"]) + " kind=" + S(prov?["kind"]) +
-                    " card_id=" + S(prov?["card_id"]) + " card_digest=" + S(prov?["card_digest"]) + " actual=" + S(prov?["actual_digest"]) + " path=" + S(prov?["path"]));
-                lines.Add("  candidate: " + (it["candidate"]?.ToJsonString() ?? "-"));
-                lines.Add("  action: " + (it["action"]?.ToJsonString() ?? "-"));
-                lines.Add("  acceptance: " + (it["acceptance"]?.ToJsonString() ?? "-"));
-                if (rec is not null) lines.Add("  record: " + RecordLine(rec));
-            }
-        }
-        TraceText.Text = string.Join("\n", lines);
+        if (!call.Response.Ok) { TraceText.Text = "追源失败：" + Err(call.Response); ShowError(call.Response); return; }
+        TraceText.Text = AiLedgerText.Trace(call.Value);
         ClearErrors();
         AutomationProperties.SetName(TraceText, TraceText.Text);
     }
@@ -221,26 +149,10 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = _svc.AiLedger.Verify();
-        if (!r.Ok) { VerifyText.Text = "账本复核失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var lines = new List<string>
-        {
-            "账本复核 ok=" + S(c?["ok"]) + " · count=" + S(c?["count"]) +
-            " · ledger_digest=" + S(c?["ledger_digest"]) + " · recomputed_ledger_digest=" + S(c?["recomputed_ledger_digest"]) +
-            " · head_digest=" + S(c?["head_digest"]) + " · recomputed_head_digest=" + S(c?["recomputed_head_digest"]) +
-            " · verify_digest=" + S(c?["verify_digest"]),
-        };
-        if (c?["issues"] is JsonArray issues)
-        {
-            foreach (var x in issues)
-            {
-                if (x is not JsonObject it) continue;
-                lines.Add("[ISSUE] " + S(it["code"]) + " @ " + S(it["path"]) + ": " + S(it["message"]) + " · fix: " + S(it["fix"]));
-            }
-        }
-        VerifyText.Text = string.Join("\n", lines);
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        var call = new AiLedgerPageViewModel(ledger).Verify();
+        if (!call.Response.Ok) { VerifyText.Text = "账本复核失败：" + Err(call.Response); ShowError(call.Response); return; }
+        VerifyText.Text = AiLedgerText.Verify(call.Value);
         ClearErrors();
         AutomationProperties.SetName(VerifyText, VerifyText.Text);
     }
@@ -249,18 +161,12 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = _svc.AiLedger.Export(FormatBox.Text ?? "", OutPathBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "",
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        var call = new AiLedgerPageViewModel(ledger).Export(FormatBox.Text ?? "", OutPathBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "",
             ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "", PathPrefixBox.Text ?? "", DigestBox.Text ?? "",
             TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
-        if (!r.Ok) { ExportText.Text = "导出史料失败（零写）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ExportText.Text = "已导出史料 " + S(c?["count"]) + " 条 · format=" + S(c?["format"]) +
-            " · file=" + S(c?["file"]) + " · manifest=" + S(c?["manifest_file"]) +
-            " · file_sha256=" + S(c?["file_sha256"]) + " · export_digest=" + S(c?["export_digest"]) +
-            " · manifest_digest=" + S(c?["manifest_digest"]) + " · ledger_digest=" + S(c?["ledger_digest"]) +
-            " · head_digest=" + S(c?["head_digest"]) + " · filters=" + (c?["filters"]?.ToJsonString() ?? "{}") +
-            " · record_digests=" + (c?["record_digests"]?.ToJsonString() ?? "[]");
+        if (!call.Response.Ok) { ExportText.Text = "导出史料失败（零写）：" + Err(call.Response); ShowError(call.Response); return; }
+        ExportText.Text = AiLedgerText.Export(call.Value);
         ClearErrors();
         AutomationProperties.SetName(ExportText, ExportText.Text);
     }
