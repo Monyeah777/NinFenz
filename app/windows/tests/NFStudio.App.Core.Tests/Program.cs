@@ -419,6 +419,12 @@ NFStudio.App.Core.Tests.ConstraintViewTests.Run(Check);
 // 2026-12-25 A-02: RebuildPage typed view / parser / payload / 文案单测
 NFStudio.App.Core.Tests.RebuildViewTests.Run(Check);
 
+// 2026-12-25 A-02: ProjectionPage typed view / parser / tweak 请求 / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.ProjectionViewTests.Run(Check);
+
+// 2026-12-25 A-02: ProtectionLockPage typed view / parser / payload / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.ProtectionLockViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
