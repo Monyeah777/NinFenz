@@ -377,6 +377,12 @@ NFStudio.App.Core.Tests.StartViewTests.Run(Check);
 // 2026-12-25 A-02: CardPage typed view / parser / 文案 / tweak 请求构造单测
 NFStudio.App.Core.Tests.CardViewTests.Run(Check);
 
+// 2026-12-25 A-02: FormPreviewPage typed view / parser / 文案单测
+NFStudio.App.Core.Tests.FormPreviewViewTests.Run(Check);
+
+// 2026-12-25 A-02: LengthPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.LengthViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

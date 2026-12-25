@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-25T11:59:12.936081+00:00",
-  "head": "a65d0c2e979eed15d54ee76e1297460c1e649636",
+  "generated_at": "2026-12-25T12:32:37.620182+00:00",
+  "head": "069f6e43133534c9422b1e5c940c70530ff12e46",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,17 +11,17 @@
       "get_awaiter_result": 1,
       "thread_sleep": 0,
       "empty_catch": 0,
-      "json_object": 1434,
-      "json_node": 163,
-      "get_value_generic": 241,
+      "json_object": 1390,
+      "json_node": 162,
+      "get_value_generic": 239,
       "ensure_calls": 102,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 6020,
+      "total": 6242,
       "max_lines": 123,
-      "ge_60": 18,
+      "ge_60": 16,
       "ge_100": 1,
       "top": [
         {
@@ -61,12 +61,6 @@
           "signature": "public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)"
         },
         {
-          "lines": 72,
-          "file": "NFStudio.App/Pages/FormPreviewPage.xaml.cs",
-          "start": 185,
-          "signature": "private void RenderItems(JsonObject p, JsonObject v, string kind, bool aligned)"
-        },
-        {
           "lines": 70,
           "file": "NFStudio.App.Core/Domain/Number/NumberFormula.cs",
           "start": 35,
@@ -91,21 +85,27 @@
           "signature": "public CoreResponse StartDraft(string recipeId, string? title = null)"
         },
         {
-          "lines": 65,
-          "file": "NFStudio.App/Pages/LengthPage.xaml.cs",
-          "start": 229,
-          "signature": "private void FillReport(JsonObject r)"
+          "lines": 63,
+          "file": "NFStudio.App.Core/Domain/FormTemplates/FormTemplateParser.cs",
+          "start": 191,
+          "signature": "public static FormSampleVerifyView? SampleVerify(CoreResponse response)"
+        },
+        {
+          "lines": 63,
+          "file": "NFStudio.App/Pages/ReaderPage.xaml.cs",
+          "start": 75,
+          "signature": "private async void OnPrint(object sender, RoutedEventArgs e)"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
         "cs_files": 124,
-        "cs_lines": 26106
+        "cs_lines": 25821
       },
       "NFStudio.App.Core": {
-        "cs_files": 258,
-        "cs_lines": 31172
+        "cs_files": 269,
+        "cs_lines": 32468
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 356
+      "app_test_files": 358
     }
   },
   "targets": {
