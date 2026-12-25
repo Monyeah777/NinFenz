@@ -347,6 +347,12 @@ NFStudio.App.Core.Tests.SlotTasksViewTests.Run(Check);
 // 2026-12-25 A-02: RecipePage typed view / parser / 文案单测
 NFStudio.App.Core.Tests.RecipeViewTests.Run(Check);
 
+// 2026-12-25 A-02: RecordingPage typed view / parser / 文案 / 请求构造单测
+NFStudio.App.Core.Tests.RecordingViewTests.Run(Check);
+
+// 2026-12-25 A-02: PackageSourcePage typed view / parser / VM 单测
+NFStudio.App.Core.Tests.PackageSourceViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
