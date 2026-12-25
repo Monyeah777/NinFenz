@@ -413,6 +413,12 @@ NFStudio.App.Core.Tests.VariablesViewTests.Run(Check);
 // 2026-12-25 A-02: MyActionsPage typed view / parser / payload / 文案单测
 NFStudio.App.Core.Tests.MyActionsViewTests.Run(Check);
 
+// 2026-12-25 A-02: ConstraintPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.ConstraintViewTests.Run(Check);
+
+// 2026-12-25 A-02: RebuildPage typed view / parser / payload / 文案单测
+NFStudio.App.Core.Tests.RebuildViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

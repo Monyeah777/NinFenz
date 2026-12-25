@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.Constraint;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -22,8 +22,7 @@ namespace NFStudio.App.Pages;
 public sealed partial class ConstraintPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private readonly List<JsonObject> _packs = new();
-    private readonly List<JsonObject> _rules = new();
+    private readonly ConstraintPageViewModel _vm = new();
 
     public ConstraintPage()
     {
@@ -75,10 +74,10 @@ public sealed partial class ConstraintPage : CancellablePage
     private void UpdateToggleState()
     {
         var dis = Csv(DisabledRulesBox.Text);
-        var idx = RuleList.SelectedIndex;
-        if (idx >= 0 && idx < _rules.Count)
+        var rule = _vm.RuleAt(RuleList.SelectedIndex);
+        if (rule is not null)
         {
-            var rid = S(_rules[idx]["id"]);
+            var rid = rule.Id;
             ToggleStateText.Text = "所选规则 " + rid + "：" + (dis.Contains(rid) ? "当前禁用（重挂将写入 disabled_rules）" : "当前启用") +
                 " · 禁用列表=[" + string.Join(",", dis) + "]";
         }
@@ -92,14 +91,15 @@ public sealed partial class ConstraintPage : CancellablePage
 
     private void OnToggleRule(object sender, RoutedEventArgs e)
     {
-        if (RuleList.SelectedIndex < 0 || RuleList.SelectedIndex >= _rules.Count)
+        var rule = _vm.RuleAt(RuleList.SelectedIndex);
+        if (rule is null)
         {
             ErrorText.Text = "请先在规则清单里选中一条规则，再点启用/禁用";
             return;
         }
         ErrorText.Text = "";
         ErrorState.Hide();
-        var rid = S(_rules[RuleList.SelectedIndex]["id"]);
+        var rid = rule.Id;
         var dis = Csv(DisabledRulesBox.Text);
         if (dis.Contains(rid)) dis.Remove(rid); else dis.Add(rid);
         dis.Sort(StringComparer.Ordinal);
@@ -107,73 +107,56 @@ public sealed partial class ConstraintPage : CancellablePage
         UpdateToggleState();
     }
 
-    private void RenderPack(JsonObject p)
+    private void RenderPack(ConstraintPackView p)
     {
-        PackSummaryText.Text = "约束包 " + S(p["id"]) + "@" + S(p["version"]) + " · " + S(p["title"]) +
-            "\n  pack_digest=" + S(p["pack_digest"]) + " · rules=" + ((p["rules"] as JsonArray)?.Count ?? 0);
+        PackSummaryText.Text = "约束包 " + p.Id + "@" + p.Version + " · " + p.Title +
+            "\n  pack_digest=" + p.PackDigest + " · rules=" + p.RuleCount;
         RuleList.Items.Clear();
-        _rules.Clear();
-        if (p["rules"] is JsonArray ra)
+        _vm.ApplyPack(p);
+        foreach (var r in p.Rules)
         {
-            foreach (var node in ra)
-            {
-                if (node is not JsonObject r) continue;
-                _rules.Add(r);
-                var en = Truth(r["enabled"]) ? "enabled" : "DISABLED(pack)";
-                RuleList.Items.Add("rule " + S(r["id"]) + " · [" + S(r["level"]) + "/" + S(r["kind"]) + "] · " + en +
-                    " · message=" + S(r["message"]) + " · fix=" + S(r["fix"]) +
-                    " · params=" + (r["params"]?.ToJsonString() ?? "{}"));
-            }
+            var en = r.Enabled ? "enabled" : "DISABLED(pack)";
+            RuleList.Items.Add("rule " + r.Id + " · [" + r.Level + "/" + r.Kind + "] · " + en +
+                " · message=" + r.Message + " · fix=" + r.Fix +
+                " · params=" + r.ParamsJson);
         }
-        if (PackIdBox.Text.Trim().Length == 0) PackIdBox.Text = S(p["id"]);
-        if (VersionBox.Text.Trim().Length == 0) VersionBox.Text = S(p["version"]);
+        if (PackIdBox.Text.Trim().Length == 0) PackIdBox.Text = p.Id;
+        if (VersionBox.Text.Trim().Length == 0) VersionBox.Text = p.Version;
         UpdateToggleState();
     }
 
-    private void RenderReport(JsonObject r)
+    private void RenderReport(ConstraintReportView r)
     {
-        var c = r["counts"] as JsonObject;
-        VerdictText.Text = (Truth(r["passed"]) ? "PASS 通过" : "FAIL 不通过") +
-            " · violations=" + S(c?["violations"]) + " · errors=" + S(c?["errors"]) + " · warnings=" + S(c?["warnings"]) +
-            " · rules_checked=" + S(c?["rules_checked"]) + " · rules_disabled=" + S(c?["rules_disabled"]) +
-            " · truncated=" + S(r["truncated"]) + " · report_digest=" + S(r["report_digest"]);
+        var c = r.Counts;
+        VerdictText.Text = (r.Passed ? "PASS 通过" : "FAIL 不通过") +
+            " · violations=" + (c?.Violations ?? "") + " · errors=" + (c?.Errors ?? "") + " · warnings=" + (c?.Warnings ?? "") +
+            " · rules_checked=" + (c?.RulesChecked ?? "") + " · rules_disabled=" + (c?.RulesDisabled ?? "") +
+            " · truncated=" + r.Truncated + " · report_digest=" + r.ReportDigest;
         var lines = new List<string>();
-        if (r["packs"] is JsonArray pa)
+        foreach (var p in r.Packs)
         {
-            foreach (var node in pa)
-            {
-                if (node is not JsonObject p) continue;
-                lines.Add("pack " + S(p["id"]) + "@" + S(p["version"]) + " · digest=" + S(p["pack_digest"]) + " · rules=" + S(p["rule_count"]) + " enabled=" + S(p["enabled_rule_count"]));
-            }
+            lines.Add("pack " + p.Id + "@" + p.Version + " · digest=" + p.PackDigest + " · rules=" + p.RuleCount + " enabled=" + p.EnabledRuleCount);
         }
-        if (r["rules"] is JsonArray ra)
+        foreach (var rr in r.Rules)
         {
-            foreach (var node in ra)
-            {
-                if (node is not JsonObject rr) continue;
-                lines.Add("  rule " + S(rr["rule_id"]) + " [" + S(rr["level"]) + "/" + S(rr["kind"]) + "] " + S(rr["status"]) +
-                    " · violations=" + S(rr["violations"]) + (S(rr["status"]) == "disabled" ? " · disabled_by=" + S(rr["disabled_by"]) : ""));
-            }
+            lines.Add("  rule " + rr.RuleId + " [" + rr.Level + "/" + rr.Kind + "] " + rr.Status +
+                " · violations=" + rr.Violations + (rr.Status == "disabled" ? " · disabled_by=" + rr.DisabledBy : ""));
         }
-        var t = r["target"] as JsonObject;
-        lines.Add("target kind=" + S(t?["kind"]) + " digest=" + S(t?["digest"]) + " · disabled_rules=[" + string.Join(",", (r["disabled_rules"] as JsonArray)?.Select(x => S(x)) ?? Array.Empty<string>()) + "]");
+        var t = r.Target;
+        lines.Add("target kind=" + (t?.Kind ?? "") + " digest=" + (t?.Digest ?? "") + " · disabled_rules=[" + string.Join(",", r.DisabledRules) + "]");
         ReportSummaryText.Text = string.Join("\n", lines);
         ViolationList.Items.Clear();
         DetailText.Text = "";
-        if (r["violations"] is JsonArray va)
+        foreach (var v in r.Violations)
         {
-            foreach (var node in va)
-            {
-                if (node is not JsonObject v) continue;
-                var loc = v["offset"] is null
-                    ? "无位置（缺失/结构类）"
-                    : "offset=" + S(v["offset"]) + " line=" + S(v["line"]) + " column=" + S(v["column"]) + " match=" + S(v["match"]) + " context=" + S(v["context"]);
-                ViolationList.Items.Add("[" + S(v["severity"]) + "] " + S(v["code"]) + " · rule=" + S(v["rule_id"]) + " (" + S(v["rule_kind"]) + "/" + S(v["level"]) + ")" +
-                    " · pack=" + S(v["pack_id"]) + "@" + S(v["pack_version"]) + " · path=" + S(v["path"]) + " · " + loc +
-                    " · expected=" + S(v["expected"]) + " found=" + S(v["found"]) + " · " + S(v["message"]) + " · fix: " + S(v["fix"]));
-            }
+            var loc = !v.HasOffset
+                ? "无位置（缺失/结构类）"
+                : "offset=" + v.Offset + " line=" + v.Line + " column=" + v.Column + " match=" + v.Match + " context=" + v.Context;
+            ViolationList.Items.Add("[" + v.Severity + "] " + v.Code + " · rule=" + v.RuleId + " (" + v.RuleKind + "/" + v.Level + ")" +
+                " · pack=" + v.PackId + "@" + v.PackVersion + " · path=" + v.Path + " · " + loc +
+                " · expected=" + v.Expected + " found=" + v.Found + " · " + v.Message + " · fix: " + v.Fix);
         }
-        if (r["violations"] is JsonArray va2 && va2.Count > 0) ViolationList.SelectedIndex = 0;
+        if (r.RawViolationCount > 0) ViolationList.SelectedIndex = 0;
         if (ViolationList.Items.Count == 0) ShowNoViolations(); else HideNoViolations();
     }
 
@@ -182,29 +165,21 @@ public sealed partial class ConstraintPage : CancellablePage
         if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.Constraints.List();
-        if (res.Error is not null || res.Result is not JsonObject r) { ShowConstraintFailure(Err(res)); return; }
+        var view = ConstraintViewParser.List(res);
+        if (res.Error is not null || view is null) { ShowConstraintFailure(Err(res)); return; }
         PackList.Items.Clear();
-        _packs.Clear();
-        if (r["packs"] is JsonArray pa)
+        _vm.ApplyList(view);
+        foreach (var p in view.Packs)
         {
-            foreach (var node in pa)
-            {
-                if (node is not JsonObject p) continue;
-                _packs.Add(p);
-                PackList.Items.Add(S(p["id"]) + "@" + S(p["version"]) + " · " + S(p["title"]) + " · rules=" + S(p["rule_count"]) + " enabled=" + S(p["enabled_rule_count"]) + " · digest=" + S(p["pack_digest"]));
-            }
+            PackList.Items.Add(p.Id + "@" + p.Version + " · " + p.Title + " · rules=" + p.RuleCount + " enabled=" + p.EnabledRuleCount + " · digest=" + p.PackDigest);
         }
         var lines = new List<string>
         {
-            "约束包 " + S(r["count"]) + " 个 · invalid=" + ((r["invalid"] as JsonArray)?.Count ?? 0) + " · list_digest=" + S(r["list_digest"])
+            "约束包 " + view.Count + " 个 · invalid=" + view.InvalidCount + " · list_digest=" + view.ListDigest
         };
-        if (r["invalid"] is JsonArray ia)
+        foreach (var i in view.Invalid)
         {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                lines.Add("  [INVALID] " + S(i["path"]) + " " + S(i["code"]) + ": " + S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
+            lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message + " · fix: " + i.Fix);
         }
         PackSummaryText.Text = string.Join("\n", lines);
         VerdictText.Text = "包列表（只读）：坏/被改/改名/非归一化的包进 invalid，不静默跳过；选中一行可查看规则";
@@ -212,10 +187,10 @@ public sealed partial class ConstraintPage : CancellablePage
 
     private void OnPackSelected(object sender, SelectionChangedEventArgs e)
     {
-        var idx = PackList.SelectedIndex;
-        if (idx < 0 || idx >= _packs.Count) return;
-        PackIdBox.Text = S(_packs[idx]["id"]);
-        VersionBox.Text = S(_packs[idx]["version"]);
+        var p = _vm.PackAt(PackList.SelectedIndex);
+        if (p is null) return;
+        PackIdBox.Text = p.Id;
+        VersionBox.Text = p.Version;
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
@@ -223,9 +198,10 @@ public sealed partial class ConstraintPage : CancellablePage
         if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.Constraints.Show(PackIdBox.Text, VersionBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject p) { ShowConstraintFailure(Err(res)); VerdictText.Text = "查看失败（包不存在或被改）"; return; }
+        var p = ConstraintViewParser.Pack(res);
+        if (res.Error is not null || p is null) { ShowConstraintFailure(Err(res)); VerdictText.Text = "查看失败（包不存在或被改）"; return; }
         RenderPack(p);
-        VerdictText.Text = "已载入约束包 " + S(p["id"]) + "@" + S(p["version"]) + " · pack_digest=" + S(p["pack_digest"]) + " · 规则级 enabled 假=包内关闭；挂接处可再 disabled_rules";
+        VerdictText.Text = "已载入约束包 " + p.Id + "@" + p.Version + " · pack_digest=" + p.PackDigest + " · 规则级 enabled 假=包内关闭；挂接处可再 disabled_rules";
     }
 
     private void RunEval(Func<CoreResponse> call)
@@ -234,7 +210,8 @@ public sealed partial class ConstraintPage : CancellablePage
         ClearOutputs();
         if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = "请先填包 id（cp_…）或刷新包列表选一行"; return; }
         var res = call();
-        if (res.Error is not null || res.Result is not JsonObject r) { ShowConstraintFailure(Err(res)); VerdictText.Text = "检测失败（包不存在/被改/请求非法）"; return; }
+        var r = ConstraintViewParser.Report(res);
+        if (res.Error is not null || r is null) { ShowConstraintFailure(Err(res)); VerdictText.Text = "检测失败（包不存在/被改/请求非法）"; return; }
         RenderReport(r);
     }
 
@@ -257,16 +234,17 @@ public sealed partial class ConstraintPage : CancellablePage
         }
         var res = _svc.Constraints.Attach(PackIdBox.Text, VersionBox.Text, TaskIdBox.Text, DisabledRulesBox.Text,
             ConfirmCheck.IsChecked == true, ReasonBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "挂接被拒绝（零写）"; return; }
-        var att = r["attachment"] as JsonObject;
-        AttachSummaryText.Text = "约束包已挂接：" + S(r["target_kind"]) + " " + S(r["previous_target_id"]) + " -> " + S(r["target_id"]) +
-            " · already=" + S(r["already"]) + " · changed=" + S(r["changed"]) +
-            "\n  attachment=" + S(att?["id"]) + "@" + S(att?["version"]) + " digest=" + S(att?["digest"]) +
-            " disabled_rules=[" + string.Join(",", (att?["disabled_rules"] as JsonArray)?.Select(x => S(x)) ?? Array.Empty<string>()) + "]" +
-            "\n  target_path=" + S(r["target_path"]) + " target_digest=" + S(r["target_digest"]) + " receipt_digest=" + S(r["receipt_digest"]) +
-            (S(r["target_id"]) != S(r["previous_target_id"]) ? "\n  新任务版本：" + S(r["target_id"]) + "（旧任务 " + S(r["previous_target_id"]) + " 不变，旧引用仍钉住旧包版本/摘要）" : "\n  同版本（已存在同一挂接，already=true）");
-        VerdictText.Text = "挂接成功：后续 candidate submit 用新 task_id=" + S(r["target_id"]);
-        TaskIdBox.Text = S(r["target_id"]);
+        var view = ConstraintViewParser.Attach(res);
+        if (res.Error is not null || view is null) { ErrorText.Text = Err(res); VerdictText.Text = "挂接被拒绝（零写）"; return; }
+        var att = view.Attachment;
+        AttachSummaryText.Text = "约束包已挂接：" + view.TargetKind + " " + view.PreviousTargetId + " -> " + view.TargetId +
+            " · already=" + view.Already + " · changed=" + view.Changed +
+            "\n  attachment=" + (att?.Id ?? "") + "@" + (att?.Version ?? "") + " digest=" + (att?.Digest ?? "") +
+            " disabled_rules=[" + string.Join(",", att?.DisabledRules ?? Array.Empty<string>()) + "]" +
+            "\n  target_path=" + view.TargetPath + " target_digest=" + view.TargetDigest + " receipt_digest=" + view.ReceiptDigest +
+            (view.TargetId != view.PreviousTargetId ? "\n  新任务版本：" + view.TargetId + "（旧任务 " + view.PreviousTargetId + " 不变，旧引用仍钉住旧包版本/摘要）" : "\n  同版本（已存在同一挂接，already=true）");
+        VerdictText.Text = "挂接成功：后续 candidate submit 用新 task_id=" + view.TargetId;
+        TaskIdBox.Text = view.TargetId;
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)
