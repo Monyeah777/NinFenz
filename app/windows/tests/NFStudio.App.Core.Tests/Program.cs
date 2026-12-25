@@ -383,6 +383,12 @@ NFStudio.App.Core.Tests.FormPreviewViewTests.Run(Check);
 // 2026-12-25 A-02: LengthPage typed view / parser / 文案 / ViewModel 单测
 NFStudio.App.Core.Tests.LengthViewTests.Run(Check);
 
+// 2026-12-25 A-02: EnvironmentPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.EnvironmentViewTests.Run(Check);
+
+// 2026-12-25 A-02: ReferenceImpactPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.ReferenceImpactViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

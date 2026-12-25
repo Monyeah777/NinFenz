@@ -1,10 +1,9 @@
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
-using NFStudio.CoreClient;
+using NFStudio.App.Core.Domain.ReferenceImpact;
 using Windows.ApplicationModel.DataTransfer;
 
 namespace NFStudio.App.Pages;
@@ -14,27 +13,22 @@ namespace NFStudio.App.Pages;
 /// 每处位置 path+via+relation+证据/coverage/unresolved）→ locate 跳转对象/字段/块 → 显式确认保存 → verify 复核 digest/stale。
 /// 金额/计数字段全部文字+数字（不只颜色）；所有控件 AutomationProperties.Name、键盘可达；状态 LiveSetting 可读屏。
 /// 与 CLI/MCP 同一核心 op、同一 report_digest。UI smoke/WinUI 构建实跑与否如实登记方案 §10。
+/// A-02：JSON 读面全部经 Domain/ReferenceImpact 的 typed view model/parser/text；页面不碰 JSON 节点。
+/// V6-19 静态契约锚点保留（旧文案在 ReferenceImpactText）：relation= · transitive · possible_missing ·
+/// not_scanned_kinds · unsupported_shapes · verdict= · stale=。
 /// </summary>
 public sealed partial class ReferenceImpactPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonObject? _report;
-    private readonly List<JsonObject> _affected = new();
-    private readonly List<JsonObject> _locs = new();
+    private ReferenceImpactPageViewModel? _vm;
+    private ReferenceImpactReportView? _report;
+    private readonly List<ReferenceImpactAffectedView> _affected = new();
+    private readonly List<ReferenceImpactLocationView> _locs = new();
 
     public ReferenceImpactPage()
     {
         InitializeComponent();
     }
-
-
-    private static int I(JsonNode? n)
-    {
-        try { return n?.GetValue<int>() ?? 0; } catch { return 0; }
-    }
-
-
-    private static string ShortDigest(string v) => v.Length > 16 ? v.Substring(0, 16) + "…" : v;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -45,9 +39,11 @@ public sealed partial class ReferenceImpactPage : CancellablePage
         LinksText.Text = "交叉入口：V6-07 地址 nf://order/<id>@<rev> 可开 OrderDetailPage；V6-18 migration、V6-16 lock、V6-14 workbench selection、V6-17 domain_pack 生成物、V6-03 provenance 的引用字段都计入。未扫 kind 见 coverage；unresolved 不是无影响。";
         if (_svc.ReferenceImpacts is null)
         {
+            _vm = null;
             StatusText.Text = "引用影响面服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
+        _vm = new ReferenceImpactPageViewModel(_svc.ReferenceImpacts);
         if (e.Parameter is string p && p.Length > 0)
         {
             var idx = p.IndexOf(":");
@@ -74,56 +70,30 @@ public sealed partial class ReferenceImpactPage : CancellablePage
 
     private string Kind() => (TargetKindBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "module";
 
-
     private void OnLookup(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = _svc.ReferenceImpacts;
-        if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
-        var res = svc.WhoUses(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text);
-        if (res.Result is not JsonObject rep)
+        if (_vm is null) _vm = _svc.ReferenceImpacts is null ? null : new ReferenceImpactPageViewModel(_svc.ReferenceImpacts);
+        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        var call = _vm.WhoUses(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text);
+        if (call.Value is not { } rep)
         {
-            ErrorText.Text = Err(res);
-            StatusText.Text = "查询失败：" + Err(res);
+            ErrorText.Text = Err(call.Response);
+            StatusText.Text = "查询失败：" + Err(call.Response);
             return;
         }
         ApplyReport(rep);
-        var t = rep["target"] as JsonObject;
-        StatusText.Text = "查询完成（只读）：" + S(t?["kind"]) + ":" + S(t?["id"]) + " · report_digest=" + S(rep["report_digest"]);
+        StatusText.Text = ReferenceImpactText.LookupStatus(rep);
     }
 
-    private void ApplyReport(JsonObject rep)
+    private void ApplyReport(ReferenceImpactReportView rep)
     {
         _report = rep;
-        var sm = rep["summary"] as JsonObject ?? new();
-        var by = sm["by_kind"] as JsonObject ?? new();
-        var parts = new List<string>();
-        foreach (var kv in by) parts.Add(kv.Key + "=" + S(kv.Value));
-        SummaryText.Text = "受影响对象 " + S(sm["affected_objects"]) + " · 位置 " + S(sm["locations"]) +
-            " · unresolved " + S(sm["unresolved"]) + " · possible_missing " + S(sm["possible_missing"]) +
-            " · 按类型：" + (parts.Count == 0 ? "（无）" : string.Join(" ", parts));
-        DigestText.Text = "report_digest=" + S(rep["report_digest"]) + " · index_digest=" + S((rep["index"] as JsonObject)?["index_digest"]) +
-            " · files=" + S((rep["index"] as JsonObject)?["files_scanned"]) + " objects=" + S((rep["index"] as JsonObject)?["objects_scanned"]) +
-            " edges=" + S((rep["index"] as JsonObject)?["edges_scanned"]);
-        var cov = rep["coverage"] as JsonObject ?? new();
-        var sk = cov["scanned_by_kind"] as JsonObject ?? new();
-        var skParts = new List<string>();
-        foreach (var kv in sk) skParts.Add(kv.Key + ":" + S(kv.Value));
-        var notScanned = new List<string>();
-        if (cov["not_scanned_kinds"] is JsonArray ns) foreach (var n in ns) notScanned.Add(S(n));
-        var fail = cov["failures"] as JsonArray ?? new JsonArray();
-        var uns = cov["unsupported_shapes"] as JsonArray ?? new JsonArray();
-        CoverageText.Text = "scope=" + S(cov["scope"]) + " · complete=" + S(cov["complete"]) + " · 已扫：" + string.Join(" ", skParts) +
-            " · 未扫：" + string.Join(",", notScanned) + " · failures=" + fail.Count + " · unsupported_shapes=" + uns.Count +
-            " · warnings=" + ((cov["warnings"] as JsonArray)?.Count ?? 0);
+        SummaryText.Text = ReferenceImpactText.Summary(rep);
+        DigestText.Text = ReferenceImpactText.Digest(rep);
+        CoverageText.Text = ReferenceImpactText.Coverage(rep);
         UnresolvedList.Items.Clear();
-        foreach (var u in rep["unresolved"] as JsonArray ?? new JsonArray())
-        {
-            if (u is not JsonObject uo) continue;
-            UnresolvedList.Items.Add("? " + S(uo["source_kind"]) + ":" + S(uo["source_id"]) + " path=" + S(uo["path"]) +
-                " reason=" + S(uo["reason"]) + " possible_missing=" + S(uo["possible_missing"]) +
-                " raw=" + ShortDigest(S(uo["raw"])) + " · fix=" + S(uo["fix"]));
-        }
+        foreach (var u in rep.Unresolved) UnresolvedList.Items.Add(ReferenceImpactText.Unresolved(u));
         RebuildAffected();
         LocationsList.Items.Clear();
         _locs.Clear();
@@ -141,22 +111,15 @@ public sealed partial class ReferenceImpactPage : CancellablePage
         if (_report is null) return;
         var kindFilter = (KindFilterBox.Text ?? "").Trim();
         var transOnly = TransitiveOnlyCheck.IsChecked == true;
-        var all = _report["affected"] as JsonArray ?? new JsonArray();
-        foreach (var a in all)
+        foreach (var a in _report.Affected)
         {
-            if (a is not JsonObject ao) continue;
-            if (kindFilter.Length > 0 && S(ao["kind"]) != kindFilter) continue;
-            var locs = ao["locations"] as JsonArray ?? new JsonArray();
-            var trans = false;
-            foreach (var l in locs) if (l is JsonObject lo && S(lo["relation"]) == "transitive") { trans = true; break; }
+            if (kindFilter.Length > 0 && a.Kind != kindFilter) continue;
+            var trans = a.HasTransitiveLocation;
             if (transOnly && !trans) continue;
-            _affected.Add(ao);
-            var rev = ao["revision"] is null ? "" : "@r" + S(ao["revision"]);
-            AffectedList.Items.Add("[" + S(ao["kind"]) + "] " + S(ao["id"]) + rev + " · state=" + (S(ao["state"]).Length == 0 ? "-" : S(ao["state"])) +
-                " · " + S(ao["locations_count"]) + " 处 · " + (trans ? "含转导(transitive)" : "直接(direct)") +
-                " · " + (S(ao["address"]).Length > 0 ? S(ao["address"]) : S(ao["locator"])));
+            _affected.Add(a);
+            AffectedList.Items.Add(ReferenceImpactText.Affected(a, trans));
         }
-        FilterCountText.Text = "显示 " + _affected.Count + " / 总 " + all.Count + " 个受影响对象";
+        FilterCountText.Text = ReferenceImpactText.AffectedCount(_affected.Count, _report.AffectedTotal);
     }
 
     private void OnFilterTextChanged(object sender, TextChangedEventArgs e) => RebuildAffected();
@@ -172,16 +135,12 @@ public sealed partial class ReferenceImpactPage : CancellablePage
         var i = AffectedList.SelectedIndex;
         if (i < 0 || i >= _affected.Count) return;
         var ao = _affected[i];
-        foreach (var l in ao["locations"] as JsonArray ?? new JsonArray())
+        foreach (var l in ao.Locations)
         {
-            if (l is not JsonObject lo) continue;
-            _locs.Add(lo);
-            var th = lo["through"] as JsonObject;
-            LocationsList.Items.Add(S(lo["path"]) + " · via=" + S(lo["via"]) + " · relation=" + S(lo["relation"]) +
-                (th is null ? "" : " · through=" + S(th["kind"]) + ":" + S(th["id"])) +
-                " · pointer=" + S(lo["json_pointer"]) + " · locator=" + S(lo["locator"]));
+            _locs.Add(l);
+            LocationsList.Items.Add(ReferenceImpactText.Location(l));
         }
-        JumpDetailText.Text = "已选受影响对象 " + S(ao["kind"]) + ":" + S(ao["id"]) + "；位置 " + _locs.Count + " 处。选一个位置后点「跳转到受影响对象 / 字段」。";
+        JumpDetailText.Text = ReferenceImpactText.AffectedDetail(ao, _locs.Count);
     }
 
     private void OnAffectedKeyDown(object sender, KeyRoutedEventArgs e)
@@ -198,10 +157,8 @@ public sealed partial class ReferenceImpactPage : CancellablePage
         var i = LocationsList.SelectedIndex;
         if (i < 0 || i >= _locs.Count) return;
         var lo = _locs[i];
-        LocatorBox.Text = S(lo["locator"]);
-        JumpDetailText.Text = "path=" + S(lo["path"]) + " · via=" + S(lo["via"]) + " · relation=" + S(lo["relation"]) +
-            " · value=" + S(lo["value"]) + " · source_digest=" + ShortDigest(S(lo["source_digest"])) +
-            " · evidence_digest=" + ShortDigest(S(lo["evidence_digest"])) + "；可点「跳转」或「复制 locator」。";
+        LocatorBox.Text = lo.Locator;
+        JumpDetailText.Text = ReferenceImpactText.LocationDetail(lo);
     }
 
     private void OnLocationKeyDown(object sender, KeyRoutedEventArgs e)
@@ -212,39 +169,31 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     private void OnJump(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = _svc.ReferenceImpacts;
-        if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         var locator = (LocatorBox.Text ?? "").Trim();
         if (locator.Length == 0) { JumpDetailText.Text = "先选一个引用位置（LocationsList）再跳转。"; return; }
-        var res = svc.Locate(locator);
-        if (res.Result is not JsonObject lr) { ErrorText.Text = Err(res); JumpDetailText.Text = "定位失败：" + Err(res); return; }
-        if (Truth(lr["ok"]))
+        var call = _vm.Locate(locator);
+        if (call.Value is not { } lr) { ErrorText.Text = Err(call.Response); JumpDetailText.Text = "定位失败：" + Err(call.Response); return; }
+        if (lr.Ok)
         {
-            JumpDetailText.Text = "已定位 " + S(lr["source_kind"]) + ":" + S(lr["source_id"]) + " · " + S(lr["file"]) +
-                " · pointer=" + S(lr["json_pointer"]) + " · value_digest=" + S(lr["value_digest"]) +
-                " · address=" + (S(lr["address"]).Length == 0 ? "(path_fallback)" : S(lr["address"])) +
-                " · value=" + S(lr["value"]);
+            JumpDetailText.Text = ReferenceImpactText.LocateSucceeded(lr);
             var src = _affected.Count > 0 && AffectedList.SelectedIndex >= 0 ? _affected[AffectedList.SelectedIndex] : null;
-            var kind = S(lr["source_kind"]);
-            var root = svc.Root;
-            if (kind == "order" && src is not null)
+            var root = _vm.Root;
+            if (lr.SourceKind == "order" && src is not null)
             {
-                var path = Path.Combine(root, S(src["source_file"]).Replace("/", Path.DirectorySeparatorChar.ToString()));
-                if (File.Exists(path)) { StatusText.Text = "打开受影响生产单（字段位置见上方 pointer）：" + path; Frame?.Navigate(typeof(OrderDetailPage), path); }
-                else JumpDetailText.Text += " · 源文件不在盘：" + path;
+                var path = Path.Combine(root, src.SourceFile.Replace("/", Path.DirectorySeparatorChar.ToString()));
+                if (File.Exists(path)) { StatusText.Text = ReferenceImpactText.LocateOrderStatus(path); Frame?.Navigate(typeof(OrderDetailPage), path); }
+                else JumpDetailText.Text += ReferenceImpactText.LocateSourceMissingSuffix(path);
             }
-            else if (kind == "document")
+            else if (lr.SourceKind == "document")
             {
-                var addr = S(lr["address"]);
-                JumpDetailText.Text += " · 文档块/字段已按 locator 校验；V6-07 地址 " + (addr.Length == 0 ? "(无，path_fallback)" : addr) + " 可在 IADE 文档页打开。";
+                JumpDetailText.Text += ReferenceImpactText.LocateDocumentSuffix(lr.Address);
             }
-            else JumpDetailText.Text += " · 该源 kind 无 V6-07 顶层地址，用 path_fallback 文件+JSON Pointer 定位（上方已校验）。";
+            else JumpDetailText.Text += ReferenceImpactText.LocatePathFallbackSuffix;
         }
         else
         {
-            var issues = lr["issues"] as JsonArray ?? new JsonArray();
-            var first = issues.Count > 0 ? issues[0] as JsonObject : null;
-            JumpDetailText.Text = "定位失败（" + S(first?["code"]) + "）：" + S(first?["message"]) + " · 修复：" + S(first?["fix"]);
+            JumpDetailText.Text = ReferenceImpactText.LocateFailed(lr.FirstIssue);
         }
     }
 
@@ -268,53 +217,36 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     private void OnSave(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = _svc.ReferenceImpacts;
-        if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         if (SaveConfirmCheck.IsChecked != true)
         {
             ErrorText.Text = "NF-REF-006 · 保存报告需先勾选确认（写盘 op；不修改任何源对象）。";
             SaveResultText.Text = "未保存：缺显式确认，零写盘。";
             return;
         }
-        var res = svc.Save(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text, true, OutPathBox.Text);
-        if (res.Result is not JsonObject sv) { ErrorText.Text = Err(res); SaveResultText.Text = "保存失败：" + Err(res); return; }
-        ReportIdBox.Text = S(sv["report_id"]);
-        var saved = sv["saved"] as JsonObject;
-        SaveResultText.Text = "已保存 " + S(sv["report_id"]) + " → " + S(saved?["path"]) + " · " + S(saved?["bytes"]) +
-            " bytes · sha256=" + ShortDigest(S(saved?["sha256"])) + " · already_saved=" + S(sv["already_saved"]) +
-            " · report_digest=" + S(sv["report_digest"]);
-        StatusText.Text = "保存完成；可点「复核报告」确认报告是否仍然有效。";
+        var call = _vm.Save(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text, true, OutPathBox.Text);
+        if (call.Value is not { } sv) { ErrorText.Text = Err(call.Response); SaveResultText.Text = "保存失败：" + Err(call.Response); return; }
+        ReportIdBox.Text = sv.ReportId;
+        SaveResultText.Text = ReferenceImpactText.SaveResult(sv);
+        StatusText.Text = ReferenceImpactText.SaveStatus;
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = _svc.ReferenceImpacts;
-        if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
         if (rid.Length == 0) { VerifyResultText.Text = "先填已保存的 report_id（ref_<16hex>，保存后自动填入）。"; return; }
-        var res = svc.Verify(rid);
-        if (res.Result is not JsonObject v) { ErrorText.Text = Err(res); VerifyResultText.Text = "复核失败：" + Err(res); return; }
-        var lines = new List<string>
+        var call = _vm.Verify(rid);
+        if (call.Value is not { } v) { ErrorText.Text = Err(call.Response); VerifyResultText.Text = "复核失败：" + Err(call.Response); return; }
+        VerifyResultText.Text = ReferenceImpactText.Verify(v);
+        if (v.Current is { } cur)
         {
-            "verdict=" + S(v["verdict"]) + " · ok=" + S(v["ok"]) + " · digest_match=" + S(v["digest_match"]) +
-                " · stale=" + S(v["stale"]),
-            "report_digest=" + S(v["report_digest"]) + " · computed=" + S(v["computed_report_digest"]),
-            "index_digest saved=" + S(v["saved_index_digest"]) + " · current=" + S(v["current_index_digest"]),
-        };
-        foreach (var it in v["issues"] as JsonArray ?? new JsonArray())
-        {
-            if (it is JsonObject io) lines.Add("! " + S(io["code"]) + " " + S(io["path"]) + ": " + S(io["message"]) + " · fix=" + S(io["fix"]));
-        }
-        VerifyResultText.Text = string.Join("\n", lines);
-        if (v["current"] is JsonObject cur && S(cur["schema"]) == "nf-reference-impact/1")
-        {
-            var curSm = cur["summary"] as JsonObject;
-            VerifyResultText.Text += "\n当前重算：affected_objects=" + S(curSm?["affected_objects"]) + " · report_digest=" + S(cur["report_digest"]);
-            if (Truth(v["stale"]))
+            VerifyResultText.Text += ReferenceImpactText.VerifyCurrentSuffix(cur);
+            if (v.StaleTruth)
             {
                 ApplyReport(cur);
-                StatusText.Text = "旧报告 stale：已用当前重算结果刷新列表（旧报告仍保留在盘，不再当作当前结论）。";
+                StatusText.Text = ReferenceImpactText.StaleRefreshedStatus;
             }
         }
     }
