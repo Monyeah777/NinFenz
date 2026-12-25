@@ -1,11 +1,10 @@
 using System.Globalization;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Mapping;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
@@ -17,29 +16,20 @@ namespace NFStudio.App.Pages;
 /// 不在 C# 另造 schema/摘要/校验规则：全部经 MappingService 走同一 Rust 核心 op，与 CLI/MCP 同 digest。
 /// 键盘可达（Tab/Enter：列表回车加载/加载详情）、AutomationProperties.Name、LiveSetting 读屏；状态/错误用文字表达、不只颜色。
 /// UI smoke / WinUI 实跑与否见方案 §10（本机未跑时如实登记）。
+/// A-02：JSON 读面全部经 Domain/Mapping 的 typed view model/parser/text；页面不碰 JSON 节点，草稿与生产单原文
+/// 只由 MappingDraftPayload / MappingOrderPayload 原样交给既有 MappingService。
+/// 旧错列问题行字段锚点：source_column / target_column / fix / suggestion（MappingText.IssueLine 输出）。
 /// </summary>
 public sealed partial class MappingPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private MappingPageViewModel? _vm;
     private bool _loading;
 
     public MappingPage()
     {
         InitializeComponent();
     }
-
-
-    private static bool Truth(JsonNode? n)
-    {
-        try { return n is JsonValue v && v.TryGetValue<bool>(out var b) && b; } catch { return false; }
-    }
-
-    private static string Short(string? v)
-    {
-        var s = v ?? "";
-        return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
-    }
-
 
     private static int? IntOf(string? s)
     {
@@ -55,28 +45,21 @@ public sealed partial class MappingPage : CancellablePage
 
     private void SetStatus(string s) => StatusText.Text = s;
 
-    private void ShowIssues(ListView lv, JsonNode? arr)
+    private void ShowIssues(ListView lv, IReadOnlyList<MappingIssueView>? issues)
     {
         lv.Items.Clear();
-        if (arr is not JsonArray a) return;
-        foreach (var it in a)
-        {
-            if (it is not JsonObject o) continue;
-            var src = S(o["source_column"]);
-            var tgt = S(o["target_column"]);
-            var map = (src.Length > 0 || tgt.Length > 0) ? " [source=" + src + " → target=" + tgt + "]" : "";
-            var sug = S(o["suggestion"]);
-            lv.Items.Add("[" + S(o["code"]) + "] " + S(o["path"]) + map + " : " + S(o["message"]) + " → 修复：" + S(o["fix"]) + (sug.Length > 0 ? " · 建议：" + sug : ""));
-        }
+        if (issues is null) return;
+        foreach (var it in issues) lv.Items.Add(MappingText.IssueLine(it));
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Mappings?.Root ?? "(未就绪)") +
+        _vm = _svc.Mappings is { } mappings ? new MappingPageViewModel(mappings) : null;
+        RootText.Text = "数据根：" + (_vm?.Root ?? "(未就绪)") +
             " · 预设 <root>/input-mappings/<id>@<version>.json（历史）+ <id>.json（最新）；数据集 datasets/<id>.json 的 input_mapping；生产单 orders/<po_id>.json 的 input_mappings。只读本地、不联网。";
-        if (_svc.Mappings is null)
+        if (_vm is null)
         {
             SetStatus("输入映射服务未就绪：" + (_svc.Error ?? "请稍后重试"));
             return;
@@ -86,27 +69,21 @@ public sealed partial class MappingPage : CancellablePage
         RefreshList();
     }
 
-
     private void RefreshList()
     {
-        if (_svc.Mappings is null) return;
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
         _loading = true;
         MappingList.Items.Clear();
-        var res = _svc.Mappings.List();
-        if (res.Result is JsonObject r && r["mappings"] is JsonArray ms)
+        var call = _vm.List();
+        if (call.Value is { } view)
         {
-            foreach (var m in ms)
-            {
-                if (m is not JsonObject o) continue;
-                MappingList.Items.Add(S(o["id"]) + "@" + S(o["version"]) + " · " + S(o["name"]) + " · contract=" + S(o["contract_id"]) +
-                    " · format=" + S(o["format"]) + " · extra=" + S(o["extra_columns"]) + " · columns=" + S(o["column_count"]) +
-                    " · digest=" + Short(S(o["mapping_digest"])) + " · versions=" + (o["versions"] is JsonArray vs ? vs.Count : 0));
-            }
-            SetStatus("映射预设列表：count=" + ms.Count + "（只读）");
+            foreach (var m in view.Rows) MappingList.Items.Add(MappingText.ListRow(m));
+            SetStatus(MappingText.ListStatus(view.Count));
         }
         else
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(call.Response);
         }
         _loading = false;
     }
@@ -145,138 +122,89 @@ public sealed partial class MappingPage : CancellablePage
 
     private void LoadShow()
     {
-        if (_svc.Mappings is null) return;
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
         var id = SelectedMappingId();
         if (id.Length == 0) { SetStatus("请先选预设或填 mapping id"); return; }
-        var res = _svc.Mappings.Show(id, IntOf(MappingVersionBox.Text));
-        if (res.Result is JsonObject r && Truth(r["found"]))
+        var call = _vm.Show(id, IntOf(MappingVersionBox.Text));
+        if (call.Value is { Found: true } r)
         {
-            var doc = r["mapping"] as JsonObject;
-            var lines = new List<string>
-            {
-                "预设 " + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) + " · " + S(r["mapping_name"]) + " · digest_ok=" + Truth(r["digest_ok"]),
-                "contract=" + S(r["contract_id"]) + "@" + S(r["contract_version"]) + " · contract_digest=" + S(r["contract_digest"]),
-                "format=" + S(r["format"]) + " · extra_columns=" + S(r["extra_columns"]) + " · path=" + S(r["path"]),
-                "source→target 表：",
-            };
-            if (r["mapping_columns"] is JsonArray cols)
-            {
-                foreach (var c in cols)
-                {
-                    if (c is not JsonObject o) continue;
-                    lines.Add("  " + S(o["source"]) + " → " + S(o["target"]) + " (" + S(o["type"]) + (Truth(o["required"]) ? ", required" : "") + ")");
-                }
-            }
-            if (r["versions"] is JsonArray vers)
-            {
-                var vs = new List<string>();
-                foreach (var v in vers) if (v is JsonObject vo) vs.Add("v" + S(vo["version"]) + "(" + Short(S(vo["mapping_digest"])) + ")");
-                lines.Add("versions: " + string.Join(", ", vs));
-            }
-            MappingDetailText.Text = string.Join("\n", lines);
-            DigestText.Text = "mapping_digest=" + S(r["mapping_digest"]) + " · contract_digest=" + S(r["contract_digest"]);
-            if (doc is not null) MappingJsonBox.Text = doc.ToJsonString();
-            ShowIssues(IssueList, r["issues"]);
+            MappingDetailText.Text = MappingText.ShowDetail(r);
+            DigestText.Text = MappingText.ShowDigest(r);
+            if (r.MappingJson is not null) MappingJsonBox.Text = r.MappingJson;
+            ShowIssues(IssueList, r.Issues);
             SetStatus("已加载预设详情（只读）");
         }
-        else if (res.Ok && res.Result is JsonObject nf && !Truth(nf["found"]))
+        else if (call.Response.Ok && call.Value is { Found: false } nf)
         {
-            MappingDetailText.Text = "未找到预设 " + id + "；已有=" + (nf["available_ids"]?.ToJsonString() ?? "[]");
+            MappingDetailText.Text = MappingText.NotFound(id, nf);
             SetStatus("未找到预设");
         }
         else
         {
-            ErrorText.Text = Err(res);
-            ShowIssues(IssueList, res.Result?["issues"]);
+            ErrorText.Text = Err(call.Response);
+            ShowIssues(IssueList, call.Issues);
         }
     }
 
-    private JsonObject? ParseDraft(out string error)
+    private MappingDraftPayload? ParseDraft(out string error)
     {
-        error = "";
-        try
-        {
-            var node = JsonNode.Parse(MappingJsonBox.Text ?? "");
-            if (node is JsonObject o) return o;
-            error = "mapping 草稿必须是 JSON object";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            error = "mapping JSON 解析失败：" + ex.Message;
-            return null;
-        }
+        return MappingDraftPayload.Parse(MappingJsonBox.Text, out error);
     }
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (_svc.Mappings is null) return;
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
         var draft = ParseDraft(out var perr);
         if (draft is null) { ErrorText.Text = perr; return; }
-        var res = _svc.Mappings.Validate(draft);
-        if (res.Result is JsonObject r)
+        var call = _vm.Validate(draft);
+        if (call.Value is { } v)
         {
-            ShowIssues(IssueList, r["issues"]);
-            DigestText.Text = "valid=" + Truth(r["valid"]) + " · mapping_digest=" + S(r["mapping_digest"]) + " · contract_digest=" + S(r["contract_digest"]);
-            SetStatus("校验映射：" + (Truth(r["valid"]) ? "通过（target 属于契约/required 全映射/唯一）" : "未通过，见问题列表"));
+            ShowIssues(IssueList, v.Issues);
+            DigestText.Text = MappingText.ValidateDigest(v);
+            SetStatus(MappingText.ValidateStatus(v));
         }
         else
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(call.Response);
         }
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (_svc.Mappings is null) return;
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
         var draft = ParseDraft(out var perr);
         if (draft is null) { ErrorText.Text = perr; return; }
-        var res = _svc.Mappings.Save(draft, ConfirmCheck.IsChecked == true);
-        if (res.Ok && res.Result is JsonObject r)
+        var call = _vm.Save(draft, ConfirmCheck.IsChecked == true);
+        if (call.Value is { } r)
         {
-            DigestText.Text = "saved=" + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) + " · already=" + Truth(r["already"]) + " · mapping_digest=" + S(r["mapping_digest"]);
+            DigestText.Text = MappingText.SaveDigest(r);
             SetStatus("已保存映射预设（旧版本保留可查；改映射要升版本）");
-            ShowIssues(IssueList, r["issues"]);
+            ShowIssues(IssueList, r.Issues);
             RefreshList();
         }
         else
         {
-            ErrorText.Text = Err(res);
-            ShowIssues(IssueList, res.Result?["issues"]);
+            ErrorText.Text = Err(call.Response);
+            ShowIssues(IssueList, call.Issues);
             SetStatus("保存被拒（缺确认/版本冲突/契约不符等），零副作用");
         }
     }
 
-    private void RenderPreview(CoreResponse res)
+    private void RenderPreview(MappingCall<MappingPreviewView> call)
     {
-        if (res.Result is JsonObject r)
+        if (call.Value is { } r)
         {
-            ShowIssues(IssueList, r["issues"]);
-            DigestText.Text = "mapping_digest=" + S(r["mapping_digest"]) + " · mapping_source=" + S(r["mapping_source"]) +
-                " · overridden=" + Truth(r["mapping_overridden"]) + " · source_header_digest=" + S(r["source_header_digest"]) +
-                " · dataset_digest=" + S(r["dataset_digest"]) + " · rows_digest=" + S(r["rows_digest"]);
-            var lines = new List<string>
-            {
-                "action=" + S(r["action"]) + " · ok=" + Truth(r["ok"]) + " · mapping=" + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) +
-                    " (" + S(r["mapping_source"]) + ") · default=" + (r["default_mapping"]?.ToJsonString() ?? "null"),
-                "contract=" + S(r["contract_id"]) + "@" + S(r["contract_version"]) + " · format=" + S(r["format"]) + " · extra_columns=" + S(r["extra_columns"]) +
-                    " · rows=" + S(r["row_count"]) + " · dataset_id=" + S(r["id"]),
-            };
-            if (r["mapping_columns"] is JsonArray cols)
-            {
-                foreach (var c in cols)
-                {
-                    if (c is not JsonObject o) continue;
-                    lines.Add("  " + S(o["source"]) + " → " + S(o["target"]) + " (" + S(o["type"]) + (Truth(o["required"]) ? ", required" : "") + ")");
-                }
-            }
-            if (r["extras_ignored"] is JsonArray ex) lines.Add("extras_ignored=" + ex.ToJsonString());
-            OutputText.Text = string.Join("\n", lines);
-            SetStatus(Truth(r["valid"]) ? "映射结果有效（V6-22 校验通过）" : "映射结果无效/错列，见问题列表（不落盘）");
+            ShowIssues(IssueList, r.Issues);
+            DigestText.Text = MappingText.PreviewDigest(r);
+            OutputText.Text = MappingText.PreviewOutput(r);
+            SetStatus(MappingText.PreviewStatus(r));
         }
         else
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(call.Response);
         }
     }
 
@@ -288,45 +216,46 @@ public sealed partial class MappingPage : CancellablePage
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        if (_svc.Mappings is null) return;
-        var res = _svc.Mappings.Preview(DataTextBox.Text, Comp(FormatBox), SourceName(),
-            SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
-            null, null, DefaultMappingIdBox.Text.Trim(), IntOf(DefaultMappingVersionBox.Text));
-        RenderPreview(res);
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
+        var call = _vm.Preview(DataTextBox.Text, Comp(FormatBox), SourceName(), SelectedMappingId(),
+            IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(), DefaultMappingIdBox.Text.Trim(), IntOf(DefaultMappingVersionBox.Text));
+        RenderPreview(call);
     }
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (_svc.Mappings is null) return;
-        var res = _svc.Mappings.Apply(DataTextBox.Text, Comp(FormatBox), SourceName(), SlotBox.Text.Trim(),
-            SelectedMappingId(), IntOf(MappingVersionBox.Text), null, null,
-            DefaultMappingIdBox.Text.Trim(), IntOf(DefaultMappingVersionBox.Text), ConfirmCheck.IsChecked == true);
-        if (res.Ok)
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
+        var call = _vm.Apply(DataTextBox.Text, Comp(FormatBox), SourceName(), SlotBox.Text.Trim(),
+            SelectedMappingId(), IntOf(MappingVersionBox.Text), DefaultMappingIdBox.Text.Trim(),
+            IntOf(DefaultMappingVersionBox.Text), ConfirmCheck.IsChecked == true);
+        if (call.Response.Ok)
         {
-            RenderPreview(res);
+            RenderPreview(call);
             SetStatus("已应用映射并导入数据集；映射快照/digest 已归档到 dataset.input_mapping（改映射不改旧 dataset）");
         }
         else
         {
-            ErrorText.Text = Err(res);
-            if (res.Result is not null) RenderPreview(res);
+            ErrorText.Text = Err(call.Response);
+            if (call.HasResult) RenderPreview(call);
             SetStatus("应用失败：未产生成功 dataset（错列/类型错/缺确认等），见问题列表");
         }
     }
 
-    private (string path, JsonObject? order, string raw) ReadOrder()
+    private (string path, MappingOrderPayload? order, string raw) ReadOrder()
     {
         var id = OrderIdBox.Text.Trim();
         if (id.Length == 0) { SetStatus("请先填生产单 id（po_...）"); return ("", null, ""); }
         if (!id.StartsWith("po_", StringComparison.Ordinal) || id.IndexOfAny(new[] { '/', '\\', '.' }) >= 0) // SR-08：禁止 .. 穿越
         { SetStatus("生产单 id 不合法（必须 po_ 开头，不能含 / \\ .）"); return ("", null, ""); }
-        var root = _svc.Mappings?.Root ?? "";
+        var root = _vm?.Root ?? "";
         var path = Path.Combine(root, "orders", id + ".json");
         if (!File.Exists(path)) { SetStatus("生产单不存在：" + path); return (path, null, ""); }
         try
         {
             var raw = File.ReadAllText(path);
-            return (path, JsonNode.Parse(raw) as JsonObject, raw);
+            return (path, MappingOrderPayload.Parse(raw), raw);
         }
         catch (Exception ex)
         {
@@ -337,68 +266,49 @@ public sealed partial class MappingPage : CancellablePage
 
     private void OnArchive(object sender, RoutedEventArgs e)
     {
-        if (_svc.Mappings is null) return;
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
         var (path, order, raw) = ReadOrder();
         if (order is null) return;
-        var res = _svc.Mappings.Archive(order, SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
-            DatasetIdBox.Text.Trim(), null, ConfirmCheck.IsChecked == true, null, null);
-        if (res.Ok && res.Result is JsonObject r && r["order"] is JsonObject updated)
+        var call = _vm.Archive(order, SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
+            DatasetIdBox.Text.Trim(), ConfirmCheck.IsChecked == true);
+        if (call.Value is { } r)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
             // SR-22：只有订单文件仍是刚读取的版本才原子写回，否则报告冲突不覆盖。
-            if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, updated.ToJsonString(new JsonSerializerOptions { WriteIndented = true })))
+            if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, r.UpdatedOrderJson))
             {
                 ErrorText.Text = "生产单已被其他窗口或进程修改；归档未写回，请重新加载";
                 SetStatus("归档写回冲突：未覆盖他人的更新");
                 return;
             }
-            DigestText.Text = "archived " + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) + " · already=" + Truth(r["already"]) + " · mapping_digest=" + S(r["mapping_digest"]);
-            OrderText.Text = "archive: slot=" + S(r["slot"]) + " · mapping_digest=" + S(r["mapping_digest"]) + " · dataset_id=" + S(r["archive"]?["dataset_id"]) + " · source_header_digest=" + S(r["archive"]?["source_header_digest"]);
+            DigestText.Text = MappingText.ArchiveDigest(r);
+            OrderText.Text = MappingText.ArchiveOrderText(r);
             SetStatus("已归档映射快照到生产单 input_mappings（仅 draft；旧单不变）");
         }
         else
         {
-            ErrorText.Text = Err(res);
-            ShowIssues(IssueList, res.Result?["issues"]);
+            ErrorText.Text = Err(call.Response);
+            ShowIssues(IssueList, call.Issues);
         }
     }
 
     private void OnOrderView(object sender, RoutedEventArgs e)
     {
-        if (_svc.Mappings is null) return;
+        if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
+        if (_vm is null) return;
         var (_path, order, _raw) = ReadOrder();
         if (order is null) return;
-        var res = _svc.Mappings.OrderView(order);
-        if (res.Result is JsonObject r)
+        var call = _vm.OrderView(order);
+        if (call.Value is { } r)
         {
-            ShowIssues(IssueList, r["issues"]);
-            var lines = new List<string>
-            {
-                "order=" + S(r["order_id"]) + " · revision=" + S(r["order_revision"]) + " · state=" + S(r["order_state"]) +
-                    " · count=" + S(r["count"]) + " · legacy_without_mapping=" + Truth(r["legacy_without_mapping"]),
-            };
-            if (r["entries"] is JsonArray es)
-            {
-                foreach (var entry in es)
-                {
-                    if (entry is not JsonObject o) continue;
-                    lines.Add("  slot=" + S(o["slot"]) + " · " + S(o["mapping_id"]) + "@" + S(o["mapping_version"]) + " · state=" + S(o["state"]) +
-                        " · mapping_digest=" + S(o["mapping_digest"]) + " · digest_ok=" + Truth(o["digest_ok"]) + " · dataset_id=" + S(o["dataset_id"]));
-                    if (o["mapping_columns"] is JsonArray cs)
-                    {
-                        var pairs = new List<string>();
-                        foreach (var c in cs) if (c is JsonObject co) pairs.Add(S(co["source"]) + "→" + S(co["target"]));
-                        lines.Add("    " + string.Join("; ", pairs));
-                    }
-                }
-            }
-            if (r["slots_without_mapping"] is JsonArray sw && sw.Count > 0) lines.Add("slots_without_mapping=" + sw.ToJsonString());
-            OrderText.Text = string.Join("\n", lines);
-            SetStatus(Truth(r["valid"]) ? "订单档案映射快照复核通过（旧单旧 digest 可复算）" : "订单档案复核失败，见问题列表");
+            ShowIssues(IssueList, r.Issues);
+            OrderText.Text = MappingText.OrderViewOutput(r);
+            SetStatus(MappingText.OrderViewStatus(r));
         }
         else
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(call.Response);
         }
     }
 }

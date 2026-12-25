@@ -395,6 +395,12 @@ NFStudio.App.Core.Tests.ImpactViewTests.Run(Check);
 // 2026-12-25 A-02: InductionPage typed view / parser / proposal 编辑 / 文案 / ViewModel 单测
 NFStudio.App.Core.Tests.InductionViewTests.Run(Check);
 
+// 2026-12-25 A-02: MappingPage typed view / parser / 文案 / 请求边界 / ViewModel 单测
+NFStudio.App.Core.Tests.MappingViewTests.Run(Check);
+
+// 2026-12-25 A-02: StalePage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.StaleViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
