@@ -1,0 +1,4 @@
+$ (cd D:\NinFenz\.ptc-tmp\r01-zip-mutation-dl4exzhh)
+$ dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --nologo
+# exit=1
+FAIL: R-01 zip slip rejected: ../escape.txt, R-01 zip slip wrote nothing outside: ../escape.txt, R-01 zip slip rejected: sub/../../escape.txt, R-01 zip slip wrote nothing outside: sub/../../escape.txt, R-01 zip slip rejected: ..\escape.txt, R-01 zip slip wrote nothing outside: ..\escape.txt

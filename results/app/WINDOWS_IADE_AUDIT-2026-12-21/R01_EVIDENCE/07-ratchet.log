@@ -1,0 +1,4 @@
+$ python scripts/windows_internal_quality_ratchet.py --check
+# exit=0
+WINDOWS QUALITY RATCHET: ok (20 metrics <= baseline)
+

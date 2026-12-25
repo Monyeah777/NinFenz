@@ -332,6 +332,9 @@ NFStudio.App.Core.Tests.AppearanceSettingsTests.Run(Check);
 // 2026-12-25 A-05: page CTS cancellation / stale continuation suppression / background token boundary
 NFStudio.App.Core.Tests.PageOperationScopeTests.Run(Check);
 
+// 2026-12-25 R-01: quarterly red team — hostile zip and data-root junction inputs
+NFStudio.App.Core.Tests.QuarterlyRedTeamTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

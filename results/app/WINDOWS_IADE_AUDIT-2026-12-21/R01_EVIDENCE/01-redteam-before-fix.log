@@ -1,0 +1,4 @@
+$ dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --nologo
+# exit=1
+FAIL: R-01 junction escape is not inside the data root
+

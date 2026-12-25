@@ -1,0 +1,22 @@
+$ python scripts/windows_risk_ledger.py --check --json
+# exit=0
+{
+  "ok": true,
+  "issues": [],
+  "summary": {
+    "total": 36,
+    "by_status": {
+      "fixed": 19,
+      "accepted": 14,
+      "open": 3
+    },
+    "by_severity": {
+      "S0": 1,
+      "S1": 8,
+      "S2": 23,
+      "S3": 4
+    }
+  },
+  "ledger": "D:\\NinFenz\\results\\app\\WINDOWS_IADE_AUDIT-2026-12-21\\risk.json"
+}
+

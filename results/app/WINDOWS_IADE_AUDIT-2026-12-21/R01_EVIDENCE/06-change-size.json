@@ -1,0 +1,340 @@
+{
+  "schema": "nf-r01-change-size/1",
+  "head": "f2a79029e7f6fa121b5c78239e884d63fb4c740d",
+  "window": {
+    "first_parent_from": "HEAD",
+    "requested_count": 10,
+    "measured_commits": 10
+  },
+  "definition": "additions + deletions from git show --numstat --no-renames --diff-merges=first-parent; binary lines = 0",
+  "limit_lines": 400,
+  "summary": {
+    "commits": 10,
+    "within_limit": 4,
+    "exceeds_limit": 6,
+    "min": 2,
+    "median": 853.0,
+    "max": 3110,
+    "total_changed_lines": 12080
+  },
+  "commits": [
+    {
+      "sha": "f2a79029e7f6fa121b5c78239e884d63fb4c740d",
+      "short": "f2a79029e",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "feat: A-05 page cancellation (82 pages+CTS), await cleanup; UX P0-5 StateView batch 2 (14/82 pages)",
+      "files": 200,
+      "binary_files": 0,
+      "added": 1800,
+      "deleted": 446,
+      "changed_lines": 2246,
+      "top_files": [
+        {
+          "path": "app/tests/test_windows_ux_states.py",
+          "added": 134,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/windows/src/NFStudio.App.Core/Domain/Ui/PageStateView.cs",
+          "added": 125,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/tests/test_windows_a05_cancellation.py",
+          "added": 112,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": true
+    },
+    {
+      "sha": "4d992a9b4f046f6bb81dbe3e056a1842a9102f64",
+      "short": "4d992a9b4",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "fix: G-06 q0 scans tracked sources only + q1 cargo test uses release profile; LF normalise new locks",
+      "files": 3,
+      "binary_files": 0,
+      "added": 33,
+      "deleted": 5,
+      "changed_lines": 38,
+      "top_files": [
+        {
+          "path": "app/gates/run_gates.py",
+          "added": 18,
+          "deleted": 3,
+          "binary": false
+        },
+        {
+          "path": "app/tests/test_windows_q0_encoding.py",
+          "added": 12,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/gates/gates.json",
+          "added": 3,
+          "deleted": 2,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": false
+    },
+    {
+      "sha": "97eef76d6d2e0eb8022d2afdb5ec33657c065d46",
+      "short": "97eef76d6",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "chore: G-05 NuGet locks for all 4 PackageReference projects + locked-mode restore verified + fresh 0-vuln audit",
+      "files": 7,
+      "binary_files": 0,
+      "added": 221,
+      "deleted": 0,
+      "changed_lines": 221,
+      "top_files": [
+        {
+          "path": "app/windows/tests/NFStudio.CoreClient.Tests/packages.lock.json",
+          "added": 109,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_NUGET_AUDIT-2026-12-25.json",
+          "added": 51,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/windows/src/NFStudio.App/packages.lock.json",
+          "added": 42,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": false
+    },
+    {
+      "sha": "191d87c936c6d24f50aba99936157842f4fed49b",
+      "short": "191d87c93",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "fix: close G-02 write ratchet bypass + clear all null-forgiving forms (A-07)",
+      "files": 26,
+      "binary_files": 0,
+      "added": 71,
+      "deleted": 37,
+      "changed_lines": 108,
+      "top_files": [
+        {
+          "path": "app/tests/test_windows_internal_quality_ratchet.py",
+          "added": 22,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "scripts/windows_internal_quality_ratchet.py",
+          "added": 13,
+          "deleted": 1,
+          "binary": false
+        },
+        {
+          "path": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs",
+          "added": 5,
+          "deleted": 5,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": false
+    },
+    {
+      "sha": "de348c957ada04810a857b909f386826d51fe21a",
+      "short": "de348c957",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "windows ux P2: appearance settings, empty-state illustrations, share-safe screenshot mode",
+      "files": 68,
+      "binary_files": 4,
+      "added": 3070,
+      "deleted": 40,
+      "changed_lines": 3110,
+      "top_files": [
+        {
+          "path": "app/windows/src/NFStudio.App/MainWindow.Appearance.cs",
+          "added": 223,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/tests/test_windows_ux_p2_illustration.py",
+          "added": 211,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/tests/test_windows_ux_p2_screenshot.py",
+          "added": 200,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": true
+    },
+    {
+      "sha": "37bafacbf93c3b99574cab2294c8a7058d50b8d6",
+      "short": "37bafacbf",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "research: lit gap decision; UX P2-2 help overlay + tour replay + changelog (216 windows gates pass)",
+      "files": 22,
+      "binary_files": 0,
+      "added": 1147,
+      "deleted": 4,
+      "changed_lines": 1151,
+      "top_files": [
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/LIT_GAP_INTAKE_AND_DECISION-2026-12-24.md",
+          "added": 198,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/tests/test_windows_ux_p2_help.py",
+          "added": 178,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/windows/src/NFStudio.App/MainWindow.Help.cs",
+          "added": 164,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": true
+    },
+    {
+      "sha": "0fd8744f9b0c51b176826d4ef73f5a917ededc46",
+      "short": "0fd8744f9",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "windows ux: P1-4 bounded i18n (cjk 2925->2623) + P1-2 shell undo/redo/save visibility + shortcut (partial)",
+      "files": 23,
+      "binary_files": 0,
+      "added": 2283,
+      "deleted": 262,
+      "changed_lines": 2545,
+      "top_files": [
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/ActionUndoTests.cs",
+          "added": 296,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/windows/src/NFStudio.App/Strings/en-US/Resources.resw",
+          "added": 287,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/windows/src/NFStudio.App/Strings/zh-CN/Resources.resw",
+          "added": 287,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": true
+    },
+    {
+      "sha": "5907792e512f0e1db4390f772cfd6233d5c68c13",
+      "short": "5907792e5",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "feat: ON-10 migration dual-source guard (19 tests, read-only no canonical authority)",
+      "files": 4,
+      "binary_files": 0,
+      "added": 2103,
+      "deleted": 1,
+      "changed_lines": 2104,
+      "top_files": [
+        {
+          "path": "scripts/on10_migration_guard.py",
+          "added": 1185,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "app/tests/test_windows_on10_migration_guard.py",
+          "added": 651,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/NF_ONTOLOGY_ON10_MIGRATION_GUARD-2026-12-24.md",
+          "added": 266,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": true
+    },
+    {
+      "sha": "a4d5fabc0d15ea28444109ba380638ffea2994c8",
+      "short": "a4d5fabc0",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "docs: fix ON-08 report date",
+      "files": 1,
+      "binary_files": 0,
+      "added": 1,
+      "deleted": 1,
+      "changed_lines": 2,
+      "top_files": [
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/ON08_ACCEPTANCE/ON08_ACCEPTANCE_REPORT-2026-12-24.md",
+          "added": 1,
+          "deleted": 1,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": false
+    },
+    {
+      "sha": "99f1c65118fa1055787669a27e5f24b721e0e8bc",
+      "short": "99f1c6511",
+      "date": "2026-12-25",
+      "author": "Monyeah777",
+      "subject": "research: ON-08 independent acceptance of G-06 freshness slice (16 tests, 12/12 matrix, 3-consumer digest)",
+      "files": 10,
+      "binary_files": 0,
+      "added": 555,
+      "deleted": 0,
+      "changed_lines": 555,
+      "top_files": [
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/ON08_ACCEPTANCE/acceptance.json",
+          "added": 226,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/ON08_ACCEPTANCE/ui.json",
+          "added": 73,
+          "deleted": 0,
+          "binary": false
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/ON08_ACCEPTANCE/audit.json",
+          "added": 43,
+          "deleted": 0,
+          "binary": false
+        }
+      ],
+      "exceeds_limit": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "nf-r01-redteam-mutation/1",
+  "generated_at": "2026-12-25T04:59:07.546472+00:00",
+  "item": "REDTEAM #1 zip slip",
+  "mutation": "SafeZip boundary guard disabled in an isolated copy only",
+  "red": {
+    "exit": 1,
+    "detected": true
+  },
+  "green": {
+    "exit": 0,
+    "pass": true
+  },
+  "workspace_safezip_sha256_before": "d05d84d43c868d949fcf7dce2c5f3888321e2fee0d1c05fda9355855e0ae54c8",
+  "workspace_safezip_sha256_after": "d05d84d43c868d949fcf7dce2c5f3888321e2fee0d1c05fda9355855e0ae54c8",
+  "workspace_safezip_unchanged": true
+}

@@ -1,0 +1,5 @@
+$ python -X utf8 -m pytest app/tests/test_windows_risk_ledger.py app/tests/test_windows_internal_quality_ratchet.py app/tests/test_windows_quality_ratchet.py app/tests/test_windows_a05_cancellation.py app/tests/test_windows_orders_typed_view.py -q
+# exit=0
+.............................                                            [100%]
+29 passed in 3.95s
+

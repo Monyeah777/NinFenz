@@ -1,0 +1,13 @@
+R-01 change size vs ideal <= 400 lines  (HEAD f2a79029e, last 10 first-parent commits)
+commit     date       files    added  deleted  changed  verdict
+f2a79029e  2026-12-25   200     1800      446     2246  OVER
+4d992a9b4  2026-12-25     3       33        5       38  within
+97eef76d6  2026-12-25     7      221        0      221  within
+191d87c93  2026-12-25    26       71       37      108  within
+de348c957  2026-12-25    68     3070       40     3110  OVER
+37bafacbf  2026-12-25    22     1147        4     1151  OVER
+0fd8744f9  2026-12-25    23     2283      262     2545  OVER
+5907792e5  2026-12-25     4     2103        1     2104  OVER
+a4d5fabc0  2026-12-25     1        1        1        2  within
+99f1c6511  2026-12-25    10      555        0      555  OVER
+summary: 10 commits, 4 within, 6 over; min=2 median=853.0 max=3110 total=12080
