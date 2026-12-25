@@ -344,7 +344,7 @@ public sealed partial class MappingPage : Page
             DatasetIdBox.Text.Trim(), null, ConfirmCheck.IsChecked == true, null, null);
         if (res.Ok && res.Result is JsonObject r && r["order"] is JsonObject updated)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
             // SR-22：只有订单文件仍是刚读取的版本才原子写回，否则报告冲突不覆盖。
             if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, updated.ToJsonString(new JsonSerializerOptions { WriteIndented = true })))
             {

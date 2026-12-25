@@ -25,3 +25,25 @@ def test_windows_internal_quality_ratchet_green() -> None:
     assert r2.returncode == 0, (r2.stdout or "") + (r2.stderr or "")
     assert "self-test ok" in r2.stdout
 
+
+
+def test_write_requires_force_after_increase(tmp_path, monkeypatch, capsys) -> None:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ratchet_guard_test", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    doc = json.loads(BASELINE.read_text(encoding="utf-8"))
+    lower = json.loads(json.dumps(doc))
+    lower["metrics"]["smells"]["null_forgiving"] = -1
+    target = tmp_path / "baseline.json"
+    target.write_text(json.dumps(lower), encoding="utf-8")
+    monkeypatch.setattr(mod, "BASELINE", target)
+    monkeypatch.setattr(mod, "collect", lambda: doc)
+    monkeypatch.setattr(sys, "argv", ["ratchet", "--write"])
+    before = target.read_text(encoding="utf-8")
+    assert mod.main() == 1
+    assert "REFUSED --write" in capsys.readouterr().out
+    assert target.read_text(encoding="utf-8") == before
+    monkeypatch.setattr(sys, "argv", ["ratchet", "--write", "--force"])
+    assert mod.main() == 0
+    assert json.loads(target.read_text(encoding="utf-8"))["metrics"]["smells"]["null_forgiving"] == 0

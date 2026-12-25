@@ -185,7 +185,7 @@ def collect() -> dict:
 
     smells = {
         "async_void": _count_async_void_non_event(text),
-        "null_forgiving": cnt(r"!\."),
+        "null_forgiving": cnt(r"!\.|[)\]]!"),
         "cancellation_token": cnt(r"\bCancellationToken\b"),
         "task_run": cnt(r"Task\.Run\s*\("),
         "get_awaiter_result": cnt(r"GetAwaiter\(\)\.GetResult\(\)"),
@@ -294,6 +294,9 @@ def self_test() -> int:
     assert compare_flat(base, {**base, "null_forgiving": 357}), "must catch null_forgiving increase"
     assert compare_flat(base, {**base, "cancellation_token": 6}), "must catch cancellation_token decrease"
     assert compare_flat(base, {**base, "async_void": 0}) == [], "decrease is allowed"
+    bdoc = {"metrics": {"smells": {"null_forgiving": 10}}}
+    assert compare_flat(_flat(bdoc), _flat({"metrics": {"smells": {"null_forgiving": 11}}})), "write guard must detect metric increase"
+    assert compare_flat(_flat(bdoc), _flat({"metrics": {"smells": {"null_forgiving": 9}}})) == []
     print("WINDOWS QUALITY RATCHET: self-test ok (3 regressions detected, decrease allowed)")
     return 0
 
@@ -303,9 +306,18 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--force", action="store_true", help="allow --write to raise a metric baseline")
     args = ap.parse_args()
     if args.write:
         doc = collect()
+        if BASELINE.exists() and not args.force:
+            base = json.loads(BASELINE.read_text(encoding="utf-8"))
+            bad = compare_flat(_flat(base), _flat(doc))
+            if bad:
+                print("WINDOWS QUALITY RATCHET: REFUSED --write (regressions; use --force to override):")
+                for b in bad:
+                    print("  " + b)
+                return 1
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
         BASELINE.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("wrote " + str(BASELINE))

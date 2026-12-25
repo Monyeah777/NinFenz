@@ -60,7 +60,7 @@ public sealed class PackInstaller
         {
             var relative = Path.GetRelativePath(source, file);
             var dest = Path.Combine(target, relative);
-            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest).Require());
             File.Copy(file, dest, true);
         }
     }

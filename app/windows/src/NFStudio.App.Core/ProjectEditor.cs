@@ -60,7 +60,7 @@ public sealed class ProjectEditor
         var validated = _client.Call(CoreOps.op_project_validate, new JsonObject { ["project"] = updated.DeepClone() });
         if (!validated.Ok) return validated;
 
-        var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, ".nf-project-" + Guid.NewGuid().ToString("N") + ".json");
+        var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)).Require(), ".nf-project-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
             AtomicFile.WriteAllText(temp, updated.ToJsonString() + Environment.NewLine);

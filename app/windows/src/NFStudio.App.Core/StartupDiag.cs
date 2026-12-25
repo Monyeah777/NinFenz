@@ -72,7 +72,7 @@ public static class StartupDiag
         {
             if (_root.Length == 0) return null;
             var full = Path.GetFullPath(zipPath);
-            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(full).Require());
             var sources = new List<(string Name, string Path)>();
             foreach (var sub in new[] { "logs", "crashes", "state" })
             {

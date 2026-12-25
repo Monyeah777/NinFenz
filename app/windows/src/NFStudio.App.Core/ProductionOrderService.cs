@@ -487,7 +487,7 @@ public sealed class ProductionOrderService : IOrdersService
                     {
                         var doc = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
                         if (doc is null || Str(doc["schema"]) != "nf-production-order/1") continue;
-                        ((JsonArray)store["orders"]!).Add(OrderAddrEntry(doc));
+                        ((JsonArray)store["orders"].Require()).Add(OrderAddrEntry(doc));
                     }
                     catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_order_load"); loadErrors.Add("order " + f + ": " + swallowedEx.Message); }
                 }
@@ -499,7 +499,7 @@ public sealed class ProductionOrderService : IOrdersService
                             {
                                 var doc = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
                                 if (doc is null) continue;
-                                ((JsonArray)store["revisions"]!).Add(OrderAddrEntry(doc));
+                                ((JsonArray)store["revisions"].Require()).Add(OrderAddrEntry(doc));
                             }
                             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_revision_load"); loadErrors.Add("revision " + f + ": " + swallowedEx.Message); }
             }
@@ -514,13 +514,13 @@ public sealed class ProductionOrderService : IOrdersService
                         var oid = oref is null ? "" : Str(oref["order_id"]);
                         if (oid.Length == 0) continue;
                         var chk = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = st.DeepClone() });
-                        var dirName = new DirectoryInfo(Path.GetDirectoryName(f)!).Name;
-                        ((JsonArray)store["runs"]!).Add(new JsonObject
+                        var dirName = new DirectoryInfo(Path.GetDirectoryName(f).Require()).Name;
+                        ((JsonArray)store["runs"].Require()).Add(new JsonObject
                         {
                             ["order_id"] = oid,
                             ["revision"] = oref?["revision"]?.DeepClone(),
                             ["run_key"] = dirName,
-                            ["run_dir"] = Path.GetRelativePath(dataRoot, Path.GetDirectoryName(f)!).Replace('\\', '/'),
+                            ["run_dir"] = Path.GetRelativePath(dataRoot, Path.GetDirectoryName(f).Require()).Replace('\\', '/'),
                             ["run_id"] = Str(st["run_id"]),
                             ["plan_digest"] = Str(st["plan_digest"]),
                             ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",

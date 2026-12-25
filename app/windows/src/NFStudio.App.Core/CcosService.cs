@@ -90,7 +90,7 @@ public sealed class CcosService
             ["budget"] = new JsonObject { ["max_tokens"] = 4000, ["max_chars"] = 8000, ["max_seconds"] = maxSeconds }
         });
         if (!response.Ok) return response;
-        var dir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, "ccos", "tasks");
+        var dir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath)).Require(), "ccos", "tasks");
         Directory.CreateDirectory(dir);
         var task = response.Result!;
         AtomicFile.WriteAllText(Path.Combine(dir, taskId + ".json"), task.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));

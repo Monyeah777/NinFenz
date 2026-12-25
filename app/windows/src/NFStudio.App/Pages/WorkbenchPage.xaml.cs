@@ -793,9 +793,9 @@ public sealed partial class WorkbenchPage : Page
     {
         try
         {
-            var dir = Path.GetDirectoryName(SearchHistoryPath)!;
+            var dir = Path.GetDirectoryName(SearchHistoryPath).Require();
             Directory.CreateDirectory(dir);
-            AtomicFile.WriteAllText(SearchHistoryPath, new JsonArray(_searchHistory.Select(q => (JsonNode)JsonValue.Create(q)!).ToArray()).ToJsonString());
+            AtomicFile.WriteAllText(SearchHistoryPath, new JsonArray(_searchHistory.Select(q => (JsonNode)JsonValue.Create(q).Require()).ToArray()).ToJsonString());
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
@@ -928,7 +928,7 @@ public sealed partial class WorkbenchPage : Page
             ?? response.Result?["manifest_path"]?.GetValue<string>()
             ?? outDir;
         _lastAssetManifest = manifest;
-        try { Directory.CreateDirectory(Path.GetDirectoryName(LastAssetPath)!); AtomicFile.WriteAllText(LastAssetPath, manifest); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        try { Directory.CreateDirectory(Path.GetDirectoryName(LastAssetPath).Require()); AtomicFile.WriteAllText(LastAssetPath, manifest); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "asset-export");
         if (File.Exists(manifest))
         {

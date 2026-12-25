@@ -18,7 +18,7 @@ public sealed class DeliveryService
         var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var packageDir = Path.Combine(root, "deliveries", "NF-" + stamp);
         Directory.CreateDirectory(packageDir);
-        var temp = Path.Combine(Path.GetDirectoryName(root)!, ".nf-delivery-tmp-" + Guid.NewGuid().ToString("N"));
+        var temp = Path.Combine(Path.GetDirectoryName(root).Require(), ".nf-delivery-tmp-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
         var files = new List<(string Path, string Hash)>();
         var requested = formats.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -35,7 +35,7 @@ public sealed class DeliveryService
                 {
                     var relative = Path.GetRelativePath(temp, file);
                     var target = Path.Combine(packageDir, relative);
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target).Require());
                     File.Copy(file, target, true);
                     files.Add((relative.Replace('\\', '/'), Sha(file)));
                     File.Delete(file);

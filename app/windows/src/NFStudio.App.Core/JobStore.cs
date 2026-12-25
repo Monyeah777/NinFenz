@@ -79,7 +79,7 @@ public sealed class JobStore
                 {
                     LastLoadError = "jobs.json 损坏，已隔离备份：" + ex.Message;
                     StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
-                    var quarantine = Path.Combine(Path.GetDirectoryName(_path)!, "jobs.corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json");
+                    var quarantine = Path.Combine(Path.GetDirectoryName(_path).Require(), "jobs.corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json");
                     File.Move(_path, quarantine, false);
                     jobs = new List<JobRecord>();
                 }

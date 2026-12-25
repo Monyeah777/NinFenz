@@ -139,7 +139,7 @@ public sealed class IadeSigningService
     {
         if (_private is not null && _public is not null) return;
         Directory.CreateDirectory(_keyDir);
-        HardenKeyDirectory(Path.GetDirectoryName(Path.GetDirectoryName(_keyDir))!);
+        HardenKeyDirectory(Path.GetDirectoryName(Path.GetDirectoryName(_keyDir)).Require());
         var privateExists = File.Exists(_privateFile);
         var publicExists = File.Exists(_publicFile);
         if (privateExists || publicExists)

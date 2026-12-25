@@ -23,7 +23,7 @@ public sealed class PortableService
                 var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
                 if (IsExcludedFromPortable(relative)) continue;
                 var target = Path.Combine(temp, relative);
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                Directory.CreateDirectory(Path.GetDirectoryName(target).Require());
                 File.Copy(file, target, true);
                 files[relative] = Sha(file);
             }
@@ -115,7 +115,7 @@ public sealed class PortableService
     {
         var source = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
         var backup = Path.Combine(root, "backups", "portable", stamp, relative);
-        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(backup).Require());
         File.Copy(source, backup, true);
     }
 
@@ -126,7 +126,7 @@ public sealed class PortableService
 
     private static string TempDir(string root, string prefix)
     {
-        var parent = Path.GetDirectoryName(Path.GetFullPath(root))!;
+        var parent = Path.GetDirectoryName(Path.GetFullPath(root)).Require();
         var dir = Path.Combine(parent, prefix + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         return dir;
@@ -162,7 +162,7 @@ public sealed class PortableService
 
     private static void Copy(string temp, string relative, string target)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(target).Require());
         File.Copy(Path.Combine(temp, relative.Replace('/', Path.DirectorySeparatorChar)), target, true);
     }
 

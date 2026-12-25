@@ -423,7 +423,7 @@ public partial class App : Application
             var pos = aw.Position; var size = aw.Size;
             var max = aw.Presenter is OverlappedPresenter p && p.State == OverlappedPresenterState.Maximized;
             var path = PlacementPath;
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
             var json = JsonSerializer.Serialize(new Dictionary<string, object?>
             { ["schema"] = "nfstudio-window/1", ["x"] = pos.X, ["y"] = pos.Y, ["w"] = size.Width, ["h"] = size.Height, ["maximized"] = max });
             AtomicFile.WriteAllText(path, json);

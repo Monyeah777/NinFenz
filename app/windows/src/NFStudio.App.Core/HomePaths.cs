@@ -96,7 +96,7 @@ public static class HomePaths
                 if (IsMigrateExcluded(rel)) continue;
                 var dst = Path.Combine(root, "legacy-migrated", rel);
                 if (File.Exists(dst)) continue;
-                Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                Directory.CreateDirectory(Path.GetDirectoryName(dst).Require());
                 // SR-19：先复制到唯一 .part 再改名——中途失败不留下被下次跳过的不完整文件。
                 var part = dst + ".part-" + Guid.NewGuid().ToString("N");
                 try

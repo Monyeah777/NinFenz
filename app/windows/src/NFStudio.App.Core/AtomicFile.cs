@@ -10,7 +10,7 @@ public static class AtomicFile
     public static void WriteAllText(string path, string contents, Encoding encoding)
     {
         var full = Path.GetFullPath(path);
-        var dir = Path.GetDirectoryName(full)!;
+        var dir = Path.GetDirectoryName(full).Require();
         Directory.CreateDirectory(dir);
         var tmp = Path.Combine(dir, "." + Path.GetFileName(full) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
@@ -28,7 +28,7 @@ public static class AtomicFile
     public static void WriteAllBytes(string path, byte[] bytes)
     {
         var full = Path.GetFullPath(path);
-        var dir = Path.GetDirectoryName(full)!;
+        var dir = Path.GetDirectoryName(full).Require();
         Directory.CreateDirectory(dir);
         var tmp = Path.Combine(dir, "." + Path.GetFileName(full) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         try

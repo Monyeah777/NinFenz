@@ -13,7 +13,7 @@ public static class SafeLog
         var line = SecurityService.RedactText(text) + Environment.NewLine;
         lock (Gate)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)).Require());
             if (File.Exists(path) && new FileInfo(path).Length + Encoding.UTF8.GetByteCount(line) > maxBytes)
                 File.Move(path, path + ".1", true);
             File.AppendAllText(path, line, new UTF8Encoding(false));

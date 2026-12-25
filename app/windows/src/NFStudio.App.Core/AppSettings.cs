@@ -208,7 +208,7 @@ public static class AppSettings
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath).Require());
             AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
                 new JsonSerializerOptions { WriteIndented = true }));
         }

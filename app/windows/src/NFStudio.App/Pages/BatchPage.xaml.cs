@@ -30,7 +30,7 @@ public sealed partial class BatchPage : Page
             _controller = new BatchController();
             StatusText.Text = "重放中…（后台执行）";
             var result = await BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client))
-                .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest)!, "replay"), _controller));
+                .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest).Require(), "replay"), _controller));
             StatusText.Text = (result.Cancelled ? "已取消；" : "") + "重放 " + result.Results.Count + " 项；" + result.ManifestPath;
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnReplay"); }

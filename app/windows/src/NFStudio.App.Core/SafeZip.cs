@@ -38,7 +38,7 @@ public static class SafeZip
                 throw new InvalidOperationException("zip 解压总大小超限：" + total + " > " + maxBytes);
             if (entry.CompressedLength > 0 && entry.Length / entry.CompressedLength > maxRatio)
                 throw new InvalidOperationException("zip 条目压缩比超限：" + entry.FullName);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(target).Require());
             entry.ExtractToFile(target, true);
             created.Add(target);
         }

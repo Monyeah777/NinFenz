@@ -253,7 +253,7 @@ public sealed partial class WorkbenchPage
         if (_agentPlan is null) return;
         try
         {
-            var dir = Path.GetDirectoryName(AgentRunPath)!;
+            var dir = Path.GetDirectoryName(AgentRunPath).Require();
             Directory.CreateDirectory(dir);
             var payload = new JsonObject
             {

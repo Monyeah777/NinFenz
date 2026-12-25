@@ -51,7 +51,7 @@ public sealed class InductionService
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
         if (text.Length == 0) return Fail("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
     }
