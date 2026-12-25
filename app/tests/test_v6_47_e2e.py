@@ -1164,8 +1164,8 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     for k in ("OnPageKeyDown", "VirtualKey.Escape", "VirtualKey.Enter", "OnKinds", "OnPreview", "OnShow", "OnJournal", "OnSessions",
               "OnReplay", "OnVerify", "OnApply", "OnUndo", "OnRedo", "OnReject", "OnSessionUndo", "ShowIssues", "RenderAction", "RenderDiff"):
         assert k in cs, k
-    appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "AiActionsService? AiActions" in appsvc and "new AiActionsService(client, home)" in appsvc and "AiActions = aiActions;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "AiActionsService? AiActions" in appsvc and "new AiActionsService(_client, home)" in appsvc and "_next.AiActions = new AiActionsService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert "AiActionsNav" in mwx and "OnAiActions" in mwx

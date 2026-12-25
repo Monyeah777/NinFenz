@@ -834,8 +834,8 @@ def test_q13_studio_static_accessibility_and_wiring():
                    "AppServices.Variables.Refresh", "VirtualKey.Escape", "VirtualKey.Enter",
                    "NF-VAR-005", "NF-VAR-006", "NF-VAR-020"):
         assert needle in cs, needle
-    appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "VariablesService? Variables" in appsvc and "new VariablesService(client, home)" in appsvc and "Variables = variables;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "VariablesService? Variables" in appsvc and "new VariablesService(_client, home)" in appsvc and "_next.Variables = new VariablesService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert 'x:Name="VariablesNav"' in mwx and "OnVariables" in mwx

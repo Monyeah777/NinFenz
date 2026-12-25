@@ -1331,9 +1331,9 @@ def test_11_cli_parity_permissions_mcp_and_studio_static(core: Path, tmp_path: P
         assert token in page_cs, token
     mw_x = (w / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mw_cs = (w / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
-    app_cs = (w / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    app_cs = "\n".join((w / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "AiLedgerNav" in mw_x and "OnAiLedger" in mw_x and "OnAiLedger" in mw_cs
-    assert "AiLedgerService? AiLedger" in app_cs and "new AiLedgerService(client, home)" in app_cs
+    assert "AiLedgerService? AiLedger" in app_cs and "new AiLedgerService(_client, home)" in app_cs
     cli_doc = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "WinUI 构建 / UI smoke / 屏幕读屏器未跑" in cli_doc
 

@@ -1087,8 +1087,8 @@ def test_q13_studio_static_accessibility_and_wiring():
               "[NF-STASK-030]", "[NF-STASK-031]", "[NF-STASK-032]", "[NF-STASK-033]", "[ACCEPTED 已接受]", "[REJECTED 已拒绝]",
               "OnSlots", "OnValidate", "OnCreate", "OnShow", "OnList", "OnSubmit", "OnAccept", "OnVerify", "OnChain"):
         assert k in cs, k
-    appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "SlotTasksService? SlotTasks" in appsvc and "new SlotTasksService(client, home)" in appsvc and "SlotTasks = slotTasks;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "SlotTasksService? SlotTasks" in appsvc and "new SlotTasksService(_client, home)" in appsvc and "_next.SlotTasks = new SlotTasksService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert "SlotTasksNav" in mwx and "OnSlotTasks" in mwx

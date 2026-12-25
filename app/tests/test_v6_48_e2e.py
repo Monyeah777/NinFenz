@@ -882,8 +882,8 @@ def test_q12_studio_static_accessibility_keyboard_and_unrun_declaration():
               "OnToggleWrap", "OnHelp", "OnFocusAssemble", "OnFocusLookup", "OnCallIdKeyDown"):
         assert k in cs, k
     assert "ContextPage" in xaml and "ContextPage" in cs
-    appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "ContextService? Contexts" in appsvc and "new ContextService(client, home)" in appsvc and "Contexts = contexts;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "ContextService? Contexts" in appsvc and "new ContextService(_client, home)" in appsvc and "_next.Contexts = new ContextService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert "ContextNav" in mwx and "OnContext" in mwx

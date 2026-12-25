@@ -837,7 +837,7 @@ def test_q14_studio_static_accessibility(core, tmp_path):
         assert forbidden not in xaml, forbidden
         assert forbidden not in cs, forbidden
     # 导航接线：AppServices.Starts + MainWindow 按钮
-    svc_app = (app / "AppServices.cs").read_text(encoding="utf-8")
+    svc_app = "\n".join((app / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "MainWindow.xaml").read_text(encoding="utf-8")
     main_cs = (app / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert "StartService" in svc_app and "Starts" in svc_app and "new StartService" in svc_app

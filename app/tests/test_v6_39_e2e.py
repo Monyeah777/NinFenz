@@ -649,10 +649,10 @@ def test_q9_studio_static_accessibility_and_plan_honest():
                   "rebuild-report-save", "rebuild-report-verify", "rebuild-report-list",
                   "first_diff", "old", "new", "未跑"):
         assert token in xaml or token in cs or token in svc, token
-    appsvc = (app / "AppServices.cs").read_text(encoding="utf-8")
+    appsvc = "\n".join((app / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     mainxaml = (app / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "MainWindow.xaml.cs").read_text(encoding="utf-8")
-    assert "RebuildService" in appsvc and "Rebuild = rebuild" in appsvc
+    assert "RebuildService" in appsvc and "_next.Rebuild = new RebuildService(_client, home);" in appsvc
     assert "RebuildPage" in maincs and "OnRebuild" in maincs
     assert "RebuildNav" in mainxaml and "OnRebuild" in mainxaml and "重建验证" in mainxaml
     plan = (REPO / ".nf-logs/plans/2026-12-15_V6-39_REBUILD_VERIFICATION_TOP_BENCHMARK.md").read_text(encoding="utf-8")

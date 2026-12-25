@@ -113,7 +113,7 @@ def test_q01_schema_registry_docs_studio_and_cli():
         assert word in xaml, word
     for word in ["assembly-view-select", "assembly-view-actions", "assembly-view-submit-task", "assembly-view-execute", "SelectNode", "OnExecute", "OnRollbackHint"]:
         assert word in svc + cs, word
-    assert "AssemblyViews = new AssemblyViewService" in (REPO / "app" / "windows" / "src" / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    assert "AssemblyViews = new AssemblyViewService" in "\n".join((REPO / "app" / "windows" / "src" / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     helped = run_cli("assembly-view", "--help")
     assert "show" in helped.stdout or "select" in helped.stdout
 

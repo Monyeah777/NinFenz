@@ -944,8 +944,8 @@ def test_q11_cli_registry_consent_and_studio_static(core):
                    "AppServices.Regression.ListReports", "AppServices.Regression.ListSuites", "VirtualKey.Escape", "VirtualKey.Enter",
                    "NF-REG-005", "NF-REG-006", "NF-REG-008", "NF-REG-009", "first_diff", "expected", "actual", "path"):
         assert needle in cs, needle
-    appsvc = (win / "NFStudio.App/AppServices.cs").read_text(encoding="utf-8")
-    assert "RegressionService? Regression" in appsvc and "new RegressionService(client, home)" in appsvc and "Regression = regression;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "RegressionService? Regression" in appsvc and "new RegressionService(_client, home)" in appsvc and "_next.Regression = new RegressionService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App/MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App/MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert 'x:Name="RegressionNav"' in mwx and "OnRegression" in mwx

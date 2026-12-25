@@ -757,8 +757,8 @@ def test_q10_three_surfaces_same_digest_and_studio_static(core):
                    "AppServices.Environments.Save", "AppServices.Environments.List", "AppServices.Environments.Show",
                    "VirtualKey.Escape", "VirtualKey.Enter", "NF-ENV-005", "NF-ENV-006", "environment_difference", "content_difference"):
         assert needle in cs, needle
-    appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "EnvironmentService? Environments" in appsvc and "new EnvironmentService(client, home)" in appsvc and "Environments = environment;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "EnvironmentService? Environments" in appsvc and "new EnvironmentService(_client, home)" in appsvc and "_next.Environments = new EnvironmentService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert 'x:Name="EnvironmentNav"' in mwx and "OnEnvironment" in mwx

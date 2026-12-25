@@ -1079,8 +1079,8 @@ def test_q12_cli_mcp_studio_static_and_consent(tmp_path, core):
                    "VirtualKey.Escape", "VirtualKey.Enter", "NF-AD-005", "NF-AD-007", "NF-AD-008", "NF-AD-011", "NF-AD-012",
                    "NF-AD-013", "line_diff", "source_refs", "[CHANGED]", "[ADDED]", "[REMOVED]", "[IDENTICAL]"):
         assert needle in cs, needle
-    appsvc = (win / "NFStudio.App/AppServices.cs").read_text(encoding="utf-8")
-    assert "DiffService? Diff" in appsvc and "new DiffService(client, home)" in appsvc and "Diff = diff;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "DiffService? Diff" in appsvc and "new DiffService(_client, home)" in appsvc and "_next.Diff = new DiffService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App/MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App/MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert 'x:Name="DiffNav"' in mwx and "OnDiff" in mwx

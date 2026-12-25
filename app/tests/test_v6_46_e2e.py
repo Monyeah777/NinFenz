@@ -933,8 +933,8 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
               "[NF-CAND-030]", "[NF-CAND-031]", "[ACCEPTED 已接受]", "[REJECTED 已拒绝]",
               "OnList", "OnSubmit", "OnShow", "OnDiff", "OnVerify", "OnAccept", "OnReject", "OnRevise", "OnDiscard"):
         assert k in cs, k
-    appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "CandidatesService? Candidates" in appsvc and "new CandidatesService(client, home)" in appsvc and "Candidates = candidates;" in appsvc
+    appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "CandidatesService? Candidates" in appsvc and "new CandidatesService(_client, home)" in appsvc and "_next.Candidates = new CandidatesService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert "CandidatesNav" in mwx and "OnCandidates" in mwx

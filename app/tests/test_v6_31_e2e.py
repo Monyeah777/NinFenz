@@ -681,8 +681,8 @@ def test_s4_registry_consent_and_studio_static() -> None:
     assert "card-show" in c.lower() or "Show(" in c
     assert "Reproject(" in c and "Tweak(" in c and "Reset(" in c and "RenderDiff" in c and "rationale" in c.lower()
     assert "[CHANGED]" in c and "[ADDED]" in c and "[REMOVED]" in c and "[OUTDATED]" in c
-    app_services = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "CardService" in app_services and "Cards = cards" in app_services
+    app_services = "\n".join((REPO / "app" / "windows" / "src" / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "CardService" in app_services and "_next.Cards = new CardService(_client, home);" in app_services
     mw = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwc = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert 'x:Name="CardNav"' in mw and "CardPage" in mwc
