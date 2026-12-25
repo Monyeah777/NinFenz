@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.AssemblyViewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -83,4 +83,4 @@
 
         <TextBlock x:Uid="AssemblyViewPage_TextBlock_15" Grid.Row="3" Grid.ColumnSpan="3" Text="键盘：Tab 遍历、Enter 加载/对比、Escape 返回；读屏：每个控件 AutomationProperties.Name；UI smoke/WinUI 构建未跑（静态面）" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="可访问性与验证状态说明"/>
     </Grid>
-</Page>
+</nfpages:CancellablePage>

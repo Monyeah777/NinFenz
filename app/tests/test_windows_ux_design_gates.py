@@ -33,7 +33,8 @@ PAGE_COUNT = 82
 
 # ---- 旧式内联空态提示的棘轮（2026-12-24 实测，只许下降） ----
 # 列表占位：Pages/*.xaml.cs 里 *List.Items.Add("（…") / Items.Add("尚无…") 字面量条数。
-LEGACY_LIST_PLACEHOLDER_BUDGET = 28
+# ux-states3 第二批把 10 页的 12 条旧占位换成共享 StateView：28 → 16（只许再降）。
+LEGACY_LIST_PLACEHOLDER_BUDGET = 16
 # XAML 未选中占位：Pages/*.xaml 的静态 Text 属于「未选择文档 / 未选中节点」的条数。
 LEGACY_NO_SELECTION_HINT_BUDGET = 3
 NO_SELECTION_HINT = re.compile(r"未选择文档|未选中节点")
@@ -337,7 +338,7 @@ def test_empty_state_kind_is_only_born_inside_the_factory_with_action() -> None:
 
 
 def test_legacy_inline_empty_hints_are_ratchet_only_down() -> None:
-    """没有统一组件承载的旧式内联空态提示只许下降（列表占位 28 条、XAML 未选中占位 3 条）。"""
+    """没有统一组件承载的旧式内联空态提示只许下降（列表占位 16 条、XAML 未选中占位 3 条）。"""
     lists = _list_placeholder_literals()
     hints = _no_selection_hints()
     assert len(lists) <= LEGACY_LIST_PLACEHOLDER_BUDGET, (

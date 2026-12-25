@@ -14,7 +14,7 @@ namespace NFStudio.App.Pages;
 /// 状态一律文字+数字（不只靠颜色），控件均带 AutomationProperties.Name，可纯键盘操作；读屏可读。
 /// UI smoke / WinUI 构建 / 读屏实跑未跑时在方案 §10 如实登记。
 /// </summary>
-public sealed partial class DomainPackWizardPage : Page
+public sealed partial class DomainPackWizardPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _doc;
@@ -52,35 +52,52 @@ public sealed partial class DomainPackWizardPage : Page
     private async Task LoadDraftsAsync()
     {
         var svc = _svc.DomainPackWizards;
-        if (svc is null) return;
+        if (svc is null)
+        {
+            ShowDraftsUnavailable();
+            return;
+        }
+        var lease = PageOps.Begin();
+        ShowDraftsLoading();
         try
         {
-            // Python CLI 是同步 WaitForExit 的：放到后台线程，别冻住 UI 线程。
-            var r = await Task.Run(() => svc.List());
-            if (r.Result is not JsonObject doc)
+            // A-05: Python CLI 放到后台线程；离开页面时 PageOps 取消 token，CLI 进程被杀，迟到结果不写 UI。
+            await PageOps.RunAsync(lease, ct => BackgroundWork.Run(() => svc.List(ct), ct), r =>
             {
-                ErrorText.Text = Err(r);
-                return;
-            }
-            DraftsList.Items.Clear();
-            _ids.Clear();
-            foreach (var row in (doc["drafts"] as JsonArray) ?? new JsonArray())
+                if (r.Result is not JsonObject doc)
+                {
+                    ErrorText.Text = Err(r);
+                    ShowDraftsFailed(Err(r));
+                    return;
+                }
+                DraftsList.Items.Clear();
+                _ids.Clear();
+                foreach (var row in (doc["drafts"] as JsonArray) ?? new JsonArray())
+                {
+                    if (row is not JsonObject o) continue;
+                    _ids.Add(S(o["id"]));
+                    DraftsList.Items.Add(S(o["id"]) + " · state=" + S(o["state"]) + " · " + S(o["pack_id"]) +
+                        " · digest=" + S(o["draft_digest"])[..Math.Min(12, S(o["draft_digest"]).Length)] +
+                        " · installed=" + S(o["installed"]));
+                }
+                if (DraftsList.Items.Count == 0) ShowDraftsEmpty(); else ShowDraftsList();
+            });
+        }
+        catch (Exception ex)
+        {
+            if (PageOps.IsCurrent(lease))
             {
-                if (row is not JsonObject o) continue;
-                _ids.Add(S(o["id"]));
-                DraftsList.Items.Add(S(o["id"]) + " · state=" + S(o["state"]) + " · " + S(o["pack_id"]) +
-                    " · digest=" + S(o["draft_digest"])[..Math.Min(12, S(o["draft_digest"]).Length)] +
-                    " · installed=" + S(o["installed"]));
+                App.ReportUiException(ex, "DomainPackWizardPage.LoadDrafts");
+                ShowDraftsFailed(ex.Message);
             }
         }
-        catch (Exception ex) { App.ReportUiException(ex, "DomainPackWizardPage.LoadDrafts"); }
     }
 
     private void OnRefreshList(object sender, RoutedEventArgs e)
     {
         ClearError();
         _ = LoadDraftsAsync();
-        StatusText.Text = "草案列表已刷新：" + _ids.Count + " 个（坏文件数与详情见 JSON/model，UI 仅列有效草案）。";
+        StatusText.Text = "正在刷新已保存草案列表（坏文件数与详情见 JSON/model，UI 仅列有效草案）。";
     }
 
     private void OnDraftSelected(object sender, SelectionChangedEventArgs e)

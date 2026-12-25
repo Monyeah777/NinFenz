@@ -19,7 +19,7 @@ namespace NFStudio.App.Pages;
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记）。
 /// </summary>
-public sealed partial class ConstraintPage : Page
+public sealed partial class ConstraintPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _packs = new();
@@ -63,6 +63,7 @@ public sealed partial class ConstraintPage : Page
         DetailText.Text = "";
         AttachSummaryText.Text = "";
         ViolationList.Items.Clear();
+        ResetStateViews();
     }
 
     private void OnClear(object sender, RoutedEventArgs e)
@@ -97,6 +98,7 @@ public sealed partial class ConstraintPage : Page
             return;
         }
         ErrorText.Text = "";
+        ErrorState.Hide();
         var rid = S(_rules[RuleList.SelectedIndex]["id"]);
         var dis = Csv(DisabledRulesBox.Text);
         if (dis.Contains(rid)) dis.Remove(rid); else dis.Add(rid);
@@ -172,15 +174,15 @@ public sealed partial class ConstraintPage : Page
             }
         }
         if (r["violations"] is JsonArray va2 && va2.Count > 0) ViolationList.SelectedIndex = 0;
-        if (ViolationList.Items.Count == 0) ViolationList.Items.Add("（无违规）");
+        if (ViolationList.Items.Count == 0) ShowNoViolations(); else HideNoViolations();
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.Constraints.List();
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Error is not null || res.Result is not JsonObject r) { ShowConstraintFailure(Err(res)); return; }
         PackList.Items.Clear();
         _packs.Clear();
         if (r["packs"] is JsonArray pa)
@@ -218,21 +220,21 @@ public sealed partial class ConstraintPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.Constraints.Show(PackIdBox.Text, VersionBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject p) { ErrorText.Text = Err(res); VerdictText.Text = "查看失败（包不存在或被改）"; return; }
+        if (res.Error is not null || res.Result is not JsonObject p) { ShowConstraintFailure(Err(res)); VerdictText.Text = "查看失败（包不存在或被改）"; return; }
         RenderPack(p);
         VerdictText.Text = "已载入约束包 " + S(p["id"]) + "@" + S(p["version"]) + " · pack_digest=" + S(p["pack_digest"]) + " · 规则级 enabled 假=包内关闭；挂接处可再 disabled_rules";
     }
 
     private void RunEval(Func<CoreResponse> call)
     {
-        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ClearOutputs();
         if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = "请先填包 id（cp_…）或刷新包列表选一行"; return; }
         var res = call();
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "检测失败（包不存在/被改/请求非法）"; return; }
+        if (res.Error is not null || res.Result is not JsonObject r) { ShowConstraintFailure(Err(res)); VerdictText.Text = "检测失败（包不存在/被改/请求非法）"; return; }
         RenderReport(r);
     }
 
@@ -244,8 +246,9 @@ public sealed partial class ConstraintPage : Page
 
     private void OnAttach(object sender, RoutedEventArgs e)
     {
-        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ErrorText.Text = "";
+        ErrorState.Hide();
         AttachSummaryText.Text = "";
         if (PackIdBox.Text.Trim().Length == 0 || TaskIdBox.Text.Trim().Length == 0)
         {

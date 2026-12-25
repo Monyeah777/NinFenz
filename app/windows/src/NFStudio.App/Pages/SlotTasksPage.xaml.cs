@@ -18,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// create/accept 需勾选确认 + 非空原因（NF-STASK-030/031/032/033，零写）；键盘 AccessKey/Tab/Enter/Escape + AccessKey + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记）。
 /// </summary>
-public sealed partial class SlotTasksPage : Page
+public sealed partial class SlotTasksPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public SlotTasksPage()
@@ -97,6 +97,7 @@ public sealed partial class SlotTasksPage : Page
     private int ShowIssues(JsonNode? issues)
     {
         IssuesList.Items.Clear();
+        HideNoIssues();
         var n = 0;
         if (issues is JsonArray arr)
         {
@@ -108,7 +109,7 @@ public sealed partial class SlotTasksPage : Page
                 IssuesList.Items.Add("[" + S(i["severity"]) + "] " + S(i["code"]) + " @ " + S(i["path"]) + rule + " — " + S(i["message"]) + " · fix: " + S(i["fix"]));
             }
         }
-        if (n == 0) IssuesList.Items.Add("（无 issue）");
+        if (n == 0) ShowNoIssues();
         return n;
     }
 
@@ -136,14 +137,16 @@ public sealed partial class SlotTasksPage : Page
         DigestText.Text = "";
         ListText.Text = "";
         IssuesList.Items.Clear();
+        ResetStateViews();
     }
 
     private void OnSlots(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         var res = _svc.SlotTasks.Slots();
-        if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject r) { ShowSlotTasksFailure(Err(res)); return; }
         ErrorText.Text = "";
+        ErrorState.Hide();
         var lines = new List<string>
         {
             "可声明槽位 " + S(r["count"]) + " 个 · slots_digest=" + S(r["slots_digest"]) + " · root=" + S(r["root"]),
@@ -163,10 +166,10 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.SlotTasks.Validate(TaskBox.Text);
-        if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject r) { ShowSlotTasksFailure(Err(res)); return; }
         if (r["task"] is JsonObject task) ShowTask(task, r["slot"] as JsonObject);
         else if (TaskBox.Text.Trim().Length > 0) TaskCardText.Text = "任务卡：未生成（草稿校验不过：无槽位 / 字段非法 / output_schema 非封闭子集等）";
         DigestText.Text = "validate: valid=" + S(r["valid"]) + " · task_id=" + S(r["task_id"]) + " · task_digest=" + S(r["task_digest"]) +
@@ -180,7 +183,7 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnCreate(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true)
         {
@@ -217,10 +220,10 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.SlotTasks.Show(TaskIdBox.Text);
-        if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject r) { ShowSlotTasksFailure(Err(res)); return; }
         if (r["task"] is JsonObject task) ShowTask(task, r["slot"] as JsonObject);
         var n = ShowIssues(r["issues"]);
         DigestText.Text = "stored: valid=" + S(r["valid"]) + " · task_id=" + S(r["task_id"]) + " · task_digest=" + S(r["task_digest"]) +
@@ -230,10 +233,10 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.SlotTasks.List();
-        if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject r) { ShowSlotTasksFailure(Err(res)); return; }
         var lines = new List<string> { "槽位任务清单 " + S(r["count"]) + " 个 · list_digest=" + S(r["list_digest"]) + " · root=" + S(r["root"]) };
         if (r["tasks"] is JsonArray ta)
             foreach (var t in ta) if (t is JsonObject to)
@@ -247,7 +250,7 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnSubmit(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.SlotTasks.Submit(TaskIdBox.Text, OutputBox.Text, ModelProviderBox.Text, ModelNameBox.Text, ModelIdBox.Text);
         if (res.Result is JsonObject r && r["status"] is not null)
@@ -258,13 +261,13 @@ public sealed partial class SlotTasksPage : Page
         }
         else
         {
-            ErrorText.Text = Err(res);
+            ShowSlotTasksFailure(Err(res));
         }
     }
 
     private void OnAccept(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true)
         {
@@ -301,10 +304,10 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.SlotTasks.Verify(TaskIdBox.Text);
-        if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject r) { ShowSlotTasksFailure(Err(res)); return; }
         var n = ShowIssues(r["issues"]);
         DigestText.Text = "verify: kind=" + S(r["kind"]) + " · ok=" + S(r["ok"]) + " · verdict=" + S(r["verdict"]) + " · digest=" + S(r["digest"]) +
                           " · declared=" + S(r["declared_digest"]) + " · digest_match=" + S(r["digest_match"]) + " · schema_ok=" + S(r["schema_ok"]) +
@@ -316,10 +319,10 @@ public sealed partial class SlotTasksPage : Page
 
     private void OnChain(object sender, RoutedEventArgs e)
     {
-        if (_svc.SlotTasks is null) { ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.SlotTasks is null) { ShowSlotTasksServiceUnavailable(); return; }
         ClearOutputs();
         var res = _svc.SlotTasks.Chain(TaskIdBox.Text);
-        if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject r) { ShowSlotTasksFailure(Err(res)); return; }
         var lines = new List<string>
         {
             "追溯链 task→slot→submission→acceptance: accepted=" + S(r["accepted"]) + " · task_id=" + S(r["task_id"]) + " · task_digest=" + S(r["task_digest"]) + " · chain_digest=" + S(r["chain_digest"]),

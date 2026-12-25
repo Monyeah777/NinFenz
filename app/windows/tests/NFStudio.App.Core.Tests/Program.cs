@@ -329,6 +329,9 @@ NFStudio.App.Core.Tests.ScreenshotModeTests.Run(Check);
 // 2026-12-25 P2-1：外观偏好（主题/密度/字体缩放/reduced-motion）归一化 + AppSettings 持久化单测
 NFStudio.App.Core.Tests.AppearanceSettingsTests.Run(Check);
 
+// 2026-12-25 A-05: page CTS cancellation / stale continuation suppression / background token boundary
+NFStudio.App.Core.Tests.PageOperationScopeTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

@@ -4,7 +4,7 @@ using NFStudio.App.Core;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class BoardPage : Page
+public sealed partial class BoardPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly string _root = HomePaths.DataHome();
@@ -25,11 +25,27 @@ public sealed partial class BoardPage : Page
     {
         _store ??= new JobStore(_root);
         var store = _store;
-        var snapshot = await BackgroundWork.Run(() =>
-            (Projects: new ProjectStore().List().Count, Packs: new PackStore().List().Count, Jobs: store.List()));
-        SummaryText.Text = snapshot.Projects + " 个项目 · " + snapshot.Packs + " 个 Pack";
-        JobList.Items.Clear();
-        foreach (var job in snapshot.Jobs) JobList.Items.Add(job.Title + " · " + job.Status + " · " + job.Id);
+        var lease = PageOps.Begin();
+        try
+        {
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() =>
+                    (Projects: new ProjectStore().List().Count, Packs: new PackStore().List().Count, Jobs: store.List()), ct),
+                snapshot =>
+                {
+                    SummaryText.Text = snapshot.Projects + " 个项目 · " + snapshot.Packs + " 个 Pack";
+                    JobList.Items.Clear();
+                    foreach (var job in snapshot.Jobs) JobList.Items.Add(job.Title + " · " + job.Status + " · " + job.Id);
+                });
+        }
+        catch (Exception ex) { if (PageOps.IsCurrent(lease)) App.ReportUiException(ex, "BoardPage.Refresh"); }
+    }
+
+    /// <summary>A-05: leaving the page cancels a running batch and invalidates late UI callbacks.</summary>
+    protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        _controller?.Cancel();
+        base.OnNavigatedFrom(e);
     }
 
     private BoardJobService EnsureJobs()
@@ -41,6 +57,7 @@ public sealed partial class BoardPage : Page
 
     private async void OnQueue(object sender, RoutedEventArgs e)
     {
+        var lease = PageOps.Begin();
         try
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
@@ -51,9 +68,13 @@ public sealed partial class BoardPage : Page
             if (files.Count == 0) { StatusText.Text = "输入文件夹没有 md/txt/json。"; return; }
             _controller = new BatchController();
             var job = new JobRecord { Title = "Batch " + DateTime.Now.ToString("HHmmss"), OutDir = OutBox.Text, Files = files };
-            var result = await Task.Run(() => EnsureJobs().Run(job, _controller));
-            StatusText.Text = result.Status + " · " + result.Manifest;
-            Refresh();
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() => EnsureJobs().Run(job, _controller), ct),
+                result =>
+                {
+                    StatusText.Text = result.Status + " · " + result.Manifest;
+                    Refresh();
+                });
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnQueue"); }
     }
@@ -62,6 +83,7 @@ public sealed partial class BoardPage : Page
     private void OnResume(object sender, RoutedEventArgs e) => _controller?.Resume();
     private async void OnRetry(object sender, RoutedEventArgs e)
     {
+        var lease = PageOps.Begin();
         try
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
@@ -69,15 +91,20 @@ public sealed partial class BoardPage : Page
             if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
             _controller = new BatchController();
             var target = jobs[JobList.SelectedIndex];
-            var retry = await Task.Run(() => EnsureJobs().Retry(target, _controller));
-            StatusText.Text = "重试 " + retry.Status;
-            Refresh();
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() => EnsureJobs().Retry(target, _controller), ct),
+                retry =>
+                {
+                    StatusText.Text = "重试 " + retry.Status;
+                    Refresh();
+                });
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRetry"); }
     }
 
     private async void OnReplay(object sender, RoutedEventArgs e)
     {
+        var lease = PageOps.Begin();
         try
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
@@ -85,9 +112,13 @@ public sealed partial class BoardPage : Page
             if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
             _controller = new BatchController();
             var target = jobs[JobList.SelectedIndex];
-            var replay = await Task.Run(() => EnsureJobs().Replay(target, _controller));
-            StatusText.Text = "回放 " + replay.Status;
-            Refresh();
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() => EnsureJobs().Replay(target, _controller), ct),
+                replay =>
+                {
+                    StatusText.Text = "回放 " + replay.Status;
+                    Refresh();
+                });
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnReplay"); }
     }

@@ -4,7 +4,7 @@ using NFStudio.App.Core;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class OutlinePage : Page
+public sealed partial class OutlinePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly OutlineService _service = new();

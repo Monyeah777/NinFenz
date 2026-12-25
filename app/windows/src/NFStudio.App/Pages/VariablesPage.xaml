@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.VariablesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -46,4 +46,4 @@
             <TextBlock x:Uid="VariablesPage_TextBlock_05" Text="说明：本页经同一 core op 与 CLI/MCP 共享 variables_digest / 使用位置 / 审计 / 冻结刷新回执；只读面不写数据根；写面需勾选确认 + 非空原因；重建 old/new 变量相同→stable，不同→variable_drift；v1 不自动把变量值插值进正文（used_by 声明 + audit 实际出现核对）；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

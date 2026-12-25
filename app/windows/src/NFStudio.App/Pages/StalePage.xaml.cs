@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
@@ -17,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// 键盘可达（Tab/Enter/Space：列表回车查看旧稿）、AutomationProperties.Name、LiveSetting 读屏；状态/错误用文字表达、不只颜色。
 /// UI smoke / WinUI 实跑与否见方案 §10（本机未跑时如实登记）。
 /// </summary>
-public sealed partial class StalePage : Page
+public sealed partial class StalePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;
@@ -36,7 +37,12 @@ public sealed partial class StalePage : Page
 
 
     private void SetStatus(string s) => StatusText.Text = s;
-    private void SetError(string s) => ErrorText.Text = s;
+
+    private void SetError(string s)
+    {
+        ErrorText.Text = s;
+        if (s.Length == 0) ErrorState.Hide();
+    }
 
     private static string Icon(string state) => state == "stale" ? "⚠ STALE" : (state == "unknown" ? "？UNKNOWN" : "✓ FRESH");
 
@@ -73,12 +79,19 @@ public sealed partial class StalePage : Page
                     + " → 修复：nf stale recompute --confirm（只重算受影响项）；ignore 只记录 ack，不解除阻断");
             }
         }
+        ReportsEmptyState.Hide();
         if (_rows.Count == 0)
         {
-            StaleList.Items.Add("（无 stale / unknown 项：全部依赖摘要一致）");
+            StaleList.Visibility = Visibility.Collapsed;
+            AllFreshState.Show(PageStates.StaleAllFresh());
             DetailText.Text = "无受影响项。";
             DigestText.Text = "report_digest=" + S(rep["report_digest"]);
             OldDraftText.Text = "没有旧稿需要标注：当前产物与活动数据集摘要一致。";
+        }
+        else
+        {
+            AllFreshState.Hide();
+            StaleList.Visibility = Visibility.Visible;
         }
     }
 
@@ -118,19 +131,23 @@ public sealed partial class StalePage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = _svc.Stale.Require().Check();
+        var svc = _svc.Stale;
+        if (svc is null) { ShowStaleServiceUnavailable(); return; }
+        var res = svc.Check();
         if (res.Result is JsonObject r && S(r["schema"]) == "nf-data-stale/1")
         {
             FillReport(r);
             SetStatus("检查完成（只读）：state=" + S(r["state"]) + "；旧稿可看但已标 stale，交付前预检会阻断未处理项。");
         }
-        else SetError(Err(res));
+        else ShowStaleFailure(Err(res));
     }
 
     private void OnPreflight(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = _svc.Stale.Require().Preflight();
+        var svc = _svc.Stale;
+        if (svc is null) { ShowStaleServiceUnavailable(); return; }
+        var res = svc.Preflight();
         if (res.Result is JsonObject pf && S(pf["schema"]) == "nf-data-stale-preflight/1")
         {
             if (pf["report"] is JsonObject rep) FillReport(rep);
@@ -147,26 +164,29 @@ public sealed partial class StalePage : Page
             }
             SetStatus(Truth(pf["can_deliver"]) ? "预检通过：无 stale、无 unknown，可按新稿交付。" : "预检未通过：不得当新数交付；先重算受影响部分（ignore 只记录 ack，不解除阻断）。");
         }
-        else SetError(Err(res));
+        else ShowStaleFailure(Err(res));
     }
 
     private void OnShowReports(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = _svc.Stale.Require().Show();
+        var svc = _svc.Stale;
+        if (svc is null) { ShowStaleServiceUnavailable(); return; }
+        var res = svc.Show();
         if (res.Result is JsonObject r && r["reports"] is JsonArray reps)
         {
             StaleList.Items.Clear();
             _rows = null;
+            AllFreshState.Hide();
             foreach (var n in reps)
             {
                 if (n is not JsonObject o) continue;
                 StaleList.Items.Add("已保存报告 · " + S(o["id"]) + " · state=" + S(o["state"]) + " · path=" + S(o["path"]) + " · report_digest=" + S(o["report_digest"]));
             }
-            if (reps.Count == 0) StaleList.Items.Add("尚无已保存报告（重算/ignore 后会保存；旧报告保留）。");
+            if (reps.Count == 0) ShowReportsEmpty(); else HideReportsEmpty();
             SetStatus("已保存报告 " + reps.Count + " 份（按 report_digest 不可变保存，可回看旧报告）。");
         }
-        else SetError(Err(res));
+        else ShowStaleFailure(Err(res));
     }
 
     private void OnStaleSelected(object sender, SelectionChangedEventArgs e)
@@ -202,7 +222,9 @@ public sealed partial class StalePage : Page
             SetError("重算会写入节点与输出；请先勾选「我确认本次写入（需确认）」。缺省不写入。");
             return;
         }
-        var res = _svc.Stale.Require().Recompute(confirm);
+        var svc = _svc.Stale;
+        if (svc is null) { ShowStaleServiceUnavailable(); return; }
+        var res = svc.Recompute(confirm);
         if (res.Result is JsonObject op)
         {
             if (Truth(op["ok"]) && op["report"] is JsonObject rep)
@@ -236,7 +258,9 @@ public sealed partial class StalePage : Page
         var by = (ByBox.Text ?? "").Trim();
         if (!confirm) { SetError("ignore 是写入（记录 ack）：请先勾选确认（需确认）。"); return; }
         if (by.Length == 0) { SetError("ignore 必须填写记录人 by（谁）——不接受静默忽略。"); return; }
-        var res = _svc.Stale.Require().Ignore(by, (NoteBox.Text ?? "").Trim(), confirm);
+        var svc = _svc.Stale;
+        if (svc is null) { ShowStaleServiceUnavailable(); return; }
+        var res = svc.Ignore(by, (NoteBox.Text ?? "").Trim(), confirm);
         if (res.Result is JsonObject op && op["report"] is JsonObject rep)
         {
             FillReport(rep);

@@ -277,3 +277,137 @@ def test_core_state_and_chain_tests_are_registered() -> None:
         assert token in tests, token
     display = _read(TESTS / "OrderDetailDisplayTests.cs")
     assert "UxStatesTests.Run(check);" in display
+
+
+# ---------------- UX P0-5 第二批（ux-states3）：10 页接共享状态，旧占位下降 ----------------
+
+BATCH2 = {
+    "RebuildPage": {"EntriesEmptyState", "ErrorState"},
+    "InputLockPage": {"EntriesEmptyState", "DiffEmptyState", "DiffErrorState", "ErrorState"},
+    "RegressionPage": {"CasesEmptyState", "ErrorState"},
+    "StalePage": {"AllFreshState", "ReportsEmptyState", "ErrorState"},
+    "ConstraintPage": {"ViolationsEmptyState", "ErrorState"},
+    "ReflowPage": {"IssuesEmptyState", "ErrorState"},
+    "InductionPage": {"IssuesEmptyState", "ErrorState"},
+    "StartPage": {"TemplateEmptyState", "SampleEmptyState", "ErrorState"},
+    "SlotTasksPage": {"IssuesEmptyState", "ErrorState"},
+    "DomainPackWizardPage": {"DraftsState"},
+}
+
+
+def test_second_batch_pages_wire_shared_state_view_with_action() -> None:
+    for page, names in BATCH2.items():
+        xaml = _read(PAGES / f"{page}.xaml")
+        assert 'xmlns:controls="using:NFStudio.App.Controls"' in xaml, page
+        root = _root(page)
+        views = [el for el in root.iter() if _local(el) == "StateView"]
+        assert {el.get(X + "Name") for el in views} == names, page
+        code = _read(PAGES / f"{page}.xaml.cs") + "\n" + _read(PAGES / f"{page}.States.cs")
+        assert "using NFStudio.App.Core.Domain.Ui;" in _read(PAGES / f"{page}.States.cs"), page
+        assert "PageStates." in code and ".Show(PageStates." in code, page
+        for handler in sorted({el.get("ActionInvoked") for el in views}):
+            assert re.search(r"\b" + re.escape(handler) + r"\s*\(", code), f"{page} 缺 ActionInvoked 处理函数 {handler}"
+        # 旧式内联列表占位已从这 10 页移除，由共享 StateView 承载。
+        assert not re.search(r'Items\.Add\("（', _read(PAGES / f"{page}.xaml.cs")), page
+
+
+def test_second_batch_state_factories_and_loading_are_real() -> None:
+    core = _read(DOMAIN / "Ui" / "PageStateView.cs")
+    factories = (
+        "RebuildNoEntries", "RebuildFailed", "RebuildServiceUnavailable",
+        "InputLockNoInputs", "InputLockNoDiff", "InputLockFailed", "InputLockDiffFailed", "InputLockServiceUnavailable",
+        "RegressionNoCases", "RegressionFailed", "RegressionServiceUnavailable",
+        "StaleAllFresh", "StaleNoSavedReports", "StaleServiceUnavailable", "StaleCheckFailed",
+        "ConstraintNoViolations", "ConstraintEvalFailed", "ConstraintServiceUnavailable",
+        "ReflowNoIssues", "ReflowCoreNotReady", "ReflowCheckFailed", "ReflowLoadFailed",
+        "InductionNoIssues", "InductionCoreNotReady", "InductionCheckFailed", "InductionStartFailed",
+        "StartNoTemplates", "StartNoSamples", "StartServiceUnavailable", "StartLoadFailed",
+        "SlotTasksNoIssues", "SlotTasksServiceUnavailable", "SlotTasksFailed",
+        "DomainPackDraftsLoading", "DomainPackDraftsEmpty", "DomainPackDraftsFailed", "DomainPackServiceUnavailable",
+    )
+    for name in factories:
+        assert f"public static PageStateView {name}(" in core, name
+    # 第二批空态全部从带 ActionLabel 的 Empty(...) 工厂构造（棘轮门另测非空 label）。
+    for call in (
+        'Empty("这次重建没有可比条目"',
+        'Empty("这把锁里没有输入"',
+        'Empty("两份锁都是空输入清单"',
+        'Empty("这次回归没有逐例结果"',
+        'Empty("没有陈旧项"',
+        'Empty("还没有已保存的报告"',
+        'Empty("这次检测没有违规"',
+        'Empty("回槽校验没有发现问题"',
+        'Empty("样例反推校验没有发现问题"',
+        'Empty("这个形态还没有已注册模板"',
+        'Empty("这个形态还没有已注册完整样例"',
+        'Empty("这次校验没有发现问题"',
+        'Empty("还没有保存过的域包草案"',
+    ):
+        assert call in core, call
+    # 加载态是真实的异步加载：ShowDraftsLoading 在调用核心列表之前 Show。
+    main = _read(PAGES / "DomainPackWizardPage.xaml.cs")
+    assert "ShowDraftsLoading();" in main
+    assert main.index("ShowDraftsLoading();") < main.index("svc.List(")
+    assert "PageStates.DomainPackDraftsLoading()" in _read(PAGES / "DomainPackWizardPage.States.cs")
+
+
+def test_second_batch_states_are_page_specific_and_old_placeholders_gone() -> None:
+    checks = {
+        "RebuildPage.xaml.cs": ("PageStates.RebuildFailed", "ShowEntriesEmpty", "HideEntriesEmpty"),
+        "InputLockPage.xaml.cs": ("ShowInputLockFailure", "ShowInputLockDiffFailure", "ShowInputLockServiceUnavailable", "ShowEntriesEmpty", "ShowDiffEmpty"),
+        "RegressionPage.xaml.cs": ("ShowRegressionFailure", "ShowRegressionServiceUnavailable", "ShowCasesEmpty", "HideCasesEmpty"),
+        "StalePage.xaml.cs": ("ShowStaleFailure", "ShowStaleServiceUnavailable", "ShowReportsEmpty", "PageStates.StaleAllFresh"),
+        "ConstraintPage.xaml.cs": ("ShowConstraintFailure", "ShowConstraintServiceUnavailable", "ShowNoViolations", "HideNoViolations"),
+        "ReflowPage.xaml.cs": ("PageStates.ReflowCoreNotReady", "PageStates.ReflowCheckFailed", "PageStates.ReflowLoadFailed", "ShowNoIssues", "HideNoIssues"),
+        "InductionPage.xaml.cs": ("PageStates.InductionCoreNotReady", "PageStates.InductionCheckFailed", "PageStates.InductionStartFailed", "ShowNoIssues", "HideNoIssues"),
+        "StartPage.xaml.cs": ("PageStates.StartServiceUnavailable", "PageStates.StartLoadFailed", "ShowTemplateEmpty", "ShowSampleEmpty"),
+        "SlotTasksPage.xaml.cs": ("ShowSlotTasksFailure", "ShowSlotTasksServiceUnavailable", "ShowNoIssues", "HideNoIssues"),
+    }
+    for name, tokens in checks.items():
+        code = _read(PAGES / name) + "\n" + _read(PAGES / name.replace(".xaml.cs", ".States.cs"))
+        for token in tokens:
+            assert token in code, f"{name} 缺状态接线 {token}"
+    for name, literal in (
+        ("RebuildPage.xaml.cs", "无可比条目"),
+        ("InputLockPage.xaml.cs", "空输入清单：inputs=0"),
+        ("InputLockPage.xaml.cs", "两份锁都是空输入清单"),
+        ("RegressionPage.xaml.cs", "无 case 结果"),
+        ("StalePage.xaml.cs", "全部依赖摘要一致"),
+        ("StalePage.xaml.cs", "尚无已保存报告"),
+        ("ConstraintPage.xaml.cs", "无违规"),
+        ("ReflowPage.xaml.cs", "无问题）"),
+        ("InductionPage.xaml.cs", "无问题）"),
+        ("StartPage.xaml.cs", "显式缺模板"),
+        ("StartPage.xaml.cs", "显式缺样例"),
+        ("SlotTasksPage.xaml.cs", "无 issue）"),
+    ):
+        assert literal not in _read(PAGES / name), f"{name} 仍写旧内联占位：{literal}"
+    # 旧占位棘轮从 28 降到 16（仅降不涨），未选中节点提示仍 3 条，待后续批次。
+    gates = _read(ROOT / "app" / "tests" / "test_windows_ux_design_gates.py")
+    assert "LEGACY_LIST_PLACEHOLDER_BUDGET = 16" in gates
+    assert "LEGACY_NO_SELECTION_HINT_BUDGET = 3" in gates
+    # 本批没有动 OrdersPage 的内联空态，也没有改动第一批 StateView 的接线。
+    orders = _read(PAGES / "OrdersPage.xaml")
+    assert 'x:Name="EmptyStatePanel"' in orders
+    assert 'x:Name="EmptyStateCta"' in orders
+    assert "StateView" not in orders
+
+
+def test_second_batch_core_tests_are_registered() -> None:
+    tests = _read(TESTS / "UxStatesTests.cs")
+    for token in (
+        "PageStates.RebuildNoEntries()",
+        "PageStates.InputLockNoInputs()",
+        "PageStates.RegressionNoCases()",
+        "PageStates.StaleNoSavedReports()",
+        "PageStates.ConstraintNoViolations()",
+        "PageStates.ReflowNoIssues()",
+        "PageStates.InductionNoIssues()",
+        "PageStates.StartNoTemplates()",
+        "PageStates.SlotTasksNoIssues()",
+        "PageStates.DomainPackDraftsLoading()",
+        "PageStates.DomainPackDraftsEmpty()",
+        "PageStates.DomainPackDraftsFailed(",
+        "Batch2StateCopy(check);",
+    ):
+        assert token in tests, token

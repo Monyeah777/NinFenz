@@ -6,7 +6,7 @@ using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class ProjectDetailPage : Page
+public sealed partial class ProjectDetailPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public ProjectDetailPage()

@@ -1,4 +1,4 @@
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.OrdersPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -114,4 +114,4 @@
             <HyperlinkButton x:Name="EmptyStateCta" Click="OnEmptyStateCta" HorizontalAlignment="Center" />
         </StackPanel>
     </Grid>
-</Page>
+</nfpages:CancellablePage>

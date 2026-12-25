@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.AiActionsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -63,4 +63,4 @@
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心错误码 如 NF-ACT-002 未注册 kind；NF-ACT-030 缺确认；NF-ACT-020 过期；NF-ACT-040 journal 被改；NF-ACT-041 断链；附 修复 指引" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

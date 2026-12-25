@@ -20,7 +20,7 @@ namespace NFStudio.App.Pages;
 /// A-02：读/展示路径全部经 Domain/Candidates 的 typed view/parser/VM；页面不碰 JSON 节点。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记）。
 /// </summary>
-public sealed partial class CandidatesPage : Page
+public sealed partial class CandidatesPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private CandidatesPageViewModel? _vm;

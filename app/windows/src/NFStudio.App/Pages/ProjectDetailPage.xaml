@@ -1,4 +1,4 @@
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ProjectDetailPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -18,4 +18,4 @@
         <Button x:Uid="ProjectDetailPage_Button_01" Content="Review" Click="OnReview" />
         <TextBlock x:Uid="ProjectDetailPage_TextBlock_05" Text="P1 详情只读；评审写回走 Review。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
-</Page>
+</nfpages:CancellablePage>

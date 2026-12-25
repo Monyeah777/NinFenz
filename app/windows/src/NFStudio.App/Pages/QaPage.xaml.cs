@@ -15,7 +15,7 @@ namespace NFStudio.App.Pages;
 /// 全部经 QaService 调同一 core op（与 CLI/MCP 同 set_digest/map_digest）；键盘：列表回车；按钮 AccessKey；读屏 AutomationProperties.Name/LiveSetting；不只颜色。
 /// 调用链：QaService（qa-show / qa-source-map / qa-confirm / qa-edit / qa-delete / qa-reproject 等核心 op）。本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。
 /// </summary>
-public sealed partial class QaPage : Page
+public sealed partial class QaPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private string _setId = "";

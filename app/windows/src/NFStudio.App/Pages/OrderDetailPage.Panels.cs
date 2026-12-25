@@ -98,8 +98,9 @@ public sealed partial class OrderDetailPage
         Frame.Navigate(typeof(ReflowPage), orderId);
     }
 
-    private void CopyAddress()
+    private async Task CopyAddressAsync()
     {
+        var lease = PageOps.Begin();
         var text = OrderPageText.CopyAddressText(AddressText.Text);
         if (text.Length == 0) { CopyAddressStatusText.Text = OrderPageText.NoAddressToCopy; return; }
         Exception? lastCopyError = null;
@@ -110,15 +111,19 @@ public sealed partial class OrderDetailPage
                 var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
                 pkg.SetText(text);
                 Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
+                if (!PageOps.IsCurrent(lease)) return;
                 CopyAddressStatusText.Text = OrderPageText.Copied(text);
                 return;
             }
             catch (Exception ex)
             {
                 lastCopyError = ex;
-                Thread.Sleep(120);
+                // A-05: don't block the UI thread; abort retry waits when the page is left.
+                try { await Task.Delay(120, lease.Token); }
+                catch (OperationCanceledException) { return; }
             }
         }
+        if (!PageOps.IsCurrent(lease)) return;
         var copyMsg = lastCopyError?.Message;
         if (string.IsNullOrWhiteSpace(copyMsg)) copyMsg = lastCopyError?.GetType().Name + " 0x" + (lastCopyError?.HResult ?? 0).ToString("X8");
         CopyAddressStatusText.Text = OrderPageText.CopyFailed(copyMsg ?? "");

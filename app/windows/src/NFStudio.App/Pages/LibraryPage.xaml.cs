@@ -5,7 +5,7 @@ using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class LibraryPage : Page
+public sealed partial class LibraryPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly ProjectStore _store = new();

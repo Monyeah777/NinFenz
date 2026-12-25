@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.AiLedgerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -69,4 +69,4 @@
             <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：nf-ai-provenance 1；nf-ai-ledger 1；nf-ai-history 1；nf-ai-trace 1；nf-ai-ledger-verify 1；nf-ai-ledger-append 1；nf-ai-ledger-export 1；record_digest 与 entry_digest 与 ledger_digest 可复算；append 只追加；同来源同内容幂等；V6-46 与 V6-47 无 token 无 context manifest 时 usage 为 null 且 context 状态 no_manifest 或 not_recorded 不伪造；WinUI 构建与 UI smoke 未跑 仅静态面" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

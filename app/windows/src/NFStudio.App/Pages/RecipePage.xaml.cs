@@ -7,7 +7,7 @@ using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class RecipePage : Page
+public sealed partial class RecipePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly RecipeStore _store = new();

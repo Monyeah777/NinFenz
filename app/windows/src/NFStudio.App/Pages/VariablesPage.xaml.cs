@@ -18,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// freeze/refresh 仅显式勾选确认 + 非空原因（NF-VAR-005/006）；键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
 /// </summary>
-public sealed partial class VariablesPage : Page
+public sealed partial class VariablesPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _current;   // 最近一次显示的 nf-runtime-variables/1 清单

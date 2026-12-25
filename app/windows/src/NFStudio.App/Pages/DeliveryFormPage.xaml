@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.DeliveryFormPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -37,4 +37,4 @@
             <TextBlock x:Uid="DeliveryFormPage_TextBlock_05" Text="说明：UI 静态面/读屏名称与键盘访问键已配；本机 WinUI 未实跑时在方案 §10 如实登记（UI smoke/WinUI 未跑）。写/装形态走已有域包安装 consent 闸，本页只读。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

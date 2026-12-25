@@ -18,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// 保存快照仅显式勾选确认 + 非空原因（NF-ENV-005/006）。键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
 /// </summary>
-public sealed partial class EnvironmentPage : Page
+public sealed partial class EnvironmentPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _current;   // 最近一次完整指纹（capture/show 产出，可保存）

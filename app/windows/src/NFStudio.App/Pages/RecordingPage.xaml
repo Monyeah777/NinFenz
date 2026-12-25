@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.RecordingPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -66,4 +66,4 @@
             <TextBlock x:Uid="RecordingPage_TextBlock_11" Text="敏感提示：api_key / password / token / secret 等字段只记 [redacted] + value_digest；原文不写入录制、回放、错误或 recipe。" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

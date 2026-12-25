@@ -7,7 +7,7 @@ using NFStudio.App.Core.Domain.Orders;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class OrderDetailPage : Page
+public sealed partial class OrderDetailPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private string _path = "";
@@ -35,7 +35,11 @@ public sealed partial class OrderDetailPage : Page
     private void OnContinue(object sender, RoutedEventArgs e) => ContinueChain();
 
     private void OnReflow(object sender, RoutedEventArgs e) => Reflow();
-    private void OnCopyAddress(object sender, RoutedEventArgs e) => CopyAddress();
+    private async void OnCopyAddress(object sender, RoutedEventArgs e)
+    {
+        try { await CopyAddressAsync(); }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnCopyAddress"); }
+    }
     private void OnDryRunPlanKeyDown(object sender, KeyRoutedEventArgs e) => RunOnEnter(e, RunDryRun);
     private void OnDryRun(object sender, RoutedEventArgs e) => RunDryRun();
     private void OnDryRunSlotSelected(object sender, SelectionChangedEventArgs e) => ShowDryRunSlotDetail();

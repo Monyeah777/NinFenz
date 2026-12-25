@@ -15,7 +15,7 @@ namespace NFStudio.App.Pages;
 /// 金额/计数字段全部文字+数字（不只颜色）；所有控件 AutomationProperties.Name、键盘可达；状态 LiveSetting 可读屏。
 /// 与 CLI/MCP 同一核心 op、同一 report_digest。UI smoke/WinUI 构建实跑与否如实登记方案 §10。
 /// </summary>
-public sealed partial class ReferenceImpactPage : Page
+public sealed partial class ReferenceImpactPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;

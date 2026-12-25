@@ -20,7 +20,7 @@ namespace NFStudio.App.Pages;
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// 本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑（仅静态面，方案 §10 如实登记）。
 /// </summary>
-public sealed partial class HumanConfirmPage : Page
+public sealed partial class HumanConfirmPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public HumanConfirmPage()

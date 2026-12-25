@@ -16,7 +16,7 @@ namespace NFStudio.App.Pages;
 /// 全部经 ConsistencyService 调同一 core op（与 CLI/MCP 同 report_digest/mismatches/repairs）；键盘：列表回车/按钮 AccessKey；读屏 AutomationProperties.Name/LiveSetting。
 /// 本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。
 /// </summary>
-public sealed partial class ConsistencyPage : Page
+public sealed partial class ConsistencyPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _units = new();

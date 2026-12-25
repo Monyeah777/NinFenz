@@ -19,7 +19,7 @@ namespace NFStudio.App.Pages;
 /// apply/save 需显式勾选确认 + 非空原因（缺一拒绝，NF-CI-015/016/019/020）；
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting（本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
 /// </summary>
-public sealed partial class ImpactPage : Page
+public sealed partial class ImpactPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;

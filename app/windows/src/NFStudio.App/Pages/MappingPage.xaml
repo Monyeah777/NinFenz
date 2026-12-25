@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.MappingPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -60,4 +60,4 @@
             <TextBlock x:Name="OrderText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="生产单档案视图：slot mapping id 版本 digest state 源列到目标字段 snapshot" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

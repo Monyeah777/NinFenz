@@ -19,7 +19,7 @@ namespace NFStudio.App.Pages;
 /// 保存仅显式勾选确认 + 非空原因才发 input-lock-save（写 op，consent）。
 /// 键盘 AccessKey/Tab/Enter + 读屏 AutomationProperties.Name/LiveSetting（本机 WinUI 构建/UI smoke/读屏未跑，§10 登记）。
 /// </summary>
-public sealed partial class InputLockPage : Page
+public sealed partial class InputLockPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _lock;
@@ -67,6 +67,7 @@ public sealed partial class InputLockPage : Page
         DiffSummaryText.Text = "";
         EntriesList.Items.Clear();
         DiffList.Items.Clear();
+        ResetStateViews();
     }
 
     private void ShowLock(JsonObject o)
@@ -90,19 +91,19 @@ public sealed partial class InputLockPage : Page
             }
         }
         AddLines(EntriesList, lines);
-        if (lines.Count == 0) EntriesList.Items.Add("（空输入清单：inputs=0；空锁合法但没有任何输入）");
+        if (lines.Count == 0) ShowEntriesEmpty(); else HideEntriesEmpty();
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)
     {
-        if (_svc.InputLocks is null) { ErrorText.Text = "输入指纹锁服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         ClearDisplay();
         var oid = (OrderIdBox.Text ?? "").Trim();
         if (oid.Length == 0) { ErrorText.Text = "[NF-FPR-014] 需要生产单 id（po_...）；修复：先在订单页建单并绑定真实输入"; StatusText.Text = "未构建：缺订单 id"; return; }
         var res = _svc.InputLocks.Build(oid);
         if (res.Result is not JsonObject o)
         {
-            ErrorText.Text = Err(res);
+            ShowInputLockFailure(Err(res));
             StatusText.Text = "构建失败：输入缺失、内容不符或文件缺失；不会自动补全输入";
             return;
         }
@@ -112,14 +113,14 @@ public sealed partial class InputLockPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.InputLocks is null) { ErrorText.Text = "输入指纹锁服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         ClearDisplay();
         var oid = (OrderIdBox.Text ?? "").Trim();
         if (oid.Length == 0) { ErrorText.Text = "[NF-FPR-014] 需要生产单 id 才能显示已保存/最新 run 的锁"; StatusText.Text = "未显示：缺订单 id"; return; }
         var res = _svc.InputLocks.Show(oid);
         if (res.Result is not JsonObject o)
         {
-            ErrorText.Text = Err(res);
+            ShowInputLockFailure(Err(res));
             StatusText.Text = "没有可显示的已保存输入指纹锁，请先构建或保存一份";
             return;
         }
@@ -129,7 +130,7 @@ public sealed partial class InputLockPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (_svc.InputLocks is null) { ErrorText.Text = "输入指纹锁服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         if (_lock is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再保存"; StatusText.Text = "未保存：没有当前锁"; return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
@@ -137,6 +138,7 @@ public sealed partial class InputLockPage : Page
         if (res.Result is JsonObject saved)
         {
             ErrorText.Text = "";
+            HideErrorViews();
             StatusText.Text = "已保存输入指纹锁：lock_path=" + S(saved["lock_path"]) + " head=" + S(saved["head_path"]) +
                               " already=" + S(saved["already"]) + " by=" + S(saved["by"]) + " reason=" + S(saved["reason"]);
             return;
@@ -147,7 +149,7 @@ public sealed partial class InputLockPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.InputLocks is null) { ErrorText.Text = "输入指纹锁服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         if (_lock is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再复核"; StatusText.Text = "未复核：没有当前锁"; return; }
         var res = _svc.InputLocks.Verify(_lock);
         if (res.Result is not JsonObject rep)
@@ -173,7 +175,7 @@ public sealed partial class InputLockPage : Page
             }
         }
         VerifyResultText.Text = string.Join("\n", lines);
-        if (ok) { ErrorText.Text = ""; StatusText.Text = "输入指纹锁复核通过（ok=true；给 root 时已逐条现场重算实际内容）"; }
+        if (ok) { ErrorText.Text = ""; HideErrorViews(); StatusText.Text = "输入指纹锁复核通过（ok=true；给 root 时已逐条现场重算实际内容）"; }
         else { ErrorText.Text = "[NF-FPR-020] 输入指纹锁复核失败/被改：看 issues 的 code/path/message/fix；不得把失败当通过"; StatusText.Text = "输入指纹锁复核失败（被改/过期/内容不符）"; }
     }
 
@@ -188,8 +190,9 @@ public sealed partial class InputLockPage : Page
 
     private void OnDiff(object sender, RoutedEventArgs e)
     {
-        if (_svc.InputLocks is null) { ErrorText.Text = "输入指纹锁服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         ErrorText.Text = "";
+        HideDiffStateViews();
         DiffList.Items.Clear();
         DiffSummaryText.Text = "";
         JsonObject? fromLock, toLock;
@@ -212,7 +215,7 @@ public sealed partial class InputLockPage : Page
         var res = _svc.InputLocks.Diff(fromLock, toLock);
         if (res.Result is not JsonObject diff)
         {
-            ErrorText.Text = Err(res);
+            ShowInputLockDiffFailure(Err(res));
             StatusText.Text = "diff 失败（坏锁/被改锁不能拿来比较）";
             return;
         }
@@ -233,7 +236,7 @@ public sealed partial class InputLockPage : Page
             }
         }
         AddLines(DiffList, lines);
-        if (lines.Count == 0) DiffList.Items.Add("（两份锁都是空输入清单）");
+        if (lines.Count == 0) ShowDiffEmpty(); else HideDiffEmpty();
         StatusText.Text = "已比较两份输入指纹锁：按槽位对比了新增、删除与变化";
     }
 }

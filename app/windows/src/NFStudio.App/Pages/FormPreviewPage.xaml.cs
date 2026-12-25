@@ -22,7 +22,7 @@ namespace NFStudio.App.Pages;
 /// preview-verify 复核 digest/html/parity/stale。键盘 AccessKey/Tab/Enter + 读屏 AutomationProperties.Name/LiveSetting。
 /// 本机 WinUI 构建 / UI smoke / 读屏实测未跑，方案 §10 如实登记。
 /// </summary>
-public sealed partial class FormPreviewPage : Page
+public sealed partial class FormPreviewPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _preview;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.PackageSourcePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -50,4 +50,4 @@
             <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="互操作说明：V6-14 工作台可消费 packages/local_repo；V6-16 旧锁不变需显式换锁；V6-17 已装域包只读列出；V6-19 谁在用可查引用" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

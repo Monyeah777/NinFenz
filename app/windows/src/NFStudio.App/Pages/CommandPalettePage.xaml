@@ -1,4 +1,4 @@
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.CommandPalettePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -31,4 +31,4 @@
         <TextBlock x:Name="MyActionsMetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="我的动作入口说明：点条目进入我的动作页查看步骤与运行；写步骤必须在页面逐个显式选中批准，不自动补 consent 或 confirm" />
         <ListView x:Name="MyActionsList" Height="130" IsItemClickEnabled="True" ItemClick="OnMyActionOpen" SelectionMode="Single" AutomationProperties.Name="我的动作列表：每项显示 name version 步数 写步骤数 摘要；点击跳到我的动作页查看步骤并运行" />
     </StackPanel>
-</Page>
+</nfpages:CancellablePage>

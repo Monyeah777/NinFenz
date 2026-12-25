@@ -17,7 +17,7 @@ namespace NFStudio.App.Pages;
 /// 调用链：ProjectionService（projection-show / projection-impact / projection-reproject / projection-tweak / projection-reset 等核心 op）。
 /// 本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。
 /// </summary>
-public sealed partial class ProjectionPage : Page
+public sealed partial class ProjectionPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private string _graphId = "";

@@ -1,4 +1,4 @@
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.IncrementalPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -10,4 +10,4 @@
         <Button x:Uid="IncrementalPage_Button_01" Content="Compare" Click="OnCompare" />
         <TextBox x:Uid="IncrementalPage_ResultBox" x:Name="ResultBox" Header="结果" AcceptsReturn="True" Height="200" IsReadOnly="True" TextWrapping="Wrap" />
     </StackPanel>
-</Page>
+</nfpages:CancellablePage>

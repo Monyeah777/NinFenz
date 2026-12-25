@@ -4,7 +4,7 @@ using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class DeliveryPage : Page
+public sealed partial class DeliveryPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public string DefaultRoot { get; } = NFStudio.App.Core.HomePaths.DataHome();

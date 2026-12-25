@@ -18,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// 键盘可达（Tab/Enter）、AutomationProperties.Name、LiveSetting 读屏；状态以文字表达不只颜色。UI smoke / WinUI 实跑与否见方案 §10。
 /// A-02：本页只做 XAML 控件映射；JSON 解析/typed 模型/状态在 Domain/ObjectModeler。
 /// </summary>
-public sealed partial class ObjectModelerPage : Page
+public sealed partial class ObjectModelerPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private ObjectModelerViewModel _vm = new();

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.LocalModelPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -59,4 +59,4 @@
             <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：nf-local-provider 1；nf-local-check 1；nf-local-run 1；nf-local-run-list 1；nf-local-run-verify 1；config_digest 与 run_digest 可复算；network 字段 policy local_only transport command_stdio 或 ollama_http_localhost core_outbound none external_network_used false；不访问外部网络 不保存密钥 不回退云服务；断网可用本地 stub 或本地 Ollama；WinUI 构建与 UI smoke 未跑 仅静态面" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

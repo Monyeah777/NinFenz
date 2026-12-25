@@ -52,8 +52,11 @@ public sealed class DomainPackWizardService
         try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
     }
 
-    private CoreResponse Run(params string[] args)
+    private CoreResponse Run(params string[] args) => Run(default, args);
+
+    private CoreResponse Run(CancellationToken cancellationToken, params string[] args)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var repo = FindRepoRoot();
         var cli = repo.Length == 0 ? "" : Path.Combine(repo, "scripts", "nf.py");
         if (cli.Length == 0 || !File.Exists(cli))
@@ -76,7 +79,7 @@ public sealed class DomainPackWizardService
         psi.ArgumentList.Add("--json");
         try
         {
-            var run = ProcessRunner.Run(psi, default, TimeSpan.FromSeconds(180));
+            var run = ProcessRunner.Run(psi, cancellationToken, TimeSpan.FromSeconds(180));
             if (run.TimedOut)
                 return Err("NF-E-005", "域包向导 CLI 超时（180s）", "缩小草案规模或检查本机 Python/磁盘", 4);
             var stdout = run.StdOut.Trim();
@@ -99,6 +102,10 @@ public sealed class DomainPackWizardService
             return Err("NF-E-005", "域包向导 CLI 输出不是预期 JSON：" + tail,
                 "检查 scripts/nf.py 与 Python 版本（需 3.11+）；核心与消费面必须同版本", 4);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             return Err("NF-E-005", "无法执行域包向导 CLI：" + ex.Message, "检查 NF_PYTHON/PATH 与 NF_REPO_ROOT", 4);
@@ -106,7 +113,7 @@ public sealed class DomainPackWizardService
     }
 
     public CoreResponse Templates() => Run("templates");
-    public CoreResponse List() => Run("list");
+    public CoreResponse List(CancellationToken cancellationToken = default) => Run(cancellationToken, "list");
     public CoreResponse Show(string id) => Run("show", id.Trim());
     public CoreResponse Repo() => Run("repo");
 

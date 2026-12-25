@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.LengthPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -54,4 +54,4 @@
             <TextBlock x:Name="PreflightText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预检结果：state ok violations unknown na；blocking 与差多少、定位 path" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

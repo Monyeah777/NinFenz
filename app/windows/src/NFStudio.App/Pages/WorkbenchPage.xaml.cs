@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class WorkbenchPage : Page
+public sealed partial class WorkbenchPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
 

@@ -9,4 +9,20 @@ public static class BackgroundWork
         task.Start(TaskScheduler.Default);
         return task;
     }
+
+    /// <summary>A-05: background work with a cancellation boundary. A token cancelled before the
+    /// work starts yields a cancelled task; a token cancelled while synchronous work is running
+    /// discards that work's result (the native/blocking call itself is not aborted).</summary>
+    public static Task<T> Run<T>(Func<T> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled<T>(cancellationToken);
+        return Task.Run(() =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = work();
+            cancellationToken.ThrowIfCancellationRequested();
+            return result;
+        }, cancellationToken);
+    }
 }

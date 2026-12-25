@@ -15,7 +15,7 @@ namespace NFStudio.App.Pages;
 /// 键盘：列表回车加载详情；按钮 AccessKey；读屏：AutomationProperties.Name + LiveSetting；状态文字化不只颜色。
 /// UI smoke / WinUI 本机未实跑时在方案 §10 如实登记。
 /// </summary>
-public sealed partial class DeliveryFormPage : Page
+public sealed partial class DeliveryFormPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;

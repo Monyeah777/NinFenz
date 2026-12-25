@@ -15,7 +15,7 @@ namespace NFStudio.App.Pages;
 /// 键盘可达（Enter 看详情、Tab 走按钮）、状态 LiveSetting 可读屏；与 CLI/MCP 同一核心 op、同 digest/records。
 /// UI smoke / WinUI 构建实跑与否如实登记方案 §10。
 /// </summary>
-public sealed partial class PackageSourcePage : Page
+public sealed partial class PackageSourcePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private static readonly string[] SourceOps = { "package-source-list", "package-source-show" };

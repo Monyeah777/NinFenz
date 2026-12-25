@@ -1,0 +1,28 @@
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core;
+
+namespace NFStudio.App.Pages;
+
+/// <summary>A-05: shared lifetime for every Studio page. OnNavigatedTo arms a fresh CTS when the
+/// previous navigation cancelled it; OnNavigatedFrom cancels the CTS and invalidates its lease.
+/// Pages consume <see cref="PageOps"/> / <see cref="PageToken"/> for long operations.</summary>
+public abstract class CancellablePage : Page
+{
+    private readonly PageOperationScope _pageOps = new();
+
+    protected PageOperationScope PageOps => _pageOps;
+    protected CancellationToken PageToken => _pageOps.Token;
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        _pageOps.EnsureActive();
+        base.OnNavigatedTo(e);
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        _pageOps.Cancel();
+        base.OnNavigatedFrom(e);
+    }
+}

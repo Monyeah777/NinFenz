@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.DiffPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -75,4 +75,4 @@
             <TextBlock x:Uid="DiffPage_TextBlock_09" Text="说明：本页经同一 core op 与 CLI/MCP 共享 report_digest / summary / 逐条差异 / 回源状态；build/show/verify/list/source 只读不写数据根、不改交付指针；保存需勾选确认 + 非空原因；接受需显式选侧 + 确认。本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

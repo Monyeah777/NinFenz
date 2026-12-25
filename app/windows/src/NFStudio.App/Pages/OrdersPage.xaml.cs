@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core.Domain.Orders;
 namespace NFStudio.App.Pages;
-public sealed partial class OrdersPage : Page
+public sealed partial class OrdersPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private OrderListViewModel? _listVm;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ProviderPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -71,4 +71,4 @@
             <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：provider 能力卡 nf-provider-capability 1；needs nf-routing-request 1；路由计划 nf-route-plan 1；provider_digest sha256 canonical 归一化卡去掉自身；plan_digest 不覆盖 id source plan_digest；catalog_digest 覆盖每次 provider_id 与 provider_digest；缺能力 need capability value 能力名 actual 为否；上下文 required min_context_tokens actual context_limit；隐私不足 比较四档；offline 需要离线而 provider offline 为否；成本 actual 大于 max_cost；availability unavailable 不可用；有无效能力卡 blocked 阻断不选；NF-RTE 错误码" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

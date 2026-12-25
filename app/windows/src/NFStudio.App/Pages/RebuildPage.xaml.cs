@@ -19,7 +19,7 @@ namespace NFStudio.App.Pages;
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting
 /// （本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
 /// </summary>
-public sealed partial class RebuildPage : Page
+public sealed partial class RebuildPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;
@@ -83,6 +83,7 @@ public sealed partial class RebuildPage : Page
         BlockersText.Text = "";
         ReportVerifyText.Text = "";
         EntriesList.Items.Clear();
+        ResetStateViews();
     }
 
     private void ShowReport(JsonObject o)
@@ -114,7 +115,7 @@ public sealed partial class RebuildPage : Page
             }
         }
         AddLines(EntriesList, lines);
-        if (lines.Count == 0) EntriesList.Items.Add("（无可比条目：重建前已阻断，见下方 blockers）");
+        if (lines.Count == 0) ShowEntriesEmpty(); else HideEntriesEmpty();
         var bl = new List<string>();
         if (o["blockers"] is JsonArray ba)
         {
@@ -130,14 +131,14 @@ public sealed partial class RebuildPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.Rebuild is null) { ErrorText.Text = "重建验证服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         ClearDisplay();
         var oid = (OrderIdBox.Text ?? "").Trim();
         if (oid.Length == 0) { ErrorText.Text = "[NF-RB-001] 需要生产单 id（po_...）；修复：先在订单页建单并 release + run"; StatusText.Text = "未重建：缺订单 id"; return; }
         var res = _svc.Rebuild.Verify(oid);
         if (res.Result is not JsonObject o)
         {
-            ErrorText.Text = Err(res);
+            ShowRebuildFailure(Err(res));
             StatusText.Text = "重建验证调用失败（见错误码与修复）";
             return;
         }
@@ -172,10 +173,10 @@ public sealed partial class RebuildPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.Rebuild is null) { ErrorText.Text = "重建验证服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         ClearDisplay();
         var res = _svc.Rebuild.List();
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject o) { ShowRebuildFailure(Err(res)); return; }
         var lines = new List<string>();
         lines.Add("已保存重建报告 " + S(o["count"]) + " 份（root=" + S(o["root"]) + "；旧报告不覆盖）");
         if (o["reports"] is JsonArray arr)
@@ -201,11 +202,11 @@ public sealed partial class RebuildPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.Rebuild is null) { ErrorText.Text = "重建验证服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
         if (rid.Length == 0) { ErrorText.Text = "[NF-RB-001] 需要报告 id（rb_...）；修复：先重建验证并保存，或从列表选择"; return; }
         var res = _svc.Rebuild.Show(rid);
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告被改/不自洽/不存在"; return; }
+        if (res.Result is not JsonObject o) { ShowRebuildFailure(Err(res)); StatusText.Text = "显示失败：报告被改/不自洽/不存在"; return; }
         ClearDisplay();
         ShowReport(o);
         StatusText.Text = "已显示报告（复算摘要/自洽通过）";
@@ -213,11 +214,11 @@ public sealed partial class RebuildPage : Page
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)
     {
-        if (_svc.Rebuild is null) { ErrorText.Text = "重建验证服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
         if (rid.Length == 0) { ErrorText.Text = "[NF-RB-001] 需要报告 id（rb_...）"; return; }
         var res = _svc.Rebuild.VerifyReport(rid);
-        if (res.Result is not JsonObject v) { ErrorText.Text = Err(res); return; }
+        if (res.Result is not JsonObject v) { ShowRebuildFailure(Err(res)); return; }
         var lines = new List<string>
         {
             "ok=" + S(v["ok"]) + " valid=" + S(v["valid"]) + " report_id=" + S(v["report_id"]) + " report_verdict=" + S(v["report_verdict"]),
@@ -241,14 +242,14 @@ public sealed partial class RebuildPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (_svc.Rebuild is null) { ErrorText.Text = "重建验证服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         if (_report is null) { ErrorText.Text = "[NF-RB-001] 没有可保存的报告：先一键重建验证"; return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
         if (!confirm) { ErrorText.Text = "[NF-RB-021] 保存重建报告被拒绝：缺少显式确认（勾选确认框）；修复：看报告后勾选确认并填原因再保存"; StatusText.Text = "未保存：缺确认"; return; }
         if (reason.Length == 0) { ErrorText.Text = "[NF-RB-022] 保存重建报告被拒绝：原因不能为空；修复：填写非空保存原因"; StatusText.Text = "未保存：空原因"; return; }
         var res = _svc.Rebuild.Save(_report, confirm, reason);
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：旧报告不覆盖 / 报告不自洽 / 写盘失败"; return; }
+        if (res.Result is not JsonObject o) { ShowRebuildFailure(Err(res)); StatusText.Text = "保存失败：旧报告不覆盖 / 报告不自洽 / 写盘失败"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存：" + S(o["path"]) + "（already=" + S(o["already"]) + "，report_digest=" + S(o["report_digest"]) + "）";
     }

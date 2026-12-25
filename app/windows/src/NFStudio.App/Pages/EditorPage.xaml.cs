@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Input;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class EditorPage : Page
+public sealed partial class EditorPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public EditorPage()

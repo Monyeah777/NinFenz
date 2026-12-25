@@ -20,7 +20,7 @@ namespace NFStudio.App.Pages;
 /// 键盘可达（Tab/Enter：列表回车加载、按钮可聚焦）、AutomationProperties.Name、LiveSetting 读屏；状态以文字表达、不只颜色。
 /// UI smoke / WinUI 实跑与否见方案 §10（本机未跑时如实登记）。
 /// </summary>
-public sealed partial class DatasetPage : Page
+public sealed partial class DatasetPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private DatasetPageViewModel? _vm;

@@ -108,7 +108,8 @@ def test_combo_page_uses_typed_parser_view_and_viewmodel() -> None:
 def test_page_keeps_combo_workbench_service_and_state_anchors() -> None:
     page = _read(PAGE)
     for call in (
-        "svc.Catalog()", "svc.List()", "svc.Show(", "svc.Solve(", "svc.New(", "svc.Edit(",
+        # A-05: Catalog now takes a CancellationToken (synchronous zero-arg overload remains in the service).
+        "svc.Catalog(", "svc.List()", "svc.Show(", "svc.Solve(", "svc.New(", "svc.Edit(",
         "svc.PreviewMaterialize(", "svc.Materialize(", "svc.CreateOrder(", "svc.Compat(", "svc.CompatList()",
         "svc.CompatShow(", "svc.CompatSave(", "svc.CompatAck(",
     ):

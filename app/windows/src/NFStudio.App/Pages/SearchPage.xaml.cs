@@ -5,7 +5,7 @@ using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class SearchPage : Page
+public sealed partial class SearchPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly SearchService _search = new();

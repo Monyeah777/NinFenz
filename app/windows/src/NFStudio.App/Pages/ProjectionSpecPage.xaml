@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ProjectionSpecPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -37,4 +37,4 @@
             <TextBlock x:Uid="ProjectionSpecPage_TextBlock_06" Text="说明：读操作（validate/show/list/preview）不改任何文件；apply 未经确认零写入；模板只做白名单 {placeholder} 替换（point_unit: id/title/label/statement/version；computed_number: id/value/display/unit；quantity: value/display/unit/locale），脚本/eval/任意表达式一律拒。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

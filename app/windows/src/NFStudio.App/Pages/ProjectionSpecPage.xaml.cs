@@ -19,7 +19,7 @@ namespace NFStudio.App.Pages;
 /// 不写死 longform/cards/qa：目标 form 来自 V6-29 注册表（含域包新 form）；不 eval 任何模板/表达式。
 /// 本机 WinUI 构建/UI smoke 未实跑，方案 §10 如实登记。
 /// </summary>
-public sealed partial class ProjectionSpecPage : Page
+public sealed partial class ProjectionSpecPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;

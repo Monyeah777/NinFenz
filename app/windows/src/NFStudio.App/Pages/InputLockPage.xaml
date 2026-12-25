@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.InputLockPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls"
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
@@ -20,6 +21,7 @@
             <TextBlock x:Name="LockDigestText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="输入指纹锁摘要：lock id、lock_digest、order_ref、order_revision、inputs、with_digest、bytes_total；与 CLI 和 MCP 同 digest" />
             <TextBlock x:Uid="InputLockPage_TextBlock_03" Text="entries 表（slot 主键 / kind / uri / digest / bytes / source；dataset 另显示 dataset_digest）——每行一个槽位，按 slot 升序；展示的是实际内容复算后的锁" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="EntriesList" Height="240" SelectionMode="None" TabIndex="4" AutomationProperties.Name="输入指纹条目表：每行显示 slot、kind、uri、digest、bytes、source，缺 digest 不会有行而会显示错误" />
+            <controls:StateView x:Name="EntriesEmptyState" ActionInvoked="OnEntriesEmptyAction" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox x:Uid="InputLockPage_SaveConfirmCheck" x:Name="SaveConfirmCheck" Content="确认保存到数据根 input-locks（写 op，需确认）" TabIndex="5" AutomationProperties.Name="确认保存输入指纹锁：勾选后仍需填写原因，保存到 root/input-locks 订单目录并写 head" />
@@ -40,10 +42,13 @@
             </StackPanel>
             <TextBlock x:Name="DiffSummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="差异摘要：total、added、removed、changed、equal 与 diff_digest" />
             <ListView x:Name="DiffList" Height="220" SelectionMode="None" TabIndex="12" AutomationProperties.Name="输入差异列表：每行以 [ADDED] [REMOVED] [CHANGED] [EQUAL] 文字标记开头，显示 slot、old_digest、new_digest、old_bytes、new_bytes、changed_fields" />
+            <controls:StateView x:Name="DiffEmptyState" ActionInvoked="OnDiffEmptyAction" />
+            <controls:StateView x:Name="DiffErrorState" ActionInvoked="OnDiffErrorAction" />
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已构建 已显示 已复核 通过 失败 已保存 未保存 缺 digest 内容不符 等" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-FPR 错误码 message path fix；缺 digest、内容不符、文件缺失、坏路径、url 未抓取等错误直接显示，不崩溃" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />
             <TextBlock x:Uid="InputLockPage_TextBlock_05" Text="说明：本页经同一 core op 与 CLI/MCP 共享 lock_digest/diff_digest/verify 判定；缺 digest 直接失败，不自动填；内联 text 的复核需文本输入；本机 WinUI 构建/UI smoke/屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

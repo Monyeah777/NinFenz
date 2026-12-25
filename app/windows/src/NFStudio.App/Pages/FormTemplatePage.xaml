@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.FormTemplatePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -36,4 +36,4 @@
             <TextBlock x:Uid="FormTemplatePage_TextBlock_04" Text="说明：模板/样例是只读数据；开单只生成独立新订单（模板/样例不被修改），打开只复制样例订单（不覆盖不同旧单），导出真实写文件+manifest 并校验 sha。未勾选确认时写按钮只提示不落盘。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ReflowPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="ReflowPage_TextBlock_01" Text="回槽向导：从成稿反推做法" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
@@ -15,6 +16,7 @@
             <Button x:Uid="ReflowPage_StartButton" x:Name="StartButton" Content="载入交付物（start）" Click="OnStart" AutomationProperties.Name="载入已完成交付物并生成回槽草案" />
             <TextBlock x:Name="SourceStatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="ReflowDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />
 
             <TextBlock x:Uid="ReflowPage_TextBlock_03" Text="② 源块（选一块 → 选角色 → 填定义；每块恰好一次决定）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="BlocksList" Height="180" SelectionMode="Single" SelectionChanged="OnBlockSelected" AutomationProperties.Name="回槽源块列表" />
@@ -57,6 +59,7 @@
             <TextBlock x:Name="ReplayText" TextWrapping="Wrap" />
             <TextBlock x:Name="CoverageText" TextWrapping="Wrap" />
             <ListView x:Name="IssuesList" Height="120" SelectionMode="None" AutomationProperties.Name="回槽校验问题列表" />
+            <controls:StateView x:Name="IssuesEmptyState" ActionInvoked="OnIssuesEmptyAction" />
 
             <TextBlock x:Uid="ReflowPage_TextBlock_09" Text="④ 保存为新做法（新 id/version；不覆盖旧 recipe/template/asset；写库需显式确认）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
             <CheckBox x:Uid="ReflowPage_ConfirmApplyCheck" x:Name="ConfirmApplyCheck" Content="我确认把 verified 草案写为新做法/模板/资产/规则" AutomationProperties.Name="确认写入新做法" />
@@ -66,4 +69,4 @@
             <TextBlock x:Uid="ReflowPage_TextBlock_10" Text="只用键盘：Tab 到源块/角色/定义/按钮，Enter/空格触发；状态与错误均有文字（不只颜色）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

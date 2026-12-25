@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.RegressionPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls"
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
@@ -21,6 +22,7 @@
             <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="回归摘要：verdict passed 或 failed 或 empty_selection；total selected passed failed skipped errors assertions 总数 与 失败数 report_digest id suite_digest" />
             <TextBlock x:Name="SelectionText" TextWrapping="Wrap" AutomationProperties.Name="选择结果：selection mode all 或 changed；affected 受影响 已重跑；unaffected 未受影响 未重跑 显式 skipped；unknown 无 covers 无法判断 按 fail-safe 重跑 并 warning；policy uncovered_cases_rerun" />
             <ListView x:Name="CasesList" Height="220" SelectionMode="Single" TabIndex="5" AutomationProperties.Name="逐例结果列表：每行 [PASS] [FAIL] [SKIP] 样例 id 状态 exit 摘要 digest；失败行附 diff path expected actual 与 first_diff 位置；未选中显示 skipped 原因" />
+            <controls:StateView x:Name="CasesEmptyState" ActionInvoked="OnCasesEmptyAction" />
 
             <TextBlock x:Uid="RegressionPage_TextBlock_03" Text="2) 失败定位（哪个样例坏、坏在哪：断言 path/op/expected/actual、diff、first_diff、child issues）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="FailureText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败定位详情：逐条 [FAIL] case_id diff kind path expected actual first_diff 位置 与 expected_context actual_context 以及 issues path code message fix；不只 exit code；[PASS] 样例不在此列" />
@@ -53,7 +55,8 @@
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已运行 通过 失败 已保存 已复核 已列出 未跑" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-REG 错误码 message path fix；缺确认 空原因 被改 不存在 旧套件 冲突 等直接显示 不崩溃" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />
             <TextBlock x:Uid="RegressionPage_TextBlock_07" Text="说明：本页经同一 core op 与 CLI/MCP 共享 suite_digest / report_digest / 逐例结论；只读 run 不写数据根；保存需勾选确认 + 非空原因；失败报告也可保存为证据。本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

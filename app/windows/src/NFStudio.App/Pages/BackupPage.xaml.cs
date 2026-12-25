@@ -5,7 +5,7 @@ using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class BackupPage : Page
+public sealed partial class BackupPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public BackupPage()
@@ -23,14 +23,16 @@ public sealed partial class BackupPage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
+            var lease = PageOps.Begin();
             try
             {
-                var dest = await BackgroundWork.Run(() => new BackupService().Restore(file.Path));
-                StatusText.Text = "已恢复到：" + dest;
+                await PageOps.RunAsync(lease,
+                    ct => BackgroundWork.Run(() => new BackupService().Restore(file.Path, ct), ct),
+                    dest => StatusText.Text = "已恢复到：" + dest);
             }
             catch (Exception ex)
             {
-                StatusText.Text = "恢复失败：" + ex.Message;
+                if (PageOps.IsCurrent(lease)) StatusText.Text = "恢复失败：" + ex.Message;
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRestore"); }
@@ -41,15 +43,17 @@ public sealed partial class BackupPage : Page
     // SR-17：整根 zip 放后台，不冻结 UI。
     private async Task CreateAsync()
     {
+        var lease = PageOps.Begin();
         try
         {
             StatusText.Text = "备份中…（后台执行）";
-            var path = await BackgroundWork.Run(() => new BackupService().Create(HomePaths.DataHome()));
-            StatusText.Text = "已备份：" + path;
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() => new BackupService().Create(HomePaths.DataHome(), ct), ct),
+                path => StatusText.Text = "已备份：" + path);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "备份失败：" + ex.Message;
+            if (PageOps.IsCurrent(lease)) StatusText.Text = "备份失败：" + ex.Message;
         }
     }
 }

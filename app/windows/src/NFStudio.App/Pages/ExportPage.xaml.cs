@@ -4,7 +4,7 @@ using NFStudio.App.Core;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class ExportPage : Page
+public sealed partial class ExportPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public ExportPage()

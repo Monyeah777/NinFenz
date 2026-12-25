@@ -17,7 +17,7 @@ namespace NFStudio.App.Pages;
 /// 键盘可达、AutomationProperties.Name、LiveSetting 读屏；状态/错误用文字表达，不只颜色；无预算显示 n/a，不冒充通过。
 /// UI smoke / WinUI 实跑与否见方案 §10（本机未跑时如实登记）。
 /// </summary>
-public sealed partial class LengthPage : Page
+public sealed partial class LengthPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _spec;

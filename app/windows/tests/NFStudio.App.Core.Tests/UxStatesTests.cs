@@ -12,6 +12,7 @@ internal static class UxStatesTests
         try
         {
             PageStateCopy(check);
+            Batch2StateCopy(check);
             Chain(check);
             UxIllustrationTests.Run(check);
         }
@@ -39,6 +40,47 @@ internal static class UxStatesTests
         var project = PageStates.ProjectUnreadable();
         check(project.Kind == PageStateKind.Error && project.ActionLabel == "回到资料库", "p0-5: custom error action");
         check(!project.HasAction || project.ActionAutomationName.Length > 0, "p0-5: error CTA has screen-reader name");
+    }
+
+    private static void Batch2StateCopy(Action<bool, string> check)
+    {
+        var empties = new[]
+        {
+            PageStates.RebuildNoEntries(), PageStates.InputLockNoInputs(), PageStates.InputLockNoDiff(),
+            PageStates.RegressionNoCases(), PageStates.StaleAllFresh(), PageStates.StaleNoSavedReports(),
+            PageStates.ConstraintNoViolations(), PageStates.ReflowNoIssues(), PageStates.InductionNoIssues(),
+            PageStates.StartNoTemplates(), PageStates.StartNoSamples(), PageStates.SlotTasksNoIssues(),
+            PageStates.DomainPackDraftsEmpty(),
+        };
+        foreach (var s in empties)
+            check(s.Kind == PageStateKind.Empty && s.HasAction && s.ActionAutomationName.Length > 0,
+                "p0-5b: empty state has a CTA: " + s.Headline);
+        var loading = PageStates.DomainPackDraftsLoading();
+        check(loading.Kind == PageStateKind.Loading && !loading.HasAction && loading.Headline.Contains("加载"),
+            "p0-5b: drafts loading state has no dead CTA");
+        var detail = "读取失败：目录不可读";
+        var failed = PageStates.DomainPackDraftsFailed(detail);
+        check(failed.Kind == PageStateKind.Error && failed.HasAction && failed.Message.Contains(detail) && failed.Message.Contains("怎么办"),
+            "p0-5b: drafts failure keeps detail + fix");
+        foreach (var err in new[]
+        {
+            PageStates.RebuildFailed(null), PageStates.InputLockFailed(detail), PageStates.InputLockDiffFailed(detail),
+            PageStates.RegressionFailed(detail), PageStates.StaleCheckFailed(detail), PageStates.ConstraintEvalFailed(detail),
+            PageStates.ReflowCheckFailed(detail), PageStates.InductionCheckFailed(detail), PageStates.StartLoadFailed(detail),
+            PageStates.SlotTasksFailed(detail),
+        })
+            check(err.Kind == PageStateKind.Error && err.HasAction && err.Message.Length > 0,
+                "p0-5b: failure state is actionable: " + err.Headline);
+        foreach (var svc in new[]
+        {
+            PageStates.RebuildServiceUnavailable(null), PageStates.InputLockServiceUnavailable(null),
+            PageStates.RegressionServiceUnavailable(null), PageStates.StaleServiceUnavailable(null),
+            PageStates.ConstraintServiceUnavailable(null), PageStates.ReflowCoreNotReady(null),
+            PageStates.InductionCoreNotReady(null), PageStates.StartServiceUnavailable(null),
+            PageStates.SlotTasksServiceUnavailable(null), PageStates.DomainPackServiceUnavailable(null),
+        })
+            check(svc.Kind == PageStateKind.Error && svc.HasAction && svc.Headline.Contains("未就绪"),
+                "p0-5b: service unavailable state: " + svc.Headline);
     }
 
     private static void Chain(Action<bool, string> check)

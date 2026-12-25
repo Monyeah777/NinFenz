@@ -3,11 +3,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class ReflowPage : Page
+public sealed partial class ReflowPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _draft;
@@ -51,11 +52,12 @@ public sealed partial class ReflowPage : Page
     private void OnStart(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null) { SourceStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (svc is null) { SourceStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); ErrorState.Show(PageStates.ReflowCoreNotReady(_svc.Error)); return; }
+        ErrorState.Hide();
         var orderId = (OrderIdBox.Text ?? "").Trim();
         var res = svc.Start(orderId, string.IsNullOrWhiteSpace(RunBox.Text) ? "latest" : RunBox.Text.Trim(),
             string.IsNullOrWhiteSpace(SdirBox.Text) ? null : SdirBox.Text.Trim());
-        if (!res.Ok) { SourceStatusText.Text = "载入/起步失败：" + Err(res); return; }
+        if (!res.Ok) { SourceStatusText.Text = "载入/起步失败：" + Err(res); ErrorState.Show(PageStates.ReflowLoadFailed(Err(res))); return; }
         SetDraft(res.Result as JsonObject);
         var blocks = _draft?["source"]?["blocks"] as JsonArray;
         SourceStatusText.Text = "已打开回槽草案（state=" + S(_draft?["state"]) + "）· 源块 " + (blocks?.Count ?? 0) + " 个 · 逐块定角色，每块恰好一次决定";
@@ -216,9 +218,11 @@ public sealed partial class ReflowPage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null || _reflowId.Length == 0) { CheckStatusText.Text = "先载入回槽草案"; return; }
+        if (svc is null) { CheckStatusText.Text = "先载入回槽草案"; ErrorState.Show(PageStates.ReflowCoreNotReady(_svc.Error)); return; }
+        if (_reflowId.Length == 0) { CheckStatusText.Text = "先载入回槽草案"; return; }
         var res = svc.Check(_reflowId, FromLibraryCheck.IsChecked == true);
-        if (!res.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(res); return; }
+        if (!res.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(res); ErrorState.Show(PageStates.ReflowCheckFailed(Err(res))); return; }
+        ErrorState.Hide();
         var result = res.Result as JsonObject;
         var report = result?["report"] as JsonObject;
         if (result?["reflow"] is JsonObject upd) SetDraft(upd);
@@ -233,6 +237,7 @@ public sealed partial class ReflowPage : Page
         CoverageText.Text = "覆盖 " + S(cov?["covered"]) + "/" + S(cov?["total_blocks"]) + " · missing=" + (cov?["missing"]?.ToJsonString() ?? "[]") +
             " · overlap=" + (cov?["overlap"]?.ToJsonString() ?? "[]");
         IssuesList.Items.Clear();
+        HideNoIssues();
         if (report["issues"] is JsonArray issues)
         {
             foreach (var n in issues)
@@ -241,7 +246,7 @@ public sealed partial class ReflowPage : Page
                 IssuesList.Items.Add(S(it["code"]) + " · " + S(it["path"]) + " · " + S(it["message"]) + " · fix: " + S(it["fix"]));
             }
         }
-        if (IssuesList.Items.Count == 0) IssuesList.Items.Add("（无问题）");
+        if (IssuesList.Items.Count == 0) ShowNoIssues();
     }
 
     private void OnApply(object sender, RoutedEventArgs e)

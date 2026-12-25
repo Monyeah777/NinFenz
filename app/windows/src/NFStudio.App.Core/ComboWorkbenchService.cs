@@ -57,8 +57,11 @@ public sealed class ComboWorkbenchService
     private static string Csv(IEnumerable<string>? values) =>
         string.Join(",", (values ?? Array.Empty<string>()).Select(x => (x ?? "").Trim()).Where(x => x.Length > 0));
 
-    private CoreResponse Run(params string[] args)
+    private CoreResponse Run(params string[] args) => Run(default, args);
+
+    private CoreResponse Run(CancellationToken cancellationToken, params string[] args)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var repo = FindRepoRoot();
         var cli = repo.Length == 0 ? "" : Path.Combine(repo, "scripts", "nf.py");
         if (cli.Length == 0 || !File.Exists(cli))
@@ -80,7 +83,7 @@ public sealed class ComboWorkbenchService
         psi.ArgumentList.Add("--json");
         try
         {
-            var run = ProcessRunner.Run(psi, default, TimeSpan.FromSeconds(180));
+            var run = ProcessRunner.Run(psi, cancellationToken, TimeSpan.FromSeconds(180));
             if (run.TimedOut)
                 return Err("NF-E-005", "组合工作台 CLI 超时（180s）", "缩小选择规模或检查本机 Python/磁盘", 4);
             var stdout = run.StdOut.Trim();
@@ -111,14 +114,12 @@ public sealed class ComboWorkbenchService
             return Err("NF-E-005", "组合工作台 CLI 输出不是预期 JSON：" + tail,
                 "检查 scripts/nf.py 与 Python 版本（需 3.11+）；核心与消费面必须同版本", 4);
         }
-        catch (Exception ex)
-        {
-            return Err("NF-E-005", "无法执行组合工作台 CLI：" + ex.Message, "检查 NF_PYTHON/PATH 与 NF_REPO_ROOT", 4);
-        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception ex) { return Err("NF-E-005", "无法执行组合工作台 CLI：" + ex.Message, "检查 NF_PYTHON/PATH 与 NF_REPO_ROOT", 4); }
     }
 
-    public CoreResponse Catalog() => Run("catalog");
-    public CoreResponse List() => Run("list");
+    public CoreResponse Catalog(CancellationToken cancellationToken = default) => Run(cancellationToken, "catalog");
+    public CoreResponse List(CancellationToken cancellationToken = default) => Run(cancellationToken, "list");
     public CoreResponse Show(string id, int? revision = null)
     {
         var args = new List<string> { "show", id };

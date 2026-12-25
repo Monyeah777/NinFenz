@@ -10,7 +10,7 @@ using Windows.System;
 namespace NFStudio.App.Pages;
 
 /// <summary>V6-13 录制为做法：显式开始/停止/取消，录制中可见「● 录制中 · N 步」；步骤审阅编辑/删除/恢复；check → recompile → Replay → 确认 Save。</summary>
-public sealed partial class RecordingPage : Page
+public sealed partial class RecordingPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private static readonly string[] Actions = { "slot.set", "slot.edit", "param.set", "assemble", "export" };

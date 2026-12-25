@@ -19,7 +19,7 @@ namespace NFStudio.App.Pages;
 /// （本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
 /// A-02：读/展示路径经 Domain/Diff 的 typed view + DiffViewParser + DiffPageViewModel；页面不碰 JSON 节点。
 /// </summary>
-public sealed partial class DiffPage : Page
+public sealed partial class DiffPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly DiffPageViewModel _vm = new();

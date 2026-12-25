@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.TaskCenterPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -70,4 +70,4 @@
             <ListBox x:Name="LogsList" Height="150" TabIndex="27" AutomationProperties.Name="任务日志列表：每项 seq at level message；失败步骤日志 error 含 code 与 fix" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

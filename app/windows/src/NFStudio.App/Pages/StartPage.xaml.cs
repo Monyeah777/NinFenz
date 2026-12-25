@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -19,7 +20,7 @@ namespace NFStudio.App.Pages;
 /// 错误码/message/path/fix 文字化；键盘 Tab/Enter/AccessKey，读屏 AutomationProperties.Name + LiveSetting。
 /// 本机 WinUI 构建 / UI smoke / 读屏实测未跑，方案 §10 如实登记。
 /// </summary>
-public sealed partial class StartPage : Page
+public sealed partial class StartPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonArray _options = new();
@@ -48,6 +49,7 @@ public sealed partial class StartPage : Page
     private void ClearError()
     {
         ErrorText.Text = "";
+        ErrorState.Hide();
         BlockerList.Items.Clear();
     }
 
@@ -85,6 +87,7 @@ public sealed partial class StartPage : Page
         if (_svc.Starts is null)
         {
             StatusText.Text = "按形态起步服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            ErrorState.Show(PageStates.StartServiceUnavailable(_svc.Error));
             return;
         }
         ClearError();
@@ -92,6 +95,8 @@ public sealed partial class StartPage : Page
         ChoicePanel.Visibility = Visibility.Collapsed;
         TemplateList.Items.Clear();
         SampleList.Items.Clear();
+        HideTemplateEmpty();
+        HideSampleEmpty();
         ResultText.Text = "";
         MissingText.Text = "";
         ChoiceText.Text = "";
@@ -99,6 +104,7 @@ public sealed partial class StartPage : Page
         if (res.Result is not JsonObject o || o["options"] is not JsonArray opts)
         {
             ErrorText.Text = Err(res);
+            ErrorState.Show(PageStates.StartLoadFailed(Err(res)));
             StatusText.Text = "读取形态选项失败（见错误与修复；首问仍是形态，不退回模板列表）";
             return;
         }
@@ -190,6 +196,8 @@ public sealed partial class StartPage : Page
         _samples = choices["samples"] as JsonArray ?? new JsonArray();
         TemplateList.Items.Clear();
         SampleList.Items.Clear();
+        HideTemplateEmpty();
+        HideSampleEmpty();
         ChoiceText.Text = "第二步 2/3 · 选起点：该形态有 templates=" + _templates.Count + " samples=" + _samples.Count + " options；blank 始终可用（只需标题）。";
         foreach (var tn in _templates)
         {
@@ -200,7 +208,7 @@ public sealed partial class StartPage : Page
             TemplateList.Items.Add(S(t["id"]) + "@" + S(t["version"]) + " · " + S(t["title"]) +
                 " · units=" + S(t["unit_count"]) + " · formats=" + string.Join(",", fs) + " · template_digest=" + Short(S(t["template_digest"])));
         }
-        if (_templates.Count == 0) TemplateList.Items.Add("（显式缺模板：该形态没有已注册模板；仍可用空白开单）");
+        if (_templates.Count == 0) ShowTemplateEmpty();
         foreach (var sn in _samples)
         {
             if (sn is not JsonObject s) continue;
@@ -210,7 +218,7 @@ public sealed partial class StartPage : Page
             SampleList.Items.Add(S(s["id"]) + " · " + S(s["title"]) + " · order_id=" + S(s["order_id"]) +
                 " · formats=" + string.Join(",", fs) + " · sample_digest=" + Short(S(s["sample_digest"])));
         }
-        if (_samples.Count == 0) SampleList.Items.Add("（显式缺样例：该形态没有已注册完整样例；可模板起手或空白开单）");
+        if (_samples.Count == 0) ShowSampleEmpty();
         var missing = choices["missing"] as JsonArray;
         var lines = new List<string>();
         if (missing is not null)

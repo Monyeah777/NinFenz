@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.DomainPackWizardPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="DomainPackWizardPage_TextBlock_01" Text="域包制作向导：从模板到本地安装" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
@@ -77,6 +78,7 @@
             <TextBlock x:Uid="DomainPackWizardPage_TextBlock_07" Text="已保存草案（重开）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
             <Button x:Uid="DomainPackWizardPage_RefreshListButton" x:Name="RefreshListButton" Content="刷草案列表" Click="OnRefreshList" AutomationProperties.Name="刷新已保存草案列表" />
             <ListView x:Name="DraftsList" Height="130" SelectionMode="Single" SelectionChanged="OnDraftSelected" AutomationProperties.Name="已保存域包草案列表" />
+            <controls:StateView x:Name="DraftsState" ActionInvoked="OnDraftsAction" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

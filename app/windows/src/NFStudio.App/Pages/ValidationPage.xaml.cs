@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class ValidationPage : Page
+public sealed partial class ValidationPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public ValidationPage()

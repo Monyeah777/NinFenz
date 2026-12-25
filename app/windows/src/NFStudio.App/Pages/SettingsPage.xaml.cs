@@ -8,7 +8,7 @@ using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class SettingsPage : Page
+public sealed partial class SettingsPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private bool _appearanceLoading;

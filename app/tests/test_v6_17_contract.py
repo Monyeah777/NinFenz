@@ -237,7 +237,7 @@ def test_studio_wizard_static_accessibility_and_no_fake_green():
                    "修复指引", "state=", "issues", "InstallConfirmCheck.IsChecked != true"):
         assert needle in cs, needle
     for needle in ("domain-pack", "templates", "copy", "validate", "install", "--confirm", "domain_pack_wizard.py",
-                   "Run(\"show\"", "Run(\"list\"", "Run(\"repo\""):
+                   "Run(\"show\"", "\"list\"", "Run(\"repo\""):
         assert needle in svc, needle
     main_xaml = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     main_cs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")

@@ -20,7 +20,7 @@ namespace NFStudio.App.Pages;
 /// 键盘可达（Tab/Enter：列表回车加载）、AutomationProperties.Name、LiveSetting 读屏；状态/错误用文字表达、不只颜色。
 /// 公式无字符串 eval/脚本；formula_text 只做展示。UI smoke / WinUI 实跑与否见方案 §10（本机未跑时如实登记）。
 /// </summary>
-public sealed partial class NumberPage : Page
+public sealed partial class NumberPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;

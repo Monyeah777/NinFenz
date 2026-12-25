@@ -5,7 +5,7 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class SharePage : Page
+public sealed partial class SharePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<string> _cards = new();

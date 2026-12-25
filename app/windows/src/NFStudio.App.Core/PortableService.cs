@@ -12,14 +12,16 @@ public sealed class PortableService
     private const string Manifest = ".nf-portable.json";
     private const string Base = ".nf-sync-base.json";
 
-    public string Export(string root, string zipPath)
+    public string Export(string root, string zipPath, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var temp = TempDir(root, "nf-portable-");
         try
         {
             var files = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
                 if (IsExcludedFromPortable(relative)) continue;
                 var target = Path.Combine(temp, relative);
@@ -28,6 +30,7 @@ public sealed class PortableService
                 files[relative] = Sha(file);
             }
             AtomicFile.WriteAllText(Path.Combine(temp, Manifest), JsonSerializer.Serialize(new { schema = "nf-portable/1", files }));
+            cancellationToken.ThrowIfCancellationRequested();
             if (File.Exists(zipPath)) File.Delete(zipPath);
             ZipFile.CreateFromDirectory(temp, zipPath);
             return zipPath;
@@ -38,8 +41,9 @@ public sealed class PortableService
         }
     }
 
-    public PortableReport Import(string zipPath, string root, bool overwrite = false)
+    public PortableReport Import(string zipPath, string root, bool overwrite = false, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var temp = TempDir(root, "nf-portable-in-");
         try
         {
@@ -50,6 +54,7 @@ public sealed class PortableService
             var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
             foreach (var (relative, hash) in manifest)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
                 if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
                 if (!File.Exists(target)) { Copy(temp, relative, target); baseMap[relative] = hash; continue; }
@@ -66,8 +71,9 @@ public sealed class PortableService
         }
     }
 
-    public PortableReport Merge(string zipPath, string root)
+    public PortableReport Merge(string zipPath, string root, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var temp = TempDir(root, "nf-portable-mg-");
         try
         {
@@ -79,6 +85,7 @@ public sealed class PortableService
             var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
             foreach (var (relative, remoteHash) in manifest)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
                 if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
                 if (!File.Exists(target)) { Copy(temp, relative, target); nextBase[relative] = remoteHash; continue; }

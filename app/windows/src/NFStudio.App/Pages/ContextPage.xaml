@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ContextPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -56,4 +56,4 @@
             <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：token_estimate nf-char-ceil-div4 v1 公式 ceil Unicode 字符数 每四 一 token 空串 零；tokens_used 等于 ceil context_text 字符数 每四 并 不超过 token_budget；strategy priority-v1 优先级 constraint 零 evidence 一 block 二 document 三；context_digest sha256 canonical schema task_id task_digest token_budget token_estimate strategy tokens_used items decisions skipped context_text；call_id at by id 不进摘要；id 为 ctx 加 digest 前十六位" />
         </StackPanel>
     </ScrollViewer>
-</Page>
+</nfpages:CancellablePage>

@@ -18,6 +18,9 @@ public partial class App : Application
     private Window? _primaryWindow;
     private static bool _handlingUnhandled;
     private AppInstance? _mainInstance;
+    private bool _redirecting;
+    private AppInstance? _redirectInstance;
+    private AppActivationArguments? _redirectArgs;
     private static System.Threading.Timer? _lockTimer;
     private readonly Dictionary<ulong, Window> _windowRegistry = new();
     private ActivationRequest? _pendingActivation;
@@ -130,8 +133,11 @@ public partial class App : Application
             if (!main.IsCurrent)
             {
                 StartupDiag.Mark("activation_redirected");
-                main.RedirectActivationToAsync(current.GetActivatedEventArgs()).GetAwaiter().GetResult();
-                Environment.Exit(0);
+                // A-05: keep the redirect async. OnLaunched drains it without blocking the UI thread;
+                // the secondary never opens a window or acquires the data-root lock.
+                _redirectInstance = main;
+                _redirectArgs = current.GetActivatedEventArgs();
+                _redirecting = true;
                 return false;
             }
             _mainInstance = main;
@@ -254,6 +260,12 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         StartupDiag.Mark("on_launched_begin");
+        if (_redirecting)
+        {
+            StartupDiag.Mark("activation_redirect_pending");
+            _ = RedirectAndExitAsync();
+            return;
+        }
         if (_startupBlock is not null)
         {
             StartupDiag.WriteCrash(new InvalidOperationException(_startupBlock), "startup_blocked");
@@ -285,6 +297,26 @@ public partial class App : Application
         {
             StartupDiag.Mark("on_launched_failed", new() { ["error"] = ex.GetType().Name });
             StartupDiag.WriteCrash(ex, "on_launched");
+            ShowFallbackWindow(ex);
+        }
+    }
+
+    /// <summary>A-05: forward activation to the primary instance without blocking; exit only after the redirect completes.</summary>
+    private async Task RedirectAndExitAsync()
+    {
+        var target = _redirectInstance;
+        var activation = _redirectArgs;
+        try
+        {
+            if (target is null || activation is null) throw new InvalidOperationException("single-instance redirect state is missing");
+            await target.RedirectActivationToAsync(activation);
+            StartupDiag.Mark("activation_redirect_completed");
+            Environment.Exit(0);
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.Mark("activation_redirect_failed", new() { ["error"] = ex.GetType().Name });
+            StartupDiag.WriteCrash(ex, "single_instance_redirect");
             ShowFallbackWindow(ex);
         }
     }

@@ -4,7 +4,7 @@ using NFStudio.App.Core;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class BatchPage : Page
+public sealed partial class BatchPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     public BatchPage()
@@ -18,26 +18,36 @@ public sealed partial class BatchPage : Page
     private void OnResume(object sender, RoutedEventArgs e) => _controller?.Resume();
     private void OnCancel(object sender, RoutedEventArgs e) => _controller?.Cancel();
 
+    /// <summary>A-05: leaving the page cancels a running batch and invalidates late UI callbacks.</summary>
+    protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        _controller?.Cancel();
+        base.OnNavigatedFrom(e);
+    }
+
     private void OnReplay(object sender, RoutedEventArgs e) => _ = ReplayAsync();
 
     // SR-17：批处理重放移到后台线程；SR-21：取消时给出 cancelled 计数而不是只报成功数。
     private async Task ReplayAsync()
     {
+        var lease = PageOps.Begin();
         try
         {
             if (!_svc.Ensure() || ManifestBox.Text.Length == 0) return;
             var manifest = ManifestBox.Text;
             _controller = new BatchController();
             StatusText.Text = "重放中…（后台执行）";
-            var result = await BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client))
-                .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest).Require(), "replay"), _controller));
-            StatusText.Text = (result.Cancelled ? "已取消；" : "") + "重放 " + result.Results.Count + " 项；" + result.ManifestPath;
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client))
+                    .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest).Require(), "replay"), _controller), ct),
+                result => StatusText.Text = (result.Cancelled ? "已取消；" : "") + "重放 " + result.Results.Count + " 项；" + result.ManifestPath);
         }
-        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnReplay"); }
+        catch (Exception uiEx) { if (PageOps.IsCurrent(lease)) App.ReportUiException(uiEx, "OnReplay"); }
     }
 
     private async void OnRun(object sender, RoutedEventArgs e)
     {
+        var lease = PageOps.Begin();
         try
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
@@ -51,11 +61,15 @@ public sealed partial class BatchPage : Page
                 .Where(f => new[] { ".md", ".txt", ".json" }.Contains(Path.GetExtension(f).ToLowerInvariant()));
             _controller = new BatchController();
             var maxItems = int.TryParse(MaxItemsBox.Text, out var parsed) ? Math.Max(1, parsed) : 100;
-            var result = await Task.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client)).Run(files, outDir, _controller, maxItems));
-            ManifestBox.Text = result.ManifestPath;
-            StatusText.Text = result.Results.Count(r => r.Ok) + "/" + result.Results.Count + " ok；输出 " + outDir + "\n" +
-                              string.Join("\n", result.Results.Where(r => !r.Ok).Take(5).Select(r => Path.GetFileName(r.Path) + ": " + r.Message));
+            await PageOps.RunAsync(lease,
+                ct => BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client)).Run(files, outDir, _controller, maxItems), ct),
+                result =>
+                {
+                    ManifestBox.Text = result.ManifestPath;
+                    StatusText.Text = result.Results.Count(r => r.Ok) + "/" + result.Results.Count + " ok；输出 " + outDir + "\n" +
+                                      string.Join("\n", result.Results.Where(r => !r.Ok).Take(5).Select(r => Path.GetFileName(r.Path) + ": " + r.Message));
+                });
         }
-        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRun"); }
+        catch (Exception uiEx) { if (PageOps.IsCurrent(lease)) App.ReportUiException(uiEx, "OnRun"); }
     }
 }

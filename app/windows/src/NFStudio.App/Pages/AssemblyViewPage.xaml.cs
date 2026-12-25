@@ -18,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// 写动作不绕过既有门：submit-task 真写 V6-58 task-center，execute 经 V6-56 human-gate-apply（blocked 原因显示 why）。
 /// rollback 只展示既有 V6-47 action-undo 资格/命令，不发明新 undo 后门。
 /// 本机 WinUI 构建/UI smoke/读屏器未跑（§10 如实登记）。</summary>
-public sealed partial class AssemblyViewPage : Page
+public sealed partial class AssemblyViewPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly string[] _stageList = new[] { "input", "recipe", "run", "artifact", "delivery" };

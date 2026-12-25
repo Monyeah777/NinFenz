@@ -15,7 +15,7 @@ namespace NFStudio.App.Pages;
 /// UI smoke / 读屏未跑时在方案 §10 如实登记。
 /// A-02：读/展示路径经 Domain/ComboWorkbench 的 typed view + ComboWorkbenchParser + ComboWorkbenchViewModel；页面不碰 JSON 节点。
 /// </summary>
-public sealed partial class ComboWorkbenchPage : Page
+public sealed partial class ComboWorkbenchPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly ComboWorkbenchViewModel _vm = new();
@@ -50,18 +50,21 @@ public sealed partial class ComboWorkbenchPage : Page
     {
         var svc = _svc.ComboWorkbenches;
         if (svc is null) { StatusText.Text = UxText.Get("UxCode_Combo_ComboServiceNotReady") + (_svc.Error ?? UxText.Get("UxCode_Combo_TryAgainLater")); return; }
+        var lease = PageOps.Begin();
         try
         {
-            // Python CLI 是同步 WaitForExit 的：放到后台线程，别冻住 UI 线程。
-            var res = await Task.Run(() => svc.Catalog());
-            if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_CatalogLoadFailed") + Err(res); return; }
-            _vm.ApplyCatalog(ComboWorkbenchParser.Catalog(res));
-            RebuildLists(SearchBox.Text ?? "");
-            var cat = _vm.Catalog;
-            StatusText.Text = UxText.Get("UxCode_Combo_CatalogLoadedPrefix") + (cat?.PackCount ?? 0) + UxText.Get("UxCode_Combo_SepModules") + (cat?.ModuleCount ?? 0) +
-                UxText.Get("UxCode_Combo_SepAssets") + (cat?.AssetCount ?? 0) + UxText.Get("UxCode_Combo_LocalFilterSuffix");
+            // A-05: Python CLI 放到后台线程；离开页面时 PageOps 取消 token，CLI 进程被杀，迟到结果不写 UI。
+            await PageOps.RunAsync(lease, ct => BackgroundWork.Run(() => svc.Catalog(ct), ct), res =>
+            {
+                if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_CatalogLoadFailed") + Err(res); return; }
+                _vm.ApplyCatalog(ComboWorkbenchParser.Catalog(res));
+                RebuildLists(SearchBox.Text ?? "");
+                var cat = _vm.Catalog;
+                StatusText.Text = UxText.Get("UxCode_Combo_CatalogLoadedPrefix") + (cat?.PackCount ?? 0) + UxText.Get("UxCode_Combo_SepModules") + (cat?.ModuleCount ?? 0) +
+                    UxText.Get("UxCode_Combo_SepAssets") + (cat?.AssetCount ?? 0) + UxText.Get("UxCode_Combo_LocalFilterSuffix");
+            });
         }
-        catch (Exception ex) { App.ReportUiException(ex, "ComboWorkbenchPage.LoadCatalog"); }
+        catch (Exception ex) { if (PageOps.IsCurrent(lease)) App.ReportUiException(ex, "ComboWorkbenchPage.LoadCatalog"); }
     }
 
     private static bool Match(string hay, string q) => q.Length == 0 || hay.Contains(q, StringComparison.OrdinalIgnoreCase);

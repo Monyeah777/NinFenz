@@ -18,7 +18,7 @@ namespace NFStudio.App.Pages;
 /// A-02：读/展示/操作路径全部经 Domain/FormTemplates 的 typed view model；页面不碰 JSON 节点。
 /// 本机 WinUI 构建/UI smoke 未实跑，方案 §10 如实登记。
 /// </summary>
-public sealed partial class FormTemplatePage : Page
+public sealed partial class FormTemplatePage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private FormTemplatePageViewModel? _vm;

@@ -3,11 +3,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
 
-public sealed partial class InductionPage : Page
+public sealed partial class InductionPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _draft;
@@ -35,11 +36,12 @@ public sealed partial class InductionPage : Page
     private void OnStart(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Inductions;
-        if (svc is null) { DraftStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (svc is null) { DraftStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); ErrorState.Show(PageStates.InductionCoreNotReady(_svc.Error)); return; }
+        ErrorState.Hide();
         var paths = (SamplesBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (paths.Length == 0) { DraftStatusText.Text = "开始前需要至少一份样例文件（每行一个 .md 或样例 JSON 文件路径）"; return; }
         var res = svc.Start(paths, (TitleBox.Text ?? "").Trim());
-        if (!res.Ok) { DraftStatusText.Text = "载入/起步失败：" + Err(res); return; }
+        if (!res.Ok) { DraftStatusText.Text = "载入/起步失败：" + Err(res); ErrorState.Show(PageStates.InductionStartFailed(Err(res))); return; }
         SetDraft(res.Result as JsonObject);
         DraftStatusText.Text = "已打开反推草案（state=" + S(_draft?["state"]) + "）· 候选 " + _cands.Count + " 条；请逐条接受/修改/丢弃后 check";
     }
@@ -174,9 +176,11 @@ public sealed partial class InductionPage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Inductions;
-        if (svc is null || _indId.Length == 0) { CheckStatusText.Text = "先载入样张生成候选"; return; }
+        if (svc is null) { CheckStatusText.Text = "先载入样张生成候选"; ErrorState.Show(PageStates.InductionCoreNotReady(_svc.Error)); return; }
+        if (_indId.Length == 0) { CheckStatusText.Text = "先载入样张生成候选"; return; }
         var res = svc.Check(_indId, FromLibraryCheck.IsChecked == true);
-        if (!res.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(res); return; }
+        if (!res.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(res); ErrorState.Show(PageStates.InductionCheckFailed(Err(res))); return; }
+        ErrorState.Hide();
         var result = res.Result as JsonObject;
         var report = result?["report"] as JsonObject;
         if (result?["draft"] is JsonObject upd) SetDraft(upd);
@@ -192,10 +196,11 @@ public sealed partial class InductionPage : Page
             foreach (var n in ia) if (n is JsonObject ic) inst.Add(S(ic["sid"]) + ":" + S(ic["same_shape"]));
         ShapePreviewText.Text = "空/占位输入生成骨架（不是最终成品）：\n" + sk + "\n样例实例回放同形：" + string.Join(" ", inst);
         IssuesList.Items.Clear();
+        HideNoIssues();
         if (report["issues"] is JsonArray issues)
             foreach (var n in issues) if (n is JsonObject it)
                 IssuesList.Items.Add(S(it["code"]) + " · " + S(it["path"]) + " · " + S(it["message"]) + " · fix: " + S(it["fix"]));
-        if (IssuesList.Items.Count == 0) IssuesList.Items.Add("（无问题）");
+        if (IssuesList.Items.Count == 0) ShowNoIssues();
     }
 
     private void OnApply(object sender, RoutedEventArgs e)

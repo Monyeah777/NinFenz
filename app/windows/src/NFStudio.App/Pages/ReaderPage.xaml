@@ -1,4 +1,4 @@
-<Page
+<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ReaderPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -30,4 +30,4 @@
         </ScrollViewer>
         </StackPanel>
     </Grid>
-</Page>
+</nfpages:CancellablePage>
