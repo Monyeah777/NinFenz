@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Start;
 using NFStudio.App.Core.Domain.Ui;
 using NFStudio.CoreClient;
 using Windows.System;
@@ -19,32 +19,17 @@ namespace NFStudio.App.Pages;
 /// 三步进度 1/3 → 2/3 → 3/3；可返回重选（记录 replaced）与按 state id 恢复；已创建重复提交显示 already 同订单；
 /// 错误码/message/path/fix 文字化；键盘 Tab/Enter/AccessKey，读屏 AutomationProperties.Name + LiveSetting。
 /// 本机 WinUI 构建 / UI smoke / 读屏实测未跑，方案 §10 如实登记。
+/// A-02：核心响应在这里交 StartViewParser 转 typed，页面只读 Domain/Start 的视图与 StartPageViewModel。
 /// </summary>
 public sealed partial class StartPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonArray _options = new();
-    private JsonArray _templates = new();
-    private JsonArray _samples = new();
-    private string _stateId = "";
-    private string _formId = "";
-    private string _digest = "";
+    private readonly StartPageViewModel _vm = new();
 
     public StartPage()
     {
         InitializeComponent();
     }
-
-
-    private static bool B(JsonNode? n) =>
-        n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
-
-    private static string Short(string? v)
-    {
-        var s = v ?? "";
-        return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
-    }
-
 
     private void ClearError()
     {
@@ -61,7 +46,6 @@ public sealed partial class StartPage : CancellablePage
             " · state 存 <root>/start-states/<id>.json；订单写 <root>/orders/；形态/模板/样例来自同一核心注册表（含已装域包）";
         RefreshOptions();
     }
-
 
     private void OnOpenOrders(object sender, RoutedEventArgs e)
     {
@@ -101,29 +85,30 @@ public sealed partial class StartPage : CancellablePage
         MissingText.Text = "";
         ChoiceText.Text = "";
         var res = _svc.Starts.Options();
-        if (res.Result is not JsonObject o || o["options"] is not JsonArray opts)
+        var view = StartViewParser.Options(res);
+        if (view is null)
         {
             ErrorText.Text = Err(res);
             ErrorState.Show(PageStates.StartLoadFailed(Err(res)));
             StatusText.Text = "读取形态选项失败（见错误与修复；首问仍是形态，不退回模板列表）";
             return;
         }
-        _options = opts;
-        DigestText.Text = "options_digest=" + S(o["options_digest"]) + " · registry_digest=" + S(o["registry_digest"]) +
-            " · templates_registry_digest=" + Short(S(o["templates_registry_digest"])) + " · samples_registry_digest=" + Short(S(o["samples_registry_digest"]));
-        var counts = o["counts"] as JsonObject;
-        foreach (var n in _options)
+        _vm.ApplyOptions(view);
+        DigestText.Text = "options_digest=" + StartText.Text(view.OptionsDigest) + " · registry_digest=" + StartText.Text(view.RegistryDigest) +
+            " · templates_registry_digest=" + StartText.Short(view.TemplatesRegistryDigest) + " · samples_registry_digest=" + StartText.Short(view.SamplesRegistryDigest);
+        var counts = view.Counts;
+        foreach (var f in _vm.Options)
         {
-            if (n is not JsonObject f) continue;
-            var src = f["source"] as JsonObject;
-            var srcText = S(src?["kind"]) + (S(src?["pack_id"]) is string pk && pk.Length > 0 && pk != "builtin" ? ":" + pk : "");
-            FormList.Items.Add(S(f["form_id"]) + " · " + S(f["title"]) + " · v" + S(f["version"]) +
-                " · templates=" + S(f["template_count"]) + " samples=" + S(f["sample_count"]) +
-                " · [" + srcText + "] · form_digest=" + Short(S(f["form_digest"])));
+            var src = f.Source;
+            var pk = StartText.Text(src?.PackId);
+            var srcText = StartText.Text(src?.Kind) + (pk.Length > 0 && pk != "builtin" ? ":" + pk : "");
+            FormList.Items.Add(StartText.Text(f.FormId) + " · " + StartText.Text(f.Title) + " · v" + StartText.Text(f.Version) +
+                " · templates=" + StartText.Long(f.TemplateCount) + " samples=" + StartText.Long(f.SampleCount) +
+                " · [" + srcText + "] · form_digest=" + StartText.Short(f.FormDigest));
         }
         SetStep(1);
-        StatusText.Text = "已读取 " + _options.Count + " 个交付形态（来自 registry；forms=" + S(counts?["forms"]) +
-            " templates=" + S(counts?["templates"]) + " samples=" + S(counts?["samples"]) + "）。首问：这次要产出什么形态？";
+        StatusText.Text = "已读取 " + _vm.Options.Count + " 个交付形态（来自 registry；forms=" + StartText.Long(counts?.Forms) +
+            " templates=" + StartText.Long(counts?.Templates) + " samples=" + StartText.Long(counts?.Samples) + "）。首问：这次要产出什么形态？";
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshOptions();
@@ -131,22 +116,31 @@ public sealed partial class StartPage : CancellablePage
     private void OnFormSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var i = FormList.SelectedIndex;
-        if (i >= 0 && i < _options.Count && _options[i] is JsonObject f)
-            StatusText.Text = "已选形态 " + S(f["form_id"]) + "（v" + S(f["version"]) + "）；点「选这个形态 →」进入 2/3 查看模板/样例/空白。";
+        if (i >= 0 && i < _vm.Options.Count)
+        {
+            var f = _vm.Options[i];
+            StatusText.Text = "已选形态 " + StartText.Text(f.FormId) + "（v" + StartText.Text(f.Version) + "）；点「选这个形态 →」进入 2/3 查看模板/样例/空白。";
+        }
     }
 
     private void OnTemplateSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var i = TemplateList.SelectedIndex;
-        if (i >= 0 && i < _templates.Count && _templates[i] is JsonObject t)
-            StatusText.Text = "已选模板 " + S(t["id"]) + "；点「用所选模板起手」创建真实 draft 订单。";
+        if (i >= 0 && i < _vm.Templates.Count)
+        {
+            var t = _vm.Templates[i];
+            StatusText.Text = "已选模板 " + StartText.Text(t.Id) + "；点「用所选模板起手」创建真实 draft 订单。";
+        }
     }
 
     private void OnSampleSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var i = SampleList.SelectedIndex;
-        if (i >= 0 && i < _samples.Count && _samples[i] is JsonObject s)
-            StatusText.Text = "已选样例 " + S(s["id"]) + "；点「用所选样例起手」打开真实订单并跑真实 order-can-build。";
+        if (i >= 0 && i < _vm.Samples.Count)
+        {
+            var s = _vm.Samples[i];
+            StatusText.Text = "已选样例 " + StartText.Text(s.Id) + "；点「用所选样例起手」打开真实订单并跑真实 order-can-build。";
+        }
     }
 
     private void OnListKeyDown(object sender, KeyRoutedEventArgs e)
@@ -163,95 +157,88 @@ public sealed partial class StartPage : CancellablePage
         if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var i = FormList.SelectedIndex;
-        if (i < 0 || i >= _options.Count || _options[i] is not JsonObject f)
+        if (i < 0 || i >= _vm.Options.Count)
         {
             StatusText.Text = "请先在上面的形态列表选一个（首问=形态，选项来自 registry）。";
             return;
         }
         ClearError();
-        var fid = S(f["form_id"]);
+        var fid = StartText.Text(_vm.Options[i].FormId);
         var nr = _svc.Starts.StartNew(true);
-        if (nr.Result is not JsonObject nres || nres["state"] is not JsonObject nst)
+        var nv = StartViewParser.New(nr);
+        if (nv is null || nv.State is null)
         {
             ErrorText.Text = Err(nr);
             StatusText.Text = "新建按形态起步 state 失败（零写或未进入 2/3；见错误与修复）";
             return;
         }
-        _stateId = S(nst["id"]);
-        StateIdBox.Text = _stateId;
-        var cr = _svc.Starts.StartChoose(_stateId, fid, true);
-        if (cr.Result is not JsonObject cres)
+        _vm.SetStateId(nv.State.Id);
+        StateIdBox.Text = _vm.StateId;
+        var cr = _svc.Starts.StartChoose(_vm.StateId, fid, true);
+        var cv = StartViewParser.Transition(cr);
+        if (cv is null)
         {
             ErrorText.Text = Err(cr);
-            StatusText.Text = "已建 state 但选形态失败（可重试或恢复）：" + _stateId;
+            StatusText.Text = "已建 state 但选形态失败（可重试或恢复）：" + _vm.StateId;
             return;
         }
-        ApplyState(cres);
-        StatusText.Text = "已选形态 " + fid + " · step 2/3：从下面该形态的模板 / 完整样例 / 空白开单里选一个起点" + (B(cres["already"]) ? "（重复选择 already，state_digest 不变）" : "");
+        ApplyState(cv);
+        StatusText.Text = "已选形态 " + fid + " · step 2/3：从下面该形态的模板 / 完整样例 / 空白开单里选一个起点" + (StartText.StrictTrue(cv.Already) ? "（重复选择 already，state_digest 不变）" : "");
     }
 
-    private void RenderChoices(JsonObject choices)
+    private void RenderChoices(StartChoicesView choices)
     {
-        _templates = choices["templates"] as JsonArray ?? new JsonArray();
-        _samples = choices["samples"] as JsonArray ?? new JsonArray();
+        _vm.ApplyChoices(choices);
         TemplateList.Items.Clear();
         SampleList.Items.Clear();
         HideTemplateEmpty();
         HideSampleEmpty();
-        ChoiceText.Text = "第二步 2/3 · 选起点：该形态有 templates=" + _templates.Count + " samples=" + _samples.Count + " options；blank 始终可用（只需标题）。";
-        foreach (var tn in _templates)
+        ChoiceText.Text = "第二步 2/3 · 选起点：该形态有 templates=" + _vm.Templates.Count + " samples=" + _vm.Samples.Count + " options；blank 始终可用（只需标题）。";
+        foreach (var t in _vm.Templates)
         {
-            if (tn is not JsonObject t) continue;
-            var fmts = t["target_formats"] as JsonArray;
             var fs = new List<string>();
-            if (fmts is not null) foreach (var x in fmts) fs.Add(S(x));
-            TemplateList.Items.Add(S(t["id"]) + "@" + S(t["version"]) + " · " + S(t["title"]) +
-                " · units=" + S(t["unit_count"]) + " · formats=" + string.Join(",", fs) + " · template_digest=" + Short(S(t["template_digest"])));
+            if (t.TargetFormats is not null) foreach (var x in t.TargetFormats) fs.Add(StartText.NodeText(x));
+            TemplateList.Items.Add(StartText.Text(t.Id) + "@" + StartText.Text(t.Version) + " · " + StartText.Text(t.Title) +
+                " · units=" + StartText.Long(t.UnitCount) + " · formats=" + string.Join(",", fs) + " · template_digest=" + StartText.Short(t.TemplateDigest));
         }
-        if (_templates.Count == 0) ShowTemplateEmpty();
-        foreach (var sn in _samples)
+        if (_vm.Templates.Count == 0) ShowTemplateEmpty();
+        foreach (var s in _vm.Samples)
         {
-            if (sn is not JsonObject s) continue;
-            var fmts = s["export_formats"] as JsonArray;
             var fs = new List<string>();
-            if (fmts is not null) foreach (var x in fmts) fs.Add(S(x));
-            SampleList.Items.Add(S(s["id"]) + " · " + S(s["title"]) + " · order_id=" + S(s["order_id"]) +
-                " · formats=" + string.Join(",", fs) + " · sample_digest=" + Short(S(s["sample_digest"])));
+            if (s.ExportFormats is not null) foreach (var x in s.ExportFormats) fs.Add(StartText.NodeText(x));
+            SampleList.Items.Add(StartText.Text(s.Id) + " · " + StartText.Text(s.Title) + " · order_id=" + StartText.Text(s.OrderId) +
+                " · formats=" + string.Join(",", fs) + " · sample_digest=" + StartText.Short(s.SampleDigest));
         }
-        if (_samples.Count == 0) ShowSampleEmpty();
-        var missing = choices["missing"] as JsonArray;
+        if (_vm.Samples.Count == 0) ShowSampleEmpty();
         var lines = new List<string>();
-        if (missing is not null)
-            foreach (var mn in missing)
-                if (mn is JsonObject m)
-                    lines.Add("缺 " + S(m["kind"]) + " [" + S(m["code"]) + "] " + S(m["message"]) + " → " + S(m["fix"]));
+        if (choices.Missing is not null)
+            foreach (var m in choices.Missing)
+                if (m is not null)
+                    lines.Add("缺 " + StartText.Text(m.Kind) + " [" + StartText.Text(m.Code) + "] " + StartText.Text(m.Message) + " → " + StartText.Text(m.Fix));
         MissingText.Text = lines.Count == 0 ? "该形态模板/样例齐全（无 missing）。" : string.Join(" · ", lines);
     }
 
-    private void ApplyState(JsonObject res)
+    private void ApplyState(StartTransitionView res)
     {
-        if (res["state"] is not JsonObject st)
+        var st = _vm.ApplyState(res);
+        if (st is null)
         {
             StatusText.Text = "核心返回缺 state（见错误与修复）";
             return;
         }
-        _stateId = S(st["id"]);
-        StateIdBox.Text = _stateId;
-        _digest = S(res["state_digest"]);
-        var cf = st["chosen_form"] as JsonObject;
-        if (cf is not null) _formId = S(cf["form_id"]);
-        var choices = st["choices"] as JsonObject;
-        if (cf is not null && choices is not null)
+        StateIdBox.Text = _vm.StateId;
+        var cf = st.ChosenForm;
+        if (cf is not null && st.Choices is not null)
         {
-            RenderChoices(choices);
+            RenderChoices(st.Choices);
             ChoicePanel.Visibility = Visibility.Visible;
         }
         else
         {
             ChoicePanel.Visibility = Visibility.Collapsed;
         }
-        DigestText.Text = "state_digest=" + _digest + " · chosen_form.form_digest=" + S(cf?["form_digest"]) + " · start_kind=" + S(st["start_kind"]);
-        var status = S(st["status"]);
+        DigestText.Text = "state_digest=" + _vm.Digest + " · chosen_form.form_digest=" + StartText.Text(cf?.FormDigest) + " · start_kind=" + StartText.Text(st.StartKind);
+        var status = StartText.Text(st.Status);
         if (status == "created")
         {
             SetStep(3);
@@ -265,26 +252,25 @@ public sealed partial class StartPage : CancellablePage
         {
             SetStep(1);
             ClearError();
-            StatusText.Text = "step 1/3：state " + _stateId + " 等待选择交付形态。";
+            StatusText.Text = "step 1/3：state " + _vm.StateId + " 等待选择交付形态。";
         }
     }
 
-    private void ShowResult(JsonObject st)
+    private void ShowResult(StartStateView st)
     {
-        var cb = st["can_build"] as JsonObject;
-        var evaluated = B(cb?["evaluated"]);
-        var passed = B(cb?["passed"]);
-        var verdict = S(cb?["verdict"]);
-        ResultText.Text = "3/3 结果 · 订单 " + S(st["order_id"]) + " · 路径 " + S(st["order_path"]) +
-            " · start_kind=" + S(st["start_kind"]) + " · order_digest=" + Short(S(st["order_digest"])) +
+        var cb = st.CanBuild;
+        var evaluated = StartText.StrictTrue(cb?.Evaluated);
+        var passed = StartText.StrictTrue(cb?.Passed);
+        var verdict = StartText.Text(cb?.Verdict);
+        ResultText.Text = "3/3 结果 · 订单 " + StartText.Text(st.OrderId) + " · 路径 " + StartText.Text(st.OrderPath) +
+            " · start_kind=" + StartText.Text(st.StartKind) + " · order_digest=" + StartText.Short(st.OrderDigest) +
             " · can_build: evaluated=" + (evaluated ? "true" : "false") + " verdict=" + verdict + " passed=" + (passed ? "true" : "false") +
-            " · can_build_digest=" + Short(S(cb?["can_build_digest"])) + " · witness_present=" + (B(cb?["witness_present"]) ? "true" : "false");
+            " · can_build_digest=" + StartText.Short(cb?.CanBuildDigest) + " · witness_present=" + (StartText.StrictTrue(cb?.WitnessPresent) ? "true" : "false");
         BlockerList.Items.Clear();
-        var blockers = cb?["blockers"] as JsonArray;
-        if (blockers is not null)
-            foreach (var bn in blockers)
-                if (bn is JsonObject b)
-                    BlockerList.Items.Add("[" + S(b["code"]) + "] " + S(b["path"]) + " " + S(b["message"]) + " → fix: " + S(b["fix"]));
+        if (cb?.Blockers is not null)
+            foreach (var b in cb.Blockers)
+                if (b is not null)
+                    BlockerList.Items.Add("[" + StartText.Text(b.Code) + "] " + StartText.Text(b.Path) + " " + StartText.Text(b.Message) + " → fix: " + StartText.Text(b.Fix));
         ErrorText.Text = "";
         if (!evaluated)
             StatusText.Text = "已创建真实 draft 订单（delivery_form 已归档）：can_build 未评估（缺 plan/inventory），不宣称可装配；见 blockers 与 fix。";
@@ -299,20 +285,21 @@ public sealed partial class StartPage : CancellablePage
         if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var i = TemplateList.SelectedIndex;
-        if (i < 0 || i >= _templates.Count || _templates[i] is not JsonObject t)
+        if (i < 0 || i >= _vm.Templates.Count)
         {
             StatusText.Text = "请先选择一个模板（或在 1/3 返回重选形态；缺模板时用空白开单）。";
             return;
         }
         ClearError();
-        var res = _svc.Starts.StartStart(_stateId, "template", true, templateId: S(t["id"]));
-        if (res.Result is not JsonObject o)
+        var res = _svc.Starts.StartStart(_vm.StateId, "template", true, templateId: StartText.Text(_vm.Templates[i].Id));
+        var view = StartViewParser.Transition(res);
+        if (view is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "模板起手失败（见错误与修复；未创建订单/state 未改）";
             return;
         }
-        ApplyState(o);
+        ApplyState(view);
     }
 
     private void OnSampleStart(object sender, RoutedEventArgs e)
@@ -320,20 +307,21 @@ public sealed partial class StartPage : CancellablePage
         if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var i = SampleList.SelectedIndex;
-        if (i < 0 || i >= _samples.Count || _samples[i] is not JsonObject s)
+        if (i < 0 || i >= _vm.Samples.Count)
         {
             StatusText.Text = "请先选择一个完整样例（缺样例时用模板或空白开单）。";
             return;
         }
         ClearError();
-        var res = _svc.Starts.StartStart(_stateId, "sample", true, sampleId: S(s["id"]));
-        if (res.Result is not JsonObject o)
+        var res = _svc.Starts.StartStart(_vm.StateId, "sample", true, sampleId: StartText.Text(_vm.Samples[i].Id));
+        var view = StartViewParser.Transition(res);
+        if (view is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "样例起手失败（见错误与修复；不创建/不覆盖不匹配订单）";
             return;
         }
-        ApplyState(o);
+        ApplyState(view);
     }
 
     private void OnBlankStart(object sender, RoutedEventArgs e)
@@ -347,14 +335,15 @@ public sealed partial class StartPage : CancellablePage
             return;
         }
         ClearError();
-        var res = _svc.Starts.StartStart(_stateId, "blank", true, title: title);
-        if (res.Result is not JsonObject o)
+        var res = _svc.Starts.StartStart(_vm.StateId, "blank", true, title: title);
+        var view = StartViewParser.Transition(res);
+        if (view is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "空白开单失败（见错误与修复；未写订单）";
             return;
         }
-        ApplyState(o);
+        ApplyState(view);
     }
 
     private void OnRechoose(object sender, RoutedEventArgs e)
@@ -362,14 +351,15 @@ public sealed partial class StartPage : CancellablePage
         if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         ClearError();
-        var res = _svc.Starts.StartBack(_stateId, true);
-        if (res.Result is not JsonObject o)
+        var res = _svc.Starts.StartBack(_vm.StateId, true);
+        var view = StartViewParser.Transition(res);
+        if (view is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "返回重选被拒绝（已创建订单不可静默改/换形态；可新建 state 或打开订单列表）";
             return;
         }
-        ApplyState(o);
+        ApplyState(view);
         StatusText.Text = "已回到 1/3（原选择 replaced 已记入 history，可重选形态；未创建前不丢原记录）";
     }
 
@@ -384,13 +374,14 @@ public sealed partial class StartPage : CancellablePage
         }
         ClearError();
         var res = _svc.Starts.StartShow(sid);
-        if (res.Result is not JsonObject o)
+        var view = StartViewParser.Transition(res);
+        if (view is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "恢复失败（state 不存在/坏/摘要不符时零写，不静默信任）";
             return;
         }
-        ApplyState(o);
+        ApplyState(view);
         StatusText.Text = "已恢复 state " + sid + " 到当前步骤（只读 show，不写盘；next 指引见 CLI 输出）";
     }
 }

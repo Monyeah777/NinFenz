@@ -371,6 +371,12 @@ NFStudio.App.Core.Tests.ProviderViewTests.Run(Check);
 // 2026-12-25 A-02: RegressionPage typed view / parser / 文本语义单测
 NFStudio.App.Core.Tests.RegressionViewTests.Run(Check);
 
+// 2026-12-25 A-02: StartPage typed view / parser / 文本语义 / ViewModel 单测
+NFStudio.App.Core.Tests.StartViewTests.Run(Check);
+
+// 2026-12-25 A-02: CardPage typed view / parser / 文案 / tweak 请求构造单测
+NFStudio.App.Core.Tests.CardViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
