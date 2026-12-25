@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -140,39 +141,75 @@ public sealed class CoreClient : IDisposable
     public CoreResponse Call(string op, JsonObject payload)
     {
         ThrowIfDisposed();
-        var request = new JsonObject { ["op"] = op, ["in"] = payload.DeepClone() }.ToJsonString();
-        var bytes = Encoding.UTF8.GetBytes(request);
-        var requestPtr = Marshal.AllocHGlobal(bytes.Length + 1);
+        var opId = CoreOpTrace.NextOpId();
+        CoreOpTrace.NotifyStart(opId, op);
+        var clock = Stopwatch.StartNew();
+        CoreResponse? response = null;
+        string? errorCode = null;
         try
         {
-            Marshal.Copy(bytes, 0, requestPtr, bytes.Length);
-            Marshal.WriteByte(requestPtr, bytes.Length, 0);
-            var resultPtr = _call(requestPtr);
-            if (resultPtr == IntPtr.Zero)
-            {
-                return new CoreResponse(false, 4, null, new CoreError("NF-E-005", "核心返回 NULL", "查看 core stderr", 4));
-            }
+            var request = new JsonObject { ["op"] = op, ["in"] = payload.DeepClone() }.ToJsonString();
+            var bytes = Encoding.UTF8.GetBytes(request);
+            var requestPtr = Marshal.AllocHGlobal(bytes.Length + 1);
             try
             {
-                var json = Marshal.PtrToStringUTF8(resultPtr) ?? "";
-                return CoreResponse.Parse(json);
+                Marshal.Copy(bytes, 0, requestPtr, bytes.Length);
+                Marshal.WriteByte(requestPtr, bytes.Length, 0);
+                var resultPtr = _call(requestPtr);
+                if (resultPtr == IntPtr.Zero)
+                {
+                    response = new CoreResponse(false, 4, null, new CoreError("NF-E-005", "核心返回 NULL", "查看 core stderr", 4));
+                    return response;
+                }
+                try
+                {
+                    var json = Marshal.PtrToStringUTF8(resultPtr) ?? "";
+                    response = CoreResponse.Parse(json);
+                    return response;
+                }
+                finally
+                {
+                    _free(resultPtr);
+                }
             }
             finally
             {
-                _free(resultPtr);
+                Marshal.FreeHGlobal(requestPtr);
             }
+        }
+        catch (Exception ex)
+        {
+            errorCode = ex.GetType().Name;
+            throw;
         }
         finally
         {
-            Marshal.FreeHGlobal(requestPtr);
+            clock.Stop();
+            var ok = response is not null && response.Ok;
+            var code = errorCode ?? response?.Error?.Code ?? (ok ? "" : "NF-E-005");
+            CoreOpTrace.NotifyEnd(opId, op, clock.Elapsed.TotalMilliseconds, ok, code, response?.Exit ?? -1);
         }
+    }
+
+    /// <summary>测试用：不加载原生库，用托管 invoker 走同一 Call 观测链（InternalsVisibleTo App.Core.Tests）。</summary>
+    internal static CoreClient CreateForTest(Func<string, string?> invoke)
+    {
+        CallFn call = requestPtr =>
+        {
+            var request = Marshal.PtrToStringUTF8(requestPtr) ?? "";
+            var response = invoke(request) ?? "";
+            return Marshal.StringToCoTaskMemUTF8(response);
+        };
+        FreeFn free = ptr => Marshal.FreeCoTaskMem(ptr);
+        AbiFn abi = () => Marshal.StringToCoTaskMemUTF8("nf-app-core/1");
+        return new CoreClient("test", IntPtr.Zero, call, free, abi);
     }
 
     /// <summary>幂等释放；已释放后再调用会得到 ObjectDisposedException 而不是访问已卸载的导出。</summary>
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
-        NativeLibrary.Free(_library);
+        if (_library != IntPtr.Zero) NativeLibrary.Free(_library);
     }
 
     ~CoreClient() => Dispose();

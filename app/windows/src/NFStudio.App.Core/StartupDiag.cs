@@ -1,49 +1,141 @@
 using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
+using NFStudio.CoreClient;
 
 namespace NFStudio.App.Core;
 
-/// <summary>启动时间线/崩溃/启动标记（本地 NDJSON，不联网；v1 启动链）。</summary>
+/// <summary>启动时间线/崩溃/启动标记（本地 NDJSON，不联网；v1 启动链；I-01 结构化 op/run/session）。</summary>
 public static class StartupDiag
 {
+    public const string PerfSchema = "nf-windows-perf/1";
+    private const long DefaultMaxLogBytes = 10L * 1024 * 1024;
+    private const int DefaultMaxLogFiles = 50;
+    private const int DefaultMaxCrashFiles = 20;
+
     private static readonly object Gate = new();
     private static readonly List<string> _events = new();
+    private static readonly List<OpSample> _opSamples = new();
     private static string _root = "";
+
+    static StartupDiag()
+    {
+        // I-01：CoreClient.Call 的统一观测出口 → 本类 JSONL + perf 样本（同一来源）。
+        CoreOpTrace.Observer = CoreOpDiagnostics.Instance;
+    }
 
     public static string BootId { get; } = Guid.NewGuid().ToString("N")[..12];
     public static string RunId => BootId;
+    /// <summary>进程内会话 id；与 runId/op_id 一起关联一次操作的全部事件。</summary>
+    public static string SessionId { get; } = Guid.NewGuid().ToString("N")[..12];
     public static string Root => _root;
     public static IReadOnlyList<string> Events => _events;
+    public static long MaxLogBytes { get; private set; } = DefaultMaxLogBytes;
+    public static int MaxLogFiles { get; private set; } = DefaultMaxLogFiles;
+    public static int MaxCrashFiles { get; private set; } = DefaultMaxCrashFiles;
+
+    /// <summary>I-01：日志轮转可配置。默认 50 个文件 × 10MB（单文件超限前轮转，超出文件数删最旧）；测试可用小尺寸。</summary>
+    public static void ConfigureRotation(long maxLogBytes, int maxLogFiles, int maxCrashFiles = DefaultMaxCrashFiles)
+    {
+        if (maxLogBytes < 1024) throw new ArgumentOutOfRangeException(nameof(maxLogBytes), "maxLogBytes must be >= 1024");
+        if (maxLogFiles < 2) throw new ArgumentOutOfRangeException(nameof(maxLogFiles), "maxLogFiles must be >= 2");
+        if (maxCrashFiles < 1) throw new ArgumentOutOfRangeException(nameof(maxCrashFiles), "maxCrashFiles must be >= 1");
+        lock (Gate) { MaxLogBytes = maxLogBytes; MaxLogFiles = maxLogFiles; MaxCrashFiles = maxCrashFiles; }
+    }
 
     public static void Init(string root)
     {
         _root = root;
+        CoreOpTrace.Observer = CoreOpDiagnostics.Instance;
+        if (root.Length == 0) return;
         try { Directory.CreateDirectory(Path.Combine(root, "logs")); Directory.CreateDirectory(Path.Combine(root, "crashes")); Directory.CreateDirectory(Path.Combine(root, "state")); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.Init: " + ex.Message); }
     }
 
-    /// <summary>启动里程碑：内存 + logs/startup-<date>.ndjson（追加，超 5MB 轮转一份）。</summary>
+    /// <summary>启动/操作事件：内存 + logs/startup-&lt;date&gt;.ndjson（追加；可配置轮转，默认 50 × 10MB）。</summary>
     public static void Mark(string stage, Dictionary<string, object?>? extra = null)
     {
         try
         {
             var doc = new Dictionary<string, object?>
             {
-                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId, ["run"] = BootId, ["stage"] = stage
+                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId,
+                ["run"] = BootId, ["runId"] = BootId,
+                ["session"] = SessionId, ["sessionId"] = SessionId,
+                ["stage"] = stage
             };
+            var opId = CoreOpDiagnostics.CurrentOpId;
+            if (opId is not null) doc["op_id"] = opId;
             if (extra is not null) foreach (var kv in extra) doc[kv.Key] = kv.Value;
             var line = JsonSerializer.Serialize(doc) + "\n";
             lock (Gate)
             {
                 _events.Add(line.Trim());
                 if (_root.Length == 0) return;
-                Directory.CreateDirectory(Path.Combine(_root, "logs"));
-                var path = Path.Combine(_root, "logs", "startup-" + DateTime.UtcNow.ToString("yyyyMMdd") + ".ndjson");
-                if (File.Exists(path) && new FileInfo(path).Length > 5 * 1024 * 1024)
-                    File.Move(path, path + ".1", true);
+                var dir = Path.Combine(_root, "logs");
+                Directory.CreateDirectory(dir);
+                var day = DateTime.UtcNow.ToString("yyyyMMdd");
+                var path = Path.Combine(dir, "startup-" + day + ".ndjson");
+                var bytes = Encoding.UTF8.GetByteCount(line);
+                var current = File.Exists(path) ? new FileInfo(path).Length : 0;
+                if (current > 0 && current + bytes > MaxLogBytes) RotateLog(dir, path, "startup-" + day);
                 File.AppendAllText(path, line);
+                TrimOldLogs(dir, path);
             }
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.Mark: " + ex.Message); }
+    }
+
+    /// <summary>轮转：当前文件 → .1，旧 .i → .i+1；重建前删掉最旧槽位，保证带上当前文件共 MaxLogFiles 个。</summary>
+    private static void RotateLog(string dir, string activePath, string stem)
+    {
+        var oldest = Path.Combine(dir, stem + "." + (MaxLogFiles - 1).ToString() + ".ndjson");
+        if (File.Exists(oldest)) File.Delete(oldest);
+        for (var i = MaxLogFiles - 2; i >= 1; i--)
+        {
+            var from = Path.Combine(dir, stem + "." + i.ToString() + ".ndjson");
+            var to = Path.Combine(dir, stem + "." + (i + 1).ToString() + ".ndjson");
+            if (File.Exists(from)) File.Move(from, to, true);
+        }
+        if (File.Exists(activePath)) File.Move(activePath, Path.Combine(dir, stem + ".1.ndjson"), true);
+    }
+
+    /// <summary>总文件数上限兜底（跨日期也生效）：按 LastWriteTimeUtc 从最旧删到只剩 MaxLogFiles，不删当前活动文件。</summary>
+    private static void TrimOldLogs(string dir, string activePath)
+    {
+        var files = Directory.EnumerateFiles(dir, "startup-*.ndjson")
+            .Select(p => new FileInfo(p))
+            .OrderBy(f => f.LastWriteTimeUtc).ThenBy(f => f.Name, StringComparer.Ordinal).ToList();
+        var excess = files.Count - MaxLogFiles;
+        foreach (var file in files)
+        {
+            if (excess <= 0) break;
+            if (string.Equals(file.FullName, activePath, StringComparison.OrdinalIgnoreCase)) continue;
+            try { file.Delete(); excess--; } catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag rotate delete: " + ex.Message); }
+        }
+    }
+
+    internal static void CoreOpStarted(string opId, string op, string name)
+    {
+        Mark("core_op_start", new Dictionary<string, object?>
+        {
+            ["event"] = "core_op_start", ["op_id"] = opId, ["op"] = op, ["name"] = name, ["op_name"] = name
+        });
+    }
+
+    /// <summary>I-01：每次 core op 一条完成事件 {op_id, op, name, duration_ms, ok, error_code} + 同源内存样本。</summary>
+    internal static void CoreOpCompleted(string opId, string op, string name, double durationMs, bool ok, string errorCode, int exit)
+    {
+        var ms = Math.Round(durationMs, 3);
+        var code = ok ? "" : (errorCode ?? "");
+        lock (Gate)
+        {
+            _opSamples.Add(new OpSample { OpId = opId, Op = op, Name = name, DurationMs = ms, Ok = ok, ErrorCode = code, Exit = exit });
+        }
+        Mark("core_op", new Dictionary<string, object?>
+        {
+            ["event"] = "core_op", ["op_id"] = opId, ["op"] = op, ["name"] = name, ["op_name"] = name,
+            ["duration_ms"] = ms, ["ms"] = ms, ["ok"] = ok, ["error_code"] = code, ["errorCode"] = code, ["exit"] = exit
+        });
     }
 
     public static string? WriteCrash(Exception ex, string phase = "unknown")
@@ -55,17 +147,20 @@ public static class StartupDiag
             var path = Path.Combine(dir, "crash-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + BootId + ".json");
             var doc = new Dictionary<string, object?>
             {
-                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId, ["phase"] = phase,
+                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
+                ["session"] = SessionId, ["sessionId"] = SessionId, ["phase"] = phase,
                 ["type"] = ex.GetType().FullName, ["message"] = SecurityService.RedactText(ex.Message), ["stack"] = SecurityService.RedactText(ex.ToString())
             };
+            var opId = CoreOpDiagnostics.CurrentOpId;
+            if (opId is not null) doc["op_id"] = opId;
             AtomicFile.WriteAllText(path, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
-            foreach (var old in Directory.EnumerateFiles(dir, "crash-*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(20)) { try { File.Delete(old); } catch (Exception e) { System.Diagnostics.Debug.WriteLine("StartupDiag rotate: " + e.Message); } }
+            foreach (var old in Directory.EnumerateFiles(dir, "crash-*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(MaxCrashFiles)) { try { File.Delete(old); } catch (Exception e) { System.Diagnostics.Debug.WriteLine("StartupDiag rotate: " + e.Message); } }
             return path;
         }
-        catch { return null; }
+        catch (Exception writeEx) { System.Diagnostics.Debug.WriteLine("StartupDiag.WriteCrash: " + writeEx.Message); return null; }
     }
 
-    /// <summary>I-01：导出脱敏诊断包（zip）：启动 JSONL、崩溃、启动标记 + manifest；不联网，不带走密钥/邮箱/手机。</summary>
+    /// <summary>I-01：导出脱敏诊断包（zip）：启动 JSONL（含 core_op 事件）、崩溃、状态 + manifest + 同源 perf.json。</summary>
     public static string? ExportBundle(string zipPath)
     {
         try
@@ -85,14 +180,95 @@ public static class StartupDiag
             using var zip = new ZipArchive(stream, ZipArchiveMode.Create);
             WriteZipText(zip, "manifest.json", JsonSerializer.Serialize(new Dictionary<string, object?>
             {
-                ["schema"] = "nf-diagnostics-bundle/1", ["boot"] = BootId, ["run"] = BootId,
-                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["files"] = sources.Count
+                ["schema"] = "nf-diagnostics-bundle/1", ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
+                ["session"] = SessionId, ["sessionId"] = SessionId,
+                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["files"] = sources.Count + 1, ["perf"] = "perf.json",
+                ["features"] = new[] { "startup_ndjson", "core_op_trace", "perf_json", "crash", "boot_marks" }
             }, new JsonSerializerOptions { WriteIndented = true }));
+            WriteZipText(zip, "perf.json", BuildPerfJson());
             foreach (var (name, file) in sources)
                 WriteZipText(zip, name, SecurityService.RedactText(File.ReadAllText(file)));
             return full;
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.ExportBundle: " + ex.Message); return null; }
+    }
+
+    /// <summary>I-01：从与 JSONL 同源的 op 样本生成 perf.json（nearest-rank p50/p95）。</summary>
+    public static string? ExportPerf(string path)
+    {
+        try
+        {
+            var full = Path.GetFullPath(path);
+            Directory.CreateDirectory(Path.GetDirectoryName(full).Require());
+            AtomicFile.WriteAllText(full, BuildPerfJson());
+            return full;
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.ExportPerf: " + ex.Message); return null; }
+    }
+
+    /// <summary>perf.json 文档：schema nf-windows-perf/1；operations 聚合 + samples 原始 op 完成记录。</summary>
+    public static string BuildPerfJson()
+    {
+        List<OpSample> samples;
+        lock (Gate)
+        {
+            samples = _opSamples.OrderBy(s => s.OpId, StringComparer.Ordinal).ThenBy(s => s.Op, StringComparer.Ordinal).ToList();
+        }
+        var doc = new Dictionary<string, object?>
+        {
+            ["schema"] = PerfSchema, ["source"] = "startup-diag", ["generated_at"] = DateTimeOffset.UtcNow.ToString("O"),
+            ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
+            ["session"] = SessionId, ["sessionId"] = SessionId,
+            ["sample_count"] = samples.Count, ["percentile_method"] = "nearest-rank",
+            ["operations"] = BuildPerfOperations(samples),
+            ["samples"] = samples.Select(PerfSample).ToList()
+        };
+        return JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static Dictionary<string, object?> PerfSample(OpSample s) => new()
+    {
+        ["op_id"] = s.OpId, ["op"] = s.Op, ["name"] = s.Name, ["duration_ms"] = s.DurationMs, ["ok"] = s.Ok,
+        ["error_code"] = s.ErrorCode, ["exit"] = s.Exit, ["run"] = BootId, ["session"] = SessionId
+    };
+
+    private static List<Dictionary<string, object?>> BuildPerfOperations(List<OpSample> samples)
+    {
+        var ops = new List<Dictionary<string, object?>>();
+        foreach (var group in samples.GroupBy(s => s.Op, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var durations = group.Select(s => s.DurationMs).OrderBy(v => v).ToList();
+            ops.Add(new Dictionary<string, object?>
+            {
+                ["op"] = group.Key, ["name"] = group.Key, ["count"] = durations.Count,
+                ["ok"] = group.Count(s => s.Ok), ["failed"] = group.Count(s => !s.Ok),
+                ["p50_ms"] = Percentile(durations, 0.50), ["p95_ms"] = Percentile(durations, 0.95),
+                ["max_ms"] = durations.Count == 0 ? 0 : Math.Round(durations[^1], 3),
+                ["total_ms"] = Math.Round(durations.Sum(), 3),
+                ["error_codes"] = group.Where(s => s.ErrorCode.Length > 0).Select(s => s.ErrorCode).Distinct().OrderBy(c => c, StringComparer.Ordinal).ToList()
+            });
+        }
+        return ops;
+    }
+
+    private static double Percentile(List<double> sorted, double percentile)
+    {
+        if (sorted.Count == 0) return 0;
+        var rank = (int)Math.Ceiling(percentile * sorted.Count);
+        if (rank < 1) rank = 1;
+        if (rank > sorted.Count) rank = sorted.Count;
+        return Math.Round(sorted[rank - 1], 3);
+    }
+
+    private sealed class OpSample
+    {
+        public string OpId { get; set; } = "";
+        public string Op { get; set; } = "";
+        public string Name { get; set; } = "";
+        public double DurationMs { get; set; }
+        public bool Ok { get; set; }
+        public string ErrorCode { get; set; } = "";
+        public int Exit { get; set; }
     }
 
     private static void WriteZipText(ZipArchive zip, string name, string text)

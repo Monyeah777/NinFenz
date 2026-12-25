@@ -543,6 +543,8 @@ if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement ti
     Check(bigDiff.Contains("- line 2500\n") && bigDiff.Contains("+ line 2500-changed\n"), "DiffLines big trim exact");
     Check(sw.ElapsedMilliseconds < 2000, "DiffLines big trim fast (<2s)");
 }
+// 2026-12-26 I-01: core op trace lifecycle (op_id/run/session/duration/ok/error_code) + perf.json 同源 + 50 文件可配置轮转
+NFStudio.App.Core.Tests.I01DiagnosticsLifecycleTests.Run(Check);
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
 Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library");
 return 0;
