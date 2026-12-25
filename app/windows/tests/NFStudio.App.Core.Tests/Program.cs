@@ -482,6 +482,19 @@ NFStudio.App.Core.Tests.OrderDetailPanelsTests.Run(Check);
 NFStudio.App.Core.Tests.ProductionOrderServiceTests.Run(Check);
 NFStudio.App.Core.Tests.RecipeCardServiceTests.Run(Check);
 
+// 2026-12-26 G-04: ReflowService 真实行为补测（真核心 reflow-*/sdir-import/canonical + 真 CLI 来源夹具，临时 home 隔离）
+NFStudio.App.Core.Tests.ReflowServiceTests.Run(Check);
+
+// 2026-12-26 G-04: RecipeUpgradeService / QaService / ProductionService 真实行为补测（真核心 op + 临时 home 隔离）
+NFStudio.App.Core.Tests.RecipeUpgradeServiceTests.Run(Check);
+NFStudio.App.Core.Tests.QaServiceTests.Run(Check);
+NFStudio.App.Core.Tests.ProductionServiceTests.Run(Check);
+
+// 2026-12-26 G-04: ComboWorkbenchService（真 scripts/nf.py combine workbench + 临时 home；异常输出夹具）/
+// InductionService（真核心 induction-*/sdir-import/canonical + 临时 home）真实行为补测
+NFStudio.App.Core.Tests.ComboWorkbenchServiceTests.Run(Check);
+NFStudio.App.Core.Tests.InductionServiceTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

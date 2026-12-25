@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-csharp-coverage-baseline/1",
-  "generated_at": "2026-12-25T17:40:12.080Z",
-  "measured_at": "2026-12-25T17:40:12.080Z",
+  "generated_at": "2026-12-25T18:14:16.346Z",
+  "measured_at": "2026-12-25T18:14:16.346Z",
   "head": "2356d95de62a9f7669f43984dc8a17e10289fa89",
   "scope": {
     "id": "appcore",
@@ -15,24 +15,24 @@
   },
   "metric": "line_rate_percent / branch_rate_percent from the Cobertura <coverage> root",
   "min_line_rate_percent": 60,
-  "min_branch_rate_percent": 65.7,
+  "min_branch_rate_percent": 70,
   "targets": {
     "line_rate_percent": 60,
     "branch_rate_percent": 70,
     "goal_percent": 80,
     "line_target_met": true,
-    "branch_target_met": false,
+    "branch_target_met": true,
     "goal_met": false
   },
-  "threshold_basis": "Round72 after real branch tests: line 80.81% (20494/25360) >=60 target met and >=80 goal met; branch 65.74% (8922/13572) still <70 target (gap 4.26pp / 579 branches). min_line_rate_percent stays 60; min_branch_rate_percent raised from 59.7 to 65.7; effective branch floor from measured is 65.74%. No threshold was loosened and no product logic changed.",
+  "threshold_basis": "Round73 after real service branch tests: line 83.33% (21133/25360) >=60 target & >=80 goal; branch 70.20% (9528/13572) >=70 target; 80 goal still not met (needs 10858 branch => gap 1330). min_line_rate_percent stays 60; min_branch_rate_percent raised 65.7→70.0. No threshold loosened, no product logic changed.",
   "measured": {
     "status": "measured",
-    "measured_at": "2026-12-25T17:40:12.080Z",
-    "line_rate_percent": 80.81,
-    "lines_covered": 20494,
+    "measured_at": "2026-12-25T18:14:16.346Z",
+    "line_rate_percent": 83.33,
+    "lines_covered": 21133,
     "lines_valid": 25360,
-    "branch_rate_percent": 65.74,
-    "branches_covered": 8922,
+    "branch_rate_percent": 70.2,
+    "branches_covered": 9528,
     "branches_valid": 13572,
     "tests": {
       "runner": "NFStudio.App.Core.Tests.dll (net8.0, console exe)",
@@ -48,29 +48,14 @@
     },
     "largest_branch_gaps": [
       {
-        "file": "ReflowService.cs",
-        "branches_covered": 0,
-        "branches_valid": 206
+        "file": "ProductionOrderService.cs",
+        "branches_covered": 389,
+        "branches_valid": 514
       },
       {
-        "file": "ComboWorkbenchService.cs",
-        "branches_covered": 3,
-        "branches_valid": 118
-      },
-      {
-        "file": "InductionService.cs",
-        "branches_covered": 1,
-        "branches_valid": 104
-      },
-      {
-        "file": "RecipeUpgradeService.cs",
-        "branches_covered": 0,
-        "branches_valid": 96
-      },
-      {
-        "file": "HomePaths.cs",
-        "branches_covered": 40,
-        "branches_valid": 122
+        "file": "OrderDetailPanelsViewModel.cs",
+        "branches_covered": 171,
+        "branches_valid": 236
       },
       {
         "file": "OrderPanelParser.cs",
@@ -78,19 +63,9 @@
         "branches_valid": 378
       },
       {
-        "file": "ProductionService.cs",
-        "branches_covered": 0,
-        "branches_valid": 78
-      },
-      {
-        "file": "QaService.cs",
-        "branches_covered": 0,
-        "branches_valid": 76
-      },
-      {
-        "file": "ProjectStore.cs",
-        "branches_covered": 2,
-        "branches_valid": 74
+        "file": "HomePaths.cs",
+        "branches_covered": 40,
+        "branches_valid": 122
       },
       {
         "file": "DatasetText.cs",
@@ -98,18 +73,38 @@
         "branches_valid": 256
       },
       {
+        "file": "ProjectStore.cs",
+        "branches_covered": 2,
+        "branches_valid": 74
+      },
+      {
         "file": "DatasetService.cs",
         "branches_covered": 0,
         "branches_valid": 70
+      },
+      {
+        "file": "AiActionsService.cs",
+        "branches_covered": 0,
+        "branches_valid": 68
+      },
+      {
+        "file": "ConstraintService.cs",
+        "branches_covered": 0,
+        "branches_valid": 68
+      },
+      {
+        "file": "RecordingService.cs",
+        "branches_covered": 0,
+        "branches_valid": 66
       }
     ],
     "toolchain": "Windows 11; .NET SDK 9.0.321; dotnet-coverage 18.12.0; App.Core.Tests targets net8.0 and ran on the installed .NET 8 runtime",
     "evidence": [
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R2/coverage.cobertura.xml",
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R2/summary.json",
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R2/README.md"
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3/coverage.cobertura.xml",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3/summary.json",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3/README.md"
     ],
-    "cobertura_sha256": "95C936B66978FB29F39447B51CD60FFE082FEBB7CBB9EC36B8401A196995CA51",
+    "cobertura_sha256": "83B978F4DAF2477C96E05DC75C149F6E408D3FDC248B3F305B84FD4937E2CCC7",
     "local_workarounds": [
       "TEMP/TMP redirected into the workspace (.nf-logs/appcore-cov-tmp) because the normal user TEMP is not writable in this sandbox; dotnet-coverage could not create its session directory there.",
       "dotnet-coverage could not write its -o file directly inside results/ in this sandbox (Access denied); it wrote .nf-logs/appcore-probe2.xml and the file was copied byte-for-byte to the evidence path. CI writes to RUNNER_TEMP.",
@@ -120,6 +115,12 @@
       "delta_line_pp": 4.12,
       "delta_branch_pp": 6.04,
       "delta_branches": 820
+    },
+    "round73_tests": {
+      "note": "Added real tests for ReflowService, ComboWorkbenchService, InductionService, RecipeUpgradeService, QaService, ProductionService.",
+      "delta_line_pp": 2.52,
+      "delta_branch_pp": 4.46,
+      "delta_branches": 606
     }
   }
 }

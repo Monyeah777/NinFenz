@@ -1,0 +1,17 @@
+{
+  "schema": "nf-windows-csharp-coverage-summary/1",
+  "scope": "appcore",
+  "line_rate_percent": 83.33,
+  "lines_covered": 21133,
+  "lines_valid": 25360,
+  "branch_rate_percent": 70.2,
+  "branches_covered": 9528,
+  "branches_valid": 13572,
+  "threshold_percent": 60,
+  "effective_line_floor_percent": 83.33,
+  "branch_threshold_percent": 70,
+  "effective_branch_floor_percent": 70.2,
+  "ok": true,
+  "issues": [],
+  "cobertura": "results\\app\\WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3\\coverage.cobertura.xml"
+}
