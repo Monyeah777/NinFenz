@@ -293,6 +293,9 @@ NFStudio.App.Core.Tests.ObjectModelerDomainTests.Run(Check);
 // 2026-12-24 A-02：DatasetPage typed view model 边界解析/草稿/文案单测
 NFStudio.App.Core.Tests.DatasetViewTests.Run(Check);
 
+// 2026-12-25 A-02：NumberPage typed 公式 builder / 边界解析 / 文案单测
+NFStudio.App.Core.Tests.NumberViewTests.Run(Check);
+
 // 2026-12-24 A-02：DiffPage typed view / parser / view model 单测
 NFStudio.App.Core.Tests.DiffViewTests.Run(Check);
 
@@ -334,6 +337,9 @@ NFStudio.App.Core.Tests.PageOperationScopeTests.Run(Check);
 
 // 2026-12-25 R-01: quarterly red team — hostile zip and data-root junction inputs
 NFStudio.App.Core.Tests.QuarterlyRedTeamTests.Run(Check);
+
+// 2026-12-25 A-02: SlotTasksPage typed view / parser / 文案单测
+NFStudio.App.Core.Tests.SlotTasksViewTests.Run(Check);
 
 if (failures.Count > 0)
 {

@@ -1,0 +1,180 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
+namespace NFStudio.App.Core.Domain.Number;
+
+/// <summary>page 的精度控件原始值（decimals 文本 + 下拉选中项）。</summary>
+public sealed record NumberPrecisionForm(string? Decimals, string? Scale, string? Rounding, bool Grouping);
+
+/// <summary>page 的公式 builder 控件原始值；解析/校验/报错文案在 NumberFormulaBuilder 内（与旧页面逐字一致）。</summary>
+public sealed record NumberFormulaForm(
+    string? Op, string? Column, string? Where,
+    string? SecondOp, string? SecondColumn, string? SecondWhere,
+    string? TimeColumn, string? Grain, string? Offset, bool UniquePeriod,
+    NumberPrecisionForm Precision, string? RoundDecimals, string? RoundMode);
+
+/// <summary>A-02：typed 公式句柄。JsonObject 只在这里（App.Core）构造并交给既有 NumberService。</summary>
+public sealed class NumberFormula
+{
+    private readonly JsonObject _document;
+    internal NumberFormula(JsonObject document) { _document = document; }
+    internal JsonObject Document => _document;
+}
+
+/// <summary>A-02：结构化 builder（op 白名单 + 列 + where + 第二子表达式/期间 + 精度）→ 受限 AST。</summary>
+public static class NumberFormulaBuilder
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public static NumberFormula Build(NumberFormulaForm form)
+    {
+        var op = form.Op ?? "";
+        var col = (form.Column ?? "").Trim();
+        var where = ParseWhere(form.Where, "where");
+        var secondWhere = ParseWhere(form.SecondWhere, "第二 where");
+        var precision = BuildPrecision(form.Precision);
+        if (op == "sum" || op == "avg" || op == "min" || op == "max")
+        {
+            if (col.Length == 0) throw new FormatException(op + " 需要 column（integer/number 数值列）");
+            return Formula(new FormulaDocument { Op = op, Column = col, Where = WhereOf(where), Precision = precision });
+        }
+        if (op == "count")
+        {
+            return Formula(new FormulaDocument { Op = "count", Column = col.Length == 0 ? null : col, Where = WhereOf(where), Precision = precision });
+        }
+        var subOp = form.SecondOp ?? "";
+        if (op == "ratio")
+        {
+            var denCol = (form.SecondColumn ?? "").Trim();
+            if (col.Length == 0 || denCol.Length == 0) throw new FormatException("ratio 需要主列（分子）与第二列（分母）");
+            return Formula(new FormulaDocument
+            {
+                Op = "ratio",
+                Numerator = Agg(subOp, col, where),
+                Denominator = Agg(subOp, denCol, secondWhere),
+                Precision = precision,
+            });
+        }
+        if (op == "percent" || op == "round")
+        {
+            if (col.Length == 0) throw new FormatException(op + " 需要主列 column（其值做子聚合）");
+            var doc = new FormulaDocument { Op = op, Value = Agg(subOp, col, where), Precision = precision };
+            if (op == "round")
+            {
+                doc.Decimals = IntOf(form.RoundDecimals, 2);
+                doc.Mode = form.RoundMode ?? "";
+            }
+            return Formula(doc);
+        }
+        if (op == "growth")
+        {
+            var prevCol = (form.SecondColumn ?? "").Trim();
+            if (col.Length == 0 || prevCol.Length == 0) throw new FormatException("growth 需要主列（value）与第二列（previous）");
+            return Formula(new FormulaDocument
+            {
+                Op = "growth",
+                Value = Agg(subOp, col, where),
+                Previous = Agg(subOp, prevCol, secondWhere),
+                Precision = precision,
+            });
+        }
+        if (op == "yoy")
+        {
+            if (col.Length == 0) throw new FormatException("yoy 需要主列 column（指标聚合列）");
+            var tc = (form.TimeColumn ?? "").Trim();
+            if (tc.Length == 0) throw new FormatException("yoy 需要 time_column（date 列，如 month）");
+            return Formula(new FormulaDocument
+            {
+                Op = "yoy",
+                Metric = Agg(subOp, col, null),
+                TimeColumn = tc,
+                Grain = form.Grain ?? "",
+                Offset = Math.Max(1, IntOf(form.Offset, 1)),
+                Precision = precision,
+                Where = WhereOf(where),
+                RequireUniquePeriod = form.UniquePeriod ? true : null,
+            });
+        }
+        throw new FormatException("未知 op：" + op);
+    }
+
+    private static NumberFormula Formula(FormulaDocument doc) =>
+        new((JsonSerializer.SerializeToNode(doc, Options) as JsonObject) ?? new JsonObject());
+
+    private static PrecisionDocument BuildPrecision(NumberPrecisionForm form) => new()
+    {
+        Decimals = IntOf(form.Decimals, 1),
+        Scale = form.Scale ?? "",
+        Rounding = form.Rounding ?? "",
+        Grouping = form.Grouping,
+    };
+
+    private static int IntOf(string? s, int fallback) =>
+        int.TryParse((s ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : fallback;
+
+    private static AggregateDocument Agg(string op, string? column, JsonElement? where) => new()
+    {
+        Op = op,
+        Column = string.IsNullOrWhiteSpace(column) ? null : (column ?? "").Trim(),
+        Where = WhereOf(where),
+    };
+
+    private static JsonElement? WhereOf(JsonElement? where) =>
+        where is { ValueKind: JsonValueKind.Object } w && w.EnumerateObject().Any() ? w : null;
+
+    private static JsonElement? ParseWhere(string? text, string label)
+    {
+        var t = (text ?? "").Trim();
+        if (t.Length == 0) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(t);
+            if (doc.RootElement.ValueKind == JsonValueKind.Object) return doc.RootElement.Clone();
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine("NumberPage.ParseWhere: " + ex.Message);
+        }
+        throw new FormatException("where 不是合法 JSON 对象：" + label + "（只能写静态等值过滤，如 {\"region\":\"east\"}）");
+    }
+
+    private sealed class PrecisionDocument
+    {
+        [JsonPropertyName("decimals")] public int Decimals { get; init; }
+        [JsonPropertyName("scale")] public string Scale { get; init; } = "";
+        [JsonPropertyName("rounding")] public string Rounding { get; init; } = "";
+        [JsonPropertyName("grouping")] public bool Grouping { get; init; }
+    }
+
+    private sealed class AggregateDocument
+    {
+        [JsonPropertyName("op")] public string Op { get; init; } = "";
+        [JsonPropertyName("column")] public string? Column { get; init; }
+        [JsonPropertyName("where")] public JsonElement? Where { get; init; }
+    }
+
+    /// <summary>AST 的序列化形状：字段名与核心 nf-computed-number/1 formula 契约一致，空字段不写出。</summary>
+    private sealed class FormulaDocument
+    {
+        [JsonPropertyName("op")] public string Op { get; init; } = "";
+        [JsonPropertyName("column")] public string? Column { get; init; }
+        [JsonPropertyName("where")] public JsonElement? Where { get; init; }
+        [JsonPropertyName("precision")] public PrecisionDocument Precision { get; init; } = new();
+        [JsonPropertyName("numerator")] public AggregateDocument? Numerator { get; init; }
+        [JsonPropertyName("denominator")] public AggregateDocument? Denominator { get; init; }
+        [JsonPropertyName("value")] public AggregateDocument? Value { get; init; }
+        [JsonPropertyName("previous")] public AggregateDocument? Previous { get; init; }
+        [JsonPropertyName("metric")] public AggregateDocument? Metric { get; init; }
+        [JsonPropertyName("time_column")] public string? TimeColumn { get; init; }
+        [JsonPropertyName("grain")] public string? Grain { get; init; }
+        [JsonPropertyName("offset")] public int? Offset { get; init; }
+        [JsonPropertyName("require_unique_period")] public bool? RequireUniquePeriod { get; init; }
+        [JsonPropertyName("decimals")] public int? Decimals { get; set; }
+        [JsonPropertyName("mode")] public string? Mode { get; set; }
+    }
+}
