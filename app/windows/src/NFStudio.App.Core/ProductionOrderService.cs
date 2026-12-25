@@ -693,6 +693,14 @@ public sealed class ProductionOrderService : IOrdersService
         return edit;
     }
 
+    /// <summary>A-03：IOrdersService 的 typed 参数写入口；委托 SetParams（order-edit + canonical + 原子写）。</summary>
+    public OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs)
+    {
+        var res = SetParams(orderId, OrderParamValues.Build(inputs));
+        if (res.Ok) return new OrderWriteResult(true, null);
+        return new OrderWriteResult(false, new OrderFailure(res.Error?.Code ?? "", res.Error?.Message ?? "", res.Error?.Fix ?? ""));
+    }
+
     // ---------------- V6-10 一键复现包：只读校验 / 导出 / 全新 root 重建（同一 core op，同 digest/报告）
 
     /// <summary>V6-10：只读校验 nf-repro-bundle/1（BagIt + RO-Crate + nf-repro）；与 CLI bundle verify / core repro-verify 同报告。</summary>

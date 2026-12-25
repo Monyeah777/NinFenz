@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Orders;
-
 namespace NFStudio.App.Pages;
 
 public sealed partial class OrderDetailPage : CancellablePage
@@ -13,12 +12,10 @@ public sealed partial class OrderDetailPage : CancellablePage
     private string _path = "";
     private OrderDetailViewModel? _detailVm;
     private OrderDetailPanelsViewModel? _panels;
-
     public OrderDetailPage()
     {
         InitializeComponent();
     }
-
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
@@ -26,14 +23,11 @@ public sealed partial class OrderDetailPage : CancellablePage
         _path = e.Parameter as string ?? "";
         Load();
     }
-
     private void OnRefresh(object sender, RoutedEventArgs e)
     {
         Load(_svc.Orders, _svc.Error);
     }
-
     private void OnContinue(object sender, RoutedEventArgs e) => ContinueChain();
-
     private void OnReflow(object sender, RoutedEventArgs e) => Reflow();
     private async void OnCopyAddress(object sender, RoutedEventArgs e)
     {
@@ -65,7 +59,6 @@ public sealed partial class OrderDetailPage : CancellablePage
     private void OnLockUpgrades(object sender, RoutedEventArgs e) => LockUpgrades();
     private void OnLockVerify(object sender, RoutedEventArgs e) => LockVerify();
     private void OnLockChangeLatest(object sender, RoutedEventArgs e) => LockChangeLatest();
-
     // ---- V6-16 运行锁（只读展示 + 显式换锁；与 CLI/MCP 同 core op 同 lock_digest）----
     // 展示字段：lock_digest / semver_relation / incompatible / old_lock_digest / new_lock_digest / reason；
     // 只读展示不改锁；显式换锁（确认+原因）成功后提示「请重新 preflight」。JSON/文案在 Core OrderLockViewModel。
@@ -74,7 +67,6 @@ public sealed partial class OrderDetailPage : CancellablePage
         Panels().Lock.Clear();
         ClearLockView();
     }
-
     private void FillLockPackages() => Fill(LockPackagesList, Panels().Lock.PackageItems);
     private void FillLockUpgrades() => Fill(LockUpgradesList, Panels().Lock.UpgradeItems);
     private void FillLockIssues() => Fill(LockIssuesList, Panels().Lock.IssueItems);

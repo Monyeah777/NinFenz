@@ -1,7 +1,4 @@
 using NFStudio.App.Core;
-using JNode = System.Text.Json.Nodes.JsonNode;
-using JObject = System.Text.Json.Nodes.JsonObject;
-using JValue = System.Text.Json.Nodes.JsonValue;
 
 namespace NFStudio.App.Core.Domain.Orders;
 
@@ -12,7 +9,7 @@ public sealed class OrderDetailPanelsViewModel
     private int _canBuildVersion = -1;
     private int _explainVersion = -1;
 
-    public OrderDetailPanelsViewModel(ProductionOrderService? orders)
+    public OrderDetailPanelsViewModel(IOrdersService? orders)
     {
         Orders = orders;
         DryRun = new OrderDryRunViewModel(orders);
@@ -23,13 +20,18 @@ public sealed class OrderDetailPanelsViewModel
         Lock = new OrderLockViewModel(orders);
     }
 
-    public ProductionOrderService? Orders { get; }
+    public IOrdersService? Orders { get; }
     public OrderDryRunViewModel DryRun { get; }
     public OrderCanBuildViewModel CanBuild { get; }
     public OrderExplainViewModel Explain { get; }
     public OrderParamPanelViewModel Param { get; }
     public OrderReproViewModel Repro { get; }
     public OrderLockViewModel Lock { get; }
+
+    /// <summary>V6-05：可满足性预检面板展开状态（页面只绑定可见性与按钮文案）。</summary>
+    public bool CanBuildVisible { get; private set; }
+    public string CanBuildToggleText => CanBuildVisible ? "收起可满足性预检（V6-05）" : "展开可满足性预检（V6-05）";
+    public bool ToggleCanBuild() { CanBuildVisible = !CanBuildVisible; return CanBuildVisible; }
 
     /// <summary>V6-02：运行干跑；仅当结果被替换/清空（内容代次变化）时返回 true 让页面重绑其它控件。</summary>
     public bool RunDryRun(string orderPath, string planPathInput)
@@ -103,9 +105,9 @@ public sealed class OrderDetailPanelsViewModel
 /// <summary>A-03：V6-02 干跑面板 VM（只读预演；状态在 VM，页面绑定字符串/列表）。</summary>
 public sealed class OrderDryRunViewModel
 {
-    private readonly ProductionOrderService? _orders;
+    private readonly IOrdersService? _orders;
 
-    public OrderDryRunViewModel(ProductionOrderService? orders) => _orders = orders;
+    public OrderDryRunViewModel(IOrdersService? orders) => _orders = orders;
 
     /// <summary>内容代次：仅当结果被替换/清空时递增（早退只改 StatusText，不重绑其它控件）。</summary>
     public int ContentVersion { get; private set; }
@@ -167,9 +169,9 @@ public sealed class OrderDryRunViewModel
 /// <summary>A-03：V6-05 可满足性预检面板 VM（只读）。</summary>
 public sealed class OrderCanBuildViewModel
 {
-    private readonly ProductionOrderService? _orders;
+    private readonly IOrdersService? _orders;
 
-    public OrderCanBuildViewModel(ProductionOrderService? orders) => _orders = orders;
+    public OrderCanBuildViewModel(IOrdersService? orders) => _orders = orders;
 
     public int ContentVersion { get; private set; }
     public string VerdictText { get; private set; } = "";
@@ -236,9 +238,9 @@ public sealed class OrderCanBuildViewModel
 /// <summary>A-03：V6-03 装配解释 VM（片段列表 + 来源卡 + links 跳转文案）。</summary>
 public sealed class OrderExplainViewModel
 {
-    private readonly ProductionOrderService? _orders;
+    private readonly IOrdersService? _orders;
 
-    public OrderExplainViewModel(ProductionOrderService? orders) => _orders = orders;
+    public OrderExplainViewModel(IOrdersService? orders) => _orders = orders;
 
     public int ContentVersion { get; private set; }
     public string StatusText { get; private set; } = "";
@@ -330,9 +332,9 @@ public sealed class OrderExplainViewModel
 /// <summary>A-03：V6-09 装配参数面板 VM（参数表 → typed 字段；保存时把控件值转回 parameters）。</summary>
 public sealed class OrderParamPanelViewModel
 {
-    private readonly ProductionOrderService? _orders;
+    private readonly IOrdersService? _orders;
 
-    public OrderParamPanelViewModel(ProductionOrderService? orders) => _orders = orders;
+    public OrderParamPanelViewModel(IOrdersService? orders) => _orders = orders;
 
     public string StatusText { get; private set; } = "";
 
@@ -348,48 +350,25 @@ public sealed class OrderParamPanelViewModel
     public bool Save(string orderId, IReadOnlyList<OrderParamInput> inputs)
     {
         if (_orders is null) { StatusText = "核心尚未就绪"; return false; }
-        var vals = BuildValues(inputs);
-        var res = _orders.SetParams(orderId, vals);
+        OrderWriteResult res;
+        try { res = _orders.SaveOrderParams(orderId, inputs); }
+        catch (Exception ex) { StatusText = OrderPageText.ParamSaveRejected("NF-E-005", ex.Message, "稍后重试"); return false; }
         if (!res.Ok)
         {
-            StatusText = "保存被拒：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · " + (res.Error?.Fix ?? "");
+            StatusText = OrderPageText.ParamSaveRejected(res.Error?.Code, res.Error?.Message, res.Error?.Fix);
             return false;
         }
-        StatusText = "已保存 parameters（draft）";
+        StatusText = OrderPageText.ParamSaved;
         return true;
-    }
-
-    private static JObject BuildValues(IReadOnlyList<OrderParamInput> inputs)
-    {
-        var vals = new JObject();
-        foreach (var input in inputs)
-        {
-            switch (input.Kind)
-            {
-                case OrderParamInputKind.Enum: vals[input.Name] = input.Text; break;
-                case OrderParamInputKind.Boolean: vals[input.Name] = input.Checked; break;
-                default: vals[input.Name] = ParseRawValue(input.Text); break;
-            }
-        }
-        return vals;
-    }
-
-    private static JNode? ParseRawValue(string? raw)
-    {
-        var text = raw ?? "";
-        JNode? parsed = null;
-        try { parsed = JNode.Parse(text); }
-        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-        return parsed is JValue ? parsed : JValue.Create(text);
     }
 }
 
 /// <summary>A-03：V6-10 复现包面板 VM（导出 / 只读校验 / 重建；失败 fail-closed 文案不变）。</summary>
 public sealed class OrderReproViewModel
 {
-    private readonly ProductionOrderService? _orders;
+    private readonly IOrdersService? _orders;
 
-    public OrderReproViewModel(ProductionOrderService? orders) => _orders = orders;
+    public OrderReproViewModel(IOrdersService? orders) => _orders = orders;
 
     public string StatusText { get; private set; } = "";
     public string DigestText { get; private set; } = "";
@@ -462,9 +441,9 @@ public sealed class OrderReproViewModel
 /// <summary>A-03：V6-16 运行锁面板 VM（只读展示/校验/升级提示；换锁仍走显式 confirm+reason 的 core op）。</summary>
 public sealed class OrderLockViewModel
 {
-    private readonly ProductionOrderService? _orders;
+    private readonly IOrdersService? _orders;
 
-    public OrderLockViewModel(ProductionOrderService? orders) => _orders = orders;
+    public OrderLockViewModel(IOrdersService? orders) => _orders = orders;
 
     public string DigestText { get; private set; } = "";
     public string StatusText { get; private set; } = "";

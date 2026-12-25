@@ -12,4 +12,8 @@ public static class OrderPageText
     public static string Copied(string text) => "已复制: " + text;
     public static string CopyFailed(string message) => "复制失败: " + message;
     public static string CopyAddressText(string? addressLine) => (addressLine ?? "").Replace("对象地址: ", "").Trim();
+    public const string ParamSaved = "已保存 parameters（draft）";
+    public const string NoPendingParamSave = "没有待确认的参数保存请求";
+    public static string ParamSaveRejected(string? code, string? message, string? fix) => "保存被拒：" + (code ?? "") + " · " + (message ?? "") + " · " + (fix ?? "");
+    public static string SaveConfirmRejected(string? message, string? fix) => "保存被拒：" + (message ?? "") + " · " + (fix ?? "");
 }

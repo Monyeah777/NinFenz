@@ -1,4 +1,5 @@
 using NFStudio.App.Core;
+using NFStudio.CoreClient;
 
 namespace NFStudio.App.Core.Domain.Orders;
 
@@ -51,6 +52,20 @@ public sealed record OrderCreateResult(bool Ok, string Path, OrderFailure? Error
 
 public sealed record OrderDraftRequest(string Title, string DeliveryFormId);
 
+/// <summary>A-03：详情页参数保存的待确认请求（OrderDetailViewModel 在 Confirm 前不调用服务）。</summary>
+public sealed record OrderParamSaveRequest(string OrderId, IReadOnlyList<OrderParamInput> Inputs);
+
+/// <summary>A-03：typed 写结果；VM 不再直接解析服务信封。</summary>
+public sealed record OrderWriteResult(bool Ok, OrderFailure? Error);
+
+/// <summary>A-03：详情 VM 的 Confirm 状态等待确认的动作（重新载入 / 保存参数）。</summary>
+public enum OrderDetailPending
+{
+    None,
+    Reload,
+    SaveParams,
+}
+
 /// <summary>A-03：订单列表/详情 ViewModel 依赖的最小服务面；ProductionOrderService 为生产实现，FakeOrdersService 为测试替身。</summary>
 public interface IOrdersService
 {
@@ -64,4 +79,30 @@ public interface IOrdersService
 
     /// <summary>创建 draft；成功返回写入路径。标题/形态校验由实现与核心负责。</summary>
     OrderCreateResult CreateOrderDraft(string title, string? deliveryFormId);
+
+    /// <summary>V6-02：干跑（只读预演）。</summary>
+    CoreResponse DryRun(string orderPath, string planPath);
+
+    /// <summary>V6-03：装配解释（列表 / 单片段来源卡）。</summary>
+    CoreResponse Explain(string orderPath, string? fragmentId = null);
+
+    /// <summary>V6-05：可满足性预检（只读）。</summary>
+    CoreResponse CanBuild(string orderPath, string planPath, string inventoryPath = "");
+
+    /// <summary>V6-09：读取装配参数表视图。</summary>
+    CoreResponse ParamsViewAt(string orderPath);
+
+    /// <summary>V6-09/A-03：写装配参数（只允许 draft）；写入是否成功以 typed 结果返回。</summary>
+    OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs);
+
+    /// <summary>V6-10：复现包导出 / 校验 / 重建。</summary>
+    CoreResponse ExportReproBundle(string orderId, string outDir);
+    CoreResponse VerifyReproBundle(string bundleDir);
+    CoreResponse RebuildReproBundle(string bundleDir, string outRoot, bool confirmGates);
+
+    /// <summary>V6-16：运行锁只读展示 / 升级提示 / 校验 / 显式换锁。</summary>
+    CoreResponse LockShow(string orderId);
+    CoreResponse LockUpgrades(string orderId);
+    CoreResponse LockVerify(string orderId);
+    CoreResponse LockChangeLatest(string orderId, string reason, string by, bool confirm, string expectedDigest = "");
 }

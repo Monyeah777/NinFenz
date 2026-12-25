@@ -12,6 +12,8 @@ internal static class OrderViewModelTests
             ListVm(check);
             ListUx(check);
             DetailVm(check);
+            DetailWriteConfirm(check);
+            PanelServiceViaInterface(check);
         }
         catch (Exception ex)
         {
@@ -220,5 +222,100 @@ internal static class OrderViewModelTests
         fake.DetailResult = OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", "生产单文件损坏", "从备份恢复"));
         vm.ConfirmReload();
         check(vm.State == OrderUiState.Error && vm.View is null && vm.ErrorCode == "NF-ORD-007", "detail confirm reload failure becomes error");
+    }
+
+    private static void DetailWriteConfirm(Action<bool, string> check)
+    {
+        var path = "/mem/po_test-0001.json";
+        var detail = OrderDetailView.From(OrderParser.Parse(OrderTestData.ValidOrder("draft")), path);
+        var fake = new FakeOrdersService { DetailResult = OrderDetailResult.Success(detail) };
+        var vm = new OrderDetailViewModel(fake);
+        vm.Load(path);
+        var inputs = new[] { OrderParamInput.ForEnum("tone", "活泼"), OrderParamInput.ForJson("depth", "3") };
+
+        check(vm.RequestSaveParams("po_test-0001", inputs), "detail save request accepted");
+        check(vm.State == OrderUiState.Confirm && vm.Pending == OrderDetailPending.SaveParams && vm.PendingSave is not null, "detail save waits for confirm");
+        check(vm.PendingSave is not null && vm.PendingSave.Inputs.Count == 2, "detail pending save keeps typed inputs");
+        check(fake.SaveParamsCalls == 0 && fake.DetailCalls == 1, "detail save request does not write or reload");
+        vm.CancelConfirm();
+        check(vm.State == OrderUiState.Loaded && vm.Pending == OrderDetailPending.None && vm.PendingSave is null, "detail cancel save restores loaded");
+        check(fake.SaveParamsCalls == 0 && fake.DetailCalls == 1, "detail cancel save does not write");
+
+        check(vm.RequestSaveParams("po_test-0001", inputs), "detail save request accepted again");
+        var saved = vm.ConfirmSaveParams();
+        check(saved is { Ok: true } && fake.SaveParamsCalls == 1, "detail confirm save writes once through IOrdersService");
+        check(fake.SaveParamRequests.Count == 1 && fake.SaveParamRequests[0].OrderId == "po_test-0001" && fake.SaveParamRequests[0].Inputs.Count == 2, "detail confirm save passes order id and inputs");
+        check(fake.SaveParamRequests[0].Inputs[0].Name == "tone" && fake.SaveParamRequests[0].Inputs[0].Text == "活泼" && fake.SaveParamRequests[0].Inputs[1].Name == "depth" && fake.SaveParamRequests[0].Inputs[1].Text == "3", "detail confirm save keeps typed input values");
+        check(vm.State == OrderUiState.Loaded && fake.DetailCalls == 2 && vm.View is not null && vm.Pending == OrderDetailPending.None && vm.PendingSave is null, "detail confirm save reloads to loaded");
+        check(vm.WriteStatusText == "已保存 parameters（draft）", "detail confirm save keeps old success copy");
+
+        check(vm.RequestSaveParams("po_test-0001", inputs), "detail save request before reload guard");
+        var beforeReloadGuard = fake.DetailCalls;
+        vm.ConfirmReload();
+        check(vm.State == OrderUiState.Confirm && fake.DetailCalls == beforeReloadGuard && fake.SaveParamsCalls == 1, "confirm reload does not consume pending save");
+        vm.CancelConfirm();
+        check(vm.RequestReload() && vm.Pending == OrderDetailPending.Reload && vm.PendingSave is null, "detail reload pending tracked");
+        vm.ConfirmReload();
+        check(vm.State == OrderUiState.Loaded && fake.DetailCalls == beforeReloadGuard + 1 && fake.SaveParamsCalls == 1, "confirm reload reads without writing");
+
+        fake.SaveParamsResult = new OrderWriteResult(false, new OrderFailure("NF-E-003", "模拟写入被拒", "改参数后重试"));
+        check(vm.RequestSaveParams("po_test-0001", inputs), "detail failing save request accepted");
+        var failed = vm.ConfirmSaveParams();
+        check(failed is not null && !failed.Ok && fake.SaveParamsCalls == 2, "detail confirm save returns failed result");
+        check(vm.State == OrderUiState.Error && vm.View is null && vm.ErrorCode == "NF-E-003" && vm.Pending == OrderDetailPending.None && vm.PendingSave is null, "detail save failure becomes error and clears pending");
+        check(vm.ErrorMessage == "保存被拒：NF-E-003 · 模拟写入被拒 · 改参数后重试", "detail save failure keeps old rejected copy");
+        check(fake.DetailCalls == beforeReloadGuard + 1, "detail save failure does not reload");
+
+        fake.SaveParamsResult = new OrderWriteResult(true, null);
+        vm.Load(path);
+        fake.SaveParamsException = new IOException("写入失败");
+        check(vm.RequestSaveParams("po_test-0001", inputs), "detail exception save request accepted");
+        var thrown = vm.ConfirmSaveParams();
+        check(thrown is not null && !thrown.Ok && vm.State == OrderUiState.Error, "detail save exception becomes error result");
+        check(vm.ErrorMessage is not null && vm.ErrorMessage.Contains("写入失败", StringComparison.Ordinal) && vm.PendingSave is null, "detail save exception shows message and clears pending");
+        check(fake.SaveParamsCalls == 3, "detail save exception called service once");
+        fake.SaveParamsException = null;
+
+        vm.Load(path);
+        var beforeNoPending = fake.SaveParamsCalls;
+        check(vm.Pending == OrderDetailPending.None, "detail loaded has no pending action");
+        var none = vm.ConfirmSaveParams();
+        check(none is null && vm.State == OrderUiState.Error && fake.SaveParamsCalls == beforeNoPending, "confirm without pending does not write");
+        check(vm.ErrorMessage == "没有待确认的参数保存请求", "confirm without pending shows request guard copy");
+        check(!vm.RequestSaveParams("po_test-0001", inputs) && fake.SaveParamsCalls == beforeNoPending, "request save after error is refused without write");
+
+        vm.Load(path);
+        check(vm.RequestReload(), "detail reload before save race guard");
+        check(!vm.RequestSaveParams("po_test-0001", inputs) && vm.Pending == OrderDetailPending.Reload, "request save while confirm refused");
+        check(fake.SaveParamsCalls == beforeNoPending, "refused request save does not write");
+        vm.CancelConfirm();
+    }
+
+    private static void PanelServiceViaInterface(Action<bool, string> check)
+    {
+        var fake = new FakeOrdersService();
+        var panels = new OrderDetailPanelsViewModel(fake);
+        check(ReferenceEquals(panels.Orders, fake), "panels vm exposes injected IOrdersService");
+        panels.LoadExplain("order.json");
+        check(fake.ExplainCalls == 1 && fake.ExplainRequests.Count == 1, "explain call goes through IOrdersService fake");
+        panels.RunDryRun("order.json", "plan.json");
+        check(fake.DryRunCalls == 1 && fake.DryRunRequests.Count == 1, "dryrun call goes through IOrdersService fake");
+        panels.RunCanBuild("order.json", "plan.json", "inv.json");
+        check(fake.CanBuildCalls == 1 && fake.CanBuildRequests.Count == 1, "canbuild call goes through IOrdersService fake");
+        panels.Param.Load("po_x", "order.json");
+        check(fake.ParamsViewCalls == 1 && fake.ParamsViewPaths.Count == 1, "param load goes through IOrdersService fake");
+        panels.Repro.Export("po_x", "out");
+        panels.Repro.Verify("dir");
+        panels.Repro.Rebuild("dir", "out", true);
+        check(fake.ReproExportCalls == 1 && fake.ReproVerifyCalls == 1 && fake.ReproRebuildCalls == 1 && fake.LastRebuildConfirmGates == true, "repro flows go through IOrdersService fake");
+        panels.Lock.Show("po_x");
+        panels.Lock.ShowUpgrades("po_x");
+        panels.Lock.Verify("po_x");
+        panels.Lock.ChangeLatest("po_x", "why", true);
+        check(fake.LockShowCalls == 1 && fake.LockUpgradesCalls == 1 && fake.LockVerifyCalls == 1 && fake.LockChangeLatestCalls == 1, "lock flows go through IOrdersService fake");
+        check(fake.LastLockChangeReason == "why" && fake.LastLockChangeBy == "ui" && fake.LastLockChangeConfirm == true, "lock change keeps reason/by/confirm through fake");
+        check(fake.SaveParamsCalls == 0, "panel reads never call parameter write");
+        check(panels.ToggleCanBuild() && panels.CanBuildVisible && panels.CanBuildToggleText.Contains("收起", StringComparison.Ordinal), "canbuild toggle state in VM");
+        check(!panels.ToggleCanBuild() && !panels.CanBuildVisible && panels.CanBuildToggleText.Contains("展开", StringComparison.Ordinal), "canbuild toggle returns to collapsed");
     }
 }
