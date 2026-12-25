@@ -296,6 +296,9 @@ NFStudio.App.Core.Tests.DatasetViewTests.Run(Check);
 // 2026-12-25 A-02：NumberPage typed 公式 builder / 边界解析 / 文案单测
 NFStudio.App.Core.Tests.NumberViewTests.Run(Check);
 
+// 2026-12-25 A-02：PointPage typed view / parser / 文案单测
+NFStudio.App.Core.Tests.PointViewTests.Run(Check);
+
 // 2026-12-24 A-02：DiffPage typed view / parser / view model 单测
 NFStudio.App.Core.Tests.DiffViewTests.Run(Check);
 
@@ -352,6 +355,9 @@ NFStudio.App.Core.Tests.RecordingViewTests.Run(Check);
 
 // 2026-12-25 A-02: PackageSourcePage typed view / parser / VM 单测
 NFStudio.App.Core.Tests.PackageSourceViewTests.Run(Check);
+
+// 2026-12-25 A-02: ReflowPage typed view / parser / decide 请求构造 / 文案单测
+NFStudio.App.Core.Tests.ReflowViewTests.Run(Check);
 
 if (failures.Count > 0)
 {

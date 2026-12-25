@@ -1,10 +1,9 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Point;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
@@ -16,25 +15,21 @@ namespace NFStudio.App.Pages;
 /// 全部经 PointService 走同一 Rust 核心 op，与 CLI/MCP 同 point_digest/render_digest/usage_digest；不在 C# 另造 digest/usage。
 /// 键盘可达（Tab/Enter/Space 列表项）、AutomationProperties.Name、LiveSetting 读屏；状态/错误用文字表达、不只颜色。
 /// UI smoke / WinUI 实跑与否见方案 §10（本机未跑时如实登记）。
+/// A-02：读/展示/操作路径经 Domain/Point 的 typed view model；本页不再接触 JSON 节点。
 /// </summary>
 public sealed partial class PointPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonArray? _points;
-    private JsonArray? _sources;
-    private JsonArray? _usageRows;
-    private JsonObject? _point;
+    private PointPageViewModel? _vm;
+    private List<PointListItemView?>? _points;
+    private List<PointSourceRefView>? _sources;
+    private List<PointUsageRowView?>? _usageRows;
+    private PointUnitView? _point;
     private string _digest = "";
 
     public PointPage()
     {
         InitializeComponent();
-    }
-
-
-    private static bool Truth(JsonNode? n)
-    {
-        try { return n is JsonValue v && v.TryGetValue<bool>(out var b) && b; } catch { return false; }
     }
 
 
@@ -46,6 +41,7 @@ public sealed partial class PointPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         RootText.Text = "数据根：" + (_svc.Points?.Root ?? "未初始化") + " · 写入落点：point-units/<id>/v<version>.json · point-views/<point_id>/<view_id>.json · 历史：point-view-history/";
+        _vm = new PointPageViewModel(_svc.Points.Require());
         LoadList(SearchBox.Text);
     }
 
@@ -62,55 +58,47 @@ public sealed partial class PointPage : CancellablePage
 
     private void LoadList(string? query)
     {
+        if (_vm is null) return;
         SetError("");
-        var res = _svc.Points.Require().List(query);
-        if (res.Result is JsonObject r && r["points"] is JsonArray pts)
+        var call = _vm.List(query);
+        if (call.Value is { Points: { } pts } list)
         {
             _points = pts;
             PointsList.Items.Clear();
-            foreach (var n in pts)
+            for (var pos = 0; pos < pts.Count; pos++)
             {
-                if (n is not JsonObject p) continue;
-                var u = p["usage"] as JsonObject;
-                var idx = _points.Count - 1;
-                // ListView item index prefix is the position in _points (same order as pts).
-                var pos = 0;
-                foreach (var _ in _points) { if (ReferenceEquals(_, n)) break; pos++; }
-                PointsList.Items.Add(pos + "｜" + S(p["id"]) + " v" + S(p["version"])
-                    + " · [" + (S(p["state"]) == "valid" ? "✓ VALID" : "⚠ INVALID") + "]"
-                    + " · usage=" + S(u?["total"]) + "(stale=" + S(u?["stale"]) + ")"
-                    + " · " + S(p["title"]) + " — " + S(p["statement"]));
+                if (pts[pos] is not { } p) continue;
+                PointsList.Items.Add(PointText.ListLine(pos, p));
             }
             if (pts.Count == 0) PointsList.Items.Add("（要点库为空：填标题/statement/source JSON，勾选确认后点「新建要点」）");
-            LibraryStatus.Text = "要点 " + S(r["count"]) + " 条（扫描 " + S(r["scanned"]) + " 条记录）· 无效记录 " + ((r["invalid"] as JsonArray)?.Count ?? 0) + " 条";
+            LibraryStatus.Text = PointText.LibraryStatus(list);
         }
-        else SetError(Err(res));
+        else SetError(Err(call.Response));
     }
 
     private void OnSearch(object sender, RoutedEventArgs e) => LoadList(SearchBox.Text);
 
     private void OnCreate(object sender, RoutedEventArgs e)
     {
+        if (_vm is null) return;
         SetError("");
         if (ConfirmCheck.IsChecked != true) { SetError("新建要点是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入。"); return; }
-        JsonObject? source;
-        try { source = JsonNode.Parse(string.IsNullOrWhiteSpace(NewSourceBox.Text) ? "null" : NewSourceBox.Text) as JsonObject; }
-        catch (JsonException ex) { SetError("source JSON 解析失败：" + ex.Message); return; }
-        if (source is null) { SetError("source 必须是 JSON 对象：claim_refs 或 input_refs 至少一条（无来源要点不成立）。"); return; }
-        var res = _svc.Points.Require().Create(NewTitleBox.Text ?? "", NewStatementBox.Text ?? "", source, NewLabelsBox.Text, true, null, (ByBox.Text ?? "").Trim());
-        if (res.Result is JsonObject r && r["point"] is JsonObject p)
+        var parsed = PointPageViewModel.ParseSource(NewSourceBox.Text);
+        if (parsed.Source is not { } source) { SetError(parsed.Error ?? ""); return; }
+        var call = _vm.Create(NewTitleBox.Text ?? "", NewStatementBox.Text ?? "", source, NewLabelsBox.Text, true, null, (ByBox.Text ?? "").Trim());
+        if (call.Value is { Point: { } p } r)
         {
-            SetStatus("要点" + (Truth(r["already"]) ? "已存在(already)" : "已创建") + "：" + S(p["id"]) + " v" + S(p["version"]) + " · point_digest=" + S(p["point_digest"]));
+            SetStatus(PointText.CreatedStatus(r));
             LoadList(SearchBox.Text);
-            LoadPoint(S(p["id"]));
+            LoadPoint(p.Id ?? "");
         }
-        else SetError(Err(res));
+        else SetError(Err(call.Response));
     }
 
     private void OnPointSelected(object sender, SelectionChangedEventArgs e)
     {
         var idx = SelectedIndex(PointsList);
-        if (idx >= 0 && _points is not null && idx < _points.Count && _points[idx] is JsonObject p) LoadPoint(S(p["id"]));
+        if (idx >= 0 && _points is not null && idx < _points.Count && _points[idx] is { } p) LoadPoint(p.Id ?? "");
     }
 
     private void OnPointKeyDown(object sender, KeyRoutedEventArgs e)
@@ -118,7 +106,7 @@ public sealed partial class PointPage : CancellablePage
         if (e.Key == Windows.System.VirtualKey.Enter || e.Key == Windows.System.VirtualKey.Space)
         {
             var idx = SelectedIndex(PointsList);
-            if (idx >= 0 && _points is not null && idx < _points.Count && _points[idx] is JsonObject p) { LoadPoint(S(p["id"])); e.Handled = true; }
+            if (idx >= 0 && _points is not null && idx < _points.Count && _points[idx] is { } p) { LoadPoint(p.Id ?? ""); e.Handled = true; }
         }
     }
 
@@ -126,55 +114,35 @@ public sealed partial class PointPage : CancellablePage
 
     private void LoadPoint(string id)
     {
+        if (_vm is null) return;
         SetError("");
-        var res = _svc.Points.Require().Show(id);
-        if (res.Result is not JsonObject r || r["point"] is not JsonObject p) { SetError(Err(res)); return; }
+        var call = _vm.Show(id);
+        if (call.Value is not { Point: { } p } show) { SetError(Err(call.Response)); return; }
         _point = p;
-        _digest = S(p["point_digest"]);
-        var st = S(r["state"]);
-        DetailText.Text = "要点 " + S(p["id"]) + " v" + S(p["version"]) + "/" + S(r["current_version"]) + " · " + (st == "valid" ? "✓ VALID" : "⚠ INVALID") + " · " + S(p["title"])
-            + " · labels=" + S(p["labels"]) + " · updated_at=" + S(p["updated_at"]) + " by=" + S(p["by"])
-            + " · point_digest=" + _digest + " · is_current=" + S(r["is_current"])
-            + "\nstatement（唯一 canonical 文本）: " + S(p["statement"]);
-        if (!string.IsNullOrEmpty(EditStatementBox.Text) && EditStatementBox.Text != S(p["statement"]) && Truth(r["is_current"])) { /* keep user's draft */ }
-        else if (Truth(r["is_current"]) || string.IsNullOrEmpty(EditStatementBox.Text)) EditStatementBox.Text = S(p["statement"]);
-        var issues = r["issues"] as JsonArray ?? new JsonArray();
-        if (issues.Count > 0)
-        {
-            var lines = new System.Collections.Generic.List<string>();
-            foreach (var i in issues) if (i is JsonObject io) lines.Add("[" + S(io["code"]) + "] " + S(io["path"]) + " · " + S(io["message"]) + " → 修复：" + S(io["fix"]));
-            SetError("来源/证据问题（要点仍可读，但不构成有效依据）：" + string.Join("\n", lines));
-        }
-        _sources = new JsonArray();
+        _digest = p.PointDigest ?? "";
+        DetailText.Text = PointText.DetailText(show);
+        if (!string.IsNullOrEmpty(EditStatementBox.Text) && EditStatementBox.Text != (p.Statement ?? "") && show.IsCurrent == true) { /* keep user's draft */ }
+        else if (show.IsCurrent == true || string.IsNullOrEmpty(EditStatementBox.Text)) EditStatementBox.Text = p.Statement ?? "";
+        if (show.Issues is { Count: > 0 } issues) SetError(PointText.IssuesError(issues));
+        _sources = show.Sources;
         SourceList.Items.Clear();
-        if (p["source"] is JsonObject src)
+        for (var i = 0; i < _sources.Count; i++)
         {
-            if (src["claim_refs"] is JsonArray crs) foreach (var c in crs) { if (c is not JsonObject co) continue; _sources.Add(co.DeepClone()); SourceList.Items.Add((_sources.Count - 1) + "｜claim · ledger=" + S(co["ledger_id"]) + " · claim=" + S(co["claim_id"]) + " · evidence_sha256=" + S(co["evidence_sha256"])); }
-            if (src["input_refs"] is JsonArray irs) foreach (var c in irs) { if (c is not JsonObject co) continue; _sources.Add(co.DeepClone()); SourceList.Items.Add((_sources.Count - 1) + "｜input · " + S(co["kind"]) + " · " + S(co["id"]) + " · locator=" + S(co["locator"]) + " · digest=" + S(co["digest"])); }
+            if (_sources[i] is not { } src) continue;
+            SourceList.Items.Add(PointText.SourceLine(i, src));
         }
-        SourceJumpText.Text = "来源定位（选中来源后显示可跳 locator；claim 是证据层，不在本页修改）：" + (_sources.Count == 0 ? "无" : "共 " + _sources.Count + " 条");
-        var vs = r["versions"] as JsonArray ?? new JsonArray();
-        var vlines = new System.Collections.Generic.List<string>();
-        foreach (var v in vs) if (v is JsonObject vo) vlines.Add("v" + S(vo["version"]) + (Truth(vo["is_current"]) ? "★" : "") + " · " + S(vo["point_digest"]).Substring(0, Math.Min(12, S(vo["point_digest"]).Length)) + " · " + S(vo["updated_at"]) + " by " + S(vo["by"]));
-        VersionsText.Text = "版本历史（旧版本仍可读，不可无版本覆盖）：" + string.Join("；", vlines);
-        HistoryText.Text = "旧版本仍可读：nf point show " + S(p["id"]) + " --version N；旧 view 的旧渲染保留在 point-view-history/" + S(p["id"]) + "/。";
-        LoadUsage(S(p["id"]));
-        LoadViews(S(p["id"]));
+        SourceJumpText.Text = PointText.SourceSummaryText(_sources.Count);
+        VersionsText.Text = PointText.VersionsText(show.Versions);
+        var pid = p.Id ?? "";
+        HistoryText.Text = PointText.HistoryText(pid);
+        LoadUsage(pid);
+        LoadViews(pid);
     }
 
     private void ShowSourceJump(int idx)
     {
-        if (_sources is null || idx < 0 || idx >= _sources.Count || _sources[idx] is not JsonObject o) return;
-        if (S(o["claim_id"]).Length > 0)
-        {
-            var lp = S(o["ledger_path"]); if (lp.Length == 0) lp = "claim-ledgers/" + S(o["ledger_id"]) + ".json";
-            SourceJumpText.Text = "跳来源（claim，证据层）：" + lp + "#/claims/" + S(o["claim_id"]) + " · ledger_sha256=" + S(o["ledger_sha256"])
-                + " · evidence=claim-evidence/" + S(o["evidence_sha256"]) + ".json · claim 仍是依据，要点只是表述";
-        }
-        else
-        {
-            SourceJumpText.Text = "跳来源（input）：locator=" + S(o["locator"]) + " · kind=" + S(o["kind"]) + " · id=" + S(o["id"]) + " · sha256=" + S(o["digest"]) + "（root 内相对路径，摘要不符即 invalid）";
-        }
+        if (_sources is null || idx < 0 || idx >= _sources.Count || _sources[idx] is not { } o) return;
+        SourceJumpText.Text = PointText.SourceJump(o);
         SetStatus("已定位来源（只读）；证据失效会显示 invalid + code/fix。");
     }
 
@@ -192,48 +160,37 @@ public sealed partial class PointPage : CancellablePage
 
     private void LoadUsage(string id)
     {
-        var res = _svc.Points.Require().Usage(id);
-        if (res.Result is not JsonObject u || u["used_by"] is not JsonArray rows) { SetError(Err(res)); return; }
+        if (_vm is null) return;
+        var call = _vm.Usage(id);
+        if (call.Value is not { UsedBy: { } rows } u) { SetError(Err(call.Response)); return; }
         _usageRows = rows;
-        var bf = u["by_form"] as JsonObject;
-        var sm = u["summary"] as JsonObject;
-        UsageSummaryText.Text = "被谁引用：total=" + S(sm?["total"]) + " fresh=" + S(sm?["fresh"]) + " stale=" + S(sm?["stale"])
-            + " · by_form longform=" + S(bf?["longform"]) + " card=" + S(bf?["card"]) + " qa=" + S(bf?["qa"])
-            + " · point_state=" + (S(u["point_state"]) == "valid" ? "✓ VALID" : "⚠ INVALID")
-            + " · usage_digest=" + S(u["usage_digest"]) + " · scope=" + S(u["scope"]);
+        UsageSummaryText.Text = PointText.UsageSummaryText(u);
         UsageList.Items.Clear();
         for (var i = 0; i < rows.Count; i++)
         {
-            if (rows[i] is not JsonObject row) continue;
-            UsageList.Items.Add(i + "｜[" + S(row["form"]) + "] " + (Truth(row["stale"]) ? "⚠ STALE（需重渲染）" : "✓ FRESH") + " · doc=" + S(row["doc"]) + " path=" + S(row["path"]) + " · view=" + S(row["view_id"]) + " · point v" + S(row["point_version"]));
+            if (rows[i] is not { } row) continue;
+            UsageList.Items.Add(PointText.UsageLine(i, row));
         }
         if (rows.Count == 0) UsageList.Items.Add("（如实 0：没有被任何 view 引用；扫描范围见上方 scope）");
-        var inv = u["invalid"] as JsonArray ?? new JsonArray();
-        if (inv.Count > 0)
-        {
-            var msgs = new System.Collections.Generic.List<string>();
-            foreach (var v in inv) if (v is JsonObject vo) msgs.Add(S(vo["path"]) + "（" + S(vo["message"]) + "）");
-            SetError("无效 view 记录（不静默漏）：" + string.Join("；", msgs));
-        }
+        if (u.Invalid is { Count: > 0 } inv) SetError(PointText.UsageInvalidError(inv));
     }
 
     private void ShowUsageJump(int idx)
     {
-        if (_usageRows is null || idx < 0 || idx >= _usageRows.Count || _usageRows[idx] is not JsonObject row) return;
-        UsageJumpText.Text = "跳引用（" + S(row["form"]) + " · " + (Truth(row["stale"]) ? "⚠ STALE" : "✓ FRESH") + "）：locator=" + S(row["locator"])
-            + " · address=" + S(row["address"]) + " · doc=" + S(row["doc"]) + " path=" + S(row["path"]) + " · view=" + S(row["view_id"])
-            + " · 所钉 point v" + S(row["point_version"]) + " digest=" + S(row["point_digest"]);
-        var vres = _svc.Points.Require().ViewShow(S(row["view_id"]));
-        if (vres.Result is JsonObject st)
+        if (_vm is null) return;
+        if (_usageRows is null || idx < 0 || idx >= _usageRows.Count || _usageRows[idx] is not { } row) return;
+        UsageJumpText.Text = PointText.UsageJumpText(row);
+        var call = _vm.ViewShow(row.ViewId ?? "");
+        if (call.Value is { } st)
         {
-            var form = S(st["form"]);
-            var text = S(st["rendered_text"]);
+            var form = st.Form ?? "";
+            var text = st.RenderedText ?? "";
             if (form == "longform") LongformText.Text = text;
             else if (form == "card") CardText.Text = text;
             else if (form == "qa") QaText.Text = text;
-            PreviewStateText.Text = "从引用跳转到 view " + S(st["view_id"]) + "：form=" + form + " state=" + S(st["state"]) + " · 渲染=" + text + (Truth(st["stale"]) ? " · ⚠ 旧 view 仍钉 v" + S(st["point_version"]) + "，当前 point v" + S(st["current_point_version"]) + "，不得当最新" : "");
+            PreviewStateText.Text = PointText.PreviewFromUsageText(st);
         }
-        else SetError(Err(vres));
+        else SetError(Err(call.Response));
     }
 
     private void OnUsageSelected(object sender, SelectionChangedEventArgs e) => ShowUsageJump(SelectedIndex(UsageList));
@@ -250,46 +207,29 @@ public sealed partial class PointPage : CancellablePage
 
     private void LoadViews(string id)
     {
-        var res = _svc.Points.Require().Views(id);
-        if (res.Result is not JsonObject r || r["views"] is not JsonArray views) { SetError(Err(res)); return; }
-        var any = false;
-        var states = new System.Collections.Generic.List<string>();
-        var digests = new System.Collections.Generic.List<string>();
-        var byForm = new System.Collections.Generic.Dictionary<string, JsonObject>();
-        foreach (var n in views) if (n is JsonObject v) byForm[S(v["form"])] = v;
-        string[] forms = { "longform", "card", "qa" };
-        foreach (var f in forms)
-        {
-            if (!byForm.TryGetValue(f, out var v))
-            {
-                if (f == "longform") LongformText.Text = "（未绑定 longform view：点「应用到三形态」）";
-                else if (f == "card") CardText.Text = "（未绑定 card view：点「应用到三形态」）";
-                else { QaQuestionText.Text = ""; QaText.Text = "（未绑定 qa view：点「应用到三形态」）"; }
-                continue;
-            }
-            any = true;
-            var st = S(v["state"]);
-            var mark = st == "fresh" ? "✓ FRESH" : (st == "stale" ? "⚠ STALE" : "⚠ INVALID");
-            states.Add(f + "=" + mark + "（v" + S(v["point_version"]) + "→当前 v" + S(v["current_point_version"]) + "）");
-            if (st == "stale") states.Add(f + " 需 nf point render / 点「重渲染该点三形态」");
-            if (f == "longform") LongformText.Text = S(v["rendered_text"]);
-            else if (f == "card") CardText.Text = S(v["rendered_text"]);
-            else { QaQuestionText.Text = "Q: " + S(v["view"]?["question"]); QaText.Text = S(v["rendered_text"]); }
-            digests.Add(f + ": view=" + S(v["view_id"]) + " · render_digest=" + S(v["render_digest"]) + " · point_digest=" + S(v["point_digest"]));
-        }
-        PreviewStateText.Text = any ? "三形态状态：" + string.Join(" · ", states) : "尚无 view（三个形态都只引用 point，不复制正文）。";
-        PreviewDigestText.Text = string.Join("\n", digests);
+        if (_vm is null) return;
+        var call = _vm.Views(id);
+        if (call.Value is not { } views) { SetError(Err(call.Response)); return; }
+        var preview = PointText.Preview(views);
+        LongformText.Text = preview.Longform;
+        CardText.Text = preview.Card;
+        QaQuestionText.Text = preview.QaQuestion;
+        QaText.Text = preview.QaAnswer;
+        PreviewStateText.Text = preview.StateText;
+        PreviewDigestText.Text = preview.DigestText;
     }
 
     private void OnApplyForms(object sender, RoutedEventArgs e)
     {
+        if (_vm is null) return;
         SetError("");
         if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
         if (ConfirmCheck.IsChecked != true) { SetError("绑定三形态 view 是写入：请先勾选确认。缺省不写入。"); return; }
-        var id = S(_point["id"]);
-        var views = _svc.Points.Require().Views(id);
-        var existing = new System.Collections.Generic.HashSet<string>();
-        if (views.Result is JsonObject vr && vr["views"] is JsonArray va) foreach (var v in va) if (v is JsonObject vo) existing.Add(S(vo["form"]));
+        var id = _point.Id ?? "";
+        var views = _vm.Views(id);
+        var existing = new HashSet<string>();
+        if (views.Value is { Views: { } va })
+            foreach (var v in va) if (v is not null) existing.Add(v.Form ?? "");
         var by = (ByBox.Text ?? "").Trim();
         var forms = new[] {
             new { Form = "longform", Doc = "guide-main", Path = "body/0", Q = (string?)null },
@@ -300,8 +240,8 @@ public sealed partial class PointPage : CancellablePage
         foreach (var f in forms)
         {
             if (existing.Contains(f.Form)) continue;
-            var res = _svc.Points.Require().ViewCreate(f.Form, id, f.Doc, f.Path, true, f.Q, by);
-            if (res.Result is JsonObject r) made++; else { SetError(Err(res)); return; }
+            var call = _vm.ViewCreate(f.Form, id, f.Doc, f.Path, true, f.Q, by);
+            if (call.Value is not null) made++; else { SetError(Err(call.Response)); return; }
         }
         SetStatus("已绑定 " + made + " 个 view（已存在的保持不变）；三形态均引用同一点。");
         LoadPoint(id);
@@ -311,34 +251,38 @@ public sealed partial class PointPage : CancellablePage
 
     private void OnEdit(object sender, RoutedEventArgs e)
     {
+        if (_vm is null) return;
         SetError("");
         if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
         if (ConfirmCheck.IsChecked != true) { SetError("编辑要点是写入：请先勾选确认。缺省不写入。"); return; }
-        var id = S(_point["id"]);
-        var res = _svc.Points.Require().Edit(id, _digest, EditStatementBox.Text ?? "", null, null, false, true, EditNoteBox.Text, (ByBox.Text ?? "").Trim());
-        if (res.Result is JsonObject r && r["point"] is JsonObject p)
+        var id = _point.Id ?? "";
+        var call = _vm.Edit(id, _digest, EditStatementBox.Text ?? "", EditNoteBox.Text, (ByBox.Text ?? "").Trim());
+        if (call.Value is { Point: { } p } r)
         {
-            if (Truth(r["already"])) { SetStatus("无变更：仍是 v" + S(p["version"]) + "（零写入）。"); return; }
-            SetStatus("已保存 statement：v" + S(r["previous_version"]) + " → v" + S(p["version"]) + " · changed=" + S(r["changed"]) + " · point_digest=" + S(p["point_digest"]) + "；旧 view 现在 stale，点「重渲染该点三形态」同步。");
+            if (r.Already == true) { SetStatus(PointText.EditAlreadyStatus(r)); return; }
+            SetStatus(PointText.EditSavedStatus(r));
             EditNoteBox.Text = "";
             LoadList(SearchBox.Text);
             LoadPoint(id);
         }
-        else SetError(Err(res));
+        else SetError(Err(call.Response));
     }
 
     private void OnRerender(object sender, RoutedEventArgs e)
     {
+        if (_vm is null) return;
         SetError("");
         if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
         if (ConfirmCheck.IsChecked != true) { SetError("重渲染是写入：请先勾选确认。缺省不写入。"); return; }
-        var id = S(_point["id"]);
-        var res = _svc.Points.Require().Render(id, true, null, null, (ByBox.Text ?? "").Trim());
-        if (res.Result is JsonObject r)
+        var id = _point.Id ?? "";
+        var by = (ByBox.Text ?? "").Trim();
+        var res = _svc.Points.Require().Render(id, true, null, null, by);
+        var call = _vm.Render(res);
+        if (call.Value is { } r)
         {
-            SetStatus("重渲染完成：changed=" + S(r["changed"]) + " total=" + S(r["total"]) + (Truth(r["already"]) ? "（已同步，零写入）" : "") + " · point v" + S(r["point_version"]) + " digest=" + S(r["point_digest"]) + "；三形态已从同一 statement 同步。");
+            SetStatus(PointText.RerenderStatus(r));
             LoadPoint(id);
         }
-        else SetError(Err(res));
+        else SetError(Err(call.Response));
     }
 }
