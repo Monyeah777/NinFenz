@@ -9,4 +9,11 @@
     <ProjectReference Include="../../src/NFStudio.App.Core/NFStudio.App.Core.csproj" />
     <Content Include="../../../../app/capability-registry.json" Link="capability-registry.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- A-01 并发读回归：把 App 组合根里不依赖 WinUI 的发布源码原样编进测试程序集，直接跑真实 ServiceGraph.Publish/Current。 -->
+  <ItemGroup>
+    <Compile Include="../../src/NFStudio.App/AppServices.cs" Link="LinkedApp/AppServices.cs" />
+    <Compile Include="../../src/NFStudio.App/ServiceCatalog.cs" Link="LinkedApp/ServiceCatalog.cs" />
+    <Compile Include="../../src/NFStudio.App/ServiceGraph.cs" Link="LinkedApp/ServiceGraph.cs" />
+    <Compile Include="../../src/NFStudio.App/ServiceGraphBuilder.cs" Link="LinkedApp/ServiceGraphBuilder.cs" />
+  </ItemGroup>
 </Project>

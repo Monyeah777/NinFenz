@@ -495,6 +495,9 @@ NFStudio.App.Core.Tests.ProductionServiceTests.Run(Check);
 NFStudio.App.Core.Tests.ComboWorkbenchServiceTests.Run(Check);
 NFStudio.App.Core.Tests.InductionServiceTests.Run(Check);
 
+// A-01: ServiceGraph 原子发布——真实多线程并发读 Current/Snapshot + 并发 Publish 替换（不依赖原生 core）
+NFStudio.App.Core.Tests.ServiceGraphConcurrencyTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

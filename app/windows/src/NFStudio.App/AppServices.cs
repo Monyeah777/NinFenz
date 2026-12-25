@@ -133,131 +133,9 @@ public static class AppServices
         }
     }
 
-    /// <summary>事务式全图初始化：局部构造全部成功后才一次性发布；失败释放 client、绝不留半套服务。</summary>
-    private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)
-    {
-        var next = new ServiceCatalog();
-            // 局部构造：任何一步抛异常都不会把半套服务留在静态面上。
-            var production = new ProductionService(client);
-            var workbench = new ProductionWorkbench(production);
-            var editor = new ProjectEditor(client);
-            var installer = new PackInstaller(client);
-            var home = HomePaths.DataHome();
-            // SR-11：在核心第一次可能生成回执私钥之前先收紧 iade/keys 目录 ACL；新文件继承受限 ACL。
-            IadeSigningService.HardenKeyDirectory(home);
-            var iadeWorkspace = new IadeWorkspaceService(client, home);
-            var ccos = new CcosService(client);
-            var agent = new AgentService(client);
-            var incremental = new IncrementalService(client);
-            var migration = new MigrationService(client);
-            var delivery = new DeliveryService(new ProductionService(client));
-            var validator = new ProjectValidator(client);
-            var orders = new ProductionOrderService(client, home);
-            var recipeCards = new RecipeCardService(client, home);
-            var recipeUpgrades = new RecipeUpgradeService(client, home);
-            var reflows = new ReflowService(client, home);
-            var inductions = new InductionService(client, home);
-            var recordings = new RecordingService(client, home);
-            var comboWorkbenches = new ComboWorkbenchService(home);
-            var domainPackWizards = new DomainPackWizardService(home);
-            var referenceImpacts = new ReferenceImpactService(client, home);
-            var packageSources = new PackageSourceService(client, home);
-            var objectTypes = new ObjectTypeService(client, home);
-            var datasets = new DatasetService(client, home);
-            var numbers = new NumberService(client, home);
-            var mappings = new MappingService(client, home);
-            var deliveryForms = new DeliveryFormService(client, home);
-        var projections = new ProjectionService(client, home);
-        var cards = new CardService(client, home);
-        var qa = new QaService(client, home);
-        var consistency = new ConsistencyService(client, home);
-        var formTemplates = new FormTemplateService(client, home);
-        var starts = new StartService(client, home);
-        var formPreviews = new FormPreviewService(client, home);
-        var inputLocks = new InputLockService(client, home);
-        var rebuild = new RebuildService(client, home);
-        var impact = new ImpactService(client, home);
-        var environment = new EnvironmentService(client, home);
-        var variables = new VariablesService(client, home);
-        var slotTasks = new SlotTasksService(client, home);
-        var candidates = new CandidatesService(client, home);
-        var aiActions = new AiActionsService(client, home);
-        var contexts = new ContextService(client, home);
-        var constraints = new ConstraintService(client, home);
-        var providers = new ProviderService(client, home);
-        var localModels = new LocalModelService(client, home);
-        var aiLedger = new AiLedgerService(client, home);
-        var offlineTaskPackage = new OfflineTaskPackageService(client, home);
-        var readingSet = new ReadingSetService(client, home);
-        var evidenceGap = new EvidenceGapService(client, home);
-        var taskCenter = new TaskCenterService(client, home);
-        var myActions = new MyActionsService(client, home);
-        var protectionLocks = new ProtectionLockService(client, home);
-        var workspaceBundles = new WorkspaceBundleService(client, home);
-        var regression = new RegressionService(client, home);
-        var diff = new DiffService(client, home);
-        var projectionSpecs = new ProjectionSpecService(client, home);
-            var stale = new DataStaleService(client, home);
-            var points = new PointService(client, home);
-            var length = new LengthService(client, home);
-            // 一次性发布（读者要么看到全部为 null，要么看到完整服务图）。
-            next.Production = production; next.Workbench = workbench; next.ProjectEditor = editor; next.PackInstaller = installer;
-            next.IadeWorkspace = iadeWorkspace; next.Ccos = ccos; next.Agent = agent;
-            next.Incremental = incremental; next.Migration = migration; next.Delivery = delivery; next.Validator = validator;
-            next.Orders = orders;
-            next.RecipeCards = recipeCards;
-            next.RecipeUpgrades = recipeUpgrades;
-            next.Reflows = reflows;
-            next.Inductions = inductions;
-            next.Recordings = recordings;
-            next.ComboWorkbenches = comboWorkbenches;
-            next.DomainPackWizards = domainPackWizards;
-            next.ReferenceImpacts = referenceImpacts;
-            next.PackageSources = packageSources;
-            next.ObjectTypes = objectTypes;
-            next.Datasets = datasets;
-            next.Numbers = numbers;
-            next.Mappings = mappings;
-            next.DeliveryForms = deliveryForms;
-        next.Projections = projections;
-        next.Cards = cards;
-        next.Qa = qa;
-        next.Consistency = consistency;
-        next.FormTemplates = formTemplates;
-        next.Starts = starts;
-        next.FormPreviews = formPreviews;
-        next.InputLocks = inputLocks;
-        next.Rebuild = rebuild;
-        next.Impact = impact;
-        next.Environments = environment;
-        next.Variables = variables;
-        next.SlotTasks = slotTasks;
-        next.Candidates = candidates;
-        next.AiActions = aiActions;
-        next.Contexts = contexts;
-        next.Constraints = constraints;
-        next.Providers = providers;
-        next.LocalModels = localModels;
-        next.AiLedger = aiLedger;
-        next.OfflineTaskPackage = offlineTaskPackage;
-        next.ReadingSet = readingSet;
-        next.EvidenceGap = evidenceGap;
-        next.TaskCenter = taskCenter;
-        next.MyActions = myActions;
-        next.ProtectionLocks = protectionLocks;
-        next.WorkspaceBundles = workspaceBundles;
-        next.AssemblyViews = new AssemblyViewService(client, home);
-        var humanConfirm = new HumanConfirmationService(client, home);
-        next.HumanConfirm = humanConfirm;
-        next.Regression = regression;
-        next.Diff = diff;
-        next.ProjectionSpecs = projectionSpecs;
-            next.Stale = stale;
-            next.Points = points;
-            next.Length = length;
-
-        return next;
-    }
+    /// <summary>事务式全图初始化：交给 ServiceGraphBuilder 分组构造；任何一步失败都不发布半套服务。</summary>
+    private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client) =>
+        new ServiceGraphBuilder(client).Build();
 
     private static bool EnsureCore(CancellationTokenSource? source)
     {
@@ -266,52 +144,89 @@ public static class AppServices
         var total = Stopwatch.StartNew();
         StartupDiag.Mark("core_ensure_begin");
         if (token.IsCancellationRequested) return false;
+
         var raw = Environment.GetEnvironmentVariable("NF_CORE_DLL");
-        var path = (string.IsNullOrWhiteSpace(raw) ? Path.Combine(AppContext.BaseDirectory, "nf_app_core.dll") : raw).Trim().Trim('"');
+        var path = ResolveCorePath(raw);
         if (!File.Exists(path))
             return FailMissing(next, raw, path, total);
 
+        return RunCoreLoad(path, source, total);
+    }
+
+    private static string ResolveCorePath(string? raw)
+    {
+        var configured = string.IsNullOrWhiteSpace(raw)
+            ? Path.Combine(AppContext.BaseDirectory, "nf_app_core.dll")
+            : raw;
+        return configured.Trim().Trim('"');
+    }
+
+    private static bool RunCoreLoad(string path, CancellationTokenSource? source, Stopwatch total)
+    {
+        var token = source?.Token ?? default;
+        var next = new ServiceCatalog();
         CoreClient.CoreClient? client = null;
         try
         {
-            var load = Stopwatch.StartNew();
-            // 外部 OCR 适配器：发布目录带 ocr/nf-ocr.exe 时自动接线（Windows 自带 OCR）；不覆盖用户显式设置。
-            if (Environment.GetEnvironmentVariable("NF_APP_OCR_CMD") is null)
-            {
-                var ocr = Path.Combine(AppContext.BaseDirectory, "ocr", "nf-ocr.exe");
-                if (File.Exists(ocr)) Environment.SetEnvironmentVariable("NF_APP_OCR_CMD", ocr);
-            }
-            client = CoreClient.CoreClient.Load(path);
-            StartupDiag.Mark("core_load_end", new() { ["ms"] = load.ElapsedMilliseconds });
-            if (token.IsCancellationRequested)
-            {
-                AbandonCancelled(client, total);
-                return false;
-            }
-            var abi = client.AbiVersion();
-            StartupDiag.Mark("core_abi_checked", new() { ["abi"] = abi });
-            if (!string.Equals(abi, "nf-app-core/1", StringComparison.Ordinal))
-                return FailAbiMismatch(client, next, abi, total);
-            next = BuildServiceCatalog(client);
-            if (token.IsCancellationRequested)
-            {
-                AbandonCancelled(client, total);
-                return false;
-            }
-            next.Error = null; next.ErrorStage = null;
-            StartupDiag.Mark("core_services_ready", new() { ["ms"] = total.ElapsedMilliseconds });
-            ServiceGraph.Publish(next);
-            return true;
+            client = LoadCoreClient(path);
+            return VerifyAbiAndPublish(client, ref next, source, total);
         }
         catch (Exception ex)
         {
-            try { client?.Dispose(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            next.Error = "加载核心失败：" + ex.Message;
-            next.ErrorStage = "exception:" + ex.GetType().Name;
-            StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "exception", ["error"] = ex.GetType().Name, ["ms"] = total.ElapsedMilliseconds });
-            ServiceGraph.Publish(next);
+            return FailException(client, next, ex, total);
+        }
+    }
+
+    private static CoreClient.CoreClient LoadCoreClient(string path)
+    {
+        var load = Stopwatch.StartNew();
+        // 外部 OCR 适配器：发布目录带 ocr/nf-ocr.exe 时自动接线（Windows 自带 OCR）；不覆盖用户显式设置。
+        ConfigureOcrAdapter();
+        var client = CoreClient.CoreClient.Load(path);
+        StartupDiag.Mark("core_load_end", new() { ["ms"] = load.ElapsedMilliseconds });
+        return client;
+    }
+
+    private static void ConfigureOcrAdapter()
+    {
+        if (Environment.GetEnvironmentVariable("NF_APP_OCR_CMD") is not null) return;
+        var ocr = Path.Combine(AppContext.BaseDirectory, "ocr", "nf-ocr.exe");
+        if (File.Exists(ocr)) Environment.SetEnvironmentVariable("NF_APP_OCR_CMD", ocr);
+    }
+
+    private static bool VerifyAbiAndPublish(CoreClient.CoreClient client, ref ServiceCatalog next, CancellationTokenSource? source, Stopwatch total)
+    {
+        var token = source?.Token ?? default;
+        if (token.IsCancellationRequested)
+        {
+            AbandonCancelled(client, total);
             return false;
         }
+        var abi = client.AbiVersion();
+        StartupDiag.Mark("core_abi_checked", new() { ["abi"] = abi });
+        if (!string.Equals(abi, "nf-app-core/1", StringComparison.Ordinal))
+            return FailAbiMismatch(client, next, abi, total);
+
+        next = BuildServiceCatalog(client);
+        if (token.IsCancellationRequested)
+        {
+            AbandonCancelled(client, total);
+            return false;
+        }
+        next.Error = null; next.ErrorStage = null;
+        StartupDiag.Mark("core_services_ready", new() { ["ms"] = total.ElapsedMilliseconds });
+        ServiceGraph.Publish(next);
+        return true;
+    }
+
+    private static bool FailException(CoreClient.CoreClient? client, ServiceCatalog next, Exception ex, Stopwatch total)
+    {
+        try { client?.Dispose(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        next.Error = "加载核心失败：" + ex.Message;
+        next.ErrorStage = "exception:" + ex.GetType().Name;
+        StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "exception", ["error"] = ex.GetType().Name, ["ms"] = total.ElapsedMilliseconds });
+        ServiceGraph.Publish(next);
+        return false;
     }
 
     /// <summary>SR-20：超时取消后绝不发布这次迟到的加载结果。</summary>

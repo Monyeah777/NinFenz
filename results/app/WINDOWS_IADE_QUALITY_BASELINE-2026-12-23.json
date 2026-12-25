@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-25T17:04:30.709604+00:00",
-  "head": "61229272d6a7f76f93c5a9b0c9aae50cecb6dc0f",
+  "generated_at": "2026-12-25T18:46:31.861163+00:00",
+  "head": "ff3314112fc5f540197459c1ac85a12fb35a1324",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -19,17 +19,11 @@
       "todo_markers": 0
     },
     "members": {
-      "total": 9438,
-      "max_lines": 123,
-      "ge_60": 14,
-      "ge_100": 1,
+      "total": 9452,
+      "max_lines": 89,
+      "ge_60": 13,
+      "ge_100": 0,
       "top": [
-        {
-          "lines": 123,
-          "file": "NFStudio.App/AppServices.cs",
-          "start": 138,
-          "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
-        },
         {
           "lines": 89,
           "file": "NFStudio.App/Pages/WorkbenchPage.Assemble.cs",
@@ -95,13 +89,19 @@
           "file": "NFStudio.App/Pages/ReaderPage.xaml.cs",
           "start": 75,
           "signature": "private async void OnPrint(object sender, RoutedEventArgs e)"
+        },
+        {
+          "lines": 61,
+          "file": "NFStudio.App.Core/CapabilityCatalog.cs",
+          "start": 68,
+          "signature": "public static CapabilityCatalog Load(string path)"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
-        "cs_files": 124,
-        "cs_lines": 24349
+        "cs_files": 125,
+        "cs_lines": 24392
       },
       "NFStudio.App.Core": {
         "cs_files": 419,

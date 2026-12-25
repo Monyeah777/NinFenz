@@ -11,6 +11,8 @@ public sealed class ServiceGraph
 
     /// <summary>原子发布：先构造完整 ServiceCatalog，再一次性换引用（Volatile.Write）。</summary>
     internal static void Publish(ServiceCatalog next) => Volatile.Write(ref _catalog, next);
+    /// <summary>一次性捕获当前整张服务图（并发测试/需要跨服务一致读的调用方使用）。</summary>
+    internal static ServiceCatalog Snapshot() => Volatile.Read(ref _catalog);
     /// <summary>进程唯一快照（组合根）。页面只认它，不再认 AppServices。</summary>
     public static ServiceGraph Current { get; } = new();
 

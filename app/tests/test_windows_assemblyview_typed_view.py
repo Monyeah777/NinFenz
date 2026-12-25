@@ -25,6 +25,7 @@ APP = SRC / "NFStudio.App"
 MAIN_XAML = APP / "MainWindow.xaml"
 MAIN_CS = APP / "MainWindow.xaml.cs"
 APP_SERVICES = APP / "AppServices.cs"
+SERVICE_GRAPH_BUILDER = APP / "ServiceGraphBuilder.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 
 DOMAIN_FILES = (
@@ -208,7 +209,7 @@ def test_assemblyview_page_keeps_handlers_controls_and_old_copy() -> None:
         assert anchor in xaml, f"AssemblyViewPage.xaml 缺读屏/键盘锚点 {anchor}"
     assert "AutomationProperties.SetName(" in page
 
-    combined = "\n".join(p.read_text(encoding="utf-8") for p in (PAGE, XAML, SERVICE, APP_SERVICES, MAIN_XAML, MAIN_CS))
+    combined = "\n".join(p.read_text(encoding="utf-8") for p in (PAGE, XAML, SERVICE, APP_SERVICES, SERVICE_GRAPH_BUILDER, MAIN_XAML, MAIN_CS))
     for anchor in (
         "assembly-view-show", "assembly-view-select", "assembly-view-actions",
         "assembly-view-submit-task", "assembly-view-execute", "AssemblyViewService",
