@@ -407,6 +407,12 @@ NFStudio.App.Core.Tests.AiLedgerViewTests.Run(Check);
 // 2026-12-25 A-02: QaPage typed view / parser / 文案 / ViewModel 单测
 NFStudio.App.Core.Tests.QaViewTests.Run(Check);
 
+// 2026-12-25 A-02: VariablesPage typed view / parser / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.VariablesViewTests.Run(Check);
+
+// 2026-12-25 A-02: MyActionsPage typed view / parser / payload / 文案单测
+NFStudio.App.Core.Tests.MyActionsViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

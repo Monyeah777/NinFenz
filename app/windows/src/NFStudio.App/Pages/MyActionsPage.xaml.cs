@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Nodes;
+using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.MyActions;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -42,7 +43,7 @@ public sealed partial class MyActionsPage : CancellablePage
         ShellActivity.ReportDirty();
     }
 
-
+    private MyActionsPageViewModel ViewModel() => new(_svc.MyActions.Require());
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -53,7 +54,6 @@ public sealed partial class MyActionsPage : CancellablePage
             " · run 每步经同一 core op 分派层：只读步骤直接；写步骤必须显式选中该步骤作为 approve_steps + 会话 grant 允许该 op 能力桶 + 该步有效参数显式 confirm=true/reason；缺任一该步 blocked 并停";
         ShellActivity.ResetSave();
     }
-
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -73,38 +73,18 @@ public sealed partial class MyActionsPage : CancellablePage
         AutomationProperties.SetName(ErrorText, "错误与修复提示：" + msg);
     }
 
-    private JsonObject? ParseSpec()
+    private MyActionSpecPayload? ParseSpec()
     {
-        var raw = (SpecBox.Text ?? "").Trim();
-        if (raw.Length == 0) { ErrorText.Text = "[NF-MA-010] 动作规格为空 · 修复：填写 {name,description?,params?,steps} JSON 后再保存/更新"; return null; }
-        try
-        {
-            if (JsonNode.Parse(raw) is JsonObject obj) return obj;
-            ErrorText.Text = "[NF-MA-010] 动作规格顶层必须是 JSON object · 修复：{name,description?,params?,steps}";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            ErrorText.Text = "[NF-MA-010] 动作规格 JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法";
-            return null;
-        }
+        var spec = MyActionSpecPayload.Parse(SpecBox.Text, out var error);
+        if (spec is null) ErrorText.Text = error;
+        return spec;
     }
 
-    private JsonObject? ParseParams()
+    private MyActionParamsPayload? ParseParams()
     {
-        var raw = (ParamsBox.Text ?? "").Trim();
-        if (raw.Length == 0) return new JsonObject();
-        try
-        {
-            if (JsonNode.Parse(raw) is JsonObject obj) return obj;
-            ErrorText.Text = "[NF-MA-001] 参数必须是 JSON object · 修复：给 {参数名: 值}（如 {\"topic\":\"hello\"}）";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            ErrorText.Text = "[NF-MA-001] 参数 JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法";
-            return null;
-        }
+        var parameters = MyActionParamsPayload.Parse(ParamsBox.Text, out var error);
+        if (parameters is null) ErrorText.Text = error;
+        return parameters;
     }
 
     private int? ParseVersion()
@@ -133,32 +113,24 @@ public sealed partial class MyActionsPage : CancellablePage
     private void OnList(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
-        var r = _svc.MyActions.Require().List();
-        if (!r.Ok) { ShowError(r); return; }
+        var call = ViewModel().List();
+        if (!call.Response.Ok) { ShowError(call.Response); return; }
         ErrorText.Text = "";
-        var res = r.Result;
+        var res = call.Value;
         ActionsList.Items.Clear();
-        if (res?["actions"] is JsonArray arr)
+        foreach (var a in res.Actions)
         {
-            foreach (var it in arr)
-            {
-                if (it is not JsonObject a) continue;
-                ActionsList.Items.Add(S(a["id"]) + " · " + S(a["name"]) + " · v" + S(a["version"]) +
-                    " · steps=" + S(a["step_count"]) + " · write=" + S(a["write_step_count"]) +
-                    " · params=" + S(a["param_count"]) + " · digest=" + S(a["action_digest"]));
-            }
+            ActionsList.Items.Add(a.Id + " · " + a.Name + " · v" + a.Version +
+                " · steps=" + a.StepCount + " · write=" + a.WriteStepCount +
+                " · params=" + a.ParamCount + " · digest=" + a.ActionDigest);
         }
-        var invalid = res?["invalid"] as JsonArray;
         var invText = "";
-        if (invalid is not null)
+        foreach (var bad in res.Invalid)
         {
-            foreach (var it in invalid)
-            {
-                if (it is JsonObject bad) invText += " · INVALID " + S(bad["path"]) + ": " + S(bad["code"]) + " " + S(bad["message"]);
-            }
+            invText += " · INVALID " + bad.Path + ": " + bad.Code + " " + bad.Message;
         }
-        StatusText.Text = "列表：count=" + S(res?["count"]) + " total=" + S(res?["total"]) +
-            " invalid=" + S(res?["invalid_count"]) + " list_digest=" + S(res?["list_digest"]) + invText;
+        StatusText.Text = "列表：count=" + res.Count + " total=" + res.Total +
+            " invalid=" + res.InvalidCount + " list_digest=" + res.ListDigest + invText;
         AutomationProperties.SetName(StatusText, "我的动作列表状态：" + StatusText.Text);
     }
 
@@ -169,71 +141,63 @@ public sealed partial class MyActionsPage : CancellablePage
         if (VersionBox.Text.Trim().Length > 0 && version is null) return;
         var parameters = ParseParams();
         if (parameters is null) return;
-        var r = _svc.MyActions.Require().Show(TargetName(), TargetId(), version, parameters);
-        if (!r.Ok) { ShowError(r); return; }
+        var call = ViewModel().Show(TargetName(), TargetId(), version, parameters);
+        if (!call.Response.Ok) { ShowError(call.Response); return; }
         ErrorText.Text = "";
-        RenderShow(r.Result);
+        RenderShow(call.Value);
     }
 
-    private void RenderShow(JsonNode? res)
+    private void RenderShow(MyActionsShowView res)
     {
-        var rec = res?["action"] as JsonObject;
-        if (rec is not null)
+        if (res.HasAction)
         {
-            var spec = new JsonObject
-            {
-                ["name"] = rec["name"]?.DeepClone(),
-                ["description"] = rec["description"]?.DeepClone(),
-                ["params"] = rec["params"]?.DeepClone(),
-                ["steps"] = rec["steps"]?.DeepClone(),
-            };
-            _fillingSpec = true; try { SpecBox.Text = spec.ToJsonString(); } finally { _fillingSpec = false; }  // P1-2：回填已保存版本不算未保存修改
-            NameBox.Text = S(rec["name"]);
-            IdBox.Text = S(rec["id"]);
+            _fillingSpec = true; try { SpecBox.Text = res.ActionSpecJson; } finally { _fillingSpec = false; }  // P1-2：回填已保存版本不算未保存修改
+            NameBox.Text = res.ActionName;
+            IdBox.Text = res.ActionId;
             ShellActivity.ResetSave();
         }
         _stepIds.Clear();
         _stepWrite.Clear();
         StepsList.Items.Clear();
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("action=" + S(rec?["id"]) + " name=" + S(rec?["name"]) + " version=" + S(res?["version"]) +
-            " source=" + S(res?["source"]) + " all_valid=" + S(res?["all_valid"]) + " show_digest=" + S(res?["show_digest"]));
-        var p = res?["params"] as JsonObject;
-        if (p is not null)
+        var sb = new StringBuilder();
+        sb.AppendLine("action=" + res.ActionId + " name=" + res.ActionName + " version=" + res.Version +
+            " source=" + res.Source + " all_valid=" + res.AllValid + " show_digest=" + res.ShowDigest);
+        if (res.HasParams)
         {
-            sb.AppendLine("params provided=" + (p["provided"]?.ToJsonString() ?? "{}") + " effective=" + (p["effective"]?.ToJsonString() ?? "{}") +
-                " missing=" + (p["missing"]?.ToJsonString() ?? "[]") + " unknown=" + (p["unknown"]?.ToJsonString() ?? "[]"));
-            if (p["issues"] is JsonArray pis)
-            {
-                foreach (var it in pis) if (it is JsonObject i) sb.AppendLine("  PARAM ISSUE " + S(i["code"]) + " @ " + S(i["path"]) + "：" + S(i["message"]));
-            }
+            sb.AppendLine("params provided=" + res.ParamsProvidedJson + " effective=" + res.ParamsEffectiveJson +
+                " missing=" + res.ParamsMissingJson + " unknown=" + res.ParamsUnknownJson);
+            AppendIssues(sb, "  PARAM ISSUE ", res.ParamIssues);
         }
-        if (res?["steps"] is JsonArray steps)
-        {
-            foreach (var it in steps)
-            {
-                if (it is not JsonObject st) continue;
-                var id = S(st["id"]);
-                var isWrite = S(st["write"]).Equals("true", StringComparison.OrdinalIgnoreCase);
-                _stepIds.Add(id);
-                _stepWrite.Add(isWrite);
-                var line = "[" + S(st["index"]) + "] " + id + " op=" + S(st["op"]) + " " + (isWrite ? "写" : "只读") +
-                    " capability=" + S(st["capability"]) + " valid=" + S(st["valid"]) +
-                    (string.IsNullOrWhiteSpace(S(st["label"])) ? "" : " label=" + S(st["label"]));
-                StepsList.Items.Add(line + " · effective_args=" + (st["effective_args"]?.ToJsonString() ?? "{}"));
-                sb.AppendLine(line);
-                sb.AppendLine("    args=" + (st["args"]?.ToJsonString() ?? "{}"));
-                sb.AppendLine("    effective_args=" + (st["effective_args"]?.ToJsonString() ?? "{}") + " digest=" + S(st["effective_args_digest"]));
-                if (st["unresolved"] is JsonArray ur && ur.Count > 0) sb.AppendLine("    unresolved=" + ur.ToJsonString());
-                if (st["issues"] is JsonArray iss)
-                {
-                    foreach (var x in iss) if (x is JsonObject i) sb.AppendLine("    ISSUE " + S(i["code"]) + " @ " + S(i["path"]) + "：" + S(i["message"]));
-                }
-            }
-        }
+        AppendShowSteps(sb, res.Steps);
         StepsText.Text = sb.ToString();
         AutomationProperties.SetName(StepsText, "我的动作步骤详情：" + StepsText.Text);
         UpdateApproveNote();
+    }
+
+    private void AppendIssues(StringBuilder sb, string prefix, List<MyActionIssueView> issues)
+    {
+        foreach (var i in issues)
+            sb.AppendLine(prefix + i.Code + " @ " + i.Path + "：" + i.Message);
+    }
+
+    private void AppendShowSteps(StringBuilder sb, List<MyActionShowStepView> steps)
+    {
+        foreach (var st in steps)
+        {
+            var id = st.Id;
+            var isWrite = st.IsWrite;
+            _stepIds.Add(id);
+            _stepWrite.Add(isWrite);
+            var line = "[" + st.Index + "] " + id + " op=" + st.Op + " " + (isWrite ? "写" : "只读") +
+                " capability=" + st.Capability + " valid=" + st.Valid +
+                (string.IsNullOrWhiteSpace(st.Label) ? "" : " label=" + st.Label);
+            StepsList.Items.Add(line + " · effective_args=" + st.EffectiveArgsJson);
+            sb.AppendLine(line);
+            sb.AppendLine("    args=" + st.ArgsJson);
+            sb.AppendLine("    effective_args=" + st.EffectiveArgsJson + " digest=" + st.EffectiveArgsDigest);
+            if (st.HasUnresolved) sb.AppendLine("    unresolved=" + st.UnresolvedJson);
+            AppendIssues(sb, "    ISSUE ", st.Issues);
+        }
     }
 
     private void UpdateApproveNote()
@@ -267,11 +231,11 @@ public sealed partial class MyActionsPage : CancellablePage
         var spec = ParseSpec();
         if (spec is null) return;
         ShellActivity.ReportSaving();
-        var r = _svc.MyActions.Require().Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); ShellActivity.ReportSaveFailed(r.Error?.Code ?? ""); return; }
+        var call = ViewModel().Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        if (!call.Response.Ok) { ShowError(call.Response); ShellActivity.ReportSaveFailed(call.Response.Error?.Code ?? ""); return; }
         ErrorText.Text = "";
-        RenderOperation(r.Result);
-        ShellActivity.ReportSaved(S(r.Result?["name"]));
+        RenderOperation(call.Value);
+        ShellActivity.ReportSaved(call.Value.Name);
     }
 
     private void OnUpdate(object sender, RoutedEventArgs e)
@@ -287,31 +251,28 @@ public sealed partial class MyActionsPage : CancellablePage
             else { ErrorText.Text = "[NF-MA-001] expected_version 必须是 ≥1 的整数"; return; }
         }
         ShellActivity.ReportSaving();
-        var r = _svc.MyActions.Require().Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); ShellActivity.ReportSaveFailed(r.Error?.Code ?? ""); return; }
+        var call = ViewModel().Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        if (!call.Response.Ok) { ShowError(call.Response); ShellActivity.ReportSaveFailed(call.Response.Error?.Code ?? ""); return; }
         ErrorText.Text = "";
-        RenderOperation(r.Result);
-        ShellActivity.ReportSaved(S(r.Result?["name"]));
+        RenderOperation(call.Value);
+        ShellActivity.ReportSaved(call.Value.Name);
     }
 
-    private void RenderOperation(JsonNode? res)
+    private void RenderOperation(MyActionsOperationView res)
     {
-        var rec = res?["record"] as JsonObject;
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("my-action " + S(res?["action"]) + " action_id=" + S(res?["action_id"]) + " name=" + S(res?["name"]) +
-            " version=" + S(res?["version"]) + " previous_version=" + S(res?["previous_version"]) +
-            " already=" + S(res?["already"]) + " changed=" + S(res?["changed"]));
-        sb.AppendLine("action_digest=" + S(res?["action_digest"]) + " receipt_digest=" + S(res?["receipt_digest"]));
-        sb.AppendLine("saved=" + S(res?["action_path"]) + " history=" + (res?["history"]?.ToJsonString() ?? "[]"));
+        var rec = res.Record;
+        var sb = new StringBuilder();
+        sb.AppendLine("my-action " + res.Action + " action_id=" + res.ActionId + " name=" + res.Name +
+            " version=" + res.Version + " previous_version=" + res.PreviousVersion +
+            " already=" + res.Already + " changed=" + res.Changed);
+        sb.AppendLine("action_digest=" + res.ActionDigest + " receipt_digest=" + res.ReceiptDigest);
+        sb.AppendLine("saved=" + res.ActionPath + " history=" + res.HistoryJson);
         if (rec is not null)
         {
-            sb.AppendLine("name=" + S(rec["name"]) + " description=" + S(rec["description"]) + " by=" + S(rec["by"]) +
-                " created_at=" + S(rec["created_at"]) + " updated_at=" + S(rec["updated_at"]));
-            if (rec["steps"] is JsonArray steps)
-            {
-                foreach (var it in steps) if (it is JsonObject st)
-                    sb.AppendLine("  step id=" + S(st["id"]) + " op=" + S(st["op"]) + " args=" + (st["args"]?.ToJsonString() ?? "{}"));
-            }
+            sb.AppendLine("name=" + rec.Name + " description=" + rec.Description + " by=" + rec.By +
+                " created_at=" + rec.CreatedAt + " updated_at=" + rec.UpdatedAt);
+            foreach (var st in rec.Steps)
+                sb.AppendLine("  step id=" + st.Id + " op=" + st.Op + " args=" + st.ArgsJson);
         }
         ResultText.Text = sb.ToString();
         AutomationProperties.SetName(ResultText, "保存或更新结果：" + ResultText.Text);
@@ -325,44 +286,41 @@ public sealed partial class MyActionsPage : CancellablePage
         var parameters = ParseParams();
         if (parameters is null) return;
         var approve = ApprovedSteps();
-        var r = _svc.MyActions.Require().Run(TargetName(), TargetId(), version, parameters, approve.ToArray());
-        if (!r.Ok) { ShowError(r); return; }
+        var call = ViewModel().Run(TargetName(), TargetId(), version, parameters, approve.ToArray());
+        if (!call.Response.Ok) { ShowError(call.Response); return; }
         ErrorText.Text = "";
-        RenderRun(r.Result);
+        RenderRun(call.Value);
     }
 
-    private void RenderRun(JsonNode? res)
+    private void RenderRun(MyActionsRunView res)
     {
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("status=" + S(res?["status"]) + " run_id=" + S(res?["run_id"]) + " run_digest=" + S(res?["run_digest"]));
-        sb.AppendLine("action=" + S(res?["action_id"]) + " v" + S(res?["action_version"]) + " action_digest=" + S(res?["action_digest"]) +
-            " completed_steps=" + (res?["completed_steps"]?.ToJsonString() ?? "[]") +
-            " pending_steps=" + (res?["pending_steps"]?.ToJsonString() ?? "[]") +
-            " approve_steps=" + (res?["approve_steps"]?.ToJsonString() ?? "[]"));
-        if (res?["error"] is JsonObject err)
+        var sb = new StringBuilder();
+        sb.AppendLine("status=" + res.Status + " run_id=" + res.RunId + " run_digest=" + res.RunDigest);
+        sb.AppendLine("action=" + res.ActionId + " v" + res.ActionVersion + " action_digest=" + res.ActionDigest +
+            " completed_steps=" + res.CompletedStepsJson +
+            " pending_steps=" + res.PendingStepsJson +
+            " approve_steps=" + res.ApproveStepsJson);
+        if (res.Error is not null)
         {
-            sb.AppendLine("ERROR step=" + S(err["step_id"]) + " index=" + S(err["step_index"]) + " op=" + S(err["op"]) +
-                " " + S(err["code"]) + ": " + S(err["message"]) + " · FIX：" + S(err["fix"]));
+            var err = res.Error;
+            sb.AppendLine("ERROR step=" + err.StepId + " index=" + err.StepIndex + " op=" + err.Op +
+                " " + err.Code + ": " + err.Message + " · FIX：" + err.Fix);
         }
-        var stepSb = new System.Text.StringBuilder();
-        if (res?["steps"] is JsonArray steps)
+        var stepSb = new StringBuilder();
+        foreach (var st in res.Steps)
         {
-            foreach (var it in steps)
-            {
-                if (it is not JsonObject st) continue;
-                var line = "[" + S(st["index"]) + "] " + S(st["id"]) + " op=" + S(st["op"]) + " " + (S(st["write"]).Equals("true", StringComparison.OrdinalIgnoreCase) ? "写" : "只读") +
-                    " status=" + S(st["status"]) + " effective_args_digest=" + S(st["effective_args_digest"]) +
-                    " result_digest=" + S(st["result_digest"]);
-                stepSb.AppendLine(line);
-                if (st["error"] is JsonObject se)
-                    stepSb.AppendLine("    ERROR " + S(se["code"]) + ": " + S(se["message"]) + " · FIX：" + S(se["fix"]));
-            }
+            var line = "[" + st.Index + "] " + st.Id + " op=" + st.Op + " " + (st.IsWrite ? "写" : "只读") +
+                " status=" + st.Status + " effective_args_digest=" + st.EffectiveArgsDigest +
+                " result_digest=" + st.ResultDigest;
+            stepSb.AppendLine(line);
+            if (st.Error is not null)
+                stepSb.AppendLine("    ERROR " + st.Error.Code + ": " + st.Error.Message + " · FIX：" + st.Error.Fix);
         }
         ResultText.Text = sb.ToString();
         StepResultText.Text = stepSb.ToString();
         AutomationProperties.SetName(ResultText, "运行结果：" + ResultText.Text);
         AutomationProperties.SetName(StepResultText, "逐步运行结果：" + StepResultText.Text);
-        if (!S(res?["status"]).Equals("succeeded", StringComparison.OrdinalIgnoreCase))
+        if (!res.Status.Equals("succeeded", StringComparison.OrdinalIgnoreCase))
         {
             ErrorText.Text = "运行被挡或失败：见上方 ERROR 的 step_id/op/code/message/fix；completed/pending 与 run_digest 保留在运行结果中";
         }
