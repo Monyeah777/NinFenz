@@ -28,7 +28,9 @@ fn recording_step_check_replay_save_in_process_budget() {
     let _ = recording_step(&json!({"root": root, "recording_id": rid, "action": "slot.set",
         "input": {"slot": "warm", "value": "x"}})).unwrap();
     let mut step_ms: Vec<f64> = Vec::new();
-    for i in 0..8 {
+    // Use 30+ samples: nearest-rank p95 of only 10 samples is the maximum,
+    // so a single OS scheduling spike failed the 20ms budget despite a fast median.
+    for i in 0..30 {
         let (action, input) = if i % 2 == 0 {
             ("slot.set", json!({"slot": format!("s{i:02}"), "value": format!("第 {i} 段正文：用于装配与回放的对账内容。")}))
         } else {
@@ -49,7 +51,7 @@ fn recording_step_check_replay_save_in_process_budget() {
 
     let (_e, stopped) = recording_stop(&json!({"root": root, "recording_id": rid, "at": "2026-12-16T00:00:10Z"})).unwrap();
     assert_eq!(stopped["state"], "stopped");
-    assert_eq!(stopped["steps"].as_array().unwrap().len(), 11);
+    assert_eq!(stopped["steps"].as_array().unwrap().len(), 33);
 
     let t0 = Instant::now();
     let (exit, chk) = recording_check_op(&json!({"root": root, "recording_id": rid})).unwrap();
