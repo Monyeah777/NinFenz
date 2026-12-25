@@ -299,6 +299,9 @@ NFStudio.App.Core.Tests.NumberViewTests.Run(Check);
 // 2026-12-24 A-02：DiffPage typed view / parser / view model 单测
 NFStudio.App.Core.Tests.DiffViewTests.Run(Check);
 
+// 2026-12-25 A-02：AiActionsPage typed view / parser / view model 单测
+NFStudio.App.Core.Tests.AiActionsViewTests.Run(Check);
+
 // 2026-12-24 A-02：FormTemplatePage typed view / parser / 文案单测
 NFStudio.App.Core.Tests.FormTemplateViewTests.Run(Check);
 
@@ -340,6 +343,9 @@ NFStudio.App.Core.Tests.QuarterlyRedTeamTests.Run(Check);
 
 // 2026-12-25 A-02: SlotTasksPage typed view / parser / 文案单测
 NFStudio.App.Core.Tests.SlotTasksViewTests.Run(Check);
+
+// 2026-12-25 A-02: RecipePage typed view / parser / 文案单测
+NFStudio.App.Core.Tests.RecipeViewTests.Run(Check);
 
 if (failures.Count > 0)
 {
