@@ -2,9 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Workbench;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
 
@@ -15,32 +15,19 @@ public sealed partial class WorkbenchPage
         if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? "core 未加载"; return; }
         var goal = AgentGoalBox.Text.Trim();
         if (goal.Length == 0) { AgentStatus.Text = "先写目标"; return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (text.Length == 0) text = BlockText.Text;
         var profile = AgentPolicyStore.Resolve(_policy).EffectiveProfile;
         var mode = profile == AgentProfile.Safe ? "suggest" : "co_pilot";
         if (_agentSteps.Count > 0)
         {
-            var steps = new JsonArray();
-            foreach (var step in _agentSteps) steps.Add(step.DeepClone());
-            var custom = new JsonObject
-            {
-                ["schema"] = "nf-agent-plan/1",
-                ["id"] = "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
-                ["goal"] = goal,
-                ["mode"] = mode,
-                ["context"] = new JsonObject { ["selection"] = SelectedDocId ?? "" },
-                ["steps"] = steps,
-                ["budget"] = new JsonObject { ["max_steps"] = Math.Max(1, _agentSteps.Count), ["max_tokens"] = 4000, ["max_seconds"] = 120 },
-                ["permissions"] = new JsonObject { ["profile"] = mode, ["scopes"] = new JsonArray { "draft", "project" } },
-                ["status"] = "planned"
-            };
-            var customCheck = _svc.Agent.Require().CheckPlanObject(custom);
+            var custom = WorkbenchJsonBoundary.CustomAgentPlan(goal, mode, SelectedDocId ?? "", _agentSteps, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+            var customCheck = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(custom));
             if (!customCheck.Ok) { AgentStatus.Text = "计划校验失败：" + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
             _agentPlan = custom;
             AgentPlanList.Items.Clear();
             foreach (var step in _agentSteps)
-                AgentPlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["tool"]?.GetValue<string>() ?? "?") + " · " + (step["risk"]?.GetValue<string>() ?? "?"));
+                AgentPlanList.Items.Add((step.Id ?? "?") + " · " + (step.Tool ?? "?") + " · " + (step.Risk ?? "?"));
             AgentRunButton.IsEnabled = true;
             AgentStepButton.IsEnabled = true;
             AgentCancelButton.IsEnabled = true;
@@ -52,8 +39,8 @@ public sealed partial class WorkbenchPage
             AgentStatus.Text = $"计划已校验：{_agentSteps.Count} 步；写工具需要当前 grant。";
             return;
         }
-        var plan = AgentPlanFactory.BuiltinPlan(goal, mode, SelectedDocId ?? "", DocTitleText.Text, text, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
-        var check = _svc.Agent.Require().CheckPlanObject(plan);
+        var plan = WorkbenchJsonBoundary.BuiltinAgentPlan(goal, mode, SelectedDocId ?? "", DocTitleText.Text, text, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+        var check = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan));
         if (!check.Ok)
         {
             AgentStatus.Text = "计划校验失败：" + check.Error?.Code + " " + check.Error?.Message;
@@ -79,55 +66,33 @@ public sealed partial class WorkbenchPage
         if (string.IsNullOrWhiteSpace(ResultBox.Text)) { AgentStatus.Text = "先生成/装配结果"; return; }
         var outDir = Path.Combine(HomePaths.DataHome(), "agent-exports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(outDir);
-        var plan = new JsonObject
-        {
-            ["schema"] = "nf-agent-plan/1",
-            ["id"] = "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
-            ["goal"] = "导出当前工作台结果",
-            ["mode"] = "co_pilot",
-            ["steps"] = new JsonArray
-            {
-                new JsonObject
-                {
-                    ["id"] = "s001", ["tool"] = "export",
-                    ["args"] = new JsonObject
-                    {
-                        ["format"] = "md", ["markdown"] = ResultBox.Text,
-                        ["title"] = "Workbench result", ["out_dir"] = outDir
-                    },
-                    ["effect"] = "write", ["risk"] = "R1", ["reversible"] = true
-                }
-            },
-            ["budget"] = new JsonObject { ["max_steps"] = 1, ["max_tokens"] = 1000, ["max_seconds"] = 30 },
-            ["permissions"] = new JsonObject { ["profile"] = "co_pilot", ["scopes"] = new JsonArray { "draft", "project" } },
-            ["status"] = "planned"
-        };
-        var response = _svc.Agent.Require().ExecutePlanObject(plan, AgentPolicyStore.ToGrant(_policy));
+        var plan = WorkbenchJsonBoundary.ExportAgentPlan(ResultBox.Text, outDir);
+        var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan), AgentPolicyStore.ToGrant(_policy));
         AgentStatus.Text = response.Ok
-            ? "Agent 导出：" + (response.Result?["verdict"]?.GetValue<string>() ?? "?") + " · " + outDir
+            ? "Agent 导出：" + (WorkbenchViewParser.Verdict(response) ?? "?") + " · " + outDir
             : "Agent 导出失败：" + response.Error?.Code + " " + response.Error?.Message;
     }
 
     private void OnAgentReport(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? "core 未加载"; return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
         if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = "没有可生成正文"; return; }
         var resolved = AgentPolicyStore.Resolve(_policy);
         var outDir = resolved.ReadOnly ? null : Path.Combine(HomePaths.DataHome(), "agent-reports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Agent report" : DocTitleText.Text;
-        var response = _svc.Production.Require().AgentReport(title, text, AgentPolicyStore.ToJson(_policy), _module, outDir);
+        var response = _svc.Production.Require().AgentReport(title, text, AgentPolicyStore.ToJson(_policy), WorkbenchJsonBoundary.ModuleObject(_module), outDir);
         if (!response.Ok)
         {
             AgentStatus.Text = "Agent 报告失败：" + response.Error?.Code + " " + response.Error?.Message;
             return;
         }
-        ResultBox.Text = response.Result?["markdown"]?.GetValue<string>() ?? "";
+        var report = WorkbenchViewParser.AgentReport(response);
+        ResultBox.Text = report.Markdown;
         PlanList.Items.Clear();
-        if (response.Result?["plan"]?["steps"] is JsonArray steps)
-            foreach (var step in steps.OfType<JsonObject>())
-                PlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["executor"]?.GetValue<string>() ?? "?"));
+        foreach (var step in report.PlanSteps)
+            PlanList.Items.Add((step.Id ?? "?") + " · " + (step.Executor ?? "?"));
         AgentStatus.Text = outDir is null
             ? "Agent 生成报告（Safe 只读，未导出）"
             : "Agent 生成报告并导出：" + outDir;
@@ -137,14 +102,14 @@ public sealed partial class WorkbenchPage
     {
         var goal = AgentGoalBox.Text.Trim();
         if (goal.Length == 0) { AgentStatus.Text = "先写目标"; return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
         OnAgentClearSteps(this, new RoutedEventArgs());
-        foreach (var stepNode in AgentPlanFactory.AutoPlanSteps(goal, SelectedDocId ?? "workbench", DocTitleText.Text, text))
-            if (stepNode is JsonObject step) _agentSteps.Add(step);
+        foreach (var step in WorkbenchJsonBoundary.AutoAgentSteps(goal, SelectedDocId ?? "workbench", DocTitleText.Text, text))
+            _agentSteps.Add(step);
         AgentStepList.Items.Clear();
         foreach (var step in _agentSteps)
-            AgentStepList.Items.Add(step["id"]?.GetValue<string>() + " · " + step["tool"]?.GetValue<string>());
+            AgentStepList.Items.Add(step.Id + " · " + step.Tool);
         OnAgentPlan(this, new RoutedEventArgs());
         AgentStatus.Text = $"自动编排：{_agentSteps.Count} 步；" + AgentStatus.Text;
     }
@@ -152,27 +117,14 @@ public sealed partial class WorkbenchPage
     private void OnAgentAddStep(object sender, RoutedEventArgs e)
     {
         var tool = (AgentToolBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "fulltext-search";
-        JsonObject args;
+        string argsJson;
         var raw = AgentArgsBox.Text.Trim();
-        if (raw.Length == 0) args = new JsonObject();
-        else
-        {
-            try { args = JsonNode.Parse(raw) as JsonObject ?? new JsonObject { ["value"] = raw }; }
-            catch (Exception ex) { AgentStatus.Text = "参数不是 JSON：" + ex.Message; return; }
-        }
+        try { argsJson = WorkbenchJsonBoundary.NormalizeAgentArgs(raw); }
+        catch (Exception ex) { AgentStatus.Text = "参数不是 JSON：" + ex.Message; return; }
         var write = tool is "assemble" or "export";
-        var step = new JsonObject
-        {
-            ["id"] = "s" + (_agentSteps.Count + 1).ToString("000"),
-            ["tool"] = tool,
-            ["args"] = args,
-            ["effect"] = write ? "write" : "read",
-            ["risk"] = write ? "R1" : "R0",
-            ["reversible"] = true,
-            ["status"] = "pending"
-        };
+        var step = WorkbenchJsonBoundary.CreateAgentStep("s" + (_agentSteps.Count + 1).ToString("000"), tool, argsJson, write);
         _agentSteps.Add(step);
-        AgentStepList.Items.Add(step["id"]?.GetValue<string>() + " · " + tool + " · " + (write ? "write" : "read") + " · " + (write ? "R1" : "R0"));
+        AgentStepList.Items.Add(step.Id + " · " + tool + " · " + (write ? "write" : "read") + " · " + (write ? "R1" : "R0"));
         AgentStatus.Text = "已加步骤 " + tool + "；点“生成计划”校验。";
     }
 
@@ -195,23 +147,22 @@ public sealed partial class WorkbenchPage
     {
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
         if (_agentCancelled) { AgentStatus.Text = "已取消；请重新生成计划"; return; }
-        if (_agentPlan["steps"] is not JsonArray steps || _agentCursor >= steps.Count)
+        var plan = _agentPlan;
+        if (!plan.HasStepsArray || _agentCursor >= plan.StepCount)
         {
             AgentStatus.Text = "所有步骤已执行";
             AgentStepButton.IsEnabled = false;
             return;
         }
-        var step = steps[_agentCursor] as JsonObject;
+        var step = plan.Steps[_agentCursor];
         if (step is null) { AgentStatus.Text = "步骤格式错误"; return; }
-        var one = _agentPlan.DeepClone().AsObject();
-        one["steps"] = new JsonArray { step.DeepClone() };
-        if (one["budget"] is JsonObject budget) budget["max_steps"] = 1;
+        var one = WorkbenchJsonBoundary.SingleAgentStep(plan, _agentCursor);
         var response = _svc.Agent.Require().ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
-        var verdict = response.Ok ? (response.Result?["verdict"]?.GetValue<string>() ?? "?") : "error";
-        AgentStatus.Text = $"步骤 {_agentCursor + 1}/{steps.Count} · {step["tool"]?.GetValue<string>()} · {verdict}";
+        var verdict = response.Ok ? (WorkbenchViewParser.Verdict(response) ?? "?") : "error";
+        AgentStatus.Text = $"步骤 {_agentCursor + 1}/{plan.StepCount} · {step.Tool} · {verdict}";
         _agentCursor++;
         SaveAgentRun();
-        if (_agentCursor >= steps.Count) AgentStepButton.IsEnabled = false;
+        if (_agentCursor >= plan.StepCount) AgentStepButton.IsEnabled = false;
     }
 
     private void OnAgentCancel(object sender, RoutedEventArgs e)
@@ -230,17 +181,19 @@ public sealed partial class WorkbenchPage
         try
         {
             if (!File.Exists(AgentRunPath)) { AgentStatus.Text = "没有已保存的 Agent 运行"; return; }
-            var node = JsonNode.Parse(File.ReadAllText(AgentRunPath)) as JsonObject;
-            if (node?["plan"] is not JsonObject plan) { AgentStatus.Text = "Agent 运行文件损坏"; return; }
+            var run = WorkbenchJsonBoundary.ParseAgentRun(File.ReadAllText(AgentRunPath));
+            if (run is null) { AgentStatus.Text = "Agent 运行文件损坏"; return; }
+            var plan = run.Plan;
             _agentPlan = plan;
-            _agentCursor = node["cursor"]?.GetValue<int>() ?? 0;
-            _agentCancelled = node["cancelled"]?.GetValue<bool>() ?? false;
+            _agentCursor = run.Cursor;
+            _agentCancelled = run.Cancelled;
             AgentPlanList.Items.Clear();
-            if (plan["steps"] is JsonArray steps)
-                foreach (var step in steps.OfType<JsonObject>())
-                    AgentPlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["tool"]?.GetValue<string>() ?? "?"));
+            if (plan.HasStepsArray)
+                foreach (var step in plan.Steps)
+                    if (step is not null)
+                        AgentPlanList.Items.Add((step.Id ?? "?") + " · " + (step.Tool ?? "?"));
             AgentRunButton.IsEnabled = true;
-            AgentStepButton.IsEnabled = !_agentCancelled && _agentCursor < (plan["steps"] as JsonArray)?.Count;
+            AgentStepButton.IsEnabled = plan.HasStepsArray && !_agentCancelled && _agentCursor < plan.StepCount;
             AgentCancelButton.IsEnabled = !_agentCancelled;
             AgentResumeButton.IsEnabled = _agentCancelled;
             AgentStatus.Text = $"已恢复：游标 {_agentCursor} · {(_agentCancelled ? "已取消" : "可继续")}";
@@ -255,14 +208,7 @@ public sealed partial class WorkbenchPage
         {
             var dir = Path.GetDirectoryName(AgentRunPath).Require();
             Directory.CreateDirectory(dir);
-            var payload = new JsonObject
-            {
-                ["plan"] = _agentPlan.DeepClone(),
-                ["cursor"] = _agentCursor,
-                ["cancelled"] = _agentCancelled,
-                ["saved_at"] = DateTimeOffset.UtcNow.ToString("O")
-            };
-            AtomicFile.WriteAllText(AgentRunPath, payload.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            AtomicFile.WriteAllText(AgentRunPath, WorkbenchJsonBoundary.AgentRunJson(_agentPlan, _agentCursor, _agentCancelled, DateTimeOffset.UtcNow.ToString("O")));
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
@@ -271,7 +217,7 @@ public sealed partial class WorkbenchPage
     {
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
         _agentCancelled = false;
-        AgentStepButton.IsEnabled = _agentPlan["steps"] is JsonArray steps && _agentCursor < steps.Count;
+        AgentStepButton.IsEnabled = _agentPlan.HasStepsArray && _agentCursor < _agentPlan.StepCount;
         AgentRunButton.IsEnabled = true;
         AgentCancelButton.IsEnabled = true;
         AgentResumeButton.IsEnabled = false;
@@ -283,59 +229,56 @@ public sealed partial class WorkbenchPage
     {
         _agentCancelled = false;
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
-        var response = _svc.Agent.Require().ExecutePlanObject(_agentPlan, AgentPolicyStore.ToGrant(_policy));
+        var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(_agentPlan), AgentPolicyStore.ToGrant(_policy));
         if (!response.Ok)
         {
             AgentStatus.Text = "执行失败：" + response.Error?.Code + " " + response.Error?.Message;
             return;
         }
-        var verdict = response.Result?["verdict"]?.GetValue<string>() ?? "?";
-        var events = response.Result?["events"] as JsonArray;
-        _agentCursor = (_agentPlan["steps"] as JsonArray)?.Count ?? _agentCursor;
+        var executed = WorkbenchViewParser.AgentExecute(response);
+        var verdict = executed.Verdict;
+        _agentCursor = _agentPlan.HasStepsArray ? _agentPlan.StepCount : _agentCursor;
         SaveAgentRun();
-        AgentStatus.Text = $"执行 {verdict}，事件 {events?.Count ?? 0}；可重试。";
+        AgentStatus.Text = $"执行 {verdict}，事件 {executed.EventCount ?? 0}；可重试。";
         AgentPlanList.Items.Clear();
-        if (events is not null)
-            foreach (var ev in events.OfType<JsonObject>())
-                AgentPlanList.Items.Add((ev["step_id"]?.GetValue<string>() ?? "?") + " · " + (ev["status"]?.GetValue<string>() ?? "?") + " · " + (ev["tool"]?.GetValue<string>() ?? "?"));
+        if (executed.EventCount is not null)
+            foreach (var ev in executed.Events)
+                AgentPlanList.Items.Add((ev.StepId ?? "?") + " · " + (ev.Status ?? "?") + " · " + (ev.Tool ?? "?"));
     }
 
-    private void FillAdeNodes(NFStudio.CoreClient.CoreResponse response)
+    private void FillAdeNodes(WorkbenchGraphView graph)
     {
         _adeNodes.Clear();
         _adeChildren.Clear();
         _adeScope = null;
         AdeGraphList.Items.Clear();
-        _adeGraphDigest = response.Result?["graph"]?["digest"]?.GetValue<string>();
-        if (response.Result?["graph"]?["nodes"] is not JsonArray nodes) return;
+        _adeGraphDigest = graph.Digest;
+        if (!graph.HasNodesArray) return;
         var types = new Dictionary<string, string>();
         var labels = new Dictionary<string, string>();
         var parentOf = new Dictionary<string, string>();
         var docOf = new Dictionary<string, string>();
         var raw = new List<(string Id, string Type, string Label, string Ref, string Digest)>();
-        foreach (var node in nodes.OfType<JsonObject>())
+        foreach (var node in graph.Nodes)
         {
-            var id = node["id"]?.GetValue<string>() ?? "";
-            var type = node["type"]?.GetValue<string>() ?? "?";
-            var label = node["label"]?.GetValue<string>() ?? "";
-            var @ref = node["ref"]?.GetValue<string>() ?? "";
-            var digest = node["digest"]?.GetValue<string>() ?? "";
+            var id = node.Id;
+            var type = node.Type;
+            var label = node.Label;
+            var @ref = node.Ref;
+            var digest = node.Digest;
             if (id.Length == 0) continue;
             raw.Add((id, type, label, @ref, digest));
             types[id] = type;
             labels[id] = label;
         }
-        if (response.Result?["graph"]?["edges"] is JsonArray edges)
+        foreach (var edge in graph.Edges)
         {
-            foreach (var edge in edges.OfType<JsonObject>())
-            {
-                var from = edge["from"]?.GetValue<string>() ?? "";
-                var to = edge["to"]?.GetValue<string>() ?? "";
-                var kind = edge["kind"]?.GetValue<string>() ?? "";
-                if (from.Length == 0 || to.Length == 0) continue;
-                if (kind == "contains") { docOf[to] = from; if (!_adeChildren.TryGetValue(from, out var kids)) _adeChildren[from] = kids = new(); if (!kids.Contains(to)) kids.Add(to); }
-                else if (kind is "annotates" or "derived_from") parentOf[from] = to;
-            }
+            var from = edge.From;
+            var to = edge.To;
+            var kind = edge.Kind;
+            if (from.Length == 0 || to.Length == 0) continue;
+            if (kind == "contains") { docOf[to] = from; if (!_adeChildren.TryGetValue(from, out var kids)) _adeChildren[from] = kids = new(); if (!kids.Contains(to)) kids.Add(to); }
+            else if (kind is "annotates" or "derived_from") parentOf[from] = to;
         }
         string RootOf(string id, HashSet<string> seen)
         {
@@ -422,12 +365,8 @@ public sealed partial class WorkbenchPage
                     : extArtifact is ".csv" or ".json" ? "dataset" : "artifact";
                 var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(target))).ToLowerInvariant();
                 var id = "file-" + digest[..12];
-                _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == id);
-                _artifacts.Add(new JsonObject
-                {
-                    ["id"] = id, ["type"] = type, ["label"] = Path.GetFileName(target),
-                    ["digest"] = digest, ["ref"] = target
-                });
+                _artifacts.RemoveAll(a => a.Id == id);
+                _artifacts.Add(new WorkbenchArtifact(id, type, Path.GetFileName(target), digest, target));
                 RefreshFormalModule();
                 AdeStatus.Text = "已挂 " + type + " artifact：" + target;
             }
@@ -449,7 +388,7 @@ public sealed partial class WorkbenchPage
         var block = SelectedBlockId;
         var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, outDir, block is null ? null : new[] { block });
         AgentStatus.Text = response.Ok
-            ? "CCOS 任务：" + (response.Result?["path"]?.GetValue<string>() ?? outDir)
+            ? "CCOS 任务：" + (WorkbenchViewParser.Path(response) ?? outDir)
             : "CCOS 派单失败：" + response.Error?.Code + " " + response.Error?.Message;
     }
 
@@ -464,7 +403,7 @@ public sealed partial class WorkbenchPage
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
             AgentStatus.Text = response.Ok
-                ? "CCOS 结果已导入：" + (response.Result?["imported"]?.GetValue<int>() ?? 0) + " 条"
+                ? "CCOS 结果已导入：" + (WorkbenchViewParser.ImportedCount(response) ?? 0) + " 条"
                 : "CCOS 导入失败：" + response.Error?.Code + " " + response.Error?.Message;
             if (response.Ok) OnDocSelected(this, null!);
         }

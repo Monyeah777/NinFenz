@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-25T15:40:07.699987+00:00",
-  "head": "9ee779fb4b3f79325389a4fc04f69d80c844039b",
+  "generated_at": "2026-12-25T16:06:14.080269+00:00",
+  "head": "44c4084e28e056cc4f7582118048de066cffb230",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,17 +11,17 @@
       "get_awaiter_result": 1,
       "thread_sleep": 0,
       "empty_catch": 0,
-      "json_object": 1156,
-      "json_node": 151,
-      "get_value_generic": 228,
+      "json_object": 1115,
+      "json_node": 143,
+      "get_value_generic": 105,
       "ensure_calls": 102,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 7904,
+      "total": 8201,
       "max_lines": 123,
-      "ge_60": 15,
+      "ge_60": 14,
       "ge_100": 1,
       "top": [
         {
@@ -31,13 +31,7 @@
           "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
         },
         {
-          "lines": 91,
-          "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
-          "start": 147,
-          "signature": "private void ApplyAdeSelectedNode()"
-        },
-        {
-          "lines": 88,
+          "lines": 89,
           "file": "NFStudio.App/Pages/WorkbenchPage.Assemble.cs",
           "start": 17,
           "signature": "private void RunAssemble(bool allSources)"
@@ -55,6 +49,12 @@
           "signature": "public async Task BeginStartupAsync()"
         },
         {
+          "lines": 76,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
+          "start": 117,
+          "signature": "private void ApplyAdeSelectedNode()"
+        },
+        {
           "lines": 74,
           "file": "NFStudio.App.Core/ReflowService.cs",
           "start": 94,
@@ -67,16 +67,16 @@
           "signature": "public static NumberFormula Build(NumberFormulaForm form)"
         },
         {
-          "lines": 70,
-          "file": "NFStudio.App/Pages/WorkbenchPage.Agent.cs",
-          "start": 304,
-          "signature": "private void FillAdeNodes(NFStudio.CoreClient.CoreResponse response)"
-        },
-        {
           "lines": 67,
           "file": "NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
           "start": 395,
           "signature": "private void BuildForm(ObjectFormView form, ObjectFieldValues? values)"
+        },
+        {
+          "lines": 67,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Agent.cs",
+          "start": 250,
+          "signature": "private void FillAdeNodes(WorkbenchGraphView graph)"
         },
         {
           "lines": 65,
@@ -101,11 +101,11 @@
     "layers": {
       "NFStudio.App": {
         "cs_files": 124,
-        "cs_lines": 24832
+        "cs_lines": 24619
       },
       "NFStudio.App.Core": {
-        "cs_files": 344,
-        "cs_lines": 41020
+        "cs_files": 360,
+        "cs_lines": 42990
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 372
+      "app_test_files": 375
     }
   },
   "targets": {

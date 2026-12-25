@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.Context;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -22,6 +22,7 @@ namespace NFStudio.App.Pages;
 public sealed partial class ContextPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private readonly ContextPageViewModel _vm = new();
     public ContextPage()
     {
         InitializeComponent();
@@ -50,6 +51,7 @@ public sealed partial class ContextPage : CancellablePage
 
     private void ClearOutputs()
     {
+        _vm.Clear();
         ErrorText.Text = "";
         VerdictText.Text = "";
         SummaryText.Text = "";
@@ -67,68 +69,49 @@ public sealed partial class ContextPage : CancellablePage
         HelpText.Visibility = Visibility.Collapsed;
     }
 
-    private int ShowIssues(JsonNode? issues)
+    private int ShowIssues()
     {
         IssuesList.Items.Clear();
         var n = 0;
-        if (issues is JsonArray arr)
+        foreach (var i in _vm.Issues)
         {
-            foreach (var node in arr)
-            {
-                if (node is not JsonObject i) continue;
-                n++;
-                IssuesList.Items.Add("[" + S(i["code"]) + "] " + S(i["path"]) + " — " + S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
+            n++;
+            IssuesList.Items.Add("[" + i.Code + "] " + i.Path + " — " + i.Message + " · fix: " + i.Fix);
         }
         if (n == 0) IssuesList.Items.Add("（无 issue）");
         return n;
     }
 
-    private void RenderManifest(JsonObject m)
+    private void RenderManifest(ContextManifestView m)
     {
-        var items = m["items"] as JsonArray;
-        var decisions = m["decisions"] as JsonArray;
-        var skipped = m["skipped"] as JsonArray;
-        var te = m["token_estimate"] as JsonObject;
-        SummaryText.Text = "上下文清单 id=" + S(m["id"]) + " · call_id=" + S(m["call_id"]) + " · task_id=" + S(m["task_id"]) +
-            "\n  token_budget=" + S(m["token_budget"]) + " · tokens_used=" + S(m["tokens_used"]) + " · strategy=" + S(m["strategy"]) +
-            " · token_estimate=" + S(te?["method"]) + " v" + S(te?["version"]) + " · at=" + S(m["at"]) + " · by=" + S(m["by"]) +
-            " · items=" + (items?.Count ?? 0) + " · skipped=" + (skipped?.Count ?? 0);
-        DigestText.Text = "context_digest=" + S(m["context_digest"]) + " · task_digest=" + S(m["task_digest"]) + " · id=" + S(m["id"]);
+        _vm.AcceptManifest(m);
+        SummaryText.Text = "上下文清单 id=" + m.Id + " · call_id=" + m.CallId + " · task_id=" + m.TaskId +
+            "\n  token_budget=" + m.TokenBudget + " · tokens_used=" + m.TokensUsed + " · strategy=" + m.Strategy +
+            " · token_estimate=" + (m.TokenEstimate?.Method ?? "") + " v" + (m.TokenEstimate?.Version ?? "") + " · at=" + m.At + " · by=" + m.By +
+            " · items=" + m.ItemCount + " · skipped=" + m.SkippedCount;
+        DigestText.Text = "context_digest=" + m.ContextDigest + " · task_digest=" + m.TaskDigest + " · id=" + m.Id;
         ItemsList.Items.Clear();
-        if (items is not null)
+        foreach (var it in m.Items)
         {
-            foreach (var node in items)
-            {
-                if (node is not JsonObject it) continue;
-                var state = Truth(it["truncated"]) ? "truncated" : (Truth(it["included"]) ? "included" : "dropped");
-                ItemsList.Items.Add("#" + S(it["order"]) + " [" + S(it["kind"]) + "] " + S(it["ref"]) + " · " + state +
-                    " · tokens=" + S(it["tokens"]) + "/" + S(it["full_tokens"]) + " · reason=" + S(it["reason"]) + " · source=" + S(it["source"]) +
-                    " · path=" + S(it["path"]) + " · digest=" + S(it["digest"]) + " · text_digest=" + S(it["text_digest"]));
-            }
+            var state = it.Truncated ? "truncated" : (it.Included ? "included" : "dropped");
+            ItemsList.Items.Add("#" + it.Order + " [" + it.Kind + "] " + it.Ref + " · " + state +
+                " · tokens=" + it.Tokens + "/" + it.FullTokens + " · reason=" + it.Reason + " · source=" + it.Source +
+                " · path=" + it.Path + " · digest=" + it.Digest + " · text_digest=" + it.TextDigest);
         }
         var dl = new List<string>();
-        if (decisions is not null)
+        foreach (var d in m.Decisions)
         {
-            foreach (var node in decisions)
-            {
-                if (node is not JsonObject d) continue;
-                dl.Add("  " + S(d["item_ref"]) + ": " + S(d["action"]) + " · before_tokens=" + S(d["before_tokens"]) + " → after_tokens=" + S(d["after_tokens"]) + " · reason=" + S(d["reason"]));
-            }
+            dl.Add("  " + d.ItemRef + ": " + d.Action + " · before_tokens=" + d.BeforeTokens + " → after_tokens=" + d.AfterTokens + " · reason=" + d.Reason);
         }
         DecisionsText.Text = dl.Count == 0 ? "（无 decisions）" : string.Join("\n", dl);
         var sl = new List<string>();
-        if (skipped is not null)
+        foreach (var s in m.Skipped)
         {
-            foreach (var node in skipped)
-            {
-                if (node is not JsonObject s) continue;
-                sl.Add("  " + S(s["field"]) + " · kind=" + S(s["kind"]) + " · id=" + S(s["id"]) + " · reason=" + S(s["reason"]) + " · path=" + S(s["path"]) + " · digest=" + S(s["digest"]));
-            }
+            sl.Add("  " + s.Field + " · kind=" + s.Kind + " · id=" + s.Id + " · reason=" + s.Reason + " · path=" + s.Path + " · digest=" + s.Digest);
         }
         SkippedText.Text = sl.Count == 0 ? "（无 skipped）" : string.Join("\n", sl);
-        ContextTextBox.Text = S(m["context_text"]);
-        var cid = S(m["call_id"]);
+        ContextTextBox.Text = m.ContextText;
+        var cid = m.CallId;
         if (cid.Length > 0 && LookupCallIdBox.Text.Trim().Length == 0) LookupCallIdBox.Text = cid;
     }
 
@@ -143,10 +126,10 @@ public sealed partial class ContextPage : CancellablePage
             return;
         }
         var res = _svc.Contexts.Assemble(CallIdBox.Text, TaskIdBox.Text, TaskJsonBox.Text, budget, RefsJsonBox.Text, AtBox.Text, ByBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject m) { ErrorText.Text = Err(res); VerdictText.Text = "装配被拒绝（零写）"; return; }
+        if (res.Error is not null || ContextViewParser.Manifest(res) is not { } m) { ErrorText.Text = Err(res); VerdictText.Text = "装配被拒绝（零写）"; return; }
         RenderManifest(m);
-        VerdictText.Text = "已保存上下文清单：context-assemble call_id=" + S(m["call_id"]) + " → context-manifests/" + S(m["call_id"]) + ".json · tokens_used=" + S(m["tokens_used"]) + "/" + S(m["token_budget"]) + " · context_digest=" + S(m["context_digest"]);
-        ShowIssues(null);
+        VerdictText.Text = "已保存上下文清单：context-assemble call_id=" + m.CallId + " → context-manifests/" + m.CallId + ".json · tokens_used=" + m.TokensUsed + "/" + m.TokenBudget + " · context_digest=" + m.ContextDigest;
+        ShowIssues();
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
@@ -154,10 +137,10 @@ public sealed partial class ContextPage : CancellablePage
         if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         var res = _svc.Contexts.Show(LookupCallIdBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject m) { ErrorText.Text = Err(res); VerdictText.Text = "查看失败（该 call_id 无清单或被改）"; return; }
+        if (res.Error is not null || ContextViewParser.Manifest(res) is not { } m) { ErrorText.Text = Err(res); VerdictText.Text = "查看失败（该 call_id 无清单或被改）"; return; }
         RenderManifest(m);
-        VerdictText.Text = "AI 当时看到什么（call_id=" + S(m["call_id"]) + "）：items / decisions / skipped / context_text 均来自保存的清单快照；被改清单会以 NF-CTX-040/041/042 拒绝";
-        ShowIssues(null);
+        VerdictText.Text = "AI 当时看到什么（call_id=" + m.CallId + "）：items / decisions / skipped / context_text 均来自保存的清单快照；被改清单会以 NF-CTX-040/041/042 拒绝";
+        ShowIssues();
     }
 
     private void OnList(object sender, RoutedEventArgs e)
@@ -165,47 +148,37 @@ public sealed partial class ContextPage : CancellablePage
         if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         var res = _svc.Contexts.List();
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Error is not null || ContextViewParser.Listing(res) is not { } r) { ErrorText.Text = Err(res); return; }
+        _vm.AcceptList(r);
         ItemsList.Items.Clear();
-        if (r["manifests"] is JsonArray ma)
+        foreach (var m in r.Manifests)
         {
-            foreach (var node in ma)
-            {
-                if (node is not JsonObject m) continue;
-                ItemsList.Items.Add(S(m["call_id"]) + " · id=" + S(m["id"]) + " · task=" + S(m["task_id"]) + " · tokens=" + S(m["tokens_used"]) + "/" + S(m["token_budget"]) +
-                    " · items=" + S(m["item_count"]) + " · included=" + S(m["included_count"]) + " · truncated=" + S(m["truncated_count"]) + " · dropped=" + S(m["dropped_count"]) +
-                    " · context_digest=" + S(m["context_digest"]) + " · at=" + S(m["at"]) + " · by=" + S(m["by"]));
-            }
+            ItemsList.Items.Add(m.CallId + " · id=" + m.Id + " · task=" + m.TaskId + " · tokens=" + m.TokensUsed + "/" + m.TokenBudget +
+                " · items=" + m.ItemCount + " · included=" + m.IncludedCount + " · truncated=" + m.TruncatedCount + " · dropped=" + m.DroppedCount +
+                " · context_digest=" + m.ContextDigest + " · at=" + m.At + " · by=" + m.By);
         }
-        SummaryText.Text = "上下文清单 " + S(r["count"]) + " 份 · invalid=" + ((r["invalid"] as JsonArray)?.Count ?? 0) + " · list_digest=" + S(r["list_digest"]);
-        DigestText.Text = "list_digest=" + S(r["list_digest"]);
+        SummaryText.Text = "上下文清单 " + r.Count + " 份 · invalid=" + r.InvalidCount + " · list_digest=" + r.ListDigest;
+        DigestText.Text = "list_digest=" + r.ListDigest;
         var lines = new List<string>();
-        if (r["invalid"] is JsonArray ia)
+        foreach (var i in r.Invalid)
         {
-            foreach (var node in ia)
-            {
-                if (node is not JsonObject i) continue;
-                lines.Add("  [INVALID] " + S(i["path"]) + " " + S(i["code"]) + ": " + S(i["message"]) + " · fix: " + S(i["fix"]));
-            }
+            lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message + " · fix: " + i.Fix);
         }
         IssuesList.Items.Clear();
         if (lines.Count == 0) IssuesList.Items.Add("（无 invalid）"); else foreach (var l in lines) IssuesList.Items.Add(l);
         VerdictText.Text = "清单列表（只读）：坏/被改/文件名与 call_id 不符的清单进 invalid，不静默跳过";
     }
 
-    private void RenderVerify(JsonObject r)
+    private void RenderVerify(ContextVerifyView r)
     {
-        var lines = new List<string> { "verify ok=" + S(r["ok"]) + " · checked=" + S(r["checked"]) + " · verify_digest=" + S(r["verify_digest"]) };
-        if (r["manifests"] is JsonArray ma)
+        _vm.AcceptVerify(r);
+        var lines = new List<string> { "verify ok=" + r.Ok + " · checked=" + r.Checked + " · verify_digest=" + r.VerifyDigest };
+        foreach (var m in r.Manifests)
         {
-            foreach (var node in ma)
-            {
-                if (node is not JsonObject m) continue;
-                lines.Add("  " + (Truth(m["ok"]) ? "OK" : "BAD") + " " + S(m["path"]) + " · call_id=" + S(m["call_id"]) + " · context_digest=" + S(m["context_digest"]));
-            }
+            lines.Add("  " + (m.Ok ? "OK" : "BAD") + " " + m.Path + " · call_id=" + m.CallId + " · context_digest=" + m.ContextDigest);
         }
         DigestText.Text = string.Join("\n", lines);
-        var n = ShowIssues(r["issues"]);
+        var n = ShowIssues();
         VerdictText.Text = n == 0 ? "核验通过：schema、context_digest/id 复算、tokens_used==estimate(context_text)<=token_budget、items/decisions 对齐全部一致" : "核验不过：" + n + " 条 issue（NF-CTX-040 被改 / 041 结构 / 042 JSON 坏 / 043 不自洽 / 004 缺失）";
     }
 
@@ -214,7 +187,7 @@ public sealed partial class ContextPage : CancellablePage
         if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         var res = _svc.Contexts.Verify(LookupCallIdBox.Text);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Error is not null || ContextViewParser.Verify(res) is not { } r) { ErrorText.Text = Err(res); return; }
         RenderVerify(r);
     }
 
@@ -223,7 +196,7 @@ public sealed partial class ContextPage : CancellablePage
         if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         var res = _svc.Contexts.Verify(null);
-        if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
+        if (res.Error is not null || ContextViewParser.Verify(res) is not { } r) { ErrorText.Text = Err(res); return; }
         RenderVerify(r);
     }
 

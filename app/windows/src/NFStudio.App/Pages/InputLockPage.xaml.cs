@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.InputLock;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -18,19 +17,17 @@ namespace NFStudio.App.Pages;
 /// verify issues 红色文字 + LiveSetting；缺 digest 等错误显示 code/message/fix 不崩溃。
 /// 保存仅显式勾选确认 + 非空原因才发 input-lock-save（写 op，consent）。
 /// 键盘 AccessKey/Tab/Enter + 读屏 AutomationProperties.Name/LiveSetting（本机 WinUI 构建/UI smoke/读屏未跑，§10 登记）。
+/// A-02：读/展示/比较路径经 Domain/InputLock 的 typed view + InputLockViewParser + InputLockPageViewModel；页面不碰 JSON 节点。
 /// </summary>
 public sealed partial class InputLockPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonObject? _lock;
+    private readonly InputLockPageViewModel _vm = new();
 
     public InputLockPage()
     {
         InitializeComponent();
     }
-
-
-    private static bool B(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
 
     private static void AddLines(ListView list, IEnumerable<string> lines)
@@ -60,7 +57,7 @@ public sealed partial class InputLockPage : CancellablePage
 
     private void ClearDisplay()
     {
-        _lock = null;
+        _vm.Clear();
         ErrorText.Text = "";
         LockDigestText.Text = "";
         VerifyResultText.Text = "";
@@ -70,26 +67,11 @@ public sealed partial class InputLockPage : CancellablePage
         ResetStateViews();
     }
 
-    private void ShowLock(JsonObject o)
+    private void ShowLock(InputLockSnapshot snapshot)
     {
-        _lock = o;
-        var sm = o["summary"] as JsonObject;
-        LockDigestText.Text =
-            "输入指纹锁 " + S(o["id"]) + " · lock_digest=" + S(o["lock_digest"]) +
-            " · order=" + S(o["order_ref"]) + "@r" + S(o["order_revision"]) +
-            " · inputs=" + S(sm?["inputs"]) + " with_digest=" + S(sm?["with_digest"]) + " bytes_total=" + S(sm?["bytes_total"]);
-        var lines = new List<string>();
-        if (o["entries"] is JsonArray arr)
-        {
-            foreach (var node in arr)
-            {
-                if (node is not JsonObject e) continue;
-                var line = "[" + S(e["kind"]) + "] slot=" + S(e["slot"]) + " uri=" + S(e["uri"]) +
-                           " digest=" + S(e["digest"]) + " bytes=" + S(e["bytes"]) + " source=" + S(e["source"]);
-                if (!string.IsNullOrEmpty(S(e["dataset_digest"]))) line += " dataset_digest=" + S(e["dataset_digest"]);
-                lines.Add(line);
-            }
-        }
+        _vm.AcceptLock(snapshot);
+        LockDigestText.Text = InputLockPageText.LockHeader(snapshot.View);
+        var lines = InputLockPageText.EntryLines(snapshot.View);
         AddLines(EntriesList, lines);
         if (lines.Count == 0) ShowEntriesEmpty(); else HideEntriesEmpty();
     }
@@ -101,13 +83,13 @@ public sealed partial class InputLockPage : CancellablePage
         var oid = (OrderIdBox.Text ?? "").Trim();
         if (oid.Length == 0) { ErrorText.Text = "[NF-FPR-014] 需要生产单 id（po_...）；修复：先在订单页建单并绑定真实输入"; StatusText.Text = "未构建：缺订单 id"; return; }
         var res = _svc.InputLocks.Build(oid);
-        if (res.Result is not JsonObject o)
+        if (InputLockViewParser.Lock(res) is not InputLockSnapshot snapshot)
         {
             ShowInputLockFailure(Err(res));
             StatusText.Text = "构建失败：输入缺失、内容不符或文件缺失；不会自动补全输入";
             return;
         }
-        ShowLock(o);
+        ShowLock(snapshot);
         StatusText.Text = "已构建输入指纹锁（只读）：已校验每个输入槽位的实际内容，可继续复核或比较";
     }
 
@@ -118,29 +100,29 @@ public sealed partial class InputLockPage : CancellablePage
         var oid = (OrderIdBox.Text ?? "").Trim();
         if (oid.Length == 0) { ErrorText.Text = "[NF-FPR-014] 需要生产单 id 才能显示已保存/最新 run 的锁"; StatusText.Text = "未显示：缺订单 id"; return; }
         var res = _svc.InputLocks.Show(oid);
-        if (res.Result is not JsonObject o)
+        if (InputLockViewParser.Lock(res) is not InputLockSnapshot snapshot)
         {
             ShowInputLockFailure(Err(res));
             StatusText.Text = "没有可显示的已保存输入指纹锁，请先构建或保存一份";
             return;
         }
-        ShowLock(o);
+        ShowLock(snapshot);
         StatusText.Text = "已显示已保存 head / 最新 run 的输入指纹锁（只读）";
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
-        if (_lock is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再保存"; StatusText.Text = "未保存：没有当前锁"; return; }
+        var snapshot = _vm.Current;
+        if (snapshot is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再保存"; StatusText.Text = "未保存：没有当前锁"; return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
-        var res = _svc.InputLocks.Save(_lock, confirm, reason);
-        if (res.Result is JsonObject saved)
+        var res = _svc.InputLocks.Save(snapshot.Document, confirm, reason);
+        if (InputLockViewParser.Saved(res) is InputLockSavedView saved)
         {
             ErrorText.Text = "";
             HideErrorViews();
-            StatusText.Text = "已保存输入指纹锁：lock_path=" + S(saved["lock_path"]) + " head=" + S(saved["head_path"]) +
-                              " already=" + S(saved["already"]) + " by=" + S(saved["by"]) + " reason=" + S(saved["reason"]);
+            StatusText.Text = InputLockPageText.SaveStatus(saved);
             return;
         }
         ErrorText.Text = Err(res);
@@ -150,42 +132,18 @@ public sealed partial class InputLockPage : CancellablePage
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
-        if (_lock is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再复核"; StatusText.Text = "未复核：没有当前锁"; return; }
-        var res = _svc.InputLocks.Verify(_lock);
-        if (res.Result is not JsonObject rep)
+        var snapshot = _vm.Current;
+        if (snapshot is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再复核"; StatusText.Text = "未复核：没有当前锁"; return; }
+        var res = _svc.InputLocks.Verify(snapshot.Document);
+        if (InputLockViewParser.Verified(res) is not InputLockVerifyView rep)
         {
             VerifyResultText.Text = Err(res);
             StatusText.Text = "复核失败（核心直接报错）";
             return;
         }
-        var ok = B(rep["ok"]);
-        var lines = new List<string>
-        {
-            "ok=" + S(rep["ok"]) + " verdict=" + S(rep["verdict"]) + " schema_ok=" + S(rep["schema_ok"]) +
-            " normalized=" + S(rep["normalized"]) + " digest_match=" + S(rep["digest_match"]) + " id_match=" + S(rep["id_match"]) +
-            " content_checked=" + S(rep["content_checked"]) + " entries_checked=" + S(rep["entries_checked"]),
-            "lock_digest=" + S(rep["lock_digest"]) + " computed_digest=" + S(rep["computed_digest"]),
-        };
-        if (rep["issues"] is JsonArray issues)
-        {
-            foreach (var node in issues)
-            {
-                if (node is not JsonObject i) continue;
-                lines.Add("[" + S(i["severity"]) + "] " + S(i["code"]) + " " + S(i["path"]) + " · " + S(i["message"]) + " · 修复：" + S(i["fix"]));
-            }
-        }
-        VerifyResultText.Text = string.Join("\n", lines);
-        if (ok) { ErrorText.Text = ""; HideErrorViews(); StatusText.Text = "输入指纹锁复核通过（ok=true；给 root 时已逐条现场重算实际内容）"; }
+        VerifyResultText.Text = InputLockPageText.VerifyReport(rep);
+        if (rep.Ok) { ErrorText.Text = ""; HideErrorViews(); StatusText.Text = "输入指纹锁复核通过（ok=true；给 root 时已逐条现场重算实际内容）"; }
         else { ErrorText.Text = "[NF-FPR-020] 输入指纹锁复核失败/被改：看 issues 的 code/path/message/fix；不得把失败当通过"; StatusText.Text = "输入指纹锁复核失败（被改/过期/内容不符）"; }
-    }
-
-    private static JsonObject? LoadLockFile(string path)
-    {
-        var p = path.Trim();
-        if (p.Length == 0) return null;
-        if (Directory.Exists(p)) p = Path.Combine(p, "input-lock.json");
-        if (!File.Exists(p)) return null;
-        return JsonNode.Parse(File.ReadAllText(p)) as JsonObject;
     }
 
     private void OnDiff(object sender, RoutedEventArgs e)
@@ -195,11 +153,11 @@ public sealed partial class InputLockPage : CancellablePage
         HideDiffStateViews();
         DiffList.Items.Clear();
         DiffSummaryText.Text = "";
-        JsonObject? fromLock, toLock;
+        InputLockDocument? fromLock, toLock;
         try
         {
-            fromLock = LoadLockFile(FromPathBox.Text ?? "");
-            toLock = LoadLockFile(ToPathBox.Text ?? "");
+            fromLock = InputLockDocument.LoadFile(FromPathBox.Text ?? "");
+            toLock = InputLockDocument.LoadFile(ToPathBox.Text ?? "");
         }
         catch (Exception ex)
         {
@@ -213,28 +171,14 @@ public sealed partial class InputLockPage : CancellablePage
             return;
         }
         var res = _svc.InputLocks.Diff(fromLock, toLock);
-        if (res.Result is not JsonObject diff)
+        if (InputLockViewParser.Diff(res) is not InputLockDiffView diff)
         {
             ShowInputLockDiffFailure(Err(res));
             StatusText.Text = "diff 失败（坏锁/被改锁不能拿来比较）";
             return;
         }
-        var sm = diff["summary"] as JsonObject;
-        DiffSummaryText.Text = "summary total=" + S(sm?["total"]) + " added=" + S(sm?["added"]) + " removed=" + S(sm?["removed"]) +
-                               " changed=" + S(sm?["changed"]) + " equal=" + S(sm?["equal"]) + " · diff_digest=" + S(diff["diff_digest"]);
-        var lines = new List<string>();
-        if (diff["changes"] is JsonArray changes)
-        {
-            foreach (var node in changes)
-            {
-                if (node is not JsonObject c) continue;
-                var st = (S(c["state"]) ?? "").ToUpperInvariant();
-                var line = "[" + st + "] slot=" + S(c["slot"]) +
-                           " old_digest=" + S(c["old_digest"]) + " (" + S(c["old_bytes"]) + "B) → new_digest=" + S(c["new_digest"]) + " (" + S(c["new_bytes"]) + "B)";
-                if (st == "CHANGED") line += " changed_fields=" + (c["changed_fields"] is JsonArray cf ? cf.ToJsonString() : "");
-                lines.Add(line);
-            }
-        }
+        DiffSummaryText.Text = InputLockPageText.DiffSummary(diff);
+        var lines = InputLockPageText.DiffChangeLines(diff);
         AddLines(DiffList, lines);
         if (lines.Count == 0) ShowDiffEmpty(); else HideDiffEmpty();
         StatusText.Text = "已比较两份输入指纹锁：按槽位对比了新增、删除与变化";

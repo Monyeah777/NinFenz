@@ -2,20 +2,20 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Workbench;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
 
 public sealed partial class WorkbenchPage
 {
-    private static string SaveAdeTrace(string kind, string id, JsonObject payload)
+    private static string SaveAdeTrace(string kind, string id, string indentedJson)
     {
         var dir = Path.Combine(HomePaths.DataHome(), "ade", kind);
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, id + ".json");
-        AtomicFile.WriteAllText(path, payload.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(path, indentedJson);
         return path;
     }
 
@@ -25,34 +25,12 @@ public sealed partial class WorkbenchPage
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
         var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
-        var task = new JsonObject
-        {
-            ["schema"] = "nf-artifact-task/1",
-            ["id"] = taskId,
-            ["graph_id"] = "ag_workbench",
-            ["revision"] = 0,
-            ["goal"] = "编辑所选对象",
-            ["mode"] = "co_pilot",
-            ["granularity"] = "block",
-            ["selection"] = new JsonArray { new JsonObject { ["node_id"] = node.NodeId, ["type"] = node.Type } },
-            ["annotations"] = new JsonArray(),
-            ["constraints"] = new JsonArray(),
-            ["plan"] = new JsonArray
-            {
-                new JsonObject
-                {
-                    ["id"] = "s01", ["op"] = "patch", ["node_ids"] = new JsonArray { node.NodeId },
-                    ["effect"] = "write", ["risk"] = "R1", ["reversible"] = true, ["expected"] = "块正文被替换"
-                }
-            },
-            ["expected"] = "块正文被替换",
-            ["status"] = "planned"
-        };
+        var task = new WorkbenchAdeTask(taskId, node.NodeId, node.Type);
         _adeTask = task;
         _adeTaskSteps.Clear();
         AdeTaskList.Items.Clear();
         _adeTaskGraphDigest = _adeGraphDigest;
-        var taskPath = SaveAdeTrace("tasks", taskId, task);
+        var taskPath = SaveAdeTrace("tasks", taskId, WorkbenchJsonBoundary.AdeTaskJson(task));
         AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用 · " + taskPath;
     }
 
@@ -64,15 +42,7 @@ public sealed partial class WorkbenchPage
         var step = new AdeTaskStep(node.NodeId, node.Type, node.Ref, BlockText.Text, SelectedDocId);
         _adeTaskSteps.Add(step);
         AdeTaskList.Items.Add($"{_adeTaskSteps.Count}. {node.Type} · {node.Ref}");
-        if (_adeTask["plan"] is JsonArray plan)
-        {
-            plan.Add(new JsonObject
-            {
-                ["id"] = "s" + (_adeTaskSteps.Count + 1).ToString("00"),
-                ["op"] = "patch", ["node_ids"] = new JsonArray { node.NodeId },
-                ["effect"] = "write", ["risk"] = "R1", ["reversible"] = true
-            });
-        }
+        _adeTask.AddStep(node.NodeId);
         AdeStatus.Text = $"已加入任务步骤 {_adeTaskSteps.Count}；应用任务将按顺序执行";
     }
 
@@ -114,9 +84,9 @@ public sealed partial class WorkbenchPage
             }
             else if (step.Type == "claim")
             {
-                var claims = _svc.IadeWorkspace.Require().ClaimList().Result?["claims"] as JsonArray;
-                var target = claims?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == step.Ref);
-                var old = target?["text"]?.GetValue<string>();
+                var claims = WorkbenchViewParser.Claims(_svc.IadeWorkspace.Require().ClaimList());
+                var target = claims.FirstOrDefault(c => c.Id == step.Ref);
+                var old = target?.Text;
                 if (old is null) continue;
                 if (!_svc.IadeWorkspace.Require().ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
                 var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(old, step.Text);
@@ -126,7 +96,7 @@ public sealed partial class WorkbenchPage
             }
             else if (step.Type == "block" && step.DocId is not null)
             {
-                var current = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == step.Ref)?["text"]?.GetValue<string>();
+                var current = _blocks.FirstOrDefault(b => b.Id == step.Ref)?.Text;
                 if (current is null) continue;
                 if (!_svc.IadeWorkspace.Require().UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
                 var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(current, step.Text);
@@ -169,9 +139,9 @@ public sealed partial class WorkbenchPage
         }
         if (node.Type == "claim")
         {
-            var claim = _svc.IadeWorkspace.Require().ClaimList().Result?["claims"] as JsonArray;
-            var target = claim?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == node.Ref);
-            var oldText = target?["text"]?.GetValue<string>();
+            var claim = WorkbenchViewParser.Claims(_svc.IadeWorkspace.Require().ClaimList());
+            var target = claim.FirstOrDefault(c => c.Id == node.Ref);
+            var oldText = target?.Text;
             if (oldText is null) { AdeStatus.Text = "找不到 claim"; return; }
             var claimResponse = _svc.IadeWorkspace.Require().ClaimUpdate(node.Ref, text: BlockText.Text);
             if (!claimResponse.Ok) { AdeStatus.Text = "claim apply 失败：" + claimResponse.Error?.Code + " " + claimResponse.Error?.Message; return; }
@@ -186,10 +156,10 @@ public sealed partial class WorkbenchPage
         {
             var annotationDoc = SelectedDocId;
             if (annotationDoc is null) { AdeStatus.Text = "先选文档"; return; }
-            var annotations = _svc.IadeWorkspace.Require().Annotations(annotationDoc).Result?["annotations"] as JsonArray;
-            var target = annotations?.OfType<JsonObject>().FirstOrDefault(a => a["id"]?.GetValue<string>() == node.Ref);
-            var oldText = target?["text"]?.GetValue<string>() ?? "";
-            var kind = target?["kind"]?.GetValue<string>() ?? "evidence";
+            var annotations = WorkbenchViewParser.Annotations(_svc.IadeWorkspace.Require().Annotations(annotationDoc));
+            var target = annotations.FirstOrDefault(a => a.Id == node.Ref);
+            var oldText = target?.Text ?? "";
+            var kind = target?.Kind ?? "evidence";
             var annotationResponse = _svc.IadeWorkspace.Require().UpdateAnnotation(node.Ref, BlockText.Text, kind);
             if (!annotationResponse.Ok) { AdeStatus.Text = "annotation apply 失败：" + annotationResponse.Error?.Code + " " + annotationResponse.Error?.Message; return; }
             var annotationDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
@@ -202,31 +172,16 @@ public sealed partial class WorkbenchPage
         if (node.Type != "block") { AdeStatus.Text = "当前只对 block/claim/annotation/artifact/code/dataset 应用 patch"; return; }
         var doc = SelectedDocId;
         if (doc is null) { AdeStatus.Text = "先选文档"; return; }
-        var beforeText = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == node.Ref)?["text"]?.GetValue<string>();
+        var beforeText = _blocks.FirstOrDefault(b => b.Id == node.Ref)?.Text;
         if (beforeText is null) { AdeStatus.Text = "找不到块正文"; return; }
         var afterText = BlockText.Text;
-        var taskId = _adeTask["id"]?.GetValue<string>();
+        var taskId = _adeTask.Id;
         if (taskId is null) { AdeStatus.Text = "ADE 任务缺少 id"; return; }
         var patchId = "pt_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
-        var patch = new JsonObject
-        {
-            ["schema"] = "nf-artifact-patch/1",
-            ["id"] = patchId,
-            ["task_id"] = taskId,
-            ["base_revision"] = 0,
-            ["base_graph_digest"] = _adeGraphDigest ?? new string('0', 64),
-            ["ops"] = new JsonArray
-            {
-                new JsonObject
-                {
-                    ["op"] = "replace-block", ["node_id"] = node.NodeId, ["text"] = afterText,
-                    ["before_digest"] = node.Digest
-                }
-            }
-        };
-        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(patch.ToJsonString()))).ToLowerInvariant();
-        patch["digest"] = digest;
-        var patchPath = SaveAdeTrace("patches", patchId, patch);
+        var patch = new WorkbenchAdePatch(
+            patchId, taskId, _adeGraphDigest ?? new string('0', 64), node.NodeId, afterText, node.Digest);
+        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(WorkbenchJsonBoundary.AdePatchCompact(patch)))).ToLowerInvariant();
+        var patchPath = SaveAdeTrace("patches", patchId, WorkbenchJsonBoundary.AdePatchJson(patch, digest));
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, node.Ref, afterText);
         if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         var blockDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeText, afterText);

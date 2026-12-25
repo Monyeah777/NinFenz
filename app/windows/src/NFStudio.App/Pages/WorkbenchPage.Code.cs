@@ -2,9 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Workbench;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
 
@@ -234,10 +234,10 @@ public sealed partial class WorkbenchPage
                 CodeRich.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var richText);
                 BlockText.Text = richText.TrimEnd((char)13);
             }
-            var parsed = JsonNode.Parse(BlockText.Text);
-            if (parsed is not null)
+            var formatted = WorkbenchJsonBoundary.FormatJson(BlockText.Text);
+            if (formatted is not null)
             {
-                BlockText.Text = parsed.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+                BlockText.Text = formatted;
                 SetStatus("代码已格式化（JSON）");
             }
         }

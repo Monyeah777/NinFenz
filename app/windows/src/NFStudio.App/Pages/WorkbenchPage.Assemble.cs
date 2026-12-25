@@ -2,9 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Workbench;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
 
@@ -17,27 +17,27 @@ public sealed partial class WorkbenchPage
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
         var sourceTexts = new List<string>();
-        var claims = new List<JsonObject>();
+        var claims = new List<WorkbenchClaimView>();
         if (EvidenceToggle.IsOn)
         {
             var claimResponse = _svc.IadeWorkspace.Require().ClaimList();
-            if (claimResponse.Ok && claimResponse.Result?["claims"] is JsonArray rows)
-                claims.AddRange(rows.OfType<JsonObject>());
+            if (claimResponse.Ok) claims.AddRange(WorkbenchViewParser.Claims(claimResponse));
         }
-        void AddBlock(JsonObject block)
+        void AddBlock(WorkbenchBlockView block)
         {
-            var text = block["text"]?.GetValue<string>() ?? "";
-            if (!string.IsNullOrWhiteSpace(text)) sourceTexts.Add(text);
+            var blockText = block.Text ?? "";
+            if (!string.IsNullOrWhiteSpace(blockText)) sourceTexts.Add(blockText);
         }
         if (allSources)
         {
             foreach (var doc in _documents)
             {
-                var id = doc["id"]?.GetValue<string>();
+                var id = doc.Id;
                 if (string.IsNullOrWhiteSpace(id)) continue;
                 var opened = _svc.IadeWorkspace.Require().Open(id);
-                if (opened.Result?["blocks"] is JsonArray blocks)
-                    foreach (var block in blocks.OfType<JsonObject>()) AddBlock(block);
+                var openedView = WorkbenchViewParser.Open(opened);
+                if (openedView is not null)
+                    foreach (var block in openedView.Blocks) AddBlock(block);
             }
         }
         else
@@ -52,25 +52,26 @@ public sealed partial class WorkbenchPage
         var workbench = _svc.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
-        if (!workbench.Build(claims, _assembleInputs))
+        if (!workbench.Build(WorkbenchJsonBoundary.ClaimObjects(claims), WorkbenchJsonBoundary.AssembleInputsObject(_assembleInputs)))
         {
             AssembleStatus.Text = workbench.Error ?? "装配失败";
             return;
         }
         ResultBox.Text = workbench.Markdown;
+        var planView = WorkbenchJsonBoundary.PlanView(workbench.LastPlan);
         PlanList.Items.Clear();
-        if (workbench.LastPlan?["steps"] is JsonArray steps)
-            foreach (var step in steps.OfType<JsonObject>())
-                PlanList.Items.Add(WorkbenchPlanText.StepLine(step));
-        var planSchema = workbench.LastPlan?["schema"]?.GetValue<string>() ?? "?";
-        var metaDigest = workbench.LastMeta?["markdown_digest"]?.GetValue<string>() ?? "";
+        if (planView is not null && planView.HasStepsArray)
+            foreach (var step in planView.Steps)
+                PlanList.Items.Add(WorkbenchDisplay.StepLine(step));
+        var planSchema = planView?.Schema ?? "?";
+        var metaDigest = WorkbenchJsonBoundary.MetaDigest(workbench.LastMeta);
         if (workbench.LastPlan is not null && workbench.LastSpec is not null)
         {
             var validation = _svc.Production.Require().Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
             if (validation.Ok)
             {
-                var moduleCount = workbench.LastPlan?["modules"]?.AsArray().Count ?? 0;
-                var slotCount = workbench.LastPlan?["slots"]?.AsArray().Count ?? 0;
+                var moduleCount = planView?.ModuleCount ?? 0;
+                var slotCount = planView?.SlotCount ?? 0;
                 PlanStatus.Text = $"plan {planSchema} · {PlanList.Items.Count} 步 · {moduleCount} 模块 · {slotCount} 槽位 · L0 通过 · md {metaDigest[..Math.Min(12, metaDigest.Length)]}";
             }
             else
@@ -85,15 +86,15 @@ public sealed partial class WorkbenchPage
         // 资产回库 provenance：随本次装配的 plan/结果摘要与 sidecar 一起落盘（不再只在状态栏）。
         if (_assembleInputs.Count > 0)
         {
-            var (prov, labels) = WorkbenchPlanText.ProvenanceFor(_assembleInputs, _assetProvenance);
-            if (prov.Count > 0 && workbench.LastPlan is not null)
+            var provenance = WorkbenchJsonBoundary.ProvenanceFor(_assembleInputs, _assetProvenance);
+            if (provenance.Count > 0 && workbench.LastPlan is not null)
             {
-                workbench.LastPlan["asset_provenance"] = prov.DeepClone();
+                WorkbenchJsonBoundary.AttachAssetProvenance(workbench, provenance);
                 try
                 {
                     AtomicFile.WriteAllText(Path.Combine(HomePaths.DataHome(), "workbench-provenance.json"),
-                        prov.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
-                    AssembleStatus.Text += " · provenance " + string.Join("; ", labels);
+                        WorkbenchJsonBoundary.ProvenanceIndented(provenance));
+                    AssembleStatus.Text += " · provenance " + string.Join("; ", provenance.Labels);
                 }
                 catch (Exception ex)
                 {
@@ -138,7 +139,7 @@ public sealed partial class WorkbenchPage
             if (!verified.Ok) { AssembleStatus.Text = "资产校验失败：" + verified.Error?.Code + " " + verified.Error?.Message; return; }
             var content = NFStudio.App.Core.AssetLibrary.ReadContent(chosen);
             if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = "资产正文为空"; return; }
-            _assembleInputs[slot] = content;
+            _assembleInputs.Set(slot, content);
             _assetProvenance[slot] = chosen.Id + " · sha256:" + chosen.Digest[..Math.Min(12, chosen.Digest.Length)];
             AssembleStatus.Text = $"资产 {chosen.Id} 已入槽 {slot}（{content.Length} 字符）；点装配生效";
         }
@@ -154,7 +155,7 @@ public sealed partial class WorkbenchPage
         var response = _svc.Production.Require().Validate(_svc.Workbench.Require().Markdown, spec, plan, "L1");
         if (response.Ok)
         {
-            var count = response.Result?["summary"]?["error"]?.GetValue<int>() ?? 0;
+            var count = WorkbenchViewParser.Validation(response).ErrorCount;
             AssembleStatus.Text = "L1 校验通过（error " + count + "）";
         }
         else
@@ -168,14 +169,15 @@ public sealed partial class WorkbenchPage
         if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? "core 未加载"; return; }
         var plan = _svc.Workbench?.LastPlan;
         if (plan is null) { AssembleStatus.Text = "先装配生成 plan/2"; return; }
-        if (plan["schema"]?.GetValue<string>() != "nf-assembly-plan/2") { AssembleStatus.Text = "当前不是 plan/2"; return; }
+        if (WorkbenchJsonBoundary.PlanSchema(plan) != "nf-assembly-plan/2") { AssembleStatus.Text = "当前不是 plan/2"; return; }
         var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var response = _svc.Production.Require().RunAssemble(plan, runDir);
         if (!response.Ok) { AssembleStatus.Text = "检查点失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         _lastRunDir = runDir;
         SaveSession();
-        var status = response.Result?["status"]?.GetValue<string>() ?? "?";
-        var next = response.Result?["next"]?.GetValue<string>() ?? "";
+        var checkpoint = WorkbenchViewParser.Checkpoint(response);
+        var status = checkpoint.Status;
+        var next = checkpoint.Next;
         AssembleStatus.Text = $"检查点 {status} · {runDir}" + (string.IsNullOrEmpty(next) ? "" : " · next " + next);
     }
 
@@ -184,7 +186,7 @@ public sealed partial class WorkbenchPage
         if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
         var response = _svc.Production.Require().ResumeAssemble(_lastRunDir);
         AssembleStatus.Text = response.Ok
-            ? "检查点恢复：" + (response.Result?["status"]?.GetValue<string>() ?? "?") + " · " + _lastRunDir
+            ? "检查点恢复：" + (WorkbenchViewParser.Status(response) ?? "?") + " · " + _lastRunDir
             : "恢复失败：" + response.Error?.Code + " " + response.Error?.Message;
     }
 
@@ -193,7 +195,7 @@ public sealed partial class WorkbenchPage
         if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
         var response = _svc.Production.Require().RollbackAssemble(_lastRunDir);
         AssembleStatus.Text = response.Ok
-            ? "检查点回滚：" + (response.Result?["status"]?.GetValue<string>() ?? "?") + " · " + _lastRunDir
+            ? "检查点回滚：" + (WorkbenchViewParser.Status(response) ?? "?") + " · " + _lastRunDir
             : "回滚失败：" + response.Error?.Code + " " + response.Error?.Message;
     }
 
@@ -212,16 +214,12 @@ public sealed partial class WorkbenchPage
             return;
         }
         AssembleStatus.Text = $"已导出 {format}：" + outDir;
-        _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "result-export");
+        _artifacts.RemoveAll(a => a.Id == "result-export");
         var resultPath = Directory.EnumerateFiles(outDir, "*", SearchOption.TopDirectoryOnly).FirstOrDefault();
         if (resultPath is not null)
         {
             var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(resultPath))).ToLowerInvariant();
-            _artifacts.Add(new JsonObject
-            {
-                ["id"] = "result-export", ["type"] = "artifact", ["label"] = Path.GetFileName(resultPath),
-                ["digest"] = digest, ["ref"] = resultPath
-            });
+            _artifacts.Add(new WorkbenchArtifact("result-export", "artifact", Path.GetFileName(resultPath), digest, resultPath));
             RefreshFormalModule();
         }
     }

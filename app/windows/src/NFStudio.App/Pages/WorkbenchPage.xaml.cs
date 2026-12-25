@@ -2,9 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Workbench;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
 
@@ -12,11 +12,11 @@ public sealed partial class WorkbenchPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
 
-    private readonly List<JsonObject> _documents = new();
-    private readonly List<JsonObject> _blocks = new();
-    private readonly List<JsonObject> _annotations = new();
-    private readonly List<JsonObject> _claims = new();
-    private readonly List<JsonObject> _hits = new();
+    private readonly List<WorkbenchDocumentView> _documents = new();
+    private readonly List<WorkbenchBlockView> _blocks = new();
+    private readonly List<WorkbenchAnnotationView> _annotations = new();
+    private readonly List<WorkbenchClaimView> _claims = new();
+    private readonly List<WorkbenchSearchHitView> _hits = new();
     private const int SearchPageSize = 20;
     private string _lastSearch = "";
     private readonly List<string> _searchHistory = new();
@@ -27,26 +27,26 @@ public sealed partial class WorkbenchPage : CancellablePage
     private int _searchOffset;
     private readonly WorkbenchLayoutStore _layoutStore = new();
     private readonly WorkbenchSessionStore _sessionStore = new();
-    private JsonObject _module = new();
+    private WorkbenchModule _module = WorkbenchModule.Empty;
     private readonly AgentPolicyStore _policyStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
     private AgentPolicy _policy = new();
-    private JsonObject? _agentPlan;
+    private WorkbenchAgentPlan? _agentPlan;
     private bool _policyReady;
     private bool _layoutReady;
     private readonly List<AdeNode> _adeNodes = new();
     private readonly List<AdeNode> _adeView = new();
     private readonly Dictionary<string, List<string>> _adeChildren = new();
     private string? _adeScope;
-    private JsonObject _assembleInputs = new();
+    private WorkbenchAssembleInputs _assembleInputs = new();
     private readonly Dictionary<string, string> _assetProvenance = new();
-    private readonly List<JsonObject> _artifacts = new();
-    private JsonObject? _adeTask;
+    private readonly List<WorkbenchArtifact> _artifacts = new();
+    private WorkbenchAdeTask? _adeTask;
     private string? _adeGraphDigest;
     private string? _adeTaskGraphDigest;
     private bool _codeMode;
     private bool _syncingCode;
-    private readonly List<JsonObject> _agentSteps = new();
+    private readonly List<WorkbenchAgentStep> _agentSteps = new();
     private int _agentCursor;
     private bool _agentCancelled;
     private static string AgentRunPath => Path.Combine(HomePaths.DataHome(), "agent-runs", "last.json");
@@ -163,11 +163,11 @@ public sealed partial class WorkbenchPage : CancellablePage
 
     private string? SelectedDocId =>
         DocList.SelectedIndex >= 0 && DocList.SelectedIndex < _documents.Count
-            ? _documents[DocList.SelectedIndex]["id"]?.GetValue<string>() : null;
+            ? _documents[DocList.SelectedIndex].Id : null;
 
     private string? SelectedBlockId =>
         BlockList.SelectedIndex >= 0 && BlockList.SelectedIndex < _blocks.Count
-            ? _blocks[BlockList.SelectedIndex]["id"]?.GetValue<string>() : null;
+            ? _blocks[BlockList.SelectedIndex].Id : null;
 
     private void SetStatus(string text)
     {
@@ -211,7 +211,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private string LayoutScopeKey() => LayoutScopeBox.SelectedIndex switch
     {
         1 => "project-" + (SelectedDocId ?? "none"),
-        2 => "task-" + (_adeTask?["id"]?.GetValue<string>() ?? "current"),
+        2 => "task-" + (_adeTask?.Id ?? "current"),
         _ => "global"
     };
 
@@ -386,21 +386,21 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (_floatLeftWindow is not null) { _floatLeftWindow.Activate(); return; }
         var docs = new ListView { Height = 360 };
         foreach (var doc in _documents)
-            docs.Items.Add(doc["name"]?.GetValue<string>() ?? "document");
+            docs.Items.Add(doc.Name ?? "document");
         docs.SelectedIndex = DocList.SelectedIndex;
         docs.SelectionChanged += (_, _) =>
         {
             if (docs.SelectedIndex >= 0 && docs.SelectedIndex < _documents.Count)
             {
                 DocList.SelectedIndex = docs.SelectedIndex;
-                SetStatus(UxText.Get("UxCode_Workbench_FloatWorkspaceSwitched") + (_documents[docs.SelectedIndex]["name"]?.GetValue<string>() ?? ""));
+                SetStatus(UxText.Get("UxCode_Workbench_FloatWorkspaceSwitched") + (_documents[docs.SelectedIndex].Name ?? ""));
             }
         };
         var refresh = new Button { Content = UxText.Get("UxCode_Workbench_RefreshList") };
         refresh.Click += (_, _) =>
         {
             docs.Items.Clear();
-            foreach (var doc in _documents) docs.Items.Add(doc["name"]?.GetValue<string>() ?? "document");
+            foreach (var doc in _documents) docs.Items.Add(doc.Name ?? "document");
             docs.SelectedIndex = DocList.SelectedIndex;
         };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
@@ -450,7 +450,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         timer.Interval = TimeSpan.FromMilliseconds(500);
         timer.Tick += (_, _) =>
         {
-            var plan = _agentPlan is null ? "" : Environment.NewLine + "Agent plan: " + _agentPlan.ToJsonString();
+            var plan = _agentPlan is null ? "" : Environment.NewLine + "Agent plan: " + _agentPlan.RawJson;
             var result = string.IsNullOrWhiteSpace(ResultBox.Text) ? "" : Environment.NewLine + UxText.Get("UxCode_Workbench_ResultPreview") + Environment.NewLine + ResultBox.Text;
             text.Text = RightStatus.Text + plan + result;
         };
@@ -481,8 +481,8 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnModuleDragStarting(UIElement sender, DragStartingEventArgs e)
     {
         var node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count) ? _adeView[AdeGraphList.SelectedIndex] : null;
-        var moduleId = node is { Type: "module" } && node.Ref.Length > 0 ? node.Ref : (_module["id"]?.GetValue<string>() ?? "mod-brief");
-        var moduleTitle = node is { Type: "module" } ? node.Label : (_module["title"]?.GetValue<string>() ?? UxText.Get("UxCode_Workbench_BriefTitle"));
+        var moduleId = node is { Type: "module" } && node.Ref.Length > 0 ? node.Ref : (_module.Id ?? "mod-brief");
+        var moduleTitle = node is { Type: "module" } ? node.Label : (_module.Title ?? UxText.Get("UxCode_Workbench_BriefTitle"));
         e.Data.SetText(moduleId);
         e.Data.Properties["module_id"] = moduleId;
         e.Data.Properties["module_title"] = moduleTitle;
@@ -518,11 +518,10 @@ public sealed partial class WorkbenchPage : CancellablePage
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             // W5：模块 → Agent 计划 → 按当前策略执行；执行前抓模块快照供「回滚模块运行」。
-            var before = new JsonArray();
-            foreach (var b in _blocks)
-                before.Add(new JsonObject { ["id"] = b["id"]?.GetValue<string>() ?? "", ["text"] = b["text"]?.GetValue<string>() ?? "" });
+            var before = _blocks.ToList();
             OnAgentPlan(this, new RoutedEventArgs());
-            if (_agentPlan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
+            var plan = _agentPlan;
+            if (plan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
             OnAgentExecute(this, new RoutedEventArgs());
             try
             {
@@ -530,14 +529,9 @@ public sealed partial class WorkbenchPage : CancellablePage
                 Directory.CreateDirectory(dir);
                 var safe = new string(module.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.').ToArray());
                 if (safe.Length == 0) safe = "module";
-                var snapshot = new JsonObject
-                {
-                    ["module"] = module, ["document_id"] = SelectedDocId,
-                    ["at"] = DateTimeOffset.UtcNow.ToString("O"),
-                    ["plan"] = _agentPlan.DeepClone(), ["blocks_before"] = before
-                };
-                AtomicFile.WriteAllText(Path.Combine(dir, safe + ".json"),
-                    snapshot.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                var snapshotText = WorkbenchJsonBoundary.ModuleRunJson(
+                    module, SelectedDocId, DateTimeOffset.UtcNow.ToString("O"), plan, before);
+                AtomicFile.WriteAllText(Path.Combine(dir, safe + ".json"), snapshotText);
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             SetStatus(UxText.Get("UxCode_Workbench_PlacedPrefix") + module + UxText.Get("UxCode_Workbench_AgentLaneSuffix"));
@@ -591,13 +585,13 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (file is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_NoModuleRun"); return; }
         try
         {
-            var doc = JsonNode.Parse(File.ReadAllText(file)) as JsonObject;
-            if (doc?["blocks_before"] is not JsonArray rows) { AdeStatus.Text = UxText.Get("UxCode_Workbench_RunRecordNoSnapshot"); return; }
+            var rows = WorkbenchJsonBoundary.ParseModuleRunBlocksBefore(File.ReadAllText(file));
+            if (rows is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_RunRecordNoSnapshot"); return; }
             var n = 0;
-            foreach (var row in rows.OfType<JsonObject>())
+            foreach (var row in rows)
             {
-                var bid = row["id"]?.GetValue<string>() ?? "";
-                var text = row["text"]?.GetValue<string>() ?? "";
+                var bid = row.Id ?? "";
+                var text = row.Text ?? "";
                 if (bid.Length == 0) continue;
                 var r = _svc.IadeWorkspace.Require().UpdateBlock(SelectedDocId, bid, text);
                 if (r.Ok) n++;
@@ -638,7 +632,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().ImportFile(file.Path);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
-        SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
+        SelectDocById(WorkbenchViewParser.DocumentId(response) ?? "");
         SetStatus(UxText.Get("UxCode_Workbench_Imported") + file.Name);
     }
 
@@ -654,11 +648,9 @@ public sealed partial class WorkbenchPage : CancellablePage
             if (folder is null) return;
             var response = _svc.IadeWorkspace.Require().ImportFolder(folder.Path, recursive: false);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
-            var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
-            var skipped = response.Result?["skipped"]?.GetValue<int>() ?? 0;
-            var errors = response.Result?["errors"] as JsonArray;
+            var folderResult = WorkbenchViewParser.ImportFolder(response);
             Refresh();
-            SetStatus(UxText.Format("UxCode_Workbench_ImportFolderSummary", imported, skipped, errors?.Count ?? 0));
+            SetStatus(UxText.Format("UxCode_Workbench_ImportFolderSummary", folderResult.Imported, folderResult.Skipped, folderResult.ErrorCount));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnImportFolder"); }
     }
@@ -671,7 +663,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             UxText.Get("UxCode_Workbench_SampleDocument"));
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
-        SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
+        SelectDocById(WorkbenchViewParser.DocumentId(response) ?? "");
         SetStatus(UxText.Get("UxCode_Workbench_SampleImported"));
     }
 
@@ -682,11 +674,9 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().Repair();
         if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_RepairFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
-        var rebuilt = response.Result?["rebuilt_blocks"]?.GetValue<int>() ?? 0;
-        var missing = response.Result?["missing_objects"] is JsonArray missingArr ? missingArr.Count : 0;
-        var orphans = response.Result?["orphan_annotations"] is JsonArray arr ? arr.Count : 0;
+        var repair = WorkbenchViewParser.Repair(response);
         Refresh();
-        SetStatus(UxText.Format("UxCode_Workbench_RepairSummary", rebuilt, missing, orphans));
+        SetStatus(UxText.Format("UxCode_Workbench_RepairSummary", repair.RebuiltBlocks, repair.MissingObjects, repair.OrphanAnnotations));
     }
 
     private void OnClearSearch(object sender, RoutedEventArgs e)
@@ -772,9 +762,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         try
         {
             if (!File.Exists(SearchHistoryPath)) return;
-            if (JsonNode.Parse(File.ReadAllText(SearchHistoryPath)) is JsonArray rows)
-                foreach (var row in rows)
-                    if (row?.GetValue<string>() is string q && q.Length > 0) _searchHistory.Add(q);
+            _searchHistory.AddRange(WorkbenchJsonBoundary.ParseSearchHistory(File.ReadAllText(SearchHistoryPath)));
             RefreshSearchHistory();
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
@@ -795,7 +783,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         {
             var dir = Path.GetDirectoryName(SearchHistoryPath).Require();
             Directory.CreateDirectory(dir);
-            AtomicFile.WriteAllText(SearchHistoryPath, new JsonArray(_searchHistory.Select(q => (JsonNode)JsonValue.Create(q).Require()).ToArray()).ToJsonString());
+            AtomicFile.WriteAllText(SearchHistoryPath, WorkbenchJsonBoundary.SerializeSearchHistory(_searchHistory));
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
@@ -824,16 +812,14 @@ public sealed partial class WorkbenchPage : CancellablePage
         _hits.Clear();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         var n = 0;
-        if (response.Result?["hits"] is JsonArray hits)
+        var page = WorkbenchViewParser.Search(response);
+        foreach (var hit in page.Hits)
         {
-            foreach (var node in hits.OfType<JsonObject>())
-            {
-                n++;
-                _hits.Add(node);
-                HitsList.Items.Add(HitView(node["name"]?.GetValue<string>() ?? "?", node["text"]?.GetValue<string>() ?? "", _lastSearch));
-            }
+            n++;
+            _hits.Add(hit);
+            HitsList.Items.Add(HitView(hit.Name ?? "?", hit.Text ?? "", _lastSearch));
         }
-        _searchTotal = response.Result?["total"]?.GetValue<int>() ?? n;
+        _searchTotal = page.Total ?? n;
         if (_searchTotal == 0) SetStatus(UxText.Get("UxCode_Workbench_NoHits"));
         else if (_searchOffset + n < _searchTotal) SetStatus(UxText.Format("UxCode_Workbench_HitsRangeMore", _searchOffset + 1, _searchOffset + n, _searchTotal));
         else SetStatus(UxText.Format("UxCode_Workbench_HitsRangeLast", _searchOffset + 1, _searchOffset + n, _searchTotal));
@@ -873,8 +859,8 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         if (HitsList.SelectedIndex < 0 || HitsList.SelectedIndex >= _hits.Count) return;
         var hit = _hits[HitsList.SelectedIndex];
-        var doc = hit["document_id"]?.GetValue<string>();
-        var block = hit["block_id"]?.GetValue<string>();
+        var doc = hit.DocumentId;
+        var block = hit.BlockId;
         if (doc is not null) SelectDocById(doc);
         if (block is not null) SelectBlockById(block);
         if (_lastSearch.Length > 0)
@@ -892,7 +878,7 @@ public sealed partial class WorkbenchPage : CancellablePage
 
     private void SelectBlockById(string id)
     {
-        var index = _blocks.FindIndex(b => b["id"]?.GetValue<string>() == id);
+        var index = _blocks.FindIndex(b => b.Id == id);
         if (index >= 0) BlockList.SelectedIndex = index;
     }
 
@@ -910,7 +896,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().ImportText("iade-paging-sample.md", sb.ToString());
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
-        SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
+        SelectDocById(WorkbenchViewParser.DocumentId(response) ?? "");
         SetStatus(UxText.Get("UxCode_Workbench_PagingSampleImported"));
     }
 
@@ -924,20 +910,15 @@ public sealed partial class WorkbenchPage : CancellablePage
         var block = SelectedBlockId;
         var response = _svc.IadeWorkspace.Require().CreateAsset(doc, outDir, block is null ? null : new[] { block });
         if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_AssetExportFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
-        var manifest = response.Result?["path"]?.GetValue<string>()
-            ?? response.Result?["manifest_path"]?.GetValue<string>()
-            ?? outDir;
+        var asset = WorkbenchViewParser.Asset(response);
+        var manifest = asset.Path ?? asset.ManifestPath ?? outDir;
         _lastAssetManifest = manifest;
         try { Directory.CreateDirectory(Path.GetDirectoryName(LastAssetPath).Require()); AtomicFile.WriteAllText(LastAssetPath, manifest); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-        _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "asset-export");
+        _artifacts.RemoveAll(a => a.Id == "asset-export");
         if (File.Exists(manifest))
         {
             var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(manifest))).ToLowerInvariant();
-            _artifacts.Add(new JsonObject
-            {
-                ["id"] = "asset-export", ["type"] = "artifact", ["label"] = "asset manifest",
-                ["digest"] = digest, ["ref"] = manifest
-            });
+            _artifacts.Add(new WorkbenchArtifact("asset-export", "artifact", "asset manifest", digest, manifest));
             RefreshFormalModule();
         }
         SetStatus(UxText.Get("UxCode_Workbench_AssetExported") + manifest);
@@ -952,7 +933,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         }
         var response = _svc.IadeWorkspace.Require().VerifyAsset(_lastAssetManifest);
         SetStatus(response.Ok
-            ? UxText.Get("UxCode_Workbench_AssetVerified") + (response.Result?["id"]?.GetValue<string>() ?? _lastAssetManifest)
+            ? UxText.Get("UxCode_Workbench_AssetVerified") + (WorkbenchViewParser.Asset(response).Id ?? _lastAssetManifest)
             : UxText.Get("UxCode_Workbench_AssetVerifyFailed") + response.Error?.Code + " " + response.Error?.Message);
     }
 
@@ -976,12 +957,12 @@ public sealed partial class WorkbenchPage : CancellablePage
         {
             var response = _svc.IadeWorkspace.Require().ImportFile(path);
             if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_ThreeSourceImportFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
-            var docId = response.Result?["document"]?["id"]?.GetValue<string>();
+            var docId = WorkbenchViewParser.DocumentId(response);
             if (string.IsNullOrWhiteSpace(docId)) continue;
             imported.Add(docId);
             firstDoc ??= docId;
             var opened = _svc.IadeWorkspace.Require().Open(docId);
-            var block = opened.Result?["blocks"]?[0]?["id"]?.GetValue<string>();
+            var block = WorkbenchViewParser.FirstBlockId(opened);
             if (block is null) continue;
             _svc.IadeWorkspace.Require().Annotate(docId, block, "Q3 revenue evidence");
             _svc.IadeWorkspace.Require().ClaimCreate(docId, block, "Q3 revenue evidence", new[] { block });
@@ -1033,25 +1014,25 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _documents.Clear();
         DocList.Items.Clear();
-        if (response.Result?["documents"] is JsonArray docs)
+        foreach (var doc in WorkbenchViewParser.Documents(response))
         {
-            foreach (var node in docs.OfType<JsonObject>())
-            {
-                _documents.Add(node);
-                DocList.Items.Add((node["name"]?.GetValue<string>() ?? "document") + " · " + (node["id"]?.GetValue<string>() ?? ""));
-            }
+            _documents.Add(doc);
+            DocList.Items.Add((doc.Name ?? "document") + " · " + (doc.Id ?? ""));
         }
         if (DocList.Items.Count > 0 && DocList.SelectedIndex < 0) DocList.SelectedIndex = 0;
         var stats = _svc.IadeWorkspace.Require().Stats();
         if (stats.Ok)
-            SetStatus(UxText.Format("UxCode_Workbench_Status_DocumentStats", stats.Result?["documents"]?.GetValue<int>() ?? _documents.Count, stats.Result?["blocks"]?.GetValue<int>() ?? 0, stats.Result?["annotations"]?.GetValue<int>() ?? 0));
+        {
+            var statsView = WorkbenchViewParser.Stats(stats);
+            SetStatus(UxText.Format("UxCode_Workbench_Status_DocumentStats", statsView.Documents ?? _documents.Count, statsView.Blocks ?? 0, statsView.Annotations ?? 0));
+        }
         else
             SetStatus(UxText.Format("UxCode_Workbench_Status_DocumentCount", _documents.Count));
     }
 
     private void SelectDocById(string id)
     {
-        var index = _documents.FindIndex(d => d["id"]?.GetValue<string>() == id);
+        var index = _documents.FindIndex(d => d.Id == id);
         if (index >= 0) DocList.SelectedIndex = index;
     }
 
@@ -1061,41 +1042,36 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().Open(id);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        var opened = WorkbenchViewParser.Open(response) ?? WorkbenchDocumentOpenView.Empty;
         _blocks.Clear();
         BlockList.Items.Clear();
         ClaimEvidenceList.Items.Clear();
-        if (response.Result?["blocks"] is JsonArray blocks)
+        foreach (var block in opened.Blocks)
         {
-            foreach (var node in blocks.OfType<JsonObject>())
-            {
-                _blocks.Add(node);
-                var text = node["text"]?.GetValue<string>() ?? "";
-                BlockList.Items.Add("[" + (node["kind"]?.GetValue<string>() ?? "?") + "] " + (text.Length > 120 ? text[..120] + "…" : text));
-                ClaimEvidenceList.Items.Add((node["id"]?.GetValue<string>() ?? "?") + " · " + (text.Length > 60 ? text[..60] + "…" : text));
-            }
+            _blocks.Add(block);
+            var text = block.Text ?? "";
+            BlockList.Items.Add("[" + (block.Kind ?? "?") + "] " + (text.Length > 120 ? text[..120] + "…" : text));
+            ClaimEvidenceList.Items.Add((block.Id ?? "?") + " · " + (text.Length > 60 ? text[..60] + "…" : text));
         }
         _claims.Clear();
         ClaimList.Items.Clear();
         var claims = _svc.IadeWorkspace.Require().ClaimList(id);
-        if (claims.Ok && claims.Result?["claims"] is JsonArray claimRows)
+        if (claims.Ok)
         {
-            foreach (var node in claimRows.OfType<JsonObject>())
+            foreach (var claim in WorkbenchViewParser.Claims(claims))
             {
-                _claims.Add(node);
-                ClaimList.Items.Add((node["status"]?.GetValue<string>() ?? "candidate") + " · " + (node["text"]?.GetValue<string>() ?? ""));
+                _claims.Add(claim);
+                ClaimList.Items.Add((claim.Status ?? "candidate") + " · " + (claim.Text ?? ""));
             }
         }
         _annotations.Clear();
         AnnotationList.Items.Clear();
-        if (response.Result?["annotations"] is JsonArray annotations)
+        foreach (var annotation in opened.Annotations)
         {
-            foreach (var node in annotations.OfType<JsonObject>())
-            {
-                _annotations.Add(node);
-                AnnotationList.Items.Add((node["review_status"]?.GetValue<string>() ?? "candidate") + " · " + (node["text"]?.GetValue<string>() ?? ""));
-            }
+            _annotations.Add(annotation);
+            AnnotationList.Items.Add((annotation.ReviewStatus ?? "candidate") + " · " + (annotation.Text ?? ""));
         }
-        DocTitleText.Text = response.Result?["document"]?["name"]?.GetValue<string>() ?? id;
+        DocTitleText.Text = opened.DocumentName ?? id;
         ModuleTitle.Text = UxText.Get("UxCode_Workbench_StructureModuleTitle");
         ModuleMeta.Text = UxText.Format("UxCode_Workbench_ModuleMeta", _blocks.Count, _annotations.Count);
         if (BlockList.Items.Count > 0) BlockList.SelectedIndex = 0;
@@ -1109,27 +1085,29 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (!_svc.Ensure()) return;
         try
         {
-            if (_module.Count == 0)
-                _module = JsonNode.Parse(SampleModuleJson).Require().AsObject();
-            var module = _module;
-            var response = _svc.IadeWorkspace.Require().WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn, _artifacts);
+            if (_module.IsEmpty)
+                _module = WorkbenchJsonBoundary.ParseModule(SampleModuleJson) ?? WorkbenchModule.Empty;
+            var response = _svc.IadeWorkspace.Require().WorkbenchGraph(
+                new[] { WorkbenchJsonBoundary.ModuleObject(_module) },
+                EvidenceToggle.IsOn,
+                WorkbenchJsonBoundary.ArtifactObjects(_artifacts));
             if (!response.Ok)
             {
                 FormalModuleMeta.Text = UxText.Get("UxCode_Workbench_FormalGraphFailed") + (response.Error?.Code ?? "unknown");
                 return;
             }
-            var nodes = response.Result?["graph"]?["nodes"] as JsonArray;
-            var nodeCount = nodes?.Count ?? 0;
-            var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
-            var claimCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "claim") ?? 0;
-            var moduleId = module["id"]?.GetValue<string>() ?? "mod-brief";
-            var moduleTitle = module["title"]?.GetValue<string>() ?? UxText.Get("UxCode_Workbench_BriefTitle");
+            var graph = WorkbenchViewParser.Graph(response);
+            var nodeCount = graph.NodeCount;
+            var annotationCount = graph.Nodes.Count(n => n.Type == "annotation");
+            var claimCount = graph.Nodes.Count(n => n.Type == "claim");
+            var moduleId = _module.Id ?? "mod-brief";
+            var moduleTitle = _module.Title ?? UxText.Get("UxCode_Workbench_BriefTitle");
             FormalModuleTitle.Text = moduleTitle;
             FormalCardTitle.Text = FormalBracketTitle.Text = FormalStackTitle.Text = moduleTitle;
             FormalModuleMeta.Text = UxText.Format("UxCode_Workbench_FormalMeta", moduleId, nodeCount, annotationCount, claimCount);
             FormalCardMeta.Text = FormalBracketMeta.Text = FormalStackMeta.Text = FormalModuleMeta.Text;
             FormalCardStatus.Text = claimCount > 0 ? "verified · " + claimCount : "candidate";
-            FillAdeNodes(response);
+            FillAdeNodes(graph);
         }
         catch (Exception ex)
         {
@@ -1140,7 +1118,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnBlockSelected(object sender, SelectionChangedEventArgs e)
     {
         if (BlockList.SelectedIndex < 0 || BlockList.SelectedIndex >= _blocks.Count) return;
-        BlockText.Text = _blocks[BlockList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+        BlockText.Text = _blocks[BlockList.SelectedIndex].Text ?? "";
         BlockMetaText.Text = SelectedBlockId ?? "";
     }
 
@@ -1171,7 +1149,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnAnnotationSelected(object sender, SelectionChangedEventArgs e)
     {
         if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
-        AnnotationBox.Text = _annotations[AnnotationList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+        AnnotationBox.Text = _annotations[AnnotationList.SelectedIndex].Text ?? "";
     }
 
     private async void OnLoadModule(object sender, RoutedEventArgs e)
@@ -1185,15 +1163,15 @@ public sealed partial class WorkbenchPage : CancellablePage
             if (file is null) return;
             try
             {
-                var parsed = JsonNode.Parse(File.ReadAllText(file.Path)) as JsonObject;
-                if (parsed is null || parsed["schema"]?.GetValue<string>() != "nf-module/1")
+                var parsed = WorkbenchJsonBoundary.ParseModule(File.ReadAllText(file.Path));
+                if (parsed is null || parsed.Schema != "nf-module/1")
                 {
                     SetStatus(UxText.Get("UxCode_Workbench_ModuleFileNotSchema"));
                     return;
                 }
                 _module = parsed;
                 RefreshFormalModule();
-                SetStatus(UxText.Get("UxCode_Workbench_ModuleLoaded") + (parsed["title"]?.GetValue<string>() ?? file.Name));
+                SetStatus(UxText.Get("UxCode_Workbench_ModuleLoaded") + (parsed.Title ?? file.Name));
             }
             catch (Exception ex)
             {
@@ -1207,11 +1185,11 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         try
         {
-            if (_module.Count == 0) RefreshFormalModule();
+            if (_module.IsEmpty) RefreshFormalModule();
             var box = new TextBox
             {
                 AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 260,
-                Text = _module.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true })
+                Text = WorkbenchJsonBoundary.ModuleIndented(_module)
             };
             var panel = new StackPanel { Spacing = 8 };
             panel.Children.Add(new TextBlock
@@ -1228,16 +1206,16 @@ public sealed partial class WorkbenchPage : CancellablePage
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             try
             {
-                if (JsonNode.Parse(box.Text) is not JsonObject parsed ||
-                    parsed["schema"]?.GetValue<string>() != "nf-module/1")
+                var parsed = WorkbenchJsonBoundary.ParseModule(box.Text);
+                if (parsed is null || parsed.Schema != "nf-module/1")
                 { SetStatus(UxText.Get("UxCode_Workbench_ModuleSchemaRequired")); return; }
-                var mid = parsed["id"]?.GetValue<string>() ?? "";
+                var mid = parsed.Id ?? "";
                 if (mid.Length == 0 || !mid.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.'))
                 { SetStatus(UxText.Get("UxCode_Workbench_ModuleIdInvalid")); return; }
                 var dir = Path.Combine(HomePaths.DataHome(), "iade", "modules");
                 Directory.CreateDirectory(dir);
                 var path = Path.Combine(dir, mid + ".json");
-                AtomicFile.WriteAllText(path, parsed.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                AtomicFile.WriteAllText(path, WorkbenchJsonBoundary.ModuleIndented(parsed));
                 _module = parsed;
                 RefreshFormalModule();
                 SetStatus(UxText.Get("UxCode_Workbench_FormalModuleSaved") + path);
@@ -1263,10 +1241,10 @@ public sealed partial class WorkbenchPage : CancellablePage
             AdeNode? node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count)
                 ? _adeView[AdeGraphList.SelectedIndex] : null;
             if (doc is not null && node is { Type: "module" } && node.Ref.Length > 0 &&
-                _blocks.Any(b => b["id"]?.GetValue<string>() == node.Ref))
+                _blocks.Any(b => b.Id == node.Ref))
             {
-                var block = _blocks.First(b => b["id"]?.GetValue<string>() == node.Ref);
-                var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, Text = block["text"]?.GetValue<string>() ?? "" };
+                var block = _blocks.First(b => b.Id == node.Ref);
+                var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, Text = block.Text ?? "" };
                 var panel = new StackPanel { Spacing = 8 };
                 panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_EditStructureModuleHint"), TextWrapping = TextWrapping.Wrap });
                 panel.Children.Add(box);
@@ -1326,7 +1304,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnClaimSelected(object sender, SelectionChangedEventArgs e)
     {
         if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) return;
-        AnnotationBox.Text = _claims[ClaimList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+        AnnotationBox.Text = _claims[ClaimList.SelectedIndex].Text ?? "";
         RenderClaimPreview();
     }
 
@@ -1339,11 +1317,11 @@ public sealed partial class WorkbenchPage : CancellablePage
             return;
         }
         var claim = _claims[ClaimList.SelectedIndex];
-        var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
+        var anchor = claim.Anchor;
         var text = BlockText.Text;
         if (anchor is null || anchor.Count != 2) { ClaimPreview.Visibility = Visibility.Collapsed; return; }
-        var start = Math.Clamp(anchor[0]?.GetValue<int>() ?? 0, 0, text.Length);
-        var end = Math.Clamp(anchor[1]?.GetValue<int>() ?? start, start, text.Length);
+        var start = Math.Clamp(anchor.At(0) ?? 0, 0, text.Length);
+        var end = Math.Clamp(anchor.At(1) ?? start, start, text.Length);
         var p = new Microsoft.UI.Xaml.Documents.Paragraph();
         p.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text[..start] });
         p.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
@@ -1361,10 +1339,10 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus(UxText.Get("UxCode_Workbench_SelectClaimFirst")); return; }
         var claim = _claims[ClaimList.SelectedIndex];
-        var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
+        var anchor = claim.Anchor;
         if (anchor is null || anchor.Count != 2) { SetStatus(UxText.Get("UxCode_Workbench_ClaimNoSpan")); return; }
-        var start = Math.Clamp(anchor[0]?.GetValue<int>() ?? 0, 0, BlockText.Text.Length);
-        var end = Math.Clamp(anchor[1]?.GetValue<int>() ?? start, start, BlockText.Text.Length);
+        var start = Math.Clamp(anchor.At(0) ?? 0, 0, BlockText.Text.Length);
+        var end = Math.Clamp(anchor.At(1) ?? start, start, BlockText.Text.Length);
         BlockText.Focus(FocusState.Programmatic);
         BlockText.SelectionStart = start;
         BlockText.SelectionLength = end - start;
@@ -1377,7 +1355,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void ReviewClaim(string status)
     {
         if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus(UxText.Get("UxCode_Workbench_SelectClaimFirst")); return; }
-        var id = _claims[ClaimList.SelectedIndex]["id"]?.GetValue<string>();
+        var id = _claims[ClaimList.SelectedIndex].Id;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().ClaimUpdate(id, status);
         SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ClaimUpdated") + status : (response.Error?.Code + ": " + response.Error?.Message));
