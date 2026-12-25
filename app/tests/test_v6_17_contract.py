@@ -241,7 +241,7 @@ def test_studio_wizard_static_accessibility_and_no_fake_green():
         assert needle in svc, needle
     main_xaml = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     main_cs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
-    app_svc = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    app_svc = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "DomainPackNav" in main_xaml and "OnDomainPack" in main_xaml and "域包向导" in main_xaml
     assert "DomainPackWizardPage" in main_cs
     assert "DomainPackWizardService? DomainPackWizards" in app_svc and "new DomainPackWizardService(home)" in app_svc

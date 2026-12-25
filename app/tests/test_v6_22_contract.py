@@ -282,7 +282,7 @@ def test_studio_dataset_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "DatasetPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "DatasetPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "DatasetService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     for needle in ("ContractList", "ContractColumnsBox", "ContractPrimaryKeyBox", "ContractDigestText",
@@ -321,8 +321,8 @@ def test_studio_dataset_ui_static_accessibility_and_links():
         assert "public CoreResponse " + m + "(" in svc, m
     for op in READ_OPS + WRITE_OPS:
         assert '"' + op + '"' in svc, op
-    assert "public static DatasetService? Datasets" in apps and "new DatasetService(client, home)" in apps
-    assert "Datasets = datasets" in apps
+    assert "DatasetService? Datasets" in apps and "new DatasetService(_client, home)" in apps
+    assert "_next.Datasets = new DatasetService(_client, home);" in apps
     assert "DatasetNav" in main and "OnDataset" in main and "DatasetPage" in maincs
 
 

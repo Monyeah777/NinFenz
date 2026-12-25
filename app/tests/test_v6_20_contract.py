@@ -284,7 +284,7 @@ def test_studio_package_source_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "PackageSourcePage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "PackageSourcePage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "PackageSourceService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     for needle in ("SourceBox", "TrustBox", "ListSourceButton", "ListInstalledButton", "ShowButton",
@@ -313,8 +313,8 @@ def test_studio_package_source_ui_static_accessibility_and_links():
         assert needle in svc, needle
     for m in ("SourceList", "SourceShow", "Installed", "Show", "Verify", "Install", "Upgrade", "Uninstall", "Audit"):
         assert "public CoreResponse " + m + "(" in svc, m
-    assert "PackageSourceService? PackageSources" in apps and "new PackageSourceService(client, home)" in apps
-    assert "PackageSources = packageSources" in apps
+    assert "PackageSourceService? PackageSources" in apps and "new PackageSourceService(_client, home)" in apps
+    assert "_next.PackageSources = new PackageSourceService(_client, home);" in apps
     assert "PackagesNav" in main and "OnPackages" in main and "PackageSourcePage" in maincs
 
 

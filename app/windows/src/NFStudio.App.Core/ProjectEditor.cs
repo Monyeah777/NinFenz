@@ -19,16 +19,8 @@ public sealed class ProjectEditor
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "评审意见不能为空", "填写 note", 2));
         if (!File.Exists(path))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "项目文件不存在", "换路径", 2));
-        JsonObject raw;
-        try
-        {
-            raw = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
-                ?? throw new InvalidOperationException("不是 JSON object");
-        }
-        catch (Exception ex)
-        {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目解析失败：" + ex.Message, "检查 JSON", 2));
-        }
+        var readError = ReadProject(path, out var raw);
+        if (readError is not null) return readError;
 
         var canonical = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = raw.DeepClone() });
         if (!canonical.Ok) return canonical;
@@ -36,6 +28,31 @@ public sealed class ProjectEditor
         if (string.IsNullOrEmpty(digest))
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 digest", "检查核心版本", 4));
 
+        var updated = BuildReviewed(raw, approve, reviewer, note, digest);
+        var validated = _client.Call(CoreOps.op_project_validate, new JsonObject { ["project"] = updated.DeepClone() });
+        if (!validated.Ok) return validated;
+        return WriteReviewed(path, updated);
+    }
+
+    /// <summary>读盘并解析；失败时返回旧文案的 CoreResponse（不抛）。</summary>
+    private static CoreResponse? ReadProject(string path, out JsonObject project)
+    {
+        try
+        {
+            project = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
+                ?? throw new InvalidOperationException("不是 JSON object");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            project = new JsonObject();
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目解析失败：" + ex.Message, "检查 JSON", 2));
+        }
+    }
+
+    /// <summary>评审写回的文档形态：status / review / history 追加（纯函数，可直接单测）。</summary>
+    internal static JsonObject BuildReviewed(JsonObject raw, bool approve, string reviewer, string note, string digest)
+    {
         var updated = (JsonObject)raw.DeepClone();
         var oldStatus = raw["status"]?.GetValue<string>() ?? "authoring";
         updated["status"] = approve ? "reviewed" : oldStatus;
@@ -56,10 +73,12 @@ public sealed class ProjectEditor
             ["digest"] = digest
         });
         updated["history"] = nextHistory;
+        return updated;
+    }
 
-        var validated = _client.Call(CoreOps.op_project_validate, new JsonObject { ["project"] = updated.DeepClone() });
-        if (!validated.Ok) return validated;
-
+    /// <summary>原子写回并清理临时文件；失败返回旧文案的写错误。</summary>
+    private static CoreResponse WriteReviewed(string path, JsonObject updated)
+    {
         var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)).Require(), ".nf-project-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {

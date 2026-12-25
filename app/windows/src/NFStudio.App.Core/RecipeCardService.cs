@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using NFStudio.CoreClient;
 using CoreNative = NFStudio.CoreClient.CoreClient;
+using JObj = System.Text.Json.Nodes.JsonObject;
 
 namespace NFStudio.App.Core;
 
@@ -24,7 +25,7 @@ public sealed class RecipeCardService
         try { return node.GetValue<string>() ?? ""; } catch { return ""; }
     }
 
-    private static JsonObject? FindDoc(string dir, string id)
+    private static JObj? FindDoc(string dir, string id)
     {
         if (id.Length == 0 || !Directory.Exists(dir)) return null;
         foreach (var f in Directory.EnumerateFiles(dir, "*.json").OrderBy(x => x))
@@ -39,7 +40,7 @@ public sealed class RecipeCardService
         return null;
     }
 
-    private JsonObject? LoadRecipe(string recipeId)
+    private JObj? LoadRecipe(string recipeId)
     {
         var dir = Path.Combine(_home, "recipes");
         if (!Directory.Exists(dir)) return null;
@@ -93,43 +94,18 @@ public sealed class RecipeCardService
         if (recipe is null)
             return new CoreResponse(false, 1, null, new CoreError("NF-CARD-008", "找不到 recipe: " + recipeId,
                 "检查 <datahome>/recipes/*.json", 1));
-        var refs = recipe["refs"] as JsonObject;
-        var spec = FindDoc(Path.Combine(_home, "specs"), S(refs?["spec"]?["id"]));
-        var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = recipe.DeepClone() });
-        var recipeDigest = canon.Ok ? S(canon.Result?["canonical"]) : "";
-        // canonical 文本不是 digest；用 canonical 内容 sha256（与 Python/C# 侧 canonical digest 无关，recipe_ref 只要求稳定摘要）。
-        if (canon.Ok) recipeDigest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(recipeDigest))).ToLowerInvariant();
-        var form = S(recipe["form"]); if (form.Length == 0) form = "longform";
-        var patch = new JsonObject
-        {
-            ["recipe"] = new JsonObject { ["id"] = S(recipe["id"]), ["version"] = S(recipe["version"]), ["digest"] = recipeDigest },
-            ["targets"] = new JsonArray { new JsonObject { ["form"] = form, ["format"] = "md", ["profile"] = "default", ["required"] = true } },
-        };
-        if (spec is not null && spec["slots"] is JsonArray slots)
-        {
-            var inputs = new JsonArray();
-            foreach (var sn in slots)
-            {
-                if (sn is not JsonObject s) continue;
-                var sid = S(s["id"]); if (sid.Length == 0) continue;
-                var k = S(s["kind"]); if (k != "file" && k != "text" && k != "dataset" && k != "url") k = "text";
-                inputs.Add(new JsonObject { ["slot"] = sid, ["uri"] = null, ["digest"] = null, ["kind"] = k });
-            }
-            if (inputs.Count > 0) patch["inputs"] = inputs;
-        }
+        var (patch, form) = BuildDraftPatch(recipe);
         var ordersDir = Path.Combine(_home, "orders");
         Directory.CreateDirectory(ordersDir);
         string id = "";
         for (var attempt = 0; attempt < 8; attempt++)
         {
-            var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss");
-            var hex = Convert.ToHexString(RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
-            id = $"po_{stamp}-{hex}";
+            id = NewOrderId();
             if (!File.Exists(Path.Combine(ordersDir, id + ".json"))) break;
         }
         if (File.Exists(Path.Combine(ordersDir, id + ".json")))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
-        var req = new JsonObject
+        var req = new JObj
         {
             ["id"] = id, ["title"] = string.IsNullOrWhiteSpace(title) ? S(recipe["title"]) : title,
             ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["actor"] = "user", ["patch"] = patch,
@@ -139,18 +115,70 @@ public sealed class RecipeCardService
         var made = _client.Call(CoreOps.op_order_new, req);
         if (!made.Ok) return made;
         var madeResult = made.Result.Require();
-        var order = made.Result?["order"] as JsonObject;
+        var order = made.Result?["order"] as JObj;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
-        var canon2 = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
+        var path = Path.Combine(ordersDir, id + ".json");
+        var writeErr = WriteOrderCanonical(order, path);
+        if (writeErr is not null) return writeErr;
+        var result = madeResult.DeepClone() as JObj ?? new JObj();
+        result["path"] = path;
+        return new CoreResponse(true, 0, result, null);
+    }
+
+    private (JObj Patch, string Form) BuildDraftPatch(JObj recipe)
+    {
+        var refs = recipe["refs"] as JsonObject;
+        var spec = FindDoc(Path.Combine(_home, "specs"), S(refs?["spec"]?["id"]));
+        var canon = _client.Call(CoreOps.op_canonical, new JObj { ["value"] = recipe.DeepClone() });
+        var canonical = canon.Ok ? S(canon.Result?["canonical"]) : "";
+        // canonical 文本不是 digest；用 canonical 内容 sha256（与 Python/C# 侧 canonical digest 无关，recipe_ref 只要求稳定摘要）。
+        var recipeDigest = RecipeDigestText(canonical, canon.Ok);
+        var form = NormalizeDraftForm(S(recipe["form"]));
+        var patch = new JObj
+        {
+            ["recipe"] = new JObj { ["id"] = S(recipe["id"]), ["version"] = S(recipe["version"]), ["digest"] = recipeDigest },
+            ["targets"] = new JsonArray { new JObj { ["form"] = form, ["format"] = "md", ["profile"] = "default", ["required"] = true } },
+        };
+        var inputs = BuildDraftInputs(spec?["slots"] as JsonArray);
+        if (inputs.Count > 0) patch["inputs"] = inputs;
+        return (patch, form);
+    }
+
+    internal static string RecipeDigestText(string canonical, bool ok) =>
+        ok ? Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant() : "";
+
+    internal static string NormalizeDraftForm(string form) => form.Length == 0 ? "longform" : form;
+
+    internal static string DraftSlotKind(string kind) =>
+        kind is "file" or "text" or "dataset" or "url" ? kind : "text";
+
+    internal static JsonArray BuildDraftInputs(JsonArray? slots)
+    {
+        var inputs = new JsonArray();
+        if (slots is null) return inputs;
+        foreach (var sn in slots)
+        {
+            if (sn is not JObj s) continue;
+            var sid = S(s["id"]); if (sid.Length == 0) continue;
+            inputs.Add(new JObj { ["slot"] = sid, ["uri"] = null, ["digest"] = null, ["kind"] = DraftSlotKind(S(s["kind"])) });
+        }
+        return inputs;
+    }
+
+    internal static string OrderIdCandidate(DateTimeOffset at, byte[] nonce) =>
+        $"po_{at:yyyyMMdd-HHmmss}-{Convert.ToHexString(nonce).ToLowerInvariant()}";
+
+    private static string NewOrderId() => OrderIdCandidate(DateTimeOffset.UtcNow, RandomNumberGenerator.GetBytes(3));
+
+    private CoreResponse? WriteOrderCanonical(JObj order, string path)
+    {
+        var canon2 = _client.Call(CoreOps.op_canonical, new JObj { ["value"] = order.DeepClone() });
         if (!canon2.Ok) return canon2;
         var text = S(canon2.Result?["canonical"]);
         if (text.Length == 0)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
-        var path = Path.Combine(ordersDir, id + ".json");
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
-        var result = madeResult.DeepClone() as JsonObject ?? new JsonObject();
-        result["path"] = path;
-        return new CoreResponse(true, 0, result, null);
+        return null;
     }
 }

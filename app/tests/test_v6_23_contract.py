@@ -279,7 +279,7 @@ def test_studio_number_ui_static_accessibility_and_links():
     xaml = xaml_path.read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "NumberPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "NumberService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     ET.parse(xaml_path)
@@ -308,8 +308,8 @@ def test_studio_number_ui_static_accessibility_and_links():
         assert "public CoreResponse " + m + "(" in svc, m
     for op in READ_OPS + WRITE_OPS:
         assert '"' + op + '"' in svc, op
-    assert "public static NumberService? Numbers" in apps and "new NumberService(client, home)" in apps
-    assert "Numbers = numbers" in apps
+    assert "NumberService? Numbers" in apps and "new NumberService(_client, home)" in apps
+    assert "_next.Numbers = new NumberService(_client, home);" in apps
     assert "NumberNav" in main and "OnNumber" in main and "NumberPage" in maincs
     assert "OnNumber" in maincs and "typeof(NumberPage)" in maincs
 

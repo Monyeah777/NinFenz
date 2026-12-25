@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using NFStudio.CoreClient;
 using NFStudio.App.Core.Domain.Orders;
 using CoreNative = NFStudio.CoreClient.CoreClient;
+using JObj = System.Text.Json.Nodes.JsonObject;
 
 namespace NFStudio.App.Core;
 
@@ -449,10 +450,10 @@ public sealed class ProductionOrderService : IOrdersService
         return res;
     }
 
-    private JsonObject OrderAddrEntry(JsonObject doc)
+    private JObj OrderAddrEntry(JObj doc)
     {
-        var chk = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
-        var ent = new JsonObject
+        var chk = _client.Call(CoreOps.op_order_check, new JObj { ["order"] = doc.DeepClone() });
+        var ent = new JObj
         {
             ["id"] = Str(doc["id"]),
             ["revision"] = Long(doc["revision"], 1),
@@ -467,10 +468,10 @@ public sealed class ProductionOrderService : IOrdersService
         return ent;
     }
 
-    private JsonObject BuildAddressStore()
+    private JObj BuildAddressStore()
     {
         var loadErrors = new JsonArray();
-        var store = new JsonObject
+        var store = new JObj
         {
             ["orders"] = new JsonArray(), ["revisions"] = new JsonArray(), ["runs"] = new JsonArray(),
             ["documents"] = new JsonArray(), ["modules"] = new JsonArray(), ["assets"] = new JsonArray(),
@@ -479,81 +480,106 @@ public sealed class ProductionOrderService : IOrdersService
         var dataRoot = Path.GetDirectoryName(_root) ?? _root;
         try
         {
-            if (Directory.Exists(_root))
-            {
-                foreach (var f in Directory.EnumerateFiles(_root, "*.json").OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
-                {
-                    try
-                    {
-                        var doc = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
-                        if (doc is null || Str(doc["schema"]) != "nf-production-order/1") continue;
-                        ((JsonArray)store["orders"].Require()).Add(OrderAddrEntry(doc));
-                    }
-                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_order_load"); loadErrors.Add("order " + f + ": " + swallowedEx.Message); }
-                }
-                var revRoot = Path.Combine(_root, "revisions");
-                if (Directory.Exists(revRoot))
-                    foreach (var d in Directory.EnumerateDirectories(revRoot))
-                        foreach (var f in Directory.EnumerateFiles(d, "r*.json"))
-                            try
-                            {
-                                var doc = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
-                                if (doc is null) continue;
-                                ((JsonArray)store["revisions"].Require()).Add(OrderAddrEntry(doc));
-                            }
-                            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_revision_load"); loadErrors.Add("revision " + f + ": " + swallowedEx.Message); }
-            }
-            var runsRoot = Path.Combine(dataRoot, "runs");
-            if (Directory.Exists(runsRoot))
-                foreach (var f in Directory.EnumerateFiles(runsRoot, "run.json", SearchOption.AllDirectories))
-                    try
-                    {
-                        var st = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
-                        if (st is null || Str(st["schema"]) != "nf-run/1") continue;
-                        var oref = st["order_ref"] as JsonObject;
-                        var oid = oref is null ? "" : Str(oref["order_id"]);
-                        if (oid.Length == 0) continue;
-                        var chk = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = st.DeepClone() });
-                        var dirName = new DirectoryInfo(Path.GetDirectoryName(f).Require()).Name;
-                        ((JsonArray)store["runs"].Require()).Add(new JsonObject
-                        {
-                            ["order_id"] = oid,
-                            ["revision"] = oref?["revision"]?.DeepClone(),
-                            ["run_key"] = dirName,
-                            ["run_dir"] = Path.GetRelativePath(dataRoot, Path.GetDirectoryName(f).Require()).Replace('\\', '/'),
-                            ["run_id"] = Str(st["run_id"]),
-                            ["plan_digest"] = Str(st["plan_digest"]),
-                            ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",
-                        });
-                    }
-                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_run_load"); loadErrors.Add("run " + f + ": " + swallowedEx.Message); }
-            var extraPath = Path.Combine(dataRoot, "address-store.json");
-            if (File.Exists(extraPath))
-            {
-                try
-                {
-                    var ex = JsonNode.Parse(File.ReadAllText(extraPath)) as JsonObject;
-                    if (ex is not null)
-                        foreach (var key in new[] { "documents", "modules", "assets", "forbidden" })
-                            if (ex[key] is JsonArray a) store[key] = a.DeepClone();
-                }
-                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_extra_load"); loadErrors.Add("address-store.json: " + swallowedEx.Message); }
-            }
-            var alPath = Path.Combine(dataRoot, "address-aliases.json");
-            if (File.Exists(alPath))
-            {
-                try
-                {
-                    var al = JsonNode.Parse(File.ReadAllText(alPath));
-                    if (al is JsonArray aa) store["aliases"] = aa.DeepClone();
-                    else if (al is JsonObject ao && ao["aliases"] is JsonArray aaa) store["aliases"] = aaa.DeepClone();
-                }
-                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_alias_load"); loadErrors.Add("address-aliases.json: " + swallowedEx.Message); }
-            }
+            LoadAddressOrders(store, loadErrors);
+            LoadAddressRevisions(store, loadErrors);
+            LoadAddressRuns(store, loadErrors, dataRoot);
+            LoadAddressExtras(store, loadErrors, dataRoot);
+            LoadAddressAliases(store, loadErrors, dataRoot);
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_store_load"); loadErrors.Add("address store: " + swallowedEx.Message); }
         if (loadErrors.Count > 0) store["load_errors"] = loadErrors;
         return store;
+    }
+
+    private void LoadAddressOrders(JObj store, JsonArray loadErrors)
+    {
+        if (!Directory.Exists(_root)) return;
+        foreach (var f in Directory.EnumerateFiles(_root, "*.json").OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var doc = JsonNode.Parse(File.ReadAllText(f)) as JObj;
+                if (doc is null || Str(doc["schema"]) != "nf-production-order/1") continue;
+                ((JsonArray)store["orders"].Require()).Add(OrderAddrEntry(doc));
+            }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_order_load"); loadErrors.Add("order " + f + ": " + swallowedEx.Message); }
+        }
+    }
+
+    private void LoadAddressRevisions(JObj store, JsonArray loadErrors)
+    {
+        if (!Directory.Exists(_root)) return;
+        var revRoot = Path.Combine(_root, "revisions");
+        if (!Directory.Exists(revRoot)) return;
+        foreach (var d in Directory.EnumerateDirectories(revRoot))
+            foreach (var f in Directory.EnumerateFiles(d, "r*.json"))
+                try
+                {
+                    var doc = JsonNode.Parse(File.ReadAllText(f)) as JObj;
+                    if (doc is null) continue;
+                    ((JsonArray)store["revisions"].Require()).Add(OrderAddrEntry(doc));
+                }
+                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_revision_load"); loadErrors.Add("revision " + f + ": " + swallowedEx.Message); }
+    }
+
+    private void LoadAddressRuns(JObj store, JsonArray loadErrors, string dataRoot)
+    {
+        var runsRoot = Path.Combine(dataRoot, "runs");
+        if (!Directory.Exists(runsRoot)) return;
+        foreach (var f in Directory.EnumerateFiles(runsRoot, "run.json", SearchOption.AllDirectories))
+            try
+            {
+                var st = JsonNode.Parse(File.ReadAllText(f)) as JObj;
+                if (st is null || Str(st["schema"]) != "nf-run/1") continue;
+                var oref = st["order_ref"] as JObj;
+                var oid = oref is null ? "" : Str(oref["order_id"]);
+                if (oid.Length == 0) continue;
+                ((JsonArray)store["runs"].Require()).Add(AddressRunEntry(st, oref, oid, dataRoot, f));
+            }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_run_load"); loadErrors.Add("run " + f + ": " + swallowedEx.Message); }
+    }
+
+    private JObj AddressRunEntry(JObj st, JObj? oref, string oid, string dataRoot, string runFile)
+    {
+        var chk = _client.Call(CoreOps.op_canonical, new JObj { ["value"] = st.DeepClone() });
+        var dirName = new DirectoryInfo(Path.GetDirectoryName(runFile).Require()).Name;
+        return new JObj
+        {
+            ["order_id"] = oid,
+            ["revision"] = oref?["revision"]?.DeepClone(),
+            ["run_key"] = dirName,
+            ["run_dir"] = Path.GetRelativePath(dataRoot, Path.GetDirectoryName(runFile).Require()).Replace('\\', '/'),
+            ["run_id"] = Str(st["run_id"]),
+            ["plan_digest"] = Str(st["plan_digest"]),
+            ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",
+        };
+    }
+
+    private static void LoadAddressExtras(JObj store, JsonArray loadErrors, string dataRoot)
+    {
+        var extraPath = Path.Combine(dataRoot, "address-store.json");
+        if (!File.Exists(extraPath)) return;
+        try
+        {
+            var ex = JsonNode.Parse(File.ReadAllText(extraPath)) as JObj;
+            if (ex is not null)
+                foreach (var key in new[] { "documents", "modules", "assets", "forbidden" })
+                    if (ex[key] is JsonArray a) store[key] = a.DeepClone();
+        }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_extra_load"); loadErrors.Add("address-store.json: " + swallowedEx.Message); }
+    }
+
+    private static void LoadAddressAliases(JObj store, JsonArray loadErrors, string dataRoot)
+    {
+        var alPath = Path.Combine(dataRoot, "address-aliases.json");
+        if (!File.Exists(alPath)) return;
+        try
+        {
+            var al = JsonNode.Parse(File.ReadAllText(alPath));
+            if (al is JsonArray aa) store["aliases"] = aa.DeepClone();
+            else if (al is JObj ao && ao["aliases"] is JsonArray aaa) store["aliases"] = aaa.DeepClone();
+        }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_alias_load"); loadErrors.Add("address-aliases.json: " + swallowedEx.Message); }
     }
 
 

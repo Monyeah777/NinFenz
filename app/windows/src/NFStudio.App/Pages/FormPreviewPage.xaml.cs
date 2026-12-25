@@ -136,99 +136,61 @@ public sealed partial class FormPreviewPage : CancellablePage
 
     private void Display(FormPreviewView p)
     {
-        var v = p.View;
-        var ep = p.ExportParity;
-        var kind = v.Kind;
-        var aligned = ep.Aligned;
-        RenderSummary(p, v, ep, kind, aligned);
-        RenderItems(p, v, kind, aligned);
-        RenderSources(p);
+        // A-04：kind 分发/逐项文案/状态/分页按钮与来源项全部由 Core 的 FormPreviewRenderer 算成 PreviewViewModel。
+        var vm = FormPreviewRenderer.Render(p);
+        RenderSummary(vm);
+        RenderItems(vm);
+        RenderSources(vm);
     }
 
-    private void RenderSummary(FormPreviewView p, FormPreviewKindView v, FormPreviewParityView ep, string kind, bool aligned)
+    private void RenderSummary(PreviewViewModel vm)
     {
-        DigestText.Text = FormPreviewText.DigestLine(p, v, kind);
-        ParityText.Text = FormPreviewText.ParityLine(ep, aligned);
-        HtmlSummaryText.Text = FormPreviewText.HtmlSummaryLine(p);
+        DigestText.Text = vm.DigestLine;
+        ParityText.Text = vm.ParityLine;
+        HtmlSummaryText.Text = vm.HtmlSummaryLine;
     }
 
-    private void RenderItems(FormPreviewView p, FormPreviewKindView v, string kind, bool aligned)
+    private void RenderItems(PreviewViewModel vm)
     {
-        var items = p.Items;
-        var pages = p.Pages;
-        LongformPanel.Visibility = Visibility.Collapsed;
-        CardsPanel.Visibility = Visibility.Collapsed;
-        QaPanel.Visibility = Visibility.Collapsed;
+        var kind = vm.Kind;
+        LongformPanel.Visibility = kind == "blocks" ? Visibility.Visible : Visibility.Collapsed;
+        CardsPanel.Visibility = kind == "pages" ? Visibility.Visible : Visibility.Collapsed;
+        QaPanel.Visibility = kind == "list" ? Visibility.Visible : Visibility.Collapsed;
         BlockList.Items.Clear();
         PageList.Items.Clear();
         PageNavPanel.Children.Clear();
         QaList.Items.Clear();
-        if (kind == "blocks")
+        foreach (var line in vm.BlockLines) BlockList.Items.Add(WrapLine(line));
+        var pageNavIndex = 0;
+        foreach (var button in vm.PageButtons)
         {
-            LongformPanel.Visibility = Visibility.Visible;
-            foreach (var it in items)
-            {
-                BlockList.Items.Add(new TextBlock
-                {
-                    TextWrapping = TextWrapping.Wrap,
-                    Text = FormPreviewText.BlockLine(it),
-                });
-            }
+            var btn = new Button { Content = button.Content, Tag = button.Tag, TabIndex = 15 + pageNavIndex++ };
+            AutomationProperties.SetName(btn, button.AutomationName);
+            btn.Click += OnPageNavClick;
+            PageNavPanel.Children.Add(btn);
         }
-        else if (kind == "pages")
-        {
-            CardsPanel.Visibility = Visibility.Visible;
-            var pageNavIndex = 0;
-            foreach (var pg in pages)
-            {
-                var btn = new Button { Content = FormPreviewText.PageButtonContent(pg), Tag = FormPreviewText.PageButtonTag(pg), TabIndex = 15 + pageNavIndex++ };
-                AutomationProperties.SetName(btn, FormPreviewText.PageButtonAutomationName(pg));
-                btn.Click += OnPageNavClick;
-                PageNavPanel.Children.Add(btn);
-                PageList.Items.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Text = FormPreviewText.PageBody(pg) });
-            }
-            StatusText.Text = FormPreviewText.CardsStatus(v);
-        }
-        else if (kind == "list")
-        {
-            QaPanel.Visibility = Visibility.Visible;
-            foreach (var it in items)
-            {
-                QaList.Items.Add(new TextBlock
-                {
-                    TextWrapping = TextWrapping.Wrap,
-                    Text = FormPreviewText.QaLine(it),
-                });
-            }
-            StatusText.Text = FormPreviewText.QaStatus();
-        }
-        else
-        {
-            StatusText.Text = FormPreviewText.UnknownStatus(kind);
-        }
-        if (kind == "blocks") StatusText.Text = FormPreviewText.BlocksStatus();
-        if (!aligned) StatusText.Text += FormPreviewText.NotAlignedSuffix();
+        foreach (var line in vm.PageLines) PageList.Items.Add(WrapLine(line));
+        foreach (var line in vm.QaLines) QaList.Items.Add(WrapLine(line));
+        StatusText.Text = vm.StatusLine;
     }
 
-    private void RenderSources(FormPreviewView p)
+    private static TextBlock WrapLine(string text) => new()
+    {
+        TextWrapping = TextWrapping.Wrap,
+        Text = text,
+    };
+
+    private void RenderSources(PreviewViewModel vm)
     {
         SourceList.Items.Clear();
-        var links = p.SourceLinks;
-        foreach (var l in links)
+        foreach (var item in vm.SourceItems)
         {
-            var anchor = l.Anchor;
-            var li = new ListViewItem
-            {
-                Tag = anchor,
-                Content = FormPreviewText.SourceItemContent(l),
-            };
-            AutomationProperties.SetName(li, FormPreviewText.SourceItemAutomationName(l));
+            var li = new ListViewItem { Tag = item.Anchor, Content = item.Content };
+            AutomationProperties.SetName(li, item.AutomationName);
             SourceList.Items.Add(li);
         }
-        if (SourceAnchorBox.Text is null or "")
-        {
-            foreach (var l in links) { SourceAnchorBox.Text = l.Anchor; break; }
-        }
+        if (vm.DefaultAnchor.Length > 0 && SourceAnchorBox.Text is null or "")
+            SourceAnchorBox.Text = vm.DefaultAnchor;
     }
 
     private void OnPageNavClick(object sender, RoutedEventArgs e)

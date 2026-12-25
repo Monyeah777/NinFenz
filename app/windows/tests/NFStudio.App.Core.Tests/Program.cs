@@ -308,6 +308,9 @@ NFStudio.App.Core.Tests.AiActionsViewTests.Run(Check);
 // 2026-12-24 A-02：FormTemplatePage typed view / parser / 文案单测
 NFStudio.App.Core.Tests.FormTemplateViewTests.Run(Check);
 
+// 2026-12-26 A-04: ProjectEditor.Review 拆出的评审文档纯函数 BuildReviewed 单测（不改公开 Signature）
+NFStudio.App.Core.Tests.ProjectReviewDocumentTests.Run(Check);
+
 // 2026-12-24 A-02：ComboWorkbenchPage typed view / parser / view model 单测
 NFStudio.App.Core.Tests.ComboWorkbenchViewTests.Run(Check);
 
@@ -380,6 +383,9 @@ NFStudio.App.Core.Tests.CardViewTests.Run(Check);
 // 2026-12-25 A-02: FormPreviewPage typed view / parser / 文案单测
 NFStudio.App.Core.Tests.FormPreviewViewTests.Run(Check);
 
+// 2026-12-26 A-04: FormPreviewRenderer.Render → PreviewViewModel 纯渲染单测
+NFStudio.App.Core.Tests.FormPreviewRendererTests.Run(Check);
+
 // 2026-12-25 A-02: LengthPage typed view / parser / 文案 / ViewModel 单测
 NFStudio.App.Core.Tests.LengthViewTests.Run(Check);
 
@@ -433,6 +439,12 @@ NFStudio.App.Core.Tests.InputLockViewTests.Run(Check);
 
 // 2026-12-25 A-02: WorkbenchPage 全组 partial typed view / parser / JsonObject 边界 / 文案单测
 NFStudio.App.Core.Tests.WorkbenchViewTests.Run(Check);
+
+// 2026-12-26 A-04: ADE 选节点写路径 AdePathPolicy / AdeArtifactApplier / AdeApplyCoordinator / AdeApplyOutcome
+NFStudio.App.Core.Tests.AdeApplyTests.Run(Check);
+
+// 2026-12-26 A-04: RunAssemble / FillAdeNodes / OnPrint 拆出的纯函数（AssembleFlow / AdeGraphProjector / TaskTitle）
+NFStudio.App.Core.Tests.A04BlockHelperTests.Run(Check);
 
 // 2026-12-26 A-02: DeliveryFormPage typed view / parser / 校验草稿 / payload 边界 / 文案 / ViewModel 单测
 NFStudio.App.Core.Tests.DeliveryFormViewTests.Run(Check);
@@ -497,6 +509,9 @@ NFStudio.App.Core.Tests.InductionServiceTests.Run(Check);
 
 // A-01: ServiceGraph 原子发布——真实多线程并发读 Current/Snapshot + 并发 Publish 替换（不依赖原生 core）
 NFStudio.App.Core.Tests.ServiceGraphConcurrencyTests.Run(Check);
+
+// 2026-12-26 A-04 blocks-2: BuildAddressStore / ReflowService.Start / RecipeCardService.StartDraft 拆出的 helper 单测
+NFStudio.App.Core.Tests.A04Blocks2HelperTests.Run(Check);
 
 if (failures.Count > 0)
 {

@@ -280,7 +280,7 @@ def test_studio_stale_ui_static_accessibility_and_links():
     xaml = xaml_path.read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "StalePage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "DataStaleService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     ET.parse(xaml_path)
@@ -304,8 +304,8 @@ def test_studio_stale_ui_static_accessibility_and_links():
         assert "public CoreResponse " + m + "(" in svc, m
     for op in READ_OPS + WRITE_OPS:
         assert '"' + op + '"' in svc, op
-    assert "public static DataStaleService? Stale" in apps and "new DataStaleService(client, home)" in apps
-    assert "Stale = stale" in apps
+    assert "DataStaleService? Stale" in apps and "new DataStaleService(_client, home)" in apps
+    assert "_next.Stale = new DataStaleService(_client, home);" in apps
     assert "StaleNav" in main and "OnStale" in main and "StalePage" in maincs
     assert "OnStale" in maincs and "typeof(StalePage)" in maincs
 

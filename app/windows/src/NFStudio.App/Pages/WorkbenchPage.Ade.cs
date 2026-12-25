@@ -3,28 +3,21 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Workbench;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace NFStudio.App.Pages;
 
 public sealed partial class WorkbenchPage
 {
     private static string SaveAdeTrace(string kind, string id, string indentedJson)
-    {
-        var dir = Path.Combine(HomePaths.DataHome(), "ade", kind);
-        Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, id + ".json");
-        AtomicFile.WriteAllText(path, indentedJson);
-        return path;
-    }
+        => AdeTraceStore.Write(HomePaths.DataHome(), kind, id, indentedJson);
 
     private void OnAdeTask(object sender, RoutedEventArgs e)
     {
         if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
-        var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
+        // Ticks 的十六进制当前只有 15 位；补零到 16 位（原 [..16] 会抛 ArgumentOutOfRangeException）。
+        var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x").PadLeft(16, '0');
         var task = new WorkbenchAdeTask(taskId, node.NodeId, node.Type);
         _adeTask = task;
         _adeTaskSteps.Clear();
@@ -72,14 +65,10 @@ public sealed partial class WorkbenchPage
         {
             if (step.Type is "artifact" or "code" or "dataset")
             {
-                var path = Path.GetFullPath(step.Ref);
-                var root = Path.GetFullPath(HomePaths.DataHome());
-                if (!NFStudio.App.Core.DataRootPath.IsInside(root, path) || !File.Exists(path)) continue;
-                var before = File.ReadAllText(path);
-                AtomicFile.WriteAllText(path, step.Text);
-                var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(before, step.Text);
-                _adeHistory.Push(new AdeRollback("artifact", before, null, null, path, diff));
-                diffs.AppendLine(diff);
+                var artifact = AdeArtifactApplier.Apply(HomePaths.DataHome(), step.Type, step.Ref, step.Text);
+                if (!artifact.Ok) continue;
+                _adeHistory.Push(new AdeRollback("artifact", artifact.Before, null, null, artifact.Path, artifact.Diff));
+                diffs.AppendLine(artifact.Diff);
                 applied++;
             }
             else if (step.Type == "claim")
@@ -119,76 +108,63 @@ public sealed partial class WorkbenchPage
         if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
-        if (node.Type is "artifact" or "code" or "dataset")
+        var request = new AdeApplyRequest
         {
-            var path = Path.GetFullPath(node.Ref);
-            var root = Path.GetFullPath(HomePaths.DataHome());
-            if (!NFStudio.App.Core.DataRootPath.IsInside(root, path) || !File.Exists(path))
-            {
-                AdeStatus.Text = node.Type + " 路径不在 NFStudio 数据目录或文件不存在";
-                return;
-            }
-            var beforeArtifact = File.ReadAllText(path);
-            AtomicFile.WriteAllText(path, BlockText.Text);
-            var artifactDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeArtifact, BlockText.Text);
-            _adeHistory.Push(new AdeRollback("artifact", beforeArtifact, null, null, path, artifactDiff));
-            AdeDiffText.Text = artifactDiff;
-            AdeStatus.Text = $"{node.Type} patch 已应用：{path} · 可回滚（{_adeHistory.Count}）";
-            SaveSession();
-            return;
-        }
-        if (node.Type == "claim")
+            NodeId = node.NodeId,
+            NodeType = node.Type,
+            NodeRef = node.Ref,
+            NodeDigest = node.Digest,
+            Text = BlockText.Text,
+            DocumentId = SelectedDocId,
+            Blocks = _blocks,
+            TaskId = _adeTask.Id,
+            GraphDigest = _adeGraphDigest,
+            DataHome = HomePaths.DataHome(),
+            RollbackCount = _adeHistory.Count + 1,
+        };
+        ShowAdeApplyOutcome(AdeApplyCoordinator.TryApply(request, new AdeServiceGateway(_svc)));
+    }
+
+    private void ShowAdeApplyOutcome(AdeApplyOutcome outcome)
+    {
+        AdeStatus.Text = outcome.Message;
+        if (!outcome.Ok || outcome.Rollback is not { } entry) return;
+        _adeHistory.Push(new AdeRollback(entry.Kind, entry.Before, entry.BlockId, entry.ClaimId, entry.ArtifactPath, entry.Diff));
+        AdeDiffText.Text = outcome.Diff;
+        if (outcome.RefreshDocument) OnDocSelected(this, null!);
+        if (outcome.SaveSession) SaveSession();
+    }
+
+    /// <summary>A-04：把 ServiceGraph 的 IADE 服务面适配成 Core 协调器需要的网关（只做调用与 Ok/Error 映射）。</summary>
+    private sealed class AdeServiceGateway : IAdeApplyGateway
+    {
+        private readonly ServiceGraph _svc;
+
+        public AdeServiceGateway(ServiceGraph svc) => _svc = svc;
+
+        public IReadOnlyList<WorkbenchClaimView> Claims() =>
+            WorkbenchViewParser.Claims(_svc.IadeWorkspace.Require().ClaimList());
+
+        public IReadOnlyList<WorkbenchAnnotationView> Annotations(string documentId) =>
+            WorkbenchViewParser.Annotations(_svc.IadeWorkspace.Require().Annotations(documentId));
+
+        public AdeApplyResponse ClaimUpdate(string id, string text)
         {
-            var claim = WorkbenchViewParser.Claims(_svc.IadeWorkspace.Require().ClaimList());
-            var target = claim.FirstOrDefault(c => c.Id == node.Ref);
-            var oldText = target?.Text;
-            if (oldText is null) { AdeStatus.Text = "找不到 claim"; return; }
-            var claimResponse = _svc.IadeWorkspace.Require().ClaimUpdate(node.Ref, text: BlockText.Text);
-            if (!claimResponse.Ok) { AdeStatus.Text = "claim apply 失败：" + claimResponse.Error?.Code + " " + claimResponse.Error?.Message; return; }
-            var claimDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
-            _adeHistory.Push(new AdeRollback("claim", oldText, null, node.Ref, null, claimDiff));
-            AdeDiffText.Text = claimDiff;
-            AdeStatus.Text = $"claim patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}）";
-            OnDocSelected(this, null!);
-            return;
+            var response = _svc.IadeWorkspace.Require().ClaimUpdate(id, text: text);
+            return new AdeApplyResponse(response.Ok, response.Error?.Code, response.Error?.Message);
         }
-        if (node.Type == "annotation")
+
+        public AdeApplyResponse UpdateAnnotation(string id, string text, string kind)
         {
-            var annotationDoc = SelectedDocId;
-            if (annotationDoc is null) { AdeStatus.Text = "先选文档"; return; }
-            var annotations = WorkbenchViewParser.Annotations(_svc.IadeWorkspace.Require().Annotations(annotationDoc));
-            var target = annotations.FirstOrDefault(a => a.Id == node.Ref);
-            var oldText = target?.Text ?? "";
-            var kind = target?.Kind ?? "evidence";
-            var annotationResponse = _svc.IadeWorkspace.Require().UpdateAnnotation(node.Ref, BlockText.Text, kind);
-            if (!annotationResponse.Ok) { AdeStatus.Text = "annotation apply 失败：" + annotationResponse.Error?.Code + " " + annotationResponse.Error?.Message; return; }
-            var annotationDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
-            _adeHistory.Push(new AdeRollback("annotation", oldText, kind, node.Ref, null, annotationDiff));
-            AdeDiffText.Text = annotationDiff;
-            AdeStatus.Text = $"annotation patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}）";
-            OnDocSelected(this, null!);
-            return;
+            var response = _svc.IadeWorkspace.Require().UpdateAnnotation(id, text, kind);
+            return new AdeApplyResponse(response.Ok, response.Error?.Code, response.Error?.Message);
         }
-        if (node.Type != "block") { AdeStatus.Text = "当前只对 block/claim/annotation/artifact/code/dataset 应用 patch"; return; }
-        var doc = SelectedDocId;
-        if (doc is null) { AdeStatus.Text = "先选文档"; return; }
-        var beforeText = _blocks.FirstOrDefault(b => b.Id == node.Ref)?.Text;
-        if (beforeText is null) { AdeStatus.Text = "找不到块正文"; return; }
-        var afterText = BlockText.Text;
-        var taskId = _adeTask.Id;
-        if (taskId is null) { AdeStatus.Text = "ADE 任务缺少 id"; return; }
-        var patchId = "pt_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
-        var patch = new WorkbenchAdePatch(
-            patchId, taskId, _adeGraphDigest ?? new string('0', 64), node.NodeId, afterText, node.Digest);
-        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(WorkbenchJsonBoundary.AdePatchCompact(patch)))).ToLowerInvariant();
-        var patchPath = SaveAdeTrace("patches", patchId, WorkbenchJsonBoundary.AdePatchJson(patch, digest));
-        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, node.Ref, afterText);
-        if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
-        var blockDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeText, afterText);
-        _adeHistory.Push(new AdeRollback("block", beforeText, node.Ref, null, null, blockDiff));
-        AdeDiffText.Text = blockDiff;
-        AdeStatus.Text = $"patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}） · {patchPath}";
-        OnDocSelected(this, null!);
+
+        public AdeApplyResponse UpdateBlock(string documentId, string blockId, string text)
+        {
+            var response = _svc.IadeWorkspace.Require().UpdateBlock(documentId, blockId, text);
+            return new AdeApplyResponse(response.Ok, response.Error?.Code, response.Error?.Message);
+        }
     }
 
     private void OnAdeRollback(object sender, RoutedEventArgs e)

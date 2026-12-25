@@ -6,6 +6,9 @@ public static class PrintPaginator
     public const int DefaultMaxChars = 1800;
     public const int DefaultMaxLines = 45;
 
+    /// <summary>A-04：打印任务标题——原 OnPrint 的 "NF Studio" 空白回退，抽出以便 App.Core.Tests 覆盖。</summary>
+    public static string TaskTitle(string? docTitle) => string.IsNullOrWhiteSpace(docTitle) ? "NF Studio" : docTitle;
+
     public static IReadOnlyList<string> Paginate(string text, int maxChars = DefaultMaxChars, int maxLines = DefaultMaxLines)
     {
         if (string.IsNullOrEmpty(text)) return Array.Empty<string>();

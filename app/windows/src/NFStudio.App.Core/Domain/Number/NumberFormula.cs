@@ -38,69 +38,83 @@ public static class NumberFormulaBuilder
         var where = ParseWhere(form.Where, "where");
         var secondWhere = ParseWhere(form.SecondWhere, "第二 where");
         var precision = BuildPrecision(form.Precision);
-        if (op == "sum" || op == "avg" || op == "min" || op == "max")
+        return op switch
         {
-            if (col.Length == 0) throw new FormatException(op + " 需要 column（integer/number 数值列）");
-            return Formula(new FormulaDocument { Op = op, Column = col, Where = WhereOf(where), Precision = precision });
-        }
-        if (op == "count")
-        {
-            return Formula(new FormulaDocument { Op = "count", Column = col.Length == 0 ? null : col, Where = WhereOf(where), Precision = precision });
-        }
+            "sum" or "avg" or "min" or "max" => BuildAggregate(op, col, where, precision),
+            "count" => BuildCount(col, where, precision),
+            "ratio" => BuildRatio(form, col, where, secondWhere, precision),
+            "percent" or "round" => BuildScaled(op, form, col, where, precision),
+            "growth" => BuildGrowth(form, col, where, secondWhere, precision),
+            "yoy" => BuildYoy(form, col, where, precision),
+            _ => throw new FormatException("未知 op：" + op),
+        };
+    }
+
+    private static NumberFormula BuildAggregate(string op, string col, JsonElement? where, PrecisionDocument precision)
+    {
+        if (col.Length == 0) throw new FormatException(op + " 需要 column（integer/number 数值列）");
+        return Formula(new FormulaDocument { Op = op, Column = col, Where = WhereOf(where), Precision = precision });
+    }
+
+    private static NumberFormula BuildCount(string col, JsonElement? where, PrecisionDocument precision) =>
+        Formula(new FormulaDocument { Op = "count", Column = col.Length == 0 ? null : col, Where = WhereOf(where), Precision = precision });
+
+    private static NumberFormula BuildRatio(NumberFormulaForm form, string col, JsonElement? where, JsonElement? secondWhere, PrecisionDocument precision)
+    {
         var subOp = form.SecondOp ?? "";
-        if (op == "ratio")
+        var denCol = (form.SecondColumn ?? "").Trim();
+        if (col.Length == 0 || denCol.Length == 0) throw new FormatException("ratio 需要主列（分子）与第二列（分母）");
+        return Formula(new FormulaDocument
         {
-            var denCol = (form.SecondColumn ?? "").Trim();
-            if (col.Length == 0 || denCol.Length == 0) throw new FormatException("ratio 需要主列（分子）与第二列（分母）");
-            return Formula(new FormulaDocument
-            {
-                Op = "ratio",
-                Numerator = Agg(subOp, col, where),
-                Denominator = Agg(subOp, denCol, secondWhere),
-                Precision = precision,
-            });
-        }
-        if (op == "percent" || op == "round")
+            Op = "ratio",
+            Numerator = Agg(subOp, col, where),
+            Denominator = Agg(subOp, denCol, secondWhere),
+            Precision = precision,
+        });
+    }
+
+    private static NumberFormula BuildScaled(string op, NumberFormulaForm form, string col, JsonElement? where, PrecisionDocument precision)
+    {
+        if (col.Length == 0) throw new FormatException(op + " 需要主列 column（其值做子聚合）");
+        var doc = new FormulaDocument { Op = op, Value = Agg(form.SecondOp ?? "", col, where), Precision = precision };
+        if (op == "round")
         {
-            if (col.Length == 0) throw new FormatException(op + " 需要主列 column（其值做子聚合）");
-            var doc = new FormulaDocument { Op = op, Value = Agg(subOp, col, where), Precision = precision };
-            if (op == "round")
-            {
-                doc.Decimals = IntOf(form.RoundDecimals, 2);
-                doc.Mode = form.RoundMode ?? "";
-            }
-            return Formula(doc);
+            doc.Decimals = IntOf(form.RoundDecimals, 2);
+            doc.Mode = form.RoundMode ?? "";
         }
-        if (op == "growth")
+        return Formula(doc);
+    }
+
+    private static NumberFormula BuildGrowth(NumberFormulaForm form, string col, JsonElement? where, JsonElement? secondWhere, PrecisionDocument precision)
+    {
+        var subOp = form.SecondOp ?? "";
+        var prevCol = (form.SecondColumn ?? "").Trim();
+        if (col.Length == 0 || prevCol.Length == 0) throw new FormatException("growth 需要主列（value）与第二列（previous）");
+        return Formula(new FormulaDocument
         {
-            var prevCol = (form.SecondColumn ?? "").Trim();
-            if (col.Length == 0 || prevCol.Length == 0) throw new FormatException("growth 需要主列（value）与第二列（previous）");
-            return Formula(new FormulaDocument
-            {
-                Op = "growth",
-                Value = Agg(subOp, col, where),
-                Previous = Agg(subOp, prevCol, secondWhere),
-                Precision = precision,
-            });
-        }
-        if (op == "yoy")
+            Op = "growth",
+            Value = Agg(subOp, col, where),
+            Previous = Agg(subOp, prevCol, secondWhere),
+            Precision = precision,
+        });
+    }
+
+    private static NumberFormula BuildYoy(NumberFormulaForm form, string col, JsonElement? where, PrecisionDocument precision)
+    {
+        if (col.Length == 0) throw new FormatException("yoy 需要主列 column（指标聚合列）");
+        var tc = (form.TimeColumn ?? "").Trim();
+        if (tc.Length == 0) throw new FormatException("yoy 需要 time_column（date 列，如 month）");
+        return Formula(new FormulaDocument
         {
-            if (col.Length == 0) throw new FormatException("yoy 需要主列 column（指标聚合列）");
-            var tc = (form.TimeColumn ?? "").Trim();
-            if (tc.Length == 0) throw new FormatException("yoy 需要 time_column（date 列，如 month）");
-            return Formula(new FormulaDocument
-            {
-                Op = "yoy",
-                Metric = Agg(subOp, col, null),
-                TimeColumn = tc,
-                Grain = form.Grain ?? "",
-                Offset = Math.Max(1, IntOf(form.Offset, 1)),
-                Precision = precision,
-                Where = WhereOf(where),
-                RequireUniquePeriod = form.UniquePeriod ? true : null,
-            });
-        }
-        throw new FormatException("未知 op：" + op);
+            Op = "yoy",
+            Metric = Agg(form.SecondOp ?? "", col, null),
+            TimeColumn = tc,
+            Grain = form.Grain ?? "",
+            Offset = Math.Max(1, IntOf(form.Offset, 1)),
+            Precision = precision,
+            Where = WhereOf(where),
+            RequireUniquePeriod = form.UniquePeriod ? true : null,
+        });
     }
 
     private static NumberFormula Formula(FormulaDocument doc) =>

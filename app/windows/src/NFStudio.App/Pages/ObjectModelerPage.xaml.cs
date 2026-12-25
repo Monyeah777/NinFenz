@@ -399,65 +399,71 @@ public sealed partial class ObjectModelerPage : CancellablePage
         FormPanel.Children.Clear();
         _vm.SetForm(form);
         foreach (var fo in form.Fields)
-        {
-            var name = fo.Name;
-            var label = fo.Label;
-            var control = fo.Control;
-            var required = fo.Required;
-            var desc = fo.Description;
-            var stack = new StackPanel { Spacing = 2 };
-            var header = new TextBlock { Text = label + " (" + name + ")" + (required ? " *必填" : "") + " · " + control, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-            AutomationProperties.SetName(header, "字段 " + name + " " + label + (required ? " 必填" : " 可选") + " 控件类型 " + control);
-            stack.Children.Add(header);
-            if (desc.Length > 0)
-            {
-                stack.Children.Add(new TextBlock { Text = desc, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gray), TextWrapping = TextWrapping.Wrap });
-            }
-            FrameworkElement editor;
-            var defText = fo.DefaultText;
-            switch (control)
-            {
-                case "checkbox":
-                    var cb = new CheckBox { Content = label, IsChecked = defText == "true" };
-                    editor = cb;
-                    break;
-                case "select":
-                    var combo = new ComboBox();
-                    var defVal = defText;
-                    foreach (var opt in fo.Options)
-                    {
-                        combo.Items.Add(new ComboBoxItem { Content = opt });
-                        if (opt == defVal) combo.SelectedIndex = combo.Items.Count - 1;
-                    }
-                    editor = combo;
-                    break;
-                case "number":
-                case "integer":
-                    var nb = new NumberBox { PlaceholderText = defText };
-                    if (double.TryParse(defText, NumberStyles.Float, CultureInfo.InvariantCulture, out var dv)) nb.Value = dv;
-                    if (fo.Minimum is { } mn) nb.Minimum = mn;
-                    if (fo.Maximum is { } mx) nb.Maximum = mx;
-                    editor = nb;
-                    break;
-                default:
-                    var tb = new TextBox { Text = defText, AcceptsReturn = false };
-                    if (fo.Ref is { } ro)
-                        tb.PlaceholderText = "nf://" + ro.Kind + (ro.Kind == "object" ? "/obj_…" : "/<id>");
-                    if (fo.MaxLength is { } ml) tb.MaxLength = ml;
-                    editor = tb;
-                    break;
-            }
-            AutomationProperties.SetName(editor, "自动表单字段 " + name + " " + label + " 控件 " + control + (required ? " 必填" : " 可选"));
-            stack.Children.Add(editor);
-            var err = new TextBlock { Text = "", Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.DarkRed), TextWrapping = TextWrapping.Wrap, FontSize = 12 };
-            AutomationProperties.SetName(err, "字段 " + name + " 的错误提示");
-            stack.Children.Add(err);
-            _controls[name] = editor;
-            _errorSlots[name] = err;
-            _controlKinds[name] = control;
-            FormPanel.Children.Add(stack);
-        }
+            FormPanel.Children.Add(BuildFieldRow(fo));
         if (values is not null) FillForm(values);
+    }
+
+    private StackPanel BuildFieldRow(ObjectFormFieldView fo)
+    {
+        var name = fo.Name;
+        var label = fo.Label;
+        var control = fo.Control;
+        var required = fo.Required;
+        var stack = new StackPanel { Spacing = 2 };
+        var header = new TextBlock { Text = label + " (" + name + ")" + (required ? " *必填" : "") + " · " + control, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+        AutomationProperties.SetName(header, "字段 " + name + " " + label + (required ? " 必填" : " 可选") + " 控件类型 " + control);
+        stack.Children.Add(header);
+        if (fo.Description.Length > 0)
+        {
+            stack.Children.Add(new TextBlock { Text = fo.Description, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gray), TextWrapping = TextWrapping.Wrap });
+        }
+        var editor = BuildFieldEditor(fo);
+        AutomationProperties.SetName(editor, "自动表单字段 " + name + " " + label + " 控件 " + control + (required ? " 必填" : " 可选"));
+        stack.Children.Add(editor);
+        var err = new TextBlock { Text = "", Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.DarkRed), TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+        AutomationProperties.SetName(err, "字段 " + name + " 的错误提示");
+        stack.Children.Add(err);
+        _controls[name] = editor;
+        _errorSlots[name] = err;
+        _controlKinds[name] = control;
+        return stack;
+    }
+
+    private FrameworkElement BuildFieldEditor(ObjectFormFieldView fo)
+    {
+        var defText = fo.DefaultText;
+        FrameworkElement editor;
+        switch (fo.Control)
+        {
+            case "checkbox":
+                editor = new CheckBox { Content = fo.Label, IsChecked = defText == "true" };
+                break;
+            case "select":
+                var combo = new ComboBox();
+                foreach (var opt in fo.Options)
+                {
+                    combo.Items.Add(new ComboBoxItem { Content = opt });
+                    if (opt == defText) combo.SelectedIndex = combo.Items.Count - 1;
+                }
+                editor = combo;
+                break;
+            case "number":
+            case "integer":
+                var nb = new NumberBox { PlaceholderText = defText };
+                if (double.TryParse(defText, NumberStyles.Float, CultureInfo.InvariantCulture, out var dv)) nb.Value = dv;
+                if (fo.Minimum is { } mn) nb.Minimum = mn;
+                if (fo.Maximum is { } mx) nb.Maximum = mx;
+                editor = nb;
+                break;
+            default:
+                var tb = new TextBox { Text = defText, AcceptsReturn = false };
+                if (fo.Ref is { } ro)
+                    tb.PlaceholderText = "nf://" + ro.Kind + (ro.Kind == "object" ? "/obj_…" : "/<id>");
+                if (fo.MaxLength is { } ml) tb.MaxLength = ml;
+                editor = tb;
+                break;
+        }
+        return editor;
     }
 
     private void FillForm(ObjectFieldValues values)

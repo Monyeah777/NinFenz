@@ -219,8 +219,8 @@ def test_cli_studio_docs_and_plan_progress():
         assert '"' + op + '"' in svc, op
     assert "PointNav" in _src("app/windows/src/NFStudio.App/MainWindow.xaml")
     assert "OnPoint" in _src("app/windows/src/NFStudio.App/MainWindow.xaml.cs")
-    assert "PointService? Points" in _src("app/windows/src/NFStudio.App/AppServices.cs")
-    assert "Points = points;" in _src("app/windows/src/NFStudio.App/AppServices.cs")
+    assert "PointService? Points" in (_src("app/windows/src/NFStudio.App/AppServices.cs") + _src("app/windows/src/NFStudio.App/ServiceGraphBuilder.cs") + _src("app/windows/src/NFStudio.App/ServiceCatalog.cs"))
+    assert "_next.Points = new PointService(_client, home);" in (_src("app/windows/src/NFStudio.App/AppServices.cs") + _src("app/windows/src/NFStudio.App/ServiceGraphBuilder.cs") + _src("app/windows/src/NFStudio.App/ServiceCatalog.cs"))
     plan = _src(".nf-logs/plans/2026-12-15_V6-26_POINT_UNIT_TOP_BENCHMARK.md")
     for s in ("S1", "S2", "S3", "S4", "S5"):
         row = next(l for l in plan.splitlines() if l.startswith("| " + s + " |"))

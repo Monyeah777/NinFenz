@@ -254,64 +254,9 @@ public sealed partial class WorkbenchPage
         AdeGraphList.Items.Clear();
         _adeGraphDigest = graph.Digest;
         if (!graph.HasNodesArray) return;
-        var types = new Dictionary<string, string>();
-        var labels = new Dictionary<string, string>();
-        var parentOf = new Dictionary<string, string>();
-        var docOf = new Dictionary<string, string>();
-        var raw = new List<(string Id, string Type, string Label, string Ref, string Digest)>();
-        foreach (var node in graph.Nodes)
-        {
-            var id = node.Id;
-            var type = node.Type;
-            var label = node.Label;
-            var @ref = node.Ref;
-            var digest = node.Digest;
-            if (id.Length == 0) continue;
-            raw.Add((id, type, label, @ref, digest));
-            types[id] = type;
-            labels[id] = label;
-        }
-        foreach (var edge in graph.Edges)
-        {
-            var from = edge.From;
-            var to = edge.To;
-            var kind = edge.Kind;
-            if (from.Length == 0 || to.Length == 0) continue;
-            if (kind == "contains") { docOf[to] = from; if (!_adeChildren.TryGetValue(from, out var kids)) _adeChildren[from] = kids = new(); if (!kids.Contains(to)) kids.Add(to); }
-            else if (kind is "annotates" or "derived_from") parentOf[from] = to;
-        }
-        string RootOf(string id, HashSet<string> seen)
-        {
-            if (!seen.Add(id)) return id;
-            if (types.TryGetValue(id, out var type) && type is "document" or "module" or "artifact" or "code" or "dataset") return id;
-            if (parentOf.TryGetValue(id, out var target)) return RootOf(target, seen);
-            if (docOf.TryGetValue(id, out var doc)) return doc;
-            return id;
-        }
-        int DepthOf(string id, HashSet<string> seen)
-        {
-            if (!seen.Add(id)) return 0;
-            if (types.TryGetValue(id, out var type) && type is "document" or "module" or "artifact" or "code" or "dataset") return 0;
-            if (parentOf.TryGetValue(id, out var target)) return DepthOf(target, seen) + 1;
-            if (docOf.ContainsKey(id)) return 1;
-            return 0;
-        }
-        foreach (var item in raw)
-        {
-            var depth = DepthOf(item.Id, new HashSet<string>());
-            _adeNodes.Add(new AdeNode(item.Id, item.Type, item.Label, item.Ref, item.Digest, depth));
-        }
-        _adeNodes.Sort((a, b) =>
-        {
-            var rootA = RootOf(a.NodeId, new HashSet<string>());
-            var rootB = RootOf(b.NodeId, new HashSet<string>());
-            var cmp = string.CompareOrdinal(rootA, rootB);
-            if (cmp != 0) return cmp;
-            cmp = a.Depth.CompareTo(b.Depth);
-            if (cmp != 0) return cmp;
-            cmp = string.CompareOrdinal(a.Type, b.Type);
-            return cmp != 0 ? cmp : string.CompareOrdinal(labels.GetValueOrDefault(a.NodeId, ""), labels.GetValueOrDefault(b.NodeId, ""));
-        });
+        var projection = AdeGraphProjector.Project(graph);
+        _adeNodes.AddRange(projection.Nodes);
+        foreach (var pair in projection.Children) _adeChildren[pair.Key] = pair.Value;
         ApplyAdeFilter();
     }
 

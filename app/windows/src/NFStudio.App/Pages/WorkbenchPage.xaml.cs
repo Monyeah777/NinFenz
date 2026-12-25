@@ -34,8 +34,8 @@ public sealed partial class WorkbenchPage : CancellablePage
     private WorkbenchAgentPlan? _agentPlan;
     private bool _policyReady;
     private bool _layoutReady;
-    private readonly List<AdeNode> _adeNodes = new();
-    private readonly List<AdeNode> _adeView = new();
+    private readonly List<AdeGraphNode> _adeNodes = new();
+    private readonly List<AdeGraphNode> _adeView = new();
     private readonly Dictionary<string, List<string>> _adeChildren = new();
     private string? _adeScope;
     private WorkbenchAssembleInputs _assembleInputs = new();
@@ -65,7 +65,6 @@ public sealed partial class WorkbenchPage : CancellablePage
     private string? _lastRunDir;
     private bool _initialized;
 
-    private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest, int Depth);
     private sealed record AdeRollback(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
     private sealed record AdeTaskStep(string NodeId, string Type, string Ref, string Text, string? DocId);
 
@@ -1238,7 +1237,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         try
         {
             var doc = SelectedDocId;
-            AdeNode? node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count)
+            AdeGraphNode? node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count)
                 ? _adeView[AdeGraphList.SelectedIndex] : null;
             if (doc is not null && node is { Type: "module" } && node.Ref.Length > 0 &&
                 _blocks.Any(b => b.Id == node.Ref))

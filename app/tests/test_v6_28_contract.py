@@ -203,8 +203,8 @@ def test_studio_static_mapping_service_and_page():
     assert "LiveSetting=\"Polite\"" in page_xaml and "LiveSetting=\"Assertive\"" in page_xaml
     assert "KeyDown=\"OnMappingKeyDown\"" in page_xaml and "VirtualKey.Enter" in page_cs
     assert "AppServices.Mappings" in page_cs
-    app_services = _src("app/windows/src/NFStudio.App/AppServices.cs")
-    assert "MappingService? Mappings" in app_services and "new MappingService(client, home)" in app_services
+    app_services = "\n".join(_src(f"app/windows/src/NFStudio.App/{n}") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
+    assert "MappingService? Mappings" in app_services and "new MappingService(_client, home)" in app_services
     assert "OnMapping" in _src("app/windows/src/NFStudio.App/MainWindow.xaml") and "typeof(MappingPage)" in _src("app/windows/src/NFStudio.App/MainWindow.xaml.cs")
     # 错列提示显示 source/target/fix/suggestion，不只颜色
     assert "source_column" in page_cs and "target_column" in page_cs and "suggestion" in page_cs and "fix" in page_cs

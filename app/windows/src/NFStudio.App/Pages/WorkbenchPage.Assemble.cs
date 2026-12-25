@@ -16,39 +16,10 @@ public sealed partial class WorkbenchPage
     private void RunAssemble(bool allSources)
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
-        var sourceTexts = new List<string>();
-        var claims = new List<WorkbenchClaimView>();
-        if (EvidenceToggle.IsOn)
-        {
-            var claimResponse = _svc.IadeWorkspace.Require().ClaimList();
-            if (claimResponse.Ok) claims.AddRange(WorkbenchViewParser.Claims(claimResponse));
-        }
-        void AddBlock(WorkbenchBlockView block)
-        {
-            var blockText = block.Text ?? "";
-            if (!string.IsNullOrWhiteSpace(blockText)) sourceTexts.Add(blockText);
-        }
-        if (allSources)
-        {
-            foreach (var doc in _documents)
-            {
-                var id = doc.Id;
-                if (string.IsNullOrWhiteSpace(id)) continue;
-                var opened = _svc.IadeWorkspace.Require().Open(id);
-                var openedView = WorkbenchViewParser.Open(opened);
-                if (openedView is not null)
-                    foreach (var block in openedView.Blocks) AddBlock(block);
-            }
-        }
-        else
-        {
-            foreach (var block in _blocks) AddBlock(block);
-        }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, sourceTexts);
-        if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
+        var claims = ReadAssembleClaims();
+        var text = ResolveAssembleText(allSources);
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
-        var title = allSources ? "三源合并报告"
-            : (string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Workbench 报告" : DocTitleText.Text);
+        var title = WorkbenchAssembleFlow.ResolveTitle(allSources, DocTitleText.Text);
         var workbench = _svc.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
@@ -57,6 +28,47 @@ public sealed partial class WorkbenchPage
             AssembleStatus.Text = workbench.Error ?? "装配失败";
             return;
         }
+        ShowAssemblePlan(workbench);
+        AssembleStatus.Text = WorkbenchAssembleFlow.DescribeAssembled(workbench.Markdown.Length, workbench.LastUncited.Count);
+        PersistAssembleProvenance(workbench);
+    }
+
+    /// <summary>A-04：RunAssemble 的 claim 读取（EvidenceToggle 关时为空）。</summary>
+    private List<WorkbenchClaimView> ReadAssembleClaims()
+    {
+        var claims = new List<WorkbenchClaimView>();
+        if (!EvidenceToggle.IsOn) return claims;
+        var claimResponse = _svc.IadeWorkspace.Require().ClaimList();
+        if (claimResponse.Ok) claims.AddRange(WorkbenchViewParser.Claims(claimResponse));
+        return claims;
+    }
+
+    /// <summary>A-04：RunAssemble 的正文来源——全源时逐文档打开取块，否则取当前块；空白过滤/回退在 Core。</summary>
+    private string ResolveAssembleText(bool allSources)
+    {
+        var sourceTexts = new List<string?>();
+        if (allSources)
+        {
+            foreach (var doc in _documents)
+            {
+                var id = doc.Id;
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                var opened = _svc.IadeWorkspace.Require().Open(id);
+                var openedView = WorkbenchViewParser.Open(opened);
+                if (openedView is null) continue;
+                foreach (var block in openedView.Blocks) sourceTexts.Add(block.Text);
+            }
+        }
+        else
+        {
+            foreach (var block in _blocks) sourceTexts.Add(block.Text);
+        }
+        return WorkbenchAssembleFlow.ComposeSourceText(sourceTexts, BlockText.Text);
+    }
+
+    /// <summary>A-04：把装配结果落到 ResultBox/PlanList/PlanStatus，L0 校验文案由 Core 纯函数生成。</summary>
+    private void ShowAssemblePlan(ProductionWorkbench workbench)
+    {
         ResultBox.Text = workbench.Markdown;
         var planView = WorkbenchJsonBoundary.PlanView(workbench.LastPlan);
         PlanList.Items.Clear();
@@ -68,39 +80,31 @@ public sealed partial class WorkbenchPage
         if (workbench.LastPlan is not null && workbench.LastSpec is not null)
         {
             var validation = _svc.Production.Require().Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
-            if (validation.Ok)
-            {
-                var moduleCount = planView?.ModuleCount ?? 0;
-                var slotCount = planView?.SlotCount ?? 0;
-                PlanStatus.Text = $"plan {planSchema} · {PlanList.Items.Count} 步 · {moduleCount} 模块 · {slotCount} 槽位 · L0 通过 · md {metaDigest[..Math.Min(12, metaDigest.Length)]}";
-            }
-            else
-                PlanStatus.Text = $"plan {planSchema} · L0 失败：{validation.Error?.Code} {validation.Error?.Message}";
+            PlanStatus.Text = WorkbenchAssembleFlow.DescribePlan(planSchema, PlanList.Items.Count,
+                planView?.ModuleCount ?? 0, planView?.SlotCount ?? 0, metaDigest, validation);
         }
         else
         {
-            PlanStatus.Text = $"plan {planSchema} · 未返回 spec/plan";
+            PlanStatus.Text = WorkbenchAssembleFlow.DescribeMissingPlan(planSchema);
         }
-        AssembleStatus.Text = $"装配 {workbench.Markdown.Length} 字符；未导出" +
-            (workbench.LastUncited.Count > 0 ? $" · 未定位 claim {workbench.LastUncited.Count} 条" : "");
-        // 资产回库 provenance：随本次装配的 plan/结果摘要与 sidecar 一起落盘（不再只在状态栏）。
-        if (_assembleInputs.Count > 0)
+    }
+
+    /// <summary>A-04：资产回库 provenance 与 sidecar 落盘（仅本次有槽位输入且核心返回 plan 时）。</summary>
+    private void PersistAssembleProvenance(ProductionWorkbench workbench)
+    {
+        if (_assembleInputs.Count == 0) return;
+        var provenance = WorkbenchJsonBoundary.ProvenanceFor(_assembleInputs, _assetProvenance);
+        if (provenance.Count == 0 || workbench.LastPlan is null) return;
+        WorkbenchJsonBoundary.AttachAssetProvenance(workbench, provenance);
+        try
         {
-            var provenance = WorkbenchJsonBoundary.ProvenanceFor(_assembleInputs, _assetProvenance);
-            if (provenance.Count > 0 && workbench.LastPlan is not null)
-            {
-                WorkbenchJsonBoundary.AttachAssetProvenance(workbench, provenance);
-                try
-                {
-                    AtomicFile.WriteAllText(Path.Combine(HomePaths.DataHome(), "workbench-provenance.json"),
-                        WorkbenchJsonBoundary.ProvenanceIndented(provenance));
-                    AssembleStatus.Text += " · provenance " + string.Join("; ", provenance.Labels);
-                }
-                catch (Exception ex)
-                {
-                    AssembleStatus.Text += " · provenance 写盘失败，未保存到 workbench-provenance.json：" + ex.GetType().Name;
-                }
-            }
+            AtomicFile.WriteAllText(Path.Combine(HomePaths.DataHome(), "workbench-provenance.json"),
+                WorkbenchJsonBoundary.ProvenanceIndented(provenance));
+            AssembleStatus.Text += " · provenance " + string.Join("; ", provenance.Labels);
+        }
+        catch (Exception ex)
+        {
+            AssembleStatus.Text += " · provenance 写盘失败，未保存到 workbench-provenance.json：" + ex.GetType().Name;
         }
     }
 

@@ -217,7 +217,7 @@ def test_studio_page_links_and_accessibility_static():
     _rtext = "\n".join((v.text or "").replace("\r", "").replace("\n", "\\n") for d in _rw.findall("data") for v in [d.find("value")] if v is not None)
     cs = cs + "\n" + _rtext
     svc = (app / "NFStudio.App.Core" / "ComboWorkbenchService.cs").read_text(encoding="utf-8")
-    services = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    services = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main_xaml = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     main_cs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     for needle in ("PacksList", "ModulesList", "AssetsList", "SearchBox", "UnionText", "DedupeText",

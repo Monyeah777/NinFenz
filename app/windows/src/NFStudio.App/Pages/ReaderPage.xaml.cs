@@ -77,63 +77,104 @@ public sealed partial class ReaderPage : CancellablePage
         {
             try
             {
-                if (!_svc.Ensure()) { PrintNote.Text = _svc.Error ?? "core 未加载"; PrintNote.Visibility = Visibility.Visible; return; }
-                var hwnd = WindowInterop.HwndFor(this);
-                if (hwnd == IntPtr.Zero) { PrintNote.Text = "取不到窗口句柄，无法打开打印"; PrintNote.Visibility = Visibility.Visible; return; }
-                var chunks = NFStudio.App.Core.PrintPaginator.Paginate(_fullText);
-                _printPages.Clear();
-                foreach (var chunk in chunks)
-                {
-                    var panel = new StackPanel { Width = 720, Padding = new Thickness(24) };
-                    panel.Children.Add(new TextBlock
-                    {
-                        Text = chunk,
-                        TextWrapping = TextWrapping.Wrap,
-                        FontSize = 12,
-                        FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe UI")
-                    });
-                    _printPages.Add(panel);
-                }
-                PrintTrace($"paginate pages={_printPages.Count}");
-                _printDoc = new Microsoft.UI.Xaml.Printing.PrintDocument();
-                _printSource = _printDoc.DocumentSource;
-                _printDoc.Paginate += (_, _) => { PrintTrace("paginate-event"); _printDoc.SetPreviewPageCount(_printPages.Count, Microsoft.UI.Xaml.Printing.PreviewPageCountType.Final); };
-                _printDoc.GetPreviewPage += (_, args) =>
-                {
-                    PrintTrace("preview page=" + args.PageNumber);
-                    if (args.PageNumber >= 1 && args.PageNumber <= _printPages.Count)
-                        _printDoc.SetPreviewPage(args.PageNumber, _printPages[args.PageNumber - 1]);
-                };
-                _printDoc.AddPages += (_, _) =>
-                {
-                    foreach (var page in _printPages) _printDoc.AddPage(page);
-                    _printDoc.AddPagesComplete();
-                };
-                _printManager = Windows.Graphics.Printing.PrintManagerInterop.GetForWindow(hwnd);
-                _printTaskRequested = (_, args) =>
-                {
-                    var title = string.IsNullOrWhiteSpace(DocTitleLabel()) ? "NF Studio" : DocTitleLabel();
-                    var task = args.Request.CreatePrintTask(title, source => source.SetSource(_printSource));
-                };
-                _printManager.PrintTaskRequested += _printTaskRequested;
+                if (!TryBeginPrint(out var hwnd)) return;
+                BuildPrintPages();
+                AttachPrintDocument();
+                AttachPrintTask(hwnd);
                 await Windows.Graphics.Printing.PrintManagerInterop.ShowPrintUIForWindowAsync(hwnd);
-                PrintNote.Text = "打印对话框已关闭";
-                PrintNote.Visibility = Visibility.Visible;
+                ShowPrintNote("打印对话框已关闭");
             }
             catch (Exception ex)
             {
-                PrintNote.Text = "打印失败：" + ex.Message;
-                PrintNote.Visibility = Visibility.Visible;
+                ShowPrintNote("打印失败：" + ex.Message);
             }
             finally
             {
-                if (_printManager is not null && _printTaskRequested is not null)
-                    _printManager.PrintTaskRequested -= _printTaskRequested;
-                _printManager = null;
-                _printTaskRequested = null;
+                DetachPrintTask();
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnPrint"); }
+    }
+
+    /// <summary>A-04：打印前置守卫（core / 窗口句柄），失败直接给出状态文案。</summary>
+    private bool TryBeginPrint(out IntPtr hwnd)
+    {
+        hwnd = IntPtr.Zero;
+        if (!_svc.Ensure()) { ShowPrintNote(_svc.Error ?? "core 未加载"); return false; }
+        hwnd = WindowInterop.HwndFor(this);
+        if (hwnd == IntPtr.Zero) { ShowPrintNote("取不到窗口句柄，无法打开打印"); return false; }
+        return true;
+    }
+
+    private void ShowPrintNote(string text)
+    {
+        PrintNote.Text = text;
+        PrintNote.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>A-04：按 PrintPaginator 分段生成打印页（每页 720 宽、24 padding、12pt Segoe UI）。</summary>
+    private void BuildPrintPages()
+    {
+        var chunks = NFStudio.App.Core.PrintPaginator.Paginate(_fullText);
+        _printPages.Clear();
+        foreach (var chunk in chunks) _printPages.Add(BuildPrintPage(chunk));
+        PrintTrace($"paginate pages={_printPages.Count}");
+    }
+
+    private static StackPanel BuildPrintPage(string chunk)
+    {
+        var panel = new StackPanel { Width = 720, Padding = new Thickness(24) };
+        panel.Children.Add(new TextBlock
+        {
+            Text = chunk,
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12,
+            FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe UI")
+        });
+        return panel;
+    }
+
+    /// <summary>A-04：PrintDocument 的分页/预览/加页事件接线（沿用既有 PrintTrace 证据）。</summary>
+    private void AttachPrintDocument()
+    {
+        _printDoc = new Microsoft.UI.Xaml.Printing.PrintDocument();
+        _printSource = _printDoc.DocumentSource;
+        _printDoc.Paginate += (_, _) =>
+        {
+            PrintTrace("paginate-event");
+            _printDoc.SetPreviewPageCount(_printPages.Count, Microsoft.UI.Xaml.Printing.PreviewPageCountType.Final);
+        };
+        _printDoc.GetPreviewPage += (_, args) =>
+        {
+            PrintTrace("preview page=" + args.PageNumber);
+            if (args.PageNumber >= 1 && args.PageNumber <= _printPages.Count)
+                _printDoc.SetPreviewPage(args.PageNumber, _printPages[args.PageNumber - 1]);
+        };
+        _printDoc.AddPages += (_, _) =>
+        {
+            foreach (var page in _printPages) _printDoc.AddPage(page);
+            _printDoc.AddPagesComplete();
+        };
+    }
+
+    /// <summary>A-04：打印管理器接线——任务标题空白回退 "NF Studio"；取消订阅在 DetachPrintTask。</summary>
+    private void AttachPrintTask(IntPtr hwnd)
+    {
+        _printManager = Windows.Graphics.Printing.PrintManagerInterop.GetForWindow(hwnd);
+        _printTaskRequested = (_, args) =>
+        {
+            var title = NFStudio.App.Core.PrintPaginator.TaskTitle(DocTitleLabel());
+            args.Request.CreatePrintTask(title, source => source.SetSource(_printSource));
+        };
+        _printManager.PrintTaskRequested += _printTaskRequested;
+    }
+
+    private void DetachPrintTask()
+    {
+        if (_printManager is not null && _printTaskRequested is not null)
+            _printManager.PrintTaskRequested -= _printTaskRequested;
+        _printManager = null;
+        _printTaskRequested = null;
     }
 
     /// <summary>打印管线轨迹：给 UIA 冒烟留可核对的证据（写 NFSTUDIO_HOME）。</summary>

@@ -277,7 +277,7 @@ def test_studio_modeler_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "ObjectModelerPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "ObjectModelerPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "ObjectTypeService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     for needle in ("TypeList", "NewTypeButton", "RefreshTypesButton", "TypeIdBox", "TypeTitleBox", "TypeVersionBox",
@@ -318,8 +318,8 @@ def test_studio_modeler_ui_static_accessibility_and_links():
                "object-instance-search", "object-instance-revalidate", "object-instance-export",
                "object-instance-delete", "object-export-verify"):
         assert op in svc, op
-    assert "ObjectTypeService? ObjectTypes" in apps and "new ObjectTypeService(client, home)" in apps
-    assert "ObjectTypes = objectTypes" in apps
+    assert "ObjectTypeService? ObjectTypes" in apps and "new ObjectTypeService(_client, home)" in apps
+    assert "_next.ObjectTypes = new ObjectTypeService(_client, home);" in apps
     assert "ModelerNav" in main and "OnModeler" in main and "ObjectModelerPage" in maincs
 
 

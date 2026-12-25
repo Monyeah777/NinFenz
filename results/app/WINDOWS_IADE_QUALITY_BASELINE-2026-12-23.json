@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-25T18:46:31.861163+00:00",
-  "head": "ff3314112fc5f540197459c1ac85a12fb35a1324",
+  "generated_at": "2026-12-25T19:25:37.820360+00:00",
+  "head": "c2855a147e6748544389a194e9e4f5b091240852",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,7 +11,7 @@
       "get_awaiter_result": 1,
       "thread_sleep": 0,
       "empty_catch": 0,
-      "json_object": 1052,
+      "json_object": 1017,
       "json_node": 136,
       "get_value_generic": 53,
       "ensure_calls": 102,
@@ -19,93 +19,93 @@
       "todo_markers": 0
     },
     "members": {
-      "total": 9452,
-      "max_lines": 89,
-      "ge_60": 13,
+      "total": 9574,
+      "max_lines": 58,
+      "ge_60": 0,
       "ge_100": 0,
       "top": [
         {
-          "lines": 89,
-          "file": "NFStudio.App/Pages/WorkbenchPage.Assemble.cs",
-          "start": 17,
-          "signature": "private void RunAssemble(bool allSources)"
+          "lines": 58,
+          "file": "NFStudio.App/Pages/DomainPackWizardPage.xaml.cs",
+          "start": 112,
+          "signature": "private void ApplyDoc(DomainPackDraftView doc, string prefix)"
         },
         {
-          "lines": 87,
-          "file": "NFStudio.App.Core/ProductionOrderService.cs",
-          "start": 471,
-          "signature": "private JsonObject BuildAddressStore()"
+          "lines": 57,
+          "file": "NFStudio.App.Core/ComboWorkbenchService.cs",
+          "start": 63,
+          "signature": "private CoreResponse Run(CancellationToken cancellationToken, params string[] args)"
         },
         {
-          "lines": 79,
-          "file": "NFStudio.App/MainWindow.xaml.cs",
-          "start": 102,
-          "signature": "public async Task BeginStartupAsync()"
+          "lines": 57,
+          "file": "NFStudio.App.Core/IadeSigningService.cs",
+          "start": 139,
+          "signature": "private void EnsureLocked()"
         },
         {
-          "lines": 76,
-          "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
-          "start": 117,
-          "signature": "private void ApplyAdeSelectedNode()"
-        },
-        {
-          "lines": 74,
-          "file": "NFStudio.App.Core/ReflowService.cs",
-          "start": 94,
-          "signature": "public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)"
-        },
-        {
-          "lines": 70,
-          "file": "NFStudio.App.Core/Domain/Number/NumberFormula.cs",
-          "start": 35,
-          "signature": "public static NumberFormula Build(NumberFormulaForm form)"
-        },
-        {
-          "lines": 67,
-          "file": "NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
-          "start": 395,
-          "signature": "private void BuildForm(ObjectFormView form, ObjectFieldValues? values)"
-        },
-        {
-          "lines": 67,
-          "file": "NFStudio.App/Pages/WorkbenchPage.Agent.cs",
-          "start": 250,
-          "signature": "private void FillAdeNodes(WorkbenchGraphView graph)"
-        },
-        {
-          "lines": 65,
-          "file": "NFStudio.App.Core/RecipeCardService.cs",
-          "start": 91,
-          "signature": "public CoreResponse StartDraft(string recipeId, string? title = null)"
-        },
-        {
-          "lines": 63,
+          "lines": 56,
           "file": "NFStudio.App.Core/Domain/FormTemplates/FormTemplateParser.cs",
-          "start": 191,
-          "signature": "public static FormSampleVerifyView? SampleVerify(CoreResponse response)"
+          "start": 103,
+          "signature": "public static FormSampleDetailView? SampleShow(CoreResponse response)"
         },
         {
-          "lines": 63,
-          "file": "NFStudio.App/Pages/ReaderPage.xaml.cs",
-          "start": 75,
-          "signature": "private async void OnPrint(object sender, RoutedEventArgs e)"
+          "lines": 56,
+          "file": "NFStudio.App.Core/DomainPackWizardService.cs",
+          "start": 58,
+          "signature": "private CoreResponse Run(CancellationToken cancellationToken, params string[] args)"
         },
         {
-          "lines": 61,
-          "file": "NFStudio.App.Core/CapabilityCatalog.cs",
-          "start": 68,
-          "signature": "public static CapabilityCatalog Load(string path)"
+          "lines": 55,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Code.cs",
+          "start": 156,
+          "signature": "private void UpdateCodePreview()"
+        },
+        {
+          "lines": 54,
+          "file": "NFStudio.App.Core/BatchJobService.cs",
+          "start": 36,
+          "signature": "public BatchJobResult Run(IEnumerable<string> files, string outDir, BatchController? controller = null, int maxItems = 500)"
+        },
+        {
+          "lines": 54,
+          "file": "NFStudio.App/Pages/FormTemplatePage.xaml.cs",
+          "start": 66,
+          "signature": "private void RefreshAll()"
+        },
+        {
+          "lines": 54,
+          "file": "NFStudio.App/Pages/WorkbenchPage.xaml.cs",
+          "start": 425,
+          "signature": "private void OnFloatRight(object sender, RoutedEventArgs e)"
+        },
+        {
+          "lines": 52,
+          "file": "NFStudio.App.Core/Domain/Environment/EnvironmentParser.cs",
+          "start": 131,
+          "signature": "private static EnvironmentListView ParseListing(JsonElement r)"
+        },
+        {
+          "lines": 52,
+          "file": "NFStudio.App.Core/Domain/ObjectModeler/ObjectModelerViewModel.cs",
+          "start": 135,
+          "signature": "public static ObjectFieldEditorResult FieldFromEditors(ObjectFieldEditorInput input)"
+        },
+        {
+          "lines": 52,
+          "file": "NFStudio.App/Pages/SettingsPage.xaml.cs",
+          "start": 89,
+          "signature": "private void BuildAppearanceSection()"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
         "cs_files": 125,
-        "cs_lines": 24392
+        "cs_lines": 24358
       },
       "NFStudio.App.Core": {
-        "cs_files": 419,
-        "cs_lines": 48831
+        "cs_files": 425,
+        "cs_lines": 49498
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 388
+      "app_test_files": 391
     }
   },
   "targets": {

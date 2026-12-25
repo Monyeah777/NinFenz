@@ -192,10 +192,24 @@ public static class FormTemplateParser
         var root = FormTemplateJson.Root(response);
         if (root is null) return null;
         var r = root.Value;
-        var open = FormTemplateJson.Object(r, "open");
-        var formCheck = FormTemplateJson.Object(r, "form_check");
-        var canBuild = FormTemplateJson.Object(r, "can_build");
         var export = FormTemplateJson.Object(r, "export");
+        return new FormSampleVerifyView
+        {
+            Passed = FormTemplateJson.IsTrue(r, "passed"),
+            SampleId = FormTemplateJson.Text(r, "sample_id"),
+            SampleDigest = FormTemplateJson.Text(r, "sample_digest"),
+            VerifyDigest = FormTemplateJson.Text(r, "verify_digest"),
+            IssueCount = FormTemplateJson.ArrayCount(r, "issues"),
+            Issues = ReadVerifyIssues(r),
+            Open = ReadVerifyOpen(FormTemplateJson.Object(r, "open")),
+            FormCheck = ReadVerifyFormCheck(FormTemplateJson.Object(r, "form_check")),
+            CanBuild = ReadVerifyCanBuild(FormTemplateJson.Object(r, "can_build")),
+            Export = ReadVerifyExport(export),
+        };
+    }
+
+    private static List<FormVerifyIssueView> ReadVerifyIssues(JsonElement r)
+    {
         var issues = new List<FormVerifyIssueView>();
         foreach (var it in FormTemplateJson.ObjectItems(r, "issues"))
             issues.Add(new FormVerifyIssueView
@@ -205,6 +219,40 @@ public static class FormTemplateParser
                 Message = FormTemplateJson.Text(it, "message"),
                 Fix = FormTemplateJson.Text(it, "fix"),
             });
+        return issues;
+    }
+
+    private static FormVerifyOpenView ReadVerifyOpen(JsonElement? open) => new()
+    {
+        Valid = FormTemplateJson.Text(open, "valid"),
+        OrderId = FormTemplateJson.Text(open, "order_id"),
+        Title = FormTemplateJson.Text(open, "title"),
+        State = FormTemplateJson.Text(open, "state"),
+        DeliveryFormId = FormTemplateJson.Text(FormTemplateJson.Object(open, "delivery_form"), "id"),
+    };
+
+    private static FormVerifyFormCheckView ReadVerifyFormCheck(JsonElement? formCheck) => new()
+    {
+        Passed = FormTemplateJson.Text(formCheck, "passed"),
+        CheckDigest = FormTemplateJson.Text(formCheck, "check_digest"),
+    };
+
+    private static FormVerifyCanBuildView ReadVerifyCanBuild(JsonElement? canBuild) => new()
+    {
+        Verdict = FormTemplateJson.Text(canBuild, "verdict"),
+        Passed = FormTemplateJson.Text(canBuild, "passed"),
+        WitnessPresent = FormTemplateJson.Text(canBuild, "witness_present"),
+        CanBuildDigest = FormTemplateJson.Text(canBuild, "can_build_digest"),
+    };
+
+    private static FormVerifyExportView ReadVerifyExport(JsonElement? export) => new()
+    {
+        Passed = FormTemplateJson.Text(export, "passed"),
+        Formats = ReadVerifyFormats(export),
+    };
+
+    private static List<FormVerifyFormatView> ReadVerifyFormats(JsonElement? export)
+    {
         var formats = new List<FormVerifyFormatView>();
         foreach (var f in FormTemplateJson.ObjectItems(export, "formats"))
             formats.Add(new FormVerifyFormatView
@@ -216,40 +264,7 @@ public static class FormTemplateParser
                 ManifestSha256 = FormTemplateJson.Text(f, "manifest_sha256"),
                 ExpectedMatches = FormTemplateJson.Text(f, "expected_matches"),
             });
-        return new FormSampleVerifyView
-        {
-            Passed = FormTemplateJson.IsTrue(r, "passed"),
-            SampleId = FormTemplateJson.Text(r, "sample_id"),
-            SampleDigest = FormTemplateJson.Text(r, "sample_digest"),
-            VerifyDigest = FormTemplateJson.Text(r, "verify_digest"),
-            IssueCount = FormTemplateJson.ArrayCount(r, "issues"),
-            Issues = issues,
-            Open = new FormVerifyOpenView
-            {
-                Valid = FormTemplateJson.Text(open, "valid"),
-                OrderId = FormTemplateJson.Text(open, "order_id"),
-                Title = FormTemplateJson.Text(open, "title"),
-                State = FormTemplateJson.Text(open, "state"),
-                DeliveryFormId = FormTemplateJson.Text(FormTemplateJson.Object(open, "delivery_form"), "id"),
-            },
-            FormCheck = new FormVerifyFormCheckView
-            {
-                Passed = FormTemplateJson.Text(formCheck, "passed"),
-                CheckDigest = FormTemplateJson.Text(formCheck, "check_digest"),
-            },
-            CanBuild = new FormVerifyCanBuildView
-            {
-                Verdict = FormTemplateJson.Text(canBuild, "verdict"),
-                Passed = FormTemplateJson.Text(canBuild, "passed"),
-                WitnessPresent = FormTemplateJson.Text(canBuild, "witness_present"),
-                CanBuildDigest = FormTemplateJson.Text(canBuild, "can_build_digest"),
-            },
-            Export = new FormVerifyExportView
-            {
-                Passed = FormTemplateJson.Text(export, "passed"),
-                Formats = formats,
-            },
-        };
+        return formats;
     }
 
     public static FormSampleExportView? SampleExport(CoreResponse response)

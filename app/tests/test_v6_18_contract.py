@@ -245,7 +245,7 @@ def test_studio_upgrade_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "RecipePage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "RecipePage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "RecipeUpgradeService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     for needle in ("UpgradeRefreshButton", "UpgradeDiffButton", "UpgradeStatusText", "UpgradeList",
                    "UpgradeDiffSummaryText", "UpgradeDiffList", "AffectedOrdersList", "UpgradeOrderIdBox",
                    "UpgradeRevisionBox", "UpgradeParametersBox", "UpgradePlanPathBox", "UpgradeInventoryPathBox",
@@ -268,8 +268,8 @@ def test_studio_upgrade_ui_static_accessibility_and_links():
                    "recipe-migration-show", "recipe-migration-verify", "expected_preview_digest", "confirm",
                    "RecipeByDigest", "RollbackPreview", "Verify"):
         assert needle in svc, needle
-    assert "RecipeUpgradeService? RecipeUpgrades" in apps and "new RecipeUpgradeService(client, home)" in apps
-    assert "RecipeUpgrades = recipeUpgrades" in apps
+    assert "RecipeUpgradeService? RecipeUpgrades" in apps and "new RecipeUpgradeService(_client, home)" in apps
+    assert "_next.RecipeUpgrades = new RecipeUpgradeService(_client, home);" in apps
 
 
 def test_plan_progress_no_todo_rows_and_14_checks():

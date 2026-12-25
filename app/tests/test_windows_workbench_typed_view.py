@@ -42,6 +42,11 @@ DOMAIN_FILES = (
     "WorkbenchModels.cs",
     "WorkbenchDisplay.cs",
     "WorkbenchJsonBoundary.cs",
+    "AdePathPolicy.cs",
+    "AdeArtifactApplier.cs",
+    "AdeApplyCoordinator.cs",
+    "WorkbenchAssembleFlow.cs",
+    "AdeGraphProjector.cs",
 )
 JSON_NODE_FILES = tuple(n for n in DOMAIN_FILES if n != "WorkbenchJsonBoundary.cs")
 CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -106,6 +111,8 @@ def test_workbench_page_resource_text_stays_in_main_partial() -> None:
 
 def test_workbench_pages_use_typed_domain_for_every_path() -> None:
     text = _pages_text()
+    # A-04：ADE 选节点写路径的 WorkbenchAdePatch / AdePatchCompact / AdePatchJson 搬进 Core Domain/Workbench。
+    combined = text + "\n" + _domain_text()
     assert "using NFStudio.App.Core.Domain.Workbench;" in text
     for needle in (
         "WorkbenchDocumentView",
@@ -125,7 +132,8 @@ def test_workbench_pages_use_typed_domain_for_every_path() -> None:
         "WorkbenchJsonBoundary.",
         "WorkbenchDisplay.StepLine(",
     ):
-        assert needle in text, f"Workbench pages 未接 typed 域：{needle}"
+        haystack = combined if needle == "WorkbenchAdePatch" else text
+        assert needle in haystack, f"Workbench pages 未接 typed 域：{needle}"
 
     for parser in (
         "AgentExecute", "AgentReport", "Annotations", "Asset", "Checkpoint", "Claims", "DocumentId",
@@ -142,7 +150,8 @@ def test_workbench_pages_use_typed_domain_for_every_path() -> None:
         "ParseModuleRunBlocksBefore", "ParseSearchHistory", "PlanSchema", "PlanView", "ProvenanceFor",
         "ProvenanceIndented", "SerializeSearchHistory", "SingleAgentStep",
     ):
-        assert f"WorkbenchJsonBoundary.{boundary}(" in text, f"Workbench pages 未走 JsonObject 边界 {boundary}"
+        haystack = combined if boundary in ("AdePatchCompact", "AdePatchJson") else text
+        assert f"WorkbenchJsonBoundary.{boundary}(" in haystack, f"Workbench pages 未走 JsonObject 边界 {boundary}"
 
 
 def test_workbench_original_service_calls_and_workbench_flows_remain() -> None:
@@ -325,6 +334,8 @@ def test_workbench_xaml_controls_events_and_old_copy_anchors_unchanged() -> None
             continue
         assert anchor in xaml, f"WorkbenchPage.xaml 缺既有可访问性/快捷键锚点 {anchor}"
 
+    # A-04：claim/annotation/block 应用文案与回滚条目搬进 Core 的 AdeApplyCoordinator，锚点在 pages+domain 合并面校验。
+    combined = text + "\n" + _domain_text()
     for anchor in (
         "先选 ADE 节点", "先生成 ADE 任务", "ADE 任务 ", "待应用", "已加入任务步骤", "ADE 任务已 stale",
         "多步任务已应用", "回滚栈", "找不到 claim", "claim patch 已应用", "annotation patch 已应用",
@@ -339,9 +350,8 @@ def test_workbench_xaml_controls_events_and_old_copy_anchors_unchanged() -> None
         "先装配", "已导出", "资产库为空", "先填槽位 id", "资产校验失败", "资产正文为空", "已入槽",
         "代码已格式化（JSON）", "格式化失败", "代码检查", "先写目标", "没有可生成正文",
     ):
-        assert anchor in text, f"Workbench pages 缺旧文案/行为锚点 {anchor!r}"
+        assert anchor in combined, f"Workbench pages+domain 缺旧文案/行为锚点 {anchor!r}"
 
-    combined = text + "\n" + _domain_text()
     for anchor in (
         "编辑所选对象", "导出当前工作台结果", "块正文被替换", "Workbench result", "nf-artifact-task/1",
         "nf-artifact-patch/1", "nf-agent-plan/1", "nf-module/1", "nf-assembly-plan/2",
@@ -382,3 +392,22 @@ def test_workbench_core_tests_wired_and_cover_parity() -> None:
         "sentence_span", "non-object", "parity",
     ):
         assert needle in tests, f"WorkbenchViewTests 未覆盖 {needle}"
+
+    assert "AdeApplyTests.Run(Check)" in program
+    ade_tests = _read(TESTS / "AdeApplyTests.cs")
+    for needle in (
+        "AdePathPolicy.IsWritableRef", "AdePathPolicy.ResolveWritableRef", "AdeArtifactApplier.Apply",
+        "AdeApplyCoordinator.TryApply", "AdeApplyOutcome", "AdeRollbackEntry", "IAdeApplyGateway",
+        "claim patch 已应用", "annotation patch 已应用", "找不到 claim", "先选文档",
+    ):
+        assert needle in ade_tests, f"AdeApplyTests 未覆盖 {needle}"
+
+    assert "A04BlockHelperTests.Run(Check)" in program
+    block_tests = _read(TESTS / "A04BlockHelperTests.cs")
+    for needle in (
+        "WorkbenchAssembleFlow.ComposeSourceText", "WorkbenchAssembleFlow.ResolveTitle",
+        "WorkbenchAssembleFlow.DescribePlan", "WorkbenchAssembleFlow.DescribeMissingPlan",
+        "WorkbenchAssembleFlow.DescribeAssembled", "AdeGraphProjector.Project", "AdeGraphNode",
+        "PrintPaginator.TaskTitle",
+    ):
+        assert needle in block_tests, f"A04BlockHelperTests 未覆盖 {needle}"

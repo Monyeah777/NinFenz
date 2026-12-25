@@ -226,7 +226,7 @@ def test_studio_reference_impact_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "ReferenceImpactPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "ReferenceImpactPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "ReferenceImpactService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     recipe_x = (app / "NFStudio.App" / "Pages" / "RecipePage.xaml").read_text(encoding="utf-8")
@@ -252,8 +252,8 @@ def test_studio_reference_impact_ui_static_accessibility_and_links():
             assert needle in cs, needle
     assert "reference-impact" in svc and "reference-impact-verify" in svc and "reference-impact-locate" in svc and "reference-impact-save" in svc
     assert "WhoUses" in svc and "Verify" in svc and "Locate" in svc and "Save" in svc
-    assert "ReferenceImpactService? ReferenceImpacts" in apps and "new ReferenceImpactService(client, home)" in apps
-    assert "ReferenceImpacts = referenceImpacts" in apps
+    assert "ReferenceImpactService? ReferenceImpacts" in apps and "new ReferenceImpactService(_client, home)" in apps
+    assert "_next.ReferenceImpacts = new ReferenceImpactService(_client, home);" in apps
     assert "RefsNav" in main and "OnRefs" in main and "ReferenceImpactPage" in maincs
     assert "WhoUsesButton" in recipe_x and "OnWhoUses" in recipe_cs and "ReferenceImpactPage" in recipe_cs
     # 静态契约：服务不在 C# 另造摘要规则（只桥接 core op）

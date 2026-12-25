@@ -108,75 +108,108 @@ public sealed partial class MainWindow : Window
         SetCoreState(CoreLoadState.Loading);
         try
         {
-            // 并行：boot 标记（读盘）与 core Ensure 同时开始；不等 boot 完成才加载 core。
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            var timeout = Task.Delay(15000);
-            var ensureTask = _svc.EnsureAsync();
-            bool recovery = false;
-            try { recovery = await Task.Run(() => StartupDiag.BeginBoot()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            if (recovery)
-            {
-                StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning;
-                StartupBanner.Title = "恢复模式";
-                StartupBanner.Message = "10 分钟内有多次未完成的启动：已进入恢复模式（跳过可选预热）。";
-                StartupBanner.IsOpen = true;
-                StartupDiag.Mark("recovery_mode");
-            }
-            var first = await Task.WhenAny(ensureTask, timeout);
-            if (first != ensureTask)
-            {
-                StartupDiag.Mark("core_timeout", new() { ["ms"] = sw.ElapsedMilliseconds });
-                _svc.CancelEnsure();
-                ShowCoreFailure("核心加载超时（15s）", "仍在后台等待；可点「重试」。");
-                _ = ensureTask.ContinueWith(t =>
-                {
-                    if (t.Status != TaskStatus.RanToCompletion || !t.Result) return;
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        StartupDiag.Mark("core_ready_late", new() { ["ms"] = sw.ElapsedMilliseconds });
-                        SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
-                        StartupBanner.IsOpen = false;
-                        StartupDiag.CompleteBoot();
-                        StartupDiag.Mark("ready");
-                    });
-                }, TaskScheduler.Default);
-                return;
-            }
-            var ok = ensureTask.Result;
-            StartupDiag.Mark(ok ? "core_ready" : "core_failed", new() { ["ms"] = sw.ElapsedMilliseconds });
-            if (!ok)
-            {
-                ShowCoreFailure("核心不可用（Degraded）", _svc.Error ?? "nf_app_core.dll 加载失败");
-                return;
-            }
-            StartupBanner.ActionButton = null;
-            StartupBanner.IsOpen = recovery;
-            SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
-            // Recovery 真实降级：跳过可选预热；正常路径做一次工作区统计预热。
-            if (recovery) StartupDiag.Mark("warmup_skipped");
-            else
-            {
-                StartupDiag.Mark("warmup_begin");
-                try { await Task.Run(() => _svc.IadeWorkspace.Require().Stats()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-                StartupDiag.Mark("warmup_done");
-            }
-            if (!string.IsNullOrWhiteSpace(App.StartupNotice))
-            {
-                StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational;
-                StartupBanner.Title = "数据根提示";
-                StartupBanner.Message = App.StartupNotice!;
-                StartupBanner.IsOpen = true;
-            }
-            StartupDiag.Mark("ready");
-            StartupDiag.CompleteBoot();
-            (Application.Current as App)?.FlushPendingActivation();
+            await RunStartupAsync();
         }
         catch (Exception ex)
         {
-            StartupDiag.WriteCrash(ex, "startup_async");
-            StartupDiag.Mark("startup_async_failed", new() { ["error"] = ex.GetType().Name });
-            ShowCoreFailure("启动失败：" + ex.GetType().Name, ex.Message);
+            ReportStartupFailure(ex);
         }
+    }
+
+    /// <summary>启动主链：并行 boot/core，超时走 Degraded，成功后再预热并收尾。</summary>
+    private async Task RunStartupAsync()
+    {
+        // 并行：boot 标记（读盘）与 core Ensure 同时开始；不等 boot 完成才加载 core。
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var timeout = Task.Delay(15000);
+        var ensureTask = _svc.EnsureAsync();
+        var recovery = await ReadRecoveryFlagAsync();
+        var first = await Task.WhenAny(ensureTask, timeout);
+        if (first != ensureTask)
+        {
+            HandleStartupTimeout(ensureTask, sw);
+            return;
+        }
+        var ok = ensureTask.Result;
+        StartupDiag.Mark(ok ? "core_ready" : "core_failed", new() { ["ms"] = sw.ElapsedMilliseconds });
+        if (!ok)
+        {
+            ShowCoreFailure("核心不可用（Degraded）", _svc.Error ?? "nf_app_core.dll 加载失败");
+            return;
+        }
+        await FinishStartupAsync(recovery, sw);
+    }
+
+    private async Task<bool> ReadRecoveryFlagAsync()
+    {
+        bool recovery = false;
+        try { recovery = await Task.Run(() => StartupDiag.BeginBoot()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        if (recovery)
+        {
+            StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning;
+            StartupBanner.Title = "恢复模式";
+            StartupBanner.Message = "10 分钟内有多次未完成的启动：已进入恢复模式（跳过可选预热）。";
+            StartupBanner.IsOpen = true;
+            StartupDiag.Mark("recovery_mode");
+        }
+        return recovery;
+    }
+
+    private void HandleStartupTimeout(Task<bool> ensureTask, System.Diagnostics.Stopwatch sw)
+    {
+        StartupDiag.Mark("core_timeout", new() { ["ms"] = sw.ElapsedMilliseconds });
+        _svc.CancelEnsure();
+        ShowCoreFailure("核心加载超时（15s）", "仍在后台等待；可点「重试」。");
+        _ = ensureTask.ContinueWith(t =>
+        {
+            if (t.Status != TaskStatus.RanToCompletion || !t.Result) return;
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                StartupDiag.Mark("core_ready_late", new() { ["ms"] = sw.ElapsedMilliseconds });
+                SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
+                StartupBanner.IsOpen = false;
+                StartupDiag.CompleteBoot();
+                StartupDiag.Mark("ready");
+            });
+        }, TaskScheduler.Default);
+    }
+
+    private async Task FinishStartupAsync(bool recovery, System.Diagnostics.Stopwatch sw)
+    {
+        StartupBanner.ActionButton = null;
+        StartupBanner.IsOpen = recovery;
+        SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
+        await WarmupAsync(recovery);
+        if (!string.IsNullOrWhiteSpace(App.StartupNotice))
+        {
+            StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational;
+            StartupBanner.Title = "数据根提示";
+            StartupBanner.Message = App.StartupNotice!;
+            StartupBanner.IsOpen = true;
+        }
+        StartupDiag.Mark("ready");
+        StartupDiag.CompleteBoot();
+        (Application.Current as App)?.FlushPendingActivation();
+    }
+
+    /// <summary>Recovery 真实降级：跳过可选预热；正常路径做一次工作区统计预热。</summary>
+    private async Task WarmupAsync(bool recovery)
+    {
+        if (recovery)
+        {
+            StartupDiag.Mark("warmup_skipped");
+            return;
+        }
+        StartupDiag.Mark("warmup_begin");
+        try { await Task.Run(() => _svc.IadeWorkspace.Require().Stats()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        StartupDiag.Mark("warmup_done");
+    }
+
+    private void ReportStartupFailure(Exception ex)
+    {
+        StartupDiag.WriteCrash(ex, "startup_async");
+        StartupDiag.Mark("startup_async_failed", new() { ["error"] = ex.GetType().Name });
+        ShowCoreFailure("启动失败：" + ex.GetType().Name, ex.Message);
     }
 
     /// <summary>核心失败的 Degraded 展示 + 「重试」动作（重试重新走 BeginStartupAsync）。</summary>

@@ -36,6 +36,7 @@ def test_formpreview_domain_files_exist() -> None:
         "FormPreviewParser.cs",
         "FormPreviewPageViewModel.cs",
         "FormPreviewDocument.cs",
+        "FormPreviewRenderer.cs",
     ):
         assert (DOMAIN / name).is_file(), f"缺少 A-02 FormPreview typed 领域文件 {name}"
 
@@ -72,6 +73,7 @@ def test_formpreview_page_uses_typed_view_model_for_all_paths() -> None:
     ):
         assert call in page, f"FormPreviewPage 未走 typed view model 调用：{call}"
 
+    renderer_text = _read(DOMAIN / "FormPreviewRenderer.cs")
     for text in (
         "FormPreviewText.DigestLine(",
         "FormPreviewText.ParityLine(",
@@ -89,12 +91,16 @@ def test_formpreview_page_uses_typed_view_model_for_all_paths() -> None:
         "FormPreviewText.NotAlignedSuffix(",
         "FormPreviewText.SourceItemContent(",
         "FormPreviewText.SourceItemAutomationName(",
+    ):
+        assert text in renderer_text, f"FormPreviewRenderer 未走 typed 文案：{text}"
+    for text in (
         "FormPreviewText.SourceResult(",
         "FormPreviewText.SourceStatus(",
         "FormPreviewText.VerifyResult(",
         "FormPreviewText.VerifyStatus(",
     ):
         assert text in page, f"FormPreviewPage 未走 typed 文案：{text}"
+    assert "FormPreviewRenderer.Render(" in page
 
     vm = _read(DOMAIN / "FormPreviewPageViewModel.cs")
     assert "public FormPreviewCall<" in vm and "CoreResponse" in vm and "FormPreviewService" in vm
@@ -106,15 +112,26 @@ def test_formpreview_page_uses_typed_view_model_for_all_paths() -> None:
 
 
 def test_formpreview_a04_render_helpers_stay_split() -> None:
+    """A-04：形态分发/逐项文案搬进 Core 的 FormPreviewRenderer→PreviewViewModel；页面只做控件赋值。"""
     page = _read(PAGE)
+    renderer = _read(DOMAIN / "FormPreviewRenderer.cs")
     assert "private void Display(FormPreviewView p)" in page
-    assert "private void RenderSummary(FormPreviewView p, FormPreviewKindView v, FormPreviewParityView ep, string kind, bool aligned)" in page
-    assert "private void RenderItems(FormPreviewView p, FormPreviewKindView v, string kind, bool aligned)" in page
-    assert "private void RenderSources(FormPreviewView p)" in page
-    for call in ("RenderSummary(p, v, ep, kind, aligned);", "RenderItems(p, v, kind, aligned);", "RenderSources(p);"):
-        assert call in page, f"Display 未保持 A-04 的渲染分工调用：{call}"
+    assert "var vm = FormPreviewRenderer.Render(p);" in page
+    assert "private void RenderSummary(PreviewViewModel vm)" in page
+    assert "private void RenderItems(PreviewViewModel vm)" in page
+    assert "private void RenderSources(PreviewViewModel vm)" in page
+    for call in ("RenderSummary(vm);", "RenderItems(vm);", "RenderSources(vm);"):
+        assert call in page, f"显示内容未按 A-04 分成摘要/主体/来源三个绑定：{call}"
     for kind in ("blocks", "pages", "list"):
-        assert f'kind == "{kind}"' in page, f"FormPreviewPage 缺 view.kind 分支：{kind}"
+        assert f'kind == "{kind}"' in page, f"FormPreviewPage 缺 view.kind 面板分支：{kind}"
+    assert "class FormPreviewRenderer" in renderer
+    assert "public static PreviewViewModel Render(FormPreviewView p)" in renderer
+    assert "class PreviewViewModel" in renderer
+    for kind in ("blocks", "pages", "list"):
+        assert f'"{kind}"' in renderer, f"FormPreviewRenderer 缺 view.kind 分发：{kind}"
+    for field in ("ShowLongform", "ShowCards", "ShowQa", "StatusLine", "PageButtons", "SourceItems"):
+        assert field in renderer, f"PreviewViewModel 缺渲染字段 {field}"
+    assert "TabIndex = 15 + pageNavIndex++" in page, "分页导航按钮的唯一 TabIndex 仍在页面赋值"
 
 
 def test_formpreview_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
@@ -226,3 +243,11 @@ def test_formpreview_core_tests_wired() -> None:
         "FormPreviewDocument.ParseArtifact",
     ):
         assert needle in tests, f"FormPreviewViewTests 未覆盖 {needle}"
+
+    assert "FormPreviewRendererTests.Run(Check)" in program
+    renderer_tests = _read(TESTS / "FormPreviewRendererTests.cs")
+    for needle in (
+        "FormPreviewRenderer.Render", "PreviewViewModel", "ShowLongform", "ShowCards", "ShowQa",
+        "PageButtons", "SourceItems", "NotAlignedSuffix", "TabIndex",
+    ):
+        assert needle in renderer_tests, f"FormPreviewRendererTests 未覆盖 {needle}"

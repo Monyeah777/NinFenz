@@ -287,7 +287,7 @@ def test_studio_length_ui_static_accessibility_and_links():
     xaml = xaml_path.read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "LengthPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "LengthService.cs").read_text(encoding="utf-8")
-    apps = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     ET.parse(xaml_path)
@@ -314,8 +314,8 @@ def test_studio_length_ui_static_accessibility_and_links():
         assert "public CoreResponse " + m + "(" in svc, m
     for op in READ_OPS + WRITE_OPS:
         assert '"' + op + '"' in svc, op
-    assert "public static LengthService? Length" in apps and "new LengthService(client, home)" in apps
-    assert "Length = length" in apps
+    assert "LengthService? Length" in apps and "new LengthService(_client, home)" in apps
+    assert "_next.Length = new LengthService(_client, home);" in apps
     assert "LengthNav" in main and "OnLength" in main and "LengthPage" in maincs
     assert "OnLength" in maincs and "typeof(LengthPage)" in maincs
 

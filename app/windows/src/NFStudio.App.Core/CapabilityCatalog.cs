@@ -69,6 +69,15 @@ public sealed class CapabilityCatalog
         var raw = File.ReadAllText(path, Encoding.UTF8);
         using var doc = JsonDocument.Parse(raw);
         var root = doc.RootElement;
+        var header = ReadHeader(root);
+        if (!root.TryGetProperty("entries", out var entriesEl) || entriesEl.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException("capability registry entries 必须是数组");
+        return new CapabilityCatalog(header.Version, header.Digest, ReadEntries(entriesEl));
+    }
+
+    /// <summary>顶层形状 / schema / digest 校验，返回目录头字段。</summary>
+    private static (string Version, string Digest) ReadHeader(JsonElement root)
+    {
         if (root.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("capability registry 顶层必须是对象");
         var schema = root.TryGetProperty("schema", out var schemaEl) ? schemaEl.GetString() : null;
@@ -81,50 +90,68 @@ public sealed class CapabilityCatalog
         var actual = CanonicalDigest(root);
         if (!StringComparer.Ordinal.Equals(actual, digest))
             throw new InvalidDataException("capability registry digest 校验失败：文件与内容不一致");
-        if (!root.TryGetProperty("entries", out var entriesEl) || entriesEl.ValueKind != JsonValueKind.Array)
-            throw new InvalidDataException("capability registry entries 必须是数组");
+        return (version, digest);
+    }
+
+    private static List<StudioCapability> ReadEntries(JsonElement entriesEl)
+    {
         var entries = new List<StudioCapability>();
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var e in entriesEl.EnumerateArray())
         {
             if (e.ValueKind != JsonValueKind.Object) continue;
-            var name = e.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
-            if (name.Length == 0 || !names.Add(name))
-                throw new InvalidDataException("capability registry entry name 缺失或重复：" + name);
-            var ann = e.TryGetProperty("annotations", out var a) && a.ValueKind == JsonValueKind.Object ? a : default;
-            var readOnly = ann.ValueKind == JsonValueKind.Object && ann.TryGetProperty("readOnlyHint", out var ro)
-                && ro.ValueKind == JsonValueKind.True;
-            var inp = e.TryGetProperty("input_schema", out var i) && i.ValueKind == JsonValueKind.Object ? i : default;
-            var inputFields = new List<string>();
-            var required = new List<string>();
-            if (inp.ValueKind == JsonValueKind.Object)
-            {
-                if (inp.TryGetProperty("properties", out var props) && props.ValueKind == JsonValueKind.Object)
-                    foreach (var p in props.EnumerateObject()) inputFields.Add(p.Name);
-                if (inp.TryGetProperty("required", out var req) && req.ValueKind == JsonValueKind.Array)
-                    foreach (var r in req.EnumerateArray())
-                        if (r.ValueKind == JsonValueKind.String) required.Add(r.GetString() ?? "");
-            }
-            var surfaces = new List<string>();
-            if (e.TryGetProperty("surfaces", out var surf) && surf.ValueKind == JsonValueKind.Object)
-                foreach (var s in surf.EnumerateObject())
-                    if (s.Value.ValueKind != JsonValueKind.Null && s.Value.ValueKind != JsonValueKind.False)
-                        surfaces.Add(s.Name);
-            entries.Add(new StudioCapability(
-                name,
-                e.TryGetProperty("title", out var t) ? t.GetString() ?? name : name,
-                e.TryGetProperty("summary", out var su) ? su.GetString() ?? "" : "",
-                readOnly ? "读" : "写",
-                e.TryGetProperty("side_effect", out var se) ? se.GetString() ?? "" : "",
-                e.TryGetProperty("capability", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null,
-                e.TryGetProperty("consent_required", out var cr) && cr.ValueKind == JsonValueKind.True,
-                e.TryGetProperty("deprecated", out var dp) && dp.ValueKind == JsonValueKind.True,
-                e.TryGetProperty("replaced_by", out var rp) && rp.ValueKind == JsonValueKind.String ? rp.GetString() : null,
-                required,
-                inputFields,
-                surfaces));
+            entries.Add(ReadEntry(e, names));
         }
-        return new CapabilityCatalog(version, digest, entries);
+        return entries;
+    }
+
+    private static StudioCapability ReadEntry(JsonElement e, HashSet<string> names)
+    {
+        var name = e.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+        if (name.Length == 0 || !names.Add(name))
+            throw new InvalidDataException("capability registry entry name 缺失或重复：" + name);
+        var ann = e.TryGetProperty("annotations", out var a) && a.ValueKind == JsonValueKind.Object ? a : default;
+        var readOnly = ann.ValueKind == JsonValueKind.Object && ann.TryGetProperty("readOnlyHint", out var ro)
+            && ro.ValueKind == JsonValueKind.True;
+        var (inputFields, required) = ReadInputFields(e);
+        var surfaces = ReadSurfaces(e);
+        return new StudioCapability(
+            name,
+            e.TryGetProperty("title", out var t) ? t.GetString() ?? name : name,
+            e.TryGetProperty("summary", out var su) ? su.GetString() ?? "" : "",
+            readOnly ? "读" : "写",
+            e.TryGetProperty("side_effect", out var se) ? se.GetString() ?? "" : "",
+            e.TryGetProperty("capability", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null,
+            e.TryGetProperty("consent_required", out var cr) && cr.ValueKind == JsonValueKind.True,
+            e.TryGetProperty("deprecated", out var dp) && dp.ValueKind == JsonValueKind.True,
+            e.TryGetProperty("replaced_by", out var rp) && rp.ValueKind == JsonValueKind.String ? rp.GetString() : null,
+            required,
+            inputFields,
+            surfaces);
+    }
+
+    private static (List<string> InputFields, List<string> Required) ReadInputFields(JsonElement e)
+    {
+        var inputFields = new List<string>();
+        var required = new List<string>();
+        if (!e.TryGetProperty("input_schema", out var inp) || inp.ValueKind != JsonValueKind.Object)
+            return (inputFields, required);
+        if (inp.TryGetProperty("properties", out var props) && props.ValueKind == JsonValueKind.Object)
+            foreach (var p in props.EnumerateObject()) inputFields.Add(p.Name);
+        if (inp.TryGetProperty("required", out var req) && req.ValueKind == JsonValueKind.Array)
+            foreach (var r in req.EnumerateArray())
+                if (r.ValueKind == JsonValueKind.String) required.Add(r.GetString() ?? "");
+        return (inputFields, required);
+    }
+
+    private static List<string> ReadSurfaces(JsonElement e)
+    {
+        var surfaces = new List<string>();
+        if (e.TryGetProperty("surfaces", out var surf) && surf.ValueKind == JsonValueKind.Object)
+            foreach (var s in surf.EnumerateObject())
+                if (s.Value.ValueKind != JsonValueKind.Null && s.Value.ValueKind != JsonValueKind.False)
+                    surfaces.Add(s.Name);
+        return surfaces;
     }
 
     public IReadOnlyList<StudioCapability> Search(string? query)
