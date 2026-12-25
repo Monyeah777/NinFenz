@@ -1,9 +1,9 @@
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.DeliveryForm;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
@@ -14,23 +14,17 @@ namespace NFStudio.App.Pages;
 /// → 交付单元通用校验 issues（code/path/unit_id/message/fix）。全部只读，经 DeliveryFormService 调同一 core op。
 /// 键盘：列表回车加载详情；按钮 AccessKey；读屏：AutomationProperties.Name + LiveSetting；状态文字化不只颜色。
 /// UI smoke / WinUI 本机未实跑时在方案 §10 如实登记。
+/// A-02：读/展示/校验路径经 Domain/DeliveryForm 的 typed view / parser / 文案 / ViewModel；页面不接触 JSON 节点。
 /// </summary>
 public sealed partial class DeliveryFormPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
-    private JsonArray _forms = new();
+    private readonly DeliveryFormPageViewModel _vm = new();
 
     public DeliveryFormPage()
     {
         InitializeComponent();
-    }
-
-
-    private static string Short(string? v)
-    {
-        var s = v ?? "";
-        return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
 
@@ -59,42 +53,27 @@ public sealed partial class DeliveryFormPage : CancellablePage
         CheckDigestText.Text = "";
         ErrorText.Text = "";
         var res = _svc.DeliveryForms.List();
-        if (res.Result is not JsonObject reg)
+        var registry = DeliveryFormViewParser.Registry(res);
+        if (registry is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "读取交付形态注册表失败";
             _loading = false;
             return;
         }
-        _forms = reg["forms"] as JsonArray ?? new JsonArray();
-        foreach (var f in _forms)
+        _vm.AcceptRegistry(registry);
+        foreach (var form in registry.Forms)
         {
-            if (f is not JsonObject o) continue;
-            var src = o["source"] as JsonObject;
-            var kind = S(src?["kind"]);
-            var pack = S(src?["pack_id"]);
-            var label = S(o["id"]) + "@" + S(o["version"]) + " · " + S(o["title"]) +
-                " · 来源=" + kind + (pack.Length > 0 && pack != "builtin" ? ":" + pack : "") +
-                " · digest=" + Short(S(o["form_digest"])) +
-                " · required=" + ((o["required_units"] as JsonArray)?.Count ?? 0) +
-                " · formats=" + S(o["target_formats"] is JsonArray tf ? tf.ToString() : null);
+            var label = DeliveryFormPageText.FormLabel(form);
             FormList.Items.Add(label);
             OrderFormBox.Items.Add(label);
         }
-        var counts = reg["counts"] as JsonObject;
-        RegistryDigestText.Text = "registry_digest=" + S(reg["registry_digest"]) +
-            " · forms=" + S(counts?["forms"]) + " · conflicts=" + S(counts?["conflicts"]) + " · invalid=" + S(counts?["invalid"]);
-        foreach (var c in (reg["conflicts"] as JsonArray) ?? new JsonArray())
-        {
-            if (c is JsonObject co)
-                FormList.Items.Add("CONFLICT [" + S(co["kind"]) + "] " + S(co["id"]) + " · " + S(co["message"]) + " → 修复：" + S(co["fix"]));
-        }
-        foreach (var iv in (reg["invalid"] as JsonArray) ?? new JsonArray())
-        {
-            if (iv is JsonObject io)
-                FormList.Items.Add("INVALID " + S(io["path"]) + " · [" + S(io["code"]) + "] " + S(io["message"]) + " → 修复：" + S(io["fix"]));
-        }
-        StatusText.Text = "注册表已加载：forms=" + _forms.Count + "（只读；选择 delivery_form 后填写交付单元再点「校验交付」）";
+        RegistryDigestText.Text = DeliveryFormPageText.RegistryDigest(registry);
+        foreach (var conflict in registry.Conflicts)
+            FormList.Items.Add(DeliveryFormPageText.ConflictLine(conflict));
+        foreach (var invalid in registry.Invalids)
+            FormList.Items.Add(DeliveryFormPageText.InvalidLine(invalid));
+        StatusText.Text = DeliveryFormPageText.Loaded(registry.FormsCount);
         _loading = false;
     }
 
@@ -107,28 +86,17 @@ public sealed partial class DeliveryFormPage : CancellablePage
         return line.Split(' ')[0].Split('@')[0];
     }
 
-    private JsonObject? FormById(string id)
-    {
-        foreach (var f in _forms)
-            if (f is JsonObject o && S(o["id"]) == id) return o;
-        return null;
-    }
-
     private void ShowSelected(string id)
     {
         if (id.Length == 0) return;
         var res = _svc.DeliveryForms is null ? null : _svc.DeliveryForms.Show(id);
-        if (res is null || res.Result is not JsonObject r || r["form"] is not JsonObject o)
+        var form = res is null ? null : DeliveryFormViewParser.Form(res);
+        if (form is null)
         {
             ErrorText.Text = res is null ? "服务未就绪" : Err(res);
             return;
         }
-        var src = o["source"] as JsonObject;
-        FormDetailText.Text = "形态 " + S(o["id"]) + "@" + S(o["version"]) + " · " + S(o["title"]) +
-            "\nsource=" + S(src?["kind"]) + ":" + S(src?["pack_id"]) + " · path=" + S(src?["path"]) +
-            "\nform_digest=" + S(o["form_digest"]) +
-            "\nrequired_units=" + S(o["required_units"]) + " · order=" + S(o["order"]) +
-            "\ntarget_formats=" + S(o["target_formats"]) + " · checks=" + S(o["checks"]);
+        FormDetailText.Text = DeliveryFormPageText.Detail(form);
     }
 
     private void OnFormSelected(object sender, SelectionChangedEventArgs e)
@@ -154,23 +122,10 @@ public sealed partial class DeliveryFormPage : CancellablePage
             return;
         }
         var id = line.Split(' ')[0].Split('@')[0];
-        var o = FormById(id);
+        var o = _vm.FindForm(id);
         if (o is null) return;
         ShowSelected(id);
-        SelectedFormText.Text = "已选 delivery_form=" + id + " · 必备单元=" + S(o["required_units"]) +
-            " · 顺序=" + S(o["order"]) + " · 允许格式=" + S(o["target_formats"]) +
-            "（建单时归档 id/version/form_digest/source/snapshot，之后改形态不静默改旧单）";
-    }
-
-    private static JsonArray SplitCsv(string s)
-    {
-        var arr = new JsonArray();
-        foreach (var part in s.Replace('\n', ',').Replace('，', ',').Split(','))
-        {
-            var t = part.Trim();
-            if (t.Length > 0) arr.Add(t);
-        }
-        return arr;
+        SelectedFormText.Text = DeliveryFormPageText.Selected(id, o);
     }
 
     private void OnCheck(object sender, RoutedEventArgs e)
@@ -187,27 +142,23 @@ public sealed partial class DeliveryFormPage : CancellablePage
             return;
         }
         id = id.Split(' ')[0].Split('@')[0];
-        var version = VersionBox.Text.Trim();
-        var units = SplitCsv(UnitsBox.Text);
-        var formats = FormatsBox.Text.Trim().Length == 0 ? null : SplitCsv(FormatsBox.Text);
-        var res = _svc.DeliveryForms.Check(id, units, formats, version.Length == 0 ? null : version);
-        if (res.Result is not JsonObject rep)
+        var draft = DeliveryFormCheckDraft.FromInputs(id, UnitsBox.Text, FormatsBox.Text, VersionBox.Text);
+        var res = _svc.DeliveryForms.Check(draft.Id,
+            DeliveryFormPayload.Array(draft.Units),
+            DeliveryFormPayload.OptionalArray(draft.Formats),
+            draft.Version);
+        var rep = DeliveryFormViewParser.Check(res);
+        if (rep is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "校验失败（未通过；见错误与修复）";
             return;
         }
-        foreach (var it in (rep["issues"] as JsonArray) ?? new JsonArray())
-        {
-            if (it is not JsonObject io) continue;
-            IssueList.Items.Add("[" + S(io["code"]) + "] path=" + S(io["path"]) + " · unit=" + S(io["unit_id"]) +
-                " · " + S(io["message"]) + " → 修复：" + S(io["fix"]));
-        }
-        var passed = rep["passed"] is JsonValue pv && pv.TryGetValue<bool>(out var pb) && pb;
-        StatusText.Text = passed ? "通过：交付单元满足形态 " + id : "不通过：issues=" + ((rep["issues"] as JsonArray)?.Count ?? 0) + "（按 issues 的 unit/path/fix 修后重新校验）";
-        CheckDigestText.Text = "check_digest=" + S(rep["check_digest"]) + " · form_digest=" + S(rep["form_digest"]) +
-            " · form=" + S(rep["form_id"]) + "@" + S(rep["form_version"]);
-        if (rep["issues"] is JsonArray arr && arr.Count > 0 && ErrorText.Text.Length == 0)
-            ErrorText.Text = "交付形态校验 issues=" + arr.Count + "（NF-DF-008 对应；逐条见列表）";
+        foreach (var issue in rep.Issues)
+            IssueList.Items.Add(DeliveryFormPageText.IssueLine(issue));
+        StatusText.Text = DeliveryFormPageText.CheckStatus(rep, id);
+        CheckDigestText.Text = DeliveryFormPageText.CheckDigest(rep);
+        if (rep.IssueCount > 0 && ErrorText.Text.Length == 0)
+            ErrorText.Text = DeliveryFormPageText.CheckIssuesSummary(rep.IssueCount);
     }
 }

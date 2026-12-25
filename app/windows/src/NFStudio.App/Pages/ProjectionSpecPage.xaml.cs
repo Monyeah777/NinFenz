@@ -1,10 +1,9 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.ProjectionSpec;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
@@ -17,26 +16,19 @@ namespace NFStudio.App.Pages;
 /// 应用需勾选确认，经 V6-30 projection-create 真实生成 graph（改声明 → 新 spec_digest → 新派生 graph id，旧 graph 不重写）。
 /// 键盘：列表回车加载；AccessKey；读屏：AutomationProperties.Name + LiveSetting；状态文字化不只颜色。
 /// 不写死 longform/cards/qa：目标 form 来自 V6-29 注册表（含域包新 form）；不 eval 任何模板/表达式。
+/// A-02：JSON 读面与大段展示文案已移到 Domain/ProjectionSpec 的 typed view / parser / text / view model；
+/// 页面只留 UI、XAML 事件与服务调用。
 /// 本机 WinUI 构建/UI smoke 未实跑，方案 §10 如实登记。
 /// </summary>
 public sealed partial class ProjectionSpecPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private bool _loading;
-    private readonly System.Collections.Generic.List<string> _ids = new();
+    private readonly ProjectionSpecPageViewModel _vm = new();
 
     public ProjectionSpecPage()
     {
         InitializeComponent();
     }
-
-
-    private static string Short(string? v)
-    {
-        var s = v ?? "";
-        return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
-    }
-
 
     private void ClearErrors()
     {
@@ -53,27 +45,17 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         RefreshAll();
     }
 
-
-    private void ShowIssues(JsonArray? issues)
+    private void ShowIssues(IReadOnlyList<ProjectionSpecIssueView>? issues)
     {
         IssueList.Items.Clear();
-        foreach (var it in issues ?? new JsonArray())
-        {
-            if (it is not JsonObject o) continue;
-            IssueList.Items.Add("[" + S(o["code"]) + "] path=" + S(o["path"]) + " · " + S(o["message"]) + " → 修：" + S(o["fix"]));
-        }
+        if (issues is null) return;
+        foreach (var it in issues) IssueList.Items.Add(ProjectionSpecPageText.IssueLine(it));
     }
 
-    private void ShowPlacements(JsonArray? rows)
+    private void ShowPlacements(IReadOnlyList<ProjectionSpecPlacementView> rows)
     {
         PlacementList.Items.Clear();
-        foreach (var p in rows ?? new JsonArray())
-        {
-            if (p is not JsonObject o) continue;
-            PlacementList.Items.Add(S(o["id"]) + " · " + S(o["form"]) + "/" + S(o["unit_id"]) + " · " + S(o["path"]) +
-                " → " + S(o["rendered"]) + " · render_digest=" + Short(S(o["render_digest"])) +
-                " · rule=" + S(o["rule_id"]) + " · template=" + S(o["template"]));
-        }
+        foreach (var p in rows) PlacementList.Items.Add(ProjectionSpecPageText.PlacementLine(p));
     }
 
     private void RefreshAll()
@@ -83,36 +65,26 @@ public sealed partial class ProjectionSpecPage : CancellablePage
             StatusText.Text = "投影声明服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
-        _loading = true;
+        _vm.BeginRefresh();
         ClearErrors();
         SpecList.Items.Clear();
-        _ids.Clear();
         var res = _svc.ProjectionSpecs.SpecList();
-        if (res.Result is not JsonObject list)
+        var list = ProjectionSpecViewParser.Listing(res);
+        if (list is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "读取投影声明列表失败（见错误与修复）";
-            _loading = false;
+            _vm.EndRefresh();
             return;
         }
-        foreach (var it in (list["specs"] as JsonArray) ?? new JsonArray())
+        foreach (var it in list.Specs)
         {
-            if (it is not JsonObject o) continue;
-            var src = o["source"] as JsonObject;
-            var validNode = o["valid"];
-            _ids.Add(S(o["id"]));
-            SpecList.Items.Add(S(o["id"]) + "@" + S(o["version"]) + " · " + S(o["title"]) +
-                " · valid=" + (validNode != null && validNode.GetValue<bool>() ? "true" : "false") +
-                " · rules=" + S(o["rules_count"]) + " · digest=" + Short(S(o["spec_digest"])) +
-                " · source=" + S(src?["kind"]) + ":" + S(src?["path"]));
+            _vm.AddId(it.Id);
+            SpecList.Items.Add(ProjectionSpecPageText.SpecLine(it));
         }
-        foreach (var iv in (list["invalid"] as JsonArray) ?? new JsonArray())
-        {
-            if (iv is not JsonObject o) continue;
-            SpecList.Items.Add("INVALID " + S(o["id"]) + " [" + S(o["code"]) + "] " + S(o["message"]) + " → 修：" + S(o["fix"]));
-        }
-        StatusText.Text = "投影声明列表已刷新：specs=" + S(list["count"]) + " · invalid=" + S(list["invalid_count"]) + "（只读，未写盘）";
-        _loading = false;
+        foreach (var iv in list.Invalid) SpecList.Items.Add(ProjectionSpecPageText.InvalidLine(iv));
+        StatusText.Text = ProjectionSpecPageText.ListStatus(list);
+        _vm.EndRefresh();
     }
 
     private void OnSpecKeyDown(object sender, KeyRoutedEventArgs e)
@@ -122,8 +94,8 @@ public sealed partial class ProjectionSpecPage : CancellablePage
 
     private void OnSpecSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (_loading || SpecList.SelectedIndex < 0 || SpecList.SelectedIndex >= _ids.Count) return;
-        LoadSpec(_ids[SpecList.SelectedIndex]);
+        if (_vm.Loading || SpecList.SelectedIndex < 0 || SpecList.SelectedIndex >= _vm.Count) return;
+        LoadSpec(_vm.IdAt(SpecList.SelectedIndex));
     }
 
     private void LoadSpec(string id)
@@ -131,68 +103,43 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (_svc.ProjectionSpecs is null || string.IsNullOrWhiteSpace(id)) return;
         ClearErrors();
         var res = _svc.ProjectionSpecs.SpecShow(id);
-        if (res.Result is not JsonObject shown || shown["spec"] is not JsonObject spec)
+        var shown = ProjectionSpecViewParser.Detail(res);
+        if (shown is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "加载声明 " + id + " 失败（见错误与修复）";
             return;
         }
-        SpecEditor.Text = spec.ToJsonString();
-        DigestText.Text = "spec_id=" + S(shown["spec_id"]) + " · spec_version=" + S(shown["spec_version"]) +
-            " · spec_digest=" + S(shown["spec_digest"]) + " · declared=" + Short(S(shown["declared_spec_digest"]));
-        ShowIssues(shown["issues"] as JsonArray);
-        var validNode = shown["valid"];
-        StatusText.Text = "已加载声明 " + id + "（valid=" + (validNode != null && validNode.GetValue<bool>() ? "true" : "false") + "；只读）";
+        SpecEditor.Text = shown.SpecText;
+        DigestText.Text = ProjectionSpecPageText.DetailDigest(shown);
+        ShowIssues(shown.Issues);
+        StatusText.Text = ProjectionSpecPageText.LoadedStatus(id, shown);
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshAll();
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (SpecList.SelectedIndex < 0 || SpecList.SelectedIndex >= _ids.Count)
+        if (SpecList.SelectedIndex < 0 || SpecList.SelectedIndex >= _vm.Count)
         {
             StatusText.Text = "先在列表选一个声明（或在声明编辑器直接编辑后点校验）";
             return;
         }
-        LoadSpec(_ids[SpecList.SelectedIndex]);
+        LoadSpec(_vm.IdAt(SpecList.SelectedIndex));
     }
 
-    private JsonObject? ReadSpec()
+    private ProjectionSpecDraft? ReadSpec()
     {
-        try
-        {
-            if (JsonNode.Parse(SpecEditor.Text ?? "") is JsonObject o) return o;
-            ErrorText.Text = "[NF-E-002] 声明不是 JSON 对象 · 修复：nf-projection-spec/1 顶层必须是 {schema,id,version,rules,...}";
-            return null;
-        }
-        catch (JsonException ex)
-        {
-            ErrorText.Text = "[NF-E-002] 声明 JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法（UTF-8、无尾逗号）";
-            return null;
-        }
+        if (ProjectionSpecRequestJson.TryReadSpec(SpecEditor.Text, out var draft, out var error)) return draft;
+        ErrorText.Text = error;
+        return null;
     }
 
-    private JsonArray? ReadSources()
+    private ProjectionSpecSourcesDraft? ReadSources()
     {
-        var text = (SourcesEditor.Text ?? "").Trim();
-        if (text.Length == 0) return null;
-        try
-        {
-            var node = JsonNode.Parse(text);
-            if (node is JsonArray arr) return arr;
-            if (node is JsonObject o)
-            {
-                if (o["sources"] is JsonArray inner) return inner;
-                if (o["kind"] is not null && o["ref"] is not null) return new JsonArray(o.DeepClone());
-            }
-            ErrorText.Text = "[NF-E-003] sources 需是数组或 {sources:[...]} 或 {kind,ref} · 修复：按 CLI.md V6-35 的 sources 形状给";
-            return null;
-        }
-        catch (JsonException ex)
-        {
-            ErrorText.Text = "[NF-E-002] sources JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法";
-            return null;
-        }
+        if (ProjectionSpecRequestJson.TryReadSources(SourcesEditor.Text, out var sources, out var error)) return sources;
+        ErrorText.Text = error;
+        return null;
     }
 
     private string SourceGraph() => (SourceGraphBox.Text ?? "").Trim();
@@ -204,20 +151,17 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         PlacementList.Items.Clear();
         var spec = ReadSpec();
         if (spec is null) return;
-        var res = _svc.ProjectionSpecs.SpecValidate(spec);
-        if (res.Result is not JsonObject v)
+        var res = _svc.ProjectionSpecs.SpecValidate(ProjectionSpecRequestJson.Spec(spec));
+        var v = ProjectionSpecViewParser.Validation(res);
+        if (v is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "校验调用失败（见错误与修复）";
             return;
         }
-        var validNode = v["valid"];
-        var ok = validNode != null && validNode.GetValue<bool>();
-        ShowIssues(v["issues"] as JsonArray);
-        DigestText.Text = "spec_id=" + S(v["spec_id"]) + " · spec_version=" + S(v["spec_version"]) +
-            " · spec_digest=" + S(v["spec_digest"]) + " · declared=" + Short(S(v["declared_spec_digest"])) +
-            " · rules=" + S(v["rules_count"]) + " · index_base=" + S(v["index_base"]);
-        StatusText.Text = ok ? "声明合法（未写盘）" : "声明不合法：issues=" + S(v["error_count"]) + "（未写盘，见问题列表）";
+        ShowIssues(v.Issues);
+        DigestText.Text = ProjectionSpecPageText.ValidationDigest(v);
+        StatusText.Text = ProjectionSpecPageText.ValidationStatus(v);
     }
 
     private void OnPreview(object sender, RoutedEventArgs e)
@@ -229,22 +173,18 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (spec is null) return;
         var sources = ReadSources();
         if (ErrorText.Text.Length > 0) return;
-        var res = _svc.ProjectionSpecs.SpecPreview(spec, sources, SourceGraph());
-        if (res.Result is not JsonObject p)
+        var res = _svc.ProjectionSpecs.SpecPreview(ProjectionSpecRequestJson.Spec(spec), ProjectionSpecRequestJson.Sources(sources), SourceGraph());
+        var p = ProjectionSpecViewParser.Preview(res);
+        if (p is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "预览调用失败（见错误与修复）";
             return;
         }
-        var validNode = p["valid"];
-        var ok = validNode != null && validNode.GetValue<bool>();
-        ShowIssues(p["issues"] as JsonArray);
-        ShowPlacements(p["placements"] as JsonArray);
-        DigestText.Text = "spec_digest=" + S(p["spec_digest"]) + " · graph_id=" + S(p["graph_id"]) +
-            " · graph_digest=" + S(p["graph_digest"]) + " · preview_digest=" + S(p["preview_digest"]) +
-            " · placements=" + S(p["placement_count"]) + " · writes=" + S(p["writes"]);
-        StatusText.Text = ok ? "预览通过：将生成 " + S(p["placement_count"]) + " 个放置（只读零写盘；确认后点应用）"
-            : "预览不通过：issues=" + S(p["error_count"]) + "（只读零写盘；见问题列表）";
+        ShowIssues(p.Issues);
+        ShowPlacements(p.Placements);
+        DigestText.Text = ProjectionSpecPageText.PreviewDigest(p);
+        StatusText.Text = ProjectionSpecPageText.PreviewStatus(p);
     }
 
     private void OnApply(object sender, RoutedEventArgs e)
@@ -260,22 +200,17 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (spec is null) return;
         var sources = ReadSources();
         if (ErrorText.Text.Length > 0) return;
-        var res = _svc.ProjectionSpecs.SpecApply(spec, true, sources, SourceGraph());
-        if (res.Result is not JsonObject a)
+        var res = _svc.ProjectionSpecs.SpecApply(ProjectionSpecRequestJson.Spec(spec), true, ProjectionSpecRequestJson.Sources(sources), SourceGraph());
+        var a = ProjectionSpecViewParser.Apply(res);
+        if (a is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = "应用失败（零写入；见错误与修复）";
             return;
         }
         ShowIssues(null);
-        var graph = a["graph"] as JsonObject;
-        ShowPlacements(graph?["placements"] as JsonArray);
-        var alreadyNode = a["already"];
-        var already = alreadyNode != null && alreadyNode.GetValue<bool>();
-        DigestText.Text = "graph_id=" + S(a["graph_id"]) + " · projection_digest=" + S(a["projection_digest"]) +
-            " · graph_digest=" + S(a["graph_digest"]) + " · preview_digest=" + S(a["preview_digest"]) +
-            " · spec_digest=" + S(a["spec_digest"]) + " · path=" + S(a["path"]);
-        StatusText.Text = already ? "已存在同内容 graph（幂等，未重写）：" + S(a["graph_id"])
-            : "已应用：生成 graph " + S(a["graph_id"]) + " · placements=" + S(a["placement_count"]) + "（旧 graph 不重写）";
+        ShowPlacements(a.Placements);
+        DigestText.Text = ProjectionSpecPageText.ApplyDigest(a);
+        StatusText.Text = ProjectionSpecPageText.ApplyStatus(a);
     }
 }

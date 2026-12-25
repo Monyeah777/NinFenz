@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.TaskCenter;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -24,7 +24,7 @@ namespace NFStudio.App.Pages;
 public sealed partial class TaskCenterPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private readonly List<string> _taskIds = new();
+    private readonly TaskCenterPageViewModel _vm = new();
 
     public TaskCenterPage()
     {
@@ -94,57 +94,49 @@ public sealed partial class TaskCenterPage : CancellablePage
 
     // ---------------------------------------------------------------- render task
 
-    private void RenderTask(JsonNode? node, string prefix)
+    private void RenderTask(TaskCenterTaskView? task, string prefix)
     {
-        if (node is null)
+        if (task is null)
         {
             StatusText.Text = prefix + "：结果为空";
             return;
         }
-        var p = node["progress"] as JsonObject;
-        var err = node["error"] as JsonObject;
-        var steps = node["steps"] as JsonArray;
-        var artifacts = node["artifacts"] as JsonArray;
-        var status = "任务 " + S(node["id"]) + " · " + S(node["kind"]) + " · via " + S(node["submitted_via"]) + " · status=" + S(node["status"]) +
-            " · attempt=" + S(node["attempt"]) + " · retry_of=" + (node["retry_of"] is null ? "-" : S(node["retry_of"])) +
-            " · progress=" + S(p?["current"]) + "/" + S(p?["total"]) + " (" + S(p?["percent"]) + "%) " + S(p?["message"]) +
-            " · digest=" + S(node["task_digest"]);
+        _vm.AcceptTask(task);
+        var p = task.Progress;
+        var status = "任务 " + task.Id + " · " + task.Kind + " · via " + task.SubmittedVia + " · status=" + task.Status +
+            " · attempt=" + task.Attempt + " · retry_of=" + (task.RetryOfIsNull ? "-" : task.RetryOf) +
+            " · progress=" + (p?.Current ?? "") + "/" + (p?.Total ?? "") + " (" + (p?.Percent ?? "") + "%) " + (p?.Message ?? "") +
+            " · digest=" + task.TaskDigest;
         StatusText.Text = prefix + "：" + status;
         AutomationProperties.SetName(StatusText, "任务状态：" + status);
-        var lines = new List<string> { "title: " + S(node["title"]), "created=" + S(node["created_at"]) + " · updated=" + S(node["updated_at"]) + " · cancel_requested=" + S(node["cancel_requested"]) };
-        if (steps is not null)
+        var lines = new List<string> { "title: " + task.Title, "created=" + task.CreatedAt + " · updated=" + task.UpdatedAt + " · cancel_requested=" + task.CancelRequested };
+        foreach (var st in task.Steps)
         {
-            foreach (var st in steps)
-            {
-                lines.Add("step " + S(st?["index"]) + " " + S(st?["name"]) + " [" + S(st?["status"]) + "]" +
-                    (S(st?["message"]).Length > 0 ? " · " + S(st!["message"]) : "") +
-                    (S(st?["started_at"]).Length > 0 ? " · started=" + S(st!["started_at"]) : "") +
-                    (S(st?["finished_at"]).Length > 0 ? " · finished=" + S(st!["finished_at"]) : ""));
-            }
+            lines.Add("step " + st.Index + " " + st.Name + " [" + st.Status + "]" +
+                (st.Message.Length > 0 ? " · " + st.Message : "") +
+                (st.StartedAt.Length > 0 ? " · started=" + st.StartedAt : "") +
+                (st.FinishedAt.Length > 0 ? " · finished=" + st.FinishedAt : ""));
         }
-        if (err is not null)
+        if (task.Error is { } err)
         {
-            lines.Add("error.code=" + S(err["code"]) + " · message=" + S(err["message"]) + " · fix=" + S(err["fix"]) + " · step=" + S(err["step"]));
+            lines.Add("error.code=" + err.Code + " · message=" + err.Message + " · fix=" + err.Fix + " · step=" + err.Step);
         }
         StepsText.Text = string.Join("\n", lines);
         AutomationProperties.SetName(StepsText, "任务步骤与错误：" + string.Join(" | ", lines.Take(2)));
         ArtifactsList.Items.Clear();
-        if (artifacts is not null)
+        foreach (var a in task.Artifacts)
         {
-            foreach (var a in artifacts)
-            {
-                ArtifactsList.Items.Add("[" + S(a?["kind"]) + "] " + S(a?["path"]) + " · sha256=" + S(a?["digest"]) + " · bytes=" + S(a?["bytes"]) + " · " + S(a?["label"]) + " · step=" + S(a?["step"]));
-            }
+            ArtifactsList.Items.Add("[" + a.Kind + "] " + a.Path + " · sha256=" + a.Digest + " · bytes=" + a.Bytes + " · " + a.Label + " · step=" + a.Step);
         }
         ArtifactPathText.Text = "";
-        if (node["logs"] is JsonArray logs && logs.Count > 0)
+        if (task.Logs.Count > 0)
         {
             LogsList.Items.Clear();
-            foreach (var l in logs)
+            foreach (var l in task.Logs)
             {
-                LogsList.Items.Add("#" + S(l?["seq"]) + " " + S(l?["at"]) + " " + S(l?["level"]) + " " + S(l?["message"]));
+                LogsList.Items.Add("#" + l.Seq + " " + l.At + " " + l.Level + " " + l.Message);
             }
-            LogsSummaryText.Text = "内嵌日志条数=" + logs.Count + "（更多用 logs 切片读取）";
+            LogsSummaryText.Text = "内嵌日志条数=" + task.Logs.Count + "（更多用 logs 切片读取）";
         }
     }
 
@@ -157,14 +149,13 @@ public sealed partial class TaskCenterPage : CancellablePage
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var r = svc.Submit(SelectedKind(), TitleBox.Text ?? "", InputBox.Text ?? "", ContentBox.Text ?? "", PaceMs(), IdempotencyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
-        var res = r.Result as JsonObject;
-        var task = res?["task"] as JsonObject;
-        if (task is not null)
+        var res = TaskCenterViewParser.Operation(r);
+        if (res is not null && res.Task is { } task)
         {
-            TaskIdBox.Text = S(task["id"]);
-            RenderTask(task, "已提交（" + S(res?["action"]) + "，already=" + S(res?["already"]) + "）");
+            TaskIdBox.Text = task.Id;
+            RenderTask(task, "已提交（" + res.Action + "，already=" + res.Already + "）");
         }
-        StatusText.Text += " · receipt=" + S(res?["receipt_digest"]);
+        StatusText.Text += " · receipt=" + (res?.ReceiptDigest ?? "");
     }
 
     private void OnList(object sender, RoutedEventArgs e)
@@ -174,34 +165,28 @@ public sealed partial class TaskCenterPage : CancellablePage
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var r = svc.List("", FilterStatusBox.Text ?? "", "");
         if (!r.Ok) { ShowError(r); return; }
-        var res = r.Result as JsonObject;
-        var tasks = res?["tasks"] as JsonArray;
+        var res = TaskCenterViewParser.Listing(r) ?? new TaskCenterListView();
         TasksList.Items.Clear();
-        _taskIds.Clear();
-        if (tasks is not null)
+        _vm.AcceptList(res);
+        foreach (var t in res.Tasks)
         {
-            foreach (var t in tasks)
-            {
-                var p = t?["progress"] as JsonObject;
-                _taskIds.Add(S(t?["id"]));
-                TasksList.Items.Add(S(t?["id"]) + " · " + S(t?["kind"]) + " · via " + S(t?["submitted_via"]) + " · " + S(t?["status"]) +
-                    " · " + S(p?["current"]) + "/" + S(p?["total"]) + " " + S(p?["percent"]) + "% · " + S(p?["message"]) +
-                    " · attempt=" + S(t?["attempt"]) + " · retry_of=" + (t?["retry_of"] is null ? "-" : S(t?["retry_of"])) + " · " + S(t?["title"]));
-            }
+            var p = t.Progress;
+            TasksList.Items.Add(t.Id + " · " + t.Kind + " · via " + t.SubmittedVia + " · " + t.Status +
+                " · " + (p?.Current ?? "") + "/" + (p?.Total ?? "") + " " + (p?.Percent ?? "") + "% · " + (p?.Message ?? "") +
+                " · attempt=" + t.Attempt + " · retry_of=" + (t.RetryOfIsNull ? "-" : t.RetryOf) + " · " + t.Title);
         }
-        var invalid = res?["invalid"] as JsonArray;
-        var inv = invalid is null ? 0 : invalid.Count;
-        StatusText.Text = "统一任务列表：legal_total=" + S(res?["total"]) + " · count=" + S(res?["count"]) + " · invalid=" + inv +
-            " · list_digest=" + S(res?["list_digest"]) + (inv > 0 ? " · 坏/被改任务列 invalid 不静默跳过（tamper fail-closed）" : "");
+        var inv = res.InvalidCount;
+        StatusText.Text = "统一任务列表：legal_total=" + res.Total + " · count=" + res.Count + " · invalid=" + inv +
+            " · list_digest=" + res.ListDigest + (inv > 0 ? " · 坏/被改任务列 invalid 不静默跳过（tamper fail-closed）" : "");
         AutomationProperties.SetName(StatusText, "统一任务列表刷新：" + StatusText.Text);
     }
 
     private void OnTaskSelected(object sender, SelectionChangedEventArgs e)
     {
         var i = TasksList.SelectedIndex;
-        if (i >= 0 && i < _taskIds.Count)
+        if (i >= 0 && i < _vm.TaskIds.Count)
         {
-            TaskIdBox.Text = _taskIds[i];
+            TaskIdBox.Text = _vm.TaskIds[i];
             OnShow(sender, e);
         }
     }
@@ -213,10 +198,10 @@ public sealed partial class TaskCenterPage : CancellablePage
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Run(id, ResumeCheck.IsChecked == true, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); RenderTask(r.Result?["task"], "运行失败"); return; }
-        var res = r.Result as JsonObject;
-        RenderTask(res?["task"], "运行结束（" + S(res?["action"]) + "，changed=" + S(res?["changed"]) + "，cancelled=" + S(res?["cancelled"]) + "，refused=" + S(res?["refused"]) + "）");
-        StatusText.Text += " · receipt=" + S(res?["receipt_digest"]);
+        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "运行失败"); return; }
+        var res = TaskCenterViewParser.Operation(r);
+        RenderTask(res?.Task, "运行结束（" + (res?.Action ?? "") + "，changed=" + (res?.Changed ?? "") + "，cancelled=" + (res?.Cancelled ?? "") + "，refused=" + (res?.Refused ?? "") + "）");
+        StatusText.Text += " · receipt=" + (res?.ReceiptDigest ?? "");
     }
 
     private void OnCancel(object sender, RoutedEventArgs e)
@@ -226,9 +211,9 @@ public sealed partial class TaskCenterPage : CancellablePage
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Cancel(id, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); RenderTask(r.Result?["task"], "取消失败"); return; }
-        var res = r.Result as JsonObject;
-        RenderTask(res?["task"], "取消结果（cancelled=" + S(res?["cancelled"]) + "，already=" + S(res?["already"]) + "，refused=" + S(res?["refused"]) + "）");
+        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "取消失败"); return; }
+        var res = TaskCenterViewParser.Operation(r);
+        RenderTask(res?.Task, "取消结果（cancelled=" + (res?.Cancelled ?? "") + "，already=" + (res?.Already ?? "") + "，refused=" + (res?.Refused ?? "") + "）");
     }
 
     private void OnRetry(object sender, RoutedEventArgs e)
@@ -238,11 +223,11 @@ public sealed partial class TaskCenterPage : CancellablePage
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Retry(id, RetryKeyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); RenderTask(r.Result?["task"], "重试被拒绝"); return; }
-        var res = r.Result as JsonObject;
-        var task = res?["task"] as JsonObject;
-        if (task is not null) TaskIdBox.Text = S(task["id"]);
-        RenderTask(task, "重试结果（attempt=" + S(task?["attempt"]) + "，retry_of=" + S(task?["retry_of"]) + "，already=" + S(res?["already"]) + "；父失败记录保留）");
+        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "重试被拒绝"); return; }
+        var res = TaskCenterViewParser.Operation(r);
+        var task = res?.Task;
+        if (task is not null) TaskIdBox.Text = task.Id;
+        RenderTask(task, "重试结果（attempt=" + (task?.Attempt ?? "") + "，retry_of=" + (task?.RetryOf ?? "") + "，already=" + (res?.Already ?? "") + "；父失败记录保留）");
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
@@ -253,7 +238,7 @@ public sealed partial class TaskCenterPage : CancellablePage
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Show(id);
         if (!r.Ok) { ShowError(r); return; }
-        RenderTask(r.Result, "任务详情（已复核 task_digest）");
+        RenderTask(TaskCenterViewParser.Task(r), "任务详情（已复核 task_digest）");
     }
 
     private void OnLogs(object sender, RoutedEventArgs e)
@@ -264,18 +249,15 @@ public sealed partial class TaskCenterPage : CancellablePage
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Logs(id, LogLimit(), LevelBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
-        var res = r.Result as JsonObject;
+        var res = TaskCenterViewParser.Logs(r) ?? new TaskCenterLogsView();
+        _vm.AcceptLogs(res);
         LogsList.Items.Clear();
-        var logs = res?["logs"] as JsonArray;
-        if (logs is not null)
+        foreach (var l in res.Logs)
         {
-            foreach (var l in logs)
-            {
-                LogsList.Items.Add("#" + S(l?["seq"]) + " " + S(l?["at"]) + " " + S(l?["level"]) + " " + S(l?["message"]) + " · step=" + S(l?["step"]));
-            }
+            LogsList.Items.Add("#" + l.Seq + " " + l.At + " " + l.Level + " " + l.Message + " · step=" + l.Step);
         }
-        LogsSummaryText.Text = "task_id=" + S(res?["task_id"]) + " · status=" + S(res?["status"]) + " · level=" + (S(res?["level"]).Length == 0 ? "(all)" : S(res?["level"])) +
-            " · total=" + S(res?["total"]) + " · count=" + S(res?["count"]) + " · truncated=" + S(res?["truncated"]) + " · log_digest=" + S(res?["log_digest"]);
+        LogsSummaryText.Text = "task_id=" + res.TaskId + " · status=" + res.Status + " · level=" + (res.Level.Length == 0 ? "(all)" : res.Level) +
+            " · total=" + res.Total + " · count=" + res.Count + " · truncated=" + res.Truncated + " · log_digest=" + res.LogDigest;
         AutomationProperties.SetName(LogsSummaryText, "日志切片：" + LogsSummaryText.Text);
     }
 
@@ -287,29 +269,23 @@ public sealed partial class TaskCenterPage : CancellablePage
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Verify(id);
         if (!r.Ok) { ShowError(r); return; }
-        var res = r.Result as JsonObject;
-        var issues = res?["issues"] as JsonArray;
+        var res = TaskCenterViewParser.Verify(r) ?? new TaskCenterVerifyView();
+        _vm.AcceptVerify(res);
         var lines = new List<string>
         {
-            "ok=" + S(res?["ok"]) + " · task_digest=" + S(res?["task_digest"]) + " · recomputed=" + S(res?["recomputed_task_digest"]) +
-            " · events_checked=" + S(res?["events_checked"]) + " · events_ok=" + S(res?["events_ok"]) + " · verify_digest=" + S(res?["verify_digest"]),
+            "ok=" + res.Ok + " · task_digest=" + res.TaskDigest + " · recomputed=" + res.RecomputedTaskDigest +
+            " · events_checked=" + res.EventsChecked + " · events_ok=" + res.EventsOk + " · verify_digest=" + res.VerifyDigest,
         };
-        if (res?["artifacts"] is JsonArray arts)
+        foreach (var a in res.Artifacts)
         {
-            foreach (var a in arts)
-            {
-                lines.Add("artifact " + S(a?["path"]) + " · exists=" + S(a?["exists"]) + " · ok=" + S(a?["ok"]) + " · digest=" + S(a?["digest"]) + " · actual=" + S(a?["actual_digest"]));
-            }
+            lines.Add("artifact " + a.Path + " · exists=" + a.Exists + " · ok=" + a.Ok + " · digest=" + a.Digest + " · actual=" + a.ActualDigest);
         }
-        if (issues is not null)
+        foreach (var issue in res.Issues)
         {
-            foreach (var i in issues)
-            {
-                lines.Add("ISSUE " + S(i?["code"]) + " @ " + S(i?["path"]) + "：" + S(i?["message"]) + " · fix：" + S(i?["fix"]));
-            }
+            lines.Add("ISSUE " + issue.Code + " @ " + issue.Path + "：" + issue.Message + " · fix：" + issue.Fix);
         }
         StepsText.Text = string.Join("\n", lines);
-        StatusText.Text = "复核结果：" + (Truth(res?["ok"]) ? "通过（摘要/产物/事件链一致）" : "未通过（失败/被改，看下方 issues）");
+        StatusText.Text = "复核结果：" + (res.OkValue ? "通过（摘要/产物/事件链一致）" : "未通过（失败/被改，看下方 issues）");
         AutomationProperties.SetName(StatusText, "复核结果：" + StatusText.Text);
     }
 

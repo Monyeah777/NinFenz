@@ -434,6 +434,15 @@ NFStudio.App.Core.Tests.InputLockViewTests.Run(Check);
 // 2026-12-25 A-02: WorkbenchPage 全组 partial typed view / parser / JsonObject 边界 / 文案单测
 NFStudio.App.Core.Tests.WorkbenchViewTests.Run(Check);
 
+// 2026-12-26 A-02: DeliveryFormPage typed view / parser / 校验草稿 / payload 边界 / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.DeliveryFormViewTests.Run(Check);
+
+// 2026-12-25 A-02: ProjectionSpecPage typed view / parser / 输入请求边界 / 文案 / ViewModel 单测
+NFStudio.App.Core.Tests.ProjectionSpecViewTests.Run(Check);
+
+// 2026-12-26 A-02: TaskCenterPage typed view / parser / operation / logs / verify / ViewModel 单测
+NFStudio.App.Core.Tests.TaskCenterViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
