@@ -474,6 +474,14 @@ NFStudio.App.Core.Tests.WorkspaceBundleViewTests.Run(Check);
 NFStudio.App.Core.Tests.WindowPlacementStoreTests.Run(Check);
 NFStudio.App.Core.Tests.ActionUndoInputTests.Run(Check);
 
+// 2026-12-26 G-04: 从目标倒推面板 / nf:// 地址 / 详情辅助面板真实行为补测（有原生 core 时挂真实服务）
+NFStudio.App.Core.Tests.OrdersGoalPanelsTests.Run(Check);
+NFStudio.App.Core.Tests.OrderDetailPanelsTests.Run(Check);
+
+// 2026-12-26 G-04: ProductionOrderService / RecipeCardService 真实行为补测（真核心 order-*/recipe-card/canonical，临时 home 隔离）
+NFStudio.App.Core.Tests.ProductionOrderServiceTests.Run(Check);
+NFStudio.App.Core.Tests.RecipeCardServiceTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

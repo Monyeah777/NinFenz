@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-csharp-coverage-baseline/1",
-  "generated_at": "2026-12-26T01:20:00+08:00",
-  "measured_at": "2026-12-26T01:13:32+08:00",
+  "generated_at": "2026-12-25T17:40:12.080Z",
+  "measured_at": "2026-12-25T17:40:12.080Z",
   "head": "2356d95de62a9f7669f43984dc8a17e10289fa89",
   "scope": {
     "id": "appcore",
@@ -15,7 +15,7 @@
   },
   "metric": "line_rate_percent / branch_rate_percent from the Cobertura <coverage> root",
   "min_line_rate_percent": 60,
-  "min_branch_rate_percent": 59.7,
+  "min_branch_rate_percent": 65.7,
   "targets": {
     "line_rate_percent": 60,
     "branch_rate_percent": 70,
@@ -24,15 +24,15 @@
     "branch_target_met": false,
     "goal_met": false
   },
-  "threshold_basis": "Line: declared floor raised to the 60% acceptance line for NFStudio.App.Core; measured 76.69% (19448/25360) is the ratchet floor via measured.line_rate_percent. Branch: measured 59.70% (8102/13572) is recorded as the branch ratchet floor (min_branch_rate_percent=59.7); the >=70% acceptance target is NOT met (gap 10.30 pp / 1399 branches, 80% goal needs 2756 more branches). No existing threshold was loosened and no product logic was changed.",
+  "threshold_basis": "Round72 after real branch tests: line 80.81% (20494/25360) >=60 target met and >=80 goal met; branch 65.74% (8922/13572) still <70 target (gap 4.26pp / 579 branches). min_line_rate_percent stays 60; min_branch_rate_percent raised from 59.7 to 65.7; effective branch floor from measured is 65.74%. No threshold was loosened and no product logic changed.",
   "measured": {
     "status": "measured",
-    "measured_at": "2026-12-26T01:13:32+08:00",
-    "line_rate_percent": 76.69,
-    "lines_covered": 19448,
+    "measured_at": "2026-12-25T17:40:12.080Z",
+    "line_rate_percent": 80.81,
+    "lines_covered": 20494,
     "lines_valid": 25360,
-    "branch_rate_percent": 59.7,
-    "branches_covered": 8102,
+    "branch_rate_percent": 65.74,
+    "branches_covered": 8922,
     "branches_valid": 13572,
     "tests": {
       "runner": "NFStudio.App.Core.Tests.dll (net8.0, console exe)",
@@ -44,110 +44,82 @@
     "per_file_summary": {
       "files": 415,
       "classes": 1333,
-      "zero_hit_files": 91,
-      "zero_hit_lines": 3882,
-      "zero_hit_branches": 3098,
-      "packages": [
-        "NFStudio.App.Core"
-      ]
+      "note": "Detailed measurements from Round72 coverage.cobertura.xml/summary.json; zero-hit counts not recomputed in this summary."
     },
     "largest_branch_gaps": [
       {
-        "file": "ProductionOrderService.cs",
-        "lines_covered": 0,
-        "lines_valid": 580,
-        "branches_covered": 0,
-        "branches_valid": 514
-      },
-      {
-        "file": "Domain/Orders/OrderDetailPanelsViewModel.cs",
-        "lines_covered": 102,
-        "lines_valid": 323,
-        "branches_covered": 15,
-        "branches_valid": 236
-      },
-      {
-        "file": "Domain/Orders/OrdersGoalViewModel.cs",
-        "lines_covered": 0,
-        "lines_valid": 195,
-        "branches_covered": 0,
-        "branches_valid": 206
-      },
-      {
         "file": "ReflowService.cs",
-        "lines_covered": 0,
-        "lines_valid": 186,
         "branches_covered": 0,
         "branches_valid": 206
       },
       {
         "file": "ComboWorkbenchService.cs",
-        "lines_covered": 8,
-        "lines_valid": 111,
         "branches_covered": 3,
         "branches_valid": 118
       },
       {
-        "file": "RecipeCardService.cs",
-        "lines_covered": 0,
-        "lines_valid": 103,
-        "branches_covered": 0,
-        "branches_valid": 108
-      },
-      {
-        "file": "Domain/Orders/OrderPanelParser.cs",
-        "lines_covered": 287,
-        "lines_valid": 291,
-        "branches_covered": 272,
-        "branches_valid": 378
-      },
-      {
         "file": "InductionService.cs",
-        "lines_covered": 5,
-        "lines_valid": 121,
         "branches_covered": 1,
         "branches_valid": 104
       },
       {
         "file": "RecipeUpgradeService.cs",
-        "lines_covered": 0,
-        "lines_valid": 105,
         "branches_covered": 0,
         "branches_valid": 96
       },
       {
         "file": "HomePaths.cs",
-        "lines_covered": 92,
-        "lines_valid": 171,
         "branches_covered": 40,
         "branches_valid": 122
       },
       {
+        "file": "OrderPanelParser.cs",
+        "branches_covered": 289,
+        "branches_valid": 378
+      },
+      {
         "file": "ProductionService.cs",
-        "lines_covered": 1,
-        "lines_valid": 93,
         "branches_covered": 0,
         "branches_valid": 78
       },
       {
         "file": "QaService.cs",
-        "lines_covered": 0,
-        "lines_valid": 52,
         "branches_covered": 0,
         "branches_valid": 76
+      },
+      {
+        "file": "ProjectStore.cs",
+        "branches_covered": 2,
+        "branches_valid": 74
+      },
+      {
+        "file": "DatasetText.cs",
+        "branches_covered": 184,
+        "branches_valid": 256
+      },
+      {
+        "file": "DatasetService.cs",
+        "branches_covered": 0,
+        "branches_valid": 70
       }
     ],
     "toolchain": "Windows 11; .NET SDK 9.0.321; dotnet-coverage 18.12.0; App.Core.Tests targets net8.0 and ran on the installed .NET 8 runtime",
     "evidence": [
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/coverage.cobertura.xml",
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/summary.json",
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/README.md"
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R2/coverage.cobertura.xml",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R2/summary.json",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R2/README.md"
     ],
-    "cobertura_sha256": "CF9CCFC8643C396BC1F507726BE8BE822E6419088408AFCDC39094430471B803",
+    "cobertura_sha256": "95C936B66978FB29F39447B51CD60FFE082FEBB7CBB9EC36B8401A196995CA51",
     "local_workarounds": [
       "TEMP/TMP redirected into the workspace (.nf-logs/appcore-cov-tmp) because the normal user TEMP is not writable in this sandbox; dotnet-coverage could not create its session directory there.",
       "dotnet-coverage could not write its -o file directly inside results/ in this sandbox (Access denied); it wrote .nf-logs/appcore-probe2.xml and the file was copied byte-for-byte to the evidence path. CI writes to RUNNER_TEMP.",
       "dotnet-coverage 18.12.0 was installed with `dotnet tool install dotnet-coverage --version 18.12.0 --tool-path .nf-cache/dotnet-tools` (gitignored). A repo-local .config/dotnet-tools.json manifest was tried, but the sandbox blocked it as 'came from another computer'; the pinned install-step is used instead."
-    ]
+    ],
+    "round72_tests": {
+      "note": "Added real tests for ProductionOrderService, RecipeCardService, OrdersGoalViewModel, OrderDetailPanelsViewModel.",
+      "delta_line_pp": 4.12,
+      "delta_branch_pp": 6.04,
+      "delta_branches": 820
+    }
   }
 }
