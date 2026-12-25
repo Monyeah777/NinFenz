@@ -119,19 +119,34 @@ def _skip(path: Path) -> bool:
     return any(part in SKIP_PARTS for part in path.parts)
 
 
+def _tracked_app_files() -> set[str] | None:
+    """Tracked app/ paths (git index). Untracked build outputs are not repo content."""
+    try:
+        p = subprocess.run(["git", "ls-files", "-z", "--", "app"], cwd=ROOT, capture_output=True, timeout=60)
+        if p.returncode != 0:
+            return None
+        return {s for s in p.stdout.decode("utf-8", "replace").split("\0") if s}
+    except Exception:
+        return None
+
+
 def check_encoding() -> tuple:
-    """app/ 文本文件：UTF-8 无 BOM + LF（仓库 text_hygiene 口径）。"""
+    """app/ 已跟踪文本文件：UTF-8 无 BOM + LF（仓库 text_hygiene 口径；不扫 untracked bin/obj/dist/build-*）。"""
     bad = []
+    tracked = _tracked_app_files()
     for path in sorted(APP.rglob("*")):
         if not path.is_file() or path.suffix.lower() in BIN_EXT or _skip(path):
             continue
         if path.suffix.lower() not in TEXT_EXT:
             continue
+        rel = _rel(path)
+        if tracked is not None and rel not in tracked:
+            continue
         raw = path.read_bytes()
         if raw.startswith(b"\xef\xbb\xbf"):
-            bad.append("%s: BOM" % _rel(path))
+            bad.append("%s: BOM" % rel)
         if b"\r\n" in raw:
-            bad.append("%s: CRLF" % _rel(path))
+            bad.append("%s: CRLF" % rel)
     return (not bad, "坏件 %d" % len(bad), bad[:20])
 
 

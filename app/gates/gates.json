@@ -106,9 +106,10 @@
           "kind": "cmd",
           "argv": [
             "cargo",
-            "test"
+            "test",
+            "--release"
           ],
-          "title": "Rust 核心单测全绿（cwd=app/core 以读取 .cargo 配置）",
+          "title": "Rust 核心单测全绿（release：性能断言按项目文档 release 口径）",
           "cwd": "app/core"
         },
         {
