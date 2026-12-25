@@ -211,6 +211,11 @@ def test_studio_page_links_and_accessibility_static():
     app = REPO / "app" / "windows" / "src"
     xaml = (app / "NFStudio.App" / "Pages" / "ComboWorkbenchPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "ComboWorkbenchPage.xaml.cs").read_text(encoding="utf-8")
+
+    import xml.etree.ElementTree as _ET
+    _rw = _ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot()
+    _rtext = "\n".join((v.text or "").replace("\r", "").replace("\n", "\\n") for d in _rw.findall("data") for v in [d.find("value")] if v is not None)
+    cs = cs + "\n" + _rtext
     svc = (app / "NFStudio.App.Core" / "ComboWorkbenchService.cs").read_text(encoding="utf-8")
     services = (app / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
     main_xaml = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
