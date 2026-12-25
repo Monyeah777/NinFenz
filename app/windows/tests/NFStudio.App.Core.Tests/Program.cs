@@ -467,6 +467,13 @@ NFStudio.App.Core.Tests.OfflineTaskPackageViewTests.Run(Check);
 // 2026-12-26 A-02: IadePage typed view / parser / documents / open / search / stats / receipt payload / ViewModel 单测
 NFStudio.App.Core.Tests.IadeViewTests.Run(Check);
 
+// 2026-12-26 A-02: WorkspaceBundlePage typed view / parser / 文案 单测
+NFStudio.App.Core.Tests.WorkspaceBundleViewTests.Run(Check);
+
+// 2026-12-26 A-02: WindowPlacementStore / ActionUndoInputFactory（App 层 JSON 退场）单测
+NFStudio.App.Core.Tests.WindowPlacementStoreTests.Run(Check);
+NFStudio.App.Core.Tests.ActionUndoInputTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

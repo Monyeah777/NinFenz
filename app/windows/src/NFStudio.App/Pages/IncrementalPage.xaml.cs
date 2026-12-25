@@ -15,6 +15,6 @@ public sealed partial class IncrementalPage : CancellablePage
     {
         if (!_svc.Ensure()) { ResultBox.Text = _svc.Error; return; }
         var response = _svc.Incremental.Require().Compare(OldBox.Text.Trim(), NewBox.Text.Trim(), OutBox.Text.Trim());
-        ResultBox.Text = response.Ok ? response.Result?.ToJsonString() ?? "ok" : (response.Error?.Code + ": " + response.Error?.Message);
+        ResultBox.Text = response.Ok ? NFStudio.App.Core.ResultJsonText.CompactOr(response.Result, "ok") : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

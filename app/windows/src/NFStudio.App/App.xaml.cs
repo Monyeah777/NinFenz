@@ -6,7 +6,6 @@ using NFStudio.App.Core;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 
 namespace NFStudio.App;
 
@@ -395,19 +394,7 @@ public partial class App : Application
 
     private static string PlacementPath => Path.Combine(HomePaths.DataHome(), "state", "window.json");
 
-    private static WindowBounds? LoadPlacement()
-    {
-        try
-        {
-            if (!File.Exists(PlacementPath)) return null;
-            using var doc = JsonDocument.Parse(File.ReadAllText(PlacementPath));
-            var r = doc.RootElement;
-            return new WindowBounds(r.GetProperty("x").GetInt32(), r.GetProperty("y").GetInt32(),
-                r.GetProperty("w").GetInt32(), r.GetProperty("h").GetInt32(),
-                r.TryGetProperty("maximized", out var m) && m.GetBoolean());
-        }
-        catch { return null; }
-    }
+    private static WindowBounds? LoadPlacement() => WindowPlacementStore.Load(PlacementPath);
 
     private static void ApplyPlacement(Window window)
     {
@@ -454,11 +441,7 @@ public partial class App : Application
             var aw = window.AppWindow;
             var pos = aw.Position; var size = aw.Size;
             var max = aw.Presenter is OverlappedPresenter p && p.State == OverlappedPresenterState.Maximized;
-            var path = PlacementPath;
-            Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
-            var json = JsonSerializer.Serialize(new Dictionary<string, object?>
-            { ["schema"] = "nfstudio-window/1", ["x"] = pos.X, ["y"] = pos.Y, ["w"] = size.Width, ["h"] = size.Height, ["maximized"] = max });
-            AtomicFile.WriteAllText(path, json);
+            WindowPlacementStore.Save(PlacementPath, new WindowBounds(pos.X, pos.Y, size.Width, size.Height, max));
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }

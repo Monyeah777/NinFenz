@@ -1,11 +1,10 @@
 using System;
-using System.Linq;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.WorkspaceBundle;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -19,6 +18,7 @@ namespace NFStudio.App.Pages;
 /// 复核 ok/issues；导入 status=ready|incomplete、ready_for_continue、files_written/already、receipt_path；
 /// incomplete 明确显示“未就绪/不可续跑”，ready 才显示既有 rebuild verify / impact analyze 续跑命令（只显示，不自动执行）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
+/// A-02：响应读取/展示文案走 Domain/WorkspaceBundle 的 typed parser/view/text；页面不再接触 JSON 类型。
 /// （本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）
 /// </summary>
 public sealed partial class WorkspaceBundlePage : CancellablePage
@@ -81,17 +81,15 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
         ClearErrors();
     }
 
-    private void FillMissing(JsonArray? missing)
+    private void FillMissing(WorkspaceBundleMissingSet missing)
     {
         MissingList.Items.Clear();
-        if (missing is null) return;
-        foreach (var m in missing)
+        if (!missing.Present) return;
+        foreach (var m in missing.Items)
         {
-            var line = "[MISSING] kind=" + S(m?["kind"]) + " ref=" + S(m?["ref"]) + " slot=" + S(m?["slot"]) +
-                       " reason=" + S(m?["reason"]) + " needed_by=" + S(m?["needed_by"]);
-            MissingList.Items.Add(line);
+            MissingList.Items.Add(WorkspaceBundleText.MissingLine(m));
         }
-        AutomationProperties.SetName(MissingList, "缺件列表，共 " + MissingList.Items.Count + " 项；缺件时不声称 ready 或可续跑");
+        AutomationProperties.SetName(MissingList, WorkspaceBundleText.MissingListLabel(MissingList.Items.Count));
     }
 
     // ---------------------------------------------------------------- export
@@ -102,19 +100,10 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
         var r = _svc.WorkspaceBundles.Export(OrderIdBox.Text ?? "", ExportOutBox.Text ?? "",
             ProjectIdBox.Text ?? "", ProjectNameBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "");
         if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ExportResultText.Text = "工作区包：" + S(c?["bundle_id"]) +
-            " · manifest_digest=" + S(c?["manifest_digest"]) + " · order=" + S(c?["order_id"]) +
-            " · zip=" + S(c?["zip_path"]) + " · zip_sha256=" + S(c?["zip_sha256"]) + " · bytes=" + S(c?["zip_bytes"]) +
-            " · files=" + S(c?["file_count"]) + " · already=" + S(c?["already"]) +
-            " · complete=" + S(c?["complete"]) + " · ready_for_continue=" + S(c?["ready_for_continue"]) +
-            " · missing=" + S(c?["missing_count"]) + " · external_refs=" + S(c?["external_ref_count"]) +
-            " · included_roles=" + (c?["included_roles"]?.ToJsonString() ?? "") +
-            " · at=" + S(c?["at"]) + " · by=" + S(c?["by"]);
-        FillMissing(c?["missing"] as JsonArray);
-        ContinueText.Text = Truth(c?["complete"])
-            ? "完整包：可携带此 zip 到另一 root 导入；导入 ready 后可用既有 nf rebuild verify / nf impact analyze 继续。"
-            : "包不完整（missing=" + S(c?["missing_count"]) + "）：导入后 status=incomplete、ready_for_continue=false——不可声称可续跑；按缺件列表补件后重新导出。";
+        var v = WorkspaceBundleViewParser.Export(r) ?? new WorkspaceBundleExportView();
+        ExportResultText.Text = WorkspaceBundleText.ExportSummary(v);
+        FillMissing(v.Missing);
+        ContinueText.Text = WorkspaceBundleText.ExportContinue(v);
         ClearErrors();
         AutomationProperties.SetName(ExportResultText, ExportResultText.Text);
     }
@@ -129,26 +118,11 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
         if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }
         var r = zip.Length > 0 ? _svc.WorkspaceBundles.ShowZip(zip) : _svc.WorkspaceBundles.ShowImported(bid);
         if (!r.Ok) { VerifyResultText.Text = "查看失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var man = c?["manifest"];
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("包 " + S(c?["bundle_id"]) + " · source=" + S(c?["source"]) + " · import_status=" + (S(c?["import_status"]) is var st && st.Length > 0 ? st : "null"));
-        sb.AppendLine("manifest_digest=" + S(man?["manifest_digest"]) + " · project=" + S(man?["project"]?["id"]) + " " + S(man?["project"]?["name"]) + " · order=" + S(man?["order"]?["id"]));
-        foreach (var f in (man?["files"] as JsonArray) ?? new JsonArray())
-        {
-            sb.AppendLine("[" + S(f?["role"]) + "] " + S(f?["root_path"]) + " ← " + S(f?["path"]) + " bytes=" + S(f?["bytes"]) + " sha256=" + S(f?["digest"]));
-        }
-        foreach (var d in (man?["dependencies"] as JsonArray) ?? new JsonArray())
-        {
-            if (S(d?["status"]) == "external")
-                sb.AppendLine("[EXTERNAL] " + S(d?["kind"]) + " " + S(d?["ref"]) + " digest=" + S(d?["digest"]) + " needed_by=" + S(d?["needed_by"]));
-        }
-        var mcount = (man?["missing"] as JsonArray)?.Count ?? 0;
-        sb.AppendLine("complete=" + (mcount == 0 ? "True" : "False") + " · missing=" + mcount);
-        VerifyResultText.Text = sb.ToString();
-        FillMissing(man?["missing"] as JsonArray);
+        var v = WorkspaceBundleViewParser.Show(r) ?? new WorkspaceBundleShowView();
+        VerifyResultText.Text = WorkspaceBundleText.Show(v);
+        FillMissing(v.Manifest.Missing);
         ClearErrors();
-        AutomationProperties.SetName(VerifyResultText, "已显示工作区包 manifest 与文件摘要；missing=" + MissingList.Items.Count);
+        AutomationProperties.SetName(VerifyResultText, WorkspaceBundleText.ShowLabel(MissingList.Items.Count));
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
@@ -159,21 +133,13 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
         if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }
         var r = zip.Length > 0 ? _svc.WorkspaceBundles.VerifyZip(zip) : _svc.WorkspaceBundles.VerifyImported(bid);
         if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        var text = "复核 ok=" + S(c?["ok"]) + " · source=" + S(c?["source"]) + " · bundle_id=" + S(c?["bundle_id"]) +
-                   " · manifest_digest=" + S(c?["manifest_digest"]) + " recomputed=" + S(c?["recomputed_manifest_digest"]) +
-                   " · files_checked=" + S(c?["files_checked"]) + " · restored_files_checked=" + S(c?["restored_files_checked"]) +
-                   " · restored_ok=" + S(c?["restored_ok"]) + " · complete=" + S(c?["complete"]) +
-                   " · ready_for_continue=" + S(c?["ready_for_continue"]) + " · verify_digest=" + S(c?["verify_digest"]);
-        foreach (var i in (c?["issues"] as JsonArray) ?? new JsonArray())
-        {
-            text += "\n[ISSUE] " + S(i?["code"]) + " @ " + S(i?["path"]) + ": " + S(i?["message"]) + " · fix: " + S(i?["fix"]);
-        }
+        var v = WorkspaceBundleViewParser.Verify(r) ?? new WorkspaceBundleVerifyView();
+        var text = WorkspaceBundleText.Verify(v);
         VerifyResultText.Text = text;
-        FillMissing(c?["missing"] as JsonArray);
-        if (!Truth(c?["ok"])) { ErrorText.Text = "复核 ok=false：包/恢复文件被改或缺件，见 issues（NF-WSB-014/019）"; }
+        FillMissing(v.Missing);
+        if (!v.OkTruth) { ErrorText.Text = WorkspaceBundleText.VerifyFailureNote; }
         else ClearErrors();
-        AutomationProperties.SetName(VerifyResultText, "复核结果：" + text);
+        AutomationProperties.SetName(VerifyResultText, WorkspaceBundleText.VerifyLabel(text));
     }
 
     private void OnList(object sender, RoutedEventArgs e)
@@ -181,21 +147,19 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
         if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.WorkspaceBundles.List();
         if (!r.Ok) { VerifyResultText.Text = "列表失败：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
+        var v = WorkspaceBundleViewParser.List(r) ?? new WorkspaceBundleListView();
         BundleList.Items.Clear();
-        foreach (var b in (c?["bundles"] as JsonArray) ?? new JsonArray())
+        foreach (var b in v.Bundles)
         {
-            BundleList.Items.Add(S(b?["bundle_id"]) + " · project=" + S(b?["project_id"]) + " · order=" + S(b?["order_id"]) +
-                " · digest=" + S(b?["manifest_digest"]) + " · files=" + S(b?["file_count"]) + " · complete=" + S(b?["complete"]) +
-                " · ready=" + S(b?["ready_for_continue"]) + " · imported=" + S(b?["imported"]) + " · import_status=" + S(b?["import_status"]) + " · zip=" + S(b?["zip_path"]));
+            BundleList.Items.Add(WorkspaceBundleText.ListBundleLine(b));
         }
-        foreach (var i in (c?["invalid"] as JsonArray) ?? new JsonArray())
+        foreach (var i in v.Invalid)
         {
-            BundleList.Items.Add("[INVALID] " + S(i?["path"]) + " · " + S(i?["code"]) + ": " + S(i?["message"]) + " · fix: " + S(i?["fix"]));
+            BundleList.Items.Add(WorkspaceBundleText.ListInvalidLine(i));
         }
-        VerifyResultText.Text = "已存工作区包 " + S(c?["count"]) + " 个 · invalid=" + ((c?["invalid"] as JsonArray)?.Count ?? 0) + " · list_digest=" + S(c?["list_digest"]);
+        VerifyResultText.Text = WorkspaceBundleText.ListSummary(v);
         ClearErrors();
-        AutomationProperties.SetName(BundleList, "已存工作区包列表，共 " + BundleList.Items.Count + " 行（含 invalid）");
+        AutomationProperties.SetName(BundleList, WorkspaceBundleText.ListLabel(BundleList.Items.Count));
     }
 
     // ---------------------------------------------------------------- import / continue
@@ -205,23 +169,10 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
         if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var r = _svc.WorkspaceBundles.Import(ImportZipBox.Text ?? "", ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
         if (!r.Ok) { ImportResultText.Text = "导入失败（拒收零写或冲突）：" + Err(r); ShowError(r); return; }
-        var c = r.StructuredContent;
-        ImportResultText.Text = "已导入 " + S(c?["bundle_id"]) + " · accepted=" + S(c?["accepted"]) + " · already=" + S(c?["already"]) +
-            " · status=" + S(c?["status"]) + " · complete=" + S(c?["complete"]) + " · ready_for_continue=" + S(c?["ready_for_continue"]) +
-            " · continuable=" + S(c?["continuable"]) + " · files_total=" + S(c?["files_total"]) + " · written=" + S(c?["files_written"]) +
-            " · already_files=" + S(c?["files_already"]) + " · missing=" + S(c?["missing_count"]) + " · receipt=" + S(c?["receipt_path"]) +
-            " · import_digest=" + S(c?["import_digest"]);
-        FillMissing(c?["missing"] as JsonArray);
-        if (S(c?["status"]) == "ready")
-        {
-            ContinueText.Text = "已就绪（status=ready，可续跑/重建）。在目标 root 运行既有命令：\n" +
-                (c?["next_steps"] is JsonArray ns ? string.Join("\n", ns.Select(x => S(x))) : "");
-        }
-        else
-        {
-            ContinueText.Text = "未就绪（status=incomplete，ready_for_continue=false，不可续跑）：missing=" + S(c?["missing_count"]) +
-                " 项，见缺件列表；按 kind/ref/reason/needed_by 补件后重新导出完整包再导入。";
-        }
+        var v = WorkspaceBundleViewParser.Import(r) ?? new WorkspaceBundleImportView();
+        ImportResultText.Text = WorkspaceBundleText.ImportSummary(v);
+        FillMissing(v.Missing);
+        ContinueText.Text = WorkspaceBundleText.ImportContinue(v);
         ClearErrors();
         AutomationProperties.SetName(ImportResultText, ImportResultText.Text);
         AutomationProperties.SetName(ContinueText, ContinueText.Text);

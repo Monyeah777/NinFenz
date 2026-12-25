@@ -85,16 +85,18 @@ public static class ActionUndoPlanner
     /// 只看 sessions[]；invalid[] 被核心标记的会话不读。
     /// </summary>
     public static IReadOnlyList<string> CandidateSessionIds(JsonElement sessionsResult, int maxSessions = DefaultMaxSessions)
+        => CandidateSessionIds(ActionUndoInputFactory.Sessions(sessionsResult), maxSessions);
+
+    /// <summary>A-02：typed 会话表 → 候选 id（与旧 JsonElement 读取同一规则：applied/undone 任一 > 0 才入选）。</summary>
+    public static IReadOnlyList<string> CandidateSessionIds(ActionSessionListView? sessions, int maxSessions)
     {
-        if (sessionsResult.ValueKind != JsonValueKind.Object) return Array.Empty<string>();
-        if (!sessionsResult.TryGetProperty("sessions", out var arr) || arr.ValueKind != JsonValueKind.Array) return Array.Empty<string>();
+        if (sessions is null) return Array.Empty<string>();
         var rows = new List<(string Id, string Updated)>();
-        foreach (var s in arr.EnumerateArray())
+        foreach (var s in sessions.Sessions)
         {
-            var id = Str(s, "session_id");
-            if (id.Length == 0) continue;
-            if (Num(s, "applied") <= 0 && Num(s, "undone") <= 0) continue;
-            rows.Add((id, Str(s, "updated_at")));
+            if (s.SessionId.Length == 0) continue;
+            if (s.Applied <= 0 && s.Undone <= 0) continue;
+            rows.Add((s.SessionId, s.UpdatedAt));
         }
         return rows
             .OrderByDescending(r => r.Updated, StringComparer.Ordinal)

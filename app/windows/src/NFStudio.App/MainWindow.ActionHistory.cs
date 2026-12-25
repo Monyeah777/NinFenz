@@ -2,7 +2,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using System.Text.Json;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Sharing;
 using NFStudio.App.Pages;
@@ -139,15 +138,15 @@ public sealed partial class MainWindow
                 _actionNotice = ActionUndoCopy.Failed(sessions.Error?.Code ?? "", sessions.Error?.Message ?? "");
                 return false;
             }
-            if (sessions.Result is null) { _undoState = ActionUndoState.Empty; return true; }
-            // 纯投影层只认 JsonElement（新 Core 文件不引入 JSON DOM 类型，避开 json_node/json_object 棘轮）。
-            var sessionsRoot = JsonSerializer.SerializeToElement(sessions.Result);
+            var sessionList = ActionUndoInputFactory.Sessions(sessions);
+            if (sessionList is null) { _undoState = ActionUndoState.Empty; return true; }
+            // A-02：JSON 读取收敛到 Core 的 typed 输入工厂；壳层只做候选选择与服务调用。
             var inputs = new List<ActionJournalInput>();
-            foreach (var sid in ActionUndoPlanner.CandidateSessionIds(sessionsRoot))
+            foreach (var sid in ActionUndoPlanner.CandidateSessionIds(sessionList, ActionUndoPlanner.DefaultMaxSessions))
             {
                 var journal = svc.Journal(sid);
-                if (journal.Ok && journal.Result is not null)
-                    inputs.Add(new ActionJournalInput(sid, JsonSerializer.SerializeToElement(journal.Result)));
+                var input = ActionUndoInputFactory.Journal(sid, journal);
+                if (input is not null) inputs.Add(input);
             }
             _undoState = ActionUndoPlanner.FromJournals(inputs);
             return true;

@@ -19,7 +19,7 @@ public sealed partial class AgentPage : CancellablePage
             ? "只读执行完成；见结果 JSON"
             : (response.Error?.Code + ": " + response.Error?.Message);
         if (response.Ok && response.Result is not null)
-            StatusText.Text += "\n" + response.Result.ToJsonString();
+            StatusText.Text += "\n" + NFStudio.App.Core.ResultJsonText.Compact(response.Result);
     }
 
     private void OnCheck(object sender, RoutedEventArgs e)
