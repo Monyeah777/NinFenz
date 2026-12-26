@@ -15,6 +15,7 @@ internal static class WorkspaceBundleViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             JsonText(check);
             TruthSemantics(check);
             ExportView(check);

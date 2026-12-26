@@ -38,22 +38,22 @@ public sealed class LengthPageViewModel
         var root = Path.GetFullPath(_service.Root);
         var full = Path.GetFullPath(Path.Combine(root, rel));
         if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-            return Fail<LengthBudgetView>("spec 路径越界：必须是数据根内的相对路径（不允许 .. 或绝对路径）。");
+            return Fail<LengthBudgetView>(CoreUxText.Get("UxCode_Length_SpecPathOutOfRoot"));
         if (!File.Exists(full))
-            return Fail<LengthBudgetView>("spec 文件不存在：" + rel + "（把模板的 nf-md-spec/1 放到数据根内，或用 CLI nf length budget show --spec ... 查看）");
+            return Fail<LengthBudgetView>(CoreUxText.Format("UxCode_Length_SpecNotFoundFormat", rel));
         JsonObject parsed;
         try
         {
             var node = JsonNode.Parse(File.ReadAllText(full, System.Text.Encoding.UTF8));
-            if (node is not JsonObject obj) return Fail<LengthBudgetView>("spec JSON 顶层必须是对象。");
+            if (node is not JsonObject obj) return Fail<LengthBudgetView>(CoreUxText.Get("UxCode_Length_SpecTopLevelMustBeObject"));
             var schema = LengthJson.Text(JsonSerializer.SerializeToElement(obj), "schema");
             if (schema != "nf-md-spec/1")
-                return Fail<LengthBudgetView>("该文件不是 nf-md-spec/1（schema=" + schema + "）。");
+                return Fail<LengthBudgetView>(CoreUxText.Format("UxCode_Length_SpecWrongSchemaFormat", schema));
             parsed = obj;
         }
         catch (Exception ex)
         {
-            return Fail<LengthBudgetView>("读取/解析 spec 失败：" + ex.Message);
+            return Fail<LengthBudgetView>(CoreUxText.Format("UxCode_Length_SpecReadFailedFormat", ex.Message));
         }
         _spec = parsed;
         var response = _service.BuildBudget(parsed);
@@ -71,8 +71,8 @@ public sealed class LengthPageViewModel
 
     public LengthCall<LengthOperationView> SetSpecBudget(string slotId, string unit, bool clear, string minText, string maxText)
     {
-        if (_spec is null) return Fail<LengthOperationView>("先加载模板预算（只读），再编辑预算。");
-        if (slotId.Length == 0) return Fail<LengthOperationView>("请填写要改预算的槽位 slot_id（如 SLT-01）。");
+        if (_spec is null) return Fail<LengthOperationView>(CoreUxText.Get("UxCode_Length_LoadBeforeEdit"));
+        if (slotId.Length == 0) return Fail<LengthOperationView>(CoreUxText.Get("UxCode_Length_SlotIdRequired"));
         var patch = new JsonObject { ["slot_id"] = slotId, ["unit"] = unit };
         if (clear)
         {
@@ -89,7 +89,7 @@ public sealed class LengthPageViewModel
 
     public LengthCall<LengthOperationView> SavePreset(bool confirm)
     {
-        if (_spec is null) return Fail<LengthOperationView>("先加载模板预算（只读），再保存预算。");
+        if (_spec is null) return Fail<LengthOperationView>(CoreUxText.Get("UxCode_Length_LoadBeforeSave"));
         var response = _service.SaveBudget(_spec, confirm);
         return new LengthCall<LengthOperationView>(LengthParser.Operation(response), response);
     }
@@ -98,15 +98,15 @@ public sealed class LengthPageViewModel
     {
         minText = minText.Trim();
         maxText = maxText.Trim();
-        if (minText.Length == 0 && maxText.Length == 0) return "至少填 min 或 max 之一（或勾选清除）。";
+        if (minText.Length == 0 && maxText.Length == 0) return CoreUxText.Get("UxCode_Length_MinOrMaxRequired");
         if (minText.Length > 0)
         {
-            if (!int.TryParse(minText, out var minv) || minv < 0) return "min 必须是 >=0 的整数。";
+            if (!int.TryParse(minText, out var minv) || minv < 0) return CoreUxText.Get("UxCode_Length_MinMustBeNonNegative");
             patch["min"] = minv;
         }
         if (maxText.Length > 0)
         {
-            if (!int.TryParse(maxText, out var maxv) || maxv < 1) return "max 必须是 >=1 的整数。";
+            if (!int.TryParse(maxText, out var maxv) || maxv < 1) return CoreUxText.Get("UxCode_Length_MaxMustBeAtLeastOne");
             patch["max"] = maxv;
         }
         return "";

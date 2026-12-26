@@ -57,15 +57,15 @@ public sealed partial class MappingPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         _vm = _svc.Mappings is { } mappings ? new MappingPageViewModel(mappings) : null;
-        RootText.Text = "数据根：" + (_vm?.Root ?? "(未就绪)") +
-            " · 预设 <root>/input-mappings/<id>@<version>.json（历史）+ <id>.json（最新）；数据集 datasets/<id>.json 的 input_mapping；生产单 orders/<po_id>.json 的 input_mappings。只读本地、不联网。";
+        RootText.Text = UxText.Format("UxCode_Mapping_RootTextFormat",
+            _vm?.Root ?? UxText.Get("UxCode_Mapping_RootNotReady"));
         if (_vm is null)
         {
-            SetStatus("输入映射服务未就绪：" + (_svc.Error ?? "请稍后重试"));
+            SetStatus(UxText.Format("UxCode_Mapping_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Mapping_RetryLater")));
             return;
         }
-        MappingJsonBox.Text = "{\"schema\":\"nf-input-mapping/1\",\"id\":\"map_sales_zh\",\"name\":\"销售中文表头预设\",\"version\":1,\"contract_id\":\"sales_contract\",\"contract_version\":\"1.0.0\",\"format\":\"csv\",\"columns\":[{\"source\":\"订单编号\",\"target\":\"order_id\"},{\"source\":\"地区\",\"target\":\"region\"},{\"source\":\"金额(元)\",\"target\":\"amount\"}],\"extra_columns\":\"error\"}";
-        SetStatus("就绪：刷新列表 → 选预设「查看详情」→ 贴入源数据「预览」看映射表/digest/错列提示 → 勾确认「应用并导入」→ 订单档案归档/复核。");
+        MappingJsonBox.Text = UxText.Get("UxCode_Mapping_SampleJson");
+        SetStatus(UxText.Get("UxCode_Mapping_ReadyHint"));
         RefreshList();
     }
 
@@ -125,7 +125,7 @@ public sealed partial class MappingPage : CancellablePage
         if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
         if (_vm is null) return;
         var id = SelectedMappingId();
-        if (id.Length == 0) { SetStatus("请先选预设或填 mapping id"); return; }
+        if (id.Length == 0) { SetStatus(UxText.Get("UxCode_Mapping_SelectMappingFirst")); return; }
         var call = _vm.Show(id, IntOf(MappingVersionBox.Text));
         if (call.Value is { Found: true } r)
         {
@@ -133,12 +133,12 @@ public sealed partial class MappingPage : CancellablePage
             DigestText.Text = MappingText.ShowDigest(r);
             if (r.MappingJson is not null) MappingJsonBox.Text = r.MappingJson;
             ShowIssues(IssueList, r.Issues);
-            SetStatus("已加载预设详情（只读）");
+            SetStatus(UxText.Get("UxCode_Mapping_LoadedDetail"));
         }
         else if (call.Response.Ok && call.Value is { Found: false } nf)
         {
             MappingDetailText.Text = MappingText.NotFound(id, nf);
-            SetStatus("未找到预设");
+            SetStatus(UxText.Get("UxCode_Mapping_NotFound"));
         }
         else
         {
@@ -181,7 +181,7 @@ public sealed partial class MappingPage : CancellablePage
         if (call.Value is { } r)
         {
             DigestText.Text = MappingText.SaveDigest(r);
-            SetStatus("已保存映射预设（旧版本保留可查；改映射要升版本）");
+            SetStatus(UxText.Get("UxCode_Mapping_SavedStatus"));
             ShowIssues(IssueList, r.Issues);
             RefreshList();
         }
@@ -189,7 +189,7 @@ public sealed partial class MappingPage : CancellablePage
         {
             ErrorText.Text = Err(call.Response);
             ShowIssues(IssueList, call.Issues);
-            SetStatus("保存被拒（缺确认/版本冲突/契约不符等），零副作用");
+            SetStatus(UxText.Get("UxCode_Mapping_SaveRejectedStatus"));
         }
     }
 
@@ -233,25 +233,25 @@ public sealed partial class MappingPage : CancellablePage
         if (call.Response.Ok)
         {
             RenderPreview(call);
-            SetStatus("已应用映射并导入数据集；映射快照/digest 已归档到 dataset.input_mapping（改映射不改旧 dataset）");
+            SetStatus(UxText.Get("UxCode_Mapping_AppliedStatus"));
         }
         else
         {
             ErrorText.Text = Err(call.Response);
             if (call.HasResult) RenderPreview(call);
-            SetStatus("应用失败：未产生成功 dataset（错列/类型错/缺确认等），见问题列表");
+            SetStatus(UxText.Get("UxCode_Mapping_ApplyFailedStatus"));
         }
     }
 
     private (string path, MappingOrderPayload? order, string raw) ReadOrder()
     {
         var id = OrderIdBox.Text.Trim();
-        if (id.Length == 0) { SetStatus("请先填生产单 id（po_...）"); return ("", null, ""); }
+        if (id.Length == 0) { SetStatus(UxText.Get("UxCode_Mapping_OrderIdRequired")); return ("", null, ""); }
         if (!id.StartsWith("po_", StringComparison.Ordinal) || id.IndexOfAny(new[] { '/', '\\', '.' }) >= 0) // SR-08：禁止 .. 穿越
-        { SetStatus("生产单 id 不合法（必须 po_ 开头，不能含 / \\ .）"); return ("", null, ""); }
+        { SetStatus(UxText.Get("UxCode_Mapping_OrderIdInvalid")); return ("", null, ""); }
         var root = _vm?.Root ?? "";
         var path = Path.Combine(root, "orders", id + ".json");
-        if (!File.Exists(path)) { SetStatus("生产单不存在：" + path); return (path, null, ""); }
+        if (!File.Exists(path)) { SetStatus(UxText.Format("UxCode_Mapping_OrderNotFoundFormat", path)); return (path, null, ""); }
         try
         {
             var raw = File.ReadAllText(path);
@@ -259,7 +259,7 @@ public sealed partial class MappingPage : CancellablePage
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "读取生产单失败：" + ex.Message;
+            ErrorText.Text = UxText.Format("UxCode_Mapping_ReadOrderFailedFormat", ex.Message);
             return (path, null, "");
         }
     }
@@ -278,13 +278,13 @@ public sealed partial class MappingPage : CancellablePage
             // SR-22：只有订单文件仍是刚读取的版本才原子写回，否则报告冲突不覆盖。
             if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, r.UpdatedOrderJson))
             {
-                ErrorText.Text = "生产单已被其他窗口或进程修改；归档未写回，请重新加载";
-                SetStatus("归档写回冲突：未覆盖他人的更新");
+                ErrorText.Text = UxText.Get("UxCode_Mapping_OrderModifiedError");
+                SetStatus(UxText.Get("UxCode_Mapping_ArchiveConflictStatus"));
                 return;
             }
             DigestText.Text = MappingText.ArchiveDigest(r);
             OrderText.Text = MappingText.ArchiveOrderText(r);
-            SetStatus("已归档映射快照到生产单 input_mappings（仅 draft；旧单不变）");
+            SetStatus(UxText.Get("UxCode_Mapping_ArchivedStatus"));
         }
         else
         {

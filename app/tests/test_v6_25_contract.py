@@ -286,6 +286,9 @@ def test_studio_length_ui_static_accessibility_and_links():
     xaml_path = app / "NFStudio.App" / "Pages" / "LengthPage.xaml"
     xaml = xaml_path.read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "LengthPage.xaml.cs").read_text(encoding="utf-8")
+    _zh = ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot()
+    _length_zh = "\n".join(d.findtext("value") or "" for d in _zh.findall("data") if d.attrib["name"].startswith("UxCode_Length_"))
+    cs_view = cs + "\n" + _length_zh
     svc = (app / "NFStudio.App.Core" / "LengthService.cs").read_text(encoding="utf-8")
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
@@ -309,7 +312,7 @@ def test_studio_length_ui_static_accessibility_and_links():
                     "TextChanged", "LiveSetting", "AutomationProperties", "check_digest", "over_by",
                     "under_by", "remaining", "slot_id", "不自动截断", "不只颜色", "读屏", "无预算",
                     "n/a", "需确认", "Focus("):
-        assert handler in cs or handler in xaml, handler
+        assert handler in cs_view or handler in xaml, handler
     for m in ("BuildBudget", "Check", "Verify", "SaveBudget", "SetSpecBudget"):
         assert "public CoreResponse " + m + "(" in svc, m
     for op in READ_OPS + WRITE_OPS:

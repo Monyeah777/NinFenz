@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +24,11 @@ XAML = SRC / "NFStudio.App" / "Pages" / "ProjectionPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 SERVICE = SRC / "NFStudio.App.Core" / "ProjectionService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "ProjectionViews.cs",
@@ -40,6 +46,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回；resw 实际换行还原为旧 C# 字面量的 \\n 转义形式。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Projection 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("\n", "\\n") for key in keys)
 
 
 def test_projection_domain_files_exist() -> None:
@@ -174,7 +193,8 @@ def test_projection_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_projection_text_copy_anchors() -> None:
-    text = _read(DOMAIN / "ProjectionText.cs")
+    text_src = _read(DOMAIN / "ProjectionText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "Short", "…", " · ", "state=", "affected=", "fresh=", "placements=", "digest=",
         "投影图数：", "（只读列表；选择后点「加载投影」或回车）",
@@ -192,7 +212,8 @@ def test_projection_text_copy_anchors() -> None:
     ):
         assert anchor in text, f"ProjectionText 缺旧文案锚点 {anchor!r}"
 
-    page = _read(PAGE)
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "投影服务未就绪：", "请稍后重试", "读取 projection 列表失败",
         "请选择或输入 projection graph id", "加载投影失败", "请先加载投影",
@@ -267,3 +288,36 @@ def test_projection_core_tests_wired() -> None:
         "string true", "tweaked", "changed_sources",
     ):
         assert needle in tests, f"ProjectionViewTests 未覆盖 {needle}"
+
+
+def test_projection_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "ProjectionText.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text))
+    assert len(keys) >= 24, f"Projection UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Projection 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Projection 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+        assert sorted(re.findall(r"\{\d+\}", zh[key])) == sorted(re.findall(r"\{\d+\}", en[key])), f"占位符不一致: {key}"
+    assert 'UxText.Get("UxCode_Projection_EmphasisNone")' in page
+    assert 'UxText.Format("UxCode_Projection_RootTextFormat"' in page
+    assert 'UxText.Format("UxCode_Projection_ServiceNotReadyFormat"' in page
+    assert 'UxText.Format("UxCode_Projection_TweakedFormat"' in page
+    assert 'UxText.Get("UxCode_Projection_ReprojectConfirmRequired")' in page
+    assert 'UxText.Get("UxCode_Projection_LoadFirst")' in page
+    assert 'CoreUxText.Format("UxCode_Projection_ListStatusFormat"' in text
+    assert 'CoreUxText.Format("UxCode_Projection_IssueLineFormat"' in text
+    assert 'CoreUxText.Format("UxCode_Projection_ImpactStatusFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Projection_ImpactIncompleteSuffix")' in text
+    assert 'CoreUxText.Get("UxCode_Projection_AlreadyNote")' in text
+    for src in (page, text):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    for p in sorted(DOMAIN.glob("*.cs")):
+        src = _read(p)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    assert "投影服务未就绪：" not in page and "投影图数：" not in text
+    assert " · already（幂等，未写盘）" not in text and "已加载投影 " not in text

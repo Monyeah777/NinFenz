@@ -30,6 +30,8 @@ MIGRATED = (
     "SlotTasksPage.xaml.cs", "ProviderPage.xaml.cs", "ConstraintPage.xaml.cs",
     "InputLockPage.xaml.cs", "InputLockPage.States.cs", "LocalModelPage.xaml.cs", "ReflowPage.xaml.cs",
     "InductionPage.xaml.cs", "FormPreviewPage.xaml.cs", "ReferenceImpactPage.xaml.cs",
+    "ProjectionPage.xaml.cs", "MyActionsPage.xaml.cs", "RebuildPage.xaml.cs",
+    "MappingPage.xaml.cs", "LengthPage.xaml.cs", "WorkspaceBundlePage.xaml.cs",
 )
 
 
@@ -407,3 +409,93 @@ def test_migrated_induction_formpreview_referenceimpact_copy_routes_through_ux_t
         for p in (CORE / "Domain" / d).glob("*.cs"):
             src = p.read_text(encoding="utf-8")
             assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+
+
+def test_migrated_projection_myactions_rebuild_copy_routes_through_ux_text() -> None:
+    pp = (PAGES / "ProjectionPage.xaml.cs").read_text(encoding="utf-8")
+    pt = (CORE / "Domain" / "Projection" / "ProjectionText.cs").read_text(encoding="utf-8")
+    mp = (PAGES / "MyActionsPage.xaml.cs").read_text(encoding="utf-8")
+    mpd = (CORE / "Domain" / "MyActions" / "MyActionsPayloads.cs").read_text(encoding="utf-8")
+    rp = (PAGES / "RebuildPage.xaml.cs").read_text(encoding="utf-8")
+    rt = (CORE / "Domain" / "Rebuild" / "RebuildText.cs").read_text(encoding="utf-8")
+    assert 'UxText.Get("UxCode_Projection_EmphasisNone")' in pp
+    assert 'UxText.Format("UxCode_Projection_RootTextFormat"' in pp
+    assert 'UxText.Format("UxCode_Projection_ServiceNotReadyFormat"' in pp
+    assert 'UxText.Format("UxCode_Projection_TweakedFormat"' in pp
+    assert 'CoreUxText.Format("UxCode_Projection_ListStatusFormat"' in pt
+    assert 'CoreUxText.Format("UxCode_Projection_IssueLineFormat"' in pt
+    assert 'CoreUxText.Get("UxCode_Projection_AlreadyNote")' in pt
+    assert 'UxText.Format("UxCode_MyActions_RootTextFormat"' in mp
+    assert 'UxText.Format("UxCode_MyActions_ListStatusFormat"' in mp
+    assert 'UxText.Get("UxCode_MyActions_StepWrite")' in mp
+    assert 'UxText.Format("UxCode_MyActions_RunResultAutomationFormat"' in mp
+    assert 'CoreUxText.Get("UxCode_MyActions_SpecEmptyError")' in mpd
+    assert 'CoreUxText.Format("UxCode_MyActions_SpecParseFailedFormat"' in mpd
+    assert 'CoreUxText.Get("UxCode_MyActions_ParamsNotObjectError")' in mpd
+    assert 'UxText.Format("UxCode_Rebuild_RootTextFormat"' in rp
+    assert 'UxText.Get("UxCode_Rebuild_OrderIdRequiredError")' in rp
+    assert 'UxText.Get("UxCode_Rebuild_SaveConfirmRequiredError")' in rp
+    assert 'CoreUxText.Format("UxCode_Rebuild_ReportVerdictFormat"' in rt
+    assert 'CoreUxText.Get("UxCode_Rebuild_EntryEqualNoDiffNote")' in rt
+    assert 'CoreUxText.Format("UxCode_Rebuild_SavedStatusFormat"' in rt
+    for src in (pp, pt, mp, mpd, rp, rt):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "数据根：" not in pp and "投影图数：" not in pt
+    assert "数据根：" not in mp and "动作规格为空" not in mpd
+    assert "数据根：" not in rp and "已保存重建报告 " not in rt
+    for d in ("Projection", "MyActions", "Rebuild"):
+        for p in sorted((CORE / "Domain" / d).glob("*.cs")):
+            src = p.read_text(encoding="utf-8")
+            assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+
+
+def test_migrated_mapping_length_workspacebundle_copy_routes_through_ux_text() -> None:
+    mp = (PAGES / "MappingPage.xaml.cs").read_text(encoding="utf-8")
+    lp = (PAGES / "LengthPage.xaml.cs").read_text(encoding="utf-8")
+    wp = (PAGES / "WorkspaceBundlePage.xaml.cs").read_text(encoding="utf-8")
+    mt = (CORE / "Domain" / "Mapping" / "MappingText.cs").read_text(encoding="utf-8")
+    mpd = (CORE / "Domain" / "Mapping" / "MappingPayloads.cs").read_text(encoding="utf-8")
+    lt = (CORE / "Domain" / "Length" / "LengthText.cs").read_text(encoding="utf-8")
+    lv = (CORE / "Domain" / "Length" / "LengthPageViewModel.cs").read_text(encoding="utf-8")
+    wt = (CORE / "Domain" / "WorkspaceBundle" / "WorkspaceBundleText.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Mapping_RootTextFormat"' in mp
+    assert 'UxText.Get("UxCode_Mapping_SampleJson")' in mp
+    assert 'UxText.Format("UxCode_Mapping_ReadOrderFailedFormat"' in mp
+    assert 'CoreUxText.Format("UxCode_Mapping_ListStatusFormat"' in mt
+    assert 'CoreUxText.Format("UxCode_Mapping_IssueLineWithSuggestionFormat"' in mt
+    assert 'CoreUxText.Get("UxCode_Mapping_DraftMustBeJsonObject")' in mpd
+    assert 'CoreUxText.Format("UxCode_Mapping_ParseFailedFormat"' in mpd
+    assert 'UxText.Format("UxCode_Length_SlotHeaderFormat"' in lp
+    assert 'UxText.Get("UxCode_Length_LoadBeforeSave")' in lp
+    assert 'CoreUxText.Format("UxCode_Length_UsagePieceFormat"' in lt
+    assert 'CoreUxText.Get("UxCode_Length_StatusAfterCheckOk")' in lt
+    assert 'CoreUxText.Format("UxCode_Length_SpecNotFoundFormat"' in lv
+    assert 'CoreUxText.Get("UxCode_Length_MinMustBeNonNegative")' in lv
+    assert 'UxText.Format("UxCode_WorkspaceBundle_RootTextFormat"' in wp
+    assert 'UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady")' in wp
+    assert 'CoreUxText.Format("UxCode_WorkspaceBundle_ExportSummaryFormat"' in wt
+    assert 'CoreUxText.Format("UxCode_WorkspaceBundle_ImportContinueReadyFormat"' in wt
+    assert 'CoreUxText.Get("UxCode_WorkspaceBundle_VerifyFailureNote")' in wt
+    assert 'CoreUxText.Format("UxCode_WorkspaceBundle_ShowHeaderFormat"' in wt
+    for src in (mp, lp, wp, mt, mpd, lt, lv, wt):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "数据根：" not in mp and "数据根：" not in wp
+    assert "输入映射服务未就绪：" not in mp and "映射预设列表：count=" not in mt
+    assert "mapping 草稿必须是 JSON object" not in mpd and "mapping JSON 解析失败：" not in mpd
+    assert "长度服务未就绪。" not in lp and "▲ OVER（超限）" not in lt
+    assert "spec 文件不存在：" not in lv and "min 必须是 >=0 的整数。" not in lv
+    assert "核心服务未就绪" not in wp and "失败原因与修复：" not in wp
+    assert "工作区包：" not in wt and "缺件列表，共 " not in wt and "复核结果：" not in wt
+    for d in ("Mapping", "Length", "WorkspaceBundle"):
+        for p in sorted((CORE / "Domain" / d).glob("*.cs")):
+            src = p.read_text(encoding="utf-8")
+            assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    zh = _resw("zh-CN")
+    en = _resw("en-US")
+    for prefix in ("UxCode_Mapping_", "UxCode_Length_", "UxCode_WorkspaceBundle_"):
+        keys = sorted(k for k in zh if k.startswith(prefix))
+        assert len(keys) >= 20, f"{prefix} 资源 key 数量异常: {len(keys)}"
+        for k in keys:
+            assert k in en and zh[k] and en[k], k
+            assert not CJK.search(en[k]) and en[k] != zh[k], k
+            assert sorted(re.findall(r"\{\d+\}", zh[k])) == sorted(re.findall(r"\{\d+\}", en[k])), f"占位符不一致: {k}"

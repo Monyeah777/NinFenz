@@ -49,9 +49,8 @@ public sealed partial class MyActionsPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.MyActions?.Root ?? "(未就绪)") +
-            " · list/show 只读零写；save/update 写 op（fs_write + capability edit + consent + confirm + 非空 reason）" +
-            " · run 每步经同一 core op 分派层：只读步骤直接；写步骤必须显式选中该步骤作为 approve_steps + 会话 grant 允许该 op 能力桶 + 该步有效参数显式 confirm=true/reason；缺任一该步 blocked 并停";
+        RootText.Text = UxText.Format("UxCode_MyActions_RootTextFormat",
+            _svc.MyActions?.Root ?? UxText.Get("UxCode_MyActions_RootNotReady"));
         ShellActivity.ResetSave();
     }
 
@@ -63,14 +62,14 @@ public sealed partial class MyActionsPage : CancellablePage
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；写步骤必须逐个显式选中批准；缺 grant 或显式 confirm/reason 会在该步 blocked 并停；不会自动补 consent/confirm");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_MyActions_HelpToggledName"));
     }
 
     private void ShowError(CoreResponse r)
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        AutomationProperties.SetName(ErrorText, "错误与修复提示：" + msg);
+        AutomationProperties.SetName(ErrorText, UxText.Format("UxCode_MyActions_ErrorFixFormat", msg));
     }
 
     private MyActionSpecPayload? ParseSpec()
@@ -92,7 +91,7 @@ public sealed partial class MyActionsPage : CancellablePage
         var raw = (VersionBox.Text ?? "").Trim();
         if (raw.Length == 0) return null;
         if (int.TryParse(raw, out var v) && v >= 1) return v;
-        ErrorText.Text = "[NF-MA-001] version 必须是 ≥1 的整数 · 修复：留空看最新或填正整数";
+        ErrorText.Text = UxText.Get("UxCode_MyActions_VersionInvalidError");
         return null;
     }
 
@@ -129,9 +128,9 @@ public sealed partial class MyActionsPage : CancellablePage
         {
             invText += " · INVALID " + bad.Path + ": " + bad.Code + " " + bad.Message;
         }
-        StatusText.Text = "列表：count=" + res.Count + " total=" + res.Total +
-            " invalid=" + res.InvalidCount + " list_digest=" + res.ListDigest + invText;
-        AutomationProperties.SetName(StatusText, "我的动作列表状态：" + StatusText.Text);
+        StatusText.Text = UxText.Format("UxCode_MyActions_ListStatusFormat",
+            res.Count, res.Total, res.InvalidCount, res.ListDigest, invText);
+        AutomationProperties.SetName(StatusText, UxText.Format("UxCode_MyActions_ListStatusAutomationFormat", StatusText.Text));
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
@@ -170,7 +169,7 @@ public sealed partial class MyActionsPage : CancellablePage
         }
         AppendShowSteps(sb, res.Steps);
         StepsText.Text = sb.ToString();
-        AutomationProperties.SetName(StepsText, "我的动作步骤详情：" + StepsText.Text);
+        AutomationProperties.SetName(StepsText, UxText.Format("UxCode_MyActions_StepsDetailAutomationFormat", StepsText.Text));
         UpdateApproveNote();
     }
 
@@ -188,7 +187,7 @@ public sealed partial class MyActionsPage : CancellablePage
             var isWrite = st.IsWrite;
             _stepIds.Add(id);
             _stepWrite.Add(isWrite);
-            var line = "[" + st.Index + "] " + id + " op=" + st.Op + " " + (isWrite ? "写" : "只读") +
+            var line = "[" + st.Index + "] " + id + " op=" + st.Op + " " + (isWrite ? UxText.Get("UxCode_MyActions_StepWrite") : UxText.Get("UxCode_MyActions_StepReadOnly")) +
                 " capability=" + st.Capability + " valid=" + st.Valid +
                 (string.IsNullOrWhiteSpace(st.Label) ? "" : " label=" + st.Label);
             StepsList.Items.Add(line + " · effective_args=" + st.EffectiveArgsJson);
@@ -203,8 +202,9 @@ public sealed partial class MyActionsPage : CancellablePage
     private void UpdateApproveNote()
     {
         var names = ApprovedSteps();
-        ApproveNoteText.Text = "本次显式批准（approve_steps）：" + (names.Count == 0 ? "（无；写步骤会 blocked）" : string.Join(",", names));
-        AutomationProperties.SetName(ApproveNoteText, ApproveNoteText.Text + "；每次运行都需重新显式选择");
+        ApproveNoteText.Text = UxText.Format("UxCode_MyActions_ApproveNoteFormat",
+            names.Count == 0 ? UxText.Get("UxCode_MyActions_ApproveNone") : string.Join(",", names));
+        AutomationProperties.SetName(ApproveNoteText, ApproveNoteText.Text + UxText.Get("UxCode_MyActions_ApproveResetHint"));
     }
 
     private List<string> ApprovedSteps()
@@ -248,7 +248,7 @@ public sealed partial class MyActionsPage : CancellablePage
         if (rawEv.Length > 0)
         {
             if (int.TryParse(rawEv, out var ev) && ev >= 1) expected = ev;
-            else { ErrorText.Text = "[NF-MA-001] expected_version 必须是 ≥1 的整数"; return; }
+            else { ErrorText.Text = UxText.Get("UxCode_MyActions_ExpectedVersionInvalidError"); return; }
         }
         ShellActivity.ReportSaving();
         var call = ViewModel().Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
@@ -275,7 +275,7 @@ public sealed partial class MyActionsPage : CancellablePage
                 sb.AppendLine("  step id=" + st.Id + " op=" + st.Op + " args=" + st.ArgsJson);
         }
         ResultText.Text = sb.ToString();
-        AutomationProperties.SetName(ResultText, "保存或更新结果：" + ResultText.Text);
+        AutomationProperties.SetName(ResultText, UxText.Format("UxCode_MyActions_SaveResultAutomationFormat", ResultText.Text));
     }
 
     private void OnRun(object sender, RoutedEventArgs e)
@@ -309,7 +309,7 @@ public sealed partial class MyActionsPage : CancellablePage
         var stepSb = new StringBuilder();
         foreach (var st in res.Steps)
         {
-            var line = "[" + st.Index + "] " + st.Id + " op=" + st.Op + " " + (st.IsWrite ? "写" : "只读") +
+            var line = "[" + st.Index + "] " + st.Id + " op=" + st.Op + " " + (st.IsWrite ? UxText.Get("UxCode_MyActions_StepWrite") : UxText.Get("UxCode_MyActions_StepReadOnly")) +
                 " status=" + st.Status + " effective_args_digest=" + st.EffectiveArgsDigest +
                 " result_digest=" + st.ResultDigest;
             stepSb.AppendLine(line);
@@ -318,11 +318,11 @@ public sealed partial class MyActionsPage : CancellablePage
         }
         ResultText.Text = sb.ToString();
         StepResultText.Text = stepSb.ToString();
-        AutomationProperties.SetName(ResultText, "运行结果：" + ResultText.Text);
-        AutomationProperties.SetName(StepResultText, "逐步运行结果：" + StepResultText.Text);
+        AutomationProperties.SetName(ResultText, UxText.Format("UxCode_MyActions_RunResultAutomationFormat", ResultText.Text));
+        AutomationProperties.SetName(StepResultText, UxText.Format("UxCode_MyActions_StepResultAutomationFormat", StepResultText.Text));
         if (!res.Status.Equals("succeeded", StringComparison.OrdinalIgnoreCase))
         {
-            ErrorText.Text = "运行被挡或失败：见上方 ERROR 的 step_id/op/code/message/fix；completed/pending 与 run_digest 保留在运行结果中";
+            ErrorText.Text = UxText.Get("UxCode_MyActions_RunBlockedStatus");
         }
     }
 }

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +24,11 @@ XAML = SRC / "NFStudio.App" / "Pages" / "RebuildPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 SERVICE = SRC / "NFStudio.App.Core" / "RebuildService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "RebuildViews.cs",
@@ -39,6 +45,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回；resw 实际换行还原为旧 C# 字面量的 \\n 转义形式。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Rebuild 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("\n", "\\n") for key in keys)
 
 
 def test_rebuild_domain_files_exist() -> None:
@@ -155,7 +174,8 @@ def test_rebuild_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_rebuild_text_copy_anchors() -> None:
-    text = _read(DOMAIN / "RebuildText.cs")
+    text_src = _read(DOMAIN / "RebuildText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "[EQUAL]", "[DIFFERENT]", "[MISSING]", "[EXTRA]", "ToUpperInvariant",
         "∅", " (", "B)",
@@ -183,7 +203,8 @@ def test_rebuild_text_copy_anchors() -> None:
     ):
         assert anchor in text, f"RebuildText 缺旧文案锚点 {anchor!r}"
 
-    page = _read(PAGE)
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "重建验证", "未重建：缺订单 id", "重建验证调用失败（见错误码与修复）",
         "[NF-RB-001] 需要生产单 id（po_...）；修复：先在订单页建单并 release + run",
@@ -234,8 +255,9 @@ def test_rebuild_page_keeps_handlers_controls_and_v6_39_anchors() -> None:
     for method in ("ClearDisplay", "ShowReport", "OnVerify", "OnEntryClick", "OnList", "OnShow",
                    "OnVerifyReport", "OnSave", "OnPageKeyDown", "OnOrderIdKeyDown", "AddLines"):
         assert method in page, f"RebuildPage 缺旧方法锚点 {method}"
+    page_copy = page + "\n" + _zh_copy(page)
     for anchor in ("VirtualKey.Escape", "VirtualKey.Enter", "NF-RB-001", "NF-RB-021", "NF-RB-022", "NF-RB-025"):
-        assert anchor in page, f"RebuildPage 缺 v6_39 静态锚点 {anchor}"
+        assert anchor in page_copy, f"RebuildPage 缺 v6_39 静态锚点 {anchor}"
     for anchor in ("PageStates.RebuildFailed", "ShowEntriesEmpty", "HideEntriesEmpty", "ShowRebuildServiceUnavailable"):
         assert anchor in states, f"RebuildPage.States 缺状态接线 {anchor}"
 
@@ -256,3 +278,63 @@ def test_rebuild_core_tests_wired() -> None:
         "已保存重建报告 ", "[INVALID]", "TrUe", "already=false",
     ):
         assert needle in tests, f"RebuildViewTests 未覆盖 {needle}"
+
+
+def test_rebuild_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "RebuildText.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text))
+    assert len(keys) >= 32, f"Rebuild UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Rebuild 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Rebuild 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+        assert sorted(re.findall(r"\{\d+\}", zh[key])) == sorted(re.findall(r"\{\d+\}", en[key])), f"占位符不一致: {key}"
+    for needle in (
+        'UxText.Format("UxCode_Rebuild_RootTextFormat"',
+        'UxText.Get("UxCode_Rebuild_RootNotReady")',
+        'UxText.Get("UxCode_Rebuild_OrderIdRequiredError")',
+        'UxText.Get("UxCode_Rebuild_NoOrderIdNotRebuilt")',
+        'UxText.Get("UxCode_Rebuild_VerifyCallFailed")',
+        'UxText.Get("UxCode_Rebuild_EntryNotComparable")',
+        'UxText.Get("UxCode_Rebuild_ListingSavedReports")',
+        'UxText.Get("UxCode_Rebuild_ReportIdRequiredWithHintError")',
+        'UxText.Get("UxCode_Rebuild_ShowFailedReportInvalid")',
+        'UxText.Get("UxCode_Rebuild_ReportShownVerified")',
+        'UxText.Get("UxCode_Rebuild_ReportIdRequiredError")',
+        'UxText.Get("UxCode_Rebuild_VerifyOkStatus")',
+        'UxText.Get("UxCode_Rebuild_VerifyStaleError")',
+        'UxText.Get("UxCode_Rebuild_VerifyFailedStatus")',
+        'UxText.Get("UxCode_Rebuild_NoSavableReportError")',
+        'UxText.Get("UxCode_Rebuild_SaveConfirmRequiredError")',
+        'UxText.Get("UxCode_Rebuild_SaveNotSavedNoConfirm")',
+        'UxText.Get("UxCode_Rebuild_SaveReasonRequiredError")',
+        'UxText.Get("UxCode_Rebuild_SaveNotSavedNoReason")',
+        'UxText.Get("UxCode_Rebuild_SaveFailedStatus")',
+    ):
+        assert needle in page, f"RebuildPage 缺资源路由: {needle}"
+    for needle in (
+        'CoreUxText.Get("UxCode_Rebuild_VerdictMeaningIdentical")',
+        'CoreUxText.Get("UxCode_Rebuild_VerdictMeaningDifferent")',
+        'CoreUxText.Get("UxCode_Rebuild_VerdictMeaningBlocked")',
+        'CoreUxText.Format("UxCode_Rebuild_ReportVerdictFormat"',
+        'CoreUxText.Format("UxCode_Rebuild_ReportDigestFormat"',
+        'CoreUxText.Get("UxCode_Rebuild_EntryEqualNoDiffNote")',
+        'CoreUxText.Format("UxCode_Rebuild_ListingHeaderFormat"',
+        'CoreUxText.Format("UxCode_Rebuild_IssueLineFormat"',
+        'CoreUxText.Get("UxCode_Rebuild_VerifyStatusIdentical")',
+        'CoreUxText.Get("UxCode_Rebuild_VerifyStatusDifferent")',
+        'CoreUxText.Get("UxCode_Rebuild_VerifyStatusBlocked")',
+        'CoreUxText.Format("UxCode_Rebuild_SavedStatusFormat"',
+    ):
+        assert needle in text, f"RebuildText 缺资源路由: {needle}"
+    for src in (page, text):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    for p in sorted(DOMAIN.glob("*.cs")):
+        src = _read(p)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    assert "数据根：" not in page and "已重建：通过 identical（同输入同字节）" not in text
+    assert "已保存重建报告 " not in text

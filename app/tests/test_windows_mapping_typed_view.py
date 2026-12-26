@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,8 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "MappingPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "MappingPage.xaml"
 SERVICE = SRC / "NFStudio.App.Core" / "MappingService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
 
 DOMAIN_FILES = (
     "MappingViews.cs",
@@ -39,6 +42,18 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack / 展开 CoreOps；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02 H2：旧中文锚点改从 zh-CN resw 读回（格式模板的转义花括号还原为字面花括号）。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Mapping 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_mapping_domain_files_exist() -> None:
@@ -189,7 +204,7 @@ def test_mapping_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "WriteIndented = true" in helper and "Pretty(" in helper, "归档回写 WriteIndented 语义缺失"
     assert "Clone(" in helper, "ObjectItems 需 Clone 子元素"
 
-    text = texts["MappingText.cs"]
+    text = texts["MappingText.cs"] + "\n" + _zh_copy(texts["MappingText.cs"])
     for anchor in (
         "ShortDigest(" , "…",
         " · contract=", " · format=", " · extra=", " · columns=", " · digest=", " · versions=",
@@ -211,7 +226,7 @@ def test_mapping_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "string.Join(\"\\n\", lines)" in text, "旧多行文案换行语义缺失"
     assert "ToUpperInvariant" not in text and "sha256" not in text.lower(), "文案层不另造 schema/digest 规则"
 
-    payloads = texts["MappingPayloads.cs"]
+    payloads = texts["MappingPayloads.cs"] + "\n" + _zh_copy(texts["MappingPayloads.cs"])
     for anchor in (
         "mapping 草稿必须是 JSON object", "mapping JSON 解析失败：",
         "MappingDraftPayload? Parse(string? text, out string error)",
@@ -223,6 +238,7 @@ def test_mapping_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 def test_mapping_page_keeps_handlers_and_old_copy_anchors() -> None:
     page = _read(PAGE)
+    page_copy = page + "\n" + _zh_copy(page)
     xaml = _read(XAML)
     for handler in (
         "OnMappingSelected", "OnMappingKeyDown", "OnRefresh", "OnShow", "OnValidate",
@@ -248,7 +264,7 @@ def test_mapping_page_keeps_handlers_and_old_copy_anchors() -> None:
         "已应用映射并导入数据集；映射快照/digest 已归档到 dataset.input_mapping（改映射不改旧 dataset）",
         "应用失败：未产生成功 dataset（错列/类型错/缺确认等），见问题列表",
         "请先填生产单 id（po_...）",
-        "生产单 id 不合法（必须 po_ 开头，不能含 / \\\\ .）",
+        "生产单 id 不合法（必须 po_ 开头，不能含 / \\ .）",
         "生产单不存在：", "读取生产单失败：",
         "生产单已被其他窗口或进程修改；归档未写回，请重新加载",
         "归档写回冲突：未覆盖他人的更新",
@@ -259,7 +275,7 @@ def test_mapping_page_keeps_handlers_and_old_copy_anchors() -> None:
         "SelectedMappingId", "SourceName", "IntOf", "Comp(FormatBox)",
         "AutomationProperties", "LiveSetting", "读屏", "未跑",
     ):
-        assert anchor in page, f"MappingPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page_copy, f"MappingPage 缺旧文案/行为锚点 {anchor}"
 
     assert xaml.count("AutomationProperties.Name=") >= 12
     assert 'LiveSetting="Polite"' in xaml and 'LiveSetting="Assertive"' in xaml

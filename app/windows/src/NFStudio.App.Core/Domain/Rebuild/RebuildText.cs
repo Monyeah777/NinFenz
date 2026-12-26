@@ -19,24 +19,21 @@ public static class RebuildPageText
     public static string ReportVerdict(RebuildReportView r)
     {
         var verdict = r.Verdict;
-        var meaning = verdict == "identical" ? "通过：同输入同字节，全部条目相等"
-            : verdict == "different" ? "不同：按条目 path / first_diff 定位"
-            : "阻断：见 blockers，错误码与 fix，不假通过";
+        var meaning = verdict == "identical" ? CoreUxText.Get("UxCode_Rebuild_VerdictMeaningIdentical")
+            : verdict == "different" ? CoreUxText.Get("UxCode_Rebuild_VerdictMeaningDifferent")
+            : CoreUxText.Get("UxCode_Rebuild_VerdictMeaningBlocked");
         var s = r.Summary;
-        return "verdict=" + verdict + "（" + meaning + "）" +
-            " · summary: total=" + s.Total + " equal=" + s.Equal + " different=" + s.Different +
-            " missing=" + s.Missing + " extra=" + s.Extra +
-            " · by_kind: slot=" + s.Slot + " file=" + s.File + " output=" + s.Output;
+        return CoreUxText.Format("UxCode_Rebuild_ReportVerdictFormat",
+            verdict, meaning, s.Total, s.Equal, s.Different, s.Missing, s.Extra, s.Slot, s.File, s.Output);
     }
 
     public static string ReportDigest(RebuildReportView r)
     {
         var rr = r.RunRef;
         var iso = r.Isolation;
-        return "报告 " + r.Id + " · report_digest=" + r.ReportDigest +
-            " · order=" + r.OrderId + " run=" + rr.RunId + "@r" + rr.Revision + " run_dir=" + rr.RunDir +
-            " · baseline_manifest_digest=" + r.BaselineManifestDigest + " rebuild_manifest_digest=" + r.RebuildManifestDigest +
-            " · isolation: temp=" + iso.Temp + " temp_root_cleaned=" + iso.TempRootCleaned + " original_unchanged=" + iso.OriginalUnchanged;
+        return CoreUxText.Format("UxCode_Rebuild_ReportDigestFormat",
+            r.Id, r.ReportDigest, r.OrderId, rr.RunId, rr.Revision, rr.RunDir,
+            r.BaselineManifestDigest, r.RebuildManifestDigest, iso.Temp, iso.TempRootCleaned, iso.OriginalUnchanged);
     }
 
     public static string EntryLine(RebuildEntryView e) =>
@@ -64,7 +61,7 @@ public static class RebuildPageText
         }
         else if (e.State == "equal")
         {
-            line += "\n（state=equal：old/new digest+bytes 相同，无差异）";
+            line += CoreUxText.Get("UxCode_Rebuild_EntryEqualNoDiffNote");
         }
         return line;
     }
@@ -73,7 +70,7 @@ public static class RebuildPageText
     {
         var lines = new List<string>
         {
-            "已保存重建报告 " + l.Count + " 份（root=" + l.Root + "；旧报告不覆盖）",
+            CoreUxText.Format("UxCode_Rebuild_ListingHeaderFormat", l.Count, l.Root),
         };
         foreach (var r in l.Reports)
         {
@@ -96,15 +93,15 @@ public static class RebuildPageText
             "report_digest=" + v.ReportDigest + " computed_digest=" + v.ComputedDigest + " verify_digest=" + v.VerifyDigest,
         };
         foreach (var i in v.Issues)
-            lines.Add("问题 [" + i.Code + "] " + i.Path + " · " + i.Message + " · fix: " + i.Fix);
+            lines.Add(CoreUxText.Format("UxCode_Rebuild_IssueLineFormat", i.Code, i.Path, i.Message, i.Fix));
         return string.Join("\n", lines);
     }
 
     public static string VerifyStatus(string verdict) => verdict == "identical"
-        ? "已重建：通过 identical（同输入同字节）"
-        : verdict == "different" ? "已重建：不同 different（见 entries 与 first_diff）"
-        : "已重建：阻断 blocked（见 blockers）";
+        ? CoreUxText.Get("UxCode_Rebuild_VerifyStatusIdentical")
+        : verdict == "different" ? CoreUxText.Get("UxCode_Rebuild_VerifyStatusDifferent")
+        : CoreUxText.Get("UxCode_Rebuild_VerifyStatusBlocked");
 
     public static string SavedStatus(RebuildSaveView s) =>
-        "已保存：" + s.Path + "（already=" + s.Already + "，report_digest=" + s.ReportDigest + "）";
+        CoreUxText.Format("UxCode_Rebuild_SavedStatusFormat", s.Path, s.Already, s.ReportDigest);
 }

@@ -3936,4 +3936,208 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_ReferenceImpact_SaveResultFormat" xml:space="preserve"><value>已保存 {0} → {1} · {2} bytes · sha256={3} · already_saved={4} · report_digest={5}</value></data>
   <data name="UxCode_ReferenceImpact_VerifyCurrentSuffixFormat" xml:space="preserve"><value>
 当前重算：affected_objects={0} · report_digest={1}</value></data>
+  <data name="UxCode_Projection_EmphasisNone" xml:space="preserve"><value>(无)</value></data>
+  <data name="UxCode_Projection_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 来源本体：&lt;root&gt;/point-units、&lt;root&gt;/computed-numbers（只读引用不复制）；投影：&lt;root&gt;/projections、&lt;root&gt;/projection-history</value></data>
+  <data name="UxCode_Projection_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Projection_ServiceNotReadyFormat" xml:space="preserve"><value>投影服务未就绪：{0}</value></data>
+  <data name="UxCode_Projection_RetryLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Projection_ListLoadFailed" xml:space="preserve"><value>读取 projection 列表失败</value></data>
+  <data name="UxCode_Projection_SelectGraphIdRequired" xml:space="preserve"><value>请选择或输入 projection graph id</value></data>
+  <data name="UxCode_Projection_LoadFailed" xml:space="preserve"><value>加载投影失败</value></data>
+  <data name="UxCode_Projection_JumpedPlacementFormat" xml:space="preserve"><value>跳转到 placement {0} · {1}</value></data>
+  <data name="UxCode_Projection_LoadFirst" xml:space="preserve"><value>请先加载投影</value></data>
+  <data name="UxCode_Projection_ConfirmWriteRequired" xml:space="preserve"><value>写操作需先勾选「确认写入」（零副作用）</value></data>
+  <data name="UxCode_Projection_SelectPlacementRequired" xml:space="preserve"><value>请先在 placements 列表选一个 placement</value></data>
+  <data name="UxCode_Projection_TweakNeedsField" xml:space="preserve"><value>tweak 至少填 prefix/suffix/label/emphasis 之一</value></data>
+  <data name="UxCode_Projection_TweakedFormat" xml:space="preserve"><value>已本地微调 {0}（来源链保留）</value></data>
+  <data name="UxCode_Projection_ResetFormat" xml:space="preserve"><value>已还原 {0} 到 canonical source（来源链不变）</value></data>
+  <data name="UxCode_Projection_ReprojectConfirmRequired" xml:space="preserve"><value>重投影需要先勾选「确认写入」（零副作用）</value></data>
+  <data name="UxCode_Projection_Reprojected" xml:space="preserve"><value>已重投影 affected placements（fresh 字节不变；旧 projection 快照保留）</value></data>
+  <data name="UxCode_Projection_WriteFailed" xml:space="preserve"><value>写操作失败（未写入/按核心错误零写入）</value></data>
+  <data name="UxCode_Projection_ListStatusFormat" xml:space="preserve"><value>投影图数：{0}（只读列表；选择后点「加载投影」或回车）</value></data>
+  <data name="UxCode_Projection_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} → 修复：{3}</value></data>
+  <data name="UxCode_Projection_LoadedStatusFormat" xml:space="preserve"><value>已加载投影 {0}（{1} placements；受影响行有 [AFFECTED] 文字标记）</value></data>
+  <data name="UxCode_Projection_ImpactStatusFormat" xml:space="preserve"><value>影响面：affected={0} · fresh={1} · tweaked_affected={2} · changed_sources=[{3}] · impact_digest={4}{5}</value></data>
+  <data name="UxCode_Projection_ImpactIncompleteSuffix" xml:space="preserve"><value> · INCOMPLETE（有坏 source，见 issues）</value></data>
+  <data name="UxCode_Projection_AlreadyNote" xml:space="preserve"><value> · already（幂等，未写盘）</value></data>
+  <data name="UxCode_MyActions_RootTextFormat" xml:space="preserve"><value>数据根：{0} · list/show 只读零写；save/update 写 op（fs_write + capability edit + consent + confirm + 非空 reason） · run 每步经同一 core op 分派层：只读步骤直接；写步骤必须显式选中该步骤作为 approve_steps + 会话 grant 允许该 op 能力桶 + 该步有效参数显式 confirm=true/reason；缺任一该步 blocked 并停</value></data>
+  <data name="UxCode_MyActions_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_MyActions_HelpToggledName" xml:space="preserve"><value>帮助已切换；写步骤必须逐个显式选中批准；缺 grant 或显式 confirm/reason 会在该步 blocked 并停；不会自动补 consent/confirm</value></data>
+  <data name="UxCode_MyActions_ErrorFixFormat" xml:space="preserve"><value>错误与修复提示：{0}</value></data>
+  <data name="UxCode_MyActions_VersionInvalidError" xml:space="preserve"><value>[NF-MA-001] version 必须是 ≥1 的整数 · 修复：留空看最新或填正整数</value></data>
+  <data name="UxCode_MyActions_ListStatusFormat" xml:space="preserve"><value>列表：count={0} total={1} invalid={2} list_digest={3}{4}</value></data>
+  <data name="UxCode_MyActions_ListStatusAutomationFormat" xml:space="preserve"><value>我的动作列表状态：{0}</value></data>
+  <data name="UxCode_MyActions_StepsDetailAutomationFormat" xml:space="preserve"><value>我的动作步骤详情：{0}</value></data>
+  <data name="UxCode_MyActions_StepWrite" xml:space="preserve"><value>写</value></data>
+  <data name="UxCode_MyActions_StepReadOnly" xml:space="preserve"><value>只读</value></data>
+  <data name="UxCode_MyActions_ApproveNoteFormat" xml:space="preserve"><value>本次显式批准（approve_steps）：{0}</value></data>
+  <data name="UxCode_MyActions_ApproveNone" xml:space="preserve"><value>（无；写步骤会 blocked）</value></data>
+  <data name="UxCode_MyActions_ApproveResetHint" xml:space="preserve"><value>；每次运行都需重新显式选择</value></data>
+  <data name="UxCode_MyActions_ExpectedVersionInvalidError" xml:space="preserve"><value>[NF-MA-001] expected_version 必须是 ≥1 的整数</value></data>
+  <data name="UxCode_MyActions_SaveResultAutomationFormat" xml:space="preserve"><value>保存或更新结果：{0}</value></data>
+  <data name="UxCode_MyActions_RunResultAutomationFormat" xml:space="preserve"><value>运行结果：{0}</value></data>
+  <data name="UxCode_MyActions_StepResultAutomationFormat" xml:space="preserve"><value>逐步运行结果：{0}</value></data>
+  <data name="UxCode_MyActions_RunBlockedStatus" xml:space="preserve"><value>运行被挡或失败：见上方 ERROR 的 step_id/op/code/message/fix；completed/pending 与 run_digest 保留在运行结果中</value></data>
+  <data name="UxCode_MyActions_SpecEmptyError" xml:space="preserve"><value>[NF-MA-010] 动作规格为空 · 修复：填写 {name,description?,params?,steps} JSON 后再保存/更新</value></data>
+  <data name="UxCode_MyActions_SpecTopLevelNotObjectError" xml:space="preserve"><value>[NF-MA-010] 动作规格顶层必须是 JSON object · 修复：{name,description?,params?,steps}</value></data>
+  <data name="UxCode_MyActions_SpecParseFailedFormat" xml:space="preserve"><value>[NF-MA-010] 动作规格 JSON 解析失败：{0} · 修复：检查 JSON 语法</value></data>
+  <data name="UxCode_MyActions_ParamsNotObjectError" xml:space="preserve"><value>[NF-MA-001] 参数必须是 JSON object · 修复：给 {参数名: 值}（如 {"topic":"hello"}）</value></data>
+  <data name="UxCode_MyActions_ParamsParseFailedFormat" xml:space="preserve"><value>[NF-MA-001] 参数 JSON 解析失败：{0} · 修复：检查 JSON 语法</value></data>
+  <data name="UxCode_Rebuild_RootTextFormat" xml:space="preserve"><value>数据根：{0} · rebuild-verify 只在系统临时目录隔离重建并清理；不写原交付；只有保存报告才写 root/rebuild-reports/</value></data>
+  <data name="UxCode_Rebuild_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Rebuild_OrderIdRequiredError" xml:space="preserve"><value>[NF-RB-001] 需要生产单 id（po_...）；修复：先在订单页建单并 release + run</value></data>
+  <data name="UxCode_Rebuild_NoOrderIdNotRebuilt" xml:space="preserve"><value>未重建：缺订单 id</value></data>
+  <data name="UxCode_Rebuild_VerifyCallFailed" xml:space="preserve"><value>重建验证调用失败（见错误码与修复）</value></data>
+  <data name="UxCode_Rebuild_EntryNotComparable" xml:space="preserve"><value>（该行不是可比条目；可能为空表提示）</value></data>
+  <data name="UxCode_Rebuild_ListingSavedReports" xml:space="preserve"><value>已列出已保存重建报告</value></data>
+  <data name="UxCode_Rebuild_ReportIdRequiredWithHintError" xml:space="preserve"><value>[NF-RB-001] 需要报告 id（rb_...）；修复：先重建验证并保存，或从列表选择</value></data>
+  <data name="UxCode_Rebuild_ShowFailedReportInvalid" xml:space="preserve"><value>显示失败：报告被改/不自洽/不存在</value></data>
+  <data name="UxCode_Rebuild_ReportShownVerified" xml:space="preserve"><value>已显示报告（复算摘要/自洽通过）</value></data>
+  <data name="UxCode_Rebuild_ReportIdRequiredError" xml:space="preserve"><value>[NF-RB-001] 需要报告 id（rb_...）</value></data>
+  <data name="UxCode_Rebuild_VerifyOkStatus" xml:space="preserve"><value>已复核：报告自洽且基线证据未变</value></data>
+  <data name="UxCode_Rebuild_VerifyStaleError" xml:space="preserve"><value>[NF-RB-025] 报告被改/不自洽或基线证据已变（stale）；修复：重新 rebuild verify 生成新报告</value></data>
+  <data name="UxCode_Rebuild_VerifyFailedStatus" xml:space="preserve"><value>复核失败：ok=false</value></data>
+  <data name="UxCode_Rebuild_NoSavableReportError" xml:space="preserve"><value>[NF-RB-001] 没有可保存的报告：先一键重建验证</value></data>
+  <data name="UxCode_Rebuild_SaveConfirmRequiredError" xml:space="preserve"><value>[NF-RB-021] 保存重建报告被拒绝：缺少显式确认（勾选确认框）；修复：看报告后勾选确认并填原因再保存</value></data>
+  <data name="UxCode_Rebuild_SaveNotSavedNoConfirm" xml:space="preserve"><value>未保存：缺确认</value></data>
+  <data name="UxCode_Rebuild_SaveReasonRequiredError" xml:space="preserve"><value>[NF-RB-022] 保存重建报告被拒绝：原因不能为空；修复：填写非空保存原因</value></data>
+  <data name="UxCode_Rebuild_SaveNotSavedNoReason" xml:space="preserve"><value>未保存：空原因</value></data>
+  <data name="UxCode_Rebuild_SaveFailedStatus" xml:space="preserve"><value>保存失败：旧报告不覆盖 / 报告不自洽 / 写盘失败</value></data>
+  <data name="UxCode_Rebuild_VerdictMeaningIdentical" xml:space="preserve"><value>通过：同输入同字节，全部条目相等</value></data>
+  <data name="UxCode_Rebuild_VerdictMeaningDifferent" xml:space="preserve"><value>不同：按条目 path / first_diff 定位</value></data>
+  <data name="UxCode_Rebuild_VerdictMeaningBlocked" xml:space="preserve"><value>阻断：见 blockers，错误码与 fix，不假通过</value></data>
+  <data name="UxCode_Rebuild_ReportVerdictFormat" xml:space="preserve"><value>verdict={0}（{1}） · summary: total={2} equal={3} different={4} missing={5} extra={6} · by_kind: slot={7} file={8} output={9}</value></data>
+  <data name="UxCode_Rebuild_ReportDigestFormat" xml:space="preserve"><value>报告 {0} · report_digest={1} · order={2} run={3}@r{4} run_dir={5} · baseline_manifest_digest={6} rebuild_manifest_digest={7} · isolation: temp={8} temp_root_cleaned={9} original_unchanged={10}</value></data>
+  <data name="UxCode_Rebuild_EntryEqualNoDiffNote" xml:space="preserve"><value>
+（state=equal：old/new digest+bytes 相同，无差异）</value></data>
+  <data name="UxCode_Rebuild_ListingHeaderFormat" xml:space="preserve"><value>已保存重建报告 {0} 份（root={1}；旧报告不覆盖）</value></data>
+  <data name="UxCode_Rebuild_IssueLineFormat" xml:space="preserve"><value>问题 [{0}] {1} · {2} · fix: {3}</value></data>
+  <data name="UxCode_Rebuild_VerifyStatusIdentical" xml:space="preserve"><value>已重建：通过 identical（同输入同字节）</value></data>
+  <data name="UxCode_Rebuild_VerifyStatusDifferent" xml:space="preserve"><value>已重建：不同 different（见 entries 与 first_diff）</value></data>
+  <data name="UxCode_Rebuild_VerifyStatusBlocked" xml:space="preserve"><value>已重建：阻断 blocked（见 blockers）</value></data>
+  <data name="UxCode_Rebuild_SavedStatusFormat" xml:space="preserve"><value>已保存：{0}（already={1}，report_digest={2}）</value></data>
+  <data name="UxCode_Mapping_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 预设 &lt;root&gt;/input-mappings/&lt;id&gt;@&lt;version&gt;.json（历史）+ &lt;id&gt;.json（最新）；数据集 datasets/&lt;id&gt;.json 的 input_mapping；生产单 orders/&lt;po_id&gt;.json 的 input_mappings。只读本地、不联网。</value></data>
+  <data name="UxCode_Mapping_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Mapping_ServiceNotReadyFormat" xml:space="preserve"><value>输入映射服务未就绪：{0}</value></data>
+  <data name="UxCode_Mapping_RetryLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Mapping_SampleJson" xml:space="preserve"><value>{"schema":"nf-input-mapping/1","id":"map_sales_zh","name":"销售中文表头预设","version":1,"contract_id":"sales_contract","contract_version":"1.0.0","format":"csv","columns":[{"source":"订单编号","target":"order_id"},{"source":"地区","target":"region"},{"source":"金额(元)","target":"amount"}],"extra_columns":"error"}</value></data>
+  <data name="UxCode_Mapping_ReadyHint" xml:space="preserve"><value>就绪：刷新列表 → 选预设「查看详情」→ 贴入源数据「预览」看映射表/digest/错列提示 → 勾确认「应用并导入」→ 订单档案归档/复核。</value></data>
+  <data name="UxCode_Mapping_SelectMappingFirst" xml:space="preserve"><value>请先选预设或填 mapping id</value></data>
+  <data name="UxCode_Mapping_LoadedDetail" xml:space="preserve"><value>已加载预设详情（只读）</value></data>
+  <data name="UxCode_Mapping_NotFound" xml:space="preserve"><value>未找到预设</value></data>
+  <data name="UxCode_Mapping_SavedStatus" xml:space="preserve"><value>已保存映射预设（旧版本保留可查；改映射要升版本）</value></data>
+  <data name="UxCode_Mapping_SaveRejectedStatus" xml:space="preserve"><value>保存被拒（缺确认/版本冲突/契约不符等），零副作用</value></data>
+  <data name="UxCode_Mapping_AppliedStatus" xml:space="preserve"><value>已应用映射并导入数据集；映射快照/digest 已归档到 dataset.input_mapping（改映射不改旧 dataset）</value></data>
+  <data name="UxCode_Mapping_ApplyFailedStatus" xml:space="preserve"><value>应用失败：未产生成功 dataset（错列/类型错/缺确认等），见问题列表</value></data>
+  <data name="UxCode_Mapping_OrderIdRequired" xml:space="preserve"><value>请先填生产单 id（po_...）</value></data>
+  <data name="UxCode_Mapping_OrderIdInvalid" xml:space="preserve"><value>生产单 id 不合法（必须 po_ 开头，不能含 / \ .）</value></data>
+  <data name="UxCode_Mapping_OrderNotFoundFormat" xml:space="preserve"><value>生产单不存在：{0}</value></data>
+  <data name="UxCode_Mapping_ReadOrderFailedFormat" xml:space="preserve"><value>读取生产单失败：{0}</value></data>
+  <data name="UxCode_Mapping_OrderModifiedError" xml:space="preserve"><value>生产单已被其他窗口或进程修改；归档未写回，请重新加载</value></data>
+  <data name="UxCode_Mapping_ArchiveConflictStatus" xml:space="preserve"><value>归档写回冲突：未覆盖他人的更新</value></data>
+  <data name="UxCode_Mapping_ArchivedStatus" xml:space="preserve"><value>已归档映射快照到生产单 input_mappings（仅 draft；旧单不变）</value></data>
+  <data name="UxCode_Mapping_ListStatusFormat" xml:space="preserve"><value>映射预设列表：count={0}（只读）</value></data>
+  <data name="UxCode_Mapping_IssueLineFormat" xml:space="preserve"><value>{0} → 修复：{1}</value></data>
+  <data name="UxCode_Mapping_IssueLineWithSuggestionFormat" xml:space="preserve"><value>{0} → 修复：{1} · 建议：{2}</value></data>
+  <data name="UxCode_Mapping_ShowPresetLineFormat" xml:space="preserve"><value>预设 {0}@{1} · {2} · digest_ok={3}</value></data>
+  <data name="UxCode_Mapping_SourceTargetHeader" xml:space="preserve"><value>source→target 表：</value></data>
+  <data name="UxCode_Mapping_NotFoundFormat" xml:space="preserve"><value>未找到预设 {0}；已有={1}</value></data>
+  <data name="UxCode_Mapping_ValidateStatusFormat" xml:space="preserve"><value>校验映射：{0}</value></data>
+  <data name="UxCode_Mapping_ValidatePassed" xml:space="preserve"><value>通过（target 属于契约/required 全映射/唯一）</value></data>
+  <data name="UxCode_Mapping_ValidateFailed" xml:space="preserve"><value>未通过，见问题列表</value></data>
+  <data name="UxCode_Mapping_PreviewValidStatus" xml:space="preserve"><value>映射结果有效（V6-22 校验通过）</value></data>
+  <data name="UxCode_Mapping_PreviewInvalidStatus" xml:space="preserve"><value>映射结果无效/错列，见问题列表（不落盘）</value></data>
+  <data name="UxCode_Mapping_OrderViewValidStatus" xml:space="preserve"><value>订单档案映射快照复核通过（旧单旧 digest 可复算）</value></data>
+  <data name="UxCode_Mapping_OrderViewInvalidStatus" xml:space="preserve"><value>订单档案复核失败，见问题列表</value></data>
+  <data name="UxCode_Mapping_DraftMustBeJsonObject" xml:space="preserve"><value>mapping 草稿必须是 JSON object</value></data>
+  <data name="UxCode_Mapping_ParseFailedFormat" xml:space="preserve"><value>mapping JSON 解析失败：{0}</value></data>
+  <data name="UxCode_Length_ServiceNotReady" xml:space="preserve"><value>长度服务未就绪。</value></data>
+  <data name="UxCode_Length_LoadedStatusFormat" xml:space="preserve"><value>已加载模板预算（只读）：budget_digest={0} · 输入槽位内容即实时重算；无预算为 n/a，不冒充通过。</value></data>
+  <data name="UxCode_Length_SlotHeaderFormat" xml:space="preserve"><value>槽位 {0} 内容（输入即实时计算；不自动截断）</value></data>
+  <data name="UxCode_Length_SlotAutomationNameFormat" xml:space="preserve"><value>槽位 {0} 内容：输入时调用同一核心 length-check 实时显示已用 上限 剩余 超多少或还差多少</value></data>
+  <data name="UxCode_Length_NoSlotBudgetHint" xml:space="preserve"><value>该模板没有槽位级长度预算（可能只声明了章节/全篇预算或无预算 n/a）；无需输入槽位内容。</value></data>
+  <data name="UxCode_Length_LoadFirstThenCheck" xml:space="preserve"><value>先点「加载模板预算（只读）」，再检查用量。</value></data>
+  <data name="UxCode_Length_SelectItemFirst" xml:space="preserve"><value>先在列表中选择一个检查项（或先检查出有问题的槽位），再跳到槽位。</value></data>
+  <data name="UxCode_Length_SelectedNotSlotBudgetFormat" xml:space="preserve"><value>所选项不是槽位级预算（kind={0}，path={1}）；章节/全篇请按 path 定位到所属槽位后修改。</value></data>
+  <data name="UxCode_Length_JumpedStatusFormat" xml:space="preserve"><value>已跳到槽位 {0}（path={1}，status={2}）；修改内容即时重算，不自动截断。</value></data>
+  <data name="UxCode_Length_LoadBeforePreflight" xml:space="preserve"><value>先加载模板预算并输入槽位内容，再做长度预检。</value></data>
+  <data name="UxCode_Length_LoadBeforeEdit" xml:space="preserve"><value>先加载模板预算（只读），再编辑预算。</value></data>
+  <data name="UxCode_Length_SaveBudgetConfirmRequired" xml:space="preserve"><value>保存模板预算是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入、零副作用。</value></data>
+  <data name="UxCode_Length_BudgetSavedReloadedStatus" xml:space="preserve"><value>模板预算已保存并重新加载：预算变更会让旧检查 stale；请重新检查/预检。</value></data>
+  <data name="UxCode_Length_LoadBeforeSave" xml:space="preserve"><value>先加载模板预算（只读），再保存预算。</value></data>
+  <data name="UxCode_Length_SavePresetConfirmRequired" xml:space="preserve"><value>保存预算到数据根是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入。</value></data>
+  <data name="UxCode_Length_PresetSavedStatus" xml:space="preserve"><value>规范化长度预算已落盘（length/budgets/&lt;id&gt;.json）；不修改任何槽位正文。</value></data>
+  <data name="UxCode_Length_IconOver" xml:space="preserve"><value>▲ OVER（超限）</value></data>
+  <data name="UxCode_Length_IconUnder" xml:space="preserve"><value>▼ UNDER（不足）</value></data>
+  <data name="UxCode_Length_IconUnknown" xml:space="preserve"><value>？UNKNOWN（缺内容）</value></data>
+  <data name="UxCode_Length_UnitChars" xml:space="preserve"><value>字</value></data>
+  <data name="UxCode_Length_UnitWords" xml:space="preserve"><value>词</value></data>
+  <data name="UxCode_Length_BudgetSlotFormat" xml:space="preserve"><value>槽位 {0} {1}–{2} {3}</value></data>
+  <data name="UxCode_Length_BudgetSlotWithSectionFormat" xml:space="preserve"><value>槽位 {0}（{1}） {2}–{3} {4}</value></data>
+  <data name="UxCode_Length_BudgetSectionFormat" xml:space="preserve"><value>章节 {0} {1}–{2} {3}</value></data>
+  <data name="UxCode_Length_BudgetTotalFormat" xml:space="preserve"><value>全篇 {0}–{1} {2}</value></data>
+  <data name="UxCode_Length_BudgetNoBudget" xml:space="preserve"><value>无预算（n/a）：未声明任何长度约束；不是通过。</value></data>
+  <data name="UxCode_Length_MissingContent" xml:space="preserve"><value>缺内容</value></data>
+  <data name="UxCode_Length_ItemLineFormat" xml:space="preserve"><value>{0}｜{1} · {2} {3} · used={4} {5} · min={6} max={7} · remaining={8} · over_by={9} under_by={10} · path={11} · 修复：{12}</value></data>
+  <data name="UxCode_Length_NoUpperLimit" xml:space="preserve"><value>无上限</value></data>
+  <data name="UxCode_Length_NoLowerLimit" xml:space="preserve"><value>无下限</value></data>
+  <data name="UxCode_Length_UsagePieceFormat" xml:space="preserve"><value>{0}（{1}）已用 {2} / 上限 {3} · 剩余 {4}（下限 {5}）</value></data>
+  <data name="UxCode_Length_UsageOverSuffixFormat" xml:space="preserve"><value> · 超 {0} {1}</value></data>
+  <data name="UxCode_Length_UsageUnderSuffixFormat" xml:space="preserve"><value> · 还差 {0} {1}</value></data>
+  <data name="UxCode_Length_UsageUnknownSuffix" xml:space="preserve"><value> · 缺内容 unknown（不等于 ok）</value></data>
+  <data name="UxCode_Length_UsageNoBudget" xml:space="preserve"><value>无预算（n/a）：未声明长度约束，不显示绿色通过，也不误拦预检。</value></data>
+  <data name="UxCode_Length_UsageStateFormat" xml:space="preserve"><value>实时用量[{0}]：{1}</value></data>
+  <data name="UxCode_Length_UsageJoiner" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_Length_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} · {3} · path={4} · 修复：{5}</value></data>
+  <data name="UxCode_Length_OverNoBudget" xml:space="preserve"><value>无预算（n/a）：没有可超限/不足的约束。</value></data>
+  <data name="UxCode_Length_OverNone" xml:space="preserve"><value>无超限/不足/缺内容。</value></data>
+  <data name="UxCode_Length_DetailFormat" xml:space="preserve"><value>{0} · kind={1} · id={2} · slot_id={3} · section_id={4} · path={5} · unit={6} · used={7} min={8} max={9} · remaining={10} · over_by={11} under_by={12} · 修复：{13}</value></data>
+  <data name="UxCode_Length_StatusAfterCheckViolations" xml:space="preserve"><value>检查完成（只读）：有超限/不足（预检会阻断）——按每项修复调整内容或预算，不自动截断原文。</value></data>
+  <data name="UxCode_Length_StatusAfterCheckUnknown" xml:space="preserve"><value>检查完成（只读）：有预算槽位缺内容（unknown 不等于 ok，预检会阻断）。</value></data>
+  <data name="UxCode_Length_StatusAfterCheckNa" xml:space="preserve"><value>检查完成（只读）：无预算 n/a（不冒充通过，不误拦）。</value></data>
+  <data name="UxCode_Length_StatusAfterCheckOk" xml:space="preserve"><value>检查完成（只读）：全部长度预算满足。</value></data>
+  <data name="UxCode_Length_PreflightViolationsFormat" xml:space="preserve"><value>阻断（blocking=true）：有 {0} 项超限/不足；按 path/slot_id 定位修复后再预检。</value></data>
+  <data name="UxCode_Length_PreflightUnknownFormat" xml:space="preserve"><value>阻断（blocking=true）：有 {0} 项缺内容 unknown（不等于 ok）；补内容后再预检。</value></data>
+  <data name="UxCode_Length_PreflightNa" xml:space="preserve"><value>n/a：未声明长度预算，不误拦预检（无预算不冒充通过）。</value></data>
+  <data name="UxCode_Length_PreflightPassFormat" xml:space="preserve"><value>通过：全部长度预算满足（ok={0}）。</value></data>
+  <data name="UxCode_Length_PreflightFirstIssueFormat" xml:space="preserve"><value> · 首项：[{0}] {1} · path={2}</value></data>
+  <data name="UxCode_Length_PreflightFormat" xml:space="preserve"><value>长度预检：state={0} · {1}{2} · check_digest={3}</value></data>
+  <data name="UxCode_Length_PreflightStatusFormat" xml:space="preserve"><value>长度预检完成（只读）：state={0}；与 nf order can-build --length 同一判定口径。</value></data>
+  <data name="UxCode_Length_SavedTemplateBudgetFormat" xml:space="preserve"><value>模板预算已写（需确认通过）：slot={0} unit={1} · budget_digest={2} · changed_slots={3} · template_path={4} · before={5} → after={6} · already={7}。槽位正文与其他字段未改。</value></data>
+  <data name="UxCode_Length_SavedPresetFormat" xml:space="preserve"><value>预算已保存到数据根（需确认通过）：{0} · budget_digest={1} · path={2} · already={3}</value></data>
+  <data name="UxCode_Length_SpecPathOutOfRoot" xml:space="preserve"><value>spec 路径越界：必须是数据根内的相对路径（不允许 .. 或绝对路径）。</value></data>
+  <data name="UxCode_Length_SpecNotFoundFormat" xml:space="preserve"><value>spec 文件不存在：{0}（把模板的 nf-md-spec/1 放到数据根内，或用 CLI nf length budget show --spec ... 查看）</value></data>
+  <data name="UxCode_Length_SpecTopLevelMustBeObject" xml:space="preserve"><value>spec JSON 顶层必须是对象。</value></data>
+  <data name="UxCode_Length_SpecWrongSchemaFormat" xml:space="preserve"><value>该文件不是 nf-md-spec/1（schema={0}）。</value></data>
+  <data name="UxCode_Length_SpecReadFailedFormat" xml:space="preserve"><value>读取/解析 spec 失败：{0}</value></data>
+  <data name="UxCode_Length_SlotIdRequired" xml:space="preserve"><value>请填写要改预算的槽位 slot_id（如 SLT-01）。</value></data>
+  <data name="UxCode_Length_MinOrMaxRequired" xml:space="preserve"><value>至少填 min 或 max 之一（或勾选清除）。</value></data>
+  <data name="UxCode_Length_MinMustBeNonNegative" xml:space="preserve"><value>min 必须是 &gt;=0 的整数。</value></data>
+  <data name="UxCode_Length_MaxMustBeAtLeastOne" xml:space="preserve"><value>max 必须是 &gt;=1 的整数。</value></data>
+  <data name="UxCode_WorkspaceBundle_RootTextFormat" xml:space="preserve"><value>数据根：{0} · show/verify/list 只读零写；export/import 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason） · 只带锚定生产单的依赖闭包（生产单/做法/输入/run/锁/绑定历史报告），不带无关项目数据 · missing 非空 → status=incomplete、ready_for_continue=false，不声称可续跑；完整包导入 ready 后可用既有 rebuild verify / impact analyze 继续。</value></data>
+  <data name="UxCode_WorkspaceBundle_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_WorkspaceBundle_FailureReasonPrefix" xml:space="preserve"><value>失败原因与修复：</value></data>
+  <data name="UxCode_WorkspaceBundle_HelpAutomationName" xml:space="preserve"><value>帮助已切换；可携带范围与缺件不 ready 规则：域包 external 不复制；全投影闭包未做；URL 不抓取列 missing；缺件 incomplete 不可续跑</value></data>
+  <data name="UxCode_WorkspaceBundle_CoreServiceNotReady" xml:space="preserve"><value>核心服务未就绪</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportFailedFormat" xml:space="preserve"><value>导出失败（零写或拒绝覆盖）：{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ZipOrBundleIdRequired" xml:space="preserve"><value>需要 zip 路径或已存 bundle_id（wsb_…）</value></data>
+  <data name="UxCode_WorkspaceBundle_ShowFailedFormat" xml:space="preserve"><value>查看失败：{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyFailedFormat" xml:space="preserve"><value>复核调用失败：{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ListFailedFormat" xml:space="preserve"><value>列表失败：{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportFailedFormat" xml:space="preserve"><value>导入失败（拒收零写或冲突）：{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_MissingListLabelFormat" xml:space="preserve"><value>缺件列表，共 {0} 项；缺件时不声称 ready 或可续跑</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportSummaryFormat" xml:space="preserve"><value>工作区包：{0} · manifest_digest={1} · order={2} · zip={3} · zip_sha256={4} · bytes={5} · files={6} · already={7} · complete={8} · ready_for_continue={9} · missing={10} · external_refs={11} · included_roles={12} · at={13} · by={14}</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportContinueComplete" xml:space="preserve"><value>完整包：可携带此 zip 到另一 root 导入；导入 ready 后可用既有 nf rebuild verify / nf impact analyze 继续。</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportContinueIncompleteFormat" xml:space="preserve"><value>包不完整（missing={0}）：导入后 status=incomplete、ready_for_continue=false——不可声称可续跑；按缺件列表补件后重新导出。</value></data>
+  <data name="UxCode_WorkspaceBundle_ShowHeaderFormat" xml:space="preserve"><value>包 {0} · source={1} · import_status={2}</value></data>
+  <data name="UxCode_WorkspaceBundle_ShowLabelFormat" xml:space="preserve"><value>已显示工作区包 manifest 与文件摘要；missing={0}</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyFormat" xml:space="preserve"><value>复核 ok={0} · source={1} · bundle_id={2} · manifest_digest={3} recomputed={4} · files_checked={5} · restored_files_checked={6} · restored_ok={7} · complete={8} · ready_for_continue={9} · verify_digest={10}</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyFailureNote" xml:space="preserve"><value>复核 ok=false：包/恢复文件被改或缺件，见 issues（NF-WSB-014/019）</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyLabelFormat" xml:space="preserve"><value>复核结果：{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ListSummaryFormat" xml:space="preserve"><value>已存工作区包 {0} 个 · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_WorkspaceBundle_ListLabelFormat" xml:space="preserve"><value>已存工作区包列表，共 {0} 行（含 invalid）</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportSummaryFormat" xml:space="preserve"><value>已导入 {0} · accepted={1} · already={2} · status={3} · complete={4} · ready_for_continue={5} · continuable={6} · files_total={7} · written={8} · already_files={9} · missing={10} · receipt={11} · import_digest={12}</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportContinueReadyFormat" xml:space="preserve"><value>已就绪（status=ready，可续跑/重建）。在目标 root 运行既有命令：
+{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportContinueIncompleteFormat" xml:space="preserve"><value>未就绪（status=incomplete，ready_for_continue=false，不可续跑）：missing={0} 项，见缺件列表；按 kind/ref/reason/needed_by 补件后重新导出完整包再导入。</value></data>
 </root>

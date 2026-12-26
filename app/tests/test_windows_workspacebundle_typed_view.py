@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +26,8 @@ PAGE = PAGES / "WorkspaceBundlePage.xaml.cs"
 XAML = PAGES / "WorkspaceBundlePage.xaml"
 SERVICE = CORE / "WorkspaceBundleService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
 
 DOMAIN_FILES = (
     "WorkspaceBundleViews.cs",
@@ -42,6 +45,18 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02 H2：旧中文锚点改从 zh-CN resw 读回（格式模板的转义花括号还原为字面花括号）。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 WorkspaceBundle 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def _app_cs() -> list[Path]:
@@ -236,17 +251,17 @@ def test_workspacebundle_page_uses_typed_parser_view_and_text() -> None:
     ):
         assert service_call in page, f"WorkspaceBundlePage 未保留同一 WorkspaceBundleService 调用：{service_call}"
 
-    unavailable = 'if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }'
+    unavailable = 'if (_svc.WorkspaceBundles is null) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady"); return; }'
     assert page.count(unavailable) == 5, "5 个操作入口都应保留 WorkspaceBundle 服务未就绪分支"
     for gate in (
-        'if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyResultText.Text = "查看失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyResultText.Text = "列表失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ImportResultText.Text = "导入失败（拒收零写或冲突）：" + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { ExportResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ExportFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ShowFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_WorkspaceBundle_VerifyFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ListFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { ImportResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ImportFailedFormat", Err(r)); ShowError(r); return; }',
     ):
         assert gate in page, f"WorkspaceBundlePage 旧失败分支口径丢失：{gate}"
-    need_zip = 'if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }'
+    need_zip = 'if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_ZipOrBundleIdRequired"); return; }'
     assert page.count(need_zip) == 2, "show/verify 的 zip/bundle_id 空输入分支应保留"
     assert "var zip = (ZipPathBox.Text ?? \"\").Trim();" in page and "var bid = (BundleIdBox.Text ?? \"\").Trim();" in page
 
@@ -362,8 +377,10 @@ def test_workspacebundle_domain_is_ui_free_and_typed_boundary() -> None:
 
 
 def test_workspacebundle_text_keeps_old_copy_anchors() -> None:
-    page = _read(PAGE)
-    text = _read(DOMAIN / "WorkspaceBundleText.cs")
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)
+    text_src = _read(DOMAIN / "WorkspaceBundleText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)
     for anchor in (
         "工作区包：", " · manifest_digest=", " · order=", " · zip=", " · zip_sha256=", " · bytes=",
         " · files=", " · already=", " · complete=", " · ready_for_continue=", " · missing=",
@@ -383,7 +400,7 @@ def test_workspacebundle_text_keeps_old_copy_anchors() -> None:
         "已存工作区包 ", " 个 · invalid=", " · list_digest=", "已存工作区包列表，共 ", " 行（含 invalid）",
         "已导入 ", " · accepted=", " · already=", " · status=", " · continuable=", " · files_total=",
         " · written=", " · already_files=", " · receipt=", " · import_digest=",
-        "已就绪（status=ready，可续跑/重建）。在目标 root 运行既有命令：\\n",
+        "已就绪（status=ready，可续跑/重建）。在目标 root 运行既有命令：\n",
         "未就绪（status=incomplete，ready_for_continue=false，不可续跑）：missing=",
         " 项，见缺件列表；按 kind/ref/reason/needed_by 补件后重新导出完整包再导入。",
     ):

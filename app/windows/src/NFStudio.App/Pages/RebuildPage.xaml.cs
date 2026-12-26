@@ -40,8 +40,8 @@ public sealed partial class RebuildPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Rebuild?.Root ?? "(未就绪)") +
-            " · rebuild-verify 只在系统临时目录隔离重建并清理；不写原交付；只有保存报告才写 root/rebuild-reports/";
+        RootText.Text = UxText.Format("UxCode_Rebuild_RootTextFormat",
+            _svc.Rebuild?.Root ?? UxText.Get("UxCode_Rebuild_RootNotReady"));
     }
 
 
@@ -85,13 +85,13 @@ public sealed partial class RebuildPage : CancellablePage
         if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         ClearDisplay();
         var oid = (OrderIdBox.Text ?? "").Trim();
-        if (oid.Length == 0) { ErrorText.Text = "[NF-RB-001] 需要生产单 id（po_...）；修复：先在订单页建单并 release + run"; StatusText.Text = "未重建：缺订单 id"; return; }
+        if (oid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Rebuild_OrderIdRequiredError"); StatusText.Text = UxText.Get("UxCode_Rebuild_NoOrderIdNotRebuilt"); return; }
         var res = _svc.Rebuild.Verify(oid);
         var report = RebuildViewParser.Report(res);
         if (report is null)
         {
             ShowRebuildFailure(Err(res));
-            StatusText.Text = "重建验证调用失败（见错误码与修复）";
+            StatusText.Text = UxText.Get("UxCode_Rebuild_VerifyCallFailed");
             return;
         }
         ShowReport(report);
@@ -104,7 +104,7 @@ public sealed partial class RebuildPage : CancellablePage
         var idx = EntriesList.Items.IndexOf(e.ClickedItem);
         if (idx < 0 || idx >= _vm.EntryRows.Count)
         {
-            DiffText.Text = "（该行不是可比条目；可能为空表提示）";
+            DiffText.Text = UxText.Get("UxCode_Rebuild_EntryNotComparable");
             return;
         }
         DiffText.Text = RebuildPageText.EntryDetail(_vm.EntryRows[idx]);
@@ -118,46 +118,46 @@ public sealed partial class RebuildPage : CancellablePage
         var listing = RebuildViewParser.Listing(res);
         if (listing is null) { ShowRebuildFailure(Err(res)); return; }
         ReportVerifyText.Text = RebuildPageText.Listing(listing);
-        StatusText.Text = "已列出已保存重建报告";
+        StatusText.Text = UxText.Get("UxCode_Rebuild_ListingSavedReports");
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
         if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
-        if (rid.Length == 0) { ErrorText.Text = "[NF-RB-001] 需要报告 id（rb_...）；修复：先重建验证并保存，或从列表选择"; return; }
+        if (rid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Rebuild_ReportIdRequiredWithHintError"); return; }
         var res = _svc.Rebuild.Show(rid);
         var report = RebuildViewParser.Report(res);
-        if (report is null) { ShowRebuildFailure(Err(res)); StatusText.Text = "显示失败：报告被改/不自洽/不存在"; return; }
+        if (report is null) { ShowRebuildFailure(Err(res)); StatusText.Text = UxText.Get("UxCode_Rebuild_ShowFailedReportInvalid"); return; }
         ClearDisplay();
         ShowReport(report);
-        StatusText.Text = "已显示报告（复算摘要/自洽通过）";
+        StatusText.Text = UxText.Get("UxCode_Rebuild_ReportShownVerified");
     }
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)
     {
         if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
-        if (rid.Length == 0) { ErrorText.Text = "[NF-RB-001] 需要报告 id（rb_...）"; return; }
+        if (rid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Rebuild_ReportIdRequiredError"); return; }
         var res = _svc.Rebuild.VerifyReport(rid);
         var v = RebuildViewParser.Verification(res);
         if (v is null) { ShowRebuildFailure(Err(res)); return; }
         ReportVerifyText.Text = RebuildPageText.Verification(v);
-        if (v.IsOk) { ErrorText.Text = ""; StatusText.Text = "已复核：报告自洽且基线证据未变"; }
-        else { ErrorText.Text = "[NF-RB-025] 报告被改/不自洽或基线证据已变（stale）；修复：重新 rebuild verify 生成新报告"; StatusText.Text = "复核失败：ok=false"; }
+        if (v.IsOk) { ErrorText.Text = ""; StatusText.Text = UxText.Get("UxCode_Rebuild_VerifyOkStatus"); }
+        else { ErrorText.Text = UxText.Get("UxCode_Rebuild_VerifyStaleError"); StatusText.Text = UxText.Get("UxCode_Rebuild_VerifyFailedStatus"); }
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         if (_svc.Rebuild is null) { ShowRebuildServiceUnavailable(); return; }
-        if (_vm.Report is null) { ErrorText.Text = "[NF-RB-001] 没有可保存的报告：先一键重建验证"; return; }
+        if (_vm.Report is null) { ErrorText.Text = UxText.Get("UxCode_Rebuild_NoSavableReportError"); return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
-        if (!confirm) { ErrorText.Text = "[NF-RB-021] 保存重建报告被拒绝：缺少显式确认（勾选确认框）；修复：看报告后勾选确认并填原因再保存"; StatusText.Text = "未保存：缺确认"; return; }
-        if (reason.Length == 0) { ErrorText.Text = "[NF-RB-022] 保存重建报告被拒绝：原因不能为空；修复：填写非空保存原因"; StatusText.Text = "未保存：空原因"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Rebuild_SaveConfirmRequiredError"); StatusText.Text = UxText.Get("UxCode_Rebuild_SaveNotSavedNoConfirm"); return; }
+        if (reason.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Rebuild_SaveReasonRequiredError"); StatusText.Text = UxText.Get("UxCode_Rebuild_SaveNotSavedNoReason"); return; }
         var res = _svc.Rebuild.Save(_vm.Report.Payload, confirm, reason);
         var saved = RebuildViewParser.Saved(res);
-        if (saved is null) { ShowRebuildFailure(Err(res)); StatusText.Text = "保存失败：旧报告不覆盖 / 报告不自洽 / 写盘失败"; return; }
+        if (saved is null) { ShowRebuildFailure(Err(res)); StatusText.Text = UxText.Get("UxCode_Rebuild_SaveFailedStatus"); return; }
         ErrorText.Text = "";
         StatusText.Text = RebuildPageText.SavedStatus(saved);
     }

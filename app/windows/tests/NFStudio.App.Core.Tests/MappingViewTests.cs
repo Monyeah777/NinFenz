@@ -11,6 +11,7 @@ internal static class MappingViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ListAndText(check);
             ShowAndText(check);
             ValidateSave(check);

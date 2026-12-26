@@ -15,7 +15,8 @@ public static class MappingText
         " · format=" + m.Format + " · extra=" + m.ExtraColumns + " · columns=" + m.ColumnCount +
         " · digest=" + ShortDigest(m.MappingDigest) + " · versions=" + m.VersionCount;
 
-    public static string ListStatus(int count) => "映射预设列表：count=" + count + "（只读）";
+    public static string ListStatus(int count) =>
+        CoreUxText.Format("UxCode_Mapping_ListStatusFormat", count);
 
     public static string IssueLine(MappingIssueView it)
     {
@@ -23,8 +24,10 @@ public static class MappingText
         var tgt = it.TargetColumn;
         var map = (src.Length > 0 || tgt.Length > 0) ? " [source=" + src + " → target=" + tgt + "]" : "";
         var sug = it.Suggestion;
-        return "[" + it.Code + "] " + it.Path + map + " : " + it.Message + " → 修复：" + it.Fix +
-            (sug.Length > 0 ? " · 建议：" + sug : "");
+        var head = "[" + it.Code + "] " + it.Path + map + " : " + it.Message;
+        return sug.Length > 0
+            ? CoreUxText.Format("UxCode_Mapping_IssueLineWithSuggestionFormat", head, it.Fix, sug)
+            : CoreUxText.Format("UxCode_Mapping_IssueLineFormat", head, it.Fix);
     }
 
     public static string ColumnLine(MappingColumnView c) =>
@@ -34,10 +37,10 @@ public static class MappingText
     {
         var lines = new List<string>
         {
-            "预设 " + v.MappingId + "@" + v.MappingVersion + " · " + v.MappingName + " · digest_ok=" + v.DigestOk,
+            CoreUxText.Format("UxCode_Mapping_ShowPresetLineFormat", v.MappingId, v.MappingVersion, v.MappingName, v.DigestOk),
             "contract=" + v.ContractId + "@" + v.ContractVersion + " · contract_digest=" + v.ContractDigest,
             "format=" + v.Format + " · extra_columns=" + v.ExtraColumns + " · path=" + v.Path,
-            "source→target 表：",
+            CoreUxText.Get("UxCode_Mapping_SourceTargetHeader"),
         };
         if (v.MappingColumns is not null)
             foreach (var c in v.MappingColumns) lines.Add(ColumnLine(c));
@@ -54,13 +57,14 @@ public static class MappingText
         "mapping_digest=" + v.MappingDigest + " · contract_digest=" + v.ContractDigest;
 
     public static string NotFound(string id, MappingShowView v) =>
-        "未找到预设 " + id + "；已有=" + v.AvailableIds;
+        CoreUxText.Format("UxCode_Mapping_NotFoundFormat", id, v.AvailableIds);
 
     public static string ValidateDigest(MappingValidateView v) =>
         "valid=" + v.Valid + " · mapping_digest=" + v.MappingDigest + " · contract_digest=" + v.ContractDigest;
 
     public static string ValidateStatus(MappingValidateView v) =>
-        "校验映射：" + (v.Valid ? "通过（target 属于契约/required 全映射/唯一）" : "未通过，见问题列表");
+        CoreUxText.Format("UxCode_Mapping_ValidateStatusFormat",
+            v.Valid ? CoreUxText.Get("UxCode_Mapping_ValidatePassed") : CoreUxText.Get("UxCode_Mapping_ValidateFailed"));
 
     public static string SaveDigest(MappingSaveView v) =>
         "saved=" + v.MappingId + "@" + v.MappingVersion + " · already=" + v.Already + " · mapping_digest=" + v.MappingDigest;
@@ -86,7 +90,7 @@ public static class MappingText
     }
 
     public static string PreviewStatus(MappingPreviewView v) =>
-        v.Valid ? "映射结果有效（V6-22 校验通过）" : "映射结果无效/错列，见问题列表（不落盘）";
+        v.Valid ? CoreUxText.Get("UxCode_Mapping_PreviewValidStatus") : CoreUxText.Get("UxCode_Mapping_PreviewInvalidStatus");
 
     public static string ArchiveDigest(MappingArchiveView v) =>
         "archived " + v.MappingId + "@" + v.MappingVersion + " · already=" + v.Already + " · mapping_digest=" + v.MappingDigest;
@@ -118,5 +122,5 @@ public static class MappingText
     }
 
     public static string OrderViewStatus(MappingOrderView v) =>
-        v.Valid ? "订单档案映射快照复核通过（旧单旧 digest 可复算）" : "订单档案复核失败，见问题列表";
+        v.Valid ? CoreUxText.Get("UxCode_Mapping_OrderViewValidStatus") : CoreUxText.Get("UxCode_Mapping_OrderViewInvalidStatus");
 }

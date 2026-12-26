@@ -26,7 +26,7 @@ public sealed partial class ProjectionPage : CancellablePage
     public ProjectionPage()
     {
         InitializeComponent();
-        EmphasisBox.Items.Add("(无)");
+        EmphasisBox.Items.Add(UxText.Get("UxCode_Projection_EmphasisNone"));
         EmphasisBox.Items.Add("strong");
         EmphasisBox.Items.Add("em");
         EmphasisBox.SelectedIndex = 0;
@@ -36,8 +36,8 @@ public sealed partial class ProjectionPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Projections?.Root ?? "(未就绪)") +
-            " · 来源本体：<root>/point-units、<root>/computed-numbers（只读引用不复制）；投影：<root>/projections、<root>/projection-history";
+        RootText.Text = UxText.Format("UxCode_Projection_RootTextFormat",
+            _svc.Projections?.Root ?? UxText.Get("UxCode_Projection_RootNotReady"));
         RefreshList();
     }
 
@@ -45,7 +45,8 @@ public sealed partial class ProjectionPage : CancellablePage
     {
         if (_svc.Projections is null)
         {
-            StatusText.Text = "投影服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_Projection_ServiceNotReadyFormat",
+                _svc.Error ?? UxText.Get("UxCode_Projection_RetryLater"));
             return;
         }
         ProjectionList.Items.Clear();
@@ -54,7 +55,7 @@ public sealed partial class ProjectionPage : CancellablePage
         if (list is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "读取 projection 列表失败";
+            StatusText.Text = UxText.Get("UxCode_Projection_ListLoadFailed");
             return;
         }
         foreach (var p in list.Projections) ProjectionList.Items.Add(ProjectionPageText.ListLine(p));
@@ -90,13 +91,13 @@ public sealed partial class ProjectionPage : CancellablePage
     {
         if (_svc.Projections is null) return;
         var id = IdFromSelection();
-        if (id.Length == 0) { StatusText.Text = "请选择或输入 projection graph id"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_SelectGraphIdRequired"); return; }
         var res = _svc.Projections.Show(id);
         var sh = ProjectionViewParser.Detail(res);
         if (sh is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "加载投影失败";
+            StatusText.Text = UxText.Get("UxCode_Projection_LoadFailed");
             return;
         }
         ErrorText.Text = "";
@@ -140,7 +141,7 @@ public sealed partial class ProjectionPage : CancellablePage
         _vm.SelectPlacement(pid);
         var idx = _vm.PlacementIndex(pid);
         if (idx >= 0 && idx < PlacementList.Items.Count) PlacementList.SelectedIndex = idx;
-        PlacementDetailText.Text = "跳转到 placement " + pid + " · " + line;
+        PlacementDetailText.Text = UxText.Format("UxCode_Projection_JumpedPlacementFormat", pid, line);
     }
 
     private void OnImpactKeyDown(object sender, KeyRoutedEventArgs e)
@@ -179,9 +180,9 @@ public sealed partial class ProjectionPage : CancellablePage
     private bool EnsureWritable()
     {
         if (_svc.Projections is null) return false;
-        if (_vm.GraphId.Length == 0) { StatusText.Text = "请先加载投影"; return false; }
-        if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
-        if (_vm.SelectedPlacement.Length == 0) { StatusText.Text = "请先在 placements 列表选一个 placement"; return false; }
+        if (_vm.GraphId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_LoadFirst"); return false; }
+        if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Projection_ConfirmWriteRequired"); return false; }
+        if (_vm.SelectedPlacement.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_SelectPlacementRequired"); return false; }
         return true;
     }
 
@@ -189,25 +190,25 @@ public sealed partial class ProjectionPage : CancellablePage
     {
         if (!EnsureWritable()) return;
         var t = BuildTweak();
-        if (t.IsEmpty) { StatusText.Text = "tweak 至少填 prefix/suffix/label/emphasis 之一"; return; }
+        if (t.IsEmpty) { StatusText.Text = UxText.Get("UxCode_Projection_TweakNeedsField"); return; }
         var res = _svc.Projections.Require().Tweak(_vm.GraphId, _vm.SelectedPlacement, ProjectionRequestJson.Tweak(t), true, _vm.CurrentDigest);
-        HandleWrite(res, "已本地微调 " + _vm.SelectedPlacement + "（来源链保留）");
+        HandleWrite(res, UxText.Format("UxCode_Projection_TweakedFormat", _vm.SelectedPlacement));
     }
 
     private void OnReset(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
         var res = _svc.Projections.Require().Reset(_vm.GraphId, _vm.SelectedPlacement, true, _vm.CurrentDigest);
-        HandleWrite(res, "已还原 " + _vm.SelectedPlacement + " 到 canonical source（来源链不变）");
+        HandleWrite(res, UxText.Format("UxCode_Projection_ResetFormat", _vm.SelectedPlacement));
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
         if (_svc.Projections is null) return;
-        if (_vm.GraphId.Length == 0) { StatusText.Text = "请先加载投影"; return; }
-        if (ConfirmBox.IsChecked != true) { StatusText.Text = "重投影需要先勾选「确认写入」（零副作用）"; return; }
+        if (_vm.GraphId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_LoadFirst"); return; }
+        if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Projection_ReprojectConfirmRequired"); return; }
         var res = _svc.Projections.Reproject(_vm.GraphId, true, _vm.CurrentDigest);
-        HandleWrite(res, "已重投影 affected placements（fresh 字节不变；旧 projection 快照保留）");
+        HandleWrite(res, UxText.Get("UxCode_Projection_Reprojected"));
     }
 
     private void HandleWrite(CoreResponse res, string okMessage)
@@ -216,7 +217,7 @@ public sealed partial class ProjectionPage : CancellablePage
         if (op is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "写操作失败（未写入/按核心错误零写入）";
+            StatusText.Text = UxText.Get("UxCode_Projection_WriteFailed");
             return;
         }
         ErrorText.Text = "";

@@ -35,10 +35,8 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.WorkspaceBundles?.Root ?? "(未就绪)") +
-            " · show/verify/list 只读零写；export/import 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
-            " · 只带锚定生产单的依赖闭包（生产单/做法/输入/run/锁/绑定历史报告），不带无关项目数据" +
-            " · missing 非空 → status=incomplete、ready_for_continue=false，不声称可续跑；完整包导入 ready 后可用既有 rebuild verify / impact analyze 继续。";
+        RootText.Text = UxText.Format("UxCode_WorkspaceBundle_RootTextFormat",
+            _svc.WorkspaceBundles?.Root ?? UxText.Get("UxCode_WorkspaceBundle_RootNotReady"));
     }
 
 
@@ -56,9 +54,10 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        FailureReasonText.Text = "失败原因与修复：" + msg;
+        var failure = UxText.Get("UxCode_WorkspaceBundle_FailureReasonPrefix") + msg;
+        FailureReasonText.Text = failure;
         FailureReasonText.Visibility = Visibility.Visible;
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg);
+        AutomationProperties.SetName(FailureReasonText, failure);
     }
 
     private void ClearErrors()
@@ -71,7 +70,7 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；可携带范围与缺件不 ready 规则：域包 external 不复制；全投影闭包未做；URL 不抓取列 missing；缺件 incomplete 不可续跑");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_WorkspaceBundle_HelpAutomationName"));
     }
 
     private void OnClear(object sender, RoutedEventArgs e)
@@ -96,10 +95,10 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady"); return; }
         var r = _svc.WorkspaceBundles.Export(OrderIdBox.Text ?? "", ExportOutBox.Text ?? "",
             ProjectIdBox.Text ?? "", ProjectNameBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "");
-        if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ExportResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ExportFailedFormat", Err(r)); ShowError(r); return; }
         var v = WorkspaceBundleViewParser.Export(r) ?? new WorkspaceBundleExportView();
         ExportResultText.Text = WorkspaceBundleText.ExportSummary(v);
         FillMissing(v.Missing);
@@ -112,12 +111,12 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady"); return; }
         var zip = (ZipPathBox.Text ?? "").Trim();
         var bid = (BundleIdBox.Text ?? "").Trim();
-        if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }
+        if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_ZipOrBundleIdRequired"); return; }
         var r = zip.Length > 0 ? _svc.WorkspaceBundles.ShowZip(zip) : _svc.WorkspaceBundles.ShowImported(bid);
-        if (!r.Ok) { VerifyResultText.Text = "查看失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ShowFailedFormat", Err(r)); ShowError(r); return; }
         var v = WorkspaceBundleViewParser.Show(r) ?? new WorkspaceBundleShowView();
         VerifyResultText.Text = WorkspaceBundleText.Show(v);
         FillMissing(v.Manifest.Missing);
@@ -127,12 +126,12 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady"); return; }
         var zip = (ZipPathBox.Text ?? "").Trim();
         var bid = (BundleIdBox.Text ?? "").Trim();
-        if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }
+        if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_ZipOrBundleIdRequired"); return; }
         var r = zip.Length > 0 ? _svc.WorkspaceBundles.VerifyZip(zip) : _svc.WorkspaceBundles.VerifyImported(bid);
-        if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_WorkspaceBundle_VerifyFailedFormat", Err(r)); ShowError(r); return; }
         var v = WorkspaceBundleViewParser.Verify(r) ?? new WorkspaceBundleVerifyView();
         var text = WorkspaceBundleText.Verify(v);
         VerifyResultText.Text = text;
@@ -144,9 +143,9 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady"); return; }
         var r = _svc.WorkspaceBundles.List();
-        if (!r.Ok) { VerifyResultText.Text = "列表失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ListFailedFormat", Err(r)); ShowError(r); return; }
         var v = WorkspaceBundleViewParser.List(r) ?? new WorkspaceBundleListView();
         BundleList.Items.Clear();
         foreach (var b in v.Bundles)
@@ -166,9 +165,9 @@ public sealed partial class WorkspaceBundlePage : CancellablePage
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
-        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = UxText.Get("UxCode_WorkspaceBundle_CoreServiceNotReady"); return; }
         var r = _svc.WorkspaceBundles.Import(ImportZipBox.Text ?? "", ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
-        if (!r.Ok) { ImportResultText.Text = "导入失败（拒收零写或冲突）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ImportResultText.Text = UxText.Format("UxCode_WorkspaceBundle_ImportFailedFormat", Err(r)); ShowError(r); return; }
         var v = WorkspaceBundleViewParser.Import(r) ?? new WorkspaceBundleImportView();
         ImportResultText.Text = WorkspaceBundleText.ImportSummary(v);
         FillMissing(v.Missing);

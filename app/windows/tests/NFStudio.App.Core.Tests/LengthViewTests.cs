@@ -11,6 +11,7 @@ internal static class LengthViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             BudgetViews(check);
             ReportViews(check);
             OperationViews(check);

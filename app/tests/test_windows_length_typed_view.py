@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,8 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "LengthPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "LengthPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
 
 DOMAIN_FILES = (
     "LengthViews.cs",
@@ -35,6 +38,18 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02 H2：旧中文锚点改从 zh-CN resw 读回（格式模板的转义花括号还原为字面花括号）。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Length 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_length_domain_files_exist() -> None:
@@ -121,7 +136,7 @@ def test_length_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "JsonValueKind.String" in helper and "OrdinalIgnoreCase" in helper, "Truth 字符串 true 语义丢失"
     assert "ValueKind == JsonValueKind.True" in helper, "Truth 严格 JSON true 语义丢失"
 
-    text = texts["LengthText.cs"]
+    text = texts["LengthText.cs"] + "\n" + _zh_copy(texts["LengthText.cs"])
     for anchor in (
         "▲ OVER（超限）", "▼ UNDER（不足）", "？UNKNOWN（缺内容）", "✓ OK", "— N/A",
         "budget_id=", "budget_digest=",
@@ -147,7 +162,7 @@ def test_length_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     ):
         assert anchor in text, f"LengthText 缺旧文案锚点 {anchor}"
 
-    vm = texts["LengthPageViewModel.cs"]
+    vm = texts["LengthPageViewModel.cs"] + "\n" + _zh_copy(texts["LengthPageViewModel.cs"])
     for anchor in (
         "spec 路径越界：必须是数据根内的相对路径（不允许 .. 或绝对路径）。",
         "spec 文件不存在：", "（把模板的 nf-md-spec/1 放到数据根内，或用 CLI nf length budget show --spec ... 查看）",
@@ -160,9 +175,11 @@ def test_length_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_length_page_keeps_handlers_and_old_copy_anchors() -> None:
-    page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _read(PAGE_BACK) + "\n" + _zh_copy(page_src)
     xaml = _read(XAML)
-    text = _read(DOMAIN / "LengthText.cs")
+    text_src = _read(DOMAIN / "LengthText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)
     for handler in (
         "OnLoadSpec", "OnCheck", "OnItemSelected", "OnItemKeyDown",
         "OnJumpToSlot", "OnPreflight", "OnSaveBudget", "OnSavePreset",

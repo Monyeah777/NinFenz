@@ -3936,4 +3936,208 @@ Not aligned (blocker, cannot pass) first_diff at_char={0} · expected="{1}" · a
   <data name="UxCode_ReferenceImpact_SaveResultFormat" xml:space="preserve"><value>Saved {0} → {1} · {2} bytes · sha256={3} · already_saved={4} · report_digest={5}</value></data>
   <data name="UxCode_ReferenceImpact_VerifyCurrentSuffixFormat" xml:space="preserve"><value>
 Current recomputation: affected_objects={0} · report_digest={1}</value></data>
+  <data name="UxCode_Projection_EmphasisNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="UxCode_Projection_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Source records: &lt;root&gt;/point-units, &lt;root&gt;/computed-numbers (read-only references, not copied); projections: &lt;root&gt;/projections, &lt;root&gt;/projection-history</value></data>
+  <data name="UxCode_Projection_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Projection_ServiceNotReadyFormat" xml:space="preserve"><value>Projection service not ready: {0}</value></data>
+  <data name="UxCode_Projection_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Projection_ListLoadFailed" xml:space="preserve"><value>Failed to read the projection list</value></data>
+  <data name="UxCode_Projection_SelectGraphIdRequired" xml:space="preserve"><value>Select or enter a projection graph id</value></data>
+  <data name="UxCode_Projection_LoadFailed" xml:space="preserve"><value>Failed to load the projection</value></data>
+  <data name="UxCode_Projection_JumpedPlacementFormat" xml:space="preserve"><value>Jumped to placement {0} · {1}</value></data>
+  <data name="UxCode_Projection_LoadFirst" xml:space="preserve"><value>Load a projection first</value></data>
+  <data name="UxCode_Projection_ConfirmWriteRequired" xml:space="preserve"><value>Write operations require checking "Confirm write" first (zero side effects)</value></data>
+  <data name="UxCode_Projection_SelectPlacementRequired" xml:space="preserve"><value>Select a placement in the placements list first</value></data>
+  <data name="UxCode_Projection_TweakNeedsField" xml:space="preserve"><value>A tweak needs at least one of prefix/suffix/label/emphasis</value></data>
+  <data name="UxCode_Projection_TweakedFormat" xml:space="preserve"><value>Locally tweaked {0} (source chain preserved)</value></data>
+  <data name="UxCode_Projection_ResetFormat" xml:space="preserve"><value>Restored {0} to the canonical source (source chain unchanged)</value></data>
+  <data name="UxCode_Projection_ReprojectConfirmRequired" xml:space="preserve"><value>Reprojecting requires checking "Confirm write" first (zero side effects)</value></data>
+  <data name="UxCode_Projection_Reprojected" xml:space="preserve"><value>Reprojected affected placements (fresh bytes unchanged; old projection snapshots preserved)</value></data>
+  <data name="UxCode_Projection_WriteFailed" xml:space="preserve"><value>Write operation failed (nothing written / zero writes on core error)</value></data>
+  <data name="UxCode_Projection_ListStatusFormat" xml:space="preserve"><value>Projection count: {0} (read-only list; select one and click "Load projection" or press Enter)</value></data>
+  <data name="UxCode_Projection_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} → fix: {3}</value></data>
+  <data name="UxCode_Projection_LoadedStatusFormat" xml:space="preserve"><value>Loaded projection {0} ({1} placements; affected rows carry the [AFFECTED] text marker)</value></data>
+  <data name="UxCode_Projection_ImpactStatusFormat" xml:space="preserve"><value>Impact: affected={0} · fresh={1} · tweaked_affected={2} · changed_sources=[{3}] · impact_digest={4}{5}</value></data>
+  <data name="UxCode_Projection_ImpactIncompleteSuffix" xml:space="preserve"><value> · INCOMPLETE (bad sources present, see issues)</value></data>
+  <data name="UxCode_Projection_AlreadyNote" xml:space="preserve"><value> · already (idempotent, nothing written to disk)</value></data>
+  <data name="UxCode_MyActions_RootTextFormat" xml:space="preserve"><value>Data root: {0} · list/show are read-only with zero writes; save/update are write ops (fs_write + capability edit + consent + confirm + non-empty reason) · run dispatches each step through the same core op layer: read-only steps run directly; a write step must be explicitly selected as approve_steps + the session grant allows that op capability bucket + the step's effective params explicitly carry confirm=true/reason; if any is missing, that step is blocked and stops</value></data>
+  <data name="UxCode_MyActions_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_MyActions_HelpToggledName" xml:space="preserve"><value>Help toggled; write steps must each be explicitly selected for approval; a missing grant or explicit confirm/reason makes that step blocked and stops; consent/confirm is never filled in automatically</value></data>
+  <data name="UxCode_MyActions_ErrorFixFormat" xml:space="preserve"><value>Error and fix hint: {0}</value></data>
+  <data name="UxCode_MyActions_VersionInvalidError" xml:space="preserve"><value>[NF-MA-001] version must be an integer ≥1 · Fix: leave blank for the latest or enter a positive integer</value></data>
+  <data name="UxCode_MyActions_ListStatusFormat" xml:space="preserve"><value>List: count={0} total={1} invalid={2} list_digest={3}{4}</value></data>
+  <data name="UxCode_MyActions_ListStatusAutomationFormat" xml:space="preserve"><value>My actions list status: {0}</value></data>
+  <data name="UxCode_MyActions_StepsDetailAutomationFormat" xml:space="preserve"><value>My action steps detail: {0}</value></data>
+  <data name="UxCode_MyActions_StepWrite" xml:space="preserve"><value>write</value></data>
+  <data name="UxCode_MyActions_StepReadOnly" xml:space="preserve"><value>read-only</value></data>
+  <data name="UxCode_MyActions_ApproveNoteFormat" xml:space="preserve"><value>Explicitly approved this run (approve_steps): {0}</value></data>
+  <data name="UxCode_MyActions_ApproveNone" xml:space="preserve"><value>(none; write steps will be blocked)</value></data>
+  <data name="UxCode_MyActions_ApproveResetHint" xml:space="preserve"><value>; every run requires a fresh explicit selection</value></data>
+  <data name="UxCode_MyActions_ExpectedVersionInvalidError" xml:space="preserve"><value>[NF-MA-001] expected_version must be an integer ≥1</value></data>
+  <data name="UxCode_MyActions_SaveResultAutomationFormat" xml:space="preserve"><value>Save or update result: {0}</value></data>
+  <data name="UxCode_MyActions_RunResultAutomationFormat" xml:space="preserve"><value>Run result: {0}</value></data>
+  <data name="UxCode_MyActions_StepResultAutomationFormat" xml:space="preserve"><value>Step-by-step run result: {0}</value></data>
+  <data name="UxCode_MyActions_RunBlockedStatus" xml:space="preserve"><value>Run blocked or failed: see the ERROR above for step_id/op/code/message/fix; completed/pending and run_digest remain in the run result</value></data>
+  <data name="UxCode_MyActions_SpecEmptyError" xml:space="preserve"><value>[NF-MA-010] Action spec is empty · Fix: enter {name,description?,params?,steps} JSON before saving/updating</value></data>
+  <data name="UxCode_MyActions_SpecTopLevelNotObjectError" xml:space="preserve"><value>[NF-MA-010] The top level of the action spec must be a JSON object · Fix: {name,description?,params?,steps}</value></data>
+  <data name="UxCode_MyActions_SpecParseFailedFormat" xml:space="preserve"><value>[NF-MA-010] Action spec JSON parse failed: {0} · Fix: check the JSON syntax</value></data>
+  <data name="UxCode_MyActions_ParamsNotObjectError" xml:space="preserve"><value>[NF-MA-001] Parameters must be a JSON object · Fix: give {parameter name: value} (e.g. {"topic":"hello"})</value></data>
+  <data name="UxCode_MyActions_ParamsParseFailedFormat" xml:space="preserve"><value>[NF-MA-001] Parameters JSON parse failed: {0} · Fix: check the JSON syntax</value></data>
+  <data name="UxCode_Rebuild_RootTextFormat" xml:space="preserve"><value>Data root: {0} · rebuild-verify only rebuilds in an isolated system temp directory and cleans up; the original delivery is never written; only saving a report writes root/rebuild-reports/</value></data>
+  <data name="UxCode_Rebuild_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Rebuild_OrderIdRequiredError" xml:space="preserve"><value>[NF-RB-001] An order id (po_...) is required; fix: create the order on the Orders page and release + run it first</value></data>
+  <data name="UxCode_Rebuild_NoOrderIdNotRebuilt" xml:space="preserve"><value>Not rebuilt: missing order id</value></data>
+  <data name="UxCode_Rebuild_VerifyCallFailed" xml:space="preserve"><value>Rebuild verification call failed (see the error code and fix)</value></data>
+  <data name="UxCode_Rebuild_EntryNotComparable" xml:space="preserve"><value>(This row is not a comparable entry; it may be the empty-list hint)</value></data>
+  <data name="UxCode_Rebuild_ListingSavedReports" xml:space="preserve"><value>Listed the saved rebuild reports</value></data>
+  <data name="UxCode_Rebuild_ReportIdRequiredWithHintError" xml:space="preserve"><value>[NF-RB-001] A report id (rb_...) is required; fix: verify a rebuild and save it first, or choose one from the list</value></data>
+  <data name="UxCode_Rebuild_ShowFailedReportInvalid" xml:space="preserve"><value>Show failed: the report was modified / is inconsistent / does not exist</value></data>
+  <data name="UxCode_Rebuild_ReportShownVerified" xml:space="preserve"><value>Report shown (recomputed digest passed / self-consistent)</value></data>
+  <data name="UxCode_Rebuild_ReportIdRequiredError" xml:space="preserve"><value>[NF-RB-001] A report id (rb_...) is required</value></data>
+  <data name="UxCode_Rebuild_VerifyOkStatus" xml:space="preserve"><value>Re-verified: the report is self-consistent and the baseline evidence is unchanged</value></data>
+  <data name="UxCode_Rebuild_VerifyStaleError" xml:space="preserve"><value>[NF-RB-025] The report was modified / is inconsistent, or the baseline evidence changed (stale); fix: run rebuild verify again to generate a new report</value></data>
+  <data name="UxCode_Rebuild_VerifyFailedStatus" xml:space="preserve"><value>Re-verification failed: ok=false</value></data>
+  <data name="UxCode_Rebuild_NoSavableReportError" xml:space="preserve"><value>[NF-RB-001] No report to save: run rebuild verification first</value></data>
+  <data name="UxCode_Rebuild_SaveConfirmRequiredError" xml:space="preserve"><value>[NF-RB-021] Saving the rebuild report was rejected: explicit confirmation is missing (check the confirm box); fix: review the report, check confirm, enter a reason and save again</value></data>
+  <data name="UxCode_Rebuild_SaveNotSavedNoConfirm" xml:space="preserve"><value>Not saved: missing confirmation</value></data>
+  <data name="UxCode_Rebuild_SaveReasonRequiredError" xml:space="preserve"><value>[NF-RB-022] Saving the rebuild report was rejected: the reason cannot be empty; fix: enter a non-empty save reason</value></data>
+  <data name="UxCode_Rebuild_SaveNotSavedNoReason" xml:space="preserve"><value>Not saved: empty reason</value></data>
+  <data name="UxCode_Rebuild_SaveFailedStatus" xml:space="preserve"><value>Save failed: old reports are never overwritten / the report is inconsistent / writing to disk failed</value></data>
+  <data name="UxCode_Rebuild_VerdictMeaningIdentical" xml:space="preserve"><value>Passed: same input, same bytes; all entries equal</value></data>
+  <data name="UxCode_Rebuild_VerdictMeaningDifferent" xml:space="preserve"><value>Different: locate by entry path / first_diff</value></data>
+  <data name="UxCode_Rebuild_VerdictMeaningBlocked" xml:space="preserve"><value>Blocked: see blockers, error codes and fixes; no false pass</value></data>
+  <data name="UxCode_Rebuild_ReportVerdictFormat" xml:space="preserve"><value>verdict={0} ({1}) · summary: total={2} equal={3} different={4} missing={5} extra={6} · by_kind: slot={7} file={8} output={9}</value></data>
+  <data name="UxCode_Rebuild_ReportDigestFormat" xml:space="preserve"><value>Report {0} · report_digest={1} · order={2} run={3}@r{4} run_dir={5} · baseline_manifest_digest={6} rebuild_manifest_digest={7} · isolation: temp={8} temp_root_cleaned={9} original_unchanged={10}</value></data>
+  <data name="UxCode_Rebuild_EntryEqualNoDiffNote" xml:space="preserve"><value>
+(state=equal: old/new digest+bytes are identical, no differences)</value></data>
+  <data name="UxCode_Rebuild_ListingHeaderFormat" xml:space="preserve"><value>Saved rebuild reports: {0} (root={1}; old reports are never overwritten)</value></data>
+  <data name="UxCode_Rebuild_IssueLineFormat" xml:space="preserve"><value>Issue [{0}] {1} · {2} · fix: {3}</value></data>
+  <data name="UxCode_Rebuild_VerifyStatusIdentical" xml:space="preserve"><value>Rebuilt: passed identical (same input, same bytes)</value></data>
+  <data name="UxCode_Rebuild_VerifyStatusDifferent" xml:space="preserve"><value>Rebuilt: different (see entries and first_diff)</value></data>
+  <data name="UxCode_Rebuild_VerifyStatusBlocked" xml:space="preserve"><value>Rebuilt: blocked (see blockers)</value></data>
+  <data name="UxCode_Rebuild_SavedStatusFormat" xml:space="preserve"><value>Saved: {0} (already={1}, report_digest={2})</value></data>
+  <data name="UxCode_Mapping_RootTextFormat" xml:space="preserve"><value>Data root: {0} · presets live at &lt;root&gt;/input-mappings/&lt;id&gt;@&lt;version&gt;.json (history) + &lt;id&gt;.json (latest); datasets/&lt;id&gt;.json carries input_mapping; orders/&lt;po_id&gt;.json carries input_mappings. Local read-only; no network.</value></data>
+  <data name="UxCode_Mapping_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Mapping_ServiceNotReadyFormat" xml:space="preserve"><value>Input mapping service not ready: {0}</value></data>
+  <data name="UxCode_Mapping_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Mapping_SampleJson" xml:space="preserve"><value>{"schema":"nf-input-mapping/1","id":"map_sales_en","name":"Sales header preset","version":1,"contract_id":"sales_contract","contract_version":"1.0.0","format":"csv","columns":[{"source":"order_no","target":"order_id"},{"source":"region","target":"region"},{"source":"amount_usd","target":"amount"}],"extra_columns":"error"}</value></data>
+  <data name="UxCode_Mapping_ReadyHint" xml:space="preserve"><value>Ready: refresh the list → pick a preset and "View details" → paste source data and "Preview" to see the mapping table/digest/column issue hints → tick confirm and "Apply and import" → archive/review the order record.</value></data>
+  <data name="UxCode_Mapping_SelectMappingFirst" xml:space="preserve"><value>Select a preset or enter a mapping id first</value></data>
+  <data name="UxCode_Mapping_LoadedDetail" xml:space="preserve"><value>Preset details loaded (read-only)</value></data>
+  <data name="UxCode_Mapping_NotFound" xml:space="preserve"><value>Preset not found</value></data>
+  <data name="UxCode_Mapping_SavedStatus" xml:space="preserve"><value>Mapping preset saved (old versions stay queryable; bump the version to change a mapping)</value></data>
+  <data name="UxCode_Mapping_SaveRejectedStatus" xml:space="preserve"><value>Save rejected (missing confirmation / version conflict / contract mismatch, etc.); no side effects</value></data>
+  <data name="UxCode_Mapping_AppliedStatus" xml:space="preserve"><value>Mapping applied and dataset imported; the mapping snapshot/digest is archived in dataset.input_mapping (changing a mapping does not change old datasets)</value></data>
+  <data name="UxCode_Mapping_ApplyFailedStatus" xml:space="preserve"><value>Apply failed: no successful dataset was produced (bad columns / type errors / missing confirmation, etc.); see the issue list</value></data>
+  <data name="UxCode_Mapping_OrderIdRequired" xml:space="preserve"><value>Enter a production order id first (po_...)</value></data>
+  <data name="UxCode_Mapping_OrderIdInvalid" xml:space="preserve"><value>Invalid production order id (must start with po_ and must not contain / \ .)</value></data>
+  <data name="UxCode_Mapping_OrderNotFoundFormat" xml:space="preserve"><value>Production order not found: {0}</value></data>
+  <data name="UxCode_Mapping_ReadOrderFailedFormat" xml:space="preserve"><value>Failed to read the production order: {0}</value></data>
+  <data name="UxCode_Mapping_OrderModifiedError" xml:space="preserve"><value>The production order was modified by another window or process; archive was not written back, please reload</value></data>
+  <data name="UxCode_Mapping_ArchiveConflictStatus" xml:space="preserve"><value>Archive write-back conflict: another update was not overwritten</value></data>
+  <data name="UxCode_Mapping_ArchivedStatus" xml:space="preserve"><value>Mapping snapshot archived to the production order input_mappings (draft only; old order unchanged)</value></data>
+  <data name="UxCode_Mapping_ListStatusFormat" xml:space="preserve"><value>Mapping presets: count={0} (read-only)</value></data>
+  <data name="UxCode_Mapping_IssueLineFormat" xml:space="preserve"><value>{0} → fix: {1}</value></data>
+  <data name="UxCode_Mapping_IssueLineWithSuggestionFormat" xml:space="preserve"><value>{0} → fix: {1} · suggestion: {2}</value></data>
+  <data name="UxCode_Mapping_ShowPresetLineFormat" xml:space="preserve"><value>Preset {0}@{1} · {2} · digest_ok={3}</value></data>
+  <data name="UxCode_Mapping_SourceTargetHeader" xml:space="preserve"><value>source→target table:</value></data>
+  <data name="UxCode_Mapping_NotFoundFormat" xml:space="preserve"><value>Preset not found: {0}; available={1}</value></data>
+  <data name="UxCode_Mapping_ValidateStatusFormat" xml:space="preserve"><value>Validate mapping: {0}</value></data>
+  <data name="UxCode_Mapping_ValidatePassed" xml:space="preserve"><value>passed (targets belong to the contract / all required mapped / unique)</value></data>
+  <data name="UxCode_Mapping_ValidateFailed" xml:space="preserve"><value>failed; see the issue list</value></data>
+  <data name="UxCode_Mapping_PreviewValidStatus" xml:space="preserve"><value>Mapping result valid (V6-22 validation passed)</value></data>
+  <data name="UxCode_Mapping_PreviewInvalidStatus" xml:space="preserve"><value>Mapping result invalid/bad columns; see the issue list (not written)</value></data>
+  <data name="UxCode_Mapping_OrderViewValidStatus" xml:space="preserve"><value>Order record mapping snapshot verified (old orders and old digests remain recomputable)</value></data>
+  <data name="UxCode_Mapping_OrderViewInvalidStatus" xml:space="preserve"><value>Order record verification failed; see the issue list</value></data>
+  <data name="UxCode_Mapping_DraftMustBeJsonObject" xml:space="preserve"><value>mapping draft must be a JSON object</value></data>
+  <data name="UxCode_Mapping_ParseFailedFormat" xml:space="preserve"><value>mapping JSON parse failed: {0}</value></data>
+  <data name="UxCode_Length_ServiceNotReady" xml:space="preserve"><value>Length service not ready.</value></data>
+  <data name="UxCode_Length_LoadedStatusFormat" xml:space="preserve"><value>Template budget loaded (read-only): budget_digest={0} · typing slot content recomputes live; no budget shows n/a and never pretends to pass.</value></data>
+  <data name="UxCode_Length_SlotHeaderFormat" xml:space="preserve"><value>Slot {0} content (computed live as you type; never auto-truncated)</value></data>
+  <data name="UxCode_Length_SlotAutomationNameFormat" xml:space="preserve"><value>Slot {0} content: typing calls the same core length-check and shows used, limit, remaining, over by, or still needed in real time</value></data>
+  <data name="UxCode_Length_NoSlotBudgetHint" xml:space="preserve"><value>This template has no slot-level length budget (it may declare only section/total budgets or no budget n/a); no slot content needed.</value></data>
+  <data name="UxCode_Length_LoadFirstThenCheck" xml:space="preserve"><value>Click "Load template budget (read-only)" first, then check usage.</value></data>
+  <data name="UxCode_Length_SelectItemFirst" xml:space="preserve"><value>Select a check item in the list first (or run a check that flags a problem slot), then jump to the slot.</value></data>
+  <data name="UxCode_Length_SelectedNotSlotBudgetFormat" xml:space="preserve"><value>The selected item is not a slot-level budget (kind={0}, path={1}); for section/total items, locate the owning slot by path and edit it there.</value></data>
+  <data name="UxCode_Length_JumpedStatusFormat" xml:space="preserve"><value>Jumped to slot {0} (path={1}, status={2}); edits recompute live and are never auto-truncated.</value></data>
+  <data name="UxCode_Length_LoadBeforePreflight" xml:space="preserve"><value>Load the template budget and enter slot content before running the length preflight.</value></data>
+  <data name="UxCode_Length_LoadBeforeEdit" xml:space="preserve"><value>Load the template budget (read-only) before editing the budget.</value></data>
+  <data name="UxCode_Length_SaveBudgetConfirmRequired" xml:space="preserve"><value>Saving the template budget is a write: tick "I confirm this write (confirmation required)" first. Without it nothing is written and there are zero side effects.</value></data>
+  <data name="UxCode_Length_BudgetSavedReloadedStatus" xml:space="preserve"><value>Template budget saved and reloaded: budget changes make the old check stale; please check/preflight again.</value></data>
+  <data name="UxCode_Length_LoadBeforeSave" xml:space="preserve"><value>Load the template budget (read-only) before saving the budget.</value></data>
+  <data name="UxCode_Length_SavePresetConfirmRequired" xml:space="preserve"><value>Saving the budget to the data root is a write: tick "I confirm this write (confirmation required)" first. Without it nothing is written.</value></data>
+  <data name="UxCode_Length_PresetSavedStatus" xml:space="preserve"><value>Normalized length budget written to disk (length/budgets/&lt;id&gt;.json); no slot content is modified.</value></data>
+  <data name="UxCode_Length_IconOver" xml:space="preserve"><value>▲ OVER (over limit)</value></data>
+  <data name="UxCode_Length_IconUnder" xml:space="preserve"><value>▼ UNDER (short)</value></data>
+  <data name="UxCode_Length_IconUnknown" xml:space="preserve"><value>？UNKNOWN (missing content)</value></data>
+  <data name="UxCode_Length_UnitChars" xml:space="preserve"><value>chars</value></data>
+  <data name="UxCode_Length_UnitWords" xml:space="preserve"><value>words</value></data>
+  <data name="UxCode_Length_BudgetSlotFormat" xml:space="preserve"><value>Slot {0} {1}–{2} {3}</value></data>
+  <data name="UxCode_Length_BudgetSlotWithSectionFormat" xml:space="preserve"><value>Slot {0} ({1}) {2}–{3} {4}</value></data>
+  <data name="UxCode_Length_BudgetSectionFormat" xml:space="preserve"><value>Section {0} {1}–{2} {3}</value></data>
+  <data name="UxCode_Length_BudgetTotalFormat" xml:space="preserve"><value>Whole document {0}–{1} {2}</value></data>
+  <data name="UxCode_Length_BudgetNoBudget" xml:space="preserve"><value>No budget (n/a): no length constraints are declared; this is not a pass.</value></data>
+  <data name="UxCode_Length_MissingContent" xml:space="preserve"><value>missing content</value></data>
+  <data name="UxCode_Length_ItemLineFormat" xml:space="preserve"><value>{0}｜{1} · {2} {3} · used={4} {5} · min={6} max={7} · remaining={8} · over_by={9} under_by={10} · path={11} · fix: {12}</value></data>
+  <data name="UxCode_Length_NoUpperLimit" xml:space="preserve"><value>no upper limit</value></data>
+  <data name="UxCode_Length_NoLowerLimit" xml:space="preserve"><value>no lower limit</value></data>
+  <data name="UxCode_Length_UsagePieceFormat" xml:space="preserve"><value>{0} ({1}) used {2} / max {3} · remaining {4} (min {5})</value></data>
+  <data name="UxCode_Length_UsageOverSuffixFormat" xml:space="preserve"><value> · over by {0} {1}</value></data>
+  <data name="UxCode_Length_UsageUnderSuffixFormat" xml:space="preserve"><value> · still needs {0} {1}</value></data>
+  <data name="UxCode_Length_UsageUnknownSuffix" xml:space="preserve"><value> · missing content unknown (not equal to ok)</value></data>
+  <data name="UxCode_Length_UsageNoBudget" xml:space="preserve"><value>No budget (n/a): no length constraints are declared; this shows no green pass and does not wrongly block preflight.</value></data>
+  <data name="UxCode_Length_UsageStateFormat" xml:space="preserve"><value>Live usage[{0}]: {1}</value></data>
+  <data name="UxCode_Length_UsageJoiner" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_Length_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} · {3} · path={4} · fix: {5}</value></data>
+  <data name="UxCode_Length_OverNoBudget" xml:space="preserve"><value>No budget (n/a): there are no constraints that could be exceeded or fall short.</value></data>
+  <data name="UxCode_Length_OverNone" xml:space="preserve"><value>No over-limit, short, or missing content.</value></data>
+  <data name="UxCode_Length_DetailFormat" xml:space="preserve"><value>{0} · kind={1} · id={2} · slot_id={3} · section_id={4} · path={5} · unit={6} · used={7} min={8} max={9} · remaining={10} · over_by={11} under_by={12} · fix: {13}</value></data>
+  <data name="UxCode_Length_StatusAfterCheckViolations" xml:space="preserve"><value>Check complete (read-only): there are over-limit/under-limit items (preflight will block) — adjust content or budget per item's fix; source text is never auto-truncated.</value></data>
+  <data name="UxCode_Length_StatusAfterCheckUnknown" xml:space="preserve"><value>Check complete (read-only): budgeted slots are missing content (unknown is not ok; preflight will block).</value></data>
+  <data name="UxCode_Length_StatusAfterCheckNa" xml:space="preserve"><value>Check complete (read-only): no budget n/a (does not pretend to pass and does not wrongly block).</value></data>
+  <data name="UxCode_Length_StatusAfterCheckOk" xml:space="preserve"><value>Check complete (read-only): all length budgets are satisfied.</value></data>
+  <data name="UxCode_Length_PreflightViolationsFormat" xml:space="preserve"><value>Blocked (blocking=true): {0} over-limit/short items; fix them by path/slot_id and preflight again.</value></data>
+  <data name="UxCode_Length_PreflightUnknownFormat" xml:space="preserve"><value>Blocked (blocking=true): {0} items are missing content unknown (not equal to ok); fill the content and preflight again.</value></data>
+  <data name="UxCode_Length_PreflightNa" xml:space="preserve"><value>n/a: no length budget declared; preflight is not wrongly blocked (no budget never pretends to pass).</value></data>
+  <data name="UxCode_Length_PreflightPassFormat" xml:space="preserve"><value>Passed: all length budgets are satisfied (ok={0}).</value></data>
+  <data name="UxCode_Length_PreflightFirstIssueFormat" xml:space="preserve"><value> · first item: [{0}] {1} · path={2}</value></data>
+  <data name="UxCode_Length_PreflightFormat" xml:space="preserve"><value>Length preflight: state={0} · {1}{2} · check_digest={3}</value></data>
+  <data name="UxCode_Length_PreflightStatusFormat" xml:space="preserve"><value>Length preflight complete (read-only): state={0}; same verdict criteria as nf order can-build --length.</value></data>
+  <data name="UxCode_Length_SavedTemplateBudgetFormat" xml:space="preserve"><value>Template budget written (confirmation passed): slot={0} unit={1} · budget_digest={2} · changed_slots={3} · template_path={4} · before={5} → after={6} · already={7}. Slot content and other fields are unchanged.</value></data>
+  <data name="UxCode_Length_SavedPresetFormat" xml:space="preserve"><value>Budget saved to the data root (confirmation passed): {0} · budget_digest={1} · path={2} · already={3}</value></data>
+  <data name="UxCode_Length_SpecPathOutOfRoot" xml:space="preserve"><value>spec path escapes the root: it must be a relative path inside the data root (no .. or absolute paths).</value></data>
+  <data name="UxCode_Length_SpecNotFoundFormat" xml:space="preserve"><value>spec file not found: {0} (put the template's nf-md-spec/1 inside the data root, or use CLI nf length budget show --spec ... to inspect it)</value></data>
+  <data name="UxCode_Length_SpecTopLevelMustBeObject" xml:space="preserve"><value>spec JSON top level must be an object.</value></data>
+  <data name="UxCode_Length_SpecWrongSchemaFormat" xml:space="preserve"><value>This file is not nf-md-spec/1 (schema={0}).</value></data>
+  <data name="UxCode_Length_SpecReadFailedFormat" xml:space="preserve"><value>Failed to read/parse spec: {0}</value></data>
+  <data name="UxCode_Length_SlotIdRequired" xml:space="preserve"><value>Enter the slot_id whose budget to change (e.g. SLT-01).</value></data>
+  <data name="UxCode_Length_MinOrMaxRequired" xml:space="preserve"><value>Fill in at least one of min or max (or tick clear).</value></data>
+  <data name="UxCode_Length_MinMustBeNonNegative" xml:space="preserve"><value>min must be an integer &gt;=0.</value></data>
+  <data name="UxCode_Length_MaxMustBeAtLeastOne" xml:space="preserve"><value>max must be an integer &gt;=1.</value></data>
+  <data name="UxCode_WorkspaceBundle_RootTextFormat" xml:space="preserve"><value>Data root: {0} · show/verify/list are read-only with zero writes; export/import are write ops (fs_write + capability edit + consent; also require confirm=true + non-empty reason) · only the dependency closure anchored to the production order is bundled (order/recipe/inputs/run/lock/bound history reports); unrelated project data is excluded · missing non-empty → status=incomplete, ready_for_continue=false, never claim it can continue; after a complete bundle is imported as ready, use the existing rebuild verify / impact analyze to continue.</value></data>
+  <data name="UxCode_WorkspaceBundle_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_WorkspaceBundle_FailureReasonPrefix" xml:space="preserve"><value>Failure reason and fix: </value></data>
+  <data name="UxCode_WorkspaceBundle_HelpAutomationName" xml:space="preserve"><value>Help toggled; portable scope and missing-item not-ready rules: external domain packs are not copied; full-projection closure is not done; URLs are not fetched and are listed as missing; missing items are incomplete and cannot continue</value></data>
+  <data name="UxCode_WorkspaceBundle_CoreServiceNotReady" xml:space="preserve"><value>Core service not ready</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportFailedFormat" xml:space="preserve"><value>Export failed (zero writes or overwrite refused): {0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ZipOrBundleIdRequired" xml:space="preserve"><value>A zip path or a stored bundle_id (wsb_…) is required</value></data>
+  <data name="UxCode_WorkspaceBundle_ShowFailedFormat" xml:space="preserve"><value>Show failed: {0}</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyFailedFormat" xml:space="preserve"><value>Verify call failed: {0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ListFailedFormat" xml:space="preserve"><value>List failed: {0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportFailedFormat" xml:space="preserve"><value>Import failed (rejected with zero writes or conflict): {0}</value></data>
+  <data name="UxCode_WorkspaceBundle_MissingListLabelFormat" xml:space="preserve"><value>Missing items list, {0} in total; missing items never claim ready or continuable</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportSummaryFormat" xml:space="preserve"><value>Workspace bundle: {0} · manifest_digest={1} · order={2} · zip={3} · zip_sha256={4} · bytes={5} · files={6} · already={7} · complete={8} · ready_for_continue={9} · missing={10} · external_refs={11} · included_roles={12} · at={13} · by={14}</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportContinueComplete" xml:space="preserve"><value>Complete bundle: carry this zip to another root to import; once imported as ready, continue with the existing nf rebuild verify / nf impact analyze.</value></data>
+  <data name="UxCode_WorkspaceBundle_ExportContinueIncompleteFormat" xml:space="preserve"><value>Bundle incomplete (missing={0}): after import status=incomplete, ready_for_continue=false — it must not be claimed continuable; fill the missing items from the list and export again.</value></data>
+  <data name="UxCode_WorkspaceBundle_ShowHeaderFormat" xml:space="preserve"><value>Bundle {0} · source={1} · import_status={2}</value></data>
+  <data name="UxCode_WorkspaceBundle_ShowLabelFormat" xml:space="preserve"><value>Workspace bundle manifest and file digests are shown; missing={0}</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyFormat" xml:space="preserve"><value>Verify ok={0} · source={1} · bundle_id={2} · manifest_digest={3} recomputed={4} · files_checked={5} · restored_files_checked={6} · restored_ok={7} · complete={8} · ready_for_continue={9} · verify_digest={10}</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyFailureNote" xml:space="preserve"><value>Verify ok=false: the bundle/restored files were modified or are missing; see issues (NF-WSB-014/019)</value></data>
+  <data name="UxCode_WorkspaceBundle_VerifyLabelFormat" xml:space="preserve"><value>Verify result: {0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ListSummaryFormat" xml:space="preserve"><value>Stored workspace bundles: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_WorkspaceBundle_ListLabelFormat" xml:space="preserve"><value>Stored workspace bundle list, {0} rows (including invalid)</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportSummaryFormat" xml:space="preserve"><value>Imported {0} · accepted={1} · already={2} · status={3} · complete={4} · ready_for_continue={5} · continuable={6} · files_total={7} · written={8} · already_files={9} · missing={10} · receipt={11} · import_digest={12}</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportContinueReadyFormat" xml:space="preserve"><value>Ready (status=ready, can continue/rebuild). Run the existing command(s) in the target root:
+{0}</value></data>
+  <data name="UxCode_WorkspaceBundle_ImportContinueIncompleteFormat" xml:space="preserve"><value>Not ready (status=incomplete, ready_for_continue=false, cannot continue): missing={0} item(s); see the missing-items list; supply them by kind/ref/reason/needed_by, then re-export a complete bundle and import again.</value></data>
 </root>

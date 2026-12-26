@@ -20,12 +20,12 @@ public sealed class MappingDraftPayload
         {
             var node = JsonNode.Parse(text ?? "");
             if (node is JsonObject obj) return new MappingDraftPayload(obj);
-            error = "mapping 草稿必须是 JSON object";
+            error = CoreUxText.Get("UxCode_Mapping_DraftMustBeJsonObject");
             return null;
         }
         catch (Exception ex)
         {
-            error = "mapping JSON 解析失败：" + ex.Message;
+            error = CoreUxText.Format("UxCode_Mapping_ParseFailedFormat", ex.Message);
             return null;
         }
     }

@@ -1,18 +1,20 @@
 namespace NFStudio.App.Core.Domain.Length;
 
-/// <summary>A-02：LengthPage 旧展示文案逐字搬运（typed view 入，纯文本出，不依赖 UI）。</summary>
+/// <summary>A-02：LengthPage 旧展示文案逐字搬运（typed view 入，纯文本出，不依赖 UI）。
+/// I-02：用户可见文案迁入 Strings/{zh-CN,en-US}/Resources.resw，经 CoreUxText 读取。</summary>
 public static class LengthText
 {
     public static string Icon(string status) => status switch
     {
-        "over" => "▲ OVER（超限）",
-        "under" => "▼ UNDER（不足）",
-        "unknown" => "？UNKNOWN（缺内容）",
+        "over" => CoreUxText.Get("UxCode_Length_IconOver"),
+        "under" => CoreUxText.Get("UxCode_Length_IconUnder"),
+        "unknown" => CoreUxText.Get("UxCode_Length_IconUnknown"),
         "ok" => "✓ OK",
         _ => "— N/A",
     };
 
-    public static string Label(string unit) => unit == "chars" ? "字" : (unit == "words" ? "词" : unit);
+    public static string Label(string unit) => unit == "chars" ? CoreUxText.Get("UxCode_Length_UnitChars")
+        : (unit == "words" ? CoreUxText.Get("UxCode_Length_UnitWords") : unit);
 
     public static string Budget(LengthBudgetView b)
     {
@@ -23,14 +25,17 @@ public static class LengthText
             "units: chars=unicode_scalar_lf / words=whitespace_tokens / tokens=ascii_runs_cjk_v1",
         };
         foreach (var s in b.Slots)
-            parts.Add("槽位 " + s.SlotId + (s.SectionId.Length > 0 ? "（" + s.SectionId + "）" : "")
-                + " " + (s.Min.Length > 0 ? s.Min : "-") + "–" + (s.Max.Length > 0 ? s.Max : "-") + " " + s.Unit);
+            parts.Add(s.SectionId.Length > 0
+                ? CoreUxText.Format("UxCode_Length_BudgetSlotWithSectionFormat", s.SlotId, s.SectionId,
+                    s.Min.Length > 0 ? s.Min : "-", s.Max.Length > 0 ? s.Max : "-", s.Unit)
+                : CoreUxText.Format("UxCode_Length_BudgetSlotFormat", s.SlotId,
+                    s.Min.Length > 0 ? s.Min : "-", s.Max.Length > 0 ? s.Max : "-", s.Unit));
         foreach (var s in b.Sections)
-            parts.Add("章节 " + s.SectionId + " " + s.Min + "–" + s.Max + " " + s.Unit);
+            parts.Add(CoreUxText.Format("UxCode_Length_BudgetSectionFormat", s.SectionId, s.Min, s.Max, s.Unit));
         foreach (var t in b.Totals)
-            parts.Add("全篇 " + t.Min + "–" + t.Max + " " + t.Unit);
+            parts.Add(CoreUxText.Format("UxCode_Length_BudgetTotalFormat", t.Min, t.Max, t.Unit));
         if (b.HasNoBudget)
-            parts.Add("无预算（n/a）：未声明任何长度约束；不是通过。");
+            parts.Add(CoreUxText.Get("UxCode_Length_BudgetNoBudget"));
         return string.Join(" · ", parts);
     }
 
@@ -43,12 +48,11 @@ public static class LengthText
     }
 
     public static string ItemLine(int index, LengthItemView it) =>
-        index + "｜" + Icon(it.Status) + " · " + it.Kind + " " + it.Id
-        + " · used=" + (it.HasUsed ? it.Used : "缺内容") + " " + it.Unit
-        + " · min=" + (it.HasMin ? it.Min : "-") + " max=" + (it.HasMax ? it.Max : "-")
-        + " · remaining=" + (it.HasRemaining ? it.Remaining : "-")
-        + " · over_by=" + it.OverBy + " under_by=" + it.UnderBy
-        + " · path=" + it.Path + " · 修复：" + it.Fix;
+        CoreUxText.Format("UxCode_Length_ItemLineFormat",
+            index, Icon(it.Status), it.Kind, it.Id,
+            it.HasUsed ? it.Used : CoreUxText.Get("UxCode_Length_MissingContent"), it.Unit,
+            it.HasMin ? it.Min : "-", it.HasMax ? it.Max : "-",
+            it.HasRemaining ? it.Remaining : "-", it.OverBy, it.UnderBy, it.Path, it.Fix);
 
     public static string Usage(LengthCheckReportView r)
     {
@@ -57,50 +61,47 @@ public static class LengthText
         {
             if (it.Kind != "slot") continue;
             var unit = it.Unit;
-            var used = it.HasUsed ? it.Used : "缺内容";
-            var max = it.HasMax ? it.Max : "无上限";
-            var min = it.HasMin ? it.Min : "无下限";
+            var used = it.HasUsed ? it.Used : CoreUxText.Get("UxCode_Length_MissingContent");
+            var max = it.HasMax ? it.Max : CoreUxText.Get("UxCode_Length_NoUpperLimit");
+            var min = it.HasMin ? it.Min : CoreUxText.Get("UxCode_Length_NoLowerLimit");
             var remaining = it.HasRemaining ? it.Remaining : "-";
-            var piece = it.SlotId + "（" + unit + "）已用 " + used + " / 上限 " + max + " · 剩余 " + remaining
-                + "（下限 " + min + "）";
-            if (it.Status == "over") piece += " · 超 " + it.OverBy + " " + Label(unit);
-            if (it.Status == "under") piece += " · 还差 " + it.UnderBy + " " + Label(unit);
-            if (it.Status == "unknown") piece += " · 缺内容 unknown（不等于 ok）";
+            var piece = CoreUxText.Format("UxCode_Length_UsagePieceFormat", it.SlotId, unit, used, max, remaining, min);
+            if (it.Status == "over") piece += CoreUxText.Format("UxCode_Length_UsageOverSuffixFormat", it.OverBy, Label(unit));
+            if (it.Status == "under") piece += CoreUxText.Format("UxCode_Length_UsageUnderSuffixFormat", it.UnderBy, Label(unit));
+            if (it.Status == "unknown") piece += CoreUxText.Get("UxCode_Length_UsageUnknownSuffix");
             usage.Add(piece);
         }
         if (r.State == "na")
-            return "无预算（n/a）：未声明长度约束，不显示绿色通过，也不误拦预检。";
+            return CoreUxText.Get("UxCode_Length_UsageNoBudget");
         if (usage.Count > 0)
-            return "实时用量[" + r.State + "]：" + string.Join("；", usage);
-        return "实时用量[" + r.State + "]：ok=" + r.Summary.Ok + " over=" + r.Summary.Over
-            + " under=" + r.Summary.Under + " unknown=" + r.Summary.Unknown;
+            return CoreUxText.Format("UxCode_Length_UsageStateFormat", r.State,
+                string.Join(CoreUxText.Get("UxCode_Length_UsageJoiner"), usage));
+        return CoreUxText.Format("UxCode_Length_UsageStateFormat", r.State,
+            "ok=" + r.Summary.Ok + " over=" + r.Summary.Over
+            + " under=" + r.Summary.Under + " unknown=" + r.Summary.Unknown);
     }
 
     public static string IssueLine(LengthIssueView isu) =>
-        "[" + isu.Code + "] " + isu.Kind + " " + isu.Id + " · " + isu.Message
-        + " · path=" + isu.Path + " · 修复：" + isu.Fix;
+        CoreUxText.Format("UxCode_Length_IssueLineFormat", isu.Code, isu.Kind, isu.Id, isu.Message, isu.Path, isu.Fix);
 
     public static string Over(LengthCheckReportView r)
     {
-        if (r.State == "na") return "无预算（n/a）：没有可超限/不足的约束。";
-        if (r.Issues.Count == 0) return "无超限/不足/缺内容。";
+        if (r.State == "na") return CoreUxText.Get("UxCode_Length_OverNoBudget");
+        if (r.Issues.Count == 0) return CoreUxText.Get("UxCode_Length_OverNone");
         return string.Join("\n", r.Issues.Select(IssueLine));
     }
 
     public static string Detail(LengthItemView it) =>
-        Icon(it.Status) + " · kind=" + it.Kind + " · id=" + it.Id
-        + " · slot_id=" + it.SlotId + " · section_id=" + it.SectionId
-        + " · path=" + it.Path + " · unit=" + it.Unit
-        + " · used=" + it.Used + " min=" + it.Min + " max=" + it.Max
-        + " · remaining=" + it.Remaining + " · over_by=" + it.OverBy + " under_by=" + it.UnderBy
-        + " · 修复：" + it.Fix;
+        CoreUxText.Format("UxCode_Length_DetailFormat",
+            Icon(it.Status), it.Kind, it.Id, it.SlotId, it.SectionId, it.Path, it.Unit,
+            it.Used, it.Min, it.Max, it.Remaining, it.OverBy, it.UnderBy, it.Fix);
 
     public static string StatusAfterCheck(string state)
     {
-        if (state == "violations") return "检查完成（只读）：有超限/不足（预检会阻断）——按每项修复调整内容或预算，不自动截断原文。";
-        if (state == "unknown") return "检查完成（只读）：有预算槽位缺内容（unknown 不等于 ok，预检会阻断）。";
-        if (state == "na") return "检查完成（只读）：无预算 n/a（不冒充通过，不误拦）。";
-        return "检查完成（只读）：全部长度预算满足。";
+        if (state == "violations") return CoreUxText.Get("UxCode_Length_StatusAfterCheckViolations");
+        if (state == "unknown") return CoreUxText.Get("UxCode_Length_StatusAfterCheckUnknown");
+        if (state == "na") return CoreUxText.Get("UxCode_Length_StatusAfterCheckNa");
+        return CoreUxText.Get("UxCode_Length_StatusAfterCheckOk");
     }
 
     public static string Preflight(LengthCheckReportView r)
@@ -109,32 +110,29 @@ public static class LengthText
         var sm = r.Summary;
         string verdict;
         if (state == "violations")
-            verdict = "阻断（blocking=true）：有 " + sm.Violations + " 项超限/不足；按 path/slot_id 定位修复后再预检。";
+            verdict = CoreUxText.Format("UxCode_Length_PreflightViolationsFormat", sm.Violations);
         else if (state == "unknown")
-            verdict = "阻断（blocking=true）：有 " + sm.Unknown + " 项缺内容 unknown（不等于 ok）；补内容后再预检。";
+            verdict = CoreUxText.Format("UxCode_Length_PreflightUnknownFormat", sm.Unknown);
         else if (state == "na")
-            verdict = "n/a：未声明长度预算，不误拦预检（无预算不冒充通过）。";
+            verdict = CoreUxText.Get("UxCode_Length_PreflightNa");
         else
-            verdict = "通过：全部长度预算满足（ok=" + sm.Ok + "）。";
+            verdict = CoreUxText.Format("UxCode_Length_PreflightPassFormat", sm.Ok);
         var first = "";
         if (r.Issues.Count > 0)
         {
             var i0 = r.Issues[0];
-            first = " · 首项：[" + i0.Code + "] " + i0.Message + " · path=" + i0.Path;
+            first = CoreUxText.Format("UxCode_Length_PreflightFirstIssueFormat", i0.Code, i0.Message, i0.Path);
         }
-        return "长度预检：state=" + state + " · " + verdict + first + " · check_digest=" + r.CheckDigest;
+        return CoreUxText.Format("UxCode_Length_PreflightFormat", state, verdict, first, r.CheckDigest);
     }
 
     public static string PreflightStatus(LengthCheckReportView r) =>
-        "长度预检完成（只读）：state=" + r.State + "；与 nf order can-build --length 同一判定口径。";
+        CoreUxText.Format("UxCode_Length_PreflightStatusFormat", r.State);
 
     public static string SavedTemplateBudget(LengthOperationView op, string slotId, string unit) =>
-        "模板预算已写（需确认通过）：slot=" + slotId + " unit=" + unit
-        + " · budget_digest=" + op.BudgetDigest + " · changed_slots=" + op.ChangedSlotsJson
-        + " · template_path=" + op.TemplatePath + " · before=" + op.BeforeDigest + " → after=" + op.AfterDigest
-        + " · already=" + op.Already + "。槽位正文与其他字段未改。";
+        CoreUxText.Format("UxCode_Length_SavedTemplateBudgetFormat", slotId, unit,
+            op.BudgetDigest, op.ChangedSlotsJson, op.TemplatePath, op.BeforeDigest, op.AfterDigest, op.Already);
 
     public static string SavedPreset(LengthOperationView op) =>
-        "预算已保存到数据根（需确认通过）：" + op.BudgetId + " · budget_digest=" + op.BudgetDigest
-        + " · path=" + op.Path + " · already=" + op.Already;
+        CoreUxText.Format("UxCode_Length_SavedPresetFormat", op.BudgetId, op.BudgetDigest, op.Path, op.Already);
 }

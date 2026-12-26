@@ -11,6 +11,7 @@ internal static class RebuildViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ReportViews(check);
             ReportText(check);
             ListingViews(check);

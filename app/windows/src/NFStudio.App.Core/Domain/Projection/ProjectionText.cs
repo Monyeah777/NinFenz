@@ -16,7 +16,7 @@ public static class ProjectionPageText
         " · placements=" + p.PlacementCount + " · digest=" + Short(p.ProjectionDigest);
 
     public static string ListStatus(ProjectionListView list) =>
-        "投影图数：" + list.Count + "（只读列表；选择后点「加载投影」或回车）";
+        CoreUxText.Format("UxCode_Projection_ListStatusFormat", list.Count);
 
     public static string SourceLine(ProjectionSourceView s) =>
         s.Id + " · " + s.Kind + " · ref=" + s.Ref +
@@ -40,12 +40,12 @@ public static class ProjectionPageText
     {
         var lines = new List<string>(issues.Count);
         foreach (var i in issues)
-            lines.Add("[" + i.Code + "] " + i.Path + " " + i.Message + " → 修复：" + i.Fix);
+            lines.Add(CoreUxText.Format("UxCode_Projection_IssueLineFormat", i.Code, i.Path, i.Message, i.Fix));
         return string.Join("\n", lines);
     }
 
     public static string LoadedStatus(string id, int placementCount) =>
-        "已加载投影 " + id + "（" + placementCount + " placements；受影响行有 [AFFECTED] 文字标记）";
+        CoreUxText.Format("UxCode_Projection_LoadedStatusFormat", id, placementCount);
 
     public static string ImpactLine(ProjectionImpactAffectedView a) =>
         a.PlacementId + " · form=" + a.Form + " · unit=" + a.UnitId +
@@ -61,10 +61,10 @@ public static class ProjectionPageText
     }
 
     public static string ImpactStatus(ProjectionImpactView imp) =>
-        "影响面：affected=" + imp.Summary.Affected + " · fresh=" + imp.Summary.Fresh +
-        " · tweaked_affected=" + imp.Summary.TweakedAffected +
-        " · changed_sources=[" + ChangedSources(imp.ChangedSources) + "] · impact_digest=" + Short(imp.ImpactDigest) +
-        (imp.IsIncomplete ? " · INCOMPLETE（有坏 source，见 issues）" : "");
+        CoreUxText.Format("UxCode_Projection_ImpactStatusFormat",
+            imp.Summary.Affected, imp.Summary.Fresh, imp.Summary.TweakedAffected,
+            ChangedSources(imp.ChangedSources), Short(imp.ImpactDigest),
+            imp.IsIncomplete ? CoreUxText.Get("UxCode_Projection_ImpactIncompleteSuffix") : "");
 
     public static string PlacementDetail(ProjectionPlacementView p, string selectedPlacement) =>
         "placement " + selectedPlacement + " · state=" + p.State +
@@ -74,6 +74,6 @@ public static class ProjectionPageText
 
     public static string WriteStatus(string okMessage, ProjectionWriteView w) =>
         okMessage + " · changed=" + w.ChangedCount + " · untouched=" + w.Untouched +
-        " · projection_digest=" + Short(w.ProjectionDigest) + (w.Already ? " · already（幂等，未写盘）" : "");
+        " · projection_digest=" + Short(w.ProjectionDigest) + (w.Already ? CoreUxText.Get("UxCode_Projection_AlreadyNote") : "");
 }
 

@@ -12,6 +12,7 @@ internal static class MyActionsViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             TextSemantics(check);
             PayloadBoundary(check);
             ListView(check);

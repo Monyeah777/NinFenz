@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,11 @@ DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "MyActions"
 PAGE = SRC / "NFStudio.App" / "Pages" / "MyActionsPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "MyActionsPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 DOMAIN_FILES = (
     "MyActionsViews.cs",
     "MyActionsText.cs",
@@ -31,6 +37,19 @@ DOMAIN_FILES = (
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回；resw 实际换行还原为旧 C# 字面量的 \\n 转义形式。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 MyActions 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("\n", "\\n") for key in keys)
 
 
 def test_myactions_domain_files_exist() -> None:
@@ -140,7 +159,8 @@ def test_myactions_page_uses_typed_parser_view_and_viewmodel() -> None:
     ):
         assert name in text, f"MyActionsText 缺 {name}"
 
-    payloads = _read(DOMAIN / "MyActionsPayloads.cs")
+    payloads_src = _read(DOMAIN / "MyActionsPayloads.cs")
+    payloads = payloads_src + "\n" + _zh_copy(payloads_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for name in (
         "MyActionSpecPayload", "MyActionParamsPayload", "JsonNode.Parse(raw)",
         "动作规格为空", "动作规格顶层必须是 JSON object", "动作规格 JSON 解析失败：",
@@ -153,7 +173,7 @@ def test_myactions_page_keeps_v6_anchors_handlers_controls_and_copy() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
     domain = "".join(_read(DOMAIN / name) for name in DOMAIN_FILES)
-    combined = page + domain
+    combined = page + domain + "\n" + _zh_copy(page, domain)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({"OnPageKeyDown", "OnBack", "OnHelp", "OnList", "OnActionSelected", "OnSave",
                               "OnUpdate", "OnShow", "OnRun", "OnClearApproval"}), f"MyActionsPage.xaml 事件集合变了：{handlers}"
@@ -221,3 +241,54 @@ def test_myactions_core_tests_wired() -> None:
     ):
         assert needle in tests, f"MyActionsViewTests 未覆盖 {needle}"
 
+
+
+def test_myactions_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    payloads = _read(DOMAIN / "MyActionsPayloads.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(payloads))
+    assert len(keys) >= 23, f"MyActions UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"MyActions 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"MyActions 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+        assert sorted(re.findall(r"\{\d+\}", zh[key])) == sorted(re.findall(r"\{\d+\}", en[key])), f"占位符不一致: {key}"
+    for needle in (
+        'UxText.Format("UxCode_MyActions_RootTextFormat"',
+        'UxText.Get("UxCode_MyActions_RootNotReady")',
+        'UxText.Get("UxCode_MyActions_HelpToggledName")',
+        'UxText.Format("UxCode_MyActions_ErrorFixFormat"',
+        'UxText.Get("UxCode_MyActions_VersionInvalidError")',
+        'UxText.Format("UxCode_MyActions_ListStatusFormat"',
+        'UxText.Format("UxCode_MyActions_ListStatusAutomationFormat"',
+        'UxText.Format("UxCode_MyActions_StepsDetailAutomationFormat"',
+        'UxText.Get("UxCode_MyActions_StepWrite")',
+        'UxText.Get("UxCode_MyActions_StepReadOnly")',
+        'UxText.Format("UxCode_MyActions_ApproveNoteFormat"',
+        'UxText.Get("UxCode_MyActions_ApproveNone")',
+        'UxText.Get("UxCode_MyActions_ApproveResetHint")',
+        'UxText.Get("UxCode_MyActions_ExpectedVersionInvalidError")',
+        'UxText.Format("UxCode_MyActions_SaveResultAutomationFormat"',
+        'UxText.Format("UxCode_MyActions_RunResultAutomationFormat"',
+        'UxText.Format("UxCode_MyActions_StepResultAutomationFormat"',
+        'UxText.Get("UxCode_MyActions_RunBlockedStatus")',
+    ):
+        assert needle in page, f"MyActionsPage 缺资源路由: {needle}"
+    for needle in (
+        'CoreUxText.Get("UxCode_MyActions_SpecEmptyError")',
+        'CoreUxText.Get("UxCode_MyActions_SpecTopLevelNotObjectError")',
+        'CoreUxText.Format("UxCode_MyActions_SpecParseFailedFormat"',
+        'CoreUxText.Get("UxCode_MyActions_ParamsNotObjectError")',
+        'CoreUxText.Format("UxCode_MyActions_ParamsParseFailedFormat"',
+    ):
+        assert needle in payloads, f"MyActionsPayloads 缺资源路由: {needle}"
+    for src in (page, payloads):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    for p in sorted(DOMAIN.glob("*.cs")):
+        src = _read(p)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    assert "数据根：" not in page and "我的动作列表状态：" not in page
+    assert "动作规格为空" not in payloads and "参数必须是 JSON object" not in payloads

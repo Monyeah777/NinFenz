@@ -44,14 +44,14 @@ public sealed partial class LengthPage : CancellablePage
     private void LoadSpecFromDisk()
     {
         SetError("");
-        if (_vm is null) { SetError("长度服务未就绪。"); return; }
+        if (_vm is null) { SetError(UxText.Get("UxCode_Length_ServiceNotReady")); return; }
         var load = _vm.LoadSpec(_specRel);
         if (load.Error.Length > 0) { SetError(load.Error); return; }
         if (load.Value is not { } budget) { SetError(Err(load.Response)); return; }
         FillBudget(budget);
         RebuildSlotBoxes(budget);
         RunCheck();
-        SetStatus("已加载模板预算（只读）：budget_digest=" + budget.BudgetDigest + " · 输入槽位内容即实时重算；无预算为 n/a，不冒充通过。");
+        SetStatus(UxText.Format("UxCode_Length_LoadedStatusFormat", budget.BudgetDigest));
     }
 
     private void FillBudget(LengthBudgetView b)
@@ -73,13 +73,13 @@ public sealed partial class LengthPage : CancellablePage
             if (sid.Length == 0 || !seen.Add(sid)) continue;
             var tb = new TextBox
             {
-                Header = "槽位 " + sid + " 内容（输入即实时计算；不自动截断）",
+                Header = UxText.Format("UxCode_Length_SlotHeaderFormat", sid),
                 TextWrapping = TextWrapping.Wrap,
                 AcceptsReturn = true,
                 MinHeight = 64,
                 Tag = sid,
             };
-            AutomationProperties.SetName(tb, "槽位 " + sid + " 内容：输入时调用同一核心 length-check 实时显示已用 上限 剩余 超多少或还差多少");
+            AutomationProperties.SetName(tb, UxText.Format("UxCode_Length_SlotAutomationNameFormat", sid));
             if (old.TryGetValue(sid, out var oldText)) tb.Text = oldText;
             tb.TextChanged += OnSlotTextChanged;
             _slotBoxes[sid] = tb;
@@ -89,7 +89,7 @@ public sealed partial class LengthPage : CancellablePage
         {
             SlotsPanel.Children.Add(new TextBlock
             {
-                Text = "该模板没有槽位级长度预算（可能只声明了章节/全篇预算或无预算 n/a）；无需输入槽位内容。",
+                Text = UxText.Get("UxCode_Length_NoSlotBudgetHint"),
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -113,7 +113,7 @@ public sealed partial class LengthPage : CancellablePage
         SetError("");
         if (_vm?.HasSpec != true)
         {
-            SetError("先点「加载模板预算（只读）」，再检查用量。");
+            SetError(UxText.Get("UxCode_Length_LoadFirstThenCheck"));
             return;
         }
         RunCheck();
@@ -186,23 +186,23 @@ public sealed partial class LengthPage : CancellablePage
         }
         if (it is null)
         {
-            SetError("先在列表中选择一个检查项（或先检查出有问题的槽位），再跳到槽位。");
+            SetError(UxText.Get("UxCode_Length_SelectItemFirst"));
             return;
         }
         var sid = it.SlotId;
         if (sid.Length == 0 || !_slotBoxes.TryGetValue(sid, out var box))
         {
-            SetError("所选项不是槽位级预算（kind=" + it.Kind + "，path=" + it.Path + "）；章节/全篇请按 path 定位到所属槽位后修改。");
+            SetError(UxText.Format("UxCode_Length_SelectedNotSlotBudgetFormat", it.Kind, it.Path));
             return;
         }
         box.Focus(FocusState.Programmatic);
-        SetStatus("已跳到槽位 " + sid + "（path=" + it.Path + "，status=" + it.Status + "）；修改内容即时重算，不自动截断。");
+        SetStatus(UxText.Format("UxCode_Length_JumpedStatusFormat", sid, it.Path, it.Status));
     }
 
     private void OnPreflight(object sender, RoutedEventArgs e)
     {
         SetError("");
-        if (_vm?.HasSpec != true) { SetError("先加载模板预算并输入槽位内容，再做长度预检。"); return; }
+        if (_vm?.HasSpec != true) { SetError(UxText.Get("UxCode_Length_LoadBeforePreflight")); return; }
         RunCheck();
         if (_report is null) return;
         PreflightText.Text = LengthText.Preflight(_report);
@@ -212,10 +212,10 @@ public sealed partial class LengthPage : CancellablePage
     private void OnSaveBudget(object sender, RoutedEventArgs e)
     {
         SetError("");
-        if (_vm?.HasSpec != true) { SetError("先加载模板预算（只读），再编辑预算。"); return; }
+        if (_vm?.HasSpec != true) { SetError(UxText.Get("UxCode_Length_LoadBeforeEdit")); return; }
         if (ConfirmCheck.IsChecked != true)
         {
-            SetError("保存模板预算是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入、零副作用。");
+            SetError(UxText.Get("UxCode_Length_SaveBudgetConfirmRequired"));
             return;
         }
         var slotId = (SlotIdBox.Text ?? "").Trim();
@@ -226,7 +226,7 @@ public sealed partial class LengthPage : CancellablePage
         {
             ResultText.Text = LengthText.SavedTemplateBudget(op, slotId, unit);
             LoadSpecFromDisk();
-            SetStatus("模板预算已保存并重新加载：预算变更会让旧检查 stale；请重新检查/预检。");
+            SetStatus(UxText.Get("UxCode_Length_BudgetSavedReloadedStatus"));
         }
         else SetError(Err(call.Response));
     }
@@ -234,17 +234,17 @@ public sealed partial class LengthPage : CancellablePage
     private void OnSavePreset(object sender, RoutedEventArgs e)
     {
         SetError("");
-        if (_vm?.HasSpec != true) { SetError("先加载模板预算（只读），再保存预算。"); return; }
+        if (_vm?.HasSpec != true) { SetError(UxText.Get("UxCode_Length_LoadBeforeSave")); return; }
         if (ConfirmCheck.IsChecked != true)
         {
-            SetError("保存预算到数据根是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入。");
+            SetError(UxText.Get("UxCode_Length_SavePresetConfirmRequired"));
             return;
         }
         var call = _vm.SavePreset(true);
         if (call.Value is { } op && op.Ok)
         {
             ResultText.Text = LengthText.SavedPreset(op);
-            SetStatus("规范化长度预算已落盘（length/budgets/<id>.json）；不修改任何槽位正文。");
+            SetStatus(UxText.Get("UxCode_Length_PresetSavedStatus"));
         }
         else SetError(Err(call.Response));
     }

@@ -18,18 +18,18 @@ public sealed class MyActionSpecPayload
         var raw = (text ?? "").Trim();
         if (raw.Length == 0)
         {
-            error = "[NF-MA-010] 动作规格为空 · 修复：填写 {name,description?,params?,steps} JSON 后再保存/更新";
+            error = CoreUxText.Get("UxCode_MyActions_SpecEmptyError");
             return null;
         }
         try
         {
             if (JsonNode.Parse(raw) is JsonObject obj) return new MyActionSpecPayload(obj);
-            error = "[NF-MA-010] 动作规格顶层必须是 JSON object · 修复：{name,description?,params?,steps}";
+            error = CoreUxText.Get("UxCode_MyActions_SpecTopLevelNotObjectError");
             return null;
         }
         catch (Exception ex)
         {
-            error = "[NF-MA-010] 动作规格 JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法";
+            error = CoreUxText.Format("UxCode_MyActions_SpecParseFailedFormat", ex.Message);
             return null;
         }
     }
@@ -53,12 +53,12 @@ public sealed class MyActionParamsPayload
         try
         {
             if (JsonNode.Parse(raw) is JsonObject obj) return new MyActionParamsPayload(obj);
-            error = "[NF-MA-001] 参数必须是 JSON object · 修复：给 {参数名: 值}（如 {\"topic\":\"hello\"}）";
+            error = CoreUxText.Get("UxCode_MyActions_ParamsNotObjectError");
             return null;
         }
         catch (Exception ex)
         {
-            error = "[NF-MA-001] 参数 JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法";
+            error = CoreUxText.Format("UxCode_MyActions_ParamsParseFailedFormat", ex.Message);
             return null;
         }
     }
