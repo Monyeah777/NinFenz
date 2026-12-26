@@ -31,7 +31,7 @@ public sealed partial class RecordingPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Recordings?.Root ?? "(未就绪)") + " · 草案在 recordings/；save 只写新 recipe/spec/graph（新 id），不改旧对象";
+        RootText.Text = UxText.Format("UxCode_Recording_RootTextFormat", _svc.Recordings?.Root ?? UxText.Get("UxCode_Recording_NotReadyParen"));
         var svc = _svc.Recordings;
         if (svc is null) return;
         if ((SlotsBox.Text ?? "").Trim().Length == 0 && TitleBox.Text is not null) TitleBox.Text = "";
@@ -127,7 +127,7 @@ public sealed partial class RecordingPage : CancellablePage
     private void OnStart(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null) { StartStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (svc is null) { StartStatusText.Text = UxText.Format("UxCode_Recording_CoreNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Recording_TryAgainLater")); return; }
         var slots = new Dictionary<string, string>();
         foreach (var line in (SlotsBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
@@ -135,41 +135,41 @@ public sealed partial class RecordingPage : CancellablePage
             if (i > 0) slots[line[..i].Trim()] = line[(i + 1)..];
         }
         var call = new RecordingPageViewModel(svc).Start((TitleBox.Text ?? "").Trim(), (OrderIdBox.Text ?? "").Trim(), slots);
-        if (!call.Response.Ok) { StartStatusText.Text = "开始录制失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { StartStatusText.Text = UxText.Format("UxCode_Recording_StartFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        StartStatusText.Text = "已开始录制 " + _recId + "（显式 start）。敏感字段只记 [redacted]；原文不写入录制。";
+        StartStatusText.Text = UxText.Format("UxCode_Recording_StartedFormat", _recId);
     }
 
     private void OnStop(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { StartStatusText.Text = "先开始录制"; return; }
+        if (svc is null || _recId.Length == 0) { StartStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirst"); return; }
         var call = new RecordingPageViewModel(svc).Stop(_recId);
-        if (!call.Response.Ok) { StartStatusText.Text = "stop 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { StartStatusText.Text = UxText.Format("UxCode_Recording_StopFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        StartStatusText.Text = "已停止（stopped）：步骤冻结；可审阅 edit/remove/restore 后 check → recompile → Replay → Save。";
+        StartStatusText.Text = UxText.Get("UxCode_Recording_StoppedStatus");
     }
 
     private void OnCancel(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { StartStatusText.Text = "先开始录制"; return; }
+        if (svc is null || _recId.Length == 0) { StartStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirst"); return; }
         var call = new RecordingPageViewModel(svc).Cancel(_recId);
-        if (!call.Response.Ok) { StartStatusText.Text = "cancel 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { StartStatusText.Text = UxText.Format("UxCode_Recording_CancelFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        StartStatusText.Text = "已取消（rejected）：已录步骤保留审计、不参与回放/保存。";
+        StartStatusText.Text = UxText.Get("UxCode_Recording_CanceledStatus");
     }
 
     private void OnStep(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { StepStatusText.Text = "先开始录制（start）"; return; }
+        if (svc is null || _recId.Length == 0) { StepStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirstStart"); return; }
         var action = ActionBox.SelectedItem as string ?? "slot.set";
         var call = new RecordingPageViewModel(svc).Step(_recId, action, SlotBox.Text ?? "", ParamBox.Text ?? "",
             ValueBox.Text ?? "", FormatBox.SelectedItem as string ?? "md", (LabelBox.Text ?? "").Trim());
-        if (!call.Response.Ok) { StepStatusText.Text = "step 失败：" + Err(call.Response) + "（值原文不会回显）"; return; }
+        if (!call.Response.Ok) { StepStatusText.Text = UxText.Format("UxCode_Recording_StepFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        StepStatusText.Text = "已记录一步。敏感字段只记录脱敏占位，不保存原文。";
+        StepStatusText.Text = UxText.Get("UxCode_Recording_StepRecordedStatus");
         ValueBox.Text = "";
         LabelBox.Text = "";
     }
@@ -177,15 +177,15 @@ public sealed partial class RecordingPage : CancellablePage
     private void OnEdit(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { ReviewStatusText.Text = "先开始录制并停止"; return; }
-        if (!TrySeq(out var seq)) { ReviewStatusText.Text = "先在步骤列表选一步"; return; }
+        if (svc is null || _recId.Length == 0) { ReviewStatusText.Text = UxText.Get("UxCode_Recording_StartAndStopFirst"); return; }
+        if (!TrySeq(out var seq)) { ReviewStatusText.Text = UxText.Get("UxCode_Recording_SelectStepFirst"); return; }
         var st = SelectedStep();
         var label = (ReviewLabelBox.Text ?? "").Trim();
         var val = ReviewValueBox.Text ?? "";
         var call = new RecordingPageViewModel(svc).Edit(_recId, seq, label, val, st?.Action == "param.set");
-        if (!call.Response.Ok) { ReviewStatusText.Text = "edit 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { ReviewStatusText.Text = UxText.Format("UxCode_Recording_EditFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        ReviewStatusText.Text = "已修改第 " + seq + " 步（edited，original/diff 保留）；旧回放作废，需重新 check/recompile/Replay。";
+        ReviewStatusText.Text = UxText.Format("UxCode_Recording_EditDoneFormat", seq);
     }
 
     private void OnRemove(object sender, RoutedEventArgs e) => DecideSimple("remove");
@@ -194,20 +194,20 @@ public sealed partial class RecordingPage : CancellablePage
     private void DecideSimple(string action)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { ReviewStatusText.Text = "先开始录制并停止"; return; }
-        if (!TrySeq(out var seq)) { ReviewStatusText.Text = "先在步骤列表选一步"; return; }
+        if (svc is null || _recId.Length == 0) { ReviewStatusText.Text = UxText.Get("UxCode_Recording_StartAndStopFirst"); return; }
+        if (!TrySeq(out var seq)) { ReviewStatusText.Text = UxText.Get("UxCode_Recording_SelectStepFirst"); return; }
         var call = new RecordingPageViewModel(svc).Decide(_recId, seq, action);
-        if (!call.Response.Ok) { ReviewStatusText.Text = action + " 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { ReviewStatusText.Text = UxText.Format("UxCode_Recording_ActionFailedFormat", action, Err(call.Response)); return; }
         SetDraft(call.Value);
-        ReviewStatusText.Text = "已 " + action + " 第 " + seq + " 步；removed 保留记录但不参与回放，必须重新校验/回放。";
+        ReviewStatusText.Text = UxText.Format("UxCode_Recording_DecideDoneFormat", action, seq);
     }
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { CheckStatusText.Text = "先开始录制"; return; }
+        if (svc is null || _recId.Length == 0) { CheckStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirst"); return; }
         var call = new RecordingPageViewModel(svc).Check(_recId);
-        if (!call.Response.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { CheckStatusText.Text = UxText.Format("UxCode_Recording_CheckCallFailedFormat", Err(call.Response)); return; }
         var rep = call.Value ?? new RecordingCheckView();
         CheckStatusText.Text = RecordingText.CheckStatus(rep);
         IssuesText.Text = RecordingText.CheckIssues(rep);
@@ -216,39 +216,39 @@ public sealed partial class RecordingPage : CancellablePage
     private void OnRecompile(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { CheckStatusText.Text = "先开始录制"; return; }
+        if (svc is null || _recId.Length == 0) { CheckStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirst"); return; }
         var call = new RecordingPageViewModel(svc).Recompile(_recId);
-        if (!call.Response.Ok) { CheckStatusText.Text = "recompile 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { CheckStatusText.Text = UxText.Format("UxCode_Recording_RecompileFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        CheckStatusText.Text = "已按当前 kept 步骤重算期望（state=compiled）：下一步 Replay。";
+        CheckStatusText.Text = UxText.Get("UxCode_Recording_RecompileDoneStatus");
     }
 
     private void OnReplay(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { ReplayStatusText.Text = "先开始录制"; return; }
-        if (ConfirmSaveCheck.IsChecked != true) { ReplayStatusText.Text = "先勾选确认再回放：回放会从干净基准写回 recording 草稿（recordings/<id>.json）；未确认不写盘。"; return; }
+        if (svc is null || _recId.Length == 0) { ReplayStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirst"); return; }
+        if (ConfirmSaveCheck.IsChecked != true) { ReplayStatusText.Text = UxText.Get("UxCode_Recording_ReplayConfirmRequired"); return; }
         var call = new RecordingPageViewModel(svc).Replay(_recId, true);
-        if (!call.Response.Ok) { ReplayStatusText.Text = "replay 调用失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { ReplayStatusText.Text = UxText.Format("UxCode_Recording_ReplayCallFailedFormat", Err(call.Response)); return; }
         var result = call.Value ?? new RecordingReplayResultView();
         var report = result.Report;
         if (result.Draft is { } upd) SetDraft(upd);
-        if (report is null) { ReplayStatusText.Text = "replay 未返回 report"; return; }
+        if (report is null) { ReplayStatusText.Text = UxText.Get("UxCode_Recording_ReplayNoReport"); return; }
         ReplayStatusText.Text = RecordingText.ReplayStatus(report, true);
         ReplayList.Items.Clear();
         foreach (var row in report.Steps) ReplayList.Items.Add(RecordingText.ReplayStepLine(row));
         IssuesText.Text = report.Failure is { } f
             ? RecordingText.ReplayFailure(f, true)
-            : (report.Ok ? "回放通过（每一步 match 且最终 digest 一致）：可确认保存为新做法。" : "");
+            : (report.Ok ? UxText.Get("UxCode_Recording_ReplayPassedStatus") : "");
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Recordings;
-        if (svc is null || _recId.Length == 0) { SaveStatusText.Text = "先开始录制"; return; }
-        if (ConfirmSaveCheck.IsChecked != true) { SaveStatusText.Text = "先勾选「我确认保存为新的做法」再保存（未确认不写任何文件）"; return; }
+        if (svc is null || _recId.Length == 0) { SaveStatusText.Text = UxText.Get("UxCode_Recording_StartRecordingFirst"); return; }
+        if (ConfirmSaveCheck.IsChecked != true) { SaveStatusText.Text = UxText.Get("UxCode_Recording_SaveConfirmRequired"); return; }
         var call = new RecordingPageViewModel(svc).Save(_recId, true);
-        if (!call.Response.Ok) { SaveStatusText.Text = "保存失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { SaveStatusText.Text = UxText.Format("UxCode_Recording_SaveFailedFormat", Err(call.Response)); return; }
         var r = call.Value ?? new RecordingSaveResultView();
         if (r.Draft is { } upd) SetDraft(upd);
         SaveStatusText.Text = RecordingText.SaveStatus(r);

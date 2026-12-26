@@ -21,6 +21,9 @@ MIGRATED = (
     "DiffPage.xaml.cs", "StartPage.xaml.cs",
     "WorkbenchPage.Agent.cs", "ConsistencyPage.xaml.cs",
     "NumberPage.xaml.cs", "TaskCenterPage.xaml.cs",
+    "ReadingSetPage.xaml.cs", "PackageSourcePage.xaml.cs", "OfflineTaskPackagePage.xaml.cs",
+    "RecordingPage.xaml.cs", "ImpactPage.xaml.cs",
+    "RegressionPage.xaml.cs", "RegressionPage.States.cs",
 )
 
 
@@ -164,3 +167,48 @@ def test_migrated_number_and_taskcenter_copy_routes_through_ux_text() -> None:
     assert 'CoreUxText.Get("UxCode_Number_QuantitySameSummaryLabel")' in text
     assert 'CoreUxText.Get("UxCode_Number_RenderTitle")' in vm
     assert "未知 op" not in formula and "公式未通过校验" not in text
+
+
+def test_migrated_readingset_packagesource_offlinetaskpackage_copy_routes_through_ux_text() -> None:
+    rs = (PAGES / "ReadingSetPage.xaml.cs").read_text(encoding="utf-8")
+    ps = (PAGES / "PackageSourcePage.xaml.cs").read_text(encoding="utf-8")
+    ot = (PAGES / "OfflineTaskPackagePage.xaml.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_ReadingSet_RootTextFormat"' in rs
+    assert 'UxText.Get("UxCode_ReadingSet_ServiceNotReady")' in rs
+    assert 'UxText.Format("UxCode_ReadingSet_BuiltSummaryFormat"' in rs
+    assert 'UxText.Get("UxCode_ReadingSet_GateAllowedSuffix")' in rs
+    assert 'UxText.Format("UxCode_PackageSource_RootTextFormat"' in ps
+    assert 'UxText.Get("UxCode_PackageSource_ConfirmRequired")' in ps
+    assert 'UxText.Format("UxCode_PackageSource_VerifyResultFormat"' in ps
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_RootTextFormat"' in ot
+    assert 'UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady")' in ot
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_ExportResultFormat"' in ot
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_IssueLineFormat"' in ot
+    assert "数据根：" not in rs and "数据根：" not in ps and "数据根：" not in ot
+    assert "已生成最小读集" not in rs and "离线包源就绪：" not in ps and "已导出离线任务包：" not in ot
+
+
+def test_migrated_recording_impact_regression_copy_routes_through_ux_text() -> None:
+    rp = (PAGES / "RecordingPage.xaml.cs").read_text(encoding="utf-8")
+    ip = (PAGES / "ImpactPage.xaml.cs").read_text(encoding="utf-8")
+    gp = (PAGES / "RegressionPage.xaml.cs").read_text(encoding="utf-8")
+    gs = (PAGES / "RegressionPage.States.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Recording_RootTextFormat"' in rp
+    assert 'UxText.Format("UxCode_Recording_EditDoneFormat"' in rp
+    assert 'UxText.Get("UxCode_Recording_ReplayNoReport")' in rp
+    assert 'UxText.Format("UxCode_Impact_RootTextFormat"' in ip
+    assert 'UxText.Get("UxCode_Impact_SourceSelectFirstError")' in ip
+    assert 'UxText.Format("UxCode_Impact_ServiceNotReadyFormat"' in ip
+    assert 'UxText.Format("UxCode_Regression_RootTextFormat"' in gp
+    assert 'UxText.Format("UxCode_Regression_RunFinishedStatusFormat"' in gp
+    assert 'UxText.Format("UxCode_Regression_ServiceNotReadyFormat"' in gs
+    rec = (CORE / "Domain" / "Recording" / "RecordingText.cs").read_text(encoding="utf-8")
+    imp = (CORE / "Domain" / "Impact" / "ImpactText.cs").read_text(encoding="utf-8")
+    assert 'CoreUxText.Format("UxCode_Recording_StepLineFormat"' in rec
+    assert 'CoreUxText.Get("UxCode_Recording_CheckPassed")' in rec
+    assert 'CoreUxText.Format("UxCode_Impact_SummaryFormat"' in imp
+    assert 'CoreUxText.Get("UxCode_Impact_NoAffected")' in imp
+    assert 'CoreUxText.Get("UxCode_Impact_RebuildPlanEmpty")' in imp
+    assert "● 录制中 · " not in rec and "敏感脱敏登记" not in rec
+    assert "影响面报告 " not in imp and "保存回执 " not in imp
+

@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,12 +20,24 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "PackageSourcePage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "PackageSourcePage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """I-02-D1：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 PackageSourcePage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_package_source_domain_files_exist() -> None:
@@ -128,6 +141,7 @@ def test_package_source_page_keeps_handlers_and_old_copy_anchors() -> None:
     page = _read(PAGE) + "\n" + _read(PAGE_BACK)
     own = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(own)
     for handler in (
         "OnBack", "OnSourceSelected", "OnInstalledSelected", "OnUpgradeSelected",
         "OnSourceKeyDown", "OnInstalledKeyDown", "OnListSource", "OnListInstalled",
@@ -156,7 +170,7 @@ def test_package_source_page_keeps_handlers_and_old_copy_anchors() -> None:
         "未确认：没有写入任何内容", "只写本地安装库", "旧单旧锁不变", "不自动安装",
         "读屏", "不只颜色", "AutomationProperties", "LiveSetting",
     ):
-        assert anchor in own or anchor in page or anchor in xaml, f"PackageSourcePage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in own or anchor in page or anchor in xaml or anchor in copy, f"PackageSourcePage 缺旧文案/行为锚点 {anchor}"
     for old_copy in (
         "以下全部只读本地源（folder/zip/installed）；不访问网络、不调用 URL。",
         "离线包源服务未就绪：",
@@ -164,7 +178,7 @@ def test_package_source_page_keeps_handlers_and_old_copy_anchors() -> None:
         "（只写本地安装库；源与其它已装包未动，旧单旧锁不变）",
         "（每条 event_digest 可复算：源路径/摘要/签名者/前后状态/by/at）",
     ):
-        assert old_copy in own, f"PackageSourcePage 缺旧文案 {old_copy}"
+        assert old_copy in own or old_copy in copy, f"PackageSourcePage 缺旧文案 {old_copy}"
 
 
 def test_package_source_core_tests_wired() -> None:
@@ -180,3 +194,24 @@ def test_package_source_core_tests_wired() -> None:
         "PackageSourcePageViewModel", "PackageSourceCall<",
     ):
         assert needle in tests, f"PackageSourceViewTests 未覆盖 {needle}"
+
+
+def test_package_source_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    en = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_EN).getroot().findall("data")}
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 33, f"PackageSourcePage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"PackageSource 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"PackageSource 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not re.search(r"[\u4e00-\u9fff]", en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_PackageSource_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_PackageSource_ServiceNotReady")' in page
+    assert 'UxText.Format("UxCode_PackageSource_VerifyResultFormat"' in page
+    # Domain/PackageSource 只有中文注释，没有 UI 字符串字面量需要 CoreUxText 路由。
+    literal = re.compile(r'"(?:[^"\\]|\\.)*"')
+    for p in sorted(DOMAIN.glob("*.cs")):
+        leftovers = [m.group(0) for m in literal.finditer(_read(p)) if re.search(r"[\u4e00-\u9fff]", m.group(0))]
+        assert not leftovers, f"Domain/PackageSource/{p.name} 仍有 CJK UI 字面量: {leftovers[:3]}"

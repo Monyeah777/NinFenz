@@ -96,29 +96,28 @@ public static class RecordingText
     public static string StepLine(RecordingStepView st)
     {
         var mark = st.Exposure == "public" || st.Exposure.Length == 0 ? "" : " 🔒";
-        return "#" + st.Seq + " [" + st.Action + "] " + st.Label + " · " + st.Status +
-               " · exposure=" + st.Exposure + mark + " · 结果: " + st.Preview;
+        return CoreUxText.Format("UxCode_Recording_StepLineFormat", st.Seq, st.Action, st.Label, st.Status,
+            st.Exposure, mark, st.Preview);
     }
 
     public static string Banner(RecordingDraftView d) =>
         d.State == "recording"
-            ? "● 录制中 · " + d.StepCount + " 步"
-            : "○ " + d.State + " · " + d.StepCount + " 步（已冻结/已停止）";
+            ? CoreUxText.Format("UxCode_Recording_BannerRecordingFormat", d.StepCount)
+            : CoreUxText.Format("UxCode_Recording_BannerStoppedFormat", d.State, d.StepCount);
 
     public static string StepStatus(RecordingDraftView d) =>
         d.State == "recording"
-            ? "录制中 · 已有 " + d.StepCount + " 步；可继续记录语义动作，停止后审阅。"
-            : (d.State == "replay_ok" ? "回放通过（replay_ok）：可确认保存为新做法。" : "审阅/重验后请 Replay；最终 digest 一致才可保存。");
+            ? CoreUxText.Format("UxCode_Recording_StepStatusRecordingFormat", d.StepCount)
+            : (d.State == "replay_ok" ? CoreUxText.Get("UxCode_Recording_StepStatusReplayOk") : CoreUxText.Get("UxCode_Recording_StepStatusReviewHint"));
 
     public static string StepDetail(RecordingStepView st) =>
-        "选中 #" + st.Seq + " [" + st.Action + "] " + st.Label + " · status=" + st.Status +
-        " · exposure=" + st.Exposure + " · target=" + st.Target +
-        " · before=" + st.BeforeDigest + " → after=" + st.AfterDigest +
-        (st.Exposure != "public" ? " · 敏感值只记 [redacted] + value_digest（原文不显示、不写入录制）" : "") +
+        CoreUxText.Format("UxCode_Recording_StepDetailFormat", st.Seq, st.Action, st.Label, st.Status,
+            st.Exposure, st.Target, st.BeforeDigest, st.AfterDigest) +
+        (st.Exposure != "public" ? CoreUxText.Get("UxCode_Recording_StepDetailSensitiveSuffix") : "") +
         (st.HasOriginal ? " · original/diff=" + st.OriginalDiff : "");
 
     public static string ReplayStatus(RecordingReplayView r, bool includeReplayDigest = false) =>
-        "回放 ok=" + r.OkText + " · fresh_root=" + r.FreshRoot +
+        CoreUxText.Get("UxCode_Recording_ReplayStatusPrefix") + r.OkText + " · fresh_root=" + r.FreshRoot +
         " · final_digest=" + r.FinalDigest + " · expected=" + r.ExpectedFinalDigest +
         (includeReplayDigest ? " · replay_digest=" + r.ReplayDigest : "");
 
@@ -127,7 +126,7 @@ public static class RecordingText
         " · expected_after=" + row.ExpectedAfter + " · actual_after=" + row.ActualAfter;
 
     public static string ReplayFailure(RecordingFailureView f, bool includeMessage = false) =>
-        "回放失败 seq=" + f.Seq + " · code=" + f.Code + " · expected=" + f.Expected + " · actual=" + f.Actual +
+        CoreUxText.Get("UxCode_Recording_ReplayFailurePrefix") + f.Seq + " · code=" + f.Code + " · expected=" + f.Expected + " · actual=" + f.Actual +
         (includeMessage ? "\nmessage: " + f.Message : "") + "\nfix: " + f.Fix;
 
     public static string CheckStatus(RecordingCheckView c) =>
@@ -142,8 +141,8 @@ public static class RecordingText
         foreach (var it in c.Issues)
             lines.Add(it.Code + " · seq=" + it.Seq + " · " + it.Path + " · " + it.Message + " · fix: " + it.Fix);
         foreach (var dp in c.Dependencies)
-            lines.Add("依赖: 第 " + dp.Seq + " 步需要 " + dp.What + "（缺失来源 seq=" + dp.NeedsSeq + "）");
-        return lines.Count == 0 ? (c.Ok ? "完整性校验通过" : "") : string.Join("\n", lines);
+            lines.Add(CoreUxText.Format("UxCode_Recording_DependencyLineFormat", dp.Seq, dp.What, dp.NeedsSeq));
+        return lines.Count == 0 ? (c.Ok ? CoreUxText.Get("UxCode_Recording_CheckPassed") : "") : string.Join("\n", lines);
     }
 
     public static string RedactionsSuffix(IReadOnlyList<RecordingRedactionView> reds)
@@ -151,12 +150,10 @@ public static class RecordingText
         var items = new List<string>();
         foreach (var r in reds)
             items.Add("seq=" + r.Seq + ":" + r.Field + "(" + r.Exposure + ")");
-        return "\n敏感脱敏登记（原文不入录制/错误/recipe）: " + string.Join(", ", items);
+        return CoreUxText.Get("UxCode_Recording_RedactionsSuffixPrefix") + string.Join(", ", items);
     }
 
     public static string SaveStatus(RecordingSaveResultView s) =>
-        "已保存新做法：recipe=" + s.RecipeId + " v" + s.RecipeVersion +
-        " · digest=" + s.RecipeDigest + " · already_saved=" + s.AlreadySaved +
-        " · spec=" + s.SpecId + " · graph=" + s.GraphId +
-        "（新 id/version；derived_from.kind=recipe-recording；旧 order/recipe 未改）";
+        CoreUxText.Format("UxCode_Recording_SaveStatusFormat", s.RecipeId, s.RecipeVersion, s.RecipeDigest,
+            s.AlreadySaved, s.SpecId, s.GraphId);
 }

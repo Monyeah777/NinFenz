@@ -3127,4 +3127,230 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_TaskCenter_ArtifactMissingFormat" xml:space="preserve"><value>[NF-TC-032] 产物文件不存在（{0}）· 修复：不要移动/删除 task-center/artifacts/**；用 verify 复核，必要时 retry 生成新 attempt</value></data>
   <data name="UxCode_TaskCenter_ArtifactOpenRequestedFormat" xml:space="preserve"><value>已请求打开产物：{0}（root={1}）</value></data>
   <data name="UxCode_TaskCenter_ArtifactOpenFailedFormat" xml:space="preserve"><value>打开产物失败：{0} · 路径={1}</value></data>
+  <data name="UxCode_ReadingSet_RootTextFormat" xml:space="preserve"><value>数据根：{0} · build/show/verify/list/gate/cites 只读零写；save/attach 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason） · gate 缺挂接读集 / 缺文件 / digest stale → allowed=false blocked + missing/fix（不放行，CLI exit 1）；cites 只可引用读集 items/optional item id</value></data>
+  <data name="UxCode_ReadingSet_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_ReadingSet_FailureReasonFormat" xml:space="preserve"><value>失败原因与修复：{0}</value></data>
+  <data name="UxCode_ReadingSet_HelpText" xml:space="preserve"><value>帮助已切换；最小读集不是全仓；why 逐项；缺读集或 stale 不放行；cites 只引用读集项；WinUI 构建/UI smoke/读屏器未跑</value></data>
+  <data name="UxCode_ReadingSet_ServiceNotReady" xml:space="preserve"><value>核心服务未就绪</value></data>
+  <data name="UxCode_ReadingSet_BuildFailedFormat" xml:space="preserve"><value>生成读集失败（零写）：{0}</value></data>
+  <data name="UxCode_ReadingSet_BuiltSummaryFormat" xml:space="preserve"><value>已生成最小读集（只读，不落盘）：id={0} · task_id={1} · reading_set_digest={2} · required_tokens={3} · optional_tokens={4} · total={5} · route_index={6} · matched_routes={7} · items={8} · optional={9} · skipped={10}</value></data>
+  <data name="UxCode_ReadingSet_ItemsListNameFormat" xml:space="preserve"><value>最小读集项列表（{0} 项）：每项含 required/optional、id、path、digest、why、tokens；空列表表示读集未生成</value></data>
+  <data name="UxCode_ReadingSet_SetUnavailableFormat" xml:space="preserve"><value>读集不可用（被改/缺/改名）：{0}</value></data>
+  <data name="UxCode_ReadingSet_ShowSummaryFormat" xml:space="preserve"><value>读集 {0} · reading_set_digest={1} · task_id={2} · task_digest={3} · matched_routes={4} · tokens={5}</value></data>
+  <data name="UxCode_ReadingSet_VerifyFailedFormat" xml:space="preserve"><value>复核失败：{0}</value></data>
+  <data name="UxCode_ReadingSet_VerifySummaryFormat" xml:space="preserve"><value>读集复核 ok={0} · id={1} · reading_set_digest={2} · recomputed_digest={3} · verify_digest={4}</value></data>
+  <data name="UxCode_ReadingSet_ListFailedFormat" xml:space="preserve"><value>列表失败：{0}</value></data>
+  <data name="UxCode_ReadingSet_ListStatusFormat" xml:space="preserve"><value>已存读集 {0} 份 · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_ReadingSet_ListNameFormat" xml:space="preserve"><value>已存读集列表（{0} 行）：含摘要、items/optional 数、tokens 与 invalid 修复</value></data>
+  <data name="UxCode_ReadingSet_GateFailedFormat" xml:space="preserve"><value>门禁执行失败：{0}</value></data>
+  <data name="UxCode_ReadingSet_GateSummaryFormat" xml:space="preserve"><value>门禁 allowed={0} · status={1} · reason={2} · source={3} · reading_set_id={4} · reading_set_digest={5} · required={6} ok={7} bad={8} · optional={9} ok={10} bad={11} · gate_digest={12}</value></data>
+  <data name="UxCode_ReadingSet_GateAllowedSuffix" xml:space="preserve"><value> · 放行</value></data>
+  <data name="UxCode_ReadingSet_GateBlockedSuffix" xml:space="preserve"><value> · 不放行（blocked）</value></data>
+  <data name="UxCode_ReadingSet_GateNoMissing" xml:space="preserve"><value>无 missing · required 项全部存在/可读/digest 匹配/路径安全</value></data>
+  <data name="UxCode_ReadingSet_GateMissingNameFormat" xml:space="preserve"><value>门禁缺失与修复：{0}</value></data>
+  <data name="UxCode_ReadingSet_CitesFailedFormat" xml:space="preserve"><value>引用校验失败：{0}</value></data>
+  <data name="UxCode_ReadingSet_CitesSummaryFormat" xml:space="preserve"><value>引用校验 ok={0} · cited={1} · unused={2} · counts={3} · cites_digest={4}</value></data>
+  <data name="UxCode_ReadingSet_SaveFailedFormat" xml:space="preserve"><value>保存失败（零写或拒绝覆盖）：{0}</value></data>
+  <data name="UxCode_ReadingSet_SaveSuccessFormat" xml:space="preserve"><value>已保存读集 {0} → {1} · already={2} · changed={3} · reading_set_digest={4} · receipt_digest={5}</value></data>
+  <data name="UxCode_ReadingSet_SaveResultNameFormat" xml:space="preserve"><value>读集保存结果：{0}</value></data>
+  <data name="UxCode_ReadingSet_AttachFailedFormat" xml:space="preserve"><value>挂接失败（零写）：{0}</value></data>
+  <data name="UxCode_ReadingSet_AttachSuccessFormat" xml:space="preserve"><value>已挂接读集 {0} → 任务 {1} · attachment_path={2} · attachment_digest={3} · already={4} · changed={5} · previous_reading_set_id={6} · receipt_digest={7} · 下一步点 gate 判定</value></data>
+  <data name="UxCode_ReadingSet_AttachResultNameFormat" xml:space="preserve"><value>读集挂接结果：{0}</value></data>
+  <data name="UxCode_PackageSource_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 以下全部只读本地源（folder/zip/installed）；不访问网络、不调用 URL。</value></data>
+  <data name="UxCode_PackageSource_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_PackageSource_LinksText" xml:space="preserve"><value>互操作：安装 kind=domain-pack 后派生视图 packages/local_repo 可被 nf combine workbench catalog --repo 消费；V6-16 旧锁不变，换锁需显式 nf lock change；V6-17 已装域包只读列出（签名 unknown，不冒充 verified）；V6-19 nf refs who-uses 可查引用/谁用。</value></data>
+  <data name="UxCode_PackageSource_AvailableHint" xml:space="preserve"><value>可用升级只提示不自动安装：点「列已装」前先填本地源路径；升级需选中行 + 勾选确认 + 点「升级」。</value></data>
+  <data name="UxCode_PackageSource_ServiceNotReadyStatusFormat" xml:space="preserve"><value>离线包源服务未就绪：{0}</value></data>
+  <data name="UxCode_PackageSource_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_PackageSource_StatusReady" xml:space="preserve"><value>离线包源就绪：先填本地源路径（或填 installed）→ 列源 / 列已装。只读操作不写盘；安装/升级/卸载必须勾选确认。</value></data>
+  <data name="UxCode_PackageSource_ServiceNotReady" xml:space="preserve"><value>离线包源服务未就绪</value></data>
+  <data name="UxCode_PackageSource_ListSourceFailedFormat" xml:space="preserve"><value>列源失败：{0}</value></data>
+  <data name="UxCode_PackageSource_ListSourceStatusFormat" xml:space="preserve"><value>源 [{0}] {1} · packages={2} · invalid={3} · source_digest={4}</value></data>
+  <data name="UxCode_PackageSource_ListInstalledFailedFormat" xml:space="preserve"><value>列已装失败：{0}</value></data>
+  <data name="UxCode_PackageSource_ListInstalledStatusFormat" xml:space="preserve"><value>已装包 count={0} · 可用升级={1} · 旧单与旧锁不变；新版本只在新装/显式换锁后使用（nf lock change）</value></data>
+  <data name="UxCode_PackageSource_NoUpgrades" xml:space="preserve"><value>可用升级：0（没有更高版本候选；只提示，不自动安装）</value></data>
+  <data name="UxCode_PackageSource_UpgradesAvailableFormat" xml:space="preserve"><value>可用升级：{0} 条（只提示不自动安装：选中一行 → 填好本地源 + 勾选确认 → 点「升级」；旧版本保留）</value></data>
+  <data name="UxCode_PackageSource_SelectRowOrEnterId" xml:space="preserve"><value>请先选一行或填包 id</value></data>
+  <data name="UxCode_PackageSource_ShowDetailFailedFormat" xml:space="preserve"><value>看详情失败：{0}</value></data>
+  <data name="UxCode_PackageSource_PackageNotFoundDetailFormat" xml:space="preserve"><value>未找到包（{0}）。用「列源」或「列已装」查看可用 id/version。</value></data>
+  <data name="UxCode_PackageSource_SignatureUnknownNotFound" xml:space="preserve"><value>signature=unknown（未找到）</value></data>
+  <data name="UxCode_PackageSource_PackageNotFound" xml:space="preserve"><value>未找到包</value></data>
+  <data name="UxCode_PackageSource_SignatureTextFormat" xml:space="preserve"><value>签名（文字状态）：{0} · valid={1} installable={2} · 来源可见：source.kind={3} digest={4}</value></data>
+  <data name="UxCode_PackageSource_DetailStatusFormat" xml:space="preserve"><value>详情（只读）：{0}@{1} context={2}</value></data>
+  <data name="UxCode_PackageSource_VerifyFailedFormat" xml:space="preserve"><value>验签失败：{0}</value></data>
+  <data name="UxCode_PackageSource_VerifyResultFormat" xml:space="preserve"><value>验签复核 target={0} verdict={1} ok={2} checks: manifest={3} files={4} tree={5} record={6} signature={7} · {8} · digest={9}</value></data>
+  <data name="UxCode_PackageSource_VerifyDoneFormat" xml:space="preserve"><value>验签完成：{0}</value></data>
+  <data name="UxCode_PackageSource_OperationFailedFormat" xml:space="preserve"><value>操作失败：{0}</value></data>
+  <data name="UxCode_PackageSource_WriteOperationFailedFormat" xml:space="preserve"><value>写操作失败（未留半成品）：{0}</value></data>
+  <data name="UxCode_PackageSource_NoDependents" xml:space="preserve"><value>依赖者：无</value></data>
+  <data name="UxCode_PackageSource_DependentsPrefixFormat" xml:space="preserve"><value>依赖者（未删/未回滚）：{0}</value></data>
+  <data name="UxCode_PackageSource_WriteOperationDoneFormat" xml:space="preserve"><value>写操作完成：{0} {1}@{2}（只写本地安装库；源与其它已装包未动，旧单旧锁不变）</value></data>
+  <data name="UxCode_PackageSource_ConfirmRequired" xml:space="preserve"><value>写操作需显式确认：请勾选「我确认执行安装 / 升级 / 卸载」后再点（无确认零副作用，NF-PKG-010）</value></data>
+  <data name="UxCode_PackageSource_NotConfirmedStatus" xml:space="preserve"><value>未确认：没有写入任何内容</value></data>
+  <data name="UxCode_PackageSource_AuditFailedFormat" xml:space="preserve"><value>审计失败：{0}</value></data>
+  <data name="UxCode_PackageSource_AuditStatusFormat" xml:space="preserve"><value>审计事件 count={0}（每条 event_digest 可复算：源路径/摘要/签名者/前后状态/by/at）</value></data>
+  <data name="UxCode_OfflineTaskPackage_RootTextFormat" xml:space="preserve"><value>数据根：{0} · inspect/verify/list/run-result/result-* 只读零写；export/import-result/confirm 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason） · import 后 status=pending_confirmation（不是 confirmed）；confirm 必须由人显式给 by（机器/模型/自动身份被拒 NF-OTP-052）；确认永久保留（改签 NF-OTP-047）</value></data>
+  <data name="UxCode_OfflineTaskPackage_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_OfflineTaskPackage_FailureReasonFormat" xml:space="preserve"><value>失败原因与修复：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_HelpText" xml:space="preserve"><value>帮助已切换；离线任务包 zip 往返；错包与摘要不符拒收零写；机器结果不能自确认；确认永久保留</value></data>
+  <data name="UxCode_OfflineTaskPackage_ServiceNotReady" xml:space="preserve"><value>核心服务未就绪</value></data>
+  <data name="UxCode_OfflineTaskPackage_ExportFailedFormat" xml:space="preserve"><value>导出失败（零写或拒绝覆盖）：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ExportResultFormat" xml:space="preserve"><value>已导出离线任务包：{0} · package_digest={1} · task_digest={2} · context_digest={3} · profile_digest={4} · zip_path={5} · zip_sha256={6} · zip_bytes={7} · files={8} · inputs={9} · already={10} · export_digest={11}</value></data>
+  <data name="UxCode_OfflineTaskPackage_InspectFailedFormat" xml:space="preserve"><value>检查失败（坏 zip/路径穿越/重名/超限 拒）：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_InspectResultFormat" xml:space="preserve"><value>检查 ok=true：{0} · package_digest={1} · task_digest={2} · context_digest={3} · profile_digest={4} · file_count={5} · input_count={6} · zip_sha256={7} · inspect_digest={8}</value></data>
+  <data name="UxCode_OfflineTaskPackage_VerifyCallFailedFormat" xml:space="preserve"><value>复核调用失败：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_VerifyResultFormat" xml:space="preserve"><value>复核 ok={0} · package_digest={1} recomputed={2} · task_digest={3} recomputed={4} · context_digest={5} recomputed={6} · profile_digest={7} recomputed={8} · files_checked={9} · inputs_checked={10} · verify_digest={11}</value></data>
+  <data name="UxCode_OfflineTaskPackage_IssueLineFormat" xml:space="preserve"><value>[ISSUE] {0} @ {1}：{2} · fix={3}</value></data>
+  <data name="UxCode_OfflineTaskPackage_VerifyNotPassed" xml:space="preserve"><value>复核未通过（ok=false）：包被改/缺件/摘要不符；拒收</value></data>
+  <data name="UxCode_OfflineTaskPackage_ListFailedFormat" xml:space="preserve"><value>列出离线任务包失败：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ListStatusFormat" xml:space="preserve"><value>已存离线任务包 {0} 个 · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_OfflineTaskPackage_InvalidLineFormat" xml:space="preserve"><value>[INVALID] {0} · {1}：{2}</value></data>
+  <data name="UxCode_OfflineTaskPackage_RunResultFailedFormat" xml:space="preserve"><value>run-result 失败（机器结果不产/不写）：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_RunResultFormat" xml:space="preserve"><value>机器结果（未写盘、未确认）：id={0} · status={1} · human_confirm={2} · result_digest={3} · output_digest={4} · provider={5} · model={6}</value></data>
+  <data name="UxCode_OfflineTaskPackage_MachineResultNote" xml:space="preserve"><value>这是机器结果：status=completed、human_confirm=null；只有显式 confirm 才能变成 confirmed。</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportRejectedFormat" xml:space="preserve"><value>导回被拒（零写；错包/错摘要/无效输出/机器自确认均拒收）：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportResultFormat" xml:space="preserve"><value>已导回离线任务结果：{0} · accepted={1} · already={2} · status={3} · human_confirmed={4} · result_digest={5} · output_digest={6} · package_digest={7} · task_digest={8} · context_digest={9} · result_path={10} · import_digest={11}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportConfirmedStatusFormat" xml:space="preserve"><value>status=confirmed：已有人工确认记录（confirmed_by={0}）；重复 import 不降级。</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportPendingStatus" xml:space="preserve"><value>status=pending_confirmation：accepted=true 只表示摘要/输出校验通过并保存，尚未人工确认，不能当作 confirmed；请由人显式确认。</value></data>
+  <data name="UxCode_OfflineTaskPackage_ConfirmRejectedFormat" xml:space="preserve"><value>人工确认被拒（零写）：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ConfirmResultFormat" xml:space="preserve"><value>人工确认 status={0} · already={1} · confirmed_by={2} · at={3} · reason={4} · confirm_digest={5} · confirmation_path={6} · result_digest={7} · receipt_digest={8}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ReadResultFailedFormat" xml:space="preserve"><value>读取结果失败（缺/被改/确认不一致）：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultShowFormat" xml:space="preserve"><value>结果 {0} · status={1} · human_confirm={2} · result_digest={3} · output_digest={4} · provider={5} · model={6}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultVerifyCallFailedFormat" xml:space="preserve"><value>结果复核调用失败：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultVerifyResultFormat" xml:space="preserve"><value>结果复核 ok={0} · status={1} · human_confirmed={2} · result_digest={3} recomputed={4} · output_digest={5} recomputed={6} · confirm_digest={7} recomputed={8} · confirmation_path={9}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultListFailedFormat" xml:space="preserve"><value>列出结果失败：{0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultListStatusFormat" xml:space="preserve"><value>已导入任务结果 {0} 条 · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_Recording_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 草案在 recordings/；save 只写新 recipe/spec/graph（新 id），不改旧对象</value></data>
+  <data name="UxCode_Recording_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Recording_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Recording_CoreNotReadyFormat" xml:space="preserve"><value>核心尚未就绪：{0}</value></data>
+  <data name="UxCode_Recording_StartFailedFormat" xml:space="preserve"><value>开始录制失败：{0}</value></data>
+  <data name="UxCode_Recording_StartedFormat" xml:space="preserve"><value>已开始录制 {0}（显式 start）。敏感字段只记 [redacted]；原文不写入录制。</value></data>
+  <data name="UxCode_Recording_StartRecordingFirst" xml:space="preserve"><value>先开始录制</value></data>
+  <data name="UxCode_Recording_StopFailedFormat" xml:space="preserve"><value>stop 失败：{0}</value></data>
+  <data name="UxCode_Recording_StoppedStatus" xml:space="preserve"><value>已停止（stopped）：步骤冻结；可审阅 edit/remove/restore 后 check → recompile → Replay → Save。</value></data>
+  <data name="UxCode_Recording_CancelFailedFormat" xml:space="preserve"><value>cancel 失败：{0}</value></data>
+  <data name="UxCode_Recording_CanceledStatus" xml:space="preserve"><value>已取消（rejected）：已录步骤保留审计、不参与回放/保存。</value></data>
+  <data name="UxCode_Recording_StartRecordingFirstStart" xml:space="preserve"><value>先开始录制（start）</value></data>
+  <data name="UxCode_Recording_StepFailedFormat" xml:space="preserve"><value>step 失败：{0}（值原文不会回显）</value></data>
+  <data name="UxCode_Recording_StepRecordedStatus" xml:space="preserve"><value>已记录一步。敏感字段只记录脱敏占位，不保存原文。</value></data>
+  <data name="UxCode_Recording_StartAndStopFirst" xml:space="preserve"><value>先开始录制并停止</value></data>
+  <data name="UxCode_Recording_SelectStepFirst" xml:space="preserve"><value>先在步骤列表选一步</value></data>
+  <data name="UxCode_Recording_EditFailedFormat" xml:space="preserve"><value>edit 失败：{0}</value></data>
+  <data name="UxCode_Recording_EditDoneFormat" xml:space="preserve"><value>已修改第 {0} 步（edited，original/diff 保留）；旧回放作废，需重新 check/recompile/Replay。</value></data>
+  <data name="UxCode_Recording_ActionFailedFormat" xml:space="preserve"><value>{0} 失败：{1}</value></data>
+  <data name="UxCode_Recording_DecideDoneFormat" xml:space="preserve"><value>已 {0} 第 {1} 步；removed 保留记录但不参与回放，必须重新校验/回放。</value></data>
+  <data name="UxCode_Recording_CheckCallFailedFormat" xml:space="preserve"><value>check 调用失败：{0}</value></data>
+  <data name="UxCode_Recording_RecompileFailedFormat" xml:space="preserve"><value>recompile 失败：{0}</value></data>
+  <data name="UxCode_Recording_RecompileDoneStatus" xml:space="preserve"><value>已按当前 kept 步骤重算期望（state=compiled）：下一步 Replay。</value></data>
+  <data name="UxCode_Recording_ReplayConfirmRequired" xml:space="preserve"><value>先勾选确认再回放：回放会从干净基准写回 recording 草稿（recordings/&lt;id&gt;.json）；未确认不写盘。</value></data>
+  <data name="UxCode_Recording_ReplayCallFailedFormat" xml:space="preserve"><value>replay 调用失败：{0}</value></data>
+  <data name="UxCode_Recording_ReplayNoReport" xml:space="preserve"><value>replay 未返回 report</value></data>
+  <data name="UxCode_Recording_ReplayPassedStatus" xml:space="preserve"><value>回放通过（每一步 match 且最终 digest 一致）：可确认保存为新做法。</value></data>
+  <data name="UxCode_Recording_SaveConfirmRequired" xml:space="preserve"><value>先勾选「我确认保存为新的做法」再保存（未确认不写任何文件）</value></data>
+  <data name="UxCode_Recording_SaveFailedFormat" xml:space="preserve"><value>保存失败：{0}</value></data>
+  <data name="UxCode_Recording_StepLineFormat" xml:space="preserve"><value>#{0} [{1}] {2} · {3} · exposure={4}{5} · 结果: {6}</value></data>
+  <data name="UxCode_Recording_BannerRecordingFormat" xml:space="preserve"><value>● 录制中 · {0} 步</value></data>
+  <data name="UxCode_Recording_BannerStoppedFormat" xml:space="preserve"><value>○ {0} · {1} 步（已冻结/已停止）</value></data>
+  <data name="UxCode_Recording_StepStatusRecordingFormat" xml:space="preserve"><value>录制中 · 已有 {0} 步；可继续记录语义动作，停止后审阅。</value></data>
+  <data name="UxCode_Recording_StepStatusReplayOk" xml:space="preserve"><value>回放通过（replay_ok）：可确认保存为新做法。</value></data>
+  <data name="UxCode_Recording_StepStatusReviewHint" xml:space="preserve"><value>审阅/重验后请 Replay；最终 digest 一致才可保存。</value></data>
+  <data name="UxCode_Recording_StepDetailFormat" xml:space="preserve"><value>选中 #{0} [{1}] {2} · status={3} · exposure={4} · target={5} · before={6} → after={7}</value></data>
+  <data name="UxCode_Recording_StepDetailSensitiveSuffix" xml:space="preserve"><value> · 敏感值只记 [redacted] + value_digest（原文不显示、不写入录制）</value></data>
+  <data name="UxCode_Recording_ReplayStatusPrefix" xml:space="preserve"><value>回放 ok=</value></data>
+  <data name="UxCode_Recording_ReplayFailurePrefix" xml:space="preserve"><value>回放失败 seq=</value></data>
+  <data name="UxCode_Recording_DependencyLineFormat" xml:space="preserve"><value>依赖: 第 {0} 步需要 {1}（缺失来源 seq={2}）</value></data>
+  <data name="UxCode_Recording_CheckPassed" xml:space="preserve"><value>完整性校验通过</value></data>
+  <data name="UxCode_Recording_RedactionsSuffixPrefix" xml:space="preserve"><value>
+敏感脱敏登记（原文不入录制/错误/recipe）: </value></data>
+  <data name="UxCode_Recording_SaveStatusFormat" xml:space="preserve"><value>已保存新做法：recipe={0} v{1} · digest={2} · already_saved={3} · spec={4} · graph={5}（新 id/version；derived_from.kind=recipe-recording；旧 order/recipe 未改）</value></data>
+  <data name="UxCode_Impact_RootTextFormat" xml:space="preserve"><value>数据根：{0} · impact analyze 只读扫描 input-lock/dataset/computed/point/projection graph/card deck/qa set/consistency/preview/run output 的真实引用；apply 只执行 rebuild_plan 的 auto 项（projection-reproject→card-reproject→qa-reproject）；save 写 root/impact-reports/</value></data>
+  <data name="UxCode_Impact_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Impact_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Impact_SourceSelectFirstError" xml:space="preserve"><value>[NF-CI-001] 先点击一条 affected 清单项，再查看来源位置</value></data>
+  <data name="UxCode_Impact_SourceNoSelectionStatus" xml:space="preserve"><value>未定位来源：未选清单项</value></data>
+  <data name="UxCode_Impact_ServiceNotReadyFormat" xml:space="preserve"><value>影响面服务未就绪：{0}</value></data>
+  <data name="UxCode_Impact_AnalyzeInputsRequiredError" xml:space="preserve"><value>[NF-CI-001] 预演需要 kind + target + old_digest + new_digest（64hex）；修复：先填齐，unknown target / 坏摘要由 core 报 NF-CI-003/005</value></data>
+  <data name="UxCode_Impact_NotPreviewedIncompleteStatus" xml:space="preserve"><value>未预演：输入不完整</value></data>
+  <data name="UxCode_Impact_NotPreviewedCoreErrorStatus" xml:space="preserve"><value>未预演：核心返回错误</value></data>
+  <data name="UxCode_Impact_ApplyReportRequiredError" xml:space="preserve"><value>[NF-CI-001] 先 analyze/show 得到影响面报告，再 apply</value></data>
+  <data name="UxCode_Impact_NotRebuiltNoReportStatus" xml:space="preserve"><value>未重建：缺报告</value></data>
+  <data name="UxCode_Impact_ApplyConfirmRequiredError" xml:space="preserve"><value>[NF-CI-019] impact apply 被拒绝：缺显式确认；修复：勾选“确认只重建受影响项”并填写原因</value></data>
+  <data name="UxCode_Impact_NotRebuiltNoConfirmStatus" xml:space="preserve"><value>未重建：未确认</value></data>
+  <data name="UxCode_Impact_ApplyReasonRequiredError" xml:space="preserve"><value>[NF-CI-020] impact apply 被拒绝：原因为空；修复：填写重建原因</value></data>
+  <data name="UxCode_Impact_NotRebuiltNoReasonStatus" xml:space="preserve"><value>未重建：缺原因</value></data>
+  <data name="UxCode_Impact_NotRebuiltApplyRefusedStatus" xml:space="preserve"><value>未重建：apply 被拒（报告过期/非法/回滚信息见错误）</value></data>
+  <data name="UxCode_Impact_ShowReportIdRequiredError" xml:space="preserve"><value>[NF-CI-001] 报告 id 为空；修复：先 analyze 得到 imp_... 并 save，或从 list 取 id</value></data>
+  <data name="UxCode_Impact_NotShownNoReportIdStatus" xml:space="preserve"><value>未显示：缺报告 id</value></data>
+  <data name="UxCode_Impact_NotShownReportInvalidStatus" xml:space="preserve"><value>未显示：报告缺失/被改/不自洽</value></data>
+  <data name="UxCode_Impact_VerifyReportIdRequiredError" xml:space="preserve"><value>[NF-CI-001] 报告 id 为空；修复：从 list 取 imp_... 再 verify</value></data>
+  <data name="UxCode_Impact_NotVerifiedNoReportIdStatus" xml:space="preserve"><value>未复核：缺报告 id</value></data>
+  <data name="UxCode_Impact_NotVerifiedCoreErrorStatus" xml:space="preserve"><value>未复核：核心返回错误</value></data>
+  <data name="UxCode_Impact_NotListedCoreErrorStatus" xml:space="preserve"><value>未列出：核心返回错误</value></data>
+  <data name="UxCode_Impact_SaveReportRequiredError" xml:space="preserve"><value>[NF-CI-001] 先 analyze/show 得到报告，再保存</value></data>
+  <data name="UxCode_Impact_NotSavedNoReportStatus" xml:space="preserve"><value>未保存：缺报告</value></data>
+  <data name="UxCode_Impact_SaveConfirmRequiredError" xml:space="preserve"><value>[NF-CI-015] 保存影响报告被拒绝：缺显式确认；修复：勾选确认并填写原因</value></data>
+  <data name="UxCode_Impact_NotSavedNoConfirmStatus" xml:space="preserve"><value>未保存：未确认</value></data>
+  <data name="UxCode_Impact_SaveReasonRequiredError" xml:space="preserve"><value>[NF-CI-016] 保存影响报告被拒绝：原因为空；修复：填写保存原因</value></data>
+  <data name="UxCode_Impact_NotSavedNoReasonStatus" xml:space="preserve"><value>未保存：缺原因</value></data>
+  <data name="UxCode_Impact_NotSavedCoreRejectedStatus" xml:space="preserve"><value>未保存：核心拒绝（报告被改/同 id 异内容等，旧报告不覆盖）</value></data>
+  <data name="UxCode_Impact_NoAffected" xml:space="preserve"><value>（affected 为空：explicit none——只代表已扫描并对上的引用为空，不代表未来新增引用也安全；见 warnings）</value></data>
+  <data name="UxCode_Impact_RebuildPlanEmpty" xml:space="preserve"><value>rebuild_plan：（空：无受影响可重建项）</value></data>
+  <data name="UxCode_Impact_SummaryFormat" xml:space="preserve"><value>影响面报告 {0} · mode={1} · report_digest={2} · complete={3} · affected={4} evaluated={5} leaf_affected={6} unaffected={7} · by_kind={8} · by_form={9}</value></data>
+  <data name="UxCode_Impact_RebuildPlanHeaderFormat" xml:space="preserve"><value>rebuild_plan（只受影响项）：
+{0}</value></data>
+  <data name="UxCode_Impact_PreviewStatusFormat" xml:space="preserve"><value>已预演：{0} 条 affected（只读未写任何字节）；确认后再 apply</value></data>
+  <data name="UxCode_Impact_DetailPrefix" xml:space="preserve"><value>选中项：form=</value></data>
+  <data name="UxCode_Impact_SourceDetailPrefix" xml:space="preserve"><value>来源位置（source 跳转）：</value></data>
+  <data name="UxCode_Impact_SourceDetailSuffix" xml:space="preserve"><value> · 对应 projection/card/qa 页面可按该 id 打开来源制品；本页只读展示真实路径，不伪造来源</value></data>
+  <data name="UxCode_Impact_SourceStatusPrefix" xml:space="preserve"><value>已定位来源：</value></data>
+  <data name="UxCode_Impact_ShownStatusFormat" xml:space="preserve"><value>已显示报告 {0}（只读）</value></data>
+  <data name="UxCode_Impact_ApplyResultHeaderFormat" xml:space="preserve"><value>apply 结果 {0} · applied={1} · report={2} · result_digest={3}</value></data>
+  <data name="UxCode_Impact_NotExecutedLineFormat" xml:space="preserve"><value>not_executed（手工/不落盘项，apply 不自动执行）：{0}</value></data>
+  <data name="UxCode_Impact_ReanalysisLineFormat" xml:space="preserve"><value>reanalysis（同 changes 重析）：affected={0} complete={1} by_kind={2} report_digest={3}</value></data>
+  <data name="UxCode_Impact_ApplyStatusFormat" xml:space="preserve"><value>已重建：applied={0} · 重析 affected={1}（手工项未自动执行，见 not_executed）</value></data>
+  <data name="UxCode_Impact_VerifyHeaderFormat" xml:space="preserve"><value>报告复核 {0} · ok={1} valid={2} stale={3} · digest_match={4} id_match={5} schema_ok={6} · snapshot_checked={7} snapshot_matches={8} · current_snapshot_digest={9} · verify_digest={10} · issues={11}</value></data>
+  <data name="UxCode_Impact_VerifyStaleSuffix" xml:space="preserve"><value> · 证据快照已变 stale：报告是当时证据，不是当前状态 → 重新 analyze</value></data>
+  <data name="UxCode_Impact_VerifyStatusFormat" xml:space="preserve"><value>已复核：valid={0} stale={1}</value></data>
+  <data name="UxCode_Impact_ReportListHeaderFormat" xml:space="preserve"><value>影响报告列表 count={0} invalid={1}</value></data>
+  <data name="UxCode_Impact_ListStatusFormat" xml:space="preserve"><value>已列出：{0} 份已保存报告（invalid={1}）</value></data>
+  <data name="UxCode_Impact_SaveResultFormat" xml:space="preserve"><value>保存回执 {0} · saved={1} already={2} path={3} · report_digest={4}</value></data>
+  <data name="UxCode_Impact_SaveStatusFormat" xml:space="preserve"><value>已保存：{0} already={1}</value></data>
+  <data name="UxCode_Regression_RootTextFormat" xml:space="preserve"><value>数据根：{0} · regression run 只读不写数据根（输入文件须在 base_dir 内；临时导出在系统临时目录并清理）；只有保存 suite/报告才写 regression-suites/ 与 regression-reports/</value></data>
+  <data name="UxCode_Regression_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Regression_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Regression_ServiceNotReadyFormat" xml:space="preserve"><value>样例回归服务未就绪：{0}</value></data>
+  <data name="UxCode_Regression_ReportDigestFormat" xml:space="preserve"><value>报告 {0} · report_digest={1} · suite={2}@{3} · suite_digest={4} · created_at={5}</value></data>
+  <data name="UxCode_Regression_SkippedReasonSuffixFormat" xml:space="preserve"><value> · reason={0}（未重跑）</value></data>
+  <data name="UxCode_Regression_NoFailures" xml:space="preserve"><value>（无失败：没有 [FAIL] 的样例）</value></data>
+  <data name="UxCode_Regression_RunSuiteRequiredError" xml:space="preserve"><value>[NF-REG-001] 需要 suite_id（rs_...）或 suite.json 路径；先 nf regression suite list 查看</value></data>
+  <data name="UxCode_Regression_NotRunNoSuiteStatus" xml:space="preserve"><value>未运行：缺 suite</value></data>
+  <data name="UxCode_Regression_RunFailedStatus" xml:space="preserve"><value>运行失败（见错误码与修复）</value></data>
+  <data name="UxCode_Regression_RunFinishedStatusFormat" xml:space="preserve"><value>已运行：verdict={0} · passed={1} failed={2} skipped={3}（失败时看 [FAIL] 行与「失败定位」的 path/expected/actual/first_diff；未选样例显式 skipped）</value></data>
+  <data name="UxCode_Regression_SuiteListHeaderFormat" xml:space="preserve"><value>suite 清单：共 {0} 个 · invalid {1}</value></data>
+  <data name="UxCode_Regression_SuiteListedStatus" xml:space="preserve"><value>已列出样例回归 suite</value></data>
+  <data name="UxCode_Regression_DeliverableFailedStatus" xml:space="preserve"><value>交付门检查失败（见错误码与修复）</value></data>
+  <data name="UxCode_Regression_DeliverableCheckedFormat" xml:space="preserve"><value>已检查交付门：deliverable={0}</value></data>
+  <data name="UxCode_Regression_SaveConfirmRequiredErrorFormat" xml:space="preserve"><value>[{0}] 保存被拒绝：缺少显式确认（勾选确认框）；修复：先看结果，再勾选确认并填非空原因</value></data>
+  <data name="UxCode_Regression_NotSavedNoConfirmStatus" xml:space="preserve"><value>未保存：缺确认</value></data>
+  <data name="UxCode_Regression_SaveReasonRequiredErrorFormat" xml:space="preserve"><value>[{0}] 保存被拒绝：原因不能为空；修复：填写非空保存原因</value></data>
+  <data name="UxCode_Regression_NotSavedEmptyReasonStatus" xml:space="preserve"><value>未保存：空原因</value></data>
+  <data name="UxCode_Regression_SaveSuiteNeedsTargetError" xml:space="preserve"><value>[NF-REG-001] 需要 suite_id 或 suite.json 路径才能保存 suite</value></data>
+  <data name="UxCode_Regression_SuiteFileUnreadableFormat" xml:space="preserve"><value>[NF-REG-002] 读不到/解析不了 suite 文件：{0}</value></data>
+  <data name="UxCode_Regression_SaveSuiteShowFailedStatus" xml:space="preserve"><value>保存 suite 失败：先显示/校验 suite</value></data>
+  <data name="UxCode_Regression_NoSuiteObjectError" xml:space="preserve"><value>[NF-REG-002] 没有可保存的 suite 对象</value></data>
+  <data name="UxCode_Regression_SaveSuiteFailedStatus" xml:space="preserve"><value>保存回归套件失败：校验未通过、同编号内容不同或保存失败</value></data>
+  <data name="UxCode_Regression_SuiteSavedFormat" xml:space="preserve"><value>已保存 suite：{0}（suite_id={1} already={2} suite_digest={3}）</value></data>
+  <data name="UxCode_Regression_NoReportToSaveError" xml:space="preserve"><value>[NF-REG-001] 没有可保存的回归报告：先运行一次</value></data>
+  <data name="UxCode_Regression_SaveReportFailedStatus" xml:space="preserve"><value>保存报告失败：报告被改动或自检不一致，未写入，旧报告保持不变</value></data>
+  <data name="UxCode_Regression_ReportSavedFormat" xml:space="preserve"><value>已保存报告：{0}（report_id={1} already={2} verdict={3}）</value></data>
+  <data name="UxCode_Regression_ShowReportIdRequiredError" xml:space="preserve"><value>[NF-REG-001] 需要报告 id（rr_...）；先运行并保存或 nf regression report list</value></data>
+  <data name="UxCode_Regression_ShowReportFailedStatus" xml:space="preserve"><value>显示报告失败：不存在/被改/不自洽</value></data>
+  <data name="UxCode_Regression_ReportShownStatus" xml:space="preserve"><value>已显示回归报告：报告自检通过</value></data>
+  <data name="UxCode_Regression_VerifyReportIdRequiredError" xml:space="preserve"><value>[NF-REG-001] 需要报告 id（rr_...）才能复核</value></data>
+  <data name="UxCode_Regression_VerifyReportFailedStatus" xml:space="preserve"><value>复核失败：报告不存在/坏 JSON</value></data>
+  <data name="UxCode_Regression_ReportStaleWarning" xml:space="preserve"><value>报告完整性通过但 suite 已变更/缺失 → stale=true：旧报告是当时证据，不得冒充当前 suite 结果</value></data>
+  <data name="UxCode_Regression_ReportVerifiedStatusFormat" xml:space="preserve"><value>已复核回归报告：valid={0} current={1} stale={2}</value></data>
+  <data name="UxCode_Regression_ReportListHeaderFormat" xml:space="preserve"><value>报告清单：共 {0} 份 · invalid {1}</value></data>
+  <data name="UxCode_Regression_ReportListedStatus" xml:space="preserve"><value>已列出回归报告</value></data>
 </root>

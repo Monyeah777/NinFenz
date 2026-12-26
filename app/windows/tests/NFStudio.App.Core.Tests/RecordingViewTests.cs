@@ -12,6 +12,7 @@ internal static class RecordingViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             TextSemantics(check);
             DraftParsing(check);
             ReplayParsing(check);

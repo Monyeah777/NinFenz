@@ -11,6 +11,7 @@ internal static class ImpactViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ReportAndText(check);
             ApplyAndText(check);
             VerifyAndList(check);

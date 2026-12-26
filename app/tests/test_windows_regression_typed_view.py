@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,11 +23,30 @@ XAML = SRC / "NFStudio.App" / "Pages" / "RegressionPage.xaml"
 STATES = SRC / "NFStudio.App" / "Pages" / "RegressionPage.States.cs"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*texts: str) -> str:
+    """P1-4：经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys: list[str] = []
+    for text in texts:
+        keys += UX_REF.findall(text)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 Regression 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_regression_domain_files_exist() -> None:
@@ -184,6 +204,7 @@ def test_regression_page_keeps_handlers_xaml_controls_old_copy_and_confirm_gate(
     xaml = _read(XAML)
     states = _read(STATES)
     back = _read(PAGE_BACK)
+    copy = _zh_copy(page, states)
     for handler in (
         "OnPageKeyDown", "OnSuiteKeyDown", "OnRun", "OnListSuites", "OnDeliverable", "OnSaveSuite",
         "OnSaveReport", "OnShowReport", "OnVerifyReport", "OnListReports",
@@ -223,7 +244,7 @@ def test_regression_page_keeps_handlers_xaml_controls_old_copy_and_confirm_gate(
         "（无失败：没有 [FAIL] 的样例）", "[FAIL] case=", "[FAIL-CHECK] kind=", "[ISSUE] path=", "[WARN] ",
         "[REASON] ", "[INVALID] ", "[SUITE] ", "[REPORT] ",
     ):
-        assert anchor in page, f"RegressionPage 缺旧文案锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"RegressionPage 缺旧文案锚点 {anchor}"
     for needle in (
         "VirtualKey.Escape", "VirtualKey.Enter", "AutomationProperties.LiveSetting",
         "KeyDown=", "AccessKey=", "不只颜色", "未跑", "屏幕阅读器", "受影响", "不静默跳过",
@@ -268,3 +289,24 @@ def test_regression_core_tests_wired() -> None:
         "regression report malformed nested case returns null", "regression vm reset clears report",
     ):
         assert needle in tests, f"RegressionViewTests 未覆盖 {needle}"
+
+
+def test_regression_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    states = _read(STATES)
+    keys = set(UX_REF.findall(page + "\n" + states))
+    assert len(keys) >= 37, f"RegressionPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Regression 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Regression 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Regression_RootTextFormat"' in page
+    assert 'UxText.Format("UxCode_Regression_SuiteFileUnreadableFormat"' in page
+    assert 'UxText.Get("UxCode_Regression_ReportStaleWarning")' in page
+    assert 'UxText.Format("UxCode_Regression_ServiceNotReadyFormat"' in states
+    assert "数据根：" not in page and "已列出回归报告" not in page
+    assert "样例回归服务未就绪" not in states
+

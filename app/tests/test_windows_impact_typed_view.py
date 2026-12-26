@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,11 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "ImpactPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "ImpactPage.xaml"
 SERVICE = SRC / "NFStudio.App.Core" / "ImpactService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+CORE_UX_REF = re.compile(r'CoreUxText\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 DOMAIN_FILES = (
     "ImpactViews.cs",
@@ -37,6 +43,21 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*texts: str) -> str:
+    """P1-4：经 UxText/CoreUxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys: list[str] = []
+    for text in texts:
+        keys += UX_REF.findall(text) + CORE_UX_REF.findall(text)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 Impact 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_impact_domain_files_exist() -> None:
@@ -158,11 +179,12 @@ def test_impact_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "Compact(" in helper and "IsArray(" in helper and "ArrayCount(" in helper, "旧 ToJsonString/数组语义缺失"
 
     text = texts["ImpactText.cs"]
+    copy = _zh_copy(text)
     for anchor in (
         "影响面报告 ", " · mode=", " · report_digest=", " · complete=", " · affected=", " evaluated=",
         " leaf_affected=", " unaffected=", " · by_kind=", " · by_form=",
         " form=", " kind=", " path=", " id=", " source=", " old=", " → new=", " reason=", " op=", " artifact=",
-        r"rebuild_plan（只受影响项）：\n", "rebuild_plan：（空：无受影响可重建项）",
+        "rebuild_plan（只受影响项）：\n", "rebuild_plan：（空：无受影响可重建项）",
         " auto=", " affected_ids=", " expected=", "! [", " · fix: ",
         "已预演：", " 条 affected（只读未写任何字节）；确认后再 apply",
         "选中项：form=", " unit_id=", " old_digest=", " → new_digest=", " rebuild_op=", " digest=", " locator=",
@@ -183,12 +205,13 @@ def test_impact_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         "[POINT]", "[COMPUTED]", "[DATASET]", "[ORDER]", "ToUpperInvariant", "unknown",
         "（affected 为空：explicit none——只代表已扫描并对上的引用为空，不代表未来新增引用也安全；见 warnings）",
     ):
-        assert anchor in text, f"ImpactText 缺旧文案锚点 {anchor}"
+        assert anchor in text or anchor in copy, f"ImpactText 缺旧文案锚点 {anchor}"
 
 
 def test_impact_page_keeps_handlers_and_old_copy_anchors() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     for handler in (
         "OnPageKeyDown", "OnTargetKeyDown", "OnAffectedClick", "OnSourceClick", "OnAnalyze",
         "OnApply", "OnShow", "OnVerify", "OnList", "OnSave",
@@ -221,7 +244,7 @@ def test_impact_page_keeps_handlers_and_old_copy_anchors() -> None:
         "form=", "kind=", "path=", "rebuild_plan", "rebuild_op", "not_executed", "stale",
         "source 跳转", "impact-reports", "[SLOT]", "[SEGMENT]", "[CARD]", "[QA]", "[PREVIEW]", "[OUTPUT]",
     ):
-        assert anchor in page, f"ImpactPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"ImpactPage 缺旧文案/行为锚点 {anchor}"
 
     assert xaml.count("AutomationProperties.Name=") >= 20
     assert xaml.count("AutomationProperties.LiveSetting=") >= 5
@@ -262,3 +285,28 @@ def test_impact_core_tests_wired() -> None:
         "non-object report result -> null", "DisplayForm", "StaleTruth", "HasNotExecutedArray",
     ):
         assert needle in tests, f"ImpactViewTests 未覆盖 {needle}"
+
+
+def test_impact_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 30, f"ImpactPage UxText key 数量异常: {len(keys)}"
+    core_refs: set[str] = set()
+    for name in DOMAIN_FILES:
+        core_refs.update(CORE_UX_REF.findall(_read(DOMAIN / name)))
+    assert len(core_refs) >= 21, f"Domain/Impact CoreUxText key 数量异常: {len(core_refs)}"
+    for key in sorted(keys | core_refs):
+        assert key in zh and key in en, f"Impact 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Impact 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Impact_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Impact_NotSavedCoreRejectedStatus")' in page
+    text = _read(DOMAIN / "ImpactText.cs")
+    assert 'CoreUxText.Format("UxCode_Impact_SummaryFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Impact_NoAffected")' in text
+    assert "影响面报告 " not in text and "保存回执 " not in text
+    assert "已预演：" not in text and "报告复核 " not in text
+

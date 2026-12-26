@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,12 +29,24 @@ SERVICE = SRC / "NFStudio.App.Core" / "OfflineTaskPackageService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("OfflineTaskPackageText.cs", "OfflineTaskPackageViews.cs", "OfflineTaskPackageViewParser.cs",
                 "OfflineTaskPackagePageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """I-02-D1：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 OfflineTaskPackagePage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_offline_taskpackage_domain_files_exist() -> None:
@@ -75,7 +88,8 @@ def test_offline_taskpackage_page_uses_typed_parser_view_and_viewmodel() -> None
         "Err(r)",
         "if (e.Key == VirtualKey.Escape && Frame.CanGoBack)",
         "if (e.Key == VirtualKey.Enter) { OnInspect(sender, e); e.Handled = true; }",
-        'AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg)',
+        'var text = UxText.Format("UxCode_OfflineTaskPackage_FailureReasonFormat", msg);',
+        'AutomationProperties.SetName(FailureReasonText, text)',
         "AutomationProperties.SetName(ExportResultText, ExportResultText.Text)",
         "AutomationProperties.SetName(VerifyResultText, VerifyResultText.Text)",
         "AutomationProperties.SetName(HumanConfirmText, HumanConfirmText.Text)",
@@ -95,7 +109,7 @@ def test_offline_taskpackage_page_uses_typed_parser_view_and_viewmodel() -> None
                         "_vm.AcceptConfirm(cf)", "_vm.AcceptResultShow(show)", "_vm.AcceptResultVerify(rv)",
                         "_vm.AcceptResultList(rl)"):
         assert page.count(accept_call) == 1, f"每个成功路径应恰接受一次 typed view：{accept_call}"
-    unavailable = 'if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }'
+    unavailable = 'if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }'
     assert page.count(unavailable) == 10, "10 个操作入口都应保留 OfflineTaskPackageService 未就绪分支"
     for service_call in (
         'var r = _svc.OfflineTaskPackage.Export(TaskIdBox.Text ?? "", CallIdBox.Text ?? "", ExportOutBox.Text ?? "",',
@@ -114,16 +128,16 @@ def test_offline_taskpackage_page_uses_typed_parser_view_and_viewmodel() -> None
     ):
         assert service_call in page, f"OfflineTaskPackagePage 未保留同一 OfflineTaskPackageService 调用：{service_call}"
     for gate in (
-        'if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyResultText.Text = "检查失败（坏 zip/路径穿越/重名/超限 拒）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyResultText.Text = "列出离线任务包失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ImportResultText.Text = "run-result 失败（机器结果不产/不写）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ImportResultText.Text = "导回被拒（零写；错包/错摘要/无效输出/机器自确认均拒收）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { HumanConfirmText.Text = "人工确认被拒（零写）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ResultVerifyText.Text = "读取结果失败（缺/被改/确认不一致）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ResultVerifyText.Text = "结果复核调用失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ResultVerifyText.Text = "列出结果失败：" + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { ExportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ExportFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_InspectFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_VerifyCallFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ListFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { ImportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_RunResultFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { ImportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ImportRejectedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { HumanConfirmText.Text = UxText.Format("UxCode_OfflineTaskPackage_ConfirmRejectedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ReadResultFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ResultVerifyCallFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ResultListFailedFormat", Err(r)); ShowError(r); return; }',
     ):
         assert gate in page, f"OfflineTaskPackagePage 失败分支口径丢失：{gate}"
 
@@ -249,6 +263,7 @@ def test_offline_taskpackage_domain_is_ui_free_and_typed_boundary() -> None:
 def test_offline_taskpackage_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
         "OnBack", "OnConfirm", "OnExport", "OnHelp", "OnImportResult", "OnInspect", "OnList",
@@ -287,7 +302,7 @@ def test_offline_taskpackage_page_keeps_handlers_xaml_controls_old_copy_and_a11y
         "检查失败（坏 zip/路径穿越/重名/超限 拒）：", "检查 ok=true：",
         " · file_count=", " · input_count=", " · inspect_digest=",
         "复核调用失败：", "复核 ok=", " recomputed=", " · files_checked=", " · inputs_checked=", " · verify_digest=",
-        "复核未通过（ok=false）：包被改/缺件/摘要不符；拒收", "\\n[ISSUE] ", " @ ", " · fix=",
+        "复核未通过（ok=false）：包被改/缺件/摘要不符；拒收", "[ISSUE] ", " @ ", " · fix=",
         "列出离线任务包失败：", "已存离线任务包 ", " 个 · invalid=", " · list_digest=",
         " · digest=", " · task=", " · zip=", " · bytes=", "[INVALID] ",
         "run-result 失败（机器结果不产/不写）：", "机器结果（未写盘、未确认）：id=",
@@ -304,7 +319,7 @@ def test_offline_taskpackage_page_keeps_handlers_xaml_controls_old_copy_and_a11y
         "列出结果失败：", "已导入任务结果 ", " 条 · invalid=", " · confirmed_by=", " · package=", " · path=",
         "未跑",
     ):
-        assert anchor in page, f"OfflineTaskPackagePage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"OfflineTaskPackagePage 缺旧文案/行为锚点 {anchor}"
     for method in ("OnPageKeyDown", "OnZipKeyDown", "OnHelp", "ShowError", "ClearErrors", "OnExport",
                    "OnInspect", "OnVerify", "OnList", "OnRunResult", "OnImportResult", "OnConfirm",
                    "OnResultShow", "OnResultVerify", "OnResultList"):
@@ -370,3 +385,26 @@ def test_offline_taskpackage_core_tests_wired() -> None:
         "offline parser export non-object result null", "offline parser resultlist non-object result null",
     ):
         assert needle in tests, f"OfflineTaskPackageViewTests 未覆盖 {needle}"
+
+
+def test_offline_taskpackage_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    en = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_EN).getroot().findall("data")}
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 31, f"OfflineTaskPackagePage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"OfflineTaskPackage 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"OfflineTaskPackage 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not re.search(r"[\u4e00-\u9fff]", en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady")' in page
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_ExportResultFormat"' in page
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_IssueLineFormat"' in page
+    assert 'UxText.Format("UxCode_OfflineTaskPackage_InvalidLineFormat"' in page
+    # Domain/OfflineTaskPackage 只有中文注释，没有 UI 字符串字面量需要 CoreUxText 路由。
+    literal = re.compile(r'"(?:[^"\\]|\\.)*"')
+    for name in DOMAIN_FILES:
+        leftovers = [m.group(0) for m in literal.finditer(_read(DOMAIN / name)) if re.search(r"[\u4e00-\u9fff]", m.group(0))]
+        assert not leftovers, f"Domain/OfflineTaskPackage/{name} 仍有 CJK UI 字面量: {leftovers[:3]}"

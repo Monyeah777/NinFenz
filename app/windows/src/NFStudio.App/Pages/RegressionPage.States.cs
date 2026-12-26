@@ -34,7 +34,7 @@ public sealed partial class RegressionPage
 
     private void ShowRegressionServiceUnavailable()
     {
-        ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试");
+        ErrorText.Text = UxText.Format("UxCode_Regression_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Regression_TryAgainLater"));
         ErrorState.Show(PageStates.RegressionServiceUnavailable(_svc.Error));
     }
 

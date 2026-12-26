@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,12 +26,24 @@ XAML = SRC / "NFStudio.App" / "Pages" / "ReadingSetPage.xaml"
 SERVICE = SRC / "NFStudio.App.Core" / "ReadingSetService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("ReadingSetText.cs", "ReadingSetViews.cs", "ReadingSetViewParser.cs", "ReadingSetPageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """I-02-D1：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 ReadingSetPage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_readingset_domain_files_exist() -> None:
@@ -75,11 +88,15 @@ def test_readingset_page_uses_typed_parser_view_and_viewmodel() -> None:
         "_vm.AcceptSet(c);", "_vm.AcceptVerify(c);", "_vm.AcceptList(c);", "_vm.AcceptGate(c);",
         "_vm.AcceptCites(c);", "_vm.AcceptOperation(c);",
         "var te = c.TokenEstimate;",
-        '" · required_tokens=" + (te?.Required ?? "") + " · optional_tokens=" + (te?.Optional ?? "") + " · total=" + (te?.Total ?? "") +' ,
-        '" · route_index=" + (c.RouteIndex?.Id ?? "") + " · matched_routes=" + c.MatchedRoutes +' ,
-        '" · tokens=" + (c.TokenEstimate?.Total ?? "");' ,
-        '" · required=" + (c.Counts?.Required ?? "") + " ok=" + (c.Counts?.RequiredOk ?? "") + " bad=" + (c.Counts?.RequiredBad ?? "") +' ,
-        '" · optional=" + (c.Counts?.Optional ?? "") + " ok=" + (c.Counts?.OptionalOk ?? "") + " bad=" + (c.Counts?.OptionalBad ?? "") +' ,
+        'UxText.Format("UxCode_ReadingSet_BuiltSummaryFormat"',
+        'id, c.TaskId, c.ReadingSetDigest, te?.Required ?? "", te?.Optional ?? "", te?.Total ?? "",',
+        'c.RouteIndex?.Id ?? "", c.MatchedRoutes, c.Items.Count, c.Optional.Count, c.Skipped.Count);',
+        'UxText.Format("UxCode_ReadingSet_ShowSummaryFormat"',
+        'c.Id, c.ReadingSetDigest, c.TaskId, c.TaskDigest, c.MatchedRoutes, c.TokenEstimate?.Total ?? "");',
+        'c.Allowed, c.Status, c.Reason, c.Source, c.ReadingSetId, c.ReadingSetDigest,',
+        'c.Counts?.Required ?? "", c.Counts?.RequiredOk ?? "", c.Counts?.RequiredBad ?? "",',
+        'c.Counts?.Optional ?? "", c.Counts?.OptionalOk ?? "", c.Counts?.OptionalBad ?? "",',
+        'c.GateDigest) + (allowed ? UxText.Get("UxCode_ReadingSet_GateAllowedSuffix") : UxText.Get("UxCode_ReadingSet_GateBlockedSuffix"));',
         "var allowed = c.AllowedValue;",
         'var isArr = raw.StartsWith("[");' ,
         "if (c.OkValue) ClearErrors(); else ShowError(r);",
@@ -87,8 +104,8 @@ def test_readingset_page_uses_typed_parser_view_and_viewmodel() -> None:
         "Err(r)",
         "if (e.Key == VirtualKey.Escape && Frame.CanGoBack)",
         "if (e.Key == VirtualKey.Enter) { OnBuild(sender, e); e.Handled = true; }",
-        'AutomationProperties.SetName(ReadSetItems, "最小读集项列表（" + ReadSetItems.Items.Count + " 项）：每项含 required/optional、id、path、digest、why、tokens；空列表表示读集未生成")',
-        'AutomationProperties.SetName(MissingText, "门禁缺失与修复：" + MissingText.Text)',
+        'AutomationProperties.SetName(ReadSetItems, UxText.Format("UxCode_ReadingSet_ItemsListNameFormat", ReadSetItems.Items.Count))',
+        'AutomationProperties.SetName(MissingText, UxText.Format("UxCode_ReadingSet_GateMissingNameFormat", MissingText.Text))',
     ):
         assert needle in page, f"ReadingSetPage 未接 typed parser/VM 或丢了旧行为锚点：{needle}"
     assert page.count("ReadingSetViewParser.Set(r) ?? new ReadingSetView()") == 2, "build/show 应各解析读集一次"
@@ -100,7 +117,7 @@ def test_readingset_page_uses_typed_parser_view_and_viewmodel() -> None:
     assert page.count("_vm.AcceptSet(c);") == 2 and page.count("_vm.AcceptOperation(c);") == 2
     assert page.count("_vm.AcceptVerify(c);") == 1 and page.count("_vm.AcceptList(c);") == 1
     assert page.count("_vm.AcceptGate(c);") == 1 and page.count("_vm.AcceptCites(c);") == 1
-    unavailable = 'if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }'
+    unavailable = 'if (_svc.ReadingSet is null) { ErrorText.Text = UxText.Get("UxCode_ReadingSet_ServiceNotReady"); return; }'
     assert page.count(unavailable) == 8, "8 个操作入口都应保留 ReadingSet 服务未就绪分支"
     for service_call in (
         'var r = _svc.ReadingSet.Build(TaskIdBox.Text ?? "", NeedsBox.Text ?? "", IndexPathBox.Text ?? "");' ,
@@ -114,14 +131,14 @@ def test_readingset_page_uses_typed_parser_view_and_viewmodel() -> None:
     ):
         assert service_call in page, f"ReadingSetPage 未保留同一 ReadingSetService 调用：{service_call}"
     for gate in (
-        'if (!r.Ok) { BuildSummaryText.Text = "生成读集失败（零写）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyText.Text = "读集不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyText.Text = "复核失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { VerifyText.Text = "列表失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { GateStatusText.Text = "门禁执行失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { CitesResultText.Text = "引用校验失败：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { BuildSummaryText.Text = "保存失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { GateStatusText.Text = "挂接失败（零写）：" + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { BuildSummaryText.Text = UxText.Format("UxCode_ReadingSet_BuildFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyText.Text = UxText.Format("UxCode_ReadingSet_SetUnavailableFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyText.Text = UxText.Format("UxCode_ReadingSet_VerifyFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { VerifyText.Text = UxText.Format("UxCode_ReadingSet_ListFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { GateStatusText.Text = UxText.Format("UxCode_ReadingSet_GateFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { CitesResultText.Text = UxText.Format("UxCode_ReadingSet_CitesFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { BuildSummaryText.Text = UxText.Format("UxCode_ReadingSet_SaveFailedFormat", Err(r)); ShowError(r); return; }',
+        'if (!r.Ok) { GateStatusText.Text = UxText.Format("UxCode_ReadingSet_AttachFailedFormat", Err(r)); ShowError(r); return; }',
     ):
         assert gate in page, f"ReadingSetPage 旧分支口径丢失：{gate}"
 
@@ -242,6 +259,7 @@ def test_readingset_domain_is_ui_free_and_typed_boundary() -> None:
 def test_readingset_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
         "OnAttach", "OnBack", "OnBuild", "OnCites", "OnGate", "OnHelp", "OnList", "OnPageKeyDown", "OnSave",
@@ -294,7 +312,7 @@ def test_readingset_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> Non
         " · previous_reading_set_id=", " · 下一步点 gate 判定", "读集挂接结果：",
         "（本机 WinUI 构建 / UI smoke / 屏幕读屏器未跑，方案 §10 如实登记。）",
     ):
-        assert anchor in page, f"ReadingSetPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"ReadingSetPage 缺旧文案/行为锚点 {anchor}"
     for method in ("OnPageKeyDown", "OnTaskKeyDown", "OnHelp", "ShowError", "ClearErrors", "OnBuild", "AddItemLine",
                    "OnShow", "OnVerify", "OnList", "OnGate", "OnCites", "OnSave", "OnAttach"):
         assert method in page, f"ReadingSetPage 缺旧方法锚点 {method}"
@@ -362,3 +380,24 @@ def test_readingset_core_tests_wired() -> None:
         "readingset operation null result null",
     ):
         assert needle in tests, f"ReadingSetViewTests 未覆盖 {needle}"
+
+
+def test_readingset_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    en = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_EN).getroot().findall("data")}
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 29, f"ReadingSetPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"ReadingSet 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"ReadingSet 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not re.search(r"[\u4e00-\u9fff]", en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_ReadingSet_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_ReadingSet_ServiceNotReady")' in page
+    assert 'UxText.Format("UxCode_ReadingSet_AttachSuccessFormat"' in page
+    # Domain/ReadingSet 只有中文注释，没有 UI 字符串字面量需要 CoreUxText 路由。
+    literal = re.compile(r'"(?:[^"\\]|\\.)*"')
+    for name in DOMAIN_FILES:
+        leftovers = [m.group(0) for m in literal.finditer(_read(DOMAIN / name)) if re.search(r"[\u4e00-\u9fff]", m.group(0))]
+        assert not leftovers, f"Domain/ReadingSet/{name} 仍有 CJK UI 字面量: {leftovers[:3]}"

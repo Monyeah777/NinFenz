@@ -3127,4 +3127,230 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_TaskCenter_ArtifactMissingFormat" xml:space="preserve"><value>[NF-TC-032] Artifact file does not exist ({0}) · Fix: do not move/delete task-center/artifacts/**; use verify to re-check, and retry to generate a new attempt if needed</value></data>
   <data name="UxCode_TaskCenter_ArtifactOpenRequestedFormat" xml:space="preserve"><value>Requested to open artifact: {0} (root={1})</value></data>
   <data name="UxCode_TaskCenter_ArtifactOpenFailedFormat" xml:space="preserve"><value>Failed to open artifact: {0} · path={1}</value></data>
+  <data name="UxCode_ReadingSet_RootTextFormat" xml:space="preserve"><value>Data root: {0} · build/show/verify/list/gate/cites are read-only and never write; save/attach are write ops (fs_write + capability edit + consent; also require confirm=true + a non-empty reason) · gate fails closed when the attached reading set is missing / files are missing / digest is stale → allowed=false blocked + missing/fix (not allowed, CLI exit 1); cites may only reference reading set items/optional item ids</value></data>
+  <data name="UxCode_ReadingSet_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_ReadingSet_FailureReasonFormat" xml:space="preserve"><value>Failure reason and fix: {0}</value></data>
+  <data name="UxCode_ReadingSet_HelpText" xml:space="preserve"><value>Help toggled; a reading set is not the whole repository; why is listed per item; missing sets or stale digests are not allowed; cites only reference reading-set items; WinUI build/UI smoke/screen reader not run</value></data>
+  <data name="UxCode_ReadingSet_ServiceNotReady" xml:space="preserve"><value>Core service not ready</value></data>
+  <data name="UxCode_ReadingSet_BuildFailedFormat" xml:space="preserve"><value>Failed to build the reading set (zero writes): {0}</value></data>
+  <data name="UxCode_ReadingSet_BuiltSummaryFormat" xml:space="preserve"><value>Minimal reading set built (read-only, not written to disk): id={0} · task_id={1} · reading_set_digest={2} · required_tokens={3} · optional_tokens={4} · total={5} · route_index={6} · matched_routes={7} · items={8} · optional={9} · skipped={10}</value></data>
+  <data name="UxCode_ReadingSet_ItemsListNameFormat" xml:space="preserve"><value>Minimal reading set item list ({0} items): each item shows required/optional, id, path, digest, why, tokens; an empty list means no reading set has been built</value></data>
+  <data name="UxCode_ReadingSet_SetUnavailableFormat" xml:space="preserve"><value>Reading set unavailable (modified/missing/renamed): {0}</value></data>
+  <data name="UxCode_ReadingSet_ShowSummaryFormat" xml:space="preserve"><value>Reading set {0} · reading_set_digest={1} · task_id={2} · task_digest={3} · matched_routes={4} · tokens={5}</value></data>
+  <data name="UxCode_ReadingSet_VerifyFailedFormat" xml:space="preserve"><value>Verification failed: {0}</value></data>
+  <data name="UxCode_ReadingSet_VerifySummaryFormat" xml:space="preserve"><value>Reading set verification ok={0} · id={1} · reading_set_digest={2} · recomputed_digest={3} · verify_digest={4}</value></data>
+  <data name="UxCode_ReadingSet_ListFailedFormat" xml:space="preserve"><value>List failed: {0}</value></data>
+  <data name="UxCode_ReadingSet_ListStatusFormat" xml:space="preserve"><value>Stored reading sets: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_ReadingSet_ListNameFormat" xml:space="preserve"><value>Stored reading set list ({0} rows): includes digests, items/optional counts, tokens and invalid fixes</value></data>
+  <data name="UxCode_ReadingSet_GateFailedFormat" xml:space="preserve"><value>Gate check failed: {0}</value></data>
+  <data name="UxCode_ReadingSet_GateSummaryFormat" xml:space="preserve"><value>Gate allowed={0} · status={1} · reason={2} · source={3} · reading_set_id={4} · reading_set_digest={5} · required={6} ok={7} bad={8} · optional={9} ok={10} bad={11} · gate_digest={12}</value></data>
+  <data name="UxCode_ReadingSet_GateAllowedSuffix" xml:space="preserve"><value> · allowed</value></data>
+  <data name="UxCode_ReadingSet_GateBlockedSuffix" xml:space="preserve"><value> · not allowed (blocked)</value></data>
+  <data name="UxCode_ReadingSet_GateNoMissing" xml:space="preserve"><value>No missing · all required items exist/are readable/have matching digests/safe paths</value></data>
+  <data name="UxCode_ReadingSet_GateMissingNameFormat" xml:space="preserve"><value>Gate missing items and fixes: {0}</value></data>
+  <data name="UxCode_ReadingSet_CitesFailedFormat" xml:space="preserve"><value>Citation verification failed: {0}</value></data>
+  <data name="UxCode_ReadingSet_CitesSummaryFormat" xml:space="preserve"><value>Citation verification ok={0} · cited={1} · unused={2} · counts={3} · cites_digest={4}</value></data>
+  <data name="UxCode_ReadingSet_SaveFailedFormat" xml:space="preserve"><value>Save failed (zero writes or overwrite refused): {0}</value></data>
+  <data name="UxCode_ReadingSet_SaveSuccessFormat" xml:space="preserve"><value>Saved reading set {0} → {1} · already={2} · changed={3} · reading_set_digest={4} · receipt_digest={5}</value></data>
+  <data name="UxCode_ReadingSet_SaveResultNameFormat" xml:space="preserve"><value>Reading set save result: {0}</value></data>
+  <data name="UxCode_ReadingSet_AttachFailedFormat" xml:space="preserve"><value>Attach failed (zero writes): {0}</value></data>
+  <data name="UxCode_ReadingSet_AttachSuccessFormat" xml:space="preserve"><value>Attached reading set {0} → task {1} · attachment_path={2} · attachment_digest={3} · already={4} · changed={5} · previous_reading_set_id={6} · receipt_digest={7} · next run gate to decide</value></data>
+  <data name="UxCode_ReadingSet_AttachResultNameFormat" xml:space="preserve"><value>Reading set attach result: {0}</value></data>
+  <data name="UxCode_PackageSource_RootTextFormat" xml:space="preserve"><value>Data root: {0} · All sources below are read-only local sources (folder/zip/installed); no network access, no URL calls.</value></data>
+  <data name="UxCode_PackageSource_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_PackageSource_LinksText" xml:space="preserve"><value>Interop: after installing kind=domain-pack, the derived view packages/local_repo can be consumed by nf combine workbench catalog --repo; V6-16 old locks are unchanged, changing a lock requires an explicit nf lock change; V6-17 installed domain packs are listed read-only (signature unknown, never claimed verified); V6-19 nf refs who-uses shows references/who uses it.</value></data>
+  <data name="UxCode_PackageSource_AvailableHint" xml:space="preserve"><value>Available upgrades are only suggested, never installed automatically: enter a local source path before clicking "List installed"; upgrading requires a selected row + checked confirmation + clicking "Upgrade".</value></data>
+  <data name="UxCode_PackageSource_ServiceNotReadyStatusFormat" xml:space="preserve"><value>Offline package source service not ready: {0}</value></data>
+  <data name="UxCode_PackageSource_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_PackageSource_StatusReady" xml:space="preserve"><value>Offline package source ready: enter a local source path (or installed) → list source / list installed. Read-only operations write nothing to disk; install/upgrade/uninstall require explicit confirmation.</value></data>
+  <data name="UxCode_PackageSource_ServiceNotReady" xml:space="preserve"><value>Offline package source service not ready</value></data>
+  <data name="UxCode_PackageSource_ListSourceFailedFormat" xml:space="preserve"><value>List source failed: {0}</value></data>
+  <data name="UxCode_PackageSource_ListSourceStatusFormat" xml:space="preserve"><value>Source [{0}] {1} · packages={2} · invalid={3} · source_digest={4}</value></data>
+  <data name="UxCode_PackageSource_ListInstalledFailedFormat" xml:space="preserve"><value>List installed failed: {0}</value></data>
+  <data name="UxCode_PackageSource_ListInstalledStatusFormat" xml:space="preserve"><value>Installed packages count={0} · upgrades available={1} · old orders and old locks stay unchanged; new versions are only used after a new install/explicit lock change (nf lock change)</value></data>
+  <data name="UxCode_PackageSource_NoUpgrades" xml:space="preserve"><value>Upgrades available: 0 (no higher version candidate; suggested only, not installed automatically)</value></data>
+  <data name="UxCode_PackageSource_UpgradesAvailableFormat" xml:space="preserve"><value>Upgrades available: {0} (suggested only, not installed automatically: select a row → fill in a local source + check confirmation → click "Upgrade"; old versions are kept)</value></data>
+  <data name="UxCode_PackageSource_SelectRowOrEnterId" xml:space="preserve"><value>Select a row or enter a package id first</value></data>
+  <data name="UxCode_PackageSource_ShowDetailFailedFormat" xml:space="preserve"><value>Show details failed: {0}</value></data>
+  <data name="UxCode_PackageSource_PackageNotFoundDetailFormat" xml:space="preserve"><value>Package not found ({0}). Use "List source" or "List installed" to see available id/version.</value></data>
+  <data name="UxCode_PackageSource_SignatureUnknownNotFound" xml:space="preserve"><value>signature=unknown (not found)</value></data>
+  <data name="UxCode_PackageSource_PackageNotFound" xml:space="preserve"><value>Package not found</value></data>
+  <data name="UxCode_PackageSource_SignatureTextFormat" xml:space="preserve"><value>Signature (text status): {0} · valid={1} installable={2} · source visible: source.kind={3} digest={4}</value></data>
+  <data name="UxCode_PackageSource_DetailStatusFormat" xml:space="preserve"><value>Details (read-only): {0}@{1} context={2}</value></data>
+  <data name="UxCode_PackageSource_VerifyFailedFormat" xml:space="preserve"><value>Signature verification failed: {0}</value></data>
+  <data name="UxCode_PackageSource_VerifyResultFormat" xml:space="preserve"><value>Verification target={0} verdict={1} ok={2} checks: manifest={3} files={4} tree={5} record={6} signature={7} · {8} · digest={9}</value></data>
+  <data name="UxCode_PackageSource_VerifyDoneFormat" xml:space="preserve"><value>Verification done: {0}</value></data>
+  <data name="UxCode_PackageSource_OperationFailedFormat" xml:space="preserve"><value>Operation failed: {0}</value></data>
+  <data name="UxCode_PackageSource_WriteOperationFailedFormat" xml:space="preserve"><value>Write operation failed (no partial state left): {0}</value></data>
+  <data name="UxCode_PackageSource_NoDependents" xml:space="preserve"><value>Dependents: none</value></data>
+  <data name="UxCode_PackageSource_DependentsPrefixFormat" xml:space="preserve"><value>Dependents (not deleted/not rolled back): {0}</value></data>
+  <data name="UxCode_PackageSource_WriteOperationDoneFormat" xml:space="preserve"><value>Write operation done: {0} {1}@{2} (only the local install store is written; sources and other installed packages untouched, old orders and old locks unchanged)</value></data>
+  <data name="UxCode_PackageSource_ConfirmRequired" xml:space="preserve"><value>Write operations need explicit confirmation: check "I confirm install / upgrade / uninstall" before clicking (no confirmation, zero side effects, NF-PKG-010)</value></data>
+  <data name="UxCode_PackageSource_NotConfirmedStatus" xml:space="preserve"><value>Not confirmed: nothing was written</value></data>
+  <data name="UxCode_PackageSource_AuditFailedFormat" xml:space="preserve"><value>Audit failed: {0}</value></data>
+  <data name="UxCode_PackageSource_AuditStatusFormat" xml:space="preserve"><value>Audit events count={0} (each event_digest is recomputable: source path/digest/signer/before-after state/by/at)</value></data>
+  <data name="UxCode_OfflineTaskPackage_RootTextFormat" xml:space="preserve"><value>Data root: {0} · inspect/verify/list/run-result/result-* are read-only and never write; export/import-result/confirm are write ops (fs_write + capability edit + consent; also require confirm=true + a non-empty reason) · after import status=pending_confirmation (not confirmed); confirm must be explicitly given by a human via by (machine/model/automatic identity is rejected with NF-OTP-052); confirmation is kept permanently (re-signing NF-OTP-047)</value></data>
+  <data name="UxCode_OfflineTaskPackage_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_OfflineTaskPackage_FailureReasonFormat" xml:space="preserve"><value>Failure reason and fix: {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_HelpText" xml:space="preserve"><value>Help toggled; offline task package zip round-trip; bad packages or digest mismatch are rejected with zero writes; machine results cannot self-confirm; confirmation is kept permanently</value></data>
+  <data name="UxCode_OfflineTaskPackage_ServiceNotReady" xml:space="preserve"><value>Core service not ready</value></data>
+  <data name="UxCode_OfflineTaskPackage_ExportFailedFormat" xml:space="preserve"><value>Export failed (zero writes or overwrite refused): {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ExportResultFormat" xml:space="preserve"><value>Exported offline task package: {0} · package_digest={1} · task_digest={2} · context_digest={3} · profile_digest={4} · zip_path={5} · zip_sha256={6} · zip_bytes={7} · files={8} · inputs={9} · already={10} · export_digest={11}</value></data>
+  <data name="UxCode_OfflineTaskPackage_InspectFailedFormat" xml:space="preserve"><value>Inspect failed (bad zip/path traversal/duplicate names/limit exceeded rejected): {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_InspectResultFormat" xml:space="preserve"><value>Inspect ok=true: {0} · package_digest={1} · task_digest={2} · context_digest={3} · profile_digest={4} · file_count={5} · input_count={6} · zip_sha256={7} · inspect_digest={8}</value></data>
+  <data name="UxCode_OfflineTaskPackage_VerifyCallFailedFormat" xml:space="preserve"><value>Verify call failed: {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_VerifyResultFormat" xml:space="preserve"><value>Verify ok={0} · package_digest={1} recomputed={2} · task_digest={3} recomputed={4} · context_digest={5} recomputed={6} · profile_digest={7} recomputed={8} · files_checked={9} · inputs_checked={10} · verify_digest={11}</value></data>
+  <data name="UxCode_OfflineTaskPackage_IssueLineFormat" xml:space="preserve"><value>[ISSUE] {0} @ {1}: {2} · fix={3}</value></data>
+  <data name="UxCode_OfflineTaskPackage_VerifyNotPassed" xml:space="preserve"><value>Verification failed (ok=false): package modified/missing files/digest mismatch; rejected</value></data>
+  <data name="UxCode_OfflineTaskPackage_ListFailedFormat" xml:space="preserve"><value>List offline task packages failed: {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ListStatusFormat" xml:space="preserve"><value>Stored offline task packages: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_OfflineTaskPackage_InvalidLineFormat" xml:space="preserve"><value>[INVALID] {0} · {1}: {2}</value></data>
+  <data name="UxCode_OfflineTaskPackage_RunResultFailedFormat" xml:space="preserve"><value>run-result failed (machine results are not produced/written): {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_RunResultFormat" xml:space="preserve"><value>Machine result (not written, not confirmed): id={0} · status={1} · human_confirm={2} · result_digest={3} · output_digest={4} · provider={5} · model={6}</value></data>
+  <data name="UxCode_OfflineTaskPackage_MachineResultNote" xml:space="preserve"><value>This is a machine result: status=completed, human_confirm=null; only an explicit confirm can turn it into confirmed.</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportRejectedFormat" xml:space="preserve"><value>Import rejected (zero writes; bad package/bad digest/invalid output/machine self-confirmation all rejected): {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportResultFormat" xml:space="preserve"><value>Imported offline task result: {0} · accepted={1} · already={2} · status={3} · human_confirmed={4} · result_digest={5} · output_digest={6} · package_digest={7} · task_digest={8} · context_digest={9} · result_path={10} · import_digest={11}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportConfirmedStatusFormat" xml:space="preserve"><value>status=confirmed: a human confirmation record exists (confirmed_by={0}); repeated import does not downgrade.</value></data>
+  <data name="UxCode_OfflineTaskPackage_ImportPendingStatus" xml:space="preserve"><value>status=pending_confirmation: accepted=true only means the digest/output checks passed and were saved; it is not yet human-confirmed and must not be treated as confirmed; ask a human to confirm explicitly.</value></data>
+  <data name="UxCode_OfflineTaskPackage_ConfirmRejectedFormat" xml:space="preserve"><value>Human confirmation rejected (zero writes): {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ConfirmResultFormat" xml:space="preserve"><value>Human confirmation status={0} · already={1} · confirmed_by={2} · at={3} · reason={4} · confirm_digest={5} · confirmation_path={6} · result_digest={7} · receipt_digest={8}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ReadResultFailedFormat" xml:space="preserve"><value>Read result failed (missing/modified/confirmation inconsistent): {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultShowFormat" xml:space="preserve"><value>Result {0} · status={1} · human_confirm={2} · result_digest={3} · output_digest={4} · provider={5} · model={6}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultVerifyCallFailedFormat" xml:space="preserve"><value>Result verify call failed: {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultVerifyResultFormat" xml:space="preserve"><value>Result verification ok={0} · status={1} · human_confirmed={2} · result_digest={3} recomputed={4} · output_digest={5} recomputed={6} · confirm_digest={7} recomputed={8} · confirmation_path={9}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultListFailedFormat" xml:space="preserve"><value>List results failed: {0}</value></data>
+  <data name="UxCode_OfflineTaskPackage_ResultListStatusFormat" xml:space="preserve"><value>Imported task results: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_Recording_RootTextFormat" xml:space="preserve"><value>Data root: {0} · drafts live in recordings/; save only writes a new recipe/spec/graph (new id), never changes old objects</value></data>
+  <data name="UxCode_Recording_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Recording_TryAgainLater" xml:space="preserve"><value>Please try again shortly</value></data>
+  <data name="UxCode_Recording_CoreNotReadyFormat" xml:space="preserve"><value>Core is not ready: {0}</value></data>
+  <data name="UxCode_Recording_StartFailedFormat" xml:space="preserve"><value>Failed to start recording: {0}</value></data>
+  <data name="UxCode_Recording_StartedFormat" xml:space="preserve"><value>Recording started: {0} (explicit start). Sensitive fields are recorded only as [redacted]; raw values are never written to the recording.</value></data>
+  <data name="UxCode_Recording_StartRecordingFirst" xml:space="preserve"><value>Start a recording first</value></data>
+  <data name="UxCode_Recording_StopFailedFormat" xml:space="preserve"><value>stop failed: {0}</value></data>
+  <data name="UxCode_Recording_StoppedStatus" xml:space="preserve"><value>Stopped (stopped): steps are frozen; review with edit/remove/restore, then check → recompile → Replay → Save.</value></data>
+  <data name="UxCode_Recording_CancelFailedFormat" xml:space="preserve"><value>cancel failed: {0}</value></data>
+  <data name="UxCode_Recording_CanceledStatus" xml:space="preserve"><value>Cancelled (rejected): recorded steps remain for audit and are excluded from replay/save.</value></data>
+  <data name="UxCode_Recording_StartRecordingFirstStart" xml:space="preserve"><value>Start a recording first (start)</value></data>
+  <data name="UxCode_Recording_StepFailedFormat" xml:space="preserve"><value>step failed: {0} (raw values are never echoed)</value></data>
+  <data name="UxCode_Recording_StepRecordedStatus" xml:space="preserve"><value>Recorded one step. Sensitive fields are stored only as redaction placeholders; raw values are never saved.</value></data>
+  <data name="UxCode_Recording_StartAndStopFirst" xml:space="preserve"><value>Start a recording and stop it first</value></data>
+  <data name="UxCode_Recording_SelectStepFirst" xml:space="preserve"><value>Select a step in the step list first</value></data>
+  <data name="UxCode_Recording_EditFailedFormat" xml:space="preserve"><value>edit failed: {0}</value></data>
+  <data name="UxCode_Recording_EditDoneFormat" xml:space="preserve"><value>Edited step {0} (edited; original/diff kept); the previous replay is void, so re-run check/recompile/Replay.</value></data>
+  <data name="UxCode_Recording_ActionFailedFormat" xml:space="preserve"><value>{0} failed: {1}</value></data>
+  <data name="UxCode_Recording_DecideDoneFormat" xml:space="preserve"><value>Performed {0} on step {1}; removed keeps the record but excludes it from replay, so re-run check/replay.</value></data>
+  <data name="UxCode_Recording_CheckCallFailedFormat" xml:space="preserve"><value>check call failed: {0}</value></data>
+  <data name="UxCode_Recording_RecompileFailedFormat" xml:space="preserve"><value>recompile failed: {0}</value></data>
+  <data name="UxCode_Recording_RecompileDoneStatus" xml:space="preserve"><value>Recomputed expectations from the kept steps (state=compiled): next is Replay.</value></data>
+  <data name="UxCode_Recording_ReplayConfirmRequired" xml:space="preserve"><value>Tick the confirmation before replaying: replay writes the recording draft back from a clean baseline (recordings/&lt;id&gt;.json); nothing is written without confirmation.</value></data>
+  <data name="UxCode_Recording_ReplayCallFailedFormat" xml:space="preserve"><value>replay call failed: {0}</value></data>
+  <data name="UxCode_Recording_ReplayNoReport" xml:space="preserve"><value>replay returned no report</value></data>
+  <data name="UxCode_Recording_ReplayPassedStatus" xml:space="preserve"><value>Replay passed (every step matches and the final digest agrees): you can confirm saving as a new recipe.</value></data>
+  <data name="UxCode_Recording_SaveConfirmRequired" xml:space="preserve"><value>Tick "I confirm saving as a new recipe" before saving (nothing is written without confirmation)</value></data>
+  <data name="UxCode_Recording_SaveFailedFormat" xml:space="preserve"><value>save failed: {0}</value></data>
+  <data name="UxCode_Recording_StepLineFormat" xml:space="preserve"><value>#{0} [{1}] {2} · {3} · exposure={4}{5} · result: {6}</value></data>
+  <data name="UxCode_Recording_BannerRecordingFormat" xml:space="preserve"><value>● Recording · {0} steps</value></data>
+  <data name="UxCode_Recording_BannerStoppedFormat" xml:space="preserve"><value>○ {0} · {1} steps (frozen/stopped)</value></data>
+  <data name="UxCode_Recording_StepStatusRecordingFormat" xml:space="preserve"><value>Recording · {0} steps so far; keep recording semantic actions and review after stopping.</value></data>
+  <data name="UxCode_Recording_StepStatusReplayOk" xml:space="preserve"><value>Replay passed (replay_ok): you can confirm saving as a new recipe.</value></data>
+  <data name="UxCode_Recording_StepStatusReviewHint" xml:space="preserve"><value>After reviewing/re-verifying, run Replay; saving is only allowed when the final digest matches.</value></data>
+  <data name="UxCode_Recording_StepDetailFormat" xml:space="preserve"><value>Selected #{0} [{1}] {2} · status={3} · exposure={4} · target={5} · before={6} → after={7}</value></data>
+  <data name="UxCode_Recording_StepDetailSensitiveSuffix" xml:space="preserve"><value> · sensitive values are recorded only as [redacted] + value_digest (raw values are not shown and not written to the recording)</value></data>
+  <data name="UxCode_Recording_ReplayStatusPrefix" xml:space="preserve"><value>Replay ok=</value></data>
+  <data name="UxCode_Recording_ReplayFailurePrefix" xml:space="preserve"><value>Replay failed seq=</value></data>
+  <data name="UxCode_Recording_DependencyLineFormat" xml:space="preserve"><value>Dependency: step {0} needs {1} (missing source seq={2})</value></data>
+  <data name="UxCode_Recording_CheckPassed" xml:space="preserve"><value>Integrity check passed</value></data>
+  <data name="UxCode_Recording_RedactionsSuffixPrefix" xml:space="preserve"><value>
+Sensitive redaction register (raw values never enter recording/errors/recipe): </value></data>
+  <data name="UxCode_Recording_SaveStatusFormat" xml:space="preserve"><value>Saved as a new recipe: recipe={0} v{1} · digest={2} · already_saved={3} · spec={4} · graph={5} (new id/version; derived_from.kind=recipe-recording; old order/recipe unchanged)</value></data>
+  <data name="UxCode_Impact_RootTextFormat" xml:space="preserve"><value>Data root: {0} · impact analyze scans real references in input-lock/dataset/computed/point/projection graph/card deck/qa set/consistency/preview/run output read-only; apply runs only the auto entries of rebuild_plan (projection-reproject→card-reproject→qa-reproject); save writes to root/impact-reports/</value></data>
+  <data name="UxCode_Impact_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Impact_TryAgainLater" xml:space="preserve"><value>Please try again shortly</value></data>
+  <data name="UxCode_Impact_SourceSelectFirstError" xml:space="preserve"><value>[NF-CI-001] Click an affected list item first, then view its source location</value></data>
+  <data name="UxCode_Impact_SourceNoSelectionStatus" xml:space="preserve"><value>Source not located: no list item selected</value></data>
+  <data name="UxCode_Impact_ServiceNotReadyFormat" xml:space="preserve"><value>Impact service not ready: {0}</value></data>
+  <data name="UxCode_Impact_AnalyzeInputsRequiredError" xml:space="preserve"><value>[NF-CI-001] Preview needs kind + target + old_digest + new_digest (64hex); fix: fill them all in first; unknown target / bad digest is reported by core as NF-CI-003/005</value></data>
+  <data name="UxCode_Impact_NotPreviewedIncompleteStatus" xml:space="preserve"><value>Not previewed: input is incomplete</value></data>
+  <data name="UxCode_Impact_NotPreviewedCoreErrorStatus" xml:space="preserve"><value>Not previewed: core returned an error</value></data>
+  <data name="UxCode_Impact_ApplyReportRequiredError" xml:space="preserve"><value>[NF-CI-001] Run analyze/show to get an impact report, then apply</value></data>
+  <data name="UxCode_Impact_NotRebuiltNoReportStatus" xml:space="preserve"><value>Not rebuilt: report missing</value></data>
+  <data name="UxCode_Impact_ApplyConfirmRequiredError" xml:space="preserve"><value>[NF-CI-019] impact apply rejected: explicit confirmation missing; fix: tick "confirm rebuilding only affected items" and enter a reason</value></data>
+  <data name="UxCode_Impact_NotRebuiltNoConfirmStatus" xml:space="preserve"><value>Not rebuilt: not confirmed</value></data>
+  <data name="UxCode_Impact_ApplyReasonRequiredError" xml:space="preserve"><value>[NF-CI-020] impact apply rejected: reason is empty; fix: enter a rebuild reason</value></data>
+  <data name="UxCode_Impact_NotRebuiltNoReasonStatus" xml:space="preserve"><value>Not rebuilt: reason missing</value></data>
+  <data name="UxCode_Impact_NotRebuiltApplyRefusedStatus" xml:space="preserve"><value>Not rebuilt: apply rejected (see the error for stale/invalid report or rollback details)</value></data>
+  <data name="UxCode_Impact_ShowReportIdRequiredError" xml:space="preserve"><value>[NF-CI-001] Report id is empty; fix: run analyze to get imp_... and save it, or take an id from list</value></data>
+  <data name="UxCode_Impact_NotShownNoReportIdStatus" xml:space="preserve"><value>Not shown: report id missing</value></data>
+  <data name="UxCode_Impact_NotShownReportInvalidStatus" xml:space="preserve"><value>Not shown: report missing/tampered/inconsistent</value></data>
+  <data name="UxCode_Impact_VerifyReportIdRequiredError" xml:space="preserve"><value>[NF-CI-001] Report id is empty; fix: take imp_... from list, then verify</value></data>
+  <data name="UxCode_Impact_NotVerifiedNoReportIdStatus" xml:space="preserve"><value>Not verified: report id missing</value></data>
+  <data name="UxCode_Impact_NotVerifiedCoreErrorStatus" xml:space="preserve"><value>Not verified: core returned an error</value></data>
+  <data name="UxCode_Impact_NotListedCoreErrorStatus" xml:space="preserve"><value>Not listed: core returned an error</value></data>
+  <data name="UxCode_Impact_SaveReportRequiredError" xml:space="preserve"><value>[NF-CI-001] Run analyze/show to get a report, then save</value></data>
+  <data name="UxCode_Impact_NotSavedNoReportStatus" xml:space="preserve"><value>Not saved: report missing</value></data>
+  <data name="UxCode_Impact_SaveConfirmRequiredError" xml:space="preserve"><value>[NF-CI-015] Saving the impact report was rejected: explicit confirmation missing; fix: tick the confirmation and enter a reason</value></data>
+  <data name="UxCode_Impact_NotSavedNoConfirmStatus" xml:space="preserve"><value>Not saved: not confirmed</value></data>
+  <data name="UxCode_Impact_SaveReasonRequiredError" xml:space="preserve"><value>[NF-CI-016] Saving the impact report was rejected: reason is empty; fix: enter a save reason</value></data>
+  <data name="UxCode_Impact_NotSavedNoReasonStatus" xml:space="preserve"><value>Not saved: reason missing</value></data>
+  <data name="UxCode_Impact_NotSavedCoreRejectedStatus" xml:space="preserve"><value>Not saved: core rejected (report modified / same id with different content, etc.; old reports are never overwritten)</value></data>
+  <data name="UxCode_Impact_NoAffected" xml:space="preserve"><value>(affected is empty: explicit none — this only means the references scanned and matched are empty; it does not mean future references are safe; see warnings)</value></data>
+  <data name="UxCode_Impact_RebuildPlanEmpty" xml:space="preserve"><value>rebuild_plan: (empty: no affected items to rebuild)</value></data>
+  <data name="UxCode_Impact_SummaryFormat" xml:space="preserve"><value>Impact report {0} · mode={1} · report_digest={2} · complete={3} · affected={4} evaluated={5} leaf_affected={6} unaffected={7} · by_kind={8} · by_form={9}</value></data>
+  <data name="UxCode_Impact_RebuildPlanHeaderFormat" xml:space="preserve"><value>rebuild_plan (affected items only):
+{0}</value></data>
+  <data name="UxCode_Impact_PreviewStatusFormat" xml:space="preserve"><value>Previewed: {0} affected items (read-only, no bytes written); apply only after confirming</value></data>
+  <data name="UxCode_Impact_DetailPrefix" xml:space="preserve"><value>Selected item: form=</value></data>
+  <data name="UxCode_Impact_SourceDetailPrefix" xml:space="preserve"><value>Source location (source jump): </value></data>
+  <data name="UxCode_Impact_SourceDetailSuffix" xml:space="preserve"><value> · the corresponding projection/card/qa pages can open the source artifact by that id; this page only shows the real path read-only and never fabricates a source</value></data>
+  <data name="UxCode_Impact_SourceStatusPrefix" xml:space="preserve"><value>Source located: </value></data>
+  <data name="UxCode_Impact_ShownStatusFormat" xml:space="preserve"><value>Showing report {0} (read-only)</value></data>
+  <data name="UxCode_Impact_ApplyResultHeaderFormat" xml:space="preserve"><value>apply result {0} · applied={1} · report={2} · result_digest={3}</value></data>
+  <data name="UxCode_Impact_NotExecutedLineFormat" xml:space="preserve"><value>not_executed (manual items that are not persisted; apply does not run them automatically): {0}</value></data>
+  <data name="UxCode_Impact_ReanalysisLineFormat" xml:space="preserve"><value>reanalysis (re-analyzed with the same changes): affected={0} complete={1} by_kind={2} report_digest={3}</value></data>
+  <data name="UxCode_Impact_ApplyStatusFormat" xml:space="preserve"><value>Rebuilt: applied={0} · re-analyzed affected={1} (manual items were not run automatically; see not_executed)</value></data>
+  <data name="UxCode_Impact_VerifyHeaderFormat" xml:space="preserve"><value>Report verification {0} · ok={1} valid={2} stale={3} · digest_match={4} id_match={5} schema_ok={6} · snapshot_checked={7} snapshot_matches={8} · current_snapshot_digest={9} · verify_digest={10} · issues={11}</value></data>
+  <data name="UxCode_Impact_VerifyStaleSuffix" xml:space="preserve"><value> · the evidence snapshot is now stale: the report is evidence from that time, not the current state → re-run analyze</value></data>
+  <data name="UxCode_Impact_VerifyStatusFormat" xml:space="preserve"><value>Verified: valid={0} stale={1}</value></data>
+  <data name="UxCode_Impact_ReportListHeaderFormat" xml:space="preserve"><value>Impact report list count={0} invalid={1}</value></data>
+  <data name="UxCode_Impact_ListStatusFormat" xml:space="preserve"><value>Listed: {0} saved reports (invalid={1})</value></data>
+  <data name="UxCode_Impact_SaveResultFormat" xml:space="preserve"><value>Save receipt {0} · saved={1} already={2} path={3} · report_digest={4}</value></data>
+  <data name="UxCode_Impact_SaveStatusFormat" xml:space="preserve"><value>Saved: {0} already={1}</value></data>
+  <data name="UxCode_Regression_RootTextFormat" xml:space="preserve"><value>Data root: {0} · regression run is read-only and never writes the data root (input files must be inside base_dir; temporary exports go to the system temp directory and are cleaned up); only saving a suite/report writes regression-suites/ and regression-reports/</value></data>
+  <data name="UxCode_Regression_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Regression_TryAgainLater" xml:space="preserve"><value>Please try again shortly</value></data>
+  <data name="UxCode_Regression_ServiceNotReadyFormat" xml:space="preserve"><value>Sample regression service not ready: {0}</value></data>
+  <data name="UxCode_Regression_ReportDigestFormat" xml:space="preserve"><value>Report {0} · report_digest={1} · suite={2}@{3} · suite_digest={4} · created_at={5}</value></data>
+  <data name="UxCode_Regression_SkippedReasonSuffixFormat" xml:space="preserve"><value> · reason={0} (not rerun)</value></data>
+  <data name="UxCode_Regression_NoFailures" xml:space="preserve"><value>(no failures: no [FAIL] cases)</value></data>
+  <data name="UxCode_Regression_RunSuiteRequiredError" xml:space="preserve"><value>[NF-REG-001] suite_id (rs_...) or a suite.json path is required; run nf regression suite list first</value></data>
+  <data name="UxCode_Regression_NotRunNoSuiteStatus" xml:space="preserve"><value>Not run: suite missing</value></data>
+  <data name="UxCode_Regression_RunFailedStatus" xml:space="preserve"><value>Run failed (see error code and fix)</value></data>
+  <data name="UxCode_Regression_RunFinishedStatusFormat" xml:space="preserve"><value>Run finished: verdict={0} · passed={1} failed={2} skipped={3} (on failure check the [FAIL] lines and path/expected/actual/first_diff in the failure locator; unselected cases are explicitly skipped)</value></data>
+  <data name="UxCode_Regression_SuiteListHeaderFormat" xml:space="preserve"><value>suite list: {0} total · invalid {1}</value></data>
+  <data name="UxCode_Regression_SuiteListedStatus" xml:space="preserve"><value>Sample regression suites listed</value></data>
+  <data name="UxCode_Regression_DeliverableFailedStatus" xml:space="preserve"><value>Delivery gate check failed (see error code and fix)</value></data>
+  <data name="UxCode_Regression_DeliverableCheckedFormat" xml:space="preserve"><value>Delivery gate checked: deliverable={0}</value></data>
+  <data name="UxCode_Regression_SaveConfirmRequiredErrorFormat" xml:space="preserve"><value>[{0}] Save rejected: explicit confirmation missing (tick the confirmation box); fix: review the result first, then tick the confirmation and fill in a non-empty reason</value></data>
+  <data name="UxCode_Regression_NotSavedNoConfirmStatus" xml:space="preserve"><value>Not saved: no confirmation</value></data>
+  <data name="UxCode_Regression_SaveReasonRequiredErrorFormat" xml:space="preserve"><value>[{0}] Save rejected: the reason cannot be empty; fix: enter a non-empty save reason</value></data>
+  <data name="UxCode_Regression_NotSavedEmptyReasonStatus" xml:space="preserve"><value>Not saved: empty reason</value></data>
+  <data name="UxCode_Regression_SaveSuiteNeedsTargetError" xml:space="preserve"><value>[NF-REG-001] suite_id or a suite.json path is required to save the suite</value></data>
+  <data name="UxCode_Regression_SuiteFileUnreadableFormat" xml:space="preserve"><value>[NF-REG-002] Could not read/parse the suite file: {0}</value></data>
+  <data name="UxCode_Regression_SaveSuiteShowFailedStatus" xml:space="preserve"><value>Failed to save suite: show/validate the suite first</value></data>
+  <data name="UxCode_Regression_NoSuiteObjectError" xml:space="preserve"><value>[NF-REG-002] No suite object available to save</value></data>
+  <data name="UxCode_Regression_SaveSuiteFailedStatus" xml:space="preserve"><value>Failed to save regression suite: validation failed, same id with different content, or save error</value></data>
+  <data name="UxCode_Regression_SuiteSavedFormat" xml:space="preserve"><value>Suite saved: {0} (suite_id={1} already={2} suite_digest={3})</value></data>
+  <data name="UxCode_Regression_NoReportToSaveError" xml:space="preserve"><value>[NF-REG-001] No regression report to save: run once first</value></data>
+  <data name="UxCode_Regression_SaveReportFailedStatus" xml:space="preserve"><value>Failed to save report: the report was modified or its self-check mismatched; nothing was written, old reports stay unchanged</value></data>
+  <data name="UxCode_Regression_ReportSavedFormat" xml:space="preserve"><value>Report saved: {0} (report_id={1} already={2} verdict={3})</value></data>
+  <data name="UxCode_Regression_ShowReportIdRequiredError" xml:space="preserve"><value>[NF-REG-001] A report id (rr_...) is required; run and save first, or use nf regression report list</value></data>
+  <data name="UxCode_Regression_ShowReportFailedStatus" xml:space="preserve"><value>Failed to show report: missing/tampered/inconsistent</value></data>
+  <data name="UxCode_Regression_ReportShownStatus" xml:space="preserve"><value>Regression report shown: report self-check passed</value></data>
+  <data name="UxCode_Regression_VerifyReportIdRequiredError" xml:space="preserve"><value>[NF-REG-001] A report id (rr_...) is required to verify</value></data>
+  <data name="UxCode_Regression_VerifyReportFailedStatus" xml:space="preserve"><value>Verification failed: report missing/bad JSON</value></data>
+  <data name="UxCode_Regression_ReportStaleWarning" xml:space="preserve"><value>Report integrity passed but the suite changed/is missing → stale=true: the old report is evidence from that time and must not pose as the current suite result</value></data>
+  <data name="UxCode_Regression_ReportVerifiedStatusFormat" xml:space="preserve"><value>Regression report verified: valid={0} current={1} stale={2}</value></data>
+  <data name="UxCode_Regression_ReportListHeaderFormat" xml:space="preserve"><value>report list: {0} total · invalid {1}</value></data>
+  <data name="UxCode_Regression_ReportListedStatus" xml:space="preserve"><value>Regression reports listed</value></data>
 </root>

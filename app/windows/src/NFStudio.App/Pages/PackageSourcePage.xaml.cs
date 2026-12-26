@@ -41,18 +41,17 @@ public sealed partial class PackageSourcePage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.PackageSources?.Root ?? "(未就绪)") +
-            " · 以下全部只读本地源（folder/zip/installed）；不访问网络、不调用 URL。";
-        LinksText.Text = "互操作：安装 kind=domain-pack 后派生视图 packages/local_repo 可被 nf combine workbench catalog --repo 消费；" +
-            "V6-16 旧锁不变，换锁需显式 nf lock change；V6-17 已装域包只读列出（签名 unknown，不冒充 verified）；" +
-            "V6-19 nf refs who-uses 可查引用/谁用。";
-        AvailableText.Text = "可用升级只提示不自动安装：点「列已装」前先填本地源路径；升级需选中行 + 勾选确认 + 点「升级」。";
+        RootText.Text = UxText.Format("UxCode_PackageSource_RootTextFormat",
+            _svc.PackageSources?.Root ?? UxText.Get("UxCode_PackageSource_NotReadyParen"));
+        LinksText.Text = UxText.Get("UxCode_PackageSource_LinksText");
+        AvailableText.Text = UxText.Get("UxCode_PackageSource_AvailableHint");
         if (_svc.PackageSources is null)
         {
-            StatusText.Text = "离线包源服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_PackageSource_ServiceNotReadyStatusFormat",
+                _svc.Error ?? UxText.Get("UxCode_PackageSource_TryAgainLater"));
             return;
         }
-        StatusText.Text = "离线包源就绪：先填本地源路径（或填 installed）→ 列源 / 列已装。只读操作不写盘；安装/升级/卸载必须勾选确认。";
+        StatusText.Text = UxText.Get("UxCode_PackageSource_StatusReady");
     }
 
 
@@ -60,7 +59,7 @@ public sealed partial class PackageSourcePage : CancellablePage
     {
         if (_svc.PackageSources is null)
         {
-            ErrorText.Text = "离线包源服务未就绪";
+            ErrorText.Text = UxText.Get("UxCode_PackageSource_ServiceNotReady");
             return false;
         }
         ErrorText.Text = "";
@@ -131,13 +130,12 @@ public sealed partial class PackageSourcePage : CancellablePage
         if (call.Value is not { } view)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "列源失败：" + Err(call.Response);
+            StatusText.Text = UxText.Format("UxCode_PackageSource_ListSourceFailedFormat", Err(call.Response));
             return;
         }
         var src = view.Source;
-        StatusText.Text = "源 [" + src.Kind + "] " + src.Location + " · packages=" +
-            view.PackagesCount + " · invalid=" + view.InvalidCount +
-            " · source_digest=" + view.SourceDigest;
+        StatusText.Text = UxText.Format("UxCode_PackageSource_ListSourceStatusFormat",
+            src.Kind, src.Location, view.PackagesCount, view.InvalidCount, view.SourceDigest);
         foreach (var p in view.Packages)
         {
             SourceList.Items.Add(p.Id + "@" + p.Version + " [" + p.Kind + "] digest=" + ShortDigest(p.Digest) +
@@ -161,11 +159,11 @@ public sealed partial class PackageSourcePage : CancellablePage
         if (call.Value is not { } view)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "列已装失败：" + Err(call.Response);
+            StatusText.Text = UxText.Format("UxCode_PackageSource_ListInstalledFailedFormat", Err(call.Response));
             return;
         }
-        StatusText.Text = "已装包 count=" + view.InstalledCount +
-            " · 可用升级=" + view.UpgradesCount + " · 旧单与旧锁不变；新版本只在新装/显式换锁后使用（nf lock change）";
+        StatusText.Text = UxText.Format("UxCode_PackageSource_ListInstalledStatusFormat",
+            view.InstalledCount, view.UpgradesCount);
         var lines = new List<string>();
         foreach (var io in view.Installed)
         {
@@ -182,8 +180,8 @@ public sealed partial class PackageSourcePage : CancellablePage
                 " installable=" + uo.Installable + " signature=" + uo.SignatureStatus);
         }
         AvailableText.Text = upCount == 0
-            ? "可用升级：0（没有更高版本候选；只提示，不自动安装）"
-            : "可用升级：" + upCount + " 条（只提示不自动安装：选中一行 → 填好本地源 + 勾选确认 → 点「升级」；旧版本保留）";
+            ? UxText.Get("UxCode_PackageSource_NoUpgrades")
+            : UxText.Format("UxCode_PackageSource_UpgradesAvailableFormat", upCount);
         // 列表项是文字行；单独保存可读详情在下方（选中/看详情）。
         DetailText.Text = string.Join("\n", lines);
     }
@@ -192,7 +190,7 @@ public sealed partial class PackageSourcePage : CancellablePage
     {
         if (!Ready()) return;
         var id = (IdBox.Text ?? "").Trim();
-        if (id.Length == 0) { ErrorText.Text = "请先选一行或填包 id"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_PackageSource_SelectRowOrEnterId"); return; }
         var svc = _svc.PackageSources!;
         var src = (SourceBox.Text ?? "").Trim();
         var vm = new PackageSourcePageViewModel(svc);
@@ -204,14 +202,14 @@ public sealed partial class PackageSourcePage : CancellablePage
         if (call.Value is not { } d)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "看详情失败：" + Err(call.Response);
+            StatusText.Text = UxText.Format("UxCode_PackageSource_ShowDetailFailedFormat", Err(call.Response));
             return;
         }
         if (!d.Found)
         {
-            DetailText.Text = "未找到包（" + d.Context + "）。用「列源」或「列已装」查看可用 id/version。";
-            SignatureText.Text = "signature=unknown（未找到）";
-            StatusText.Text = "未找到包";
+            DetailText.Text = UxText.Format("UxCode_PackageSource_PackageNotFoundDetailFormat", d.Context);
+            SignatureText.Text = UxText.Get("UxCode_PackageSource_SignatureUnknownNotFound");
+            StatusText.Text = UxText.Get("UxCode_PackageSource_PackageNotFound");
             return;
         }
         var pkg = d.Package;
@@ -232,38 +230,37 @@ public sealed partial class PackageSourcePage : CancellablePage
                 " installed_at=" + rec.InstalledAt + " by=" + rec.By + " path=" + rec.Path);
         }
         DetailText.Text = string.Join("\n", lines);
-        SignatureText.Text = "签名（文字状态）：" + Sig(d.Signature) +
-            " · valid=" + d.Valid + " installable=" + d.Installable +
-            " · 来源可见：source.kind=" + source.Kind + " digest=" + source.Digest;
-        StatusText.Text = "详情（只读）：" + pkg.Id + "@" + pkg.Version + " context=" + d.Context;
+        SignatureText.Text = UxText.Format("UxCode_PackageSource_SignatureTextFormat",
+            Sig(d.Signature), d.Valid, d.Installable, source.Kind, source.Digest);
+        StatusText.Text = UxText.Format("UxCode_PackageSource_DetailStatusFormat",
+            pkg.Id, pkg.Version, d.Context);
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         if (!Ready()) return;
         var id = (IdBox.Text ?? "").Trim();
-        if (id.Length == 0) { ErrorText.Text = "请先选一行或填包 id"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_PackageSource_SelectRowOrEnterId"); return; }
         var svc = _svc.PackageSources!;
         var src = (SourceBox.Text ?? "").Trim();
         var call = new PackageSourcePageViewModel(svc).Verify(id, VersionBox.Text, src.Length > 0 && SourceList.SelectedItem is string ? src : null, TrustBox.Text);
         if (call.Value is not { } v)
         {
             ErrorText.Text = Err(call.Response);
-            VerifyResultText.Text = "验签失败：" + Err(call.Response);
+            VerifyResultText.Text = UxText.Format("UxCode_PackageSource_VerifyFailedFormat", Err(call.Response));
             return;
         }
         var ch = v.Checks;
-        VerifyResultText.Text = "验签复核 target=" + v.Target + " verdict=" + v.Verdict + " ok=" + v.Ok +
-            " checks: manifest=" + ch.Manifest + " files=" + ch.Files + " tree=" + ch.Tree +
-            " record=" + ch.Record + " signature=" + ch.Signature +
-            " · " + Sig(v.Signature) + " · digest=" + v.Digest;
+        VerifyResultText.Text = UxText.Format("UxCode_PackageSource_VerifyResultFormat",
+            v.Target, v.Verdict, v.Ok, ch.Manifest, ch.Files, ch.Tree, ch.Record, ch.Signature,
+            Sig(v.Signature), v.Digest);
         var bad = "";
         foreach (var it in v.Issues)
         {
             bad += "\n! " + it.Code + " " + it.Path + ": " + it.Message + " → " + it.Fix;
         }
         if (bad.Length > 0) VerifyResultText.Text += bad;
-        StatusText.Text = "验签完成：" + v.Verdict;
+        StatusText.Text = UxText.Format("UxCode_PackageSource_VerifyDoneFormat", v.Verdict);
     }
 
     private void ApplyOperation(CoreResponse res)
@@ -272,8 +269,8 @@ public sealed partial class PackageSourcePage : CancellablePage
         if (o is null)
         {
             ErrorText.Text = Err(res);
-            OperationResultText.Text = "操作失败：" + Err(res);
-            StatusText.Text = "写操作失败（未留半成品）：" + Err(res);
+            OperationResultText.Text = UxText.Format("UxCode_PackageSource_OperationFailedFormat", Err(res));
+            StatusText.Text = UxText.Format("UxCode_PackageSource_WriteOperationFailedFormat", Err(res));
             return;
         }
         var adv = o.LockAdvisory;
@@ -295,10 +292,12 @@ public sealed partial class PackageSourcePage : CancellablePage
         {
             deps.Add(d.Id + "@" + d.Version);
         }
-        DependentsText.Text = deps.Count == 0 ? "依赖者：无" : "依赖者（未删/未回滚）：" + string.Join(", ", deps);
+        DependentsText.Text = deps.Count == 0
+            ? UxText.Get("UxCode_PackageSource_NoDependents")
+            : UxText.Format("UxCode_PackageSource_DependentsPrefixFormat", string.Join(", ", deps));
         if (o.Audit is { } audit) parts.Add("audit event_digest=" + audit.EventDigest + " at=" + audit.At + " by=" + audit.By);
         OperationResultText.Text = string.Join("\n", parts);
-        StatusText.Text = "写操作完成：" + o.Action + " " + o.Id + "@" + o.Version + "（只写本地安装库；源与其它已装包未动，旧单旧锁不变）";
+        StatusText.Text = UxText.Format("UxCode_PackageSource_WriteOperationDoneFormat", o.Action, o.Id, o.Version);
         OnListInstalled(this, new RoutedEventArgs());
     }
 
@@ -306,8 +305,8 @@ public sealed partial class PackageSourcePage : CancellablePage
     {
         if (ConfirmCheck.IsChecked != true)
         {
-            ErrorText.Text = "写操作需显式确认：请勾选「我确认执行安装 / 升级 / 卸载」后再点（无确认零副作用，NF-PKG-010）";
-            StatusText.Text = "未确认：没有写入任何内容";
+            ErrorText.Text = UxText.Get("UxCode_PackageSource_ConfirmRequired");
+            StatusText.Text = UxText.Get("UxCode_PackageSource_NotConfirmedStatus");
             return false;
         }
         return true;
@@ -346,10 +345,10 @@ public sealed partial class PackageSourcePage : CancellablePage
         if (call.Value is not { } a)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "审计失败：" + Err(call.Response);
+            StatusText.Text = UxText.Format("UxCode_PackageSource_AuditFailedFormat", Err(call.Response));
             return;
         }
-        StatusText.Text = "审计事件 count=" + a.CountText + "（每条 event_digest 可复算：源路径/摘要/签名者/前后状态/by/at）";
+        StatusText.Text = UxText.Format("UxCode_PackageSource_AuditStatusFormat", a.CountText);
         foreach (var ev in a.Events)
         {
             AuditList.Items.Add(ev.Action + " " + ev.InstallId + " " + ev.PackageId + "@" + ev.PackageVersion +

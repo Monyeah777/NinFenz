@@ -37,9 +37,8 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.OfflineTaskPackage?.Root ?? "(未就绪)") +
-            " · inspect/verify/list/run-result/result-* 只读零写；export/import-result/confirm 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
-            " · import 后 status=pending_confirmation（不是 confirmed）；confirm 必须由人显式给 by（机器/模型/自动身份被拒 NF-OTP-052）；确认永久保留（改签 NF-OTP-047）";
+        RootText.Text = UxText.Format("UxCode_OfflineTaskPackage_RootTextFormat",
+            _svc.OfflineTaskPackage?.Root ?? UxText.Get("UxCode_OfflineTaskPackage_NotReadyParen"));
     }
 
 
@@ -57,8 +56,9 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        FailureReasonText.Text = "失败原因与修复：" + msg;
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg);
+        var text = UxText.Format("UxCode_OfflineTaskPackage_FailureReasonFormat", msg);
+        FailureReasonText.Text = text;
+        AutomationProperties.SetName(FailureReasonText, text);
     }
 
     private void ClearErrors()
@@ -70,26 +70,22 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；离线任务包 zip 往返；错包与摘要不符拒收零写；机器结果不能自确认；确认永久保留");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_OfflineTaskPackage_HelpText"));
     }
 
     // ---------------------------------------------------------------- export
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.Export(TaskIdBox.Text ?? "", CallIdBox.Text ?? "", ExportOutBox.Text ?? "",
             ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "");
-        if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ExportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ExportFailedFormat", Err(r)); ShowError(r); return; }
         var exp = OfflineTaskPackageViewParser.Export(r) ?? new OfflineTaskPackageExportView();
         _vm.AcceptExport(exp);
-        ExportResultText.Text = "已导出离线任务包：" + exp.PackageId +
-            " · package_digest=" + exp.PackageDigest +
-            " · task_digest=" + exp.TaskDigest + " · context_digest=" + exp.ContextDigest +
-            " · profile_digest=" + exp.ProfileDigest +
-            " · zip_path=" + exp.ZipPath + " · zip_sha256=" + exp.ZipSha256 + " · zip_bytes=" + exp.ZipBytes +
-            " · files=" + exp.FileCount + " · inputs=" + exp.InputCount + " · already=" + exp.Already +
-            " · export_digest=" + exp.ExportDigest;
+        ExportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ExportResultFormat",
+            exp.PackageId, exp.PackageDigest, exp.TaskDigest, exp.ContextDigest, exp.ProfileDigest, exp.ZipPath,
+            exp.ZipSha256, exp.ZipBytes, exp.FileCount, exp.InputCount, exp.Already, exp.ExportDigest);
         ClearErrors();
         AutomationProperties.SetName(ExportResultText, ExportResultText.Text);
     }
@@ -98,17 +94,15 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
 
     private void OnInspect(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.Inspect(ZipPathBox.Text ?? "");
-        if (!r.Ok) { VerifyResultText.Text = "检查失败（坏 zip/路径穿越/重名/超限 拒）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_InspectFailedFormat", Err(r)); ShowError(r); return; }
         var ins = OfflineTaskPackageViewParser.Inspect(r) ?? new OfflineTaskPackageInspectView();
         _vm.AcceptInspect(ins);
         var sum = ins.Summary;
-        VerifyResultText.Text = "检查 ok=true：" + (sum?.PackageId ?? "") + " · package_digest=" + (sum?.PackageDigest ?? "") +
-            " · task_digest=" + (sum?.TaskDigest ?? "") + " · context_digest=" + (sum?.ContextDigest ?? "") +
-            " · profile_digest=" + (sum?.ProfileDigest ?? "") + " · file_count=" + (sum?.FileCount ?? "") +
-            " · input_count=" + (sum?.InputCount ?? "") + " · zip_sha256=" + ins.ZipSha256 +
-            " · inspect_digest=" + ins.InspectDigest;
+        VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_InspectResultFormat",
+            sum?.PackageId ?? "", sum?.PackageDigest ?? "", sum?.TaskDigest ?? "", sum?.ContextDigest ?? "",
+            sum?.ProfileDigest ?? "", sum?.FileCount ?? "", sum?.InputCount ?? "", ins.ZipSha256, ins.InspectDigest);
         PackageList.Items.Clear();
         foreach (var entry in ins.Entries)
             PackageList.Items.Add(entry.Role + " · " + entry.Path + " · bytes=" + entry.Bytes);
@@ -118,56 +112,54 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.Verify(ZipPathBox.Text ?? "");
-        if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_VerifyCallFailedFormat", Err(r)); ShowError(r); return; }
         var ver = OfflineTaskPackageViewParser.Verify(r) ?? new OfflineTaskPackageVerifyView();
         _vm.AcceptVerify(ver);
         var ok = ver.OkValue;
-        var text = "复核 ok=" + ver.Ok + " · package_digest=" + ver.PackageDigest + " recomputed=" + ver.RecomputedPackageDigest +
-            " · task_digest=" + ver.TaskDigest + " recomputed=" + ver.RecomputedTaskDigest +
-            " · context_digest=" + ver.ContextDigest + " recomputed=" + ver.RecomputedContextDigest +
-            " · profile_digest=" + ver.ProfileDigest + " recomputed=" + ver.RecomputedProfileDigest +
-            " · files_checked=" + ver.FilesChecked + " · inputs_checked=" + ver.InputsChecked +
-            " · verify_digest=" + ver.VerifyDigest;
+        var text = UxText.Format("UxCode_OfflineTaskPackage_VerifyResultFormat",
+            ver.Ok, ver.PackageDigest, ver.RecomputedPackageDigest, ver.TaskDigest, ver.RecomputedTaskDigest,
+            ver.ContextDigest, ver.RecomputedContextDigest, ver.ProfileDigest, ver.RecomputedProfileDigest,
+            ver.FilesChecked, ver.InputsChecked, ver.VerifyDigest);
         if (!ok)
             foreach (var issue in ver.Issues)
-                text += "\n[ISSUE] " + issue.Code + " @ " + issue.Path + "：" + issue.Message + " · fix=" + issue.Fix;
+                text += "\n" + UxText.Format("UxCode_OfflineTaskPackage_IssueLineFormat",
+                    issue.Code, issue.Path, issue.Message, issue.Fix);
         VerifyResultText.Text = text;
-        if (ok) ClearErrors(); else { ErrorText.Text = "复核未通过（ok=false）：包被改/缺件/摘要不符；拒收"; AutomationProperties.SetName(ErrorText, ErrorText.Text); }
+        if (ok) ClearErrors(); else { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_VerifyNotPassed"); AutomationProperties.SetName(ErrorText, ErrorText.Text); }
         AutomationProperties.SetName(VerifyResultText, text);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.List();
-        if (!r.Ok) { VerifyResultText.Text = "列出离线任务包失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ListFailedFormat", Err(r)); ShowError(r); return; }
         var list = OfflineTaskPackageViewParser.List(r) ?? new OfflineTaskPackageListView();
         _vm.AcceptList(list);
-        VerifyResultText.Text = "已存离线任务包 " + list.Count + " 个 · invalid=" + list.InvalidCount +
-            " · list_digest=" + list.ListDigest;
+        VerifyResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ListStatusFormat",
+            list.Count, list.InvalidCount, list.ListDigest);
         PackageList.Items.Clear();
         foreach (var package in list.Packages)
             PackageList.Items.Add(package.PackageId + " · digest=" + package.PackageDigest + " · task=" + package.TaskId +
                 " · zip=" + package.ZipPath + " · bytes=" + package.ZipBytes);
         foreach (var inv in list.Invalid)
-            PackageList.Items.Add("[INVALID] " + inv.Path + " · " + inv.Code + "：" + inv.Message);
+            PackageList.Items.Add(UxText.Format("UxCode_OfflineTaskPackage_InvalidLineFormat", inv.Path, inv.Code, inv.Message));
         ClearErrors();
         AutomationProperties.SetName(VerifyResultText, VerifyResultText.Text);
     }
 
     private void OnRunResult(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.RunResult(ZipPathBox.Text ?? "", RunIdBox.Text ?? "");
-        if (!r.Ok) { ImportResultText.Text = "run-result 失败（机器结果不产/不写）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ImportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_RunResultFailedFormat", Err(r)); ShowError(r); return; }
         var rr = OfflineTaskPackageViewParser.RunResult(r) ?? new OfflineTaskPackageRunResultView();
         _vm.AcceptRunResult(rr);
-        ImportResultText.Text = "机器结果（未写盘、未确认）：id=" + rr.Id + " · status=" + rr.Status + " · human_confirm=" + rr.HumanConfirm +
-            " · result_digest=" + rr.ResultDigest + " · output_digest=" + rr.OutputDigest +
-            " · provider=" + rr.Provider + " · model=" + rr.Model;
-        ImportStatusText.Text = "这是机器结果：status=completed、human_confirm=null；只有显式 confirm 才能变成 confirmed。";
+        ImportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_RunResultFormat",
+            rr.Id, rr.Status, rr.HumanConfirm, rr.ResultDigest, rr.OutputDigest, rr.Provider, rr.Model);
+        ImportStatusText.Text = UxText.Get("UxCode_OfflineTaskPackage_MachineResultNote");
         ClearErrors();
         AutomationProperties.SetName(ImportResultText, ImportResultText.Text);
     }
@@ -176,21 +168,19 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
 
     private void OnImportResult(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.ImportResult(ZipPathBox.Text ?? "", ResultPathBox.Text ?? "",
             ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
-        if (!r.Ok) { ImportResultText.Text = "导回被拒（零写；错包/错摘要/无效输出/机器自确认均拒收）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ImportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ImportRejectedFormat", Err(r)); ShowError(r); return; }
         var imp = OfflineTaskPackageViewParser.ImportResult(r) ?? new OfflineTaskPackageImportResultView();
         _vm.AcceptImportResult(imp);
         var confirmed = imp.HumanConfirmedValue;
-        ImportResultText.Text = "已导回离线任务结果：" + imp.ResultId + " · accepted=" + imp.Accepted + " · already=" + imp.Already +
-            " · status=" + imp.Status + " · human_confirmed=" + imp.HumanConfirmed +
-            " · result_digest=" + imp.ResultDigest + " · output_digest=" + imp.OutputDigest +
-            " · package_digest=" + imp.PackageDigest + " · task_digest=" + imp.TaskDigest + " · context_digest=" + imp.ContextDigest +
-            " · result_path=" + imp.ResultPath + " · import_digest=" + imp.ImportDigest;
+        ImportResultText.Text = UxText.Format("UxCode_OfflineTaskPackage_ImportResultFormat",
+            imp.ResultId, imp.Accepted, imp.Already, imp.Status, imp.HumanConfirmed, imp.ResultDigest, imp.OutputDigest,
+            imp.PackageDigest, imp.TaskDigest, imp.ContextDigest, imp.ResultPath, imp.ImportDigest);
         ImportStatusText.Text = confirmed
-            ? "status=confirmed：已有人工确认记录（confirmed_by=" + (imp.HumanConfirm?.ConfirmedBy ?? "") + "）；重复 import 不降级。"
-            : "status=pending_confirmation：accepted=true 只表示摘要/输出校验通过并保存，尚未人工确认，不能当作 confirmed；请由人显式确认。";
+            ? UxText.Format("UxCode_OfflineTaskPackage_ImportConfirmedStatusFormat", imp.HumanConfirm?.ConfirmedBy ?? "")
+            : UxText.Get("UxCode_OfflineTaskPackage_ImportPendingStatus");
         ClearErrors();
         AutomationProperties.SetName(ImportResultText, ImportResultText.Text);
         AutomationProperties.SetName(ImportStatusText, ImportStatusText.Text);
@@ -200,17 +190,16 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
 
     private void OnConfirm(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.Confirm(ResultIdBox.Text ?? "", ConfirmByBox.Text ?? "", ReasonBox.Text ?? "",
             ConfirmCheck.IsChecked == true);
-        if (!r.Ok) { HumanConfirmText.Text = "人工确认被拒（零写）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { HumanConfirmText.Text = UxText.Format("UxCode_OfflineTaskPackage_ConfirmRejectedFormat", Err(r)); ShowError(r); return; }
         var cf = OfflineTaskPackageViewParser.Confirm(r) ?? new OfflineTaskPackageConfirmView();
         _vm.AcceptConfirm(cf);
         var hc = cf.HumanConfirm;
-        HumanConfirmText.Text = "人工确认 status=" + cf.Status + " · already=" + cf.Already +
-            " · confirmed_by=" + (hc?.ConfirmedBy ?? "") + " · at=" + (hc?.At ?? "") + " · reason=" + (hc?.Reason ?? "") +
-            " · confirm_digest=" + (hc?.ConfirmDigest ?? "") + " · confirmation_path=" + cf.ConfirmationPath +
-            " · result_digest=" + cf.ResultDigest + " · receipt_digest=" + cf.ReceiptDigest;
+        HumanConfirmText.Text = UxText.Format("UxCode_OfflineTaskPackage_ConfirmResultFormat",
+            cf.Status, cf.Already, hc?.ConfirmedBy ?? "", hc?.At ?? "", hc?.Reason ?? "", hc?.ConfirmDigest ?? "",
+            cf.ConfirmationPath, cf.ResultDigest, cf.ReceiptDigest);
         ClearErrors();
         AutomationProperties.SetName(HumanConfirmText, HumanConfirmText.Text);
     }
@@ -219,34 +208,32 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
 
     private void OnResultShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.ResultShow(ResultIdBox.Text ?? "");
-        if (!r.Ok) { ResultVerifyText.Text = "读取结果失败（缺/被改/确认不一致）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ReadResultFailedFormat", Err(r)); ShowError(r); return; }
         var show = OfflineTaskPackageViewParser.ResultShow(r) ?? new OfflineTaskPackageResultShowView();
         _vm.AcceptResultShow(show);
-        ResultVerifyText.Text = "结果 " + show.Id + " · status=" + show.Status + " · human_confirm=" + show.HumanConfirmJson +
-            " · result_digest=" + show.ResultDigest + " · output_digest=" + show.OutputDigest +
-            " · provider=" + show.Provider + " · model=" + show.Model;
+        ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ResultShowFormat",
+            show.Id, show.Status, show.HumanConfirmJson, show.ResultDigest, show.OutputDigest, show.Provider, show.Model);
         ClearErrors();
         AutomationProperties.SetName(ResultVerifyText, ResultVerifyText.Text);
     }
 
     private void OnResultVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.ResultVerify(ResultIdBox.Text ?? "");
-        if (!r.Ok) { ResultVerifyText.Text = "结果复核调用失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ResultVerifyCallFailedFormat", Err(r)); ShowError(r); return; }
         var rv = OfflineTaskPackageViewParser.ResultVerify(r) ?? new OfflineTaskPackageResultVerifyView();
         _vm.AcceptResultVerify(rv);
         var ok = rv.OkValue;
-        var text = "结果复核 ok=" + rv.Ok + " · status=" + rv.Status + " · human_confirmed=" + rv.HumanConfirmed +
-            " · result_digest=" + rv.ResultDigest + " recomputed=" + rv.RecomputedResultDigest +
-            " · output_digest=" + rv.OutputDigest + " recomputed=" + rv.RecomputedOutputDigest +
-            " · confirm_digest=" + rv.ConfirmDigest + " recomputed=" + rv.RecomputedConfirmDigest +
-            " · confirmation_path=" + rv.ConfirmationPath;
+        var text = UxText.Format("UxCode_OfflineTaskPackage_ResultVerifyResultFormat",
+            rv.Ok, rv.Status, rv.HumanConfirmed, rv.ResultDigest, rv.RecomputedResultDigest,
+            rv.OutputDigest, rv.RecomputedOutputDigest, rv.ConfirmDigest, rv.RecomputedConfirmDigest, rv.ConfirmationPath);
         if (!ok)
             foreach (var issue in rv.Issues)
-                text += "\n[ISSUE] " + issue.Code + " @ " + issue.Path + "：" + issue.Message + " · fix=" + issue.Fix;
+                text += "\n" + UxText.Format("UxCode_OfflineTaskPackage_IssueLineFormat",
+                    issue.Code, issue.Path, issue.Message, issue.Fix);
         ResultVerifyText.Text = text;
         if (ok) ClearErrors();
         AutomationProperties.SetName(ResultVerifyText, text);
@@ -254,20 +241,20 @@ public sealed partial class OfflineTaskPackagePage : CancellablePage
 
     private void OnResultList(object sender, RoutedEventArgs e)
     {
-        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = UxText.Get("UxCode_OfflineTaskPackage_ServiceNotReady"); return; }
         var r = _svc.OfflineTaskPackage.ResultList();
-        if (!r.Ok) { ResultVerifyText.Text = "列出结果失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ResultListFailedFormat", Err(r)); ShowError(r); return; }
         var rl = OfflineTaskPackageViewParser.ResultList(r) ?? new OfflineTaskPackageResultListView();
         _vm.AcceptResultList(rl);
-        ResultVerifyText.Text = "已导入任务结果 " + rl.Count + " 条 · invalid=" + rl.InvalidCount +
-            " · list_digest=" + rl.ListDigest;
+        ResultVerifyText.Text = UxText.Format("UxCode_OfflineTaskPackage_ResultListStatusFormat",
+            rl.Count, rl.InvalidCount, rl.ListDigest);
         ResultList.Items.Clear();
         foreach (var entry in rl.Results)
             ResultList.Items.Add(entry.ResultId + " · status=" + entry.Status + " · human_confirmed=" + entry.HumanConfirmed +
                 " · confirmed_by=" + entry.ConfirmedBy + " · package=" + entry.PackageId + " · output_digest=" + entry.OutputDigest +
                 " · path=" + entry.Path);
         foreach (var inv in rl.Invalid)
-            ResultList.Items.Add("[INVALID] " + inv.Path + " · " + inv.Code + "：" + inv.Message);
+            ResultList.Items.Add(UxText.Format("UxCode_OfflineTaskPackage_InvalidLineFormat", inv.Path, inv.Code, inv.Message));
         ClearErrors();
         AutomationProperties.SetName(ResultVerifyText, ResultVerifyText.Text);
     }

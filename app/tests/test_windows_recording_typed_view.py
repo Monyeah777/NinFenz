@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,11 +23,31 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "RecordingPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "RecordingPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+CORE_UX_REF = re.compile(r'CoreUxText\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*texts: str) -> str:
+    """P1-4：经 UxText/CoreUxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys: list[str] = []
+    for text in texts:
+        keys += UX_REF.findall(text) + CORE_UX_REF.findall(text)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 Recording 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_recording_domain_files_exist() -> None:
@@ -158,7 +179,8 @@ def test_recording_page_keeps_xaml_handlers_controls() -> None:
 def test_recording_page_keeps_v6_copy_and_anchors() -> None:
     page = _read(PAGE)
     domain = "\n".join(_read(p) for p in DOMAIN.glob("*.cs"))
-    text = page + "\n" + domain
+    copy = _zh_copy(page, domain)
+    text = page + "\n" + domain + "\n" + copy
     for token in (
         "V6-13", "RecordingPage", "recording_digest", "recording_id=", "replay_ok", "rejected", "compiled",
         "replay_failed", "stopped", "recording",
@@ -211,3 +233,26 @@ def test_recording_core_tests_wired() -> None:
         "RecordingPageViewModel.StepInput(", "RecordingPageViewModel.EditValue(", "CoreResponse.Parse(",
     ):
         assert needle in tests, f"RecordingViewTests 未覆盖 {needle}"
+
+
+def test_recording_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 29, f"RecordingPage UxText key 数量异常: {len(keys)}"
+    core_refs: set[str] = set()
+    for p in DOMAIN.glob("*.cs"):
+        core_refs.update(CORE_UX_REF.findall(_read(p)))
+    assert len(core_refs) >= 14, f"Domain/Recording CoreUxText key 数量异常: {len(core_refs)}"
+    for key in sorted(keys | core_refs):
+        assert key in zh and key in en, f"Recording 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Recording 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Recording_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Recording_StartRecordingFirst")' in page
+    text = _read(DOMAIN / "RecordingText.cs")
+    assert 'CoreUxText.Format("UxCode_Recording_StepLineFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Recording_CheckPassed")' in text
+    assert "● 录制中 · " not in text and "敏感脱敏登记" not in text

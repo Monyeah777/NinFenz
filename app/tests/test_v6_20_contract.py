@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
@@ -283,6 +284,9 @@ def test_studio_package_source_ui_static_accessibility_and_links():
     app = REPO / "app" / "windows" / "src"
     xaml = (app / "NFStudio.App" / "Pages" / "PackageSourcePage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "PackageSourcePage.xaml.cs").read_text(encoding="utf-8")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
     svc = (app / "NFStudio.App.Core" / "PackageSourceService.cs").read_text(encoding="utf-8")
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
@@ -307,7 +311,7 @@ def test_studio_package_source_ui_static_accessibility_and_links():
         elif needle == "old":
             continue
         else:
-            assert needle in cs, needle
+            assert needle in cs or needle in copy, needle
     for needle in ("package-source-list", "package-source-show", "package-installed-list", "package-installed-show",
                    "package-verify", "package-audit-list", "package-install", "package-upgrade", "package-uninstall"):
         assert needle in svc, needle
