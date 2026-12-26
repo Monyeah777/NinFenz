@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +34,20 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+_RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+
+
+def _zh_copy(page_text: str) -> str:
+    """IadePage 引用的 zh-CN 资源文案（旧中文锚点改从 resw 读；不放松断言）。"""
+    tree = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+    keys = sorted(set(_RES_REF.findall(page_text)))
+    missing = [k for k in keys if k not in zh]
+    assert not missing, f"IadePage 引用的 resw key 在 zh-CN 缺失：{missing}"
+    assert keys, "IadePage 未接入 UxText/resw"
+    return "\n".join(zh[k] for k in keys)
 
 
 def test_iade_domain_files_exist() -> None:
@@ -85,7 +100,7 @@ def test_iade_page_uses_typed_parser_view_and_viewmodel() -> None:
         "var st = IadeViewParser.Stats(stats) ?? new IadeStatsView();",
         "var sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();",
         "var receipt = IadeReceiptPayload.Parse(await File.ReadAllTextAsync(file.Path));",
-        'if (receipt is null) { ReceiptStatusText.Text = "回执不是 JSON object"; return; }',
+        'if (receipt is null) { ReceiptStatusText.Text = UxText.Get("UxCode_Iade_ReceiptNotJson"); return; }',
     ):
         assert needle in page, f"IadePage 未接 typed parser/VM 或丢了旧行为锚点：{needle}"
     assert page.count("IadeViewParser.Import(response)") == 2, "ImportFile 与 OnSample 两个成功路径都应解析 document.id"
@@ -131,12 +146,12 @@ def test_iade_page_uses_typed_parser_view_and_viewmodel() -> None:
     ):
         assert service_call in page, f"IadePage 未保留同一 IadeWorkspace.Require() 调用：{service_call}"
     for anchor in (
-        "if (!_svc.Ensure()) { SetStatus(_svc.Error ?? \"core 未加载\"); return; }",
+        "if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get(\"UxCode_Iade_CoreNotLoaded\")); return; }",
         "var sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();",
         "var conflictCount = sync.ConflictCount;",
         "if (conflictCount > 0)",
         "sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();",
-        'SetStatus($"同步导入：新增 {imported}，跳过 {skipped}，覆盖 {overwritten}，冲突 {conflictCount}");',
+        'SetStatus(UxText.Format("UxCode_Iade_SyncImportSummary", imported, skipped, overwritten, conflictCount));',
         "_searchTotal = search?.Total ?? n;",
         "var hits = search?.Hits ?? Array.Empty<IadeHitView>();",
     ):
@@ -269,6 +284,7 @@ def test_iade_domain_is_ui_free_and_typed_boundary() -> None:
 def test_iade_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
         "OnAcceptAnnotation", "OnAnnotate", "OnAnnotationSelected", "OnBackup", "OnBlockSelected", "OnCreate",
@@ -291,30 +307,30 @@ def test_iade_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
         assert token in xaml or token in page, f"IadePage 缺 v6 契约锚点 {token}"
     assert "AutomationProperties.Name" in xaml and "AutomationProperties.Name" not in page
     for anchor in (
-        "core 未加载", "已导入：", "导入文件夹：新增 {imported}，跳过 {skipped}，失败 {errors}",
-        "# IADE 示例\\n\\nQ3 revenue was 100, growth 10%.\\n\\nQ1 and Q2 are out of scope.",
+        "core 未加载", "已导入：", "导入文件夹：新增 {0}，跳过 {1}，失败 {2}",
+        "# IADE 示例\n\nQ3 revenue was 100, growth 10%.\n\nQ1 and Q2 are out of scope.",
         "已导入示例；这是本地 demo，不是真实研究。",
-        "修复：重建 {rebuilt} 个块缓存，缺失对象 {missing}，孤儿标注 {orphans}",
-        "文档 {st.Documents ?? _vm.Documents.Count} · 块 {st.Blocks ?? 0} · 标注 {st.Annotations ?? 0}（候选 {st.Candidates ?? 0} / 接受 {st.Accepted ?? 0} / 拒绝 {st.Rejected ?? 0}）",
-        "文档 {_vm.Documents.Count} 篇", "已打开：{_vm.Blocks.Count} 块 / {_vm.Annotations.Count} 标注",
+        "修复：重建 {0} 个块缓存，缺失对象 {1}，孤儿标注 {2}",
+        "文档 {0} · 块 {1} · 标注 {2}（候选 {3} / 接受 {4} / 拒绝 {5}）",
+        "文档 {0} 篇", "已打开：{0} 块 / {1} 标注",
         "块已保存", "标注已保存", "先选择文档", "删除文档？",
         "文档、语义块、标注和相关审阅状态会被删除；源对象在无其他引用时也会清理。",
         "删除", "取消", "文档已删除", "候选已接受", "候选已拒绝", "标注已更新", "标注已删除", "命中 0 个块",
-        "显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（可下一页）",
-        "显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（已到末页）",
+        "显示 {0}-{1}/{2} 个命中（可下一页）",
+        "显示 {0}-{1}/{2} 个命中（已到末页）",
         "IADE 备份", "备份已写入：", "恢复 IADE 备份？", "当前 IADE 工作区会被备份内容替换。此操作可逆仅在本机旧目录保留时成立。",
-        "恢复", "已恢复：", "CCOS 结果：候选 {imported}/{candidates}，冲突 {conflicts}；均需人审",
+        "恢复", "已恢复：", "CCOS 结果：候选 {0}/{1}，冲突 {2}；均需人审",
         "资产目录校验通过：", " 项", "IADE 资产目录", "资产目录已导出：", "CCOS 任务已导出：", "资产已导出：",
         "资产校验通过", "标注 CSV", "标注已导出：", "IADE 同步包", "同步包已写入：", "同步冲突",
-        "有 {conflictCount} 篇文档正文摘要不同。默认保留本地；是否改为覆盖本地？",
+        "有 {0} 篇文档正文摘要不同。默认保留本地；是否改为覆盖本地？",
         "覆盖冲突", "保留本地",
-        "同步导入：新增 {imported}，跳过 {skipped}，覆盖 {overwritten}，冲突 {conflictCount}",
+        "同步导入：新增 {0}，跳过 {1}，覆盖 {2}，冲突 {3}",
         "回执不是 JSON object", "验签通过", "读取失败：", "已生成本机回执", "先选文档", "文档名", "重命名文档",
         "保存", "取消", "文档名不能为空", "文档已改名：",
         'doc.Name ?? "document"', 'doc.Id ?? ""', 'block.Kind ?? "?"', 'text[..120] + "…"',
         'annotation.ReviewStatus ?? "candidate"',
     ):
-        assert anchor in page, f"IadePage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"IadePage 缺旧文案/行为锚点 {anchor}"
     for method in ("OnImport", "ImportAsync", "OnImportFolder", "OnSample", "OnRefresh", "OnRepair", "Refresh",
                    "SelectBlockById", "SelectDocById", "OnDocSelected", "OnBlockSelected", "OnSaveBlock",
                    "OnAnnotate", "OnDeleteDocument", "OnAnnotationSelected", "ReviewSelected", "OnAcceptAnnotation",

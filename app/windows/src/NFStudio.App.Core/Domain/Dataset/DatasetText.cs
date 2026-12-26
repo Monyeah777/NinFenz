@@ -68,7 +68,7 @@ public static class DatasetText
         var line = NodeTextOrNull(issue.Line) is { } lt ? " line=" + lt : "";
         var sev = issue.Severity ?? "";
         return "[" + (issue.Code ?? "") + "]" + (sev.Length > 0 && sev != "error" ? "(" + sev + ")" : "") +
-            " " + (issue.Path ?? "") + col + row + line + " : " + (issue.Message ?? "") + " → 修复：" + (issue.Fix ?? "");
+            " " + (issue.Path ?? "") + col + row + line + " : " + (issue.Message ?? "") + CoreUxText.Get("UxCode_Dataset_IssueFixArrow") + (issue.Fix ?? "");
     }
 
     public static string ContractLine(DatasetContractListItem c) =>
@@ -145,7 +145,7 @@ public static class DatasetText
         var s = view.Slot;
         if (s is null) return "";
         var sb = new StringBuilder();
-        sb.AppendLine("槽位 " + (s.Id ?? "") + " · title=" + (s.Title ?? "") + " · contract=" + (s.ContractId ?? "") + "@" + (s.ContractVersion ?? "") +
+        sb.AppendLine(CoreUxText.Get("UxCode_Dataset_SlotPrefix") + (s.Id ?? "") + " · title=" + (s.Title ?? "") + " · contract=" + (s.ContractId ?? "") + "@" + (s.ContractVersion ?? "") +
             " · contract_digest=" + (s.ContractDigest ?? "") + " · schema_digest=" + (s.SchemaDigest ?? ""));
         sb.AppendLine("dataset_id=" + (s.DatasetId ?? "") + " · dataset_digest=" + (s.DatasetDigest ?? "") + " · rows_digest=" + (s.RowsDigest ?? ""));
         if (view.Bindings is { } bindings)
@@ -226,8 +226,8 @@ public static class DatasetText
     {
         var sb = new StringBuilder();
         sb.AppendLine("can_swap=" + Bool(r.CanSwap) + " · contract_same=" + Bool(r.ContractSame) + " · swap_digest=" + (r.SwapDigest ?? ""));
-        sb.AppendLine("旧 dataset_digest=" + (r.Old?.DatasetDigest ?? "") + " · rows_digest=" + (r.Old?.RowsDigest ?? ""));
-        sb.AppendLine("新 dataset_digest=" + (r.NewRef?.DatasetDigest ?? "") + " · rows_digest=" + (r.NewRef?.RowsDigest ?? "") + " · schema_digest=" + (r.NewRef?.SchemaDigest ?? ""));
+        sb.AppendLine(CoreUxText.Get("UxCode_Dataset_SwapOldPrefix") + (r.Old?.DatasetDigest ?? "") + " · rows_digest=" + (r.Old?.RowsDigest ?? ""));
+        sb.AppendLine(CoreUxText.Get("UxCode_Dataset_SwapNewPrefix") + (r.NewRef?.DatasetDigest ?? "") + " · rows_digest=" + (r.NewRef?.RowsDigest ?? "") + " · schema_digest=" + (r.NewRef?.SchemaDigest ?? ""));
         if (r.Bindings is { ValueKind: JsonValueKind.Array } bs)
         {
             foreach (var b in bs.EnumerateArray())

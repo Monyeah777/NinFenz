@@ -2293,4 +2293,471 @@ V6-14 gaps: </value></data>
   <data name="UxCode_Settings_MotionReduce" xml:space="preserve"><value>Reduce motion</value></data>
   <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>Allow motion</value></data>
   <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>Follow Windows reads the system "Show animations" switch; Reduce motion shows overlays immediately without a fade.</value></data>
+  <data name="UxCode_DomainPackWizard_DataRootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_DomainPackWizard_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_DomainPackWizard_RootStorageHint" xml:space="preserve"><value> · Drafts are stored in domain_packs/drafts/&lt;dpd_id&gt;.json; local library domain_packs/installed/&lt;pack_id&gt;/; </value></data>
+  <data name="UxCode_DomainPackWizard_RootCommunityReadOnly" xml:space="preserve"><value>Local repository view domain_packs/local_repo (pass this path to --repo to select it in the V6-14 workbench); community/* source packages are read-only.</value></data>
+  <data name="UxCode_DomainPackWizard_ServiceNotReadyColon" xml:space="preserve"><value>Domain pack wizard service is not ready: </value></data>
+  <data name="UxCode_DomainPackWizard_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_DomainPackWizard_RefreshingDrafts" xml:space="preserve"><value>Refreshing the saved draft list (see JSON/model for invalid file counts and details; the UI lists valid drafts only).</value></data>
+  <data name="UxCode_DomainPackWizard_ReopenedDraftPrefix" xml:space="preserve"><value>Reopened draft </value></data>
+  <data name="UxCode_DomainPackWizard_ReopenFailedPrefix" xml:space="preserve"><value>Reopen failed: </value></data>
+  <data name="UxCode_DomainPackWizard_DraftIdPrefix" xml:space="preserve"><value>Draft id: </value></data>
+  <data name="UxCode_DomainPackWizard_StateLegend" xml:space="preserve"><value>(draft=not validated / validated=validation passed / invalid=validation failed / stale=modified, revalidation required / installed=installed)</value></data>
+  <data name="UxCode_DomainPackWizard_NotValidatedParen" xml:space="preserve"><value>(not validated)</value></data>
+  <data name="UxCode_DomainPackWizard_NoneFailedParen" xml:space="preserve"><value>(none: validation failed)</value></data>
+  <data name="UxCode_DomainPackWizard_TemplatePrefix" xml:space="preserve"><value>Template: </value></data>
+  <data name="UxCode_DomainPackWizard_AllocationModulesPrefix" xml:space="preserve"><value>Allocation: modules </value></data>
+  <data name="UxCode_DomainPackWizard_SepPipelines" xml:space="preserve"><value> · pipelines </value></data>
+  <data name="UxCode_DomainPackWizard_SepAssetKeys" xml:space="preserve"><value> · asset keys </value></data>
+  <data name="UxCode_DomainPackWizard_SepSamples" xml:space="preserve"><value> · samples </value></data>
+  <data name="UxCode_DomainPackWizard_ValidationPrefix" xml:space="preserve"><value>Validation: </value></data>
+  <data name="UxCode_DomainPackWizard_Passed" xml:space="preserve"><value>passed</value></data>
+  <data name="UxCode_DomainPackWizard_Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="UxCode_DomainPackWizard_SepFixGuidance" xml:space="preserve"><value> · Fix guidance: </value></data>
+  <data name="UxCode_DomainPackWizard_NotValidatedYetHint" xml:space="preserve"><value>Not validated yet: click "Run validation"; failed, unvalidated or stale drafts cannot be installed.</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledToLocalPrefix" xml:space="preserve"><value>Installed to local library: </value></data>
+  <data name="UxCode_DomainPackWizard_LocalRepoViewPrefix" xml:space="preserve"><value>Local repository view: </value></data>
+  <data name="UxCode_DomainPackWizard_OptionalWorkbenchCmd" xml:space="preserve"><value> · Optional: nf combine workbench catalog --repo </value></data>
+  <data name="UxCode_DomainPackWizard_CanCheckConfirmToInstall" xml:space="preserve"><value>you may check the confirmation box and then install.</value></data>
+  <data name="UxCode_DomainPackWizard_FixPerIssuesRevalidate" xml:space="preserve"><value>Fix according to path/fix in the issues and revalidate.</value></data>
+  <data name="UxCode_DomainPackWizard_ModifiedOldValidationStale" xml:space="preserve"><value>Modified; the previous validation is stale; revalidate.</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledNoEditOrReinstall" xml:space="preserve"><value>Installed; it can no longer be edited or installed again.</value></data>
+  <data name="UxCode_DomainPackWizard_ClickRunValidation" xml:space="preserve"><value>Click "Run validation".</value></data>
+  <data name="UxCode_DomainPackWizard_InvalidParamPrefix" xml:space="preserve"><value>Invalid parameter: </value></data>
+  <data name="UxCode_DomainPackWizard_MustBeIntegerCurrentPrefix" xml:space="preserve"><value> must be an integer (current: </value></data>
+  <data name="UxCode_DomainPackWizard_MustBeIntegerFixSuffix" xml:space="preserve"><value>) · Fix guidance: enter an integer from 1-8 or 1-3</value></data>
+  <data name="UxCode_DomainPackWizard_FormValidationFailedPrefix" xml:space="preserve"><value>Form validation failed: </value></data>
+  <data name="UxCode_DomainPackWizard_NotIntegerCoreNotCalled" xml:space="preserve"><value> is not an integer; the core was not called.</value></data>
+  <data name="UxCode_DomainPackWizard_ServiceNotReady" xml:space="preserve"><value>Domain pack wizard service is not ready</value></data>
+  <data name="UxCode_DomainPackWizard_ModuleCount" xml:space="preserve"><value>Module count</value></data>
+  <data name="UxCode_DomainPackWizard_PipelineCount" xml:space="preserve"><value>Pipeline count</value></data>
+  <data name="UxCode_DomainPackWizard_AssetCount" xml:space="preserve"><value>Asset count</value></data>
+  <data name="UxCode_DomainPackWizard_SampleCount" xml:space="preserve"><value>Sample count</value></data>
+  <data name="UxCode_DomainPackWizard_CheckRequestFailedPrefix" xml:space="preserve"><value>Duplicate check request failed: </value></data>
+  <data name="UxCode_DomainPackWizard_CheckOkPrefix" xml:space="preserve"><value>Duplicate check passed (can generate): pack=</value></data>
+  <data name="UxCode_DomainPackWizard_AvailablePipelineCandidatesPrefix" xml:space="preserve"><value> · Available pipeline id candidates=</value></data>
+  <data name="UxCode_DomainPackWizard_CheckOkStatus" xml:space="preserve"><value>Id check passed: no conflicts; the full draft can be generated.</value></data>
+  <data name="UxCode_DomainPackWizard_CheckFailedPrefix" xml:space="preserve"><value>Duplicate check failed: </value></data>
+  <data name="UxCode_DomainPackWizard_ConflictSep" xml:space="preserve"><value> ; conflict </value></data>
+  <data name="UxCode_DomainPackWizard_OwnedByOpenParen" xml:space="preserve"><value> (owned by </value></data>
+  <data name="UxCode_DomainPackWizard_AvailableCandidatesPrefix" xml:space="preserve"><value> ; available candidates: pipeline_ids=</value></data>
+  <data name="UxCode_DomainPackWizard_IdConflictStatus" xml:space="preserve"><value>Id conflict: generation cannot continue; change the ids according to the conflicts and candidates and try again.</value></data>
+  <data name="UxCode_DomainPackWizard_BuiltinTemplatePrefix" xml:space="preserve"><value>Built-in template </value></data>
+  <data name="UxCode_DomainPackWizard_TemplateTypesPlaceholdersPrefix" xml:space="preserve"><value> file kinds · placeholders=</value></data>
+  <data name="UxCode_DomainPackWizard_ReadTemplateFailedPrefix" xml:space="preserve"><value>Failed to read template: </value></data>
+  <data name="UxCode_DomainPackWizard_GeneratingDraftStatus" xml:space="preserve"><value>Generating draft: checking duplicates and rendering the template…</value></data>
+  <data name="UxCode_DomainPackWizard_DraftGeneratedPrefix" xml:space="preserve"><value>Generated the full draft (6 file kinds); next click "Run validation"</value></data>
+  <data name="UxCode_DomainPackWizard_GenerationRejectedPrefix" xml:space="preserve"><value>Generation rejected: </value></data>
+  <data name="UxCode_DomainPackWizard_SourcePackRequired" xml:space="preserve"><value>Please fill in the source package name first (community/&lt;package name&gt;).</value></data>
+  <data name="UxCode_DomainPackWizard_CopyingStatus" xml:space="preserve"><value>Copying from the existing package: rewrite old ids/prefixes/pipelines/asset keys → residue scan → copied_from provenance (source package read-only)…</value></data>
+  <data name="UxCode_DomainPackWizard_CopiedNewIdPrefix" xml:space="preserve"><value>Copied to a new-id draft (source package unchanged and read-only; residual old id=0, see validation)</value></data>
+  <data name="UxCode_DomainPackWizard_CopyFailedPrefix" xml:space="preserve"><value>Copy failed (no approximate copy): </value></data>
+  <data name="UxCode_DomainPackWizard_FileLoadedPrefix" xml:space="preserve"><value>Loaded file </value></data>
+  <data name="UxCode_DomainPackWizard_LoadedIntoEditorSuffix" xml:space="preserve"><value>) into the editor; after editing, clicking save invalidates the old validation.</value></data>
+  <data name="UxCode_DomainPackWizard_NoOpenDraft" xml:space="preserve"><value>No draft is open.</value></data>
+  <data name="UxCode_DomainPackWizard_SelectOrEnterPath" xml:space="preserve"><value>Please select a file in the file list or enter the path to change first.</value></data>
+  <data name="UxCode_DomainPackWizard_FileSavedStalePrefix" xml:space="preserve"><value>Saved the file change: the old validation is now stale (state=stale); please revalidate</value></data>
+  <data name="UxCode_DomainPackWizard_SaveFileFailedPrefix" xml:space="preserve"><value>Failed to save file: </value></data>
+  <data name="UxCode_DomainPackWizard_TitleRequired" xml:space="preserve"><value>Title cannot be empty.</value></data>
+  <data name="UxCode_DomainPackWizard_TitleChangedRerenderedPrefix" xml:space="preserve"><value>Title changed and re-rendered (→ stale); template draft parameters can be edited, for a copied-source draft please edit files or copy again</value></data>
+  <data name="UxCode_DomainPackWizard_EditParamsFailedPrefix" xml:space="preserve"><value>Failed to change parameters: </value></data>
+  <data name="UxCode_DomainPackWizard_GenerateOrReopenFirst" xml:space="preserve"><value>Please generate or reopen a draft first.</value></data>
+  <data name="UxCode_DomainPackWizard_RunningValidationStatus" xml:space="preserve"><value>Running the built-in validation…</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationCompletePrefix" xml:space="preserve"><value>Validation complete</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationPassedStatus" xml:space="preserve"><value>Validation passed (validated): ok=true; check the confirmation box and install.</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationFailedStatus" xml:space="preserve"><value>Validation failed (invalid): ok=false; issues list path and fix guidance; after fixing, revalidate.</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationCallFailedPrefix" xml:space="preserve"><value>Validation call failed: </value></data>
+  <data name="UxCode_DomainPackWizard_InstallRejectedNoConfirm" xml:space="preserve"><value>Install rejected: please check "I confirm…" before clicking install (no confirmation, zero side effects).</value></data>
+  <data name="UxCode_DomainPackWizard_InstallingStatus" xml:space="preserve"><value>Installing: validating files and writing; failures are rolled back and existing content is not overwritten…</value></data>
+  <data name="UxCode_DomainPackWizard_InstallSucceededPrefix" xml:space="preserve"><value>Install succeeded: written to the local domain pack library (the original community source package is unchanged)</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledPrefix" xml:space="preserve"><value>Installed: </value></data>
+  <data name="UxCode_DomainPackWizard_SepLocalRepoView" xml:space="preserve"><value> · Local repository view: </value></data>
+  <data name="UxCode_DomainPackWizard_InstalledRepoHint" xml:space="preserve"><value>(select this package in the V6-14 workbench with --repo this path; V6-15 report/V6-16 lock see §13)</value></data>
+  <data name="UxCode_DomainPackWizard_InstallFailedPrefix" xml:space="preserve"><value>Install failed (not overwritten / rolled back): </value></data>
+  <data name="UxCode_DomainPackWizard_PackagesUsageMiddle" xml:space="preserve"><value> packages) · Usage: </value></data>
+  <data name="UxCode_DomainPackWizard_LocalRepoViewFailedPrefix" xml:space="preserve"><value>Local repository view failed: </value></data>
+  <data name="UxCode_DomainPackWizard_ProvenanceParamsDigestPrefix" xml:space="preserve"><value>provenance: params_digest=</value></data>
+  <data name="UxCode_DomainPackWizard_StateColonSuffix" xml:space="preserve"><value>: state=</value></data>
+  <data name="UxCode_DomainPackWizard_FullwidthSemicolon" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_DomainPackWizard_CloseParenArrow" xml:space="preserve"><value>) → </value></data>
+  <data name="UxCode_DomainPackWizard_OpenParenKind" xml:space="preserve"><value> (kind=</value></data>
+  <data name="UxCode_DomainPackWizard_OpenParenFullwidth" xml:space="preserve"><value> (</value></data>
+  <data name="UxCode_ObjectModeler_ServiceNotReady" xml:space="preserve"><value>Object type modeler service is not ready</value></data>
+  <data name="UxCode_ObjectModeler_DataRootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_ObjectModeler_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_ObjectModeler_RootStorageHint" xml:space="preserve"><value> · Type library &lt;root&gt;/object-types/&lt;id&gt;/&lt;version&gt;.json; instances &lt;root&gt;/object-instances/&lt;id&gt;.json; local read-only, no network.</value></data>
+  <data name="UxCode_ObjectModeler_InteropLine1" xml:space="preserve"><value>Interop: ref targets resolve via V6-07 nf:// addresses (object points to an instance in this library); V6-17 domain pack types/*.json and V6-20 installed offline package types are added to the type list automatically; </value></data>
+  <data name="UxCode_ObjectModeler_InteropLine2" xml:space="preserve"><value>V6-19 nf refs who-uses --kind object_type|object_instance shows who uses it; CLI nf object-type / nf object and MCP share the same digest.</value></data>
+  <data name="UxCode_ObjectModeler_ServiceNotReadyColon" xml:space="preserve"><value>Object type modeler service is not ready: </value></data>
+  <data name="UxCode_ObjectModeler_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_ObjectModeler_ReadyHint" xml:space="preserve"><value>Ready: first "Refresh type list" → select a type; edit in the field editor then click "Update selected field" or "Add field" → live preview → check confirm → register; then use the instance auto-form to fill/validate/save/export/search.</value></data>
+  <data name="UxCode_ObjectModeler_ListTypesFailedPrefix" xml:space="preserve"><value>Listing types failed: </value></data>
+  <data name="UxCode_ObjectModeler_TypeCountPrefix" xml:space="preserve"><value>Object types count=</value></data>
+  <data name="UxCode_ObjectModeler_ActiveVersionHint" xml:space="preserve"><value> · active version per id (local library first, then installed domain packs / V6-20 offline packages)</value></data>
+  <data name="UxCode_ObjectModeler_NewTypeSourceHint" xml:space="preserve"><value>(new type: source/type_digest are filled with the local origin by the core on save and recomputed)</value></data>
+  <data name="UxCode_ObjectModeler_NewTypeGuidance" xml:space="preserve"><value>New type: fill id/title/version and fields (name/label/type/required/default/enum/constraints/ref) → validate and preview.</value></data>
+  <data name="UxCode_ObjectModeler_ValidationFailedNoType" xml:space="preserve"><value>(validation failed, no usable type yet; please fix the issues first)</value></data>
+  <data name="UxCode_ObjectModeler_LiveValidateReadOnly" xml:space="preserve"><value>Validated the type live from the current field table (read-only, nothing written to disk).</value></data>
+  <data name="UxCode_ObjectModeler_TypeNotFoundPrefix" xml:space="preserve"><value>Type not found: </value></data>
+  <data name="UxCode_ObjectModeler_LoadedTypePrefix" xml:space="preserve"><value>Loaded type </value></data>
+  <data name="UxCode_ObjectModeler_ActiveVersionParen" xml:space="preserve"><value> (active version)</value></data>
+  <data name="UxCode_ObjectModeler_FieldsColonPrefix" xml:space="preserve"><value>: fields </value></data>
+  <data name="UxCode_ObjectModeler_FieldsGeneratedSuffix" xml:space="preserve"><value> fields; the auto-form has been generated from the fields.</value></data>
+  <data name="UxCode_ObjectModeler_FieldTypePrefix" xml:space="preserve"><value>Field type </value></data>
+  <data name="UxCode_ObjectModeler_ControlAutoSwitchPrefix" xml:space="preserve"><value>: the control switches automatically by type (</value></data>
+  <data name="UxCode_ObjectModeler_EnumTypeHint" xml:space="preserve"><value>enter enum options separated by commas → the dropdown and validation share one source</value></data>
+  <data name="UxCode_ObjectModeler_RefTypeHint" xml:space="preserve"><value>enter ref.kind (object/order/document/module/asset/any) and optional ref.type/scope → the target is resolved on save</value></data>
+  <data name="UxCode_ObjectModeler_StringTypeHint" xml:space="preserve"><value>use min_length/max_length/pattern</value></data>
+  <data name="UxCode_ObjectModeler_NumberTypeHint" xml:space="preserve"><value>use minimum/maximum</value></data>
+  <data name="UxCode_ObjectModeler_NoConstraintHint" xml:space="preserve"><value>no extra constraints (optional default)</value></data>
+  <data name="UxCode_ObjectModeler_AddedFieldPrefix" xml:space="preserve"><value>Added field </value></data>
+  <data name="UxCode_ObjectModeler_AddedFieldSuffix" xml:space="preserve"><value> fields); the preview was recalculated live; remember to check confirm and register.</value></data>
+  <data name="UxCode_ObjectModeler_SelectFieldBeforeUpdate" xml:space="preserve"><value>Select a row in the field list before updating</value></data>
+  <data name="UxCode_ObjectModeler_UpdatedFieldPrefix" xml:space="preserve"><value>Updated field </value></data>
+  <data name="UxCode_ObjectModeler_LivePreviewRecalculated" xml:space="preserve"><value> (live preview recalculated).</value></data>
+  <data name="UxCode_ObjectModeler_DeletedFieldPrefix" xml:space="preserve"><value>Deleted field </value></data>
+  <data name="UxCode_ObjectModeler_DeletedFieldSuffix" xml:space="preserve"><value> fields); the preview was recalculated.</value></data>
+  <data name="UxCode_ObjectModeler_FieldOrderAdjusted" xml:space="preserve"><value>Field order adjusted; the declaration order of required fields was updated and related validation results will be recalculated accordingly.</value></data>
+  <data name="UxCode_ObjectModeler_RegisteredPrefix" xml:space="preserve"><value>Registered </value></data>
+  <data name="UxCode_ObjectModeler_RegistrationFailedPrefix" xml:space="preserve"><value>Registration failed: </value></data>
+  <data name="UxCode_ObjectModeler_RequiredMarker" xml:space="preserve"><value> *required</value></data>
+  <data name="UxCode_ObjectModeler_FieldLabelPrefix" xml:space="preserve"><value>Field </value></data>
+  <data name="UxCode_ObjectModeler_RequiredSuffix" xml:space="preserve"><value> required</value></data>
+  <data name="UxCode_ObjectModeler_OptionalSuffix" xml:space="preserve"><value> optional</value></data>
+  <data name="UxCode_ObjectModeler_ControlTypePrefix" xml:space="preserve"><value> control type </value></data>
+  <data name="UxCode_ObjectModeler_AutoFormFieldPrefix" xml:space="preserve"><value>Auto-form field </value></data>
+  <data name="UxCode_ObjectModeler_ControlSeparator" xml:space="preserve"><value> control </value></data>
+  <data name="UxCode_ObjectModeler_ErrorHintSuffix" xml:space="preserve"><value> error message</value></data>
+  <data name="UxCode_ObjectModeler_SelectTypeFirst" xml:space="preserve"><value>Select a type first or enter a type id in the instance type id field</value></data>
+  <data name="UxCode_ObjectModeler_TypeNotExistRegisterPrefix" xml:space="preserve"><value>Type does not exist: register it first with object-type register </value></data>
+  <data name="UxCode_ObjectModeler_AutoFormForTypePrefix" xml:space="preserve"><value>Generated an empty form automatically for type </value></data>
+  <data name="UxCode_ObjectModeler_AutoFormGeneratedSuffix" xml:space="preserve"><value> (controls/required/default/enum/description all come from the field definition). After filling in, click "Validate" or "Save".</value></data>
+  <data name="UxCode_ObjectModeler_MissingInstanceTypeId" xml:space="preserve"><value>Missing instance type id</value></data>
+  <data name="UxCode_ObjectModeler_ValidationFailedPrefix" xml:space="preserve"><value>Validation failed: </value></data>
+  <data name="UxCode_ObjectModeler_IssuesCountSuffix" xml:space="preserve"><value> issues (see below and the text next to the fields)</value></data>
+  <data name="UxCode_ObjectModeler_SavedPrefix" xml:space="preserve"><value>Saved </value></data>
+  <data name="UxCode_ObjectModeler_SaveRejectedPrefix" xml:space="preserve"><value>Save rejected (the original instance file is unchanged; the draft is still in the form): </value></data>
+  <data name="UxCode_ObjectModeler_InstanceNotFoundPrefix" xml:space="preserve"><value>Instance not found: </value></data>
+  <data name="UxCode_ObjectModeler_InstanceUnreadablePrefix" xml:space="preserve"><value>Instance content is unreadable: </value></data>
+  <data name="UxCode_ObjectModeler_StaleTruePrefix" xml:space="preserve"><value>stale=true: instance is bound to type=</value></data>
+  <data name="UxCode_ObjectModeler_OldVersionStillInspectable" xml:space="preserve"><value> (old version, still inspectable); active version=</value></data>
+  <data name="UxCode_ObjectModeler_OldInstanceNotAutoChanged" xml:space="preserve"><value>. After fields change, old instances are not changed automatically; check upgrade when explicitly saving or create a new instance.</value></data>
+  <data name="UxCode_ObjectModeler_StaleFalsePrefix" xml:space="preserve"><value>stale=false: instance is bound to the current active version </value></data>
+  <data name="UxCode_ObjectModeler_ReopenedPrefix" xml:space="preserve"><value>Reopened </value></data>
+  <data name="UxCode_ObjectModeler_RevalidationFailed" xml:space="preserve"><value>Revalidation failed (see issues / text next to the fields)</value></data>
+  <data name="UxCode_ObjectModeler_RevalidateCountPrefix" xml:space="preserve"><value>Revalidate count=</value></data>
+  <data name="UxCode_ObjectModeler_OldInstanceNoAutoMigrate" xml:space="preserve"><value> (old instances are not migrated automatically / data is not changed)</value></data>
+  <data name="UxCode_ObjectModeler_SelectInstanceBeforeExport" xml:space="preserve"><value>Select/open an instance before exporting</value></data>
+  <data name="UxCode_ObjectModeler_ExportedPrefix" xml:space="preserve"><value>Exported </value></data>
+  <data name="UxCode_ObjectModeler_ExportIsCompleteSchema" xml:space="preserve"><value> (export = complete nf-object-instance/1, independently passes that version's schema)</value></data>
+  <data name="UxCode_ObjectModeler_ExportSucceededStatus" xml:space="preserve"><value>Export succeeded; instances that fail validation are not exported (failures write nothing).</value></data>
+  <data name="UxCode_ObjectModeler_ExportFailedPrefix" xml:space="preserve"><value>Export failed: </value></data>
+  <data name="UxCode_ObjectModeler_ReadExportFailedPrefix" xml:space="preserve"><value>Failed to read the export: </value></data>
+  <data name="UxCode_ObjectModeler_ExportThenVerifyHint" xml:space="preserve"><value> (export first, then verify)</value></data>
+  <data name="UxCode_ObjectModeler_ExportNotObjectPrefix" xml:space="preserve"><value>Export is not a JSON object: </value></data>
+  <data name="UxCode_ObjectModeler_IndependentVerifyValidPrefix" xml:space="preserve"><value>Independent verification valid=</value></data>
+  <data name="UxCode_ObjectModeler_IndependentVerifyPassedSuffix" xml:space="preserve"><value> (structure + digest recompute + type schema all passed)</value></data>
+  <data name="UxCode_ObjectModeler_ExportVerifyCompleted" xml:space="preserve"><value>object-export-verify read-only verification complete.</value></data>
+  <data name="UxCode_ObjectModeler_SelectInstanceBeforeDelete" xml:space="preserve"><value>Select/open an instance before deleting</value></data>
+  <data name="UxCode_ObjectModeler_DeletedInstancePrefix" xml:space="preserve"><value>Deleted instance </value></data>
+  <data name="UxCode_ObjectModeler_DeleteRefImpactSuffix" xml:space="preserve"><value>); refs pointing to it will report NF-OBJ-028 on revalidation (not silently valid).</value></data>
+  <data name="UxCode_ObjectModeler_SearchQueryRequiredHint" xml:space="preserve"><value>Search query cannot be empty (matches instance type / fields field name / field value substrings)</value></data>
+  <data name="UxCode_ObjectModeler_SearchPrefix" xml:space="preserve"><value>Search </value></data>
+  <data name="UxCode_ObjectModeler_UnifiedIndexHint" xml:space="preserve"><value> (unified index: instances carry type metadata + fields; new types need no extra configuration and old types are unaffected)</value></data>
+  <data name="UxCode_ObjectModeler_CloseParenDot" xml:space="preserve"><value>).</value></data>
+  <data name="UxCode_ObjectModeler_OpenParenFullwidth" xml:space="preserve"><value> (</value></data>
+  <data name="UxCode_ObjectModeler_OpenParenAlready" xml:space="preserve"><value> (already=</value></data>
+  <data name="UxCode_ObjectModeler_CloseParenSepTypeDigest" xml:space="preserve"><value>) · type_digest=</value></data>
+  <data name="UxCode_ObjectModeler_PeriodFullwidth" xml:space="preserve"><value>.</value></data>
+  <data name="UxCode_ObjectModeler_OpenParenPath" xml:space="preserve"><value> (path=</value></data>
+  <data name="UxCode_Recipe_NoRecipes" xml:space="preserve"><value>No recipes.</value></data>
+  <data name="UxCode_Recipe_RecipeCountSuffix" xml:space="preserve"><value> recipes</value></data>
+  <data name="UxCode_Recipe_SelectRecipeFirst" xml:space="preserve"><value>Select a recipe first</value></data>
+  <data name="UxCode_Recipe_CoreNotReadyCardsUnavailable" xml:space="preserve"><value>Core is not ready yet; recipe cards are unavailable</value></data>
+  <data name="UxCode_Recipe_CardReadFailedPrefix" xml:space="preserve"><value>Failed to read recipe card: </value></data>
+  <data name="UxCode_Recipe_PurposePrefix" xml:space="preserve"><value>Purpose: </value></data>
+  <data name="UxCode_Recipe_CardRunnableHint" xml:space="preserve"><value>Recipe card runnable: click "Run this" to create a draft via order-new (no release / no run)</value></data>
+  <data name="UxCode_Recipe_CoreNotReady" xml:space="preserve"><value>Core is not ready yet</value></data>
+  <data name="UxCode_Recipe_CreateDraftFailedPrefix" xml:space="preserve"><value>Failed to create draft: </value></data>
+  <data name="UxCode_Recipe_DraftOrderCreatedPrefix" xml:space="preserve"><value>Created draft production order (state=draft, not released / not run): </value></data>
+  <data name="UxCode_Recipe_CoreNotReadyColon" xml:space="preserve"><value>Core is not ready yet: </value></data>
+  <data name="UxCode_Recipe_ScanUpgradeCandidatesFailedPrefix" xml:space="preserve"><value>Failed to scan upgrade candidates: </value></data>
+  <data name="UxCode_Recipe_SameVersionDiffDigestTag" xml:space="preserve"><value>same version, different digest (not treated as the same version)</value></data>
+  <data name="UxCode_Recipe_AffectedCountPrefix" xml:space="preserve"><value> · affected=</value></data>
+  <data name="UxCode_Recipe_ScanCompletePrefix" xml:space="preserve"><value>Read-only scan complete (no old order/old recipe changed): upgrade candidates </value></data>
+  <data name="UxCode_Recipe_CandidateCountAffectedRevisionsPrefix" xml:space="preserve"><value> · affected old-order revisions </value></data>
+  <data name="UxCode_Recipe_ScanNoAutoUpgradeHint" xml:space="preserve"><value>. Old orders are not upgraded automatically; only new orders use the new version. Select a candidate → compare diff; select an affected old order → migration preview (read-only).</value></data>
+  <data name="UxCode_Recipe_RelatedLinksHint" xml:space="preserve"><value>Related: V6-07 address resolution (nf://recipe/&lt;id&gt;@&lt;version&gt;, read-only) · V6-08 recipe card (select a recipe and click "View recipe card", read-only derivation) · V6-16 run lock (preview/applied old_lock_digest is preserved; use nf lock show/verify to inspect old locks; old locks are not changed by migration).</value></data>
+  <data name="UxCode_Recipe_SelectedUpgradeCandidatePrefix" xml:space="preserve"><value>Selected upgrade candidate </value></data>
+  <data name="UxCode_Recipe_CompareDiffBreakingHint" xml:space="preserve"><value>; click "Compare the two versions (diff)" to see field-level breaking (text markers, not color only). old/new digest=</value></data>
+  <data name="UxCode_Recipe_V607AddressPrefix" xml:space="preserve"><value>V6-07 address: nf://recipe/</value></data>
+  <data name="UxCode_Recipe_V608RecipeCardRunLockHint" xml:space="preserve"><value> · V6-08 recipe card: select a recipe and click "View recipe card" · V6-16 run lock: migration records old_lock_digest; a new revision with no run does not pretend to have a lock (new_lock_digest=null).</value></data>
+  <data name="UxCode_Recipe_SelectedAffectedOldOrderPrefix" xml:space="preserve"><value>Selected affected old order </value></data>
+  <data name="UxCode_Recipe_AffectedOrderPreviewHint" xml:space="preserve"><value>. Preview/migration applies only to the current revision; historical snapshots are read-only baselines. Click "Migration preview (read-only)".</value></data>
+  <data name="UxCode_Recipe_ClickScanUpgradeCandidates" xml:space="preserve"><value>First click "Scan upgrade candidates" and select a candidate</value></data>
+  <data name="UxCode_Recipe_DiffFailedPrefix" xml:space="preserve"><value>diff failed: </value></data>
+  <data name="UxCode_Recipe_DiffReadOnlyPrefix" xml:space="preserve"><value>diff (read-only) · </value></data>
+  <data name="UxCode_Recipe_NoFieldChangesSuffix" xml:space="preserve"><value>(no field changes; same=</value></data>
+  <data name="UxCode_Recipe_DiffCompletePrefix" xml:space="preserve"><value>diff complete (read-only; old recipe/old order unchanged): </value></data>
+  <data name="UxCode_Recipe_ChangesBreakingHintSuffix" xml:space="preserve"><value> changes; breaking uses the text + symbol "⚠ BREAKING", not color only.</value></data>
+  <data name="UxCode_Recipe_SelectAffectedOrderFirst" xml:space="preserve"><value>First select an order from the affected old orders list (or enter an order id)</value></data>
+  <data name="UxCode_Recipe_ClickScanAndSelectCandidate" xml:space="preserve"><value>First click "Scan upgrade candidates" and select a candidate (to determine the target new recipe)</value></data>
+  <data name="UxCode_Recipe_TargetNewRecipeMissingRegister" xml:space="preserve"><value>Target new recipe snapshot not found (first register it explicitly under &lt;root&gt;/recipes/)</value></data>
+  <data name="UxCode_Recipe_PreviewFailedPrefix" xml:space="preserve"><value>Preview failed (nothing written): </value></data>
+  <data name="UxCode_Recipe_PreviewReadOnlyImpactPrefix" xml:space="preserve"><value>Read-only preview (nothing written) · impact=</value></data>
+  <data name="UxCode_Recipe_NoParamIssuesPrefix" xml:space="preserve"><value>(no parameter issues/blockers; can_build=</value></data>
+  <data name="UxCode_Recipe_CanBuildUnknownSuffix" xml:space="preserve"><value>. Without a plan can_build=unknown, not passed off as success)</value></data>
+  <data name="UxCode_Recipe_PreviewCompleteImpactPrefix" xml:space="preserve"><value>Preview complete: impact=</value></data>
+  <data name="UxCode_Recipe_PreviewConfirmApplyHint" xml:space="preserve"><value>; migration requires checking confirmation + a reason, and explicitly applying with the expected_preview_digest above (or stay to keep the old version).</value></data>
+  <data name="UxCode_Recipe_WriteRefusedConfirm" xml:space="preserve"><value>Write refused: first check "I confirm…" (migration/stay/rollback require explicit confirmation)</value></data>
+  <data name="UxCode_Recipe_WriteRefusedReason" xml:space="preserve"><value>Write refused: the reason cannot be empty (recorded in the migration record audit)</value></data>
+  <data name="UxCode_Recipe_WriteRefusedPreviewFirst" xml:space="preserve"><value>Write refused: preview first to obtain migration_digest (expected_preview_digest)</value></data>
+  <data name="UxCode_Recipe_TargetNewRecipeMissingScanRegister" xml:space="preserve"><value>Target new recipe snapshot not found (first scan and select an upgrade candidate; the new recipe must be registered under &lt;root&gt;/recipes/)</value></data>
+  <data name="UxCode_Recipe_MigrationRejectedPrefix" xml:space="preserve"><value>Migration rejected/failed (old order unchanged): </value></data>
+  <data name="UxCode_Recipe_ExplicitMigratedPrefix" xml:space="preserve"><value>Explicitly migrated: state=</value></data>
+  <data name="UxCode_Recipe_RecordPrefix" xml:space="preserve"><value> · record </value></data>
+  <data name="UxCode_Recipe_NewRevisionPrefix" xml:space="preserve"><value> · new revision r</value></data>
+  <data name="UxCode_Recipe_OldRevisionSnapshotSuffix" xml:space="preserve"><value> · old revision kept as a snapshot, old recipe unchanged; release_digest=</value></data>
+  <data name="UxCode_Recipe_PostMigrationVerifyPrefix" xml:space="preserve"><value>
+Post-migration verification: param_ok=</value></data>
+  <data name="UxCode_Recipe_RollbackAvailableHint" xml:space="preserve"><value>
+Rollback available: select this migration record → rollback preview (read-only) → check confirm + reason → rollback (append a reverse record + new revision).</value></data>
+  <data name="UxCode_Recipe_TargetNewRecipeMissingCandidate" xml:space="preserve"><value>Target new recipe snapshot not found (first scan and select a candidate)</value></data>
+  <data name="UxCode_Recipe_StayRejectedPrefix" xml:space="preserve"><value>Stay on old version rejected/failed: </value></data>
+  <data name="UxCode_Recipe_ExplicitStayPrefix" xml:space="preserve"><value>Explicitly stayed on old version: state=</value></data>
+  <data name="UxCode_Recipe_StayNoChangeSuffix" xml:space="preserve"><value> · old order/old recipe unchanged, no new revision written (only a rejected record appended). migration_digest=</value></data>
+  <data name="UxCode_Recipe_ReadMigrationRecordsFailedPrefix" xml:space="preserve"><value>Failed to read migration records: </value></data>
+  <data name="UxCode_Recipe_NoMigrationRecordsYet" xml:space="preserve"><value>(no migration/stay/rollback records yet)</value></data>
+  <data name="UxCode_Recipe_InvalidRecordPrefix" xml:space="preserve"><value>Invalid record </value></data>
+  <data name="UxCode_Recipe_MigrationRecordsReadOnlyPrefix" xml:space="preserve"><value>Migration records (read-only) · total=</value></data>
+  <data name="UxCode_Recipe_MigrationRecordsHint" xml:space="preserve"><value>. After selecting a record you can use "Rollback preview", "Verify" or "Rollback" (rollback requires confirmation + reason).</value></data>
+  <data name="UxCode_Recipe_SelectedMigrationRecordPrefix" xml:space="preserve"><value>Selected migration record </value></data>
+  <data name="UxCode_Recipe_SelectMigrationRecordFirst" xml:space="preserve"><value>First select a record in the migration records list</value></data>
+  <data name="UxCode_Recipe_VerifyFailedPrefix" xml:space="preserve"><value>Verification failed: </value></data>
+  <data name="UxCode_Recipe_VerifyReadOnlyPrefix" xml:space="preserve"><value>Verification (read-only) · </value></data>
+  <data name="UxCode_Recipe_SelectAppliedMigrationRecordFirst" xml:space="preserve"><value>First select an applied migration record in the migration records list</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewRejectedPrefix" xml:space="preserve"><value>Rollback preview rejected (nothing written): </value></data>
+  <data name="UxCode_Recipe_RollbackPreviewReadOnlyPrefix" xml:space="preserve"><value>Rollback preview (read-only, nothing written) · rollback_of=</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewMigrationDigestPrefix" xml:space="preserve"><value>Rollback preview migration_digest (usable as expected_preview_digest)=</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewNoIssues" xml:space="preserve"><value>(rollback preview has no parameter issues/blockers)</value></data>
+  <data name="UxCode_Recipe_RollbackRefusedConfirm" xml:space="preserve"><value>Rollback refused: first check "I confirm…" (rollback requires explicit confirmation + reason)</value></data>
+  <data name="UxCode_Recipe_RollbackRefusedReason" xml:space="preserve"><value>Rollback refused: the reason cannot be empty</value></data>
+  <data name="UxCode_Recipe_RollbackRejectedPrefix" xml:space="preserve"><value>Rollback rejected/failed (old records not deleted, no partial migration): </value></data>
+  <data name="UxCode_Recipe_ExplicitRollbackPrefix" xml:space="preserve"><value>Explicitly rolled back: reverse record </value></data>
+  <data name="UxCode_Recipe_RollbackRestoresSuffix" xml:space="preserve"><value> restores the old recipe/parameters/refs/release_digest · old migration records are kept and marked rolled_back</value></data>
+  <data name="UxCode_Recipe_OpenParenFullwidth" xml:space="preserve"><value> (</value></data>
+  <data name="UxCode_Recipe_CloseParenFullwidth" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_Recipe_OpenParenState" xml:space="preserve"><value> (state=</value></data>
+  <data name="UxCode_Recipe_CommaIsCurrent" xml:space="preserve"><value>, is_current=</value></data>
+  <data name="UxCode_Recipe_PreviewMigrationDigestPrefix" xml:space="preserve"><value>preview migration_digest (= expected_preview_digest)=</value></data>
+  <data name="UxCode_Dataset_RootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_Dataset_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Dataset_RootStorageHint" xml:space="preserve"><value> · contracts &lt;root&gt;/dataset-contracts/&lt;id&gt;/&lt;version&gt;.json; datasets &lt;root&gt;/datasets/&lt;id&gt;.json; slots &lt;root&gt;/dataset-slots/&lt;slot&gt;.json; bindings &lt;root&gt;/dataset-bindings/&lt;id&gt;.json; outputs &lt;root&gt;/dataset-outputs/&lt;output_digest&gt;.json. Local read-only; no network.</value></data>
+  <data name="UxCode_Dataset_InteropPrefix" xml:space="preserve"><value>Interop: the column type vocabulary shares the V6-21 object-type family (string/integer/number/boolean/enum, +date); V6-19 nf refs who-uses reports which datasets/slots are used by whom; </value></data>
+  <data name="UxCode_Dataset_InteropDigestHint" xml:space="preserve"><value>V6-16 run-lock / V6-10 repro-pack / V6-05 can-build manifests should carry dataset_digest + schema_digest + rows_digest (or n/a); CLI nf dataset … and MCP share the same digests.</value></data>
+  <data name="UxCode_Dataset_DefaultContractTitle" xml:space="preserve"><value>Sales details</value></data>
+  <data name="UxCode_Dataset_ServiceNotReadyPrefix" xml:space="preserve"><value>Dataset slot service is not ready: </value></data>
+  <data name="UxCode_Dataset_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Dataset_ReadyGuide" xml:space="preserve"><value>Ready: first Validate contract / Save contract → paste CSV/JSON Validate data / Import → pick dataset Save slot → enter binding Validate and preview binding / Save binding → pick new dataset Swap preview / Apply swap → Reassemble, Save output, Generate manifest.</value></data>
+  <data name="UxCode_Dataset_ContractListCountPrefix" xml:space="preserve"><value>Contract list: count=</value></data>
+  <data name="UxCode_Dataset_ReadOnlyParen" xml:space="preserve"><value> (read-only)</value></data>
+  <data name="UxCode_Dataset_ContractNotFoundPrefix" xml:space="preserve"><value>Contract not found: </value></data>
+  <data name="UxCode_Dataset_ContractLoadedPrefix" xml:space="preserve"><value>Loaded contract </value></data>
+  <data name="UxCode_Dataset_ContractLoadedSuffix" xml:space="preserve"><value>; after editing, use Validate contract or tick confirmation then Save contract.</value></data>
+  <data name="UxCode_Dataset_NewContractHint" xml:space="preserve"><value>New contract draft: fill id/title/version/column definitions (one name:type… per line)/primary key; validate before saving.</value></data>
+  <data name="UxCode_Dataset_ContractDraftValid" xml:space="preserve"><value>Contract draft is valid: tick confirmation and save.</value></data>
+  <data name="UxCode_Dataset_ContractDraftInvalid" xml:space="preserve"><value>Contract draft has problems: see each path/column/fix below.</value></data>
+  <data name="UxCode_Dataset_ColumnFormatErrorPrefix" xml:space="preserve"><value>Column definition format error: </value></data>
+  <data name="UxCode_Dataset_SaveContractConfirmRequired" xml:space="preserve"><value>Tick the confirmation (confirmation required) before saving the contract; no confirmation means zero writes.</value></data>
+  <data name="UxCode_Dataset_ContractSavedPrefix" xml:space="preserve"><value>Saved contract </value></data>
+  <data name="UxCode_Dataset_BrowseNeedsPath" xml:space="preserve"><value>First enter a local CSV/JSON path in Source file path, then click Read source file path.</value></data>
+  <data name="UxCode_Dataset_SourceReadPrefix" xml:space="preserve"><value>Read source file </value></data>
+  <data name="UxCode_Dataset_SourceReadSuffix" xml:space="preserve"><value> chars); click Validate data to validate against the contract.</value></data>
+  <data name="UxCode_Dataset_ReadSourceFailedPrefix" xml:space="preserve"><value>Failed to read source file: </value></data>
+  <data name="UxCode_Dataset_DataValidHint" xml:space="preserve"><value>Data validation passed: tick confirmation then Import and save dataset.</value></data>
+  <data name="UxCode_Dataset_FormulaRiskSuffix" xml:space="preserve"><value> Formula-risk cells exist: treated as text only, never executed.</value></data>
+  <data name="UxCode_Dataset_DataInvalidPrefix" xml:space="preserve"><value>Data does not match the contract: see each column/row/path/fix below (</value></data>
+  <data name="UxCode_Dataset_DataInvalidIssueSuffix" xml:space="preserve"><value> issue(s)).</value></data>
+  <data name="UxCode_Dataset_DataValidationFailedStatus" xml:space="preserve"><value>Data validation failed (no dataset produced).</value></data>
+  <data name="UxCode_Dataset_ValidateDataFailedPrefix" xml:space="preserve"><value>Failed to validate data: </value></data>
+  <data name="UxCode_Dataset_ImportConfirmRequired" xml:space="preserve"><value>Tick the confirmation (confirmation required) before importing and writing; no confirmation means zero writes.</value></data>
+  <data name="UxCode_Dataset_ImportedPrefix" xml:space="preserve"><value>Imported </value></data>
+  <data name="UxCode_Dataset_ImportedIntoSlot" xml:space="preserve"><value> into slot </value></data>
+  <data name="UxCode_Dataset_ImportedSuffix" xml:space="preserve"><value>; use Swap preview to verify same-schema replacement and bindings.</value></data>
+  <data name="UxCode_Dataset_ImportRejected" xml:space="preserve"><value>Import rejected (nothing written): data does not match the contract; see the column/row.</value></data>
+  <data name="UxCode_Dataset_ImportFailedPrefix" xml:space="preserve"><value>Import failed: </value></data>
+  <data name="UxCode_Dataset_DatasetListCountPrefix" xml:space="preserve"><value>Dataset list: count=</value></data>
+  <data name="UxCode_Dataset_DatasetNotFoundPrefix" xml:space="preserve"><value>Dataset not found: </value></data>
+  <data name="UxCode_Dataset_DatasetLoadedPrefix" xml:space="preserve"><value>Loaded dataset </value></data>
+  <data name="UxCode_Dataset_DatasetLoadedSuffix" xml:space="preserve"><value>; click Verify summary (verify) to recompute digests, or put it in Swap target dataset id for a same-schema data swap.</value></data>
+  <data name="UxCode_Dataset_VerifyNeedsDataset" xml:space="preserve"><value>First select a dataset in the dataset list (or click Refresh dataset list).</value></data>
+  <data name="UxCode_Dataset_VerifyPassed" xml:space="preserve"><value>verify passed: rows/dataset/contract/schema/id digests all recomputed and match.</value></data>
+  <data name="UxCode_Dataset_VerifyStale" xml:space="preserve"><value>verify=stale: source bytes changed; the old dataset is not treated as new data (re-import).</value></data>
+  <data name="UxCode_Dataset_VerifyFailed" xml:space="preserve"><value>verify=failed: inspect issues to locate the problem.</value></data>
+  <data name="UxCode_Dataset_SlotListCountPrefix" xml:space="preserve"><value>Slot list: count=</value></data>
+  <data name="UxCode_Dataset_SlotNotFoundPrefix" xml:space="preserve"><value>Slot not found: </value></data>
+  <data name="UxCode_Dataset_SlotLoadedPrefix" xml:space="preserve"><value>Loaded slot </value></data>
+  <data name="UxCode_Dataset_SlotLoadedSuffix" xml:space="preserve"><value>; you can change the title or point it at a dataset (same contract required) and Save slot, or pick a new dataset for Swap preview.</value></data>
+  <data name="UxCode_Dataset_SaveSlotConfirmRequired" xml:space="preserve"><value>Tick the confirmation (confirmation required) before saving the slot; no confirmation means zero writes.</value></data>
+  <data name="UxCode_Dataset_SlotIdRequired" xml:space="preserve"><value>First enter a slot name (e.g. sales) in Slot id.</value></data>
+  <data name="UxCode_Dataset_SlotSavedPrefix" xml:space="preserve"><value>Saved slot </value></data>
+  <data name="UxCode_Dataset_BindingListCountPrefix" xml:space="preserve"><value>Binding list: count=</value></data>
+  <data name="UxCode_Dataset_NewBindingHint" xml:space="preserve"><value>New binding draft: id/slot (= current slot)/target (kind, ref)/scope.columns/rows.mode parameters/template or roles → Validate and preview binding.</value></data>
+  <data name="UxCode_Dataset_BindingNotFoundPrefix" xml:space="preserve"><value>Binding not found: </value></data>
+  <data name="UxCode_Dataset_BindingLoadedPrefix" xml:space="preserve"><value>Loaded binding </value></data>
+  <data name="UxCode_Dataset_BindingLoadedSuffix" xml:space="preserve"><value>; after editing, use Validate and preview binding or tick confirmation then Save binding (new id or idempotent same digest).</value></data>
+  <data name="UxCode_Dataset_BindingValidStatus" xml:space="preserve"><value>Binding is valid and resolved: tick confirmation then Save binding.</value></data>
+  <data name="UxCode_Dataset_BindingInvalidStatus" xml:space="preserve"><value>Binding validation failed: see each path/column/fix below (columns must exist by name, row keys must exist, chart y must be a numeric column).</value></data>
+  <data name="UxCode_Dataset_BindingCheckFailedStatus" xml:space="preserve"><value>Binding validation failed.</value></data>
+  <data name="UxCode_Dataset_BindingFormatErrorPrefix" xml:space="preserve"><value>Binding draft format error: </value></data>
+  <data name="UxCode_Dataset_SaveBindingConfirmRequired" xml:space="preserve"><value>Tick the confirmation (confirmation required) before saving the binding; no confirmation means zero writes.</value></data>
+  <data name="UxCode_Dataset_BindingSavedPrefix" xml:space="preserve"><value>Saved binding </value></data>
+  <data name="UxCode_Dataset_BindingSavedSuffix" xml:space="preserve"><value>; use Reassemble dry-run to see output_digest, or use a new dataset for Swap preview.</value></data>
+  <data name="UxCode_Dataset_SwapPreviewNeedsSlotDataset" xml:space="preserve"><value>Swap preview needs a slot (select a slot or fill Slot id) and a new dataset id.</value></data>
+  <data name="UxCode_Dataset_SwapAvailableStatus" xml:space="preserve"><value>Swap is available: same schema and all bindings resolve on the new data; tick confirmation then Apply swap.</value></data>
+  <data name="UxCode_Dataset_SwapUnavailableStatus" xml:space="preserve"><value>Swap is not available: see SwapIssueList (different-schema column differences / missing row keys, etc.); columns are never silently dropped or rows mismatched.</value></data>
+  <data name="UxCode_Dataset_ApplySwapConfirmRequired" xml:space="preserve"><value>Tick the confirmation (confirmation required) before applying the swap; no confirmation means zero writes.</value></data>
+  <data name="UxCode_Dataset_ApplySwapNeedsSlotDataset" xml:space="preserve"><value>Applying a data swap needs a slot and a new dataset id.</value></data>
+  <data name="UxCode_Dataset_SwapAppliedStatus" xml:space="preserve"><value>Data swapped: the slot points to the new dataset; the old dataset/output remain retained by digest. Click Reassemble dry-run / Save output to get the new output_digest.</value></data>
+  <data name="UxCode_Dataset_ReassembleNeedsSlot" xml:space="preserve"><value>First select a slot in the slot list, or enter a value in Slot id.</value></data>
+  <data name="UxCode_Dataset_ReassembleDoneStatus" xml:space="preserve"><value>Reassembly complete (read-only dry-run): output_digest changes with dataset/rows/binding/rendered; tick confirmation then Save output.</value></data>
+  <data name="UxCode_Dataset_ReassembleFailedStatus" xml:space="preserve"><value>Reassembly failed: see BindingIssueList to locate the binding/row.</value></data>
+  <data name="UxCode_Dataset_SaveOutputConfirmRequired" xml:space="preserve"><value>Tick the confirmation (confirmation required) before saving the output; no confirmation means zero writes.</value></data>
+  <data name="UxCode_Dataset_OutputNeedsSlot" xml:space="preserve"><value>First select a slot / enter a slot id.</value></data>
+  <data name="UxCode_Dataset_OutputSavedPrefix" xml:space="preserve"><value>Saved output record </value></data>
+  <data name="UxCode_Dataset_OutputRenderedFileSuffix" xml:space="preserve"><value> · rendered file </value></data>
+  <data name="UxCode_Dataset_OutputSavedStatus" xml:space="preserve"><value>Output saved: named by output_digest, old outputs are never overwritten; use Generate dataset slot manifest to see all outputs and digests.</value></data>
+  <data name="UxCode_Dataset_ManifestGeneratedStatus" xml:space="preserve"><value>Manifest generated: dataset/slot/binding/output digests and manifest_digest are recomputable; slots without data have dataset_state=n/a.</value></data>
+  <data name="UxCode_Iade_CoreNotLoaded" xml:space="preserve"><value>core not loaded</value></data>
+  <data name="UxCode_Iade_ImportedPrefix" xml:space="preserve"><value>Imported: </value></data>
+  <data name="UxCode_Iade_FolderImportSummary" xml:space="preserve"><value>Folder import: added {0}, skipped {1}, failed {2}</value></data>
+  <data name="UxCode_Iade_SampleDocument" xml:space="preserve"><value># IADE Sample
+
+Q3 revenue was 100, growth 10%.
+
+Q1 and Q2 are out of scope.</value></data>
+  <data name="UxCode_Iade_SampleImportedStatus" xml:space="preserve"><value>Sample imported; this is a local demo, not real research.</value></data>
+  <data name="UxCode_Iade_RepairSummary" xml:space="preserve"><value>Repair: rebuilt {0} block caches, {1} missing objects, {2} orphan annotations</value></data>
+  <data name="UxCode_Iade_StatsSummary" xml:space="preserve"><value>Documents {0} · blocks {1} · annotations {2} (candidates {3} / accepted {4} / rejected {5})</value></data>
+  <data name="UxCode_Iade_DocumentCountSummary" xml:space="preserve"><value>{0} document(s)</value></data>
+  <data name="UxCode_Iade_OpenSummary" xml:space="preserve"><value>Opened: {0} block(s) / {1} annotation(s)</value></data>
+  <data name="UxCode_Iade_BlockSaved" xml:space="preserve"><value>Block saved</value></data>
+  <data name="UxCode_Iade_AnnotationSaved" xml:space="preserve"><value>Annotation saved</value></data>
+  <data name="UxCode_Iade_SelectDocumentFirst" xml:space="preserve"><value>Select a document first</value></data>
+  <data name="UxCode_Iade_DeleteDocumentTitle" xml:space="preserve"><value>Delete document?</value></data>
+  <data name="UxCode_Iade_DeleteDocumentContent" xml:space="preserve"><value>The document, semantic blocks, annotations and related review state will be deleted; source objects are also cleaned up when no other references remain.</value></data>
+  <data name="UxCode_Iade_DeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="UxCode_Iade_CancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="UxCode_Iade_DocumentDeleted" xml:space="preserve"><value>Document deleted</value></data>
+  <data name="UxCode_Iade_CandidateAccepted" xml:space="preserve"><value>Candidate accepted</value></data>
+  <data name="UxCode_Iade_CandidateRejected" xml:space="preserve"><value>Candidate rejected</value></data>
+  <data name="UxCode_Iade_AnnotationUpdated" xml:space="preserve"><value>Annotation updated</value></data>
+  <data name="UxCode_Iade_AnnotationDeleted" xml:space="preserve"><value>Annotation deleted</value></data>
+  <data name="UxCode_Iade_SearchNoHits" xml:space="preserve"><value>0 blocks matched</value></data>
+  <data name="UxCode_Iade_SearchRangeMore" xml:space="preserve"><value>Showing hits {0}-{1}/{2} (more pages available)</value></data>
+  <data name="UxCode_Iade_SearchRangeLast" xml:space="preserve"><value>Showing hits {0}-{1}/{2} (last page)</value></data>
+  <data name="UxCode_Iade_BackupFileType" xml:space="preserve"><value>IADE backup</value></data>
+  <data name="UxCode_Iade_BackupWrittenPrefix" xml:space="preserve"><value>Backup written: </value></data>
+  <data name="UxCode_Iade_RestoreBackupTitle" xml:space="preserve"><value>Restore IADE backup?</value></data>
+  <data name="UxCode_Iade_RestoreBackupContent" xml:space="preserve"><value>The current IADE workspace will be replaced by the backup content. This is reversible only while the old local directory is retained.</value></data>
+  <data name="UxCode_Iade_RestoreButton" xml:space="preserve"><value>Restore</value></data>
+  <data name="UxCode_Iade_RestoredPrefix" xml:space="preserve"><value>Restored: </value></data>
+  <data name="UxCode_Iade_CcosImportSummary" xml:space="preserve"><value>CCOS result: candidates {0}/{1}, conflicts {2}; all need human review</value></data>
+  <data name="UxCode_Iade_CatalogVerifyPassedPrefix" xml:space="preserve"><value>Asset catalog verification passed: </value></data>
+  <data name="UxCode_Iade_CatalogVerifyAssetsSuffix" xml:space="preserve"><value> item(s)</value></data>
+  <data name="UxCode_Iade_CatalogFileType" xml:space="preserve"><value>IADE asset catalog</value></data>
+  <data name="UxCode_Iade_CatalogExportedPrefix" xml:space="preserve"><value>Asset catalog exported: </value></data>
+  <data name="UxCode_Iade_CcosTaskExportedPrefix" xml:space="preserve"><value>CCOS task exported: </value></data>
+  <data name="UxCode_Iade_AssetExportedPrefix" xml:space="preserve"><value>Asset exported: </value></data>
+  <data name="UxCode_Iade_AssetVerifyPassed" xml:space="preserve"><value>Asset verification passed</value></data>
+  <data name="UxCode_Iade_AnnotationCsvFileType" xml:space="preserve"><value>Annotations CSV</value></data>
+  <data name="UxCode_Iade_AnnotationsExportedPrefix" xml:space="preserve"><value>Annotations exported: </value></data>
+  <data name="UxCode_Iade_SyncPackageFileType" xml:space="preserve"><value>IADE sync package</value></data>
+  <data name="UxCode_Iade_SyncPackageWrittenPrefix" xml:space="preserve"><value>Sync package written: </value></data>
+  <data name="UxCode_Iade_SyncConflictTitle" xml:space="preserve"><value>Sync conflict</value></data>
+  <data name="UxCode_Iade_SyncConflictContent" xml:space="preserve"><value>{0} document(s) have different body digests. Local is kept by default; overwrite local instead?</value></data>
+  <data name="UxCode_Iade_OverwriteConflictsButton" xml:space="preserve"><value>Overwrite conflicts</value></data>
+  <data name="UxCode_Iade_KeepLocalButton" xml:space="preserve"><value>Keep local</value></data>
+  <data name="UxCode_Iade_SyncImportSummary" xml:space="preserve"><value>Sync import: added {0}, skipped {1}, overwritten {2}, conflicts {3}</value></data>
+  <data name="UxCode_Iade_ReceiptNotJson" xml:space="preserve"><value>Receipt is not a JSON object</value></data>
+  <data name="UxCode_Iade_ReceiptVerified" xml:space="preserve"><value>Signature verified</value></data>
+  <data name="UxCode_Iade_ReadFailedPrefix" xml:space="preserve"><value>Read failed: </value></data>
+  <data name="UxCode_Iade_ReceiptCreated" xml:space="preserve"><value>Local receipt created</value></data>
+  <data name="UxCode_Iade_SelectDocFirst" xml:space="preserve"><value>Select a document first</value></data>
+  <data name="UxCode_Iade_DocumentNamePlaceholder" xml:space="preserve"><value>Document name</value></data>
+  <data name="UxCode_Iade_RenameDocumentTitle" xml:space="preserve"><value>Rename document</value></data>
+  <data name="UxCode_Iade_SaveButton" xml:space="preserve"><value>Save</value></data>
+  <data name="UxCode_Iade_DocumentNameEmpty" xml:space="preserve"><value>Document name cannot be empty</value></data>
+  <data name="UxCode_Iade_DocumentRenamedPrefix" xml:space="preserve"><value>Document renamed: </value></data>
+  <data name="UxCode_Candidates_RootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_Candidates_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Candidates_RootReadOnlyHint" xml:space="preserve"><value> · list/show/diff/verify are read-only; submit only writes candidates/batches (target raw bytes unchanged); accept writes candidates/acceptances and applies output.text to target; reject/revise/discard only change the candidates area</value></data>
+  <data name="UxCode_Candidates_NoIssues" xml:space="preserve"><value>(no issues)</value></data>
+  <data name="UxCode_Candidates_CandidateCardPrefix" xml:space="preserve"><value>Candidate card </value></data>
+  <data name="UxCode_Candidates_TargetBaselinePrefix" xml:space="preserve"><value>  target baseline=</value></data>
+  <data name="UxCode_Candidates_ValidationPrefix" xml:space="preserve"><value>  Validation: valid=</value></data>
+  <data name="UxCode_Candidates_LatestDecisionPrefix" xml:space="preserve"><value>  Latest decision: </value></data>
+  <data name="UxCode_Candidates_SnapshotSavedSuffix" xml:space="preserve"><value> · snapshot saved in candidates area</value></data>
+  <data name="UxCode_Candidates_ServiceNotReadyPrefix" xml:space="preserve"><value>Candidates service is not ready: </value></data>
+  <data name="UxCode_Candidates_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Candidates_CandidateWrittenPrefix" xml:space="preserve"><value>Candidate written to candidates area (writes only candidates/batches/</value></data>
+  <data name="UxCode_Candidates_CandidateWrittenSuffix" xml:space="preserve"><value>.json): target raw bytes unchanged; it cannot enter the body without acceptance</value></data>
+  <data name="UxCode_Candidates_CandidatePrefix" xml:space="preserve"><value>Candidate </value></data>
+  <data name="UxCode_Candidates_CandidateListReadOnlyHint" xml:space="preserve"><value>Candidate list (read-only): corrupted/modified/illegally named batches go to INVALID, never silently skipped</value></data>
+  <data name="UxCode_Candidates_RevisionHistoryPrefix" xml:space="preserve"><value>Revision history: </value></data>
+  <data name="UxCode_Candidates_RevisionHistorySuffix" xml:space="preserve"><value> revisions (old versions are kept on revise)
+</value></data>
+  <data name="UxCode_Candidates_NotAcceptedYetSuffix" xml:space="preserve"><value> · not accepted yet (no acceptance record)</value></data>
+  <data name="UxCode_Candidates_CandidateViewVerified" xml:space="preserve"><value>Candidate view verification passed</value></data>
+  <data name="UxCode_Candidates_CandidateViewVerifyFailed" xml:space="preserve"><value>Candidate view verification failed: see issues</value></data>
+  <data name="UxCode_Candidates_BatchPrefix" xml:space="preserve"><value>Batch </value></data>
+  <data name="UxCode_Candidates_BatchViewReadOnly" xml:space="preserve"><value>Batch view (read-only)</value></data>
+  <data name="UxCode_Candidates_AgainstTargetPrefix" xml:space="preserve"><value> vs target </value></data>
+  <data name="UxCode_Candidates_ComparisonStatusPrefix" xml:space="preserve"><value> comparison: status=</value></data>
+  <data name="UxCode_Candidates_BeforeBaselineHeader" xml:space="preserve"><value>  --- before (target baseline snapshot)</value></data>
+  <data name="UxCode_Candidates_AfterCandidateHeader" xml:space="preserve"><value>  --- after (candidate output.text)</value></data>
+  <data name="UxCode_Candidates_NoValidText" xml:space="preserve"><value>(no valid text)</value></data>
+  <data name="UxCode_Candidates_StaleVerdict" xml:space="preserve"><value>Candidate is stale (target changed and no longer equals baseline): accept will be rejected with NF-CAND-020; resubmit on the new baseline</value></data>
+  <data name="UxCode_Candidates_FreshVerdict" xml:space="preserve"><value>Candidate matches the current target baseline: compare, then explicitly accept/reject/revise/discard the whole batch</value></data>
+  <data name="UxCode_Candidates_VerifyOkPrefix" xml:space="preserve"><value>Verify ok=</value></data>
+  <data name="UxCode_Candidates_VerifyPassed" xml:space="preserve"><value>Verification passed: batch/candidate digests, acceptance record binding and diff recomputation all match</value></data>
+  <data name="UxCode_Candidates_VerifyFailedPrefix" xml:space="preserve"><value>Verification failed: </value></data>
+  <data name="UxCode_Candidates_VerifyFailedIssueSuffix" xml:space="preserve"><value> issue(s) (modified/corrupted/acceptance mismatch → untrusted)</value></data>
+  <data name="UxCode_Candidates_AcceptNeedsConfirm" xml:space="preserve"><value>[NF-CAND-030] Accept rejected: explicit confirmation is missing (tick the confirmation box); fix: compare the diff first, then tick confirmation and enter a non-empty reason; zero writes</value></data>
+  <data name="UxCode_Candidates_AcceptNeedsReason" xml:space="preserve"><value>[NF-CAND-031] Accept rejected: reason cannot be empty; fix: enter a non-empty reason then accept; zero writes</value></data>
+  <data name="UxCode_Candidates_AcceptedPrefix" xml:space="preserve"><value>[ACCEPTED] Candidate </value></data>
+  <data name="UxCode_Candidates_AcceptedMiddle" xml:space="preserve"><value> acceptance recorded and output.text applied to target </value></data>
+  <data name="UxCode_Candidates_AcceptedSuffix" xml:space="preserve"><value>; replaying the same candidate is idempotent already=true</value></data>
+  <data name="UxCode_Candidates_RejectedInvalidOutput" xml:space="preserve"><value>[REJECTED] Candidate output validation failed: marked rejected, cannot enter the document, target unchanged (zero writes to target)</value></data>
+  <data name="UxCode_Candidates_RejectNeedsReason" xml:space="preserve"><value>[NF-CAND-031] Reject rejected: reason cannot be empty; zero writes</value></data>
+  <data name="UxCode_Candidates_RejectedVerdict" xml:space="preserve"><value>[REJECTED] Candidate rejected: not added to source, target unchanged; replaying an already rejected candidate is idempotent already=true</value></data>
+  <data name="UxCode_Candidates_ReviseNeedsReason" xml:space="preserve"><value>[NF-CAND-031] Revise rejected: reason cannot be empty; zero writes</value></data>
+  <data name="UxCode_Candidates_NeedsRevisionVerdict" xml:space="preserve"><value>Marked needs_revision: revise again with new output back to pending before accepting</value></data>
+  <data name="UxCode_Candidates_RevisedVerdict" xml:space="preserve"><value>Revised: old version archived in history, revision+1, status=pending (can compare/accept again; target still unchanged)</value></data>
+  <data name="UxCode_Candidates_DiscardNeedsReason" xml:space="preserve"><value>[NF-CAND-031] Discard batch rejected: reason cannot be empty; zero writes</value></data>
+  <data name="UxCode_Candidates_DiscardDoneVerdict" xml:space="preserve"><value>Batch discard complete: all pending/needs_revision items in the batch are now discarded; accepted kept; rejected kept; target not rewritten</value></data>
+  <data name="UxCode_Candidates_CandidateCountPrefix" xml:space="preserve"><value>Candidates: {0} total · list_digest=</value></data>
+  <data name="UxCode_Dataset_DraftBadLine" xml:space="preserve"><value>Column definition needs at least name:type: {0}</value></data>
+  <data name="UxCode_Dataset_DraftUnknownConstraint" xml:space="preserve"><value>Unknown column constraint token: {0} (supported: required/unique/min=/max=/minlen=/maxlen=/enum=/pattern=)</value></data>
+  <data name="UxCode_Dataset_DraftRangeNeedsPair" xml:space="preserve"><value>range needs start,end (0-based inclusive interval)</value></data>
+  <data name="UxCode_Dataset_DraftWhereNeedsJsonArray" xml:space="preserve"><value>where needs a JSON array: [{"column":"region","op":"eq","value":"east"}]</value></data>
+  <data name="UxCode_Dataset_DraftPkNeedsJsonArray" xml:space="preserve"><value>pk needs a JSON array: [["east","2026-01-01"]] (a scalar is accepted for a single-column primary key)</value></data>
+  <data name="UxCode_Dataset_DraftUnknownRowsMode" xml:space="preserve"><value>Unknown rows.mode: {0}</value></data>
+  <data name="UxCode_Dataset_IssueFixArrow" xml:space="preserve"><value> → fix: </value></data>
+  <data name="UxCode_Dataset_SlotPrefix" xml:space="preserve"><value>Slot </value></data>
+  <data name="UxCode_Dataset_SwapOldPrefix" xml:space="preserve"><value>Old dataset_digest=</value></data>
+  <data name="UxCode_Dataset_SwapNewPrefix" xml:space="preserve"><value>New dataset_digest=</value></data>
+  <data name="UxCode_ObjectModeler_DomainDuplicateFieldPrefix" xml:space="preserve"><value>Duplicate field name: </value></data>
+  <data name="UxCode_ObjectModeler_DomainFieldNamesUnique" xml:space="preserve"><value> (field names must be unique)</value></data>
+  <data name="UxCode_ObjectModeler_SelectFieldBeforeDelete" xml:space="preserve"><value>Select a row in the field list before deleting</value></data>
+  <data name="UxCode_ObjectModeler_DomainNameLabelRequiredPrefix" xml:space="preserve"><value>Field name and label cannot be empty (type=</value></data>
+  <data name="UxCode_ObjectModeler_DomainCloseParen" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_ObjectModeler_DomainMinLengthNonNegative" xml:space="preserve"><value>min_length must be a non-negative integer</value></data>
+  <data name="UxCode_ObjectModeler_DomainMaxLengthNonNegative" xml:space="preserve"><value>max_length must be a non-negative integer</value></data>
+  <data name="UxCode_ObjectModeler_DomainMinimumNumber" xml:space="preserve"><value>minimum must be a number</value></data>
+  <data name="UxCode_ObjectModeler_DomainMaximumNumber" xml:space="preserve"><value>maximum must be a number</value></data>
+  <data name="UxCode_ObjectModeler_ErrorLineFixSep" xml:space="preserve"><value> · fix: </value></data>
+  <data name="UxCode_ObjectModeler_DomainCoreCallFailed" xml:space="preserve"><value>core call failed</value></data>
+  <data name="UxCode_ObjectModeler_DomainCheckInput" xml:space="preserve"><value>check the input</value></data>
 </root>

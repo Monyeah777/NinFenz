@@ -20,12 +20,24 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "DomainPackWizardPage.xaml.cs"
 STATES = SRC / "NFStudio.App" / "Pages" / "DomainPackWizardPage.States.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "DomainPackWizardPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw_text() -> str:
+    import xml.etree.ElementTree as ET
+    root = ET.parse(RESW_ZH).getroot()
+    values = []
+    for data in root.findall("data"):
+        node = data.find("value")
+        if node is not None and node.text:
+            values.append(node.text.replace("\r", "").replace("\n", "\\n"))
+    return "\n".join(values)
 
 
 def test_domainpack_wizard_domain_files_exist() -> None:
@@ -160,6 +172,7 @@ def test_domainpack_wizard_page_keeps_handlers_old_copy_and_a05_stateview_wiring
         "RefreshListButton", "DraftsList", "DraftsState",
     ):
         assert 'x:Name="' + control + '"' in xaml, f"DomainPackWizardPage.xaml 缺控件 {control}"
+    copy_text = page + "\n" + _resw_text()
     for anchor in (
         "数据根：", "草案存 domain_packs/drafts/<dpd_id>.json", "本地仓库视图 domain_packs/local_repo",
         "community/* 源包只读", "正在刷新已保存草案列表", "已重开草案 ", "state=", "draft_digest=",
@@ -175,7 +188,7 @@ def test_domainpack_wizard_page_keeps_handlers_old_copy_and_a05_stateview_wiring
         "安装被拒：请先勾选「我确认…」再点安装（无确认零副作用）。", "已安装：",
         "安装失败（不覆盖/已回滚）：", "本地仓库视图失败：",
     ):
-        assert anchor in page, f"DomainPackWizardPage 缺旧文案锚点 {anchor}"
+        assert anchor in copy_text, f"DomainPackWizardPage 缺旧文案锚点（页面或 zh resw） {anchor!r}"
     for anchor in ("IsEnabled = state == \"validated\"", "InstallConfirmCheck.IsChecked != true", "不只靠颜色", "读屏"):
         assert anchor in page, f"DomainPackWizardPage 缺行为锚点 {anchor}"
     # A-05：取消 token 仍从页面经 BackgroundWork 进入 Core 服务（经 typed VM.List(ct)）。

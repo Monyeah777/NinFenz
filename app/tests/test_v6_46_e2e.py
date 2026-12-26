@@ -16,8 +16,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import subprocess
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -924,15 +926,19 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
         assert f'"{op}"' in svc, f"CandidatesService 未调 {op}"
     xaml = (win / "NFStudio.App" / "Pages" / "CandidatesPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App" / "Pages" / "CandidatesPage.xaml.cs").read_text(encoding="utf-8")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    copy_keys = sorted(set(re.findall(r'UxText\.(?:Get|Format)\("([^"]+)"', cs)))
+    assert copy_keys and all(k in zh for k in copy_keys), "CandidatesPage resw keys missing"
+    copy_text = "\n".join(zh[k] for k in copy_keys)
     assert xaml.count("AutomationProperties.Name=") >= 12
     assert "AutomationProperties.LiveSetting" in xaml
     assert xaml.count("AccessKey=") >= 6 and xaml.count("TabIndex=") >= 8
     for k in ("候选区", "对照", "已接受", "已拒绝", "issues", "path", "fix", "model", "history", "origin", "diff", "NF-CAND-030", "NF-CAND-020", "整批丢弃", "保留"):
-        assert k in xaml or k in cs, k
+        assert k in xaml or k in cs or k in copy_text, k
     for k in ("OnPageKeyDown", "VirtualKey.Escape", "VirtualKey.Enter", "ShowIssues", "ShowItem", "ShowProvenance", "RenderDiff",
               "[NF-CAND-030]", "[NF-CAND-031]", "[ACCEPTED 已接受]", "[REJECTED 已拒绝]",
               "OnList", "OnSubmit", "OnShow", "OnDiff", "OnVerify", "OnAccept", "OnReject", "OnRevise", "OnDiscard"):
-        assert k in cs, k
+        assert k in cs or k in copy_text, k
     appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "CandidatesService? Candidates" in appsvc and "new CandidatesService(_client, home)" in appsvc and "_next.Candidates = new CandidatesService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")

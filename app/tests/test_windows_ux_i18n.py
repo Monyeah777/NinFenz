@@ -8,11 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app" / "windows" / "src" / "NFStudio.App"
+CORE = ROOT / "app" / "windows" / "src" / "NFStudio.App.Core"
 PAGES = APP / "Pages"
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
-RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
-MIGRATED = ("WorkbenchPage.xaml.cs", "ComboWorkbenchPage.xaml.cs")
+RES_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+MIGRATED = (
+    "WorkbenchPage.xaml.cs", "ComboWorkbenchPage.xaml.cs",
+    "DomainPackWizardPage.xaml.cs", "ObjectModelerPage.xaml.cs", "RecipePage.xaml.cs",
+    "DatasetPage.xaml.cs", "IadePage.xaml.cs", "CandidatesPage.xaml.cs",
+)
 
 
 def _resw(lang: str) -> dict[str, str]:
@@ -27,10 +32,11 @@ def _ux_code_keys() -> set[str]:
 
 def _code_refs() -> set[str]:
     refs: set[str] = set()
-    for p in sorted(APP.rglob("*.cs")):
-        if any(part in ("bin", "obj") for part in p.parts):
-            continue
-        refs.update(RES_REF.findall(p.read_text(encoding="utf-8", errors="ignore")))
+    for base in (APP, CORE):
+        for p in sorted(base.rglob("*.cs")):
+            if any(part in ("bin", "obj") for part in p.parts):
+                continue
+            refs.update(RES_REF.findall(p.read_text(encoding="utf-8", errors="ignore")))
     return refs
 
 
@@ -79,3 +85,20 @@ def test_migrated_pages_still_route_resource_text_through_code_behind() -> None:
     assert "UxCode_Combo_CompatReportTitle" in cb
     assert 'UxText.Format("UxCode_Workbench_DocumentOpened"' in wb
     assert 'UxText.Get("UxCode_Combo_SepModules")' in cb
+    dw = (PAGES / "DomainPackWizardPage.xaml.cs").read_text(encoding="utf-8")
+    om = (PAGES / "ObjectModelerPage.xaml.cs").read_text(encoding="utf-8")
+    rc = (PAGES / "RecipePage.xaml.cs").read_text(encoding="utf-8")
+    assert 'UxText.Get("UxCode_DomainPackWizard_ServiceNotReady")' in dw
+    assert 'UxText.Get("UxCode_ObjectModeler_ServiceNotReady")' in om
+    assert 'UxText.Get("UxCode_Recipe_CoreNotReady")' in rc
+
+
+def test_migrated_object_modeler_domain_uses_core_ux_text_bridge() -> None:
+    vm = (CORE / "Domain" / "ObjectModeler" / "ObjectModelerViewModel.cs").read_text(encoding="utf-8")
+    results = (CORE / "Domain" / "ObjectModeler" / "ObjectModelerResults.cs").read_text(encoding="utf-8")
+    service = (CORE / "Domain" / "ObjectModeler" / "ObjectTypeModelerService.cs").read_text(encoding="utf-8")
+    assert 'CoreUxText.Get("UxCode_ObjectModeler_DomainDuplicateFieldPrefix")' in vm
+    assert 'CoreUxText.Get("UxCode_ObjectModeler_DomainMinLengthNonNegative")' in vm
+    assert 'CoreUxText.Get("UxCode_ObjectModeler_ErrorLineFixSep")' in results
+    assert 'CoreUxText.Get("UxCode_ObjectModeler_DomainCoreCallFailed")' in service
+    assert "字段名重复" not in vm

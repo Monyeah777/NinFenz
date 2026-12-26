@@ -19,8 +19,8 @@ public static class ObjectModelerErrors
     {
         var error = response.Error;
         var path = error?.Path;
-        return "[" + (error?.Code ?? "NF-E") + "] " + (error?.Message ?? "核心调用失败") +
-            " · 修复：" + (error?.Fix ?? "检查输入") +
+        return "[" + (error?.Code ?? "NF-E") + "] " + (error?.Message ?? CoreUxText.Get("UxCode_ObjectModeler_DomainCoreCallFailed")) +
+            CoreUxText.Get("UxCode_ObjectModeler_ErrorLineFixSep") + (error?.Fix ?? CoreUxText.Get("UxCode_ObjectModeler_DomainCheckInput")) +
             (string.IsNullOrWhiteSpace(path) ? "" : " · path=" + path);
     }
 }

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,20 @@ def _read(path: Path) -> str:
     # conftest 历史兼容层会给旧测试注入 _svc.→AppServices. 等；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+_RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+
+
+def _zh_copy(page_text: str) -> str:
+    """CandidatesPage 引用的 zh-CN 资源文案（旧中文锚点改从 resw 读；不放松断言）。"""
+    tree = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+    keys = sorted(set(_RES_REF.findall(page_text)))
+    missing = [k for k in keys if k not in zh]
+    assert not missing, f"CandidatesPage 引用的 resw key 在 zh-CN 缺失：{missing}"
+    assert keys, "CandidatesPage 未接入 UxText/resw"
+    return "\n".join(zh[k] for k in keys)
 
 
 def test_candidates_domain_files_exist() -> None:
@@ -106,18 +121,20 @@ def test_page_keeps_v6_46_candidates_page_anchors() -> None:
     page = _read(PAGE)
     assert "_svc = e.Parameter as ServiceGraph ?? _svc;" in page
     assert "_svc.Candidates?.Root" in page
+    copy = _zh_copy(page)
     for token in (
         "OnPageKeyDown", "VirtualKey.Escape", "VirtualKey.Enter", "ShowIssues", "ShowItem",
         "ShowProvenance", "RenderDiff", "[NF-CAND-030]", "[NF-CAND-031]", "[ACCEPTED 已接受]",
         "[REJECTED 已拒绝]", "OnList", "OnSubmit", "OnShow", "OnDiff", "OnVerify", "OnAccept",
         "OnReject", "OnRevise", "OnDiscard", "NF-CAND-020", "候选区服务未就绪：",
     ):
-        assert token in page, f"CandidatesPage 缺旧契约/文案锚点 {token}"
+        assert token in page or token in copy, f"CandidatesPage 缺旧契约/文案锚点 {token}"
 
 
 def test_candidates_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
     xaml = _read(XAML)
     page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    copy = _zh_copy(_read(PAGE))
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted(
         {"OnPageKeyDown", "OnBack", "OnSubmit", "OnList", "OnShow", "OnDiff", "OnVerify",
@@ -176,7 +193,7 @@ def test_candidates_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         " · kept=", " · accepted_kept=",
         "整批丢弃完成：一次把该批所有 pending/needs_revision 置 discarded；accepted 保留；rejected 保留；target 未被改写",
     ):
-        assert anchor in page, f"CandidatesPage 缺旧文案 {anchor}"
+        assert anchor in page or anchor in copy, f"CandidatesPage 缺旧文案 {anchor}"
 
 
 def test_candidates_core_tests_wired() -> None:

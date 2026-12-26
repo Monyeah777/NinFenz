@@ -10,7 +10,7 @@ public sealed record ObjectIssueView
     public string Fix { get; init; } = "";
 
     public string Line => Code + " " + Path + ": " + Message + " → " + Fix;
-    public string ErrorLine => Code + " " + Path + ": " + Message + " · 修复：" + Fix;
+    public string ErrorLine => Code + " " + Path + ": " + Message + CoreUxText.Get("UxCode_ObjectModeler_ErrorLineFixSep") + Fix;
     public string Brief => Code + " " + Path + " " + Message;
 }
 

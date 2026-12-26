@@ -2293,4 +2293,471 @@ V6-14 gaps：</value></data>
   <data name="UxCode_Settings_MotionReduce" xml:space="preserve"><value>减少动效</value></data>
   <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>允许动效</value></data>
   <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>跟随系统时读取 Windows 的「显示动画」开关；减少动效会让覆盖层直接出现，而不播放淡入。</value></data>
+  <data name="UxCode_DomainPackWizard_DataRootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_DomainPackWizard_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_DomainPackWizard_RootStorageHint" xml:space="preserve"><value> · 草案存 domain_packs/drafts/&lt;dpd_id&gt;.json；本地库 domain_packs/installed/&lt;pack_id&gt;/；</value></data>
+  <data name="UxCode_DomainPackWizard_RootCommunityReadOnly" xml:space="preserve"><value>本地仓库视图 domain_packs/local_repo（--repo 该路径可被 V6-14 工作台选中）；community/* 源包只读。</value></data>
+  <data name="UxCode_DomainPackWizard_ServiceNotReadyColon" xml:space="preserve"><value>域包向导服务未就绪：</value></data>
+  <data name="UxCode_DomainPackWizard_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_DomainPackWizard_RefreshingDrafts" xml:space="preserve"><value>正在刷新已保存草案列表（坏文件数与详情见 JSON/model，UI 仅列有效草案）。</value></data>
+  <data name="UxCode_DomainPackWizard_ReopenedDraftPrefix" xml:space="preserve"><value>已重开草案 </value></data>
+  <data name="UxCode_DomainPackWizard_ReopenFailedPrefix" xml:space="preserve"><value>重开失败：</value></data>
+  <data name="UxCode_DomainPackWizard_DraftIdPrefix" xml:space="preserve"><value>草案 id：</value></data>
+  <data name="UxCode_DomainPackWizard_StateLegend" xml:space="preserve"><value>（draft=未校验 / validated=校验通过 / invalid=校验未通过 / stale=有修改须重验 / installed=已安装）</value></data>
+  <data name="UxCode_DomainPackWizard_NotValidatedParen" xml:space="preserve"><value>(未校验)</value></data>
+  <data name="UxCode_DomainPackWizard_NoneFailedParen" xml:space="preserve"><value>(无：未通过)</value></data>
+  <data name="UxCode_DomainPackWizard_TemplatePrefix" xml:space="preserve"><value>模板：</value></data>
+  <data name="UxCode_DomainPackWizard_AllocationModulesPrefix" xml:space="preserve"><value>分配：模块 </value></data>
+  <data name="UxCode_DomainPackWizard_SepPipelines" xml:space="preserve"><value> · 管线 </value></data>
+  <data name="UxCode_DomainPackWizard_SepAssetKeys" xml:space="preserve"><value> · 资产键 </value></data>
+  <data name="UxCode_DomainPackWizard_SepSamples" xml:space="preserve"><value> · 样例 </value></data>
+  <data name="UxCode_DomainPackWizard_ValidationPrefix" xml:space="preserve"><value>校验：</value></data>
+  <data name="UxCode_DomainPackWizard_Passed" xml:space="preserve"><value>通过</value></data>
+  <data name="UxCode_DomainPackWizard_Failed" xml:space="preserve"><value>未通过</value></data>
+  <data name="UxCode_DomainPackWizard_SepFixGuidance" xml:space="preserve"><value> · 修复指引：</value></data>
+  <data name="UxCode_DomainPackWizard_NotValidatedYetHint" xml:space="preserve"><value>尚未校验：点「实跑校验」；未通过/未校验/stale 均不可安装。</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledToLocalPrefix" xml:space="preserve"><value>已安装到本地库：</value></data>
+  <data name="UxCode_DomainPackWizard_LocalRepoViewPrefix" xml:space="preserve"><value>本地仓库视图：</value></data>
+  <data name="UxCode_DomainPackWizard_OptionalWorkbenchCmd" xml:space="preserve"><value> · 可选：nf combine workbench catalog --repo </value></data>
+  <data name="UxCode_DomainPackWizard_CanCheckConfirmToInstall" xml:space="preserve"><value>可勾选确认后安装。</value></data>
+  <data name="UxCode_DomainPackWizard_FixPerIssuesRevalidate" xml:space="preserve"><value>请按 issues 的 path/fix 修正后重新校验。</value></data>
+  <data name="UxCode_DomainPackWizard_ModifiedOldValidationStale" xml:space="preserve"><value>有修改，旧校验失效；请重新校验。</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledNoEditOrReinstall" xml:space="preserve"><value>已安装；不可再改或重复安装。</value></data>
+  <data name="UxCode_DomainPackWizard_ClickRunValidation" xml:space="preserve"><value>请点「实跑校验」。</value></data>
+  <data name="UxCode_DomainPackWizard_InvalidParamPrefix" xml:space="preserve"><value>参数错误： </value></data>
+  <data name="UxCode_DomainPackWizard_MustBeIntegerCurrentPrefix" xml:space="preserve"><value> 必须是整数（当前：</value></data>
+  <data name="UxCode_DomainPackWizard_MustBeIntegerFixSuffix" xml:space="preserve"><value>）· 修复指引：填 1-8 或 1-3 的整数</value></data>
+  <data name="UxCode_DomainPackWizard_FormValidationFailedPrefix" xml:space="preserve"><value>表单校验失败：</value></data>
+  <data name="UxCode_DomainPackWizard_NotIntegerCoreNotCalled" xml:space="preserve"><value> 非整数，未调用核心。</value></data>
+  <data name="UxCode_DomainPackWizard_ServiceNotReady" xml:space="preserve"><value>域包向导服务未就绪</value></data>
+  <data name="UxCode_DomainPackWizard_ModuleCount" xml:space="preserve"><value>模块数</value></data>
+  <data name="UxCode_DomainPackWizard_PipelineCount" xml:space="preserve"><value>管线数</value></data>
+  <data name="UxCode_DomainPackWizard_AssetCount" xml:space="preserve"><value>资产数</value></data>
+  <data name="UxCode_DomainPackWizard_SampleCount" xml:space="preserve"><value>样例数</value></data>
+  <data name="UxCode_DomainPackWizard_CheckRequestFailedPrefix" xml:space="preserve"><value>查重请求失败：</value></data>
+  <data name="UxCode_DomainPackWizard_CheckOkPrefix" xml:space="preserve"><value>查重通过（可生成）：pack=</value></data>
+  <data name="UxCode_DomainPackWizard_AvailablePipelineCandidatesPrefix" xml:space="preserve"><value> · 可用管线号候选=</value></data>
+  <data name="UxCode_DomainPackWizard_CheckOkStatus" xml:space="preserve"><value>编号查重通过：无冲突，可生成完整草案。</value></data>
+  <data name="UxCode_DomainPackWizard_CheckFailedPrefix" xml:space="preserve"><value>查重未通过：</value></data>
+  <data name="UxCode_DomainPackWizard_ConflictSep" xml:space="preserve"><value> ; 冲突 </value></data>
+  <data name="UxCode_DomainPackWizard_OwnedByOpenParen" xml:space="preserve"><value>（属 </value></data>
+  <data name="UxCode_DomainPackWizard_AvailableCandidatesPrefix" xml:space="preserve"><value> ; 可用候选：pipeline_ids=</value></data>
+  <data name="UxCode_DomainPackWizard_IdConflictStatus" xml:space="preserve"><value>编号冲突：不可继续生成；请按冲突项与候选改号后重试。</value></data>
+  <data name="UxCode_DomainPackWizard_BuiltinTemplatePrefix" xml:space="preserve"><value>内置模板 </value></data>
+  <data name="UxCode_DomainPackWizard_TemplateTypesPlaceholdersPrefix" xml:space="preserve"><value> 类 · placeholders=</value></data>
+  <data name="UxCode_DomainPackWizard_ReadTemplateFailedPrefix" xml:space="preserve"><value>读取模板失败：</value></data>
+  <data name="UxCode_DomainPackWizard_GeneratingDraftStatus" xml:space="preserve"><value>正在生成草案：查重并渲染模板…</value></data>
+  <data name="UxCode_DomainPackWizard_DraftGeneratedPrefix" xml:space="preserve"><value>已生成完整草案（6 类文件）；下一步点「实跑校验」</value></data>
+  <data name="UxCode_DomainPackWizard_GenerationRejectedPrefix" xml:space="preserve"><value>生成被拒：</value></data>
+  <data name="UxCode_DomainPackWizard_SourcePackRequired" xml:space="preserve"><value>请先填源包名（community/&lt;包名&gt;）。</value></data>
+  <data name="UxCode_DomainPackWizard_CopyingStatus" xml:space="preserve"><value>正在从现有包复制：重写旧 id/前缀/管线/资产键 → 残留扫描 → copied_from provenance（源包只读）…</value></data>
+  <data name="UxCode_DomainPackWizard_CopiedNewIdPrefix" xml:space="preserve"><value>已复制为新 id 草案（源包只读未改；残留旧 id=0，见校验）</value></data>
+  <data name="UxCode_DomainPackWizard_CopyFailedPrefix" xml:space="preserve"><value>复制失败（不近似复制）：</value></data>
+  <data name="UxCode_DomainPackWizard_FileLoadedPrefix" xml:space="preserve"><value>已载入文件 </value></data>
+  <data name="UxCode_DomainPackWizard_LoadedIntoEditorSuffix" xml:space="preserve"><value>）到编辑框；修改后点保存会令旧校验失效。</value></data>
+  <data name="UxCode_DomainPackWizard_NoOpenDraft" xml:space="preserve"><value>没有已打开的草案。</value></data>
+  <data name="UxCode_DomainPackWizard_SelectOrEnterPath" xml:space="preserve"><value>请先在文件清单选中或填写要改的 path。</value></data>
+  <data name="UxCode_DomainPackWizard_FileSavedStalePrefix" xml:space="preserve"><value>已保存文件修改：旧 validation 已失效（state=stale），请重新校验</value></data>
+  <data name="UxCode_DomainPackWizard_SaveFileFailedPrefix" xml:space="preserve"><value>保存文件失败：</value></data>
+  <data name="UxCode_DomainPackWizard_TitleRequired" xml:space="preserve"><value>标题不能为空。</value></data>
+  <data name="UxCode_DomainPackWizard_TitleChangedRerenderedPrefix" xml:space="preserve"><value>已改标题并重新渲染（→ stale）；模板草案参数可改，复制来源草案请改文件或重新复制</value></data>
+  <data name="UxCode_DomainPackWizard_EditParamsFailedPrefix" xml:space="preserve"><value>改参数失败：</value></data>
+  <data name="UxCode_DomainPackWizard_GenerateOrReopenFirst" xml:space="preserve"><value>请先生成或重开一个草案。</value></data>
+  <data name="UxCode_DomainPackWizard_RunningValidationStatus" xml:space="preserve"><value>正在运行内置校验…</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationCompletePrefix" xml:space="preserve"><value>校验完成</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationPassedStatus" xml:space="preserve"><value>校验通过（validated）：ok=true，可勾选确认后安装。</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationFailedStatus" xml:space="preserve"><value>校验未通过（invalid）：ok=false，issues 已列出 path 与修复指引；修正后须重新校验。</value></data>
+  <data name="UxCode_DomainPackWizard_ValidationCallFailedPrefix" xml:space="preserve"><value>校验调用失败：</value></data>
+  <data name="UxCode_DomainPackWizard_InstallRejectedNoConfirm" xml:space="preserve"><value>安装被拒：请先勾选「我确认…」再点安装（无确认零副作用）。</value></data>
+  <data name="UxCode_DomainPackWizard_InstallingStatus" xml:space="preserve"><value>正在安装：校验文件并写入，失败会回滚，不覆盖已有内容…</value></data>
+  <data name="UxCode_DomainPackWizard_InstallSucceededPrefix" xml:space="preserve"><value>安装成功：已写入本地域包库（原 community 源包未改）</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledPrefix" xml:space="preserve"><value>已安装：</value></data>
+  <data name="UxCode_DomainPackWizard_SepLocalRepoView" xml:space="preserve"><value> · 本地仓库视图：</value></data>
+  <data name="UxCode_DomainPackWizard_InstalledRepoHint" xml:space="preserve"><value>（V6-14 工作台 --repo 该路径可选本包；V6-15 报告/V6-16 锁见 §13）</value></data>
+  <data name="UxCode_DomainPackWizard_InstallFailedPrefix" xml:space="preserve"><value>安装失败（不覆盖/已回滚）：</value></data>
+  <data name="UxCode_DomainPackWizard_PackagesUsageMiddle" xml:space="preserve"><value> 包）· 用法：</value></data>
+  <data name="UxCode_DomainPackWizard_LocalRepoViewFailedPrefix" xml:space="preserve"><value>本地仓库视图失败：</value></data>
+  <data name="UxCode_DomainPackWizard_ProvenanceParamsDigestPrefix" xml:space="preserve"><value>provenance：params_digest=</value></data>
+  <data name="UxCode_DomainPackWizard_StateColonSuffix" xml:space="preserve"><value>：state=</value></data>
+  <data name="UxCode_DomainPackWizard_FullwidthSemicolon" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_DomainPackWizard_CloseParenArrow" xml:space="preserve"><value>）→ </value></data>
+  <data name="UxCode_DomainPackWizard_OpenParenKind" xml:space="preserve"><value>（kind=</value></data>
+  <data name="UxCode_DomainPackWizard_OpenParenFullwidth" xml:space="preserve"><value>（</value></data>
+  <data name="UxCode_ObjectModeler_ServiceNotReady" xml:space="preserve"><value>对象类型建模器服务未就绪</value></data>
+  <data name="UxCode_ObjectModeler_DataRootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_ObjectModeler_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_ObjectModeler_RootStorageHint" xml:space="preserve"><value> · 类型库 &lt;root&gt;/object-types/&lt;id&gt;/&lt;version&gt;.json；实例 &lt;root&gt;/object-instances/&lt;id&gt;.json；只读本地，不联网。</value></data>
+  <data name="UxCode_ObjectModeler_InteropLine1" xml:space="preserve"><value>互操作：ref 目标按 V6-07 nf:// 地址解析（object 指向本库实例）；V6-17 域包 types/*.json 与 V6-20 已装离线包类型自动进类型列表；</value></data>
+  <data name="UxCode_ObjectModeler_InteropLine2" xml:space="preserve"><value>V6-19 nf refs who-uses --kind object_type|object_instance 可查谁用；CLI nf object-type / nf object 与 MCP 同 digest。</value></data>
+  <data name="UxCode_ObjectModeler_ServiceNotReadyColon" xml:space="preserve"><value>对象类型建模器服务未就绪：</value></data>
+  <data name="UxCode_ObjectModeler_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_ObjectModeler_ReadyHint" xml:space="preserve"><value>就绪：先「刷新类型列表」→ 选类型；字段编辑器内改完点「更新选中字段」或「添加字段」→ 实时预览 → 勾选确认 → 注册；再到实例区自动表单填写/校验/保存/导出/搜索。</value></data>
+  <data name="UxCode_ObjectModeler_ListTypesFailedPrefix" xml:space="preserve"><value>列类型失败：</value></data>
+  <data name="UxCode_ObjectModeler_TypeCountPrefix" xml:space="preserve"><value>对象类型 count=</value></data>
+  <data name="UxCode_ObjectModeler_ActiveVersionHint" xml:space="preserve"><value> · 每 id 活动版本（本地库优先，其次已装域包/V6-20 离线包）</value></data>
+  <data name="UxCode_ObjectModeler_NewTypeSourceHint" xml:space="preserve"><value>（新类型：source/type_digest 由核心在保存时填入 local 来源并重算）</value></data>
+  <data name="UxCode_ObjectModeler_NewTypeGuidance" xml:space="preserve"><value>新建类型：填 id/title/version 与字段（名称/标签/类型/必填/默认/枚举/约束/ref）→ 校验并预览。</value></data>
+  <data name="UxCode_ObjectModeler_ValidationFailedNoType" xml:space="preserve"><value>（校验未通过，暂无可用类型；请先修复问题）</value></data>
+  <data name="UxCode_ObjectModeler_LiveValidateReadOnly" xml:space="preserve"><value>已按当前字段表实时校验类型（只读，不写盘）。</value></data>
+  <data name="UxCode_ObjectModeler_TypeNotFoundPrefix" xml:space="preserve"><value>未找到类型 </value></data>
+  <data name="UxCode_ObjectModeler_LoadedTypePrefix" xml:space="preserve"><value>已载入类型 </value></data>
+  <data name="UxCode_ObjectModeler_ActiveVersionParen" xml:space="preserve"><value>（活动版本）</value></data>
+  <data name="UxCode_ObjectModeler_FieldsColonPrefix" xml:space="preserve"><value>：字段 </value></data>
+  <data name="UxCode_ObjectModeler_FieldsGeneratedSuffix" xml:space="preserve"><value> 个；自动表单已按字段生成。</value></data>
+  <data name="UxCode_ObjectModeler_FieldTypePrefix" xml:space="preserve"><value>字段类型 </value></data>
+  <data name="UxCode_ObjectModeler_ControlAutoSwitchPrefix" xml:space="preserve"><value>：控件按 type 自动切换（</value></data>
+  <data name="UxCode_ObjectModeler_EnumTypeHint" xml:space="preserve"><value>填 enum 选项，逗号分隔 → 下拉/校验同源</value></data>
+  <data name="UxCode_ObjectModeler_RefTypeHint" xml:space="preserve"><value>填 ref.kind（object/order/document/module/asset/any）与可选 ref.type/scope → 保存时解析目标</value></data>
+  <data name="UxCode_ObjectModeler_StringTypeHint" xml:space="preserve"><value>用 min_length/max_length/pattern</value></data>
+  <data name="UxCode_ObjectModeler_NumberTypeHint" xml:space="preserve"><value>用 minimum/maximum</value></data>
+  <data name="UxCode_ObjectModeler_NoConstraintHint" xml:space="preserve"><value>无额外约束（可选 default）</value></data>
+  <data name="UxCode_ObjectModeler_AddedFieldPrefix" xml:space="preserve"><value>已添加字段 </value></data>
+  <data name="UxCode_ObjectModeler_AddedFieldSuffix" xml:space="preserve"><value> 个）；预览已实时重算；记得勾选确认并注册。</value></data>
+  <data name="UxCode_ObjectModeler_SelectFieldBeforeUpdate" xml:space="preserve"><value>先在字段列表选中一行再更新</value></data>
+  <data name="UxCode_ObjectModeler_UpdatedFieldPrefix" xml:space="preserve"><value>已更新字段 </value></data>
+  <data name="UxCode_ObjectModeler_LivePreviewRecalculated" xml:space="preserve"><value>（实时预览已重算）。</value></data>
+  <data name="UxCode_ObjectModeler_DeletedFieldPrefix" xml:space="preserve"><value>已删除字段 </value></data>
+  <data name="UxCode_ObjectModeler_DeletedFieldSuffix" xml:space="preserve"><value> 个）；预览已重算。</value></data>
+  <data name="UxCode_ObjectModeler_FieldOrderAdjusted" xml:space="preserve"><value>字段顺序已调整；必填字段的声明顺序已更新，相关校验结果会随之重算。</value></data>
+  <data name="UxCode_ObjectModeler_RegisteredPrefix" xml:space="preserve"><value>已注册 </value></data>
+  <data name="UxCode_ObjectModeler_RegistrationFailedPrefix" xml:space="preserve"><value>注册失败：</value></data>
+  <data name="UxCode_ObjectModeler_RequiredMarker" xml:space="preserve"><value> *必填</value></data>
+  <data name="UxCode_ObjectModeler_FieldLabelPrefix" xml:space="preserve"><value>字段 </value></data>
+  <data name="UxCode_ObjectModeler_RequiredSuffix" xml:space="preserve"><value> 必填</value></data>
+  <data name="UxCode_ObjectModeler_OptionalSuffix" xml:space="preserve"><value> 可选</value></data>
+  <data name="UxCode_ObjectModeler_ControlTypePrefix" xml:space="preserve"><value> 控件类型 </value></data>
+  <data name="UxCode_ObjectModeler_AutoFormFieldPrefix" xml:space="preserve"><value>自动表单字段 </value></data>
+  <data name="UxCode_ObjectModeler_ControlSeparator" xml:space="preserve"><value> 控件 </value></data>
+  <data name="UxCode_ObjectModeler_ErrorHintSuffix" xml:space="preserve"><value> 的错误提示</value></data>
+  <data name="UxCode_ObjectModeler_SelectTypeFirst" xml:space="preserve"><value>先选类型或在实例类型 id 里填类型 id</value></data>
+  <data name="UxCode_ObjectModeler_TypeNotExistRegisterPrefix" xml:space="preserve"><value>类型不存在：先用 object-type register 注册 </value></data>
+  <data name="UxCode_ObjectModeler_AutoFormForTypePrefix" xml:space="preserve"><value>已按类型 </value></data>
+  <data name="UxCode_ObjectModeler_AutoFormGeneratedSuffix" xml:space="preserve"><value> 自动生成空白表单（控件/必填/默认/枚举/说明全部来自字段定义）。填写后点「校验」或「保存」。</value></data>
+  <data name="UxCode_ObjectModeler_MissingInstanceTypeId" xml:space="preserve"><value>缺少实例类型 id</value></data>
+  <data name="UxCode_ObjectModeler_ValidationFailedPrefix" xml:space="preserve"><value>校验未通过：</value></data>
+  <data name="UxCode_ObjectModeler_IssuesCountSuffix" xml:space="preserve"><value> 条 issues（见下方与字段旁文字）</value></data>
+  <data name="UxCode_ObjectModeler_SavedPrefix" xml:space="preserve"><value>已保存 </value></data>
+  <data name="UxCode_ObjectModeler_SaveRejectedPrefix" xml:space="preserve"><value>保存被拒（原实例文件未改动，草稿仍在表单里）：</value></data>
+  <data name="UxCode_ObjectModeler_InstanceNotFoundPrefix" xml:space="preserve"><value>未找到实例 </value></data>
+  <data name="UxCode_ObjectModeler_InstanceUnreadablePrefix" xml:space="preserve"><value>实例内容不可读：</value></data>
+  <data name="UxCode_ObjectModeler_StaleTruePrefix" xml:space="preserve"><value>stale=true：实例绑定 type=</value></data>
+  <data name="UxCode_ObjectModeler_OldVersionStillInspectable" xml:space="preserve"><value>（旧版本，仍可检）；活动版本=</value></data>
+  <data name="UxCode_ObjectModeler_OldInstanceNotAutoChanged" xml:space="preserve"><value>。改字段后旧实例不自动改；显式保存时勾选 upgrade 或新建实例。</value></data>
+  <data name="UxCode_ObjectModeler_StaleFalsePrefix" xml:space="preserve"><value>stale=false：实例绑定当前活动版本 </value></data>
+  <data name="UxCode_ObjectModeler_ReopenedPrefix" xml:space="preserve"><value>已重开 </value></data>
+  <data name="UxCode_ObjectModeler_RevalidationFailed" xml:space="preserve"><value>重验未通过（见 issues / 字段旁文字）</value></data>
+  <data name="UxCode_ObjectModeler_RevalidateCountPrefix" xml:space="preserve"><value>重验 count=</value></data>
+  <data name="UxCode_ObjectModeler_OldInstanceNoAutoMigrate" xml:space="preserve"><value>（旧实例不自动迁移/改数据）</value></data>
+  <data name="UxCode_ObjectModeler_SelectInstanceBeforeExport" xml:space="preserve"><value>先选中/打开一个实例再导出</value></data>
+  <data name="UxCode_ObjectModeler_ExportedPrefix" xml:space="preserve"><value>已导出 </value></data>
+  <data name="UxCode_ObjectModeler_ExportIsCompleteSchema" xml:space="preserve"><value>（导出物=完整 nf-object-instance/1，可独立过该版本 schema）</value></data>
+  <data name="UxCode_ObjectModeler_ExportSucceededStatus" xml:space="preserve"><value>导出成功；未通过校验的实例不会导出（失败零写入）。</value></data>
+  <data name="UxCode_ObjectModeler_ExportFailedPrefix" xml:space="preserve"><value>导出失败：</value></data>
+  <data name="UxCode_ObjectModeler_ReadExportFailedPrefix" xml:space="preserve"><value>读取导出物失败：</value></data>
+  <data name="UxCode_ObjectModeler_ExportThenVerifyHint" xml:space="preserve"><value>（先导出再核验）</value></data>
+  <data name="UxCode_ObjectModeler_ExportNotObjectPrefix" xml:space="preserve"><value>导出物不是 JSON object：</value></data>
+  <data name="UxCode_ObjectModeler_IndependentVerifyValidPrefix" xml:space="preserve"><value>独立核验 valid=</value></data>
+  <data name="UxCode_ObjectModeler_IndependentVerifyPassedSuffix" xml:space="preserve"><value>（结构 + digest 重算 + 类型 schema 全过）</value></data>
+  <data name="UxCode_ObjectModeler_ExportVerifyCompleted" xml:space="preserve"><value>object-export-verify 只读复核完成。</value></data>
+  <data name="UxCode_ObjectModeler_SelectInstanceBeforeDelete" xml:space="preserve"><value>先选中/打开一个实例再删除</value></data>
+  <data name="UxCode_ObjectModeler_DeletedInstancePrefix" xml:space="preserve"><value>已删除实例 </value></data>
+  <data name="UxCode_ObjectModeler_DeleteRefImpactSuffix" xml:space="preserve"><value>）；指向它的 ref 重验将报 NF-OBJ-028（不静默有效）。</value></data>
+  <data name="UxCode_ObjectModeler_SearchQueryRequiredHint" xml:space="preserve"><value>搜索词不能为空（按实例的 type / fields 字段名 / 字段值子串匹配）</value></data>
+  <data name="UxCode_ObjectModeler_SearchPrefix" xml:space="preserve"><value>搜索 </value></data>
+  <data name="UxCode_ObjectModeler_UnifiedIndexHint" xml:space="preserve"><value>（统一索引：实例自带 type 元数据 + fields；新类型无需额外配置，旧类型不受影响）</value></data>
+  <data name="UxCode_ObjectModeler_CloseParenDot" xml:space="preserve"><value>）。</value></data>
+  <data name="UxCode_ObjectModeler_OpenParenFullwidth" xml:space="preserve"><value>（</value></data>
+  <data name="UxCode_ObjectModeler_OpenParenAlready" xml:space="preserve"><value>（already=</value></data>
+  <data name="UxCode_ObjectModeler_CloseParenSepTypeDigest" xml:space="preserve"><value>）· type_digest=</value></data>
+  <data name="UxCode_ObjectModeler_PeriodFullwidth" xml:space="preserve"><value>。</value></data>
+  <data name="UxCode_ObjectModeler_OpenParenPath" xml:space="preserve"><value>（path=</value></data>
+  <data name="UxCode_Recipe_NoRecipes" xml:space="preserve"><value>没有配方。</value></data>
+  <data name="UxCode_Recipe_RecipeCountSuffix" xml:space="preserve"><value> 个配方</value></data>
+  <data name="UxCode_Recipe_SelectRecipeFirst" xml:space="preserve"><value>先选一个 recipe</value></data>
+  <data name="UxCode_Recipe_CoreNotReadyCardsUnavailable" xml:space="preserve"><value>核心尚未就绪，做法卡不可用</value></data>
+  <data name="UxCode_Recipe_CardReadFailedPrefix" xml:space="preserve"><value>做法卡读取失败：</value></data>
+  <data name="UxCode_Recipe_PurposePrefix" xml:space="preserve"><value>目的: </value></data>
+  <data name="UxCode_Recipe_CardRunnableHint" xml:space="preserve"><value>做法卡可跑：点「跑这个」走 order-new 建 draft（不 release / 不 run）</value></data>
+  <data name="UxCode_Recipe_CoreNotReady" xml:space="preserve"><value>核心尚未就绪</value></data>
+  <data name="UxCode_Recipe_CreateDraftFailedPrefix" xml:space="preserve"><value>建 draft 失败：</value></data>
+  <data name="UxCode_Recipe_DraftOrderCreatedPrefix" xml:space="preserve"><value>已建 draft 生产单（state=draft，未 release / 未 run）：</value></data>
+  <data name="UxCode_Recipe_CoreNotReadyColon" xml:space="preserve"><value>核心尚未就绪：</value></data>
+  <data name="UxCode_Recipe_ScanUpgradeCandidatesFailedPrefix" xml:space="preserve"><value>扫描升级候选失败：</value></data>
+  <data name="UxCode_Recipe_SameVersionDiffDigestTag" xml:space="preserve"><value>同版本异 digest（不冒充同版）</value></data>
+  <data name="UxCode_Recipe_AffectedCountPrefix" xml:space="preserve"><value> · 受影响=</value></data>
+  <data name="UxCode_Recipe_ScanCompletePrefix" xml:space="preserve"><value>只读扫描完成（未改任何旧单/旧 recipe）：升级候选 </value></data>
+  <data name="UxCode_Recipe_CandidateCountAffectedRevisionsPrefix" xml:space="preserve"><value> 个 · 受影响旧单 revisions </value></data>
+  <data name="UxCode_Recipe_ScanNoAutoUpgradeHint" xml:space="preserve"><value> 个。旧单不自动升级；新单才用新版。选候选→对比 diff；选受影响旧单→迁移预览（只读）。</value></data>
+  <data name="UxCode_Recipe_RelatedLinksHint" xml:space="preserve"><value>关联：V6-07 地址解析（nf://recipe/&lt;id&gt;@&lt;version&gt;，只读）· V6-08 做法卡（选 recipe 点「看做法卡」，只读派生）· V6-16 运行锁（预览/applied 的 old_lock_digest 保留；nf lock show/verify 查旧锁；旧锁不因迁移被改）。</value></data>
+  <data name="UxCode_Recipe_SelectedUpgradeCandidatePrefix" xml:space="preserve"><value>已选升级候选 </value></data>
+  <data name="UxCode_Recipe_CompareDiffBreakingHint" xml:space="preserve"><value>；点「对比两版 diff」看字段级 breaking（文字标记，不只颜色）。旧/新 digest=</value></data>
+  <data name="UxCode_Recipe_V607AddressPrefix" xml:space="preserve"><value>V6-07 地址：nf://recipe/</value></data>
+  <data name="UxCode_Recipe_V608RecipeCardRunLockHint" xml:space="preserve"><value> · V6-08 做法卡：选 recipe 后点「看做法卡」· V6-16 运行锁：迁移记 old_lock_digest；新 revision 无 run 不冒充有锁（new_lock_digest=null）。</value></data>
+  <data name="UxCode_Recipe_SelectedAffectedOldOrderPrefix" xml:space="preserve"><value>已选受影响旧单 </value></data>
+  <data name="UxCode_Recipe_AffectedOrderPreviewHint" xml:space="preserve"><value>）。预览/迁移只作用于当前 revision；历史旧快照只读留作基线。点「迁移预览（只读）」。</value></data>
+  <data name="UxCode_Recipe_ClickScanUpgradeCandidates" xml:space="preserve"><value>先点「扫描升级候选」并选一个候选</value></data>
+  <data name="UxCode_Recipe_DiffFailedPrefix" xml:space="preserve"><value>diff 失败：</value></data>
+  <data name="UxCode_Recipe_DiffReadOnlyPrefix" xml:space="preserve"><value>diff（只读）· </value></data>
+  <data name="UxCode_Recipe_NoFieldChangesSuffix" xml:space="preserve"><value>（无字段变更；same=</value></data>
+  <data name="UxCode_Recipe_DiffCompletePrefix" xml:space="preserve"><value>diff 完成（只读，不改旧 recipe/旧单）：</value></data>
+  <data name="UxCode_Recipe_ChangesBreakingHintSuffix" xml:space="preserve"><value> 条变更；breaking 用「⚠ BREAKING」文字+符号，不只靠颜色。</value></data>
+  <data name="UxCode_Recipe_SelectAffectedOrderFirst" xml:space="preserve"><value>先从受影响旧单列表选一张单（或填 order id）</value></data>
+  <data name="UxCode_Recipe_ClickScanAndSelectCandidate" xml:space="preserve"><value>先点「扫描升级候选」并选候选（确定目标新 recipe）</value></data>
+  <data name="UxCode_Recipe_TargetNewRecipeMissingRegister" xml:space="preserve"><value>找不到目标新 recipe 快照（先显式登记到 &lt;root&gt;/recipes/）</value></data>
+  <data name="UxCode_Recipe_PreviewFailedPrefix" xml:space="preserve"><value>预览失败（未写盘）：</value></data>
+  <data name="UxCode_Recipe_PreviewReadOnlyImpactPrefix" xml:space="preserve"><value>只读预览（未写盘）· impact=</value></data>
+  <data name="UxCode_Recipe_NoParamIssuesPrefix" xml:space="preserve"><value>（无参数问题/阻断；can_build=</value></data>
+  <data name="UxCode_Recipe_CanBuildUnknownSuffix" xml:space="preserve"><value>。没有 plan 时 can_build=unknown，不冒充通过）</value></data>
+  <data name="UxCode_Recipe_PreviewCompleteImpactPrefix" xml:space="preserve"><value>预览完成：impact=</value></data>
+  <data name="UxCode_Recipe_PreviewConfirmApplyHint" xml:space="preserve"><value>；迁移必须勾选确认+填原因，用上面的 expected_preview_digest 显式 apply（或 stay 继续旧版）。</value></data>
+  <data name="UxCode_Recipe_WriteRefusedConfirm" xml:space="preserve"><value>拒绝写入：先勾选「我确认…」（迁移/继续/回滚必须显式确认）</value></data>
+  <data name="UxCode_Recipe_WriteRefusedReason" xml:space="preserve"><value>拒绝写入：原因不能为空（写入迁移记录审计）</value></data>
+  <data name="UxCode_Recipe_WriteRefusedPreviewFirst" xml:space="preserve"><value>拒绝写入：先预览拿到 migration_digest（expected_preview_digest）</value></data>
+  <data name="UxCode_Recipe_TargetNewRecipeMissingScanRegister" xml:space="preserve"><value>找不到目标新 recipe 快照（先扫描并选中更新候选；新 recipe 必须登记在 &lt;root&gt;/recipes/）</value></data>
+  <data name="UxCode_Recipe_MigrationRejectedPrefix" xml:space="preserve"><value>迁移被拒绝/失败（旧单未改）：</value></data>
+  <data name="UxCode_Recipe_ExplicitMigratedPrefix" xml:space="preserve"><value>已显式迁移：state=</value></data>
+  <data name="UxCode_Recipe_RecordPrefix" xml:space="preserve"><value> · 记录 </value></data>
+  <data name="UxCode_Recipe_NewRevisionPrefix" xml:space="preserve"><value> · 新 revision r</value></data>
+  <data name="UxCode_Recipe_OldRevisionSnapshotSuffix" xml:space="preserve"><value> · 旧 revision 保留为快照、旧 recipe 未改；release_digest=</value></data>
+  <data name="UxCode_Recipe_PostMigrationVerifyPrefix" xml:space="preserve"><value>
+迁移后校验：param_ok=</value></data>
+  <data name="UxCode_Recipe_RollbackAvailableHint" xml:space="preserve"><value>
+可回滚：选中该迁移记录→回滚预览（只读）→勾选确认+原因→回滚（追加 reverse 记录+新 revision）。</value></data>
+  <data name="UxCode_Recipe_TargetNewRecipeMissingCandidate" xml:space="preserve"><value>找不到目标新 recipe 快照（先扫描并选中候选）</value></data>
+  <data name="UxCode_Recipe_StayRejectedPrefix" xml:space="preserve"><value>继续旧版被拒绝/失败：</value></data>
+  <data name="UxCode_Recipe_ExplicitStayPrefix" xml:space="preserve"><value>已显式继续旧版：state=</value></data>
+  <data name="UxCode_Recipe_StayNoChangeSuffix" xml:space="preserve"><value> · 旧单/旧 recipe 零改，未写新 revision（只追加 rejected 记录）。migration_digest=</value></data>
+  <data name="UxCode_Recipe_ReadMigrationRecordsFailedPrefix" xml:space="preserve"><value>读取迁移记录失败：</value></data>
+  <data name="UxCode_Recipe_NoMigrationRecordsYet" xml:space="preserve"><value>（还没有迁移/继续/回滚记录）</value></data>
+  <data name="UxCode_Recipe_InvalidRecordPrefix" xml:space="preserve"><value>坏记录 </value></data>
+  <data name="UxCode_Recipe_MigrationRecordsReadOnlyPrefix" xml:space="preserve"><value>迁移记录（只读）· total=</value></data>
+  <data name="UxCode_Recipe_MigrationRecordsHint" xml:space="preserve"><value>。选中记录后可「回滚预览」「复核」或「回滚」（回滚必须确认+原因）。</value></data>
+  <data name="UxCode_Recipe_SelectedMigrationRecordPrefix" xml:space="preserve"><value>已选迁移记录 </value></data>
+  <data name="UxCode_Recipe_SelectMigrationRecordFirst" xml:space="preserve"><value>先在迁移记录列表选一条记录</value></data>
+  <data name="UxCode_Recipe_VerifyFailedPrefix" xml:space="preserve"><value>复核失败：</value></data>
+  <data name="UxCode_Recipe_VerifyReadOnlyPrefix" xml:space="preserve"><value>复核（只读）· </value></data>
+  <data name="UxCode_Recipe_SelectAppliedMigrationRecordFirst" xml:space="preserve"><value>先在迁移记录列表选一条 applied 的迁移记录</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewRejectedPrefix" xml:space="preserve"><value>回滚预览被拒（未写盘）：</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewReadOnlyPrefix" xml:space="preserve"><value>回滚预览（只读，未写盘）· rollback_of=</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewMigrationDigestPrefix" xml:space="preserve"><value>回滚预览 migration_digest（可作 expected_preview_digest）=</value></data>
+  <data name="UxCode_Recipe_RollbackPreviewNoIssues" xml:space="preserve"><value>（回滚预览无参数问题/阻断）</value></data>
+  <data name="UxCode_Recipe_RollbackRefusedConfirm" xml:space="preserve"><value>拒绝回滚：先勾选「我确认…」（回滚必须显式确认+原因）</value></data>
+  <data name="UxCode_Recipe_RollbackRefusedReason" xml:space="preserve"><value>拒绝回滚：原因不能为空</value></data>
+  <data name="UxCode_Recipe_RollbackRejectedPrefix" xml:space="preserve"><value>回滚被拒绝/失败（旧记录未删、无半迁移）：</value></data>
+  <data name="UxCode_Recipe_ExplicitRollbackPrefix" xml:space="preserve"><value>已显式回滚：reverse 记录 </value></data>
+  <data name="UxCode_Recipe_RollbackRestoresSuffix" xml:space="preserve"><value> 恢复旧 recipe/参数/refs/release_digest · 旧迁移记录保留并标 rolled_back</value></data>
+  <data name="UxCode_Recipe_OpenParenFullwidth" xml:space="preserve"><value>（</value></data>
+  <data name="UxCode_Recipe_CloseParenFullwidth" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_Recipe_OpenParenState" xml:space="preserve"><value>（state=</value></data>
+  <data name="UxCode_Recipe_CommaIsCurrent" xml:space="preserve"><value>，is_current=</value></data>
+  <data name="UxCode_Recipe_PreviewMigrationDigestPrefix" xml:space="preserve"><value>preview migration_digest（= expected_preview_digest）=</value></data>
+  <data name="UxCode_Dataset_RootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_Dataset_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Dataset_RootStorageHint" xml:space="preserve"><value> · 契约 &lt;root&gt;/dataset-contracts/&lt;id&gt;/&lt;version&gt;.json；数据集 &lt;root&gt;/datasets/&lt;id&gt;.json；槽位 &lt;root&gt;/dataset-slots/&lt;slot&gt;.json；绑定 &lt;root&gt;/dataset-bindings/&lt;id&gt;.json；产物 &lt;root&gt;/dataset-outputs/&lt;output_digest&gt;.json。只读本地、不联网。</value></data>
+  <data name="UxCode_Dataset_InteropPrefix" xml:space="preserve"><value>互操作：列类型词表与 V6-21 对象类型同族（string/integer/number/boolean/enum，+date）；V6-19 nf refs who-uses 可查数据集/槽位被谁用；</value></data>
+  <data name="UxCode_Dataset_InteropDigestHint" xml:space="preserve"><value>V6-16 运行锁 / V6-10 复现包 / V6-05 can-build 的清单应携带 dataset_digest + schema_digest + rows_digest（无则 n/a）；CLI nf dataset … 与 MCP 同 digest。</value></data>
+  <data name="UxCode_Dataset_DefaultContractTitle" xml:space="preserve"><value>销售明细</value></data>
+  <data name="UxCode_Dataset_ServiceNotReadyPrefix" xml:space="preserve"><value>数据槽位服务未就绪：</value></data>
+  <data name="UxCode_Dataset_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Dataset_ReadyGuide" xml:space="preserve"><value>就绪：先「验证契约/保存契约」→ 贴入 CSV/JSON「校验数据/导入」→ 选数据集「保存槽位」→ 填绑定「校验并预览/保存绑定」→ 选新数据集「换数据预览/应用」→「重装配」「保存产物」「生成清单」。</value></data>
+  <data name="UxCode_Dataset_ContractListCountPrefix" xml:space="preserve"><value>契约列表：count=</value></data>
+  <data name="UxCode_Dataset_ReadOnlyParen" xml:space="preserve"><value>（只读）</value></data>
+  <data name="UxCode_Dataset_ContractNotFoundPrefix" xml:space="preserve"><value>未找到契约 </value></data>
+  <data name="UxCode_Dataset_ContractLoadedPrefix" xml:space="preserve"><value>已加载契约 </value></data>
+  <data name="UxCode_Dataset_ContractLoadedSuffix" xml:space="preserve"><value>；修改后可「校验契约」或勾选确认后「保存契约」。</value></data>
+  <data name="UxCode_Dataset_NewContractHint" xml:space="preserve"><value>新建契约草稿：填 id/标题/版本/列定义（每行 name:type…）/主键；校验通过后再保存。</value></data>
+  <data name="UxCode_Dataset_ContractDraftValid" xml:space="preserve"><value>契约草稿合法：可勾选确认后保存。</value></data>
+  <data name="UxCode_Dataset_ContractDraftInvalid" xml:space="preserve"><value>契约草稿有问题：看下方逐条 path/column/fix。</value></data>
+  <data name="UxCode_Dataset_ColumnFormatErrorPrefix" xml:space="preserve"><value>列定义格式错误：</value></data>
+  <data name="UxCode_Dataset_SaveContractConfirmRequired" xml:space="preserve"><value>需勾选确认（需确认）后才保存契约；缺省零写入。</value></data>
+  <data name="UxCode_Dataset_ContractSavedPrefix" xml:space="preserve"><value>已保存契约 </value></data>
+  <data name="UxCode_Dataset_BrowseNeedsPath" xml:space="preserve"><value>先在「源文件路径」填入本地 CSV/JSON 路径，再点「读取路径源文件」。</value></data>
+  <data name="UxCode_Dataset_SourceReadPrefix" xml:space="preserve"><value>已读取源文件 </value></data>
+  <data name="UxCode_Dataset_SourceReadSuffix" xml:space="preserve"><value> 字符）；点「校验数据」按契约校验。</value></data>
+  <data name="UxCode_Dataset_ReadSourceFailedPrefix" xml:space="preserve"><value>读取源文件失败：</value></data>
+  <data name="UxCode_Dataset_DataValidHint" xml:space="preserve"><value>数据校验通过：可勾选确认后「导入并保存数据集」。</value></data>
+  <data name="UxCode_Dataset_FormulaRiskSuffix" xml:space="preserve"><value> 有公式风险单元格：仅按文本处理、不执行。</value></data>
+  <data name="UxCode_Dataset_DataInvalidPrefix" xml:space="preserve"><value>数据不符合契约：看下方逐条列/行/path/fix（已有 </value></data>
+  <data name="UxCode_Dataset_DataInvalidIssueSuffix" xml:space="preserve"><value> 条问题）。</value></data>
+  <data name="UxCode_Dataset_DataValidationFailedStatus" xml:space="preserve"><value>数据校验未通过（不产出 dataset）。</value></data>
+  <data name="UxCode_Dataset_ValidateDataFailedPrefix" xml:space="preserve"><value>校验数据失败：</value></data>
+  <data name="UxCode_Dataset_ImportConfirmRequired" xml:space="preserve"><value>需勾选确认（需确认）后才导入落盘；缺省零写入。</value></data>
+  <data name="UxCode_Dataset_ImportedPrefix" xml:space="preserve"><value>已导入 </value></data>
+  <data name="UxCode_Dataset_ImportedIntoSlot" xml:space="preserve"><value> 到槽位 </value></data>
+  <data name="UxCode_Dataset_ImportedSuffix" xml:space="preserve"><value>；用「换数据预览」验证同 schema 替换与绑定。</value></data>
+  <data name="UxCode_Dataset_ImportRejected" xml:space="preserve"><value>导入被拒绝（未落盘）：数据不合契约，定位到列/行。</value></data>
+  <data name="UxCode_Dataset_ImportFailedPrefix" xml:space="preserve"><value>导入失败：</value></data>
+  <data name="UxCode_Dataset_DatasetListCountPrefix" xml:space="preserve"><value>数据集列表：count=</value></data>
+  <data name="UxCode_Dataset_DatasetNotFoundPrefix" xml:space="preserve"><value>未找到数据集 </value></data>
+  <data name="UxCode_Dataset_DatasetLoadedPrefix" xml:space="preserve"><value>已加载数据集 </value></data>
+  <data name="UxCode_Dataset_DatasetLoadedSuffix" xml:space="preserve"><value>；点「复核摘要 verify」复算 digest，或把它填进「换数据目标数据集 id」做同 schema 换数据。</value></data>
+  <data name="UxCode_Dataset_VerifyNeedsDataset" xml:space="preserve"><value>先在数据集列表选中一个数据集（或点「刷新数据集列表」）。</value></data>
+  <data name="UxCode_Dataset_VerifyPassed" xml:space="preserve"><value>verify 通过：rows/dataset/contract/schema/id 摘要全部复算一致。</value></data>
+  <data name="UxCode_Dataset_VerifyStale" xml:space="preserve"><value>verify=stale：源字节已变；旧数据集不当作新数据（重新导入）。</value></data>
+  <data name="UxCode_Dataset_VerifyFailed" xml:space="preserve"><value>verify=failed：看 issues 定位问题。</value></data>
+  <data name="UxCode_Dataset_SlotListCountPrefix" xml:space="preserve"><value>槽位列表：count=</value></data>
+  <data name="UxCode_Dataset_SlotNotFoundPrefix" xml:space="preserve"><value>未找到槽位 </value></data>
+  <data name="UxCode_Dataset_SlotLoadedPrefix" xml:space="preserve"><value>已加载槽位 </value></data>
+  <data name="UxCode_Dataset_SlotLoadedSuffix" xml:space="preserve"><value>；可改标题/指向数据集（须同契约）并「保存槽位」，或选新数据集「换数据预览」。</value></data>
+  <data name="UxCode_Dataset_SaveSlotConfirmRequired" xml:space="preserve"><value>需勾选确认（需确认）后才保存槽位；缺省零写入。</value></data>
+  <data name="UxCode_Dataset_SlotIdRequired" xml:space="preserve"><value>先在「槽位 id」填入槽位名（如 sales）。</value></data>
+  <data name="UxCode_Dataset_SlotSavedPrefix" xml:space="preserve"><value>已保存槽位 </value></data>
+  <data name="UxCode_Dataset_BindingListCountPrefix" xml:space="preserve"><value>绑定列表：count=</value></data>
+  <data name="UxCode_Dataset_NewBindingHint" xml:space="preserve"><value>新建绑定草稿：id/slot(=当前槽位)/target(kind,ref)/scope.columns/rows.mode 参数/模板或 roles → 「校验并预览绑定」。</value></data>
+  <data name="UxCode_Dataset_BindingNotFoundPrefix" xml:space="preserve"><value>未找到绑定 </value></data>
+  <data name="UxCode_Dataset_BindingLoadedPrefix" xml:space="preserve"><value>已加载绑定 </value></data>
+  <data name="UxCode_Dataset_BindingLoadedSuffix" xml:space="preserve"><value>；修改后可「校验并预览绑定」或勾选确认后「保存绑定（新 id 或同 digest 幂等）」。</value></data>
+  <data name="UxCode_Dataset_BindingValidStatus" xml:space="preserve"><value>绑定合法且解析成功：可勾选确认后「保存绑定」。</value></data>
+  <data name="UxCode_Dataset_BindingInvalidStatus" xml:space="preserve"><value>绑定校验失败：看下方逐条 path/column/fix（列必须按名存在、行键必须存在、chart y 必须数值列）。</value></data>
+  <data name="UxCode_Dataset_BindingCheckFailedStatus" xml:space="preserve"><value>绑定校验未通过。</value></data>
+  <data name="UxCode_Dataset_BindingFormatErrorPrefix" xml:space="preserve"><value>绑定草稿格式错误：</value></data>
+  <data name="UxCode_Dataset_SaveBindingConfirmRequired" xml:space="preserve"><value>需勾选确认（需确认）后才保存绑定；缺省零写入。</value></data>
+  <data name="UxCode_Dataset_BindingSavedPrefix" xml:space="preserve"><value>已保存绑定 </value></data>
+  <data name="UxCode_Dataset_BindingSavedSuffix" xml:space="preserve"><value>；可「重装配 dry-run」看 output_digest，或用新数据集「换数据预览」。</value></data>
+  <data name="UxCode_Dataset_SwapPreviewNeedsSlotDataset" xml:space="preserve"><value>换数据预览需要槽位（选中槽位或在「槽位 id」填）与新数据集 id。</value></data>
+  <data name="UxCode_Dataset_SwapAvailableStatus" xml:space="preserve"><value>可以换数据：同 schema 且绑定在新数据上全部解析成功；勾选确认后「应用换数据」。</value></data>
+  <data name="UxCode_Dataset_SwapUnavailableStatus" xml:space="preserve"><value>不能换数据：看 SwapIssueList（异 schema 列差异 / 行键不存在等）；不会静默丢列或错配行。</value></data>
+  <data name="UxCode_Dataset_ApplySwapConfirmRequired" xml:space="preserve"><value>需勾选确认（需确认）后才应用换数据；缺省零写入。</value></data>
+  <data name="UxCode_Dataset_ApplySwapNeedsSlotDataset" xml:space="preserve"><value>应用换数据需要槽位与新数据集 id。</value></data>
+  <data name="UxCode_Dataset_SwapAppliedStatus" xml:space="preserve"><value>已换数据：槽位指向新数据集；旧 dataset/旧产物仍按 digest 保留。点「重装配 dry-run」「保存产物」得到新 output_digest。</value></data>
+  <data name="UxCode_Dataset_ReassembleNeedsSlot" xml:space="preserve"><value>先在槽位列表选中一个槽位，或在「槽位 id」填值。</value></data>
+  <data name="UxCode_Dataset_ReassembleDoneStatus" xml:space="preserve"><value>重装配完成（只读 dry-run）：output_digest 随 dataset/rows/binding/rendered 变化；勾选确认后可「保存产物」。</value></data>
+  <data name="UxCode_Dataset_ReassembleFailedStatus" xml:space="preserve"><value>重装配失败：看 BindingIssueList 定位到绑定/行。</value></data>
+  <data name="UxCode_Dataset_SaveOutputConfirmRequired" xml:space="preserve"><value>需勾选确认（需确认）后才保存产物；缺省零写入。</value></data>
+  <data name="UxCode_Dataset_OutputNeedsSlot" xml:space="preserve"><value>先选槽位/填入槽位 id。</value></data>
+  <data name="UxCode_Dataset_OutputSavedPrefix" xml:space="preserve"><value>已保存产物记录 </value></data>
+  <data name="UxCode_Dataset_OutputRenderedFileSuffix" xml:space="preserve"><value> · rendered 文件 </value></data>
+  <data name="UxCode_Dataset_OutputSavedStatus" xml:space="preserve"><value>已保存产物：按 output_digest 命名，旧产物不被覆盖；用「生成数据槽位清单」看全部产物与 digest。</value></data>
+  <data name="UxCode_Dataset_ManifestGeneratedStatus" xml:space="preserve"><value>清单已生成：数据集/槽位/绑定/产物 digest 与 manifest_digest 可复算；无数据的槽位 dataset_state=n/a。</value></data>
+  <data name="UxCode_Iade_CoreNotLoaded" xml:space="preserve"><value>core 未加载</value></data>
+  <data name="UxCode_Iade_ImportedPrefix" xml:space="preserve"><value>已导入：</value></data>
+  <data name="UxCode_Iade_FolderImportSummary" xml:space="preserve"><value>导入文件夹：新增 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="UxCode_Iade_SampleDocument" xml:space="preserve"><value># IADE 示例
+
+Q3 revenue was 100, growth 10%.
+
+Q1 and Q2 are out of scope.</value></data>
+  <data name="UxCode_Iade_SampleImportedStatus" xml:space="preserve"><value>已导入示例；这是本地 demo，不是真实研究。</value></data>
+  <data name="UxCode_Iade_RepairSummary" xml:space="preserve"><value>修复：重建 {0} 个块缓存，缺失对象 {1}，孤儿标注 {2}</value></data>
+  <data name="UxCode_Iade_StatsSummary" xml:space="preserve"><value>文档 {0} · 块 {1} · 标注 {2}（候选 {3} / 接受 {4} / 拒绝 {5}）</value></data>
+  <data name="UxCode_Iade_DocumentCountSummary" xml:space="preserve"><value>文档 {0} 篇</value></data>
+  <data name="UxCode_Iade_OpenSummary" xml:space="preserve"><value>已打开：{0} 块 / {1} 标注</value></data>
+  <data name="UxCode_Iade_BlockSaved" xml:space="preserve"><value>块已保存</value></data>
+  <data name="UxCode_Iade_AnnotationSaved" xml:space="preserve"><value>标注已保存</value></data>
+  <data name="UxCode_Iade_SelectDocumentFirst" xml:space="preserve"><value>先选择文档</value></data>
+  <data name="UxCode_Iade_DeleteDocumentTitle" xml:space="preserve"><value>删除文档？</value></data>
+  <data name="UxCode_Iade_DeleteDocumentContent" xml:space="preserve"><value>文档、语义块、标注和相关审阅状态会被删除；源对象在无其他引用时也会清理。</value></data>
+  <data name="UxCode_Iade_DeleteButton" xml:space="preserve"><value>删除</value></data>
+  <data name="UxCode_Iade_CancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="UxCode_Iade_DocumentDeleted" xml:space="preserve"><value>文档已删除</value></data>
+  <data name="UxCode_Iade_CandidateAccepted" xml:space="preserve"><value>候选已接受</value></data>
+  <data name="UxCode_Iade_CandidateRejected" xml:space="preserve"><value>候选已拒绝</value></data>
+  <data name="UxCode_Iade_AnnotationUpdated" xml:space="preserve"><value>标注已更新</value></data>
+  <data name="UxCode_Iade_AnnotationDeleted" xml:space="preserve"><value>标注已删除</value></data>
+  <data name="UxCode_Iade_SearchNoHits" xml:space="preserve"><value>命中 0 个块</value></data>
+  <data name="UxCode_Iade_SearchRangeMore" xml:space="preserve"><value>显示 {0}-{1}/{2} 个命中（可下一页）</value></data>
+  <data name="UxCode_Iade_SearchRangeLast" xml:space="preserve"><value>显示 {0}-{1}/{2} 个命中（已到末页）</value></data>
+  <data name="UxCode_Iade_BackupFileType" xml:space="preserve"><value>IADE 备份</value></data>
+  <data name="UxCode_Iade_BackupWrittenPrefix" xml:space="preserve"><value>备份已写入：</value></data>
+  <data name="UxCode_Iade_RestoreBackupTitle" xml:space="preserve"><value>恢复 IADE 备份？</value></data>
+  <data name="UxCode_Iade_RestoreBackupContent" xml:space="preserve"><value>当前 IADE 工作区会被备份内容替换。此操作可逆仅在本机旧目录保留时成立。</value></data>
+  <data name="UxCode_Iade_RestoreButton" xml:space="preserve"><value>恢复</value></data>
+  <data name="UxCode_Iade_RestoredPrefix" xml:space="preserve"><value>已恢复：</value></data>
+  <data name="UxCode_Iade_CcosImportSummary" xml:space="preserve"><value>CCOS 结果：候选 {0}/{1}，冲突 {2}；均需人审</value></data>
+  <data name="UxCode_Iade_CatalogVerifyPassedPrefix" xml:space="preserve"><value>资产目录校验通过：</value></data>
+  <data name="UxCode_Iade_CatalogVerifyAssetsSuffix" xml:space="preserve"><value> 项</value></data>
+  <data name="UxCode_Iade_CatalogFileType" xml:space="preserve"><value>IADE 资产目录</value></data>
+  <data name="UxCode_Iade_CatalogExportedPrefix" xml:space="preserve"><value>资产目录已导出：</value></data>
+  <data name="UxCode_Iade_CcosTaskExportedPrefix" xml:space="preserve"><value>CCOS 任务已导出：</value></data>
+  <data name="UxCode_Iade_AssetExportedPrefix" xml:space="preserve"><value>资产已导出：</value></data>
+  <data name="UxCode_Iade_AssetVerifyPassed" xml:space="preserve"><value>资产校验通过</value></data>
+  <data name="UxCode_Iade_AnnotationCsvFileType" xml:space="preserve"><value>标注 CSV</value></data>
+  <data name="UxCode_Iade_AnnotationsExportedPrefix" xml:space="preserve"><value>标注已导出：</value></data>
+  <data name="UxCode_Iade_SyncPackageFileType" xml:space="preserve"><value>IADE 同步包</value></data>
+  <data name="UxCode_Iade_SyncPackageWrittenPrefix" xml:space="preserve"><value>同步包已写入：</value></data>
+  <data name="UxCode_Iade_SyncConflictTitle" xml:space="preserve"><value>同步冲突</value></data>
+  <data name="UxCode_Iade_SyncConflictContent" xml:space="preserve"><value>有 {0} 篇文档正文摘要不同。默认保留本地；是否改为覆盖本地？</value></data>
+  <data name="UxCode_Iade_OverwriteConflictsButton" xml:space="preserve"><value>覆盖冲突</value></data>
+  <data name="UxCode_Iade_KeepLocalButton" xml:space="preserve"><value>保留本地</value></data>
+  <data name="UxCode_Iade_SyncImportSummary" xml:space="preserve"><value>同步导入：新增 {0}，跳过 {1}，覆盖 {2}，冲突 {3}</value></data>
+  <data name="UxCode_Iade_ReceiptNotJson" xml:space="preserve"><value>回执不是 JSON object</value></data>
+  <data name="UxCode_Iade_ReceiptVerified" xml:space="preserve"><value>验签通过</value></data>
+  <data name="UxCode_Iade_ReadFailedPrefix" xml:space="preserve"><value>读取失败：</value></data>
+  <data name="UxCode_Iade_ReceiptCreated" xml:space="preserve"><value>已生成本机回执</value></data>
+  <data name="UxCode_Iade_SelectDocFirst" xml:space="preserve"><value>先选文档</value></data>
+  <data name="UxCode_Iade_DocumentNamePlaceholder" xml:space="preserve"><value>文档名</value></data>
+  <data name="UxCode_Iade_RenameDocumentTitle" xml:space="preserve"><value>重命名文档</value></data>
+  <data name="UxCode_Iade_SaveButton" xml:space="preserve"><value>保存</value></data>
+  <data name="UxCode_Iade_DocumentNameEmpty" xml:space="preserve"><value>文档名不能为空</value></data>
+  <data name="UxCode_Iade_DocumentRenamedPrefix" xml:space="preserve"><value>文档已改名：</value></data>
+  <data name="UxCode_Candidates_RootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_Candidates_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Candidates_RootReadOnlyHint" xml:space="preserve"><value> · list/show/diff/verify 只读不写；submit 只写 candidates/batches（target 原字节不变）；accept 写 candidates/acceptances 并把 output.text 应用到 target；reject/revise/discard 只改候选区</value></data>
+  <data name="UxCode_Candidates_NoIssues" xml:space="preserve"><value>（无 issue）</value></data>
+  <data name="UxCode_Candidates_CandidateCardPrefix" xml:space="preserve"><value>候选卡 </value></data>
+  <data name="UxCode_Candidates_TargetBaselinePrefix" xml:space="preserve"><value>  target 基线=</value></data>
+  <data name="UxCode_Candidates_ValidationPrefix" xml:space="preserve"><value>  校验: valid=</value></data>
+  <data name="UxCode_Candidates_LatestDecisionPrefix" xml:space="preserve"><value>  最近决定: </value></data>
+  <data name="UxCode_Candidates_SnapshotSavedSuffix" xml:space="preserve"><value> · 快照候选区保存</value></data>
+  <data name="UxCode_Candidates_ServiceNotReadyPrefix" xml:space="preserve"><value>候选区服务未就绪：</value></data>
+  <data name="UxCode_Candidates_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Candidates_CandidateWrittenPrefix" xml:space="preserve"><value>候选已写入候选区（只写 candidates/batches/</value></data>
+  <data name="UxCode_Candidates_CandidateWrittenSuffix" xml:space="preserve"><value>.json）：target 原字节未改动；未经过接受进不了正文</value></data>
+  <data name="UxCode_Candidates_CandidatePrefix" xml:space="preserve"><value>候选 </value></data>
+  <data name="UxCode_Candidates_CandidateListReadOnlyHint" xml:space="preserve"><value>候选清单（只读）：坏/被改/文件名非法的批次进 INVALID，不静默跳过</value></data>
+  <data name="UxCode_Candidates_RevisionHistoryPrefix" xml:space="preserve"><value>历史 revision </value></data>
+  <data name="UxCode_Candidates_RevisionHistorySuffix" xml:space="preserve"><value> 个（再改保留旧版本）
+</value></data>
+  <data name="UxCode_Candidates_NotAcceptedYetSuffix" xml:space="preserve"><value> · 尚未接受（无接受记录）</value></data>
+  <data name="UxCode_Candidates_CandidateViewVerified" xml:space="preserve"><value>候选视图复核通过</value></data>
+  <data name="UxCode_Candidates_CandidateViewVerifyFailed" xml:space="preserve"><value>候选视图复核不过：见 issues</value></data>
+  <data name="UxCode_Candidates_BatchPrefix" xml:space="preserve"><value>批次 </value></data>
+  <data name="UxCode_Candidates_BatchViewReadOnly" xml:space="preserve"><value>批次视图（只读）</value></data>
+  <data name="UxCode_Candidates_AgainstTargetPrefix" xml:space="preserve"><value> 对目标 </value></data>
+  <data name="UxCode_Candidates_ComparisonStatusPrefix" xml:space="preserve"><value> 的对照：status=</value></data>
+  <data name="UxCode_Candidates_BeforeBaselineHeader" xml:space="preserve"><value>  --- before（target baseline 快照）</value></data>
+  <data name="UxCode_Candidates_AfterCandidateHeader" xml:space="preserve"><value>  --- after（候选 output.text）</value></data>
+  <data name="UxCode_Candidates_NoValidText" xml:space="preserve"><value>(无有效 text)</value></data>
+  <data name="UxCode_Candidates_StaleVerdict" xml:space="preserve"><value>候选已过期（target 已变，不再等于 baseline）：accept 会被 NF-CAND-020 拒绝；请在新 baseline 上重新提交</value></data>
+  <data name="UxCode_Candidates_FreshVerdict" xml:space="preserve"><value>候选与当前 target 的基線一致：可对照后显式接受/拒绝/再改/整批丢弃</value></data>
+  <data name="UxCode_Candidates_VerifyOkPrefix" xml:space="preserve"><value>核验 ok=</value></data>
+  <data name="UxCode_Candidates_VerifyPassed" xml:space="preserve"><value>核验通过：批次/候选摘要、接受记录绑定、diff 重算一致</value></data>
+  <data name="UxCode_Candidates_VerifyFailedPrefix" xml:space="preserve"><value>核验不过：</value></data>
+  <data name="UxCode_Candidates_VerifyFailedIssueSuffix" xml:space="preserve"><value> 条 issue（被改/损坏/接受记录不符 → 不可信）</value></data>
+  <data name="UxCode_Candidates_AcceptNeedsConfirm" xml:space="preserve"><value>[NF-CAND-030] 接受被拒绝：缺少显式确认（请勾选确认框）；修复：先对照 diff，再勾选确认并填非空原因；零写</value></data>
+  <data name="UxCode_Candidates_AcceptNeedsReason" xml:space="preserve"><value>[NF-CAND-031] 接受被拒绝：原因不能为空；修复：填写非空原因后再接受；零写</value></data>
+  <data name="UxCode_Candidates_AcceptedPrefix" xml:space="preserve"><value>[ACCEPTED 已接受] 候选 </value></data>
+  <data name="UxCode_Candidates_AcceptedMiddle" xml:space="preserve"><value> 已写接受记录并把 output.text 应用到目标 </value></data>
+  <data name="UxCode_Candidates_AcceptedSuffix" xml:space="preserve"><value>；同候选重放幂等 already=true</value></data>
+  <data name="UxCode_Candidates_RejectedInvalidOutput" xml:space="preserve"><value>[REJECTED 已拒绝] 候选输出校验未通过：标 rejected、不能入稿、target 未改动（零写目标）</value></data>
+  <data name="UxCode_Candidates_RejectNeedsReason" xml:space="preserve"><value>[NF-CAND-031] 拒绝被拒绝：原因不能为空；零写</value></data>
+  <data name="UxCode_Candidates_RejectedVerdict" xml:space="preserve"><value>[REJECTED 已拒绝] 候选被拒绝：不进源、不改 target；已 rejected 重放幂等 already=true</value></data>
+  <data name="UxCode_Candidates_ReviseNeedsReason" xml:space="preserve"><value>[NF-CAND-031] 再改被拒绝：原因不能为空；零写</value></data>
+  <data name="UxCode_Candidates_NeedsRevisionVerdict" xml:space="preserve"><value>已标记 needs_revision：须再给新输出 revise 回 pending 后才能接受</value></data>
+  <data name="UxCode_Candidates_RevisedVerdict" xml:space="preserve"><value>已再改：旧版本归档 history，revision+1，status=pending（可重新对照/接受；target 仍未改动）</value></data>
+  <data name="UxCode_Candidates_DiscardNeedsReason" xml:space="preserve"><value>[NF-CAND-031] 整批丢弃被拒绝：原因不能为空；零写</value></data>
+  <data name="UxCode_Candidates_DiscardDoneVerdict" xml:space="preserve"><value>整批丢弃完成：一次把该批所有 pending/needs_revision 置 discarded；accepted 保留；rejected 保留；target 未被改写</value></data>
+  <data name="UxCode_Candidates_CandidateCountPrefix" xml:space="preserve"><value>候选 {0} 个 · list_digest=</value></data>
+  <data name="UxCode_Dataset_DraftBadLine" xml:space="preserve"><value>列定义至少 name:type：{0}</value></data>
+  <data name="UxCode_Dataset_DraftUnknownConstraint" xml:space="preserve"><value>未知列约束标记：{0}（支持 required/unique/min=/max=/minlen=/maxlen=/enum=/pattern=）</value></data>
+  <data name="UxCode_Dataset_DraftRangeNeedsPair" xml:space="preserve"><value>range 需要 start,end（0-based 闭区间）</value></data>
+  <data name="UxCode_Dataset_DraftWhereNeedsJsonArray" xml:space="preserve"><value>where 需要 JSON 数组：[{"column":"region","op":"eq","value":"east"}]</value></data>
+  <data name="UxCode_Dataset_DraftPkNeedsJsonArray" xml:space="preserve"><value>pk 需要 JSON 数组：[["east","2026-01-01"]]（单列主键可用标量）</value></data>
+  <data name="UxCode_Dataset_DraftUnknownRowsMode" xml:space="preserve"><value>未知 rows.mode：{0}</value></data>
+  <data name="UxCode_Dataset_IssueFixArrow" xml:space="preserve"><value> → 修复：</value></data>
+  <data name="UxCode_Dataset_SlotPrefix" xml:space="preserve"><value>槽位 </value></data>
+  <data name="UxCode_Dataset_SwapOldPrefix" xml:space="preserve"><value>旧 dataset_digest=</value></data>
+  <data name="UxCode_Dataset_SwapNewPrefix" xml:space="preserve"><value>新 dataset_digest=</value></data>
+  <data name="UxCode_ObjectModeler_DomainDuplicateFieldPrefix" xml:space="preserve"><value>字段名重复：</value></data>
+  <data name="UxCode_ObjectModeler_DomainFieldNamesUnique" xml:space="preserve"><value>（字段名必须唯一）</value></data>
+  <data name="UxCode_ObjectModeler_SelectFieldBeforeDelete" xml:space="preserve"><value>先在字段列表选中一行再删除</value></data>
+  <data name="UxCode_ObjectModeler_DomainNameLabelRequiredPrefix" xml:space="preserve"><value>字段 name 与 label 不能为空（type=</value></data>
+  <data name="UxCode_ObjectModeler_DomainCloseParen" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_ObjectModeler_DomainMinLengthNonNegative" xml:space="preserve"><value>min_length 必须是非负整数</value></data>
+  <data name="UxCode_ObjectModeler_DomainMaxLengthNonNegative" xml:space="preserve"><value>max_length 必须是非负整数</value></data>
+  <data name="UxCode_ObjectModeler_DomainMinimumNumber" xml:space="preserve"><value>minimum 必须是数字</value></data>
+  <data name="UxCode_ObjectModeler_DomainMaximumNumber" xml:space="preserve"><value>maximum 必须是数字</value></data>
+  <data name="UxCode_ObjectModeler_ErrorLineFixSep" xml:space="preserve"><value> · 修复：</value></data>
+  <data name="UxCode_ObjectModeler_DomainCoreCallFailed" xml:space="preserve"><value>核心调用失败</value></data>
+  <data name="UxCode_ObjectModeler_DomainCheckInput" xml:space="preserve"><value>检查输入</value></data>
 </root>

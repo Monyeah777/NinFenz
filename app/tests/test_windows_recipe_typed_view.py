@@ -19,6 +19,7 @@ SRC = ROOT / "app" / "windows" / "src"
 DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "Recipe"
 PAGE = SRC / "NFStudio.App" / "Pages" / "RecipePage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "RecipePage.xaml"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 
 
@@ -26,6 +27,17 @@ def _read(path: Path) -> str:
     # conftest 历史兼容层会给旧测试注入 _svc.→AppServices. 等；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw_text() -> str:
+    import xml.etree.ElementTree as ET
+    root = ET.parse(RESW_ZH).getroot()
+    values = []
+    for data in root.findall("data"):
+        node = data.find("value")
+        if node is not None and node.text:
+            values.append(node.text.replace("\r", "").replace("\n", "\\n"))
+    return "\n".join(values)
 
 
 def test_recipe_domain_files_exist() -> None:
@@ -119,6 +131,7 @@ def test_recipe_page_uses_typed_parser_view_and_viewmodel() -> None:
 
 def test_recipe_page_keeps_v6_anchors_and_copy() -> None:
     page = _read(PAGE)
+    text = page + "\n" + _resw_text()
     for token in (
         "OnUpgradeRefresh", "OnUpgradeDiff", "OnUpgradePreview", "OnUpgradeApply", "OnUpgradeStay",
         "OnUpgradeRollbackPreview", "OnUpgradeRollback", "OnUpgradeVerify", "OnUpgradeList",
@@ -128,7 +141,7 @@ def test_recipe_page_keeps_v6_anchors_and_copy() -> None:
         "impact=", "can_build=", "expected_preview_digest", "old_lock_digest", "new_lock_digest",
         "can_build=unknown", "不只靠颜色", "V6-07", "V6-08", "V6-16",
     ):
-        assert token in page, f"RecipePage 缺 V6 契约锚点 {token}"
+        assert token in text, f"RecipePage 缺 V6 契约锚点（页面或 zh resw） {token}"
     for anchor in (
         "先选一个 recipe", "核心尚未就绪，做法卡不可用", "做法卡读取失败：", "status=", " · runnable=",
         " · form=", "目的: ", "card_id=", " · card_digest=", " · source_digest=", " required=",
@@ -181,7 +194,7 @@ def test_recipe_page_keeps_v6_anchors_and_copy() -> None:
         "回滚被拒绝/失败（旧记录未删、无半迁移）：", "已显式回滚：reverse 记录 ",
         " 恢复旧 recipe/参数/refs/release_digest · 旧迁移记录保留并标 rolled_back",
     ):
-        assert anchor in page, f"RecipePage 缺旧文案 {anchor}"
+        assert anchor in text, f"RecipePage 缺旧文案（页面或 zh resw） {anchor}"
 
 
 def test_recipe_page_keeps_xaml_handlers_controls() -> None:

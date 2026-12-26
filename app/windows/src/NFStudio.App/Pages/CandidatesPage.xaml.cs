@@ -35,8 +35,8 @@ public sealed partial class CandidatesPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         _vm = _svc.Candidates is null ? null : new CandidatesPageViewModel(_svc.Candidates);
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Candidates?.Root ?? "(未就绪)") +
-            " · list/show/diff/verify 只读不写；submit 只写 candidates/batches（target 原字节不变）；accept 写 candidates/acceptances 并把 output.text 应用到 target；reject/revise/discard 只改候选区";
+        RootText.Text = UxText.Get("UxCode_Candidates_RootPrefix") + (_svc.Candidates?.Root ?? UxText.Get("UxCode_Candidates_NotReadyParen")) +
+            UxText.Get("UxCode_Candidates_RootReadOnlyHint");
     }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
@@ -85,7 +85,7 @@ public sealed partial class CandidatesPage : CancellablePage
                 IssuesList.Items.Add("[" + i.Severity + "] " + i.Code + " @ " + i.Path + rule + " — " + i.Message + " · fix: " + i.Fix);
             }
         }
-        if (n == 0) IssuesList.Items.Add("（无 issue）");
+        if (n == 0) IssuesList.Items.Add(UxText.Get("UxCode_Candidates_NoIssues"));
         return n;
     }
 
@@ -93,18 +93,18 @@ public sealed partial class CandidatesPage : CancellablePage
     {
         var lines = new List<string>
         {
-            "候选卡 " + it.CandidateId + " · batch=" + it.BatchId + " · label=" + it.Label + " · status=" + it.Status + " · revision=" + it.Revision,
-            "  target 基线=" + it.OutputDigest + " · after_digest=" + it.AfterDigest + " · applied_digest=" + it.AppliedDigest + " · item_digest=" + it.ItemDigest,
+            UxText.Get("UxCode_Candidates_CandidateCardPrefix") + it.CandidateId + " · batch=" + it.BatchId + " · label=" + it.Label + " · status=" + it.Status + " · revision=" + it.Revision,
+            UxText.Get("UxCode_Candidates_TargetBaselinePrefix") + it.OutputDigest + " · after_digest=" + it.AfterDigest + " · applied_digest=" + it.AppliedDigest + " · item_digest=" + it.ItemDigest,
             "  acceptance_id=" + it.AcceptanceId + " · acceptance_digest=" + it.AcceptanceDigest + " · accepted_at=" + it.AcceptedAt + " · accepted_by=" + it.AcceptedBy,
         };
         if (it.Validation is { } val)
         {
-            lines.Add("  校验: valid=" + val.Valid + " · task_checked=" + val.TaskChecked + " · task_id=" + val.TaskId + " · task_digest=" + val.TaskDigest +
+            lines.Add(UxText.Get("UxCode_Candidates_ValidationPrefix") + val.Valid + " · task_checked=" + val.TaskChecked + " · task_id=" + val.TaskId + " · task_digest=" + val.TaskDigest +
                       " · issues=" + val.IssuesCount + " · checks=" + val.ChecksCount);
             foreach (var x in val.Issues) lines.Add("    issue " + x.Code + " @ " + x.Path + " — " + x.Message);
         }
         if (it.Decision is { } dec)
-            lines.Add("  最近决定: " + dec.Action + " · by=" + dec.By + " · at=" + dec.At + " · reason=" + dec.Reason);
+            lines.Add(UxText.Get("UxCode_Candidates_LatestDecisionPrefix") + dec.Action + " · by=" + dec.By + " · at=" + dec.At + " · reason=" + dec.Reason);
         CandidateCardText.Text = string.Join("\n", lines);
     }
 
@@ -114,7 +114,7 @@ public sealed partial class CandidatesPage : CancellablePage
         var o = batch.Origin;
         var lines = new List<string>
         {
-            "target=" + (t?.Path ?? "") + " · baseline_digest=" + (t?.BaselineDigest ?? "") + " · baseline_bytes=" + (t?.BaselineBytes ?? "") + " · 快照候选区保存",
+            "target=" + (t?.Path ?? "") + " · baseline_digest=" + (t?.BaselineDigest ?? "") + " · baseline_bytes=" + (t?.BaselineBytes ?? "") + UxText.Get("UxCode_Candidates_SnapshotSavedSuffix"),
             "origin: actor=" + (o?.Actor ?? "") + " · provider=" + (o?.Provider ?? "") + " · model=" + (o?.ModelJson ?? "null") +
                 " · context_digest=" + (o?.ContextDigest ?? "") + " · session=" + (o?.Session ?? "") + " · input_refs=" + (o?.InputRefsJson ?? "[]"),
         };
@@ -139,7 +139,7 @@ public sealed partial class CandidatesPage : CancellablePage
 
     private void OnSubmit(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
         var call = _vm.Submit(TargetBox.Text, OutputsBox.Text, ActorBox.Text, ModelProviderBox.Text, ModelNameBox.Text, ContextDigestBox.Text, TaskIdBox.Text);
         if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
@@ -156,28 +156,28 @@ public sealed partial class CandidatesPage : CancellablePage
             }
             CandidateCardText.Text = string.Join("\n", lines);
             if (batch.FirstItemId is not null && CandidateIdBox.Text.Trim().Length == 0) CandidateIdBox.Text = batch.FirstItemId;
-            VerdictText.Text = "候选已写入候选区（只写 candidates/batches/" + r.BatchId + ".json）：target 原字节未改动；未经过接受进不了正文";
+            VerdictText.Text = UxText.Get("UxCode_Candidates_CandidateWrittenPrefix") + r.BatchId + UxText.Get("UxCode_Candidates_CandidateWrittenSuffix");
         }
         ShowIssues(null);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
         var call = _vm.List();
         if (call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
-        var lines = new List<string> { "候选 " + r.Count + " 个 · list_digest=" + r.ListDigest + " · root=" + r.Root };
+        var lines = new List<string> { UxText.Format("UxCode_Candidates_CandidateCountPrefix", r.Count) + r.ListDigest + " · root=" + r.Root };
         foreach (var c in r.Candidates)
             lines.Add("  " + c.CandidateId + " [" + c.Status + "] rev=" + c.Revision + " batch=" + c.BatchId + " target=" + c.TargetPath + " model=" + c.Provider + "/" + c.ModelName + " label=" + c.Label);
         foreach (var i in r.Invalid) lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message);
         ListText.Text = string.Join("\n", lines);
-        VerdictText.Text = "候选清单（只读）：坏/被改/文件名非法的批次进 INVALID，不静默跳过";
+        VerdictText.Text = UxText.Get("UxCode_Candidates_CandidateListReadOnlyHint");
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
         var call = _vm.Show(CandidateIdBox.Text);
         if (call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
@@ -189,10 +189,10 @@ public sealed partial class CandidatesPage : CancellablePage
             if (r.Diff is { } df) DiffText.Text = RenderDiff(df);
             var hl = new List<string>();
             foreach (var ho in r.History) hl.Add("  #" + ho.Revision + " status=" + ho.Status + " output_digest=" + ho.OutputDigest + " archived_at=" + ho.ArchivedAt + " by=" + ho.ArchivedBy + " reason=" + ho.Reason);
-            HistoryText.Text = "历史 revision " + hl.Count + " 个（再改保留旧版本）\n" + string.Join("\n", hl);
+            HistoryText.Text = UxText.Get("UxCode_Candidates_RevisionHistoryPrefix") + hl.Count + UxText.Get("UxCode_Candidates_RevisionHistorySuffix") + string.Join("\n", hl);
             if (r.Acceptance is { } ac) DigestText.Text = "acceptance_id=" + ac.AcceptanceId + " · acceptance_digest=" + ac.AcceptanceDigest + " · acceptance_valid=" + r.AcceptanceValid + " · applied_digest=" + ac.AppliedDigest;
-            else DigestText.Text = "show: valid=" + r.Valid + " · batch_digest=" + r.BatchDigest + " · show_digest=" + r.ShowDigest + " · 尚未接受（无接受记录）";
-            VerdictText.Text = r.ValidTruth ? "候选视图复核通过" : "候选视图复核不过：见 issues";
+            else DigestText.Text = "show: valid=" + r.Valid + " · batch_digest=" + r.BatchDigest + " · show_digest=" + r.ShowDigest + UxText.Get("UxCode_Candidates_NotAcceptedYetSuffix");
+            VerdictText.Text = r.ValidTruth ? UxText.Get("UxCode_Candidates_CandidateViewVerified") : UxText.Get("UxCode_Candidates_CandidateViewVerifyFailed");
             ShowIssues(r.Issues);
         }
         else
@@ -200,46 +200,46 @@ public sealed partial class CandidatesPage : CancellablePage
             if (r.Batch is { } batch)
             {
                 ShowProvenance(batch);
-                var lines = new List<string> { "批次 " + r.BatchId + " · status=" + batch.Status + " · batch_digest=" + batch.BatchDigest };
+                var lines = new List<string> { UxText.Get("UxCode_Candidates_BatchPrefix") + r.BatchId + " · status=" + batch.Status + " · batch_digest=" + batch.BatchDigest };
                 foreach (var io in batch.Items) lines.Add("  " + io.CandidateId + " [" + io.Status + "] rev=" + io.Revision + " output_digest=" + io.OutputDigest);
                 CandidateCardText.Text = string.Join("\n", lines);
             }
             DigestText.Text = "show: valid=" + r.Valid + " · batch_digest=" + r.BatchDigest + " · show_digest=" + r.ShowDigest;
-            VerdictText.Text = "批次视图（只读）";
+            VerdictText.Text = UxText.Get("UxCode_Candidates_BatchViewReadOnly");
             ShowIssues(r.Issues);
         }
     }
 
     private void OnDiff(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
         var call = _vm.Diff(CandidateIdBox.Text);
         if (call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         ErrorText.Text = "";
         var lines = new List<string>
         {
-            "候选 " + r.CandidateId + " 对目标 " + r.TargetPath + " 的对照：status=" + r.Status + " · revision=" + r.Revision + " · changed=" + r.Changed + " · stale=" + r.Stale,
+            UxText.Get("UxCode_Candidates_CandidatePrefix") + r.CandidateId + UxText.Get("UxCode_Candidates_AgainstTargetPrefix") + r.TargetPath + UxText.Get("UxCode_Candidates_ComparisonStatusPrefix") + r.Status + " · revision=" + r.Revision + " · changed=" + r.Changed + " · stale=" + r.Stale,
             "  baseline_digest=" + r.BaselineDigest + " · after_digest=" + r.AfterDigest + " · current_target_digest=" + r.CurrentTargetDigest,
-            "  --- before（target baseline 快照）",
+            UxText.Get("UxCode_Candidates_BeforeBaselineHeader"),
             r.Before,
-            "  --- after（候选 output.text）",
-            r.HasAfter ? r.After : "(无有效 text)",
+            UxText.Get("UxCode_Candidates_AfterCandidateHeader"),
+            r.HasAfter ? r.After : UxText.Get("UxCode_Candidates_NoValidText"),
         };
         if (r.Diff is { } df) lines.Add(RenderDiff(df));
         DiffText.Text = string.Join("\n", lines);
         DigestText.Text = "diff_digest=" + r.DiffDigest;
-        VerdictText.Text = r.StaleTruth ? "候选已过期（target 已变，不再等于 baseline）：accept 会被 NF-CAND-020 拒绝；请在新 baseline 上重新提交" : "候选与当前 target 的基線一致：可对照后显式接受/拒绝/再改/整批丢弃";
+        VerdictText.Text = r.StaleTruth ? UxText.Get("UxCode_Candidates_StaleVerdict") : UxText.Get("UxCode_Candidates_FreshVerdict");
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
         var call = _vm.Verify(CandidateIdBox.Text);
         if (call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         ErrorText.Text = call.Response.Error is null ? "" : Err(call.Response);
-        var lines = new List<string> { "核验 ok=" + r.Ok + " · checked=" + r.Checked + " · verify_digest=" + r.VerifyDigest };
+        var lines = new List<string> { UxText.Get("UxCode_Candidates_VerifyOkPrefix") + r.Ok + " · checked=" + r.Checked + " · verify_digest=" + r.VerifyDigest };
         foreach (var bo in r.Batches)
         {
             lines.Add("  batch " + bo.BatchId + " valid=" + bo.Valid + " digest_match=" + bo.BatchDigestMatch + " (" + bo.Path + ")");
@@ -248,15 +248,15 @@ public sealed partial class CandidatesPage : CancellablePage
         }
         ListText.Text = string.Join("\n", lines);
         var n = ShowIssues(r.Issues);
-        VerdictText.Text = n == 0 ? "核验通过：批次/候选摘要、接受记录绑定、diff 重算一致" : "核验不过：" + n + " 条 issue（被改/损坏/接受记录不符 → 不可信）";
+        VerdictText.Text = n == 0 ? UxText.Get("UxCode_Candidates_VerifyPassed") : UxText.Get("UxCode_Candidates_VerifyFailedPrefix") + n + UxText.Get("UxCode_Candidates_VerifyFailedIssueSuffix");
     }
 
     private void OnAccept(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
-        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-CAND-030] 接受被拒绝：缺少显式确认（请勾选确认框）；修复：先对照 diff，再勾选确认并填非空原因；零写"; return; }
-        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 接受被拒绝：原因不能为空；修复：填写非空原因后再接受；零写"; return; }
+        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = UxText.Get("UxCode_Candidates_AcceptNeedsConfirm"); return; }
+        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = UxText.Get("UxCode_Candidates_AcceptNeedsReason"); return; }
         var call = _vm.Accept(CandidateIdBox.Text, true, ReasonBox.Text);
         if (call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         ShowIssues(r.Issues);
@@ -266,57 +266,57 @@ public sealed partial class CandidatesPage : CancellablePage
             if (r.Candidate is { } it) ShowItem(it);
             DigestText.Text = "accept: acceptance_id=" + r.AcceptanceId + " · acceptance_digest=" + r.AcceptanceDigest + " · acceptance_path=" + r.AcceptancePath + " · applied_digest=" + r.AppliedDigest + " · already=" + r.Already + " · changed=" + r.Changed + " · receipt_digest=" + r.ReceiptDigest;
             if (r.Diff is { } df) DiffText.Text = RenderDiff(df);
-            VerdictText.Text = "[ACCEPTED 已接受] 候选 " + r.CandidateId + " 已写接受记录并把 output.text 应用到目标 " + (r.Target?.Path ?? "") + "；同候选重放幂等 already=true";
+            VerdictText.Text = UxText.Get("UxCode_Candidates_AcceptedPrefix") + r.CandidateId + UxText.Get("UxCode_Candidates_AcceptedMiddle") + (r.Target?.Path ?? "") + UxText.Get("UxCode_Candidates_AcceptedSuffix");
         }
         else
         {
             ErrorText.Text = Err(call.Response);
             if (r.Candidate is { } it) ShowItem(it);
             DigestText.Text = "accept rejected: status=" + r.Status + " · applied=" + r.Applied + " · batch_digest=" + r.BatchDigest + " · receipt_digest=" + r.ReceiptDigest;
-            VerdictText.Text = "[REJECTED 已拒绝] 候选输出校验未通过：标 rejected、不能入稿、target 未改动（零写目标）";
+            VerdictText.Text = UxText.Get("UxCode_Candidates_RejectedInvalidOutput");
         }
     }
 
     private void OnReject(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
-        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 拒绝被拒绝：原因不能为空；零写"; return; }
+        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = UxText.Get("UxCode_Candidates_RejectNeedsReason"); return; }
         var call = _vm.Reject(CandidateIdBox.Text, ReasonBox.Text);
         if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         if (r.Candidate is { } it) ShowItem(it);
         DigestText.Text = "reject: candidate_id=" + r.CandidateId + " · status=" + r.Status + " · already=" + r.Already + " · changed=" + r.Changed + " · receipt_digest=" + r.ReceiptDigest;
-        VerdictText.Text = "[REJECTED 已拒绝] 候选被拒绝：不进源、不改 target；已 rejected 重放幂等 already=true";
+        VerdictText.Text = UxText.Get("UxCode_Candidates_RejectedVerdict");
         ShowIssues(null);
     }
 
     private void OnRevise(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
-        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 再改被拒绝：原因不能为空；零写"; return; }
+        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = UxText.Get("UxCode_Candidates_ReviseNeedsReason"); return; }
         var call = _vm.Revise(CandidateIdBox.Text, string.IsNullOrWhiteSpace(ReviseOutputBox.Text) ? null : ReviseOutputBox.Text, ReasonBox.Text);
         if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         if (r.Candidate is { } it) ShowItem(it);
         var hist = r.Candidate;
         var hl = new List<string>();
         if (hist is not null) foreach (var ho in hist.History) hl.Add("  #" + ho.Revision + " status=" + ho.Status + " output_digest=" + ho.OutputDigest);
-        HistoryText.Text = "历史 revision " + (hist?.HistoryCount ?? 0) + " 个（再改保留旧版本）\n" + string.Join("\n", hl);
+        HistoryText.Text = UxText.Get("UxCode_Candidates_RevisionHistoryPrefix") + (hist?.HistoryCount ?? 0) + UxText.Get("UxCode_Candidates_RevisionHistorySuffix") + string.Join("\n", hl);
         if (r.Diff is { } df) DiffText.Text = RenderDiff(df);
         DigestText.Text = "revise: candidate_id=" + r.CandidateId + " · status=" + r.Status + " · revision=" + r.Revision + " · history_count=" + r.HistoryCount + " · already=" + r.Already + " · changed=" + r.Changed + " · receipt_digest=" + r.ReceiptDigest;
-        VerdictText.Text = r.Status == "needs_revision" ? "已标记 needs_revision：须再给新输出 revise 回 pending 后才能接受" : "已再改：旧版本归档 history，revision+1，status=pending（可重新对照/接受；target 仍未改动）";
+        VerdictText.Text = r.Status == "needs_revision" ? UxText.Get("UxCode_Candidates_NeedsRevisionVerdict") : UxText.Get("UxCode_Candidates_RevisedVerdict");
         ShowIssues(null);
     }
 
     private void OnDiscard(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_Candidates_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Candidates_TryAgainLater")); return; }
         ClearOutputs();
-        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 整批丢弃被拒绝：原因不能为空；零写"; return; }
+        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = UxText.Get("UxCode_Candidates_DiscardNeedsReason"); return; }
         var call = _vm.Discard(CandidateIdBox.Text, ReasonBox.Text);
         if (call.Response.Error is not null || call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         DigestText.Text = "discard: batch_id=" + r.BatchId + " · discarded=" + r.DiscardedIdsJson + " · kept=" + r.KeptIdsJson + " · accepted_kept=" + r.AcceptedIdsJson + " · already=" + r.Already + " · changed=" + r.Changed + " · batch_digest=" + r.BatchDigest;
-        VerdictText.Text = "整批丢弃完成：一次把该批所有 pending/needs_revision 置 discarded；accepted 保留；rejected 保留；target 未被改写";
+        VerdictText.Text = UxText.Get("UxCode_Candidates_DiscardDoneVerdict");
         ShowIssues(null);
     }
 }

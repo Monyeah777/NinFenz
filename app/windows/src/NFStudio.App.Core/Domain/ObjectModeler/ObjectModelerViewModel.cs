@@ -79,7 +79,7 @@ public sealed class ObjectModelerViewModel
         error = "";
         if (_fields.Any(existing => existing.Name == field.Name))
         {
-            error = "字段名重复：" + field.Name + "（字段名必须唯一）";
+            error = CoreUxText.Get("UxCode_ObjectModeler_DomainDuplicateFieldPrefix") + field.Name + CoreUxText.Get("UxCode_ObjectModeler_DomainFieldNamesUnique");
             return false;
         }
         _fields.Add(field);
@@ -92,13 +92,13 @@ public sealed class ObjectModelerViewModel
         error = "";
         if (SelectedField < 0 || SelectedField >= _fields.Count)
         {
-            error = "先在字段列表选中一行再更新";
+            error = CoreUxText.Get("UxCode_ObjectModeler_SelectFieldBeforeUpdate");
             return false;
         }
         for (var i = 0; i < _fields.Count; i++)
         {
             if (i == SelectedField || _fields[i].Name != field.Name) continue;
-            error = "字段名重复：" + field.Name;
+            error = CoreUxText.Get("UxCode_ObjectModeler_DomainDuplicateFieldPrefix") + field.Name;
             return false;
         }
         _fields[SelectedField] = field;
@@ -111,7 +111,7 @@ public sealed class ObjectModelerViewModel
         error = "";
         if (SelectedField < 0 || SelectedField >= _fields.Count)
         {
-            error = "先在字段列表选中一行再删除";
+            error = CoreUxText.Get("UxCode_ObjectModeler_SelectFieldBeforeDelete");
             return false;
         }
         removedName = _fields[SelectedField].Name;
@@ -137,7 +137,7 @@ public sealed class ObjectModelerViewModel
         var label = input.Label.Trim();
         var ty = input.Type;
         if (name.Length == 0 || label.Length == 0)
-            return ObjectFieldEditorResult.Fail("字段 name 与 label 不能为空（type=" + ty + "）");
+            return ObjectFieldEditorResult.Fail(CoreUxText.Get("UxCode_ObjectModeler_DomainNameLabelRequiredPrefix") + ty + CoreUxText.Get("UxCode_ObjectModeler_DomainCloseParen"));
         var field = new ObjectFieldDefinition { Name = name, Label = label, Type = ty, Required = input.Required };
         var defaultText = input.DefaultText.Trim();
         if (defaultText.Length > 0)
@@ -151,12 +151,12 @@ public sealed class ObjectModelerViewModel
         {
             if (!string.IsNullOrWhiteSpace(input.MinLengthText))
             {
-                if (!TryLong(input.MinLengthText, out var min)) return ObjectFieldEditorResult.Fail("min_length 必须是非负整数");
+                if (!TryLong(input.MinLengthText, out var min)) return ObjectFieldEditorResult.Fail(CoreUxText.Get("UxCode_ObjectModeler_DomainMinLengthNonNegative"));
                 field = field with { MinLength = ObjectValue.FromInt64(min) };
             }
             if (!string.IsNullOrWhiteSpace(input.MaxLengthText))
             {
-                if (!TryLong(input.MaxLengthText, out var max)) return ObjectFieldEditorResult.Fail("max_length 必须是非负整数");
+                if (!TryLong(input.MaxLengthText, out var max)) return ObjectFieldEditorResult.Fail(CoreUxText.Get("UxCode_ObjectModeler_DomainMaxLengthNonNegative"));
                 field = field with { MaxLength = ObjectValue.FromInt64(max) };
             }
             var pattern = input.PatternText.Trim();
@@ -166,12 +166,12 @@ public sealed class ObjectModelerViewModel
         {
             if (!string.IsNullOrWhiteSpace(input.MinimumText))
             {
-                if (!TryDouble(input.MinimumText, out var min)) return ObjectFieldEditorResult.Fail("minimum 必须是数字");
+                if (!TryDouble(input.MinimumText, out var min)) return ObjectFieldEditorResult.Fail(CoreUxText.Get("UxCode_ObjectModeler_DomainMinimumNumber"));
                 field = field with { Minimum = ObjectValue.FromDouble(min) };
             }
             if (!string.IsNullOrWhiteSpace(input.MaximumText))
             {
-                if (!TryDouble(input.MaximumText, out var max)) return ObjectFieldEditorResult.Fail("maximum 必须是数字");
+                if (!TryDouble(input.MaximumText, out var max)) return ObjectFieldEditorResult.Fail(CoreUxText.Get("UxCode_ObjectModeler_DomainMaximumNumber"));
                 field = field with { Maximum = ObjectValue.FromDouble(max) };
             }
         }

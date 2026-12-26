@@ -32,11 +32,11 @@ public sealed partial class DomainPackWizardPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.DomainPackWizards?.Root ?? "(未就绪)") +
-            " · 草案存 domain_packs/drafts/<dpd_id>.json；本地库 domain_packs/installed/<pack_id>/；" +
-            "本地仓库视图 domain_packs/local_repo（--repo 该路径可被 V6-14 工作台选中）；community/* 源包只读。";
+        RootText.Text = UxText.Get("UxCode_DomainPackWizard_DataRootPrefix") + (_svc.DomainPackWizards?.Root ?? UxText.Get("UxCode_DomainPackWizard_NotReadyParen")) +
+            UxText.Get("UxCode_DomainPackWizard_RootStorageHint") +
+            UxText.Get("UxCode_DomainPackWizard_RootCommunityReadOnly");
         if (_svc.DomainPackWizards is null)
-            StatusText.Text = "域包向导服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ServiceNotReadyColon") + (_svc.Error ?? UxText.Get("UxCode_DomainPackWizard_TryAgainLater"));
         _ = LoadDraftsAsync();
     }
 
@@ -92,7 +92,7 @@ public sealed partial class DomainPackWizardPage : CancellablePage
     {
         ClearError();
         _ = LoadDraftsAsync();
-        StatusText.Text = "正在刷新已保存草案列表（坏文件数与详情见 JSON/model，UI 仅列有效草案）。";
+        StatusText.Text = UxText.Get("UxCode_DomainPackWizard_RefreshingDrafts");
     }
 
     private void OnDraftSelected(object sender, SelectionChangedEventArgs e)
@@ -104,8 +104,8 @@ public sealed partial class DomainPackWizardPage : CancellablePage
         ClearError();
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Show(_ids[i]);
-        if (call.Value is { } doc) ApplyDoc(doc, "已重开草案 " + _ids[i]);
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "重开失败：" + Err(call.Response); }
+        if (call.Value is { } doc) ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_ReopenedDraftPrefix") + _ids[i]);
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ReopenFailedPrefix") + Err(call.Response); }
     }
 
     private void ApplyDoc(DomainPackDraftView doc, string prefix)
@@ -120,14 +120,14 @@ public sealed partial class DomainPackWizardPage : CancellablePage
         var alloc = doc.Allocation;
         var derived = doc.DerivedFrom;
         var val = doc.Validation;
-        DraftIdText.Text = "草案 id：" + _id;
-        StateText.Text = "state=" + state + "（draft=未校验 / validated=校验通过 / invalid=校验未通过 / stale=有修改须重验 / installed=已安装）";
+        DraftIdText.Text = UxText.Get("UxCode_DomainPackWizard_DraftIdPrefix") + _id;
+        StateText.Text = "state=" + state + UxText.Get("UxCode_DomainPackWizard_StateLegend");
         DigestText.Text = "draft_digest=" + doc.DraftDigest + " · validated_digest=" +
-            (val is null ? "(未校验)" : (val.ValidatedDigest.Length > 0 ? val.ValidatedDigest : "(无：未通过)"));
-        TemplateText.Text = "模板：" + (tpl?.Id ?? "") + "@" + (tpl?.Version ?? "") + " · digest=" + (tpl?.Digest ?? "");
-        AllocationText.Text = "分配：模块 " + (alloc?.ModuleIds ?? "") + " · 管线 " + (alloc?.PipelineIds ?? "") +
-            " · 资产键 " + (alloc?.AssetKeys ?? "") + " · 样例 " + (alloc?.SampleIds ?? "");
-        ProvenanceText.Text = "provenance：params_digest=" + (derived?.ParamsDigest ?? "") + " · copied_from=" +
+            (val is null ? UxText.Get("UxCode_DomainPackWizard_NotValidatedParen") : (val.ValidatedDigest.Length > 0 ? val.ValidatedDigest : UxText.Get("UxCode_DomainPackWizard_NoneFailedParen")));
+        TemplateText.Text = UxText.Get("UxCode_DomainPackWizard_TemplatePrefix") + (tpl?.Id ?? "") + "@" + (tpl?.Version ?? "") + " · digest=" + (tpl?.Digest ?? "");
+        AllocationText.Text = UxText.Get("UxCode_DomainPackWizard_AllocationModulesPrefix") + (alloc?.ModuleIds ?? "") + UxText.Get("UxCode_DomainPackWizard_SepPipelines") + (alloc?.PipelineIds ?? "") +
+            UxText.Get("UxCode_DomainPackWizard_SepAssetKeys") + (alloc?.AssetKeys ?? "") + UxText.Get("UxCode_DomainPackWizard_SepSamples") + (alloc?.SampleIds ?? "");
+        ProvenanceText.Text = UxText.Get("UxCode_DomainPackWizard_ProvenanceParamsDigestPrefix") + (derived?.ParamsDigest ?? "") + " · copied_from=" +
             (basis?.CopiedFromText is { Length: > 2 } cf ? cf : "null") + " · tree_digest=" +
             (basis?.CopiedFromTreeDigest ?? "");
         foreach (var fo in doc.Files)
@@ -148,32 +148,32 @@ public sealed partial class DomainPackWizardPage : CancellablePage
         {
             var parts = new List<string>();
             foreach (var c in val.Checks) parts.Add(c.Name + "=" + (c.Ok ? "ok" : "FAIL"));
-            CheckSummaryText.Text = "校验：" + (val.Ok ? "通过" : "未通过") +
+            CheckSummaryText.Text = UxText.Get("UxCode_DomainPackWizard_ValidationPrefix") + (val.Ok ? UxText.Get("UxCode_DomainPackWizard_Passed") : UxText.Get("UxCode_DomainPackWizard_Failed")) +
                 " · issues=" + val.IssuesCount + " · " + string.Join(" · ", parts);
             foreach (var io in val.Issues)
             {
                 IssuesList.Items.Add("[" + io.Source + "] " + io.Code + " @ " + io.Path +
-                    " · " + io.Message + " · 修复指引：" + io.Fix);
+                    " · " + io.Message + UxText.Get("UxCode_DomainPackWizard_SepFixGuidance") + io.Fix);
             }
         }
-        else CheckSummaryText.Text = "尚未校验：点「实跑校验」；未通过/未校验/stale 均不可安装。";
+        else CheckSummaryText.Text = UxText.Get("UxCode_DomainPackWizard_NotValidatedYetHint");
         var inst = doc.Install;
         if (inst is not null)
         {
-            InstalledText.Text = "已安装到本地库：" + inst.Path + " · tree_digest=" + inst.TreeDigest +
+            InstalledText.Text = UxText.Get("UxCode_DomainPackWizard_InstalledToLocalPrefix") + inst.Path + " · tree_digest=" + inst.TreeDigest +
                 " · local_repo=" + inst.LocalRepo;
-            RepoText.Text = "本地仓库视图：" + inst.LocalRepo +
-                " · 可选：nf combine workbench catalog --repo " + inst.LocalRepo;
+            RepoText.Text = UxText.Get("UxCode_DomainPackWizard_LocalRepoViewPrefix") + inst.LocalRepo +
+                UxText.Get("UxCode_DomainPackWizard_OptionalWorkbenchCmd") + inst.LocalRepo;
         }
-        StatusText.Text = prefix + "：state=" + state + "；" + (state == "validated" ? "可勾选确认后安装。" : state == "invalid" ? "请按 issues 的 path/fix 修正后重新校验。" : state == "stale" ? "有修改，旧校验失效；请重新校验。" : state == "installed" ? "已安装；不可再改或重复安装。" : "请点「实跑校验」。");
+        StatusText.Text = prefix + UxText.Get("UxCode_DomainPackWizard_StateColonSuffix") + state + UxText.Get("UxCode_DomainPackWizard_FullwidthSemicolon") + (state == "validated" ? UxText.Get("UxCode_DomainPackWizard_CanCheckConfirmToInstall") : state == "invalid" ? UxText.Get("UxCode_DomainPackWizard_FixPerIssuesRevalidate") : state == "stale" ? UxText.Get("UxCode_DomainPackWizard_ModifiedOldValidationStale") : state == "installed" ? UxText.Get("UxCode_DomainPackWizard_InstalledNoEditOrReinstall") : UxText.Get("UxCode_DomainPackWizard_ClickRunValidation"));
     }
 
     private bool ReadInt(TextBox box, string label, out int value)
     {
         if (!int.TryParse(box.Text.Trim(), out value))
         {
-            ErrorText.Text = "参数错误： " + label + " 必须是整数（当前：" + box.Text + "）· 修复指引：填 1-8 或 1-3 的整数";
-            StatusText.Text = "表单校验失败：" + label + " 非整数，未调用核心。";
+            ErrorText.Text = UxText.Get("UxCode_DomainPackWizard_InvalidParamPrefix") + label + UxText.Get("UxCode_DomainPackWizard_MustBeIntegerCurrentPrefix") + box.Text + UxText.Get("UxCode_DomainPackWizard_MustBeIntegerFixSuffix");
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_FormValidationFailedPrefix") + label + UxText.Get("UxCode_DomainPackWizard_NotIntegerCoreNotCalled");
             return false;
         }
         return true;
@@ -183,33 +183,33 @@ public sealed partial class DomainPackWizardPage : CancellablePage
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
-        if (!ReadInt(ModuleCountBox, "模块数", out var mc) || !ReadInt(PipelineCountBox, "管线数", out var pc) ||
-            !ReadInt(AssetCountBox, "资产数", out var ac) || !ReadInt(SampleCountBox, "样例数", out var sc)) return;
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ServiceNotReady"); return; }
+        if (!ReadInt(ModuleCountBox, UxText.Get("UxCode_DomainPackWizard_ModuleCount"), out var mc) || !ReadInt(PipelineCountBox, UxText.Get("UxCode_DomainPackWizard_PipelineCount"), out var pc) ||
+            !ReadInt(AssetCountBox, UxText.Get("UxCode_DomainPackWizard_AssetCount"), out var ac) || !ReadInt(SampleCountBox, UxText.Get("UxCode_DomainPackWizard_SampleCount"), out var sc)) return;
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Check(DomainBox.Text.Trim(), CategoryBox.Text.Trim(), PackIdBox.Text.Trim(), ModulePrefixBox.Text.Trim(),
             VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(), DescriptionBox.Text.Trim(), mc, pc, ac, sc);
-        if (call.Value is not { } doc) { ErrorText.Text = Err(call.Response); StatusText.Text = "查重请求失败：" + Err(call.Response); return; }
+        if (call.Value is not { } doc) { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_CheckRequestFailedPrefix") + Err(call.Response); return; }
         if (doc.Ok)
         {
             var a = doc.Allocation;
-            CheckResultText.Text = "查重通过（可生成）：pack=" + (a?.PackId ?? "") + " · category=" + (a?.Category ?? "") +
+            CheckResultText.Text = UxText.Get("UxCode_DomainPackWizard_CheckOkPrefix") + (a?.PackId ?? "") + " · category=" + (a?.Category ?? "") +
                 " · modules=" + (a?.ModuleIds ?? "") + " · pipelines=" + (a?.PipelineIds ?? "") + " · assets=" + (a?.AssetKeys ?? "") +
-                " · 可用管线号候选=" + (doc.Suggestions?.PipelineIds ?? "");
-            StatusText.Text = "编号查重通过：无冲突，可生成完整草案。";
+                UxText.Get("UxCode_DomainPackWizard_AvailablePipelineCandidatesPrefix") + (doc.Suggestions?.PipelineIds ?? "");
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_CheckOkStatus");
         }
         else
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append("查重未通过：").Append(doc.Message).Append(" · 修复指引：").Append(doc.Fix);
+            sb.Append(UxText.Get("UxCode_DomainPackWizard_CheckFailedPrefix")).Append(doc.Message).Append(UxText.Get("UxCode_DomainPackWizard_SepFixGuidance")).Append(doc.Fix);
             foreach (var c in doc.Conflicts)
-                sb.Append(" ; 冲突 ").Append(c.Namespace).Append(':').Append(c.Value)
-                    .Append("（属 ").Append(c.Owner).Append("）→ ").Append(c.Fix);
+                sb.Append(UxText.Get("UxCode_DomainPackWizard_ConflictSep")).Append(c.Namespace).Append(':').Append(c.Value)
+                    .Append(UxText.Get("UxCode_DomainPackWizard_OwnedByOpenParen")).Append(c.Owner).Append(UxText.Get("UxCode_DomainPackWizard_CloseParenArrow")).Append(c.Fix);
             var sg = doc.Suggestions;
-            if (sg is not null) sb.Append(" ; 可用候选：pipeline_ids=").Append(sg.PipelineIds)
+            if (sg is not null) sb.Append(UxText.Get("UxCode_DomainPackWizard_AvailableCandidatesPrefix")).Append(sg.PipelineIds)
                 .Append(" · pack_ids=").Append(sg.PackIds).Append(" · categories=").Append(sg.Categories);
             CheckResultText.Text = sb.ToString();
-            StatusText.Text = "编号冲突：不可继续生成；请按冲突项与候选改号后重试。";
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_IdConflictStatus");
         }
     }
 
@@ -217,43 +217,43 @@ public sealed partial class DomainPackWizardPage : CancellablePage
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ServiceNotReady"); return; }
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Templates();
         if (call.Value is { } doc)
-            TemplatesText.Text = "内置模板 " + doc.Id + "@" + doc.Version + " · digest=" + doc.Digest +
-                " · renderer=" + doc.Renderer + " · files=" + doc.FilesCount + " 类 · placeholders=" + doc.Placeholders;
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "读取模板失败：" + Err(call.Response); }
+            TemplatesText.Text = UxText.Get("UxCode_DomainPackWizard_BuiltinTemplatePrefix") + doc.Id + "@" + doc.Version + " · digest=" + doc.Digest +
+                " · renderer=" + doc.Renderer + " · files=" + doc.FilesCount + UxText.Get("UxCode_DomainPackWizard_TemplateTypesPlaceholdersPrefix") + doc.Placeholders;
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ReadTemplateFailedPrefix") + Err(call.Response); }
     }
 
     private void OnNew(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
-        if (!ReadInt(ModuleCountBox, "模块数", out var mc) || !ReadInt(PipelineCountBox, "管线数", out var pc) ||
-            !ReadInt(AssetCountBox, "资产数", out var ac) || !ReadInt(SampleCountBox, "样例数", out var sc)) return;
-        StatusText.Text = "正在生成草案：查重并渲染模板…";
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ServiceNotReady"); return; }
+        if (!ReadInt(ModuleCountBox, UxText.Get("UxCode_DomainPackWizard_ModuleCount"), out var mc) || !ReadInt(PipelineCountBox, UxText.Get("UxCode_DomainPackWizard_PipelineCount"), out var pc) ||
+            !ReadInt(AssetCountBox, UxText.Get("UxCode_DomainPackWizard_AssetCount"), out var ac) || !ReadInt(SampleCountBox, UxText.Get("UxCode_DomainPackWizard_SampleCount"), out var sc)) return;
+        StatusText.Text = UxText.Get("UxCode_DomainPackWizard_GeneratingDraftStatus");
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.New(DomainBox.Text.Trim(), CategoryBox.Text.Trim(), PackIdBox.Text.Trim(), TitleBox.Text.Trim(),
             ModulePrefixBox.Text.Trim(), VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(),
             DescriptionBox.Text.Trim(), mc, pc, ac, sc);
-        if (call.Value is { } doc) { ApplyDoc(doc, "已生成完整草案（6 类文件）；下一步点「实跑校验」"); _ = LoadDraftsAsync(); }
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "生成被拒：" + Err(call.Response); }
+        if (call.Value is { } doc) { ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_DraftGeneratedPrefix")); _ = LoadDraftsAsync(); }
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_GenerationRejectedPrefix") + Err(call.Response); }
     }
 
     private void OnCopy(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
-        if (SourcePackBox.Text.Trim().Length == 0) { StatusText.Text = "请先填源包名（community/<包名>）。"; return; }
-        StatusText.Text = "正在从现有包复制：重写旧 id/前缀/管线/资产键 → 残留扫描 → copied_from provenance（源包只读）…";
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ServiceNotReady"); return; }
+        if (SourcePackBox.Text.Trim().Length == 0) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_SourcePackRequired"); return; }
+        StatusText.Text = UxText.Get("UxCode_DomainPackWizard_CopyingStatus");
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Copy(SourcePackBox.Text, CopyPackIdBox.Text.Trim(), CopyCategoryBox.Text.Trim(), CopyTitleBox.Text.Trim(),
             VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(), DescriptionBox.Text.Trim());
-        if (call.Value is { } doc) { ApplyDoc(doc, "已复制为新 id 草案（源包只读未改；残留旧 id=0，见校验）"); _ = LoadDraftsAsync(); }
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "复制失败（不近似复制）：" + Err(call.Response); }
+        if (call.Value is { } doc) { ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_CopiedNewIdPrefix")); _ = LoadDraftsAsync(); }
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_CopyFailedPrefix") + Err(call.Response); }
     }
 
     private void OnFileSelected(object sender, SelectionChangedEventArgs e)
@@ -262,86 +262,86 @@ public sealed partial class DomainPackWizardPage : CancellablePage
         if (i < 0 || i >= _files.Count) return;
         FilePathBox.Text = _files[i].Path;
         FileContentBox.Text = _files[i].Content;
-        StatusText.Text = "已载入文件 " + FilePathBox.Text + "（kind=" + _files[i].Kind + "）到编辑框；修改后点保存会令旧校验失效。";
+        StatusText.Text = UxText.Get("UxCode_DomainPackWizard_FileLoadedPrefix") + FilePathBox.Text + UxText.Get("UxCode_DomainPackWizard_OpenParenKind") + _files[i].Kind + UxText.Get("UxCode_DomainPackWizard_LoadedIntoEditorSuffix");
     }
 
     private void OnEditFile(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null || _id.Length == 0) { StatusText.Text = "没有已打开的草案。"; return; }
-        if (FilePathBox.Text.Trim().Length == 0) { StatusText.Text = "请先在文件清单选中或填写要改的 path。"; return; }
+        if (svc is null || _id.Length == 0) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_NoOpenDraft"); return; }
+        if (FilePathBox.Text.Trim().Length == 0) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_SelectOrEnterPath"); return; }
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.EditFile(_id, FilePathBox.Text, FileContentBox.Text ?? "");
-        if (call.Value is { } doc) ApplyDoc(doc, "已保存文件修改：旧 validation 已失效（state=stale），请重新校验");
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "保存文件失败：" + Err(call.Response); }
+        if (call.Value is { } doc) ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_FileSavedStalePrefix"));
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_SaveFileFailedPrefix") + Err(call.Response); }
     }
 
     private void OnEditTitle(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null || _id.Length == 0 || _doc is null) { StatusText.Text = "没有已打开的草案。"; return; }
+        if (svc is null || _id.Length == 0 || _doc is null) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_NoOpenDraft"); return; }
         var title = EditTitleBox.Text.Trim();
-        if (title.Length == 0) { StatusText.Text = "标题不能为空。"; return; }
+        if (title.Length == 0) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_TitleRequired"); return; }
         var p = _doc.Params;
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.EditParams(_id, title, p?.Version ?? "", p?.License ?? "", p?.Language ?? "", p?.Description ?? "");
-        if (call.Value is { } doc) ApplyDoc(doc, "已改标题并重新渲染（→ stale）；模板草案参数可改，复制来源草案请改文件或重新复制");
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "改参数失败：" + Err(call.Response); }
+        if (call.Value is { } doc) ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_TitleChangedRerenderedPrefix"));
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_EditParamsFailedPrefix") + Err(call.Response); }
     }
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null || _id.Length == 0) { StatusText.Text = "请先生成或重开一个草案。"; return; }
-        StatusText.Text = "正在运行内置校验…";
+        if (svc is null || _id.Length == 0) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_GenerateOrReopenFirst"); return; }
+        StatusText.Text = UxText.Get("UxCode_DomainPackWizard_RunningValidationStatus");
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Validate(_id);
         if (call.Value is { } doc)
         {
-            ApplyDoc(doc, "校验完成");
+            ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_ValidationCompletePrefix"));
             var v = doc.Validation;
             var ok = v is not null && v.Ok;
-            StatusText.Text = ok ? "校验通过（validated）：ok=true，可勾选确认后安装。" : "校验未通过（invalid）：ok=false，issues 已列出 path 与修复指引；修正后须重新校验。";
+            StatusText.Text = ok ? UxText.Get("UxCode_DomainPackWizard_ValidationPassedStatus") : UxText.Get("UxCode_DomainPackWizard_ValidationFailedStatus");
         }
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "校验调用失败：" + Err(call.Response); }
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ValidationCallFailedPrefix") + Err(call.Response); }
     }
 
     private void OnInstall(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null || _id.Length == 0) { StatusText.Text = "请先生成或重开一个草案。"; return; }
+        if (svc is null || _id.Length == 0) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_GenerateOrReopenFirst"); return; }
         if (InstallConfirmCheck.IsChecked != true)
         {
-            StatusText.Text = "安装被拒：请先勾选「我确认…」再点安装（无确认零副作用）。";
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_InstallRejectedNoConfirm");
             return;
         }
-        StatusText.Text = "正在安装：校验文件并写入，失败会回滚，不覆盖已有内容…";
+        StatusText.Text = UxText.Get("UxCode_DomainPackWizard_InstallingStatus");
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Install(_id, InstallConfirmCheck.IsChecked == true);
         if (call.Value is { } doc)
         {
-            ApplyDoc(doc, "安装成功：已写入本地域包库（原 community 源包未改）");
+            ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_InstallSucceededPrefix"));
             var ins = doc.Install;
-            StatusText.Text = "已安装：" + (ins?.Path ?? "") + " · tree_digest=" + (ins?.TreeDigest ?? "") +
-                " · 本地仓库视图：" + (ins?.LocalRepo ?? "") + "（V6-14 工作台 --repo 该路径可选本包；V6-15 报告/V6-16 锁见 §13）";
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_InstalledPrefix") + (ins?.Path ?? "") + " · tree_digest=" + (ins?.TreeDigest ?? "") +
+                UxText.Get("UxCode_DomainPackWizard_SepLocalRepoView") + (ins?.LocalRepo ?? "") + UxText.Get("UxCode_DomainPackWizard_InstalledRepoHint");
             _ = LoadDraftsAsync();
         }
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "安装失败（不覆盖/已回滚）：" + Err(call.Response); }
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_InstallFailedPrefix") + Err(call.Response); }
     }
 
     private void OnRepo(object sender, RoutedEventArgs e)
     {
         ClearError();
         var svc = _svc.DomainPackWizards;
-        if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
+        if (svc is null) { StatusText.Text = UxText.Get("UxCode_DomainPackWizard_ServiceNotReady"); return; }
         var vm = new DomainPackWizardPageViewModel(svc);
         var call = vm.Repo();
         if (call.Value is { } doc)
-            RepoText.Text = "本地仓库视图：" + doc.Path + "（" + doc.Packs + " 包）· 用法：" + doc.WorkbenchHint;
-        else { ErrorText.Text = Err(call.Response); StatusText.Text = "本地仓库视图失败：" + Err(call.Response); }
+            RepoText.Text = UxText.Get("UxCode_DomainPackWizard_LocalRepoViewPrefix") + doc.Path + UxText.Get("UxCode_DomainPackWizard_OpenParenFullwidth") + doc.Packs + UxText.Get("UxCode_DomainPackWizard_PackagesUsageMiddle") + doc.WorkbenchHint;
+        else { ErrorText.Text = Err(call.Response); StatusText.Text = UxText.Get("UxCode_DomainPackWizard_LocalRepoViewFailedPrefix") + Err(call.Response); }
     }
 }

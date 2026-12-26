@@ -47,6 +47,7 @@ internal static class ObjectModelerDomainTests
 
     public static void Run(Action<bool, string> check)
     {
+        CoreUxTextTestCatalog.InstallZh();
         try
         {
             TypeListParsing(check);

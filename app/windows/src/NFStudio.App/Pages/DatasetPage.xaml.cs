@@ -77,13 +77,13 @@ public sealed partial class DatasetPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Datasets?.Root ?? "(未就绪)") +
-            " · 契约 <root>/dataset-contracts/<id>/<version>.json；数据集 <root>/datasets/<id>.json；槽位 <root>/dataset-slots/<slot>.json；绑定 <root>/dataset-bindings/<id>.json；产物 <root>/dataset-outputs/<output_digest>.json。只读本地、不联网。";
-        LinksText.Text = "互操作：列类型词表与 V6-21 对象类型同族（string/integer/number/boolean/enum，+date）；V6-19 nf refs who-uses 可查数据集/槽位被谁用；" +
-            "V6-16 运行锁 / V6-10 复现包 / V6-05 can-build 的清单应携带 dataset_digest + schema_digest + rows_digest（无则 n/a）；CLI nf dataset … 与 MCP 同 digest。";
+        RootText.Text = UxText.Get("UxCode_Dataset_RootPrefix") + (_svc.Datasets?.Root ?? UxText.Get("UxCode_Dataset_NotReadyParen")) +
+            UxText.Get("UxCode_Dataset_RootStorageHint");
+        LinksText.Text = UxText.Get("UxCode_Dataset_InteropPrefix") +
+            UxText.Get("UxCode_Dataset_InteropDigestHint");
         ContractColumnsBox.Text = "region:string:required\nmonth:date:required\namount:number:required:min=0\nnote:string";
         ContractIdBox.Text = "sales_contract";
-        ContractTitleBox.Text = "销售明细";
+        ContractTitleBox.Text = UxText.Get("UxCode_Dataset_DefaultContractTitle");
         ContractVersionBox.Text = "1.0.0";
         ContractPrimaryKeyBox.Text = "region,month";
         DataSlotBox.Text = "sales";
@@ -96,11 +96,11 @@ public sealed partial class DatasetPage : CancellablePage
         _vm = null;
         if (_svc.Datasets is null)
         {
-            SetStatus("数据槽位服务未就绪：" + (_svc.Error ?? "请稍后重试"));
+            SetStatus(UxText.Get("UxCode_Dataset_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Dataset_TryAgainLater")));
             return;
         }
         _vm = new DatasetPageViewModel(_svc.Datasets);
-        SetStatus("就绪：先「验证契约/保存契约」→ 贴入 CSV/JSON「校验数据/导入」→ 选数据集「保存槽位」→ 填绑定「校验并预览/保存绑定」→ 选新数据集「换数据预览/应用」→「重装配」「保存产物」「生成清单」。");
+        SetStatus(UxText.Get("UxCode_Dataset_ReadyGuide"));
         RefreshContracts();
         RefreshDatasets();
         RefreshSlots();
@@ -118,7 +118,7 @@ public sealed partial class DatasetPage : CancellablePage
         if (res.Value is { } r)
         {
             foreach (var c in r.Contracts) ContractList.Items.Add(DatasetText.ContractLine(c));
-            SetStatus("契约列表：count=" + r.Contracts.Count + "（只读）");
+            SetStatus(UxText.Get("UxCode_Dataset_ContractListCountPrefix") + r.Contracts.Count + UxText.Get("UxCode_Dataset_ReadOnlyParen"));
         }
         else
         {
@@ -154,7 +154,7 @@ public sealed partial class DatasetPage : CancellablePage
         var res = _vm.ContractShow(id, ver);
         if (res.Value is not { Found: true, Contract: { } c } show)
         {
-            ErrorText.Text = res.Value is not null ? "未找到契约 " + id : Err(res.Response);
+            ErrorText.Text = res.Value is not null ? UxText.Get("UxCode_Dataset_ContractNotFoundPrefix") + id : Err(res.Response);
             return;
         }
         _loading = true;
@@ -166,21 +166,21 @@ public sealed partial class DatasetPage : CancellablePage
         _loading = false;
         ContractDigestText.Text = DatasetText.ContractShowDigestText(show);
         ShowIssues(ContractIssueList, show.Issues);
-        SetStatus("已加载契约 " + id + "@" + (ver ?? "") + "；修改后可「校验契约」或勾选确认后「保存契约」。");
+        SetStatus(UxText.Get("UxCode_Dataset_ContractLoadedPrefix") + id + "@" + (ver ?? "") + UxText.Get("UxCode_Dataset_ContractLoadedSuffix"));
     }
 
     private void OnNewContract(object sender, RoutedEventArgs e)
     {
         _loading = true;
         ContractIdBox.Text = "sales_contract";
-        ContractTitleBox.Text = "销售明细";
+        ContractTitleBox.Text = UxText.Get("UxCode_Dataset_DefaultContractTitle");
         ContractVersionBox.Text = "1.0.0";
         ContractPrimaryKeyBox.Text = "region,month";
         ContractColumnsBox.Text = "region:string:required\nmonth:date:required\namount:number:required:min=0\nnote:string";
         ContractDigestText.Text = "";
         ContractIssueList.Items.Clear();
         _loading = false;
-        SetStatus("新建契约草稿：填 id/标题/版本/列定义（每行 name:type…）/主键；校验通过后再保存。");
+        SetStatus(UxText.Get("UxCode_Dataset_NewContractHint"));
     }
 
     private DatasetContractDraft BuildContractDraft() =>
@@ -197,7 +197,7 @@ public sealed partial class DatasetPage : CancellablePage
             {
                 ContractDigestText.Text = DatasetText.ContractCheckDigestText(r);
                 ShowIssues(ContractIssueList, r.Issues);
-                SetStatus(r.Valid ? "契约草稿合法：可勾选确认后保存。" : "契约草稿有问题：看下方逐条 path/column/fix。");
+                SetStatus(r.Valid ? UxText.Get("UxCode_Dataset_ContractDraftValid") : UxText.Get("UxCode_Dataset_ContractDraftInvalid"));
                 ErrorText.Text = "";
             }
             else
@@ -207,7 +207,7 @@ public sealed partial class DatasetPage : CancellablePage
         }
         catch (FormatException ex)
         {
-            ErrorText.Text = "列定义格式错误：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_ColumnFormatErrorPrefix") + ex.Message;
         }
     }
 
@@ -217,7 +217,7 @@ public sealed partial class DatasetPage : CancellablePage
         try
         {
             var confirm = ConfirmCheck.IsChecked == true;
-            if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存契约；缺省零写入。"; return; }
+            if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Dataset_SaveContractConfirmRequired"); return; }
             var draft = BuildContractDraft();
             var res = _vm.ContractRegister(draft, confirm);
             if (res.Value is { } r && res.Response.Ok)
@@ -225,7 +225,7 @@ public sealed partial class DatasetPage : CancellablePage
                 ContractDigestText.Text = "contract_digest=" + (r.ContractDigest ?? "") + " · schema_digest=" + (r.SchemaDigest ?? "") +
                     " · already=" + (r.Already ? "true" : "false") + " · path=" + (r.Path ?? "");
                 ErrorText.Text = "";
-                SetStatus("已保存契约 " + (r.Id ?? "") + "@" + (r.Version ?? "") + "（already=" + (r.Already ? "true" : "false") + "）");
+                SetStatus(UxText.Get("UxCode_Dataset_ContractSavedPrefix") + (r.Id ?? "") + "@" + (r.Version ?? "") + "（already=" + (r.Already ? "true" : "false") + "）");
                 RefreshContracts();
                 return;
             }
@@ -234,7 +234,7 @@ public sealed partial class DatasetPage : CancellablePage
         }
         catch (FormatException ex)
         {
-            ErrorText.Text = "列定义格式错误：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_ColumnFormatErrorPrefix") + ex.Message;
         }
     }
 
@@ -259,17 +259,17 @@ public sealed partial class DatasetPage : CancellablePage
     private void OnBrowseData(object sender, RoutedEventArgs e)
     {
         var path = DataFileBox.Text.Trim();
-        if (path.Length == 0) { ErrorText.Text = "先在「源文件路径」填入本地 CSV/JSON 路径，再点「读取路径源文件」。"; return; }
+        if (path.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_BrowseNeedsPath"); return; }
         try
         {
             DataTextBox.Text = System.IO.File.ReadAllText(path, Encoding.UTF8);
             SelectComp(DataFormatBox, path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? "json" : "csv");
             ErrorText.Text = "";
-            SetStatus("已读取源文件 " + System.IO.Path.GetFileName(path) + "（" + DataTextBox.Text.Length + " 字符）；点「校验数据」按契约校验。");
+            SetStatus(UxText.Get("UxCode_Dataset_SourceReadPrefix") + System.IO.Path.GetFileName(path) + "（" + DataTextBox.Text.Length + UxText.Get("UxCode_Dataset_SourceReadSuffix"));
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "读取源文件失败：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_ReadSourceFailedPrefix") + ex.Message;
         }
     }
 
@@ -295,8 +295,8 @@ public sealed partial class DatasetPage : CancellablePage
             {
                 DatasetDigestText.Text = DatasetText.DataCheckDigestText(r);
                 ShowIssues(DatasetIssueList, r.Issues);
-                if (r.Valid) { ErrorText.Text = ""; SetStatus("数据校验通过：可勾选确认后「导入并保存数据集」。" + (r.FormulaRiskCount == 0 ? "" : " 有公式风险单元格：仅按文本处理、不执行。")); }
-                else { ErrorText.Text = "数据不符合契约：看下方逐条列/行/path/fix（已有 " + DatasetText.Num(r.IssueCount) + " 条问题）。"; SetStatus("数据校验未通过（不产出 dataset）。"); }
+                if (r.Valid) { ErrorText.Text = ""; SetStatus(UxText.Get("UxCode_Dataset_DataValidHint") + (r.FormulaRiskCount == 0 ? "" : UxText.Get("UxCode_Dataset_FormulaRiskSuffix"))); }
+                else { ErrorText.Text = UxText.Get("UxCode_Dataset_DataInvalidPrefix") + DatasetText.Num(r.IssueCount) + UxText.Get("UxCode_Dataset_DataInvalidIssueSuffix"); SetStatus(UxText.Get("UxCode_Dataset_DataValidationFailedStatus")); }
             }
             else
             {
@@ -305,7 +305,7 @@ public sealed partial class DatasetPage : CancellablePage
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "校验数据失败：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_ValidateDataFailedPrefix") + ex.Message;
         }
     }
 
@@ -313,7 +313,7 @@ public sealed partial class DatasetPage : CancellablePage
     {
         if (_vm is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
-        if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才导入落盘；缺省零写入。"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Dataset_ImportConfirmRequired"); return; }
         try
         {
             var (text, name) = ReadDataSource();
@@ -324,7 +324,7 @@ public sealed partial class DatasetPage : CancellablePage
             {
                 DatasetDigestText.Text = DatasetText.ImportDigestText(r);
                 ErrorText.Text = "";
-                SetStatus("已导入 " + (r.Id ?? "") + " 到槽位 " + (r.Slot ?? "") + "；用「换数据预览」验证同 schema 替换与绑定。");
+                SetStatus(UxText.Get("UxCode_Dataset_ImportedPrefix") + (r.Id ?? "") + UxText.Get("UxCode_Dataset_ImportedIntoSlot") + (r.Slot ?? "") + UxText.Get("UxCode_Dataset_ImportedSuffix"));
                 RefreshDatasets();
                 RefreshSlots();
             }
@@ -332,12 +332,12 @@ public sealed partial class DatasetPage : CancellablePage
             {
                 ErrorText.Text = Err(res.Response);
                 ShowIssues(DatasetIssueList, res.Value?.Issues);
-                SetStatus("导入被拒绝（未落盘）：数据不合契约，定位到列/行。");
+                SetStatus(UxText.Get("UxCode_Dataset_ImportRejected"));
             }
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "导入失败：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_ImportFailedPrefix") + ex.Message;
         }
     }
 
@@ -350,7 +350,7 @@ public sealed partial class DatasetPage : CancellablePage
         if (res.Value is { } r)
         {
             foreach (var d in r.Datasets) DatasetList.Items.Add(DatasetText.DatasetLine(d));
-            SetStatus("数据集列表：count=" + r.Datasets.Count + "（只读）");
+            SetStatus(UxText.Get("UxCode_Dataset_DatasetListCountPrefix") + r.Datasets.Count + UxText.Get("UxCode_Dataset_ReadOnlyParen"));
         }
         else
         {
@@ -379,27 +379,27 @@ public sealed partial class DatasetPage : CancellablePage
         var res = _vm.DatasetShow(id);
         if (res.Value is not { Found: true, Dataset: { } ds } show)
         {
-            ErrorText.Text = res.Value is not null ? "未找到数据集 " + id : Err(res.Response);
+            ErrorText.Text = res.Value is not null ? UxText.Get("UxCode_Dataset_DatasetNotFoundPrefix") + id : Err(res.Response);
             return;
         }
         DatasetDigestText.Text = DatasetText.DatasetShowDigestText(show, ds);
         ShowIssues(DatasetIssueList, show.Verify?.Issues ?? show.Issues);
         if (string.IsNullOrWhiteSpace(SwapDatasetBox.Text)) SwapDatasetBox.Text = id;
-        SetStatus("已加载数据集 " + id + "；点「复核摘要 verify」复算 digest，或把它填进「换数据目标数据集 id」做同 schema 换数据。");
+        SetStatus(UxText.Get("UxCode_Dataset_DatasetLoadedPrefix") + id + UxText.Get("UxCode_Dataset_DatasetLoadedSuffix"));
     }
 
     private void OnVerifyDataset(object sender, RoutedEventArgs e)
     {
         if (_vm is null) return;
         var id = SelectedId(DatasetList);
-        if (id.Length == 0) { ErrorText.Text = "先在数据集列表选中一个数据集（或点「刷新数据集列表」）。"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_VerifyNeedsDataset"); return; }
         var res = _vm.DatasetVerify(id);
         if (res.Value is { } r)
         {
             DatasetDigestText.Text = DatasetText.VerifyDigestText(r);
             ShowIssues(DatasetIssueList, r.Issues);
-            SetStatus(r.Verdict == "pass" ? "verify 通过：rows/dataset/contract/schema/id 摘要全部复算一致。" :
-                (r.Verdict == "stale" ? "verify=stale：源字节已变；旧数据集不当作新数据（重新导入）。" : "verify=failed：看 issues 定位问题。"));
+            SetStatus(r.Verdict == "pass" ? UxText.Get("UxCode_Dataset_VerifyPassed") :
+                (r.Verdict == "stale" ? UxText.Get("UxCode_Dataset_VerifyStale") : UxText.Get("UxCode_Dataset_VerifyFailed")));
         }
         else
         {
@@ -418,7 +418,7 @@ public sealed partial class DatasetPage : CancellablePage
         if (res.Value is { } r)
         {
             foreach (var s in r.Slots) SlotList.Items.Add(DatasetText.SlotLine(s));
-            SetStatus("槽位列表：count=" + r.Slots.Count + "（只读）");
+            SetStatus(UxText.Get("UxCode_Dataset_SlotListCountPrefix") + r.Slots.Count + UxText.Get("UxCode_Dataset_ReadOnlyParen"));
         }
         else
         {
@@ -447,7 +447,7 @@ public sealed partial class DatasetPage : CancellablePage
         var res = _vm.SlotShow(slot);
         if (res.Value is not { Found: true, Slot: { } s } show)
         {
-            ErrorText.Text = res.Value is not null ? "未找到槽位 " + slot : Err(res.Response);
+            ErrorText.Text = res.Value is not null ? UxText.Get("UxCode_Dataset_SlotNotFoundPrefix") + slot : Err(res.Response);
             return;
         }
         SlotShowText.Text = DatasetText.SlotShowText(show);
@@ -455,16 +455,16 @@ public sealed partial class DatasetPage : CancellablePage
         SlotTitleBox.Text = s.Title ?? "";
         if (string.IsNullOrWhiteSpace(DataSlotBox.Text)) DataSlotBox.Text = s.Id ?? "";
         if (string.IsNullOrWhiteSpace(SwapDatasetBox.Text) && (s.DatasetId ?? "").Length > 0) SwapDatasetBox.Text = s.DatasetId ?? "";
-        SetStatus("已加载槽位 " + slot + "；可改标题/指向数据集（须同契约）并「保存槽位」，或选新数据集「换数据预览」。");
+        SetStatus(UxText.Get("UxCode_Dataset_SlotLoadedPrefix") + slot + UxText.Get("UxCode_Dataset_SlotLoadedSuffix"));
     }
 
     private void OnSlotSave(object sender, RoutedEventArgs e)
     {
         if (_vm is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
-        if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存槽位；缺省零写入。"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Dataset_SaveSlotConfirmRequired"); return; }
         var slot = string.IsNullOrWhiteSpace(DataSlotBox.Text) ? FirstToken(SlotList.SelectedItem?.ToString()) : DataSlotBox.Text.Trim();
-        if (slot.Length == 0) { ErrorText.Text = "先在「槽位 id」填入槽位名（如 sales）。"; return; }
+        if (slot.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_SlotIdRequired"); return; }
         var dsId = string.IsNullOrWhiteSpace(SlotDatasetBox.Text) ? null : SlotDatasetBox.Text.Trim();
         var res = _vm.SlotSave(slot, ContractIdBox.Text.Trim(), dsId, confirm,
             string.IsNullOrWhiteSpace(ContractVersionBox.Text) ? null : ContractVersionBox.Text.Trim(),
@@ -472,7 +472,7 @@ public sealed partial class DatasetPage : CancellablePage
         if (res.Value is { } r && res.Response.Ok)
         {
             ErrorText.Text = "";
-            SetStatus("已保存槽位 " + (r.Slot ?? "") + "（already=" + (r.Already ? "true" : "false") + "）· schema_digest=" + (r.SchemaDigest ?? "") + " · dataset_digest=" + (r.DatasetDigest ?? ""));
+            SetStatus(UxText.Get("UxCode_Dataset_SlotSavedPrefix") + (r.Slot ?? "") + "（already=" + (r.Already ? "true" : "false") + "）· schema_digest=" + (r.SchemaDigest ?? "") + " · dataset_digest=" + (r.DatasetDigest ?? ""));
             RefreshSlots();
         }
         else
@@ -492,7 +492,7 @@ public sealed partial class DatasetPage : CancellablePage
         if (res.Value is { } r)
         {
             foreach (var b in r.Bindings) BindingList.Items.Add(DatasetText.BindingLine(b));
-            SetStatus("绑定列表：count=" + r.Bindings.Count + "（只读）");
+            SetStatus(UxText.Get("UxCode_Dataset_BindingListCountPrefix") + r.Bindings.Count + UxText.Get("UxCode_Dataset_ReadOnlyParen"));
         }
         else
         {
@@ -531,7 +531,7 @@ public sealed partial class DatasetPage : CancellablePage
         BindingPreviewText.Text = "";
         BindingIssueList.Items.Clear();
         _loading = false;
-        SetStatus("新建绑定草稿：id/slot(=当前槽位)/target(kind,ref)/scope.columns/rows.mode 参数/模板或 roles → 「校验并预览绑定」。");
+        SetStatus(UxText.Get("UxCode_Dataset_NewBindingHint"));
     }
 
     private void LoadSelectedBinding()
@@ -542,7 +542,7 @@ public sealed partial class DatasetPage : CancellablePage
         var res = _vm.BindingShow(id);
         if (res.Value is not { Found: true, Binding: { } b } show)
         {
-            ErrorText.Text = res.Value is not null ? "未找到绑定 " + id : Err(res.Response);
+            ErrorText.Text = res.Value is not null ? UxText.Get("UxCode_Dataset_BindingNotFoundPrefix") + id : Err(res.Response);
             return;
         }
         _loading = true;
@@ -576,7 +576,7 @@ public sealed partial class DatasetPage : CancellablePage
         BindingPreviewText.Text = b.SampleRendering is { } sr ? ResolvedText(sr) : "";
         ShowIssues(BindingIssueList, show.Issues);
         _loading = false;
-        SetStatus("已加载绑定 " + id + "；修改后可「校验并预览绑定」或勾选确认后「保存绑定（新 id 或同 digest 幂等）」。");
+        SetStatus(UxText.Get("UxCode_Dataset_BindingLoadedPrefix") + id + UxText.Get("UxCode_Dataset_BindingLoadedSuffix"));
     }
 
     private DatasetBindingDraft BuildBindingDraft() =>
@@ -597,8 +597,8 @@ public sealed partial class DatasetPage : CancellablePage
                 BindingDigestText.Text = DatasetText.BindingCheckDigestText(r);
                 BindingPreviewText.Text = r.Resolved is { } rr ? ResolvedText(rr) : "";
                 ShowIssues(BindingIssueList, r.Issues);
-                if (r.Valid) { ErrorText.Text = ""; SetStatus("绑定合法且解析成功：可勾选确认后「保存绑定」。"); }
-                else { ErrorText.Text = "绑定校验失败：看下方逐条 path/column/fix（列必须按名存在、行键必须存在、chart y 必须数值列）。"; SetStatus("绑定校验未通过。"); }
+                if (r.Valid) { ErrorText.Text = ""; SetStatus(UxText.Get("UxCode_Dataset_BindingValidStatus")); }
+                else { ErrorText.Text = UxText.Get("UxCode_Dataset_BindingInvalidStatus"); SetStatus(UxText.Get("UxCode_Dataset_BindingCheckFailedStatus")); }
             }
             else
             {
@@ -607,7 +607,7 @@ public sealed partial class DatasetPage : CancellablePage
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "绑定草稿格式错误：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_BindingFormatErrorPrefix") + ex.Message;
         }
     }
 
@@ -615,7 +615,7 @@ public sealed partial class DatasetPage : CancellablePage
     {
         if (_vm is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
-        if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存绑定；缺省零写入。"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Dataset_SaveBindingConfirmRequired"); return; }
         try
         {
             var draft = BuildBindingDraft();
@@ -624,7 +624,7 @@ public sealed partial class DatasetPage : CancellablePage
             {
                 BindingDigestText.Text = "binding_digest=" + (r.BindingDigest ?? "") + " · already=" + (r.Already ? "true" : "false") + " · path=" + (r.Path ?? "");
                 ErrorText.Text = "";
-                SetStatus("已保存绑定 " + (r.Id ?? "") + "；可「重装配 dry-run」看 output_digest，或用新数据集「换数据预览」。");
+                SetStatus(UxText.Get("UxCode_Dataset_BindingSavedPrefix") + (r.Id ?? "") + UxText.Get("UxCode_Dataset_BindingSavedSuffix"));
                 RefreshBindings();
                 RefreshSlots();
             }
@@ -636,7 +636,7 @@ public sealed partial class DatasetPage : CancellablePage
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "绑定草稿格式错误：" + ex.Message;
+            ErrorText.Text = UxText.Get("UxCode_Dataset_BindingFormatErrorPrefix") + ex.Message;
         }
     }
 
@@ -647,15 +647,15 @@ public sealed partial class DatasetPage : CancellablePage
         if (_vm is null) return;
         var slot = CurrentSlot();
         var ds = SwapDatasetBox.Text.Trim();
-        if (slot.Length == 0 || ds.Length == 0) { ErrorText.Text = "换数据预览需要槽位（选中槽位或在「槽位 id」填）与新数据集 id。"; return; }
+        if (slot.Length == 0 || ds.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_SwapPreviewNeedsSlotDataset"); return; }
         var res = _vm.SwapPreview(slot, ds);
         if (res.Value is { } r)
         {
             SwapResultText.Text = DatasetText.SwapPreviewText(r);
             ShowIssues(SwapIssueList, r.Issues);
             ErrorText.Text = "";
-            if (r.CanSwap) SetStatus("可以换数据：同 schema 且绑定在新数据上全部解析成功；勾选确认后「应用换数据」。");
-            else { SetStatus("不能换数据：看 SwapIssueList（异 schema 列差异 / 行键不存在等）；不会静默丢列或错配行。"); }
+            if (r.CanSwap) SetStatus(UxText.Get("UxCode_Dataset_SwapAvailableStatus"));
+            else { SetStatus(UxText.Get("UxCode_Dataset_SwapUnavailableStatus")); }
         }
         else
         {
@@ -667,10 +667,10 @@ public sealed partial class DatasetPage : CancellablePage
     {
         if (_vm is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
-        if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才应用换数据；缺省零写入。"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Dataset_ApplySwapConfirmRequired"); return; }
         var slot = CurrentSlot();
         var ds = SwapDatasetBox.Text.Trim();
-        if (slot.Length == 0 || ds.Length == 0) { ErrorText.Text = "应用换数据需要槽位与新数据集 id。"; return; }
+        if (slot.Length == 0 || ds.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_ApplySwapNeedsSlotDataset"); return; }
         var res = _vm.SwapApply(slot, ds, confirm);
         if (res.Value is { } r && res.Response.Ok)
         {
@@ -678,7 +678,7 @@ public sealed partial class DatasetPage : CancellablePage
                 " · schema_digest=" + (r.SchemaDigest ?? "") + " · swap=" + (r.Id ?? "") + " · already=" + (r.Already ? "true" : "false") + " · history=" + (r.Path ?? "");
             ShowIssues(SwapIssueList, r.Warnings);
             ErrorText.Text = "";
-            SetStatus("已换数据：槽位指向新数据集；旧 dataset/旧产物仍按 digest 保留。点「重装配 dry-run」「保存产物」得到新 output_digest。");
+            SetStatus(UxText.Get("UxCode_Dataset_SwapAppliedStatus"));
             RefreshSlots();
             RefreshDatasets();
         }
@@ -695,7 +695,7 @@ public sealed partial class DatasetPage : CancellablePage
     {
         if (_vm is null) return;
         var slot = CurrentSlot();
-        if (slot.Length == 0) { ErrorText.Text = "先在槽位列表选中一个槽位，或在「槽位 id」填值。"; return; }
+        if (slot.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_ReassembleNeedsSlot"); return; }
         var compare = string.IsNullOrWhiteSpace(CompareOldBox.Text) ? null : CompareOldBox.Text.Trim();
         var res = _vm.Reassemble(slot, null, null, compare);
         if (res.Value is { } r)
@@ -704,7 +704,7 @@ public sealed partial class DatasetPage : CancellablePage
             OutputDigestText.Text = "output_digest=" + (r.OutputDigest ?? "") + " · dataset_digest=" + (r.Dataset?.DatasetDigest ?? "") + " · rows_digest=" + (r.Dataset?.RowsDigest ?? "");
             ShowIssues(BindingIssueList, r.Issues);
             ErrorText.Text = "";
-            SetStatus(r.Ok ? "重装配完成（只读 dry-run）：output_digest 随 dataset/rows/binding/rendered 变化；勾选确认后可「保存产物」。" : "重装配失败：看 BindingIssueList 定位到绑定/行。");
+            SetStatus(r.Ok ? UxText.Get("UxCode_Dataset_ReassembleDoneStatus") : UxText.Get("UxCode_Dataset_ReassembleFailedStatus"));
         }
         else
         {
@@ -716,18 +716,18 @@ public sealed partial class DatasetPage : CancellablePage
     {
         if (_vm is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
-        if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存产物；缺省零写入。"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Dataset_SaveOutputConfirmRequired"); return; }
         var slot = CurrentSlot();
-        if (slot.Length == 0) { ErrorText.Text = "先选槽位/填入槽位 id。"; return; }
+        if (slot.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Dataset_OutputNeedsSlot"); return; }
         var outRel = string.IsNullOrWhiteSpace(OutputOutBox.Text) ? null : OutputOutBox.Text.Trim();
         var res = _vm.OutputSave(slot, null, null, outRel, confirm);
         if (res.Value is { } r && res.Response.Ok)
         {
             OutputDigestText.Text = "output_digest=" + (r.OutputDigest ?? "") + " · dataset_digest=" + (r.DatasetDigest ?? "") + " · rows_digest=" + (r.RowsDigest ?? "") + " · schema_digest=" + (r.SchemaDigest ?? "");
             var outText = DatasetText.NodeText(r.Out);
-            OutputResultText.Text = "已保存产物记录 " + (r.Path ?? "") + "（already=" + (r.Already ? "true" : "false") + "）" + (outText.Length > 0 ? " · rendered 文件 " + outText : "");
+            OutputResultText.Text = UxText.Get("UxCode_Dataset_OutputSavedPrefix") + (r.Path ?? "") + "（already=" + (r.Already ? "true" : "false") + "）" + (outText.Length > 0 ? UxText.Get("UxCode_Dataset_OutputRenderedFileSuffix") + outText : "");
             ErrorText.Text = "";
-            SetStatus("已保存产物：按 output_digest 命名，旧产物不被覆盖；用「生成数据槽位清单」看全部产物与 digest。");
+            SetStatus(UxText.Get("UxCode_Dataset_OutputSavedStatus"));
         }
         else
         {
@@ -743,7 +743,7 @@ public sealed partial class DatasetPage : CancellablePage
         {
             ManifestText.Text = DatasetText.ManifestText(r);
             ErrorText.Text = "";
-            SetStatus("清单已生成：数据集/槽位/绑定/产物 digest 与 manifest_digest 可复算；无数据的槽位 dataset_state=n/a。");
+            SetStatus(UxText.Get("UxCode_Dataset_ManifestGeneratedStatus"));
         }
         else
         {

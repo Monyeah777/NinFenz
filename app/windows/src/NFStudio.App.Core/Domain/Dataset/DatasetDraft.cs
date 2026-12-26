@@ -104,7 +104,7 @@ public static class DatasetDraftBuilder
     private static DatasetContractColumnDraft ParseColumn(string line)
     {
         var parts = line.Split(':');
-        if (parts.Length < 2) throw new FormatException("列定义至少 name:type：" + line);
+        if (parts.Length < 2) throw new FormatException(CoreUxText.Format("UxCode_Dataset_DraftBadLine", line));
         string? required = null, unique = null, pattern = null;
         double? min = null, max = null;
         int? minLen = null, maxLen = null;
@@ -133,7 +133,7 @@ public static class DatasetDraftBuilder
                 pattern = string.Join(":", parts.Skip(i).ToArray()).Substring(8);
                 break;
             }
-            throw new FormatException("未知列约束标记：" + tok + "（支持 required/unique/min=/max=/minlen=/maxlen=/enum=/pattern=）");
+            throw new FormatException(CoreUxText.Format("UxCode_Dataset_DraftUnknownConstraint", tok));
         }
         return new DatasetContractColumnDraft
         {
@@ -185,7 +185,7 @@ public static class DatasetDraftBuilder
             case "range":
                 {
                     var p = value.Split(',').Select(x => int.Parse(x.Trim(), CultureInfo.InvariantCulture)).ToArray();
-                    if (p.Length != 2) throw new FormatException("range 需要 start,end（0-based 闭区间）");
+                    if (p.Length != 2) throw new FormatException(CoreUxText.Get("UxCode_Dataset_DraftRangeNeedsPair"));
                     return new DatasetBindingRowsDraft { Mode = "range", Start = p[0], End = p[1] };
                 }
             case "index":
@@ -205,16 +205,16 @@ public static class DatasetDraftBuilder
                 return new DatasetBindingRowsDraft
                 {
                     Mode = "where",
-                    Where = ParseArray(value, "where 需要 JSON 数组：[{\"column\":\"region\",\"op\":\"eq\",\"value\":\"east\"}]"),
+                    Where = ParseArray(value, CoreUxText.Get("UxCode_Dataset_DraftWhereNeedsJsonArray")),
                 };
             case "pk":
                 return new DatasetBindingRowsDraft
                 {
                     Mode = "pk",
-                    Values = ParseArray(value, "pk 需要 JSON 数组：[[\"east\",\"2026-01-01\"]]（单列主键可用标量）"),
+                    Values = ParseArray(value, CoreUxText.Get("UxCode_Dataset_DraftPkNeedsJsonArray")),
                 };
             default:
-                throw new FormatException("未知 rows.mode：" + mode);
+                throw new FormatException(CoreUxText.Format("UxCode_Dataset_DraftUnknownRowsMode", mode));
         }
     }
 

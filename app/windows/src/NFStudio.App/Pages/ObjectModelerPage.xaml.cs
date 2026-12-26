@@ -40,7 +40,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = Modeler;
         if (modeler is null)
         {
-            ErrorText.Text = "对象类型建模器服务未就绪";
+            ErrorText.Text = UxText.Get("UxCode_ObjectModeler_ServiceNotReady");
             return null;
         }
         ErrorText.Text = "";
@@ -70,17 +70,17 @@ public sealed partial class ObjectModelerPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (Modeler?.Root ?? "(未就绪)") +
-            " · 类型库 <root>/object-types/<id>/<version>.json；实例 <root>/object-instances/<id>.json；只读本地，不联网。";
-        LinksText.Text = "互操作：ref 目标按 V6-07 nf:// 地址解析（object 指向本库实例）；V6-17 域包 types/*.json 与 V6-20 已装离线包类型自动进类型列表；" +
-            "V6-19 nf refs who-uses --kind object_type|object_instance 可查谁用；CLI nf object-type / nf object 与 MCP 同 digest。";
+        RootText.Text = UxText.Get("UxCode_ObjectModeler_DataRootPrefix") + (Modeler?.Root ?? UxText.Get("UxCode_ObjectModeler_NotReadyParen")) +
+            UxText.Get("UxCode_ObjectModeler_RootStorageHint");
+        LinksText.Text = UxText.Get("UxCode_ObjectModeler_InteropLine1") +
+            UxText.Get("UxCode_ObjectModeler_InteropLine2");
         ExportOutBox.Text = "exports/obj_export.json";
         if (Modeler is null)
         {
-            StatusText.Text = "对象类型建模器服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_ServiceNotReadyColon") + (_svc.Error ?? UxText.Get("UxCode_ObjectModeler_TryAgainLater"));
             return;
         }
-        StatusText.Text = "就绪：先「刷新类型列表」→ 选类型；字段编辑器内改完点「更新选中字段」或「添加字段」→ 实时预览 → 勾选确认 → 注册；再到实例区自动表单填写/校验/保存/导出/搜索。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_ReadyHint");
         RefreshTypes();
     }
 
@@ -96,20 +96,20 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (r is null)
         {
             ErrorText.Text = res.Error;
-            StatusText.Text = "列类型失败：" + res.Error;
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_ListTypesFailedPrefix") + res.Error;
             return;
         }
         foreach (var t in r.Types) TypeList.Items.Add(t.Line);
         foreach (var inv in r.Invalid) TypeList.Items.Add(inv.Line);
-        StatusText.Text = "对象类型 count=" + r.Types.Count + " · invalid=" + r.Invalid.Count +
-            " · 每 id 活动版本（本地库优先，其次已装域包/V6-20 离线包）";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_TypeCountPrefix") + r.Types.Count + " · invalid=" + r.Invalid.Count +
+            UxText.Get("UxCode_ObjectModeler_ActiveVersionHint");
     }
 
     private void OnRefreshTypes(object sender, RoutedEventArgs e)
     {
         if (_svc.ObjectTypes is null)
         {
-            ErrorText.Text = "对象类型建模器服务未就绪";
+            ErrorText.Text = UxText.Get("UxCode_ObjectModeler_ServiceNotReady");
             return;
         }
         RefreshTypes();
@@ -124,7 +124,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
             TypeTitleBox.Text = "";
             TypeVersionBox.Text = "1.0.0";
             TypeDescBox.Text = "";
-            TypeSourceText.Text = "（新类型：source/type_digest 由核心在保存时填入 local 来源并重算）";
+            TypeSourceText.Text = UxText.Get("UxCode_ObjectModeler_NewTypeSourceHint");
             SchemaDigestText.Text = "";
             SchemaPreviewText.Text = "";
             TypeIssueList.Items.Clear();
@@ -133,7 +133,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
             PreviewType(false);
         }
         finally { _loading = false; }
-        StatusText.Text = "新建类型：填 id/title/version 与字段（名称/标签/类型/必填/默认/枚举/约束/ref）→ 校验并预览。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_NewTypeGuidance");
     }
 
     private ObjectTypeDraft BuildDraft() =>
@@ -169,7 +169,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         else
         {
             SchemaDigestText.Text = "valid=false · issues=" + r.Issues.Count;
-            SchemaPreviewText.Text = "（校验未通过，暂无可用类型；请先修复问题）";
+            SchemaPreviewText.Text = UxText.Get("UxCode_ObjectModeler_ValidationFailedNoType");
             if (fillError && r.Issues.Count > 0) ErrorText.Text = r.Issues[0].ErrorLine;
         }
     }
@@ -177,7 +177,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
     private void OnPreviewType(object sender, RoutedEventArgs e)
     {
         PreviewType(true);
-        StatusText.Text = "已按当前字段表实时校验类型（只读，不写盘）。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_LiveValidateReadOnly");
     }
 
     private void OnTypeSelected(object sender, SelectionChangedEventArgs e)
@@ -207,7 +207,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var r = res.Value;
         if (r is null || !r.Found)
         {
-            ErrorText.Text = r is not null ? "未找到类型 " + id : res.Error;
+            ErrorText.Text = r is not null ? UxText.Get("UxCode_ObjectModeler_TypeNotFoundPrefix") + id : res.Error;
             return;
         }
         _loading = true;
@@ -230,7 +230,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
             if (_vm.Form is not null) BuildForm(_vm.Form, null);
         }
         finally { _loading = false; }
-        StatusText.Text = "已载入类型 " + id + (version is null ? "（活动版本）" : "@" + version) + "：字段 " + _vm.Fields.Count + " 个；自动表单已按字段生成。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_LoadedTypePrefix") + id + (version is null ? UxText.Get("UxCode_ObjectModeler_ActiveVersionParen") : "@" + version) + UxText.Get("UxCode_ObjectModeler_FieldsColonPrefix") + _vm.Fields.Count + UxText.Get("UxCode_ObjectModeler_FieldsGeneratedSuffix");
     }
 
     // ------------------------------------------------------------ field editor
@@ -320,11 +320,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
     {
         if (_loading) return;
         var ty = Comp(FieldTypeBox);
-        StatusText.Text = "字段类型 " + ty + "：控件按 type 自动切换（" +
-            (ty == "enum" ? "填 enum 选项，逗号分隔 → 下拉/校验同源" :
-             ty == "ref" ? "填 ref.kind（object/order/document/module/asset/any）与可选 ref.type/scope → 保存时解析目标" :
-             ty == "string" ? "用 min_length/max_length/pattern" :
-             ty == "number" || ty == "integer" ? "用 minimum/maximum" : "无额外约束（可选 default）") + "）。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_FieldTypePrefix") + ty + UxText.Get("UxCode_ObjectModeler_ControlAutoSwitchPrefix") +
+            (ty == "enum" ? UxText.Get("UxCode_ObjectModeler_EnumTypeHint") :
+             ty == "ref" ? UxText.Get("UxCode_ObjectModeler_RefTypeHint") :
+             ty == "string" ? UxText.Get("UxCode_ObjectModeler_StringTypeHint") :
+             ty == "number" || ty == "integer" ? UxText.Get("UxCode_ObjectModeler_NumberTypeHint") : UxText.Get("UxCode_ObjectModeler_NoConstraintHint")) + UxText.Get("UxCode_ObjectModeler_CloseParenDot");
     }
 
     private void OnAddField(object sender, RoutedEventArgs e)
@@ -334,18 +334,18 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (!_vm.TryAddField(f, out var error)) { ErrorText.Text = error; return; }
         RefreshFieldList();
         PreviewType(false);
-        StatusText.Text = "已添加字段 " + f.Name + "（" + _vm.Fields.Count + " 个）；预览已实时重算；记得勾选确认并注册。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_AddedFieldPrefix") + f.Name + UxText.Get("UxCode_ObjectModeler_OpenParenFullwidth") + _vm.Fields.Count + UxText.Get("UxCode_ObjectModeler_AddedFieldSuffix");
     }
 
     private void OnUpdateField(object sender, RoutedEventArgs e)
     {
-        if (_vm.SelectedField < 0 || _vm.SelectedField >= _vm.Fields.Count) { ErrorText.Text = "先在字段列表选中一行再更新"; return; }
+        if (_vm.SelectedField < 0 || _vm.SelectedField >= _vm.Fields.Count) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_SelectFieldBeforeUpdate"); return; }
         var f = FieldFromEditors();
         if (f is null) return;
         if (!_vm.TryUpdateSelectedField(f, out var error)) { ErrorText.Text = error; return; }
         RefreshFieldList();
         PreviewType(false);
-        StatusText.Text = "已更新字段 " + f.Name + "（实时预览已重算）。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_UpdatedFieldPrefix") + f.Name + UxText.Get("UxCode_ObjectModeler_LivePreviewRecalculated");
     }
 
     private void OnRemoveField(object sender, RoutedEventArgs e)
@@ -353,7 +353,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (!_vm.TryRemoveSelectedField(out var name, out var error)) { ErrorText.Text = error; return; }
         RefreshFieldList();
         PreviewType(false);
-        StatusText.Text = "已删除字段 " + name + "（" + _vm.Fields.Count + " 个）；预览已重算。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_DeletedFieldPrefix") + name + UxText.Get("UxCode_ObjectModeler_OpenParenFullwidth") + _vm.Fields.Count + UxText.Get("UxCode_ObjectModeler_DeletedFieldSuffix");
     }
 
     private void OnMoveUp(object sender, RoutedEventArgs e) => MoveField(-1);
@@ -364,7 +364,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (!_vm.TryMoveSelectedField(delta)) return;
         RefreshFieldList();
         PreviewType(false);
-        StatusText.Text = "字段顺序已调整；必填字段的声明顺序已更新，相关校验结果会随之重算。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_FieldOrderAdjusted");
     }
 
     private void OnTypeSave(object sender, RoutedEventArgs e)
@@ -377,7 +377,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var r = res.Value;
         if (r is not null)
         {
-            StatusText.Text = "已注册 " + r.Id + "@" + r.Version + "（already=" + BoolText(r.Already) + "）· type_digest=" +
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_RegisteredPrefix") + r.Id + "@" + r.Version + UxText.Get("UxCode_ObjectModeler_OpenParenAlready") + BoolText(r.Already) + UxText.Get("UxCode_ObjectModeler_CloseParenSepTypeDigest") +
                 r.TypeDigest + " · schema_digest=" + r.SchemaDigest + " · path=" + r.Path;
             ErrorText.Text = "";
             RefreshTypes();
@@ -385,7 +385,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         else
         {
             ErrorText.Text = res.Error;
-            StatusText.Text = "注册失败：" + res.Error;
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_RegistrationFailedPrefix") + res.Error;
         }
     }
 
@@ -410,18 +410,18 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var control = fo.Control;
         var required = fo.Required;
         var stack = new StackPanel { Spacing = 2 };
-        var header = new TextBlock { Text = label + " (" + name + ")" + (required ? " *必填" : "") + " · " + control, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-        AutomationProperties.SetName(header, "字段 " + name + " " + label + (required ? " 必填" : " 可选") + " 控件类型 " + control);
+        var header = new TextBlock { Text = label + " (" + name + ")" + (required ? UxText.Get("UxCode_ObjectModeler_RequiredMarker") : "") + " · " + control, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+        AutomationProperties.SetName(header, UxText.Get("UxCode_ObjectModeler_FieldLabelPrefix") + name + " " + label + (required ? UxText.Get("UxCode_ObjectModeler_RequiredSuffix") : UxText.Get("UxCode_ObjectModeler_OptionalSuffix")) + UxText.Get("UxCode_ObjectModeler_ControlTypePrefix") + control);
         stack.Children.Add(header);
         if (fo.Description.Length > 0)
         {
             stack.Children.Add(new TextBlock { Text = fo.Description, Style = (Microsoft.UI.Xaml.Style)Application.Current.Resources["AccessibleHintTextStyle"] });
         }
         var editor = BuildFieldEditor(fo);
-        AutomationProperties.SetName(editor, "自动表单字段 " + name + " " + label + " 控件 " + control + (required ? " 必填" : " 可选"));
+        AutomationProperties.SetName(editor, UxText.Get("UxCode_ObjectModeler_AutoFormFieldPrefix") + name + " " + label + UxText.Get("UxCode_ObjectModeler_ControlSeparator") + control + (required ? UxText.Get("UxCode_ObjectModeler_RequiredSuffix") : UxText.Get("UxCode_ObjectModeler_OptionalSuffix")));
         stack.Children.Add(editor);
         var err = new TextBlock { Text = "", Style = (Microsoft.UI.Xaml.Style)Application.Current.Resources["AccessibleErrorTextStyle"], FontSize = 12 };
-        AutomationProperties.SetName(err, "字段 " + name + " 的错误提示");
+        AutomationProperties.SetName(err, UxText.Get("UxCode_ObjectModeler_FieldLabelPrefix") + name + UxText.Get("UxCode_ObjectModeler_ErrorHintSuffix"));
         stack.Children.Add(err);
         _controls[name] = editor;
         _errorSlots[name] = err;
@@ -539,12 +539,12 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = ReadyModeler();
         if (modeler is null) return;
         var typeId = TypeIdForInstance();
-        if (typeId.Length == 0) { ErrorText.Text = "先选类型或在实例类型 id 里填类型 id"; return; }
+        if (typeId.Length == 0) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_SelectTypeFirst"); return; }
         var res = modeler.TypeShow(typeId);
         var r = res.Value;
         if (r is null || !r.Found || r.Form is null)
         {
-            ErrorText.Text = r is not null ? "类型不存在：先用 object-type register 注册 " + typeId : res.Error;
+            ErrorText.Text = r is not null ? UxText.Get("UxCode_ObjectModeler_TypeNotExistRegisterPrefix") + typeId : res.Error;
             return;
         }
         _vm.ApplyNewInstanceShow(r);
@@ -554,7 +554,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         ShowIssues(null);
         StaleText.Text = "";
         ExportResultText.Text = "";
-        StatusText.Text = "已按类型 " + typeId + " 自动生成空白表单（控件/必填/默认/枚举/说明全部来自字段定义）。填写后点「校验」或「保存」。";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_AutoFormForTypePrefix") + typeId + UxText.Get("UxCode_ObjectModeler_AutoFormGeneratedSuffix");
     }
 
     private void OnValidateInstance(object sender, RoutedEventArgs e)
@@ -562,13 +562,13 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = ReadyModeler();
         if (modeler is null) return;
         var typeId = TypeIdForInstance();
-        if (typeId.Length == 0) { ErrorText.Text = "缺少实例类型 id"; return; }
+        if (typeId.Length == 0) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_MissingInstanceTypeId"); return; }
         var id = (InstanceIdBox.Text ?? "").Trim();
         var res = modeler.InstanceValidate(typeId, CollectForm(), DeferRefsCheck.IsChecked == true, id.Length > 0 ? id : null);
         var r = res.Value;
         if (r is null) { ErrorText.Text = res.Error; return; }
         ShowIssues(r.Issues);
-        ErrorText.Text = r.Valid ? "" : ("校验未通过：" + r.Issues.Count + " 条 issues（见下方与字段旁文字）");
+        ErrorText.Text = r.Valid ? "" : (UxText.Get("UxCode_ObjectModeler_ValidationFailedPrefix") + r.Issues.Count + UxText.Get("UxCode_ObjectModeler_IssuesCountSuffix"));
         StatusText.Text = "valid=" + BoolText(r.Valid) + " · type=" + r.TypeId + "@" + r.TypeVersion +
             " · defaulted=[" + string.Join(",", r.Defaulted) + "]" +
             " · schema_digest=" + ShortDigest(r.SchemaDigest) + " · instance_digest=" + ShortDigest(r.InstanceDigest);
@@ -579,7 +579,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = ReadyModeler();
         if (modeler is null) return;
         var typeId = TypeIdForInstance();
-        if (typeId.Length == 0) { ErrorText.Text = "缺少实例类型 id"; return; }
+        if (typeId.Length == 0) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_MissingInstanceTypeId"); return; }
         var id = (InstanceIdBox.Text ?? "").Trim();
         var upgrade = UpgradeCheck.IsChecked == true;
         var res = modeler.InstanceSave(typeId, CollectForm(), id.Length > 0 ? id : null,
@@ -589,7 +589,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (r is not null)
         {
             InstanceIdBox.Text = r.Id;
-            StatusText.Text = "已保存 " + r.Id + " · type=" + r.Type + "@" + r.Version + " · already=" + BoolText(r.Already) +
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_SavedPrefix") + r.Id + " · type=" + r.Type + "@" + r.Version + " · already=" + BoolText(r.Already) +
                 " · instance_digest=" + r.InstanceDigest + " · defaulted=[" + string.Join(",", r.Defaulted) + "] · path=" + r.Path;
             ErrorText.Text = "";
             RefreshInstances();
@@ -597,7 +597,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         else
         {
             ErrorText.Text = res.Error;
-            StatusText.Text = "保存被拒（原实例文件未改动，草稿仍在表单里）：" + res.Error;
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_SaveRejectedPrefix") + res.Error;
         }
     }
 
@@ -630,11 +630,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var r = res.Value;
         if (r is null || !r.Found)
         {
-            ErrorText.Text = r is not null ? "未找到实例 " + id : res.Error;
+            ErrorText.Text = r is not null ? UxText.Get("UxCode_ObjectModeler_InstanceNotFoundPrefix") + id : res.Error;
             return;
         }
         var inst = r.Instance;
-        if (inst is null) { ErrorText.Text = "实例内容不可读：" + id; return; }
+        if (inst is null) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_InstanceUnreadablePrefix") + id; return; }
         var ty = inst.Type;
         var ver = inst.TypeVersion;
         InstanceIdBox.Text = inst.Id;
@@ -647,11 +647,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
         _vm.SetActiveVersion(r.ActiveVersion);
         var stale = r.Stale;
         StaleText.Text = stale
-            ? "stale=true：实例绑定 type=" + ty + "@" + ver + "（旧版本，仍可检）；活动版本=" + r.ActiveVersion + "。改字段后旧实例不自动改；显式保存时勾选 upgrade 或新建实例。"
-            : "stale=false：实例绑定当前活动版本 " + ver + "。";
-        StatusText.Text = "已重开 " + id + " · valid=" + BoolText(r.Valid) + " · type=" + ty + "@" + ver +
+            ? UxText.Get("UxCode_ObjectModeler_StaleTruePrefix") + ty + "@" + ver + UxText.Get("UxCode_ObjectModeler_OldVersionStillInspectable") + r.ActiveVersion + UxText.Get("UxCode_ObjectModeler_OldInstanceNotAutoChanged")
+            : UxText.Get("UxCode_ObjectModeler_StaleFalsePrefix") + ver + UxText.Get("UxCode_ObjectModeler_PeriodFullwidth");
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_ReopenedPrefix") + id + " · valid=" + BoolText(r.Valid) + " · type=" + ty + "@" + ver +
             " · instance_digest=" + ShortDigest(inst.InstanceDigest) + " · defaulted=[" + string.Join(",", r.Defaulted) + "]";
-        ErrorText.Text = r.Valid ? "" : "重验未通过（见 issues / 字段旁文字）";
+        ErrorText.Text = r.Valid ? "" : UxText.Get("UxCode_ObjectModeler_RevalidationFailed");
     }
 
     private void OnRevalidate(object sender, RoutedEventArgs e)
@@ -671,8 +671,8 @@ public sealed partial class ObjectModelerPage : CancellablePage
         }
         foreach (var inv in r.InvalidFiles) lines.Add(inv.Line);
         StaleText.Text = string.Join("\n", lines.Take(12));
-        StatusText.Text = "重验 count=" + r.Count + " · valid=" + r.Valid + " · stale=" + r.Stale + " · invalid=" + r.Invalid +
-            " · missing_type=" + r.MissingType + "（旧实例不自动迁移/改数据）";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_RevalidateCountPrefix") + r.Count + " · valid=" + r.Valid + " · stale=" + r.Stale + " · invalid=" + r.Invalid +
+            " · missing_type=" + r.MissingType + UxText.Get("UxCode_ObjectModeler_OldInstanceNoAutoMigrate");
         RefreshInstances();
     }
 
@@ -681,21 +681,21 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = ReadyModeler();
         if (modeler is null) return;
         var id = (InstanceIdBox.Text ?? "").Trim();
-        if (id.Length == 0) { ErrorText.Text = "先选中/打开一个实例再导出"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_SelectInstanceBeforeExport"); return; }
         var res = modeler.InstanceExport(id, (ExportOutBox.Text ?? "").Trim(), ConfirmCheck.IsChecked == true);
         var r = res.Value;
         if (r is not null)
         {
-            ExportResultText.Text = "已导出 " + r.Id + " → " + r.Out + " · schema_valid=" + BoolText(r.SchemaValid) +
+            ExportResultText.Text = UxText.Get("UxCode_ObjectModeler_ExportedPrefix") + r.Id + " → " + r.Out + " · schema_valid=" + BoolText(r.SchemaValid) +
                 " · type_digest=" + r.TypeDigest + " · schema_digest=" + r.SchemaDigest + " · instance_digest=" + r.InstanceDigest +
-                "（导出物=完整 nf-object-instance/1，可独立过该版本 schema）";
-            StatusText.Text = "导出成功；未通过校验的实例不会导出（失败零写入）。";
+                UxText.Get("UxCode_ObjectModeler_ExportIsCompleteSchema");
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_ExportSucceededStatus");
             ErrorText.Text = "";
         }
         else
         {
             ErrorText.Text = res.Error;
-            ExportResultText.Text = "导出失败：" + res.Error;
+            ExportResultText.Text = UxText.Get("UxCode_ObjectModeler_ExportFailedPrefix") + res.Error;
         }
     }
 
@@ -707,12 +707,12 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var file = modeler.ExportVerifyFile(rel);
         if (file.Status == ObjectExportVerifyFileStatus.ReadFailed)
         {
-            ExportResultText.Text = "读取导出物失败：" + file.Message + "（先导出再核验）";
+            ExportResultText.Text = UxText.Get("UxCode_ObjectModeler_ReadExportFailedPrefix") + file.Message + UxText.Get("UxCode_ObjectModeler_ExportThenVerifyHint");
             return;
         }
         if (file.Status == ObjectExportVerifyFileStatus.NotObject)
         {
-            ExportResultText.Text = "导出物不是 JSON object：" + rel;
+            ExportResultText.Text = UxText.Get("UxCode_ObjectModeler_ExportNotObjectPrefix") + rel;
             return;
         }
         var res = file.Verify;
@@ -720,10 +720,10 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (r is not null)
         {
             var issues = r.Issues;
-            ExportResultText.Text = "独立核验 valid=" + BoolText(r.Valid) + " · type=" + r.TypeId + "@" + r.TypeVersion +
+            ExportResultText.Text = UxText.Get("UxCode_ObjectModeler_IndependentVerifyValidPrefix") + BoolText(r.Valid) + " · type=" + r.TypeId + "@" + r.TypeVersion +
                 " · schema_digest=" + r.SchemaDigest + " · instance_digest=" + r.InstanceDigest +
-                (issues.Count == 0 ? "（结构 + digest 重算 + 类型 schema 全过）" : " · issues=" + string.Join("; ", issues.Select(q => q.Code + " " + q.Path + " " + q.Message)));
-            StatusText.Text = "object-export-verify 只读复核完成。";
+                (issues.Count == 0 ? UxText.Get("UxCode_ObjectModeler_IndependentVerifyPassedSuffix") : " · issues=" + string.Join("; ", issues.Select(q => q.Code + " " + q.Path + " " + q.Message)));
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_ExportVerifyCompleted");
         }
         else ErrorText.Text = res.Error;
     }
@@ -733,12 +733,12 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = ReadyModeler();
         if (modeler is null) return;
         var id = (InstanceIdBox.Text ?? "").Trim();
-        if (id.Length == 0) { ErrorText.Text = "先选中/打开一个实例再删除"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_SelectInstanceBeforeDelete"); return; }
         var res = modeler.InstanceDelete(id, ConfirmCheck.IsChecked == true);
         var r = res.Value;
         if (r is not null)
         {
-            StatusText.Text = "已删除实例 " + id + "（path=" + r.Path + "）；指向它的 ref 重验将报 NF-OBJ-028（不静默有效）。";
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_DeletedInstancePrefix") + id + UxText.Get("UxCode_ObjectModeler_OpenParenPath") + r.Path + UxText.Get("UxCode_ObjectModeler_DeleteRefImpactSuffix");
             InstanceIdBox.Text = "";
             RefreshInstances();
             ErrorText.Text = "";
@@ -756,7 +756,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var modeler = ReadyModeler();
         if (modeler is null) return;
         var q = (SearchBox.Text ?? "").Trim();
-        if (q.Length == 0) { ErrorText.Text = "搜索词不能为空（按实例的 type / fields 字段名 / 字段值子串匹配）"; return; }
+        if (q.Length == 0) { ErrorText.Text = UxText.Get("UxCode_ObjectModeler_SearchQueryRequiredHint"); return; }
         var typeId = (InstanceTypeBox.Text ?? "").Trim();
         var field = (SearchFieldBox.Text ?? "").Trim();
         var res = modeler.InstanceSearch(q, typeId.Length > 0 ? typeId : null, field.Length > 0 ? field : null, null);
@@ -764,8 +764,8 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (r is null) { ErrorText.Text = res.Error; return; }
         SearchResultList.Items.Clear();
         foreach (var ho in r.Hits) SearchResultList.Items.Add(ho.Line);
-        StatusText.Text = "搜索 " + q + " → total=" + r.Total + " · count=" + r.Count +
-            "（统一索引：实例自带 type 元数据 + fields；新类型无需额外配置，旧类型不受影响）";
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_SearchPrefix") + q + " → total=" + r.Total + " · count=" + r.Count +
+            UxText.Get("UxCode_ObjectModeler_UnifiedIndexHint");
         ErrorText.Text = "";
     }
 

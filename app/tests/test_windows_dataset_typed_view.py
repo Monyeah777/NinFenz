@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,20 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+_RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+
+
+def _zh_copy(page_text: str) -> str:
+    """DatasetPage 引用的 zh-CN 资源文案（旧中文锚点改从 resw 读；不放松断言）。"""
+    tree = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+    keys = sorted(set(_RES_REF.findall(page_text)))
+    missing = [k for k in keys if k not in zh]
+    assert not missing, f"DatasetPage 引用的 resw key 在 zh-CN 缺失：{missing}"
+    assert keys, "DatasetPage 未接入 UxText/resw"
+    return "\n".join(zh[k] for k in keys)
 
 
 def test_dataset_domain_files_exist() -> None:
@@ -105,6 +120,7 @@ def test_dataset_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 def test_dataset_page_keeps_handlers_and_old_copy_anchors() -> None:
     page = _read(PAGE) + "\n" + _read(PAGE_BACK)
     xaml = _read(XAML)
+    copy = _zh_copy(_read(PAGE))
     for handler in (
         "OnBack", "OnContractSelected", "OnContractKeyDown", "OnRefreshContracts",
         "OnNewContract", "OnValidateContract", "OnSaveContract", "OnBrowseData",
@@ -122,7 +138,7 @@ def test_dataset_page_keeps_handlers_and_old_copy_anchors() -> None:
         "dataset_digest", "rows_digest", "schema_digest", "output_digest", "binding_digest",
         "n/a", "(未就绪)",
     ):
-        assert anchor in page or anchor in xaml, f"DatasetPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in xaml or anchor in copy, f"DatasetPage 缺旧文案/行为锚点 {anchor}"
 
 
 def test_dataset_core_tests_wired() -> None:

@@ -9,6 +9,7 @@ internal static class DatasetViewTests
 {
     public static void Run(Action<bool, string> check)
     {
+        CoreUxTextTestCatalog.InstallZh();
         try
         {
             ContractDraft(check);
