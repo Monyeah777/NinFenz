@@ -925,7 +925,7 @@
   <data name="MyActionsPage_NameBox.PlaceholderText" xml:space="preserve"><value>动作 name</value></data>
   <data name="MyActionsPage_ListButton.Content" xml:space="preserve"><value>刷新我的动作列表（只读）</value></data>
   <data name="MyActionsPage_TextBlock_02.Text" xml:space="preserve"><value>1) 我的动作列表（只读：my-action-list；按 name 排序，坏/被改记录进 invalid 不静默跳过；选中回填 name）</value></data>
-  <data name="MyActionsPage_HelpText.Text" xml:space="preserve"><value>操作键：先填充动作规格 JSON（name,description?,params?,steps；args 用 {{param}} 占位）再点“保存我的动作”或“更新（新版本）”；只读的“刷新列表/查看步骤”无需确认；写操作需勾选 confirm 并填非空原因；要运行写步骤，必须先在“查看步骤”后于步骤列表里逐个选中该写步骤（只有选中的写步骤才会列入 approve_steps），缺 grant/显式 confirm/reason 会在该步 blocked 并停；结果区显示 step id/op/code/message/fix 与 completed/pending/run_digest。WinUI 构建/UI smoke/读屏器未实机跑。</value></data>
+  <data name="MyActionsPage_HelpText.Text" xml:space="preserve"><value>操作键：先填充动作规格 JSON（name,description?,params?,steps；args 用 {{param}} 占位）再点“保存我的动作”或“更新（新版本）”；只读的“刷新列表/查看步骤”无需确认；写操作需勾选 confirm 并填非空原因；要运行写步骤，必须先在“查看步骤”后于步骤列表里逐个选中该写步骤（只有选中的写步骤才会列入 approve_steps），缺 grant/显式 confirm/reason 会在该步 blocked 并停；结果区显示 step id/op/code/message/fix 与 completed/pending/run_digest。WinUI 构建/UI smoke/读屏器未实机跑。Ctrl+S 等同“保存我的动作”按钮（confirm 与原因仍需填写）。</value></data>
   <data name="MyActionsPage_HelpButton.Content" xml:space="preserve"><value>帮助</value></data>
   <data name="MyActionsPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
   <data name="MyActionsPage_TextBlock_01.Text" xml:space="preserve"><value>我的动作：保存、复用、逐步执行</value></data>
@@ -1176,7 +1176,7 @@
   <data name="OrdersPage_FromGoalAcceptButton.Content" xml:space="preserve"><value>确认所选</value></data>
   <data name="OrdersPage_FromGoalSaveStatementButton.Content" xml:space="preserve"><value>保存陈述修改</value></data>
   <data name="OrdersPage_FromGoalEditStatementBox.PlaceholderText" xml:space="preserve"><value>改写所选需求的 statement</value></data>
-  <data name="OrdersPage_TextBlock_04.Text" xml:space="preserve"><value>需求（逐条：状态 / origin / statement；选中看 evidence，可改陈述 / 确认 / 拒绝）</value></data>
+  <data name="OrdersPage_TextBlock_04.Text" xml:space="preserve"><value>需求（逐条：状态 / origin / statement；选中看 evidence，可改陈述 / 确认 / 拒绝）；Ctrl+S 保存所选需求的陈述修改（提案在内存中，建单才落盘）</value></data>
   <data name="OrdersPage_FromGoalAnalyzeButton.Content" xml:space="preserve"><value>分析目标</value></data>
   <data name="OrdersPage_FromGoalCandidatesPathBox.PlaceholderText" xml:space="preserve"><value>候选路径 JSON 数组文件（可选）</value></data>
   <data name="OrdersPage_FromGoalSpecPathBox.PlaceholderText" xml:space="preserve"><value>nf-md-spec/1 JSON 文件路径</value></data>
@@ -1649,7 +1649,7 @@
   <data name="SharePage_Button_02.Content" xml:space="preserve"><value>Save card SVG</value></data>
   <data name="SharePage_Button_01.Content" xml:space="preserve"><value>Save .md file</value></data>
   <data name="SharePage_CopyButton.Content" xml:space="preserve"><value>Copy Markdown</value></data>
-  <data name="SharePage_TextBlock_02.Text" xml:space="preserve"><value>复制当前 Markdown；不联网。</value></data>
+  <data name="SharePage_TextBlock_02.Text" xml:space="preserve"><value>复制当前 Markdown；不联网。 Ctrl+S 保存当前 Markdown 到本机 share/ 目录。</value></data>
   <data name="SharePage_TextBlock_01.Text" xml:space="preserve"><value>Share</value></data>
   <data name="SlotTasksPage_AcceptButton.Content" xml:space="preserve"><value>通过并入稿</value></data>
   <data name="SlotTasksPage_SubmitButton.Content" xml:space="preserve"><value>校验候选输出（只读）</value></data>

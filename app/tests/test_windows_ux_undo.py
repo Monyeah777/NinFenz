@@ -7,7 +7,8 @@
 - Core 的 ActionUndo / ShellSaveStatus：纯逻辑（无 WinUI 依赖）+ 单测接线；
 - 页面 → 壳层的通知：MyActionsPage 保存状态；AiActionsPage 写后刷新可撤销栈。
 覆盖范围：只有 action journal 的动作（slot-edit / block-rewrite / suggestion-insert）可撤销/重做；
-MyActions 的 save/update/run、OrdersGoal 提案撤销、SharePage 撤销卡片、Workbench Ctrl+S 不在本层覆盖。
+MyActions 的 save/update/run、OrdersGoal 提案撤销、SharePage 撤销卡片、Workbench Ade Rollback 不在本层覆盖；
+  各页 Ctrl+S 只复用既有保存动作，不进入撤销栈。
 """
 from __future__ import annotations
 
@@ -107,7 +108,8 @@ def test_action_history_partial_calls_core_undo_redo_with_confirm_and_guards_tex
         "ActionUndoCopy.Failed(res.Error?.Code ?? \"\", res.Error?.Message ?? \"\")",
         "ContentFrame.Navigate(typeof(MyActionsPage), ServiceGraph.Current)",
         "private void RenderShellSaveState()",
-        "_currentPageKey == nameof(MyActionsPage)",
+        "var show = state.HasStatus;",
+        "if (ShellActivity.Save.State.HasStatus) ShellActivity.ResetSave();",
         "private void OnCoreReadyForActionHistory()",
     ):
         assert token in code, token
@@ -204,6 +206,9 @@ def test_my_actions_page_reports_editor_save_state_to_shell() -> None:
     assert cs.count("ShellActivity.ReportSaveFailed(") == 2
     # page only reports; the shell owns the status UI (no MainWindow reference in the page)
     assert "MainWindow" not in cs
+    # Ctrl+S reuses the same save handler (no second save implementation / no extra state reports)
+    assert cs.count("OnSave(this, new RoutedEventArgs());") == 1
+    assert cs.count("private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)") == 1
 
 
 def test_ai_actions_page_refreshes_shell_after_journal_writes() -> None:
@@ -237,7 +242,8 @@ def test_new_core_tests_are_registered_and_readme_gate_unaffected() -> None:
 def test_undo_is_not_claimed_for_non_journal_writes() -> None:
     """The shell copy stays honest: no global Ctrl+Z claim over MyActions run / proposals / share cards."""
     code = _read(APP / "MainWindow.ActionHistory.cs")
-    for token in ("不覆盖：MyActions 的 save/update/run", "OrdersGoal 提案撤销", "SharePage 撤销卡片", "Workbench Ctrl+S"):
+    for token in ("不覆盖：MyActions 的 save/update/run", "OrdersGoal 提案撤销", "SharePage 撤销卡片", "Workbench Ade Rollback",
+                  "Ctrl+S 由各页自己的 KeyboardAccelerator"):
         assert token in code, token
     # MyActions run/save/update are dispatched directly in core (not the action journal): static evidence for the gap.
     rust = (ROOT / "app" / "core" / "src" / "my_action.rs").read_text(encoding="utf-8")

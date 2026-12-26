@@ -117,6 +117,11 @@ public sealed partial class OrdersPage : CancellablePage
         GoalVm().SaveStatement(FromGoalRequirementsList.SelectedIndex, FromGoalEditStatementBox.Text ?? "");
         RenderGoal();
     }
+    private void OnGoalSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnFromGoalSaveStatement(this, new RoutedEventArgs());
+    }
     private void OnFromGoalAccept(object sender, RoutedEventArgs e) { GoalVm().Accept(FromGoalRequirementsList.SelectedIndex); RenderGoal(); }
     private void OnFromGoalReject(object sender, RoutedEventArgs e) { GoalVm().Reject(FromGoalRequirementsList.SelectedIndex); RenderGoal(); }
     private void OnFromGoalConfirmAll(object sender, RoutedEventArgs e) { GoalVm().ConfirmAll(); RenderGoal(); }

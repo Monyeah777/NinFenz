@@ -925,7 +925,7 @@
   <data name="MyActionsPage_NameBox.PlaceholderText" xml:space="preserve"><value>Action name</value></data>
   <data name="MyActionsPage_ListButton.Content" xml:space="preserve"><value>Refresh my action list (read-only)</value></data>
   <data name="MyActionsPage_TextBlock_02.Text" xml:space="preserve"><value>1) My Action List (Read-only: my-action-list; sorted by name; invalid/modified records are logged in invalid and not silently skipped; selected items are backfilled with name)</value></data>
-  <data name="MyActionsPage_HelpText.Text" xml:space="preserve"><value>Action buttons: First, fill in the action specification JSON (name, description?, params?, steps; args use {{param}} as a placeholder), then click "Save My Action" or "Update (New Version)." Read-only actions like "Refresh List/View Steps" do not require confirmation. For write actions, check "Confirm" and provide a non-empty reason. To run a write step, you must first select the write step one by one in the step list after "View Steps" (only selected write steps will be included in approve_steps). If grant/explicit confirm/reason is missing, the step will be blocked and stopped. The results area displays step id/op/code/message/fix and completed/pending/run_digest. WinUI build/UI smoke/screen reader has not been run on a real device.</value></data>
+  <data name="MyActionsPage_HelpText.Text" xml:space="preserve"><value>Action buttons: First, fill in the action specification JSON (name, description?, params?, steps; args use {{param}} as a placeholder), then click "Save My Action" or "Update (New Version)." Read-only actions like "Refresh List/View Steps" do not require confirmation. For write actions, check "Confirm" and provide a non-empty reason. To run a write step, you must first select the write step one by one in the step list after "View Steps" (only selected write steps will be included in approve_steps). If grant/explicit confirm/reason is missing, the step will be blocked and stopped. The results area displays step id/op/code/message/fix and completed/pending/run_digest. WinUI build/UI smoke/screen reader has not been run on a real device. Ctrl+S is the same as the Save My Action button (confirm and reason are still required).</value></data>
   <data name="MyActionsPage_HelpButton.Content" xml:space="preserve"><value>Help</value></data>
   <data name="MyActionsPage_BackButton.Content" xml:space="preserve"><value>← Back</value></data>
   <data name="MyActionsPage_TextBlock_01.Text" xml:space="preserve"><value>My Actions: save, reuse, run step by step</value></data>
@@ -1176,7 +1176,7 @@
   <data name="OrdersPage_FromGoalAcceptButton.Content" xml:space="preserve"><value>Confirm Selection</value></data>
   <data name="OrdersPage_FromGoalSaveStatementButton.Content" xml:space="preserve"><value>Save Statement Modifications</value></data>
   <data name="OrdersPage_FromGoalEditStatementBox.PlaceholderText" xml:space="preserve"><value>Rewrite the statement of the selected requirement</value></data>
-  <data name="OrdersPage_TextBlock_04.Text" xml:space="preserve"><value>Requirements (item by item: status / origin / statement; select to view evidence, can change statement / confirm / reject)</value></data>
+  <data name="OrdersPage_TextBlock_04.Text" xml:space="preserve"><value>Requirements (item by item: status / origin / statement; select to view evidence, can change statement / confirm / reject); Ctrl+S saves the selected requirement's statement edit (the proposal stays in memory until a draft order is built)</value></data>
   <data name="OrdersPage_FromGoalAnalyzeButton.Content" xml:space="preserve"><value>Analysis Objective</value></data>
   <data name="OrdersPage_FromGoalCandidatesPathBox.PlaceholderText" xml:space="preserve"><value>Candidate path JSON array file (optional)</value></data>
   <data name="OrdersPage_FromGoalSpecPathBox.PlaceholderText" xml:space="preserve"><value>nf-md-spec/1 JSON file path</value></data>
@@ -1649,7 +1649,7 @@
   <data name="SharePage_Button_02.Content" xml:space="preserve"><value>Save card SVG</value></data>
   <data name="SharePage_Button_01.Content" xml:space="preserve"><value>Save .md file</value></data>
   <data name="SharePage_CopyButton.Content" xml:space="preserve"><value>Copy Markdown</value></data>
-  <data name="SharePage_TextBlock_02.Text" xml:space="preserve"><value>Copy the current Markdown; not connected to the internet.</value></data>
+  <data name="SharePage_TextBlock_02.Text" xml:space="preserve"><value>Copy the current Markdown; not connected to the internet. Ctrl+S saves the current Markdown to the local share/ directory.</value></data>
   <data name="SharePage_TextBlock_01.Text" xml:space="preserve"><value>Share</value></data>
   <data name="SlotTasksPage_AcceptButton.Content" xml:space="preserve"><value>Approved and incorporated into the manuscript</value></data>
   <data name="SlotTasksPage_SubmitButton.Content" xml:space="preserve"><value>Validate Candidate Output (Read-Only)</value></data>

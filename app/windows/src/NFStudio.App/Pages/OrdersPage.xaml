@@ -3,6 +3,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:orders="using:NFStudio.App.Core.Domain.Orders">
+    <!-- UX P1-2：Ctrl+S 走本页「保存陈述修改」同一路径（order-proposal-edit；提案在内存中，建单才落盘）。 -->
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnGoalSaveAccel" />
+    </Page.KeyboardAccelerators>
     <Grid Padding="24" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -34,7 +38,7 @@
                 <TextBlock x:Name="FromGoalStatusText" TextWrapping="Wrap" />
                 <TextBlock x:Name="FromGoalDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 <TextBlock x:Name="FromGoalSummaryText" TextWrapping="Wrap" />
-                <TextBlock x:Uid="OrdersPage_TextBlock_04" Text="需求（逐条：状态 / origin / statement；选中看 evidence，可改陈述 / 确认 / 拒绝）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrdersPage_TextBlock_04" Text="需求（逐条：状态 / origin / statement；选中看 evidence，可改陈述 / 确认 / 拒绝）；Ctrl+S 保存所选需求的陈述修改（提案在内存中，建单才落盘）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                 <ListView x:Name="FromGoalRequirementsList" Height="110" SelectionMode="Single" SelectionChanged="OnFromGoalReqSelected" AutomationProperties.Name="倒推需求列表" />
                 <TextBlock x:Name="FromGoalRequirementDetailText" TextWrapping="Wrap" />
                 <TextBox x:Uid="OrdersPage_FromGoalEditStatementBox" x:Name="FromGoalEditStatementBox" PlaceholderText="改写所选需求的 statement" AutomationProperties.Name="改写需求陈述" />

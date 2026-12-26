@@ -59,6 +59,13 @@ public sealed partial class MyActionsPage : CancellablePage
         if (e.Key == VirtualKey.Escape && Frame.CanGoBack) { Frame.GoBack(); e.Handled = true; }
     }
 
+    /// <summary>UX P1-2：Ctrl+S 与「保存我的动作」按钮同一路径（my-action-save；confirm/reason 仍由既有写门校验）。</summary>
+    private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnSave(this, new RoutedEventArgs());
+    }
+
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;

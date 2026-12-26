@@ -1,6 +1,7 @@
 using NFStudio.App.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Windows.ApplicationModel.DataTransfer;
 
 namespace NFStudio.App.Pages;
@@ -14,11 +15,19 @@ public sealed partial class SharePage : CancellablePage
         InitializeComponent();
     }
 
+    /// <summary>UX P1-2：Ctrl+S 与「Save .md file」按钮同一路径；写门仍是真实文件原子写。</summary>
+    private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnSaveFile(this, new RoutedEventArgs());
+    }
+
     private void OnSaveFile(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var markdown = _svc.Workbench.Require().Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = UxText.Get("UxCode_Share_AssembleBeforeSave"); return; }
+        ShellActivity.ReportSaving();
         try
         {
             var dir = Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "share");
@@ -26,10 +35,12 @@ public sealed partial class SharePage : CancellablePage
             var path = Path.Combine(dir, "share-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".md");
             AtomicFile.WriteAllText(path, markdown);
             StatusText.Text = UxText.Format("UxCode_Share_SavedFormat", path);
+            ShellActivity.ReportSaved(Path.GetFileName(path));
         }
         catch (Exception ex)
         {
             StatusText.Text = UxText.Format("UxCode_Share_SaveFailedFormat", ex.Message);
+            ShellActivity.ReportSaveFailed(ex.Message);
         }
     }
 

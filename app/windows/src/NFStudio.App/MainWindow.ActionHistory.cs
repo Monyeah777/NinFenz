@@ -14,10 +14,11 @@ namespace NFStudio.App;
 ///   文本框/富文本/搜索框聚焦时让给控件自己的文本撤销，覆盖层打开时不抢键；
 /// - 撤销/重做写门仍走 core 的 action-undo / action-redo（confirm=true，摘要/顺序/保护锁由核心复核）；
 /// - 壳层状态条显示下一步可撤销/可重做的动作（动作类别 + target 路径，不显示 digest/V6 编号）；
-/// - 「我的动作」编辑器的保存状态（未保存/保存中/已保存/保存失败）经 ShellActivity 显示在壳层；
+/// - 保存状态（未保存/保存中/已保存/保存失败）经 ShellActivity 显示在壳层；导航换页时清空，避免陈旧状态跨页；
 /// - 「我的动作」链接进入 MyActionsPage；刷新读 action-sessions/journal。
 /// 覆盖：只覆盖 action journal 里的动作（slot-edit / block-rewrite / suggestion-insert）。
-/// 不覆盖：MyActions 的 save/update/run、OrdersGoal 提案撤销、SharePage 撤销卡片、Workbench Ctrl+S（各自页内状态）。
+/// 不覆盖：MyActions 的 save/update/run、OrdersGoal 提案撤销、SharePage 撤销卡片、Workbench Ade Rollback（各自页内状态）。
+/// Ctrl+S 由各页自己的 KeyboardAccelerator 接既有保存动作（MyActions / OrdersGoal / Share / Workbench），不进入撤销栈。
 /// </summary>
 public sealed partial class MainWindow
 {
@@ -55,22 +56,23 @@ public sealed partial class MainWindow
         else DispatcherQueue.TryEnqueue(() => RefreshActionHistory());
     }
 
-    /// <summary>壳层保存状态：只在「我的动作」编辑器页显示（别处不冒充全局保存态）。</summary>
+    /// <summary>壳层保存状态：显示当前页报告的保存状态；导航换页时重置，别页不冒充全局保存态。</summary>
     private void RenderShellSaveState()
     {
         if (ShellSaveText is null) return;
         var state = ShellActivity.Save.State;
-        var show = _currentPageKey == nameof(MyActionsPage) && state.HasStatus;
+        var show = state.HasStatus;
         var text = show ? state.Text : "";
         ShellSaveText.Text = text;
         ShellSaveText.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(ShellSaveText, text);
     }
 
-    /// <summary>导航到新页面：更新页面上下文；刷新可撤销栈；保存状态只在 MyActions 显示。</summary>
+    /// <summary>导航到新页面：清空上一页的保存状态（避免跨页陈旧）；刷新可撤销栈。</summary>
     private void OnShellPageChanged(string pageKey)
     {
         _currentPageKey = pageKey ?? "";
+        if (ShellActivity.Save.State.HasStatus) ShellActivity.ResetSave();
         RenderShellSaveState();
         RefreshActionHistory(clearNotice: true);
     }

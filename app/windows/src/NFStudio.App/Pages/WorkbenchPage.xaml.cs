@@ -1138,12 +1138,18 @@ public sealed partial class WorkbenchPage : CancellablePage
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentAndBlock")); return; }
+        ShellActivity.ReportSaving();
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
         SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_BlockSaved") : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok)
         {
+            ShellActivity.ReportSaved(block);
             _svc.Workbench?.InvalidateOutput();
             OnDocSelected(this, null!);
+        }
+        else
+        {
+            ShellActivity.ReportSaveFailed(response.Error?.Code ?? "");
         }
     }
 

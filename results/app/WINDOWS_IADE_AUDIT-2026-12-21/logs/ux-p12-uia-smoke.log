@@ -1,0 +1,31 @@
+window hwnd=42993372 title=NF Studio
+PASS: shell undo hint visible for seeded applied action
+PASS: shell undo hint names kind+target (no digest)
+PASS: undo enabled / redo disabled initially
+PASS: Ctrl+Z reverted the live target file
+PASS: Ctrl+Z shows undone state in ShellBar
+PASS: after Ctrl+Z undo disabled / redo enabled
+PASS: Ctrl+Y re-applied the target bytes
+PASS: after Ctrl+Y applied again
+PASS: Ctrl+Shift+Z redoes the undone action
+PASS: MyActions edit reports Dirty via ShellSaveText
+PASS: Ctrl+Z inside a focused TextBox does not shell-undo the journal target
+PASS: text-box Ctrl+Z leaves shell undo state applied
+PASS: Ctrl+S on MyActions ran my-action-save
+PASS: ShellSaveText shows MyActions saved result
+PASS: my-action-save wrote the real action file
+PASS: navigating to another page clears the previous page save state
+PASS: Workbench Ctrl+S saved the selected block
+PASS: iade-update-block wrote the new block text to disk
+PASS: Workbench status line is visible after save
+PASS: Editor build populated the real workbench markdown
+PASS: Share page starts without a stale save state
+PASS: Share Ctrl+S wrote share/*.md
+PASS: share markdown contains the assembled body
+PASS: ShellSaveText shows the saved share file name
+PASS: OrdersGoal save statement button is present
+PASS: OrdersGoal has no durable shell save state before/after in-memory proposal edits
+PASS: Ctrl+S on OrdersGoal ran the same save-statement path as the button
+PASS: goal requirement row reflects the edited statement
+PASS: OrdersGoal proposal edit does not claim a durable saved state in ShellSaveText
+uia-p12: PASS
