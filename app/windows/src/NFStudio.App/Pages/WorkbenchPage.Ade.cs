@@ -14,7 +14,7 @@ public sealed partial class WorkbenchPage
     private void OnAdeTask(object sender, RoutedEventArgs e)
     {
         if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = UxText.Get("UxCode_Workbench_SelectAdeNodeFirst"); return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
         // Ticks 的十六进制当前只有 15 位；补零到 16 位（原 [..16] 会抛 ArgumentOutOfRangeException）。
         var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x").PadLeft(16, '0');
@@ -24,27 +24,27 @@ public sealed partial class WorkbenchPage
         AdeTaskList.Items.Clear();
         _adeTaskGraphDigest = _adeGraphDigest;
         var taskPath = SaveAdeTrace("tasks", taskId, WorkbenchJsonBoundary.AdeTaskJson(task));
-        AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用 · " + taskPath;
+        AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeTaskCreatedFormat", taskId, node.Type, taskPath);
     }
 
     private void OnAdeAddTaskStep(object sender, RoutedEventArgs e)
     {
-        if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        if (_adeTask is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeTaskNotGenerated"); return; }
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = UxText.Get("UxCode_Workbench_SelectAdeNodeFirst"); return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
         var step = new AdeTaskStep(node.NodeId, node.Type, node.Ref, BlockText.Text, SelectedDocId);
         _adeTaskSteps.Add(step);
         AdeTaskList.Items.Add($"{_adeTaskSteps.Count}. {node.Type} · {node.Ref}");
         _adeTask.AddStep(node.NodeId);
-        AdeStatus.Text = $"已加入任务步骤 {_adeTaskSteps.Count}；应用任务将按顺序执行";
+        AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeTaskStepAddedFormat", _adeTaskSteps.Count);
     }
 
     private void OnAdeApply(object sender, RoutedEventArgs e)
     {
-        if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
+        if (_adeTask is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeTaskNotGenerated"); return; }
         if (_adeTaskGraphDigest is not null && _adeTaskGraphDigest != _adeGraphDigest)
         {
-            AdeStatus.Text = "ADE 任务已 stale（图 revision 变化）；请重新生成任务";
+            AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeTaskStale");
             _adeTask = null;
             _adeTaskGraphDigest = null;
             return;
@@ -95,7 +95,7 @@ public sealed partial class WorkbenchPage
             }
         }
         AdeDiffText.Text = diffs.ToString();
-        AdeStatus.Text = $"多步任务已应用 {applied}/{_adeTaskSteps.Count} · 回滚栈 {_adeHistory.Count}";
+        AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeMultiStepAppliedFormat", applied, _adeTaskSteps.Count, _adeHistory.Count);
         _adeTaskSteps.Clear();
         AdeTaskList.Items.Clear();
         OnDocSelected(this, null!);
@@ -104,9 +104,9 @@ public sealed partial class WorkbenchPage
 
     private void ApplyAdeSelectedNode()
     {
-        if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
+        if (_adeTask is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeTaskNotGenerated"); return; }
         if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = UxText.Get("UxCode_Workbench_SelectAdeNodeFirst"); return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
         var request = new AdeApplyRequest
         {
@@ -169,12 +169,12 @@ public sealed partial class WorkbenchPage
 
     private void OnAdeRollback(object sender, RoutedEventArgs e)
     {
-        if (_adeHistory.Count == 0) { AdeStatus.Text = "没有可回滚的 patch"; return; }
+        if (_adeHistory.Count == 0) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeNothingToRollback"); return; }
         var item = _adeHistory.Pop();
         if (item.Kind == "artifact" && item.ArtifactPath is not null)
         {
             AtomicFile.WriteAllText(item.ArtifactPath, item.Before);
-            AdeStatus.Text = $"已回滚 artifact：{item.ArtifactPath} · 剩余 {_adeHistory.Count}";
+            AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeArtifactRolledBackFormat", item.ArtifactPath, _adeHistory.Count);
             AdeDiffText.Text = item.Diff;
             SaveSession();
             return;
@@ -183,8 +183,8 @@ public sealed partial class WorkbenchPage
         {
             var claimResponse = _svc.IadeWorkspace.Require().ClaimUpdate(item.ClaimId, text: item.Before);
             AdeStatus.Text = claimResponse.Ok
-                ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
-                : "回滚失败：" + claimResponse.Error?.Code;
+                ? UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.ClaimId, _adeHistory.Count)
+                : UxText.Get("UxCode_Workbench_RollbackFailed") + claimResponse.Error?.Code;
             if (claimResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
             return;
         }
@@ -192,17 +192,17 @@ public sealed partial class WorkbenchPage
         {
             var annotationResponse = _svc.IadeWorkspace.Require().UpdateAnnotation(item.ClaimId, item.Before, item.BlockId ?? "evidence");
             AdeStatus.Text = annotationResponse.Ok
-                ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
-                : "回滚失败：" + annotationResponse.Error?.Code;
+                ? UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.ClaimId, _adeHistory.Count)
+                : UxText.Get("UxCode_Workbench_RollbackFailed") + annotationResponse.Error?.Code;
             if (annotationResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
             return;
         }
         var doc = SelectedDocId;
-        if (doc is null || item.BlockId is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
+        if (doc is null || item.BlockId is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeNothingToRollback"); return; }
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, item.BlockId, item.Before);
         AdeStatus.Text = response.Ok
-            ? $"已回滚 {item.BlockId} · 剩余 {_adeHistory.Count}"
-            : "回滚失败：" + response.Error?.Code;
+            ? UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.BlockId, _adeHistory.Count)
+            : UxText.Get("UxCode_Workbench_RollbackFailed") + response.Error?.Code;
         if (response.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
     }
 

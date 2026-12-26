@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +24,8 @@ XAML = SRC / "NFStudio.App" / "Pages" / "CommandPalettePage.xaml"
 CATALOG = SRC / "NFStudio.App.Core" / "CapabilityCatalog.cs"
 PLAN_COMPILER = SRC / "NFStudio.App.Core" / "CommandPlanCompiler.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
 
 DOMAIN_FILES = (
     "CommandPaletteViews.cs",
@@ -38,6 +41,15 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02：页面经 UxText 引用的 zh-CN 文案；旧中文锚点从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 CommandPalette 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_commandpalette_domain_files_exist() -> None:
@@ -177,6 +189,7 @@ def test_commandpalette_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 def test_commandpalette_page_keeps_handlers_controls_old_copy_and_routes() -> None:
     page = _read(PAGE)
+    copy = page + "\n" + _zh_copy(page)
     xaml = _read(XAML)
     for handler in ("OnQuery", "OnCompose", "OnValidatePlan", "OnOpen", "OnCapabilityQueryChanged",
                     "OnCapabilitySelectionChanged", "OnMyActionsRefresh", "OnMyActionsOpen", "OnMyActionOpen"):
@@ -201,12 +214,25 @@ def test_commandpalette_page_keeps_handlers_controls_old_copy_and_routes() -> No
         "我的动作不可用：", "我的动作 ", " · invalid=", " · list_digest=",
         " · 点击条目进入我的动作页查看步骤与运行（写步骤必须逐个显式选中批准；不自动补 consent/confirm）",
         " · v", " · 步骤 ", " · 写步骤 ",
-        '" 尚未接页面"', 'route.Title + "  ·  " + route.Id', " 个命令",
-        "if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }",
-        'if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }',
-        "catch (Exception ex) { StatusText.Text = \"计划解析失败：\" + ex.Message; }",
+        " 尚未接页面", " 个命令",
     ):
-        assert anchor in page, f"CommandPalettePage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in copy, f"CommandPalettePage 缺旧文案锚点 {anchor}"
+
+    for anchor in (
+        'route.Title + "  ·  " + route.Id',
+        "if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }",
+        'if (PlanBox.Text.Length == 0) { StatusText.Text = UxText.Get("UxCode_CommandPalette_PlanNotGenerated"); return; }',
+        'catch (Exception ex) { StatusText.Text = UxText.Get("UxCode_CommandPalette_PlanParseFailedPrefix") + ex.Message; }',
+    ):
+        assert anchor in page, f"CommandPalettePage 缺行为锚点 {anchor}"
+    for route_anchor in (
+        'UxText.Format("UxCode_CommandPalette_RouteNotWiredFormat", id)',
+        'UxText.Format("UxCode_CommandPalette_CatalogMetaFormat",',
+        'UxText.Format("UxCode_CommandPalette_MyActionRowFormat",',
+        'UxText.Format("UxCode_CommandPalette_MyActionsMetaFormat",',
+        'UxText.Get("UxCode_CommandPalette_CatalogNotLoaded")',
+    ):
+        assert route_anchor in page, f"CommandPalettePage 缺旧文案的 UxText 资源路由 {route_anchor}"
 
     for route in (
         '"library.home"', '"library.search"', '"capture.import"', '"author.editor"',

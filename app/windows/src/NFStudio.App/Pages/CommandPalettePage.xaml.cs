@@ -15,7 +15,8 @@ public sealed partial class CommandPalettePage : CancellablePage
     {
         InitializeComponent();
         Show(_workspace.Commands(""));
-        RecentText.Text = CommandHistory.Recent().Count == 0 ? "" : "最近：" + string.Join(" · ", CommandHistory.Recent());
+        RecentText.Text = CommandHistory.Recent().Count == 0 ? "" : UxText.Format("UxCode_CommandPalette_RecentFormat",
+            string.Join(" · ", CommandHistory.Recent()));
         LoadCapabilityCatalog();
         LoadMyActions();
     }
@@ -26,16 +27,16 @@ public sealed partial class CommandPalettePage : CancellablePage
         {
             var catalog = CapabilityCatalog.LoadDefault();
             _vm.AcceptCatalog(catalog);
-            CapabilityMetaText.Text = catalog.Entries.Count + " 个能力 · " + catalog.RegistryVersion
-                + " · digest " + catalog.RegistryDigest[..16] + "…";
+            CapabilityMetaText.Text = UxText.Format("UxCode_CommandPalette_CatalogMetaFormat",
+                catalog.Entries.Count, catalog.RegistryVersion, catalog.RegistryDigest[..16]);
             ShowCapabilities("");
         }
         catch (Exception ex)
         {
             _vm.ClearCatalog();
             CapabilityList.Items.Clear();
-            CapabilityMetaText.Text = "能力目录不可用（digest/文件校验失败）：" + ex.Message;
-            CapabilityDetailBox.Text = "未加载任何能力；不会展示可能过期的菜单。";
+            CapabilityMetaText.Text = UxText.Format("UxCode_CommandPalette_CatalogUnavailableFormat", ex.Message);
+            CapabilityDetailBox.Text = UxText.Get("UxCode_CommandPalette_CatalogNotLoaded");
         }
     }
 
@@ -57,14 +58,13 @@ public sealed partial class CommandPalettePage : CancellablePage
             _vm.SearchCapabilities(query);
             foreach (var cap in _vm.ShownCapabilities)
             {
-                var capability = cap.Capability ?? "只读/无桶";
+                var capability = cap.Capability ?? UxText.Get("UxCode_CommandPalette_CapabilityReadOnlyNoBucket");
                 var dep = cap.Deprecated ? " [deprecated→" + (cap.ReplacedBy ?? "-") + "]" : "";
                 CapabilityList.Items.Add("[" + cap.Risk + "] " + cap.Name + dep + " · " + capability
                     + " · " + string.Join("/", cap.Surfaces));
             }
-            CapabilityMetaText.Text = _vm.ShownCapabilities.Count + "/" + catalog.Entries.Count
-                + " 个能力匹配 · " + catalog.RegistryVersion + " · digest "
-                + catalog.RegistryDigest[..16] + "…";
+            CapabilityMetaText.Text = UxText.Format("UxCode_CommandPalette_CapabilitySearchMetaFormat",
+                _vm.ShownCapabilities.Count, catalog.Entries.Count, catalog.RegistryVersion, catalog.RegistryDigest[..16]);
         }
         finally
         {
@@ -91,38 +91,37 @@ public sealed partial class CommandPalettePage : CancellablePage
     {
         var routes = PlanRoutesBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         PlanBox.Text = CommandPalettePlanJson.PlanText(CommandPlanCompiler.Compile(routes));
-        StatusText.Text = "已生成计划；未执行";
+        StatusText.Text = UxText.Get("UxCode_CommandPalette_PlanGeneratedNotExecuted");
     }
 
     private void OnValidatePlan(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }
+        if (PlanBox.Text.Length == 0) { StatusText.Text = UxText.Get("UxCode_CommandPalette_PlanNotGenerated"); return; }
         try
         {
             var plan = CommandPalettePlanJson.Parse(PlanBox.Text);
             var response = plan is null ? null : _svc.Agent.Require().CheckPlanObject(CommandPalettePlanJson.PlanObject(plan));
-            StatusText.Text = response?.Ok == true ? "计划通过校验" : (response?.Error?.Code + ": " + response?.Error?.Message);
+            StatusText.Text = response?.Ok == true ? UxText.Get("UxCode_CommandPalette_PlanValidated") : (response?.Error?.Code + ": " + response?.Error?.Message);
         }
-        catch (Exception ex) { StatusText.Text = "计划解析失败：" + ex.Message; }
+        catch (Exception ex) { StatusText.Text = UxText.Get("UxCode_CommandPalette_PlanParseFailedPrefix") + ex.Message; }
     }
 
 
     private void LoadMyActions()
     {
         MyActionsList.Items.Clear();
-        if (!_svc.Ensure()) { MyActionsMetaText.Text = "我的动作不可用：" + _svc.Error; return; }
+        if (!_svc.Ensure()) { MyActionsMetaText.Text = UxText.Get("UxCode_CommandPalette_MyActionsUnavailablePrefix") + _svc.Error; return; }
         var r = _svc.MyActions.Require().List();
-        if (!r.Ok) { MyActionsMetaText.Text = "我的动作不可用：" + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
+        if (!r.Ok) { MyActionsMetaText.Text = UxText.Get("UxCode_CommandPalette_MyActionsUnavailablePrefix") + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
         var view = CommandPaletteViewParser.MyActions(r) ?? new CommandPaletteMyActionsView();
         foreach (var a in view.Actions)
         {
-            MyActionsList.Items.Add("[" + a.Id + "] " + a.Name
-                + " · v" + a.Version + " · 步骤 " + a.StepCount
-                + " · 写步骤 " + a.WriteStepCount + " · digest " + a.ActionDigest);
+            MyActionsList.Items.Add(UxText.Format("UxCode_CommandPalette_MyActionRowFormat",
+                a.Id, a.Name, a.Version, a.StepCount, a.WriteStepCount, a.ActionDigest));
         }
-        MyActionsMetaText.Text = "我的动作 " + view.Shown + "/" + view.Total + " · invalid=" + view.InvalidCount
-            + " · list_digest=" + view.ListDigest + " · 点击条目进入我的动作页查看步骤与运行（写步骤必须逐个显式选中批准；不自动补 consent/confirm）";
+        MyActionsMetaText.Text = UxText.Format("UxCode_CommandPalette_MyActionsMetaFormat",
+            view.Shown, view.Total, view.InvalidCount, view.ListDigest);
     }
 
     private void OnMyActionsRefresh(object sender, RoutedEventArgs e) => LoadMyActions();
@@ -135,7 +134,7 @@ public sealed partial class CommandPalettePage : CancellablePage
     {
         CommandList.Items.Clear();
         foreach (var route in routes) CommandList.Items.Add(route.Title + "  ·  " + route.Id);
-        StatusText.Text = routes.Count + " 个命令";
+        StatusText.Text = UxText.Format("UxCode_CommandPalette_CommandCountFormat", routes.Count);
     }
 
     private void OnOpen(object sender, ItemClickEventArgs e)
@@ -172,7 +171,7 @@ public sealed partial class CommandPalettePage : CancellablePage
             "my-actions" => typeof(MyActionsPage),
             _ => null
         };
-        if (page is null) { StatusText.Text = id + " 尚未接页面"; return false; }
+        if (page is null) { StatusText.Text = UxText.Format("UxCode_CommandPalette_RouteNotWiredFormat", id); return false; }
         Frame.Navigate(page);
         return true;
     }

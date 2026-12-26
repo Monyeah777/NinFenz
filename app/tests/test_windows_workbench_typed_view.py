@@ -147,6 +147,24 @@ def test_workbench_page_resource_text_stays_in_main_partial() -> None:
     ):
         assert key in assemble, f"WorkbenchPage.Assemble.cs 缺 UxCode 资源锚点 {key}"
 
+    ade = _read(PAGES / "WorkbenchPage.Ade.cs")
+    ade_left = [m.group(0) for m in re.finditer(r'"(?:[^"\\]|\\.)*"', ade) if CJK.search(m.group(0))]
+    assert not ade_left, f"WorkbenchPage.Ade.cs 含 CJK 字面量：{ade_left[:5]}"
+    assert "UxText." in ade
+    for key in (
+        "UxCode_Workbench_SelectAdeNodeFirst",
+        "UxCode_Workbench_RollbackFailed",
+        "UxCode_Workbench_AdeTaskCreatedFormat",
+        "UxCode_Workbench_AdeTaskNotGenerated",
+        "UxCode_Workbench_AdeTaskStepAddedFormat",
+        "UxCode_Workbench_AdeTaskStale",
+        "UxCode_Workbench_AdeMultiStepAppliedFormat",
+        "UxCode_Workbench_AdeNothingToRollback",
+        "UxCode_Workbench_AdeArtifactRolledBackFormat",
+        "UxCode_Workbench_AdeRolledBackFormat",
+    ):
+        assert key in ade, f"WorkbenchPage.Ade.cs 缺 UxCode 资源锚点 {key}"
+
 
 def test_workbench_pages_use_typed_domain_for_every_path() -> None:
     text = _pages_text()

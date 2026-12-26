@@ -4140,4 +4140,48 @@ Current recomputation: affected_objects={0} · report_digest={1}</value></data>
   <data name="UxCode_WorkspaceBundle_ImportContinueReadyFormat" xml:space="preserve"><value>Ready (status=ready, can continue/rebuild). Run the existing command(s) in the target root:
 {0}</value></data>
   <data name="UxCode_WorkspaceBundle_ImportContinueIncompleteFormat" xml:space="preserve"><value>Not ready (status=incomplete, ready_for_continue=false, cannot continue): missing={0} item(s); see the missing-items list; supply them by kind/ref/reason/needed_by, then re-export a complete bundle and import again.</value></data>
+  <data name="UxCode_Workbench_AdeTaskCreatedFormat" xml:space="preserve"><value>ADE task {0} · {1} · pending apply · {2}</value></data>
+  <data name="UxCode_Workbench_AdeTaskNotGenerated" xml:space="preserve"><value>Generate an ADE task first</value></data>
+  <data name="UxCode_Workbench_AdeTaskStepAddedFormat" xml:space="preserve"><value>Added task step {0}; applying the task executes steps in order</value></data>
+  <data name="UxCode_Workbench_AdeTaskStale" xml:space="preserve"><value>ADE task is stale (graph revision changed); regenerate the task</value></data>
+  <data name="UxCode_Workbench_AdeMultiStepAppliedFormat" xml:space="preserve"><value>Multi-step task applied {0}/{1} · rollback stack {2}</value></data>
+  <data name="UxCode_Workbench_AdeNothingToRollback" xml:space="preserve"><value>No patch to roll back</value></data>
+  <data name="UxCode_Workbench_AdeArtifactRolledBackFormat" xml:space="preserve"><value>Rolled back artifact: {0} · {1} remaining</value></data>
+  <data name="UxCode_Workbench_AdeRolledBackFormat" xml:space="preserve"><value>Rolled back {0} · {1} remaining</value></data>
+  <data name="UxCode_CommandPalette_RecentFormat" xml:space="preserve"><value>Recent: {0}</value></data>
+  <data name="UxCode_CommandPalette_CatalogMetaFormat" xml:space="preserve"><value>{0} capabilities · {1} · digest {2}…</value></data>
+  <data name="UxCode_CommandPalette_CatalogUnavailableFormat" xml:space="preserve"><value>Capability catalog unavailable (digest/file verification failed): {0}</value></data>
+  <data name="UxCode_CommandPalette_CatalogNotLoaded" xml:space="preserve"><value>No capabilities loaded; no potentially stale menu is shown.</value></data>
+  <data name="UxCode_CommandPalette_CapabilityReadOnlyNoBucket" xml:space="preserve"><value>Read-only/no bucket</value></data>
+  <data name="UxCode_CommandPalette_CapabilitySearchMetaFormat" xml:space="preserve"><value>{0}/{1} capabilities match · {2} · digest {3}…</value></data>
+  <data name="UxCode_CommandPalette_PlanGeneratedNotExecuted" xml:space="preserve"><value>Plan generated; not executed</value></data>
+  <data name="UxCode_CommandPalette_PlanNotGenerated" xml:space="preserve"><value>Generate a plan first</value></data>
+  <data name="UxCode_CommandPalette_PlanValidated" xml:space="preserve"><value>Plan validated</value></data>
+  <data name="UxCode_CommandPalette_PlanParseFailedPrefix" xml:space="preserve"><value>Plan parse failed: </value></data>
+  <data name="UxCode_CommandPalette_MyActionsUnavailablePrefix" xml:space="preserve"><value>My Actions unavailable: </value></data>
+  <data name="UxCode_CommandPalette_MyActionRowFormat" xml:space="preserve"><value>[{0}] {1} · v{2} · steps {3} · write steps {4} · digest {5}</value></data>
+  <data name="UxCode_CommandPalette_MyActionsMetaFormat" xml:space="preserve"><value>My Actions {0}/{1} · invalid={2} · list_digest={3} · click an item to open My Actions to view steps and run (write steps must be explicitly selected and approved one by one; consent/confirm is never added automatically)</value></data>
+  <data name="UxCode_CommandPalette_CommandCountFormat" xml:space="preserve"><value>{0} commands</value></data>
+  <data name="UxCode_CommandPalette_RouteNotWiredFormat" xml:space="preserve"><value>{0} is not wired to a page yet</value></data>
+  <data name="UxCode_AiLedger_RootTextFormat" xml:space="preserve"><value>Data root: {0} · ai-ledger-history/trace/verify are read-only; ai-ledger-append / ai-ledger-export are write ops (fs_write + capability edit + consent; also require confirm=true + a non-empty reason); a tampered ledger fails closed; export does not modify original objects</value></data>
+  <data name="UxCode_AiLedger_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_AiLedger_FailureReasonPrefix" xml:space="preserve"><value>Failure reason and fix: </value></data>
+  <data name="UxCode_AiLedger_ClearedFailureNote" xml:space="preserve"><value>Failure reason and fix: cleared; the ledger was not deleted, and the data root and original objects were not modified</value></data>
+  <data name="UxCode_AiLedger_HelpToggledNote" xml:space="preserve"><value>Help toggled; the AI run ledger is append-only; multiple records for the same object are time-ordered; trace looks back one hop to context and acceptor; missing state is never fabricated</value></data>
+  <data name="UxCode_AiLedger_ServiceNotReady" xml:space="preserve"><value>Core service not ready</value></data>
+  <data name="UxCode_AiLedger_AppendFailedPrefix" xml:space="preserve"><value>Failed to append ledger record (fail-closed, zero writes): </value></data>
+  <data name="UxCode_AiLedger_HistoryFailedPrefix" xml:space="preserve"><value>Failed to query ledger records: </value></data>
+  <data name="UxCode_AiLedger_TraceFailedPrefix" xml:space="preserve"><value>Trace failed: </value></data>
+  <data name="UxCode_AiLedger_VerifyFailedPrefix" xml:space="preserve"><value>Ledger verification failed: </value></data>
+  <data name="UxCode_AiLedger_ExportFailedPrefix" xml:space="preserve"><value>Failed to export ledger records (zero writes): </value></data>
+  <data name="UxCode_AiLedger_HistorySummaryFormat" xml:space="preserve"><value>Ledger records {0}/{1} · ledger_digest={2} · head_digest={3} · list_digest={4} · filters={5}</value></data>
+  <data name="UxCode_AiLedger_AppendAlready" xml:space="preserve"><value>An identical record already exists for this source (idempotent already=true)</value></data>
+  <data name="UxCode_AiLedger_AppendAdded" xml:space="preserve"><value>Ledger record appended</value></data>
+  <data name="UxCode_AiLedger_AppendReceipt" xml:space="preserve"><value>Ledger receipt</value></data>
+  <data name="UxCode_AiLedger_AppendReceiptFormat" xml:space="preserve"><value>: record_id={0} · seq={1} · count={2} · ledger_digest={3} · head_digest={4} · append_digest={5}
+{6}</value></data>
+  <data name="UxCode_AiLedger_TraceSummaryFormat" xml:space="preserve"><value>Traced {0} record(s) · ledger_digest={1} · head_digest={2} · trace_digest={3}</value></data>
+  <data name="UxCode_AiLedger_TraceRecordLineFormat" xml:space="preserve"><value>Record {0} · ledger seq={1} verified={2} entry_digest={3} · trace_digest={4}</value></data>
+  <data name="UxCode_AiLedger_VerifySummaryFormat" xml:space="preserve"><value>Ledger verify ok={0} · count={1} · ledger_digest={2} · recomputed_ledger_digest={3} · head_digest={4} · recomputed_head_digest={5} · verify_digest={6}</value></data>
+  <data name="UxCode_AiLedger_ExportSummaryFormat" xml:space="preserve"><value>Exported {0} ledger record(s) · format={1} · file={2} · manifest={3} · file_sha256={4} · export_digest={5} · manifest_digest={6} · ledger_digest={7} · head_digest={8} · filters={9} · record_digests={10}</value></data>
 </root>

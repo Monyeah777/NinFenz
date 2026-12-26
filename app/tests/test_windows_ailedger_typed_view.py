@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,8 @@ XAML = SRC / "NFStudio.App" / "Pages" / "AiLedgerPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 SERVICE = SRC / "NFStudio.App.Core" / "AiLedgerService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
 
 DOMAIN_FILES = (
     "AiLedgerViews.cs",
@@ -36,6 +39,15 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack / 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02：页面/Domain 经 UxText/CoreUxText 引用的 zh-CN 文案；旧中文锚点从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 AiLedger 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def _has_legacy_node_type(text: str) -> list[str]:
@@ -199,6 +211,8 @@ def test_ailedger_domain_is_ui_free_and_typed_parse_only() -> None:
         assert anchor in parser, f"AiLedgerParser 缺语义锚点 {anchor}"
 
     text = texts["AiLedgerText.cs"]
+    raw_text = text
+    text = text + "\n" + _zh_copy(raw_text)
     for anchor in (
         "public static class AiLedgerText", "public static string RecordLine(AiLedgerRecordView? r)",
         "public static string HistoryRow(AiLedgerRecordView o)", "public static string History(AiLedgerHistoryView c)",
@@ -223,10 +237,24 @@ def test_ailedger_domain_is_ui_free_and_typed_parse_only() -> None:
         " · export_digest=", " · record_digests=",
     ):
         assert anchor in text, f"AiLedgerText 缺旧文案锚点 {anchor}"
+    for route_anchor in (
+        'CoreUxText.Format("UxCode_AiLedger_HistorySummaryFormat",',
+        'CoreUxText.Get("UxCode_AiLedger_AppendAlready")',
+        'CoreUxText.Get("UxCode_AiLedger_AppendAdded")',
+        'CoreUxText.Get("UxCode_AiLedger_AppendReceipt")',
+        'CoreUxText.Format("UxCode_AiLedger_AppendReceiptFormat",',
+        'CoreUxText.Format("UxCode_AiLedger_TraceSummaryFormat",',
+        'CoreUxText.Format("UxCode_AiLedger_TraceRecordLineFormat",',
+        'CoreUxText.Format("UxCode_AiLedger_VerifySummaryFormat",',
+        'CoreUxText.Format("UxCode_AiLedger_ExportSummaryFormat",',
+    ):
+        assert route_anchor in raw_text, f"AiLedgerText 缺 CoreUxText 资源路由 {route_anchor}"
 
 
 def test_ailedger_page_keeps_handlers_and_old_copy_anchors() -> None:
-    page = _read(PAGE) + "\n" + (_read(PAGE_BACK) if PAGE_BACK.is_file() else "")
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)
+    page += "\n" + (_read(PAGE_BACK) if PAGE_BACK.is_file() else "")
     xaml = _read(XAML)
     for handler in ("OnPageKeyDown", "OnBack", "OnAppend", "OnHistory", "OnObjectKeyDown", "OnTrace",
                     "OnRecordKeyDown", "OnVerify", "OnExport", "OnHistorySelected", "OnClear", "OnHelp"):
@@ -257,11 +285,27 @@ def test_ailedger_page_keeps_handlers_and_old_copy_anchors() -> None:
         "AutomationProperties.SetName(TraceText, TraceText.Text);",
         "AutomationProperties.SetName(VerifyText, VerifyText.Text);",
         "AutomationProperties.SetName(ExportText, ExportText.Text);",
-        "AutomationProperties.SetName(FailureReasonText, \"失败原因与修复：\" + msg);",
+        "var prefix = UxText.Get(\"UxCode_AiLedger_FailureReasonPrefix\");",
+        "FailureReasonText.Text = prefix + msg;",
+        "AutomationProperties.SetName(FailureReasonText, prefix + msg);",
         "VirtualKey.Escape", "VirtualKey.Enter", "Frame.CanGoBack", "Frame.GoBack()",
         "V6-52 AI 运行史料 Studio 页", "A-02：JSON 读面全部经 Domain/AiLedger 的 typed view model/parser/text",
     ):
         assert anchor in page, f"AiLedgerPage 缺旧文案/行为锚点 {anchor}"
+    for route_anchor in (
+        'UxText.Format("UxCode_AiLedger_RootTextFormat",',
+        'UxText.Get("UxCode_AiLedger_RootNotReady")',
+        'UxText.Get("UxCode_AiLedger_ServiceNotReady")',
+        'UxText.Get("UxCode_AiLedger_FailureReasonPrefix")',
+        'UxText.Get("UxCode_AiLedger_ClearedFailureNote")',
+        'UxText.Get("UxCode_AiLedger_HelpToggledNote")',
+        'UxText.Get("UxCode_AiLedger_AppendFailedPrefix")',
+        'UxText.Get("UxCode_AiLedger_HistoryFailedPrefix")',
+        'UxText.Get("UxCode_AiLedger_TraceFailedPrefix")',
+        'UxText.Get("UxCode_AiLedger_VerifyFailedPrefix")',
+        'UxText.Get("UxCode_AiLedger_ExportFailedPrefix")',
+    ):
+        assert route_anchor in page_src, f"AiLedgerPage 缺 UxText 资源路由 {route_anchor}"
     for gone in ("using System.Text.Json.Nodes;", "using System.Linq;", "private static string RecordLine",
                  "private static string S(", "private static bool Truth"):
         assert gone not in _read(PAGE), f"AiLedgerPage 仍含旧 JSON 助手/字段：{gone}"

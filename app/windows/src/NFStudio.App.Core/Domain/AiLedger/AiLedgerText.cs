@@ -3,7 +3,8 @@ using System.Collections.Generic;
 namespace NFStudio.App.Core.Domain.AiLedger;
 
 /// <summary>A-02：AiLedgerPage 旧动态文案逐字搬运（RecordLine / history 行 / history 摘要 / append / trace / verify / export）。
-/// 页面只保留静态错误前缀；所有数字/布尔/摘要文本由解析后的 typed view 拼接，不再读 JSON。</summary>
+/// 页面只保留静态错误前缀；所有数字/布尔/摘要文本由解析后的 typed view 拼接，不再读 JSON。
+/// I-02：用户可见文案迁入 Strings/{zh-CN,en-US}/Resources.resw，经 CoreUxText 读取。</summary>
 public static class AiLedgerText
 {
     /// <summary>旧 RecordLine(record)；null 等价旧页 new 空记录（全字段标签仍输出）。</summary>
@@ -33,19 +34,17 @@ public static class AiLedgerText
 
     /// <summary>旧 OnHistory 的 HistoryText.Text。</summary>
     public static string History(AiLedgerHistoryView c) =>
-        "史料 " + c.Count + "/" + c.Total + " 条 · ledger_digest=" + c.LedgerDigest +
-        " · head_digest=" + c.HeadDigest + " · list_digest=" + c.ListDigest +
-        " · filters=" + c.Selection;
+        CoreUxText.Format("UxCode_AiLedger_HistorySummaryFormat",
+            c.Count, c.Total, c.LedgerDigest, c.HeadDigest, c.ListDigest, c.Selection);
 
     /// <summary>旧 OnAppend 的 AppendResultText.Text（含换行的 record 行）。</summary>
     public static string Append(AiLedgerAppendView c)
     {
         var head = c.AddedTruth || c.AlreadyTruth
-            ? (c.AlreadyTruth ? "同来源同内容已有史料（幂等 already=true）" : "已追加史料记录")
-            : "史料回执";
-        return head + "：record_id=" + c.RecordId + " · seq=" + c.Seq + " · count=" + c.Count +
-            " · ledger_digest=" + c.LedgerDigest + " · head_digest=" + c.HeadDigest +
-            " · append_digest=" + c.AppendDigest + "\n" + RecordLine(c.Record);
+            ? (c.AlreadyTruth ? CoreUxText.Get("UxCode_AiLedger_AppendAlready") : CoreUxText.Get("UxCode_AiLedger_AppendAdded"))
+            : CoreUxText.Get("UxCode_AiLedger_AppendReceipt");
+        return head + CoreUxText.Format("UxCode_AiLedger_AppendReceiptFormat",
+            c.RecordId, c.Seq, c.Count, c.LedgerDigest, c.HeadDigest, c.AppendDigest, RecordLine(c.Record));
     }
 
     /// <summary>旧 OnTrace 的 TraceText.Text（每项 9 行：摘要 + subject_live/task/context/provider/candidate/action/acceptance + record）。</summary>
@@ -53,7 +52,7 @@ public static class AiLedgerText
     {
         var lines = new List<string>
         {
-            "追源 " + c.Count + " 条 · ledger_digest=" + c.LedgerDigest + " · head_digest=" + c.HeadDigest + " · trace_digest=" + c.TraceDigest,
+            CoreUxText.Format("UxCode_AiLedger_TraceSummaryFormat", c.Count, c.LedgerDigest, c.HeadDigest, c.TraceDigest),
         };
         foreach (var it in c.Items) AppendTraceItem(lines, it);
         return string.Join("\n", lines);
@@ -61,8 +60,8 @@ public static class AiLedgerText
 
     private static void AppendTraceItem(List<string> lines, AiLedgerTraceItemView it)
     {
-        lines.Add("记录 " + it.RecordId + " · ledger seq=" + it.Ledger.Seq + " verified=" + it.Ledger.Verified + " entry_digest=" + it.Ledger.EntryDigest +
-            " · trace_digest=" + it.TraceDigest);
+        lines.Add(CoreUxText.Format("UxCode_AiLedger_TraceRecordLineFormat",
+            it.RecordId, it.Ledger.Seq, it.Ledger.Verified, it.Ledger.EntryDigest, it.TraceDigest));
         lines.Add("  subject_live: exists=" + it.SubjectLive.Exists + " path=" + it.SubjectLive.Path + " digest=" + it.SubjectLive.Digest + " matches_recorded_after=" + it.SubjectLive.MatchesDigestAfter);
         lines.Add("  task: status=" + it.Task.Status + " task_id=" + it.Task.TaskId + " task_digest=" + it.Task.TaskDigest + " actual=" + it.Task.ActualDigest + " path=" + it.Task.Path);
         lines.Add("  context: status=" + it.Context.Status + " manifest_id=" + it.Context.ContextManifestId + " call_id=" + it.Context.CallId +
@@ -85,10 +84,8 @@ public static class AiLedgerText
     {
         var lines = new List<string>
         {
-            "账本复核 ok=" + c.Ok + " · count=" + c.Count +
-            " · ledger_digest=" + c.LedgerDigest + " · recomputed_ledger_digest=" + c.RecomputedLedgerDigest +
-            " · head_digest=" + c.HeadDigest + " · recomputed_head_digest=" + c.RecomputedHeadDigest +
-            " · verify_digest=" + c.VerifyDigest,
+            CoreUxText.Format("UxCode_AiLedger_VerifySummaryFormat", c.Ok, c.Count, c.LedgerDigest, c.RecomputedLedgerDigest,
+                c.HeadDigest, c.RecomputedHeadDigest, c.VerifyDigest),
         };
         foreach (var it in c.Issues) lines.Add(IssueLine(it));
         return string.Join("\n", lines);
@@ -96,10 +93,6 @@ public static class AiLedgerText
 
     /// <summary>旧 OnExport 的 ExportText.Text。</summary>
     public static string Export(AiLedgerExportView c) =>
-        "已导出史料 " + c.Count + " 条 · format=" + c.Format +
-        " · file=" + c.File + " · manifest=" + c.ManifestFile +
-        " · file_sha256=" + c.FileSha256 + " · export_digest=" + c.ExportDigest +
-        " · manifest_digest=" + c.ManifestDigest + " · ledger_digest=" + c.LedgerDigest +
-        " · head_digest=" + c.HeadDigest + " · filters=" + c.Filters +
-        " · record_digests=" + c.RecordDigests;
+        CoreUxText.Format("UxCode_AiLedger_ExportSummaryFormat", c.Count, c.Format, c.File, c.ManifestFile, c.FileSha256,
+            c.ExportDigest, c.ManifestDigest, c.LedgerDigest, c.HeadDigest, c.Filters, c.RecordDigests);
 }

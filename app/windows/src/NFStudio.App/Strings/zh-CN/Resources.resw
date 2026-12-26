@@ -4140,4 +4140,48 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_WorkspaceBundle_ImportContinueReadyFormat" xml:space="preserve"><value>已就绪（status=ready，可续跑/重建）。在目标 root 运行既有命令：
 {0}</value></data>
   <data name="UxCode_WorkspaceBundle_ImportContinueIncompleteFormat" xml:space="preserve"><value>未就绪（status=incomplete，ready_for_continue=false，不可续跑）：missing={0} 项，见缺件列表；按 kind/ref/reason/needed_by 补件后重新导出完整包再导入。</value></data>
+  <data name="UxCode_Workbench_AdeTaskCreatedFormat" xml:space="preserve"><value>ADE 任务 {0} · {1} · 待应用 · {2}</value></data>
+  <data name="UxCode_Workbench_AdeTaskNotGenerated" xml:space="preserve"><value>先生成 ADE 任务</value></data>
+  <data name="UxCode_Workbench_AdeTaskStepAddedFormat" xml:space="preserve"><value>已加入任务步骤 {0}；应用任务将按顺序执行</value></data>
+  <data name="UxCode_Workbench_AdeTaskStale" xml:space="preserve"><value>ADE 任务已 stale（图 revision 变化）；请重新生成任务</value></data>
+  <data name="UxCode_Workbench_AdeMultiStepAppliedFormat" xml:space="preserve"><value>多步任务已应用 {0}/{1} · 回滚栈 {2}</value></data>
+  <data name="UxCode_Workbench_AdeNothingToRollback" xml:space="preserve"><value>没有可回滚的 patch</value></data>
+  <data name="UxCode_Workbench_AdeArtifactRolledBackFormat" xml:space="preserve"><value>已回滚 artifact：{0} · 剩余 {1}</value></data>
+  <data name="UxCode_Workbench_AdeRolledBackFormat" xml:space="preserve"><value>已回滚 {0} · 剩余 {1}</value></data>
+  <data name="UxCode_CommandPalette_RecentFormat" xml:space="preserve"><value>最近：{0}</value></data>
+  <data name="UxCode_CommandPalette_CatalogMetaFormat" xml:space="preserve"><value>{0} 个能力 · {1} · digest {2}…</value></data>
+  <data name="UxCode_CommandPalette_CatalogUnavailableFormat" xml:space="preserve"><value>能力目录不可用（digest/文件校验失败）：{0}</value></data>
+  <data name="UxCode_CommandPalette_CatalogNotLoaded" xml:space="preserve"><value>未加载任何能力；不会展示可能过期的菜单。</value></data>
+  <data name="UxCode_CommandPalette_CapabilityReadOnlyNoBucket" xml:space="preserve"><value>只读/无桶</value></data>
+  <data name="UxCode_CommandPalette_CapabilitySearchMetaFormat" xml:space="preserve"><value>{0}/{1} 个能力匹配 · {2} · digest {3}…</value></data>
+  <data name="UxCode_CommandPalette_PlanGeneratedNotExecuted" xml:space="preserve"><value>已生成计划；未执行</value></data>
+  <data name="UxCode_CommandPalette_PlanNotGenerated" xml:space="preserve"><value>先生成计划</value></data>
+  <data name="UxCode_CommandPalette_PlanValidated" xml:space="preserve"><value>计划通过校验</value></data>
+  <data name="UxCode_CommandPalette_PlanParseFailedPrefix" xml:space="preserve"><value>计划解析失败：</value></data>
+  <data name="UxCode_CommandPalette_MyActionsUnavailablePrefix" xml:space="preserve"><value>我的动作不可用：</value></data>
+  <data name="UxCode_CommandPalette_MyActionRowFormat" xml:space="preserve"><value>[{0}] {1} · v{2} · 步骤 {3} · 写步骤 {4} · digest {5}</value></data>
+  <data name="UxCode_CommandPalette_MyActionsMetaFormat" xml:space="preserve"><value>我的动作 {0}/{1} · invalid={2} · list_digest={3} · 点击条目进入我的动作页查看步骤与运行（写步骤必须逐个显式选中批准；不自动补 consent/confirm）</value></data>
+  <data name="UxCode_CommandPalette_CommandCountFormat" xml:space="preserve"><value>{0} 个命令</value></data>
+  <data name="UxCode_CommandPalette_RouteNotWiredFormat" xml:space="preserve"><value>{0} 尚未接页面</value></data>
+  <data name="UxCode_AiLedger_RootTextFormat" xml:space="preserve"><value>数据根：{0} · ai-ledger-history/trace/verify 只读不写；ai-ledger-append / ai-ledger-export 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）；账本被改 fail-closed；导出不改原对象</value></data>
+  <data name="UxCode_AiLedger_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_AiLedger_FailureReasonPrefix" xml:space="preserve"><value>失败原因与修复：</value></data>
+  <data name="UxCode_AiLedger_ClearedFailureNote" xml:space="preserve"><value>失败原因与修复：已清空；未删除账本，未修改数据根或原对象</value></data>
+  <data name="UxCode_AiLedger_HelpToggledNote" xml:space="preserve"><value>帮助已切换；AI 运行史料 append-only 账本；同对象多记录按时间；追源一跳回查上下文与接受人；缺失状态不伪造</value></data>
+  <data name="UxCode_AiLedger_ServiceNotReady" xml:space="preserve"><value>核心服务未就绪</value></data>
+  <data name="UxCode_AiLedger_AppendFailedPrefix" xml:space="preserve"><value>追加史料失败（fail-closed 零写）：</value></data>
+  <data name="UxCode_AiLedger_HistoryFailedPrefix" xml:space="preserve"><value>查询史料失败：</value></data>
+  <data name="UxCode_AiLedger_TraceFailedPrefix" xml:space="preserve"><value>追源失败：</value></data>
+  <data name="UxCode_AiLedger_VerifyFailedPrefix" xml:space="preserve"><value>账本复核失败：</value></data>
+  <data name="UxCode_AiLedger_ExportFailedPrefix" xml:space="preserve"><value>导出史料失败（零写）：</value></data>
+  <data name="UxCode_AiLedger_HistorySummaryFormat" xml:space="preserve"><value>史料 {0}/{1} 条 · ledger_digest={2} · head_digest={3} · list_digest={4} · filters={5}</value></data>
+  <data name="UxCode_AiLedger_AppendAlready" xml:space="preserve"><value>同来源同内容已有史料（幂等 already=true）</value></data>
+  <data name="UxCode_AiLedger_AppendAdded" xml:space="preserve"><value>已追加史料记录</value></data>
+  <data name="UxCode_AiLedger_AppendReceipt" xml:space="preserve"><value>史料回执</value></data>
+  <data name="UxCode_AiLedger_AppendReceiptFormat" xml:space="preserve"><value>：record_id={0} · seq={1} · count={2} · ledger_digest={3} · head_digest={4} · append_digest={5}
+{6}</value></data>
+  <data name="UxCode_AiLedger_TraceSummaryFormat" xml:space="preserve"><value>追源 {0} 条 · ledger_digest={1} · head_digest={2} · trace_digest={3}</value></data>
+  <data name="UxCode_AiLedger_TraceRecordLineFormat" xml:space="preserve"><value>记录 {0} · ledger seq={1} verified={2} entry_digest={3} · trace_digest={4}</value></data>
+  <data name="UxCode_AiLedger_VerifySummaryFormat" xml:space="preserve"><value>账本复核 ok={0} · count={1} · ledger_digest={2} · recomputed_ledger_digest={3} · head_digest={4} · recomputed_head_digest={5} · verify_digest={6}</value></data>
+  <data name="UxCode_AiLedger_ExportSummaryFormat" xml:space="preserve"><value>已导出史料 {0} 条 · format={1} · file={2} · manifest={3} · file_sha256={4} · export_digest={5} · manifest_digest={6} · ledger_digest={7} · head_digest={8} · filters={9} · record_digests={10}</value></data>
 </root>

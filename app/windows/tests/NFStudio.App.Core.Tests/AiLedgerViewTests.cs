@@ -11,6 +11,7 @@ internal static class AiLedgerViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             HistoryAndText(check);
             AppendAndText(check);
             TraceAndText(check);

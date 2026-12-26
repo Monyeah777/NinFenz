@@ -35,8 +35,8 @@ public sealed partial class AiLedgerPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.AiLedger?.Root ?? "(未就绪)") +
-            " · ai-ledger-history/trace/verify 只读不写；ai-ledger-append / ai-ledger-export 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）；账本被改 fail-closed；导出不改原对象";
+        RootText.Text = UxText.Format("UxCode_AiLedger_RootTextFormat",
+            _svc.AiLedger?.Root ?? UxText.Get("UxCode_AiLedger_RootNotReady"));
     }
 
 
@@ -58,9 +58,10 @@ public sealed partial class AiLedgerPage : CancellablePage
     private void ShowError(CoreResponse r)
     {
         var msg = Err(r);
+        var prefix = UxText.Get("UxCode_AiLedger_FailureReasonPrefix");
         ErrorText.Text = msg;
-        FailureReasonText.Text = "失败原因与修复：" + msg;
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg);
+        FailureReasonText.Text = prefix + msg;
+        AutomationProperties.SetName(FailureReasonText, prefix + msg);
     }
 
     private void ClearErrors()
@@ -80,22 +81,22 @@ public sealed partial class AiLedgerPage : CancellablePage
         ExportText.Text = "";
         HistoryList.Items.Clear();
         _records.Clear();
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：已清空；未删除账本，未修改数据根或原对象");
+        AutomationProperties.SetName(FailureReasonText, UxText.Get("UxCode_AiLedger_ClearedFailureNote"));
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；AI 运行史料 append-only 账本；同对象多记录按时间；追源一跳回查上下文与接受人；缺失状态不伪造");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_AiLedger_HelpToggledNote"));
     }
 
     // ---------------------------------------------------------------- append
 
     private void OnAppend(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = UxText.Get("UxCode_AiLedger_ServiceNotReady"); return; }
         var call = new AiLedgerPageViewModel(ledger).Append(SourceKindBox.Text ?? "", SourceIdBox.Text ?? "", AppendConfirmCheck.IsChecked == true, AppendReasonBox.Text ?? "");
-        if (!call.Response.Ok) { AppendResultText.Text = "追加史料失败（fail-closed 零写）：" + Err(call.Response); ShowError(call.Response); return; }
+        if (!call.Response.Ok) { AppendResultText.Text = UxText.Get("UxCode_AiLedger_AppendFailedPrefix") + Err(call.Response); ShowError(call.Response); return; }
         AppendResultText.Text = AiLedgerText.Append(call.Value);
         ClearErrors();
         AutomationProperties.SetName(AppendResultText, AppendResultText.Text);
@@ -105,10 +106,10 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnHistory(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = UxText.Get("UxCode_AiLedger_ServiceNotReady"); return; }
         var call = new AiLedgerPageViewModel(ledger).History(ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "",
             PathPrefixBox.Text ?? "", DigestBox.Text ?? "", TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
-        if (!call.Response.Ok) { HistoryText.Text = "查询史料失败：" + Err(call.Response); ShowError(call.Response); return; }
+        if (!call.Response.Ok) { HistoryText.Text = UxText.Get("UxCode_AiLedger_HistoryFailedPrefix") + Err(call.Response); ShowError(call.Response); return; }
         var c = call.Value;
         HistoryText.Text = AiLedgerText.History(c);
         HistoryList.Items.Clear();
@@ -136,10 +137,10 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnTrace(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = UxText.Get("UxCode_AiLedger_ServiceNotReady"); return; }
         var call = new AiLedgerPageViewModel(ledger).Trace(RecordIdBox.Text ?? "", ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "",
             PathBox.Text ?? "", PathPrefixBox.Text ?? "", DigestBox.Text ?? "", TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
-        if (!call.Response.Ok) { TraceText.Text = "追源失败：" + Err(call.Response); ShowError(call.Response); return; }
+        if (!call.Response.Ok) { TraceText.Text = UxText.Get("UxCode_AiLedger_TraceFailedPrefix") + Err(call.Response); ShowError(call.Response); return; }
         TraceText.Text = AiLedgerText.Trace(call.Value);
         ClearErrors();
         AutomationProperties.SetName(TraceText, TraceText.Text);
@@ -149,9 +150,9 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = UxText.Get("UxCode_AiLedger_ServiceNotReady"); return; }
         var call = new AiLedgerPageViewModel(ledger).Verify();
-        if (!call.Response.Ok) { VerifyText.Text = "账本复核失败：" + Err(call.Response); ShowError(call.Response); return; }
+        if (!call.Response.Ok) { VerifyText.Text = UxText.Get("UxCode_AiLedger_VerifyFailedPrefix") + Err(call.Response); ShowError(call.Response); return; }
         VerifyText.Text = AiLedgerText.Verify(call.Value);
         ClearErrors();
         AutomationProperties.SetName(VerifyText, VerifyText.Text);
@@ -161,11 +162,11 @@ public sealed partial class AiLedgerPage : CancellablePage
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.AiLedger is not { } ledger) { ErrorText.Text = UxText.Get("UxCode_AiLedger_ServiceNotReady"); return; }
         var call = new AiLedgerPageViewModel(ledger).Export(FormatBox.Text ?? "", OutPathBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "",
             ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "", PathPrefixBox.Text ?? "", DigestBox.Text ?? "",
             TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
-        if (!call.Response.Ok) { ExportText.Text = "导出史料失败（零写）：" + Err(call.Response); ShowError(call.Response); return; }
+        if (!call.Response.Ok) { ExportText.Text = UxText.Get("UxCode_AiLedger_ExportFailedPrefix") + Err(call.Response); ShowError(call.Response); return; }
         ExportText.Text = AiLedgerText.Export(call.Value);
         ClearErrors();
         AutomationProperties.SetName(ExportText, ExportText.Text);

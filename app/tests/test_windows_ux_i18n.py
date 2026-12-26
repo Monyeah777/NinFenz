@@ -32,6 +32,7 @@ MIGRATED = (
     "InductionPage.xaml.cs", "FormPreviewPage.xaml.cs", "ReferenceImpactPage.xaml.cs",
     "ProjectionPage.xaml.cs", "MyActionsPage.xaml.cs", "RebuildPage.xaml.cs",
     "MappingPage.xaml.cs", "LengthPage.xaml.cs", "WorkspaceBundlePage.xaml.cs",
+    "WorkbenchPage.Ade.cs", "CommandPalettePage.xaml.cs", "AiLedgerPage.xaml.cs",
 )
 
 
@@ -499,3 +500,79 @@ def test_migrated_mapping_length_workspacebundle_copy_routes_through_ux_text() -
             assert k in en and zh[k] and en[k], k
             assert not CJK.search(en[k]) and en[k] != zh[k], k
             assert sorted(re.findall(r"\{\d+\}", zh[k])) == sorted(re.findall(r"\{\d+\}", en[k])), f"占位符不一致: {k}"
+
+def test_migrated_workbench_ade_commandpalette_ailedger_copy_routes_through_ux_text() -> None:
+    wb = (PAGES / "WorkbenchPage.Ade.cs").read_text(encoding="utf-8")
+    cp = (PAGES / "CommandPalettePage.xaml.cs").read_text(encoding="utf-8")
+    ap = (PAGES / "AiLedgerPage.xaml.cs").read_text(encoding="utf-8")
+    at = (CORE / "Domain" / "AiLedger" / "AiLedgerText.cs").read_text(encoding="utf-8")
+    assert 'UxText.Get("UxCode_Workbench_SelectAdeNodeFirst")' in wb
+    assert 'UxText.Get("UxCode_Workbench_RollbackFailed")' in wb
+    assert 'UxText.Format("UxCode_Workbench_AdeTaskCreatedFormat"' in wb
+    assert 'UxText.Get("UxCode_Workbench_AdeTaskNotGenerated")' in wb
+    assert 'UxText.Format("UxCode_Workbench_AdeTaskStepAddedFormat"' in wb
+    assert 'UxText.Get("UxCode_Workbench_AdeTaskStale")' in wb
+    assert 'UxText.Format("UxCode_Workbench_AdeMultiStepAppliedFormat"' in wb
+    assert 'UxText.Get("UxCode_Workbench_AdeNothingToRollback")' in wb
+    assert 'UxText.Format("UxCode_Workbench_AdeArtifactRolledBackFormat"' in wb
+    assert 'UxText.Format("UxCode_Workbench_AdeRolledBackFormat"' in wb
+    assert 'UxText.Format("UxCode_CommandPalette_RecentFormat"' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_CatalogMetaFormat"' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_CatalogUnavailableFormat"' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_CatalogNotLoaded")' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_CapabilityReadOnlyNoBucket")' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_CapabilitySearchMetaFormat"' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_PlanGeneratedNotExecuted")' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_PlanNotGenerated")' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_PlanValidated")' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_PlanParseFailedPrefix")' in cp
+    assert 'UxText.Get("UxCode_CommandPalette_MyActionsUnavailablePrefix")' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_MyActionRowFormat"' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_MyActionsMetaFormat"' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_CommandCountFormat"' in cp
+    assert 'UxText.Format("UxCode_CommandPalette_RouteNotWiredFormat"' in cp
+    assert 'UxText.Format("UxCode_AiLedger_RootTextFormat"' in ap
+    assert 'UxText.Get("UxCode_AiLedger_RootNotReady")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_FailureReasonPrefix")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_ClearedFailureNote")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_HelpToggledNote")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_ServiceNotReady")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_AppendFailedPrefix")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_HistoryFailedPrefix")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_TraceFailedPrefix")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_VerifyFailedPrefix")' in ap
+    assert 'UxText.Get("UxCode_AiLedger_ExportFailedPrefix")' in ap
+    assert 'CoreUxText.Format("UxCode_AiLedger_HistorySummaryFormat"' in at
+    assert 'CoreUxText.Get("UxCode_AiLedger_AppendAlready")' in at
+    assert 'CoreUxText.Get("UxCode_AiLedger_AppendAdded")' in at
+    assert 'CoreUxText.Get("UxCode_AiLedger_AppendReceipt")' in at
+    assert 'CoreUxText.Format("UxCode_AiLedger_AppendReceiptFormat"' in at
+    assert 'CoreUxText.Format("UxCode_AiLedger_TraceSummaryFormat"' in at
+    assert 'CoreUxText.Format("UxCode_AiLedger_TraceRecordLineFormat"' in at
+    assert 'CoreUxText.Format("UxCode_AiLedger_VerifySummaryFormat"' in at
+    assert 'CoreUxText.Format("UxCode_AiLedger_ExportSummaryFormat"' in at
+    for src in (wb, cp, ap, at):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "先选 ADE 节点" not in wb and "先生成 ADE 任务" not in wb and "没有可回滚的 patch" not in wb
+    assert "最近：" not in cp and "我的动作不可用：" not in cp and "只读/无桶" not in cp
+    assert "核心服务未就绪" not in ap and "失败原因与修复：" not in ap
+    assert "数据根：" not in ap and "已生成计划；未执行" not in cp
+    assert "史料 " not in at and "已导出史料 " not in at and "账本复核 ok=" not in at
+    zh = _resw("zh-CN")
+    en = _resw("en-US")
+    for prefix in ("UxCode_CommandPalette_", "UxCode_AiLedger_"):
+        keys = sorted(k for k in zh if k.startswith(prefix))
+        assert len(keys) >= 9, f"{prefix} 资源 key 数量异常: {len(keys)}"
+        for k in keys:
+            assert k in en and zh[k] and en[k], k
+            assert not CJK.search(en[k]) and en[k] != zh[k], k
+            assert sorted(re.findall(r"\{\d+\}", zh[k])) == sorted(re.findall(r"\{\d+\}", en[k])), f"占位符不一致: {k}"
+    for k in (
+        "UxCode_Workbench_AdeTaskCreatedFormat", "UxCode_Workbench_AdeTaskNotGenerated",
+        "UxCode_Workbench_AdeTaskStepAddedFormat", "UxCode_Workbench_AdeTaskStale",
+        "UxCode_Workbench_AdeMultiStepAppliedFormat", "UxCode_Workbench_AdeNothingToRollback",
+        "UxCode_Workbench_AdeArtifactRolledBackFormat", "UxCode_Workbench_AdeRolledBackFormat",
+    ):
+        assert k in en and zh[k] and en[k], k
+        assert not CJK.search(en[k]) and en[k] != zh[k], k
+        assert sorted(re.findall(r"\{\d+\}", zh[k])) == sorted(re.findall(r"\{\d+\}", en[k])), f"占位符不一致: {k}"
