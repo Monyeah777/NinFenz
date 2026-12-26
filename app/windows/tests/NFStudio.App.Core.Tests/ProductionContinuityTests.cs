@@ -49,7 +49,8 @@ internal static class ProductionContinuityTests
 
     private static void CheckCheckpoint(Action<bool, string> check)
     {
-        var folder = Directory.CreateTempSubdirectory("nf-review-").FullName;
+        var folder = Path.Combine(AppContext.BaseDirectory, "nf-review-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
         var state = Path.Combine(folder, "run.json");
         var plan = Path.Combine(folder, "plan.json");
         File.WriteAllText(state, """{"status":"awaiting_gate","next":"S1","run_id":"r","plan_digest":"p"}""");
