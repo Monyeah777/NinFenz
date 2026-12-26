@@ -36,8 +36,8 @@ public sealed partial class AiActionsPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.AiActions?.Root ?? "(未就绪)") +
-            " · kinds/show/journal/sessions/replay/verify 只读不写；preview 只写 journal preview 事件（不改 target；query/validate 只读零写）；apply/undo/redo/session-undo 写 journal+target（需勾选确认）；reject 只写 journal 不改目标";
+        RootText.Text = UxText.Get("UxCode_AiActions_RootPrefix") + (_svc.AiActions?.Root ?? UxText.Get("UxCode_AiActions_NotReadyParen")) +
+            UxText.Get("UxCode_AiActions_RootHint");
     }
 
 
@@ -75,7 +75,7 @@ public sealed partial class AiActionsPage : CancellablePage
                 IssuesList.Items.Add("[" + i.Code + "] " + i.Path + " — " + i.Message + " · fix: " + i.Fix);
             }
         }
-        if (n == 0) IssuesList.Items.Add("（无 issue）");
+        if (n == 0) IssuesList.Items.Add(UxText.Get("UxCode_AiActions_NoIssues"));
         return n;
     }
 
@@ -100,7 +100,7 @@ public sealed partial class AiActionsPage : CancellablePage
         _vm.ApplyAction(r);
         var lines = new List<string>
         {
-            "动作 " + r.ActionId + " · kind=" + r.Kind + " · status=" + r.Status + " · journaled=" + r.Journaled + " · read_only=" + r.ReadOnlyText,
+            UxText.Get("UxCode_AiActions_ActionPrefix") + r.ActionId + " · kind=" + r.Kind + " · status=" + r.Status + " · journaled=" + r.Journaled + " · read_only=" + r.ReadOnlyText,
             "  session_id=" + r.SessionId + " · seq=" + r.Seq + " · target=" + (r.Target?.Path ?? "") + " · actor=" + (r.Actor?.Agent ?? "") + " · model=" + (r.Actor?.Model ?? "") + " · by=" + r.By,
             "  before_digest=" + (r.Preview?.BeforeDigest ?? "") + " · after_digest=" + (r.Preview?.AfterDigest ?? "") + " · result_digest=" + r.ResultDigest,
             "  redo_count=" + r.RedoCount + " · already=" + r.Already + " · summary=" + (r.Preview?.Summary ?? ""),
@@ -143,60 +143,60 @@ public sealed partial class AiActionsPage : CancellablePage
 
     private void OnKinds(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Kinds();
         if (res.Error is not null || AiActionsViewParser.Kinds(res) is not { } r) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string> { "已注册 AI 动作 kind " + r.Count + " 个 · kinds_digest=" + r.KindsDigest + "（只读；白名单之外一律 NF-ACT-002 拒）" };
+        var lines = new List<string> { UxText.Format("UxCode_AiActions_KindsRegisteredLine", r.Count, r.KindsDigest) };
         foreach (var ko in r.Kinds)
-            lines.Add("  " + ko.Kind + (ko.Mutating ? " [mutating]" : " [只读]") + " · required=" + ko.RequiredArgsRaw + " · optional=" + ko.OptionalArgsRaw + "\n    " + ko.Description);
-        lines.Add("没有 append-text / 直接写文本 op：写文本只能走 slot-edit / block-rewrite / suggestion-insert 的 preview→apply。");
+            lines.Add("  " + ko.Kind + (ko.Mutating ? " [mutating]" : " " + UxText.Get("UxCode_AiActions_ReadOnlyTag")) + " · required=" + ko.RequiredArgsRaw + " · optional=" + ko.OptionalArgsRaw + "\n    " + ko.Description);
+        lines.Add(UxText.Get("UxCode_AiActions_NoAppendTextOpNote"));
         JournalText.Text = string.Join("\n", lines);
-        VerdictText.Text = "白名单已加载（5 个注册 kind）";
+        VerdictText.Text = UxText.Get("UxCode_AiActions_WhitelistLoaded");
     }
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Preview(Kind(), TargetBox.Text, ArgsBox.Text, ActorBox.Text, ModelBox.Text, ProviderBox.Text, SessionBox.Text, GoalBox.Text);
-        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = "preview 被拒绝（零写 target）"; return; }
+        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_AiActions_PreviewRejectedZeroWrite"); return; }
         RenderAction(r);
         if (_vm.ShouldFillSession(SessionBox.Text)) SessionBox.Text = _vm.SessionFillText;
         if (_vm.ShouldFillActionId(ActionIdBox.Text)) ActionIdBox.Text = _vm.ActionIdFillText;
         var ro = r.ReadOnly;
-        VerdictText.Text = ro ? "只读 kind：不写 journal、不建目录、不写 target（root 零变化）" : "preview 已写入 journal 的 preview 事件（target 尚未改动）；核对 before/after/diff 后勾选确认再点「应用 preview」";
+        VerdictText.Text = ro ? UxText.Get("UxCode_AiActions_ReadOnlyKindVerdict") : UxText.Get("UxCode_AiActions_PreviewRecordedVerdict");
         ShowIssues(null);
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Show(ActionIdBox.Text, SessionBox.Text, IntOrNull(SeqBox.Text));
         if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); return; }
         RenderAction(r);
-        VerdictText.Text = "动作投影 status=" + r.Status + "（journal 是唯一真源；被改 journal 会拒绝）";
+        VerdictText.Text = UxText.Format("UxCode_AiActions_ActionProjectionStatus", r.Status);
     }
 
     private void OnSessions(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Sessions();
         if (res.Error is not null || AiActionsViewParser.Sessions(res) is not { } r) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string> { "动作会话 " + r.Count + " 个 · invalid " + r.InvalidCount + " · sessions_digest=" + r.SessionsDigest };
+        var lines = new List<string> { UxText.Format("UxCode_AiActions_SessionsHeader", r.Count, r.InvalidCount, r.SessionsDigest) };
         foreach (var so in r.Sessions)
             lines.Add("  " + so.SessionId + " entries=" + so.EntryCount + " actions=" + so.ActionCount + " previewed=" + so.Previewed + " applied=" + so.Applied + " undone=" + so.Undone + " rejected=" + so.Rejected + " updated_at=" + so.UpdatedAt);
         foreach (var io in r.Invalid)
             lines.Add("  [INVALID] " + io.Path + " " + io.Code + ": " + io.Message + " · fix: " + io.Fix);
         JournalText.Text = string.Join("\n", lines);
-        VerdictText.Text = "会话列表（只读）：坏/被改/缺 journal 的会话进 INVALID，不静默跳过";
+        VerdictText.Text = UxText.Get("UxCode_AiActions_SessionsVerdict");
     }
 
     private void OnJournal(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Journal(SessionBox.Text);
         if (res.Error is not null || AiActionsViewParser.Journal(res) is not { } r) { ErrorText.Text = Err(res); return; }
@@ -204,12 +204,12 @@ public sealed partial class AiActionsPage : CancellablePage
         foreach (var eo in r.Entries)
             lines.Add("  #" + eo.Seq + " " + eo.Event + " " + eo.ActionId + " at=" + eo.At + " by=" + eo.By + " prev=" + eo.PrevDigest + " entry_digest=" + eo.EntryDigest);
         JournalText.Text = string.Join("\n", lines);
-        VerdictText.Text = "journal 只追加：entry_digest/head_digest/journal_digest 已复算通过；被改→NF-ACT-040；seq/prev 断链→NF-ACT-041";
+        VerdictText.Text = UxText.Get("UxCode_AiActions_JournalVerdict");
     }
 
     private void OnReplay(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Replay(SessionBox.Text, IntOrNull(SeqBox.Text));
         if (res.Error is not null || AiActionsViewParser.Replay(res) is not { } r) { ErrorText.Text = Err(res); return; }
@@ -220,75 +220,75 @@ public sealed partial class AiActionsPage : CancellablePage
             lines.Add("  state " + so.Path + " replayed=" + so.ReplayedDigest + " live=" + so.LiveDigest + " matches_live=" + so.MatchesLive + " matches_journal=" + so.MatchesJournal);
         var n = ShowIssues(r.Issues);
         ReplayText.Text = string.Join("\n", lines);
-        VerdictText.Text = n == 0 ? "replay 与执行一致：重建 digest == journal 记录 == live 文件摘要" : "replay 不一致：" + n + " 条 issue（目标漂移 NF-ACT-020 或 journal 被改 NF-ACT-040）";
+        VerdictText.Text = n == 0 ? UxText.Get("UxCode_AiActions_ReplayMatchVerdict") : UxText.Format("UxCode_AiActions_ReplayMismatchVerdict", n);
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
         var res = _svc.AiActions.Verify(SessionBox.Text);
         if (res.Error is not null || AiActionsViewParser.Verify(res) is not { } r) { ErrorText.Text = Err(res); return; }
         ReplayText.Text = "verify ok=" + r.Ok + " · checked_sessions=" + r.CheckedSessions + " · checked_entries=" + r.CheckedEntries + " · verify_digest=" + r.VerifyDigest;
         var n = ShowIssues(r.Issues);
-        VerdictText.Text = n == 0 ? "核验通过：journal 摘要链 / 快照自洽 / live target 摘要一致" : "核验不过：" + n + " 条 issue（NF-ACT-040 被改 / NF-ACT-041 断链 / NF-ACT-020 漂移）";
+        VerdictText.Text = n == 0 ? UxText.Get("UxCode_AiActions_VerifyOkVerdict") : UxText.Format("UxCode_AiActions_VerifyFailVerdict", n);
     }
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
-        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] apply 被拒绝：缺少显式确认（请勾选确认框）；修复：核对 preview 的 before/after/diff 后勾选确认；零写"; return; }
+        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = UxText.Get("UxCode_AiActions_ApplyNeedsConfirm"); return; }
         var res = _svc.AiActions.Apply(ActionIdBox.Text, true);
-        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = "apply 被拒绝（target 未改动）"; return; }
+        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_AiActions_ApplyRejected"); return; }
         RenderAction(r);
-        VerdictText.Text = "已应用：target 已写，journal 已追加 apply 事件；result_digest=" + r.ResultDigest + " · already=" + r.Already;
+        VerdictText.Text = UxText.Format("UxCode_AiActions_AppliedVerdict", r.ResultDigest, r.Already);
         ShellActivity.NotifyActionJournalChanged();
     }
 
     private void OnUndo(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
-        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] undo 被拒绝：缺少显式确认（请勾选确认框）；零写"; return; }
+        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = UxText.Get("UxCode_AiActions_UndoNeedsConfirm"); return; }
         var res = _svc.AiActions.Undo(ActionIdBox.Text, SessionBox.Text, true);
-        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = "undo 被拒绝（target 未改动）"; return; }
+        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_AiActions_UndoRejected"); return; }
         RenderAction(r);
-        VerdictText.Text = "已撤销：target 恢复 preview.before_digest，journal 追加 undo 事件；status=" + r.Status + " · already=" + r.Already;
+        VerdictText.Text = UxText.Format("UxCode_AiActions_UndoneVerdict", r.Status, r.Already);
         ShellActivity.NotifyActionJournalChanged();
     }
 
     private void OnRedo(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
-        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] redo 被拒绝：缺少显式确认（请勾选确认框）；零写"; return; }
+        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = UxText.Get("UxCode_AiActions_RedoNeedsConfirm"); return; }
         var res = _svc.AiActions.Redo(ActionIdBox.Text, SessionBox.Text, true);
-        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = "redo 被拒绝（target 未改动）"; return; }
+        if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_AiActions_RedoRejected"); return; }
         RenderAction(r);
-        VerdictText.Text = "已重做：target 回到 preview.after_digest，journal 追加 redo 事件；redo_count=" + r.RedoCount + " · already=" + r.Already;
+        VerdictText.Text = UxText.Format("UxCode_AiActions_RedoneVerdict", r.RedoCount, r.Already);
         ShellActivity.NotifyActionJournalChanged();
     }
 
     private void OnReject(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
-        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-ACT-031] reject 被拒绝：原因不能为空；修复：填写非空原因；零写"; return; }
+        if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = UxText.Get("UxCode_AiActions_RejectNeedsReason"); return; }
         var res = _svc.AiActions.Reject(ActionIdBox.Text, ReasonBox.Text);
         if (res.Error is not null || AiActionsViewParser.Action(res) is not { } r) { ErrorText.Text = Err(res); return; }
         RenderAction(r);
-        VerdictText.Text = "preview 已拒绝（不改 target，只追加 reject 事件）；status=" + r.Status + " · reason=" + r.RejectionReason;
+        VerdictText.Text = UxText.Format("UxCode_AiActions_RejectedVerdict", r.Status, r.RejectionReason);
     }
 
     private void OnSessionUndo(object sender, RoutedEventArgs e)
     {
-        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = UxText.Get("UxCode_AiActions_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_AiActions_RetryLater")); return; }
         ClearOutputs();
-        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] session-undo 被拒绝：缺少显式确认（请勾选确认框）；零写"; return; }
+        if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = UxText.Get("UxCode_AiActions_SessionUndoNeedsConfirm"); return; }
         var toSeq = IntOrNull(ToSeqBox.Text) ?? 0;
         var res = _svc.AiActions.SessionUndo(SessionBox.Text, toSeq, true);
-        if (res.Error is not null || AiActionsViewParser.SessionUndo(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = "session-undo 被拒绝（零写）"; return; }
+        if (res.Error is not null || AiActionsViewParser.SessionUndo(res) is not { } r) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_AiActions_SessionUndoRejected"); return; }
         var lines = new List<string>
         {
             "session-undo: session=" + r.SessionId + " · to_seq=" + r.ToSeq + " · changed=" + r.Changed + " · already=" + r.Already + " · entries_appended=" + r.EntriesAppended + " · receipt_digest=" + r.ReceiptDigest,
@@ -297,7 +297,7 @@ public sealed partial class AiActionsPage : CancellablePage
         foreach (var so in r.RestoredStates)
             lines.Add("  restored " + so.Path + " digest=" + so.Digest);
         PreviewText.Text = string.Join("\n", lines);
-        VerdictText.Text = "整会话已撤销到 seq=" + r.ToSeq + "：journal 保留全部旧事件（append-only），每个 target 恢复到该 seq 的状态 digest";
+        VerdictText.Text = UxText.Format("UxCode_AiActions_SessionUndoneVerdict", r.ToSeq);
         ShellActivity.NotifyActionJournalChanged();
     }
 }

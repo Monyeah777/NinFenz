@@ -2760,4 +2760,178 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_ObjectModeler_ErrorLineFixSep" xml:space="preserve"><value> · fix: </value></data>
   <data name="UxCode_ObjectModeler_DomainCoreCallFailed" xml:space="preserve"><value>core call failed</value></data>
   <data name="UxCode_ObjectModeler_DomainCheckInput" xml:space="preserve"><value>check the input</value></data>
+  <data name="UxCode_Diff_RootTextFormat" xml:space="preserve"><value>Data root: {0} · diff build/show/verify/list/source is read-only and does not write the data root or change the delivery pointer; only an explicit save writes assembly-diffs/; only an explicitly chosen side + confirmed accept writes the delivery-acceptances/ record and the current.json pointer</value></data>
+  <data name="UxCode_Diff_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Diff_ServiceNotReadyPrefix" xml:space="preserve"><value>Diff service is not ready: </value></data>
+  <data name="UxCode_Diff_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Diff_ReportPrefix" xml:space="preserve"><value>Report </value></data>
+  <data name="UxCode_Diff_NoBeforeAdded" xml:space="preserve"><value>(no before: added)</value></data>
+  <data name="UxCode_Diff_NoAfterRemoved" xml:space="preserve"><value>(no after: removed)</value></data>
+  <data name="UxCode_Diff_IdenticalNoChangesPrefix" xml:space="preserve"><value>[IDENTICAL] 0 changes · from/to content digests are identical → identical=</value></data>
+  <data name="UxCode_Diff_IdenticalExplanation" xml:space="preserve"><value>[IDENTICAL] Both sides assemble identically: there are no [CHANGED] / [ADDED] / [REMOVED] entries; identical is true only when there are 0 changes and the content digests match</value></data>
+  <data name="UxCode_Diff_NeedsFromToError" xml:space="preserve"><value>[NF-AD-001] Both from and to are required (for example run:runs/po_demo/r1 and run:runs/po_demo/r2, or output:out/from.md and output:out/to.md)</value></data>
+  <data name="UxCode_Diff_NotComparedMissingFromTo" xml:space="preserve"><value>Not compared: from/to is missing</value></data>
+  <data name="UxCode_Diff_CompareFailedHint" xml:space="preserve"><value>Compare failed: check the error above and try again</value></data>
+  <data name="UxCode_Diff_ComparedFormat" xml:space="preserve"><value>Compared: changed={0} added={1} removed={2} identical={3} (read-only: data root not written, delivery pointer unchanged)</value></data>
+  <data name="UxCode_Diff_ReportListHeaderFormat" xml:space="preserve"><value>Diff report list: {0} report(s) · invalid {1}</value></data>
+  <data name="UxCode_Diff_ReportListedStatus" xml:space="preserve"><value>Diff reports listed</value></data>
+  <data name="UxCode_Diff_ReportIdRequired" xml:space="preserve"><value>[NF-AD-001] A report id is required (ad_...) or run a compare first</value></data>
+  <data name="UxCode_Diff_ShowFailedMessage" xml:space="preserve"><value>Show failed: the report does not exist or its content has changed; run compare again to regenerate it</value></data>
+  <data name="UxCode_Diff_ShownPrefix" xml:space="preserve"><value>Shown and verified diff report </value></data>
+  <data name="UxCode_Diff_VerifiedPrefix" xml:space="preserve"><value>Diff report verified: valid=</value></data>
+  <data name="UxCode_Diff_ChangeIdRequired" xml:space="preserve"><value>[NF-AD-001] A change id is required (chg_...) or select a change first</value></data>
+  <data name="UxCode_Diff_SourceTracedPrefix" xml:space="preserve"><value>Traced to source: </value></data>
+  <data name="UxCode_Diff_SaveNeedsConfirm" xml:space="preserve"><value>[NF-AD-007] Saving the diff report was rejected: explicit confirmation is missing (tick the confirmation box); fix: review the report first, then tick confirm and enter a non-empty reason</value></data>
+  <data name="UxCode_Diff_NotSavedNeedsConfirm" xml:space="preserve"><value>Not saved: confirmation missing</value></data>
+  <data name="UxCode_Diff_SaveNeedsReason" xml:space="preserve"><value>[NF-AD-008] Saving the diff report was rejected: the reason cannot be empty; fix: enter a non-empty save reason</value></data>
+  <data name="UxCode_Diff_NotSavedEmptyReason" xml:space="preserve"><value>Not saved: reason is empty</value></data>
+  <data name="UxCode_Diff_SaveNoReport" xml:space="preserve"><value>[NF-AD-001] There is no diff report to save: run a compare first</value></data>
+  <data name="UxCode_Diff_SaveFailedMessage" xml:space="preserve"><value>Save failed: the report does not exist, its content has changed, or the save failed; the current delivery version is unchanged</value></data>
+  <data name="UxCode_Diff_SavedReportFormat" xml:space="preserve"><value>Diff report saved: {0} (report_id={1} already={2} report_digest={3}; saving did not change the delivery pointer)</value></data>
+  <data name="UxCode_Diff_NeedsSavedReportId" xml:space="preserve"><value>[NF-AD-001] A saved report id is required (ad_...): accept only applies to saved reports</value></data>
+  <data name="UxCode_Diff_AcceptNeedsSide" xml:space="preserve"><value>[NF-AD-011] Accepting the diff result was rejected: side=from or side=to must be chosen explicitly (never default to a side / never auto-select the new side)</value></data>
+  <data name="UxCode_Diff_NotAcceptedNoSide" xml:space="preserve"><value>Not accepted: no side chosen</value></data>
+  <data name="UxCode_Diff_AcceptNeedsConfirm" xml:space="preserve"><value>[NF-AD-012] Accepting the diff result was rejected: explicit confirmation is missing (tick the confirmation box); fix: review the diff first, then tick confirm and enter a reason</value></data>
+  <data name="UxCode_Diff_NotAcceptedNeedsConfirm" xml:space="preserve"><value>Not accepted: confirmation missing</value></data>
+  <data name="UxCode_Diff_AcceptRejectedMessage" xml:space="preserve"><value>Accept was rejected: the report is stale, changed, or conflicts with the current record; see the error for details</value></data>
+  <data name="UxCode_Diff_ExplicitlyAcceptedFormat" xml:space="preserve"><value>Explicitly accepted: side={0} · acceptance={1} · report={2}@{3} · chosen={4}:{5} · accepted_by={6} · at={7} · accept_digest={8} · record stored in delivery-acceptances/{9}.json; the current.json pointer points to it (compare/save never changed the pointer)</value></data>
+  <data name="UxCode_Diff_AcceptedStatusFormat" xml:space="preserve"><value>Diff result accepted: side={0} acceptance={1}</value></data>
+  <data name="UxCode_Diff_AcceptanceListHeaderFormat" xml:space="preserve"><value>Acceptance records: {0} total · invalid {1}</value></data>
+  <data name="UxCode_Diff_CurrentNone" xml:space="preserve"><value>[CURRENT] None (no explicit accept yet; compare/save never creates the delivery pointer automatically; a new side is never auto-selected)</value></data>
+  <data name="UxCode_Diff_AcceptancesListedStatus" xml:space="preserve"><value>Acceptance records and current delivery pointer listed</value></data>
+  <data name="UxCode_Start_RootTextFormat" xml:space="preserve"><value>Data root: {0} · state is stored in &lt;root&gt;/start-states/&lt;id&gt;.json; orders are written to &lt;root&gt;/orders/; forms/templates/samples come from the same core registry (including installed domain packs)</value></data>
+  <data name="UxCode_Start_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Start_Step1Text" xml:space="preserve"><value>Step 1/3 · Which form do you want to produce this time? (Options come from the V6-29 registry, including domain-pack custom forms)</value></data>
+  <data name="UxCode_Start_Step2Text" xml:space="preserve"><value>Step 2/3 · Pick a starting point: template / complete sample / blank order (the options currently available for this form are below; go back to 1/3 to choose again)</value></data>
+  <data name="UxCode_Start_Step3Text" xml:space="preserve"><value>Step 3/3 · Create/open a real nf-production-order (shows the can_build verdict and evidence)</value></data>
+  <data name="UxCode_Start_ConfirmRequired" xml:space="preserve"><value>Confirmation required: the write was not sent (zero writes). Tick "I confirm this write" first.</value></data>
+  <data name="UxCode_Start_ServiceNotReadyPrefix" xml:space="preserve"><value>Start-by-form service is not ready: </value></data>
+  <data name="UxCode_Start_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Start_OptionsLoadFailedStatus" xml:space="preserve"><value>Failed to read form options (see the error and fix; the first question is still the form, not the template list)</value></data>
+  <data name="UxCode_Start_OptionsLoadedFormat" xml:space="preserve"><value>Loaded {0} delivery forms (from the registry; forms={1} templates={2} samples={3}). First question: which form do you want to produce this time?</value></data>
+  <data name="UxCode_Start_FormSelectedStatusFormat" xml:space="preserve"><value>Form selected: {0} (v{1}); click "Choose this form →" to go to 2/3 and view templates/samples/blank.</value></data>
+  <data name="UxCode_Start_TemplateSelectedStatusFormat" xml:space="preserve"><value>Template selected: {0}; click "Start from the selected template" to create a real draft order.</value></data>
+  <data name="UxCode_Start_SampleSelectedStatusFormat" xml:space="preserve"><value>Sample selected: {0}; click "Start from the selected sample" to open a real order and run the real order-can-build.</value></data>
+  <data name="UxCode_Start_ServiceUnavailableShort" xml:space="preserve"><value>Service is not ready</value></data>
+  <data name="UxCode_Start_SelectFormFirst" xml:space="preserve"><value>Select a form in the list above first (the first question is the form; options come from the registry).</value></data>
+  <data name="UxCode_Start_NewStateFailed" xml:space="preserve"><value>Failed to create a start-by-form state (zero writes, or did not reach 2/3; see the error and fix)</value></data>
+  <data name="UxCode_Start_ChooseFormFailedPrefix" xml:space="preserve"><value>State created but selecting the form failed (retry or resume): </value></data>
+  <data name="UxCode_Start_FormChosenStep2Format" xml:space="preserve"><value>Form selected: {0} · step 2/3: choose a starting point from this form's templates / complete samples / blank order below</value></data>
+  <data name="UxCode_Start_AlreadyUnchangedSuffix" xml:space="preserve"><value>(repeated selection already applied; state_digest is unchanged)</value></data>
+  <data name="UxCode_Start_ChoiceStep2Format" xml:space="preserve"><value>Step 2 of 2/3 · Pick a starting point: this form has templates={0} samples={1} options; blank is always available (a title is all it needs).</value></data>
+  <data name="UxCode_Start_MissingLineFormat" xml:space="preserve"><value>Missing {0} [{1}] {2} → {3}</value></data>
+  <data name="UxCode_Start_MissingNone" xml:space="preserve"><value>Templates/samples for this form are complete (no missing items).</value></data>
+  <data name="UxCode_Start_CoreStateMissing" xml:space="preserve"><value>Core response is missing state (see the error and fix)</value></data>
+  <data name="UxCode_Start_WaitingFormStatusFormat" xml:space="preserve"><value>step 1/3: state {0} is waiting for a delivery form to be selected.</value></data>
+  <data name="UxCode_Start_ResultOrderPrefix" xml:space="preserve"><value>3/3 result · Order </value></data>
+  <data name="UxCode_Start_ResultPathPrefix" xml:space="preserve"><value> · Path </value></data>
+  <data name="UxCode_Start_CreatedDraftUnchecked" xml:space="preserve"><value>Real draft order created (delivery_form is archived): can_build was not evaluated (plan/inventory is missing); do not claim it can be assembled; see blockers and fix.</value></data>
+  <data name="UxCode_Start_CreatedPreflightPassed" xml:space="preserve"><value>Production order created and preflight passed: assembly can start; repeating the same request reuses the same order.</value></data>
+  <data name="UxCode_Start_CreatedVerdictFormat" xml:space="preserve"><value>Real order created, but can-build verdict={0} (passed=false): fix the blockers first and do not claim it can be assembled.</value></data>
+  <data name="UxCode_Start_SelectTemplateFirst" xml:space="preserve"><value>Select a template first (or go back to 1/3 to choose another form; use a blank order when no template exists).</value></data>
+  <data name="UxCode_Start_TemplateStartFailed" xml:space="preserve"><value>Template start failed (see the error and fix; no order was created / state is unchanged).</value></data>
+  <data name="UxCode_Start_SelectSampleFirst" xml:space="preserve"><value>Select a complete sample first (use a template or a blank order when no sample exists).</value></data>
+  <data name="UxCode_Start_SampleStartFailed" xml:space="preserve"><value>Sample start failed (see the error and fix; no order is created/overwritten for mismatches).</value></data>
+  <data name="UxCode_Start_BlankNeedsTitle" xml:space="preserve"><value>A blank order needs a title first (no silent default title): type one in the "Blank order title" box.</value></data>
+  <data name="UxCode_Start_BlankStartFailed" xml:space="preserve"><value>Blank start failed (see the error and fix; no order was written).</value></data>
+  <data name="UxCode_Start_RechooseRejected" xml:space="preserve"><value>Going back was rejected (a created order cannot silently switch forms; create a new state or open the order list).</value></data>
+  <data name="UxCode_Start_RechooseDone" xml:space="preserve"><value>Back at 1/3 (the previous choice is recorded in history as replaced; you can choose again before creation without losing the original record).</value></data>
+  <data name="UxCode_Start_ResumeNeedsStateId" xml:space="preserve"><value>Resuming needs a state id (start_...): take it from the last result or StateIdBox, or create a new one first.</value></data>
+  <data name="UxCode_Start_ResumeFailed" xml:space="preserve"><value>Resume failed (when the state is missing, corrupt, or digest-mismatched nothing is written; it is not silently trusted).</value></data>
+  <data name="UxCode_Start_ResumedFormat" xml:space="preserve"><value>Resumed state {0} to the current step (read-only show; nothing is written to disk; see the CLI output for the next guidance).</value></data>
+  <data name="UxCode_PageState_LoadingHeadlineFormat" xml:space="preserve"><value>{0} loading…</value></data>
+  <data name="UxCode_PageState_LoadingMessage" xml:space="preserve"><value>Reading local data, please wait.</value></data>
+  <data name="UxCode_PageState_ErrorFallbackHeadline" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="UxCode_PageState_ErrorFallbackMessage" xml:space="preserve"><value>Failed to read local data. Please try again later.</value></data>
+  <data name="UxCode_PageState_ErrorMessageFixFormat" xml:space="preserve"><value>{0} What to do: {1}</value></data>
+  <data name="UxCode_PageState_RetryLabel" xml:space="preserve"><value>Retry</value></data>
+  <data name="UxCode_PageState_StartNoTemplatesHeadline" xml:space="preserve"><value>This form has no registered templates yet</value></data>
+  <data name="UxCode_PageState_StartNoTemplatesMessage" xml:space="preserve"><value>This form has no registered templates yet; a blank order is still available and needs only a title.</value></data>
+  <data name="UxCode_PageState_StartBlankAction" xml:space="preserve"><value>Start a blank order</value></data>
+  <data name="UxCode_PageState_StartNoSamplesHeadline" xml:space="preserve"><value>This form has no registered complete samples yet</value></data>
+  <data name="UxCode_PageState_StartNoSamplesMessage" xml:space="preserve"><value>This form has no registered complete samples yet; start from a template or go straight to a blank order.</value></data>
+  <data name="UxCode_PageState_CoreNotLoaded" xml:space="preserve"><value>The core has not finished loading.</value></data>
+  <data name="UxCode_PageState_StartServiceNotReadyHeadline" xml:space="preserve"><value>Start-by-form service is not ready</value></data>
+  <data name="UxCode_PageState_StartServiceNotReadyFix" xml:space="preserve"><value>Wait a moment, then refresh the form options.</value></data>
+  <data name="UxCode_PageState_StartLoadFailedHeadline" xml:space="preserve"><value>Form options could not be read</value></data>
+  <data name="UxCode_PageState_StartLoadFailedDetailFallback" xml:space="preserve"><value>The core did not return usable form options.</value></data>
+  <data name="UxCode_PageState_StartLoadFailedFix" xml:space="preserve"><value>Confirm the core has finished loading, then refresh the form options.</value></data>
+  <data name="UxCode_AiActions_RootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_AiActions_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_AiActions_RootHint" xml:space="preserve"><value> · kinds/show/journal/sessions/replay/verify are read-only and write nothing; preview only writes a journal preview event (does not touch target; query/validate are read-only with zero writes); apply/undo/redo/session-undo write journal+target (requires the confirmation checkbox); reject only writes the journal and leaves the target unchanged</value></data>
+  <data name="UxCode_AiActions_ServiceNotReadyPrefix" xml:space="preserve"><value>AI action service is not ready: </value></data>
+  <data name="UxCode_AiActions_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_AiActions_NoIssues" xml:space="preserve"><value>(no issues)</value></data>
+  <data name="UxCode_AiActions_ActionPrefix" xml:space="preserve"><value>Action </value></data>
+  <data name="UxCode_AiActions_KindsRegisteredLine" xml:space="preserve"><value>{0} AI action kind(s) registered · kinds_digest={1} (read-only; anything outside the whitelist is rejected with NF-ACT-002)</value></data>
+  <data name="UxCode_AiActions_ReadOnlyTag" xml:space="preserve"><value>[read-only]</value></data>
+  <data name="UxCode_AiActions_NoAppendTextOpNote" xml:space="preserve"><value>There is no append-text / direct text-write op: text writes only go through preview→apply of slot-edit / block-rewrite / suggestion-insert.</value></data>
+  <data name="UxCode_AiActions_WhitelistLoaded" xml:space="preserve"><value>Whitelist loaded (5 registered kinds)</value></data>
+  <data name="UxCode_AiActions_PreviewRejectedZeroWrite" xml:space="preserve"><value>preview rejected (zero target writes)</value></data>
+  <data name="UxCode_AiActions_ReadOnlyKindVerdict" xml:space="preserve"><value>Read-only kind: no journal write, no directory creation, no target write (root unchanged)</value></data>
+  <data name="UxCode_AiActions_PreviewRecordedVerdict" xml:space="preserve"><value>preview wrote a preview event to the journal (target not yet changed); check before/after/diff, tick the confirmation checkbox, then click "Apply preview"</value></data>
+  <data name="UxCode_AiActions_ActionProjectionStatus" xml:space="preserve"><value>Action projection status={0} (the journal is the single source of truth; a modified journal is rejected)</value></data>
+  <data name="UxCode_AiActions_SessionsHeader" xml:space="preserve"><value>Action sessions: {0} · invalid {1} · sessions_digest={2}</value></data>
+  <data name="UxCode_AiActions_SessionsVerdict" xml:space="preserve"><value>Session list (read-only): broken, modified, or journal-less sessions go to INVALID instead of being silently skipped</value></data>
+  <data name="UxCode_AiActions_JournalVerdict" xml:space="preserve"><value>The journal is append-only: entry_digest/head_digest/journal_digest were recomputed successfully; modified → NF-ACT-040; seq/prev chain break → NF-ACT-041</value></data>
+  <data name="UxCode_AiActions_ReplayMatchVerdict" xml:space="preserve"><value>Replay matches execution: rebuilt digest == journal record == live file digest</value></data>
+  <data name="UxCode_AiActions_ReplayMismatchVerdict" xml:space="preserve"><value>Replay mismatch: {0} issue(s) (target drift NF-ACT-020 or modified journal NF-ACT-040)</value></data>
+  <data name="UxCode_AiActions_VerifyOkVerdict" xml:space="preserve"><value>Verification passed: journal digest chain, snapshot consistency, and live target digest all match</value></data>
+  <data name="UxCode_AiActions_VerifyFailVerdict" xml:space="preserve"><value>Verification failed: {0} issue(s) (NF-ACT-040 modified / NF-ACT-041 chain break / NF-ACT-020 drift)</value></data>
+  <data name="UxCode_AiActions_ApplyNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] apply rejected: explicit confirmation is missing (tick the confirmation checkbox); fix: check the preview before/after/diff and tick the confirmation checkbox; zero writes</value></data>
+  <data name="UxCode_AiActions_ApplyRejected" xml:space="preserve"><value>apply rejected (target unchanged)</value></data>
+  <data name="UxCode_AiActions_AppliedVerdict" xml:space="preserve"><value>Applied: target written and an apply event appended to the journal; result_digest={0} · already={1}</value></data>
+  <data name="UxCode_AiActions_UndoNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] undo rejected: explicit confirmation is missing (tick the confirmation checkbox); zero writes</value></data>
+  <data name="UxCode_AiActions_UndoRejected" xml:space="preserve"><value>undo rejected (target unchanged)</value></data>
+  <data name="UxCode_AiActions_UndoneVerdict" xml:space="preserve"><value>Undone: target restored to preview.before_digest and an undo event appended to the journal; status={0} · already={1}</value></data>
+  <data name="UxCode_AiActions_RedoNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] redo rejected: explicit confirmation is missing (tick the confirmation checkbox); zero writes</value></data>
+  <data name="UxCode_AiActions_RedoRejected" xml:space="preserve"><value>redo rejected (target unchanged)</value></data>
+  <data name="UxCode_AiActions_RedoneVerdict" xml:space="preserve"><value>Redone: target returned to preview.after_digest and a redo event appended to the journal; redo_count={0} · already={1}</value></data>
+  <data name="UxCode_AiActions_RejectNeedsReason" xml:space="preserve"><value>[NF-ACT-031] reject rejected: the reason cannot be empty; fix: enter a non-empty reason; zero writes</value></data>
+  <data name="UxCode_AiActions_RejectedVerdict" xml:space="preserve"><value>preview rejected (target unchanged, only a reject event appended); status={0} · reason={1}</value></data>
+  <data name="UxCode_AiActions_SessionUndoNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] session-undo rejected: explicit confirmation is missing (tick the confirmation checkbox); zero writes</value></data>
+  <data name="UxCode_AiActions_SessionUndoRejected" xml:space="preserve"><value>session-undo rejected (zero writes)</value></data>
+  <data name="UxCode_AiActions_SessionUndoneVerdict" xml:space="preserve"><value>Whole session undone to seq={0}: the journal keeps all old events (append-only), and each target is restored to the state digest at that seq</value></data>
+  <data name="UxCode_HumanConfirm_RootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_HumanConfirm_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_HumanConfirm_RootHint1" xml:space="preserve"><value> · show/list/verify/gate are read-only with zero writes; confirm/batch/gate-apply are write ops (fs_write + capability edit + consent) and also require confirm=true + a non-empty reason</value></data>
+  <data name="UxCode_HumanConfirm_RootHint2" xml:space="preserve"><value> · a named human principal{id,kind:human,name,role?}; machine/model identities, an empty reason, or a missing digest are rejected; batches must list every subject digest explicitly (a missing one rejects the whole batch); confirmations are append-only — never edited or deleted</value></data>
+  <data name="UxCode_HumanConfirm_FailureReasonPrefix" xml:space="preserve"><value>Failure reason and fix: </value></data>
+  <data name="UxCode_HumanConfirm_ServiceNotReady" xml:space="preserve"><value>Service is not ready</value></data>
+  <data name="UxCode_HumanConfirm_SubjectRequiredReason" xml:space="preserve"><value>Failure reason and fix: subject kind/id are required; a missing digest is rejected with NF-HC-004</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmWrittenLine" xml:space="preserve"><value>Single confirmation written: confirmation_id={0} · already={1} · changed={2} · principal={3} &lt;{4}&gt; role={5} · reason={6} · receipt_digest={7}</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmWrittenNamePrefix" xml:space="preserve"><value>Single confirmation written: </value></data>
+  <data name="UxCode_HumanConfirm_BatchSubjectsRequiredReason" xml:space="preserve"><value>Failure reason and fix: a batch must explicitly supply a subjects JSON array (kind/id/digest per item); a count alone or select-all defaults are not allowed (NF-HC-020/021)</value></data>
+  <data name="UxCode_HumanConfirm_BlockedBatchRejectedLine" xml:space="preserve"><value>Blocked: the batch confirmation was rejected (a missing digest or a count-only/select-all attempt); the whole batch wrote nothing; list every subject digest explicitly and retry</value></data>
+  <data name="UxCode_HumanConfirm_BlockedBatchRejectedName" xml:space="preserve"><value>Batch confirmation rejected: a missing digest makes the whole batch write nothing; blocked</value></data>
+  <data name="UxCode_HumanConfirm_BatchLine" xml:space="preserve"><value>Batch {0} · count={1} · already={2} · method={3}</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmedSubjectLine" xml:space="preserve"><value>[confirmed confirmed] {0}:{1} digest={2} · confirmed by {3} &lt;{4}&gt;</value></data>
+  <data name="UxCode_HumanConfirm_BatchCompleteLine" xml:space="preserve"><value>Batch confirmation complete: count={0} · batch_id={1} · missing=none (every item explicitly confirmed)</value></data>
+  <data name="UxCode_HumanConfirm_BatchStatusName" xml:space="preserve"><value>Batch confirmation status: {0} item(s), each confirmed</value></data>
+  <data name="UxCode_HumanConfirm_GateSubjectRequiredReason" xml:space="preserve"><value>Failure reason and fix: gate requires subject kind/id/digest (a missing digest is rejected)</value></data>
+  <data name="UxCode_HumanConfirm_GateDecisionLine" xml:space="preserve"><value>Human confirmation gate ({0}): decision={1} · allowed={2} · blocked={3} · pending missing={4} · confirmed={5} · non-AI non_ai={6} · reasons={7} · gate_digest={8}</value></data>
+  <data name="UxCode_HumanConfirm_StateConfirmed" xml:space="preserve"><value>confirmed</value></data>
+  <data name="UxCode_HumanConfirm_StateNonAi" xml:space="preserve"><value>non-AI non_ai (confirmation waived)</value></data>
+  <data name="UxCode_HumanConfirm_StateTampered" xml:space="preserve"><value>tampered / invalid confirmation</value></data>
+  <data name="UxCode_HumanConfirm_StateMissing" xml:space="preserve"><value>pending missing</value></data>
+  <data name="UxCode_HumanConfirm_GateConfirmationLine" xml:space="preserve"><value>     confirmed by {0} &lt;{1}&gt; role={2} at={3} reason={4} method={5}</value></data>
+  <data name="UxCode_HumanConfirm_BlockedGateReason" xml:space="preserve"><value>Blocked: no named human confirmation matches the subject digest, so export/deliver/mark-reviewed are not allowed; accepted=true cannot bypass this; have a named human run confirm or confirm each item via batch</value></data>
+  <data name="UxCode_HumanConfirm_GateDecisionNamePrefix" xml:space="preserve"><value>Gate decision: </value></data>
+  <data name="UxCode_HumanConfirm_GateApplySubjectRequiredReason" xml:space="preserve"><value>Failure reason and fix: gate-apply requires subject kind/id/digest</value></data>
+  <data name="UxCode_HumanConfirm_GateApplyLine" xml:space="preserve"><value>Gate allowed {0}: id={1} · already={2} · action_digest={3} · gate_digest={4} · writes a human-gate-actions receipt (only allow passes; blocked writes nothing, NF-HC-030)</value></data>
+  <data name="UxCode_HumanConfirm_GateApplyNamePrefix" xml:space="preserve"><value>Gate allowed: </value></data>
+  <data name="UxCode_HumanConfirm_ShowConfirmationLine" xml:space="preserve"><value>[confirmed confirmed] {0} · confirmed by {1} &lt;{2}&gt; role={3} · kind={4} · at={5} · reason={6} · method={7} · batch_id={8} · subject={9}:{10} digest={11} · confirmation_digest={12}</value></data>
+  <data name="UxCode_HumanConfirm_ShowVerifiedLine" xml:space="preserve"><value>Confirmation {0} verified (traceable to a person: {1} / {2})</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmedBracket" xml:space="preserve"><value>[confirmed confirmed]</value></data>
+  <data name="UxCode_HumanConfirm_TamperedInvalidBracket" xml:space="preserve"><value>[tampered / invalid]</value></data>
+  <data name="UxCode_HumanConfirm_VerifyOkVerdict" xml:space="preserve"><value>Verification passed: the confirmation record was not modified</value></data>
+  <data name="UxCode_HumanConfirm_VerifyFailVerdict" xml:space="preserve"><value>Verification failed: tamper fail (a modified record is not treated as a valid confirmation)</value></data>
+  <data name="UxCode_HumanConfirm_ListSummaryLine" xml:space="preserve"><value>{0} confirmation(s) · {1} batch(es) · invalid {2} · ok={3} · list_digest={4}</value></data>
+  <data name="UxCode_HumanConfirm_ListConfirmationLine" xml:space="preserve"><value>[confirmed confirmed] {0} · confirmed by {1} &lt;{2}&gt; role={3} · at={4} · reason={5} · method={6} · subject={7}:{8} digest={9}</value></data>
+  <data name="UxCode_HumanConfirm_ListBatchLine" xml:space="preserve"><value>[BATCH] {0} · confirmed by {1} &lt;{2}&gt; · items={3} · at={4}</value></data>
+  <data name="UxCode_HumanConfirm_TamperedInvalidInvalidPrefix" xml:space="preserve"><value>[tampered / INVALID] </value></data>
+  <data name="UxCode_HumanConfirm_TamperedInvalidListReason" xml:space="preserve"><value>Modified/corrupted confirmation records exist (invalid): tamper fail; restore the original record instead of hand-editing human-confirmations/</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmationsListName" xml:space="preserve"><value>Human confirmation list: {0} item(s) (includes confirmed / batches / tampered invalid)</value></data>
+  <data name="UxCode_HumanConfirm_HelpText" xml:space="preserve"><value>Help: Tab moves focus; AccessKey: C=confirm T=batch G=gate X=gate-apply S=show Y=verify L=list H=help B=Back; Enter=runs the gate check; Escape=Back. Screen reader: every control has an AutomationProperties.Name and the decision area uses LiveSetting=Assertive. AI-origin content without confirmation shows blocked (pending missing) and cannot be exported/delivered/marked reviewed; accepted=true cannot bypass this. (The WinUI build / UI smoke / on-device screen reader have not been run on real hardware; static surface only.)</value></data>
+  <data name="UxCode_HumanConfirm_HelpNamePrefix" xml:space="preserve"><value>Help and accessibility: </value></data>
 </root>

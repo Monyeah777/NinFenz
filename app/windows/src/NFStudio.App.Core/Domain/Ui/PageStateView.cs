@@ -41,10 +41,12 @@ public static class PageStates
     public const string LoadingGlyph = "◌";
     public const string EmptyGlyph = "◇";
     public const string ErrorGlyph = "⚠";
-    public const string RetryLabel = "重试";
+    /// <summary>重试按钮文案；经 App.Core → resw 桥读取，随界面语言切换。</summary>
+    public static string RetryLabel => CoreUxText.Get("UxCode_PageState_RetryLabel");
 
     public static PageStateView Loading(string subject) =>
-        new(PageStateKind.Loading, LoadingGlyph, subject + "加载中…", "正在读取本地数据，请稍候。", "", "");
+        new(PageStateKind.Loading, LoadingGlyph, CoreUxText.Format("UxCode_PageState_LoadingHeadlineFormat", subject),
+            CoreUxText.Get("UxCode_PageState_LoadingMessage"), "", "");
 
     public static PageStateView Empty(string headline, string message, string actionLabel, string? actionAutomationName = null) =>
         new(PageStateKind.Empty, EmptyGlyph, headline, message, actionLabel,
@@ -54,14 +56,15 @@ public static class PageStates
         };
 
     public static PageStateView Error(string headline, string message, string? fix = null, bool canRetry = true, string? actionLabel = null) =>
-        new(PageStateKind.Error, ErrorGlyph, string.IsNullOrWhiteSpace(headline) ? "出了点问题" : headline,
+        new(PageStateKind.Error, ErrorGlyph,
+            string.IsNullOrWhiteSpace(headline) ? CoreUxText.Get("UxCode_PageState_ErrorFallbackHeadline") : headline,
             ErrorMessage(message, fix), actionLabel ?? (canRetry ? RetryLabel : ""),
             actionLabel ?? (canRetry ? RetryLabel : ""));
 
     private static string ErrorMessage(string message, string? fix)
     {
-        var text = string.IsNullOrWhiteSpace(message) ? "读取本地数据失败，请稍后再试。" : message.Trim();
-        return string.IsNullOrWhiteSpace(fix) ? text : text + " 怎么办：" + fix.Trim();
+        var text = string.IsNullOrWhiteSpace(message) ? CoreUxText.Get("UxCode_PageState_ErrorFallbackMessage") : message.Trim();
+        return string.IsNullOrWhiteSpace(fix) ? text : CoreUxText.Format("UxCode_PageState_ErrorMessageFixFormat", text, fix.Trim());
     }
 
     // ---- 第一批接入页面的专用文案（Pages 代码不写字面量，全部从这里取） ----
@@ -189,17 +192,24 @@ public static class PageStates
             "确认样张文件路径可读，再重新载入样张。");
 
     public static PageStateView StartNoTemplates() =>
-        Empty("这个形态还没有已注册模板", "该形态没有已注册模板；仍可用空白开单，只需填标题。", "用空白开单");
+        Empty(CoreUxText.Get("UxCode_PageState_StartNoTemplatesHeadline"),
+            CoreUxText.Get("UxCode_PageState_StartNoTemplatesMessage"),
+            CoreUxText.Get("UxCode_PageState_StartBlankAction"));
 
     public static PageStateView StartNoSamples() =>
-        Empty("这个形态还没有已注册完整样例", "该形态没有已注册的完整样例；可以用模板起手，或直接空白开单。", "用空白开单");
+        Empty(CoreUxText.Get("UxCode_PageState_StartNoSamplesHeadline"),
+            CoreUxText.Get("UxCode_PageState_StartNoSamplesMessage"),
+            CoreUxText.Get("UxCode_PageState_StartBlankAction"));
 
     public static PageStateView StartServiceUnavailable(string? detail) =>
-        Error("按形态起步服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再刷新形态选项。");
+        Error(CoreUxText.Get("UxCode_PageState_StartServiceNotReadyHeadline"),
+            string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail,
+            CoreUxText.Get("UxCode_PageState_StartServiceNotReadyFix"));
 
     public static PageStateView StartLoadFailed(string? detail) =>
-        Error("形态选项没有读出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的形态选项。" : detail,
-            "确认核心已经加载完成，再刷新形态选项。");
+        Error(CoreUxText.Get("UxCode_PageState_StartLoadFailedHeadline"),
+            string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_StartLoadFailedDetailFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_StartLoadFailedFix"));
 
     public static PageStateView SlotTasksNoIssues() =>
         Empty("这次校验没有发现问题", "候选输出满足任务的输出模式、约束与验收；勾选确认并填原因后可以入稿。", "去确认入稿");

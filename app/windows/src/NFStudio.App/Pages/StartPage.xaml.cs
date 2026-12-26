@@ -42,8 +42,7 @@ public sealed partial class StartPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Starts?.Root ?? "(未就绪)") +
-            " · state 存 <root>/start-states/<id>.json；订单写 <root>/orders/；形态/模板/样例来自同一核心注册表（含已装域包）";
+        RootText.Text = UxText.Format("UxCode_Start_RootTextFormat", _svc.Starts?.Root ?? UxText.Get("UxCode_Start_NotReadyParen"));
         RefreshOptions();
     }
 
@@ -54,15 +53,15 @@ public sealed partial class StartPage : CancellablePage
 
     private void SetStep(int step)
     {
-        if (step == 1) StepText.Text = "步骤 1/3 · 这次要产出什么形态？（选项来自 V6-29 registry，含域包自定义 forms）";
-        else if (step == 2) StepText.Text = "步骤 2/3 · 选起点：模板 / 完整样例 / 空白开单（该形态当前可用项如下；可返回 1/3 重选）";
-        else StepText.Text = "步骤 3/3 · 创建/打开真实 nf-production-order（显示 can_build 结论与证据）";
+        if (step == 1) StepText.Text = UxText.Get("UxCode_Start_Step1Text");
+        else if (step == 2) StepText.Text = UxText.Get("UxCode_Start_Step2Text");
+        else StepText.Text = UxText.Get("UxCode_Start_Step3Text");
     }
 
     private bool RequireConfirm()
     {
         if (ConfirmCheck.IsChecked == true) return true;
-        StatusText.Text = "需勾选确认：写操作未发送（零写）。请先勾选「我确认写入」。";
+        StatusText.Text = UxText.Get("UxCode_Start_ConfirmRequired");
         return false;
     }
 
@@ -70,7 +69,7 @@ public sealed partial class StartPage : CancellablePage
     {
         if (_svc.Starts is null)
         {
-            StatusText.Text = "按形态起步服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Get("UxCode_Start_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Start_TryAgainLater"));
             ErrorState.Show(PageStates.StartServiceUnavailable(_svc.Error));
             return;
         }
@@ -90,7 +89,7 @@ public sealed partial class StartPage : CancellablePage
         {
             ErrorText.Text = Err(res);
             ErrorState.Show(PageStates.StartLoadFailed(Err(res)));
-            StatusText.Text = "读取形态选项失败（见错误与修复；首问仍是形态，不退回模板列表）";
+            StatusText.Text = UxText.Get("UxCode_Start_OptionsLoadFailedStatus");
             return;
         }
         _vm.ApplyOptions(view);
@@ -107,8 +106,8 @@ public sealed partial class StartPage : CancellablePage
                 " · [" + srcText + "] · form_digest=" + StartText.Short(f.FormDigest));
         }
         SetStep(1);
-        StatusText.Text = "已读取 " + _vm.Options.Count + " 个交付形态（来自 registry；forms=" + StartText.Long(counts?.Forms) +
-            " templates=" + StartText.Long(counts?.Templates) + " samples=" + StartText.Long(counts?.Samples) + "）。首问：这次要产出什么形态？";
+        StatusText.Text = UxText.Format("UxCode_Start_OptionsLoadedFormat", _vm.Options.Count, StartText.Long(counts?.Forms),
+            StartText.Long(counts?.Templates), StartText.Long(counts?.Samples));
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshOptions();
@@ -119,7 +118,7 @@ public sealed partial class StartPage : CancellablePage
         if (i >= 0 && i < _vm.Options.Count)
         {
             var f = _vm.Options[i];
-            StatusText.Text = "已选形态 " + StartText.Text(f.FormId) + "（v" + StartText.Text(f.Version) + "）；点「选这个形态 →」进入 2/3 查看模板/样例/空白。";
+            StatusText.Text = UxText.Format("UxCode_Start_FormSelectedStatusFormat", StartText.Text(f.FormId), StartText.Text(f.Version));
         }
     }
 
@@ -129,7 +128,7 @@ public sealed partial class StartPage : CancellablePage
         if (i >= 0 && i < _vm.Templates.Count)
         {
             var t = _vm.Templates[i];
-            StatusText.Text = "已选模板 " + StartText.Text(t.Id) + "；点「用所选模板起手」创建真实 draft 订单。";
+            StatusText.Text = UxText.Format("UxCode_Start_TemplateSelectedStatusFormat", StartText.Text(t.Id));
         }
     }
 
@@ -139,7 +138,7 @@ public sealed partial class StartPage : CancellablePage
         if (i >= 0 && i < _vm.Samples.Count)
         {
             var s = _vm.Samples[i];
-            StatusText.Text = "已选样例 " + StartText.Text(s.Id) + "；点「用所选样例起手」打开真实订单并跑真实 order-can-build。";
+            StatusText.Text = UxText.Format("UxCode_Start_SampleSelectedStatusFormat", StartText.Text(s.Id));
         }
     }
 
@@ -154,12 +153,12 @@ public sealed partial class StartPage : CancellablePage
 
     private void OnChoose(object sender, RoutedEventArgs e)
     {
-        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = UxText.Get("UxCode_Start_ServiceUnavailableShort"); return; }
         if (!RequireConfirm()) return;
         var i = FormList.SelectedIndex;
         if (i < 0 || i >= _vm.Options.Count)
         {
-            StatusText.Text = "请先在上面的形态列表选一个（首问=形态，选项来自 registry）。";
+            StatusText.Text = UxText.Get("UxCode_Start_SelectFormFirst");
             return;
         }
         ClearError();
@@ -169,7 +168,7 @@ public sealed partial class StartPage : CancellablePage
         if (nv is null || nv.State is null)
         {
             ErrorText.Text = Err(nr);
-            StatusText.Text = "新建按形态起步 state 失败（零写或未进入 2/3；见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_Start_NewStateFailed");
             return;
         }
         _vm.SetStateId(nv.State.Id);
@@ -179,11 +178,11 @@ public sealed partial class StartPage : CancellablePage
         if (cv is null)
         {
             ErrorText.Text = Err(cr);
-            StatusText.Text = "已建 state 但选形态失败（可重试或恢复）：" + _vm.StateId;
+            StatusText.Text = UxText.Get("UxCode_Start_ChooseFormFailedPrefix") + _vm.StateId;
             return;
         }
         ApplyState(cv);
-        StatusText.Text = "已选形态 " + fid + " · step 2/3：从下面该形态的模板 / 完整样例 / 空白开单里选一个起点" + (StartText.StrictTrue(cv.Already) ? "（重复选择 already，state_digest 不变）" : "");
+        StatusText.Text = UxText.Format("UxCode_Start_FormChosenStep2Format", fid) + (StartText.StrictTrue(cv.Already) ? UxText.Get("UxCode_Start_AlreadyUnchangedSuffix") : "");
     }
 
     private void RenderChoices(StartChoicesView choices)
@@ -193,7 +192,7 @@ public sealed partial class StartPage : CancellablePage
         SampleList.Items.Clear();
         HideTemplateEmpty();
         HideSampleEmpty();
-        ChoiceText.Text = "第二步 2/3 · 选起点：该形态有 templates=" + _vm.Templates.Count + " samples=" + _vm.Samples.Count + " options；blank 始终可用（只需标题）。";
+        ChoiceText.Text = UxText.Format("UxCode_Start_ChoiceStep2Format", _vm.Templates.Count, _vm.Samples.Count);
         foreach (var t in _vm.Templates)
         {
             var fs = new List<string>();
@@ -214,8 +213,8 @@ public sealed partial class StartPage : CancellablePage
         if (choices.Missing is not null)
             foreach (var m in choices.Missing)
                 if (m is not null)
-                    lines.Add("缺 " + StartText.Text(m.Kind) + " [" + StartText.Text(m.Code) + "] " + StartText.Text(m.Message) + " → " + StartText.Text(m.Fix));
-        MissingText.Text = lines.Count == 0 ? "该形态模板/样例齐全（无 missing）。" : string.Join(" · ", lines);
+                    lines.Add(UxText.Format("UxCode_Start_MissingLineFormat", StartText.Text(m.Kind), StartText.Text(m.Code), StartText.Text(m.Message), StartText.Text(m.Fix)));
+        MissingText.Text = lines.Count == 0 ? UxText.Get("UxCode_Start_MissingNone") : string.Join(" · ", lines);
     }
 
     private void ApplyState(StartTransitionView res)
@@ -223,7 +222,7 @@ public sealed partial class StartPage : CancellablePage
         var st = _vm.ApplyState(res);
         if (st is null)
         {
-            StatusText.Text = "核心返回缺 state（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_Start_CoreStateMissing");
             return;
         }
         StateIdBox.Text = _vm.StateId;
@@ -252,7 +251,7 @@ public sealed partial class StartPage : CancellablePage
         {
             SetStep(1);
             ClearError();
-            StatusText.Text = "step 1/3：state " + _vm.StateId + " 等待选择交付形态。";
+            StatusText.Text = UxText.Format("UxCode_Start_WaitingFormStatusFormat", _vm.StateId);
         }
     }
 
@@ -262,7 +261,7 @@ public sealed partial class StartPage : CancellablePage
         var evaluated = StartText.StrictTrue(cb?.Evaluated);
         var passed = StartText.StrictTrue(cb?.Passed);
         var verdict = StartText.Text(cb?.Verdict);
-        ResultText.Text = "3/3 结果 · 订单 " + StartText.Text(st.OrderId) + " · 路径 " + StartText.Text(st.OrderPath) +
+        ResultText.Text = UxText.Get("UxCode_Start_ResultOrderPrefix") + StartText.Text(st.OrderId) + UxText.Get("UxCode_Start_ResultPathPrefix") + StartText.Text(st.OrderPath) +
             " · start_kind=" + StartText.Text(st.StartKind) + " · order_digest=" + StartText.Short(st.OrderDigest) +
             " · can_build: evaluated=" + (evaluated ? "true" : "false") + " verdict=" + verdict + " passed=" + (passed ? "true" : "false") +
             " · can_build_digest=" + StartText.Short(cb?.CanBuildDigest) + " · witness_present=" + (StartText.StrictTrue(cb?.WitnessPresent) ? "true" : "false");
@@ -273,21 +272,21 @@ public sealed partial class StartPage : CancellablePage
                     BlockerList.Items.Add("[" + StartText.Text(b.Code) + "] " + StartText.Text(b.Path) + " " + StartText.Text(b.Message) + " → fix: " + StartText.Text(b.Fix));
         ErrorText.Text = "";
         if (!evaluated)
-            StatusText.Text = "已创建真实 draft 订单（delivery_form 已归档）：can_build 未评估（缺 plan/inventory），不宣称可装配；见 blockers 与 fix。";
+            StatusText.Text = UxText.Get("UxCode_Start_CreatedDraftUnchecked");
         else if (passed)
-            StatusText.Text = "已创建生产单，预检通过：可以开始装配；重复同一请求会复用同一张单。";
+            StatusText.Text = UxText.Get("UxCode_Start_CreatedPreflightPassed");
         else
-            StatusText.Text = "已创建真实订单，但 can-build verdict=" + verdict + "（passed=false）：按 blockers 修复，不宣称可装配。";
+            StatusText.Text = UxText.Format("UxCode_Start_CreatedVerdictFormat", verdict);
     }
 
     private void OnTemplateStart(object sender, RoutedEventArgs e)
     {
-        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = UxText.Get("UxCode_Start_ServiceUnavailableShort"); return; }
         if (!RequireConfirm()) return;
         var i = TemplateList.SelectedIndex;
         if (i < 0 || i >= _vm.Templates.Count)
         {
-            StatusText.Text = "请先选择一个模板（或在 1/3 返回重选形态；缺模板时用空白开单）。";
+            StatusText.Text = UxText.Get("UxCode_Start_SelectTemplateFirst");
             return;
         }
         ClearError();
@@ -296,7 +295,7 @@ public sealed partial class StartPage : CancellablePage
         if (view is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "模板起手失败（见错误与修复；未创建订单/state 未改）";
+            StatusText.Text = UxText.Get("UxCode_Start_TemplateStartFailed");
             return;
         }
         ApplyState(view);
@@ -304,12 +303,12 @@ public sealed partial class StartPage : CancellablePage
 
     private void OnSampleStart(object sender, RoutedEventArgs e)
     {
-        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = UxText.Get("UxCode_Start_ServiceUnavailableShort"); return; }
         if (!RequireConfirm()) return;
         var i = SampleList.SelectedIndex;
         if (i < 0 || i >= _vm.Samples.Count)
         {
-            StatusText.Text = "请先选择一个完整样例（缺样例时用模板或空白开单）。";
+            StatusText.Text = UxText.Get("UxCode_Start_SelectSampleFirst");
             return;
         }
         ClearError();
@@ -318,7 +317,7 @@ public sealed partial class StartPage : CancellablePage
         if (view is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "样例起手失败（见错误与修复；不创建/不覆盖不匹配订单）";
+            StatusText.Text = UxText.Get("UxCode_Start_SampleStartFailed");
             return;
         }
         ApplyState(view);
@@ -326,12 +325,12 @@ public sealed partial class StartPage : CancellablePage
 
     private void OnBlankStart(object sender, RoutedEventArgs e)
     {
-        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = UxText.Get("UxCode_Start_ServiceUnavailableShort"); return; }
         if (!RequireConfirm()) return;
         var title = (BlankTitleBox.Text ?? "").Trim();
         if (title.Length == 0)
         {
-            StatusText.Text = "空白开单需先填标题（不静默默认标题）：请在「空白开单标题」输入框填写。";
+            StatusText.Text = UxText.Get("UxCode_Start_BlankNeedsTitle");
             return;
         }
         ClearError();
@@ -340,7 +339,7 @@ public sealed partial class StartPage : CancellablePage
         if (view is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "空白开单失败（见错误与修复；未写订单）";
+            StatusText.Text = UxText.Get("UxCode_Start_BlankStartFailed");
             return;
         }
         ApplyState(view);
@@ -348,7 +347,7 @@ public sealed partial class StartPage : CancellablePage
 
     private void OnRechoose(object sender, RoutedEventArgs e)
     {
-        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = UxText.Get("UxCode_Start_ServiceUnavailableShort"); return; }
         if (!RequireConfirm()) return;
         ClearError();
         var res = _svc.Starts.StartBack(_vm.StateId, true);
@@ -356,20 +355,20 @@ public sealed partial class StartPage : CancellablePage
         if (view is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "返回重选被拒绝（已创建订单不可静默改/换形态；可新建 state 或打开订单列表）";
+            StatusText.Text = UxText.Get("UxCode_Start_RechooseRejected");
             return;
         }
         ApplyState(view);
-        StatusText.Text = "已回到 1/3（原选择 replaced 已记入 history，可重选形态；未创建前不丢原记录）";
+        StatusText.Text = UxText.Get("UxCode_Start_RechooseDone");
     }
 
     private void OnResume(object sender, RoutedEventArgs e)
     {
-        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = UxText.Get("UxCode_Start_ServiceUnavailableShort"); return; }
         var sid = (StateIdBox.Text ?? "").Trim();
         if (sid.Length == 0)
         {
-            StatusText.Text = "恢复需要 state id（start_...）：从上次结果或 StateIdBox 取，或先 new 一个。";
+            StatusText.Text = UxText.Get("UxCode_Start_ResumeNeedsStateId");
             return;
         }
         ClearError();
@@ -378,10 +377,10 @@ public sealed partial class StartPage : CancellablePage
         if (view is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "恢复失败（state 不存在/坏/摘要不符时零写，不静默信任）";
+            StatusText.Text = UxText.Get("UxCode_Start_ResumeFailed");
             return;
         }
         ApplyState(view);
-        StatusText.Text = "已恢复 state " + sid + " 到当前步骤（只读 show，不写盘；next 指引见 CLI 输出）";
+        StatusText.Text = UxText.Format("UxCode_Start_ResumedFormat", sid);
     }
 }

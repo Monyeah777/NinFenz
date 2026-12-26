@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,6 +27,20 @@ def _read(path: Path) -> str:
     # conftest 历史兼容层会给旧测试注入 _svc.→AppServices. 等；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+_RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+
+
+def _zh_copy(page_text: str) -> str:
+    """AiActionsPage 引用的 zh-CN 资源文案（旧中文锚点改从 resw 读；不放松断言）。"""
+    tree = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+    keys = sorted(set(_RES_REF.findall(page_text)))
+    missing = [k for k in keys if k not in zh]
+    assert not missing, f"AiActionsPage 引用的 resw key 在 zh-CN 缺失：{missing}"
+    assert keys, "AiActionsPage 未接入 UxText/resw"
+    return "\n".join(zh[k] for k in keys)
 
 
 def test_aiactions_domain_files_exist() -> None:
@@ -104,6 +119,7 @@ def test_aiactions_domain_has_no_json_node_or_xaml_dependencies() -> None:
 
 def test_page_keeps_v6_47_service_and_undo_state_anchors() -> None:
     page = _read(PAGE)
+    copy = _zh_copy(page)
     for call in (
         "_svc.AiActions.Kinds()",
         "_svc.AiActions.Preview(Kind(), TargetBox.Text, ArgsBox.Text, ActorBox.Text, ModelBox.Text, ProviderBox.Text, SessionBox.Text, GoalBox.Text)",
@@ -146,12 +162,13 @@ def test_page_keeps_v6_47_service_and_undo_state_anchors() -> None:
         "整会话已撤销到 seq=",
         "：journal 保留全部旧事件（append-only），每个 target 恢复到该 seq 的状态 digest",
     ):
-        assert anchor in page, f"AiActionsPage 缺 undo/action-journal 文案锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"AiActionsPage 缺 undo/action-journal 文案锚点 {anchor}"
 
 
 def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
     xaml = _read(XAML)
     page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    copy = _zh_copy(_read(PAGE))
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted(
         {"OnPageKeyDown", "OnBack", "OnActionIdKeyDown", "OnKinds", "OnPreview", "OnShow", "OnSessions",
@@ -205,13 +222,13 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         "动作 ", " · kind=", " · journaled=", " · read_only=", " · result_digest=", "  redo_count=",
         " · already=", " · summary=",
     ):
-        assert anchor in page, f"AiActionsPage 缺旧文案 {anchor}"
+        assert anchor in page or anchor in copy, f"AiActionsPage 缺旧文案 {anchor}"
     for token in (
         "类型化", "白名单", "append-text", "preview", "before_digest", "after_digest", "affected", "diff",
         "journal", "replay", "verify", "undo", "redo", "session-undo", "NF-ACT-002", "NF-ACT-030", "NF-ACT-020",
         "NF-ACT-040", "NF-ACT-041", "NF-ACT-031",
     ):
-        assert token in xaml or token in _read(PAGE), f"V6-47 关键字丢失：{token}"
+        assert token in xaml or token in page or token in copy, f"V6-47 关键字丢失：{token}"
 
 
 def test_aiactions_core_tests_wired() -> None:

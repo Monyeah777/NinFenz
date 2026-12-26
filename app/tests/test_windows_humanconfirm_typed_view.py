@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +33,20 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+_RES_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+
+
+def _zh_copy(page_text: str) -> str:
+    """HumanConfirmPage 引用的 zh-CN 资源文案（旧中文锚点改从 resw 读；不放松断言）。"""
+    tree = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+    keys = sorted(set(_RES_REF.findall(page_text)))
+    missing = [k for k in keys if k not in zh]
+    assert not missing, f"HumanConfirmPage 引用的 resw key 在 zh-CN 缺失：{missing}"
+    assert keys, "HumanConfirmPage 未接入 UxText/resw"
+    return "\n".join(zh[k] for k in keys)
 
 
 def test_humanconfirm_domain_files_exist() -> None:
@@ -81,9 +96,9 @@ def test_humanconfirm_page_uses_typed_parser_payload_view_and_viewmodel() -> Non
         "Err(r)",
         "if (e.Key == VirtualKey.Escape && Frame.CanGoBack)",
         "else if (e.Key == VirtualKey.Enter) { OnGate(sender, new RoutedEventArgs()); e.Handled = true; }",
-        'AutomationProperties.SetName(GateDecisionText, "单条确认已写入：" + GateDecisionText.Text)',
-        'AutomationProperties.SetName(GateDecisionText, "门判定：" + GateDecisionText.Text)',
-        'AutomationProperties.SetName(GateDecisionText, "门放行：" + GateDecisionText.Text)',
+        'AutomationProperties.SetName(GateDecisionText, UxText.Get("UxCode_HumanConfirm_ConfirmWrittenNamePrefix") + GateDecisionText.Text)',
+        'AutomationProperties.SetName(GateDecisionText, UxText.Get("UxCode_HumanConfirm_GateDecisionNamePrefix") + GateDecisionText.Text)',
+        'AutomationProperties.SetName(GateDecisionText, UxText.Get("UxCode_HumanConfirm_GateApplyNamePrefix") + GateDecisionText.Text)',
     ):
         assert needle in page, f"HumanConfirmPage 未接 typed parser/payload/VM 或丢了旧行为锚点：{needle}"
     assert page.count("HumanConfirmPayloads.Subjects(sub)") == 2, "gate/gate-apply 应各包装 subject 一次"
@@ -97,7 +112,7 @@ def test_humanconfirm_page_uses_typed_parser_payload_view_and_viewmodel() -> Non
     assert page.count("_vm.AcceptGate(c);") == 1 and page.count("_vm.AcceptGateApply(c);") == 1
     assert page.count("_vm.AcceptConfirmation(c);") == 1 and page.count("_vm.AcceptVerify(c);") == 1
     assert page.count("_vm.AcceptList(c);") == 1
-    unavailable = 'if (svc is null) { ErrorText.Text = "服务未就绪"; return; }'
+    unavailable = 'if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }'
     assert page.count(unavailable) == 7, "7 个操作入口都应保留 HumanConfirm 服务未就绪分支"
     for service_call in (
         "var r = svc.Confirm(SingleSubjectKindBox.Text, SingleSubjectIdBox.Text, SingleDigestBox.Text,",
@@ -112,14 +127,14 @@ def test_humanconfirm_page_uses_typed_parser_payload_view_and_viewmodel() -> Non
     ):
         assert service_call in page, f"HumanConfirmPage 未保留同一 HumanConfirmationService 调用：{service_call}"
     for gate in (
-        'if (sub is null) { FailureReasonText.Text = "失败原因与修复：subject kind/id 必填；无 digest 拒 NF-HC-004"; return; }',
-        'if (sub is null) { FailureReasonText.Text = "失败原因与修复：gate 需要 subject kind/id/digest（无 digest 拒）"; return; }',
+        'if (sub is null) { FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_SubjectRequiredReason"); return; }',
+        'if (sub is null) { FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_GateSubjectRequiredReason"); return; }',
         "if (!r.Ok) { ShowError(r); return; }",
         "var state = s.State;",
-        'state == "confirmed" ? "已确认 confirmed" : state == "non_ai" ? "非AI non_ai（免确认）"',
-        ': state == "invalid_confirmation" ? "被改 tampered / 无效确认" : "待确认 missing";',
+        'state == "confirmed" ? UxText.Get("UxCode_HumanConfirm_StateConfirmed") : state == "non_ai" ? UxText.Get("UxCode_HumanConfirm_StateNonAi")',
+        ': state == "invalid_confirmation" ? UxText.Get("UxCode_HumanConfirm_StateTampered") : UxText.Get("UxCode_HumanConfirm_StateMissing");',
         'var ok = c.Ok;',
-        '(ok == "true" ? "[已确认 confirmed]" : "[被改 tampered / 无效]")',
+        '(ok == "true" ? UxText.Get("UxCode_HumanConfirm_ConfirmedBracket") : UxText.Get("UxCode_HumanConfirm_TamperedInvalidBracket"))',
         "if (!c.OkValue)",
         "if (decision == \"blocked\")",
     ):
@@ -250,6 +265,7 @@ def test_humanconfirm_domain_is_ui_free_and_typed_boundary() -> None:
 def test_humanconfirm_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
         "OnBack", "OnBatch", "OnConfirm", "OnGate", "OnGateApply", "OnHelp", "OnList", "OnPageKeyDown",
@@ -302,7 +318,7 @@ def test_humanconfirm_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> N
         "帮助：Tab 移动焦点；AccessKey：C=confirm T=batch G=gate X=gate-apply S=show Y=verify L=list H=help B=返回；",
         "无确认的 AI-origin 内容显示阻断 blocked（待确认 missing），不可导出/交付/标已审；accepted=true 不能绕过。",
     ):
-        assert anchor in page, f"HumanConfirmPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"HumanConfirmPage 缺旧文案/行为锚点 {anchor}"
     for method in ("OnPageKeyDown", "OnHelp", "ShowError", "ClearErrors", "SingleSubject", "OnConfirm", "OnBatch",
                    "OnGate", "OnGateApply", "OnShow", "OnVerify", "OnList"):
         assert method in page, f"HumanConfirmPage 缺旧方法锚点 {method}"

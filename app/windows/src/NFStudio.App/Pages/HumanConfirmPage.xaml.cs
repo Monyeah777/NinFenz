@@ -36,9 +36,8 @@ public sealed partial class HumanConfirmPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.HumanConfirm?.Root ?? "(未就绪)") +
-            " · show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op（fs_write + capability edit + consent），还需 confirm=true + 非空 reason" +
-            " · 具名人类 principal{id,kind:human,name,role?}；机器/模型身份、空 reason、无 digest 拒；批量必须逐项列全 subject digest（缺项整批拒绝）；确认只增不改不删";
+        RootText.Text = UxText.Get("UxCode_HumanConfirm_RootPrefix") + (_svc.HumanConfirm?.Root ?? UxText.Get("UxCode_HumanConfirm_NotReadyParen")) +
+            UxText.Get("UxCode_HumanConfirm_RootHint1") + UxText.Get("UxCode_HumanConfirm_RootHint2");
     }
 
 
@@ -52,8 +51,8 @@ public sealed partial class HumanConfirmPage : CancellablePage
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        FailureReasonText.Text = "失败原因与修复：" + msg;
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg);
+        FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_FailureReasonPrefix") + msg;
+        AutomationProperties.SetName(FailureReasonText, UxText.Get("UxCode_HumanConfirm_FailureReasonPrefix") + msg);
     }
 
     private void ClearErrors()
@@ -73,19 +72,18 @@ public sealed partial class HumanConfirmPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var sub = SingleSubject();
-        if (sub is null) { FailureReasonText.Text = "失败原因与修复：subject kind/id 必填；无 digest 拒 NF-HC-004"; return; }
+        if (sub is null) { FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_SubjectRequiredReason"); return; }
         var r = svc.Confirm(SingleSubjectKindBox.Text, SingleSubjectIdBox.Text, SingleDigestBox.Text,
             PrincipalIdBox.Text, PrincipalNameBox.Text, PrincipalRoleBox.Text, ReasonBox.Text, ConfirmCheck.IsChecked == true);
         if (!r.Ok) { ShowError(r); return; }
         var c = HumanConfirmViewParser.Operation(r) ?? new HumanConfirmOperationView();
         _vm.AcceptOperation(c);
-        GateDecisionText.Text = "单条确认已写入：confirmation_id=" + c.FirstConfirmationId +
-            " · already=" + c.Already + " · changed=" + c.Changed +
-            " · principal=" + c.Principal.Name + " <" + c.Principal.Id + "> role=" + c.Principal.Role +
-            " · reason=" + c.Reason + " · receipt_digest=" + c.ReceiptDigest;
-        AutomationProperties.SetName(GateDecisionText, "单条确认已写入：" + GateDecisionText.Text);
+        GateDecisionText.Text = UxText.Format("UxCode_HumanConfirm_ConfirmWrittenLine", c.FirstConfirmationId,
+            c.Already, c.Changed, c.Principal.Name, c.Principal.Id, c.Principal.Role,
+            c.Reason, c.ReceiptDigest);
+        AutomationProperties.SetName(GateDecisionText, UxText.Get("UxCode_HumanConfirm_ConfirmWrittenNamePrefix") + GateDecisionText.Text);
     }
 
     // ---------------------------------------------------------------- batch
@@ -95,11 +93,11 @@ public sealed partial class HumanConfirmPage : CancellablePage
         ClearErrors();
         BatchStatusList.Items.Clear();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var subjects = HumanConfirmPayloads.ParseSubjects(BatchSubjectsBox.Text);
         if (subjects is null || subjects.Count == 0)
         {
-            FailureReasonText.Text = "失败原因与修复：批量必须显式给 subjects JSON 数组（每项 kind/id/digest）；不能只给数量或默认全选（NF-HC-020/021）";
+            FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_BatchSubjectsRequiredReason");
             return;
         }
         var digests = HumanConfirmPayloads.Digests(BatchDigestsBox.Text);
@@ -108,20 +106,20 @@ public sealed partial class HumanConfirmPage : CancellablePage
         if (!r.Ok)
         {
             ShowError(r);
-            BatchStatusList.Items.Add("阻断 blocked：批量确认被拒绝（缺项 missing digest 或仅计数/一键全选），整批零写；请逐项列全每个 subject digest 后重试");
-            AutomationProperties.SetName(BatchStatusList, "批量确认被拒绝：缺项 missing digest 整批零写，阻断 blocked");
+            BatchStatusList.Items.Add(UxText.Get("UxCode_HumanConfirm_BlockedBatchRejectedLine"));
+            AutomationProperties.SetName(BatchStatusList, UxText.Get("UxCode_HumanConfirm_BlockedBatchRejectedName"));
             return;
         }
         var c = HumanConfirmViewParser.Operation(r) ?? new HumanConfirmOperationView();
         _vm.AcceptOperation(c);
-        BatchStatusList.Items.Add("批次 " + c.BatchId + " · count=" + c.Count + " · already=" + c.Already + " · method=" + c.Method);
+        BatchStatusList.Items.Add(UxText.Format("UxCode_HumanConfirm_BatchLine", c.BatchId, c.Count, c.Already, c.Method));
         foreach (var s in c.Subjects)
         {
-            BatchStatusList.Items.Add("[已确认 confirmed] " + s.Kind + ":" + s.Id + " digest=" + s.Digest +
-                " · 确认人=" + c.Principal.Name + " <" + c.Principal.Id + ">");
+            BatchStatusList.Items.Add(UxText.Format("UxCode_HumanConfirm_ConfirmedSubjectLine", s.Kind, s.Id, s.Digest,
+                c.Principal.Name, c.Principal.Id));
         }
-        GateDecisionText.Text = "批量确认完成：count=" + c.Count + " · batch_id=" + c.BatchId + " · 缺项=无（全部逐项显式确认）";
-        AutomationProperties.SetName(BatchStatusList, "批量确认状态：" + BatchStatusList.Items.Count + " 条，逐项已确认 confirmed");
+        GateDecisionText.Text = UxText.Format("UxCode_HumanConfirm_BatchCompleteLine", c.Count, c.BatchId);
+        AutomationProperties.SetName(BatchStatusList, UxText.Format("UxCode_HumanConfirm_BatchStatusName", BatchStatusList.Items.Count));
     }
 
     // ---------------------------------------------------------------- gate
@@ -130,53 +128,50 @@ public sealed partial class HumanConfirmPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var action = string.IsNullOrWhiteSpace(GateActionBox.Text) ? "export" : GateActionBox.Text.Trim();
         var sub = SingleSubject();
-        if (sub is null) { FailureReasonText.Text = "失败原因与修复：gate 需要 subject kind/id/digest（无 digest 拒）"; return; }
+        if (sub is null) { FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_GateSubjectRequiredReason"); return; }
         var r = svc.Gate(action, HumanConfirmPayloads.Subjects(sub));
         if (!r.Ok) { ShowError(r); return; }
         var c = HumanConfirmViewParser.Gate(r) ?? new HumanConfirmGateView();
         _vm.AcceptGate(c);
         var decision = c.Decision;
-        GateDecisionText.Text = "人工确认门（" + c.Action + "）：decision=" + decision +
-            " · allowed=" + c.Allowed + " · blocked=" + c.Blocked +
-            " · 待确认 missing=" + (c.Summary?.Missing ?? "") + " · 已确认 confirmed=" + (c.Summary?.Confirmed ?? "") +
-            " · 非AI non_ai=" + (c.Summary?.NonAi ?? "") + " · reasons=" + c.Reasons +
-            " · gate_digest=" + c.GateDigest;
+        GateDecisionText.Text = UxText.Format("UxCode_HumanConfirm_GateDecisionLine", c.Action, decision,
+            c.Allowed, c.Blocked, c.Summary?.Missing ?? "", c.Summary?.Confirmed ?? "", c.Summary?.NonAi ?? "",
+            c.Reasons, c.GateDigest);
         BatchStatusList.Items.Clear();
         foreach (var s in c.Subjects)
         {
             var state = s.State;
-            var label = state == "confirmed" ? "已确认 confirmed" : state == "non_ai" ? "非AI non_ai（免确认）"
-                : state == "invalid_confirmation" ? "被改 tampered / 无效确认" : "待确认 missing";
+            var label = state == "confirmed" ? UxText.Get("UxCode_HumanConfirm_StateConfirmed") : state == "non_ai" ? UxText.Get("UxCode_HumanConfirm_StateNonAi")
+                : state == "invalid_confirmation" ? UxText.Get("UxCode_HumanConfirm_StateTampered") : UxText.Get("UxCode_HumanConfirm_StateMissing");
             BatchStatusList.Items.Add("[" + label + "] " + s.Subject.Kind + ":" + s.Subject.Id +
                 " digest=" + s.Subject.Digest + " · ai_origin=" + s.AiOrigin + " · " + s.Reason);
             foreach (var cf in s.Confirmations)
-                BatchStatusList.Items.Add("     确认人 " + cf.Principal.Name + " <" + cf.Principal.Id + "> role=" +
-                    cf.Principal.Role + " at=" + cf.At + " reason=" + cf.Reason + " method=" + cf.Method);
+                BatchStatusList.Items.Add(UxText.Format("UxCode_HumanConfirm_GateConfirmationLine", cf.Principal.Name, cf.Principal.Id,
+                    cf.Principal.Role, cf.At, cf.Reason, cf.Method));
         }
         if (decision == "blocked")
-            FailureReasonText.Text = "阻断 blocked：无匹配 subject digest 的具名人类确认，不可 export/deliver/mark-reviewed；accepted=true 不能绕过；请由具名人类执行 confirm 或 batch 逐项确认";
-        AutomationProperties.SetName(GateDecisionText, "门判定：" + GateDecisionText.Text);
+            FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_BlockedGateReason");
+        AutomationProperties.SetName(GateDecisionText, UxText.Get("UxCode_HumanConfirm_GateDecisionNamePrefix") + GateDecisionText.Text);
     }
 
     private void OnGateApply(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var action = string.IsNullOrWhiteSpace(GateActionBox.Text) ? "deliver" : GateActionBox.Text.Trim();
         var sub = SingleSubject();
-        if (sub is null) { FailureReasonText.Text = "失败原因与修复：gate-apply 需要 subject kind/id/digest"; return; }
+        if (sub is null) { FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_GateApplySubjectRequiredReason"); return; }
         var r = svc.GateApply(action, HumanConfirmPayloads.Subjects(sub), ReasonBox.Text, ConfirmCheck.IsChecked == true, "studio");
         if (!r.Ok) { ShowError(r); return; }
         var c = HumanConfirmViewParser.GateApply(r) ?? new HumanConfirmGateApplyView();
         _vm.AcceptGateApply(c);
-        GateDecisionText.Text = "门放行 " + c.Action + "：id=" + c.Id + " · already=" + c.Already +
-            " · action_digest=" + c.ActionDigest + " · gate_digest=" + c.GateDigest +
-            " · 写入 human-gate-actions 回执（仅 allow 放行；blocked 零写 NF-HC-030）";
-        AutomationProperties.SetName(GateDecisionText, "门放行：" + GateDecisionText.Text);
+        GateDecisionText.Text = UxText.Format("UxCode_HumanConfirm_GateApplyLine", c.Action, c.Id, c.Already,
+            c.ActionDigest, c.GateDigest);
+        AutomationProperties.SetName(GateDecisionText, UxText.Get("UxCode_HumanConfirm_GateApplyNamePrefix") + GateDecisionText.Text);
     }
 
     // ---------------------------------------------------------------- show / verify / list
@@ -185,75 +180,69 @@ public sealed partial class HumanConfirmPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var r = svc.Show(ConfirmationIdBox.Text);
         if (!r.Ok) { ShowError(r); return; }
         var c = HumanConfirmViewParser.Confirmation(r) ?? new HumanConfirmConfirmationView();
         _vm.AcceptConfirmation(c);
         ConfirmationsList.Items.Clear();
-        ConfirmationsList.Items.Add("[已确认 confirmed] " + c.Id + " · 确认人=" + c.Principal.Name +
-            " <" + c.Principal.Id + "> role=" + c.Principal.Role + " · kind=" + c.Principal.Kind +
-            " · at=" + c.At + " · reason=" + c.Reason + " · method=" + c.Method +
-            " · batch_id=" + c.BatchId + " · subject=" + c.Subject.Kind + ":" + c.Subject.Id +
-            " digest=" + c.Subject.Digest + " · confirmation_digest=" + c.ConfirmationDigest);
-        GateDecisionText.Text = "确认 " + c.Id + " 复核通过（可追到人：" + c.Principal.Name + " / " + c.Principal.Id + "）";
+        ConfirmationsList.Items.Add(UxText.Format("UxCode_HumanConfirm_ShowConfirmationLine", c.Id, c.Principal.Name,
+            c.Principal.Id, c.Principal.Role, c.Principal.Kind, c.At, c.Reason, c.Method,
+            c.BatchId, c.Subject.Kind, c.Subject.Id, c.Subject.Digest, c.ConfirmationDigest));
+        GateDecisionText.Text = UxText.Format("UxCode_HumanConfirm_ShowVerifiedLine", c.Id, c.Principal.Name, c.Principal.Id);
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var r = svc.Verify(ConfirmationIdBox.Text);
         if (!r.Ok) { ShowError(r); return; }
         var c = HumanConfirmViewParser.Verify(r) ?? new HumanConfirmVerifyView();
         _vm.AcceptVerify(c);
         var ok = c.Ok;
         ConfirmationsList.Items.Clear();
-        ConfirmationsList.Items.Add((ok == "true" ? "[已确认 confirmed]" : "[被改 tampered / 无效]") + " verify ok=" + ok +
+        ConfirmationsList.Items.Add((ok == "true" ? UxText.Get("UxCode_HumanConfirm_ConfirmedBracket") : UxText.Get("UxCode_HumanConfirm_TamperedInvalidBracket")) + " verify ok=" + ok +
             " · confirmation_id=" + c.ConfirmationId + " · digest=" + c.ConfirmationDigest +
             " · recomputed=" + c.RecomputedDigest + " · issues=" + c.Issues.Count);
         foreach (var i in c.Issues)
             ConfirmationsList.Items.Add("   [ISSUE] " + i.Code + " " + i.Path + " " + i.Message);
-        GateDecisionText.Text = ok == "true" ? "复核通过：确认记录未被改" : "复核失败：tamper fail（被改记录不会被视为有效确认）";
+        GateDecisionText.Text = ok == "true" ? UxText.Get("UxCode_HumanConfirm_VerifyOkVerdict") : UxText.Get("UxCode_HumanConfirm_VerifyFailVerdict");
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.HumanConfirm;
-        if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_HumanConfirm_ServiceNotReady"); return; }
         var r = svc.List();
         if (!r.Ok) { ShowError(r); return; }
         var c = HumanConfirmViewParser.Listing(r) ?? new HumanConfirmListView();
         _vm.AcceptList(c);
         ConfirmationsList.Items.Clear();
-        ConfirmationsList.Items.Add("确认 " + c.Count + " 条 · 批次 " + c.Batches.Count +
-            " · invalid " + c.InvalidCount + " · ok=" + c.Ok + " · list_digest=" + c.ListDigest);
+        ConfirmationsList.Items.Add(UxText.Format("UxCode_HumanConfirm_ListSummaryLine", c.Count, c.Batches.Count,
+            c.InvalidCount, c.Ok, c.ListDigest));
         foreach (var cf in c.Confirmations)
         {
-            ConfirmationsList.Items.Add("[已确认 confirmed] " + cf.Id + " · 确认人=" + cf.Principal.Name +
-                " <" + cf.Principal.Id + "> role=" + cf.Principal.Role + " · at=" + cf.At +
-                " · reason=" + cf.Reason + " · method=" + cf.Method + " · subject=" +
-                cf.Subject.Kind + ":" + cf.Subject.Id + " digest=" + cf.Subject.Digest);
+            ConfirmationsList.Items.Add(UxText.Format("UxCode_HumanConfirm_ListConfirmationLine", cf.Id, cf.Principal.Name,
+                cf.Principal.Id, cf.Principal.Role, cf.At,
+                cf.Reason, cf.Method, cf.Subject.Kind, cf.Subject.Id, cf.Subject.Digest));
         }
         foreach (var b in c.Batches)
-            ConfirmationsList.Items.Add("[BATCH] " + b.BatchId + " · 确认人=" + b.Principal.Name +
-                " <" + b.Principal.Id + "> · items=" + b.SubjectDigests.Count + " · at=" + b.At);
+            ConfirmationsList.Items.Add(UxText.Format("UxCode_HumanConfirm_ListBatchLine", b.BatchId, b.Principal.Name,
+                b.Principal.Id, b.SubjectDigests.Count, b.At));
         foreach (var i in c.Invalid)
-            ConfirmationsList.Items.Add("[被改 tampered / INVALID] " + i.Path + " " + i.Code + ": " + i.Message);
+            ConfirmationsList.Items.Add(UxText.Get("UxCode_HumanConfirm_TamperedInvalidInvalidPrefix") + i.Path + " " + i.Code + ": " + i.Message);
         if (!c.OkValue)
-            FailureReasonText.Text = "存在被改/损坏的确认记录（invalid）：tamper fail；请恢复原记录，不要手改 human-confirmations/";
-        AutomationProperties.SetName(ConfirmationsList, "人工确认列表：" + ConfirmationsList.Items.Count + " 条（含已确认 confirmed / 批次 / tampered invalid）");
+            FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_TamperedInvalidListReason");
+        AutomationProperties.SetName(ConfirmationsList, UxText.Format("UxCode_HumanConfirm_ConfirmationsListName", ConfirmationsList.Items.Count));
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        FailureReasonText.Text = "帮助：Tab 移动焦点；AccessKey：C=confirm T=batch G=gate X=gate-apply S=show Y=verify L=list H=help B=返回；" +
-            "Enter=执行 gate 检查；Escape=返回。读屏：所有控件带 AutomationProperties.Name，判定区 LiveSetting=Assertive。" +
-            "无确认的 AI-origin 内容显示阻断 blocked（待确认 missing），不可导出/交付/标已审；accepted=true 不能绕过。" +
-            "（WinUI 构建 / UI smoke / 屏幕读屏器未实机跑，仅静态面。）";
-        AutomationProperties.SetName(FailureReasonText, "帮助与无障碍说明：" + FailureReasonText.Text);
+        FailureReasonText.Text = UxText.Get("UxCode_HumanConfirm_HelpText");
+        AutomationProperties.SetName(FailureReasonText, UxText.Get("UxCode_HumanConfirm_HelpNamePrefix") + FailureReasonText.Text);
     }
 }

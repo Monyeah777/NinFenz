@@ -11,6 +11,7 @@ internal static class UxStatesTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             PageStateCopy(check);
             Batch2StateCopy(check);
             Chain(check);

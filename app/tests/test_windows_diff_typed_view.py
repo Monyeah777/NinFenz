@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,12 +21,23 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "DiffPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "DiffPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     # conftest 历史兼容层会给旧测试注入 _svc.→AppServices. 等；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 DiffPage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_diff_domain_files_exist() -> None:
@@ -94,6 +106,7 @@ def test_diff_page_uses_typed_parser_view_and_viewmodel() -> None:
 
 def test_page_keeps_v6_43_diff_service_and_state_anchors() -> None:
     page = _read(PAGE)
+    copy = _zh_copy(page)
     for call in (
         "_svc.Diff.Build(fromSpec, toSpec)", "_svc.Diff.Show(id)", "_svc.Diff.Verify(id)", "_svc.Diff.List()",
         "_svc.Diff.Save(DiffJson.ReportObject(_vm.CurrentReport)", "_svc.Diff.Accept(id, side, true",
@@ -107,12 +120,14 @@ def test_page_keeps_v6_43_diff_service_and_state_anchors() -> None:
         "line_diff", "source_refs", "report_digest", "[CHANGED]", "[ADDED]", "[REMOVED]", "[IDENTICAL]", "[?]",
         "StateTag(", "diff 服务未就绪：", "比较失败：请查看上方错误说明后重试", "Err(res)",
     ):
-        assert token in page, f"DiffPage 缺旧契约/文案锚点 {token}"
+        assert token in page or token in copy, f"DiffPage 缺旧契约/文案锚点 {token}"
 
 
 def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
     xaml = _read(XAML)
-    page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    source = _read(PAGE)
+    page = source + "\n" + _read(PAGE_BACK)
+    copy = _zh_copy(source)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted(
         {"OnPageKeyDown", "OnBack", "OnFromKeyDown", "OnToKeyDown", "OnBuild", "OnListReports", "OnChangeSelected",
@@ -155,7 +170,7 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         "[CURRENT] 无（还没有显式 accept；比较/保存不会自动产生交付版指针；绝不自动选新）", "[ACCEPT] ",
         "已列出接受记录与当前交付版指针",
     ):
-        assert anchor in page, f"DiffPage 缺旧文案 {anchor}"
+        assert anchor in page or anchor in copy, f"DiffPage 缺旧文案 {anchor}"
 
 
 def test_diff_core_tests_wired() -> None:

@@ -70,8 +70,8 @@ def test_shared_state_model_is_single_source_of_copy() -> None:
         "record PageStateView",
         "public bool HasAction",
         "static class PageStates",
-        "正在读取本地数据，请稍候。",
-        "怎么办：",
+        'CoreUxText.Get("UxCode_PageState_LoadingMessage")',
+        'CoreUxText.Format("UxCode_PageState_ErrorMessageFixFormat"',
         "public static PageStateView OrderDetailLoading()",
         "public static PageStateView OrderDetailReadFailed(",
         "public static PageStateView LibraryEmpty()",
@@ -80,6 +80,10 @@ def test_shared_state_model_is_single_source_of_copy() -> None:
         "public static PageStateView ProjectUnreadable()",
     ):
         assert token in core, token
+    # P1-4：共享默认文案迁到 zh-CN resw（经 App.Core→resw 桥读取），旧中文仍原样保留。
+    zh = _read(APP / "Strings" / "zh-CN" / "Resources.resw")
+    for token in ("正在读取本地数据，请稍候。", "怎么办："):
+        assert token in zh, token
     # 空态工厂必须带一个可做的下一步：三个接入页的空态 action 非空。
     for call in (
         'Empty("还没有项目", "导入一份 Markdown 并装配后，项目会出现在这里。", "去导入资料")',
@@ -338,12 +342,16 @@ def test_second_batch_state_factories_and_loading_are_real() -> None:
         'Empty("这次检测没有违规"',
         'Empty("回槽校验没有发现问题"',
         'Empty("样例反推校验没有发现问题"',
-        'Empty("这个形态还没有已注册模板"',
-        'Empty("这个形态还没有已注册完整样例"',
         'Empty("这次校验没有发现问题"',
         'Empty("还没有保存过的域包草案"',
     ):
         assert call in core, call
+    # P1-4：Start 两个空态改经 CoreUxText 读 resw；旧中文值仍在 zh-CN 资源里逐字保留。
+    zh = _read(APP / "Strings" / "zh-CN" / "Resources.resw")
+    for key in ("UxCode_PageState_StartNoTemplatesHeadline", "UxCode_PageState_StartNoSamplesHeadline"):
+        assert f'Empty(CoreUxText.Get("{key}")' in core, key
+    for old in ("这个形态还没有已注册模板", "这个形态还没有已注册完整样例"):
+        assert old in zh, old
     # 加载态是真实的异步加载：ShowDraftsLoading 在调用核心列表之前 Show。
     main = _read(PAGES / "DomainPackWizardPage.xaml.cs")
     assert "ShowDraftsLoading();" in main

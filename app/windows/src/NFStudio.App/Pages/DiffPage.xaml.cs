@@ -35,8 +35,7 @@ public sealed partial class DiffPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Diff?.Root ?? "(未就绪)") +
-            " · diff build/show/verify/list/source 只读不写数据根、不改交付指针；只有显式保存才写 assembly-diffs/；只有显式选侧 + 确认的 accept 才写 delivery-acceptances/ 记录与 current.json 指针";
+        RootText.Text = UxText.Format("UxCode_Diff_RootTextFormat", _svc.Diff?.Root ?? UxText.Get("UxCode_Diff_NotReadyParen"));
     }
 
 
@@ -116,7 +115,7 @@ public sealed partial class DiffPage : CancellablePage
             " identical=" + sm?.Identical + " total_changes=" + sm?.TotalChanges +
             " · line_stats +" + sm?.LineStatsAdded + "/-" + sm?.LineStatsRemoved + " =" + sm?.LineStatsEqual +
             " · units=" + sm?.UnitsFrom + "→" + sm?.UnitsTo + " · first_change=" + sm?.FirstChange;
-        DigestText.Text = "报告 " + rep.Id + " · report_digest=" + rep.ReportDigest + " · created_at=" + rep.CreatedAt +
+        DigestText.Text = UxText.Get("UxCode_Diff_ReportPrefix") + rep.Id + " · report_digest=" + rep.ReportDigest + " · created_at=" + rep.CreatedAt +
             "\nfrom " + f?.Kind + ":" + f?.Ref + " (form=" + f?.Form + " units=" + f?.Units + " digest=" + f?.Digest + ")" +
             "\nto   " + t?.Kind + ":" + t?.Ref + " (form=" + t?.Form + " units=" + t?.Units + " digest=" + t?.Digest + ")" +
             "\nalign strategy=" + al?.Strategy + " key=" + al?.Key + " · " + al?.Note;
@@ -130,48 +129,47 @@ public sealed partial class DiffPage : CancellablePage
                     " · +" + c.StatsAdded + "/-" + c.StatsRemoved);
                 var b = c.Before;
                 var a = c.After;
-                BeforeList.Items.Add("#" + idx + " " + tag + " " + c.Path + " · " + (b is null ? "（无 before：added）" : b.Text));
-                AfterList.Items.Add("#" + idx + " " + tag + " " + c.Path + " · " + (a is null ? "（无 after：removed）" : a.Text));
+                BeforeList.Items.Add("#" + idx + " " + tag + " " + c.Path + " · " + (b is null ? UxText.Get("UxCode_Diff_NoBeforeAdded") : b.Text));
+                AfterList.Items.Add("#" + idx + " " + tag + " " + c.Path + " · " + (a is null ? UxText.Get("UxCode_Diff_NoAfterRemoved") : a.Text));
                 idx++;
             }
             if (rep.Changes.Count > 0) { ChangesList.SelectedIndex = 0; ShowChange(rep.Changes[0]); }
         }
         else
         {
-            ChangesList.Items.Add("[IDENTICAL] 0 changes · from/to 内容 digest 相同 → identical=" + sm?.Identical);
-            HunkText.Text = "[IDENTICAL] 两侧装配结果一致：没有 [CHANGED] / [ADDED] / [REMOVED]；identical 只在 0 changes 且内容 digest 相同 时为 true";
+            ChangesList.Items.Add(UxText.Get("UxCode_Diff_IdenticalNoChangesPrefix") + sm?.Identical);
+            HunkText.Text = UxText.Get("UxCode_Diff_IdenticalExplanation");
         }
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var fromSpec = (FromBox.Text ?? "").Trim();
         var toSpec = (ToBox.Text ?? "").Trim();
         if (fromSpec.Length == 0 || toSpec.Length == 0)
         {
-            ErrorText.Text = "[NF-AD-001] 需要 from 与 to（如 run:runs/po_demo/r1 与 run:runs/po_demo/r2，或 output:out/from.md 与 output:out/to.md）";
-            StatusText.Text = "未比较：缺 from/to";
+            ErrorText.Text = UxText.Get("UxCode_Diff_NeedsFromToError");
+            StatusText.Text = UxText.Get("UxCode_Diff_NotComparedMissingFromTo");
             return;
         }
         var res = _svc.Diff.Build(fromSpec, toSpec);
         var rep = DiffViewParser.Report(res);
-        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "比较失败：请查看上方错误说明后重试"; return; }
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Diff_CompareFailedHint"); return; }
         ClearDisplay();
         ShowReport(rep);
         ErrorText.Text = "";
         var sm = rep.Summary;
-        StatusText.Text = "已比较：changed=" + sm?.Changed + " added=" + sm?.Added + " removed=" + sm?.Removed +
-            " identical=" + sm?.Identical + "（只读：未写数据根、未改交付指针）";
+        StatusText.Text = UxText.Format("UxCode_Diff_ComparedFormat", sm?.Changed, sm?.Added, sm?.Removed, sm?.Identical);
     }
 
     private void OnListReports(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var res = _svc.Diff.List();
         var doc = DiffViewParser.ReportList(res);
         if (doc is null) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string> { "diff 报告清单：共 " + doc.Count + " 份 · invalid " + doc.InvalidCount };
+        var lines = new List<string> { UxText.Format("UxCode_Diff_ReportListHeaderFormat", doc.Count, doc.InvalidCount) };
         foreach (var r in doc.Reports)
         {
             var sm = r.Summary;
@@ -188,31 +186,31 @@ public sealed partial class DiffPage : CancellablePage
         }
         VerifyText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = "已列出 diff 报告";
+        StatusText.Text = UxText.Get("UxCode_Diff_ReportListedStatus");
     }
 
     private string CurrentReportId() => _vm.CurrentReportId(ReportIdBox.Text);
 
     private void OnShowReport(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var id = CurrentReportId();
-        if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Diff_ReportIdRequired"); return; }
         var res = _svc.Diff.Show(id);
         var rep = DiffViewParser.Report(res);
-        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告不存在或内容已被改动，请重新比较生成"; return; }
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Diff_ShowFailedMessage"); return; }
         ClearDisplay();
         ReportIdBox.Text = rep.Id;
         ShowReport(rep);
         ErrorText.Text = "";
-        StatusText.Text = "已显示并复核 diff 报告 " + rep.Id;
+        StatusText.Text = UxText.Get("UxCode_Diff_ShownPrefix") + rep.Id;
     }
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var id = CurrentReportId();
-        if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Diff_ReportIdRequired"); return; }
         var res = _svc.Diff.Verify(id);
         var o = DiffViewParser.Verify(res);
         if (o is null) { ErrorText.Text = Err(res); return; }
@@ -232,16 +230,16 @@ public sealed partial class DiffPage : CancellablePage
         }
         VerifyText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = "已复核 diff 报告：valid=" + o.Valid + " stale=" + o.Stale;
+        StatusText.Text = UxText.Get("UxCode_Diff_VerifiedPrefix") + o.Valid + " stale=" + o.Stale;
     }
 
     private void OnSource(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var id = CurrentReportId();
-        if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Diff_ReportIdRequired"); return; }
         var cid = _vm.ResolveChangeId(ChangeIdBox.Text);
-        if (cid.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要 change id（chg_...）或先选中一条 change"; return; }
+        if (cid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Diff_ChangeIdRequired"); return; }
         var res = _svc.Diff.Source(id, cid);
         var o = DiffViewParser.Source(res);
         if (o is null) { ErrorText.Text = Err(res); return; }
@@ -264,21 +262,21 @@ public sealed partial class DiffPage : CancellablePage
         }
         SourceText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = "已回源：" + sm?.Fresh + "/" + sm?.Total + " fresh";
+        StatusText.Text = UxText.Get("UxCode_Diff_SourceTracedPrefix") + sm?.Fresh + "/" + sm?.Total + " fresh";
     }
 
     private bool CheckDiffSaveGate()
     {
         if (SaveConfirmCheck.IsChecked != true)
         {
-            ErrorText.Text = "[NF-AD-007] 保存 diff 报告被拒绝：缺少显式确认（勾选确认框）；修复：先看报告，再勾选确认并填非空原因";
-            StatusText.Text = "未保存：缺确认";
+            ErrorText.Text = UxText.Get("UxCode_Diff_SaveNeedsConfirm");
+            StatusText.Text = UxText.Get("UxCode_Diff_NotSavedNeedsConfirm");
             return false;
         }
         if (((SaveReasonBox.Text ?? "").Trim()).Length == 0)
         {
-            ErrorText.Text = "[NF-AD-008] 保存 diff 报告被拒绝：原因不能为空；修复：填写非空保存原因";
-            StatusText.Text = "未保存：空原因";
+            ErrorText.Text = UxText.Get("UxCode_Diff_SaveNeedsReason");
+            StatusText.Text = UxText.Get("UxCode_Diff_NotSavedEmptyReason");
             return false;
         }
         return true;
@@ -286,52 +284,50 @@ public sealed partial class DiffPage : CancellablePage
 
     private void OnSaveReport(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
-        if (_vm.CurrentReport is null) { ErrorText.Text = "[NF-AD-001] 没有可保存的 diff 报告：先比较一次"; return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
+        if (_vm.CurrentReport is null) { ErrorText.Text = UxText.Get("UxCode_Diff_SaveNoReport"); return; }
         if (!CheckDiffSaveGate()) return;
         var res = _svc.Diff.Save(DiffJson.ReportObject(_vm.CurrentReport), true, (SaveReasonBox.Text ?? "").Trim());
         var o = DiffViewParser.Save(res);
-        if (o is null) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：报告不存在、内容已被改动或保存失败；当前交付版本未变"; return; }
+        if (o is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Diff_SaveFailedMessage"); return; }
         ErrorText.Text = "";
-        StatusText.Text = "已保存 diff 报告：" + o.Path + "（report_id=" + o.ReportId + " already=" + o.Already + " report_digest=" + o.ReportDigest + "；保存未改交付指针）";
+        StatusText.Text = UxText.Format("UxCode_Diff_SavedReportFormat", o.Path, o.ReportId, o.Already, o.ReportDigest);
     }
 
     private void OnAccept(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var id = CurrentReportId();
-        if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要已保存报告 id（ad_...）：接受只针对已保存报告"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Diff_NeedsSavedReportId"); return; }
         var side = (AcceptSideBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
         if (side != "from" && side != "to")
         {
-            ErrorText.Text = "[NF-AD-011] 接受 diff 结果被拒绝：必须显式选择 side=from 或 side=to（绝不默认选边/不自动选新）";
-            StatusText.Text = "未接受：未选侧";
+            ErrorText.Text = UxText.Get("UxCode_Diff_AcceptNeedsSide");
+            StatusText.Text = UxText.Get("UxCode_Diff_NotAcceptedNoSide");
             return;
         }
         if (AcceptConfirmCheck.IsChecked != true)
         {
-            ErrorText.Text = "[NF-AD-012] 接受 diff 结果被拒绝：缺少显式确认（勾选确认框）；修复：先看差异，再勾选确认并填原因";
-            StatusText.Text = "未接受：缺确认";
+            ErrorText.Text = UxText.Get("UxCode_Diff_AcceptNeedsConfirm");
+            StatusText.Text = UxText.Get("UxCode_Diff_NotAcceptedNeedsConfirm");
             return;
         }
         var res = _svc.Diff.Accept(id, side, true, (AcceptReasonBox.Text ?? "").Trim());
         var rec = DiffViewParser.Accept(res);
-        if (rec is null) { ErrorText.Text = Err(res); StatusText.Text = "接受被拒绝：报告已过期、被改动或与当前记录冲突，详见错误说明"; return; }
-        AcceptanceText.Text = "已显式接受：side=" + rec.Side + " · acceptance=" + rec.Id + " · report=" + rec.ReportId + "@" + rec.ReportDigest +
-            " · chosen=" + rec.Chosen?.Kind + ":" + rec.Chosen?.Ref +
-            " · accepted_by=" + rec.AcceptedBy + " · at=" + rec.At + " · accept_digest=" + rec.AcceptDigest +
-            " · 记录存于 delivery-acceptances/" + rec.Id + ".json，current.json 指针指向它（比较/保存从未改指针）";
+        if (rec is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Diff_AcceptRejectedMessage"); return; }
+        AcceptanceText.Text = UxText.Format("UxCode_Diff_ExplicitlyAcceptedFormat", rec.Side, rec.Id, rec.ReportId, rec.ReportDigest,
+            rec.Chosen?.Kind, rec.Chosen?.Ref, rec.AcceptedBy, rec.At, rec.AcceptDigest, rec.Id);
         ErrorText.Text = "";
-        StatusText.Text = "已接受 diff 结果：side=" + rec.Side + " acceptance=" + rec.Id;
+        StatusText.Text = UxText.Format("UxCode_Diff_AcceptedStatusFormat", rec.Side, rec.Id);
     }
 
     private void OnListAcceptances(object sender, RoutedEventArgs e)
     {
-        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = UxText.Get("UxCode_Diff_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Diff_TryAgainLater")); return; }
         var res = _svc.Diff.ListAcceptances();
         var doc = DiffViewParser.AcceptanceList(res);
         if (doc is null) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string> { "接受记录：共 " + doc.Count + " 条 · invalid " + doc.InvalidCount };
+        var lines = new List<string> { UxText.Format("UxCode_Diff_AcceptanceListHeaderFormat", doc.Count, doc.InvalidCount) };
         if (doc.Current is { } cur && cur.Pointer is { } p)
         {
             lines.Add("[CURRENT] valid=" + cur.Valid + " · acceptance=" + p.AcceptanceId + " · side=" + p.Side +
@@ -340,7 +336,7 @@ public sealed partial class DiffPage : CancellablePage
         }
         else
         {
-            lines.Add("[CURRENT] 无（还没有显式 accept；比较/保存不会自动产生交付版指针；绝不自动选新）");
+            lines.Add(UxText.Get("UxCode_Diff_CurrentNone"));
         }
         foreach (var a in doc.Acceptances)
         {
@@ -353,7 +349,7 @@ public sealed partial class DiffPage : CancellablePage
         }
         AcceptanceText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = "已列出接受记录与当前交付版指针";
+        StatusText.Text = UxText.Get("UxCode_Diff_AcceptancesListedStatus");
     }
 }
 

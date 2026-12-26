@@ -11,9 +11,11 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -1074,11 +1076,18 @@ def test_q12_cli_mcp_studio_static_and_consent(tmp_path, core):
                    "未跑", "屏幕阅读器"):
         assert needle in xaml, needle
     cs = (win / "NFStudio.App/Pages/DiffPage.xaml.cs").read_text(encoding="utf-8")
+    # P1-4：DiffPage 旧文案迁入 zh-CN resw（经 UxText 读取）；静态锚点合并该页引用的 zh 资源值检查。
+    resw_root = ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot()
+    resw_zh = {d.attrib["name"]: (d.findtext("value") or "") for d in resw_root.findall("data")}
+    diff_keys = list(dict.fromkeys(re.findall(r'UxText\.(?:Get|Format)\("([^"]+)"', cs)))
+    missing = [k for k in diff_keys if k not in resw_zh]
+    assert not missing, missing
+    cs_text = cs + "\n" + "\n".join(resw_zh[k] for k in diff_keys)
     for needle in ("AppServices.Diff.Build", "AppServices.Diff.Show", "AppServices.Diff.Verify", "AppServices.Diff.List",
                    "AppServices.Diff.Save", "AppServices.Diff.Accept", "AppServices.Diff.ListAcceptances", "AppServices.Diff.Source",
                    "VirtualKey.Escape", "VirtualKey.Enter", "NF-AD-005", "NF-AD-007", "NF-AD-008", "NF-AD-011", "NF-AD-012",
                    "NF-AD-013", "line_diff", "source_refs", "[CHANGED]", "[ADDED]", "[REMOVED]", "[IDENTICAL]"):
-        assert needle in cs, needle
+        assert needle in cs_text, needle
     appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "DiffService? Diff" in appsvc and "new DiffService(_client, home)" in appsvc and "_next.Diff = new DiffService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App/MainWindow.xaml").read_text(encoding="utf-8")
@@ -1205,4 +1214,3 @@ def test_q14_regressions_old_semantics_and_untouched(tmp_path, core):
     assert len(stems) == 383
     for s in FIX_SCHEMAS:
         assert s in stems
-

@@ -17,6 +17,8 @@ MIGRATED = (
     "WorkbenchPage.xaml.cs", "ComboWorkbenchPage.xaml.cs",
     "DomainPackWizardPage.xaml.cs", "ObjectModelerPage.xaml.cs", "RecipePage.xaml.cs",
     "DatasetPage.xaml.cs", "IadePage.xaml.cs", "CandidatesPage.xaml.cs",
+    "AiActionsPage.xaml.cs", "HumanConfirmPage.xaml.cs",
+    "DiffPage.xaml.cs", "StartPage.xaml.cs",
 )
 
 
@@ -102,3 +104,18 @@ def test_migrated_object_modeler_domain_uses_core_ux_text_bridge() -> None:
     assert 'CoreUxText.Get("UxCode_ObjectModeler_ErrorLineFixSep")' in results
     assert 'CoreUxText.Get("UxCode_ObjectModeler_DomainCoreCallFailed")' in service
     assert "字段名重复" not in vm
+
+
+def test_migrated_start_and_diff_copy_routes_through_ux_text() -> None:
+    dp = (PAGES / "DiffPage.xaml.cs").read_text(encoding="utf-8")
+    sp = (PAGES / "StartPage.xaml.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Diff_RootTextFormat"' in dp
+    assert 'UxText.Get("UxCode_Diff_NeedsFromToError")' in dp
+    assert 'UxText.Format("UxCode_Diff_ExplicitlyAcceptedFormat"' in dp
+    assert 'UxText.Format("UxCode_Start_RootTextFormat"' in sp
+    assert 'UxText.Get("UxCode_Start_Step1Text")' in sp
+    assert 'UxText.Format("UxCode_Start_OptionsLoadedFormat"' in sp
+    states = (CORE / "Domain" / "Ui" / "PageStateView.cs").read_text(encoding="utf-8")
+    assert 'CoreUxText.Get("UxCode_PageState_StartNoTemplatesHeadline")' in states
+    assert 'CoreUxText.Get("UxCode_PageState_StartLoadFailedHeadline")' in states
+    assert 'CoreUxText.Format("UxCode_PageState_ErrorMessageFixFormat"' in states

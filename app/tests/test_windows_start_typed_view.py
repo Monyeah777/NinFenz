@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,11 +23,22 @@ XAML = SRC / "NFStudio.App" / "Pages" / "StartPage.xaml"
 STATES = SRC / "NFStudio.App" / "Pages" / "StartPage.States.cs"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 StartPage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_start_domain_files_exist() -> None:
@@ -94,9 +106,11 @@ def test_start_page_uses_typed_parser_and_keeps_service_calls() -> None:
 
 def test_start_confirm_gate_and_ordering_are_kept() -> None:
     page = _read(PAGE)
+    copy = _zh_copy(page)
     assert "if (ConfirmCheck.IsChecked == true) return true;" in page, "StartPage 确认闸被回退"
     assert page.count("if (!RequireConfirm()) return;") >= 4, "选形态/模板/样例/空白/重选都应在写 op 前过确认闸"
-    assert "private bool RequireConfirm()" in page and "StatusText.Text = \"需勾选确认：写操作未发送（零写）。请先勾选「我确认写入」。\";" in page, "StartPage 未勾选提示被改"
+    assert "private bool RequireConfirm()" in page and 'StatusText.Text = UxText.Get("UxCode_Start_ConfirmRequired");' in page, "StartPage 未勾选提示被改"
+    assert "需勾选确认：写操作未发送（零写）。请先勾选「我确认写入」。" in copy, "StartPage 未勾选提示文案缺失"
     assert page.index("if (!RequireConfirm()) return;") < page.index("_svc.Starts.StartNew(true)"), "确认闸必须在 StartNew 之前"
     assert page.index("if (!RequireConfirm()) return;") < page.index("_svc.Starts.StartStart(_vm.StateId, \"template\""), "确认闸必须在模板起手之前"
     assert page.index("if (!RequireConfirm()) return;") < page.index("_svc.Starts.StartStart(_vm.StateId, \"sample\""), "确认闸必须在样例起手之前"
@@ -185,6 +199,7 @@ def test_start_domain_is_ui_free_and_typed_boundary() -> None:
 
 def test_start_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
+    copy = _zh_copy(page)
     xaml = _read(XAML)
     states = _read(STATES)
     back = _read(PAGE_BACK)
@@ -244,7 +259,7 @@ def test_start_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
         " 到当前步骤（只读 show，不写盘；next 指引见 CLI 输出）",
         "缺 ", " → ",
     ):
-        assert anchor in page, f"StartPage 缺旧文案锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"StartPage 缺旧文案锚点 {anchor}"
     assert "显式缺模板" not in page and "显式缺样例" not in page, "StartPage 不应重新引入旧内联占位"
     assert "V6-36 按形态起步 Studio 页" in page and "V6-29 registry" in page, "StartPage 旧说明丢失"
     for needle in (

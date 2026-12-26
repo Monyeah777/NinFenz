@@ -2760,4 +2760,178 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_ObjectModeler_ErrorLineFixSep" xml:space="preserve"><value> · 修复：</value></data>
   <data name="UxCode_ObjectModeler_DomainCoreCallFailed" xml:space="preserve"><value>核心调用失败</value></data>
   <data name="UxCode_ObjectModeler_DomainCheckInput" xml:space="preserve"><value>检查输入</value></data>
+  <data name="UxCode_Diff_RootTextFormat" xml:space="preserve"><value>数据根：{0} · diff build/show/verify/list/source 只读不写数据根、不改交付指针；只有显式保存才写 assembly-diffs/；只有显式选侧 + 确认的 accept 才写 delivery-acceptances/ 记录与 current.json 指针</value></data>
+  <data name="UxCode_Diff_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Diff_ServiceNotReadyPrefix" xml:space="preserve"><value>diff 服务未就绪：</value></data>
+  <data name="UxCode_Diff_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Diff_ReportPrefix" xml:space="preserve"><value>报告 </value></data>
+  <data name="UxCode_Diff_NoBeforeAdded" xml:space="preserve"><value>（无 before：added）</value></data>
+  <data name="UxCode_Diff_NoAfterRemoved" xml:space="preserve"><value>（无 after：removed）</value></data>
+  <data name="UxCode_Diff_IdenticalNoChangesPrefix" xml:space="preserve"><value>[IDENTICAL] 0 changes · from/to 内容 digest 相同 → identical=</value></data>
+  <data name="UxCode_Diff_IdenticalExplanation" xml:space="preserve"><value>[IDENTICAL] 两侧装配结果一致：没有 [CHANGED] / [ADDED] / [REMOVED]；identical 只在 0 changes 且内容 digest 相同 时为 true</value></data>
+  <data name="UxCode_Diff_NeedsFromToError" xml:space="preserve"><value>[NF-AD-001] 需要 from 与 to（如 run:runs/po_demo/r1 与 run:runs/po_demo/r2，或 output:out/from.md 与 output:out/to.md）</value></data>
+  <data name="UxCode_Diff_NotComparedMissingFromTo" xml:space="preserve"><value>未比较：缺 from/to</value></data>
+  <data name="UxCode_Diff_CompareFailedHint" xml:space="preserve"><value>比较失败：请查看上方错误说明后重试</value></data>
+  <data name="UxCode_Diff_ComparedFormat" xml:space="preserve"><value>已比较：changed={0} added={1} removed={2} identical={3}（只读：未写数据根、未改交付指针）</value></data>
+  <data name="UxCode_Diff_ReportListHeaderFormat" xml:space="preserve"><value>diff 报告清单：共 {0} 份 · invalid {1}</value></data>
+  <data name="UxCode_Diff_ReportListedStatus" xml:space="preserve"><value>已列出 diff 报告</value></data>
+  <data name="UxCode_Diff_ReportIdRequired" xml:space="preserve"><value>[NF-AD-001] 需要报告 id（ad_...）或先比较一次</value></data>
+  <data name="UxCode_Diff_ShowFailedMessage" xml:space="preserve"><value>显示失败：报告不存在或内容已被改动，请重新比较生成</value></data>
+  <data name="UxCode_Diff_ShownPrefix" xml:space="preserve"><value>已显示并复核 diff 报告 </value></data>
+  <data name="UxCode_Diff_VerifiedPrefix" xml:space="preserve"><value>已复核 diff 报告：valid=</value></data>
+  <data name="UxCode_Diff_ChangeIdRequired" xml:space="preserve"><value>[NF-AD-001] 需要 change id（chg_...）或先选中一条 change</value></data>
+  <data name="UxCode_Diff_SourceTracedPrefix" xml:space="preserve"><value>已回源：</value></data>
+  <data name="UxCode_Diff_SaveNeedsConfirm" xml:space="preserve"><value>[NF-AD-007] 保存 diff 报告被拒绝：缺少显式确认（勾选确认框）；修复：先看报告，再勾选确认并填非空原因</value></data>
+  <data name="UxCode_Diff_NotSavedNeedsConfirm" xml:space="preserve"><value>未保存：缺确认</value></data>
+  <data name="UxCode_Diff_SaveNeedsReason" xml:space="preserve"><value>[NF-AD-008] 保存 diff 报告被拒绝：原因不能为空；修复：填写非空保存原因</value></data>
+  <data name="UxCode_Diff_NotSavedEmptyReason" xml:space="preserve"><value>未保存：空原因</value></data>
+  <data name="UxCode_Diff_SaveNoReport" xml:space="preserve"><value>[NF-AD-001] 没有可保存的 diff 报告：先比较一次</value></data>
+  <data name="UxCode_Diff_SaveFailedMessage" xml:space="preserve"><value>保存失败：报告不存在、内容已被改动或保存失败；当前交付版本未变</value></data>
+  <data name="UxCode_Diff_SavedReportFormat" xml:space="preserve"><value>已保存 diff 报告：{0}（report_id={1} already={2} report_digest={3}；保存未改交付指针）</value></data>
+  <data name="UxCode_Diff_NeedsSavedReportId" xml:space="preserve"><value>[NF-AD-001] 需要已保存报告 id（ad_...）：接受只针对已保存报告</value></data>
+  <data name="UxCode_Diff_AcceptNeedsSide" xml:space="preserve"><value>[NF-AD-011] 接受 diff 结果被拒绝：必须显式选择 side=from 或 side=to（绝不默认选边/不自动选新）</value></data>
+  <data name="UxCode_Diff_NotAcceptedNoSide" xml:space="preserve"><value>未接受：未选侧</value></data>
+  <data name="UxCode_Diff_AcceptNeedsConfirm" xml:space="preserve"><value>[NF-AD-012] 接受 diff 结果被拒绝：缺少显式确认（勾选确认框）；修复：先看差异，再勾选确认并填原因</value></data>
+  <data name="UxCode_Diff_NotAcceptedNeedsConfirm" xml:space="preserve"><value>未接受：缺确认</value></data>
+  <data name="UxCode_Diff_AcceptRejectedMessage" xml:space="preserve"><value>接受被拒绝：报告已过期、被改动或与当前记录冲突，详见错误说明</value></data>
+  <data name="UxCode_Diff_ExplicitlyAcceptedFormat" xml:space="preserve"><value>已显式接受：side={0} · acceptance={1} · report={2}@{3} · chosen={4}:{5} · accepted_by={6} · at={7} · accept_digest={8} · 记录存于 delivery-acceptances/{9}.json，current.json 指针指向它（比较/保存从未改指针）</value></data>
+  <data name="UxCode_Diff_AcceptedStatusFormat" xml:space="preserve"><value>已接受 diff 结果：side={0} acceptance={1}</value></data>
+  <data name="UxCode_Diff_AcceptanceListHeaderFormat" xml:space="preserve"><value>接受记录：共 {0} 条 · invalid {1}</value></data>
+  <data name="UxCode_Diff_CurrentNone" xml:space="preserve"><value>[CURRENT] 无（还没有显式 accept；比较/保存不会自动产生交付版指针；绝不自动选新）</value></data>
+  <data name="UxCode_Diff_AcceptancesListedStatus" xml:space="preserve"><value>已列出接受记录与当前交付版指针</value></data>
+  <data name="UxCode_Start_RootTextFormat" xml:space="preserve"><value>数据根：{0} · state 存 &lt;root&gt;/start-states/&lt;id&gt;.json；订单写 &lt;root&gt;/orders/；形态/模板/样例来自同一核心注册表（含已装域包）</value></data>
+  <data name="UxCode_Start_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Start_Step1Text" xml:space="preserve"><value>步骤 1/3 · 这次要产出什么形态？（选项来自 V6-29 registry，含域包自定义 forms）</value></data>
+  <data name="UxCode_Start_Step2Text" xml:space="preserve"><value>步骤 2/3 · 选起点：模板 / 完整样例 / 空白开单（该形态当前可用项如下；可返回 1/3 重选）</value></data>
+  <data name="UxCode_Start_Step3Text" xml:space="preserve"><value>步骤 3/3 · 创建/打开真实 nf-production-order（显示 can_build 结论与证据）</value></data>
+  <data name="UxCode_Start_ConfirmRequired" xml:space="preserve"><value>需勾选确认：写操作未发送（零写）。请先勾选「我确认写入」。</value></data>
+  <data name="UxCode_Start_ServiceNotReadyPrefix" xml:space="preserve"><value>按形态起步服务未就绪：</value></data>
+  <data name="UxCode_Start_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Start_OptionsLoadFailedStatus" xml:space="preserve"><value>读取形态选项失败（见错误与修复；首问仍是形态，不退回模板列表）</value></data>
+  <data name="UxCode_Start_OptionsLoadedFormat" xml:space="preserve"><value>已读取 {0} 个交付形态（来自 registry；forms={1} templates={2} samples={3}）。首问：这次要产出什么形态？</value></data>
+  <data name="UxCode_Start_FormSelectedStatusFormat" xml:space="preserve"><value>已选形态 {0}（v{1}）；点「选这个形态 →」进入 2/3 查看模板/样例/空白。</value></data>
+  <data name="UxCode_Start_TemplateSelectedStatusFormat" xml:space="preserve"><value>已选模板 {0}；点「用所选模板起手」创建真实 draft 订单。</value></data>
+  <data name="UxCode_Start_SampleSelectedStatusFormat" xml:space="preserve"><value>已选样例 {0}；点「用所选样例起手」打开真实订单并跑真实 order-can-build。</value></data>
+  <data name="UxCode_Start_ServiceUnavailableShort" xml:space="preserve"><value>服务未就绪</value></data>
+  <data name="UxCode_Start_SelectFormFirst" xml:space="preserve"><value>请先在上面的形态列表选一个（首问=形态，选项来自 registry）。</value></data>
+  <data name="UxCode_Start_NewStateFailed" xml:space="preserve"><value>新建按形态起步 state 失败（零写或未进入 2/3；见错误与修复）</value></data>
+  <data name="UxCode_Start_ChooseFormFailedPrefix" xml:space="preserve"><value>已建 state 但选形态失败（可重试或恢复）：</value></data>
+  <data name="UxCode_Start_FormChosenStep2Format" xml:space="preserve"><value>已选形态 {0} · step 2/3：从下面该形态的模板 / 完整样例 / 空白开单里选一个起点</value></data>
+  <data name="UxCode_Start_AlreadyUnchangedSuffix" xml:space="preserve"><value>（重复选择 already，state_digest 不变）</value></data>
+  <data name="UxCode_Start_ChoiceStep2Format" xml:space="preserve"><value>第二步 2/3 · 选起点：该形态有 templates={0} samples={1} options；blank 始终可用（只需标题）。</value></data>
+  <data name="UxCode_Start_MissingLineFormat" xml:space="preserve"><value>缺 {0} [{1}] {2} → {3}</value></data>
+  <data name="UxCode_Start_MissingNone" xml:space="preserve"><value>该形态模板/样例齐全（无 missing）。</value></data>
+  <data name="UxCode_Start_CoreStateMissing" xml:space="preserve"><value>核心返回缺 state（见错误与修复）</value></data>
+  <data name="UxCode_Start_WaitingFormStatusFormat" xml:space="preserve"><value>step 1/3：state {0} 等待选择交付形态。</value></data>
+  <data name="UxCode_Start_ResultOrderPrefix" xml:space="preserve"><value>3/3 结果 · 订单 </value></data>
+  <data name="UxCode_Start_ResultPathPrefix" xml:space="preserve"><value> · 路径 </value></data>
+  <data name="UxCode_Start_CreatedDraftUnchecked" xml:space="preserve"><value>已创建真实 draft 订单（delivery_form 已归档）：can_build 未评估（缺 plan/inventory），不宣称可装配；见 blockers 与 fix。</value></data>
+  <data name="UxCode_Start_CreatedPreflightPassed" xml:space="preserve"><value>已创建生产单，预检通过：可以开始装配；重复同一请求会复用同一张单。</value></data>
+  <data name="UxCode_Start_CreatedVerdictFormat" xml:space="preserve"><value>已创建真实订单，但 can-build verdict={0}（passed=false）：按 blockers 修复，不宣称可装配。</value></data>
+  <data name="UxCode_Start_SelectTemplateFirst" xml:space="preserve"><value>请先选择一个模板（或在 1/3 返回重选形态；缺模板时用空白开单）。</value></data>
+  <data name="UxCode_Start_TemplateStartFailed" xml:space="preserve"><value>模板起手失败（见错误与修复；未创建订单/state 未改）</value></data>
+  <data name="UxCode_Start_SelectSampleFirst" xml:space="preserve"><value>请先选择一个完整样例（缺样例时用模板或空白开单）。</value></data>
+  <data name="UxCode_Start_SampleStartFailed" xml:space="preserve"><value>样例起手失败（见错误与修复；不创建/不覆盖不匹配订单）</value></data>
+  <data name="UxCode_Start_BlankNeedsTitle" xml:space="preserve"><value>空白开单需先填标题（不静默默认标题）：请在「空白开单标题」输入框填写。</value></data>
+  <data name="UxCode_Start_BlankStartFailed" xml:space="preserve"><value>空白开单失败（见错误与修复；未写订单）</value></data>
+  <data name="UxCode_Start_RechooseRejected" xml:space="preserve"><value>返回重选被拒绝（已创建订单不可静默改/换形态；可新建 state 或打开订单列表）</value></data>
+  <data name="UxCode_Start_RechooseDone" xml:space="preserve"><value>已回到 1/3（原选择 replaced 已记入 history，可重选形态；未创建前不丢原记录）</value></data>
+  <data name="UxCode_Start_ResumeNeedsStateId" xml:space="preserve"><value>恢复需要 state id（start_...）：从上次结果或 StateIdBox 取，或先 new 一个。</value></data>
+  <data name="UxCode_Start_ResumeFailed" xml:space="preserve"><value>恢复失败（state 不存在/坏/摘要不符时零写，不静默信任）</value></data>
+  <data name="UxCode_Start_ResumedFormat" xml:space="preserve"><value>已恢复 state {0} 到当前步骤（只读 show，不写盘；next 指引见 CLI 输出）</value></data>
+  <data name="UxCode_PageState_LoadingHeadlineFormat" xml:space="preserve"><value>{0}加载中…</value></data>
+  <data name="UxCode_PageState_LoadingMessage" xml:space="preserve"><value>正在读取本地数据，请稍候。</value></data>
+  <data name="UxCode_PageState_ErrorFallbackHeadline" xml:space="preserve"><value>出了点问题</value></data>
+  <data name="UxCode_PageState_ErrorFallbackMessage" xml:space="preserve"><value>读取本地数据失败，请稍后再试。</value></data>
+  <data name="UxCode_PageState_ErrorMessageFixFormat" xml:space="preserve"><value>{0} 怎么办：{1}</value></data>
+  <data name="UxCode_PageState_RetryLabel" xml:space="preserve"><value>重试</value></data>
+  <data name="UxCode_PageState_StartNoTemplatesHeadline" xml:space="preserve"><value>这个形态还没有已注册模板</value></data>
+  <data name="UxCode_PageState_StartNoTemplatesMessage" xml:space="preserve"><value>该形态没有已注册模板；仍可用空白开单，只需填标题。</value></data>
+  <data name="UxCode_PageState_StartBlankAction" xml:space="preserve"><value>用空白开单</value></data>
+  <data name="UxCode_PageState_StartNoSamplesHeadline" xml:space="preserve"><value>这个形态还没有已注册完整样例</value></data>
+  <data name="UxCode_PageState_StartNoSamplesMessage" xml:space="preserve"><value>该形态没有已注册的完整样例；可以用模板起手，或直接空白开单。</value></data>
+  <data name="UxCode_PageState_CoreNotLoaded" xml:space="preserve"><value>核心尚未加载完成。</value></data>
+  <data name="UxCode_PageState_StartServiceNotReadyHeadline" xml:space="preserve"><value>按形态起步服务未就绪</value></data>
+  <data name="UxCode_PageState_StartServiceNotReadyFix" xml:space="preserve"><value>稍等片刻再刷新形态选项。</value></data>
+  <data name="UxCode_PageState_StartLoadFailedHeadline" xml:space="preserve"><value>形态选项没有读出来</value></data>
+  <data name="UxCode_PageState_StartLoadFailedDetailFallback" xml:space="preserve"><value>核心没有返回可用的形态选项。</value></data>
+  <data name="UxCode_PageState_StartLoadFailedFix" xml:space="preserve"><value>确认核心已经加载完成，再刷新形态选项。</value></data>
+  <data name="UxCode_AiActions_RootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_AiActions_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_AiActions_RootHint" xml:space="preserve"><value> · kinds/show/journal/sessions/replay/verify 只读不写；preview 只写 journal preview 事件（不改 target；query/validate 只读零写）；apply/undo/redo/session-undo 写 journal+target（需勾选确认）；reject 只写 journal 不改目标</value></data>
+  <data name="UxCode_AiActions_ServiceNotReadyPrefix" xml:space="preserve"><value>动作服务未就绪：</value></data>
+  <data name="UxCode_AiActions_RetryLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_AiActions_NoIssues" xml:space="preserve"><value>（无 issue）</value></data>
+  <data name="UxCode_AiActions_ActionPrefix" xml:space="preserve"><value>动作 </value></data>
+  <data name="UxCode_AiActions_KindsRegisteredLine" xml:space="preserve"><value>已注册 AI 动作 kind {0} 个 · kinds_digest={1}（只读；白名单之外一律 NF-ACT-002 拒）</value></data>
+  <data name="UxCode_AiActions_ReadOnlyTag" xml:space="preserve"><value>[只读]</value></data>
+  <data name="UxCode_AiActions_NoAppendTextOpNote" xml:space="preserve"><value>没有 append-text / 直接写文本 op：写文本只能走 slot-edit / block-rewrite / suggestion-insert 的 preview→apply。</value></data>
+  <data name="UxCode_AiActions_WhitelistLoaded" xml:space="preserve"><value>白名单已加载（5 个注册 kind）</value></data>
+  <data name="UxCode_AiActions_PreviewRejectedZeroWrite" xml:space="preserve"><value>preview 被拒绝（零写 target）</value></data>
+  <data name="UxCode_AiActions_ReadOnlyKindVerdict" xml:space="preserve"><value>只读 kind：不写 journal、不建目录、不写 target（root 零变化）</value></data>
+  <data name="UxCode_AiActions_PreviewRecordedVerdict" xml:space="preserve"><value>preview 已写入 journal 的 preview 事件（target 尚未改动）；核对 before/after/diff 后勾选确认再点「应用 preview」</value></data>
+  <data name="UxCode_AiActions_ActionProjectionStatus" xml:space="preserve"><value>动作投影 status={0}（journal 是唯一真源；被改 journal 会拒绝）</value></data>
+  <data name="UxCode_AiActions_SessionsHeader" xml:space="preserve"><value>动作会话 {0} 个 · invalid {1} · sessions_digest={2}</value></data>
+  <data name="UxCode_AiActions_SessionsVerdict" xml:space="preserve"><value>会话列表（只读）：坏/被改/缺 journal 的会话进 INVALID，不静默跳过</value></data>
+  <data name="UxCode_AiActions_JournalVerdict" xml:space="preserve"><value>journal 只追加：entry_digest/head_digest/journal_digest 已复算通过；被改→NF-ACT-040；seq/prev 断链→NF-ACT-041</value></data>
+  <data name="UxCode_AiActions_ReplayMatchVerdict" xml:space="preserve"><value>replay 与执行一致：重建 digest == journal 记录 == live 文件摘要</value></data>
+  <data name="UxCode_AiActions_ReplayMismatchVerdict" xml:space="preserve"><value>replay 不一致：{0} 条 issue（目标漂移 NF-ACT-020 或 journal 被改 NF-ACT-040）</value></data>
+  <data name="UxCode_AiActions_VerifyOkVerdict" xml:space="preserve"><value>核验通过：journal 摘要链 / 快照自洽 / live target 摘要一致</value></data>
+  <data name="UxCode_AiActions_VerifyFailVerdict" xml:space="preserve"><value>核验不过：{0} 条 issue（NF-ACT-040 被改 / NF-ACT-041 断链 / NF-ACT-020 漂移）</value></data>
+  <data name="UxCode_AiActions_ApplyNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] apply 被拒绝：缺少显式确认（请勾选确认框）；修复：核对 preview 的 before/after/diff 后勾选确认；零写</value></data>
+  <data name="UxCode_AiActions_ApplyRejected" xml:space="preserve"><value>apply 被拒绝（target 未改动）</value></data>
+  <data name="UxCode_AiActions_AppliedVerdict" xml:space="preserve"><value>已应用：target 已写，journal 已追加 apply 事件；result_digest={0} · already={1}</value></data>
+  <data name="UxCode_AiActions_UndoNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] undo 被拒绝：缺少显式确认（请勾选确认框）；零写</value></data>
+  <data name="UxCode_AiActions_UndoRejected" xml:space="preserve"><value>undo 被拒绝（target 未改动）</value></data>
+  <data name="UxCode_AiActions_UndoneVerdict" xml:space="preserve"><value>已撤销：target 恢复 preview.before_digest，journal 追加 undo 事件；status={0} · already={1}</value></data>
+  <data name="UxCode_AiActions_RedoNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] redo 被拒绝：缺少显式确认（请勾选确认框）；零写</value></data>
+  <data name="UxCode_AiActions_RedoRejected" xml:space="preserve"><value>redo 被拒绝（target 未改动）</value></data>
+  <data name="UxCode_AiActions_RedoneVerdict" xml:space="preserve"><value>已重做：target 回到 preview.after_digest，journal 追加 redo 事件；redo_count={0} · already={1}</value></data>
+  <data name="UxCode_AiActions_RejectNeedsReason" xml:space="preserve"><value>[NF-ACT-031] reject 被拒绝：原因不能为空；修复：填写非空原因；零写</value></data>
+  <data name="UxCode_AiActions_RejectedVerdict" xml:space="preserve"><value>preview 已拒绝（不改 target，只追加 reject 事件）；status={0} · reason={1}</value></data>
+  <data name="UxCode_AiActions_SessionUndoNeedsConfirm" xml:space="preserve"><value>[NF-ACT-030] session-undo 被拒绝：缺少显式确认（请勾选确认框）；零写</value></data>
+  <data name="UxCode_AiActions_SessionUndoRejected" xml:space="preserve"><value>session-undo 被拒绝（零写）</value></data>
+  <data name="UxCode_AiActions_SessionUndoneVerdict" xml:space="preserve"><value>整会话已撤销到 seq={0}：journal 保留全部旧事件（append-only），每个 target 恢复到该 seq 的状态 digest</value></data>
+  <data name="UxCode_HumanConfirm_RootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_HumanConfirm_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_HumanConfirm_RootHint1" xml:space="preserve"><value> · show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op（fs_write + capability edit + consent），还需 confirm=true + 非空 reason</value></data>
+  <data name="UxCode_HumanConfirm_RootHint2" xml:space="preserve"><value> · 具名人类 principal{id,kind:human,name,role?}；机器/模型身份、空 reason、无 digest 拒；批量必须逐项列全 subject digest（缺项整批拒绝）；确认只增不改不删</value></data>
+  <data name="UxCode_HumanConfirm_FailureReasonPrefix" xml:space="preserve"><value>失败原因与修复：</value></data>
+  <data name="UxCode_HumanConfirm_ServiceNotReady" xml:space="preserve"><value>服务未就绪</value></data>
+  <data name="UxCode_HumanConfirm_SubjectRequiredReason" xml:space="preserve"><value>失败原因与修复：subject kind/id 必填；无 digest 拒 NF-HC-004</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmWrittenLine" xml:space="preserve"><value>单条确认已写入：confirmation_id={0} · already={1} · changed={2} · principal={3} &lt;{4}&gt; role={5} · reason={6} · receipt_digest={7}</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmWrittenNamePrefix" xml:space="preserve"><value>单条确认已写入：</value></data>
+  <data name="UxCode_HumanConfirm_BatchSubjectsRequiredReason" xml:space="preserve"><value>失败原因与修复：批量必须显式给 subjects JSON 数组（每项 kind/id/digest）；不能只给数量或默认全选（NF-HC-020/021）</value></data>
+  <data name="UxCode_HumanConfirm_BlockedBatchRejectedLine" xml:space="preserve"><value>阻断 blocked：批量确认被拒绝（缺项 missing digest 或仅计数/一键全选），整批零写；请逐项列全每个 subject digest 后重试</value></data>
+  <data name="UxCode_HumanConfirm_BlockedBatchRejectedName" xml:space="preserve"><value>批量确认被拒绝：缺项 missing digest 整批零写，阻断 blocked</value></data>
+  <data name="UxCode_HumanConfirm_BatchLine" xml:space="preserve"><value>批次 {0} · count={1} · already={2} · method={3}</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmedSubjectLine" xml:space="preserve"><value>[已确认 confirmed] {0}:{1} digest={2} · 确认人={3} &lt;{4}&gt;</value></data>
+  <data name="UxCode_HumanConfirm_BatchCompleteLine" xml:space="preserve"><value>批量确认完成：count={0} · batch_id={1} · 缺项=无（全部逐项显式确认）</value></data>
+  <data name="UxCode_HumanConfirm_BatchStatusName" xml:space="preserve"><value>批量确认状态：{0} 条，逐项已确认 confirmed</value></data>
+  <data name="UxCode_HumanConfirm_GateSubjectRequiredReason" xml:space="preserve"><value>失败原因与修复：gate 需要 subject kind/id/digest（无 digest 拒）</value></data>
+  <data name="UxCode_HumanConfirm_GateDecisionLine" xml:space="preserve"><value>人工确认门（{0}）：decision={1} · allowed={2} · blocked={3} · 待确认 missing={4} · 已确认 confirmed={5} · 非AI non_ai={6} · reasons={7} · gate_digest={8}</value></data>
+  <data name="UxCode_HumanConfirm_StateConfirmed" xml:space="preserve"><value>已确认 confirmed</value></data>
+  <data name="UxCode_HumanConfirm_StateNonAi" xml:space="preserve"><value>非AI non_ai（免确认）</value></data>
+  <data name="UxCode_HumanConfirm_StateTampered" xml:space="preserve"><value>被改 tampered / 无效确认</value></data>
+  <data name="UxCode_HumanConfirm_StateMissing" xml:space="preserve"><value>待确认 missing</value></data>
+  <data name="UxCode_HumanConfirm_GateConfirmationLine" xml:space="preserve"><value>     确认人 {0} &lt;{1}&gt; role={2} at={3} reason={4} method={5}</value></data>
+  <data name="UxCode_HumanConfirm_BlockedGateReason" xml:space="preserve"><value>阻断 blocked：无匹配 subject digest 的具名人类确认，不可 export/deliver/mark-reviewed；accepted=true 不能绕过；请由具名人类执行 confirm 或 batch 逐项确认</value></data>
+  <data name="UxCode_HumanConfirm_GateDecisionNamePrefix" xml:space="preserve"><value>门判定：</value></data>
+  <data name="UxCode_HumanConfirm_GateApplySubjectRequiredReason" xml:space="preserve"><value>失败原因与修复：gate-apply 需要 subject kind/id/digest</value></data>
+  <data name="UxCode_HumanConfirm_GateApplyLine" xml:space="preserve"><value>门放行 {0}：id={1} · already={2} · action_digest={3} · gate_digest={4} · 写入 human-gate-actions 回执（仅 allow 放行；blocked 零写 NF-HC-030）</value></data>
+  <data name="UxCode_HumanConfirm_GateApplyNamePrefix" xml:space="preserve"><value>门放行：</value></data>
+  <data name="UxCode_HumanConfirm_ShowConfirmationLine" xml:space="preserve"><value>[已确认 confirmed] {0} · 确认人={1} &lt;{2}&gt; role={3} · kind={4} · at={5} · reason={6} · method={7} · batch_id={8} · subject={9}:{10} digest={11} · confirmation_digest={12}</value></data>
+  <data name="UxCode_HumanConfirm_ShowVerifiedLine" xml:space="preserve"><value>确认 {0} 复核通过（可追到人：{1} / {2}）</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmedBracket" xml:space="preserve"><value>[已确认 confirmed]</value></data>
+  <data name="UxCode_HumanConfirm_TamperedInvalidBracket" xml:space="preserve"><value>[被改 tampered / 无效]</value></data>
+  <data name="UxCode_HumanConfirm_VerifyOkVerdict" xml:space="preserve"><value>复核通过：确认记录未被改</value></data>
+  <data name="UxCode_HumanConfirm_VerifyFailVerdict" xml:space="preserve"><value>复核失败：tamper fail（被改记录不会被视为有效确认）</value></data>
+  <data name="UxCode_HumanConfirm_ListSummaryLine" xml:space="preserve"><value>确认 {0} 条 · 批次 {1} · invalid {2} · ok={3} · list_digest={4}</value></data>
+  <data name="UxCode_HumanConfirm_ListConfirmationLine" xml:space="preserve"><value>[已确认 confirmed] {0} · 确认人={1} &lt;{2}&gt; role={3} · at={4} · reason={5} · method={6} · subject={7}:{8} digest={9}</value></data>
+  <data name="UxCode_HumanConfirm_ListBatchLine" xml:space="preserve"><value>[BATCH] {0} · 确认人={1} &lt;{2}&gt; · items={3} · at={4}</value></data>
+  <data name="UxCode_HumanConfirm_TamperedInvalidInvalidPrefix" xml:space="preserve"><value>[被改 tampered / INVALID] </value></data>
+  <data name="UxCode_HumanConfirm_TamperedInvalidListReason" xml:space="preserve"><value>存在被改/损坏的确认记录（invalid）：tamper fail；请恢复原记录，不要手改 human-confirmations/</value></data>
+  <data name="UxCode_HumanConfirm_ConfirmationsListName" xml:space="preserve"><value>人工确认列表：{0} 条（含已确认 confirmed / 批次 / tampered invalid）</value></data>
+  <data name="UxCode_HumanConfirm_HelpText" xml:space="preserve"><value>帮助：Tab 移动焦点；AccessKey：C=confirm T=batch G=gate X=gate-apply S=show Y=verify L=list H=help B=返回；Enter=执行 gate 检查；Escape=返回。读屏：所有控件带 AutomationProperties.Name，判定区 LiveSetting=Assertive。无确认的 AI-origin 内容显示阻断 blocked（待确认 missing），不可导出/交付/标已审；accepted=true 不能绕过。（WinUI 构建 / UI smoke / 屏幕读屏器未实机跑，仅静态面。）</value></data>
+  <data name="UxCode_HumanConfirm_HelpNamePrefix" xml:space="preserve"><value>帮助与无障碍说明：</value></data>
 </root>
