@@ -1,5 +1,11 @@
 using NFStudio.App.Core;
 
+// P-01：perf harness 是同一测试程序的一个模式，不新增测试项目（windows_docs_stats 计数/README 保持 8）。
+if (args.Length > 0 && args[0] == "--perf-harness")
+{
+    return NFStudio.App.Core.Tests.P01PerfHarness.Run(args[1..]);
+}
+
 var failures = new List<string>();
 void Check(bool ok, string label) { if (!ok) failures.Add(label); }
 
@@ -513,6 +519,9 @@ NFStudio.App.Core.Tests.ServiceGraphConcurrencyTests.Run(Check);
 // 2026-12-26 A-04 blocks-2: BuildAddressStore / ReflowService.Start / RecipeCardService.StartDraft 拆出的 helper 单测
 NFStudio.App.Core.Tests.A04Blocks2HelperTests.Run(Check);
 
+// 2026-12-26 P-01/SR-23: Myers DiffLines 精确性测试 + 5000/10000 行性能测试（注册在失败门之前）
+NFStudio.App.Core.Tests.P01DiffTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
@@ -532,17 +541,6 @@ var pdef = WindowPlacement.Default(0, 0, 1920, 1040);
 if (pdef.Width > 1920 || pdef.Height > 1040 || pdef.X < 0 || pdef.Y < 0) throw new Exception("placement default failed");
 var ptiny = WindowPlacement.Clamp(new WindowBounds(10, 10, 100, 100), 0, 0, 800, 600);
 if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement tiny work area clamp failed");
-// P-01: DiffLines 公共前后缀裁剪——5000 行仅改 1 行也要快速且精确
-{
-    var sbBefore = new System.Text.StringBuilder();
-    var sbAfter = new System.Text.StringBuilder();
-    for (var i = 0; i < 5000; i++) { sbBefore.Append("line ").Append(i).Append('\n'); sbAfter.Append("line ").Append(i == 2500 ? "2500-changed" : i.ToString()).Append('\n'); }
-    var sw = System.Diagnostics.Stopwatch.StartNew();
-    var bigDiff = WorkbenchCodeOps.DiffLines(sbBefore.ToString(), sbAfter.ToString());
-    sw.Stop();
-    Check(bigDiff.Contains("- line 2500\n") && bigDiff.Contains("+ line 2500-changed\n"), "DiffLines big trim exact");
-    Check(sw.ElapsedMilliseconds < 2000, "DiffLines big trim fast (<2s)");
-}
 // 2026-12-26 I-01: core op trace lifecycle (op_id/run/session/duration/ok/error_code) + perf.json 同源 + 50 文件可配置轮转
 NFStudio.App.Core.Tests.I01DiagnosticsLifecycleTests.Run(Check);
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);

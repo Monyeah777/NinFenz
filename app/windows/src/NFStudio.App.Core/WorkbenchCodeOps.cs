@@ -10,29 +10,12 @@ public static class WorkbenchCodeOps
     {
         var a = before.Replace("\r\n", "\n").Split('\n');
         var b = after.Replace("\r\n", "\n").Split('\n');
-        // P-01：剥掉公共前缀/后缀，只对中间差异做 LCS DP（大文件小改动不再 O(n*m) 全量）。
-        var start = 0;
-        while (start < a.Length && start < b.Length && a[start] == b[start]) start++;
-        int endA = a.Length, endB = b.Length;
-        while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) { endA--; endB--; }
-        var sa = a[start..endA];
-        var sb = b[start..endB];
-        var dp = new int[sa.Length + 1, sb.Length + 1];
-        for (var i = sa.Length - 1; i >= 0; i--)
-            for (var j = sb.Length - 1; j >= 0; j--)
-                dp[i, j] = sa[i] == sb[j] ? dp[i + 1, j + 1] + 1 : Math.Max(dp[i + 1, j], dp[i, j + 1]);
+        // P-01/SR-23：行级 Myers O(ND) 最短编辑脚本（MyersLineDiff），不再分配整表 O(n*m) LCS DP。
+        // 输出格式不变："  " 相等 / "- " 删除 / "+ " 插入；超长分歧超过 trace 预算时退化为整段替换。
+        var edits = MyersLineDiff.Compute(a, b);
         var result = new StringBuilder();
-        for (var i = 0; i < start; i++) result.AppendLine("  " + a[i]);
-        int x = 0, y = 0;
-        while (x < sa.Length && y < sb.Length)
-        {
-            if (sa[x] == sb[y]) { result.AppendLine("  " + sa[x]); x++; y++; }
-            else if (dp[x + 1, y] >= dp[x, y + 1]) { result.AppendLine("- " + sa[x]); x++; }
-            else { result.AppendLine("+ " + sb[y]); y++; }
-        }
-        while (x < sa.Length) result.AppendLine("- " + sa[x++]);
-        while (y < sb.Length) result.AppendLine("+ " + sb[y++]);
-        for (var i = endA; i < a.Length; i++) result.AppendLine("  " + a[i]);
+        foreach (var edit in edits)
+            result.Append(edit.Kind).Append(' ').Append(edit.Line).AppendLine();
         return result.ToString();
     }
 

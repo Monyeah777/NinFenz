@@ -1,0 +1,112 @@
+{
+  "schema": "nf-windows-perf-baseline/1",
+  "generated_at": "2026-12-26T02:42:26.797875+00:00",
+  "head": "1b0a5b557256f3a2eb34da2f5aa244bfb15708f5",
+  "calibration": {
+    "harness_runs": 20,
+    "warmups": 3,
+    "run_count": 5,
+    "aggregate": "max over calibration runs (noise envelope) for p50_ms and p95_ms"
+  },
+  "regression_limit_pct": 10,
+  "operations": {
+    "diff-10000-lines-1mb": {
+      "p50_ms": 4.698,
+      "p95_ms": 6.004,
+      "calibration_p50_ms": [
+        4.698,
+        4.275,
+        4.679,
+        4.582,
+        4.435
+      ],
+      "calibration_p95_ms": [
+        5.327,
+        5.243,
+        6.004,
+        5.414,
+        5.082
+      ]
+    },
+    "diff-5000-lines": {
+      "p50_ms": 1.319,
+      "p95_ms": 1.698,
+      "calibration_p50_ms": [
+        1.319,
+        1.241,
+        1.27,
+        1.252,
+        1.253
+      ],
+      "calibration_p95_ms": [
+        1.698,
+        1.624,
+        1.462,
+        1.504,
+        1.47
+      ]
+    },
+    "list-orders-1000": {
+      "p50_ms": 0.378,
+      "p95_ms": 0.485,
+      "calibration_p50_ms": [
+        0.373,
+        0.364,
+        0.363,
+        0.378,
+        0.369
+      ],
+      "calibration_p95_ms": [
+        0.485,
+        0.388,
+        0.415,
+        0.44,
+        0.421
+      ]
+    },
+    "startup-appcore-home-diag": {
+      "p50_ms": 0.342,
+      "p95_ms": 0.391,
+      "calibration_p50_ms": [
+        0.34,
+        0.339,
+        0.338,
+        0.342,
+        0.34
+      ],
+      "calibration_p95_ms": [
+        0.386,
+        0.378,
+        0.367,
+        0.391,
+        0.357
+      ]
+    },
+    "startup-capability-catalog": {
+      "p50_ms": 34.792,
+      "p95_ms": 43.394,
+      "calibration_p50_ms": [
+        34.268,
+        34.416,
+        33.972,
+        33.033,
+        34.792
+      ],
+      "calibration_p95_ms": [
+        37.659,
+        41.14,
+        39.521,
+        43.394,
+        38.119
+      ]
+    }
+  },
+  "environment": {
+    "os": "Microsoft Windows 10.0.26300",
+    "arch": "X64",
+    "processors": 20,
+    "framework": ".NET 8.0.34",
+    "dotnet": "8.0.34"
+  },
+  "note": "Baseline for scripts/windows_perf_gate.py; the +10% gate limit is a script constant (REGRESSION_LIMIT=0.10), not read from this file. Re-calibrate only deliberately."
+}
