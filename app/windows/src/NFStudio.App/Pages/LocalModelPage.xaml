@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.LocalModelPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -56,6 +56,7 @@
 
             <TextBlock x:Name="FailureReasonText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示核心错误码与说明 修复建议与位置；例如 NF-LMP-002 配置非法或远端 URL 或密钥字段 020 命令不存在 021 超时 022 非零退出 023 响应不是合法 JSON 024 本地 Ollama 不可用 025 模型未拉取 031 缺确认 033 缺原因 034 任务与上下文不匹配 042 输出校验不过 零写 不入稿 无外发 不回退云服务" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心错误码 与 修复指引 与 path；读屏器可读" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：nf-local-provider 1；nf-local-check 1；nf-local-run 1；nf-local-run-list 1；nf-local-run-verify 1；config_digest 与 run_digest 可复算；network 字段 policy local_only transport command_stdio 或 ollama_http_localhost core_outbound none external_network_used false；不访问外部网络 不保存密钥 不回退云服务；断网可用本地 stub 或本地 Ollama；WinUI 构建与 UI smoke 未跑 仅静态面" />
         </StackPanel>
     </ScrollViewer>

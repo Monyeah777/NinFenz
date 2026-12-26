@@ -65,12 +65,13 @@ public sealed partial class PointPage : CancellablePage
         {
             _points = pts;
             PointsList.Items.Clear();
+            ResetPointsState();
             for (var pos = 0; pos < pts.Count; pos++)
             {
                 if (pts[pos] is not { } p) continue;
                 PointsList.Items.Add(PointText.ListLine(pos, p));
             }
-            if (pts.Count == 0) PointsList.Items.Add(UxText.Get("UxCode_Point_EmptyLibraryHint"));
+            if (pts.Count == 0) ShowPointsEmpty(UxText.Get("UxCode_Point_EmptyLibraryHint")); else ResetPointsState();
             LibraryStatus.Text = PointText.LibraryStatus(list);
         }
         else SetError(Err(call.Response));
@@ -166,12 +167,13 @@ public sealed partial class PointPage : CancellablePage
         _usageRows = rows;
         UsageSummaryText.Text = PointText.UsageSummaryText(u);
         UsageList.Items.Clear();
+        ResetUsageState();
         for (var i = 0; i < rows.Count; i++)
         {
             if (rows[i] is not { } row) continue;
             UsageList.Items.Add(PointText.UsageLine(i, row));
         }
-        if (rows.Count == 0) UsageList.Items.Add(UxText.Get("UxCode_Point_NoUsageRowsHint"));
+        if (rows.Count == 0) ShowUsageEmpty(UxText.Get("UxCode_Point_NoUsageRowsHint")); else ResetUsageState();
         if (u.Invalid is { Count: > 0 } inv) SetError(PointText.UsageInvalidError(inv));
     }
 

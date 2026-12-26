@@ -67,6 +67,7 @@ public sealed partial class DiffPage : CancellablePage
         ChangesList.Items.Clear();
         BeforeList.Items.Clear();
         AfterList.Items.Clear();
+        ResetChangesState();
     }
 
     private static string StateTag(string state) =>
@@ -103,6 +104,7 @@ public sealed partial class DiffPage : CancellablePage
     private void ShowReport(DiffReport rep)
     {
         _vm.ApplyReport(rep);
+        ResetChangesState();
         ChangesList.Items.Clear();
         BeforeList.Items.Clear();
         AfterList.Items.Clear();
@@ -137,7 +139,7 @@ public sealed partial class DiffPage : CancellablePage
         }
         else
         {
-            ChangesList.Items.Add(UxText.Get("UxCode_Diff_IdenticalNoChangesPrefix") + sm?.Identical);
+            ShowChangesEmpty(UxText.Get("UxCode_Diff_IdenticalNoChangesPrefix") + (sm?.Identical ?? ""));
             HunkText.Text = UxText.Get("UxCode_Diff_IdenticalExplanation");
         }
     }

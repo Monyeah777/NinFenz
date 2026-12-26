@@ -34,7 +34,7 @@ PAGE_COUNT = 82
 # ---- 旧式内联空态提示的棘轮（2026-12-24 实测，只许下降） ----
 # 列表占位：Pages/*.xaml.cs 里 *List.Items.Add("（…") / Items.Add("尚无…") 字面量条数。
 # ux-states3 第二批把 10 页的 12 条旧占位换成共享 StateView：28 → 16（只许再降）。
-LEGACY_LIST_PLACEHOLDER_BUDGET = 16
+LEGACY_LIST_PLACEHOLDER_BUDGET = 0
 # XAML 未选中占位：Pages/*.xaml 的静态 Text 属于「未选择文档 / 未选中节点」的条数。
 LEGACY_NO_SELECTION_HINT_BUDGET = 3
 NO_SELECTION_HINT = re.compile(r"未选择文档|未选中节点")
@@ -350,6 +350,42 @@ def test_legacy_inline_empty_hints_are_ratchet_only_down() -> None:
     assert len(hints) <= LEGACY_NO_SELECTION_HINT_BUDGET, (
         f"XAML 未选中占位涨到 {len(hints)}（上限 {LEGACY_NO_SELECTION_HINT_BUDGET}）："
         + " | ".join(f"{page}:{text}" for page, text in hints[:6])
+    )
+
+
+
+# ---- UX P0-5 收口：i18n 之后的本地化内联列表占位也清零（只降；当前实测 0 条） ----
+
+LEGACY_LOCALIZED_LIST_PLACEHOLDER_KEYS = (
+    "UxCode_AiActions_NoIssues", "UxCode_Candidates_NoIssues",
+    "UxCode_Context_NoIssues", "UxCode_Context_NoInvalid",
+    "UxCode_Diff_IdenticalNoChangesPrefix",
+    "UxCode_Point_EmptyLibraryHint", "UxCode_Point_NoUsageRowsHint",
+    "UxCode_Provider_NoCandidateCards", "UxCode_Provider_NoMissingNeeds",
+    "UxCode_Recipe_NoFieldChangesSuffix", "UxCode_Recipe_NoParamIssuesPrefix",
+    "UxCode_Recipe_NoMigrationRecordsYet", "UxCode_Recipe_RollbackPreviewNoIssues",
+)
+LEGACY_LOCALIZED_LIST_PLACEHOLDER_BUDGET = 0
+
+
+def _localized_list_placeholders() -> list[tuple[str, int, str]]:
+    """i18n 迁移后仍以 Items.Add(UxText.Get(...)) 往列表里塞空态文案的行。"""
+    rows: list[tuple[str, int, str]] = []
+    for p in sorted(PAGES.glob("*.xaml.cs")):
+        for i, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if not re.search(r"\.Items\.Add\(\s*UxText\.(?:Get|Format)\(", line):
+                continue
+            for key in LEGACY_LOCALIZED_LIST_PLACEHOLDER_KEYS:
+                if f'"{key}"' in line:
+                    rows.append((p.name, i, key))
+    return rows
+
+
+def test_localized_inline_list_placeholders_are_gone() -> None:
+    """旧内联空态（本地化版本）已由共享 StateView 承载，预算 0 只降不涨。"""
+    rows = _localized_list_placeholders()
+    assert len(rows) <= LEGACY_LOCALIZED_LIST_PLACEHOLDER_BUDGET, (
+        f"旧式本地化列表占位又回来了（{len(rows)} 条）：" + " | ".join(f"{p}:{ln}:{k}" for p, ln, k in rows[:8])
     )
 
 

@@ -82,6 +82,8 @@ public sealed partial class ProviderPage : CancellablePage
         InvalidList.Items.Clear();
         PlanList.Items.Clear();
         _plans.Clear();
+        ResetCandidateState();
+        ResetMissingState();
     }
 
     private void OnClear(object sender, RoutedEventArgs e)
@@ -166,8 +168,8 @@ public sealed partial class ProviderPage : CancellablePage
             CandidateList.Items.Add(ProviderText.CandidateLine(c));
             foreach (var m in c.Missing) MissingList.Items.Add(ProviderText.MissingLine(c, m));
         }
-        if (CandidateList.Items.Count == 0) CandidateList.Items.Add(UxText.Get("UxCode_Provider_NoCandidateCards"));
-        if (MissingList.Items.Count == 0) MissingList.Items.Add(UxText.Get("UxCode_Provider_NoMissingNeeds"));
+        if (CandidateList.Items.Count == 0) ShowCandidateEmpty(UxText.Get("UxCode_Provider_NoCandidateCards")); else ResetCandidateState();
+        if (MissingList.Items.Count == 0) ShowMissingEmpty(UxText.Get("UxCode_Provider_NoMissingNeeds")); else ResetMissingState();
         foreach (var i in r.InvalidProviders) InvalidList.Items.Add(ProviderText.InvalidLine(i));
         if (CandidateList.Items.Count > 0 && _candidates.Count > 0) CandidateList.SelectedIndex = 0;
         else CandidateDetailText.Text = "";

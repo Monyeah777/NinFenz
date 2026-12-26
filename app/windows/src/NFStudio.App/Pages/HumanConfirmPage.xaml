@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.HumanConfirmPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -49,6 +49,7 @@
             </StackPanel>
             <ListBox x:Name="ConfirmationsList" Height="150" TabIndex="22" AutomationProperties.Name="人工确认列表：显示 confirmation_id subject digest 确认人姓名 id 角色 状态 已确认 或 待确认 或 tampered 被改；批次列表；invalid 不跳过" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误显示：NF-HC 错误码 消息 修复 path" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="FailureReasonText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="失败原因与修复：缺项 missing digest；机器身份；空 reason；无 digest；阻断 blocked 不能导出交付或标已审" />
         </StackPanel>
     </ScrollViewer>

@@ -428,7 +428,7 @@ def test_second_batch_states_are_page_specific_and_old_placeholders_gone() -> No
         assert literal not in _read(PAGES / name), f"{name} 仍写旧内联占位：{literal}"
     # 旧占位棘轮从 28 降到 16（仅降不涨），未选中节点提示仍 3 条，待后续批次。
     gates = _read(ROOT / "app" / "tests" / "test_windows_ux_design_gates.py")
-    assert "LEGACY_LIST_PLACEHOLDER_BUDGET = 16" in gates
+    assert "LEGACY_LIST_PLACEHOLDER_BUDGET = 0" in gates
     assert "LEGACY_NO_SELECTION_HINT_BUDGET = 3" in gates
     # 本批没有动 OrdersPage 的内联空态，也没有改动第一批 StateView 的接线。
     orders = _read(PAGES / "OrdersPage.xaml")
@@ -455,3 +455,62 @@ def test_second_batch_core_tests_are_registered() -> None:
         "Batch2StateCopy(check);",
     ):
         assert token in tests, token
+
+
+# ---------------- UX P0-5 收口（ux-p0-5 closure）：状态面覆盖棘轮 ----------------
+
+STATE_VIEW_PAGE_FLOOR = 50
+STATE_VIEW_INSTANCE_FLOOR = 76
+
+
+def test_all_pages_with_an_error_surface_use_the_shared_state_view() -> None:
+    """所有带 ErrorText 的页面必须至少有一个共享 StateView（当前 43/43）；P0-5 覆盖只降不涨。"""
+    pages = sorted(PAGES.glob("*.xaml"))
+    assert len(pages) == 82
+    with_views: set[str] = set()
+    instances = 0
+    bad: list[str] = []
+    for p in pages:
+        root = ET.parse(p).getroot()
+        views = [el for el in root.iter() if _local(el) == "StateView"]
+        if views:
+            with_views.add(p.stem)
+            instances += len(views)
+        has_error = any(el.get(X + "Name") == "ErrorText" for el in root.iter())
+        if has_error and not views:
+            bad.append(p.name)
+    assert not bad, "带 ErrorText 却没有共享 StateView 的页面：" + ", ".join(bad)
+    assert len(with_views) >= STATE_VIEW_PAGE_FLOOR, f"共享 StateView 页面数回退：{len(with_views)} < {STATE_VIEW_PAGE_FLOOR}"
+    assert instances >= STATE_VIEW_INSTANCE_FLOOR, f"共享 StateView 实例数回退：{instances} < {STATE_VIEW_INSTANCE_FLOOR}"
+
+
+def test_closure_state_factories_and_error_binder_are_shared() -> None:
+    core = _read(DOMAIN / "Ui" / "PageStateView.cs")
+    for name in (
+        "OperationFailed(", "ServiceUnavailable(",
+        "AiActionsNoIssues(", "CandidatesNoIssues(", "ContextNoIssues(", "ContextNoInvalid(",
+        "DiffNoChanges(", "PointLibraryEmpty(", "PointNoUsage(", "ProviderNoCandidates(",
+        "ProviderNoMissing(", "RecipeNoFieldChanges(", "RecipePreviewNoIssues(",
+        "RecipeNoMigrationRecords(", "RecipeRollbackPreviewNoIssues(", "RecipeLibraryEmpty(",
+    ):
+        assert f"public static PageStateView {name}" in core, name
+    binder = _read(PAGES / "PageStateBinder.cs")
+    for token in ("RegisterPropertyChangedCallback(TextBlock.TextProperty", "PageStates.OperationFailed(detail)", "stateView.Hide()"):
+        assert token in binder, token
+    base = _read(PAGES / "CancellablePage.cs")
+    assert "protected virtual void OnPageStateReady()" in base and "OnPageStateReady();" in base
+    # 收口批次：所有新增 ErrorText 页面都经同一 binder 接共享状态，且 ActionInvoked 有处理器。
+    closure_pages = (
+        "AiActionsPage", "AiLedgerPage", "AssemblyViewPage", "CandidatesPage", "CardPage",
+        "ConsistencyPage", "ContextPage", "DatasetPage", "DeliveryFormPage", "DiffPage",
+        "EnvironmentPage", "EvidenceGapPage", "FormPreviewPage", "FormTemplatePage", "HumanConfirmPage",
+        "ImpactPage", "LengthPage", "LocalModelPage", "MappingPage", "MyActionsPage", "NumberPage",
+        "ObjectModelerPage", "OfflineTaskPackagePage", "PackageSourcePage", "PointPage", "ProjectionPage",
+        "ProjectionSpecPage", "ProtectionLockPage", "ProviderPage", "QaPage", "ReadingSetPage",
+        "ReferenceImpactPage", "TaskCenterPage", "VariablesPage", "WorkspaceBundlePage",
+    )
+    for name in closure_pages:
+        states = _read(PAGES / f"{name}.States.cs")
+        assert "PageStateBinder.BindError(ErrorState, ErrorText)" in states, name
+        assert "private void OnErrorStateAction(" in states, name
+        assert 'x:Name="ErrorState"' in _read(PAGES / f"{name}.xaml"), name

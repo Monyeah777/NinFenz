@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.FormPreviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -67,6 +67,7 @@
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已加载 长文 卡片 问答 已对齐 未对齐 过期 缺失等" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-PRV 等错误码 message path fix；只读操作不崩溃" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Uid="FormPreviewPage_TextBlock_07" Text="说明：长文/卡片/问答各自形态化展示，不用长文页冒充卡片或问答；parity 来自真实 V6-10 export（与 V6-34 sample-export 同路径），aligned=true 才算对齐；本机 WinUI 构建/UI smoke/读屏实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>

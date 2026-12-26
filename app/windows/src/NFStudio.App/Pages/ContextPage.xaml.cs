@@ -61,6 +61,7 @@ public sealed partial class ContextPage : CancellablePage
         ContextTextBox.Text = "";
         ItemsList.Items.Clear();
         IssuesList.Items.Clear();
+        ResetIssuesStates();
     }
 
     private void OnClear(object sender, RoutedEventArgs e)
@@ -78,7 +79,7 @@ public sealed partial class ContextPage : CancellablePage
             n++;
             IssuesList.Items.Add("[" + i.Code + "] " + i.Path + " — " + i.Message + " · fix: " + i.Fix);
         }
-        if (n == 0) IssuesList.Items.Add(UxText.Get("UxCode_Context_NoIssues"));
+        if (n == 0) ShowIssuesEmpty(UxText.Get("UxCode_Context_NoIssues")); else ResetIssuesStates();
         return n;
     }
 
@@ -164,7 +165,7 @@ public sealed partial class ContextPage : CancellablePage
             lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message + " · fix: " + i.Fix);
         }
         IssuesList.Items.Clear();
-        if (lines.Count == 0) IssuesList.Items.Add(UxText.Get("UxCode_Context_NoInvalid")); else foreach (var l in lines) IssuesList.Items.Add(l);
+        if (lines.Count == 0) ShowInvalidEmpty(UxText.Get("UxCode_Context_NoInvalid")); else { ResetIssuesStates(); foreach (var l in lines) IssuesList.Items.Add(l); }
         VerdictText.Text = UxText.Get("UxCode_Context_ListStatus");
     }
 

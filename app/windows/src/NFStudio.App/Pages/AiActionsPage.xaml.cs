@@ -61,6 +61,7 @@ public sealed partial class AiActionsPage : CancellablePage
         JournalText.Text = "";
         ReplayText.Text = "";
         IssuesList.Items.Clear();
+        ResetIssuesState();
     }
 
     private int ShowIssues(IReadOnlyList<AiActionIssue>? issues)
@@ -75,7 +76,7 @@ public sealed partial class AiActionsPage : CancellablePage
                 IssuesList.Items.Add("[" + i.Code + "] " + i.Path + " — " + i.Message + " · fix: " + i.Fix);
             }
         }
-        if (n == 0) IssuesList.Items.Add(UxText.Get("UxCode_AiActions_NoIssues"));
+        if (n == 0) ShowIssuesEmpty(UxText.Get("UxCode_AiActions_NoIssues")); else ResetIssuesState();
         return n;
     }
 

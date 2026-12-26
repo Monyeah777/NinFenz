@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.OfflineTaskPackagePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -64,6 +64,7 @@
             <ListBox x:Name="ResultList" Height="140" TabIndex="27" AutomationProperties.Name="已导入任务结果列表：result_id 状态 是否人工确认 包摘要 任务摘要 输出摘要" />
 
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误码与消息：失败时显示 NF-OTP 错误码" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="FailureReasonText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示错误码 原因 修复指引 path" />
             <TextBlock x:Uid="OfflineTaskPackagePage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.Name="帮助：离线任务包 zip 往返；错误摘要 错包 篡改 拒收零写；机器结果不能自确认；确认永久保留；未接通真实外部 CCOS 由本地 stub 模拟" Text="离线任务包 = manifest.json + payload/task.json + profile.json + context.json + context.txt + inputs；package_digest 覆盖 manifest 清单与逐文件 sha256；外部 runner 只能产 completed/pending_confirmation + human_confirm=null；import 后 pending_confirmation；只有人显式 confirm（by/reason/confirm）才 confirmed；已确认永久保留不可改签；未接通真实外部 CCOS（测试用本地 stub 模拟），未跑 WinUI 构建/UI smoke/读屏器。" />
         </StackPanel>

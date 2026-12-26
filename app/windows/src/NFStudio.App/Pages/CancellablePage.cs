@@ -14,10 +14,14 @@ public abstract class CancellablePage : Page
     protected PageOperationScope PageOps => _pageOps;
     protected CancellationToken PageToken => _pageOps.Token;
 
+    /// <summary>UX P0-5 收口：导航就绪后把本页的共享 StateView 接到状态源。</summary>
+    protected virtual void OnPageStateReady() { }
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _pageOps.EnsureActive();
         base.OnNavigatedTo(e);
+        OnPageStateReady();
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)

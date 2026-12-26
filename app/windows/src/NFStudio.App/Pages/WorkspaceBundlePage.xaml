@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.WorkspaceBundlePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -51,6 +51,7 @@
             </StackPanel>
             <TextBlock x:Uid="WorkspaceBundlePage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="可携带：生产单、做法 recipe 与可解析 spec/graph/template、order.inputs、order.runs 目录（含锁与 rebuild-source）、locks/&lt;order&gt; 与 input-locks/&lt;order&gt;、绑定 order/recipe 的历史报告。域包 pack/modules/assets 记为 external（不复制安装态域包）；v1 不做全投影/卡片/QA 图闭包；URL 输入不抓取并列 missing。缺件：missing[] 清楚列，导入 status=incomplete、ready_for_continue=false——绝不冒充可续跑。完整包导入 ready 后可按 ContinueText 的既有命令继续重建/影响面。本机 WinUI 构建/UI smoke/读屏器未跑。" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误信息与修复" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="FailureReasonText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="失败原因与修复" />
         </StackPanel>
     </ScrollViewer>

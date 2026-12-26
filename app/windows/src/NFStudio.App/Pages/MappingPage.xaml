@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.MappingPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -12,6 +12,7 @@
             <CheckBox x:Uid="MappingPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认本次写入（保存预设 / 应用导入 / 归档到生产单；需确认）" AutomationProperties.Name="写入确认：需勾选；缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
 
             <TextBlock x:Uid="MappingPage_TextBlock_02" Text="1) 映射预设列表（只读）：选一行 → 查看 source→target 表/版本/digest" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="MappingList" Height="140" SelectionMode="Single" SelectionChanged="OnMappingSelected" KeyDown="OnMappingKeyDown" AutomationProperties.Name="输入映射预设列表：id 版本 名称 contract format extra_columns 摘要 版本数；回车加载详情" />

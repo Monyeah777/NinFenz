@@ -70,6 +70,7 @@ public sealed partial class CandidatesPage : CancellablePage
         DiffText.Text = "";
         HistoryText.Text = "";
         IssuesList.Items.Clear();
+        ResetIssuesState();
     }
 
     private int ShowIssues(IReadOnlyList<CandidateIssue>? issues)
@@ -85,7 +86,7 @@ public sealed partial class CandidatesPage : CancellablePage
                 IssuesList.Items.Add("[" + i.Severity + "] " + i.Code + " @ " + i.Path + rule + " — " + i.Message + " · fix: " + i.Fix);
             }
         }
-        if (n == 0) IssuesList.Items.Add(UxText.Get("UxCode_Candidates_NoIssues"));
+        if (n == 0) ShowIssuesEmpty(UxText.Get("UxCode_Candidates_NoIssues")); else ResetIssuesState();
         return n;
     }
 

@@ -266,13 +266,15 @@ def test_offline_taskpackage_page_keeps_handlers_xaml_controls_old_copy_and_a11y
     copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
+        "OnErrorStateAction",
         "OnBack", "OnConfirm", "OnExport", "OnHelp", "OnImportResult", "OnInspect", "OnList",
         "OnPageKeyDown", "OnResultList", "OnResultShow", "OnResultVerify", "OnRunResult", "OnVerify", "OnZipKeyDown",
     }), f"OfflineTaskPackagePage.xaml 事件集合变了：{handlers}"
+    page_code = page + "\n" + _read(PAGE.with_name(PAGE.name.replace(".xaml.cs", ".States.cs")))
     for handler in handlers:
         if handler == "OnBack":
             continue
-        assert f"private void {handler}(" in page or f"private async void {handler}(" in page, f"OfflineTaskPackagePage 缺 XAML 事件处理器 {handler}"
+        assert f"private void {handler}(" in page_code or f"private async void {handler}(" in page, f"OfflineTaskPackagePage 缺 XAML 事件处理器 {handler}"
     for control in (
         "BackButton", "RootText", "TaskIdBox", "CallIdBox", "ExportOutBox", "ExportReasonBox", "ExportConfirmCheck",
         "ExportButton", "ExportResultText", "ZipPathBox", "RunIdBox", "InspectButton", "VerifyButton", "ListButton",

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ObjectModelerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -101,6 +101,7 @@
             <TextBlock x:Name="StaleText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="陈旧提示：实例绑定旧类型版本 stale、活动版本 latest_valid latest_issues" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态文字：校验 保存 导出 搜索 重验结果与 digest" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引 path" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <ListView x:Name="InstanceIssueList" Height="120" SelectionMode="None" AutomationProperties.Name="实例校验问题列表：code path field message fix" />
             <ListView x:Name="InstanceList" Height="130" SelectionMode="Single" SelectionChanged="OnInstanceSelected" KeyDown="OnInstanceKeyDown" AutomationProperties.Name="对象实例列表：id type@version state instance_digest path；选中重开自动表单" />
             <StackPanel Orientation="Horizontal" Spacing="8">

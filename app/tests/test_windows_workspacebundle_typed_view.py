@@ -428,13 +428,15 @@ def test_workspacebundle_page_keeps_handlers_xaml_controls_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
-    assert handlers == sorted({"OnBack", "OnPageKeyDown", "OnZipKeyDown", "OnExport", "OnShow", "OnVerify",
+    assert handlers == sorted({
+        "OnErrorStateAction","OnBack", "OnPageKeyDown", "OnZipKeyDown", "OnExport", "OnShow", "OnVerify",
                                "OnList", "OnImport", "OnHelp", "OnClear"}), f"WorkspaceBundlePage.xaml 事件集合变了：{handlers}"
+    page_code = page + "\n" + _read(PAGE.with_name(PAGE.name.replace(".xaml.cs", ".States.cs")))
     for handler in handlers:
         if handler == "OnBack":
             assert "WorkspaceBundlePage { private void OnBack(object sender, RoutedEventArgs e) => PageUi.Back(Frame); }" in _read(PAGES / "PageBack.g.cs")
             continue
-        assert f"private void {handler}(" in page, f"WorkspaceBundlePage 缺 XAML 事件处理器 {handler}"
+        assert f"private void {handler}(" in page_code, f"WorkspaceBundlePage 缺 XAML 事件处理器 {handler}"
     for control in (
         "BackButton", "RootText", "OrderIdBox", "ProjectIdBox", "ProjectNameBox", "ExportOutBox", "ExportReasonBox",
         "ExportConfirmCheck", "ExportButton", "ExportResultText", "MissingList", "ZipPathBox", "BundleIdBox",

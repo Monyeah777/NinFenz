@@ -182,7 +182,7 @@ def test_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         "ProviderBox", "SessionBox", "GoalBox", "PreviewButton", "PreviewText", "ActionText", "ActionIdBox",
         "SeqBox", "ShowButton", "SessionsButton", "JournalButton", "ReplayButton", "ToSeqBox", "VerifyButton",
         "JournalText", "ReplayText", "ReasonBox", "ConfirmCheckBox", "ApplyButton", "UndoButton", "RedoButton",
-        "RejectButton", "SessionUndoButton", "VerdictText", "IssuesList", "ErrorText",
+        "RejectButton", "SessionUndoButton", "VerdictText", "IssuesList", "IssuesEmptyState", "ErrorText", "ErrorState",
     ], f"AiActionsPage.xaml 控件集合变了：{names}"
     for control in names:
         assert f'x:Name="{control}"' in xaml, f"AiActionsPage 控件缺失：{control}"

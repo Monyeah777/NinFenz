@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.MyActionsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -53,6 +53,7 @@
             <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="运行结果：status completed_steps pending_steps run_digest error step_id op code message fix" />
             <TextBlock x:Name="StepResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="逐步运行结果：每步 id op status 是否写 effective_args_digest result_digest error code message fix" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

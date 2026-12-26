@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.AiLedgerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -66,6 +66,7 @@
 
             <TextBlock x:Name="FailureReasonText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示核心错误码 说明 修复建议 与位置；例如 NF-AIL-003 账本不存在 004 账本被改 005 来源不存在 006 来源被改或矛盾 007 对象缺失或摘要不符 008 缺必填字段 009 未接受 030 缺确认 031 空原因 032 缺确认 033 空原因 011 追源无匹配 012 导出路径受保护" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心错误码 与 修复指引 与 path；读屏器可读" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：nf-ai-provenance 1；nf-ai-ledger 1；nf-ai-history 1；nf-ai-trace 1；nf-ai-ledger-verify 1；nf-ai-ledger-append 1；nf-ai-ledger-export 1；record_digest 与 entry_digest 与 ledger_digest 可复算；append 只追加；同来源同内容幂等；V6-46 与 V6-47 无 token 无 context manifest 时 usage 为 null 且 context 状态 no_manifest 或 not_recorded 不伪造；WinUI 构建与 UI smoke 未跑 仅静态面" />
         </StackPanel>
     </ScrollViewer>

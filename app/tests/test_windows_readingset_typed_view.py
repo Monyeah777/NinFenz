@@ -262,13 +262,15 @@ def test_readingset_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> Non
     copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
+        "OnErrorStateAction",
         "OnAttach", "OnBack", "OnBuild", "OnCites", "OnGate", "OnHelp", "OnList", "OnPageKeyDown", "OnSave",
         "OnShow", "OnTaskKeyDown", "OnVerify",
     }), f"ReadingSetPage.xaml 事件集合变了：{handlers}"
+    page_code = page + "\n" + _read(PAGE.with_name(PAGE.name.replace(".xaml.cs", ".States.cs")))
     for handler in handlers:
         if handler == "OnBack":
             continue
-        assert f"private void {handler}(" in page, f"ReadingSetPage 缺 XAML 事件处理器 {handler}"
+        assert f"private void {handler}(" in page_code, f"ReadingSetPage 缺 XAML 事件处理器 {handler}"
     for control in (
         "BackButton", "RootText", "TaskIdBox", "NeedsBox", "IndexPathBox", "BuildButton", "BuildSummaryText",
         "ReadSetItems", "SavePathBox", "ReasonBox", "ConfirmCheck", "SaveButton", "SetIdBox", "SetIdInputBox",

@@ -232,4 +232,61 @@ public static class PageStates
 
     public static PageStateView DomainPackServiceUnavailable(string? detail) =>
         Error(CoreUxText.Get("UxCode_PageState_DomainPackServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_DomainPackServiceUnavailableFix"));
+
+    // ---- 全站收口（ux-p0-5 closure）：页面通用的错误态，一句话给原因 + 一个可做的下一步 ----
+
+    public static PageStateView OperationFailed(string? detail) =>
+        Error(CoreUxText.Get("UxCode_PageState_OperationFailedHeadline"),
+            string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_ErrorFallbackMessage") : detail,
+            CoreUxText.Get("UxCode_PageState_OperationFailedFix"));
+
+
+    // ---- 全站收口（ux-p0-5 closure）：旧内联列表空态迁到共享 StateView，旧文案 key 继续作消息体 ----
+
+    public static PageStateView AiActionsNoIssues(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_AiActionsNoIssuesHeadline"), message, CoreUxText.Get("UxCode_PageState_AiActionsNoIssuesAction"));
+
+    public static PageStateView CandidatesNoIssues(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_CandidatesNoIssuesHeadline"), message, CoreUxText.Get("UxCode_PageState_CandidatesNoIssuesAction"));
+
+    public static PageStateView ContextNoIssues(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_ContextNoIssuesHeadline"), message, CoreUxText.Get("UxCode_PageState_ContextNoIssuesAction"));
+
+    public static PageStateView ContextNoInvalid(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_ContextNoInvalidHeadline"), message, CoreUxText.Get("UxCode_PageState_ContextNoInvalidAction"));
+
+    public static PageStateView DiffNoChanges(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_DiffNoChangesHeadline"), message, CoreUxText.Get("UxCode_PageState_DiffNoChangesAction"));
+
+    public static PageStateView PointLibraryEmpty(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_PointLibraryEmptyHeadline"), message, CoreUxText.Get("UxCode_PageState_PointLibraryEmptyAction"));
+
+    public static PageStateView PointNoUsage(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_PointNoUsageHeadline"), message, CoreUxText.Get("UxCode_PageState_PointNoUsageAction"));
+
+    public static PageStateView ProviderNoCandidates(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_ProviderNoCandidatesHeadline"), message, CoreUxText.Get("UxCode_PageState_ProviderNoCandidatesAction"));
+
+    public static PageStateView ProviderNoMissing(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_ProviderNoMissingHeadline"), message, CoreUxText.Get("UxCode_PageState_ProviderNoMissingAction"));
+
+    public static PageStateView RecipeNoFieldChanges(string sameRaw) =>
+        Empty(CoreUxText.Get("UxCode_PageState_RecipeNoFieldChangesHeadline"), CoreUxText.Get("UxCode_Recipe_NoFieldChangesSuffix") + sameRaw + CoreUxText.Get("UxCode_Recipe_CloseParenFullwidth"), CoreUxText.Get("UxCode_PageState_RecipeNoFieldChangesAction"));
+
+    public static PageStateView RecipePreviewNoIssues(string detail) =>
+        Empty(CoreUxText.Get("UxCode_PageState_RecipePreviewNoIssuesHeadline"), detail, CoreUxText.Get("UxCode_PageState_RecipePreviewNoIssuesAction"));
+
+    public static PageStateView RecipeNoMigrationRecords() =>
+        Empty(CoreUxText.Get("UxCode_PageState_RecipeNoMigrationRecordsHeadline"), CoreUxText.Get("UxCode_Recipe_NoMigrationRecordsYet"), CoreUxText.Get("UxCode_PageState_RecipeNoMigrationRecordsAction"));
+
+    public static PageStateView RecipeRollbackPreviewNoIssues() =>
+        Empty(CoreUxText.Get("UxCode_PageState_RecipeRollbackPreviewNoIssuesHeadline"), CoreUxText.Get("UxCode_Recipe_RollbackPreviewNoIssues"), CoreUxText.Get("UxCode_PageState_RecipeRollbackPreviewNoIssuesAction"));
+
+    public static PageStateView RecipeLibraryEmpty(string message) =>
+        Empty(CoreUxText.Get("UxCode_PageState_RecipeLibraryEmptyHeadline"), message, CoreUxText.Get("UxCode_PageState_RecipeLibraryEmptyAction"));
+
+    public static PageStateView ServiceUnavailable(string? detail) =>
+        Error(CoreUxText.Get("UxCode_PageState_ServiceUnavailableHeadline"),
+            string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail,
+            CoreUxText.Get("UxCode_PageState_ServiceUnavailableFix"));
 }

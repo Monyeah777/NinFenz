@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.PackageSourcePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -39,6 +39,7 @@
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态文字：源 已装 操作进度" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Uid="PackageSourcePage_TextBlock_05" Text="选中包详情（来源 / 签名者 / 指纹 / 版本 / 文件 sha256 / 安装记录）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="DetailText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.Name="包详情文字：来源 版本 摘要 文件列表 安装记录" />
             <TextBlock x:Name="SignatureText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="签名状态文字：verified unknown invalid revoked 签名者 指纹 信任根摘要" />

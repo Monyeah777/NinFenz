@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.PointPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -12,6 +12,7 @@
             <CheckBox x:Uid="PointPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认本次写入（新建/编辑/绑定 view/重渲染；需确认）" AutomationProperties.Name="写入确认：新建 编辑 绑定 重渲染均需勾选，缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色，读屏可读" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
 
             <TextBlock x:Uid="PointPage_TextBlock_02" Text="1) 要点库（只读列表/搜索；新建要点）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第一部分：要点库列表 搜索 新建要点" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -25,6 +26,7 @@
             <TextBox x:Uid="PointPage_NewSourceBox" x:Name="NewSourceBox" Header="source JSON（claim_refs 需真实 ledger/claim/evidence；input_refs 需 root 内文件 + sha256）" AcceptsReturn="True" TextWrapping="Wrap" Height="80" AutomationProperties.Name="新要点来源 JSON：claim_refs 或 input_refs 至少一条，无来源拒" />
             <Button x:Uid="PointPage_CreateButton" x:Name="CreateButton" Content="新建要点（写；需勾选确认）" Click="OnCreate" AutomationProperties.Name="新建要点：写 op，需勾选确认与真实来源校验" Style="{StaticResource AccentButtonStyle}" />
             <ListView x:Name="PointsList" Height="190" SelectionMode="Single" SelectionChanged="OnPointSelected" KeyDown="OnPointKeyDown" AutomationProperties.Name="要点库列表：id 版本 状态 来源状态 使用数 标题 statement；回车或空格加载详情" />
+            <controls:StateView x:Name="PointsEmptyState" ActionInvoked="OnPointsEmptyAction" />
             <TextBlock x:Name="LibraryStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="要点库状态：要点数 已扫描记录 无效记录" />
 
             <TextBlock x:Uid="PointPage_TextBlock_03" Text="2) 要点详情 · 来源 · 被谁引用（只读）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第二部分：要点详情 来源 claim input 版本 digest 被谁引用 usage 跳转" AutomationProperties.HeadingLevel="Level2" />
@@ -34,6 +36,7 @@
             <TextBlock x:Name="VersionsText" TextWrapping="Wrap" AutomationProperties.Name="版本历史：旧版本仍可读，当前版本标星" />
             <TextBlock x:Name="UsageSummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="引用清账汇总：total fresh stale by_form usage_digest scope" />
             <ListView x:Name="UsageList" Height="120" SelectionMode="Single" SelectionChanged="OnUsageSelected" KeyDown="OnUsageKeyDown" AutomationProperties.Name="被谁引用列表：形态 fresh 或 stale 文档 位置 视图 id locator；回车或空格跳到引用处并预览该 view" />
+            <controls:StateView x:Name="UsageEmptyState" ActionInvoked="OnUsageEmptyAction" />
             <TextBlock x:Name="UsageJumpText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="引用跳转定位：locator address doc path 与所钉版本" />
 
             <TextBlock x:Uid="PointPage_TextBlock_04" Text="3) 编辑一次，三形态同步（写；需勾选确认）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第三部分：编辑要点 statement 一次 让长文段 卡片 问答三形态同步，并显示旧 view stale 或重新渲染" AutomationProperties.HeadingLevel="Level2" />

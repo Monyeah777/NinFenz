@@ -4727,4 +4727,36 @@ Term variants: {0}</value></data>
   <data name="UxCode_App_UnhandledClose" xml:space="preserve"><value>OK</value></data>
   <data name="UxCode_App_StartupFailedTitle" xml:space="preserve"><value>NF Studio — Startup failed</value></data>
   <data name="UxCode_App_FallbackBodyFormat" xml:space="preserve"><value>Startup failed: {0}: {1}\n\nDiagnostics: logs/startup-*.ndjson, crashes/.\nClose this window and try again; see the crash files for details.</value></data>
+  <data name="UxCode_PageState_OperationFailedHeadline" xml:space="preserve"><value>This step did not finish</value></data>
+  <data name="UxCode_PageState_OperationFailedFix" xml:space="preserve"><value>Fix what the message says and retry; if it still fails, reopen this page.</value></data>
+  <data name="UxCode_PageState_ServiceUnavailableHeadline" xml:space="preserve"><value>The core service is not ready yet</value></data>
+  <data name="UxCode_PageState_ServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then try again.</value></data>
+  <data name="UxCode_PageState_AiActionsNoIssuesHeadline" xml:space="preserve"><value>No issues found in this check</value></data>
+  <data name="UxCode_PageState_AiActionsNoIssuesAction" xml:space="preserve"><value>Preview again</value></data>
+  <data name="UxCode_PageState_CandidatesNoIssuesHeadline" xml:space="preserve"><value>No issues found in this candidate</value></data>
+  <data name="UxCode_PageState_CandidatesNoIssuesAction" xml:space="preserve"><value>Submit the candidate again</value></data>
+  <data name="UxCode_PageState_ContextNoIssuesHeadline" xml:space="preserve"><value>No issues found in this context manifest</value></data>
+  <data name="UxCode_PageState_ContextNoIssuesAction" xml:space="preserve"><value>Assemble again</value></data>
+  <data name="UxCode_PageState_ContextNoInvalidHeadline" xml:space="preserve"><value>No tampered or broken manifests in this list</value></data>
+  <data name="UxCode_PageState_ContextNoInvalidAction" xml:space="preserve"><value>Refresh the manifest list</value></data>
+  <data name="UxCode_PageState_DiffNoChangesHeadline" xml:space="preserve"><value>The two assemblies are identical</value></data>
+  <data name="UxCode_PageState_DiffNoChangesAction" xml:space="preserve"><value>Compare again</value></data>
+  <data name="UxCode_PageState_PointLibraryEmptyHeadline" xml:space="preserve"><value>The point library is empty</value></data>
+  <data name="UxCode_PageState_PointLibraryEmptyAction" xml:space="preserve"><value>Create the first point</value></data>
+  <data name="UxCode_PageState_PointNoUsageHeadline" xml:space="preserve"><value>No view references this point yet</value></data>
+  <data name="UxCode_PageState_PointNoUsageAction" xml:space="preserve"><value>Refresh usage</value></data>
+  <data name="UxCode_PageState_ProviderNoCandidatesHeadline" xml:space="preserve"><value>No candidates to list yet</value></data>
+  <data name="UxCode_PageState_ProviderNoCandidatesAction" xml:space="preserve"><value>Compute the route again</value></data>
+  <data name="UxCode_PageState_ProviderNoMissingHeadline" xml:space="preserve"><value>Nothing is missing</value></data>
+  <data name="UxCode_PageState_ProviderNoMissingAction" xml:space="preserve"><value>Compute the route again</value></data>
+  <data name="UxCode_PageState_RecipeNoFieldChangesHeadline" xml:space="preserve"><value>No field differences between these recipe versions</value></data>
+  <data name="UxCode_PageState_RecipeNoFieldChangesAction" xml:space="preserve"><value>Compare the two versions again</value></data>
+  <data name="UxCode_PageState_RecipePreviewNoIssuesHeadline" xml:space="preserve"><value>The migration preview has no parameter issues or blockers</value></data>
+  <data name="UxCode_PageState_RecipePreviewNoIssuesAction" xml:space="preserve"><value>Preview the migration again</value></data>
+  <data name="UxCode_PageState_RecipeNoMigrationRecordsHeadline" xml:space="preserve"><value>No migration records yet</value></data>
+  <data name="UxCode_PageState_RecipeNoMigrationRecordsAction" xml:space="preserve"><value>Refresh migration records</value></data>
+  <data name="UxCode_PageState_RecipeRollbackPreviewNoIssuesHeadline" xml:space="preserve"><value>The rollback preview has no parameter issues or blockers</value></data>
+  <data name="UxCode_PageState_RecipeRollbackPreviewNoIssuesAction" xml:space="preserve"><value>Preview the rollback again</value></data>
+  <data name="UxCode_PageState_RecipeLibraryEmptyHeadline" xml:space="preserve"><value>The recipe library is empty</value></data>
+  <data name="UxCode_PageState_RecipeLibraryEmptyAction" xml:space="preserve"><value>Induce a recipe from samples</value></data>
 </root>

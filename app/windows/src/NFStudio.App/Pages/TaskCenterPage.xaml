@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.TaskCenterPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -52,6 +52,7 @@
                 <Button x:Uid="TaskCenterPage_VerifyButton" x:Name="VerifyButton" Content="verify 复核（只读）" Click="OnVerify" AccessKey="V" TabIndex="22" AutomationProperties.Name="复核任务与产物：task-center-verify 检查 task_digest 产物 sha256 事件链，ok=false 给出 issues" />
             </StackPanel>
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="StepsText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="任务步骤与进度详情：每步 status started_at finished_at message；失败 error code message fix；进度 current total percent message" />
 
             <TextBlock x:Uid="TaskCenterPage_TextBlock_04" Text="3) 产物（完成后显示 root 相对 path、sha256 digest、bytes、label；选中后打开或复制路径；文件缺失或摘要不符由 verify 报 NF-TC-032）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />

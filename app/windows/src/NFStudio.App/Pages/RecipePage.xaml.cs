@@ -21,6 +21,7 @@ public sealed partial class RecipePage : CancellablePage
         _items = recipes.ToList();
         foreach (var recipe in recipes) RecipeList.Items.Add(recipe.Title + " · " + recipe.Version + " · " + recipe.Id);
         StatusText.Text = recipes.Count == 0 ? UxText.Get("UxCode_Recipe_NoRecipes") : recipes.Count + UxText.Get("UxCode_Recipe_RecipeCountSuffix");
+        if (recipes.Count == 0) ShowRecipeListEmpty(UxText.Get("UxCode_Recipe_NoRecipes"));
     }
 
     private static string InputLine(RecipeCardInputView io) =>
@@ -212,6 +213,7 @@ public sealed partial class RecipePage : CancellablePage
             + " · reasons=" + sev.ReasonsRaw + "\nfrom.digest=" + d.FromDigest + "\nto.digest=" + d.ToDigest
             + "\ndiff_digest=" + d.DiffDigest;
         UpgradeDiffList.Items.Clear();
+        ResetUpgradeDiffEmpty();
         foreach (var ch in d.Changes)
         {
             var breaking = ch.Breaking;
@@ -219,7 +221,7 @@ public sealed partial class RecipePage : CancellablePage
             UpgradeDiffList.Items.Add("[" + ch.Kind + "] " + mark + " · " + ch.Path + " · reason=" + ch.Reason
                 + "\n  old=" + ch.OldRaw + "\n  new=" + ch.NewRaw);
         }
-        if (d.ChangesCount == 0) UpgradeDiffList.Items.Add(UxText.Get("UxCode_Recipe_NoFieldChangesSuffix") + d.SameRaw + UxText.Get("UxCode_Recipe_CloseParenFullwidth"));
+        if (d.ChangesCount == 0) ShowUpgradeDiffEmpty(d.SameRaw); else ResetUpgradeDiffEmpty();
         UpgradeStatusText.Text = UxText.Get("UxCode_Recipe_DiffCompletePrefix") + d.ChangesCount + UxText.Get("UxCode_Recipe_ChangesBreakingHintSuffix");
     }
 
@@ -239,6 +241,7 @@ public sealed partial class RecipePage : CancellablePage
         {
             UpgradePreviewStatusText.Text = UxText.Get("UxCode_Recipe_PreviewFailedPrefix") + ErrText(res);
             UpgradePreviewDigestText.Text = ""; UpgradePreviewIssuesList.Items.Clear();
+            ResetPreviewIssuesState();
             return;
         }
         var rec = call.Value;
@@ -252,12 +255,13 @@ public sealed partial class RecipePage : CancellablePage
             + " · diff_digest=" + rec.DiffDigest + " · id=" + rec.Id;
         UpgradeExpectedDigestBox.Text = rec.MigrationDigest;
         UpgradePreviewIssuesList.Items.Clear();
+        ResetPreviewIssuesState();
         foreach (var i in pv.ParamIssues)
             UpgradePreviewIssuesList.Items.Add("param_issue " + i.Code + " · " + i.Path + " · " + i.Message + " · fix: " + i.Fix);
         foreach (var b in pv.Blockers)
             UpgradePreviewIssuesList.Items.Add("blocker " + b.Code + " · " + b.Path + " · " + b.Message + " · fix: " + b.Fix);
         if (UpgradePreviewIssuesList.Items.Count == 0)
-            UpgradePreviewIssuesList.Items.Add(UxText.Get("UxCode_Recipe_NoParamIssuesPrefix") + pv.CanBuild + UxText.Get("UxCode_Recipe_CanBuildUnknownSuffix"));
+            ShowPreviewIssuesEmpty(UxText.Get("UxCode_Recipe_NoParamIssuesPrefix") + pv.CanBuild + UxText.Get("UxCode_Recipe_CanBuildUnknownSuffix"));
         UpgradeStatusText.Text = UxText.Get("UxCode_Recipe_PreviewCompleteImpactPrefix") + pv.Impact + UxText.Get("UxCode_Recipe_PreviewConfirmApplyHint");
     }
 
@@ -320,6 +324,7 @@ public sealed partial class RecipePage : CancellablePage
         if (!res.Ok) { UpgradeVerifyText.Text = UxText.Get("UxCode_Recipe_ReadMigrationRecordsFailedPrefix") + ErrText(res); return; }
         var r = call.Value;
         UpgradeMigrationList.Items.Clear(); _migrationItems.Clear();
+        ResetUpgradeMigrationEmpty();
         foreach (var m in r.Items)
         {
             _migrationItems.Add(m);
@@ -330,9 +335,9 @@ public sealed partial class RecipePage : CancellablePage
                 + " · rollback_of=" + m.RollbackOf + " · rolled_back_by=" + m.RolledBackBy
                 + " · reason=" + dec.Reason);
         }
-        if (r.ItemsCount == 0) UpgradeMigrationList.Items.Add(UxText.Get("UxCode_Recipe_NoMigrationRecordsYet"));
         foreach (var bad in r.Invalid)
             UpgradeMigrationList.Items.Add(UxText.Get("UxCode_Recipe_InvalidRecordPrefix") + bad.File + " · " + bad.Code + " · " + bad.Message);
+        if (UpgradeMigrationList.Items.Count == 0) ShowUpgradeMigrationEmpty(); else ResetUpgradeMigrationEmpty();
         UpgradeVerifyText.Text = UxText.Get("UxCode_Recipe_MigrationRecordsReadOnlyPrefix") + r.TotalRaw + " · invalid=" + r.InvalidCount
             + UxText.Get("UxCode_Recipe_MigrationRecordsHint");
     }
@@ -385,11 +390,12 @@ public sealed partial class RecipePage : CancellablePage
             + " · diff_digest=" + rec.DiffDigest;
         UpgradeExpectedDigestBox.Text = rec.MigrationDigest;
         UpgradePreviewIssuesList.Items.Clear();
+        ResetPreviewIssuesState();
         foreach (var i in pv.ParamIssues)
             UpgradePreviewIssuesList.Items.Add("param_issue " + i.Code + " · " + i.Path + " · " + i.Message + " · fix: " + i.Fix);
         foreach (var b in pv.Blockers)
             UpgradePreviewIssuesList.Items.Add("blocker " + b.Code + " · " + b.Path + " · " + b.Message + " · fix: " + b.Fix);
-        if (UpgradePreviewIssuesList.Items.Count == 0) UpgradePreviewIssuesList.Items.Add(UxText.Get("UxCode_Recipe_RollbackPreviewNoIssues"));
+        if (UpgradePreviewIssuesList.Items.Count == 0) ShowRollbackPreviewEmpty();
     }
 
     private void OnUpgradeRollback(object sender, RoutedEventArgs e)

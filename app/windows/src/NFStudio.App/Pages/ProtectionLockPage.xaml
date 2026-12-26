@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ProtectionLockPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -69,6 +69,7 @@
             <TextBlock x:Name="BlockText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻塞提示：decision blocked 时显示 NF-PL-030 或 020 或 021 与锁 id 原因 路径 fix；allow 显示未触碰受保护内容" />
             <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保护锁操作结果：lock_id lock_digest record_path status released_by release_reason previous_lock_digests stale" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

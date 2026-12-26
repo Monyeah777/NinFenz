@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+<nfpages:CancellablePage xmlns:controls="using:NFStudio.App.Controls" xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ReadingSetPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -56,6 +56,7 @@
             <TextBlock x:Name="CitesResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="引用校验结果显示：ok cited unused counts issues；只列出引用了哪些读集项" />
 
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误码与消息：失败时显示 NF-RDS 错误码" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="FailureReasonText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示错误码 原因 修复指引 path" />
             <TextBlock x:Uid="ReadingSetPage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.Name="帮助：最小读集不是全仓；why 逐项；同输入同策略同 digest；缺读集或 stale 不放行；cites 只引用读集项；WinUI 构建 UI smoke 读屏器未跑" Text="最小读集 = 按 V6-45 任务 file refs、挂接约束包与 reading-index.json 路由 when 命中选出的必需/可选文档与资产，不是全仓；每项 why 写明哪条需求对应哪项，digest 绑定文件内容；gate 逐 required 项检查存在、可读、digest 匹配、路径安全且至少 1 项，缺/坏/stale/未挂接→allowed=false blocked+missing+fix 不放行；cites 只可引用本次读集 item id，unknown 或 skipped 来源给 issue 并报告 cited/unused；save/attach 需 confirm+reason（MCP 另需 consent+edit grant）；未实机跑 WinUI 构建/UI smoke/读屏器，未做真正语义检索/排序，sha256 不加签。" />
         </StackPanel>

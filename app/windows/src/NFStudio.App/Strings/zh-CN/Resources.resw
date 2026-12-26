@@ -4727,4 +4727,36 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_App_UnhandledClose" xml:space="preserve"><value>知道了</value></data>
   <data name="UxCode_App_StartupFailedTitle" xml:space="preserve"><value>NF Studio — 启动失败</value></data>
   <data name="UxCode_App_FallbackBodyFormat" xml:space="preserve"><value>启动失败：{0}：{1}\n\n诊断：logs/startup-*.ndjson、crashes/。\n可关闭本窗后重试；详情见崩溃文件。</value></data>
+  <data name="UxCode_PageState_OperationFailedHeadline" xml:space="preserve"><value>这一步没有完成</value></data>
+  <data name="UxCode_PageState_OperationFailedFix" xml:space="preserve"><value>按提示处理后重试；如果仍然失败，重新打开本页。</value></data>
+  <data name="UxCode_PageState_ServiceUnavailableHeadline" xml:space="preserve"><value>核心服务还没有就绪</value></data>
+  <data name="UxCode_PageState_ServiceUnavailableFix" xml:space="preserve"><value>稍等片刻后重试。</value></data>
+  <data name="UxCode_PageState_AiActionsNoIssuesHeadline" xml:space="preserve"><value>这次检查没有发现问题</value></data>
+  <data name="UxCode_PageState_AiActionsNoIssuesAction" xml:space="preserve"><value>重新预览</value></data>
+  <data name="UxCode_PageState_CandidatesNoIssuesHeadline" xml:space="preserve"><value>这次候选没有发现问题</value></data>
+  <data name="UxCode_PageState_CandidatesNoIssuesAction" xml:space="preserve"><value>重新提交候选</value></data>
+  <data name="UxCode_PageState_ContextNoIssuesHeadline" xml:space="preserve"><value>上下文清单没有发现问题</value></data>
+  <data name="UxCode_PageState_ContextNoIssuesAction" xml:space="preserve"><value>重新装配</value></data>
+  <data name="UxCode_PageState_ContextNoInvalidHeadline" xml:space="preserve"><value>列表里没有被改或损坏的清单</value></data>
+  <data name="UxCode_PageState_ContextNoInvalidAction" xml:space="preserve"><value>刷新清单列表</value></data>
+  <data name="UxCode_PageState_DiffNoChangesHeadline" xml:space="preserve"><value>两次装配结果一致</value></data>
+  <data name="UxCode_PageState_DiffNoChangesAction" xml:space="preserve"><value>重新比较</value></data>
+  <data name="UxCode_PageState_PointLibraryEmptyHeadline" xml:space="preserve"><value>要点库还是空的</value></data>
+  <data name="UxCode_PageState_PointLibraryEmptyAction" xml:space="preserve"><value>去新建要点</value></data>
+  <data name="UxCode_PageState_PointNoUsageHeadline" xml:space="preserve"><value>还没有任何形态引用这条要点</value></data>
+  <data name="UxCode_PageState_PointNoUsageAction" xml:space="preserve"><value>重新查看引用</value></data>
+  <data name="UxCode_PageState_ProviderNoCandidatesHeadline" xml:space="preserve"><value>还没有可列出的候选</value></data>
+  <data name="UxCode_PageState_ProviderNoCandidatesAction" xml:space="preserve"><value>重新计算路线</value></data>
+  <data name="UxCode_PageState_ProviderNoMissingHeadline" xml:space="preserve"><value>没有缺项</value></data>
+  <data name="UxCode_PageState_ProviderNoMissingAction" xml:space="preserve"><value>重新计算路线</value></data>
+  <data name="UxCode_PageState_RecipeNoFieldChangesHeadline" xml:space="preserve"><value>这两版做法没有字段差异</value></data>
+  <data name="UxCode_PageState_RecipeNoFieldChangesAction" xml:space="preserve"><value>重新对比两版</value></data>
+  <data name="UxCode_PageState_RecipePreviewNoIssuesHeadline" xml:space="preserve"><value>迁移预览没有参数问题或阻断</value></data>
+  <data name="UxCode_PageState_RecipePreviewNoIssuesAction" xml:space="preserve"><value>重新迁移预览</value></data>
+  <data name="UxCode_PageState_RecipeNoMigrationRecordsHeadline" xml:space="preserve"><value>还没有迁移记录</value></data>
+  <data name="UxCode_PageState_RecipeNoMigrationRecordsAction" xml:space="preserve"><value>刷新迁移记录</value></data>
+  <data name="UxCode_PageState_RecipeRollbackPreviewNoIssuesHeadline" xml:space="preserve"><value>回滚预览没有参数问题或阻断</value></data>
+  <data name="UxCode_PageState_RecipeRollbackPreviewNoIssuesAction" xml:space="preserve"><value>重新回滚预览</value></data>
+  <data name="UxCode_PageState_RecipeLibraryEmptyHeadline" xml:space="preserve"><value>做法库还是空的</value></data>
+  <data name="UxCode_PageState_RecipeLibraryEmptyAction" xml:space="preserve"><value>从样例起做法</value></data>
 </root>

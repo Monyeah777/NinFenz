@@ -204,15 +204,18 @@ def test_context_domain_is_ui_free_and_typed_boundary() -> None:
 def test_context_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    states = _read(PAGE.with_name("ContextPage.States.cs"))  # P0-5 收口：StateView 状态接线在 partial 文件
+    handler_code = page + "\n" + states
     page = page + "\n" + _zh_copy(page)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({"OnPageKeyDown", "OnBack", "OnAssemble", "OnClear", "OnCallIdKeyDown",
                               "OnShow", "OnList", "OnVerify", "OnVerifyAll", "OnSelectContext",
-                              "OnToggleWrap", "OnHelp", "OnFocusAssemble", "OnFocusLookup"}), f"ContextPage.xaml 事件集合变了：{handlers}"
+                              "OnToggleWrap", "OnHelp", "OnFocusAssemble", "OnFocusLookup",
+                              "OnErrorStateAction", "OnIssuesEmptyAction", "OnInvalidEmptyAction"}), f"ContextPage.xaml 事件集合变了：{handlers}"
     for handler in handlers:
         if handler == "OnBack":
             continue
-        assert f"private void {handler}(" in page, f"ContextPage 缺 XAML 事件处理器 {handler}"
+        assert f"private void {handler}(" in handler_code, f"ContextPage 缺 XAML 事件处理器 {handler}"
     assert "partial class ContextPage" in _read(BACK) and "private void OnBack(" in _read(BACK), "PageBack.g.cs 缺 ContextPage.OnBack"
     for control in (
         "BackButton", "RootText", "CallIdBox", "TaskIdBox", "BudgetBox", "AtBox", "ByBox",

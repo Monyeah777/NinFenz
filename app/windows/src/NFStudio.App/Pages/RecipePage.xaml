@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
+    xmlns:controls="using:NFStudio.App.Controls"
     x:Class="NFStudio.App.Pages.RecipePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -8,6 +9,7 @@
             <TextBlock x:Uid="RecipePage_TextBlock_01" Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <ListView x:Name="RecipeList" Height="220" SelectionMode="Single" SelectionChanged="OnRecipeSelectionChanged" AutomationProperties.Name="做法列表：选择查看或编辑" />
+            <controls:StateView x:Name="RecipeListEmptyState" ActionInvoked="OnRecipeListEmptyAction" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="RecipePage_LoadCardButton" x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="RecipePage_RecipeStartButton" x:Name="RecipeStartButton" Content="跑这个（建 draft 单）" Click="OnRecipeStart" IsEnabled="False" AutomationProperties.Name="跑这个：用做法建 draft 生产单" />
@@ -40,6 +42,7 @@
             <ListView x:Name="UpgradeList" Height="120" SelectionMode="Single" SelectionChanged="OnUpgradeSelected" KeyDown="OnUpgradeListKeyDown" AutomationProperties.Name="做法升级候选列表：recipe 旧版到新版 semver 是否 breaking 受影响数" />
             <TextBlock x:Name="UpgradeDiffSummaryText" TextWrapping="Wrap" AutomationProperties.Name="diff 摘要：same 同版本异 digest breaking compatible reasons diff_digest" />
             <ListView x:Name="UpgradeDiffList" Height="170" SelectionMode="None" AutomationProperties.Name="diff 变更清单：path 类型 旧值 新值 breaking 文字与符号，不只靠颜色" />
+            <controls:StateView x:Name="UpgradeDiffEmptyState" ActionInvoked="OnUpgradeDiffEmptyAction" />
             <ListView x:Name="AffectedOrdersList" Height="110" SelectionMode="Single" SelectionChanged="OnAffectedOrderSelected" AutomationProperties.Name="受影响旧单列表：订单 revision 状态 是否当前 head" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RecipePage_UpgradeOrderIdBox" x:Name="UpgradeOrderIdBox" Header="受影响旧单 id（选中旧单自动填）" Width="260" AutomationProperties.Name="迁移预览的旧单 id" />
@@ -54,6 +57,7 @@
             <TextBlock x:Name="UpgradePreviewStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="迁移预览结果：impact can_build 预判 参数与默认值" />
             <TextBlock x:Name="UpgradePreviewDigestText" TextWrapping="Wrap" AutomationProperties.Name="预览 migration_digest 与 diff_digest，apply 必须 expected-preview-digest" />
             <ListView x:Name="UpgradePreviewIssuesList" Height="140" SelectionMode="None" AutomationProperties.Name="迁移预览问题清单：param_issue 与 blocker 的 code path message fix" />
+            <controls:StateView x:Name="UpgradePreviewIssuesEmptyState" ActionInvoked="OnUpgradePreviewIssuesEmptyAction" />
             <TextBox x:Uid="RecipePage_UpgradeExpectedDigestBox" x:Name="UpgradeExpectedDigestBox" Header="expected_preview_digest（preview / rollback-preview 自动填；手贴亦可）" AutomationProperties.Name="expected_preview_digest：预览返回的 migration_digest" />
             <TextBox x:Uid="RecipePage_UpgradeReasonBox" x:Name="UpgradeReasonBox" Header="迁移/继续旧版/回滚原因（非空；写入记录审计）" AutomationProperties.Name="迁移 继续旧版 回滚的原因" />
             <CheckBox x:Uid="RecipePage_UpgradeConfirmCheck" x:Name="UpgradeConfirmCheck" Content="我确认显式迁移 / 继续旧版 / 回滚（确认后才写；旧单绝不自动升级）" AutomationProperties.Name="显式确认迁移 继续旧版 或回滚" />
@@ -67,6 +71,7 @@
             </StackPanel>
             <TextBlock x:Name="UpgradeResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="迁移 继续旧版 回滚的结果：state new revision digest 与校验" />
             <ListView x:Name="UpgradeMigrationList" Height="130" SelectionMode="Single" SelectionChanged="OnUpgradeMigrationSelected" KeyDown="OnUpgradeMigrationListKeyDown" AutomationProperties.Name="迁移记录列表：state kind 订单 revision 回滚引用" />
+            <controls:StateView x:Name="UpgradeMigrationEmptyState" ActionInvoked="OnUpgradeMigrationEmptyAction" />
             <TextBlock x:Name="UpgradeVerifyText" TextWrapping="Wrap" AutomationProperties.Name="迁移记录复核结果：ok verdict checks issues" />
             <TextBlock x:Uid="RecipePage_TextBlock_03" Text="无障碍说明：breaking/impact/state 用文字+符号（BREAKING / ok、⚠ / ✓）表达，不只靠颜色；所有控件可 Tab 聚焦、按钮可 Enter 触发；状态区有 LiveSetting 读屏提示；预览只读，apply/stay/rollback 必须显式确认+原因。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="无障碍说明：不只靠颜色 读屏 键盘可达" />
             <TextBlock x:Uid="RecipePage_TextBlock_04" Text="做法卡是只读派生视图（nf-recipe-card/1）；「跑这个」只建 draft 生产单，不 release / 不 run。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

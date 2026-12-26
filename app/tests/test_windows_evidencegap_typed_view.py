@@ -222,13 +222,15 @@ def test_evidencegap_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> No
     copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
+        "OnErrorStateAction",
         "OnAudit", "OnBack", "OnCandidateKeyDown", "OnGapSelected", "OnHelp", "OnLink", "OnList",
         "OnPageKeyDown", "OnShow",
     }), f"EvidenceGapPage.xaml 事件集合变了：{handlers}"
+    page_code = page + "\n" + _read(PAGE.with_name(PAGE.name.replace(".xaml.cs", ".States.cs")))
     for handler in handlers:
         if handler == "OnBack":
             continue
-        assert f"private void {handler}(" in page or f"private async void {handler}(" in page, f"EvidenceGapPage 缺 XAML 事件处理器 {handler}"
+        assert f"private void {handler}(" in page_code or f"private async void {handler}(" in page, f"EvidenceGapPage 缺 XAML 事件处理器 {handler}"
     for control in (
         "AssertionsList", "AuditButton", "AuditSummaryText", "BackButton", "CandidateIdBox", "ClaimIdBox",
         "ConfirmCheck", "ErrorText", "FailureReasonText", "GapIdBox", "GapStateText", "GapsList",
