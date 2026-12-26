@@ -19,6 +19,8 @@ MIGRATED = (
     "DatasetPage.xaml.cs", "IadePage.xaml.cs", "CandidatesPage.xaml.cs",
     "AiActionsPage.xaml.cs", "HumanConfirmPage.xaml.cs",
     "DiffPage.xaml.cs", "StartPage.xaml.cs",
+    "WorkbenchPage.Agent.cs", "ConsistencyPage.xaml.cs",
+    "NumberPage.xaml.cs", "TaskCenterPage.xaml.cs",
 )
 
 
@@ -119,3 +121,46 @@ def test_migrated_start_and_diff_copy_routes_through_ux_text() -> None:
     assert 'CoreUxText.Get("UxCode_PageState_StartNoTemplatesHeadline")' in states
     assert 'CoreUxText.Get("UxCode_PageState_StartLoadFailedHeadline")' in states
     assert 'CoreUxText.Format("UxCode_PageState_ErrorMessageFixFormat"' in states
+
+
+def test_migrated_workbench_agent_and_consistency_copy_routes_through_ux_text() -> None:
+    wb = (PAGES / "WorkbenchPage.Agent.cs").read_text(encoding="utf-8")
+    cp = (PAGES / "ConsistencyPage.xaml.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Workbench_AgentPlanCheckedWriteFormat"' in wb
+    assert 'UxText.Get("UxCode_Workbench_AgentPlanNotGenerated")' in wb
+    assert 'UxText.Get("UxCode_Workbench_CoreNotLoaded")' in wb
+    assert 'UxText.Format("UxCode_Consistency_PolicyCountFormat"' in cp
+    assert 'UxText.Get("UxCode_Consistency_ConfirmWriteRequired")' in cp
+    assert 'UxText.Format("UxCode_Consistency_RepairAppliedFormat"' in cp
+    domain = CORE / "Domain" / "Workbench"
+    for name, needle in (
+        ("AdeApplyCoordinator.cs", 'CoreUxText.Format("UxCode_Workbench_DomainAdeClaimPatchAppliedFormat"'),
+        ("AdeArtifactApplier.cs", 'CoreUxText.Format("UxCode_Workbench_DomainAdeArtifactPathInvalidFormat"'),
+        ("WorkbenchAssembleFlow.cs", 'CoreUxText.Get("UxCode_Workbench_DomainAssembleAllSourcesTitle")'),
+        ("WorkbenchAssembleFlow.cs", 'CoreUxText.Get("UxCode_Workbench_NoDocTitlePlaceholder")'),
+        ("WorkbenchJsonBoundary.cs", 'CoreUxText.Get("UxCode_Workbench_DomainExportGoal")'),
+        ("WorkbenchModels.cs", 'CoreUxText.Get("UxCode_Workbench_DomainAdeExpectedText")'),
+    ):
+        assert needle in (domain / name).read_text(encoding="utf-8"), f"{name} 缺资源路由 {needle}"
+
+
+def test_migrated_number_and_taskcenter_copy_routes_through_ux_text() -> None:
+    np = (PAGES / "NumberPage.xaml.cs").read_text(encoding="utf-8")
+    tp = (PAGES / "TaskCenterPage.xaml.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Number_RootTextFormat"' in np
+    assert 'UxText.Get("UxCode_Number_StatusReady")' in np
+    assert 'UxText.Format("UxCode_Number_EvalSuccessStatusFormat"' in np
+    assert 'UxText.Get("UxCode_Number_QuantitySameSummaryLabel")' in np
+    assert 'UxText.Format("UxCode_TaskCenter_RootTextFormat"' in tp
+    assert 'UxText.Get("UxCode_TaskCenter_ServiceNotReady")' in tp
+    assert 'UxText.Format("UxCode_TaskCenter_TaskStatusFormat"' in tp
+    assert 'UxText.Get("UxCode_TaskCenter_VerifyPassed")' in tp
+    formula = (CORE / "Domain" / "Number" / "NumberFormula.cs").read_text(encoding="utf-8")
+    text = (CORE / "Domain" / "Number" / "NumberText.cs").read_text(encoding="utf-8")
+    vm = (CORE / "Domain" / "Number" / "NumberPageViewModel.cs").read_text(encoding="utf-8")
+    assert 'CoreUxText.Format("UxCode_Number_FormulaWhereInvalidFormat"' in formula
+    assert 'CoreUxText.Get("UxCode_Number_FormulaWhereSecondLabel")' in formula
+    assert 'CoreUxText.Format("UxCode_Number_IssueLineFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Number_QuantitySameSummaryLabel")' in text
+    assert 'CoreUxText.Get("UxCode_Number_RenderTitle")' in vm
+    assert "未知 op" not in formula and "公式未通过校验" not in text

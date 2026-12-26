@@ -45,8 +45,8 @@ public sealed partial class ConsistencyPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         _vm = null;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Consistency?.Root ?? "(未就绪)") +
-            " · 策略：<root>/consistency-policies；报告：<root>/consistency-reports；只读输入：<root>/projections(V6-30 longform) + <root>/card-decks(V6-31 cards) + <root>/qa-sets(V6-32 qa) + point-units/computed-numbers(当前 source canonical)";
+        RootText.Text = UxText.Get("UxCode_Consistency_RootPrefix") + (_svc.Consistency?.Root ?? UxText.Get("UxCode_Consistency_NotReadyParen")) +
+            UxText.Get("UxCode_Consistency_RootDetails");
         RefreshPolicies();
         RefreshReports();
     }
@@ -62,7 +62,7 @@ public sealed partial class ConsistencyPage : CancellablePage
     {
         if (_svc.Consistency is null)
         {
-            StatusText.Text = "一致性服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Get("UxCode_Consistency_ServiceNotReadyPrefix") + (_svc.Error ?? UxText.Get("UxCode_Consistency_TryAgainLater"));
             return;
         }
         PolicyList.Items.Clear();
@@ -72,7 +72,7 @@ public sealed partial class ConsistencyPage : CancellablePage
         if (call.Value is not ConsistencyPolicyListView list)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "读取一致性策略列表失败";
+            StatusText.Text = UxText.Get("UxCode_Consistency_PolicyListLoadFailed");
             return;
         }
         if (list.Policies is not null)
@@ -87,7 +87,7 @@ public sealed partial class ConsistencyPage : CancellablePage
             var line = PolicyList.Items[0]?.ToString() ?? "";
             PolicyIdBox.Text = line.Split(' ')[0];
         }
-        StatusText.Text = "一致性策略数：" + ConsistencyText.Long(list.Count) + "（只读；选择后「看策略」或直接「运行检查」）";
+        StatusText.Text = UxText.Format("UxCode_Consistency_PolicyCountFormat", ConsistencyText.Long(list.Count));
     }
 
     private string SelectedPolicyId()
@@ -112,14 +112,14 @@ public sealed partial class ConsistencyPage : CancellablePage
     {
         if (_svc.Consistency is null) return;
         var id = SelectedPolicyId();
-        if (id.Length == 0) { StatusText.Text = "请选择或输入 policy id"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Consistency_SelectPolicyId"); return; }
         var vm = EnsureVm();
         if (vm is null) return;
         var call = vm.PolicyShow(id);
         if (call.Value is not ConsistencyPolicyShowView sp)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "读取策略失败";
+            StatusText.Text = UxText.Get("UxCode_Consistency_PolicyLoadFailed");
             return;
         }
         _selectedPolicyId = id;
@@ -141,7 +141,7 @@ public sealed partial class ConsistencyPage : CancellablePage
             foreach (var i in sp.Issues)
             {
                 if (i is null) continue;
-                lines.Add("! [" + i.Code + "] " + i.Path + " " + i.Message + " → 修复：" + i.Fix);
+                lines.Add("! [" + i.Code + "] " + i.Path + " " + i.Message + UxText.Get("UxCode_Consistency_IssueFixArrow") + i.Fix);
             }
         PolicyText.Text = string.Join("\n", lines);
         ErrorText.Text = ConsistencyText.Truth(sp.Valid) ? "" : string.Join("\n", lines.Where(l => l.StartsWith("! ")));
@@ -169,25 +169,25 @@ public sealed partial class ConsistencyPage : CancellablePage
                     " unknown=" + ConsistencyText.Long(sm?.Unknown) + " · policy=" + it.PolicyId + " v" + it.PolicyVersion +
                     " · report_digest=" + ConsistencyText.Short(it.ReportDigest) + " · " + (it.CreatedAt ?? ""));
             }
-        StatusText.Text = "报告历史数：" + ConsistencyText.Long(rl.Count) + "（只读；旧报告不覆盖也不冒充当前）";
+        StatusText.Text = UxText.Format("UxCode_Consistency_ReportHistoryFormat", ConsistencyText.Long(rl.Count));
     }
 
     private void OnRun(object sender, RoutedEventArgs e)
     {
         if (_svc.Consistency is null) return;
         var id = SelectedPolicyId();
-        if (id.Length == 0) { StatusText.Text = "请选择或输入 policy id"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Consistency_SelectPolicyId"); return; }
         var vm = EnsureVm();
         if (vm is null) return;
         var call = vm.Check(id, DeckIdBox.Text, QaSetIdBox.Text);
         if (call.Value is not ConsistencyReportSnapshot report)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "运行一致性检查失败（未改任何文件；按错误 path/fix 修正）";
+            StatusText.Text = UxText.Get("UxCode_Consistency_CheckFailed");
             return;
         }
         ErrorText.Text = "";
-        RenderReport(report, "check 完成（只读）");
+        RenderReport(report, UxText.Get("UxCode_Consistency_CheckDonePrefix"));
     }
 
     private void RenderReport(ConsistencyReportSnapshot snapshot, string prefix)
@@ -252,7 +252,7 @@ public sealed partial class ConsistencyPage : CancellablePage
             foreach (var i in r.Issues)
             {
                 if (i is null) continue;
-                errs.Add("[" + i.Code + "] " + i.Path + " " + i.Message + " → 修复：" + i.Fix);
+                errs.Add("[" + i.Code + "] " + i.Path + " " + i.Message + UxText.Get("UxCode_Consistency_IssueFixArrow") + i.Fix);
             }
         if (r.Warnings is not null)
             foreach (var w in r.Warnings)
@@ -267,11 +267,10 @@ public sealed partial class ConsistencyPage : CancellablePage
     {
         var sm = r.Summary;
         var status = ConsistencyText.Truth(sm?.Passed)
-            ? "一致性检查通过：所有声明单元三形态一致（passed=true）；仍不自动改任何内容"
-            : "一致性检查未通过：mismatch=" + ConsistencyText.Long(sm?.Mismatch) + " missing=" + ConsistencyText.Long(sm?.Missing) + " unknown=" + ConsistencyText.Long(sm?.Unknown) +
-              "（都不是 passed；选中 unit 看三形态 found/expected，选中 mismatch 看修复建议；修复需勾选确认）";
+            ? UxText.Get("UxCode_Consistency_StatusPassed")
+            : UxText.Format("UxCode_Consistency_StatusFailedFormat", ConsistencyText.Long(sm?.Mismatch), ConsistencyText.Long(sm?.Missing), ConsistencyText.Long(sm?.Unknown));
         if (r.Repairs is { Count: > 0 } reps)
-            status += " · 修复建议 " + reps.Count + " 条（全部 requires_confirm=true，走既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject）";
+            status += UxText.Format("UxCode_Consistency_RepairSuggestionsFormat", reps.Count);
         return status;
     }
 
@@ -291,7 +290,7 @@ public sealed partial class ConsistencyPage : CancellablePage
         {
             "unit " + u.UnitId + " · state=" + u.State + " · kind=" + u.Kind + " · field=" + u.Field +
                 " · match=" + u.Match + " · normalize=" + u.Normalize + " · source_id=" + u.SourceId,
-            "expected=" + u.Expected + " · expected_text（当前 source canonical）=" + u.ExpectedText
+            "expected=" + u.Expected + UxText.Get("UxCode_Consistency_ExpectedTextSuffix") + u.ExpectedText
         };
         if (u.Observations is not null)
             foreach (var observation in u.Observations)
@@ -303,7 +302,7 @@ public sealed partial class ConsistencyPage : CancellablePage
                     " · digest=" + ConsistencyText.Short(observation.Digest) +
                     ((observation.Reason ?? "").Length > 0 ? " · reason=" + observation.Reason : ""));
             }
-        lines.Add("跳转：longform → projections/" + InputId(_lastReport, "longform") + ".json#placements；cards → card-decks/" + InputId(_lastReport, "cards") + ".json#cards；qa → qa-sets/" + InputId(_lastReport, "qa") + ".json#items");
+        lines.Add(UxText.Format("UxCode_Consistency_JumpLinksFormat", InputId(_lastReport, "longform"), InputId(_lastReport, "cards"), InputId(_lastReport, "qa")));
         UnitDetailText.Text = string.Join("\n", lines);
     }
 
@@ -336,32 +335,32 @@ public sealed partial class ConsistencyPage : CancellablePage
             " field=" + m.Field + "\n  expected=" + m.Expected + "\n  found=" + m.Found +
             "\n  found_text=" + m.FoundText + "\n  artifact=" + m.ArtifactId + " occurrence=" + m.OccurrenceId +
             " digest=" + m.Digest +
-            "\n  修复建议 action=" + rep?.Action + " op=" + rep?.Op + " requires_confirm=" + ConsistencyText.NodeText(rep?.RequiresConfirm) +
+            UxText.Get("UxCode_Consistency_RepairSuggestionActionPrefix") + rep?.Action + " op=" + rep?.Op + " requires_confirm=" + ConsistencyText.NodeText(rep?.RequiresConfirm) +
             "\n  command: " + rep?.Command + "\n  payload: " + ConsistencyText.NodeText(rep?.Payload) + "\n  why: " + rep?.Why;
     }
 
     private bool EnsureWritable()
     {
         if (_svc.Consistency is null) return false;
-        if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
+        if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Consistency_ConfirmWriteRequired"); return false; }
         return true;
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        if (_lastReport is null) { StatusText.Text = "请先运行只读 check 得到报告再保存"; return; }
+        if (_lastReport is null) { StatusText.Text = UxText.Get("UxCode_Consistency_RunCheckBeforeSave"); return; }
         var vm = EnsureVm();
         if (vm is null) return;
         var call = vm.ReportSave(_lastReport, true);
         if (call.Value is not ConsistencyReportSaveView saved)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "保存报告失败（未写入；旧报告不变）";
+            StatusText.Text = UxText.Get("UxCode_Consistency_SaveFailed");
             return;
         }
         ErrorText.Text = "";
-        StatusText.Text = "报告已保存：" + saved.ReportId + " · " + (ConsistencyText.Truth(saved.Already) ? "already（幂等，未覆盖旧报告）" : "saved") +
+        StatusText.Text = UxText.Get("UxCode_Consistency_SavedPrefix") + saved.ReportId + " · " + (ConsistencyText.Truth(saved.Already) ? UxText.Get("UxCode_Consistency_AlreadyIdempotent") : "saved") +
             " · path=" + saved.Path + " · report_digest=" + ConsistencyText.Short(saved.ReportDigest);
         RefreshReports();
     }
@@ -388,7 +387,7 @@ public sealed partial class ConsistencyPage : CancellablePage
     {
         if (_svc.Consistency is null) return;
         var id = SelectedReportId();
-        if (id.Length == 0) { StatusText.Text = "请先在报告历史里选一份（或先保存报告）"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Consistency_SelectReportToShow"); return; }
         var vm = EnsureVm();
         if (vm is null) return;
         var call = vm.ReportShow(id);
@@ -396,11 +395,11 @@ public sealed partial class ConsistencyPage : CancellablePage
         if (sh?.Report is not ConsistencyReportSnapshot report)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "读取已保存报告失败";
+            StatusText.Text = UxText.Get("UxCode_Consistency_SavedReportLoadFailed");
             return;
         }
         ErrorText.Text = "";
-        RenderReport(report, "已存报告 " + id + " · valid=" + ConsistencyText.NodeText(sh.Valid) + " · current=" + ConsistencyText.NodeText(sh.Current) + " · stale=" + ConsistencyText.NodeText(sh.Stale));
+        RenderReport(report, UxText.Get("UxCode_Consistency_SavedReportPrefix") + id + " · valid=" + ConsistencyText.NodeText(sh.Valid) + " · current=" + ConsistencyText.NodeText(sh.Current) + " · stale=" + ConsistencyText.NodeText(sh.Stale));
         if (ConsistencyText.Truth(sh.Stale))
         {
             var reasons = new List<string>();
@@ -418,14 +417,14 @@ public sealed partial class ConsistencyPage : CancellablePage
     {
         if (_svc.Consistency is null) return;
         var id = SelectedReportId();
-        if (id.Length == 0) { StatusText.Text = "请先在报告历史里选一份（或看当前报告 id 后输入）"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Consistency_SelectReportToVerify"); return; }
         var vm = EnsureVm();
         if (vm is null) return;
         var call = vm.ReportVerify(id);
         if (call.Value is not ConsistencyReportVerifyView v)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "复核报告失败";
+            StatusText.Text = UxText.Get("UxCode_Consistency_VerifyFailed");
             return;
         }
         var issueLines = new List<string>();
@@ -436,19 +435,19 @@ public sealed partial class ConsistencyPage : CancellablePage
                 issueLines.Add("[" + issue.Code + "] " + issue.Path + " " + issue.Message + " → " + issue.Fix);
             }
         ErrorText.Text = string.Join("\n", issueLines);
-        StatusText.Text = "报告复核：" + id + " · valid=" + ConsistencyText.NodeText(v.Valid) + " · report_digest=" + ConsistencyText.Short(v.ReportDigest) +
+        StatusText.Text = UxText.Get("UxCode_Consistency_VerifyPrefix") + id + " · valid=" + ConsistencyText.NodeText(v.Valid) + " · report_digest=" + ConsistencyText.Short(v.ReportDigest) +
             " · recomputed=" + ConsistencyText.Short(v.RecomputedDigest) + " · current=" + ConsistencyText.NodeText(v.Current) + " · stale=" + ConsistencyText.NodeText(v.Stale) +
-            (ConsistencyText.Truth(v.Valid) ? " · 摘要与被改检测有效" : " · 报告被改/不合法（旧报告仍可追但不可信）") +
-            (ConsistencyText.Truth(v.Stale) ? " · 旧报告不冒充当前，请重跑 check 生成新报告" : "");
+            (ConsistencyText.Truth(v.Valid) ? UxText.Get("UxCode_Consistency_VerifyValidSuffix") : UxText.Get("UxCode_Consistency_VerifyInvalidSuffix")) +
+            (ConsistencyText.Truth(v.Stale) ? UxText.Get("UxCode_Consistency_VerifyStaleSuffix") : "");
     }
 
     private void OnRepair(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
         var i = MismatchList.SelectedIndex;
-        if (i < 0 || i >= _mismatches.Count) { StatusText.Text = "请先在 mismatch 列表选一条（修复建议 requires_confirm=true）"; return; }
+        if (i < 0 || i >= _mismatches.Count) { StatusText.Text = UxText.Get("UxCode_Consistency_SelectMismatchFirst"); return; }
         var rep = _mismatches[i].Repair;
-        if (rep is null) { StatusText.Text = "该条没有修复建议"; return; }
+        if (rep is null) { StatusText.Text = UxText.Get("UxCode_Consistency_NoRepairSuggestion"); return; }
         var action = rep.Action ?? "";
         var artifact = rep.ArtifactId ?? "";
         var occ = rep.OccurrenceId ?? "";
@@ -464,16 +463,16 @@ public sealed partial class ConsistencyPage : CancellablePage
             res = _svc.Qa.Require().Edit(artifact, occ, null, answer.Length > 0 ? answer : null, true);
         }
         else if (action == "qa-reproject") res = _svc.Qa.Require().Reproject(artifact, true);
-        else { StatusText.Text = "未知修复 action：" + action + "（只允许既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject）"; return; }
+        else { StatusText.Text = UxText.Format("UxCode_Consistency_UnknownRepairActionFormat", action); return; }
         if (ConsistencyViewParser.Operation(res) is not ConsistencyRepairOperationView op)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "应用修复失败（" + action + " 按核心错误零写入）；旧内容未变";
+            StatusText.Text = UxText.Format("UxCode_Consistency_RepairApplyFailedFormat", action);
             return;
         }
         ErrorText.Text = "";
-        StatusText.Text = "已按既有 op 应用修复 " + action + "（artifact=" + artifact + " occurrence=" + occ + "；--confirm 由勾选确认给出；" +
-            (ConsistencyText.Truth(op.Already) ? "already 幂等" : "已写入") + "）→ 自动重跑只读 check 复核";
+        StatusText.Text = UxText.Format("UxCode_Consistency_RepairAppliedFormat", action, artifact, occ,
+            ConsistencyText.Truth(op.Already) ? UxText.Get("UxCode_Consistency_RepairAlreadyIdempotent") : UxText.Get("UxCode_Consistency_RepairWritten"));
         RefreshReports();
         OnRun(sender, e);
     }

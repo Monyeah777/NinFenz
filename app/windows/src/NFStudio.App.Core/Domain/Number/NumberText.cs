@@ -43,7 +43,7 @@ public static class NumberText
         " · value_digest=" + Short(item.ValueDigest) + " · computed_digest=" + Short(item.ComputedDigest);
 
     public static string IssueLine(NumberIssueView issue) =>
-        "[" + issue.Code + "] " + issue.Path + " : " + issue.Message + " → 修复：" + issue.Fix;
+        CoreUxText.Format("UxCode_Number_IssueLineFormat", issue.Code, issue.Path, issue.Message, issue.Fix);
 
     public static string DigestLine(NumberNodeView node) =>
         "formula_digest=" + node.FormulaDigest + " · value_digest=" + node.ValueDigest +
@@ -69,14 +69,14 @@ public static class NumberText
     }
 
     public static string ValidateErrorText(NumberValidateView view) =>
-        "公式未通过校验：" + Int(view.ErrorCount) + " 个问题，见下方列表（每条含 code/path/fix）";
+        CoreUxText.Format("UxCode_Number_ValidateErrorFormat", Int(view.ErrorCount));
 
     public static string TraceText(NumberTraceView trace)
     {
         var ds = trace.Dataset;
         var lines = new List<string>
         {
-            "回溯 " + trace.NodeId + " · " + trace.Name + " · slot=" + trace.Slot,
+            CoreUxText.Format("UxCode_Number_TraceHeadingFormat", trace.NodeId, trace.Name, trace.Slot),
             "formula: " + trace.FormulaText,
             "formula_digest=" + trace.FormulaDigest + " · value_digest=" + trace.ValueDigest +
                 " · computed_digest=" + trace.ComputedDigest + " · trace_digest=" + trace.TraceDigest,
@@ -106,9 +106,8 @@ public static class NumberText
     }
 
     public static string RecomputeText(NumberNodeView saved, NumberNodeView fresh, bool same) =>
-        "重算预览：display=" + fresh.Result?.Display + " · value=" + fresh.Result?.Value +
-        " · same_as_saved=" + (same ? "true" : "false") + " · new_computed_digest=" + fresh.ComputedDigest +
-        " · old_computed_digest=" + saved.ComputedDigest;
+        CoreUxText.Format("UxCode_Number_RecomputePreviewFormat", fresh.Result?.Display, fresh.Result?.Value,
+            same ? "true" : "false", fresh.ComputedDigest, saved.ComputedDigest);
 
     public static string SaveDigestText(NumberSaveView view) =>
         "id=" + view.Id + " · already=" + Bool(view.Already) + " · value_digest=" + view.ValueDigest +
@@ -121,7 +120,7 @@ public static class NumberText
 
     public static string RenderText(NumberRenderView view)
     {
-        var lines = new List<string> { "已渲染：formats=" + NodeText(view.Formats) + " · ast_digest=" + view.AstDigest };
+        var lines = new List<string> { CoreUxText.Format("UxCode_Number_RenderedFormatsFormat", NodeText(view.Formats), view.AstDigest) };
         if (view.Files is not null)
         {
             foreach (var f in view.Files)
@@ -132,7 +131,7 @@ public static class NumberText
             foreach (var c in view.Computed)
                 lines.Add("  " + c.Id + " " + c.Name + " → display=" + c.Display + " · value=" + c.Value + " · value_digest=" + c.ValueDigest);
         }
-        lines.Add("三格式同 AST 同节点同显示串；manifest 记录 value/display/value_digest/formula_digest/computed_digest。");
+        lines.Add(CoreUxText.Get("UxCode_Number_RenderSameDisplayNote"));
         return string.Join("\n", lines);
     }
 
@@ -147,6 +146,6 @@ public static class NumberText
     public static string QuantityParseText(NumberQuantityView q, bool displayEqual, bool sameId) =>
         "round-trip display_equal=" + CapitalBool(displayEqual) + " · value=" + q.Value + " · unit=" + q.Unit +
         " · precision=" + NodeText(q.Precision) + " · id=" + q.Id +
-        " · 与预览同值/同单位/同精度/同摘要=" + CapitalBool(sameId) + " · value_digest=" + q.ValueDigest +
+        CoreUxText.Get("UxCode_Number_QuantitySameSummaryLabel") + CapitalBool(sameId) + " · value_digest=" + q.ValueDigest +
         " · display_digest=" + q.DisplayDigest;
 }

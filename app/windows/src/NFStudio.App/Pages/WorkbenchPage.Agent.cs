@@ -12,9 +12,9 @@ public sealed partial class WorkbenchPage
 {
     private void OnAgentPlan(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? "core 未加载"; return; }
+        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
         var goal = AgentGoalBox.Text.Trim();
-        if (goal.Length == 0) { AgentStatus.Text = "先写目标"; return; }
+        if (goal.Length == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentGoalRequired"); return; }
         var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (text.Length == 0) text = BlockText.Text;
         var profile = AgentPolicyStore.Resolve(_policy).EffectiveProfile;
@@ -23,7 +23,7 @@ public sealed partial class WorkbenchPage
         {
             var custom = WorkbenchJsonBoundary.CustomAgentPlan(goal, mode, SelectedDocId ?? "", _agentSteps, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
             var customCheck = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(custom));
-            if (!customCheck.Ok) { AgentStatus.Text = "计划校验失败：" + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
+            if (!customCheck.Ok) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
             _agentPlan = custom;
             AgentPlanList.Items.Clear();
             foreach (var step in _agentSteps)
@@ -36,14 +36,14 @@ public sealed partial class WorkbenchPage
             _agentCursor = 0;
             _agentCancelled = false;
             SaveAgentRun();
-            AgentStatus.Text = $"计划已校验：{_agentSteps.Count} 步；写工具需要当前 grant。";
+            AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentPlanCheckedWriteFormat", _agentSteps.Count);
             return;
         }
         var plan = WorkbenchJsonBoundary.BuiltinAgentPlan(goal, mode, SelectedDocId ?? "", DocTitleText.Text, text, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
         var check = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan));
         if (!check.Ok)
         {
-            AgentStatus.Text = "计划校验失败：" + check.Error?.Code + " " + check.Error?.Message;
+            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + check.Error?.Code + " " + check.Error?.Message;
             return;
         }
         _agentPlan = plan;
@@ -57,35 +57,35 @@ public sealed partial class WorkbenchPage
         _agentCursor = 0;
         _agentCancelled = false;
         SaveAgentRun();
-        AgentStatus.Text = "计划已校验；可执行只读工具。";
+        AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckedReadOnly");
     }
 
     private void OnAgentExport(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? "core 未加载"; return; }
-        if (string.IsNullOrWhiteSpace(ResultBox.Text)) { AgentStatus.Text = "先生成/装配结果"; return; }
+        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        if (string.IsNullOrWhiteSpace(ResultBox.Text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNeedResult"); return; }
         var outDir = Path.Combine(HomePaths.DataHome(), "agent-exports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(outDir);
         var plan = WorkbenchJsonBoundary.ExportAgentPlan(ResultBox.Text, outDir);
         var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan), AgentPolicyStore.ToGrant(_policy));
         AgentStatus.Text = response.Ok
-            ? "Agent 导出：" + (WorkbenchViewParser.Verdict(response) ?? "?") + " · " + outDir
-            : "Agent 导出失败：" + response.Error?.Code + " " + response.Error?.Message;
+            ? UxText.Get("UxCode_Workbench_AgentExportPrefix") + (WorkbenchViewParser.Verdict(response) ?? "?") + " · " + outDir
+            : UxText.Get("UxCode_Workbench_AgentExportFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
     }
 
     private void OnAgentReport(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? "core 未加载"; return; }
+        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
         var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
-        if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = "没有可生成正文"; return; }
+        if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoReportText"); return; }
         var resolved = AgentPolicyStore.Resolve(_policy);
         var outDir = resolved.ReadOnly ? null : Path.Combine(HomePaths.DataHome(), "agent-reports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-        var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Agent report" : DocTitleText.Text;
+        var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == UxText.Get("UxCode_Workbench_NoDocTitlePlaceholder") ? "Agent report" : DocTitleText.Text;
         var response = _svc.Production.Require().AgentReport(title, text, AgentPolicyStore.ToJson(_policy), WorkbenchJsonBoundary.ModuleObject(_module), outDir);
         if (!response.Ok)
         {
-            AgentStatus.Text = "Agent 报告失败：" + response.Error?.Code + " " + response.Error?.Message;
+            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentReportFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
             return;
         }
         var report = WorkbenchViewParser.AgentReport(response);
@@ -94,14 +94,14 @@ public sealed partial class WorkbenchPage
         foreach (var step in report.PlanSteps)
             PlanList.Items.Add((step.Id ?? "?") + " · " + (step.Executor ?? "?"));
         AgentStatus.Text = outDir is null
-            ? "Agent 生成报告（Safe 只读，未导出）"
-            : "Agent 生成报告并导出：" + outDir;
+            ? UxText.Get("UxCode_Workbench_AgentReportGeneratedReadOnly")
+            : UxText.Get("UxCode_Workbench_AgentReportGeneratedExportedPrefix") + outDir;
     }
 
     private void OnAgentAutoPlan(object sender, RoutedEventArgs e)
     {
         var goal = AgentGoalBox.Text.Trim();
-        if (goal.Length == 0) { AgentStatus.Text = "先写目标"; return; }
+        if (goal.Length == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentGoalRequired"); return; }
         var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
         OnAgentClearSteps(this, new RoutedEventArgs());
@@ -111,7 +111,7 @@ public sealed partial class WorkbenchPage
         foreach (var step in _agentSteps)
             AgentStepList.Items.Add(step.Id + " · " + step.Tool);
         OnAgentPlan(this, new RoutedEventArgs());
-        AgentStatus.Text = $"自动编排：{_agentSteps.Count} 步；" + AgentStatus.Text;
+        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentAutoPlanPrefixFormat", _agentSteps.Count) + AgentStatus.Text;
     }
 
     private void OnAgentAddStep(object sender, RoutedEventArgs e)
@@ -120,46 +120,46 @@ public sealed partial class WorkbenchPage
         string argsJson;
         var raw = AgentArgsBox.Text.Trim();
         try { argsJson = WorkbenchJsonBoundary.NormalizeAgentArgs(raw); }
-        catch (Exception ex) { AgentStatus.Text = "参数不是 JSON：" + ex.Message; return; }
+        catch (Exception ex) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentArgsNotJsonPrefix") + ex.Message; return; }
         var write = tool is "assemble" or "export";
         var step = WorkbenchJsonBoundary.CreateAgentStep("s" + (_agentSteps.Count + 1).ToString("000"), tool, argsJson, write);
         _agentSteps.Add(step);
         AgentStepList.Items.Add(step.Id + " · " + tool + " · " + (write ? "write" : "read") + " · " + (write ? "R1" : "R0"));
-        AgentStatus.Text = "已加步骤 " + tool + "；点“生成计划”校验。";
+        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepAddedFormat", tool);
     }
 
     private void OnAgentRemoveStep(object sender, RoutedEventArgs e)
     {
-        if (_agentSteps.Count == 0) { AgentStatus.Text = "没有步骤"; return; }
+        if (_agentSteps.Count == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoSteps"); return; }
         _agentSteps.RemoveAt(_agentSteps.Count - 1);
         AgentStepList.Items.RemoveAt(AgentStepList.Items.Count - 1);
-        AgentStatus.Text = "已移除最后一步；剩余 " + _agentSteps.Count;
+        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepRemovedFormat", _agentSteps.Count);
     }
 
     private void OnAgentClearSteps(object sender, RoutedEventArgs e)
     {
         _agentSteps.Clear();
         AgentStepList.Items.Clear();
-        AgentStatus.Text = "步骤已清空。";
+        AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentStepsCleared");
     }
 
     private void OnAgentStep(object sender, RoutedEventArgs e)
     {
-        if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
-        if (_agentCancelled) { AgentStatus.Text = "已取消；请重新生成计划"; return; }
+        if (_agentPlan is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanNotGenerated"); return; }
+        if (_agentCancelled) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCancelledRegenerate"); return; }
         var plan = _agentPlan;
         if (!plan.HasStepsArray || _agentCursor >= plan.StepCount)
         {
-            AgentStatus.Text = "所有步骤已执行";
+            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentAllStepsDone");
             AgentStepButton.IsEnabled = false;
             return;
         }
         var step = plan.Steps[_agentCursor];
-        if (step is null) { AgentStatus.Text = "步骤格式错误"; return; }
+        if (step is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentStepMalformed"); return; }
         var one = WorkbenchJsonBoundary.SingleAgentStep(plan, _agentCursor);
         var response = _svc.Agent.Require().ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
         var verdict = response.Ok ? (WorkbenchViewParser.Verdict(response) ?? "?") : "error";
-        AgentStatus.Text = $"步骤 {_agentCursor + 1}/{plan.StepCount} · {step.Tool} · {verdict}";
+        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepProgressFormat", _agentCursor + 1, plan.StepCount, step.Tool, verdict);
         _agentCursor++;
         SaveAgentRun();
         if (_agentCursor >= plan.StepCount) AgentStepButton.IsEnabled = false;
@@ -173,16 +173,16 @@ public sealed partial class WorkbenchPage
         AgentCancelButton.IsEnabled = false;
         AgentResumeButton.IsEnabled = _agentPlan is not null;
         SaveAgentRun();
-        AgentStatus.Text = "Agent 已取消；已完成的步骤保留";
+        AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentCancelledKeepDone");
     }
 
     private void OnAgentLoadRun(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (!File.Exists(AgentRunPath)) { AgentStatus.Text = "没有已保存的 Agent 运行"; return; }
+            if (!File.Exists(AgentRunPath)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoSavedRun"); return; }
             var run = WorkbenchJsonBoundary.ParseAgentRun(File.ReadAllText(AgentRunPath));
-            if (run is null) { AgentStatus.Text = "Agent 运行文件损坏"; return; }
+            if (run is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentRunCorrupt"); return; }
             var plan = run.Plan;
             _agentPlan = plan;
             _agentCursor = run.Cursor;
@@ -196,9 +196,9 @@ public sealed partial class WorkbenchPage
             AgentStepButton.IsEnabled = plan.HasStepsArray && !_agentCancelled && _agentCursor < plan.StepCount;
             AgentCancelButton.IsEnabled = !_agentCancelled;
             AgentResumeButton.IsEnabled = _agentCancelled;
-            AgentStatus.Text = $"已恢复：游标 {_agentCursor} · {(_agentCancelled ? "已取消" : "可继续")}";
+            AgentStatus.Text = _agentCancelled ? UxText.Format("UxCode_Workbench_AgentResumedCancelledFormat", _agentCursor) : UxText.Format("UxCode_Workbench_AgentResumedContinueFormat", _agentCursor);
         }
-        catch (Exception ex) { AgentStatus.Text = "恢复失败：" + ex.Message; }
+        catch (Exception ex) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentResumeFailedPrefix") + ex.Message; }
     }
 
     private void SaveAgentRun()
@@ -215,31 +215,31 @@ public sealed partial class WorkbenchPage
 
     private void OnAgentResume(object sender, RoutedEventArgs e)
     {
-        if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
+        if (_agentPlan is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanNotGenerated"); return; }
         _agentCancelled = false;
         AgentStepButton.IsEnabled = _agentPlan.HasStepsArray && _agentCursor < _agentPlan.StepCount;
         AgentRunButton.IsEnabled = true;
         AgentCancelButton.IsEnabled = true;
         AgentResumeButton.IsEnabled = false;
         SaveAgentRun();
-        AgentStatus.Text = $"已继续；下一步 {_agentCursor + 1}";
+        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentContinueNextFormat", _agentCursor + 1);
     }
 
     private void OnAgentExecute(object sender, RoutedEventArgs e)
     {
         _agentCancelled = false;
-        if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
+        if (_agentPlan is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanNotGenerated"); return; }
         var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(_agentPlan), AgentPolicyStore.ToGrant(_policy));
         if (!response.Ok)
         {
-            AgentStatus.Text = "执行失败：" + response.Error?.Code + " " + response.Error?.Message;
+            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentExecuteFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
             return;
         }
         var executed = WorkbenchViewParser.AgentExecute(response);
         var verdict = executed.Verdict;
         _agentCursor = _agentPlan.HasStepsArray ? _agentPlan.StepCount : _agentCursor;
         SaveAgentRun();
-        AgentStatus.Text = $"执行 {verdict}，事件 {executed.EventCount ?? 0}；可重试。";
+        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentExecutedFormat", verdict, executed.EventCount ?? 0);
         AgentPlanList.Items.Clear();
         if (executed.EventCount is not null)
             foreach (var ev in executed.Events)
@@ -269,14 +269,14 @@ public sealed partial class WorkbenchPage
         if (AdeGraphList is null || GranularityBox is null) return;
         _adeView.Clear();
         AdeGraphList.Items.Clear();
-        var filter = (GranularityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "全部";
+        var filter = (GranularityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? UxText.Get("UxCode_Workbench_AgentFilterAll");
         HashSet<string>? allowed = null;
         if (_adeScope is not null)
             allowed = AdeGraphView.ScopeClosure(_adeChildren, _adeScope);
         foreach (var node in _adeNodes)
         {
             if (allowed is not null && !allowed.Contains(node.NodeId)) continue;
-            var match = filter == "全部" ? true
+            var match = filter == UxText.Get("UxCode_Workbench_AgentFilterAll") ? true
                 : filter == "evidence" ? node.Type is "annotation" or "claim"
                 : string.Equals(node.Type, filter, StringComparison.OrdinalIgnoreCase);
             if (!match) continue;
@@ -286,7 +286,7 @@ public sealed partial class WorkbenchPage
         var firstBlock = _adeView.FindIndex(n => n.Type == "block");
         if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
         else if (_adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
-        if (announce) AdeStatus.Text = $"对象 {_adeView.Count}/{_adeNodes.Count}（粒度：{filter}）";
+        if (announce) AdeStatus.Text = UxText.Format("UxCode_Workbench_AgentAdeFilterSummaryFormat", _adeView.Count, _adeNodes.Count, filter);
     }
 
     private async void OnAttachArtifact(object sender, RoutedEventArgs e)
@@ -313,11 +313,11 @@ public sealed partial class WorkbenchPage
                 _artifacts.RemoveAll(a => a.Id == id);
                 _artifacts.Add(new WorkbenchArtifact(id, type, Path.GetFileName(target), digest, target));
                 RefreshFormalModule();
-                AdeStatus.Text = "已挂 " + type + " artifact：" + target;
+                AdeStatus.Text = UxText.Format("UxCode_Workbench_AgentAttachedFormat", type, target);
             }
             catch (Exception ex)
             {
-                AdeStatus.Text = "挂 artifact 失败：" + ex.Message;
+                AdeStatus.Text = UxText.Get("UxCode_Workbench_AgentAttachFailedPrefix") + ex.Message;
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnAttachArtifact"); }
@@ -325,16 +325,16 @@ public sealed partial class WorkbenchPage
 
     private void OnCcosTask(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? "core 未加载"; return; }
+        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
         var doc = SelectedDocId;
-        if (doc is null) { AgentStatus.Text = "先选择文档"; return; }
+        if (doc is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_SelectDocumentFirst"); return; }
         var outDir = Path.Combine(HomePaths.DataHome(), "ccos", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(outDir);
         var block = SelectedBlockId;
         var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, outDir, block is null ? null : new[] { block });
         AgentStatus.Text = response.Ok
-            ? "CCOS 任务：" + (WorkbenchViewParser.Path(response) ?? outDir)
-            : "CCOS 派单失败：" + response.Error?.Code + " " + response.Error?.Message;
+            ? UxText.Get("UxCode_Workbench_AgentCcosTaskPrefix") + (WorkbenchViewParser.Path(response) ?? outDir)
+            : UxText.Get("UxCode_Workbench_AgentCcosDispatchFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
     }
 
     private async void OnCcosImport(object sender, RoutedEventArgs e)
@@ -348,8 +348,8 @@ public sealed partial class WorkbenchPage
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
             AgentStatus.Text = response.Ok
-                ? "CCOS 结果已导入：" + (WorkbenchViewParser.ImportedCount(response) ?? 0) + " 条"
-                : "CCOS 导入失败：" + response.Error?.Code + " " + response.Error?.Message;
+                ? UxText.Format("UxCode_Workbench_AgentCcosImportedFormat", WorkbenchViewParser.ImportedCount(response) ?? 0)
+                : UxText.Get("UxCode_Workbench_AgentCcosImportFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
             if (response.Ok) OnDocSelected(this, null!);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnCcosImport"); }
@@ -371,12 +371,12 @@ public sealed partial class WorkbenchPage
                     BlockText.Text = File.ReadAllText(path);
                     BlockMetaText.Text = node.Type + ": " + path;
                     SetCodeMode(node.Type == "code" || node.Ref.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || node.Ref.EndsWith(".py", StringComparison.OrdinalIgnoreCase) || node.Ref.EndsWith(".cs", StringComparison.OrdinalIgnoreCase), node.Ref);
-                    AdeStatus.Text += " · 已载入编辑器";
+                    AdeStatus.Text += UxText.Get("UxCode_Workbench_AgentLoadedIntoEditor");
                 }
             }
             catch (Exception ex)
             {
-                AdeStatus.Text += " · 载入失败：" + ex.Message;
+                AdeStatus.Text += UxText.Get("UxCode_Workbench_AgentLoadIntoEditorFailedPrefix") + ex.Message;
             }
         }
         else

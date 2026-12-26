@@ -12,6 +12,7 @@ internal static class NumberViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             FormulaSumAndCount(check);
             FormulaRatioAndRound(check);
             FormulaGrowthAndYoy(check);

@@ -2934,4 +2934,197 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_HumanConfirm_ConfirmationsListName" xml:space="preserve"><value>Human confirmation list: {0} item(s) (includes confirmed / batches / tampered invalid)</value></data>
   <data name="UxCode_HumanConfirm_HelpText" xml:space="preserve"><value>Help: Tab moves focus; AccessKey: C=confirm T=batch G=gate X=gate-apply S=show Y=verify L=list H=help B=Back; Enter=runs the gate check; Escape=Back. Screen reader: every control has an AutomationProperties.Name and the decision area uses LiveSetting=Assertive. AI-origin content without confirmation shows blocked (pending missing) and cannot be exported/delivered/marked reviewed; accepted=true cannot bypass this. (The WinUI build / UI smoke / on-device screen reader have not been run on real hardware; static surface only.)</value></data>
   <data name="UxCode_HumanConfirm_HelpNamePrefix" xml:space="preserve"><value>Help and accessibility: </value></data>
+  <data name="UxCode_Workbench_AgentGoalRequired" xml:space="preserve"><value>Enter a goal first</value></data>
+  <data name="UxCode_Workbench_AgentPlanCheckFailedPrefix" xml:space="preserve"><value>Plan validation failed:</value></data>
+  <data name="UxCode_Workbench_AgentPlanCheckedWriteFormat" xml:space="preserve"><value>Plan validated: {0} step(s); write tools require the current grant.</value></data>
+  <data name="UxCode_Workbench_AgentPlanCheckedReadOnly" xml:space="preserve"><value>Plan validated; read-only tools can run.</value></data>
+  <data name="UxCode_Workbench_AgentNeedResult" xml:space="preserve"><value>Generate or assemble a result first</value></data>
+  <data name="UxCode_Workbench_AgentExportPrefix" xml:space="preserve"><value>Agent export:</value></data>
+  <data name="UxCode_Workbench_AgentExportFailedPrefix" xml:space="preserve"><value>Agent export failed:</value></data>
+  <data name="UxCode_Workbench_AgentNoReportText" xml:space="preserve"><value>No text to generate a report from</value></data>
+  <data name="UxCode_Workbench_NoDocTitlePlaceholder" xml:space="preserve"><value>No document selected</value></data>
+  <data name="UxCode_Workbench_AgentReportFailedPrefix" xml:space="preserve"><value>Agent report failed:</value></data>
+  <data name="UxCode_Workbench_AgentReportGeneratedReadOnly" xml:space="preserve"><value>Agent report generated (Safe read-only, not exported)</value></data>
+  <data name="UxCode_Workbench_AgentReportGeneratedExportedPrefix" xml:space="preserve"><value>Agent report generated and exported:</value></data>
+  <data name="UxCode_Workbench_AgentAutoPlanPrefixFormat" xml:space="preserve"><value>Auto plan: {0} step(s);</value></data>
+  <data name="UxCode_Workbench_AgentArgsNotJsonPrefix" xml:space="preserve"><value>Arguments are not JSON:</value></data>
+  <data name="UxCode_Workbench_AgentStepAddedFormat" xml:space="preserve"><value>Added step {0}; click “Generate plan” to validate.</value></data>
+  <data name="UxCode_Workbench_AgentNoSteps" xml:space="preserve"><value>No steps</value></data>
+  <data name="UxCode_Workbench_AgentStepRemovedFormat" xml:space="preserve"><value>Removed the last step; {0} remaining</value></data>
+  <data name="UxCode_Workbench_AgentStepsCleared" xml:space="preserve"><value>Steps cleared.</value></data>
+  <data name="UxCode_Workbench_AgentPlanNotGenerated" xml:space="preserve"><value>Generate a plan first</value></data>
+  <data name="UxCode_Workbench_AgentPlanCancelledRegenerate" xml:space="preserve"><value>Cancelled; regenerate the plan</value></data>
+  <data name="UxCode_Workbench_AgentAllStepsDone" xml:space="preserve"><value>All steps have been executed</value></data>
+  <data name="UxCode_Workbench_AgentStepMalformed" xml:space="preserve"><value>Malformed step</value></data>
+  <data name="UxCode_Workbench_AgentStepProgressFormat" xml:space="preserve"><value>Step {0}/{1} · {2} · {3}</value></data>
+  <data name="UxCode_Workbench_AgentCancelledKeepDone" xml:space="preserve"><value>Agent cancelled; completed steps are kept</value></data>
+  <data name="UxCode_Workbench_AgentNoSavedRun" xml:space="preserve"><value>No saved Agent run</value></data>
+  <data name="UxCode_Workbench_AgentRunCorrupt" xml:space="preserve"><value>Agent run file is corrupt</value></data>
+  <data name="UxCode_Workbench_AgentResumedCancelledFormat" xml:space="preserve"><value>Resumed: cursor {0} · cancelled</value></data>
+  <data name="UxCode_Workbench_AgentResumedContinueFormat" xml:space="preserve"><value>Resumed: cursor {0} · can continue</value></data>
+  <data name="UxCode_Workbench_AgentResumeFailedPrefix" xml:space="preserve"><value>Resume failed:</value></data>
+  <data name="UxCode_Workbench_AgentContinueNextFormat" xml:space="preserve"><value>Continued; next step {0}</value></data>
+  <data name="UxCode_Workbench_AgentExecuteFailedPrefix" xml:space="preserve"><value>Execution failed:</value></data>
+  <data name="UxCode_Workbench_AgentExecutedFormat" xml:space="preserve"><value>Executed {0}, events {1}; can retry.</value></data>
+  <data name="UxCode_Workbench_AgentFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="UxCode_Workbench_AgentAdeFilterSummaryFormat" xml:space="preserve"><value>Objects {0}/{1} (granularity: {2})</value></data>
+  <data name="UxCode_Workbench_AgentAttachedFormat" xml:space="preserve"><value>Attached a {0} artifact: {1}</value></data>
+  <data name="UxCode_Workbench_AgentAttachFailedPrefix" xml:space="preserve"><value>Failed to attach the artifact:</value></data>
+  <data name="UxCode_Workbench_AgentCcosTaskPrefix" xml:space="preserve"><value>CCOS task:</value></data>
+  <data name="UxCode_Workbench_AgentCcosDispatchFailedPrefix" xml:space="preserve"><value>CCOS dispatch failed:</value></data>
+  <data name="UxCode_Workbench_AgentCcosImportedFormat" xml:space="preserve"><value>CCOS results imported: {0} item(s)</value></data>
+  <data name="UxCode_Workbench_AgentCcosImportFailedPrefix" xml:space="preserve"><value>CCOS import failed:</value></data>
+  <data name="UxCode_Workbench_AgentLoadedIntoEditor" xml:space="preserve"><value> · loaded into the editor</value></data>
+  <data name="UxCode_Workbench_AgentLoadIntoEditorFailedPrefix" xml:space="preserve"><value> · load failed:</value></data>
+  <data name="UxCode_Workbench_DomainAdeUnsupported" xml:space="preserve"><value>Patches can only be applied to block/claim/annotation/artifact/code/dataset</value></data>
+  <data name="UxCode_Workbench_DomainAdeArtifactPatchAppliedFormat" xml:space="preserve"><value>{0} patch applied: {1} · rollbackable ({2})</value></data>
+  <data name="UxCode_Workbench_DomainAdeClaimNotFound" xml:space="preserve"><value>Claim not found</value></data>
+  <data name="UxCode_Workbench_DomainAdeClaimApplyFailedPrefix" xml:space="preserve"><value>Claim apply failed:</value></data>
+  <data name="UxCode_Workbench_DomainAdeClaimPatchAppliedFormat" xml:space="preserve"><value>Claim patch applied: {0} · rollbackable ({1})</value></data>
+  <data name="UxCode_Workbench_DomainAdeSelectDocumentFirst" xml:space="preserve"><value>Select a document first</value></data>
+  <data name="UxCode_Workbench_DomainAdeAnnotationApplyFailedPrefix" xml:space="preserve"><value>Annotation apply failed:</value></data>
+  <data name="UxCode_Workbench_DomainAdeAnnotationPatchAppliedFormat" xml:space="preserve"><value>Annotation patch applied: {0} · rollbackable ({1})</value></data>
+  <data name="UxCode_Workbench_DomainAdeBlockNotFound" xml:space="preserve"><value>Block text not found</value></data>
+  <data name="UxCode_Workbench_DomainAdeTaskIdRequired" xml:space="preserve"><value>ADE task is missing an id</value></data>
+  <data name="UxCode_Workbench_DomainAdeApplyFailedPrefix" xml:space="preserve"><value>Apply failed:</value></data>
+  <data name="UxCode_Workbench_DomainAdeBlockPatchAppliedFormat" xml:space="preserve"><value>Patch applied: {0} · rollbackable ({1}) · {2}</value></data>
+  <data name="UxCode_Workbench_DomainAdeArtifactPathInvalidFormat" xml:space="preserve"><value>{0} path is outside the NFStudio data directory or does not exist</value></data>
+  <data name="UxCode_Workbench_DomainAssembleAllSourcesTitle" xml:space="preserve"><value>Three-source merged report</value></data>
+  <data name="UxCode_Workbench_DomainAssembleDefaultTitle" xml:space="preserve"><value>Workbench report</value></data>
+  <data name="UxCode_Workbench_DomainAssembleL0FailedFormat" xml:space="preserve"><value>plan {0} · L0 failed: {1} {2}</value></data>
+  <data name="UxCode_Workbench_DomainAssembleL0PassedFormat" xml:space="preserve"><value>plan {0} · {1} step(s) · {2} module(s) · {3} slot(s) · L0 passed · md {4}</value></data>
+  <data name="UxCode_Workbench_DomainAssembleMissingPlanFormat" xml:space="preserve"><value>plan {0} · no spec/plan returned</value></data>
+  <data name="UxCode_Workbench_DomainAssembleAssembledFormat" xml:space="preserve"><value>Assembled {0} chars; not exported</value></data>
+  <data name="UxCode_Workbench_DomainAssembleUncitedFormat" xml:space="preserve"><value> · {0} uncited claim(s)</value></data>
+  <data name="UxCode_Workbench_DomainExportGoal" xml:space="preserve"><value>Export the current workbench result</value></data>
+  <data name="UxCode_Workbench_DomainEditGoal" xml:space="preserve"><value>Edit the selected object</value></data>
+  <data name="UxCode_Workbench_DomainAdeExpectedText" xml:space="preserve"><value>Block text replaced</value></data>
+  <data name="UxCode_Consistency_RootPrefix" xml:space="preserve"><value>Data root:</value></data>
+  <data name="UxCode_Consistency_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Consistency_RootDetails" xml:space="preserve"><value> · policies: &lt;root&gt;/consistency-policies; reports: &lt;root&gt;/consistency-reports; read-only inputs: &lt;root&gt;/projections(V6-30 longform) + &lt;root&gt;/card-decks(V6-31 cards) + &lt;root&gt;/qa-sets(V6-32 qa) + point-units/computed-numbers(current source canonical)</value></data>
+  <data name="UxCode_Consistency_ServiceNotReadyPrefix" xml:space="preserve"><value>Consistency service is not ready:</value></data>
+  <data name="UxCode_Consistency_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Consistency_PolicyListLoadFailed" xml:space="preserve"><value>Failed to read the consistency policy list</value></data>
+  <data name="UxCode_Consistency_PolicyCountFormat" xml:space="preserve"><value>Consistency policies: {0} (read-only; select one and click “Show policy”, or run the check directly)</value></data>
+  <data name="UxCode_Consistency_SelectPolicyId" xml:space="preserve"><value>Select or enter a policy id</value></data>
+  <data name="UxCode_Consistency_PolicyLoadFailed" xml:space="preserve"><value>Failed to read the policy</value></data>
+  <data name="UxCode_Consistency_IssueFixArrow" xml:space="preserve"><value> → fix:</value></data>
+  <data name="UxCode_Consistency_ReportHistoryFormat" xml:space="preserve"><value>Report history: {0} (read-only; old reports are never overwritten or passed off as current)</value></data>
+  <data name="UxCode_Consistency_CheckFailed" xml:space="preserve"><value>Consistency check failed (no files were changed; fix according to the error path/fix)</value></data>
+  <data name="UxCode_Consistency_CheckDonePrefix" xml:space="preserve"><value>Check complete (read-only)</value></data>
+  <data name="UxCode_Consistency_StatusPassed" xml:space="preserve"><value>Consistency check passed: every declared unit agrees across the three forms (passed=true); nothing is changed automatically</value></data>
+  <data name="UxCode_Consistency_StatusFailedFormat" xml:space="preserve"><value>Consistency check did not pass: mismatch={0} missing={1} unknown={2} (none of these count as passed; select a unit to see found/expected across the three forms, or a mismatch to see repair suggestions; repairs require the confirmation checkbox)</value></data>
+  <data name="UxCode_Consistency_RepairSuggestionsFormat" xml:space="preserve"><value> · {0} repair suggestion(s) (all requires_confirm=true; uses the existing card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject)</value></data>
+  <data name="UxCode_Consistency_ExpectedTextSuffix" xml:space="preserve"><value> · expected_text (current source canonical)=</value></data>
+  <data name="UxCode_Consistency_JumpLinksFormat" xml:space="preserve"><value>Jump: longform → projections/{0}.json#placements; cards → card-decks/{1}.json#cards; qa → qa-sets/{2}.json#items</value></data>
+  <data name="UxCode_Consistency_RepairSuggestionActionPrefix" xml:space="preserve"><value>
+  Repair suggestion action=</value></data>
+  <data name="UxCode_Consistency_ConfirmWriteRequired" xml:space="preserve"><value>Writes require checking “Confirm write” first (zero side effects)</value></data>
+  <data name="UxCode_Consistency_RunCheckBeforeSave" xml:space="preserve"><value>Run the read-only check to get a report before saving</value></data>
+  <data name="UxCode_Consistency_SaveFailed" xml:space="preserve"><value>Failed to save the report (nothing written; old reports unchanged)</value></data>
+  <data name="UxCode_Consistency_SavedPrefix" xml:space="preserve"><value>Report saved:</value></data>
+  <data name="UxCode_Consistency_AlreadyIdempotent" xml:space="preserve"><value>already (idempotent, old reports not overwritten)</value></data>
+  <data name="UxCode_Consistency_SelectReportToShow" xml:space="preserve"><value>Select a report in the history first (or save the current report first)</value></data>
+  <data name="UxCode_Consistency_SavedReportLoadFailed" xml:space="preserve"><value>Failed to read the saved report</value></data>
+  <data name="UxCode_Consistency_SavedReportPrefix" xml:space="preserve"><value>Saved report </value></data>
+  <data name="UxCode_Consistency_SelectReportToVerify" xml:space="preserve"><value>Select a report in the history first (or enter the current report id)</value></data>
+  <data name="UxCode_Consistency_VerifyFailed" xml:space="preserve"><value>Failed to verify the report</value></data>
+  <data name="UxCode_Consistency_VerifyPrefix" xml:space="preserve"><value>Report verification:</value></data>
+  <data name="UxCode_Consistency_VerifyValidSuffix" xml:space="preserve"><value> · digest and tamper detection are valid</value></data>
+  <data name="UxCode_Consistency_VerifyInvalidSuffix" xml:space="preserve"><value> · report altered/invalid (old reports remain traceable but untrusted)</value></data>
+  <data name="UxCode_Consistency_VerifyStaleSuffix" xml:space="preserve"><value> · old reports are not passed off as current; rerun check to generate a new report</value></data>
+  <data name="UxCode_Consistency_SelectMismatchFirst" xml:space="preserve"><value>Select a row in the mismatch list first (repair suggestions require requires_confirm=true)</value></data>
+  <data name="UxCode_Consistency_NoRepairSuggestion" xml:space="preserve"><value>This row has no repair suggestion</value></data>
+  <data name="UxCode_Consistency_UnknownRepairActionFormat" xml:space="preserve"><value>Unknown repair action: {0} (only the existing card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject are allowed)</value></data>
+  <data name="UxCode_Consistency_RepairApplyFailedFormat" xml:space="preserve"><value>Failed to apply the repair ({0}; zero writes on core error); old content unchanged</value></data>
+  <data name="UxCode_Consistency_RepairAppliedFormat" xml:space="preserve"><value>Applied the repair via the existing {0} op (artifact={1} occurrence={2}; --confirm is provided by the checkbox; {3}) → automatically rerunning the read-only check</value></data>
+  <data name="UxCode_Consistency_RepairAlreadyIdempotent" xml:space="preserve"><value>already idempotent</value></data>
+  <data name="UxCode_Consistency_RepairWritten" xml:space="preserve"><value>written</value></data>
+  <data name="UxCode_Number_BuildFailedErrorFormat" xml:space="preserve"><value>NF-CALC-001 · {0} · Fix: complete the required fields in the structured builder (op/column/where/period/precision)</value></data>
+  <data name="UxCode_Number_BuildFailedStatus" xml:space="preserve"><value>Formula not built: please fix the builder fields.</value></data>
+  <data name="UxCode_Number_RootTextFormat" xml:space="preserve"><value>Data root: {0} · nodes &lt;root&gt;/computed-numbers/&lt;num_id&gt;.json; trace snapshots &lt;root&gt;/computed-number-traces/&lt;num_id&gt;-&lt;computed_digest&gt;.json (kept immutable); datasets/contracts/slots are on the V6-22 data slots page. Local read-only, no network.</value></data>
+  <data name="UxCode_Number_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Number_LinksText" xml:space="preserve"><value>Interop: data sources/columns/where/time columns come from the V6-22 dataset contracts and slots; after data changes with nf dataset swap apply this page recomputes nodes automatically (old values and traces are kept; look up old values with number-trace --value-digest); V6-16 run locks / V6-10 replay bundles can reference value_digest/computed_digest; CLI nf number … and MCP tools number-* use the same digest; errors NF-CALC-001..016 include path/fix.</value></data>
+  <data name="UxCode_Number_ServiceNotReadyFormat" xml:space="preserve"><value>Recomputable number service not ready: {0}</value></data>
+  <data name="UxCode_Number_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Number_StatusReady" xml:space="preserve"><value>Ready: fill in metric name/slot/op/column/where → validate formula (read-only) → preview evaluation (read-only) → tick confirm and save → select a listed node to view its trace → render md/html/docx with the {{num:&lt;id&gt;}} template.</value></data>
+  <data name="UxCode_Number_DefaultMarkdownTemplate" xml:space="preserve"><value>East region share: {{num:}}</value></data>
+  <data name="UxCode_Number_MarkdownTemplateFormat" xml:space="preserve"><value>East region share: {{{{num:{0}}}}}</value></data>
+  <data name="UxCode_Number_ListStatusFormat" xml:space="preserve"><value>Recomputable number list: count={0} (read-only)</value></data>
+  <data name="UxCode_Number_NotFoundFormat" xml:space="preserve"><value>Recomputable number not found: {0}</value></data>
+  <data name="UxCode_Number_LoadedFormat" xml:space="preserve"><value>Loaded {0} · {1}</value></data>
+  <data name="UxCode_Number_ValidatePassedStatus" xml:space="preserve"><value>Validation passed (read-only).</value></data>
+  <data name="UxCode_Number_ValidateFailedStatus" xml:space="preserve"><value>Validation failed (read-only): see the issue list.</value></data>
+  <data name="UxCode_Number_EvalFailedStatus" xml:space="preserve"><value>Evaluation failed; no number was produced.</value></data>
+  <data name="UxCode_Number_EvalSuccessStatusFormat" xml:space="preserve"><value>Evaluation succeeded (read-only, not written): {0} · after saving, render three formats with {{{{num:{1}}}}}.</value></data>
+  <data name="UxCode_Number_SelectForTrace" xml:space="preserve"><value>Select a recomputable number node in the list before viewing its trace.</value></data>
+  <data name="UxCode_Number_TraceLoadedFormat" xml:space="preserve"><value>Trace loaded (read-only): {0} · trace_digest={1}</value></data>
+  <data name="UxCode_Number_SelectForRecompute" xml:space="preserve"><value>Select a recomputable number node in the list before previewing a recompute.</value></data>
+  <data name="UxCode_Number_RecomputeFailedStatus" xml:space="preserve"><value>Recompute failed (read-only): the data may have changed so the formula no longer holds; see the error code/path/fix.</value></data>
+  <data name="UxCode_Number_RecomputeSameStatus" xml:space="preserve"><value>The recomputed result matches the saved node.</value></data>
+  <data name="UxCode_Number_RecomputeChangedStatus" xml:space="preserve"><value>Data changed: recompute produced a new value; nf dataset swap apply updates nodes automatically and keeps old values/traces.</value></data>
+  <data name="UxCode_Number_SaveRequiresNameSlot" xml:space="preserve"><value>NF-CALC-001 · Saving requires a metric name and slot · Fix: fill in the required fields</value></data>
+  <data name="UxCode_Number_SaveNotConfirmedStatus" xml:space="preserve"><value>Not saved (missing confirmation or formula/data error): zero writes.</value></data>
+  <data name="UxCode_Number_SavedStatusFormat" xml:space="preserve"><value>Saved {0} (already={1}); old trace snapshots are kept.</value></data>
+  <data name="UxCode_Number_RenderRequiresOutDir" xml:space="preserve"><value>NF-CALC-014 · Rendering requires an output directory out_dir · Fix: fill in OutDirBox</value></data>
+  <data name="UxCode_Number_RenderFailedStatus" xml:space="preserve"><value>Render failed: no files written (missing confirmation, invalid placeholder, stale node, etc.; see the error).</value></data>
+  <data name="UxCode_Number_RenderDoneStatus" xml:space="preserve"><value>Three-format rendering complete: md/html/docx share the same display string.</value></data>
+  <data name="UxCode_Number_QuantityServiceNotReadyFormat" xml:space="preserve"><value>Number service not ready: {0}</value></data>
+  <data name="UxCode_Number_QuantityValidateFailedStatus" xml:space="preserve"><value>quantity validation failed: no display was produced (see the error code/path/fix).</value></data>
+  <data name="UxCode_Number_QuantityPreviewUpdatedStatus" xml:space="preserve"><value>quantity preview updated (read-only): switching locale changes only display/display_digest, not the canonical value/value_digest.</value></data>
+  <data name="UxCode_Number_QuantityParseFailedStatus" xml:space="preserve"><value>round-trip parse failed: display is not the canonical display string for this locale (see the error code/path/fix).</value></data>
+  <data name="UxCode_Number_QuantitySameSummaryLabel" xml:space="preserve"><value> · same value/unit/precision/digest as preview=</value></data>
+  <data name="UxCode_Number_QuantityRoundtripPassedStatus" xml:space="preserve"><value>round-trip passed: parsed back to the same value/unit/precision with matching digests.</value></data>
+  <data name="UxCode_Number_QuantityRoundtripDifferentStatus" xml:space="preserve"><value>round-trip parsed successfully but differs from the current preview node (a different locale/precision is expected).</value></data>
+  <data name="UxCode_Number_FormulaWhereSecondLabel" xml:space="preserve"><value>second where</value></data>
+  <data name="UxCode_Number_FormulaUnknownOpFormat" xml:space="preserve"><value>Unknown op: {0}</value></data>
+  <data name="UxCode_Number_FormulaNeedsColumnFormat" xml:space="preserve"><value>{0} requires column (an integer/number numeric column)</value></data>
+  <data name="UxCode_Number_FormulaRatioNeedsColumns" xml:space="preserve"><value>ratio requires a primary column (numerator) and a second column (denominator)</value></data>
+  <data name="UxCode_Number_FormulaScaledNeedsColumnFormat" xml:space="preserve"><value>{0} requires a primary column (whose values are sub-aggregated)</value></data>
+  <data name="UxCode_Number_FormulaGrowthNeedsColumns" xml:space="preserve"><value>growth requires a primary column (value) and a second column (previous)</value></data>
+  <data name="UxCode_Number_FormulaYoyNeedsColumn" xml:space="preserve"><value>yoy requires a primary column (the metric aggregate column)</value></data>
+  <data name="UxCode_Number_FormulaYoyNeedsTimeColumn" xml:space="preserve"><value>yoy requires time_column (a date column such as month)</value></data>
+  <data name="UxCode_Number_FormulaWhereInvalidFormat" xml:space="preserve"><value>where is not a valid JSON object: {0} (only a static equality filter is allowed, e.g. {{&quot;region&quot;:&quot;east&quot;}})</value></data>
+  <data name="UxCode_Number_RenderTitle" xml:space="preserve"><value>NF Recomputable Number</value></data>
+  <data name="UxCode_Number_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} : {2} → fix: {3}</value></data>
+  <data name="UxCode_Number_ValidateErrorFormat" xml:space="preserve"><value>Formula validation failed: {0} issues; see the list below (each has code/path/fix)</value></data>
+  <data name="UxCode_Number_TraceHeadingFormat" xml:space="preserve"><value>Trace {0} · {1} · slot={2}</value></data>
+  <data name="UxCode_Number_RecomputePreviewFormat" xml:space="preserve"><value>Recompute preview: display={0} · value={1} · same_as_saved={2} · new_computed_digest={3} · old_computed_digest={4}</value></data>
+  <data name="UxCode_Number_RenderedFormatsFormat" xml:space="preserve"><value>Rendered: formats={0} · ast_digest={1}</value></data>
+  <data name="UxCode_Number_RenderSameDisplayNote" xml:space="preserve"><value>All three formats share the same AST, node, and display string; the manifest records value/display/value_digest/formula_digest/computed_digest.</value></data>
+  <data name="UxCode_TaskCenter_RootTextFormat" xml:space="preserve"><value>Data root: {0} · show/list/logs/verify are read-only with zero writes; submit/run/cancel/retry are write ops (fs_write + capability edit + consent; also require confirm=true + a non-empty reason) · all surfaces share the same &lt;root&gt;/task-center/ storage and the same id/task_digest; progress is persisted after each step; cancellation takes effect immediately; failures give error+fix; retry keeps the old record under a new attempt; artifacts are root-relative path+sha256</value></data>
+  <data name="UxCode_TaskCenter_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_TaskCenter_HelpAutomationName" xml:space="preserve"><value>Help toggled; read-only ops need no confirmation; write ops need confirm and reason; cancellation takes effect immediately and rejects completed tasks; failures can be retried with history kept; artifacts can be opened; WinUI build/UI smoke/screen reader not run</value></data>
+  <data name="UxCode_TaskCenter_ErrorAutomationFormat" xml:space="preserve"><value>Error and fix hint: {0}</value></data>
+  <data name="UxCode_TaskCenter_MissingTaskId" xml:space="preserve"><value>[NF-TC-001] Missing task id · Fix: first “refresh the unified list” and select a task, or submit and let tc_&lt;16hex&gt; be filled in automatically</value></data>
+  <data name="UxCode_TaskCenter_EmptyResultSuffix" xml:space="preserve"><value>: result is empty</value></data>
+  <data name="UxCode_TaskCenter_TaskStatusFormat" xml:space="preserve"><value>Task {0} · {1} · via {2} · status={3} · attempt={4} · retry_of={5} · progress={6}/{7} ({8}%) {9} · digest={10}</value></data>
+  <data name="UxCode_TaskCenter_StatusPrefixSeparator" xml:space="preserve"><value>: </value></data>
+  <data name="UxCode_TaskCenter_TaskStatusAutomationFormat" xml:space="preserve"><value>Task status: {0}</value></data>
+  <data name="UxCode_TaskCenter_TaskStepsAutomationFormat" xml:space="preserve"><value>Task steps and errors: {0}</value></data>
+  <data name="UxCode_TaskCenter_EmbeddedLogsSummaryFormat" xml:space="preserve"><value>Embedded log entries={0} (use the logs slice for more)</value></data>
+  <data name="UxCode_TaskCenter_ServiceNotReady" xml:space="preserve"><value>TaskCenterService not ready</value></data>
+  <data name="UxCode_TaskCenter_SubmittedStatusFormat" xml:space="preserve"><value>Submitted ({0}, already={1})</value></data>
+  <data name="UxCode_TaskCenter_ListStatusFormat" xml:space="preserve"><value>Unified task list: legal_total={0} · count={1} · invalid={2} · list_digest={3}</value></data>
+  <data name="UxCode_TaskCenter_ListInvalidSuffix" xml:space="preserve"><value> · corrupt/tampered tasks are listed under invalid, never silently skipped (tamper fail-closed)</value></data>
+  <data name="UxCode_TaskCenter_ListRefreshedAutomationFormat" xml:space="preserve"><value>Unified task list refreshed: {0}</value></data>
+  <data name="UxCode_TaskCenter_RunFailed" xml:space="preserve"><value>Run failed</value></data>
+  <data name="UxCode_TaskCenter_RunFinishedStatusFormat" xml:space="preserve"><value>Run finished ({0}, changed={1}, cancelled={2}, refused={3})</value></data>
+  <data name="UxCode_TaskCenter_CancelFailed" xml:space="preserve"><value>Cancel failed</value></data>
+  <data name="UxCode_TaskCenter_CancelResultStatusFormat" xml:space="preserve"><value>Cancel result (cancelled={0}, already={1}, refused={2})</value></data>
+  <data name="UxCode_TaskCenter_RetryRejected" xml:space="preserve"><value>Retry rejected</value></data>
+  <data name="UxCode_TaskCenter_RetryResultStatusFormat" xml:space="preserve"><value>Retry result (attempt={0}, retry_of={1}, already={2}; the failed parent record is kept)</value></data>
+  <data name="UxCode_TaskCenter_TaskDetailLoaded" xml:space="preserve"><value>Task details (task_digest re-verified)</value></data>
+  <data name="UxCode_TaskCenter_LogsSliceAutomationFormat" xml:space="preserve"><value>Log slice: {0}</value></data>
+  <data name="UxCode_TaskCenter_IssueColonSeparator" xml:space="preserve"><value>: </value></data>
+  <data name="UxCode_TaskCenter_IssueFixLabel" xml:space="preserve"><value> · fix: </value></data>
+  <data name="UxCode_TaskCenter_VerifyResultFormat" xml:space="preserve"><value>Verification result: {0}</value></data>
+  <data name="UxCode_TaskCenter_VerifyPassed" xml:space="preserve"><value>Passed (digests/artifacts/event chain consistent)</value></data>
+  <data name="UxCode_TaskCenter_VerifyFailed" xml:space="preserve"><value>Failed (error/tampered; see the issues below)</value></data>
+  <data name="UxCode_TaskCenter_VerifyResultAutomationFormat" xml:space="preserve"><value>Verification result: {0}</value></data>
+  <data name="UxCode_TaskCenter_ArtifactPathAutomationFormat" xml:space="preserve"><value>Selected artifact full path: {0}</value></data>
+  <data name="UxCode_TaskCenter_NoArtifactSelected" xml:space="preserve"><value>[NF-TC-001] No artifact selected · Fix: run the task first, or select an item from the artifact list after show details</value></data>
+  <data name="UxCode_TaskCenter_ArtifactMissingFormat" xml:space="preserve"><value>[NF-TC-032] Artifact file does not exist ({0}) · Fix: do not move/delete task-center/artifacts/**; use verify to re-check, and retry to generate a new attempt if needed</value></data>
+  <data name="UxCode_TaskCenter_ArtifactOpenRequestedFormat" xml:space="preserve"><value>Requested to open artifact: {0} (root={1})</value></data>
+  <data name="UxCode_TaskCenter_ArtifactOpenFailedFormat" xml:space="preserve"><value>Failed to open artifact: {0} · path={1}</value></data>
 </root>

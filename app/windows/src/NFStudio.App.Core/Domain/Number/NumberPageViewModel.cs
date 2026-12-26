@@ -54,7 +54,7 @@ public sealed class NumberPageViewModel
         Read<NumberSaveView>(_service.Save(formula.Document, name, slot, confirm, datasetId));
 
     public NumberCall<NumberRenderView> Render(string markdown, string outDir, bool confirm, string? datasetId) =>
-        Read<NumberRenderView>(_service.Render(markdown, outDir, confirm, null, "NF 可复算数字", datasetId));
+        Read<NumberRenderView>(_service.Render(markdown, outDir, confirm, null, CoreUxText.Get("UxCode_Number_RenderTitle"), datasetId));
 
     /// <summary>quantity 预览：旧 v6_27 契约门要求 NumberPage 直接调 _svc.Numbers.QuantityValidate；响应交给这里做 typed 解析。</summary>
     public NumberCall<NumberQuantityValidateView> QuantityValidate(CoreResponse response) =>

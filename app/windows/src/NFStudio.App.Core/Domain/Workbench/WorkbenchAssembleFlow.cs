@@ -6,9 +6,9 @@ namespace NFStudio.App.Core.Domain.Workbench;
 /// 页面只做控件/服务编排；这些分支规则由 App.Core.Tests 直接覆盖。</summary>
 public static class WorkbenchAssembleFlow
 {
-    public const string AllSourcesTitle = "三源合并报告";
-    public const string DefaultTitle = "Workbench 报告";
-    public const string PlaceholderDocTitle = "未选择文档";
+    public static string AllSourcesTitle => CoreUxText.Get("UxCode_Workbench_DomainAssembleAllSourcesTitle");
+    public static string DefaultTitle => CoreUxText.Get("UxCode_Workbench_DomainAssembleDefaultTitle");
+    public static string PlaceholderDocTitle => CoreUxText.Get("UxCode_Workbench_NoDocTitlePlaceholder");
 
     /// <summary>原 AddBlock 过滤空白正文后，用空行拼接；全空时回退到编辑器正文。</summary>
     public static string ComposeSourceText(IEnumerable<string?> blockTexts, string? fallbackText)
@@ -33,14 +33,14 @@ public static class WorkbenchAssembleFlow
         string? metaDigest, CoreResponse? validation)
     {
         if (validation is null) return DescribeMissingPlan(planSchema);
-        if (!validation.Ok) return $"plan {planSchema} · L0 失败：{validation.Error?.Code} {validation.Error?.Message}";
+        if (!validation.Ok) return CoreUxText.Format("UxCode_Workbench_DomainAssembleL0FailedFormat", planSchema, validation.Error?.Code, validation.Error?.Message);
         var digest = metaDigest ?? "";
-        return $"plan {planSchema} · {stepCount} 步 · {moduleCount} 模块 · {slotCount} 槽位 · L0 通过 · md {digest[..Math.Min(12, digest.Length)]}";
+        return CoreUxText.Format("UxCode_Workbench_DomainAssembleL0PassedFormat", planSchema, stepCount, moduleCount, slotCount, digest[..Math.Min(12, digest.Length)]);
     }
 
-    public static string DescribeMissingPlan(string? planSchema) => $"plan {planSchema} · 未返回 spec/plan";
+    public static string DescribeMissingPlan(string? planSchema) => CoreUxText.Format("UxCode_Workbench_DomainAssembleMissingPlanFormat", planSchema);
 
     /// <summary>装配完成状态行：Markdown 字符数与未定位 claim 条数（0 条时不追加）。</summary>
     public static string DescribeAssembled(int markdownLength, int uncitedCount) =>
-        $"装配 {markdownLength} 字符；未导出" + (uncitedCount > 0 ? $" · 未定位 claim {uncitedCount} 条" : "");
+        CoreUxText.Format("UxCode_Workbench_DomainAssembleAssembledFormat", markdownLength) + (uncitedCount > 0 ? CoreUxText.Format("UxCode_Workbench_DomainAssembleUncitedFormat", uncitedCount) : "");
 }

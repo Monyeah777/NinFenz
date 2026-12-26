@@ -228,7 +228,7 @@ public static class WorkbenchJsonBoundary
         var plan = new JsonObject();
         plan["schema"] = "nf-agent-plan/1";
         plan["id"] = "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        plan["goal"] = "导出当前工作台结果";
+        plan["goal"] = CoreUxText.Get("UxCode_Workbench_DomainExportGoal");
         plan["mode"] = "co_pilot";
         plan["steps"] = steps;
         plan["budget"] = new JsonObject { ["max_steps"] = 1, ["max_tokens"] = 1000, ["max_seconds"] = 30 };
@@ -346,7 +346,7 @@ public static class WorkbenchJsonBoundary
         body["id"] = task.Id;
         body["graph_id"] = "ag_workbench";
         body["revision"] = 0;
-        body["goal"] = "编辑所选对象";
+        body["goal"] = CoreUxText.Get("UxCode_Workbench_DomainEditGoal");
         body["mode"] = "co_pilot";
         body["granularity"] = "block";
         body["selection"] = selection;

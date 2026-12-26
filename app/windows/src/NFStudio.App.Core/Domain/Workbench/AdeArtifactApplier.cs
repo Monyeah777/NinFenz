@@ -24,7 +24,7 @@ public static class AdeArtifactApplier
             return new AdeArtifactApplyResult
             {
                 Ok = false,
-                Message = nodeType + " 路径不在 NFStudio 数据目录或文件不存在",
+                Message = CoreUxText.Format("UxCode_Workbench_DomainAdeArtifactPathInvalidFormat", nodeType),
             };
         }
         var before = File.ReadAllText(path);

@@ -72,8 +72,8 @@ public sealed partial class NumberPage : CancellablePage
         }
         catch (FormatException ex)
         {
-            ErrorText.Text = "NF-CALC-001 · " + ex.Message + " · 修复指引：按结构化 builder 补全必填项（op/列/where/期间/精度）";
-            SetStatus("公式未构建：请修正 builder 字段。");
+            ErrorText.Text = UxText.Format("UxCode_Number_BuildFailedErrorFormat", ex.Message);
+            SetStatus(UxText.Get("UxCode_Number_BuildFailedStatus"));
             return null;
         }
     }
@@ -82,13 +82,11 @@ public sealed partial class NumberPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Numbers?.Root ?? "(未就绪)") +
-            " · 节点 <root>/computed-numbers/<num_id>.json；回溯快照 <root>/computed-number-traces/<num_id>-<computed_digest>.json（不可变保留）；数据集/契约/槽位在 V6-22 数据槽位页。只读本地、不联网。";
-        LinksText.Text = "互操作：数据源/列/where/时间列来自 V6-22 数据集契约与槽位；换数据 nf dataset swap apply 后本页节点自动重算（旧值和旧 trace 保留，可 number-trace --value-digest 旧值查）；" +
-            "V6-16 运行锁/V6-10 复现包可引用 value_digest/computed_digest；CLI nf number … 与 MCP 工具 number-* 同 digest；错误 NF-CALC-001..016 带 path/fix。";
+        RootText.Text = UxText.Format("UxCode_Number_RootTextFormat", _svc.Numbers?.Root ?? UxText.Get("UxCode_Number_NotReadyParen"));
+        LinksText.Text = UxText.Get("UxCode_Number_LinksText");
         if (_svc.Numbers is null)
         {
-            SetStatus("可复算数字服务未就绪：" + (_svc.Error ?? "请稍后重试"));
+            SetStatus(UxText.Format("UxCode_Number_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Number_TryAgainLater")));
             return;
         }
         _vm = new NumberPageViewModel(_svc.Numbers);
@@ -102,9 +100,9 @@ public sealed partial class NumberPage : CancellablePage
         TimeColumnBox.Text = "month";
         PrecisionDecimalsBox.Text = "1";
         PrecisionScaleBox.SelectedIndex = 1;
-        MarkdownTemplateBox.Text = "华东占比：{{num:}}";
+        MarkdownTemplateBox.Text = UxText.Get("UxCode_Number_DefaultMarkdownTemplate");
         OutDirBox.Text = _vm.Root + Path.DirectorySeparatorChar + "number-render";
-        SetStatus("就绪：填指标名/槽位/op/列/where → 校验公式（只读）→ 预览求值（只读）→ 勾选确认后保存 → 选中列表节点看回溯 → 用 {{num:<id>}} 模板渲染 md/html/docx。");
+        SetStatus(UxText.Get("UxCode_Number_StatusReady"));
         RefreshNumbers();
     }
 
@@ -121,7 +119,7 @@ public sealed partial class NumberPage : CancellablePage
         if (call.Value is { Nodes: { } nodes })
         {
             foreach (var n in nodes) NumberList.Items.Add(NumberText.ListLine(n));
-            SetStatus("可复算数字列表：count=" + call.Value.Count + "（只读）");
+            SetStatus(UxText.Format("UxCode_Number_ListStatusFormat", call.Value.Count));
         }
         else
         {
@@ -150,7 +148,7 @@ public sealed partial class NumberPage : CancellablePage
         var call = _vm.Show(id);
         if (call.Value is not { Found: true, Node: { } node })
         {
-            ErrorText.Text = call.Value is null ? Err(call.Response) : "未找到可复算数字 " + id;
+            ErrorText.Text = call.Value is null ? Err(call.Response) : UxText.Format("UxCode_Number_NotFoundFormat", id);
             return;
         }
         _loading = true;
@@ -160,7 +158,7 @@ public sealed partial class NumberPage : CancellablePage
         ColumnBox.Text = node.Formula?.Column ?? "";
         var res2 = ShowNodeResult(node, call.Value.Stale);
         _loading = false;
-        SetStatus("已加载 " + id + " · " + res2);
+        SetStatus(UxText.Format("UxCode_Number_LoadedFormat", id, res2));
     }
 
     private string ShowNodeResult(NumberNodeView node, bool? stale)
@@ -190,7 +188,7 @@ public sealed partial class NumberPage : CancellablePage
         ShowIssues(IssueList, r.Issues);
         NumberDigestText.Text = NumberText.ValidateDigestText(r);
         ErrorText.Text = r.Valid == true ? "" : NumberText.ValidateErrorText(r);
-        SetStatus(r.Valid == true ? "校验通过（只读）。" : "校验未通过（只读）：见问题列表。");
+        SetStatus(r.Valid == true ? UxText.Get("UxCode_Number_ValidatePassedStatus") : UxText.Get("UxCode_Number_ValidateFailedStatus"));
     }
 
     private void OnEval(object sender, RoutedEventArgs e)
@@ -205,7 +203,7 @@ public sealed partial class NumberPage : CancellablePage
         {
             ErrorText.Text = Err(call.Response);
             IssueList.Items.Clear();
-            SetStatus("求值失败，未产出数字。");
+            SetStatus(UxText.Get("UxCode_Number_EvalFailedStatus"));
             return;
         }
         if (call.Value is { Node: { } node })
@@ -213,8 +211,8 @@ public sealed partial class NumberPage : CancellablePage
             var id = node.Id ?? "";
             var summary = ShowNodeResult(node, false);
             ShowIssues(IssueList, call.Value.Issues);
-            MarkdownTemplateBox.Text = "华东占比：{{num:" + id + "}}";
-            SetStatus("求值成功（只读、未落盘）：" + summary + " · 可保存后用 {{num:" + id + "}} 渲染三格式。");
+            MarkdownTemplateBox.Text = UxText.Format("UxCode_Number_MarkdownTemplateFormat", id);
+            SetStatus(UxText.Format("UxCode_Number_EvalSuccessStatusFormat", summary, id));
         }
     }
 
@@ -224,7 +222,7 @@ public sealed partial class NumberPage : CancellablePage
         var id = SelectedId(NumberList);
         if (id.Length == 0)
         {
-            ErrorText.Text = "先在列表选择一个可复算数字节点，再查看回溯 trace。";
+            ErrorText.Text = UxText.Get("UxCode_Number_SelectForTrace");
             return;
         }
         var call = _vm.Trace(id);
@@ -236,7 +234,7 @@ public sealed partial class NumberPage : CancellablePage
         if (call.Value is not { } tr) return;
         TraceText.Text = NumberText.TraceText(tr);
         ErrorText.Text = "";
-        SetStatus("回溯已加载（只读）：" + tr.NodeId + " · trace_digest=" + tr.TraceDigest);
+        SetStatus(UxText.Format("UxCode_Number_TraceLoadedFormat", tr.NodeId, tr.TraceDigest));
     }
 
     private void OnRecompute(object sender, RoutedEventArgs e)
@@ -245,7 +243,7 @@ public sealed partial class NumberPage : CancellablePage
         var id = SelectedId(NumberList);
         if (id.Length == 0)
         {
-            ErrorText.Text = "先在列表选择一个可复算数字节点，再重算预览。";
+            ErrorText.Text = UxText.Get("UxCode_Number_SelectForRecompute");
             return;
         }
         var shown = _vm.Show(id);
@@ -260,7 +258,7 @@ public sealed partial class NumberPage : CancellablePage
         if (call.Response.Error is not null)
         {
             ErrorText.Text = Err(call.Response);
-            SetStatus("重算失败（只读）：数据可能已变导致公式不成立；见错误 code/path/fix。");
+            SetStatus(UxText.Get("UxCode_Number_RecomputeFailedStatus"));
             return;
         }
         if (call.Value is { Node: { } fresh })
@@ -268,7 +266,7 @@ public sealed partial class NumberPage : CancellablePage
             var same = fresh.ComputedDigest == node.ComputedDigest;
             NumberResultText.Text = NumberText.RecomputeText(node, fresh, same);
             ErrorText.Text = "";
-            SetStatus(same ? "重算结果与已保存节点一致。" : "数据已变：重算得到新值；nf dataset swap apply 会自动更新节点并保留旧值/旧 trace。");
+            SetStatus(same ? UxText.Get("UxCode_Number_RecomputeSameStatus") : UxText.Get("UxCode_Number_RecomputeChangedStatus"));
         }
     }
 
@@ -283,7 +281,7 @@ public sealed partial class NumberPage : CancellablePage
         var slot = SlotBox.Text.Trim();
         if (name.Length == 0 || slot.Length == 0)
         {
-            ErrorText.Text = "NF-CALC-001 · 保存需要指标名 name 与槽位 slot · 修复指引：填写必填项";
+            ErrorText.Text = UxText.Get("UxCode_Number_SaveRequiresNameSlot");
             return;
         }
         var datasetId = DatasetIdBox.Text.Trim();
@@ -291,17 +289,17 @@ public sealed partial class NumberPage : CancellablePage
         if (call.Response.Error is not null)
         {
             ErrorText.Text = Err(call.Response);
-            SetStatus("未保存（缺确认或公式/数据错误）：零写入。");
+            SetStatus(UxText.Get("UxCode_Number_SaveNotConfirmedStatus"));
             return;
         }
         if (call.Value is { } r)
         {
             NumberDigestText.Text = NumberText.SaveDigestText(r);
             NumberResultText.Text = NumberText.SaveResultText(r);
-            MarkdownTemplateBox.Text = "华东占比：{{num:" + r.Id + "}}";
+            MarkdownTemplateBox.Text = UxText.Format("UxCode_Number_MarkdownTemplateFormat", r.Id);
             ErrorText.Text = "";
             RefreshNumbers();
-            SetStatus("已保存 " + r.Id + "（already=" + NumberText.Bool(r.Already) + "）；旧 trace 快照保留。");
+            SetStatus(UxText.Format("UxCode_Number_SavedStatusFormat", r.Id, NumberText.Bool(r.Already)));
         }
     }
 
@@ -312,7 +310,7 @@ public sealed partial class NumberPage : CancellablePage
         var outDir = OutDirBox.Text.Trim();
         if (outDir.Length == 0)
         {
-            ErrorText.Text = "NF-CALC-014 · 渲染需要输出目录 out_dir · 修复指引：填写 OutDirBox";
+            ErrorText.Text = UxText.Get("UxCode_Number_RenderRequiresOutDir");
             return;
         }
         var datasetId = DatasetIdBox.Text.Trim();
@@ -320,13 +318,13 @@ public sealed partial class NumberPage : CancellablePage
         if (call.Response.Error is not null)
         {
             ErrorText.Text = Err(call.Response);
-            SetStatus("渲染失败：未写文件（缺确认/占位符非法/节点 stale 等，见错误）。");
+            SetStatus(UxText.Get("UxCode_Number_RenderFailedStatus"));
             return;
         }
         if (call.Value is not { } r) return;
         RenderResultText.Text = NumberText.RenderText(r);
         ErrorText.Text = "";
-        SetStatus("三格式渲染完成：md/html/docx 同一显示串。");
+        SetStatus(UxText.Get("UxCode_Number_RenderDoneStatus"));
     }
     // ------------------------------------------------------------ V6-27 quantity / locale preview（只读；全部经 NumberService → 同一 Rust core op）
 
@@ -341,7 +339,7 @@ public sealed partial class NumberPage : CancellablePage
 
     private void OnQuantityPreview(object sender, RoutedEventArgs e)
     {
-        if (_vm is null || _svc.Numbers is null) { ErrorText.Text = "数字服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null || _svc.Numbers is null) { ErrorText.Text = UxText.Format("UxCode_Number_QuantityServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Number_TryAgainLater")); return; }
         if (!int.TryParse(QuantityDecimalsBox.Text.Trim(), out var decimals)) decimals = -1;
         var locale = Cb(QuantityLocaleBox);
         var rounding = Cb(QuantityRoundingBox);
@@ -353,7 +351,7 @@ public sealed partial class NumberPage : CancellablePage
             QuantityResultText.Text = "";
             QuantityDigestText.Text = "";
             QuantityParseText.Text = "";
-            SetStatus("quantity 校验失败：未生成 display（见错误 code/path/fix）。");
+            SetStatus(UxText.Get("UxCode_Number_QuantityValidateFailedStatus"));
             return;
         }
         var call = _vm.QuantityValidate(res);
@@ -366,12 +364,12 @@ public sealed partial class NumberPage : CancellablePage
         QuantityDigestText.Text = "id=" + _quantityPreviewId + " · value_digest=" + q.ValueDigest + " · display_digest=" + q.DisplayDigest + " · precision=" + NumberText.NodeText(q.Precision);
         QuantityParseText.Text = "";
         ErrorText.Text = "";
-        SetStatus("quantity 预览已更新（只读）：切 locale 只改 display/display_digest，不改 canonical value/value_digest。");
+        SetStatus(UxText.Get("UxCode_Number_QuantityPreviewUpdatedStatus"));
     }
 
     private void OnQuantityParse(object sender, RoutedEventArgs e)
     {
-        if (_vm is null || _svc.Numbers is null) { ErrorText.Text = "数字服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_vm is null || _svc.Numbers is null) { ErrorText.Text = UxText.Format("UxCode_Number_QuantityServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Number_TryAgainLater")); return; }
         var display = QuantityDisplayBox.Text;
         if (string.IsNullOrWhiteSpace(display)) display = _quantityPreviewDisplay;
         var res = _svc.Numbers.QuantityParse(display, Cb(QuantityLocaleBox), Cb(QuantityRoundingBox), Cb(QuantityScaleBox));
@@ -379,14 +377,14 @@ public sealed partial class NumberPage : CancellablePage
         {
             ErrorText.Text = Err(res);
             QuantityParseText.Text = "";
-            SetStatus("round-trip 解析失败：display 不是该 locale 的 canonical 显示串（见错误 code/path/fix）。");
+            SetStatus(UxText.Get("UxCode_Number_QuantityParseFailedStatus"));
             return;
         }
         var call = _vm.QuantityParse(res);
         if (call.Value is not { Quantity: { } q }) return;
         var sameId = _quantityPreviewId.Length == 0 || _quantityPreviewId == (q.Id ?? "");
-        QuantityParseText.Text = "round-trip display_equal=" + NumberText.CapitalBool(call.Value.Roundtrip?.DisplayEqual == true) + " · value=" + q.Value + " · unit=" + q.Unit + " · precision=" + NumberText.NodeText(q.Precision) + " · id=" + q.Id + " · 与预览同值/同单位/同精度/同摘要=" + NumberText.CapitalBool(sameId) + " · value_digest=" + q.ValueDigest + " · display_digest=" + q.DisplayDigest;
+        QuantityParseText.Text = "round-trip display_equal=" + NumberText.CapitalBool(call.Value.Roundtrip?.DisplayEqual == true) + " · value=" + q.Value + " · unit=" + q.Unit + " · precision=" + NumberText.NodeText(q.Precision) + " · id=" + q.Id + UxText.Get("UxCode_Number_QuantitySameSummaryLabel") + NumberText.CapitalBool(sameId) + " · value_digest=" + q.ValueDigest + " · display_digest=" + q.DisplayDigest;
         ErrorText.Text = "";
-        SetStatus(sameId ? "round-trip 通过：解析回同 value/unit/precision 且摘要一致。" : "round-trip 解析成功，但与当前预览节点不同（locale/精度不同属预期）。");
+        SetStatus(sameId ? UxText.Get("UxCode_Number_QuantityRoundtripPassedStatus") : UxText.Get("UxCode_Number_QuantityRoundtripDifferentStatus"));
     }
 }

@@ -8,6 +8,7 @@ internal static class AdeApplyTests
 {
     public static void Run(Action<bool, string> check)
     {
+        CoreUxTextTestCatalog.InstallZh();
         var root = Path.Combine(AppContext.BaseDirectory, "nf-a04-ade-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try

@@ -36,7 +36,7 @@ public static class NumberFormulaBuilder
         var op = form.Op ?? "";
         var col = (form.Column ?? "").Trim();
         var where = ParseWhere(form.Where, "where");
-        var secondWhere = ParseWhere(form.SecondWhere, "第二 where");
+        var secondWhere = ParseWhere(form.SecondWhere, CoreUxText.Get("UxCode_Number_FormulaWhereSecondLabel"));
         var precision = BuildPrecision(form.Precision);
         return op switch
         {
@@ -46,13 +46,13 @@ public static class NumberFormulaBuilder
             "percent" or "round" => BuildScaled(op, form, col, where, precision),
             "growth" => BuildGrowth(form, col, where, secondWhere, precision),
             "yoy" => BuildYoy(form, col, where, precision),
-            _ => throw new FormatException("未知 op：" + op),
+            _ => throw new FormatException(CoreUxText.Format("UxCode_Number_FormulaUnknownOpFormat", op)),
         };
     }
 
     private static NumberFormula BuildAggregate(string op, string col, JsonElement? where, PrecisionDocument precision)
     {
-        if (col.Length == 0) throw new FormatException(op + " 需要 column（integer/number 数值列）");
+        if (col.Length == 0) throw new FormatException(CoreUxText.Format("UxCode_Number_FormulaNeedsColumnFormat", op));
         return Formula(new FormulaDocument { Op = op, Column = col, Where = WhereOf(where), Precision = precision });
     }
 
@@ -63,7 +63,7 @@ public static class NumberFormulaBuilder
     {
         var subOp = form.SecondOp ?? "";
         var denCol = (form.SecondColumn ?? "").Trim();
-        if (col.Length == 0 || denCol.Length == 0) throw new FormatException("ratio 需要主列（分子）与第二列（分母）");
+        if (col.Length == 0 || denCol.Length == 0) throw new FormatException(CoreUxText.Get("UxCode_Number_FormulaRatioNeedsColumns"));
         return Formula(new FormulaDocument
         {
             Op = "ratio",
@@ -75,7 +75,7 @@ public static class NumberFormulaBuilder
 
     private static NumberFormula BuildScaled(string op, NumberFormulaForm form, string col, JsonElement? where, PrecisionDocument precision)
     {
-        if (col.Length == 0) throw new FormatException(op + " 需要主列 column（其值做子聚合）");
+        if (col.Length == 0) throw new FormatException(CoreUxText.Format("UxCode_Number_FormulaScaledNeedsColumnFormat", op));
         var doc = new FormulaDocument { Op = op, Value = Agg(form.SecondOp ?? "", col, where), Precision = precision };
         if (op == "round")
         {
@@ -89,7 +89,7 @@ public static class NumberFormulaBuilder
     {
         var subOp = form.SecondOp ?? "";
         var prevCol = (form.SecondColumn ?? "").Trim();
-        if (col.Length == 0 || prevCol.Length == 0) throw new FormatException("growth 需要主列（value）与第二列（previous）");
+        if (col.Length == 0 || prevCol.Length == 0) throw new FormatException(CoreUxText.Get("UxCode_Number_FormulaGrowthNeedsColumns"));
         return Formula(new FormulaDocument
         {
             Op = "growth",
@@ -101,9 +101,9 @@ public static class NumberFormulaBuilder
 
     private static NumberFormula BuildYoy(NumberFormulaForm form, string col, JsonElement? where, PrecisionDocument precision)
     {
-        if (col.Length == 0) throw new FormatException("yoy 需要主列 column（指标聚合列）");
+        if (col.Length == 0) throw new FormatException(CoreUxText.Get("UxCode_Number_FormulaYoyNeedsColumn"));
         var tc = (form.TimeColumn ?? "").Trim();
-        if (tc.Length == 0) throw new FormatException("yoy 需要 time_column（date 列，如 month）");
+        if (tc.Length == 0) throw new FormatException(CoreUxText.Get("UxCode_Number_FormulaYoyNeedsTimeColumn"));
         return Formula(new FormulaDocument
         {
             Op = "yoy",
@@ -154,7 +154,7 @@ public static class NumberFormulaBuilder
         {
             System.Diagnostics.Debug.WriteLine("NumberPage.ParseWhere: " + ex.Message);
         }
-        throw new FormatException("where 不是合法 JSON 对象：" + label + "（只能写静态等值过滤，如 {\"region\":\"east\"}）");
+        throw new FormatException(CoreUxText.Format("UxCode_Number_FormulaWhereInvalidFormat", label));
     }
 
     private sealed class PrecisionDocument

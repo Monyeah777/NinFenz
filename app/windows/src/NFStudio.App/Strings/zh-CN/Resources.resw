@@ -2934,4 +2934,197 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_HumanConfirm_ConfirmationsListName" xml:space="preserve"><value>人工确认列表：{0} 条（含已确认 confirmed / 批次 / tampered invalid）</value></data>
   <data name="UxCode_HumanConfirm_HelpText" xml:space="preserve"><value>帮助：Tab 移动焦点；AccessKey：C=confirm T=batch G=gate X=gate-apply S=show Y=verify L=list H=help B=返回；Enter=执行 gate 检查；Escape=返回。读屏：所有控件带 AutomationProperties.Name，判定区 LiveSetting=Assertive。无确认的 AI-origin 内容显示阻断 blocked（待确认 missing），不可导出/交付/标已审；accepted=true 不能绕过。（WinUI 构建 / UI smoke / 屏幕读屏器未实机跑，仅静态面。）</value></data>
   <data name="UxCode_HumanConfirm_HelpNamePrefix" xml:space="preserve"><value>帮助与无障碍说明：</value></data>
+  <data name="UxCode_Workbench_AgentGoalRequired" xml:space="preserve"><value>先写目标</value></data>
+  <data name="UxCode_Workbench_AgentPlanCheckFailedPrefix" xml:space="preserve"><value>计划校验失败：</value></data>
+  <data name="UxCode_Workbench_AgentPlanCheckedWriteFormat" xml:space="preserve"><value>计划已校验：{0} 步；写工具需要当前 grant。</value></data>
+  <data name="UxCode_Workbench_AgentPlanCheckedReadOnly" xml:space="preserve"><value>计划已校验；可执行只读工具。</value></data>
+  <data name="UxCode_Workbench_AgentNeedResult" xml:space="preserve"><value>先生成/装配结果</value></data>
+  <data name="UxCode_Workbench_AgentExportPrefix" xml:space="preserve"><value>Agent 导出：</value></data>
+  <data name="UxCode_Workbench_AgentExportFailedPrefix" xml:space="preserve"><value>Agent 导出失败：</value></data>
+  <data name="UxCode_Workbench_AgentNoReportText" xml:space="preserve"><value>没有可生成正文</value></data>
+  <data name="UxCode_Workbench_NoDocTitlePlaceholder" xml:space="preserve"><value>未选择文档</value></data>
+  <data name="UxCode_Workbench_AgentReportFailedPrefix" xml:space="preserve"><value>Agent 报告失败：</value></data>
+  <data name="UxCode_Workbench_AgentReportGeneratedReadOnly" xml:space="preserve"><value>Agent 生成报告（Safe 只读，未导出）</value></data>
+  <data name="UxCode_Workbench_AgentReportGeneratedExportedPrefix" xml:space="preserve"><value>Agent 生成报告并导出：</value></data>
+  <data name="UxCode_Workbench_AgentAutoPlanPrefixFormat" xml:space="preserve"><value>自动编排：{0} 步；</value></data>
+  <data name="UxCode_Workbench_AgentArgsNotJsonPrefix" xml:space="preserve"><value>参数不是 JSON：</value></data>
+  <data name="UxCode_Workbench_AgentStepAddedFormat" xml:space="preserve"><value>已加步骤 {0}；点“生成计划”校验。</value></data>
+  <data name="UxCode_Workbench_AgentNoSteps" xml:space="preserve"><value>没有步骤</value></data>
+  <data name="UxCode_Workbench_AgentStepRemovedFormat" xml:space="preserve"><value>已移除最后一步；剩余 {0}</value></data>
+  <data name="UxCode_Workbench_AgentStepsCleared" xml:space="preserve"><value>步骤已清空。</value></data>
+  <data name="UxCode_Workbench_AgentPlanNotGenerated" xml:space="preserve"><value>先生成计划</value></data>
+  <data name="UxCode_Workbench_AgentPlanCancelledRegenerate" xml:space="preserve"><value>已取消；请重新生成计划</value></data>
+  <data name="UxCode_Workbench_AgentAllStepsDone" xml:space="preserve"><value>所有步骤已执行</value></data>
+  <data name="UxCode_Workbench_AgentStepMalformed" xml:space="preserve"><value>步骤格式错误</value></data>
+  <data name="UxCode_Workbench_AgentStepProgressFormat" xml:space="preserve"><value>步骤 {0}/{1} · {2} · {3}</value></data>
+  <data name="UxCode_Workbench_AgentCancelledKeepDone" xml:space="preserve"><value>Agent 已取消；已完成的步骤保留</value></data>
+  <data name="UxCode_Workbench_AgentNoSavedRun" xml:space="preserve"><value>没有已保存的 Agent 运行</value></data>
+  <data name="UxCode_Workbench_AgentRunCorrupt" xml:space="preserve"><value>Agent 运行文件损坏</value></data>
+  <data name="UxCode_Workbench_AgentResumedCancelledFormat" xml:space="preserve"><value>已恢复：游标 {0} · 已取消</value></data>
+  <data name="UxCode_Workbench_AgentResumedContinueFormat" xml:space="preserve"><value>已恢复：游标 {0} · 可继续</value></data>
+  <data name="UxCode_Workbench_AgentResumeFailedPrefix" xml:space="preserve"><value>恢复失败：</value></data>
+  <data name="UxCode_Workbench_AgentContinueNextFormat" xml:space="preserve"><value>已继续；下一步 {0}</value></data>
+  <data name="UxCode_Workbench_AgentExecuteFailedPrefix" xml:space="preserve"><value>执行失败：</value></data>
+  <data name="UxCode_Workbench_AgentExecutedFormat" xml:space="preserve"><value>执行 {0}，事件 {1}；可重试。</value></data>
+  <data name="UxCode_Workbench_AgentFilterAll" xml:space="preserve"><value>全部</value></data>
+  <data name="UxCode_Workbench_AgentAdeFilterSummaryFormat" xml:space="preserve"><value>对象 {0}/{1}（粒度：{2}）</value></data>
+  <data name="UxCode_Workbench_AgentAttachedFormat" xml:space="preserve"><value>已挂 {0} artifact：{1}</value></data>
+  <data name="UxCode_Workbench_AgentAttachFailedPrefix" xml:space="preserve"><value>挂 artifact 失败：</value></data>
+  <data name="UxCode_Workbench_AgentCcosTaskPrefix" xml:space="preserve"><value>CCOS 任务：</value></data>
+  <data name="UxCode_Workbench_AgentCcosDispatchFailedPrefix" xml:space="preserve"><value>CCOS 派单失败：</value></data>
+  <data name="UxCode_Workbench_AgentCcosImportedFormat" xml:space="preserve"><value>CCOS 结果已导入：{0} 条</value></data>
+  <data name="UxCode_Workbench_AgentCcosImportFailedPrefix" xml:space="preserve"><value>CCOS 导入失败：</value></data>
+  <data name="UxCode_Workbench_AgentLoadedIntoEditor" xml:space="preserve"><value> · 已载入编辑器</value></data>
+  <data name="UxCode_Workbench_AgentLoadIntoEditorFailedPrefix" xml:space="preserve"><value> · 载入失败：</value></data>
+  <data name="UxCode_Workbench_DomainAdeUnsupported" xml:space="preserve"><value>当前只对 block/claim/annotation/artifact/code/dataset 应用 patch</value></data>
+  <data name="UxCode_Workbench_DomainAdeArtifactPatchAppliedFormat" xml:space="preserve"><value>{0} patch 已应用：{1} · 可回滚（{2}）</value></data>
+  <data name="UxCode_Workbench_DomainAdeClaimNotFound" xml:space="preserve"><value>找不到 claim</value></data>
+  <data name="UxCode_Workbench_DomainAdeClaimApplyFailedPrefix" xml:space="preserve"><value>claim apply 失败：</value></data>
+  <data name="UxCode_Workbench_DomainAdeClaimPatchAppliedFormat" xml:space="preserve"><value>claim patch 已应用：{0} · 可回滚（{1}）</value></data>
+  <data name="UxCode_Workbench_DomainAdeSelectDocumentFirst" xml:space="preserve"><value>先选文档</value></data>
+  <data name="UxCode_Workbench_DomainAdeAnnotationApplyFailedPrefix" xml:space="preserve"><value>annotation apply 失败：</value></data>
+  <data name="UxCode_Workbench_DomainAdeAnnotationPatchAppliedFormat" xml:space="preserve"><value>annotation patch 已应用：{0} · 可回滚（{1}）</value></data>
+  <data name="UxCode_Workbench_DomainAdeBlockNotFound" xml:space="preserve"><value>找不到块正文</value></data>
+  <data name="UxCode_Workbench_DomainAdeTaskIdRequired" xml:space="preserve"><value>ADE 任务缺少 id</value></data>
+  <data name="UxCode_Workbench_DomainAdeApplyFailedPrefix" xml:space="preserve"><value>apply 失败：</value></data>
+  <data name="UxCode_Workbench_DomainAdeBlockPatchAppliedFormat" xml:space="preserve"><value>patch 已应用：{0} · 可回滚（{1}） · {2}</value></data>
+  <data name="UxCode_Workbench_DomainAdeArtifactPathInvalidFormat" xml:space="preserve"><value>{0} 路径不在 NFStudio 数据目录或文件不存在</value></data>
+  <data name="UxCode_Workbench_DomainAssembleAllSourcesTitle" xml:space="preserve"><value>三源合并报告</value></data>
+  <data name="UxCode_Workbench_DomainAssembleDefaultTitle" xml:space="preserve"><value>Workbench 报告</value></data>
+  <data name="UxCode_Workbench_DomainAssembleL0FailedFormat" xml:space="preserve"><value>plan {0} · L0 失败：{1} {2}</value></data>
+  <data name="UxCode_Workbench_DomainAssembleL0PassedFormat" xml:space="preserve"><value>plan {0} · {1} 步 · {2} 模块 · {3} 槽位 · L0 通过 · md {4}</value></data>
+  <data name="UxCode_Workbench_DomainAssembleMissingPlanFormat" xml:space="preserve"><value>plan {0} · 未返回 spec/plan</value></data>
+  <data name="UxCode_Workbench_DomainAssembleAssembledFormat" xml:space="preserve"><value>装配 {0} 字符；未导出</value></data>
+  <data name="UxCode_Workbench_DomainAssembleUncitedFormat" xml:space="preserve"><value> · 未定位 claim {0} 条</value></data>
+  <data name="UxCode_Workbench_DomainExportGoal" xml:space="preserve"><value>导出当前工作台结果</value></data>
+  <data name="UxCode_Workbench_DomainEditGoal" xml:space="preserve"><value>编辑所选对象</value></data>
+  <data name="UxCode_Workbench_DomainAdeExpectedText" xml:space="preserve"><value>块正文被替换</value></data>
+  <data name="UxCode_Consistency_RootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_Consistency_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Consistency_RootDetails" xml:space="preserve"><value> · 策略：&lt;root&gt;/consistency-policies；报告：&lt;root&gt;/consistency-reports；只读输入：&lt;root&gt;/projections(V6-30 longform) + &lt;root&gt;/card-decks(V6-31 cards) + &lt;root&gt;/qa-sets(V6-32 qa) + point-units/computed-numbers(当前 source canonical)</value></data>
+  <data name="UxCode_Consistency_ServiceNotReadyPrefix" xml:space="preserve"><value>一致性服务未就绪：</value></data>
+  <data name="UxCode_Consistency_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Consistency_PolicyListLoadFailed" xml:space="preserve"><value>读取一致性策略列表失败</value></data>
+  <data name="UxCode_Consistency_PolicyCountFormat" xml:space="preserve"><value>一致性策略数：{0}（只读；选择后「看策略」或直接「运行检查」）</value></data>
+  <data name="UxCode_Consistency_SelectPolicyId" xml:space="preserve"><value>请选择或输入 policy id</value></data>
+  <data name="UxCode_Consistency_PolicyLoadFailed" xml:space="preserve"><value>读取策略失败</value></data>
+  <data name="UxCode_Consistency_IssueFixArrow" xml:space="preserve"><value> → 修复：</value></data>
+  <data name="UxCode_Consistency_ReportHistoryFormat" xml:space="preserve"><value>报告历史数：{0}（只读；旧报告不覆盖也不冒充当前）</value></data>
+  <data name="UxCode_Consistency_CheckFailed" xml:space="preserve"><value>运行一致性检查失败（未改任何文件；按错误 path/fix 修正）</value></data>
+  <data name="UxCode_Consistency_CheckDonePrefix" xml:space="preserve"><value>check 完成（只读）</value></data>
+  <data name="UxCode_Consistency_StatusPassed" xml:space="preserve"><value>一致性检查通过：所有声明单元三形态一致（passed=true）；仍不自动改任何内容</value></data>
+  <data name="UxCode_Consistency_StatusFailedFormat" xml:space="preserve"><value>一致性检查未通过：mismatch={0} missing={1} unknown={2}（都不是 passed；选中 unit 看三形态 found/expected，选中 mismatch 看修复建议；修复需勾选确认）</value></data>
+  <data name="UxCode_Consistency_RepairSuggestionsFormat" xml:space="preserve"><value> · 修复建议 {0} 条（全部 requires_confirm=true，走既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject）</value></data>
+  <data name="UxCode_Consistency_ExpectedTextSuffix" xml:space="preserve"><value> · expected_text（当前 source canonical）=</value></data>
+  <data name="UxCode_Consistency_JumpLinksFormat" xml:space="preserve"><value>跳转：longform → projections/{0}.json#placements；cards → card-decks/{1}.json#cards；qa → qa-sets/{2}.json#items</value></data>
+  <data name="UxCode_Consistency_RepairSuggestionActionPrefix" xml:space="preserve"><value>
+  修复建议 action=</value></data>
+  <data name="UxCode_Consistency_ConfirmWriteRequired" xml:space="preserve"><value>写操作需先勾选「确认写入」（零副作用）</value></data>
+  <data name="UxCode_Consistency_RunCheckBeforeSave" xml:space="preserve"><value>请先运行只读 check 得到报告再保存</value></data>
+  <data name="UxCode_Consistency_SaveFailed" xml:space="preserve"><value>保存报告失败（未写入；旧报告不变）</value></data>
+  <data name="UxCode_Consistency_SavedPrefix" xml:space="preserve"><value>报告已保存：</value></data>
+  <data name="UxCode_Consistency_AlreadyIdempotent" xml:space="preserve"><value>already（幂等，未覆盖旧报告）</value></data>
+  <data name="UxCode_Consistency_SelectReportToShow" xml:space="preserve"><value>请先在报告历史里选一份（或先保存报告）</value></data>
+  <data name="UxCode_Consistency_SavedReportLoadFailed" xml:space="preserve"><value>读取已保存报告失败</value></data>
+  <data name="UxCode_Consistency_SavedReportPrefix" xml:space="preserve"><value>已存报告 </value></data>
+  <data name="UxCode_Consistency_SelectReportToVerify" xml:space="preserve"><value>请先在报告历史里选一份（或看当前报告 id 后输入）</value></data>
+  <data name="UxCode_Consistency_VerifyFailed" xml:space="preserve"><value>复核报告失败</value></data>
+  <data name="UxCode_Consistency_VerifyPrefix" xml:space="preserve"><value>报告复核：</value></data>
+  <data name="UxCode_Consistency_VerifyValidSuffix" xml:space="preserve"><value> · 摘要与被改检测有效</value></data>
+  <data name="UxCode_Consistency_VerifyInvalidSuffix" xml:space="preserve"><value> · 报告被改/不合法（旧报告仍可追但不可信）</value></data>
+  <data name="UxCode_Consistency_VerifyStaleSuffix" xml:space="preserve"><value> · 旧报告不冒充当前，请重跑 check 生成新报告</value></data>
+  <data name="UxCode_Consistency_SelectMismatchFirst" xml:space="preserve"><value>请先在 mismatch 列表选一条（修复建议 requires_confirm=true）</value></data>
+  <data name="UxCode_Consistency_NoRepairSuggestion" xml:space="preserve"><value>该条没有修复建议</value></data>
+  <data name="UxCode_Consistency_UnknownRepairActionFormat" xml:space="preserve"><value>未知修复 action：{0}（只允许既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject）</value></data>
+  <data name="UxCode_Consistency_RepairApplyFailedFormat" xml:space="preserve"><value>应用修复失败（{0} 按核心错误零写入）；旧内容未变</value></data>
+  <data name="UxCode_Consistency_RepairAppliedFormat" xml:space="preserve"><value>已按既有 op 应用修复 {0}（artifact={1} occurrence={2}；--confirm 由勾选确认给出；{3}）→ 自动重跑只读 check 复核</value></data>
+  <data name="UxCode_Consistency_RepairAlreadyIdempotent" xml:space="preserve"><value>already 幂等</value></data>
+  <data name="UxCode_Consistency_RepairWritten" xml:space="preserve"><value>已写入</value></data>
+  <data name="UxCode_Number_BuildFailedErrorFormat" xml:space="preserve"><value>NF-CALC-001 · {0} · 修复指引：按结构化 builder 补全必填项（op/列/where/期间/精度）</value></data>
+  <data name="UxCode_Number_BuildFailedStatus" xml:space="preserve"><value>公式未构建：请修正 builder 字段。</value></data>
+  <data name="UxCode_Number_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 节点 &lt;root&gt;/computed-numbers/&lt;num_id&gt;.json；回溯快照 &lt;root&gt;/computed-number-traces/&lt;num_id&gt;-&lt;computed_digest&gt;.json（不可变保留）；数据集/契约/槽位在 V6-22 数据槽位页。只读本地、不联网。</value></data>
+  <data name="UxCode_Number_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Number_LinksText" xml:space="preserve"><value>互操作：数据源/列/where/时间列来自 V6-22 数据集契约与槽位；换数据 nf dataset swap apply 后本页节点自动重算（旧值和旧 trace 保留，可 number-trace --value-digest 旧值查）；V6-16 运行锁/V6-10 复现包可引用 value_digest/computed_digest；CLI nf number … 与 MCP 工具 number-* 同 digest；错误 NF-CALC-001..016 带 path/fix。</value></data>
+  <data name="UxCode_Number_ServiceNotReadyFormat" xml:space="preserve"><value>可复算数字服务未就绪：{0}</value></data>
+  <data name="UxCode_Number_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Number_StatusReady" xml:space="preserve"><value>就绪：填指标名/槽位/op/列/where → 校验公式（只读）→ 预览求值（只读）→ 勾选确认后保存 → 选中列表节点看回溯 → 用 {{num:&lt;id&gt;}} 模板渲染 md/html/docx。</value></data>
+  <data name="UxCode_Number_DefaultMarkdownTemplate" xml:space="preserve"><value>华东占比：{{num:}}</value></data>
+  <data name="UxCode_Number_MarkdownTemplateFormat" xml:space="preserve"><value>华东占比：{{{{num:{0}}}}}</value></data>
+  <data name="UxCode_Number_ListStatusFormat" xml:space="preserve"><value>可复算数字列表：count={0}（只读）</value></data>
+  <data name="UxCode_Number_NotFoundFormat" xml:space="preserve"><value>未找到可复算数字 {0}</value></data>
+  <data name="UxCode_Number_LoadedFormat" xml:space="preserve"><value>已加载 {0} · {1}</value></data>
+  <data name="UxCode_Number_ValidatePassedStatus" xml:space="preserve"><value>校验通过（只读）。</value></data>
+  <data name="UxCode_Number_ValidateFailedStatus" xml:space="preserve"><value>校验未通过（只读）：见问题列表。</value></data>
+  <data name="UxCode_Number_EvalFailedStatus" xml:space="preserve"><value>求值失败，未产出数字。</value></data>
+  <data name="UxCode_Number_EvalSuccessStatusFormat" xml:space="preserve"><value>求值成功（只读、未落盘）：{0} · 可保存后用 {{{{num:{1}}}}} 渲染三格式。</value></data>
+  <data name="UxCode_Number_SelectForTrace" xml:space="preserve"><value>先在列表选择一个可复算数字节点，再查看回溯 trace。</value></data>
+  <data name="UxCode_Number_TraceLoadedFormat" xml:space="preserve"><value>回溯已加载（只读）：{0} · trace_digest={1}</value></data>
+  <data name="UxCode_Number_SelectForRecompute" xml:space="preserve"><value>先在列表选择一个可复算数字节点，再重算预览。</value></data>
+  <data name="UxCode_Number_RecomputeFailedStatus" xml:space="preserve"><value>重算失败（只读）：数据可能已变导致公式不成立；见错误 code/path/fix。</value></data>
+  <data name="UxCode_Number_RecomputeSameStatus" xml:space="preserve"><value>重算结果与已保存节点一致。</value></data>
+  <data name="UxCode_Number_RecomputeChangedStatus" xml:space="preserve"><value>数据已变：重算得到新值；nf dataset swap apply 会自动更新节点并保留旧值/旧 trace。</value></data>
+  <data name="UxCode_Number_SaveRequiresNameSlot" xml:space="preserve"><value>NF-CALC-001 · 保存需要指标名 name 与槽位 slot · 修复指引：填写必填项</value></data>
+  <data name="UxCode_Number_SaveNotConfirmedStatus" xml:space="preserve"><value>未保存（缺确认或公式/数据错误）：零写入。</value></data>
+  <data name="UxCode_Number_SavedStatusFormat" xml:space="preserve"><value>已保存 {0}（already={1}）；旧 trace 快照保留。</value></data>
+  <data name="UxCode_Number_RenderRequiresOutDir" xml:space="preserve"><value>NF-CALC-014 · 渲染需要输出目录 out_dir · 修复指引：填写 OutDirBox</value></data>
+  <data name="UxCode_Number_RenderFailedStatus" xml:space="preserve"><value>渲染失败：未写文件（缺确认/占位符非法/节点 stale 等，见错误）。</value></data>
+  <data name="UxCode_Number_RenderDoneStatus" xml:space="preserve"><value>三格式渲染完成：md/html/docx 同一显示串。</value></data>
+  <data name="UxCode_Number_QuantityServiceNotReadyFormat" xml:space="preserve"><value>数字服务未就绪：{0}</value></data>
+  <data name="UxCode_Number_QuantityValidateFailedStatus" xml:space="preserve"><value>quantity 校验失败：未生成 display（见错误 code/path/fix）。</value></data>
+  <data name="UxCode_Number_QuantityPreviewUpdatedStatus" xml:space="preserve"><value>quantity 预览已更新（只读）：切 locale 只改 display/display_digest，不改 canonical value/value_digest。</value></data>
+  <data name="UxCode_Number_QuantityParseFailedStatus" xml:space="preserve"><value>round-trip 解析失败：display 不是该 locale 的 canonical 显示串（见错误 code/path/fix）。</value></data>
+  <data name="UxCode_Number_QuantitySameSummaryLabel" xml:space="preserve"><value> · 与预览同值/同单位/同精度/同摘要=</value></data>
+  <data name="UxCode_Number_QuantityRoundtripPassedStatus" xml:space="preserve"><value>round-trip 通过：解析回同 value/unit/precision 且摘要一致。</value></data>
+  <data name="UxCode_Number_QuantityRoundtripDifferentStatus" xml:space="preserve"><value>round-trip 解析成功，但与当前预览节点不同（locale/精度不同属预期）。</value></data>
+  <data name="UxCode_Number_FormulaWhereSecondLabel" xml:space="preserve"><value>第二 where</value></data>
+  <data name="UxCode_Number_FormulaUnknownOpFormat" xml:space="preserve"><value>未知 op：{0}</value></data>
+  <data name="UxCode_Number_FormulaNeedsColumnFormat" xml:space="preserve"><value>{0} 需要 column（integer/number 数值列）</value></data>
+  <data name="UxCode_Number_FormulaRatioNeedsColumns" xml:space="preserve"><value>ratio 需要主列（分子）与第二列（分母）</value></data>
+  <data name="UxCode_Number_FormulaScaledNeedsColumnFormat" xml:space="preserve"><value>{0} 需要主列 column（其值做子聚合）</value></data>
+  <data name="UxCode_Number_FormulaGrowthNeedsColumns" xml:space="preserve"><value>growth 需要主列（value）与第二列（previous）</value></data>
+  <data name="UxCode_Number_FormulaYoyNeedsColumn" xml:space="preserve"><value>yoy 需要主列 column（指标聚合列）</value></data>
+  <data name="UxCode_Number_FormulaYoyNeedsTimeColumn" xml:space="preserve"><value>yoy 需要 time_column（date 列，如 month）</value></data>
+  <data name="UxCode_Number_FormulaWhereInvalidFormat" xml:space="preserve"><value>where 不是合法 JSON 对象：{0}（只能写静态等值过滤，如 {{&quot;region&quot;:&quot;east&quot;}}）</value></data>
+  <data name="UxCode_Number_RenderTitle" xml:space="preserve"><value>NF 可复算数字</value></data>
+  <data name="UxCode_Number_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} : {2} → 修复：{3}</value></data>
+  <data name="UxCode_Number_ValidateErrorFormat" xml:space="preserve"><value>公式未通过校验：{0} 个问题，见下方列表（每条含 code/path/fix）</value></data>
+  <data name="UxCode_Number_TraceHeadingFormat" xml:space="preserve"><value>回溯 {0} · {1} · slot={2}</value></data>
+  <data name="UxCode_Number_RecomputePreviewFormat" xml:space="preserve"><value>重算预览：display={0} · value={1} · same_as_saved={2} · new_computed_digest={3} · old_computed_digest={4}</value></data>
+  <data name="UxCode_Number_RenderedFormatsFormat" xml:space="preserve"><value>已渲染：formats={0} · ast_digest={1}</value></data>
+  <data name="UxCode_Number_RenderSameDisplayNote" xml:space="preserve"><value>三格式同 AST 同节点同显示串；manifest 记录 value/display/value_digest/formula_digest/computed_digest。</value></data>
+  <data name="UxCode_TaskCenter_RootTextFormat" xml:space="preserve"><value>数据根：{0} · show/list/logs/verify 只读零写；submit/run/cancel/retry 写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason） · 所有面同一 &lt;root&gt;/task-center/ 存储，同一 id/task_digest；进度每步落盘；取消立即生效；失败给 error+fix；retry 新 attempt 保留旧记录；产物 root 相对 path+sha256</value></data>
+  <data name="UxCode_TaskCenter_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_TaskCenter_HelpAutomationName" xml:space="preserve"><value>帮助已切换；只读无需确认；写操作需 confirm 与 reason；取消立即生效且已完成拒绝；失败可重试保留历史；产物可跳转；WinUI 构建/UI smoke/读屏器未跑</value></data>
+  <data name="UxCode_TaskCenter_ErrorAutomationFormat" xml:space="preserve"><value>错误与修复提示：{0}</value></data>
+  <data name="UxCode_TaskCenter_MissingTaskId" xml:space="preserve"><value>[NF-TC-001] 缺少任务 id · 修复：先“刷新统一列表”并选中一个任务，或提交后自动回填 tc_&lt;16hex&gt;</value></data>
+  <data name="UxCode_TaskCenter_EmptyResultSuffix" xml:space="preserve"><value>：结果为空</value></data>
+  <data name="UxCode_TaskCenter_TaskStatusFormat" xml:space="preserve"><value>任务 {0} · {1} · via {2} · status={3} · attempt={4} · retry_of={5} · progress={6}/{7} ({8}%) {9} · digest={10}</value></data>
+  <data name="UxCode_TaskCenter_StatusPrefixSeparator" xml:space="preserve"><value>：</value></data>
+  <data name="UxCode_TaskCenter_TaskStatusAutomationFormat" xml:space="preserve"><value>任务状态：{0}</value></data>
+  <data name="UxCode_TaskCenter_TaskStepsAutomationFormat" xml:space="preserve"><value>任务步骤与错误：{0}</value></data>
+  <data name="UxCode_TaskCenter_EmbeddedLogsSummaryFormat" xml:space="preserve"><value>内嵌日志条数={0}（更多用 logs 切片读取）</value></data>
+  <data name="UxCode_TaskCenter_ServiceNotReady" xml:space="preserve"><value>TaskCenterService 未就绪</value></data>
+  <data name="UxCode_TaskCenter_SubmittedStatusFormat" xml:space="preserve"><value>已提交（{0}，already={1}）</value></data>
+  <data name="UxCode_TaskCenter_ListStatusFormat" xml:space="preserve"><value>统一任务列表：legal_total={0} · count={1} · invalid={2} · list_digest={3}</value></data>
+  <data name="UxCode_TaskCenter_ListInvalidSuffix" xml:space="preserve"><value> · 坏/被改任务列 invalid 不静默跳过（tamper fail-closed）</value></data>
+  <data name="UxCode_TaskCenter_ListRefreshedAutomationFormat" xml:space="preserve"><value>统一任务列表刷新：{0}</value></data>
+  <data name="UxCode_TaskCenter_RunFailed" xml:space="preserve"><value>运行失败</value></data>
+  <data name="UxCode_TaskCenter_RunFinishedStatusFormat" xml:space="preserve"><value>运行结束（{0}，changed={1}，cancelled={2}，refused={3}）</value></data>
+  <data name="UxCode_TaskCenter_CancelFailed" xml:space="preserve"><value>取消失败</value></data>
+  <data name="UxCode_TaskCenter_CancelResultStatusFormat" xml:space="preserve"><value>取消结果（cancelled={0}，already={1}，refused={2}）</value></data>
+  <data name="UxCode_TaskCenter_RetryRejected" xml:space="preserve"><value>重试被拒绝</value></data>
+  <data name="UxCode_TaskCenter_RetryResultStatusFormat" xml:space="preserve"><value>重试结果（attempt={0}，retry_of={1}，already={2}；父失败记录保留）</value></data>
+  <data name="UxCode_TaskCenter_TaskDetailLoaded" xml:space="preserve"><value>任务详情（已复核 task_digest）</value></data>
+  <data name="UxCode_TaskCenter_LogsSliceAutomationFormat" xml:space="preserve"><value>日志切片：{0}</value></data>
+  <data name="UxCode_TaskCenter_IssueColonSeparator" xml:space="preserve"><value>：</value></data>
+  <data name="UxCode_TaskCenter_IssueFixLabel" xml:space="preserve"><value> · fix：</value></data>
+  <data name="UxCode_TaskCenter_VerifyResultFormat" xml:space="preserve"><value>复核结果：{0}</value></data>
+  <data name="UxCode_TaskCenter_VerifyPassed" xml:space="preserve"><value>通过（摘要/产物/事件链一致）</value></data>
+  <data name="UxCode_TaskCenter_VerifyFailed" xml:space="preserve"><value>未通过（失败/被改，看下方 issues）</value></data>
+  <data name="UxCode_TaskCenter_VerifyResultAutomationFormat" xml:space="preserve"><value>复核结果：{0}</value></data>
+  <data name="UxCode_TaskCenter_ArtifactPathAutomationFormat" xml:space="preserve"><value>选中产物完整路径：{0}</value></data>
+  <data name="UxCode_TaskCenter_NoArtifactSelected" xml:space="preserve"><value>[NF-TC-001] 未选中产物 · 修复：先运行或在 show 详情后从产物列表选中一项</value></data>
+  <data name="UxCode_TaskCenter_ArtifactMissingFormat" xml:space="preserve"><value>[NF-TC-032] 产物文件不存在（{0}）· 修复：不要移动/删除 task-center/artifacts/**；用 verify 复核，必要时 retry 生成新 attempt</value></data>
+  <data name="UxCode_TaskCenter_ArtifactOpenRequestedFormat" xml:space="preserve"><value>已请求打开产物：{0}（root={1}）</value></data>
+  <data name="UxCode_TaskCenter_ArtifactOpenFailedFormat" xml:space="preserve"><value>打开产物失败：{0} · 路径={1}</value></data>
 </root>

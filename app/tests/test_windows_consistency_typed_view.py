@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,11 +22,22 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "ConsistencyPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "ConsistencyPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 ConsistencyPage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_consistency_domain_files_exist() -> None:
@@ -53,6 +65,7 @@ def test_consistency_page_has_no_json_types_or_parser_edges() -> None:
 
 def test_consistency_page_uses_typed_view_model_for_all_paths() -> None:
     page = _read(PAGE)
+    copy = _zh_copy(page)
     for needle in (
         "using NFStudio.App.Core.Domain.Consistency;",
         "ConsistencyPageViewModel",
@@ -99,7 +112,8 @@ def test_consistency_page_uses_typed_view_model_for_all_paths() -> None:
         "_svc.Qa.Require().Reproject(artifact, true)",
     ):
         assert call in page, f"ConsistencyPage 既有修复路径被改：{call}"
-    assert "OnRun(sender, e);" in page and "自动重跑只读 check 复核" in page, "修复后自动重跑只读 check 被回退"
+    assert "OnRun(sender, e);" in page and ("自动重跑只读 check 复核" in page or "自动重跑只读 check 复核" in copy), \
+        "修复后自动重跑只读 check 被回退"
     assert "_lastReport = snapshot;" in page, "ConsistencyPage 未保留 snapshot 供 report-save"
 
     vm = _read(DOMAIN / "ConsistencyPageViewModel.cs")
@@ -196,6 +210,7 @@ def test_consistency_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 def test_consistency_page_keeps_handlers_xaml_controls_old_copy_and_confirm_gate() -> None:
     page = _read(PAGE)
+    copy = _zh_copy(page)
     xaml = _read(XAML)
     back = _read(PAGE_BACK)
     for handler in (
@@ -228,7 +243,7 @@ def test_consistency_page_keeps_handlers_xaml_controls_old_copy_and_confirm_gate
         "已按既有 op 应用修复 ", "--confirm 由勾选确认给出；", "already 幂等", "已写入",
         "）→ 自动重跑只读 check 复核",
     ):
-        assert anchor in page, f"ConsistencyPage 缺旧文案锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"ConsistencyPage 缺旧文案锚点 {anchor}"
     for anchor in (
         "ConsistencyText.StateTag(u.State)",
         "[MISMATCH] ", "requires_confirm=", "· FIX=",
@@ -250,6 +265,10 @@ def test_consistency_page_keeps_handlers_xaml_controls_old_copy_and_confirm_gate
     for action in ("card-reset", "card-reproject", "projection-reset", "projection-reproject", "qa-edit", "qa-reproject"):
         assert '"' + action + '"' in page, f"ConsistencyPage 缺修复 action 分支 {action}"
     assert "ConsistencyViewParser.Operation(res)" in page and "ConsistencyText.PayloadAnswer(payload)" in page
+    # P1-4：旧中文文案迁到 zh-CN resw（经 UxText 读取），代码保留资源路由。
+    assert 'UxText.Format("UxCode_Consistency_PolicyCountFormat"' in page
+    assert 'UxText.Get("UxCode_Consistency_ConfirmWriteRequired")' in page
+    assert 'UxText.Format("UxCode_Consistency_RepairAppliedFormat"' in page
 
 
 def test_consistency_core_tests_wired() -> None:

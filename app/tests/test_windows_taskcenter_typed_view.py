@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,12 +27,24 @@ XAML = SRC / "NFStudio.App" / "Pages" / "TaskCenterPage.xaml"
 SERVICE = SRC / "NFStudio.App.Core" / "TaskCenterService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("TaskCenterText.cs", "TaskCenterViews.cs", "TaskCenterViewParser.cs", "TaskCenterPageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_copy(page: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = UX_REF.findall(page)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 TaskCenterPage 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_taskcenter_domain_files_exist() -> None:
@@ -70,8 +83,8 @@ def test_taskcenter_page_uses_typed_parser_view_and_viewmodel() -> None:
         "Err(r)",
         "if (e.Key == VirtualKey.Escape && Frame.CanGoBack)",
         "private void RenderTask(TaskCenterTaskView? task, string prefix)",
-        'AutomationProperties.SetName(StatusText, "任务状态：" + status)',
-        'AutomationProperties.SetName(StepsText, "任务步骤与错误：" + string.Join(" | ", lines.Take(2)))',
+        'AutomationProperties.SetName(StatusText, UxText.Format("UxCode_TaskCenter_TaskStatusAutomationFormat", status))',
+        'AutomationProperties.SetName(StepsText, UxText.Format("UxCode_TaskCenter_TaskStepsAutomationFormat", string.Join(" | ", lines.Take(2))))',
     ):
         assert needle in page, f"TaskCenterPage 未接 typed parser/VM 或丢了旧行为锚点：{needle}"
     assert page.count("var res = TaskCenterViewParser.Operation(r);") == 4, "4 个写 op 成功路径应各解析 operation 一次"
@@ -82,7 +95,7 @@ def test_taskcenter_page_uses_typed_parser_view_and_viewmodel() -> None:
     assert page.count("TaskCenterViewParser.Verify(r)") == 1
     assert page.count("_vm.AcceptTask(") == 1 and page.count("_vm.AcceptList(") == 1
     assert page.count("_vm.AcceptLogs(") == 1 and page.count("_vm.AcceptVerify(") == 1
-    unavailable = 'if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }'
+    unavailable = 'if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }'
     assert page.count(unavailable) == 8, "8 个操作入口都应保留 TaskCenterService 未就绪分支"
     for service_call in (
         'var r = svc.Submit(SelectedKind(), TitleBox.Text ?? "", InputBox.Text ?? "", ContentBox.Text ?? "", PaceMs(), IdempotencyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");',
@@ -97,9 +110,9 @@ def test_taskcenter_page_uses_typed_parser_view_and_viewmodel() -> None:
         assert service_call in page, f"TaskCenterPage 未保留同一 TaskCenterService 调用：{service_call}"
     for gate in (
         'if (!r.Ok) { ShowError(r); return; }',
-        'if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "运行失败"); return; }',
-        'if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "取消失败"); return; }',
-        'if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "重试被拒绝"); return; }',
+        'if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_RunFailed")); return; }',
+        'if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_CancelFailed")); return; }',
+        'if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_RetryRejected")); return; }',
     ):
         assert gate in page, f"TaskCenterPage 失败分支口径丢失：{gate}"
 
@@ -215,6 +228,7 @@ def test_taskcenter_domain_is_ui_free_and_typed_boundary() -> None:
 def test_taskcenter_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
         "OnArtifactSelected", "OnBack", "OnCancel", "OnHelp", "OnList", "OnLogs", "OnOpenArtifact",
@@ -272,7 +286,7 @@ def test_taskcenter_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> Non
         "选中产物完整路径：", " (", "%) ",
         "未跑",
     ):
-        assert anchor in page, f"TaskCenterPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"TaskCenterPage 缺旧文案/行为锚点 {anchor}"
     for method in ("OnPageKeyDown", "OnHelp", "ShowError", "ClearErrors", "SelectedKind", "PaceMs", "LogLimit",
                    "TaskIdOrEmpty", "RenderTask", "OnSubmit", "OnList", "OnTaskSelected", "OnRun", "OnCancel",
                    "OnRetry", "OnShow", "OnLogs", "OnVerify", "OnArtifactSelected", "OnOpenArtifact"):
@@ -328,3 +342,18 @@ def test_taskcenter_core_tests_wired() -> None:
         "taskcenter task non-object result null",
     ):
         assert needle in tests, f"TaskCenterViewTests 未覆盖 {needle}"
+
+
+def test_taskcenter_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    en = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_EN).getroot().findall("data")}
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 30, f"TaskCenterPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"TaskCenter 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"TaskCenter 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not re.search(r"[\u4e00-\u9fff]", en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Get("UxCode_TaskCenter_ServiceNotReady")' in page
+    assert 'UxText.Format("UxCode_TaskCenter_TaskStatusFormat"' in page

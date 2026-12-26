@@ -72,7 +72,7 @@ public interface IAdeApplyGateway
 /// 分支、回滚条目、状态文案与 patch trace/digest 构造整体搬到这里；页面只负责 UI 选择与把 Outcome 落到控件/栈。</summary>
 public static class AdeApplyCoordinator
 {
-    public const string UnsupportedMessage = "当前只对 block/claim/annotation/artifact/code/dataset 应用 patch";
+    public static string UnsupportedMessage => CoreUxText.Get("UxCode_Workbench_DomainAdeUnsupported");
 
     public static AdeApplyOutcome TryApply(AdeApplyRequest request, IAdeApplyGateway gateway)
     {
@@ -101,7 +101,7 @@ public static class AdeApplyCoordinator
         var applied = AdeArtifactApplier.Apply(request.DataHome, request.NodeType, request.NodeRef, request.Text);
         if (!applied.Ok) return AdeApplyOutcome.Reject(applied.Message);
         var entry = new AdeRollbackEntry("artifact", applied.Before, null, null, applied.Path, applied.Diff);
-        var message = $"{request.NodeType} patch 已应用：{applied.Path} · 可回滚（{request.RollbackCount}）";
+        var message = CoreUxText.Format("UxCode_Workbench_DomainAdeArtifactPatchAppliedFormat", request.NodeType, applied.Path, request.RollbackCount);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: false, saveSession: true);
     }
 
@@ -109,37 +109,37 @@ public static class AdeApplyCoordinator
     {
         var target = gateway.Claims().FirstOrDefault(c => c.Id == request.NodeRef);
         var oldText = target?.Text;
-        if (oldText is null) return AdeApplyOutcome.Reject("找不到 claim");
+        if (oldText is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeClaimNotFound"));
         var response = gateway.ClaimUpdate(request.NodeRef, request.Text);
-        if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage("claim apply 失败：", response));
+        if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeClaimApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(oldText, request.Text);
         var entry = new AdeRollbackEntry("claim", oldText, null, request.NodeRef, null, diff);
-        var message = $"claim patch 已应用：{request.NodeRef} · 可回滚（{request.RollbackCount}）";
+        var message = CoreUxText.Format("UxCode_Workbench_DomainAdeClaimPatchAppliedFormat", request.NodeRef, request.RollbackCount);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }
 
     private static AdeApplyOutcome ApplyAnnotation(AdeApplyRequest request, IAdeApplyGateway gateway)
     {
-        if (request.DocumentId is null) return AdeApplyOutcome.Reject("先选文档");
+        if (request.DocumentId is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeSelectDocumentFirst"));
         var target = gateway.Annotations(request.DocumentId).FirstOrDefault(a => a.Id == request.NodeRef);
         var oldText = target?.Text ?? "";
         var kind = target?.Kind ?? "evidence";
         var response = gateway.UpdateAnnotation(request.NodeRef, request.Text, kind);
-        if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage("annotation apply 失败：", response));
+        if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeAnnotationApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(oldText, request.Text);
         var entry = new AdeRollbackEntry("annotation", oldText, kind, request.NodeRef, null, diff);
-        var message = $"annotation patch 已应用：{request.NodeRef} · 可回滚（{request.RollbackCount}）";
+        var message = CoreUxText.Format("UxCode_Workbench_DomainAdeAnnotationPatchAppliedFormat", request.NodeRef, request.RollbackCount);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }
 
     private static AdeApplyOutcome ApplyBlock(AdeApplyRequest request, IAdeApplyGateway gateway)
     {
         var documentId = request.DocumentId;
-        if (documentId is null) return AdeApplyOutcome.Reject("先选文档");
+        if (documentId is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeSelectDocumentFirst"));
         var beforeText = request.Blocks.FirstOrDefault(b => b.Id == request.NodeRef)?.Text;
-        if (beforeText is null) return AdeApplyOutcome.Reject("找不到块正文");
+        if (beforeText is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeBlockNotFound"));
         var taskId = request.TaskId;
-        if (taskId is null) return AdeApplyOutcome.Reject("ADE 任务缺少 id");
+        if (taskId is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeTaskIdRequired"));
         // Ticks 的十六进制当前只有 15 位，原页面的 [..16] 会抛 ArgumentOutOfRangeException；补零到固定 16 位再取。
         var patchId = request.PatchId ?? "pt_" + DateTime.UtcNow.Ticks.ToString("x").PadLeft(16, '0');
         var patch = new WorkbenchAdePatch(
@@ -147,10 +147,10 @@ public static class AdeApplyCoordinator
         var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(WorkbenchJsonBoundary.AdePatchCompact(patch)))).ToLowerInvariant();
         var patchPath = AdeTraceStore.Write(request.DataHome, "patches", patchId, WorkbenchJsonBoundary.AdePatchJson(patch, digest));
         var response = gateway.UpdateBlock(documentId, request.NodeRef, request.Text);
-        if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage("apply 失败：", response));
+        if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(beforeText, request.Text);
         var entry = new AdeRollbackEntry("block", beforeText, request.NodeRef, null, null, diff);
-        var message = $"patch 已应用：{request.NodeRef} · 可回滚（{request.RollbackCount}） · {patchPath}";
+        var message = CoreUxText.Format("UxCode_Workbench_DomainAdeBlockPatchAppliedFormat", request.NodeRef, request.RollbackCount, patchPath);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }
 }

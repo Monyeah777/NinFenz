@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +51,8 @@ DOMAIN_FILES = (
 )
 JSON_NODE_FILES = tuple(n for n in DOMAIN_FILES if n != "WorkbenchJsonBoundary.cs")
 CJK = re.compile(r"[\u4e00-\u9fff]")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
 
 
 def _read(path: Path) -> str:
@@ -64,6 +67,15 @@ def _pages_text() -> str:
 
 def _domain_text() -> str:
     return "\n".join(_read(DOMAIN / name) for name in DOMAIN_FILES)
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面/Domain 经 UxText/CoreUxText 引用的 zh-CN 文案；旧中文锚点从真实 resw 读回。"""
+    resw = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(RESW_ZH).getroot().findall("data")}
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Workbench 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_workbench_domain_files_exist() -> None:
@@ -107,6 +119,19 @@ def test_workbench_page_resource_text_stays_in_main_partial() -> None:
         "UxCode_Workbench_ClaimNoSpan",
     ):
         assert key in main, f"WorkbenchPage.xaml.cs 缺 UxCode 资源锚点 {key}"
+
+    agent = _read(PAGES / "WorkbenchPage.Agent.cs")
+    agent_left = [m.group(0) for m in re.finditer(r'"(?:[^"\\]|\\.)*"', agent) if CJK.search(m.group(0))]
+    assert not agent_left, f"WorkbenchPage.Agent.cs 含 CJK 字面量：{agent_left[:5]}"
+    assert "UxText." in agent
+    for key in (
+        "UxCode_Workbench_AgentPlanCheckedWriteFormat",
+        "UxCode_Workbench_AgentPlanNotGenerated",
+        "UxCode_Workbench_AgentStepProgressFormat",
+        "UxCode_Workbench_AgentAdeFilterSummaryFormat",
+        "UxCode_Workbench_AgentCcosImportedFormat",
+    ):
+        assert key in agent, f"WorkbenchPage.Agent.cs 缺 UxCode 资源锚点 {key}"
 
 
 def test_workbench_pages_use_typed_domain_for_every_path() -> None:
@@ -220,7 +245,7 @@ def test_workbench_domain_is_ui_free_and_json_nodes_only_in_boundary() -> None:
     texts = {name: _read(DOMAIN / name) for name in DOMAIN_FILES}
     for name, text in texts.items():
         assert "Microsoft.UI.Xaml" not in text, f"{name} 不应依赖 XAML"
-        assert "UxText." not in text, f"{name} 不应直接读 UxCode 资源（i18n 引用统计在 App 工程）"
+        assert not re.search(r"(?<!Core)UxText\.", text), f"{name} 不应直接读 App 的 UxText（Domain 走 CoreUxText 桥）"
         assert "PageUi." not in text, f"{name} 不应回接旧页面 JSON 助手"
         assert "GetValue<" not in text, f"{name} 不应使用 GetValue<"
         assert "System.Text.Json.Nodes" not in text or name == "WorkbenchJsonBoundary.cs", \
@@ -335,7 +360,8 @@ def test_workbench_xaml_controls_events_and_old_copy_anchors_unchanged() -> None
         assert anchor in xaml, f"WorkbenchPage.xaml 缺既有可访问性/快捷键锚点 {anchor}"
 
     # A-04：claim/annotation/block 应用文案与回滚条目搬进 Core 的 AdeApplyCoordinator，锚点在 pages+domain 合并面校验。
-    combined = text + "\n" + _domain_text()
+    # P1-4：页面与 Domain 的中文 UI 文案迁入 zh-CN resw（经 UxText/CoreUxText 读取）；旧文案锚点合并真实资源值检查。
+    combined = text + "\n" + _domain_text() + "\n" + _zh_copy(text, _domain_text())
     for anchor in (
         "先选 ADE 节点", "先生成 ADE 任务", "ADE 任务 ", "待应用", "已加入任务步骤", "ADE 任务已 stale",
         "多步任务已应用", "回滚栈", "找不到 claim", "claim patch 已应用", "annotation patch 已应用",
@@ -411,3 +437,19 @@ def test_workbench_core_tests_wired_and_cover_parity() -> None:
         "PrintPaginator.TaskTitle",
     ):
         assert needle in block_tests, f"A04BlockHelperTests 未覆盖 {needle}"
+
+
+def test_workbench_domain_ui_copy_is_resourced_through_core_ux_text() -> None:
+    for name in DOMAIN_FILES:
+        text = _read(DOMAIN / name)
+        left = [m.group(0) for m in re.finditer(r'"(?:[^"\\]|\\.)*"', text) if CJK.search(m.group(0))]
+        assert not left, f"{name} 仍含 CJK 字符串字面量：{left[:5]}"
+    for name, key in (
+        ("AdeApplyCoordinator.cs", "UxCode_Workbench_DomainAdeClaimPatchAppliedFormat"),
+        ("AdeArtifactApplier.cs", "UxCode_Workbench_DomainAdeArtifactPathInvalidFormat"),
+        ("WorkbenchAssembleFlow.cs", "UxCode_Workbench_DomainAssembleAllSourcesTitle"),
+        ("WorkbenchJsonBoundary.cs", "UxCode_Workbench_DomainExportGoal"),
+        ("WorkbenchModels.cs", "UxCode_Workbench_DomainAdeExpectedText"),
+    ):
+        assert 'CoreUxText.' in _read(DOMAIN / name), f"{name} 未接 CoreUxText 桥"
+        assert f'"{key}"' in _read(DOMAIN / name), f"{name} 缺资源 key {key}"

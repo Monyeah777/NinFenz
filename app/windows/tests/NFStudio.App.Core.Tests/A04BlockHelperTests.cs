@@ -10,6 +10,7 @@ internal static class A04BlockHelperTests
 {
     public static void Run(Action<bool, string> check)
     {
+        CoreUxTextTestCatalog.InstallZh();
         try
         {
             AssembleFlowChecks(check);

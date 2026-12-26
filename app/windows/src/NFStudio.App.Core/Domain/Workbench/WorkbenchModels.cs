@@ -90,7 +90,7 @@ public sealed record WorkbenchAdePlanStep(string Id, string NodeId, string? Expe
 /// <summary>ADE 任务（旧 _adeTask 节点对象）：首步带 expected，后续步骤不带。</summary>
 public sealed class WorkbenchAdeTask
 {
-    public const string ExpectedText = "块正文被替换";
+    public static string ExpectedText => CoreUxText.Get("UxCode_Workbench_DomainAdeExpectedText");
 
     private readonly List<WorkbenchAdePlanStep> _plan = new();
 

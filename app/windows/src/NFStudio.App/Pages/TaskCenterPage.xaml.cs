@@ -37,9 +37,7 @@ public sealed partial class TaskCenterPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.TaskCenter?.Root ?? "(未就绪)") +
-            " · show/list/logs/verify 只读零写；submit/run/cancel/retry 写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
-            " · 所有面同一 <root>/task-center/ 存储，同一 id/task_digest；进度每步落盘；取消立即生效；失败给 error+fix；retry 新 attempt 保留旧记录；产物 root 相对 path+sha256";
+        RootText.Text = UxText.Format("UxCode_TaskCenter_RootTextFormat", _svc.TaskCenter?.Root ?? UxText.Get("UxCode_TaskCenter_NotReadyParen"));
     }
 
 
@@ -51,14 +49,14 @@ public sealed partial class TaskCenterPage : CancellablePage
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；只读无需确认；写操作需 confirm 与 reason；取消立即生效且已完成拒绝；失败可重试保留历史；产物可跳转；WinUI 构建/UI smoke/读屏器未跑");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_TaskCenter_HelpAutomationName"));
     }
 
     private void ShowError(CoreResponse r)
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        AutomationProperties.SetName(ErrorText, "错误与修复提示：" + msg);
+        AutomationProperties.SetName(ErrorText, UxText.Format("UxCode_TaskCenter_ErrorAutomationFormat", msg));
     }
 
     private void ClearErrors()
@@ -87,7 +85,7 @@ public sealed partial class TaskCenterPage : CancellablePage
         var id = (TaskIdBox.Text ?? "").Trim();
         if (id.Length == 0)
         {
-            ErrorText.Text = "[NF-TC-001] 缺少任务 id · 修复：先“刷新统一列表”并选中一个任务，或提交后自动回填 tc_<16hex>";
+            ErrorText.Text = UxText.Get("UxCode_TaskCenter_MissingTaskId");
         }
         return id;
     }
@@ -98,17 +96,15 @@ public sealed partial class TaskCenterPage : CancellablePage
     {
         if (task is null)
         {
-            StatusText.Text = prefix + "：结果为空";
+            StatusText.Text = prefix + UxText.Get("UxCode_TaskCenter_EmptyResultSuffix");
             return;
         }
         _vm.AcceptTask(task);
         var p = task.Progress;
-        var status = "任务 " + task.Id + " · " + task.Kind + " · via " + task.SubmittedVia + " · status=" + task.Status +
-            " · attempt=" + task.Attempt + " · retry_of=" + (task.RetryOfIsNull ? "-" : task.RetryOf) +
-            " · progress=" + (p?.Current ?? "") + "/" + (p?.Total ?? "") + " (" + (p?.Percent ?? "") + "%) " + (p?.Message ?? "") +
-            " · digest=" + task.TaskDigest;
-        StatusText.Text = prefix + "：" + status;
-        AutomationProperties.SetName(StatusText, "任务状态：" + status);
+        var status = UxText.Format("UxCode_TaskCenter_TaskStatusFormat", task.Id, task.Kind, task.SubmittedVia, task.Status,
+            task.Attempt, task.RetryOfIsNull ? "-" : task.RetryOf, p?.Current ?? "", p?.Total ?? "", p?.Percent ?? "", p?.Message ?? "", task.TaskDigest);
+        StatusText.Text = prefix + UxText.Get("UxCode_TaskCenter_StatusPrefixSeparator") + status;
+        AutomationProperties.SetName(StatusText, UxText.Format("UxCode_TaskCenter_TaskStatusAutomationFormat", status));
         var lines = new List<string> { "title: " + task.Title, "created=" + task.CreatedAt + " · updated=" + task.UpdatedAt + " · cancel_requested=" + task.CancelRequested };
         foreach (var st in task.Steps)
         {
@@ -122,7 +118,7 @@ public sealed partial class TaskCenterPage : CancellablePage
             lines.Add("error.code=" + err.Code + " · message=" + err.Message + " · fix=" + err.Fix + " · step=" + err.Step);
         }
         StepsText.Text = string.Join("\n", lines);
-        AutomationProperties.SetName(StepsText, "任务步骤与错误：" + string.Join(" | ", lines.Take(2)));
+        AutomationProperties.SetName(StepsText, UxText.Format("UxCode_TaskCenter_TaskStepsAutomationFormat", string.Join(" | ", lines.Take(2))));
         ArtifactsList.Items.Clear();
         foreach (var a in task.Artifacts)
         {
@@ -136,7 +132,7 @@ public sealed partial class TaskCenterPage : CancellablePage
             {
                 LogsList.Items.Add("#" + l.Seq + " " + l.At + " " + l.Level + " " + l.Message);
             }
-            LogsSummaryText.Text = "内嵌日志条数=" + task.Logs.Count + "（更多用 logs 切片读取）";
+            LogsSummaryText.Text = UxText.Format("UxCode_TaskCenter_EmbeddedLogsSummaryFormat", task.Logs.Count);
         }
     }
 
@@ -146,14 +142,14 @@ public sealed partial class TaskCenterPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var r = svc.Submit(SelectedKind(), TitleBox.Text ?? "", InputBox.Text ?? "", ContentBox.Text ?? "", PaceMs(), IdempotencyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var res = TaskCenterViewParser.Operation(r);
         if (res is not null && res.Task is { } task)
         {
             TaskIdBox.Text = task.Id;
-            RenderTask(task, "已提交（" + res.Action + "，already=" + res.Already + "）");
+            RenderTask(task, UxText.Format("UxCode_TaskCenter_SubmittedStatusFormat", res.Action, res.Already));
         }
         StatusText.Text += " · receipt=" + (res?.ReceiptDigest ?? "");
     }
@@ -162,7 +158,7 @@ public sealed partial class TaskCenterPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var r = svc.List("", FilterStatusBox.Text ?? "", "");
         if (!r.Ok) { ShowError(r); return; }
         var res = TaskCenterViewParser.Listing(r) ?? new TaskCenterListView();
@@ -176,9 +172,9 @@ public sealed partial class TaskCenterPage : CancellablePage
                 " · attempt=" + t.Attempt + " · retry_of=" + (t.RetryOfIsNull ? "-" : t.RetryOf) + " · " + t.Title);
         }
         var inv = res.InvalidCount;
-        StatusText.Text = "统一任务列表：legal_total=" + res.Total + " · count=" + res.Count + " · invalid=" + inv +
-            " · list_digest=" + res.ListDigest + (inv > 0 ? " · 坏/被改任务列 invalid 不静默跳过（tamper fail-closed）" : "");
-        AutomationProperties.SetName(StatusText, "统一任务列表刷新：" + StatusText.Text);
+        StatusText.Text = UxText.Format("UxCode_TaskCenter_ListStatusFormat", res.Total, res.Count, inv, res.ListDigest) +
+            (inv > 0 ? UxText.Get("UxCode_TaskCenter_ListInvalidSuffix") : "");
+        AutomationProperties.SetName(StatusText, UxText.Format("UxCode_TaskCenter_ListRefreshedAutomationFormat", StatusText.Text));
     }
 
     private void OnTaskSelected(object sender, SelectionChangedEventArgs e)
@@ -195,12 +191,12 @@ public sealed partial class TaskCenterPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Run(id, ResumeCheck.IsChecked == true, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "运行失败"); return; }
+        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_RunFailed")); return; }
         var res = TaskCenterViewParser.Operation(r);
-        RenderTask(res?.Task, "运行结束（" + (res?.Action ?? "") + "，changed=" + (res?.Changed ?? "") + "，cancelled=" + (res?.Cancelled ?? "") + "，refused=" + (res?.Refused ?? "") + "）");
+        RenderTask(res?.Task, UxText.Format("UxCode_TaskCenter_RunFinishedStatusFormat", res?.Action ?? "", res?.Changed ?? "", res?.Cancelled ?? "", res?.Refused ?? ""));
         StatusText.Text += " · receipt=" + (res?.ReceiptDigest ?? "");
     }
 
@@ -208,44 +204,44 @@ public sealed partial class TaskCenterPage : CancellablePage
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Cancel(id, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "取消失败"); return; }
+        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_CancelFailed")); return; }
         var res = TaskCenterViewParser.Operation(r);
-        RenderTask(res?.Task, "取消结果（cancelled=" + (res?.Cancelled ?? "") + "，already=" + (res?.Already ?? "") + "，refused=" + (res?.Refused ?? "") + "）");
+        RenderTask(res?.Task, UxText.Format("UxCode_TaskCenter_CancelResultStatusFormat", res?.Cancelled ?? "", res?.Already ?? "", res?.Refused ?? ""));
     }
 
     private void OnRetry(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Retry(id, RetryKeyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, "重试被拒绝"); return; }
+        if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_RetryRejected")); return; }
         var res = TaskCenterViewParser.Operation(r);
         var task = res?.Task;
         if (task is not null) TaskIdBox.Text = task.Id;
-        RenderTask(task, "重试结果（attempt=" + (task?.Attempt ?? "") + "，retry_of=" + (task?.RetryOf ?? "") + "，already=" + (res?.Already ?? "") + "；父失败记录保留）");
+        RenderTask(task, UxText.Format("UxCode_TaskCenter_RetryResultStatusFormat", task?.Attempt ?? "", task?.RetryOf ?? "", res?.Already ?? ""));
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Show(id);
         if (!r.Ok) { ShowError(r); return; }
-        RenderTask(TaskCenterViewParser.Task(r), "任务详情（已复核 task_digest）");
+        RenderTask(TaskCenterViewParser.Task(r), UxText.Get("UxCode_TaskCenter_TaskDetailLoaded"));
     }
 
     private void OnLogs(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Logs(id, LogLimit(), LevelBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
@@ -258,14 +254,14 @@ public sealed partial class TaskCenterPage : CancellablePage
         }
         LogsSummaryText.Text = "task_id=" + res.TaskId + " · status=" + res.Status + " · level=" + (res.Level.Length == 0 ? "(all)" : res.Level) +
             " · total=" + res.Total + " · count=" + res.Count + " · truncated=" + res.Truncated + " · log_digest=" + res.LogDigest;
-        AutomationProperties.SetName(LogsSummaryText, "日志切片：" + LogsSummaryText.Text);
+        AutomationProperties.SetName(LogsSummaryText, UxText.Format("UxCode_TaskCenter_LogsSliceAutomationFormat", LogsSummaryText.Text));
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
-        if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
+        if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Verify(id);
         if (!r.Ok) { ShowError(r); return; }
@@ -282,11 +278,11 @@ public sealed partial class TaskCenterPage : CancellablePage
         }
         foreach (var issue in res.Issues)
         {
-            lines.Add("ISSUE " + issue.Code + " @ " + issue.Path + "：" + issue.Message + " · fix：" + issue.Fix);
+            lines.Add("ISSUE " + issue.Code + " @ " + issue.Path + UxText.Get("UxCode_TaskCenter_IssueColonSeparator") + issue.Message + UxText.Get("UxCode_TaskCenter_IssueFixLabel") + issue.Fix);
         }
         StepsText.Text = string.Join("\n", lines);
-        StatusText.Text = "复核结果：" + (res.OkValue ? "通过（摘要/产物/事件链一致）" : "未通过（失败/被改，看下方 issues）");
-        AutomationProperties.SetName(StatusText, "复核结果：" + StatusText.Text);
+        StatusText.Text = UxText.Format("UxCode_TaskCenter_VerifyResultFormat", res.OkValue ? UxText.Get("UxCode_TaskCenter_VerifyPassed") : UxText.Get("UxCode_TaskCenter_VerifyFailed"));
+        AutomationProperties.SetName(StatusText, UxText.Format("UxCode_TaskCenter_VerifyResultAutomationFormat", StatusText.Text));
     }
 
     private void OnArtifactSelected(object sender, SelectionChangedEventArgs e)
@@ -299,7 +295,7 @@ public sealed partial class TaskCenterPage : CancellablePage
         var pathEnd = art.IndexOf(" · sha256=");
         var rel = pathStart >= 2 && pathEnd > pathStart ? art.Substring(pathStart, pathEnd - pathStart) : "";
         ArtifactPathText.Text = rel.Length > 0 ? System.IO.Path.Combine(root, rel.Replace('/', System.IO.Path.DirectorySeparatorChar)) + " · " + art : art;
-        AutomationProperties.SetName(ArtifactPathText, "选中产物完整路径：" + (ArtifactPathText.Text ?? ""));
+        AutomationProperties.SetName(ArtifactPathText, UxText.Format("UxCode_TaskCenter_ArtifactPathAutomationFormat", ArtifactPathText.Text ?? ""));
     }
 
     private async void OnOpenArtifact(object sender, RoutedEventArgs e)
@@ -309,7 +305,7 @@ public sealed partial class TaskCenterPage : CancellablePage
             var i = ArtifactsList.SelectedIndex;
             if (i < 0)
             {
-                ErrorText.Text = "[NF-TC-001] 未选中产物 · 修复：先运行或在 show 详情后从产物列表选中一项";
+                ErrorText.Text = UxText.Get("UxCode_TaskCenter_NoArtifactSelected");
                 return;
             }
             var root = _svc.TaskCenter?.Root ?? "";
@@ -317,18 +313,18 @@ public sealed partial class TaskCenterPage : CancellablePage
             var full = path.Split(" · ")[0];
             if (full.Length == 0 || !System.IO.File.Exists(full))
             {
-                ErrorText.Text = "[NF-TC-032] 产物文件不存在（" + full + "）· 修复：不要移动/删除 task-center/artifacts/**；用 verify 复核，必要时 retry 生成新 attempt";
+                ErrorText.Text = UxText.Format("UxCode_TaskCenter_ArtifactMissingFormat", full);
                 return;
             }
             try
             {
                 var uri = new Uri("file:///" + full.Replace('\\', '/'));
                 await Launcher.LaunchUriAsync(uri);
-                StatusText.Text = "已请求打开产物：" + full + "（root=" + root + "）";
+                StatusText.Text = UxText.Format("UxCode_TaskCenter_ArtifactOpenRequestedFormat", full, root);
             }
             catch (Exception ex)
             {
-                ErrorText.Text = "打开产物失败：" + ex.Message + " · 路径=" + full;
+                ErrorText.Text = UxText.Format("UxCode_TaskCenter_ArtifactOpenFailedFormat", ex.Message, full);
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnOpenArtifact"); }

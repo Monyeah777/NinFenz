@@ -19,6 +19,7 @@ internal static class WorkbenchViewTests
 
     public static void Run(Action<bool, string> check)
     {
+        CoreUxTextTestCatalog.InstallZh();
         try
         {
             DocumentAndStatsViews(check);
