@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,12 +26,30 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "LocalModelPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "LocalModelPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("LocalModelText.cs", "LocalModelViews.cs", "LocalModelViewParser.cs", "LocalModelPageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02 G1：旧中文锚点改从 zh-CN resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 LocalModel 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_localmodel_domain_files_exist() -> None:
@@ -92,7 +111,7 @@ def test_localmodel_page_uses_typed_parser_view_and_viewmodel() -> None:
     assert page.count("_vm.AcceptCheck(") == 1 and page.count("_vm.AcceptVerify(") == 1
     assert page.count("_vm.AcceptRun(view)") == 2, "run/show-run 成功路径应各接受 run 一次"
     assert page.count("_vm.Clear()") == 1
-    assert page.count('if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }') == 8, "8 个操作入口都应保留 LocalModelService 未就绪分支"
+    assert page.count('if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }') == 8, "8 个操作入口都应保留 LocalModelService 未就绪分支"
     for service_call in (
         'var r = _svc.LocalModels.SaveConfig(RawConfigBox.Text ?? "", confirm, reason);',
         "var r = _svc.LocalModels.List();",
@@ -108,8 +127,8 @@ def test_localmodel_page_uses_typed_parser_view_and_viewmodel() -> None:
         assert service_call in page, f"LocalModelPage 未保留同一 LocalModelService 调用：{service_call}"
     for gate in (
         "if (!r.Ok) { ShowError(r); return; }",
-        'CheckResultText.Text = "连通检查失败（fail-closed）：" + Err(r);',
-        'RunResultText.Text = "本地运行失败（fail-closed 零写、未写 acceptance、不入稿）：" + Err(r);',
+        'CheckResultText.Text = UxText.Format("UxCode_LocalModel_CheckFailedStatusFormat", Err(r));',
+        'RunResultText.Text = UxText.Format("UxCode_LocalModel_RunFailedStatusFormat", Err(r));',
         'FailureReasonText.Text = view.OkStrict ? "" : VerifyText.Text;',
     ):
         assert gate in page, f"LocalModelPage 失败分支口径丢失：{gate}"
@@ -224,7 +243,8 @@ def test_localmodel_domain_is_ui_free_and_typed_boundary() -> None:
 
 
 def test_localmodel_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
-    page = _read(PAGE)
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)  # I-02 G1：旧中文锚点改从 zh-CN resw 读回
     xaml = _read(XAML)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
@@ -375,3 +395,27 @@ def test_localmodel_core_tests_wired() -> None:
         "localmodel run listing non-object result null", "localmodel verify non-object result null",
     ):
         assert needle in tests, f"LocalModelViewTests 未覆盖 {needle}"
+
+
+
+def test_localmodel_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) == 16, f"LocalModel UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"LocalModel 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"LocalModel 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+        assert set(re.findall(r"\{(\d+)\}", zh[key])) == set(re.findall(r"\{(\d+)\}", en[key])), key
+    assert 'UxText.Format("UxCode_LocalModel_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_LocalModel_CoreServiceNotReady")' in page
+    assert 'UxText.Format("UxCode_LocalModel_FailureReasonFormat"' in page
+    assert 'UxText.Format("UxCode_LocalModel_CheckSummaryFormat"' in page
+    assert 'UxText.Format("UxCode_LocalModel_RunSummaryFormat"' in page
+    assert 'UxText.Format("UxCode_LocalModel_RunRecordSummaryFormat"' in page
+    assert 'UxText.Format("UxCode_LocalModel_VerifySummaryFormat"' in page
+    assert not [m.group(0) for m in LITERAL.finditer(page) if CJK.search(m.group(0))]
+    assert "核心服务未就绪" not in page and "数据根：" not in page and "失败原因与修复：" not in page

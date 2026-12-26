@@ -45,7 +45,8 @@ public sealed partial class ReflowPage : CancellablePage
         base.OnNavigatedTo(e);
         _vm = null;
         if (_svc.Reflows is not null) _vm = new ReflowPageViewModel(_svc.Reflows);
-        RootText.Text = "数据根：" + (_svc.Reflows?.Root ?? "(未就绪)") + " · 回槽草案/块快照/新对象都写在这里，不覆盖旧对象";
+        RootText.Text = UxText.Format("UxCode_Reflow_RootTextFormat",
+            _svc.Reflows?.Root ?? UxText.Get("UxCode_Reflow_RootNotReady"));
         var oid = e.Parameter as string ?? "";
         if (!string.IsNullOrWhiteSpace(oid))
         {
@@ -57,13 +58,13 @@ public sealed partial class ReflowPage : CancellablePage
     private void OnStart(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null) { SourceStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); ErrorState.Show(PageStates.ReflowCoreNotReady(_svc.Error)); return; }
+        if (svc is null) { SourceStatusText.Text = UxText.Format("UxCode_Reflow_CoreNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Reflow_TryAgainLater")); ErrorState.Show(PageStates.ReflowCoreNotReady(_svc.Error)); return; }
         ErrorState.Hide();
         if (_vm is null) _vm = new ReflowPageViewModel(svc);
         var orderId = (OrderIdBox.Text ?? "").Trim();
         var call = _vm.Start(orderId, string.IsNullOrWhiteSpace(RunBox.Text) ? "latest" : RunBox.Text.Trim(),
             string.IsNullOrWhiteSpace(SdirBox.Text) ? null : SdirBox.Text.Trim());
-        if (!call.Response.Ok) { SourceStatusText.Text = "载入/起步失败：" + Err(call.Response); ErrorState.Show(PageStates.ReflowLoadFailed(Err(call.Response))); return; }
+        if (!call.Response.Ok) { SourceStatusText.Text = UxText.Format("UxCode_Reflow_LoadFailedFormat", Err(call.Response)); ErrorState.Show(PageStates.ReflowLoadFailed(Err(call.Response))); return; }
         SetDraft(call.Value);
         var blocks = _draft?.Source?.Blocks;
         SourceStatusText.Text = ReflowText.StartStatus(_draft, blocks?.Count ?? 0);
@@ -104,7 +105,7 @@ public sealed partial class ReflowPage : CancellablePage
     private void UpdateSelectedBlockInfo()
     {
         var b = SelectedBlock();
-        if (b is null) { BlockDetailText.Text = "先选一个源块（列表为空时先点①载入交付物）"; SourceAddressText.Text = ""; return; }
+        if (b is null) { BlockDetailText.Text = UxText.Get("UxCode_Reflow_SelectBlockFirstDetail"); SourceAddressText.Text = ""; return; }
         BlockDetailText.Text = ReflowText.BlockDetail(b);
         SourceAddressText.Text = ReflowText.SourceAddress(_draft?.Source, b);
     }
@@ -122,7 +123,7 @@ public sealed partial class ReflowPage : CancellablePage
     private ReflowDecisionDraft? BuildDecision()
     {
         var b = SelectedBlock();
-        if (b is null) { DecideStatusText.Text = "先选一个源块"; return null; }
+        if (b is null) { DecideStatusText.Text = UxText.Get("UxCode_Reflow_SelectBlockFirst"); return null; }
         var built = ReflowDecisionBuilder.Build(DecisionForm(b));
         if (built.Decision is null) { DecideStatusText.Text = built.Error ?? ""; return null; }
         return built.Decision;
@@ -131,41 +132,41 @@ public sealed partial class ReflowPage : CancellablePage
     private void OnDecide(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null || _reflowId.Length == 0) { DecideStatusText.Text = "先载入回槽草案"; return; }
+        if (svc is null || _reflowId.Length == 0) { DecideStatusText.Text = UxText.Get("UxCode_Reflow_LoadDraftFirst"); return; }
         var dec = BuildDecision();
         if (dec is null) return;
         if (_vm is null) _vm = new ReflowPageViewModel(svc);
         var call = _vm.Decide(_reflowId, dec, append: !string.IsNullOrWhiteSpace(RangeStartBox.Text));
-        if (!call.Response.Ok) { DecideStatusText.Text = "decide 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { DecideStatusText.Text = UxText.Format("UxCode_Reflow_DecideFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        DecideStatusText.Text = "已记录 " + Selection(RoleBox) + " 决定；当前共 " + (_draft?.Decisions?.Count ?? 0) + " 条";
+        DecideStatusText.Text = UxText.Format("UxCode_Reflow_DecisionRecordedFormat", Selection(RoleBox), _draft?.Decisions?.Count ?? 0);
     }
 
     private void OnRemoveDecision(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null || _reflowId.Length == 0) { DecideStatusText.Text = "先载入回槽草案"; return; }
+        if (svc is null || _reflowId.Length == 0) { DecideStatusText.Text = UxText.Get("UxCode_Reflow_LoadDraftFirst"); return; }
         var b = SelectedBlock();
-        if (b is null) { DecideStatusText.Text = "先选一个源块"; return; }
+        if (b is null) { DecideStatusText.Text = UxText.Get("UxCode_Reflow_SelectBlockFirst"); return; }
         if (_vm is null) _vm = new ReflowPageViewModel(svc);
         var call = _vm.DecideRemoveBlock(_reflowId, b.BlockId ?? "");
-        if (!call.Response.Ok) { DecideStatusText.Text = "清除失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { DecideStatusText.Text = UxText.Format("UxCode_Reflow_RemoveFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
-        DecideStatusText.Text = "已清除该块决定";
+        DecideStatusText.Text = UxText.Get("UxCode_Reflow_DecisionRemoved");
     }
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null) { CheckStatusText.Text = "先载入回槽草案"; ErrorState.Show(PageStates.ReflowCoreNotReady(_svc.Error)); return; }
-        if (_reflowId.Length == 0) { CheckStatusText.Text = "先载入回槽草案"; return; }
+        if (svc is null) { CheckStatusText.Text = UxText.Get("UxCode_Reflow_LoadDraftFirst"); ErrorState.Show(PageStates.ReflowCoreNotReady(_svc.Error)); return; }
+        if (_reflowId.Length == 0) { CheckStatusText.Text = UxText.Get("UxCode_Reflow_LoadDraftFirst"); return; }
         if (_vm is null) _vm = new ReflowPageViewModel(svc);
         var call = _vm.Check(_reflowId, FromLibraryCheck.IsChecked == true);
-        if (!call.Response.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(call.Response); ErrorState.Show(PageStates.ReflowCheckFailed(Err(call.Response))); return; }
+        if (!call.Response.Ok) { CheckStatusText.Text = UxText.Format("UxCode_Reflow_CheckCallFailedFormat", Err(call.Response)); ErrorState.Show(PageStates.ReflowCheckFailed(Err(call.Response))); return; }
         ErrorState.Hide();
         if (call.Value?.Reflow is not null) SetDraft(call.Value.Reflow);
         var report = call.Value?.Report;
-        if (report is null) { CheckStatusText.Text = "check 未返回 report"; return; }
+        if (report is null) { CheckStatusText.Text = UxText.Get("UxCode_Reflow_CheckNoReport"); return; }
         _lastDigest = report.ReflowDigest ?? "";
         CheckStatusText.Text = ReflowText.CheckStatus(report);
         ReplayText.Text = ReflowText.ReplayLine(report.Replay);
@@ -180,11 +181,11 @@ public sealed partial class ReflowPage : CancellablePage
     private void OnApply(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Reflows;
-        if (svc is null || _reflowId.Length == 0) { ApplyStatusText.Text = "先载入回槽草案"; return; }
-        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不会写入"; return; }
+        if (svc is null || _reflowId.Length == 0) { ApplyStatusText.Text = UxText.Get("UxCode_Reflow_LoadDraftFirst"); return; }
+        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = UxText.Get("UxCode_Reflow_ConfirmApplyRequired"); return; }
         if (_vm is null) _vm = new ReflowPageViewModel(svc);
         var call = _vm.Apply(_reflowId, _lastDigest.Length > 0 ? _lastDigest : null, confirm: true);
-        if (!call.Response.Ok) { ApplyStatusText.Text = "apply 被拒：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { ApplyStatusText.Text = UxText.Format("UxCode_Reflow_ApplyRejectedFormat", Err(call.Response)); return; }
         var r = call.Value ?? new ReflowApplyView();
         ApplyStatusText.Text = ReflowText.ApplyStatus(r);
         AppliedList.Items.Clear();

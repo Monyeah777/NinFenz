@@ -10,6 +10,7 @@ internal static class FormPreviewViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             PreviewCards(check);
             PreviewLongform(check);
             PreviewQa(check);

@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,11 +23,29 @@ XAML = PAGES / "ReflowPage.xaml"
 STATES = PAGES / "ReflowPage.States.cs"
 PAGE_BACK = PAGES / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02 G1：旧中文锚点改从 zh-CN resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Reflow 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_reflow_domain_files_exist() -> None:
@@ -106,7 +126,8 @@ def test_reflow_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     ):
         assert "class " + name in views, f"ReflowViews 缺 typed view {name}"
 
-    decision = texts["ReflowDecision.cs"]
+    decision_src = texts["ReflowDecision.cs"]
+    decision = decision_src + "\n" + _zh_copy(decision_src)  # I-02 G1：旧中文锚点改从 zh-CN resw 读回
     for needle in (
         "ReflowDecisionBuilder", "ReflowDecisionForm", "ReflowDecisionDraft", "ReflowDecisionBuildResult",
         "JsonNode.Parse", "范围选区需要同时给整数 start/end（UTF-16）", "constraints 不是合法 JSON：",
@@ -142,9 +163,9 @@ def test_reflow_page_keeps_handlers_and_old_copy_anchors() -> None:
     ):
         assert anchor in code or anchor in xaml, f"ReflowPage 缺旧文案/行为锚点 {anchor}"
 
-    all_text = page + "\n" + _read(STATES) + "\n" + _read(XAML) + "\n" + "\n".join(
-        _read(p) for p in DOMAIN.glob("*.cs")
-    )
+    domain_src = "\n".join(_read(p) for p in DOMAIN.glob("*.cs"))
+    all_text = page + "\n" + _read(STATES) + "\n" + _read(XAML) + "\n" + domain_src
+    all_text += "\n" + _zh_copy(page + domain_src)  # I-02 G1：旧中文锚点改从 zh-CN resw 读回
     for copy in (
         "已打开回槽草案", "逐块定角色，每块恰好一次决定", "先载入回槽草案", "先选一个源块",
         "先选一个源块（列表为空时先点①载入交付物）", "来源地址（V6-07）", "nf://order/", "nf://document/",
@@ -181,3 +202,34 @@ def test_reflow_core_tests_wired() -> None:
         "范围选区需要同时给整数 start/end（UTF-16）", "constraints 不是合法 JSON：",
     ):
         assert needle in tests, f"ReflowViewTests 未覆盖 {needle}"
+
+
+
+def test_reflow_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "ReflowText.cs")
+    decision = _read(DOMAIN / "ReflowDecision.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text)) | set(UX_REF.findall(decision))
+    assert len(keys) == 26, f"Reflow UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Reflow 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Reflow 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+        assert set(re.findall(r"\{(\d+)\}", zh[key])) == set(re.findall(r"\{(\d+)\}", en[key])), key
+    assert 'UxText.Format("UxCode_Reflow_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Reflow_LoadDraftFirst")' in page
+    assert 'UxText.Format("UxCode_Reflow_DecisionRecordedFormat"' in page
+    assert 'UxText.Get("UxCode_Reflow_ConfirmApplyRequired")' in page
+    assert 'CoreUxText.Get("UxCode_Reflow_Unanchored")' in text
+    assert 'CoreUxText.Format("UxCode_Reflow_SourceAddressFormat"' in text
+    assert 'CoreUxText.Format("UxCode_Reflow_ApplyStatusFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Reflow_RangeSelectionNeedsIntegers")' in decision
+    assert 'CoreUxText.Format("UxCode_Reflow_ConstraintsInvalidJsonFormat"' in decision
+    for src in (page, text, decision):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "先载入回槽草案" not in page and "数据根：" not in page
+    assert "未锚定" not in text and "来源地址（V6-07）：" not in text
+    assert "范围选区需要同时给整数" not in decision

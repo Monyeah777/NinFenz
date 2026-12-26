@@ -80,13 +80,13 @@ public sealed class InductionProposal
             using var doc = JsonDocument.Parse(raw);
             if (doc.RootElement.ValueKind != JsonValueKind.Array)
             {
-                error = "examples 必须是 JSON 字符串数组";
+                error = CoreUxText.Get("UxCode_Induction_ExamplesMustBeStringArray");
                 return false;
             }
             var array = JsonArray.Create(doc.RootElement.Clone());
             if (array is null)
             {
-                error = "examples 必须是 JSON 字符串数组";
+                error = CoreUxText.Get("UxCode_Induction_ExamplesMustBeStringArray");
                 return false;
             }
             _node["examples"] = array;
@@ -94,7 +94,7 @@ public sealed class InductionProposal
         }
         catch (Exception ex)
         {
-            error = "examples 不是合法 JSON：" + ex.Message;
+            error = CoreUxText.Format("UxCode_Induction_ExamplesInvalidJsonFormat", ex.Message);
             return false;
         }
     }

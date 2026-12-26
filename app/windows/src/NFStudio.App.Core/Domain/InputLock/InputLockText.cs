@@ -7,9 +7,8 @@ public static class InputLockPageText
     public static string LockHeader(InputLockView view)
     {
         var sm = view.Summary;
-        return "输入指纹锁 " + view.Id + " · lock_digest=" + view.LockDigest +
-            " · order=" + view.OrderRef + "@r" + view.OrderRevision +
-            " · inputs=" + sm.Inputs + " with_digest=" + sm.WithDigest + " bytes_total=" + sm.BytesTotal;
+        return CoreUxText.Format("UxCode_InputLock_LockHeaderFormat",
+            view.Id, view.LockDigest, view.OrderRef, view.OrderRevision, sm.Inputs, sm.WithDigest, sm.BytesTotal);
     }
 
     public static string EntryLine(InputLockEntryView entry)
@@ -28,8 +27,8 @@ public static class InputLockPageText
     }
 
     public static string SaveStatus(InputLockSavedView view) =>
-        "已保存输入指纹锁：lock_path=" + view.LockPath + " head=" + view.HeadPath +
-        " already=" + view.Already + " by=" + view.By + " reason=" + view.Reason;
+        CoreUxText.Format("UxCode_InputLock_SaveStatusFormat",
+            view.LockPath, view.HeadPath, view.Already, view.By, view.Reason);
 
     public static string VerifyReport(InputLockVerifyView view)
     {
@@ -41,7 +40,7 @@ public static class InputLockPageText
             "lock_digest=" + view.LockDigest + " computed_digest=" + view.ComputedDigest,
         };
         foreach (var issue in view.Issues)
-            lines.Add("[" + issue.Severity + "] " + issue.Code + " " + issue.Path + " · " + issue.Message + " · 修复：" + issue.Fix);
+            lines.Add(CoreUxText.Format("UxCode_InputLock_IssueLineFormat", issue.Severity, issue.Code, issue.Path, issue.Message, issue.Fix));
         return string.Join("\n", lines);
     }
 

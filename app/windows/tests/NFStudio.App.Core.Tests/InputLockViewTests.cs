@@ -13,6 +13,7 @@ internal static class InputLockViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             TextSemantics(check);
             LockViews(check);
             VerifyViews(check);

@@ -11,6 +11,7 @@ internal static class InductionViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             DraftAndText(check);
             ProposalEditing(check);
             CheckReport(check);

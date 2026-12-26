@@ -34,13 +34,13 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.ReferenceImpacts?.Root ?? "(未就绪)") +
-            " · scope=data_root（live 扫描，不写缓存；旧 reuse-impact 内容块图保留，不混入本计数）";
-        LinksText.Text = "交叉入口：V6-07 地址 nf://order/<id>@<rev> 可开 OrderDetailPage；V6-18 migration、V6-16 lock、V6-14 workbench selection、V6-17 domain_pack 生成物、V6-03 provenance 的引用字段都计入。未扫 kind 见 coverage；unresolved 不是无影响。";
+        RootText.Text = UxText.Format("UxCode_ReferenceImpact_RootTextFormat",
+            _svc.ReferenceImpacts?.Root ?? UxText.Get("UxCode_ReferenceImpact_RootNotReady"));
+        LinksText.Text = UxText.Get("UxCode_ReferenceImpact_LinksText");
         if (_svc.ReferenceImpacts is null)
         {
             _vm = null;
-            StatusText.Text = "引用影响面服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_ReferenceImpact_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_ReferenceImpact_RetryLater"));
             return;
         }
         _vm = new ReferenceImpactPageViewModel(_svc.ReferenceImpacts);
@@ -53,7 +53,7 @@ public sealed partial class ReferenceImpactPage : CancellablePage
                 TargetIdBox.Text = p.Substring(idx + 1);
             }
         }
-        StatusText.Text = "填目标后点「谁在用」；只读查询不写任何对象。constraint 跨 spec 同名需填 scope。";
+        StatusText.Text = UxText.Get("UxCode_ReferenceImpact_LookupHint");
     }
 
     private void SelectKind(string kind)
@@ -74,12 +74,12 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     {
         ErrorText.Text = "";
         if (_vm is null) _vm = _svc.ReferenceImpacts is null ? null : new ReferenceImpactPageViewModel(_svc.ReferenceImpacts);
-        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_ReferenceImpact_ServiceNotReady"); return; }
         var call = _vm.WhoUses(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text);
         if (call.Value is not { } rep)
         {
             ErrorText.Text = Err(call.Response);
-            StatusText.Text = "查询失败：" + Err(call.Response);
+            StatusText.Text = UxText.Format("UxCode_ReferenceImpact_LookupFailedFormat", Err(call.Response));
             return;
         }
         ApplyReport(rep);
@@ -169,11 +169,11 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     private void OnJump(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_ReferenceImpact_ServiceNotReady"); return; }
         var locator = (LocatorBox.Text ?? "").Trim();
-        if (locator.Length == 0) { JumpDetailText.Text = "先选一个引用位置（LocationsList）再跳转。"; return; }
+        if (locator.Length == 0) { JumpDetailText.Text = UxText.Get("UxCode_ReferenceImpact_SelectLocationFirst"); return; }
         var call = _vm.Locate(locator);
-        if (call.Value is not { } lr) { ErrorText.Text = Err(call.Response); JumpDetailText.Text = "定位失败：" + Err(call.Response); return; }
+        if (call.Value is not { } lr) { ErrorText.Text = Err(call.Response); JumpDetailText.Text = UxText.Format("UxCode_ReferenceImpact_LocateCallFailedFormat", Err(call.Response)); return; }
         if (lr.Ok)
         {
             JumpDetailText.Text = ReferenceImpactText.LocateSucceeded(lr);
@@ -200,32 +200,32 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     private void OnCopyLocator(object sender, RoutedEventArgs e)
     {
         var loc = LocatorBox.Text ?? "";
-        if (loc.Length == 0) { StatusText.Text = "没有可复制的 locator：先选位置。"; return; }
+        if (loc.Length == 0) { StatusText.Text = UxText.Get("UxCode_ReferenceImpact_NoLocatorToCopy"); return; }
         try
         {
             var dp = new DataPackage();
             dp.SetText(loc);
             Clipboard.SetContent(dp);
-            StatusText.Text = "已复制 locator：" + loc;
+            StatusText.Text = UxText.Format("UxCode_ReferenceImpact_LocatorCopiedFormat", loc);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "复制失败（可手动选中 LocatorBox 文本复制）：" + ex.Message;
+            StatusText.Text = UxText.Format("UxCode_ReferenceImpact_CopyFailedFormat", ex.Message);
         }
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_ReferenceImpact_ServiceNotReady"); return; }
         if (SaveConfirmCheck.IsChecked != true)
         {
-            ErrorText.Text = "NF-REF-006 · 保存报告需先勾选确认（写盘 op；不修改任何源对象）。";
-            SaveResultText.Text = "未保存：缺显式确认，零写盘。";
+            ErrorText.Text = UxText.Get("UxCode_ReferenceImpact_SaveConfirmRequired");
+            SaveResultText.Text = UxText.Get("UxCode_ReferenceImpact_NotSavedNoConfirmation");
             return;
         }
         var call = _vm.Save(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text, true, OutPathBox.Text);
-        if (call.Value is not { } sv) { ErrorText.Text = Err(call.Response); SaveResultText.Text = "保存失败：" + Err(call.Response); return; }
+        if (call.Value is not { } sv) { ErrorText.Text = Err(call.Response); SaveResultText.Text = UxText.Format("UxCode_ReferenceImpact_SaveFailedFormat", Err(call.Response)); return; }
         ReportIdBox.Text = sv.ReportId;
         SaveResultText.Text = ReferenceImpactText.SaveResult(sv);
         StatusText.Text = ReferenceImpactText.SaveStatus;
@@ -234,11 +234,11 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        if (_vm is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
+        if (_vm is null) { ErrorText.Text = UxText.Get("UxCode_ReferenceImpact_ServiceNotReady"); return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
-        if (rid.Length == 0) { VerifyResultText.Text = "先填已保存的 report_id（ref_<16hex>，保存后自动填入）。"; return; }
+        if (rid.Length == 0) { VerifyResultText.Text = UxText.Get("UxCode_ReferenceImpact_ReportIdRequired"); return; }
         var call = _vm.Verify(rid);
-        if (call.Value is not { } v) { ErrorText.Text = Err(call.Response); VerifyResultText.Text = "复核失败：" + Err(call.Response); return; }
+        if (call.Value is not { } v) { ErrorText.Text = Err(call.Response); VerifyResultText.Text = UxText.Format("UxCode_ReferenceImpact_VerifyFailedFormat", Err(call.Response)); return; }
         VerifyResultText.Text = ReferenceImpactText.Verify(v);
         if (v.Current is { } cur)
         {

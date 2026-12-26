@@ -33,7 +33,8 @@ public sealed partial class InductionPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         _vm = _svc.Inductions is { } ind ? new InductionPageViewModel(ind) : null;
-        RootText.Text = "数据根：" + (_svc.Inductions?.Root ?? "(未就绪)") + " · 草案在 inductions/；apply 只写新 recipe/spec/template/graph（新 id），不覆盖旧对象";
+        RootText.Text = UxText.Format("UxCode_Induction_RootTextFormat",
+            _svc.Inductions?.Root ?? UxText.Get("UxCode_Induction_RootNotReady"));
     }
 
     private InductionPageViewModel? Vm(InductionService? svc) =>
@@ -42,14 +43,14 @@ public sealed partial class InductionPage : CancellablePage
     private void OnStart(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Inductions;
-        if (svc is null) { DraftStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); ErrorState.Show(PageStates.InductionCoreNotReady(_svc.Error)); return; }
+        if (svc is null) { DraftStatusText.Text = UxText.Format("UxCode_Induction_CoreNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Induction_RetryLater")); ErrorState.Show(PageStates.InductionCoreNotReady(_svc.Error)); return; }
         ErrorState.Hide();
         var paths = (SamplesBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (paths.Length == 0) { DraftStatusText.Text = "开始前需要至少一份样例文件（每行一个 .md 或样例 JSON 文件路径）"; return; }
+        if (paths.Length == 0) { DraftStatusText.Text = UxText.Get("UxCode_Induction_StartNeedsSampleFiles"); return; }
         var vm = Vm(svc);
         if (vm is null) return;
         var call = vm.Start(paths, (TitleBox.Text ?? "").Trim());
-        if (!call.Response.Ok) { DraftStatusText.Text = "载入/起步失败：" + Err(call.Response); ErrorState.Show(PageStates.InductionStartFailed(Err(call.Response))); return; }
+        if (!call.Response.Ok) { DraftStatusText.Text = UxText.Format("UxCode_Induction_StartFailedFormat", Err(call.Response)); ErrorState.Show(PageStates.InductionStartFailed(Err(call.Response))); return; }
         SetDraft(call.Value);
         DraftStatusText.Text = InductionText.StartStatus(_draft, _cands.Count);
     }
@@ -85,7 +86,7 @@ public sealed partial class InductionPage : CancellablePage
         var c = SelectedCandidate();
         if (c is null)
         {
-            CandidateDetailText.Text = "先点①载入样张生成候选，再选一条候选";
+            CandidateDetailText.Text = UxText.Get("UxCode_Induction_EmptyDetailHint");
             EvidenceText.Text = "";
             return;
         }
@@ -112,14 +113,14 @@ public sealed partial class InductionPage : CancellablePage
     private void Decide(string action)
     {
         var svc = _svc.Inductions;
-        if (svc is null || _indId.Length == 0) { DecideStatusText.Text = "先载入样张生成候选"; return; }
+        if (svc is null || _indId.Length == 0) { DecideStatusText.Text = UxText.Get("UxCode_Induction_LoadSamplesFirst"); return; }
         var c = SelectedCandidate();
-        if (c is null) { DecideStatusText.Text = "先选一条候选"; return; }
+        if (c is null) { DecideStatusText.Text = UxText.Get("UxCode_Induction_SelectCandidateFirst"); return; }
         var cid = c.Cid;
         var vm = Vm(svc);
         if (vm is null) return;
         var call = action == "accept" ? vm.Accept(_indId, cid) : vm.Reject(_indId, cid);
-        if (!call.Response.Ok) { DecideStatusText.Text = action + " 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { DecideStatusText.Text = UxText.Format("UxCode_Induction_DecideFailedFormat", action, Err(call.Response)); return; }
         SetDraft(call.Value);
         DecideStatusText.Text = InductionText.DecideStatus(action, cid);
     }
@@ -127,13 +128,13 @@ public sealed partial class InductionPage : CancellablePage
     private void OnEdit(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Inductions;
-        if (svc is null || _indId.Length == 0) { DecideStatusText.Text = "先载入样张生成候选"; return; }
+        if (svc is null || _indId.Length == 0) { DecideStatusText.Text = UxText.Get("UxCode_Induction_LoadSamplesFirst"); return; }
         var c = SelectedCandidate();
-        if (c is null) { DecideStatusText.Text = "先选一条候选"; return; }
+        if (c is null) { DecideStatusText.Text = UxText.Get("UxCode_Induction_SelectCandidateFirst"); return; }
         var cid = c.Cid;
         var parsed = InductionProposal.TryParse(ProposalEditBox.Text ?? "", out var p, out var jsonError);
-        if (parsed == InductionProposalParse.InvalidJson) { DecideStatusText.Text = "proposal 不是合法 JSON：" + jsonError; return; }
-        if (parsed != InductionProposalParse.Ok || p is null) { DecideStatusText.Text = "proposal 必须是 JSON object"; return; }
+        if (parsed == InductionProposalParse.InvalidJson) { DecideStatusText.Text = UxText.Format("UxCode_Induction_ProposalInvalidJsonFormat", jsonError); return; }
+        if (parsed != InductionProposalParse.Ok || p is null) { DecideStatusText.Text = UxText.Get("UxCode_Induction_ProposalMustBeObject"); return; }
         var kind = c.Kind;
         if (kind == "slot")
         {
@@ -153,7 +154,7 @@ public sealed partial class InductionPage : CancellablePage
         var vm = Vm(svc);
         if (vm is null) return;
         var call = vm.Edit(_indId, cid, p);
-        if (!call.Response.Ok) { DecideStatusText.Text = "edit 失败：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { DecideStatusText.Text = UxText.Format("UxCode_Induction_EditFailedFormat", Err(call.Response)); return; }
         SetDraft(call.Value);
         var c2 = _cands.FirstOrDefault(x => x.Cid == cid);
         DecideStatusText.Text = InductionText.EditStatus(cid, c2);
@@ -162,17 +163,17 @@ public sealed partial class InductionPage : CancellablePage
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Inductions;
-        if (svc is null) { CheckStatusText.Text = "先载入样张生成候选"; ErrorState.Show(PageStates.InductionCoreNotReady(_svc.Error)); return; }
-        if (_indId.Length == 0) { CheckStatusText.Text = "先载入样张生成候选"; return; }
+        if (svc is null) { CheckStatusText.Text = UxText.Get("UxCode_Induction_LoadSamplesFirst"); ErrorState.Show(PageStates.InductionCoreNotReady(_svc.Error)); return; }
+        if (_indId.Length == 0) { CheckStatusText.Text = UxText.Get("UxCode_Induction_LoadSamplesFirst"); return; }
         var vm = Vm(svc);
         if (vm is null) return;
         var call = vm.Check(_indId, FromLibraryCheck.IsChecked == true);
-        if (!call.Response.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(call.Response); ErrorState.Show(PageStates.InductionCheckFailed(Err(call.Response))); return; }
+        if (!call.Response.Ok) { CheckStatusText.Text = UxText.Format("UxCode_Induction_CheckCallFailedFormat", Err(call.Response)); ErrorState.Show(PageStates.InductionCheckFailed(Err(call.Response))); return; }
         ErrorState.Hide();
         var result = call.Value;
         var report = result?.Report;
         if (result?.Draft is not null) SetDraft(result.Draft);
-        if (report is null) { CheckStatusText.Text = "check 未返回 report"; return; }
+        if (report is null) { CheckStatusText.Text = UxText.Get("UxCode_Induction_CheckNoReport"); return; }
         _lastDigest = report.InductionDigest;
         CheckStatusText.Text = InductionText.CheckStatus(report);
         ShapePreviewText.Text = InductionText.ShapePreview(report);
@@ -185,12 +186,12 @@ public sealed partial class InductionPage : CancellablePage
     private void OnApply(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Inductions;
-        if (svc is null || _indId.Length == 0) { ApplyStatusText.Text = "先载入样张生成候选"; return; }
-        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不会写入"; return; }
+        if (svc is null || _indId.Length == 0) { ApplyStatusText.Text = UxText.Get("UxCode_Induction_LoadSamplesFirst"); return; }
+        if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = UxText.Get("UxCode_Induction_ConfirmApplyRequired"); return; }
         var vm = Vm(svc);
         if (vm is null) return;
         var call = vm.Apply(_indId, _lastDigest.Length > 0 ? _lastDigest : null, confirm: true);
-        if (!call.Response.Ok) { ApplyStatusText.Text = "apply 被拒：" + Err(call.Response); return; }
+        if (!call.Response.Ok) { ApplyStatusText.Text = UxText.Format("UxCode_Induction_ApplyRejectedFormat", Err(call.Response)); return; }
         var r = call.Value ?? new InductionApplyView();
         ApplyStatusText.Text = InductionText.ApplyStatus(r);
         AppliedText.Text = InductionText.AppliedText(r);

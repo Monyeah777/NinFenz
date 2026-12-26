@@ -40,8 +40,8 @@ public sealed partial class InputLockPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.InputLocks?.Root ?? "(未就绪)") +
-            " · input-lock build 读取 order.inputs 对应真实文件（相对 root）；不自动填 digest；保存写入 input-locks/<order>/";
+        RootText.Text = UxText.Format("UxCode_InputLock_RootTextFormat",
+            _svc.InputLocks?.Root ?? UxText.Get("UxCode_InputLock_RootNotReady"));
     }
 
 
@@ -81,16 +81,16 @@ public sealed partial class InputLockPage : CancellablePage
         if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         ClearDisplay();
         var oid = (OrderIdBox.Text ?? "").Trim();
-        if (oid.Length == 0) { ErrorText.Text = "[NF-FPR-014] 需要生产单 id（po_...）；修复：先在订单页建单并绑定真实输入"; StatusText.Text = "未构建：缺订单 id"; return; }
+        if (oid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_InputLock_BuildNeedsOrderIdError"); StatusText.Text = UxText.Get("UxCode_InputLock_NotBuiltNoOrderId"); return; }
         var res = _svc.InputLocks.Build(oid);
         if (InputLockViewParser.Lock(res) is not InputLockSnapshot snapshot)
         {
             ShowInputLockFailure(Err(res));
-            StatusText.Text = "构建失败：输入缺失、内容不符或文件缺失；不会自动补全输入";
+            StatusText.Text = UxText.Get("UxCode_InputLock_BuildFailedStatus");
             return;
         }
         ShowLock(snapshot);
-        StatusText.Text = "已构建输入指纹锁（只读）：已校验每个输入槽位的实际内容，可继续复核或比较";
+        StatusText.Text = UxText.Get("UxCode_InputLock_BuiltStatus");
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
@@ -98,23 +98,23 @@ public sealed partial class InputLockPage : CancellablePage
         if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         ClearDisplay();
         var oid = (OrderIdBox.Text ?? "").Trim();
-        if (oid.Length == 0) { ErrorText.Text = "[NF-FPR-014] 需要生产单 id 才能显示已保存/最新 run 的锁"; StatusText.Text = "未显示：缺订单 id"; return; }
+        if (oid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_InputLock_ShowNeedsOrderIdError"); StatusText.Text = UxText.Get("UxCode_InputLock_NotShownNoOrderId"); return; }
         var res = _svc.InputLocks.Show(oid);
         if (InputLockViewParser.Lock(res) is not InputLockSnapshot snapshot)
         {
             ShowInputLockFailure(Err(res));
-            StatusText.Text = "没有可显示的已保存输入指纹锁，请先构建或保存一份";
+            StatusText.Text = UxText.Get("UxCode_InputLock_NothingToShow");
             return;
         }
         ShowLock(snapshot);
-        StatusText.Text = "已显示已保存 head / 最新 run 的输入指纹锁（只读）";
+        StatusText.Text = UxText.Get("UxCode_InputLock_ShownStatus");
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         var snapshot = _vm.Current;
-        if (snapshot is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再保存"; StatusText.Text = "未保存：没有当前锁"; return; }
+        if (snapshot is null) { ErrorText.Text = UxText.Get("UxCode_InputLock_SaveNeedsLockError"); StatusText.Text = UxText.Get("UxCode_InputLock_NotSavedNoLock"); return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
         var res = _svc.InputLocks.Save(snapshot.Document, confirm, reason);
@@ -126,24 +126,24 @@ public sealed partial class InputLockPage : CancellablePage
             return;
         }
         ErrorText.Text = Err(res);
-        StatusText.Text = "保存被拒绝或失败：请勾选确认并填写非空原因；未写入任何内容";
+        StatusText.Text = UxText.Get("UxCode_InputLock_SaveRejectedStatus");
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         if (_svc.InputLocks is null) { ShowInputLockServiceUnavailable(); return; }
         var snapshot = _vm.Current;
-        if (snapshot is null) { ErrorText.Text = "[NF-FPR-016] 先构建或显示出输入指纹锁再复核"; StatusText.Text = "未复核：没有当前锁"; return; }
+        if (snapshot is null) { ErrorText.Text = UxText.Get("UxCode_InputLock_VerifyNeedsLockError"); StatusText.Text = UxText.Get("UxCode_InputLock_NotVerifiedNoLock"); return; }
         var res = _svc.InputLocks.Verify(snapshot.Document);
         if (InputLockViewParser.Verified(res) is not InputLockVerifyView rep)
         {
             VerifyResultText.Text = Err(res);
-            StatusText.Text = "复核失败（核心直接报错）";
+            StatusText.Text = UxText.Get("UxCode_InputLock_VerifyCoreFailedStatus");
             return;
         }
         VerifyResultText.Text = InputLockPageText.VerifyReport(rep);
-        if (rep.Ok) { ErrorText.Text = ""; HideErrorViews(); StatusText.Text = "输入指纹锁复核通过（ok=true；给 root 时已逐条现场重算实际内容）"; }
-        else { ErrorText.Text = "[NF-FPR-020] 输入指纹锁复核失败/被改：看 issues 的 code/path/message/fix；不得把失败当通过"; StatusText.Text = "输入指纹锁复核失败（被改/过期/内容不符）"; }
+        if (rep.Ok) { ErrorText.Text = ""; HideErrorViews(); StatusText.Text = UxText.Get("UxCode_InputLock_VerifyPassedStatus"); }
+        else { ErrorText.Text = UxText.Get("UxCode_InputLock_NfFpr020VerifyFailedError"); StatusText.Text = UxText.Get("UxCode_InputLock_VerifyFailedStatus"); }
     }
 
     private void OnDiff(object sender, RoutedEventArgs e)
@@ -161,27 +161,27 @@ public sealed partial class InputLockPage : CancellablePage
         }
         catch (Exception ex)
         {
-            ErrorText.Text = "[NF-FPR-016] 读取输入指纹锁文件失败：" + ex.Message + " · 修复：给 run 目录（含 input-lock.json）或 nf-input-fingerprint-lock/1 JSON 文件";
+            ErrorText.Text = UxText.Format("UxCode_InputLock_ReadLockFileFailedFormat", ex.Message);
             return;
         }
         if (fromLock is null || toLock is null)
         {
-            ErrorText.Text = "[NF-FPR-023] 找不到旧/新输入指纹锁文件；修复：给两次 run 目录或两份锁 JSON 文件";
-            StatusText.Text = "未比较：缺一份锁";
+            ErrorText.Text = UxText.Get("UxCode_InputLock_NfFpr023LockFileNotFoundError");
+            StatusText.Text = UxText.Get("UxCode_InputLock_NotDiffedMissingLock");
             return;
         }
         var res = _svc.InputLocks.Diff(fromLock, toLock);
         if (InputLockViewParser.Diff(res) is not InputLockDiffView diff)
         {
             ShowInputLockDiffFailure(Err(res));
-            StatusText.Text = "diff 失败（坏锁/被改锁不能拿来比较）";
+            StatusText.Text = UxText.Get("UxCode_InputLock_DiffFailedStatus");
             return;
         }
         DiffSummaryText.Text = InputLockPageText.DiffSummary(diff);
         var lines = InputLockPageText.DiffChangeLines(diff);
         AddLines(DiffList, lines);
         if (lines.Count == 0) ShowDiffEmpty(); else HideDiffEmpty();
-        StatusText.Text = "已比较两份输入指纹锁：按槽位对比了新增、删除与变化";
+        StatusText.Text = UxText.Get("UxCode_InputLock_DiffDoneStatus");
     }
 }
 

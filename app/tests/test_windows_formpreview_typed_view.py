@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,12 +21,30 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "FormPreviewPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "FormPreviewPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回；resw 实际换行还原为旧 C# 字面量的 \\n 转义形式。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 FormPreview 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("\n", "\\n") for key in keys)
 
 
 def test_formpreview_domain_files_exist() -> None:
@@ -173,6 +192,7 @@ def test_formpreview_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "JsonSerializer.Serialize(" in helper, "缺少旧 S 语义的紧凑 JSON 文本转换"
 
     text = texts["FormPreviewText.cs"]
+    text += "\n" + _zh_copy(text)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "preview id=", "export_parity: aligned=", "未对齐（blocker，不能通过）first_diff at_char=",
         "· 预览与真实导出可见文本一致（对齐）", "preview_html: bytes=", "无 script 元素=",
@@ -188,9 +208,11 @@ def test_formpreview_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_formpreview_page_keeps_handlers_and_old_copy_anchors() -> None:
-    page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    page_src = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    page = page_src + "\n" + _zh_copy(_read(PAGE))  # P1-4：旧中文锚点改从 zh-CN resw 读回
     xaml = _read(XAML)
-    text = _read(DOMAIN / "FormPreviewText.cs")
+    text_src = _read(DOMAIN / "FormPreviewText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)
     for handler in (
         "OnBack", "OnLoad", "OnLoadFile", "OnSourceSelectionChanged", "OnSourceKeyDown",
         "OnResolveSource", "OnVerify", "OnPageKeyDown",
@@ -251,3 +273,32 @@ def test_formpreview_core_tests_wired() -> None:
         "PageButtons", "SourceItems", "NotAlignedSuffix", "TabIndex",
     ):
         assert needle in renderer_tests, f"FormPreviewRendererTests 未覆盖 {needle}"
+
+
+def test_formpreview_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "FormPreviewText.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text))
+    assert len(keys) >= 44, f"FormPreview UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"FormPreview 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"FormPreview 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_FormPreview_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_FormPreview_FileNotAnObject")' in page
+    assert 'UxText.Format("UxCode_FormPreview_PageNavStatusFormat"' in page
+    assert 'UxText.Format("UxCode_FormPreview_ArtifactReadFailedFormat", ex.Message)' in page
+    assert 'CoreUxText.Get("UxCode_FormPreview_StatusConfirmed")' in text
+    assert 'CoreUxText.Format("UxCode_FormPreview_QaLineFormat"' in text
+    assert 'CoreUxText.Format("UxCode_FormPreview_VerifyResultHeaderFormat"' in text
+    assert 'CoreUxText.Get("UxCode_FormPreview_NotAlignedSuffix")' in text
+    for src in (page, text):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    for p in sorted(DOMAIN.glob("*.cs")):
+        src = _read(p)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    assert "预览未生成（只读操作失败，未写盘）" not in page
+    assert "已加载卡片专用预览：" not in text and "复核完成：valid=" not in text

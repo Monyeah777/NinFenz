@@ -10,6 +10,7 @@ internal static class ReferenceImpactViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ReportAndText(check);
             AffectedAndLocations(check);
             Locate(check);

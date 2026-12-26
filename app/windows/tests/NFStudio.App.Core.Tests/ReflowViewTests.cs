@@ -11,6 +11,7 @@ internal static class ReflowViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             DraftParsing(check);
             CheckParsing(check);
             ApplyParsing(check);

@@ -37,8 +37,8 @@ public sealed partial class LocalModelPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.LocalModels?.Root ?? "(未就绪)") +
-            " · local-provider-list/show、local-model-check/show/list/verify 只读不写；local-provider-save / local-model-run 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）；失败 fail-closed 零写、未写 acceptance、不入稿；不联网外部、不存密钥、不回退云服务";
+        RootText.Text = UxText.Format("UxCode_LocalModel_RootTextFormat",
+            _svc.LocalModels?.Root ?? UxText.Get("UxCode_LocalModel_RootNotReady"));
     }
 
 
@@ -75,48 +75,49 @@ public sealed partial class LocalModelPage : CancellablePage
     private void OnClear(object sender, RoutedEventArgs e)
     {
         ClearOutputs();
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：已清空；未删除配置或运行记录，未修改数据根");
+        AutomationProperties.SetName(FailureReasonText, UxText.Get("UxCode_LocalModel_ClearedAutomationName"));
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；本地模型接入只走本地命令或 localhost Ollama；拒绝远端 URL 与密钥字段；失败零写不入稿；无外发");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_LocalModel_HelpToggledAutomationName"));
     }
 
     private void ShowError(CoreResponse r)
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        FailureReasonText.Text = "失败原因与修复：" + msg;
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg);
+        var reasonText = UxText.Format("UxCode_LocalModel_FailureReasonFormat", msg);
+        FailureReasonText.Text = reasonText;
+        AutomationProperties.SetName(FailureReasonText, reasonText);
     }
 
     // ---------------------------------------------------------------- config / provider list
 
     private void OnConfig(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var confirm = ConfirmCheck.IsChecked == true;
         var reason = ConfirmReasonBox.Text ?? "";
         var r = _svc.LocalModels.SaveConfig(RawConfigBox.Text ?? "", confirm, reason);
         if (!r.Ok) { ShowError(r); return; }
         var view = LocalModelViewParser.Provider(r);
         _vm.AcceptProvider(view);
-        ConfigResultText.Text = view is null ? "" : "已保存本地 provider 配置：id=" + view.Id + " · mode=" + view.Mode + " · model=" + view.Model +
-            " · timeout_ms=" + view.TimeoutMs + " · env_allowlist=" + view.EnvAllowlist + " · network_policy=" + view.NetworkPolicy +
-            " · provider_card_id=" + view.ProviderCardId + " · config_digest=" + view.ConfigDigest;
+        ConfigResultText.Text = view is null ? "" : UxText.Format("UxCode_LocalModel_SavedProviderSummaryFormat",
+            view.Id, view.Mode, view.Model, view.TimeoutMs, view.EnvAllowlist, view.NetworkPolicy, view.ProviderCardId, view.ConfigDigest);
         ErrorText.Text = "";
         FailureReasonText.Text = "";
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var r = _svc.LocalModels.List();
         if (!r.Ok) { ShowError(r); return; }
         var listing = LocalModelViewParser.Listing(r);
-        ProviderListText.Text = "本地 provider 配置数=" + listing?.Count + " · invalid=" + (listing?.InvalidCount?.ToString() ?? "") + " · list_digest=" + listing?.ListDigest;
+        ProviderListText.Text = UxText.Format("UxCode_LocalModel_ProviderListSummaryFormat",
+            listing?.Count, listing?.InvalidCount?.ToString() ?? "", listing?.ListDigest);
         ProviderList.Items.Clear();
         _vm.AcceptProviderList(listing);
         if (listing is not null)
@@ -131,14 +132,13 @@ public sealed partial class LocalModelPage : CancellablePage
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var r = _svc.LocalModels.Show(ProviderIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var view = LocalModelViewParser.Provider(r) ?? new LocalModelProviderView();
         _vm.AcceptProvider(view);
-        ConfigResultText.Text = "本地 provider 配置：id=" + view.Id + " · name=" + view.Name + " · mode=" + view.Mode +
-            " · model=" + view.Model + " · timeout_ms=" + view.TimeoutMs + " · env_allowlist=" + view.EnvAllowlist +
-            " · network_policy=" + view.NetworkPolicy + " · provider_card_id=" + view.ProviderCardId + " · config_digest=" + view.ConfigDigest;
+        ConfigResultText.Text = UxText.Format("UxCode_LocalModel_ProviderSummaryFormat",
+            view.Id, view.Name, view.Mode, view.Model, view.TimeoutMs, view.EnvAllowlist, view.NetworkPolicy, view.ProviderCardId, view.ConfigDigest);
         ErrorText.Text = "";
         FailureReasonText.Text = "";
     }
@@ -153,21 +153,20 @@ public sealed partial class LocalModelPage : CancellablePage
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var r = _svc.LocalModels.Check(ProviderIdBox.Text ?? "");
         if (!r.Ok)
         {
-            CheckResultText.Text = "连通检查失败（fail-closed）：" + Err(r);
+            CheckResultText.Text = UxText.Format("UxCode_LocalModel_CheckFailedStatusFormat", Err(r));
             ShowError(r);
             return;
         }
         var view = LocalModelViewParser.Check(r) ?? new LocalModelCheckView();
         _vm.AcceptCheck(view);
-        CheckResultText.Text = "连通检查：ok=" + view.Ok + " · status=" + view.Status + " · provider_id=" + view.ProviderId +
-            " · mode=" + view.Mode + " · model=" + view.Model + " · transport=" + view.Transport +
-            " · version=" + view.Version + " · detail=" + view.Detail + " · latency_ms=" + view.LatencyMs +
-            " · checked_at=" + view.CheckedAt + " · config_digest=" + view.ConfigDigest +
-            " · provider_card_digest=" + view.ProviderCardDigest + " · check_digest=" + view.CheckDigest;
+        CheckResultText.Text = UxText.Format("UxCode_LocalModel_CheckSummaryFormat",
+            view.Ok, view.Status, view.ProviderId, view.Mode, view.Model, view.Transport,
+            view.Version, view.Detail, view.LatencyMs, view.CheckedAt, view.ConfigDigest,
+            view.ProviderCardDigest, view.CheckDigest);
         ErrorText.Text = "";
         FailureReasonText.Text = "";
         AutomationProperties.SetName(CheckResultText, CheckResultText.Text);
@@ -177,26 +176,23 @@ public sealed partial class LocalModelPage : CancellablePage
 
     private void OnRun(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var confirm = ConfirmCheck.IsChecked == true;
         var reason = string.IsNullOrWhiteSpace(ReasonBox.Text) ? (ConfirmReasonBox.Text ?? "") : (ReasonBox.Text ?? "");
         var r = _svc.LocalModels.Run(ProviderIdBox.Text ?? "", TaskIdBox.Text ?? "", CallIdBox.Text ?? "", confirm, reason);
         if (!r.Ok)
         {
-            RunResultText.Text = "本地运行失败（fail-closed 零写、未写 acceptance、不入稿）：" + Err(r);
+            RunResultText.Text = UxText.Format("UxCode_LocalModel_RunFailedStatusFormat", Err(r));
             ShowError(r);
             return;
         }
         var view = LocalModelViewParser.Run(r) ?? new LocalModelRunView();
         _vm.AcceptRun(view);
-        RunResultText.Text = "本地运行：run_id=" + view.RunId + " · status=" + view.Status +
-            " · provider_id=" + view.ProviderId + " · mode=" + view.Mode + " · model=" + view.Model +
-            " · task_id=" + view.TaskId + " · task_digest=" + view.TaskDigest +
-            " · context_call_id=" + view.ContextCallId + " · context_digest=" + view.ContextDigest +
-            " · context_chars=" + view.ContextChars + " · output_digest=" + view.OutputDigest +
-            " · duration_ms=" + view.DurationMs + " · run_digest=" + view.RunDigest +
-            " · usage=" + view.Usage + " · network=" + view.Network +
-            " · output=" + view.Output;
+        RunResultText.Text = UxText.Format("UxCode_LocalModel_RunSummaryFormat",
+            view.RunId, view.Status, view.ProviderId, view.Mode, view.Model,
+            view.TaskId, view.TaskDigest, view.ContextCallId, view.ContextDigest,
+            view.ContextChars, view.OutputDigest, view.DurationMs, view.RunDigest,
+            view.Usage, view.Network, view.Output);
         ErrorText.Text = "";
         FailureReasonText.Text = "";
         AutomationProperties.SetName(RunResultText, RunResultText.Text);
@@ -206,11 +202,12 @@ public sealed partial class LocalModelPage : CancellablePage
 
     private void OnListRuns(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var r = _svc.LocalModels.ListRuns();
         if (!r.Ok) { ShowError(r); return; }
         var listing = LocalModelViewParser.RunListing(r);
-        RunListText.Text = "本地运行记录数=" + listing?.Count + " · invalid=" + (listing?.InvalidCount?.ToString() ?? "") + " · list_digest=" + listing?.ListDigest;
+        RunListText.Text = UxText.Format("UxCode_LocalModel_RunListSummaryFormat",
+            listing?.Count, listing?.InvalidCount?.ToString() ?? "", listing?.ListDigest);
         RunList.Items.Clear();
         _vm.AcceptRunList(listing);
         if (listing is not null)
@@ -231,32 +228,29 @@ public sealed partial class LocalModelPage : CancellablePage
 
     private void OnRunShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var r = _svc.LocalModels.ShowRun(RunIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var view = LocalModelViewParser.RunRecord(r) ?? new LocalModelRunView();
         _vm.AcceptRun(view);
-        RunResultText.Text = "运行记录：run_id=" + view.RunId + " · status=" + view.Status + " · provider_id=" + view.ProviderId +
-            " · model=" + view.Model + " · task_id=" + view.TaskId + " · task_digest=" + view.TaskDigest +
-            " · context_call_id=" + view.ContextCallId + " · context_digest=" + view.ContextDigest +
-            " · output_digest=" + view.OutputDigest + " · run_digest=" + view.RunDigest +
-            " · at=" + view.At + " · by=" + view.By + " · reason=" + view.Reason +
-            " · output=" + view.Output;
+        RunResultText.Text = UxText.Format("UxCode_LocalModel_RunRecordSummaryFormat",
+            view.RunId, view.Status, view.ProviderId, view.Model,
+            view.TaskId, view.TaskDigest, view.ContextCallId, view.ContextDigest,
+            view.OutputDigest, view.RunDigest, view.At, view.By, view.Reason, view.Output);
         ErrorText.Text = "";
         FailureReasonText.Text = "";
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = UxText.Get("UxCode_LocalModel_CoreServiceNotReady"); return; }
         var r = _svc.LocalModels.Verify(RunIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var view = LocalModelViewParser.Verify(r) ?? new LocalModelVerifyView();
         _vm.AcceptVerify(view);
         var lines = new List<string> {
-            "复核：ok=" + view.Ok + " · source=" + view.Source + " · run_id=" + view.RunId +
-            " · run_digest=" + view.RunDigest + " · recomputed_run_digest=" + view.RecomputedRunDigest +
-            " · verify_digest=" + view.VerifyDigest
+            UxText.Format("UxCode_LocalModel_VerifySummaryFormat", view.Ok, view.Source, view.RunId,
+                view.RunDigest, view.RecomputedRunDigest, view.VerifyDigest)
         };
         foreach (var issue in view.Issues)
             lines.Add("  [ISSUE] " + issue.Code + " @ " + issue.Path + ": " + issue.Message + " · fix: " + issue.Fix);

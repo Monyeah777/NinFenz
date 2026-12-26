@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,13 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "InputLockPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "InputLockPage.xaml"
 SERVICE = SRC / "NFStudio.App.Core" / "InputLockService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+STATE_PAGE = SRC / "NFStudio.App" / "Pages" / "InputLockPage.States.cs"
+DOMAIN_TEXT = DOMAIN / "InputLockText.cs"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "InputLockViews.cs",
@@ -38,6 +46,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """I-02 G1：旧中文锚点改从 zh-CN resw 读回（格式模板的转义花括号还原为字面花括号）。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 InputLock 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_inputlock_domain_files_exist() -> None:
@@ -165,7 +186,8 @@ def test_inputlock_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_inputlock_text_copy_anchors() -> None:
-    text = _read(DOMAIN / "InputLockText.cs")
+    text_src = _read(DOMAIN_TEXT)
+    text = text_src + "\n" + _zh_copy(text_src)  # I-02 G1：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "输入指纹锁 ", " · lock_digest=", " · order=", "@r", " · inputs=", " with_digest=", " bytes_total=",
         "\"] slot=\"", " uri=", " digest=", " bytes=", " source=", " dataset_digest=",
@@ -178,7 +200,8 @@ def test_inputlock_text_copy_anchors() -> None:
     ):
         assert anchor in text, f"InputLockText 缺旧文案锚点 {anchor!r}"
 
-    page = _read(PAGE)
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)  # I-02 G1：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "输入指纹锁", "input-lock-build", "input-lock-show", "input-lock-verify", "input-lock-diff", "input-lock-save",
         "数据根：", "(未就绪)", "不自动填 digest；保存写入 input-locks/<order>/",
@@ -268,3 +291,31 @@ def test_inputlock_core_tests_wired() -> None:
         "diff changed line", "diff added line", "diff removed line", "diff equal line omits changed_fields",
     ):
         assert needle in tests, f"InputLockViewTests 未覆盖 {needle}"
+
+
+
+def test_inputlock_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    states = _read(STATE_PAGE)
+    text = _read(DOMAIN_TEXT)
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(states)) | set(UX_REF.findall(text))
+    assert len(keys) == 29, f"InputLock UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"InputLock 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"InputLock 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+        assert set(re.findall(r"\{(\d+)\}", zh[key])) == set(re.findall(r"\{(\d+)\}", en[key])), key
+    assert 'UxText.Format("UxCode_InputLock_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_InputLock_BuildNeedsOrderIdError")' in page
+    assert 'UxText.Format("UxCode_InputLock_ReadLockFileFailedFormat"' in page
+    assert 'UxText.Format("UxCode_InputLock_ServiceNotReadyFormat"' in states
+    assert 'CoreUxText.Format("UxCode_InputLock_LockHeaderFormat"' in text
+    assert 'CoreUxText.Format("UxCode_InputLock_SaveStatusFormat"' in text
+    assert 'CoreUxText.Format("UxCode_InputLock_IssueLineFormat"' in text
+    for src in (page, states, text):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "输入指纹锁服务未就绪" not in states
+    assert "输入指纹锁 " not in text and "已保存输入指纹锁：lock_path=" not in text and " · 修复：" not in text

@@ -3734,4 +3734,206 @@ Artifacts: {0} available / {1} missing</value></data>
   Same version (the same attachment already exists, already=true)</value></data>
   <data name="UxCode_Constraint_AttachSucceededVerdictFormat" xml:space="preserve"><value>Attach succeeded: subsequent candidate submit uses the new task_id={0}</value></data>
   <data name="UxCode_Constraint_HelpText" xml:space="preserve"><value>Rules: offset=0-based Unicode scalar offset; line=1-based (by newline); column=1-based character column; length chars follow V6-25 (count scalars after CRLF/CR→LF); citation defaults to [id] syntax; passed=violations is empty (should=warning still blocks; explicitly disable to allow); pack_digest excludes itself; report_digest=sha256(canonical(report without report_digest))</value></data>
+  <data name="UxCode_InputLock_RootTextFormat" xml:space="preserve"><value>Data root: {0} · input-lock build reads the real files for order.inputs (relative to root); it never auto-fills digest; save writes to input-locks/&lt;order&gt;/</value></data>
+  <data name="UxCode_InputLock_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_InputLock_BuildNeedsOrderIdError" xml:space="preserve"><value>[NF-FPR-014] A production order id (po_...) is required; fix: create an order on the Orders page and bind real inputs first</value></data>
+  <data name="UxCode_InputLock_NotBuiltNoOrderId" xml:space="preserve"><value>Not built: missing order id</value></data>
+  <data name="UxCode_InputLock_BuildFailedStatus" xml:space="preserve"><value>Build failed: input missing, content mismatch, or file missing; inputs are never auto-filled</value></data>
+  <data name="UxCode_InputLock_BuiltStatus" xml:space="preserve"><value>Input fingerprint lock built (read-only): every input slot's real content was verified; you can verify or compare next</value></data>
+  <data name="UxCode_InputLock_ShowNeedsOrderIdError" xml:space="preserve"><value>[NF-FPR-014] A production order id is required to show the saved/latest run lock</value></data>
+  <data name="UxCode_InputLock_NotShownNoOrderId" xml:space="preserve"><value>Not shown: missing order id</value></data>
+  <data name="UxCode_InputLock_NothingToShow" xml:space="preserve"><value>No saved input fingerprint lock to show; build or save one first</value></data>
+  <data name="UxCode_InputLock_ShownStatus" xml:space="preserve"><value>Showing the saved head / latest run input fingerprint lock (read-only)</value></data>
+  <data name="UxCode_InputLock_SaveNeedsLockError" xml:space="preserve"><value>[NF-FPR-016] Build or show an input fingerprint lock before saving</value></data>
+  <data name="UxCode_InputLock_NotSavedNoLock" xml:space="preserve"><value>Not saved: no current lock</value></data>
+  <data name="UxCode_InputLock_SaveRejectedStatus" xml:space="preserve"><value>Save rejected or failed: check the confirmation box and enter a non-empty reason; nothing was written</value></data>
+  <data name="UxCode_InputLock_VerifyNeedsLockError" xml:space="preserve"><value>[NF-FPR-016] Build or show an input fingerprint lock before verifying</value></data>
+  <data name="UxCode_InputLock_NotVerifiedNoLock" xml:space="preserve"><value>Not verified: no current lock</value></data>
+  <data name="UxCode_InputLock_VerifyCoreFailedStatus" xml:space="preserve"><value>Verification failed (the core returned an error directly)</value></data>
+  <data name="UxCode_InputLock_VerifyPassedStatus" xml:space="preserve"><value>Input fingerprint lock verification passed (ok=true; with root, every entry's real content was recomputed on the spot)</value></data>
+  <data name="UxCode_InputLock_NfFpr020VerifyFailedError" xml:space="preserve"><value>[NF-FPR-020] Input fingerprint lock verification failed/was tampered with: see code/path/message/fix in issues; never treat a failure as a pass</value></data>
+  <data name="UxCode_InputLock_VerifyFailedStatus" xml:space="preserve"><value>Input fingerprint lock verification failed (tampered, stale, or content mismatch)</value></data>
+  <data name="UxCode_InputLock_ReadLockFileFailedFormat" xml:space="preserve"><value>[NF-FPR-016] Failed to read the input fingerprint lock file: {0} · Fix: give a run directory (containing input-lock.json) or an nf-input-fingerprint-lock/1 JSON file</value></data>
+  <data name="UxCode_InputLock_NfFpr023LockFileNotFoundError" xml:space="preserve"><value>[NF-FPR-023] Old/new input fingerprint lock file not found; fix: give two run directories or two lock JSON files</value></data>
+  <data name="UxCode_InputLock_NotDiffedMissingLock" xml:space="preserve"><value>Not compared: one lock is missing</value></data>
+  <data name="UxCode_InputLock_DiffFailedStatus" xml:space="preserve"><value>Diff failed (a broken or tampered lock cannot be compared)</value></data>
+  <data name="UxCode_InputLock_DiffDoneStatus" xml:space="preserve"><value>Compared two input fingerprint locks: per-slot additions, removals, and changes were checked</value></data>
+  <data name="UxCode_InputLock_ServiceNotReadyFormat" xml:space="preserve"><value>Input fingerprint lock service is not ready: {0}</value></data>
+  <data name="UxCode_InputLock_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_InputLock_LockHeaderFormat" xml:space="preserve"><value>Input fingerprint lock {0} · lock_digest={1} · order={2}@r{3} · inputs={4} with_digest={5} bytes_total={6}</value></data>
+  <data name="UxCode_InputLock_SaveStatusFormat" xml:space="preserve"><value>Input fingerprint lock saved: lock_path={0} head={1} already={2} by={3} reason={4}</value></data>
+  <data name="UxCode_InputLock_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} · {3} · Fix: {4}</value></data>
+  <data name="UxCode_LocalModel_RootTextFormat" xml:space="preserve"><value>Data root: {0} · local-provider-list/show and local-model-check/show/list/verify are read-only and write nothing; local-provider-save / local-model-run are write ops (fs_write + capability edit + consent; they also need confirm=true + a non-empty reason); failures fail closed with zero writes, write no acceptance, and are not drafted; no external network access, no stored keys, no fallback to cloud services</value></data>
+  <data name="UxCode_LocalModel_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_LocalModel_ClearedAutomationName" xml:space="preserve"><value>Failure reason and fix: cleared; no config or run record was deleted and the data root was not modified</value></data>
+  <data name="UxCode_LocalModel_HelpToggledAutomationName" xml:space="preserve"><value>Help toggled; local model access only uses local commands or localhost Ollama; remote URLs and key fields are rejected; failures write nothing and are not drafted; nothing leaves the machine</value></data>
+  <data name="UxCode_LocalModel_FailureReasonFormat" xml:space="preserve"><value>Failure reason and fix: {0}</value></data>
+  <data name="UxCode_LocalModel_CoreServiceNotReady" xml:space="preserve"><value>Core service is not ready</value></data>
+  <data name="UxCode_LocalModel_SavedProviderSummaryFormat" xml:space="preserve"><value>Saved local provider config: id={0} · mode={1} · model={2} · timeout_ms={3} · env_allowlist={4} · network_policy={5} · provider_card_id={6} · config_digest={7}</value></data>
+  <data name="UxCode_LocalModel_ProviderListSummaryFormat" xml:space="preserve"><value>Local provider configs={0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_LocalModel_ProviderSummaryFormat" xml:space="preserve"><value>Local provider config: id={0} · name={1} · mode={2} · model={3} · timeout_ms={4} · env_allowlist={5} · network_policy={6} · provider_card_id={7} · config_digest={8}</value></data>
+  <data name="UxCode_LocalModel_CheckFailedStatusFormat" xml:space="preserve"><value>Connectivity check failed (fail-closed): {0}</value></data>
+  <data name="UxCode_LocalModel_CheckSummaryFormat" xml:space="preserve"><value>Connectivity check: ok={0} · status={1} · provider_id={2} · mode={3} · model={4} · transport={5} · version={6} · detail={7} · latency_ms={8} · checked_at={9} · config_digest={10} · provider_card_digest={11} · check_digest={12}</value></data>
+  <data name="UxCode_LocalModel_RunFailedStatusFormat" xml:space="preserve"><value>Local run failed (fail-closed, zero writes, no acceptance written, not drafted): {0}</value></data>
+  <data name="UxCode_LocalModel_RunSummaryFormat" xml:space="preserve"><value>Local run: run_id={0} · status={1} · provider_id={2} · mode={3} · model={4} · task_id={5} · task_digest={6} · context_call_id={7} · context_digest={8} · context_chars={9} · output_digest={10} · duration_ms={11} · run_digest={12} · usage={13} · network={14} · output={15}</value></data>
+  <data name="UxCode_LocalModel_RunListSummaryFormat" xml:space="preserve"><value>Local run records={0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_LocalModel_RunRecordSummaryFormat" xml:space="preserve"><value>Run record: run_id={0} · status={1} · provider_id={2} · model={3} · task_id={4} · task_digest={5} · context_call_id={6} · context_digest={7} · output_digest={8} · run_digest={9} · at={10} · by={11} · reason={12} · output={13}</value></data>
+  <data name="UxCode_LocalModel_VerifySummaryFormat" xml:space="preserve"><value>Verification: ok={0} · source={1} · run_id={2} · run_digest={3} · recomputed_run_digest={4} · verify_digest={5}</value></data>
+  <data name="UxCode_Reflow_RootTextFormat" xml:space="preserve"><value>Data root: {0} · reflow drafts, block snapshots, and new objects are all written here; existing objects are never overwritten</value></data>
+  <data name="UxCode_Reflow_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Reflow_CoreNotReadyFormat" xml:space="preserve"><value>Core is not ready yet: {0}</value></data>
+  <data name="UxCode_Reflow_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Reflow_LoadFailedFormat" xml:space="preserve"><value>Load/start failed: {0}</value></data>
+  <data name="UxCode_Reflow_SelectBlockFirstDetail" xml:space="preserve"><value>Select a source block first (if the list is empty, click ① Load deliverables first)</value></data>
+  <data name="UxCode_Reflow_SelectBlockFirst" xml:space="preserve"><value>Select a source block first</value></data>
+  <data name="UxCode_Reflow_LoadDraftFirst" xml:space="preserve"><value>Load a reflow draft first</value></data>
+  <data name="UxCode_Reflow_DecideFailedFormat" xml:space="preserve"><value>decide failed: {0}</value></data>
+  <data name="UxCode_Reflow_DecisionRecordedFormat" xml:space="preserve"><value>Recorded {0} decision; {1} total now</value></data>
+  <data name="UxCode_Reflow_RemoveFailedFormat" xml:space="preserve"><value>Remove failed: {0}</value></data>
+  <data name="UxCode_Reflow_DecisionRemoved" xml:space="preserve"><value>Decision removed for this block</value></data>
+  <data name="UxCode_Reflow_CheckCallFailedFormat" xml:space="preserve"><value>check call failed: {0}</value></data>
+  <data name="UxCode_Reflow_CheckNoReport" xml:space="preserve"><value>check returned no report</value></data>
+  <data name="UxCode_Reflow_ConfirmApplyRequired" xml:space="preserve"><value>Check "I confirm…" first — nothing is written without confirmation</value></data>
+  <data name="UxCode_Reflow_ApplyRejectedFormat" xml:space="preserve"><value>apply rejected: {0}</value></data>
+  <data name="UxCode_Reflow_Unanchored" xml:space="preserve"><value>Unanchored</value></data>
+  <data name="UxCode_Reflow_BlockDetailFormat" xml:space="preserve"><value>Selected {0} [{1}] block_hash={2} text_digest={3} · text={4}</value></data>
+  <data name="UxCode_Reflow_SourceAddressFormat" xml:space="preserve"><value>Source address (V6-07): nf://order/{0}@{1} · nf://order/{0}@{1}/run/{2} · nf://document/{3}/block/{4}</value></data>
+  <data name="UxCode_Reflow_StartStatusFormat" xml:space="preserve"><value>Reflow draft opened (state={0}) · {1} source blocks · assign a role to each block, exactly one decision per block</value></data>
+  <data name="UxCode_Reflow_ReplayLineFormat" xml:space="preserve"><value>Replay compare_rule={0} matched={1} · expected={2} · actual={3}</value></data>
+  <data name="UxCode_Reflow_CoverageLineFormat" xml:space="preserve"><value>Coverage {0}/{1} · missing={2} · overlap={3}</value></data>
+  <data name="UxCode_Reflow_ApplyStatusFormat" xml:space="preserve"><value>New practice saved: recipe={0} · template={1} · spec={2} · reflow_digest={3} · already_applied={4}</value></data>
+  <data name="UxCode_Reflow_NextCommandLineFormat" xml:space="preserve"><value>Next order: recipe start {0} --spec {1}</value></data>
+  <data name="UxCode_Reflow_RangeSelectionNeedsIntegers" xml:space="preserve"><value>Range selection needs integer start/end (UTF-16)</value></data>
+  <data name="UxCode_Reflow_ConstraintsInvalidJsonFormat" xml:space="preserve"><value>constraints is not valid JSON: {0}</value></data>
+  <data name="UxCode_Induction_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Drafts live in inductions/; apply writes only new recipe/spec/template/graph (new id) and never overwrites existing objects</value></data>
+  <data name="UxCode_Induction_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Induction_CoreNotReadyFormat" xml:space="preserve"><value>Core is not ready: {0}</value></data>
+  <data name="UxCode_Induction_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Induction_StartNeedsSampleFiles" xml:space="preserve"><value>At least one sample file is required before starting (one .md or sample JSON file path per line)</value></data>
+  <data name="UxCode_Induction_StartFailedFormat" xml:space="preserve"><value>Load/start failed: {0}</value></data>
+  <data name="UxCode_Induction_EmptyDetailHint" xml:space="preserve"><value>Click ① to load samples and generate candidates first, then pick a candidate</value></data>
+  <data name="UxCode_Induction_LoadSamplesFirst" xml:space="preserve"><value>Load samples to generate candidates first</value></data>
+  <data name="UxCode_Induction_SelectCandidateFirst" xml:space="preserve"><value>Pick a candidate first</value></data>
+  <data name="UxCode_Induction_DecideFailedFormat" xml:space="preserve"><value>{0} failed: {1}</value></data>
+  <data name="UxCode_Induction_ProposalInvalidJsonFormat" xml:space="preserve"><value>proposal is not valid JSON: {0}</value></data>
+  <data name="UxCode_Induction_ProposalMustBeObject" xml:space="preserve"><value>proposal must be a JSON object</value></data>
+  <data name="UxCode_Induction_EditFailedFormat" xml:space="preserve"><value>edit failed: {0}</value></data>
+  <data name="UxCode_Induction_CheckCallFailedFormat" xml:space="preserve"><value>check call failed: {0}</value></data>
+  <data name="UxCode_Induction_CheckNoReport" xml:space="preserve"><value>check did not return a report</value></data>
+  <data name="UxCode_Induction_ConfirmApplyRequired" xml:space="preserve"><value>Please tick “I confirm…” first — nothing is written without confirmation</value></data>
+  <data name="UxCode_Induction_ApplyRejectedFormat" xml:space="preserve"><value>apply rejected: {0}</value></data>
+  <data name="UxCode_Induction_StartStatusFormat" xml:space="preserve"><value>Opened induction draft (state={0}) · {1} candidates; accept/edit/reject each one, then run check</value></data>
+  <data name="UxCode_Induction_CandidateDetailFormat" xml:space="preserve"><value>Selected {0} candidate {1} · status={2} · support={3} / coverage={4} · Candidates are not facts; only accepted or edited ones become the final practice</value></data>
+  <data name="UxCode_Induction_QuoteSuffixFormat" xml:space="preserve"><value> quote: {0}</value></data>
+  <data name="UxCode_Induction_EvidenceHeader" xml:space="preserve"><value>Evidence (source samples + block paths):</value></data>
+  <data name="UxCode_Induction_OriginalProposalSuffixFormat" xml:space="preserve"><value> · original proposal={0}</value></data>
+  <data name="UxCode_Induction_AcceptVerb" xml:space="preserve"><value>Accepted</value></data>
+  <data name="UxCode_Induction_RejectVerb" xml:space="preserve"><value>Rejected</value></data>
+  <data name="UxCode_Induction_DecideStatusFormat" xml:space="preserve"><value>{0} {1}; after editing candidates, run check again (shape/digest will be recomputed).</value></data>
+  <data name="UxCode_Induction_EditStatusFormat" xml:space="preserve"><value>Edited {0} · status={1} · diff={2}</value></data>
+  <data name="UxCode_Induction_CheckStatusFormat" xml:space="preserve"><value>verdict={0} · ok={1} · state={2} · induction_digest={3} · blank-input shape same_shape={4} · same_text={5} (same shape ≠ same text)</value></data>
+  <data name="UxCode_Induction_ShapePreviewFormat" xml:space="preserve"><value>Skeleton generated from empty/placeholder input (not the final artifact):
+{0}
+Sample instance replay same shape: {1}</value></data>
+  <data name="UxCode_Induction_ApplyStatusFormat" xml:space="preserve"><value>New practice saved: recipe={0} · template={1} · spec={2} · induction_digest={3} · already_applied={4}</value></data>
+  <data name="UxCode_Induction_AppliedTextFormat" xml:space="preserve"><value>New objects: {0} · {1} · {2} · {3}
+Next order: recipe start {4} --spec {5} · practice card: recipe card {6}</value></data>
+  <data name="UxCode_Induction_ExamplesMustBeStringArray" xml:space="preserve"><value>examples must be a JSON string array</value></data>
+  <data name="UxCode_Induction_ExamplesInvalidJsonFormat" xml:space="preserve"><value>examples is not valid JSON: {0}</value></data>
+  <data name="UxCode_FormPreview_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Artifacts are read from projections/card-decks/qa-sets; source resolution reads point-units/computed-numbers; everything is read-only and writes nothing (parity export only uses the system temp directory and cleans up afterwards)</value></data>
+  <data name="UxCode_FormPreview_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_FormPreview_PreviewNotGenerated" xml:space="preserve"><value>Preview not generated (read-only operation failed; nothing was written to disk)</value></data>
+  <data name="UxCode_FormPreview_ServiceNotReadyFormat" xml:space="preserve"><value>Form-specific preview service is not ready: {0}</value></data>
+  <data name="UxCode_FormPreview_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_FormPreview_ArtifactIdRequired" xml:space="preserve"><value>An artifact id is required (a real id under projections/card-decks/qa-sets)</value></data>
+  <data name="UxCode_FormPreview_NotLoadedMissingArtifactId" xml:space="preserve"><value>Not loaded: missing artifact id</value></data>
+  <data name="UxCode_FormPreview_FilePathRequired" xml:space="preserve"><value>An inline artifact JSON file path is required</value></data>
+  <data name="UxCode_FormPreview_NotLoadedMissingFilePath" xml:space="preserve"><value>Not loaded: missing file path</value></data>
+  <data name="UxCode_FormPreview_FileNotAnObject" xml:space="preserve"><value>[NF-PRV-005] The file is not a JSON object; fix: supply nf-projection-graph/1, nf-card-deck/1, or nf-qa-set/1</value></data>
+  <data name="UxCode_FormPreview_ArtifactReadFailedFormat" xml:space="preserve"><value>[NF-PRV-001] Failed to read/parse the artifact file: {0} · Fix: check the path and JSON syntax (UTF-8, no BOM)</value></data>
+  <data name="UxCode_FormPreview_NotLoadedFileReadFailed" xml:space="preserve"><value>Not loaded: file read failed</value></data>
+  <data name="UxCode_FormPreview_PageNavStatusFormat" xml:space="preserve"><value>Card page navigation: {0} (page content is listed below; each card on a page has its own source anchor and can be resolved with preview-source)</value></data>
+  <data name="UxCode_FormPreview_ServiceNotReady" xml:space="preserve"><value>Form-specific preview service is not ready</value></data>
+  <data name="UxCode_FormPreview_LoadBeforeResolve" xml:space="preserve"><value>[NF-PRV-001] Load a preview first, then resolve by source anchor</value></data>
+  <data name="UxCode_FormPreview_AnchorRequired" xml:space="preserve"><value>[NF-PRV-024] An anchor is required (src_NNNN)</value></data>
+  <data name="UxCode_FormPreview_LoadBeforeVerify" xml:space="preserve"><value>[NF-PRV-001] Load a preview first, then verify</value></data>
+  <data name="UxCode_FormPreview_StatusConfirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="UxCode_FormPreview_StatusNeedsReview" xml:space="preserve"><value>Needs review</value></data>
+  <data name="UxCode_FormPreview_StatusDeleted" xml:space="preserve"><value>Deleted (excluded from export)</value></data>
+  <data name="UxCode_FormPreview_StatusPending" xml:space="preserve"><value>Pending confirmation</value></data>
+  <data name="UxCode_FormPreview_NoSourceAnchors" xml:space="preserve"><value>(no source anchors)</value></data>
+  <data name="UxCode_FormPreview_ParityMismatchFormat" xml:space="preserve"><value>
+Not aligned (blocker, cannot pass) first_diff at_char={0} · expected="{1}" · actual="{2}" → fix the artifact/export source, do not edit digests</value></data>
+  <data name="UxCode_FormPreview_ParityAlignedSuffix" xml:space="preserve"><value> · Preview matches the real export visible text (aligned)</value></data>
+  <data name="UxCode_FormPreview_HtmlSummaryFormat" xml:space="preserve"><value>preview_html: bytes={0} · static HTML (lang=zh-CN, &lt;title&gt;, &lt;main id="preview-content"&gt;, sources section &lt;section id="sources"&gt;) · no script element={1} · card page navigation={2} · Q&amp;A list={3} · source anchor blocks={4}</value></data>
+  <data name="UxCode_FormPreview_BlockLineFormat" xml:space="preserve"><value>#{0} [{1}] {2}
+    unit_id={3} · path={4} · source={5}</value></data>
+  <data name="UxCode_FormPreview_PageButtonContentFormat" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="UxCode_FormPreview_PageButtonAutomationNameFormat" xml:space="preserve"><value>Jump to page {0} of {1}</value></data>
+  <data name="UxCode_FormPreview_PageBodyItemFormat" xml:space="preserve"><value>
+  · [{0}] {1} — {2}
+      source={3}</value></data>
+  <data name="UxCode_FormPreview_CardsStatusFormat" xml:space="preserve"><value>Card-specific preview loaded: pages pagination · each card appears exactly once on one page · page_capacity={0} · page_count={1}</value></data>
+  <data name="UxCode_FormPreview_QaLineFormat" xml:space="preserve"><value>[{0} · resolved={1} · included={2}] {3}
+    Answer: {4}
+    Sources: {5}</value></data>
+  <data name="UxCode_FormPreview_QaStatus" xml:space="preserve"><value>Q&amp;A-specific preview loaded: list Q&amp;A · status/resolved shown as text · deleted excluded from export</value></data>
+  <data name="UxCode_FormPreview_UnknownStatusFormat" xml:space="preserve"><value>Preview loaded: view.kind={0} (unknown view; only the summary is shown)</value></data>
+  <data name="UxCode_FormPreview_BlocksStatus" xml:space="preserve"><value>Long-form-specific preview loaded: blocks (heading/lead/section/paragraph/source, in shape order) · not cards or Q&amp;A</value></data>
+  <data name="UxCode_FormPreview_NotAlignedSuffix" xml:space="preserve"><value> · aligned=false: preview does not match export (blocker)</value></data>
+  <data name="UxCode_FormPreview_SourceItemAutomationNameFormat" xml:space="preserve"><value>Source anchor {0}: {1} {2} state {3}</value></data>
+  <data name="UxCode_FormPreview_SourceResultHeaderFormat" xml:space="preserve"><value>Source resolution preview={0} · anchor={1} · resolved={2}</value></data>
+  <data name="UxCode_FormPreview_SourceLinkUnresolvedLine" xml:space="preserve"><value>
+      ! Unresolved (missing/stale; no fake links)</value></data>
+  <data name="UxCode_FormPreview_SourceIssueLineFormat" xml:space="preserve"><value>
+  ! [{0}] {1}: {2} → fix: {3}</value></data>
+  <data name="UxCode_FormPreview_SourceStatusFormat" xml:space="preserve"><value>Source resolution complete: anchor={0} · resolved={1}</value></data>
+  <data name="UxCode_FormPreview_VerifyResultHeaderFormat" xml:space="preserve"><value>Verify: valid={0} · stale={1} · freshness_checked={2}
+  preview_digest matches={3} · preview_html_digest matches={4} · id matches={5}
+  export parity: aligned={6} · digests_match={7} · recorded_aligned={8}
+  current_artifact_digest={9} · current_preview_digest={10} · current_matches={11}</value></data>
+  <data name="UxCode_FormPreview_VerifyIssueLineFormat" xml:space="preserve"><value>
+  ! [{0} {1}] {2}: {3} → fix: {4}</value></data>
+  <data name="UxCode_FormPreview_VerifyStatusValidFormat" xml:space="preserve"><value>Verify complete: valid={0} (current draft matches export)</value></data>
+  <data name="UxCode_FormPreview_VerifyStatusInvalidFormat" xml:space="preserve"><value>Verify complete: valid={0} (cannot pass: fix the issues)</value></data>
+  <data name="UxCode_ReferenceImpact_RootTextFormat" xml:space="preserve"><value>Data root: {0} · scope=data_root (live scan, no cache writes; legacy reuse-impact content block graphs are kept and not mixed into this count)</value></data>
+  <data name="UxCode_ReferenceImpact_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_ReferenceImpact_LinksText" xml:space="preserve"><value>Cross entries: V6-07 addresses nf://order/&lt;id&gt;@&lt;rev&gt; open OrderDetailPage; V6-18 migration, V6-16 lock, V6-14 workbench selection, V6-17 domain_pack artifacts, and V6-03 provenance reference fields all count. Unscanned kinds are listed in coverage; unresolved does not mean no impact.</value></data>
+  <data name="UxCode_ReferenceImpact_ServiceNotReadyFormat" xml:space="preserve"><value>Reference impact service is not ready: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_ReferenceImpact_LookupHint" xml:space="preserve"><value>Enter a target and click “Who uses it”; the query is read-only and writes no objects. A constraint with the same name across specs needs scope.</value></data>
+  <data name="UxCode_ReferenceImpact_ServiceNotReady" xml:space="preserve"><value>Reference impact service is not ready</value></data>
+  <data name="UxCode_ReferenceImpact_LookupFailedFormat" xml:space="preserve"><value>Lookup failed: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_SelectLocationFirst" xml:space="preserve"><value>Select a reference location (LocationsList) before jumping.</value></data>
+  <data name="UxCode_ReferenceImpact_LocateCallFailedFormat" xml:space="preserve"><value>Locate failed: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_NoLocatorToCopy" xml:space="preserve"><value>No locator to copy: select a location first.</value></data>
+  <data name="UxCode_ReferenceImpact_LocatorCopiedFormat" xml:space="preserve"><value>Locator copied: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_CopyFailedFormat" xml:space="preserve"><value>Copy failed (you can select the LocatorBox text manually and copy it): {0}</value></data>
+  <data name="UxCode_ReferenceImpact_SaveConfirmRequired" xml:space="preserve"><value>NF-REF-006 · Saving a report requires ticking the confirmation first (write operation; does not modify any source object).</value></data>
+  <data name="UxCode_ReferenceImpact_NotSavedNoConfirmation" xml:space="preserve"><value>Not saved: explicit confirmation is missing; nothing was written.</value></data>
+  <data name="UxCode_ReferenceImpact_SaveFailedFormat" xml:space="preserve"><value>Save failed: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_ReportIdRequired" xml:space="preserve"><value>Enter a saved report_id first (ref_&lt;16hex&gt;; filled in automatically after saving).</value></data>
+  <data name="UxCode_ReferenceImpact_VerifyFailedFormat" xml:space="preserve"><value>Verify failed: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_SaveStatus" xml:space="preserve"><value>Saved; click “Verify report” to confirm the report is still valid.</value></data>
+  <data name="UxCode_ReferenceImpact_StaleRefreshedStatus" xml:space="preserve"><value>Old report is stale: the list has been refreshed with the current recomputation (the old report stays on disk but is no longer treated as the current conclusion).</value></data>
+  <data name="UxCode_ReferenceImpact_LocatePathFallbackSuffix" xml:space="preserve"><value> · This source kind has no top-level V6-07 address; it is located with the path_fallback file + JSON Pointer (verified above).</value></data>
+  <data name="UxCode_ReferenceImpact_LookupStatusFormat" xml:space="preserve"><value>Lookup complete (read-only): {0}:{1} · report_digest={2}</value></data>
+  <data name="UxCode_ReferenceImpact_SummaryFormat" xml:space="preserve"><value>Affected objects {0} · locations {1} · unresolved {2} · possible_missing {3} · by kind: {4}</value></data>
+  <data name="UxCode_ReferenceImpact_SummaryByKindNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="UxCode_ReferenceImpact_CoverageFormat" xml:space="preserve"><value>scope={0} · complete={1} · scanned: {2} · not scanned: {3} · failures={4} · unsupported_shapes={5} · warnings={6}</value></data>
+  <data name="UxCode_ReferenceImpact_AffectedFormat" xml:space="preserve"><value>[{0}] {1}{2} · state={3} · {4} locations · {5} · {6}</value></data>
+  <data name="UxCode_ReferenceImpact_AffectedTransitive" xml:space="preserve"><value>transitive</value></data>
+  <data name="UxCode_ReferenceImpact_AffectedDirect" xml:space="preserve"><value>direct</value></data>
+  <data name="UxCode_ReferenceImpact_AffectedCountFormat" xml:space="preserve"><value>Showing {0} of {1} affected objects</value></data>
+  <data name="UxCode_ReferenceImpact_AffectedDetailFormat" xml:space="preserve"><value>Selected affected object {0}:{1}; {2} locations. Pick a location, then click “Jump to affected object / field”.</value></data>
+  <data name="UxCode_ReferenceImpact_LocationDetailFormat" xml:space="preserve"><value>path={0} · via={1} · relation={2} · value={3} · source_digest={4} · evidence_digest={5}; click “Jump” or “Copy locator”.</value></data>
+  <data name="UxCode_ReferenceImpact_LocateSucceededFormat" xml:space="preserve"><value>Located {0}:{1} · {2} · pointer={3} · value_digest={4} · address={5} · value={6}</value></data>
+  <data name="UxCode_ReferenceImpact_LocateDocumentSuffixFormat" xml:space="preserve"><value> · Document block/field verified against the locator; V6-07 address {0} can be opened in the IADE document page.</value></data>
+  <data name="UxCode_ReferenceImpact_LocateNoAddressFallback" xml:space="preserve"><value>(none, path_fallback)</value></data>
+  <data name="UxCode_ReferenceImpact_LocateSourceMissingSuffixFormat" xml:space="preserve"><value> · Source file is not on disk: {0}</value></data>
+  <data name="UxCode_ReferenceImpact_LocateOrderStatusFormat" xml:space="preserve"><value>Open the affected production order (field location is in the pointer above): {0}</value></data>
+  <data name="UxCode_ReferenceImpact_LocateFailedFormat" xml:space="preserve"><value>Locate failed ({0}): {1} · fix: {2}</value></data>
+  <data name="UxCode_ReferenceImpact_SaveResultFormat" xml:space="preserve"><value>Saved {0} → {1} · {2} bytes · sha256={3} · already_saved={4} · report_digest={5}</value></data>
+  <data name="UxCode_ReferenceImpact_VerifyCurrentSuffixFormat" xml:space="preserve"><value>
+Current recomputation: affected_objects={0} · report_digest={1}</value></data>
 </root>

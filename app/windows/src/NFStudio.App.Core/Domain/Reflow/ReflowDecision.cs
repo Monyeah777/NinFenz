@@ -64,7 +64,7 @@ public static class ReflowDecisionBuilder
             if (!int.TryParse((form.RangeStartText ?? "").Trim(), out var rs) || !int.TryParse((form.RangeEndText ?? "").Trim(), out var re))
             {
                 selector = new JsonObject();
-                error = "范围选区需要同时给整数 start/end（UTF-16）";
+                error = CoreUxText.Get("UxCode_Reflow_RangeSelectionNeedsIntegers");
                 return false;
             }
             selector = new JsonObject { ["kind"] = "range", ["block_id"] = bid, ["start"] = rs, ["end"] = re };
@@ -90,7 +90,7 @@ public static class ReflowDecisionBuilder
         var raw = (form.SlotConstraintsText ?? "").Trim();
         if (raw.Length == 0) return slot;
         try { slot["constraints"] = JsonNode.Parse(raw)?.DeepClone(); }
-        catch (Exception ex) { error = "constraints 不是合法 JSON：" + ex.Message; return null; }
+        catch (Exception ex) { error = CoreUxText.Format("UxCode_Reflow_ConstraintsInvalidJsonFormat", ex.Message); return null; }
         return slot;
     }
 

@@ -68,7 +68,7 @@ public sealed partial class InputLockPage
 
     private void ShowInputLockServiceUnavailable()
     {
-        ErrorText.Text = "输入指纹锁服务未就绪：" + (_svc.Error ?? "请稍后重试");
+        ErrorText.Text = UxText.Format("UxCode_InputLock_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_InputLock_TryAgainLater"));
         ErrorState.Show(PageStates.InputLockServiceUnavailable(_svc.Error));
     }
 

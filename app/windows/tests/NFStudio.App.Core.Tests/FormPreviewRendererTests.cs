@@ -10,6 +10,7 @@ internal static class FormPreviewRendererTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             BlocksShape(check);
             PagesShape(check);
             ListShape(check);

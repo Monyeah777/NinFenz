@@ -28,6 +28,8 @@ MIGRATED = (
     "ContextPage.xaml.cs", "EnvironmentPage.xaml.cs", "WorkbenchPage.Assemble.cs",
     "AssemblyViewPage.xaml.cs", "VariablesPage.xaml.cs", "CardPage.xaml.cs",
     "SlotTasksPage.xaml.cs", "ProviderPage.xaml.cs", "ConstraintPage.xaml.cs",
+    "InputLockPage.xaml.cs", "InputLockPage.States.cs", "LocalModelPage.xaml.cs", "ReflowPage.xaml.cs",
+    "InductionPage.xaml.cs", "FormPreviewPage.xaml.cs", "ReferenceImpactPage.xaml.cs",
 )
 
 
@@ -325,3 +327,83 @@ def test_migrated_slottasks_provider_constraint_copy_routes_through_ux_text() ->
     assert "槽位清单（只读）" not in st and "任务卡 " not in stt
     assert "能力卡服务未就绪" not in pv and "provider 能力卡 " not in pvt
     assert "约束包已挂接" not in cn
+
+
+
+def test_migrated_inputlock_localmodel_reflow_copy_routes_through_ux_text() -> None:
+    ip = (PAGES / "InputLockPage.xaml.cs").read_text(encoding="utf-8")
+    ist = (PAGES / "InputLockPage.States.cs").read_text(encoding="utf-8")
+    lmp = (PAGES / "LocalModelPage.xaml.cs").read_text(encoding="utf-8")
+    rp = (PAGES / "ReflowPage.xaml.cs").read_text(encoding="utf-8")
+    ilt = (CORE / "Domain" / "InputLock" / "InputLockText.cs").read_text(encoding="utf-8")
+    rft = (CORE / "Domain" / "Reflow" / "ReflowText.cs").read_text(encoding="utf-8")
+    rfd = (CORE / "Domain" / "Reflow" / "ReflowDecision.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_InputLock_RootTextFormat"' in ip
+    assert 'UxText.Get("UxCode_InputLock_BuildNeedsOrderIdError")' in ip
+    assert 'UxText.Format("UxCode_InputLock_ReadLockFileFailedFormat"' in ip
+    assert 'UxText.Format("UxCode_InputLock_ServiceNotReadyFormat"' in ist
+    assert 'UxText.Get("UxCode_InputLock_TryAgainLater")' in ist
+    assert 'CoreUxText.Format("UxCode_InputLock_LockHeaderFormat"' in ilt
+    assert 'CoreUxText.Format("UxCode_InputLock_SaveStatusFormat"' in ilt
+    assert 'CoreUxText.Format("UxCode_InputLock_IssueLineFormat"' in ilt
+    assert 'UxText.Format("UxCode_LocalModel_RootTextFormat"' in lmp
+    assert 'UxText.Get("UxCode_LocalModel_CoreServiceNotReady")' in lmp
+    assert 'UxText.Format("UxCode_LocalModel_CheckSummaryFormat"' in lmp
+    assert 'UxText.Format("UxCode_LocalModel_RunRecordSummaryFormat"' in lmp
+    assert 'UxText.Format("UxCode_LocalModel_VerifySummaryFormat"' in lmp
+    assert 'UxText.Format("UxCode_Reflow_RootTextFormat"' in rp
+    assert 'UxText.Get("UxCode_Reflow_LoadDraftFirst")' in rp
+    assert 'UxText.Format("UxCode_Reflow_DecisionRecordedFormat"' in rp
+    assert 'UxText.Get("UxCode_Reflow_ConfirmApplyRequired")' in rp
+    assert 'CoreUxText.Get("UxCode_Reflow_Unanchored")' in rft
+    assert 'CoreUxText.Format("UxCode_Reflow_SourceAddressFormat"' in rft
+    assert 'CoreUxText.Get("UxCode_Reflow_RangeSelectionNeedsIntegers")' in rfd
+    assert 'CoreUxText.Format("UxCode_Reflow_ConstraintsInvalidJsonFormat"' in rfd
+    for src in (ip, ist, lmp, rp, ilt, rft, rfd):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "输入指纹锁服务未就绪" not in ist
+    assert "核心服务未就绪" not in lmp
+    assert "先载入回槽草案" not in rp and "未锚定" not in rft
+
+
+
+def test_migrated_induction_formpreview_referenceimpact_copy_routes_through_ux_text() -> None:
+    ind = (PAGES / "InductionPage.xaml.cs").read_text(encoding="utf-8")
+    indt = (CORE / "Domain" / "Induction" / "InductionText.cs").read_text(encoding="utf-8")
+    indp = (CORE / "Domain" / "Induction" / "InductionProposal.cs").read_text(encoding="utf-8")
+    fp = (PAGES / "FormPreviewPage.xaml.cs").read_text(encoding="utf-8")
+    fpt = (CORE / "Domain" / "FormPreview" / "FormPreviewText.cs").read_text(encoding="utf-8")
+    ri = (PAGES / "ReferenceImpactPage.xaml.cs").read_text(encoding="utf-8")
+    rit = (CORE / "Domain" / "ReferenceImpact" / "ReferenceImpactText.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Induction_RootTextFormat"' in ind
+    assert 'UxText.Get("UxCode_Induction_LoadSamplesFirst")' in ind
+    assert 'UxText.Format("UxCode_Induction_DecideFailedFormat"' in ind
+    assert 'UxText.Get("UxCode_Induction_ConfirmApplyRequired")' in ind
+    assert 'CoreUxText.Format("UxCode_Induction_StartStatusFormat"' in indt
+    assert 'CoreUxText.Format("UxCode_Induction_CandidateDetailFormat"' in indt
+    assert 'CoreUxText.Get("UxCode_Induction_EvidenceHeader")' in indt
+    assert 'CoreUxText.Get("UxCode_Induction_ExamplesMustBeStringArray")' in indp
+    assert 'CoreUxText.Format("UxCode_Induction_ExamplesInvalidJsonFormat"' in indp
+    assert 'UxText.Format("UxCode_FormPreview_RootTextFormat"' in fp
+    assert 'UxText.Get("UxCode_FormPreview_FileNotAnObject")' in fp
+    assert 'UxText.Format("UxCode_FormPreview_PageNavStatusFormat"' in fp
+    assert 'CoreUxText.Get("UxCode_FormPreview_StatusConfirmed")' in fpt
+    assert 'CoreUxText.Format("UxCode_FormPreview_QaLineFormat"' in fpt
+    assert 'CoreUxText.Format("UxCode_FormPreview_VerifyResultHeaderFormat"' in fpt
+    assert 'CoreUxText.Get("UxCode_FormPreview_NotAlignedSuffix")' in fpt
+    assert 'UxText.Format("UxCode_ReferenceImpact_RootTextFormat"' in ri
+    assert 'UxText.Get("UxCode_ReferenceImpact_LookupHint")' in ri
+    assert 'UxText.Format("UxCode_ReferenceImpact_LocatorCopiedFormat"' in ri
+    assert 'CoreUxText.Get("UxCode_ReferenceImpact_SaveStatus")' in rit
+    assert 'CoreUxText.Get("UxCode_ReferenceImpact_StaleRefreshedStatus")' in rit
+    assert 'CoreUxText.Get("UxCode_ReferenceImpact_LocatePathFallbackSuffix")' in rit
+    assert 'CoreUxText.Format("UxCode_ReferenceImpact_SummaryFormat"' in rit
+    for src in (ind, indt, indp, fp, fpt, ri, rit):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "数据根：" not in ind and "数据根：" not in fp and "数据根：" not in ri
+    assert "已打开反推草案（state=" not in indt and "examples 必须是 JSON 字符串数组" not in indp
+    assert "已加载卡片专用预览：" not in fpt and "旧报告 stale：" not in rit
+    for d in ("Induction", "FormPreview", "ReferenceImpact"):
+        for p in (CORE / "Domain" / d).glob("*.cs"):
+            src = p.read_text(encoding="utf-8")
+            assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"

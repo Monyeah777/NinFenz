@@ -10,7 +10,7 @@ public sealed class ReferenceImpactReportView
     public ReferenceImpactIndexView Index { get; init; } = new();
     public ReferenceImpactCoverageView Coverage { get; init; } = new();
     public List<ReferenceImpactAffectedView> Affected { get; init; } = new();
-    /// <summary>旧页 "总 " 用原始数组长度（含非 object 杂项）。</summary>
+    /// <summary>旧页「总 」用原始数组长度（含非 object 杂项）。</summary>
     public int AffectedTotal { get; init; }
     public List<ReferenceImpactUnresolvedView> Unresolved { get; init; } = new();
 }

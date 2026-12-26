@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,11 @@ XAML = SRC / "NFStudio.App" / "Pages" / "InductionPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 SERVICE = SRC / "NFStudio.App.Core" / "InductionService.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "InductionViews.cs",
@@ -40,6 +46,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回；resw 实际换行还原为旧 C# 字面量的 \\n 转义形式。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Induction 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("\n", "\\n") for key in keys)
 
 
 def test_induction_domain_files_exist() -> None:
@@ -139,19 +158,22 @@ def test_induction_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "ValueKind is JsonValueKind.Null or JsonValueKind.Undefined" in helper, "JSON null 按缺失处理丢失"
 
     proposal = texts["InductionProposal.cs"]
+    proposal += "\n" + _zh_copy(texts["InductionProposal.cs"])  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in ("SetName(", "SetKind(", "SetRequired(", "SetLabel(", "SetLevel(", "TrySetExamples(",
                    "TryParse(", "CompactText", "ExamplesText", "Flag(", "InvalidJson", "NotObject",
                    "examples 必须是 JSON 字符串数组", "examples 不是合法 JSON："):
         assert anchor in proposal, f"InductionProposal 缺编辑/解析锚点 {anchor}"
 
     text = texts["InductionText.cs"]
+    text += "\n" + _zh_copy(texts["InductionText.cs"])  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "已打开反推草案（state=", "）· 候选 ", " 条；请逐条接受/修改/丢弃后 check",
         "induction_id=", " · state=", " · induction_digest=",
         " · support=", " · coverage=", " · evidence=", " (edited)", "…",
         "选中 ", " 候选 ", " · status=", " · support=", " / coverage=", " · 候选不是事实，接受/修改才进最终做法",
         "证据（来源样例 + 块路径）：", " 引文：", " · diff=", " · 原提案=",
-        'action == "accept" ? "接受" : "丢弃"', "；改过候选后请重新 check（同形/摘要会重算）。",
+        'action == "accept" ? CoreUxText.Get("UxCode_Induction_AcceptVerb") : CoreUxText.Get("UxCode_Induction_RejectVerb")',
+        "；改过候选后请重新 check（同形/摘要会重算）。",
         "已修改 ", " · diff=", "[]",
         "verdict=", " · ok=", " · state=", " · 空输入同形 same_shape=", " · same_text=", "（同形≠同文）",
         "空/占位输入生成骨架（不是最终成品）：", "样例实例回放同形：", " · fix: ",
@@ -162,7 +184,8 @@ def test_induction_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_induction_page_keeps_handlers_and_old_copy_anchors() -> None:
-    page = _read(PAGE) + "\n" + (_read(PAGE_BACK) if PAGE_BACK.is_file() else "")
+    page_src = _read(PAGE) + "\n" + (_read(PAGE_BACK) if PAGE_BACK.is_file() else "")
+    page = page_src + "\n" + _zh_copy(_read(PAGE))  # P1-4：旧中文锚点改从 zh-CN resw 读回
     xaml = _read(XAML)
     for handler in ("OnStart", "OnCandidateSelected", "OnAccept", "OnReject", "OnEdit", "OnCheck", "OnApply"):
         assert handler in xaml, f"InductionPage.xaml 缺事件 {handler}"
@@ -190,7 +213,8 @@ def test_induction_page_keeps_handlers_and_old_copy_anchors() -> None:
     assert "无问题）" not in page, "旧内联空态占位不应回到页面（仍在 PageStates.InductionNoIssues）"
 
     combined = (page + "\n" + xaml + "\n" + _read(DOMAIN / "InductionText.cs") + "\n" +
-                _read(DOMAIN / "InductionProposal.cs") + "\n" + _read(DOMAIN / "InductionParser.cs"))
+                _read(DOMAIN / "InductionProposal.cs") + "\n" + _read(DOMAIN / "InductionParser.cs") + "\n" +
+                _zh_copy(_read(DOMAIN / "InductionText.cs"), _read(DOMAIN / "InductionProposal.cs")))
     for anchor in (
         "AutomationProperties", "样例反推向导：从样例反推做法", "候选不是事实", "同形≠同文",
         "induction_digest", "same_shape", "same_text", "skeleton_markdown", "instance_checks",
@@ -243,3 +267,34 @@ def test_induction_core_tests_wired() -> None:
         "shape preview copy", "apply status copy", "applied text copy",
     ):
         assert needle in tests, f"InductionViewTests 未覆盖 {needle}"
+
+
+def test_induction_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "InductionText.cs")
+    proposal = _read(DOMAIN / "InductionProposal.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text)) | set(UX_REF.findall(proposal))
+    assert len(keys) >= 32, f"Induction UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Induction 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Induction 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Induction_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Induction_LoadSamplesFirst")' in page
+    assert 'UxText.Format("UxCode_Induction_DecideFailedFormat"' in page
+    assert 'UxText.Get("UxCode_Induction_ConfirmApplyRequired")' in page
+    assert 'CoreUxText.Format("UxCode_Induction_StartStatusFormat"' in text
+    assert 'CoreUxText.Format("UxCode_Induction_CandidateDetailFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Induction_EvidenceHeader")' in text
+    assert 'CoreUxText.Get("UxCode_Induction_ExamplesMustBeStringArray")' in proposal
+    assert 'CoreUxText.Format("UxCode_Induction_ExamplesInvalidJsonFormat"' in proposal
+    for src in (page, text, proposal):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    for p in sorted(DOMAIN.glob("*.cs")):
+        src = _read(p)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    assert "在 inductions/；apply 只写新 recipe/spec/template/graph" not in page
+    assert "已打开反推草案（state=" not in text and "examples 必须是 JSON 字符串数组" not in proposal

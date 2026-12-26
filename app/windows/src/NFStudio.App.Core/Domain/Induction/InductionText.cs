@@ -4,7 +4,7 @@ namespace NFStudio.App.Core.Domain.Induction;
 public static class InductionText
 {
     public static string StartStatus(InductionDraftView? draft, int candidateCount) =>
-        "已打开反推草案（state=" + (draft?.State ?? "") + "）· 候选 " + candidateCount + " 条；请逐条接受/修改/丢弃后 check";
+        CoreUxText.Format("UxCode_Induction_StartStatusFormat", draft?.State ?? "", candidateCount);
 
     public static string DigestLine(InductionDraftView draft) =>
         "induction_id=" + draft.Id + " · state=" + draft.State + " · induction_digest=" + draft.InductionDigest;
@@ -22,33 +22,34 @@ public static class InductionText
     }
 
     public static string CandidateDetail(InductionCandidateView c) =>
-        "选中 " + c.Kind + " 候选 " + c.Cid + " · status=" + c.Status +
-        " · support=" + c.Support + " / coverage=" + c.Coverage + " · 候选不是事实，接受/修改才进最终做法";
+        CoreUxText.Format("UxCode_Induction_CandidateDetailFormat",
+            c.Kind, c.Cid, c.Status, c.Support, c.Coverage);
 
     /// <summary>旧 UpdateDetail 的证据行：每条 object evidence 的 sid @ path（quote 非空才带引文）+ 非空 diff + 对象原提案。</summary>
     public static string EvidenceLine(InductionCandidateView c)
     {
         var ev = new List<string>();
         foreach (var e in c.Evidence)
-            ev.Add(e.Sid + " @ " + e.Path + (e.Quote.Length > 0 ? " 引文：" + e.Quote : ""));
-        return "证据（来源样例 + 块路径）：" + string.Join(" | ", ev) +
+            ev.Add(e.Sid + " @ " + e.Path + (e.Quote.Length > 0 ? CoreUxText.Format("UxCode_Induction_QuoteSuffixFormat", e.Quote) : ""));
+        return CoreUxText.Get("UxCode_Induction_EvidenceHeader") + string.Join(" | ", ev) +
             (c.DiffIsNonEmptyArray ? " · diff=" + (c.DiffText ?? "") : "") +
-            (c.OriginalProposalIsObject ? " · 原提案=" + c.OriginalProposalText : "");
+            (c.OriginalProposalIsObject ? CoreUxText.Format("UxCode_Induction_OriginalProposalSuffixFormat", c.OriginalProposalText) : "");
     }
 
     public static string DecideStatus(string action, string cid) =>
-        "已" + (action == "accept" ? "接受" : "丢弃") + " " + cid + "；改过候选后请重新 check（同形/摘要会重算）。";
+        CoreUxText.Format("UxCode_Induction_DecideStatusFormat",
+            action == "accept" ? CoreUxText.Get("UxCode_Induction_AcceptVerb") : CoreUxText.Get("UxCode_Induction_RejectVerb"), cid);
 
     /// <summary>旧 `c2?["diff"]?.ToJsonString() ?? "[]"`：diff 缺失/JSON null → "[]"。</summary>
     public static string EditStatus(string cid, InductionCandidateView? candidate) =>
-        "已修改 " + cid + " · status=" + (candidate?.Status ?? "") + " · diff=" + (candidate?.DiffText ?? "[]");
+        CoreUxText.Format("UxCode_Induction_EditStatusFormat", cid, candidate?.Status ?? "", candidate?.DiffText ?? "[]");
 
     public static string CheckStatus(InductionCheckReportView report)
     {
         var sc = report.ShapeCheck;
-        return "verdict=" + report.Verdict + " · ok=" + report.Ok + " · state=" + report.State +
-            " · induction_digest=" + report.InductionDigest +
-            " · 空输入同形 same_shape=" + (sc?.SameShape ?? "") + " · same_text=" + (sc?.SameText ?? "") + "（同形≠同文）";
+        return CoreUxText.Format("UxCode_Induction_CheckStatusFormat",
+            report.Verdict, report.Ok, report.State, report.InductionDigest,
+            sc?.SameShape ?? "", sc?.SameText ?? "");
     }
 
     public static string ShapePreview(InductionCheckReportView report)
@@ -58,19 +59,18 @@ public static class InductionText
         var inst = new List<string>();
         if (sc is not null)
             foreach (var ic in sc.InstanceChecks) inst.Add(ic.Sid + ":" + ic.SameShape);
-        return "空/占位输入生成骨架（不是最终成品）：\n" + sk + "\n样例实例回放同形：" + string.Join(" ", inst);
+        return CoreUxText.Format("UxCode_Induction_ShapePreviewFormat", sk, string.Join(" ", inst));
     }
 
     public static string IssueLine(InductionIssueView it) =>
         it.Code + " · " + it.Path + " · " + it.Message + " · fix: " + it.Fix;
 
     public static string ApplyStatus(InductionApplyView r) =>
-        "已入库新做法：recipe=" + (r.Recipe?.Id ?? "") + " · template=" + (r.Template?.Id ?? "") +
-        " · spec=" + (r.Spec?.Id ?? "") + " · induction_digest=" + r.InductionDigest +
-        " · already_applied=" + r.AlreadyApplied;
+        CoreUxText.Format("UxCode_Induction_ApplyStatusFormat",
+            r.Recipe?.Id ?? "", r.Template?.Id ?? "", r.Spec?.Id ?? "", r.InductionDigest, r.AlreadyApplied);
 
     public static string AppliedText(InductionApplyView r) =>
-        "新对象：" + (r.Recipe?.Path ?? "") + " · " + (r.Spec?.Path ?? "") + " · " + (r.Template?.Path ?? "") +
-        " · " + (r.Graph?.Path ?? "") + "\n下一单：recipe start " + (r.Recipe?.Id ?? "") + " --spec " + (r.Spec?.Path ?? "") +
-        " · 做法卡：recipe card " + (r.Recipe?.Id ?? "");
+        CoreUxText.Format("UxCode_Induction_AppliedTextFormat",
+            r.Recipe?.Path ?? "", r.Spec?.Path ?? "", r.Template?.Path ?? "", r.Graph?.Path ?? "",
+            r.Recipe?.Id ?? "", r.Spec?.Path ?? "", r.Recipe?.Id ?? "");
 }
