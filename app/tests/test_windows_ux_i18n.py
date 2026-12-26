@@ -34,6 +34,7 @@ MIGRATED = (
     "MappingPage.xaml.cs", "LengthPage.xaml.cs", "WorkspaceBundlePage.xaml.cs",
     "WorkbenchPage.Ade.cs", "CommandPalettePage.xaml.cs", "AiLedgerPage.xaml.cs",
     "PointPage.xaml.cs", "TranslatePage.xaml.cs",
+    "ProjectionSpecPage.xaml.cs", "AiPage.xaml.cs", "DeliveryFormPage.xaml.cs", "SharePage.xaml.cs",
 )
 
 

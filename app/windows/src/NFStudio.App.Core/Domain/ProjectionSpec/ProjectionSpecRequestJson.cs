@@ -34,12 +34,12 @@ public static class ProjectionSpecRequestJson
                 draft = new ProjectionSpecDraft(o);
                 return true;
             }
-            error = "[NF-E-002] 声明不是 JSON 对象 · 修复：nf-projection-spec/1 顶层必须是 {schema,id,version,rules,...}";
+            error = CoreUxText.Get("UxCode_ProjectionSpec_SpecNotJsonObjectError");
             return false;
         }
         catch (JsonException ex)
         {
-            error = "[NF-E-002] 声明 JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法（UTF-8、无尾逗号）";
+            error = CoreUxText.Format("UxCode_ProjectionSpec_SpecJsonParseFailedFormat", ex.Message);
             return false;
         }
     }
@@ -72,12 +72,12 @@ public static class ProjectionSpecRequestJson
                     return true;
                 }
             }
-            error = "[NF-E-003] sources 需是数组或 {sources:[...]} 或 {kind,ref} · 修复：按 CLI.md V6-35 的 sources 形状给";
+            error = CoreUxText.Get("UxCode_ProjectionSpec_SourcesShapeError");
             return false;
         }
         catch (JsonException ex)
         {
-            error = "[NF-E-002] sources JSON 解析失败：" + ex.Message + " · 修复：检查 JSON 语法";
+            error = CoreUxText.Format("UxCode_ProjectionSpec_SourcesJsonParseFailedFormat", ex.Message);
             return false;
         }
     }

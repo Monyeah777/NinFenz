@@ -4261,4 +4261,98 @@ statement (the sole canonical text): {10}</value></data>
   <data name="UxCode_MainWindow_ModeAbiSuffix" xml:space="preserve"><value>; core ABI </value></data>
   <data name="UxCode_MainWindow_ModeDegraded" xml:space="preserve"><value>; core unavailable (Degraded)</value></data>
   <data name="UxCode_MainWindow_ModeIdle" xml:space="preserve"><value>; core not loaded yet</value></data>
+  <data name="UxCode_ProjectionSpec_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Source: builtin spec_core_three / spec_longform_compact + &lt;root&gt;/projection-specs/*.json (source/path/digest traceable)</value></data>
+  <data name="UxCode_ProjectionSpec_RootNotInitialized" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_ProjectionSpec_ServiceNotReadyFormat" xml:space="preserve"><value>Projection spec service is not ready: {0}</value></data>
+  <data name="UxCode_ProjectionSpec_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_ProjectionSpec_ListFailed" xml:space="preserve"><value>Failed to read the projection spec list (see error and fix)</value></data>
+  <data name="UxCode_ProjectionSpec_LoadFailedFormat" xml:space="preserve"><value>Failed to load spec {0} (see error and fix)</value></data>
+  <data name="UxCode_ProjectionSpec_SelectSpecFirst" xml:space="preserve"><value>Select a spec in the list first (or edit it directly in the spec editor and then click Validate)</value></data>
+  <data name="UxCode_ProjectionSpec_ValidateFailed" xml:space="preserve"><value>Validation call failed (see error and fix)</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewFailed" xml:space="preserve"><value>Preview call failed (see error and fix)</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyConfirmRequired" xml:space="preserve"><value>Tick "I confirm applying the spec" before clicking Apply: nothing is written without confirmation</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyFailed" xml:space="preserve"><value>Apply failed (nothing written; see error and fix)</value></data>
+  <data name="UxCode_ProjectionSpec_FixInfix" xml:space="preserve"><value> → Fix: </value></data>
+  <data name="UxCode_ProjectionSpec_ListStatusPrefix" xml:space="preserve"><value>Projection spec list refreshed: specs=</value></data>
+  <data name="UxCode_ProjectionSpec_ListStatusReadOnlyNote" xml:space="preserve"><value> (read-only, nothing written)</value></data>
+  <data name="UxCode_ProjectionSpec_LoadedPrefix" xml:space="preserve"><value>Loaded spec </value></data>
+  <data name="UxCode_ProjectionSpec_LoadedReadOnlySuffix" xml:space="preserve"><value>; read-only)</value></data>
+  <data name="UxCode_ProjectionSpec_ValidationValid" xml:space="preserve"><value>Spec is valid (nothing written)</value></data>
+  <data name="UxCode_ProjectionSpec_ValidationInvalidPrefix" xml:space="preserve"><value>Spec is invalid: issues=</value></data>
+  <data name="UxCode_ProjectionSpec_ValidationInvalidSuffix" xml:space="preserve"><value> (nothing written; see issue list)</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewPassedPrefix" xml:space="preserve"><value>Preview passed: will generate </value></data>
+  <data name="UxCode_ProjectionSpec_PreviewPassedSuffix" xml:space="preserve"><value> placement(s) (read-only, nothing written; confirm then click Apply)</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewFailedPrefix" xml:space="preserve"><value>Preview failed: issues=</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewFailedSuffix" xml:space="preserve"><value> (read-only, nothing written; see issue list)</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyAlreadyPrefix" xml:space="preserve"><value>A graph with identical content already exists (idempotent, not rewritten): </value></data>
+  <data name="UxCode_ProjectionSpec_ApplyPrefix" xml:space="preserve"><value>Applied: generated graph </value></data>
+  <data name="UxCode_ProjectionSpec_ApplyOldGraphSuffix" xml:space="preserve"><value> (old graphs are not rewritten)</value></data>
+  <data name="UxCode_ProjectionSpec_SpecNotJsonObjectError" xml:space="preserve"><value>[NF-E-002] Spec is not a JSON object · Fix: the top level of nf-projection-spec/1 must be {schema,id,version,rules,...}</value></data>
+  <data name="UxCode_ProjectionSpec_SpecJsonParseFailedFormat" xml:space="preserve"><value>[NF-E-002] Spec JSON parse failed: {0} · Fix: check the JSON syntax (UTF-8, no trailing commas)</value></data>
+  <data name="UxCode_ProjectionSpec_SourcesShapeError" xml:space="preserve"><value>[NF-E-003] sources must be an array or {sources:[...]} or {kind,ref} · Fix: use the sources shape for CLI.md V6-35</value></data>
+  <data name="UxCode_ProjectionSpec_SourcesJsonParseFailedFormat" xml:space="preserve"><value>[NF-E-002] sources JSON parse failed: {0} · Fix: check the JSON syntax</value></data>
+  <data name="UxCode_DeliveryForm_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Source: builtin data + &lt;root&gt;/domain_packs/installed/&lt;pack&gt;/forms/*.json (source/pack/path/form_digest traceable)</value></data>
+  <data name="UxCode_DeliveryForm_RootNotInitialized" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_DeliveryForm_ServiceNotReadyFormat" xml:space="preserve"><value>Delivery form service is not ready: {0}</value></data>
+  <data name="UxCode_DeliveryForm_RetryLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_DeliveryForm_RegistryReadFailed" xml:space="preserve"><value>Failed to read the delivery form registry</value></data>
+  <data name="UxCode_DeliveryForm_ServiceNotReady" xml:space="preserve"><value>Service is not ready</value></data>
+  <data name="UxCode_DeliveryForm_SelectBeforeNewOrder" xml:space="preserve"><value>No delivery form selected yet: select one before creating a production order</value></data>
+  <data name="UxCode_DeliveryForm_NotPassedNoForm" xml:space="preserve"><value>Not passed: no delivery form selected (delivery_form is required; a missing selection never passes silently)</value></data>
+  <data name="UxCode_DeliveryForm_SelectRequiredForOrder" xml:space="preserve"><value>No delivery form selected yet: delivery_form is required for a new production order</value></data>
+  <data name="UxCode_DeliveryForm_CheckFailed" xml:space="preserve"><value>Validation failed (not passed; see error and fix)</value></data>
+  <data name="UxCode_DeliveryForm_FormLabelSourceInfix" xml:space="preserve"><value> · source=</value></data>
+  <data name="UxCode_DeliveryForm_FixInfix" xml:space="preserve"><value> → Fix: </value></data>
+  <data name="UxCode_DeliveryForm_LoadedPrefix" xml:space="preserve"><value>Registry loaded: forms=</value></data>
+  <data name="UxCode_DeliveryForm_LoadedNote" xml:space="preserve"><value> (read-only; select delivery_form, fill in the delivery units, then click "Validate delivery")</value></data>
+  <data name="UxCode_DeliveryForm_DetailPrefix" xml:space="preserve"><value>Form </value></data>
+  <data name="UxCode_DeliveryForm_SelectedPrefix" xml:space="preserve"><value>Selected delivery_form=</value></data>
+  <data name="UxCode_DeliveryForm_RequiredInfix" xml:space="preserve"><value> · required units=</value></data>
+  <data name="UxCode_DeliveryForm_OrderInfix" xml:space="preserve"><value> · order=</value></data>
+  <data name="UxCode_DeliveryForm_FormatsInfix" xml:space="preserve"><value> · allowed formats=</value></data>
+  <data name="UxCode_DeliveryForm_ArchiveNote" xml:space="preserve"><value> (the order archives id/version/form_digest/source/snapshot when created; changing the form later never silently rewrites an old order)</value></data>
+  <data name="UxCode_DeliveryForm_CheckPassedPrefix" xml:space="preserve"><value>Passed: the delivery units satisfy form </value></data>
+  <data name="UxCode_DeliveryForm_CheckFailedPrefix" xml:space="preserve"><value>Not passed: issues=</value></data>
+  <data name="UxCode_DeliveryForm_CheckFailedSuffix" xml:space="preserve"><value> (fix the unit/path/fix in each issue, then validate again)</value></data>
+  <data name="UxCode_DeliveryForm_CheckIssuesSummaryPrefix" xml:space="preserve"><value>Delivery form validation issues=</value></data>
+  <data name="UxCode_DeliveryForm_CheckIssuesSummarySuffix" xml:space="preserve"><value> (NF-DF-008; see each line in the list)</value></data>
+  <data name="UxCode_Ai_ConfiguredStatus" xml:space="preserve"><value>AI is configured; requests will explicitly use the network.</value></data>
+  <data name="UxCode_Ai_OfflineStatus" xml:space="preserve"><value>Offline mode: no API is configured, so no suggestions will be generated.</value></data>
+  <data name="UxCode_Ai_InstructionRequired" xml:space="preserve"><value>Enter an instruction first.</value></data>
+  <data name="UxCode_Ai_PromptFormat" xml:space="preserve"><value>Title: {0}
+
+Body:
+{1}
+
+Instruction: {2}</value></data>
+  <data name="UxCode_Ai_SystemPrompt" xml:space="preserve"><value>You are a writing assistant; return only suggested text and do not call tools.</value></data>
+  <data name="UxCode_Ai_BlockedSendFormat" xml:space="preserve"><value>Send blocked: {0}</value></data>
+  <data name="UxCode_Ai_SuspiciousOutputDiscardedFormat" xml:space="preserve"><value>Discarded suspicious AI output: {0}</value></data>
+  <data name="UxCode_Ai_SuggestionReady" xml:space="preserve"><value>Suggestion generated (not written to the body automatically)</value></data>
+  <data name="UxCode_Ai_NoSuggestionToApply" xml:space="preserve"><value>There is no suggestion to apply.</value></data>
+  <data name="UxCode_Ai_BlockedApplyFormat" xml:space="preserve"><value>Apply blocked: {0}</value></data>
+  <data name="UxCode_Ai_AppliedToBody" xml:space="preserve"><value>Appended to the body; return to Editor to keep editing.</value></data>
+  <data name="UxCode_MainWindow_PaletteRecentPrefix" xml:space="preserve"><value>Recent · </value></data>
+  <data name="UxCode_MainWindow_ShellRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="UxCode_MainWindow_ShellSearchHint" xml:space="preserve"><value>⌘K Search</value></data>
+  <data name="UxCode_MainWindow_ShellExpertWorkbench" xml:space="preserve"><value>Expert Workbench</value></data>
+  <data name="UxCode_MainWindow_ShellExpertHint" xml:space="preserve"><value>All V6 tools and audit pages; filter by name.</value></data>
+  <data name="UxCode_MainWindow_ShellExpertFilter" xml:space="preserve"><value>Filter tools…</value></data>
+  <data name="UxCode_MainWindow_ShellExpertClose" xml:space="preserve"><value>Back to main</value></data>
+  <data name="UxCode_MainWindow_ShellSearchTitle" xml:space="preserve"><value>Global search</value></data>
+  <data name="UxCode_MainWindow_ShellSearchPlaceholder" xml:space="preserve"><value>Search pages, tools, actions or recent… (Enter opens, Esc closes)</value></data>
+  <data name="UxCode_MainWindow_ShellSearchFooter" xml:space="preserve"><value>Up/Down select · Enter open · Esc close</value></data>
+  <data name="UxCode_MainWindow_ShellRecentEmpty" xml:space="preserve"><value>No recent pages yet</value></data>
+  <data name="UxCode_MainWindow_ShellSearchMetaFormat" xml:space="preserve"><value>{0} results</value></data>
+  <data name="UxCode_Share_AssembleBeforeSave" xml:space="preserve"><value>Assemble first, then save.</value></data>
+  <data name="UxCode_Share_SavedFormat" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="UxCode_Share_SaveFailedFormat" xml:space="preserve"><value>Save failed: {0}</value></data>
+  <data name="UxCode_Share_AssembleBeforeCard" xml:space="preserve"><value>Assemble first, then generate the card.</value></data>
+  <data name="UxCode_Share_CardGeneratedFormat" xml:space="preserve"><value>Card generated: {0}</value></data>
+  <data name="UxCode_Share_CardFailedFormat" xml:space="preserve"><value>Card generation failed: {0}</value></data>
+  <data name="UxCode_Share_NoCardToUndo" xml:space="preserve"><value>There is no card to undo.</value></data>
+  <data name="UxCode_Share_UndoneFormat" xml:space="preserve"><value>Undone {0}</value></data>
+  <data name="UxCode_Share_UndoFailedFormat" xml:space="preserve"><value>Undo failed: {0}</value></data>
+  <data name="UxCode_Share_AssembleBeforeCopy" xml:space="preserve"><value>Assemble first, then copy.</value></data>
+  <data name="UxCode_Share_CopiedMarkdown" xml:space="preserve"><value>Copied Markdown (local clipboard)</value></data>
 </root>

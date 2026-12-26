@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +40,16 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(lang: str) -> dict[str, str]:
+    app = SRC / "NFStudio.App"
+    tree = ET.parse(app / "Strings" / lang / "Resources.resw")
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+
+
+def _zh_deliveryform() -> str:
+    return "\n".join(v for k, v in _resw("zh-CN").items() if k.startswith("UxCode_DeliveryForm_"))
 
 
 def test_deliveryform_domain_files_exist() -> None:
@@ -191,7 +202,7 @@ def test_deliveryform_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_deliveryform_text_copy_anchors() -> None:
-    text = _read(DOMAIN / "DeliveryFormText.cs")
+    text = _read(DOMAIN / "DeliveryFormText.cs") + "\n" + _zh_deliveryform()
     for anchor in (
         " · 来源=", " · digest=", " · required=", " · formats=", "CONFLICT [", "INVALID ",
         " → 修复：", "registry_digest=", " · forms=", " · conflicts=", " · invalid=",
@@ -206,6 +217,7 @@ def test_deliveryform_text_copy_anchors() -> None:
         assert anchor in text, f"DeliveryFormText 缺旧文案锚点 {anchor!r}"
 
     page = _read(PAGE)
+    page_copy = page + "\n" + _zh_deliveryform()
     for anchor in (
         "V6-29", "交付形态注册表", "数据根：", "(未就绪)", "<root>/domain_packs/installed/<pack>/forms/*.json",
         "交付形态服务未就绪：", "请稍后重试", "读取交付形态注册表失败", "服务未就绪",
@@ -214,7 +226,7 @@ def test_deliveryform_text_copy_anchors() -> None:
         "不通过：未选择交付形态（delivery_form 必选，缺选不静默通过）", "校验失败（未通过；见错误与修复）",
         "NF-DF", "未实跑", "A-02：", "Domain/DeliveryForm",
     ):
-        assert anchor in page, f"DeliveryFormPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page_copy, f"DeliveryFormPage 缺旧文案/行为锚点 {anchor}"
 
     combined = page + "\n" + _read(XAML) + "\n" + text + "\n" + _read(SERVICE)
     for anchor in (

@@ -40,8 +40,8 @@ public sealed partial class ProjectionSpecPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.ProjectionSpecs?.Root ?? "(未就绪)") +
-            " · 来源：builtin spec_core_three / spec_longform_compact + <root>/projection-specs/*.json（source/path/digest 可追）";
+        RootText.Text = UxText.Format("UxCode_ProjectionSpec_RootTextFormat",
+            _svc.ProjectionSpecs?.Root ?? UxText.Get("UxCode_ProjectionSpec_RootNotInitialized"));
         RefreshAll();
     }
 
@@ -62,7 +62,8 @@ public sealed partial class ProjectionSpecPage : CancellablePage
     {
         if (_svc.ProjectionSpecs is null)
         {
-            StatusText.Text = "投影声明服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_ProjectionSpec_ServiceNotReadyFormat",
+                _svc.Error ?? UxText.Get("UxCode_ProjectionSpec_RetryLater"));
             return;
         }
         _vm.BeginRefresh();
@@ -73,7 +74,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (list is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "读取投影声明列表失败（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_ProjectionSpec_ListFailed");
             _vm.EndRefresh();
             return;
         }
@@ -107,7 +108,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (shown is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "加载声明 " + id + " 失败（见错误与修复）";
+            StatusText.Text = UxText.Format("UxCode_ProjectionSpec_LoadFailedFormat", id);
             return;
         }
         SpecEditor.Text = shown.SpecText;
@@ -122,7 +123,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
     {
         if (SpecList.SelectedIndex < 0 || SpecList.SelectedIndex >= _vm.Count)
         {
-            StatusText.Text = "先在列表选一个声明（或在声明编辑器直接编辑后点校验）";
+            StatusText.Text = UxText.Get("UxCode_ProjectionSpec_SelectSpecFirst");
             return;
         }
         LoadSpec(_vm.IdAt(SpecList.SelectedIndex));
@@ -156,7 +157,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (v is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "校验调用失败（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_ProjectionSpec_ValidateFailed");
             return;
         }
         ShowIssues(v.Issues);
@@ -178,7 +179,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (p is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "预览调用失败（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_ProjectionSpec_PreviewFailed");
             return;
         }
         ShowIssues(p.Issues);
@@ -193,7 +194,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         ClearErrors();
         if (ConfirmCheck.IsChecked != true)
         {
-            StatusText.Text = "需先勾选「我确认应用声明」再点应用：未确认零写入";
+            StatusText.Text = UxText.Get("UxCode_ProjectionSpec_ApplyConfirmRequired");
             return;
         }
         var spec = ReadSpec();
@@ -205,7 +206,7 @@ public sealed partial class ProjectionSpecPage : CancellablePage
         if (a is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "应用失败（零写入；见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_ProjectionSpec_ApplyFailed");
             return;
         }
         ShowIssues(null);

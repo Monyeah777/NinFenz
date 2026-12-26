@@ -12,6 +12,7 @@ internal static class ProjectionSpecViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ListingViews(check);
             DetailViews(check);
             ValidationViews(check);

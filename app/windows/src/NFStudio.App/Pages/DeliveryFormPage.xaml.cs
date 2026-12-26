@@ -32,8 +32,8 @@ public sealed partial class DeliveryFormPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.DeliveryForms?.Root ?? "(未就绪)") +
-            " · 来源：builtin 内置数据 + <root>/domain_packs/installed/<pack>/forms/*.json（source/pack/path/form_digest 可追）";
+        RootText.Text = UxText.Format("UxCode_DeliveryForm_RootTextFormat",
+            _svc.DeliveryForms?.Root ?? UxText.Get("UxCode_DeliveryForm_RootNotInitialized"));
         RefreshList();
     }
 
@@ -42,7 +42,8 @@ public sealed partial class DeliveryFormPage : CancellablePage
     {
         if (_svc.DeliveryForms is null)
         {
-            StatusText.Text = "交付形态服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_DeliveryForm_ServiceNotReadyFormat",
+                _svc.Error ?? UxText.Get("UxCode_DeliveryForm_RetryLater"));
             return;
         }
         _loading = true;
@@ -57,7 +58,7 @@ public sealed partial class DeliveryFormPage : CancellablePage
         if (registry is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "读取交付形态注册表失败";
+            StatusText.Text = UxText.Get("UxCode_DeliveryForm_RegistryReadFailed");
             _loading = false;
             return;
         }
@@ -93,7 +94,7 @@ public sealed partial class DeliveryFormPage : CancellablePage
         var form = res is null ? null : DeliveryFormViewParser.Form(res);
         if (form is null)
         {
-            ErrorText.Text = res is null ? "服务未就绪" : Err(res);
+            ErrorText.Text = res is null ? UxText.Get("UxCode_DeliveryForm_ServiceNotReady") : Err(res);
             return;
         }
         FormDetailText.Text = DeliveryFormPageText.Detail(form);
@@ -118,7 +119,7 @@ public sealed partial class DeliveryFormPage : CancellablePage
         var line = (OrderFormBox.SelectedItem?.ToString() ?? "").Trim();
         if (line.Length == 0)
         {
-            SelectedFormText.Text = "尚未选择交付形态：新建生产单前请先选一种";
+            SelectedFormText.Text = UxText.Get("UxCode_DeliveryForm_SelectBeforeNewOrder");
             return;
         }
         var id = line.Split(' ')[0].Split('@')[0];
@@ -133,12 +134,12 @@ public sealed partial class DeliveryFormPage : CancellablePage
         ErrorText.Text = "";
         IssueList.Items.Clear();
         CheckDigestText.Text = "";
-        if (_svc.DeliveryForms is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.DeliveryForms is null) { StatusText.Text = UxText.Get("UxCode_DeliveryForm_ServiceNotReady"); return; }
         var id = (OrderFormBox.SelectedItem?.ToString() ?? "").Trim();
         if (id.Length == 0)
         {
-            StatusText.Text = "不通过：未选择交付形态（delivery_form 必选，缺选不静默通过）";
-            SelectedFormText.Text = "尚未选择交付形态：新建生产单必选 delivery_form";
+            StatusText.Text = UxText.Get("UxCode_DeliveryForm_NotPassedNoForm");
+            SelectedFormText.Text = UxText.Get("UxCode_DeliveryForm_SelectRequiredForOrder");
             return;
         }
         id = id.Split(' ')[0].Split('@')[0];
@@ -151,7 +152,7 @@ public sealed partial class DeliveryFormPage : CancellablePage
         if (rep is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "校验失败（未通过；见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_DeliveryForm_CheckFailed");
             return;
         }
         foreach (var issue in rep.Issues)

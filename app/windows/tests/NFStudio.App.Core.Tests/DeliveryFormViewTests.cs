@@ -13,6 +13,7 @@ internal static class DeliveryFormViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             JsonSemantics(check);
             RegistryViews(check);
             FormViews(check);

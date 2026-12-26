@@ -4261,4 +4261,98 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_MainWindow_ModeAbiSuffix" xml:space="preserve"><value>；核心 ABI </value></data>
   <data name="UxCode_MainWindow_ModeDegraded" xml:space="preserve"><value>；核心不可用（Degraded）</value></data>
   <data name="UxCode_MainWindow_ModeIdle" xml:space="preserve"><value>；核心尚未加载</value></data>
+  <data name="UxCode_ProjectionSpec_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 来源：builtin spec_core_three / spec_longform_compact + &lt;root&gt;/projection-specs/*.json（source/path/digest 可追）</value></data>
+  <data name="UxCode_ProjectionSpec_RootNotInitialized" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_ProjectionSpec_ServiceNotReadyFormat" xml:space="preserve"><value>投影声明服务未就绪：{0}</value></data>
+  <data name="UxCode_ProjectionSpec_RetryLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_ProjectionSpec_ListFailed" xml:space="preserve"><value>读取投影声明列表失败（见错误与修复）</value></data>
+  <data name="UxCode_ProjectionSpec_LoadFailedFormat" xml:space="preserve"><value>加载声明 {0} 失败（见错误与修复）</value></data>
+  <data name="UxCode_ProjectionSpec_SelectSpecFirst" xml:space="preserve"><value>先在列表选一个声明（或在声明编辑器直接编辑后点校验）</value></data>
+  <data name="UxCode_ProjectionSpec_ValidateFailed" xml:space="preserve"><value>校验调用失败（见错误与修复）</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewFailed" xml:space="preserve"><value>预览调用失败（见错误与修复）</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyConfirmRequired" xml:space="preserve"><value>需先勾选「我确认应用声明」再点应用：未确认零写入</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyFailed" xml:space="preserve"><value>应用失败（零写入；见错误与修复）</value></data>
+  <data name="UxCode_ProjectionSpec_FixInfix" xml:space="preserve"><value> → 修：</value></data>
+  <data name="UxCode_ProjectionSpec_ListStatusPrefix" xml:space="preserve"><value>投影声明列表已刷新：specs=</value></data>
+  <data name="UxCode_ProjectionSpec_ListStatusReadOnlyNote" xml:space="preserve"><value>（只读，未写盘）</value></data>
+  <data name="UxCode_ProjectionSpec_LoadedPrefix" xml:space="preserve"><value>已加载声明 </value></data>
+  <data name="UxCode_ProjectionSpec_LoadedReadOnlySuffix" xml:space="preserve"><value>；只读）</value></data>
+  <data name="UxCode_ProjectionSpec_ValidationValid" xml:space="preserve"><value>声明合法（未写盘）</value></data>
+  <data name="UxCode_ProjectionSpec_ValidationInvalidPrefix" xml:space="preserve"><value>声明不合法：issues=</value></data>
+  <data name="UxCode_ProjectionSpec_ValidationInvalidSuffix" xml:space="preserve"><value>（未写盘，见问题列表）</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewPassedPrefix" xml:space="preserve"><value>预览通过：将生成 </value></data>
+  <data name="UxCode_ProjectionSpec_PreviewPassedSuffix" xml:space="preserve"><value> 个放置（只读零写盘；确认后点应用）</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewFailedPrefix" xml:space="preserve"><value>预览不通过：issues=</value></data>
+  <data name="UxCode_ProjectionSpec_PreviewFailedSuffix" xml:space="preserve"><value>（只读零写盘；见问题列表）</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyAlreadyPrefix" xml:space="preserve"><value>已存在同内容 graph（幂等，未重写）：</value></data>
+  <data name="UxCode_ProjectionSpec_ApplyPrefix" xml:space="preserve"><value>已应用：生成 graph </value></data>
+  <data name="UxCode_ProjectionSpec_ApplyOldGraphSuffix" xml:space="preserve"><value>（旧 graph 不重写）</value></data>
+  <data name="UxCode_ProjectionSpec_SpecNotJsonObjectError" xml:space="preserve"><value>[NF-E-002] 声明不是 JSON 对象 · 修复：nf-projection-spec/1 顶层必须是 {schema,id,version,rules,...}</value></data>
+  <data name="UxCode_ProjectionSpec_SpecJsonParseFailedFormat" xml:space="preserve"><value>[NF-E-002] 声明 JSON 解析失败：{0} · 修复：检查 JSON 语法（UTF-8、无尾逗号）</value></data>
+  <data name="UxCode_ProjectionSpec_SourcesShapeError" xml:space="preserve"><value>[NF-E-003] sources 需是数组或 {sources:[...]} 或 {kind,ref} · 修复：按 CLI.md V6-35 的 sources 形状给</value></data>
+  <data name="UxCode_ProjectionSpec_SourcesJsonParseFailedFormat" xml:space="preserve"><value>[NF-E-002] sources JSON 解析失败：{0} · 修复：检查 JSON 语法</value></data>
+  <data name="UxCode_DeliveryForm_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 来源：builtin 内置数据 + &lt;root&gt;/domain_packs/installed/&lt;pack&gt;/forms/*.json（source/pack/path/form_digest 可追）</value></data>
+  <data name="UxCode_DeliveryForm_RootNotInitialized" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_DeliveryForm_ServiceNotReadyFormat" xml:space="preserve"><value>交付形态服务未就绪：{0}</value></data>
+  <data name="UxCode_DeliveryForm_RetryLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_DeliveryForm_RegistryReadFailed" xml:space="preserve"><value>读取交付形态注册表失败</value></data>
+  <data name="UxCode_DeliveryForm_ServiceNotReady" xml:space="preserve"><value>服务未就绪</value></data>
+  <data name="UxCode_DeliveryForm_SelectBeforeNewOrder" xml:space="preserve"><value>尚未选择交付形态：新建生产单前请先选一种</value></data>
+  <data name="UxCode_DeliveryForm_NotPassedNoForm" xml:space="preserve"><value>不通过：未选择交付形态（delivery_form 必选，缺选不静默通过）</value></data>
+  <data name="UxCode_DeliveryForm_SelectRequiredForOrder" xml:space="preserve"><value>尚未选择交付形态：新建生产单必选 delivery_form</value></data>
+  <data name="UxCode_DeliveryForm_CheckFailed" xml:space="preserve"><value>校验失败（未通过；见错误与修复）</value></data>
+  <data name="UxCode_DeliveryForm_FormLabelSourceInfix" xml:space="preserve"><value> · 来源=</value></data>
+  <data name="UxCode_DeliveryForm_FixInfix" xml:space="preserve"><value> → 修复：</value></data>
+  <data name="UxCode_DeliveryForm_LoadedPrefix" xml:space="preserve"><value>注册表已加载：forms=</value></data>
+  <data name="UxCode_DeliveryForm_LoadedNote" xml:space="preserve"><value>（只读；选择 delivery_form 后填写交付单元再点「校验交付」）</value></data>
+  <data name="UxCode_DeliveryForm_DetailPrefix" xml:space="preserve"><value>形态 </value></data>
+  <data name="UxCode_DeliveryForm_SelectedPrefix" xml:space="preserve"><value>已选 delivery_form=</value></data>
+  <data name="UxCode_DeliveryForm_RequiredInfix" xml:space="preserve"><value> · 必备单元=</value></data>
+  <data name="UxCode_DeliveryForm_OrderInfix" xml:space="preserve"><value> · 顺序=</value></data>
+  <data name="UxCode_DeliveryForm_FormatsInfix" xml:space="preserve"><value> · 允许格式=</value></data>
+  <data name="UxCode_DeliveryForm_ArchiveNote" xml:space="preserve"><value>（建单时归档 id/version/form_digest/source/snapshot，之后改形态不静默改旧单）</value></data>
+  <data name="UxCode_DeliveryForm_CheckPassedPrefix" xml:space="preserve"><value>通过：交付单元满足形态 </value></data>
+  <data name="UxCode_DeliveryForm_CheckFailedPrefix" xml:space="preserve"><value>不通过：issues=</value></data>
+  <data name="UxCode_DeliveryForm_CheckFailedSuffix" xml:space="preserve"><value>（按 issues 的 unit/path/fix 修后重新校验）</value></data>
+  <data name="UxCode_DeliveryForm_CheckIssuesSummaryPrefix" xml:space="preserve"><value>交付形态校验 issues=</value></data>
+  <data name="UxCode_DeliveryForm_CheckIssuesSummarySuffix" xml:space="preserve"><value>（NF-DF-008 对应；逐条见列表）</value></data>
+  <data name="UxCode_Ai_ConfiguredStatus" xml:space="preserve"><value>AI 已配置；请求会显式联网。</value></data>
+  <data name="UxCode_Ai_OfflineStatus" xml:space="preserve"><value>离线模式：未配置 API，不会生成建议。</value></data>
+  <data name="UxCode_Ai_InstructionRequired" xml:space="preserve"><value>先写指令。</value></data>
+  <data name="UxCode_Ai_PromptFormat" xml:space="preserve"><value>标题：{0}
+
+正文：
+{1}
+
+指令：{2}</value></data>
+  <data name="UxCode_Ai_SystemPrompt" xml:space="preserve"><value>你是写作助手；只返回建议文本，不执行工具。</value></data>
+  <data name="UxCode_Ai_BlockedSendFormat" xml:space="preserve"><value>已阻止发送：{0}</value></data>
+  <data name="UxCode_Ai_SuspiciousOutputDiscardedFormat" xml:space="preserve"><value>已丢弃可疑的 AI 返回：{0}</value></data>
+  <data name="UxCode_Ai_SuggestionReady" xml:space="preserve"><value>已生成建议（未自动写入正文）</value></data>
+  <data name="UxCode_Ai_NoSuggestionToApply" xml:space="preserve"><value>没有可应用的建议。</value></data>
+  <data name="UxCode_Ai_BlockedApplyFormat" xml:space="preserve"><value>已阻止应用：{0}</value></data>
+  <data name="UxCode_Ai_AppliedToBody" xml:space="preserve"><value>已追加到正文；可回 Editor 继续编辑。</value></data>
+  <data name="UxCode_MainWindow_PaletteRecentPrefix" xml:space="preserve"><value>最近 · </value></data>
+  <data name="UxCode_MainWindow_ShellRecent" xml:space="preserve"><value>最近</value></data>
+  <data name="UxCode_MainWindow_ShellSearchHint" xml:space="preserve"><value>⌘K 搜索</value></data>
+  <data name="UxCode_MainWindow_ShellExpertWorkbench" xml:space="preserve"><value>专家工作台</value></data>
+  <data name="UxCode_MainWindow_ShellExpertHint" xml:space="preserve"><value>全部 V6 工具与审计页；按名称筛选。</value></data>
+  <data name="UxCode_MainWindow_ShellExpertFilter" xml:space="preserve"><value>筛选工具…</value></data>
+  <data name="UxCode_MainWindow_ShellExpertClose" xml:space="preserve"><value>返回主界面</value></data>
+  <data name="UxCode_MainWindow_ShellSearchTitle" xml:space="preserve"><value>全局搜索</value></data>
+  <data name="UxCode_MainWindow_ShellSearchPlaceholder" xml:space="preserve"><value>搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）</value></data>
+  <data name="UxCode_MainWindow_ShellSearchFooter" xml:space="preserve"><value>↑↓ 选择 · Enter 打开 · Esc 关闭</value></data>
+  <data name="UxCode_MainWindow_ShellRecentEmpty" xml:space="preserve"><value>还没有最近访问</value></data>
+  <data name="UxCode_MainWindow_ShellSearchMetaFormat" xml:space="preserve"><value>{0} 条结果</value></data>
+  <data name="UxCode_Share_AssembleBeforeSave" xml:space="preserve"><value>先装配，再保存。</value></data>
+  <data name="UxCode_Share_SavedFormat" xml:space="preserve"><value>已保存 {0}</value></data>
+  <data name="UxCode_Share_SaveFailedFormat" xml:space="preserve"><value>保存失败：{0}</value></data>
+  <data name="UxCode_Share_AssembleBeforeCard" xml:space="preserve"><value>先装配，再生成卡片。</value></data>
+  <data name="UxCode_Share_CardGeneratedFormat" xml:space="preserve"><value>已生成卡片 {0}</value></data>
+  <data name="UxCode_Share_CardFailedFormat" xml:space="preserve"><value>生成卡片失败：{0}</value></data>
+  <data name="UxCode_Share_NoCardToUndo" xml:space="preserve"><value>没有可撤销的卡片。</value></data>
+  <data name="UxCode_Share_UndoneFormat" xml:space="preserve"><value>已撤销 {0}</value></data>
+  <data name="UxCode_Share_UndoFailedFormat" xml:space="preserve"><value>撤销失败：{0}</value></data>
+  <data name="UxCode_Share_AssembleBeforeCopy" xml:space="preserve"><value>先装配，再复制。</value></data>
+  <data name="UxCode_Share_CopiedMarkdown" xml:space="preserve"><value>已复制 Markdown（本机剪贴板）</value></data>
 </root>

@@ -18,18 +18,18 @@ public sealed partial class SharePage : CancellablePage
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var markdown = _svc.Workbench.Require().Markdown;
-        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再保存。"; return; }
+        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = UxText.Get("UxCode_Share_AssembleBeforeSave"); return; }
         try
         {
             var dir = Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "share");
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, "share-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".md");
             AtomicFile.WriteAllText(path, markdown);
-            StatusText.Text = "已保存 " + path;
+            StatusText.Text = UxText.Format("UxCode_Share_SavedFormat", path);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "保存失败：" + ex.Message;
+            StatusText.Text = UxText.Format("UxCode_Share_SaveFailedFormat", ex.Message);
         }
     }
 
@@ -37,7 +37,7 @@ public sealed partial class SharePage : CancellablePage
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var markdown = _svc.Workbench.Require().Markdown;
-        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再生成卡片。"; return; }
+        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = UxText.Get("UxCode_Share_AssembleBeforeCard"); return; }
         var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Light";
         try
         {
@@ -47,31 +47,31 @@ public sealed partial class SharePage : CancellablePage
             var path = Path.Combine(dir, "card-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".svg");
             AtomicFile.WriteAllText(path, svg);
             _cards.Add(path);
-            StatusText.Text = "已生成卡片 " + path;
+            StatusText.Text = UxText.Format("UxCode_Share_CardGeneratedFormat", path);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "生成卡片失败：" + ex.Message;
+            StatusText.Text = UxText.Format("UxCode_Share_CardFailedFormat", ex.Message);
         }
     }
 
     private void OnUndoCard(object sender, RoutedEventArgs e)
     {
-        if (_cards.Count == 0) { StatusText.Text = "没有可撤销的卡片。"; return; }
+        if (_cards.Count == 0) { StatusText.Text = UxText.Get("UxCode_Share_NoCardToUndo"); return; }
         var path = _cards[^1];
         _cards.RemoveAt(_cards.Count - 1);
-        try { File.Delete(path); StatusText.Text = "已撤销 " + path; }
-        catch (Exception ex) { StatusText.Text = "撤销失败：" + ex.Message; }
+        try { File.Delete(path); StatusText.Text = UxText.Format("UxCode_Share_UndoneFormat", path); }
+        catch (Exception ex) { StatusText.Text = UxText.Format("UxCode_Share_UndoFailedFormat", ex.Message); }
     }
 
     private void OnCopy(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var markdown = _svc.Workbench.Require().Markdown;
-        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再复制。"; return; }
+        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = UxText.Get("UxCode_Share_AssembleBeforeCopy"); return; }
         var package = new DataPackage();
         package.SetText(markdown);
         Clipboard.SetContent(package);
-        StatusText.Text = "已复制 Markdown（本机剪贴板）";
+        StatusText.Text = UxText.Get("UxCode_Share_CopiedMarkdown");
     }
 }

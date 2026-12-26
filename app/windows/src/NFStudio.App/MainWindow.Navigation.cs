@@ -25,7 +25,7 @@ public sealed partial class MainWindow
         public NavHit Hit { get; }
         public override string ToString()
         {
-            var recent = Hit.Recent ? Localization.T("shell.palette_recent", "最近 · ") : "";
+            var recent = Hit.Recent ? UxText.Get("UxCode_MainWindow_PaletteRecentPrefix") : "";
             var area = Hit.Item.Area;
             return recent + AppNavigation.DisplayTitle(Hit.Item) + "   ·   " + area;
         }
@@ -55,16 +55,16 @@ public sealed partial class MainWindow
 
     private void ApplyShellLanguage()
     {
-        RecentHeaderText.Text = Localization.T("shell.recent", "最近");
-        GlobalSearchHint.Content = Localization.T("shell.search_hint", "⌘K 搜索");
-        ExpertWorkbenchToggle.Content = Localization.T("shell.expert_workbench", "专家工作台");
-        ExpertWorkbenchTitle.Text = Localization.T("shell.expert_workbench", "专家工作台");
-        ExpertWorkbenchHint.Text = Localization.T("shell.expert_hint", "全部 V6 工具与审计页；按名称筛选。");
-        ExpertFilterBox.PlaceholderText = Localization.T("shell.expert_filter", "筛选工具…");
-        ExpertCloseButton.Content = Localization.T("shell.expert_close", "返回主界面");
-        GlobalSearchTitle.Text = Localization.T("shell.search_title", "全局搜索");
-        GlobalSearchBox.PlaceholderText = Localization.T("shell.search_placeholder", "搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）");
-        GlobalSearchFooter.Text = Localization.T("shell.search_footer", "↑↓ 选择 · Enter 打开 · Esc 关闭");
+        RecentHeaderText.Text = UxText.Get("UxCode_MainWindow_ShellRecent");
+        GlobalSearchHint.Content = UxText.Get("UxCode_MainWindow_ShellSearchHint");
+        ExpertWorkbenchToggle.Content = UxText.Get("UxCode_MainWindow_ShellExpertWorkbench");
+        ExpertWorkbenchTitle.Text = UxText.Get("UxCode_MainWindow_ShellExpertWorkbench");
+        ExpertWorkbenchHint.Text = UxText.Get("UxCode_MainWindow_ShellExpertHint");
+        ExpertFilterBox.PlaceholderText = UxText.Get("UxCode_MainWindow_ShellExpertFilter");
+        ExpertCloseButton.Content = UxText.Get("UxCode_MainWindow_ShellExpertClose");
+        GlobalSearchTitle.Text = UxText.Get("UxCode_MainWindow_ShellSearchTitle");
+        GlobalSearchBox.PlaceholderText = UxText.Get("UxCode_MainWindow_ShellSearchPlaceholder");
+        GlobalSearchFooter.Text = UxText.Get("UxCode_MainWindow_ShellSearchFooter");
     }
 
     private void OnContentFrameNavigated(object sender, NavigationEventArgs e)
@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         {
             RecentPanel.Children.Add(new TextBlock
             {
-                Text = Localization.T("shell.recent_empty", "还没有最近访问"),
+                Text = UxText.Get("UxCode_MainWindow_ShellRecentEmpty"),
                 FontSize = 12,
                 TextWrapping = TextWrapping.Wrap,
             });
@@ -294,7 +294,7 @@ public sealed partial class MainWindow
             GlobalSearchList.Items.Add(row);
         }
         ApplyFontScaleToTree(GlobalSearchList);
-        GlobalSearchMeta.Text = hits.Count + Localization.T("shell.search_meta", " 条结果");
+        GlobalSearchMeta.Text = UxText.Format("UxCode_MainWindow_ShellSearchMetaFormat", hits.Count);
         if (hits.Count > 0) GlobalSearchList.SelectedIndex = 0;
     }
 }

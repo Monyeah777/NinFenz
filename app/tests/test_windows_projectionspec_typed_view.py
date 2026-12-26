@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +44,16 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(lang: str) -> dict[str, str]:
+    app = SRC / "NFStudio.App"
+    tree = ET.parse(app / "Strings" / lang / "Resources.resw")
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+
+
+def _zh_projectionspec() -> str:
+    return "\n".join(v for k, v in _resw("zh-CN").items() if k.startswith("UxCode_ProjectionSpec_"))
 
 
 def test_projectionspec_domain_files_exist() -> None:
@@ -141,6 +152,7 @@ def test_projectionspec_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         assert "System.Text.Json.Nodes" not in texts[name], f"{name} 不应引用旧节点命名空间"
 
     request = texts["ProjectionSpecRequestJson.cs"]
+    request_copy = request + "\n" + _zh_projectionspec()
     assert "System.Text.Json.Nodes" in request
     assert "class ProjectionSpecDraft" in request and "class ProjectionSpecSourcesDraft" in request
     assert "public static bool TryReadSpec(string? text, out ProjectionSpecDraft? draft, out string error)" in request
@@ -161,12 +173,18 @@ def test_projectionspec_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         "sources 需是数组或 {sources:[...]} 或 {kind,ref}",
         "sources JSON 解析失败：",
         "检查 JSON 语法（UTF-8、无尾逗号）",
-        "检查 JSON 语法\"",
         "按 CLI.md V6-35 的 sources 形状给",
         "catch (JsonException ex)",
         "ArgumentNullException.ThrowIfNull(draft)",
     ):
-        assert anchor in request, f"ProjectionSpecRequestJson 缺输入边界锚点 {anchor!r}"
+        assert anchor in request_copy, f"ProjectionSpecRequestJson 缺输入边界锚点 {anchor!r}"
+    for anchor in (
+        'CoreUxText.Get("UxCode_ProjectionSpec_SpecNotJsonObjectError")',
+        'CoreUxText.Format("UxCode_ProjectionSpec_SpecJsonParseFailedFormat", ex.Message)',
+        'CoreUxText.Get("UxCode_ProjectionSpec_SourcesShapeError")',
+        'CoreUxText.Format("UxCode_ProjectionSpec_SourcesJsonParseFailedFormat", ex.Message)',
+    ):
+        assert anchor in request, f"ProjectionSpecRequestJson 缺资源路由 {anchor!r}"
     assert "_svc." not in request
 
     views = texts["ProjectionSpecViews.cs"]
@@ -211,7 +229,7 @@ def test_projectionspec_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "ObjectItems(JsonElement parent, string name)" in helper
     assert 'value.Value.ValueKind != JsonValueKind.Array' in helper
 
-    text = texts["ProjectionSpecText.cs"]
+    text = texts["ProjectionSpecText.cs"] + "\n" + _zh_projectionspec()
     assert "class ProjectionSpecPageText" in text
     for anchor in (
         "Short", "…", " · path=", " → 修：", "INVALID ", "@", "valid=", "rules=", "digest=",
@@ -229,6 +247,7 @@ def test_projectionspec_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 def test_projectionspec_page_keeps_handlers_controls_and_old_copy() -> None:
     page = _read(PAGE)
+    page_copy = page + "\n" + _zh_projectionspec()
     xaml = _read(XAML)
     back = _read(PAGE_BACK)
     for handler in ("OnSpecSelected", "OnSpecKeyDown", "OnRefresh", "OnShow", "OnValidate", "OnPreview", "OnApply"):
@@ -258,7 +277,7 @@ def test_projectionspec_page_keeps_handlers_controls_and_old_copy() -> None:
         "if (_svc.ProjectionSpecs is null) return;", "if (ConfirmCheck.IsChecked != true)",
         "ShowIssues(null);",
     ):
-        assert anchor in page, f"ProjectionSpecPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page_copy, f"ProjectionSpecPage 缺旧文案/行为锚点 {anchor}"
 
     combined = "\n".join(p.read_text(encoding="utf-8") for p in (PAGE, XAML, SERVICE, APP_SERVICES, MAIN_XAML, MAIN_CS))
     for anchor in (
@@ -271,7 +290,7 @@ def test_projectionspec_page_keeps_handlers_controls_and_old_copy() -> None:
         assert anchor in combined, f"ProjectionSpec 静态面缺旧契约锚点 {anchor}"
     for anchor in ("AutomationProperties.Name", "AccessKey", "LiveSetting"):
         assert anchor in xaml, f"ProjectionSpecPage.xaml 缺读屏/键盘锚点 {anchor}"
-    assert "读取投影声明列表失败（见错误与修复）" in page
+    assert "读取投影声明列表失败（见错误与修复）" in page_copy
 
 
 def test_projectionspec_core_tests_wired() -> None:

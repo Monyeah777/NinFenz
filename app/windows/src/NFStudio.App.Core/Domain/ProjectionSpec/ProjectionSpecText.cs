@@ -11,7 +11,7 @@ public static class ProjectionSpecPageText
     }
 
     public static string IssueLine(ProjectionSpecIssueView i) =>
-        "[" + i.Code + "] path=" + i.Path + " · " + i.Message + " → 修：" + i.Fix;
+        "[" + i.Code + "] path=" + i.Path + " · " + i.Message + CoreUxText.Get("UxCode_ProjectionSpec_FixInfix") + i.Fix;
 
     public static string PlacementLine(ProjectionSpecPlacementView p) =>
         p.Id + " · " + p.Form + "/" + p.UnitId + " · " + p.Path +
@@ -25,17 +25,19 @@ public static class ProjectionSpecPageText
         " · source=" + s.Source.Kind + ":" + s.Source.Path;
 
     public static string InvalidLine(ProjectionSpecInvalidView i) =>
-        "INVALID " + i.Id + " [" + i.Code + "] " + i.Message + " → 修：" + i.Fix;
+        "INVALID " + i.Id + " [" + i.Code + "] " + i.Message + CoreUxText.Get("UxCode_ProjectionSpec_FixInfix") + i.Fix;
 
     public static string ListStatus(ProjectionSpecListView list) =>
-        "投影声明列表已刷新：specs=" + list.Count + " · invalid=" + list.InvalidCount + "（只读，未写盘）";
+        CoreUxText.Get("UxCode_ProjectionSpec_ListStatusPrefix") + list.Count + " · invalid=" + list.InvalidCount
+        + CoreUxText.Get("UxCode_ProjectionSpec_ListStatusReadOnlyNote");
 
     public static string DetailDigest(ProjectionSpecDetailView d) =>
         "spec_id=" + d.SpecId + " · spec_version=" + d.SpecVersion +
         " · spec_digest=" + d.SpecDigest + " · declared=" + Short(d.DeclaredSpecDigest);
 
     public static string LoadedStatus(string id, ProjectionSpecDetailView d) =>
-        "已加载声明 " + id + "（valid=" + (d.Valid ? "true" : "false") + "；只读）";
+        CoreUxText.Get("UxCode_ProjectionSpec_LoadedPrefix") + id + "（valid=" + (d.Valid ? "true" : "false")
+        + CoreUxText.Get("UxCode_ProjectionSpec_LoadedReadOnlySuffix");
 
     public static string ValidationDigest(ProjectionSpecValidationView v) =>
         "spec_id=" + v.SpecId + " · spec_version=" + v.SpecVersion +
@@ -43,7 +45,9 @@ public static class ProjectionSpecPageText
         " · rules=" + v.RulesCount + " · index_base=" + v.IndexBase;
 
     public static string ValidationStatus(ProjectionSpecValidationView v) =>
-        v.Valid ? "声明合法（未写盘）" : "声明不合法：issues=" + v.ErrorCount + "（未写盘，见问题列表）";
+        v.Valid ? CoreUxText.Get("UxCode_ProjectionSpec_ValidationValid")
+            : CoreUxText.Get("UxCode_ProjectionSpec_ValidationInvalidPrefix") + v.ErrorCount
+              + CoreUxText.Get("UxCode_ProjectionSpec_ValidationInvalidSuffix");
 
     public static string PreviewDigest(ProjectionSpecPreviewView p) =>
         "spec_digest=" + p.SpecDigest + " · graph_id=" + p.GraphId +
@@ -51,8 +55,10 @@ public static class ProjectionSpecPageText
         " · placements=" + p.PlacementCount + " · writes=" + p.Writes;
 
     public static string PreviewStatus(ProjectionSpecPreviewView p) =>
-        p.Valid ? "预览通过：将生成 " + p.PlacementCount + " 个放置（只读零写盘；确认后点应用）"
-            : "预览不通过：issues=" + p.ErrorCount + "（只读零写盘；见问题列表）";
+        p.Valid ? CoreUxText.Get("UxCode_ProjectionSpec_PreviewPassedPrefix") + p.PlacementCount
+                  + CoreUxText.Get("UxCode_ProjectionSpec_PreviewPassedSuffix")
+            : CoreUxText.Get("UxCode_ProjectionSpec_PreviewFailedPrefix") + p.ErrorCount
+              + CoreUxText.Get("UxCode_ProjectionSpec_PreviewFailedSuffix");
 
     public static string ApplyDigest(ProjectionSpecApplyView a) =>
         "graph_id=" + a.GraphId + " · projection_digest=" + a.ProjectionDigest +
@@ -60,6 +66,7 @@ public static class ProjectionSpecPageText
         " · spec_digest=" + a.SpecDigest + " · path=" + a.Path;
 
     public static string ApplyStatus(ProjectionSpecApplyView a) =>
-        a.Already ? "已存在同内容 graph（幂等，未重写）：" + a.GraphId
-            : "已应用：生成 graph " + a.GraphId + " · placements=" + a.PlacementCount + "（旧 graph 不重写）";
+        a.Already ? CoreUxText.Get("UxCode_ProjectionSpec_ApplyAlreadyPrefix") + a.GraphId
+            : CoreUxText.Get("UxCode_ProjectionSpec_ApplyPrefix") + a.GraphId + " · placements=" + a.PlacementCount
+              + CoreUxText.Get("UxCode_ProjectionSpec_ApplyOldGraphSuffix");
 }
