@@ -15,21 +15,19 @@ public static class SlotTaskText
     {
         var lines = new List<string>
         {
-            "任务卡 " + task.Id + " · task_digest=" + task.TaskDigest + " · title=" + task.Title,
+            CoreUxText.Format("UxCode_SlotTasks_TaskCardHeaderFormat", task.Id, task.TaskDigest, task.Title),
         };
         if (task.Slot is { } sl)
             lines.Add("  slot: form=" + sl.FormId + " · unit=" + sl.UnitId + " · path=" + sl.Path + " · template=" + sl.TemplateId);
         if (slot is not null)
-            lines.Add("  解析: mode=" + slot.Mode + " · graph=" + slot.GraphId + " · placement=" + slot.PlacementId +
-                      " · template_digest=" + slot.TemplateDigest + " · form_digest=" + slot.FormDigest +
-                      " · slot_digest=" + slot.SlotDigest + " · prompt=" + slot.UnitPrompt);
+            lines.Add(CoreUxText.Format("UxCode_SlotTasks_TaskCardResolvedFormat",
+                slot.Mode, slot.GraphId, slot.PlacementId, slot.TemplateDigest, slot.FormDigest, slot.SlotDigest, slot.UnitPrompt));
         lines.Add("  input_refs=" + task.InputRefsCount + " · context_refs=" + task.ContextRefsCount);
         foreach (var r in task.InputRefs) lines.Add("    in:  " + r.Kind + ":" + r.Id + " digest=" + r.Digest);
         foreach (var r in task.ContextRefs) lines.Add("    ctx: " + r.Kind + ":" + r.Id + " digest=" + r.Digest);
         if (task.OutputSchema is { } os)
         {
-            lines.Add("  output_schema（closed 子集）: type=" + os.Type + " · additionalProperties=" + os.AdditionalProperties +
-                      " · required=" + os.RequiredJson);
+            lines.Add(CoreUxText.Format("UxCode_SlotTasks_TaskCardOutputSchemaFormat", os.Type, os.AdditionalProperties, os.RequiredJson));
             foreach (var p in os.Properties) lines.Add("    prop " + p.Name + ": " + p.ValueJson);
         }
         foreach (var c in task.Constraints)
@@ -43,7 +41,7 @@ public static class SlotTaskText
     {
         var lines = new List<string>
         {
-            "可声明槽位 " + r.Count + " 个 · slots_digest=" + r.SlotsDigest + " · root=" + r.Root,
+            CoreUxText.Format("UxCode_SlotTasks_SlotsHeaderFormat", r.Count, r.SlotsDigest, r.Root),
         };
         foreach (var so in r.Slots)
             lines.Add("  [" + so.Mode + "] " + so.FormId + "/" + so.UnitId + " path=" + so.Path +
@@ -63,23 +61,22 @@ public static class SlotTaskText
         " · path=" + r.Path + " · validate_digest=" + r.ValidateDigest;
 
     public static string CreateSavedDigest(SlotTaskCreateView r) =>
-        "已保存任务：task_id=" + r.TaskId + " · task_digest=" + r.TaskDigest + " · path=" + r.TaskPath +
-        " · already=" + r.Already + " · changed=" + r.Changed;
+        CoreUxText.Format("UxCode_SlotTasks_CreateSavedDigestFormat",
+            r.TaskId, r.TaskDigest, r.TaskPath, r.Already, r.Changed);
 
     public static string CreateRejectedDigest(SlotTaskCreateView r) =>
         "validate: valid=" + r.Valid + " · task_id=" + r.TaskId + " · task_digest=" + r.TaskDigest;
 
     public static string AcceptDigest(SlotTaskAcceptView r) =>
-        "入稿成功：acceptance_id=" + r.AcceptanceId + " · acceptance_digest=" + r.AcceptanceDigest +
-        " · submission_id=" + r.SubmissionId + " · submission_digest=" + r.SubmissionDigest +
-        " · task_id=" + r.TaskId + " · task_digest=" + r.TaskDigest +
-        " · already=" + r.Already + " · changed=" + r.Changed;
+        CoreUxText.Format("UxCode_SlotTasks_AcceptDigestFormat",
+            r.AcceptanceId, r.AcceptanceDigest, r.SubmissionId, r.SubmissionDigest,
+            r.TaskId, r.TaskDigest, r.Already, r.Changed);
 
     public static string TaskList(SlotTaskListView r)
     {
-        var lines = new List<string> { "槽位任务清单 " + r.Count + " 个 · list_digest=" + r.ListDigest + " · root=" + r.Root };
+        var lines = new List<string> { CoreUxText.Format("UxCode_SlotTasks_TaskListHeaderFormat", r.Count, r.ListDigest, r.Root) };
         foreach (var to in r.Tasks)
-            lines.Add("  " + to.Id + " [" + (to.Accepted ? "ACCEPTED 已入稿" : "NOT ACCEPTED 未入稿") + "] path=" + to.Path +
+            lines.Add("  " + to.Id + " [" + (to.Accepted ? CoreUxText.Get("UxCode_SlotTasks_TaskListAcceptedTag") : CoreUxText.Get("UxCode_SlotTasks_TaskListNotAcceptedTag")) + "] path=" + to.Path +
                       " submissions=" + to.SubmissionsCount + " acceptance=" + to.AcceptanceId + " title=" + to.Title);
         foreach (var io in r.Invalid)
             lines.Add("  [INVALID] " + io.Path + " " + io.Code + ": " + io.Message);
@@ -95,7 +92,7 @@ public static class SlotTaskText
     {
         var lines = new List<string>
         {
-            "追溯链 task→slot→submission→acceptance: accepted=" + r.AcceptedText + " · task_id=" + r.TaskId + " · task_digest=" + r.TaskDigest + " · chain_digest=" + r.ChainDigest,
+            CoreUxText.Format("UxCode_SlotTasks_ChainHeaderFormat", r.AcceptedText, r.TaskId, r.TaskDigest, r.ChainDigest),
         };
         if (r.Slot is { } sl)
             lines.Add("  slot: mode=" + sl.Mode + " · " + sl.FormId + "/" + sl.UnitId + " path=" + sl.Path +
@@ -107,7 +104,7 @@ public static class SlotTaskText
             lines.Add("  acceptance " + ao.Id + " · acceptance_digest=" + ao.AcceptanceDigest + " · submission=" + ao.SubmissionId +
                       " · by=" + ao.By + " · accepted_at=" + ao.AcceptedAt);
         else
-            lines.Add("  acceptance: (无 —— 尚未 accepted/入稿)");
+            lines.Add(CoreUxText.Get("UxCode_SlotTasks_ChainNoAcceptance"));
         return string.Join("\n", lines);
     }
 }

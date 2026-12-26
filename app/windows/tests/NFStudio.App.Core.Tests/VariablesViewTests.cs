@@ -10,6 +10,7 @@ internal static class VariablesViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ManifestViews(check);
             ManifestCountAndOptionalFields(check);
             ListingViews(check);

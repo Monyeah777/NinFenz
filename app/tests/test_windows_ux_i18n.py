@@ -26,6 +26,8 @@ MIGRATED = (
     "RegressionPage.xaml.cs", "RegressionPage.States.cs",
     "QaPage.xaml.cs", "EvidenceGapPage.xaml.cs", "FormTemplatePage.xaml.cs",
     "ContextPage.xaml.cs", "EnvironmentPage.xaml.cs", "WorkbenchPage.Assemble.cs",
+    "AssemblyViewPage.xaml.cs", "VariablesPage.xaml.cs", "CardPage.xaml.cs",
+    "SlotTasksPage.xaml.cs", "ProviderPage.xaml.cs", "ConstraintPage.xaml.cs",
 )
 
 
@@ -261,3 +263,65 @@ def test_migrated_context_environment_workbench_assemble_copy_routes_through_ux_
     assert 'CoreUxText.Get("UxCode_Environment_FontsEmpty")' in ent
     assert "上下文服务未就绪" not in ct and "环境指纹服务未就绪" not in ev and "没有可装配正文" not in wa
     assert "环境指纹 " not in ent and "（无环境差异字段 / 基线无环境可比较）" not in ent
+
+
+def test_migrated_assemblyview_variables_card_copy_routes_through_ux_text() -> None:
+    av = (PAGES / "AssemblyViewPage.xaml.cs").read_text(encoding="utf-8")
+    vp = (PAGES / "VariablesPage.xaml.cs").read_text(encoding="utf-8")
+    cp = (PAGES / "CardPage.xaml.cs").read_text(encoding="utf-8")
+    vt = (CORE / "Domain" / "Variables" / "VariablesText.cs").read_text(encoding="utf-8")
+    ct = (CORE / "Domain" / "Card" / "CardPageText.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_AssemblyView_RootTextFormat"' in av
+    assert 'UxText.Get("UxCode_AssemblyView_CoreServiceNotReady")' in av
+    assert 'UxText.Format("UxCode_AssemblyView_NodeAutomationNameFormat"' in av
+    assert 'UxText.Format("UxCode_AssemblyView_RollbackDescriptionFormat"' in av
+    assert 'UxText.Format("UxCode_AssemblyView_ExecuteRejectedFormat"' in av
+    assert 'UxText.Format("UxCode_Variables_RootTextFormat"' in vp
+    assert 'UxText.Format("UxCode_Variables_ServiceNotReadyFormat"' in vp
+    assert 'UxText.Get("UxCode_Variables_NfVar005ConfirmRequiredError")' in vp
+    assert 'UxText.Get("UxCode_Variables_NfVar006ReasonRequiredError")' in vp
+    assert 'UxText.Format("UxCode_Card_RootTextFormat"' in cp
+    assert 'UxText.Get("UxCode_Card_TweakEmptyError")' in cp
+    assert 'UxText.Format("UxCode_Card_TweakedMessageFormat"' in cp
+    assert 'CoreUxText.Format("UxCode_Variables_ManifestHeaderFormat"' in vt
+    assert 'CoreUxText.Get("UxCode_Variables_NoLocator")' in vt
+    assert 'CoreUxText.Format("UxCode_Variables_ReceiptFormat"' in vt
+    assert 'CoreUxText.Format("UxCode_Card_DomainRuleStatusFormat"' in ct
+    assert 'CoreUxText.Get("UxCode_Card_DomainAlreadySuffix")' in ct
+    for src in (av, vp, cp, vt, ct):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "核心服务未就绪" not in av and "运行时变量服务未就绪" not in vp and "卡片服务未就绪" not in cp
+    assert "变量摘要 variables_digest=" not in vt and "卡片组数：" not in ct
+    for p in (CORE / "Domain" / "AssemblyView").glob("*.cs"):
+        src = p.read_text(encoding="utf-8")
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+
+
+def test_migrated_slottasks_provider_constraint_copy_routes_through_ux_text() -> None:
+    st = (PAGES / "SlotTasksPage.xaml.cs").read_text(encoding="utf-8")
+    stt = (CORE / "Domain" / "SlotTasks" / "SlotTaskText.cs").read_text(encoding="utf-8")
+    pv = (PAGES / "ProviderPage.xaml.cs").read_text(encoding="utf-8")
+    pvt = (CORE / "Domain" / "Provider" / "ProviderText.cs").read_text(encoding="utf-8")
+    cn = (PAGES / "ConstraintPage.xaml.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_SlotTasks_RootTextFormat"' in st
+    assert 'UxText.Get("UxCode_SlotTasks_CreateConfirmRequiredError")' in st
+    assert 'UxText.Format("UxCode_SlotTasks_AcceptSucceededVerdictFormat"' in st
+    assert 'UxText.Get("UxCode_SlotTasks_ChainCompleteNotAccepted")' in st
+    assert 'CoreUxText.Format("UxCode_SlotTasks_TaskCardHeaderFormat"' in stt
+    assert 'CoreUxText.Format("UxCode_SlotTasks_AcceptDigestFormat"' in stt
+    assert 'CoreUxText.Get("UxCode_SlotTasks_ChainNoAcceptance")' in stt
+    assert 'UxText.Format("UxCode_Provider_RootTextFormat"' in pv
+    assert 'UxText.Format("UxCode_Provider_ServiceNotReadyFormat"' in pv
+    assert 'UxText.Get("UxCode_Provider_HelpText")' in pv
+    assert 'CoreUxText.Format("UxCode_Provider_CardHeaderFormat"' in pvt
+    assert 'CoreUxText.Get("UxCode_Provider_KindLocal")' in pvt
+    assert 'CoreUxText.Get("UxCode_Provider_AttachFooter")' in pvt
+    assert 'UxText.Format("UxCode_Constraint_RootTextFormat"' in cn
+    assert 'UxText.Get("UxCode_Constraint_RootTextSuffix")' in cn
+    assert 'UxText.Format("UxCode_Constraint_AttachSummaryFormat"' in cn
+    assert 'UxText.Get("UxCode_Constraint_HelpText")' in cn
+    for src in (st, stt, pv, pvt, cn):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "槽位清单（只读）" not in st and "任务卡 " not in stt
+    assert "能力卡服务未就绪" not in pv and "provider 能力卡 " not in pvt
+    assert "约束包已挂接" not in cn

@@ -14,9 +14,11 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -1083,10 +1085,13 @@ def test_q13_studio_static_accessibility_and_wiring():
     for k in ("任务卡", "候选输出", "已接受", "已拒绝", "issues", "path", "fix", "model", "NF-STASK-030", "NF-STASK-032"):
         assert k in xaml or k in (win / "NFStudio.App" / "Pages" / "SlotTasksPage.xaml.cs").read_text(encoding="utf-8"), k
     cs = (win / "NFStudio.App" / "Pages" / "SlotTasksPage.xaml.cs").read_text(encoding="utf-8")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
     for k in ("OnPageKeyDown", "VirtualKey.Escape", "VirtualKey.Enter", "AutomationProperties", "ShowIssues", "ShowTask", "ShowSubmission",
               "[NF-STASK-030]", "[NF-STASK-031]", "[NF-STASK-032]", "[NF-STASK-033]", "[ACCEPTED 已接受]", "[REJECTED 已拒绝]",
               "OnSlots", "OnValidate", "OnCreate", "OnShow", "OnList", "OnSubmit", "OnAccept", "OnVerify", "OnChain"):
-        assert k in cs, k
+        assert k in cs or k in copy, k
     appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "SlotTasksService? SlotTasks" in appsvc and "new SlotTasksService(_client, home)" in appsvc and "_next.SlotTasks = new SlotTasksService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")

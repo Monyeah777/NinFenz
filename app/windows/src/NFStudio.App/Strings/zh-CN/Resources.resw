@@ -3547,4 +3547,191 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Workbench_AssembleFirst" xml:space="preserve"><value>先装配</value></data>
   <data name="UxCode_Workbench_AssembleExportFailed" xml:space="preserve"><value>导出失败</value></data>
   <data name="UxCode_Workbench_AssembleExportedFormat" xml:space="preserve"><value>已导出 {0}：{1}</value></data>
+
+  <data name="UxCode_AssemblyView_ActionAutomationNameFormat" xml:space="preserve"><value>动作 {0}</value></data>
+  <data name="UxCode_AssemblyView_CoreServiceNotReady" xml:space="preserve"><value>核心服务未就绪</value></data>
+  <data name="UxCode_AssemblyView_DiffSelectionSummaryFormat" xml:space="preserve"><value>选中 {0} · digest={1} · view_digest={2}（diff digest={3}；对照 {4}）</value></data>
+  <data name="UxCode_AssemblyView_ExecuteAutomationNameFormat" xml:space="preserve"><value>执行节点闸门动作，available={0}，why={1}</value></data>
+  <data name="UxCode_AssemblyView_ExecuteRejectedFormat" xml:space="preserve"><value>被拒（零写，尊重 V6-56 gate）：{0}</value></data>
+  <data name="UxCode_AssemblyView_FiveStageChainEmpty" xml:space="preserve"><value>该生产单五段链为空（缺段原因见左列）</value></data>
+  <data name="UxCode_AssemblyView_MissingListFormat" xml:space="preserve"><value>缺段/缺件（not_available，不伪造）：
+{0}
+产物 {1} 可用 / {2} 缺</value></data>
+  <data name="UxCode_AssemblyView_MissingNoneFormat" xml:space="preserve"><value>无缺段
+产物 {0} 可用 / {1} 缺</value></data>
+  <data name="UxCode_AssemblyView_NoRollbackDescription" xml:space="preserve"><value>无回滚描述</value></data>
+  <data name="UxCode_AssemblyView_NodeAutomationNameFormat" xml:space="preserve"><value>节点 {0}，状态 {1}，digest {2}，回车查看详情预览差异动作</value></data>
+  <data name="UxCode_AssemblyView_RollbackAutomationNameFormat" xml:space="preserve"><value>回滚动作：{0}</value></data>
+  <data name="UxCode_AssemblyView_RollbackDescriptionFormat" xml:space="preserve"><value>available={0} · why={1}
+{2}
+（由既有 V6-47 action-undo 重验后执行；此按钮不发写请求）</value></data>
+  <data name="UxCode_AssemblyView_RollbackEligibilityFormat" xml:space="preserve"><value>回滚资格：{0}</value></data>
+  <data name="UxCode_AssemblyView_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_AssemblyView_RootTextFormat" xml:space="preserve"><value>数据根：{0} · show/select/actions 只读零写 · submit-task/execute 是写 op（fs_write + edit + consent + confirm + 非空 reason）· execute 经 V6-56 human gate · rollback 只指既有 V6-47 undo</value></data>
+  <data name="UxCode_AssemblyView_SelectNodeFirstError" xml:space="preserve"><value>先选一个节点</value></data>
+  <data name="UxCode_AssemblyView_SelectionSummaryFormat" xml:space="preserve"><value>选中 {0} · digest={1} · view_digest={2}（详情/预览/diff 同 digest={3}）</value></data>
+  <data name="UxCode_Variables_AuditFailedStatus" xml:space="preserve"><value>审计失败（见错误码与修复）</value></data>
+  <data name="UxCode_Variables_AuditHeaderFormat" xml:space="preserve"><value>变量使用审计：{0} · verdict={1} · run_dir={2} · 扫描产物 {3} 个 · 值出现 {4} 次 · 已声明 {5} · 未声明 {6} · artifact 缺失 {7} · 声明未出现 {8}</value></data>
+  <data name="UxCode_Variables_AuditIssueFormat" xml:space="preserve"><value>[{0}] {1} · 修复：{2}</value></data>
+  <data name="UxCode_Variables_AuditMatchDeclaredFormat" xml:space="preserve"><value>[已声明] {0} 在 {1} 出现 {2} 次</value></data>
+  <data name="UxCode_Variables_AuditMatchUndeclaredFormat" xml:space="preserve"><value>[未声明] {0} 在 {1} 出现 {2} 次</value></data>
+  <data name="UxCode_Variables_AuditNotCheckedNote" xml:space="preserve"><value>未检查：没有给 run 目录（用 运行目录 输入框）→ 无法扫描产物；不是通过</value></data>
+  <data name="UxCode_Variables_AuditStatusFormat" xml:space="preserve"><value>已审计变量实际用法：verdict={0}</value></data>
+  <data name="UxCode_Variables_DigestFormat" xml:space="preserve"><value>变量摘要 variables_digest={0} · id={1} · captured_at={2} · revision={3} · schema={4}（captured_at/revision 不进摘要；与 CLI/MCP 同摘要）</value></data>
+  <data name="UxCode_Variables_FreezeFailedStatus" xml:space="preserve"><value>冻结失败：见错误码与修复（旧快照不覆盖/被改拒绝）</value></data>
+  <data name="UxCode_Variables_ListStatus" xml:space="preserve"><value>已列出运行时变量快照与运行清单</value></data>
+  <data name="UxCode_Variables_ListingHeaderFormat" xml:space="preserve"><value>运行时变量清单库（root={0}）：快照 {1} 份 · active={2}（valid={3}） · runs {4} 个</value></data>
+  <data name="UxCode_Variables_ManifestHeaderFormat" xml:space="preserve"><value>运行时变量清单 {0} · schema={1} · 变量 {2} 个</value></data>
+  <data name="UxCode_Variables_NfVar005ConfirmRequiredError" xml:space="preserve"><value>[NF-VAR-005] 冻结/刷新运行时变量被拒绝：缺少显式确认（勾选确认框）；修复：看清单后勾选确认并填原因再试</value></data>
+  <data name="UxCode_Variables_NfVar006ReasonRequiredError" xml:space="preserve"><value>[NF-VAR-006] 冻结/刷新运行时变量被拒绝：原因不能为空；修复：填写非空原因</value></data>
+  <data name="UxCode_Variables_NoLocator" xml:space="preserve"><value>（无定位符）</value></data>
+  <data name="UxCode_Variables_NotWrittenEmptyReason" xml:space="preserve"><value>未写入：空原因</value></data>
+  <data name="UxCode_Variables_NotWrittenNoConfirm" xml:space="preserve"><value>未写入：缺确认</value></data>
+  <data name="UxCode_Variables_ReceiptFormat" xml:space="preserve"><value>已完成 {0}：{1} · changed={2} · already={3} · revision={4} · digest={5}{6}</value></data>
+  <data name="UxCode_Variables_ReceiptUnchangedSuffix" xml:space="preserve"><value>（值未变化：不伪造新值/新摘要；refresh 可用新 at 或 random draw+1）</value></data>
+  <data name="UxCode_Variables_RefreshFailedStatus" xml:space="preserve"><value>刷新失败：见错误码与修复</value></data>
+  <data name="UxCode_Variables_ResolveFailedStatus" xml:space="preserve"><value>解析失败（见错误码与修复）</value></data>
+  <data name="UxCode_Variables_ResolveStatusFormat" xml:space="preserve"><value>已解析变量清单：{0}（未冻结：frozen=false；要挂 run 需先冻结 freeze）</value></data>
+  <data name="UxCode_Variables_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Variables_RootTextFormat" xml:space="preserve"><value>数据根：{0} · resolve/show/list/usage/audit/diff 只读不写数据根；只有 freeze/refresh 写 root/runtime-variables/{{active,declaration,&lt;rv_id&gt;}}.json</value></data>
+  <data name="UxCode_Variables_ServiceNotReadyFormat" xml:space="preserve"><value>运行时变量服务未就绪：{0}</value></data>
+  <data name="UxCode_Variables_ShowFailedStatus" xml:space="preserve"><value>显示失败：清单不存在/被改/不自洽</value></data>
+  <data name="UxCode_Variables_ShowStatus" xml:space="preserve"><value>已显示可变项清单：校验通过</value></data>
+  <data name="UxCode_Variables_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Variables_UndeclaredUsedByNote" xml:space="preserve"><value>    （未声明 used_by：若产物中实际出现该值，审计会报 NF-VAR-020 未记录用法）</value></data>
+  <data name="UxCode_Variables_UsageFailedStatus" xml:space="preserve"><value>usage 失败（见错误码与修复）</value></data>
+  <data name="UxCode_Variables_UsageHeaderFormat" xml:space="preserve"><value>变量使用位置（{0} · artifact_checked={1}）· {2}</value></data>
+  <data name="UxCode_Variables_UsageNoLocations" xml:space="preserve"><value>（没有任何 used_by 位置；可读性缺口，不伪造位置）</value></data>
+  <data name="UxCode_Variables_UsageStateResolved" xml:space="preserve"><value>[RESOLVED] 已定位</value></data>
+  <data name="UxCode_Variables_UsageStateUnresolved" xml:space="preserve"><value>[UNRESOLVED] 未找到</value></data>
+  <data name="UxCode_Variables_UsageStateUnverified" xml:space="preserve"><value>[UNVERIFIED] 未核验</value></data>
+  <data name="UxCode_Variables_UsageStatus" xml:space="preserve"><value>已查看变量使用位置（哪里用了「今天」/ 哪个槽位 / 产物）</value></data>
+  <data name="UxCode_Variables_UsedByLineFormat" xml:space="preserve"><value>    ↳ 用于 {0}</value></data>
+  <data name="UxCode_Card_ConfirmWriteRequired" xml:space="preserve"><value>写操作需先勾选「确认写入」（零副作用）</value></data>
+  <data name="UxCode_Card_DiffHistoryStatusFormat" xml:space="preserve"><value>差异：history {0} → 当前 {1}</value></data>
+  <data name="UxCode_Card_DomainAlreadySuffix" xml:space="preserve"><value> · already（幂等，未写盘）</value></data>
+  <data name="UxCode_Card_DomainDiffStatusFormat" xml:space="preserve"><value>diff：changed={0} added={1} removed={2} unchanged={3} · diff_digest={4}（行首 [ADDED]/[REMOVED]/[CHANGED]/[UNCHANGED] 文字标记）</value></data>
+  <data name="UxCode_Card_DomainIssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} → 修复：{3}</value></data>
+  <data name="UxCode_Card_DomainListStatusFormat" xml:space="preserve"><value>卡片组数：{0}（只读列表；选择后点「加载卡片组」或回车）</value></data>
+  <data name="UxCode_Card_DomainLoadedOutdatedStatusFormat" xml:space="preserve"><value>已加载卡片组 {0}（{1} 张卡；pending changed={2} added={3} removed={4} unchanged={5}；状态行有文字标记）</value></data>
+  <data name="UxCode_Card_DomainLoadedStatusFormat" xml:space="preserve"><value>已加载卡片组 {0}（{1} 张卡；状态行有文字标记）</value></data>
+  <data name="UxCode_Card_DomainRuleStatusFormat" xml:space="preserve"><value>规则 {0}（builtin={1}）：order={2} · cover={3} · body={4} · source_footnote={5} · rule_digest={6} · valid={7}</value></data>
+  <data name="UxCode_Card_DomainUnchangedLineFormat" xml:space="preserve"><value>[UNCHANGED] {0} 张未变 · diff_digest={1}</value></data>
+  <data name="UxCode_Card_EmphasisNone" xml:space="preserve"><value>(无)</value></data>
+  <data name="UxCode_Card_LoadDeckFailed" xml:space="preserve"><value>加载卡片组失败</value></data>
+  <data name="UxCode_Card_LoadDeckFirst" xml:space="preserve"><value>请先加载卡片组</value></data>
+  <data name="UxCode_Card_NoDiffData" xml:space="preserve"><value>没有差异数据（先加载卡片组或重投影）</value></data>
+  <data name="UxCode_Card_PendingDiffStatus" xml:space="preserve"><value>差异：当前记录 → 预期（pending；重投影后应用）</value></data>
+  <data name="UxCode_Card_ReadDeckListFailed" xml:space="preserve"><value>读取卡片组列表失败</value></data>
+  <data name="UxCode_Card_ReprojectConfirmRequired" xml:space="preserve"><value>重投影需要先勾选「确认写入」（零副作用）</value></data>
+  <data name="UxCode_Card_ReprojectedMessage" xml:space="preserve"><value>已重投影（保留 tweak；只更新 changed/added/removed；fresh 卡字节不变；旧 deck 快照保留）</value></data>
+  <data name="UxCode_Card_ResetMessageFormat" xml:space="preserve"><value>已还原 {0} 到 canonical 文本（来源链不变；其他卡不动）</value></data>
+  <data name="UxCode_Card_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Card_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 来源：&lt;root&gt;/projections（V6-30 只读）+ &lt;root&gt;/point-units（V6-26 只读）；规则：&lt;root&gt;/card-rules；卡片组：&lt;root&gt;/card-decks；旧版：&lt;root&gt;/card-deck-history</value></data>
+  <data name="UxCode_Card_SelectCardFirst" xml:space="preserve"><value>请先在卡片序列里选一张卡</value></data>
+  <data name="UxCode_Card_SelectOrEnterDeckId" xml:space="preserve"><value>请选择或输入 deck id（deck_...）</value></data>
+  <data name="UxCode_Card_ServiceNotReadyFormat" xml:space="preserve"><value>卡片服务未就绪：{0}</value></data>
+  <data name="UxCode_Card_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Card_TweakEmptyError" xml:space="preserve"><value>tweak 至少填 title/body/prefix/suffix/emphasis 之一；清除用 reset</value></data>
+  <data name="UxCode_Card_TweakedMessageFormat" xml:space="preserve"><value>已逐张微调 {0}（source_refs/source_digest/rule 保留；其他卡不动）</value></data>
+  <data name="UxCode_Card_WriteFailedStatus" xml:space="preserve"><value>写操作失败（未写入/按核心错误零写入）</value></data>
+  <data name="UxCode_SlotTasks_RootTextFormat" xml:space="preserve"><value>数据根：{0} · slots/validate/show/list/submit/verify/chain 只读不写数据根；只有 create 写 slot-tasks/&lt;id&gt;.json，accept 写 slot-task-submissions/ + slot-task-acceptances/（无效零写）</value></data>
+  <data name="UxCode_SlotTasks_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_SlotTasks_SubmissionAcceptedTag" xml:space="preserve"><value>[ACCEPTED 已接受]</value></data>
+  <data name="UxCode_SlotTasks_SubmissionRejectedTag" xml:space="preserve"><value>[REJECTED 已拒绝]</value></data>
+  <data name="UxCode_SlotTasks_SubmissionAllPassed" xml:space="preserve"><value>全部 schema+constraints+acceptance 检查通过；只有 slot-task accept 写门（确认+原因）才能入稿</value></data>
+  <data name="UxCode_SlotTasks_SubmissionFailedCheck" xml:space="preserve"><value>不合 schema/constraints/acceptance：不能 accepted、不能入稿（按 issues 的 path/fix 修输出）</value></data>
+  <data name="UxCode_SlotTasks_SlotsReadonlyVerdict" xml:space="preserve"><value>槽位清单（只读）：模板单元槽 path=units.&lt;unit_id&gt;；placement 槽必须逐字匹配真实 projection graph 的 (form, unit_id, path)</value></data>
+  <data name="UxCode_SlotTasks_TaskCardNotGenerated" xml:space="preserve"><value>任务卡：未生成（草稿校验不过：无槽位 / 字段非法 / output_schema 非封闭子集等）</value></data>
+  <data name="UxCode_SlotTasks_ValidateValidVerdict" xml:space="preserve"><value>任务合同有效：槽位真实可解析、refs digest 相符、output_schema 在封闭子集内、constraints/acceptance 定义合法、task_digest 可复算</value></data>
+  <data name="UxCode_SlotTasks_ValidateInvalidVerdictFormat" xml:space="preserve"><value>任务合同无效：共 {0} 条 issue（见清单；修好后再校验/保存）</value></data>
+  <data name="UxCode_SlotTasks_CreateConfirmRequiredError" xml:space="preserve"><value>[NF-STASK-030] 保存任务被拒绝：缺少显式确认（请勾选确认框）；修复：先校验任务合同，勾选确认并填非空原因后再保存；零写</value></data>
+  <data name="UxCode_SlotTasks_CreateReasonRequiredError" xml:space="preserve"><value>[NF-STASK-031] 保存任务被拒绝：原因不能为空；修复：填写非空原因后再保存；零写</value></data>
+  <data name="UxCode_SlotTasks_CreateSavedVerdict" xml:space="preserve"><value>任务已保存（同合同重复保存幂等 already=true；任务不可变：任何合同内容改动都是新摘要新任务）</value></data>
+  <data name="UxCode_SlotTasks_CreateRejectedVerdictFormat" xml:space="preserve"><value>任务保存被拒绝（零写）：任务合同不合法，共 {0} 条 issue</value></data>
+  <data name="UxCode_SlotTasks_StoredVerifyPassedVerdict" xml:space="preserve"><value>已存任务复核通过（source=stored）：id/task_digest 可复算、槽位仍可解析、refs 未陈旧</value></data>
+  <data name="UxCode_SlotTasks_StoredVerifyFailedVerdictFormat" xml:space="preserve"><value>已存任务复核不过：{0} 条 issue</value></data>
+  <data name="UxCode_SlotTasks_SubmitReadonlySuffix" xml:space="preserve"><value> · 只读，不写 root</value></data>
+  <data name="UxCode_SlotTasks_AcceptConfirmRequiredError" xml:space="preserve"><value>[NF-STASK-032] 入稿被拒绝：缺少显式确认（请勾选确认框）；修复：先看候选判定，勾选确认并填非空原因后再入稿；零写</value></data>
+  <data name="UxCode_SlotTasks_AcceptReasonRequiredError" xml:space="preserve"><value>[NF-STASK-033] 入稿被拒绝：原因不能为空；修复：填写非空原因后再入稿；零写</value></data>
+  <data name="UxCode_SlotTasks_AcceptSucceededVerdictFormat" xml:space="preserve"><value>[ACCEPTED 已入稿] 任务 → 槽位 → 提交 → 入稿记录 可追；submission_path={0} · acceptance_path={1} · slot_digest={2} · 同 task+output+model 重放幂等 already=true</value></data>
+  <data name="UxCode_SlotTasks_AcceptRejectedVerdictFormat" xml:space="preserve"><value>入稿被拒绝（零写，不能入稿）：
+{0}</value></data>
+  <data name="UxCode_SlotTasks_VerifyPassedVerdict" xml:space="preserve"><value>复核通过：task/submission/acceptance schema 与 id/digest 复算一致、重算 status 一致、入稿链有效</value></data>
+  <data name="UxCode_SlotTasks_VerifyFailedVerdictFormat" xml:space="preserve"><value>复核不过：{0} 条 issue（被改/伪造摘要/链断/槽位失效/refs 陈旧 → 不能信任）</value></data>
+  <data name="UxCode_SlotTasks_ChainCompleteAccepted" xml:space="preserve"><value>链完整：已被接受并入稿（重算 digest/status/验收通过）</value></data>
+  <data name="UxCode_SlotTasks_ChainCompleteNotAccepted" xml:space="preserve"><value>链完整：尚无有效入稿记录（未 accepted）</value></data>
+  <data name="UxCode_SlotTasks_ChainHasIssuesFormat" xml:space="preserve"><value>链有问题：{0} 条 issue（坏/被改/链断记录不静默跳过）</value></data>
+  <data name="UxCode_SlotTasks_TaskCardHeaderFormat" xml:space="preserve"><value>任务卡 {0} · task_digest={1} · title={2}</value></data>
+  <data name="UxCode_SlotTasks_TaskCardResolvedFormat" xml:space="preserve"><value>  解析: mode={0} · graph={1} · placement={2} · template_digest={3} · form_digest={4} · slot_digest={5} · prompt={6}</value></data>
+  <data name="UxCode_SlotTasks_TaskCardOutputSchemaFormat" xml:space="preserve"><value>  output_schema（closed 子集）: type={0} · additionalProperties={1} · required={2}</value></data>
+  <data name="UxCode_SlotTasks_SlotsHeaderFormat" xml:space="preserve"><value>可声明槽位 {0} 个 · slots_digest={1} · root={2}</value></data>
+  <data name="UxCode_SlotTasks_CreateSavedDigestFormat" xml:space="preserve"><value>已保存任务：task_id={0} · task_digest={1} · path={2} · already={3} · changed={4}</value></data>
+  <data name="UxCode_SlotTasks_AcceptDigestFormat" xml:space="preserve"><value>入稿成功：acceptance_id={0} · acceptance_digest={1} · submission_id={2} · submission_digest={3} · task_id={4} · task_digest={5} · already={6} · changed={7}</value></data>
+  <data name="UxCode_SlotTasks_TaskListHeaderFormat" xml:space="preserve"><value>槽位任务清单 {0} 个 · list_digest={1} · root={2}</value></data>
+  <data name="UxCode_SlotTasks_TaskListAcceptedTag" xml:space="preserve"><value>ACCEPTED 已入稿</value></data>
+  <data name="UxCode_SlotTasks_TaskListNotAcceptedTag" xml:space="preserve"><value>NOT ACCEPTED 未入稿</value></data>
+  <data name="UxCode_SlotTasks_ChainHeaderFormat" xml:space="preserve"><value>追溯链 task→slot→submission→acceptance: accepted={0} · task_id={1} · task_digest={2} · chain_digest={3}</value></data>
+  <data name="UxCode_SlotTasks_ChainNoAcceptance" xml:space="preserve"><value>  acceptance: (无 —— 尚未 accepted/入稿)</value></data>
+  <data name="UxCode_Provider_RootTextFormat" xml:space="preserve"><value>数据根：{0} · provider-card-list/show/validate、route-plan/show/list/verify 只读不写；provider-card-save / route-save / provider-needs-attach 是写 op（fs_write + capability edit + consent；attach-needs 还要 confirm+reason）；不联网、不调用真实 provider；换 provider 不改 task/recipe 做法或摘要</value></data>
+  <data name="UxCode_Provider_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Provider_ServiceNotReadyFormat" xml:space="preserve"><value>能力卡服务未就绪：{0}</value></data>
+  <data name="UxCode_Provider_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_Provider_ShowFailedStatus" xml:space="preserve"><value>查看失败（能力卡不存在或被改）</value></data>
+  <data name="UxCode_Provider_CardJsonRequiredError" xml:space="preserve"><value>请先在能力卡 JSON 输入框填写 nf-provider-capability/1 能力卡</value></data>
+  <data name="UxCode_Provider_NoCandidateCards" xml:space="preserve"><value>（无 provider 能力卡；先用 provider-card-save 保存本地/在线能力卡）</value></data>
+  <data name="UxCode_Provider_NoMissingNeeds" xml:space="preserve"><value>（无缺项：候选满足全部 needs，或没有候选）</value></data>
+  <data name="UxCode_Provider_NeedsJsonRequiredError" xml:space="preserve"><value>请填 needs JSON（required_capabilities/min_context_tokens/min_privacy_level/requires_offline/max_cost），或 nf-routing-request/1 JSON</value></data>
+  <data name="UxCode_Provider_SavePlanNeedsRequiredError" xml:space="preserve"><value>保存路线计划需要 needs JSON（NeedsBox）</value></data>
+  <data name="UxCode_Provider_PlanIdRequiredError" xml:space="preserve"><value>请填 plan_id（rp_…）或先计算/列出计划</value></data>
+  <data name="UxCode_Provider_AttachTargetRequiredError" xml:space="preserve"><value>挂接 needs 需要 task_id（st_…）或 recipe_path（root 内相对路径）</value></data>
+  <data name="UxCode_Provider_AttachNeedsRequiredError" xml:space="preserve"><value>挂接 needs 需要 needs JSON（NeedsBox 只含能力/上下文/隐私/离线/成本）</value></data>
+  <data name="UxCode_Provider_HelpText" xml:space="preserve"><value>口径：隐私顺序 public&lt;organization&lt;private&lt;local_only；eligible=missing 为空；missing 逐项 need/value/required/actual/message；score=100+privacy_rank*10+(offline?10)+(local?10)+min(20,floor((context_limit-min_context_tokens)/1024))-min(20,cost.amount)-(degraded?5)；chosen=eligible 中 score 降序→cost 升序→context_limit 降序→provider_id 升序第一；无合格→chosen=null 不静默 fallback；无效卡→blocked=true chosen=null；plan_digest 不含 id/source/plan_digest；catalog_digest 覆盖每次 provider_id+provider_digest。</value></data>
+  <data name="UxCode_Provider_CardHeaderFormat" xml:space="preserve"><value>provider 能力卡 {0} · {1} · kind={2}（{3}）· version={4}
+  provider_digest={5}
+  capabilities={6} · context_limit={7} tokens
+  cost={8} {9} · privacy_level={10} · offline={11} · availability={12}
+  limits={13}</value></data>
+  <data name="UxCode_Provider_KindLocal" xml:space="preserve"><value>本地</value></data>
+  <data name="UxCode_Provider_KindOnline" xml:space="preserve"><value>在线</value></data>
+  <data name="UxCode_Provider_ListSummaryFormat" xml:space="preserve"><value>provider 能力卡共 {0} 张（local={1} / online={2}）· invalid={3} · list_digest={4}</value></data>
+  <data name="UxCode_Provider_ValidateHeaderFormat" xml:space="preserve"><value>能力卡校验 ok={0} · source={1} · provider_digest={2} · validate_digest={3}</value></data>
+  <data name="UxCode_Provider_CardSavedFormat" xml:space="preserve"><value>能力卡已保存：&lt;root&gt;/provider-cards/{0}.json · provider_digest={1} · 同 id 改卡会生成新 digest（旧 route plan 复核→stale）；用 provider-card-list 刷新。</value></data>
+  <data name="UxCode_Provider_PlanCountsFormat" xml:space="preserve"><value>候选 {0}（LOCAL {1} / ONLINE {2}）· 合格 eligible={3} · routable={4} · blocked={5} · 全部本地与在线 provider 都列在候选表（不合格也列出）</value></data>
+  <data name="UxCode_Provider_ChosenNullFormat" xml:space="preserve"><value>chosen = null（没有 provider 被选中；不静默 fallback；原因见缺项/无效卡：{0}）</value></data>
+  <data name="UxCode_Provider_PlanSavedFormat" xml:space="preserve"><value>路线计划已保存：&lt;root&gt;/route-plans/{0}.json（同 id 同 digest 幂等；被改拒覆盖）</value></data>
+  <data name="UxCode_Provider_PlanListSummaryFormat" xml:space="preserve"><value>路线计划 {0} 个 · invalid {1} · list_digest={2}</value></data>
+  <data name="UxCode_Provider_VerifyHeaderFormat" xml:space="preserve"><value>复核 ok={0} · source={1} · plan_id={2}</value></data>
+  <data name="UxCode_Provider_AttachHeaderFormat" xml:space="preserve"><value>provider_needs 已挂接：target={0} {1} -&gt; {2} · already={3} · changed={4}</value></data>
+  <data name="UxCode_Provider_AttachFooter" xml:space="preserve"><value>
+  换 provider 不改 provider_needs / task 合同摘要 / recipe 做法；更新能力卡后请重新 route plan。</value></data>
+  <data name="UxCode_Constraint_RootTextFormat" xml:space="preserve"><value>数据根：{0}</value></data>
+  <data name="UxCode_Constraint_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_Constraint_RootTextSuffix" xml:space="preserve"><value> · constraint-pack-list/show/validate/eval 只读不写；constraint-attach 是写 op（fs_write + capability edit + consent），把 pinned {id,version,digest,disabled_rules?} 挂到 task 生成新 task 版本（旧任务文件不变）</value></data>
+  <data name="UxCode_Constraint_SelectedRuleDisabledStateFormat" xml:space="preserve"><value>所选规则 {0}：当前禁用（重挂将写入 disabled_rules） · 禁用列表=[{1}]</value></data>
+  <data name="UxCode_Constraint_SelectedRuleEnabledStateFormat" xml:space="preserve"><value>所选规则 {0}：当前启用 · 禁用列表=[{1}]</value></data>
+  <data name="UxCode_Constraint_NoRuleSelectedStateFormat" xml:space="preserve"><value>未选规则 · 禁用列表=[{0}]（空=全部启用）</value></data>
+  <data name="UxCode_Constraint_ToggleRuleNeedsSelection" xml:space="preserve"><value>请先在规则清单里选中一条规则，再点启用/禁用</value></data>
+  <data name="UxCode_Constraint_PackSummaryFormat" xml:space="preserve"><value>约束包 {0}@{1} · {2}
+  pack_digest={3} · rules={4}</value></data>
+  <data name="UxCode_Constraint_ReportPassedTag" xml:space="preserve"><value>PASS 通过</value></data>
+  <data name="UxCode_Constraint_ReportFailedTag" xml:space="preserve"><value>FAIL 不通过</value></data>
+  <data name="UxCode_Constraint_ViolationNoLocation" xml:space="preserve"><value>无位置（缺失/结构类）</value></data>
+  <data name="UxCode_Constraint_ListHeaderFormat" xml:space="preserve"><value>约束包 {0} 个 · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_Constraint_ListReadonlyVerdict" xml:space="preserve"><value>包列表（只读）：坏/被改/改名/非归一化的包进 invalid，不静默跳过；选中一行可查看规则</value></data>
+  <data name="UxCode_Constraint_ShowFailedVerdict" xml:space="preserve"><value>查看失败（包不存在或被改）</value></data>
+  <data name="UxCode_Constraint_LoadedPackVerdictFormat" xml:space="preserve"><value>已载入约束包 {0}@{1} · pack_digest={2} · 规则级 enabled 假=包内关闭；挂接处可再 disabled_rules</value></data>
+  <data name="UxCode_Constraint_PackIdRequiredError" xml:space="preserve"><value>请先填包 id（cp_…）或刷新包列表选一行</value></data>
+  <data name="UxCode_Constraint_EvalFailedVerdict" xml:space="preserve"><value>检测失败（包不存在/被改/请求非法）</value></data>
+  <data name="UxCode_Constraint_AttachIdsRequiredError" xml:space="preserve"><value>需要包 id（先刷新包列表或查看规则）与 task_id（st_…）</value></data>
+  <data name="UxCode_Constraint_AttachRejectedVerdict" xml:space="preserve"><value>挂接被拒绝（零写）</value></data>
+  <data name="UxCode_Constraint_AttachSummaryFormat" xml:space="preserve"><value>约束包已挂接：{0} {1} -&gt; {2} · already={3} · changed={4}
+  attachment={5}@{6} digest={7} disabled_rules=[{8}]
+  target_path={9} target_digest={10} receipt_digest={11}{12}</value></data>
+  <data name="UxCode_Constraint_AttachNewTaskVersionFormat" xml:space="preserve"><value>
+  新任务版本：{0}（旧任务 {1} 不变，旧引用仍钉住旧包版本/摘要）</value></data>
+  <data name="UxCode_Constraint_AttachSameVersionSuffix" xml:space="preserve"><value>
+  同版本（已存在同一挂接，already=true）</value></data>
+  <data name="UxCode_Constraint_AttachSucceededVerdictFormat" xml:space="preserve"><value>挂接成功：后续 candidate submit 用新 task_id={0}</value></data>
+  <data name="UxCode_Constraint_HelpText" xml:space="preserve"><value>口径：offset=0-based Unicode 标量偏移；line=1-based（按换行）；column=1-based 字符列；length 的 chars 同 V6-25（CRLF/CR→LF 后数标量）；citation 默认 [id] 语法；passed=violations 为空（should=warning 仍阻断，要放行显式禁用）；pack_digest 不含自身；report_digest=sha256(canonical(报告去掉 report_digest))</value></data>
 </root>

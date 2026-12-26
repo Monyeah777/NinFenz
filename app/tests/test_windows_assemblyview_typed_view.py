@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,11 @@ MAIN_CS = APP / "MainWindow.xaml.cs"
 APP_SERVICES = APP / "AppServices.cs"
 SERVICE_GRAPH_BUILDER = APP / "ServiceGraphBuilder.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = APP / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = APP / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "AssemblyViewViews.cs",
@@ -40,6 +46,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 资源值；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 AssemblyViewPage 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_assemblyview_domain_files_exist() -> None:
@@ -170,8 +189,9 @@ def test_assemblyview_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_assemblyview_page_keeps_handlers_controls_and_old_copy() -> None:
-    page = _read(PAGE)
+    page_src = _read(PAGE)
     xaml = _read(XAML)
+    page = page_src + "\n" + _zh_copy(page_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for handler in ("OnPageKeyDown", "OnBack", "OnOrderKeyDown", "OnShow", "OnNodeSelected", "OnAgainstKeyDown",
                     "OnDiff", "OnSelect", "OnSubmitTask", "OnExecute", "OnRollbackHint"):
         assert handler in xaml, f"AssemblyViewPage.xaml 缺事件 {handler}"
@@ -192,8 +212,8 @@ def test_assemblyview_page_keeps_handlers_controls_and_old_copy() -> None:
         "数据根：", "(未就绪)",
         " · show/select/actions 只读零写 · submit-task/execute 是写 op（fs_write + edit + consent + confirm + 非空 reason）· execute 经 V6-56 human gate · rollback 只指既有 V6-47 undo",
         '"view=" + view.Id + " · order=" + _vm.Order + " · view_digest=" + _vm.ViewDigest + " · summary=" + view.SummaryText',
-        '"节点 " + id + "，状态 " + state + "，digest " + digest + "，回车查看详情预览差异动作"',
-        '"无缺段"', "缺段/缺件（not_available，不伪造）：", "产物 ", " 可用 / ", " 缺",
+        "节点 {0}，状态 {1}，digest {2}，回车查看详情预览差异动作",
+        "无缺段", "缺段/缺件（not_available，不伪造）：", "产物 ", " 可用 / ", " 缺",
         "该生产单五段链为空（缺段原因见左列）",
         " · available=", " · why=", "（详情/预览/diff 同 digest=", "（diff digest=",
         " · kind=", "reason=", " · already=", " · link=", "gate_action=", " · gate_record=", "task_id=",
@@ -204,6 +224,27 @@ def test_assemblyview_page_keeps_handlers_controls_and_old_copy() -> None:
         "if (!r.Ok || r.Result is null) { ErrorText.Text = Err(r); return; }",
     ):
         assert anchor in page, f"AssemblyViewPage 缺旧文案/行为锚点 {anchor}"
+
+    for routed in (
+        'UxText.Format("UxCode_AssemblyView_RootTextFormat"',
+        'UxText.Get("UxCode_AssemblyView_RootNotReady")',
+        'UxText.Get("UxCode_AssemblyView_CoreServiceNotReady")',
+        'UxText.Format("UxCode_AssemblyView_NodeAutomationNameFormat", id, state, digest)',
+        'UxText.Format("UxCode_AssemblyView_MissingNoneFormat"',
+        'UxText.Format("UxCode_AssemblyView_MissingListFormat"',
+        'UxText.Get("UxCode_AssemblyView_FiveStageChainEmpty")',
+        'UxText.Format("UxCode_AssemblyView_SelectionSummaryFormat"',
+        'UxText.Format("UxCode_AssemblyView_ActionAutomationNameFormat"',
+        'UxText.Get("UxCode_AssemblyView_SelectNodeFirstError")',
+        'UxText.Format("UxCode_AssemblyView_DiffSelectionSummaryFormat"',
+        'UxText.Format("UxCode_AssemblyView_ExecuteAutomationNameFormat"',
+        'UxText.Format("UxCode_AssemblyView_RollbackEligibilityFormat"',
+        'UxText.Format("UxCode_AssemblyView_RollbackAutomationNameFormat"',
+        'UxText.Get("UxCode_AssemblyView_NoRollbackDescription")',
+        'UxText.Format("UxCode_AssemblyView_RollbackDescriptionFormat"',
+        'UxText.Format("UxCode_AssemblyView_ExecuteRejectedFormat"',
+    ):
+        assert routed in page_src, f"AssemblyViewPage 缺 UxText 路由 {routed}"
 
     for anchor in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "KeyDown", "TabIndex"):
         assert anchor in xaml, f"AssemblyViewPage.xaml 缺读屏/键盘锚点 {anchor}"
@@ -246,3 +287,21 @@ def test_assemblyview_core_tests_wired() -> None:
         "NFStudio.CoreClient",
     ):
         assert needle in tests, f"AssemblyViewViewTests 未覆盖 {needle}"
+
+
+def test_assemblyview_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 17, f"AssemblyViewPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"AssemblyView 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"AssemblyView 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    for forbidden in ("数据根：", "核心服务未就绪", "先选一个节点", "该生产单五段链为空"):
+        assert forbidden not in page, f"AssemblyViewPage 仍含硬编码文案: {forbidden}"
+    for path in DOMAIN.glob("*.cs"):
+        src = _read(path)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{path.name} 出现 CJK 字面量"

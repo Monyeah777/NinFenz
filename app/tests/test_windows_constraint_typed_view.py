@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,10 +23,28 @@ STATES = SRC / "NFStudio.App" / "Pages" / "ConstraintPage.States.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "ConstraintPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("ConstraintViews.cs", "ConstraintText.cs", "ConstraintViewParser.cs", "ConstraintPageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 资源值；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Constraint 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_constraint_domain_files_exist() -> None:
@@ -75,7 +94,7 @@ def test_constraint_page_uses_typed_parser_view_and_viewmodel() -> None:
         assert needle in page, f"ConstraintPage 未接 typed parser/VM 或丢了服务调用：{needle}"
     assert page.count("ConstraintViewParser.") == 4, "ConstraintPage 应保留 4 个 parser 解析点（List/Pack/Report/Attach 各一次）"
     for gate in (
-        "if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = \"请先填包 id（cp_…）或刷新包列表选一行\"; return; }",
+        "if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = UxText.Get(\"UxCode_Constraint_PackIdRequiredError\"); return; }",
         "if (PackIdBox.Text.Trim().Length == 0 || TaskIdBox.Text.Trim().Length == 0)",
         "ConfirmCheck.IsChecked == true, ReasonBox.Text);",
     ):
@@ -184,7 +203,7 @@ def test_constraint_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> Non
     page = _read(PAGE)
     states = _read(STATES)
     xaml = _read(XAML)
-    combined = page + states
+    combined = page + "\n" + _zh_copy(page) + "\n" + states  # P1-4：旧中文锚点从 zh-CN resw 读回
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({"OnPageKeyDown", "OnBack", "OnList", "OnPackIdKeyDown", "OnShow",
                               "OnPackSelected", "OnRuleSelected", "OnEvalText", "OnEvalOutput",
@@ -219,7 +238,7 @@ def test_constraint_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> Non
         "数据根：", " · constraint-pack-list/show/validate/eval 只读不写；constraint-attach 是写 op（fs_write + capability edit + consent），把 pinned {id,version,digest,disabled_rules?} 挂到 task 生成新 task 版本（旧任务文件不变）",
         "所选规则 ", "当前禁用（重挂将写入 disabled_rules）", "当前启用", " · 禁用列表=[", "（空=全部启用）",
         "请先在规则清单里选中一条规则，再点启用/禁用",
-        "约束包 ", r"\n  pack_digest=", " · rules=", "enabled", "DISABLED(pack)",
+        "约束包 ", "\n  pack_digest=", " · rules=", "enabled", "DISABLED(pack)",
         "rule ", " · message=", " · fix=", " · params=",
         "PASS 通过", "FAIL 不通过", " · violations=", " · errors=", " · warnings=", " · rules_checked=",
         " · rules_disabled=", " · truncated=", " · report_digest=", " · digest=", " enabled=",
@@ -231,10 +250,10 @@ def test_constraint_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> Non
         "查看失败（包不存在或被改）", "已载入约束包 ", "规则级 enabled 假=包内关闭；挂接处可再 disabled_rules",
         "请先填包 id（cp_…）或刷新包列表选一行", "检测失败（包不存在/被改/请求非法）",
         "需要包 id（先刷新包列表或查看规则）与 task_id（st_…）", "挂接被拒绝（零写）",
-        "约束包已挂接：", " · already=", " · changed=", r"\n  attachment=", " disabled_rules=[",
-        r"\n  target_path=", " target_digest=", " receipt_digest=",
-        r"\n  新任务版本：", "（旧任务 ", " 不变，旧引用仍钉住旧包版本/摘要）",
-        r"\n  同版本（已存在同一挂接，already=true）",
+        "约束包已挂接：", " · already=", " · changed=", "\n  attachment=", " disabled_rules=[",
+        "\n  target_path=", " target_digest=", " receipt_digest=",
+        "\n  新任务版本：", "（旧任务 ", " 不变，旧引用仍钉住旧包版本/摘要）",
+        "\n  同版本（已存在同一挂接，already=true）",
         "挂接成功：后续 candidate submit 用新 task_id=",
         "口径：offset=0-based Unicode 标量偏移；line=1-based（按换行）；column=1-based 字符列；length 的 chars 同 V6-25（CRLF/CR→LF 后数标量）；citation 默认 [id] 语法；passed=violations 为空（should=warning 仍阻断，要放行显式禁用）；pack_digest 不含自身；report_digest=sha256(canonical(报告去掉 report_digest))",
     ):
@@ -275,3 +294,23 @@ def test_constraint_core_tests_wired() -> None:
         "constraint list error envelope null", "constraint root object element",
     ):
         assert needle in tests, f"ConstraintViewTests 未覆盖 {needle}"
+
+
+def test_constraint_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    page_keys = set(UX_REF.findall(page))
+    assert len(page_keys) >= 24, f"ConstraintPage UxText key 数量异常: {len(page_keys)}"
+    for key in sorted(page_keys):
+        assert key in zh and key in en, f"Constraint 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Constraint 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Constraint_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Constraint_RootTextSuffix")' in page
+    assert 'UxText.Format("UxCode_Constraint_AttachSummaryFormat"' in page
+    assert 'UxText.Get("UxCode_Constraint_HelpText")' in page
+    left = [m.group(0) for m in LITERAL.finditer(page) if CJK.search(m.group(0))]
+    assert not left, f"ConstraintPage.xaml.cs 仍含 CJK 字符串字面量：{left[:5]}"
+    assert "约束包已挂接" not in page and "口径：offset=" not in page

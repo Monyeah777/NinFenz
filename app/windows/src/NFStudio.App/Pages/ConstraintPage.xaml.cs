@@ -39,8 +39,9 @@ public sealed partial class ConstraintPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Constraints?.Root ?? "(未就绪)") +
-            " · constraint-pack-list/show/validate/eval 只读不写；constraint-attach 是写 op（fs_write + capability edit + consent），把 pinned {id,version,digest,disabled_rules?} 挂到 task 生成新 task 版本（旧任务文件不变）";
+        RootText.Text = UxText.Format("UxCode_Constraint_RootTextFormat",
+            _svc.Constraints?.Root ?? UxText.Get("UxCode_Constraint_RootNotReady")) +
+            UxText.Get("UxCode_Constraint_RootTextSuffix");
     }
 
 
@@ -78,12 +79,13 @@ public sealed partial class ConstraintPage : CancellablePage
         if (rule is not null)
         {
             var rid = rule.Id;
-            ToggleStateText.Text = "所选规则 " + rid + "：" + (dis.Contains(rid) ? "当前禁用（重挂将写入 disabled_rules）" : "当前启用") +
-                " · 禁用列表=[" + string.Join(",", dis) + "]";
+            ToggleStateText.Text = dis.Contains(rid)
+                ? UxText.Format("UxCode_Constraint_SelectedRuleDisabledStateFormat", rid, string.Join(",", dis))
+                : UxText.Format("UxCode_Constraint_SelectedRuleEnabledStateFormat", rid, string.Join(",", dis));
         }
         else
         {
-            ToggleStateText.Text = "未选规则 · 禁用列表=[" + string.Join(",", dis) + "]（空=全部启用）";
+            ToggleStateText.Text = UxText.Format("UxCode_Constraint_NoRuleSelectedStateFormat", string.Join(",", dis));
         }
     }
 
@@ -94,7 +96,7 @@ public sealed partial class ConstraintPage : CancellablePage
         var rule = _vm.RuleAt(RuleList.SelectedIndex);
         if (rule is null)
         {
-            ErrorText.Text = "请先在规则清单里选中一条规则，再点启用/禁用";
+            ErrorText.Text = UxText.Get("UxCode_Constraint_ToggleRuleNeedsSelection");
             return;
         }
         ErrorText.Text = "";
@@ -109,8 +111,8 @@ public sealed partial class ConstraintPage : CancellablePage
 
     private void RenderPack(ConstraintPackView p)
     {
-        PackSummaryText.Text = "约束包 " + p.Id + "@" + p.Version + " · " + p.Title +
-            "\n  pack_digest=" + p.PackDigest + " · rules=" + p.RuleCount;
+        PackSummaryText.Text = UxText.Format("UxCode_Constraint_PackSummaryFormat",
+            p.Id, p.Version, p.Title, p.PackDigest, p.RuleCount);
         RuleList.Items.Clear();
         _vm.ApplyPack(p);
         foreach (var r in p.Rules)
@@ -128,7 +130,7 @@ public sealed partial class ConstraintPage : CancellablePage
     private void RenderReport(ConstraintReportView r)
     {
         var c = r.Counts;
-        VerdictText.Text = (r.Passed ? "PASS 通过" : "FAIL 不通过") +
+        VerdictText.Text = (r.Passed ? UxText.Get("UxCode_Constraint_ReportPassedTag") : UxText.Get("UxCode_Constraint_ReportFailedTag")) +
             " · violations=" + (c?.Violations ?? "") + " · errors=" + (c?.Errors ?? "") + " · warnings=" + (c?.Warnings ?? "") +
             " · rules_checked=" + (c?.RulesChecked ?? "") + " · rules_disabled=" + (c?.RulesDisabled ?? "") +
             " · truncated=" + r.Truncated + " · report_digest=" + r.ReportDigest;
@@ -150,7 +152,7 @@ public sealed partial class ConstraintPage : CancellablePage
         foreach (var v in r.Violations)
         {
             var loc = !v.HasOffset
-                ? "无位置（缺失/结构类）"
+                ? UxText.Get("UxCode_Constraint_ViolationNoLocation")
                 : "offset=" + v.Offset + " line=" + v.Line + " column=" + v.Column + " match=" + v.Match + " context=" + v.Context;
             ViolationList.Items.Add("[" + v.Severity + "] " + v.Code + " · rule=" + v.RuleId + " (" + v.RuleKind + "/" + v.Level + ")" +
                 " · pack=" + v.PackId + "@" + v.PackVersion + " · path=" + v.Path + " · " + loc +
@@ -175,14 +177,14 @@ public sealed partial class ConstraintPage : CancellablePage
         }
         var lines = new List<string>
         {
-            "约束包 " + view.Count + " 个 · invalid=" + view.InvalidCount + " · list_digest=" + view.ListDigest
+            UxText.Format("UxCode_Constraint_ListHeaderFormat", view.Count, view.InvalidCount, view.ListDigest)
         };
         foreach (var i in view.Invalid)
         {
             lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message + " · fix: " + i.Fix);
         }
         PackSummaryText.Text = string.Join("\n", lines);
-        VerdictText.Text = "包列表（只读）：坏/被改/改名/非归一化的包进 invalid，不静默跳过；选中一行可查看规则";
+        VerdictText.Text = UxText.Get("UxCode_Constraint_ListReadonlyVerdict");
     }
 
     private void OnPackSelected(object sender, SelectionChangedEventArgs e)
@@ -199,19 +201,19 @@ public sealed partial class ConstraintPage : CancellablePage
         ClearOutputs();
         var res = _svc.Constraints.Show(PackIdBox.Text, VersionBox.Text);
         var p = ConstraintViewParser.Pack(res);
-        if (res.Error is not null || p is null) { ShowConstraintFailure(Err(res)); VerdictText.Text = "查看失败（包不存在或被改）"; return; }
+        if (res.Error is not null || p is null) { ShowConstraintFailure(Err(res)); VerdictText.Text = UxText.Get("UxCode_Constraint_ShowFailedVerdict"); return; }
         RenderPack(p);
-        VerdictText.Text = "已载入约束包 " + p.Id + "@" + p.Version + " · pack_digest=" + p.PackDigest + " · 规则级 enabled 假=包内关闭；挂接处可再 disabled_rules";
+        VerdictText.Text = UxText.Format("UxCode_Constraint_LoadedPackVerdictFormat", p.Id, p.Version, p.PackDigest);
     }
 
     private void RunEval(Func<CoreResponse> call)
     {
         if (_svc.Constraints is null) { ShowConstraintServiceUnavailable(); return; }
         ClearOutputs();
-        if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = "请先填包 id（cp_…）或刷新包列表选一行"; return; }
+        if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = UxText.Get("UxCode_Constraint_PackIdRequiredError"); return; }
         var res = call();
         var r = ConstraintViewParser.Report(res);
-        if (res.Error is not null || r is null) { ShowConstraintFailure(Err(res)); VerdictText.Text = "检测失败（包不存在/被改/请求非法）"; return; }
+        if (res.Error is not null || r is null) { ShowConstraintFailure(Err(res)); VerdictText.Text = UxText.Get("UxCode_Constraint_EvalFailedVerdict"); return; }
         RenderReport(r);
     }
 
@@ -229,27 +231,29 @@ public sealed partial class ConstraintPage : CancellablePage
         AttachSummaryText.Text = "";
         if (PackIdBox.Text.Trim().Length == 0 || TaskIdBox.Text.Trim().Length == 0)
         {
-            ErrorText.Text = "需要包 id（先刷新包列表或查看规则）与 task_id（st_…）";
+            ErrorText.Text = UxText.Get("UxCode_Constraint_AttachIdsRequiredError");
             return;
         }
         var res = _svc.Constraints.Attach(PackIdBox.Text, VersionBox.Text, TaskIdBox.Text, DisabledRulesBox.Text,
             ConfirmCheck.IsChecked == true, ReasonBox.Text);
         var view = ConstraintViewParser.Attach(res);
-        if (res.Error is not null || view is null) { ErrorText.Text = Err(res); VerdictText.Text = "挂接被拒绝（零写）"; return; }
+        if (res.Error is not null || view is null) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_Constraint_AttachRejectedVerdict"); return; }
         var att = view.Attachment;
-        AttachSummaryText.Text = "约束包已挂接：" + view.TargetKind + " " + view.PreviousTargetId + " -> " + view.TargetId +
-            " · already=" + view.Already + " · changed=" + view.Changed +
-            "\n  attachment=" + (att?.Id ?? "") + "@" + (att?.Version ?? "") + " digest=" + (att?.Digest ?? "") +
-            " disabled_rules=[" + string.Join(",", att?.DisabledRules ?? Array.Empty<string>()) + "]" +
-            "\n  target_path=" + view.TargetPath + " target_digest=" + view.TargetDigest + " receipt_digest=" + view.ReceiptDigest +
-            (view.TargetId != view.PreviousTargetId ? "\n  新任务版本：" + view.TargetId + "（旧任务 " + view.PreviousTargetId + " 不变，旧引用仍钉住旧包版本/摘要）" : "\n  同版本（已存在同一挂接，already=true）");
-        VerdictText.Text = "挂接成功：后续 candidate submit 用新 task_id=" + view.TargetId;
+        AttachSummaryText.Text = UxText.Format("UxCode_Constraint_AttachSummaryFormat",
+            view.TargetKind, view.PreviousTargetId, view.TargetId, view.Already, view.Changed,
+            att?.Id ?? "", att?.Version ?? "", att?.Digest ?? "",
+            string.Join(",", att?.DisabledRules ?? Array.Empty<string>()),
+            view.TargetPath, view.TargetDigest, view.ReceiptDigest,
+            view.TargetId != view.PreviousTargetId
+                ? UxText.Format("UxCode_Constraint_AttachNewTaskVersionFormat", view.TargetId, view.PreviousTargetId)
+                : UxText.Get("UxCode_Constraint_AttachSameVersionSuffix"));
+        VerdictText.Text = UxText.Format("UxCode_Constraint_AttachSucceededVerdictFormat", view.TargetId);
         TaskIdBox.Text = view.TargetId;
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        VerdictText.Text = "口径：offset=0-based Unicode 标量偏移；line=1-based（按换行）；column=1-based 字符列；length 的 chars 同 V6-25（CRLF/CR→LF 后数标量）；citation 默认 [id] 语法；passed=violations 为空（should=warning 仍阻断，要放行显式禁用）；pack_digest 不含自身；report_digest=sha256(canonical(报告去掉 report_digest))";
+        VerdictText.Text = UxText.Get("UxCode_Constraint_HelpText");
     }
 }

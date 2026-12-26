@@ -36,8 +36,8 @@ public sealed partial class SlotTasksPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         _vm = _svc.SlotTasks is null ? null : new SlotTasksPageViewModel(_svc.SlotTasks);
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.SlotTasks?.Root ?? "(未就绪)") +
-            " · slots/validate/show/list/submit/verify/chain 只读不写数据根；只有 create 写 slot-tasks/<id>.json，accept 写 slot-task-submissions/ + slot-task-acceptances/（无效零写）";
+        RootText.Text = UxText.Format("UxCode_SlotTasks_RootTextFormat",
+            _svc.SlotTasks?.Root ?? UxText.Get("UxCode_SlotTasks_RootNotReady"));
     }
 
 
@@ -92,10 +92,10 @@ public sealed partial class SlotTasksPage : CancellablePage
         var isAcc = r.Status == "accepted";
         var detail = new List<string>
         {
-            (isAcc ? "[ACCEPTED 已接受]" : "[REJECTED 已拒绝]") + " submission " + r.Id + " · submission_digest=" + r.SubmissionDigest +
+            (isAcc ? UxText.Get("UxCode_SlotTasks_SubmissionAcceptedTag") : UxText.Get("UxCode_SlotTasks_SubmissionRejectedTag")) + " submission " + r.Id + " · submission_digest=" + r.SubmissionDigest +
                 " · output_digest=" + r.OutputDigest + " · task_id=" + r.TaskId + " · task_digest=" + r.TaskDigest +
                 " · model=" + r.ModelJson,
-            isAcc ? "全部 schema+constraints+acceptance 检查通过；只有 slot-task accept 写门（确认+原因）才能入稿" : "不合 schema/constraints/acceptance：不能 accepted、不能入稿（按 issues 的 path/fix 修输出）",
+            isAcc ? UxText.Get("UxCode_SlotTasks_SubmissionAllPassed") : UxText.Get("UxCode_SlotTasks_SubmissionFailedCheck"),
         };
         foreach (var c in r.Checks)
             detail.Add("  check " + c.Id + " [" + c.Kind + "] " + c.Verdict + " @ " + c.Path + " — " + c.Message);
@@ -121,7 +121,7 @@ public sealed partial class SlotTasksPage : CancellablePage
         ErrorText.Text = "";
         ErrorState.Hide();
         ListText.Text = SlotTaskText.SlotsList(r);
-        VerdictText.Text = "槽位清单（只读）：模板单元槽 path=units.<unit_id>；placement 槽必须逐字匹配真实 projection graph 的 (form, unit_id, path)";
+        VerdictText.Text = UxText.Get("UxCode_SlotTasks_SlotsReadonlyVerdict");
         ShowIssues(null);
     }
 
@@ -132,13 +132,13 @@ public sealed partial class SlotTasksPage : CancellablePage
         var call = _vm.Validate(TaskBox.Text);
         if (call.Value is not { } r) { ShowSlotTasksFailure(Err(call.Response)); return; }
         if (r.Task is { } task) ShowTask(task, r.Slot);
-        else if (TaskBox.Text.Trim().Length > 0) TaskCardText.Text = "任务卡：未生成（草稿校验不过：无槽位 / 字段非法 / output_schema 非封闭子集等）";
+        else if (TaskBox.Text.Trim().Length > 0) TaskCardText.Text = UxText.Get("UxCode_SlotTasks_TaskCardNotGenerated");
         DigestText.Text = SlotTaskText.ValidateStatus(r);
         var n = ShowIssues(r.Issues);
         ErrorText.Text = n == 0 ? "" : Err(call.Response);
         VerdictText.Text = n == 0
-            ? "任务合同有效：槽位真实可解析、refs digest 相符、output_schema 在封闭子集内、constraints/acceptance 定义合法、task_digest 可复算"
-            : "任务合同无效：共 " + n + " 条 issue（见清单；修好后再校验/保存）";
+            ? UxText.Get("UxCode_SlotTasks_ValidateValidVerdict")
+            : UxText.Format("UxCode_SlotTasks_ValidateInvalidVerdictFormat", n);
     }
 
     private void OnCreate(object sender, RoutedEventArgs e)
@@ -147,12 +147,12 @@ public sealed partial class SlotTasksPage : CancellablePage
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true)
         {
-            ErrorText.Text = "[NF-STASK-030] 保存任务被拒绝：缺少显式确认（请勾选确认框）；修复：先校验任务合同，勾选确认并填非空原因后再保存；零写";
+            ErrorText.Text = UxText.Get("UxCode_SlotTasks_CreateConfirmRequiredError");
             return;
         }
         if (string.IsNullOrWhiteSpace(ReasonBox.Text))
         {
-            ErrorText.Text = "[NF-STASK-031] 保存任务被拒绝：原因不能为空；修复：填写非空原因后再保存；零写";
+            ErrorText.Text = UxText.Get("UxCode_SlotTasks_CreateReasonRequiredError");
             return;
         }
         var call = _vm.Create(TaskBox.Text, true, ReasonBox.Text);
@@ -162,7 +162,7 @@ public sealed partial class SlotTasksPage : CancellablePage
             ShowTask(r.Task ?? new SlotTaskView(), r.Slot);
             DigestText.Text = SlotTaskText.CreateSavedDigest(r);
             if (string.IsNullOrWhiteSpace(TaskIdBox.Text)) TaskIdBox.Text = r.TaskId;
-            VerdictText.Text = "任务已保存（同合同重复保存幂等 already=true；任务不可变：任何合同内容改动都是新摘要新任务）";
+            VerdictText.Text = UxText.Get("UxCode_SlotTasks_CreateSavedVerdict");
             ShowIssues(null);
             return;
         }
@@ -172,7 +172,7 @@ public sealed partial class SlotTasksPage : CancellablePage
             if (vr.Task is { } task) ShowTask(task, vr.Slot);
             var n = ShowIssues(vr.Issues);
             DigestText.Text = SlotTaskText.CreateRejectedDigest(vr);
-            VerdictText.Text = "任务保存被拒绝（零写）：任务合同不合法，共 " + n + " 条 issue";
+            VerdictText.Text = UxText.Format("UxCode_SlotTasks_CreateRejectedVerdictFormat", n);
         }
     }
 
@@ -185,7 +185,7 @@ public sealed partial class SlotTasksPage : CancellablePage
         if (r.Task is { } task) ShowTask(task, r.Slot);
         var n = ShowIssues(r.Issues);
         DigestText.Text = SlotTaskText.StoredStatus(r);
-        VerdictText.Text = n == 0 ? "已存任务复核通过（source=stored）：id/task_digest 可复算、槽位仍可解析、refs 未陈旧" : "已存任务复核不过：" + n + " 条 issue";
+        VerdictText.Text = n == 0 ? UxText.Get("UxCode_SlotTasks_StoredVerifyPassedVerdict") : UxText.Format("UxCode_SlotTasks_StoredVerifyFailedVerdictFormat", n);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
@@ -206,7 +206,7 @@ public sealed partial class SlotTasksPage : CancellablePage
         {
             ShowSubmission(r);
             ErrorText.Text = call.Response.Error is null ? "" : Err(call.Response);
-            if (call.Response.Error is null) { ShowIssues(r.Issues); VerdictText.Text += " · 只读，不写 root"; }
+            if (call.Response.Error is null) { ShowIssues(r.Issues); VerdictText.Text += UxText.Get("UxCode_SlotTasks_SubmitReadonlySuffix"); }
         }
         else
         {
@@ -220,12 +220,12 @@ public sealed partial class SlotTasksPage : CancellablePage
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true)
         {
-            ErrorText.Text = "[NF-STASK-032] 入稿被拒绝：缺少显式确认（请勾选确认框）；修复：先看候选判定，勾选确认并填非空原因后再入稿；零写";
+            ErrorText.Text = UxText.Get("UxCode_SlotTasks_AcceptConfirmRequiredError");
             return;
         }
         if (string.IsNullOrWhiteSpace(ReasonBox.Text))
         {
-            ErrorText.Text = "[NF-STASK-033] 入稿被拒绝：原因不能为空；修复：填写非空原因后再入稿；零写";
+            ErrorText.Text = UxText.Get("UxCode_SlotTasks_AcceptReasonRequiredError");
             return;
         }
         var call = _vm.Accept(TaskIdBox.Text, OutputBox.Text, true, ReasonBox.Text, ModelProviderBox.Text, ModelNameBox.Text, ModelIdBox.Text);
@@ -234,9 +234,8 @@ public sealed partial class SlotTasksPage : CancellablePage
             ErrorText.Text = "";
             if (r.Task is { } task) ShowTask(task, r.Slot);
             DigestText.Text = SlotTaskText.AcceptDigest(r);
-            VerdictText.Text = "[ACCEPTED 已入稿] 任务 → 槽位 → 提交 → 入稿记录 可追；submission_path=" + r.SubmissionPath +
-                               " · acceptance_path=" + r.AcceptancePath + " · slot_digest=" + r.SlotDigest +
-                               " · 同 task+output+model 重放幂等 already=true";
+            VerdictText.Text = UxText.Format("UxCode_SlotTasks_AcceptSucceededVerdictFormat",
+                r.SubmissionPath, r.AcceptancePath, r.SlotDigest);
             ShowIssues(null);
             return;
         }
@@ -244,7 +243,7 @@ public sealed partial class SlotTasksPage : CancellablePage
         if (call.Value?.Submission is { } sub)
         {
             ShowSubmission(sub);
-            VerdictText.Text = "入稿被拒绝（零写，不能入稿）：\n" + VerdictText.Text;
+            VerdictText.Text = UxText.Format("UxCode_SlotTasks_AcceptRejectedVerdictFormat", VerdictText.Text);
         }
     }
 
@@ -256,8 +255,8 @@ public sealed partial class SlotTasksPage : CancellablePage
         if (call.Value is not { } r) { ShowSlotTasksFailure(Err(call.Response)); return; }
         var n = ShowIssues(r.Issues);
         DigestText.Text = SlotTaskText.VerifyDigest(r);
-        VerdictText.Text = n == 0 ? "复核通过：task/submission/acceptance schema 与 id/digest 复算一致、重算 status 一致、入稿链有效"
-                                  : "复核不过：" + n + " 条 issue（被改/伪造摘要/链断/槽位失效/refs 陈旧 → 不能信任）";
+        VerdictText.Text = n == 0 ? UxText.Get("UxCode_SlotTasks_VerifyPassedVerdict")
+                                  : UxText.Format("UxCode_SlotTasks_VerifyFailedVerdictFormat", n);
         ErrorText.Text = call.Response.Error is null ? "" : Err(call.Response);
     }
 
@@ -269,8 +268,8 @@ public sealed partial class SlotTasksPage : CancellablePage
         if (call.Value is not { } r) { ShowSlotTasksFailure(Err(call.Response)); return; }
         ListText.Text = SlotTaskText.ChainList(r);
         var n = ShowIssues(r.Issues);
-        VerdictText.Text = n == 0 ? (r.AcceptedBool ? "链完整：已被接受并入稿（重算 digest/status/验收通过）" : "链完整：尚无有效入稿记录（未 accepted）")
-                                  : "链有问题：" + n + " 条 issue（坏/被改/链断记录不静默跳过）";
+        VerdictText.Text = n == 0 ? (r.AcceptedBool ? UxText.Get("UxCode_SlotTasks_ChainCompleteAccepted") : UxText.Get("UxCode_SlotTasks_ChainCompleteNotAccepted"))
+                                  : UxText.Format("UxCode_SlotTasks_ChainHasIssuesFormat", n);
         ErrorText.Text = call.Response.Error is null ? "" : Err(call.Response);
     }
 }

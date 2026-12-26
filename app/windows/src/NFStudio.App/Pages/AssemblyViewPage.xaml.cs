@@ -34,7 +34,8 @@ public sealed partial class AssemblyViewPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.AssemblyViews?.Root ?? "(未就绪)") + " · show/select/actions 只读零写 · submit-task/execute 是写 op（fs_write + edit + consent + confirm + 非空 reason）· execute 经 V6-56 human gate · rollback 只指既有 V6-47 undo";
+        RootText.Text = UxText.Format("UxCode_AssemblyView_RootTextFormat",
+            _svc.AssemblyViews?.Root ?? UxText.Get("UxCode_AssemblyView_RootNotReady"));
         if (e.Parameter is string order && order.Length > 0) { OrderIdBox.Text = order; OnShow(this, new RoutedEventArgs()); }
     }
 
@@ -46,7 +47,7 @@ public sealed partial class AssemblyViewPage : CancellablePage
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.AssemblyViews is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.AssemblyViews is null) { ErrorText.Text = UxText.Get("UxCode_AssemblyView_CoreServiceNotReady"); return; }
         ErrorText.Text = ""; _vm.SetOrder((OrderIdBox.Text ?? "").Trim());
         var r = _svc.AssemblyViews.Show(_vm.Order);
         if (!r.Ok || r.Result is null) { ErrorText.Text = Err(r); return; }
@@ -63,17 +64,19 @@ public sealed partial class AssemblyViewPage : CancellablePage
             {
                 var id = node.Id; var state = node.State; var digest = node.Digest;
                 var item = new ListBoxItem { Content = state + " · " + node.Title + "\n" + id + " · " + (digest.Length > 16 ? digest.Substring(0, 16) : ("-" + digest)).PadRight(2) + " …", Tag = id };
-                AutomationProperties.SetName(item, "节点 " + id + "，状态 " + state + "，digest " + digest + "，回车查看详情预览差异动作");
+                AutomationProperties.SetName(item, UxText.Format("UxCode_AssemblyView_NodeAutomationNameFormat", id, state, digest));
                 lb.Items.Add(item);
             }
         }
         var missing = new List<string>();
         foreach (var m in view.Missing) missing.Add(m.Stage + "/" + m.NodeId + ": " + m.Reason);
-        MissingText.Text = (missing.Count == 0 ? "无缺段" : "缺段/缺件（not_available，不伪造）：\n" + string.Join("\n", missing)) + "\n产物 " + view.SummaryAvailable + " 可用 / " + view.SummaryMissing + " 缺";
+        MissingText.Text = missing.Count == 0
+            ? UxText.Format("UxCode_AssemblyView_MissingNoneFormat", view.SummaryAvailable, view.SummaryMissing)
+            : UxText.Format("UxCode_AssemblyView_MissingListFormat", string.Join("\n", missing), view.SummaryAvailable, view.SummaryMissing);
         _vm.EndLoading();
         var first = view.FirstNode;
         if (first is not null) { SelectNode(first.Id); }
-        else { SelectedNodeText.Text = "该生产单五段链为空（缺段原因见左列）"; DetailBox.Text = ""; PreviewBox.Text = ""; DiffBox.Text = ""; ActionsList.Items.Clear(); }
+        else { SelectedNodeText.Text = UxText.Get("UxCode_AssemblyView_FiveStageChainEmpty"); DetailBox.Text = ""; PreviewBox.Text = ""; DiffBox.Text = ""; ActionsList.Items.Clear(); }
     }
 
     private void OnNodeSelected(object sender, SelectionChangedEventArgs e)
@@ -91,7 +94,7 @@ public sealed partial class AssemblyViewPage : CancellablePage
         var selection = AssemblyViewViewParser.Select(r);
         if (selection is null) { _vm.DropSelection(); ErrorText.Text = Err(r); return; }
         ErrorText.Text = ""; _vm.AcceptSelection(id, selection);
-        SelectedNodeText.Text = "选中 " + selection.NodeId + " · digest=" + selection.NodeDigest + " · view_digest=" + selection.ViewDigest + "（详情/预览/diff 同 digest=" + selection.DetailDigest + "）";
+        SelectedNodeText.Text = UxText.Format("UxCode_AssemblyView_SelectionSummaryFormat", selection.NodeId, selection.NodeDigest, selection.ViewDigest, selection.DetailDigest);
         DetailBox.Text = selection.Detail.Text;
         PreviewBox.Text = selection.PreviewContent;
         ShowDiff(selection.Diff);
@@ -100,7 +103,7 @@ public sealed partial class AssemblyViewPage : CancellablePage
         {
             var text = act.Action + " · available=" + act.Available + " · " + act.Why;
             var li = new ListBoxItem { Content = text, Tag = act };
-            AutomationProperties.SetName(li, "动作 " + text);
+            AutomationProperties.SetName(li, UxText.Format("UxCode_AssemblyView_ActionAutomationNameFormat", text));
             ActionsList.Items.Add(li);
         }
         UpdateActionHints();
@@ -118,14 +121,14 @@ public sealed partial class AssemblyViewPage : CancellablePage
     private void OnSelect(object sender, RoutedEventArgs e) { if (_vm.SelectedId.Length > 0) SelectNode(_vm.SelectedId); }
     private void OnDiff(object sender, RoutedEventArgs e)
     {
-        if (_svc.AssemblyViews is null || _vm.SelectedId.Length == 0) { ErrorText.Text = "先选一个节点"; return; }
+        if (_svc.AssemblyViews is null || _vm.SelectedId.Length == 0) { ErrorText.Text = UxText.Get("UxCode_AssemblyView_SelectNodeFirstError"); return; }
         var against = (AgainstBox.Text ?? "").Trim();
         var r = _svc.AssemblyViews.Select(_vm.Order, _vm.SelectedId, against, _vm.ViewDigest);
         if (!r.Ok || r.Result is null) { ErrorText.Text = Err(r); return; }
         var selection = AssemblyViewViewParser.Select(r);
         if (selection is null) { ErrorText.Text = Err(r); return; }
         _vm.AcceptSelection(_vm.SelectedId, selection); ErrorText.Text = ""; ShowDiff(selection.Diff);
-        SelectedNodeText.Text = "选中 " + selection.NodeId + " · digest=" + selection.NodeDigest + " · view_digest=" + selection.ViewDigest + "（diff digest=" + selection.DiffDigest + "；对照 " + against + "）";
+        SelectedNodeText.Text = UxText.Format("UxCode_AssemblyView_DiffSelectionSummaryFormat", selection.NodeId, selection.NodeDigest, selection.ViewDigest, selection.DiffDigest, against);
     }
 
     private AssemblyViewActionView? ActionNode(string action) => _vm.Action(action);
@@ -133,20 +136,22 @@ public sealed partial class AssemblyViewPage : CancellablePage
     {
         var exec = ActionNode("execute"); var rb = ActionNode("rollback");
         ExecuteButton.IsEnabled = exec?.AvailableTruth ?? false;
-        AutomationProperties.SetName(ExecuteButton, "执行节点闸门动作，available=" + (exec?.Available ?? "") + "，why=" + (exec?.Why ?? ""));
-        RollbackButton.Content = "回滚资格：" + ((rb?.AvailableTruth ?? false) ? "eligible" : "disabled");
-        AutomationProperties.SetName(RollbackButton, "回滚动作：" + (rb?.Why ?? ""));
+        AutomationProperties.SetName(ExecuteButton, UxText.Format("UxCode_AssemblyView_ExecuteAutomationNameFormat", exec?.Available ?? "", exec?.Why ?? ""));
+        RollbackButton.Content = UxText.Format("UxCode_AssemblyView_RollbackEligibilityFormat", (rb?.AvailableTruth ?? false) ? "eligible" : "disabled");
+        AutomationProperties.SetName(RollbackButton, UxText.Format("UxCode_AssemblyView_RollbackAutomationNameFormat", rb?.Why ?? ""));
     }
 
     private void OnRollbackHint(object sender, RoutedEventArgs e)
     {
         var rb = ActionNode("rollback");
-        ActionTemplateText.Text = rb is null ? "无回滚描述" : "available=" + rb.Available + " · why=" + rb.Why + "\n" + rb.InputTemplate + "\n（由既有 V6-47 action-undo 重验后执行；此按钮不发写请求）";
+        ActionTemplateText.Text = rb is null
+            ? UxText.Get("UxCode_AssemblyView_NoRollbackDescription")
+            : UxText.Format("UxCode_AssemblyView_RollbackDescriptionFormat", rb.Available, rb.Why, rb.InputTemplate);
     }
 
     private void OnSubmitTask(object sender, RoutedEventArgs e)
     {
-        if (_svc.AssemblyViews is null || _vm.SelectedId.Length == 0) { ErrorText.Text = "先选一个节点"; return; }
+        if (_svc.AssemblyViews is null || _vm.SelectedId.Length == 0) { ErrorText.Text = UxText.Get("UxCode_AssemblyView_SelectNodeFirstError"); return; }
         var r = _svc.AssemblyViews.SubmitTask(_vm.Order, _vm.SelectedId, (TaskKindBox.Text ?? "").Trim(), "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok || r.Result is null) { ErrorText.Text = Err(r); return; }
         var result = AssemblyViewViewParser.SubmitTask(r);
@@ -159,11 +164,11 @@ public sealed partial class AssemblyViewPage : CancellablePage
 
     private void OnExecute(object sender, RoutedEventArgs e)
     {
-        if (_svc.AssemblyViews is null || _vm.SelectedId.Length == 0) { ErrorText.Text = "先选一个节点"; return; }
+        if (_svc.AssemblyViews is null || _vm.SelectedId.Length == 0) { ErrorText.Text = UxText.Get("UxCode_AssemblyView_SelectNodeFirstError"); return; }
         var r = _svc.AssemblyViews.Execute(_vm.Order, _vm.SelectedId, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok || r.Result is null) { ErrorText.Text = Err(r); ActionResultText.Text = "被拒（零写，尊重 V6-56 gate）：" + Err(r); return; }
+        if (!r.Ok || r.Result is null) { ErrorText.Text = Err(r); ActionResultText.Text = UxText.Format("UxCode_AssemblyView_ExecuteRejectedFormat", Err(r)); return; }
         var result = AssemblyViewViewParser.Execute(r);
-        if (result is null) { ErrorText.Text = Err(r); ActionResultText.Text = "被拒（零写，尊重 V6-56 gate）：" + Err(r); return; }
+        if (result is null) { ErrorText.Text = Err(r); ActionResultText.Text = UxText.Format("UxCode_AssemblyView_ExecuteRejectedFormat", Err(r)); return; }
         ErrorText.Text = ""; ActionResultText.Text = "gate_action=" + result.GateAction + " · gate_record=" + result.RecordId + " · already=" + result.Already;
         SelectNode(_vm.SelectedId);
     }

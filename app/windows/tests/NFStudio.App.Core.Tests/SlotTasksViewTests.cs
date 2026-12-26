@@ -10,6 +10,7 @@ internal static class SlotTasksViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             SlotsViews(check);
             TaskAndReportViews(check);
             CreateViews(check);

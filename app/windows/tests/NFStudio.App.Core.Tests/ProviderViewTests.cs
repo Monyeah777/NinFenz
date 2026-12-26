@@ -10,6 +10,7 @@ internal static class ProviderViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             JsonSemantics(check);
             CardAndListViews(check);
             ValidateViews(check);

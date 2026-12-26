@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,11 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "VariablesPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "VariablesPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "VariablesViews.cs",
@@ -35,6 +41,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回；格式模板里的 {{{{ }}}} 还原为字面 { }。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Variables 引用的 key: {missing}"
+    return "\n".join(resw[key].replace("{{", "{").replace("}}", "}") for key in keys)
 
 
 def test_variables_domain_files_exist() -> None:
@@ -142,7 +161,8 @@ def test_variables_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_variables_text_copy_anchors() -> None:
-    text = _read(DOMAIN / "VariablesText.cs")
+    text_src = _read(DOMAIN / "VariablesText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "运行时变量清单 ", " · schema=", " · 变量 ", " 个", " · timezone=", " · seed=", " · draw=", " · env=",
         " · frozen=", " · source=", " = ", "（无定位符）", " · ",
@@ -169,7 +189,8 @@ def test_variables_text_copy_anchors() -> None:
     ):
         assert anchor in text, f"VariablesText 缺旧文案锚点 {anchor}"
 
-    page = _read(PAGE)
+    page_src = _read(PAGE)
+    page = page_src + "\n" + _zh_copy(page_src)
     for anchor in (
         "解析失败（见错误码与修复）", "显示失败：清单不存在/被改/不自洽",
         "usage 失败（见错误码与修复）", "审计失败（见错误码与修复）",
@@ -238,3 +259,26 @@ def test_variables_core_tests_wired() -> None:
         "not_checked", "changed=false",
     ):
         assert needle in tests, f"VariablesViewTests 未覆盖 {needle}"
+
+
+def test_variables_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "VariablesText.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text))
+    assert len(keys) >= 37, f"Variables UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Variables 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Variables 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Variables_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Variables_NfVar005ConfirmRequiredError")' in page
+    assert 'UxText.Get("UxCode_Variables_NfVar006ReasonRequiredError")' in page
+    assert 'CoreUxText.Format("UxCode_Variables_ManifestHeaderFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Variables_UsageStateUnverified")' in text
+    for src in (page, text):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "运行时变量服务未就绪" not in page
+    assert "运行时变量清单 " not in text and "变量使用审计：" not in text

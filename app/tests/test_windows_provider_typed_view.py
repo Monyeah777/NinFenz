@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,12 +21,30 @@ DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "Provider"
 PAGE = SRC / "NFStudio.App" / "Pages" / "ProviderPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "ProviderPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面/Domain 经 UxText/CoreUxText 引用的 zh-CN 资源值；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Provider 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_provider_domain_files_exist() -> None:
@@ -138,7 +157,8 @@ def test_provider_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "JsonValueKind.String" in helper and "JsonValueKind.Null" in helper, "旧 S 的 null/字符串语义丢失"
     assert "TextItems(" in helper and "ArrayCount(" in helper and "HasValue(" in helper, "旧 Arr/Count/is null 语义丢失"
 
-    text = texts["ProviderText.cs"]
+    domain_raw = texts["ProviderText.cs"]
+    text = domain_raw + "\n" + _zh_copy(domain_raw)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "provider 能力卡 ", "provider_digest=", "  capabilities=", "  cost=", "  limits=", "  stats={",
         "provider 能力卡共 ", "· invalid=", " · list_digest=", "[INVALID] ",
@@ -158,9 +178,11 @@ def test_provider_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_provider_page_keeps_handlers_and_old_copy_anchors() -> None:
-    page = _read(PAGE)
+    page_raw = _read(PAGE)
+    page = page_raw + "\n" + _zh_copy(page_raw)  # P1-4：旧中文锚点从 zh-CN resw 读回
     xaml = _read(XAML)
-    text = _read(DOMAIN / "ProviderText.cs")
+    domain_raw = _read(DOMAIN / "ProviderText.cs")
+    text = domain_raw + "\n" + _zh_copy(domain_raw)
     for handler in (
         "OnPageKeyDown", "OnProviderIdKeyDown", "OnNeedsKeyDown", "OnPlanIdKeyDown",
         "OnList", "OnProviderSelected", "OnShow", "OnValidate", "OnSaveCard",
@@ -216,3 +238,29 @@ def test_provider_core_tests_wired() -> None:
         "ProviderText.AttachSummary",
     ):
         assert needle in tests, f"ProviderViewTests 未覆盖 {needle}"
+
+
+def test_provider_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    domain = _read(DOMAIN / "ProviderText.cs")
+    page_keys = set(UX_REF.findall(page))
+    domain_keys = set(UX_REF.findall(domain))
+    assert len(page_keys) >= 14, f"ProviderPage UxText key 数量异常: {len(page_keys)}"
+    assert len(domain_keys) >= 13, f"Domain/Provider CoreUxText key 数量异常: {len(domain_keys)}"
+    for key in sorted(page_keys | domain_keys):
+        assert key in zh and key in en, f"Provider 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Provider 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Provider_RootTextFormat"' in page
+    assert 'UxText.Format("UxCode_Provider_ServiceNotReadyFormat"' in page
+    assert 'UxText.Get("UxCode_Provider_HelpText")' in page
+    assert 'CoreUxText.Format("UxCode_Provider_CardHeaderFormat"' in domain
+    assert 'CoreUxText.Get("UxCode_Provider_KindLocal")' in domain
+    assert 'CoreUxText.Get("UxCode_Provider_AttachFooter")' in domain
+    for name, src in (("ProviderPage.xaml.cs", page), ("ProviderText.cs", domain)):
+        left = [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+        assert not left, f"{name} 仍含 CJK 字符串字面量：{left[:5]}"
+    assert "能力卡服务未就绪" not in page and "provider 能力卡 " not in domain

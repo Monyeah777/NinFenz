@@ -3547,4 +3547,191 @@ Reason: </value></data>
   <data name="UxCode_Workbench_AssembleFirst" xml:space="preserve"><value>Assemble first</value></data>
   <data name="UxCode_Workbench_AssembleExportFailed" xml:space="preserve"><value>Export failed</value></data>
   <data name="UxCode_Workbench_AssembleExportedFormat" xml:space="preserve"><value>Exported {0}: {1}</value></data>
+
+  <data name="UxCode_AssemblyView_ActionAutomationNameFormat" xml:space="preserve"><value>Action {0}</value></data>
+  <data name="UxCode_AssemblyView_CoreServiceNotReady" xml:space="preserve"><value>Core service is not ready</value></data>
+  <data name="UxCode_AssemblyView_DiffSelectionSummaryFormat" xml:space="preserve"><value>Selected {0} · digest={1} · view_digest={2} (diff digest={3}; against {4})</value></data>
+  <data name="UxCode_AssemblyView_ExecuteAutomationNameFormat" xml:space="preserve"><value>Execute node gate action, available={0}, why={1}</value></data>
+  <data name="UxCode_AssemblyView_ExecuteRejectedFormat" xml:space="preserve"><value>Rejected (zero writes, V6-56 gate respected): {0}</value></data>
+  <data name="UxCode_AssemblyView_FiveStageChainEmpty" xml:space="preserve"><value>This production order's five-stage chain is empty (see the left column for missing-stage reasons)</value></data>
+  <data name="UxCode_AssemblyView_MissingListFormat" xml:space="preserve"><value>Missing stages/items (not_available, nothing fabricated):
+{0}
+Artifacts: {1} available / {2} missing</value></data>
+  <data name="UxCode_AssemblyView_MissingNoneFormat" xml:space="preserve"><value>No missing stages
+Artifacts: {0} available / {1} missing</value></data>
+  <data name="UxCode_AssemblyView_NoRollbackDescription" xml:space="preserve"><value>No rollback description</value></data>
+  <data name="UxCode_AssemblyView_NodeAutomationNameFormat" xml:space="preserve"><value>Node {0}, state {1}, digest {2}; press Enter to view details, preview, diff, and actions</value></data>
+  <data name="UxCode_AssemblyView_RollbackAutomationNameFormat" xml:space="preserve"><value>Rollback action: {0}</value></data>
+  <data name="UxCode_AssemblyView_RollbackDescriptionFormat" xml:space="preserve"><value>available={0} · why={1}
+{2}
+(Executed only after the existing V6-47 action-undo re-validates; this button sends no write request)</value></data>
+  <data name="UxCode_AssemblyView_RollbackEligibilityFormat" xml:space="preserve"><value>Rollback eligibility: {0}</value></data>
+  <data name="UxCode_AssemblyView_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_AssemblyView_RootTextFormat" xml:space="preserve"><value>Data root: {0} · show/select/actions are read-only with zero writes · submit-task/execute are write ops (fs_write + edit + consent + confirm + non-empty reason) · execute goes through the V6-56 human gate · rollback only refers to the existing V6-47 undo</value></data>
+  <data name="UxCode_AssemblyView_SelectNodeFirstError" xml:space="preserve"><value>Select a node first</value></data>
+  <data name="UxCode_AssemblyView_SelectionSummaryFormat" xml:space="preserve"><value>Selected {0} · digest={1} · view_digest={2} (detail/preview/diff share digest={3})</value></data>
+  <data name="UxCode_Variables_AuditFailedStatus" xml:space="preserve"><value>Audit failed (see the error code and fix)</value></data>
+  <data name="UxCode_Variables_AuditHeaderFormat" xml:space="preserve"><value>Variable usage audit: {0} · verdict={1} · run_dir={2} · artifacts scanned {3} · value occurrences {4} · declared {5} · undeclared {6} · artifact missing {7} · declared not seen {8}</value></data>
+  <data name="UxCode_Variables_AuditIssueFormat" xml:space="preserve"><value>[{0}] {1} · fix: {2}</value></data>
+  <data name="UxCode_Variables_AuditMatchDeclaredFormat" xml:space="preserve"><value>[declared] {0} appears {2} times in {1}</value></data>
+  <data name="UxCode_Variables_AuditMatchUndeclaredFormat" xml:space="preserve"><value>[undeclared] {0} appears {2} times in {1}</value></data>
+  <data name="UxCode_Variables_AuditNotCheckedNote" xml:space="preserve"><value>Not checked: no run directory was given (use the run directory input box) → artifacts cannot be scanned; this is not a pass</value></data>
+  <data name="UxCode_Variables_AuditStatusFormat" xml:space="preserve"><value>Audited actual variable usage: verdict={0}</value></data>
+  <data name="UxCode_Variables_DigestFormat" xml:space="preserve"><value>Variables digest variables_digest={0} · id={1} · captured_at={2} · revision={3} · schema={4} (captured_at/revision are not part of the digest; same digest as CLI/MCP)</value></data>
+  <data name="UxCode_Variables_FreezeFailedStatus" xml:space="preserve"><value>Freeze failed: see the error code and fix (old snapshots are not overwritten; modified ones are rejected)</value></data>
+  <data name="UxCode_Variables_ListStatus" xml:space="preserve"><value>Listed runtime variable snapshots and run manifests</value></data>
+  <data name="UxCode_Variables_ListingHeaderFormat" xml:space="preserve"><value>Runtime variables library (root={0}): {1} snapshots · active={2} (valid={3}) · runs {4}</value></data>
+  <data name="UxCode_Variables_ManifestHeaderFormat" xml:space="preserve"><value>Runtime variables manifest {0} · schema={1} · variables {2}</value></data>
+  <data name="UxCode_Variables_NfVar005ConfirmRequiredError" xml:space="preserve"><value>[NF-VAR-005] Freezing/refreshing runtime variables was rejected: explicit confirmation is missing (tick the confirmation box); fix: review the manifest, then tick confirmation, fill in a reason, and retry</value></data>
+  <data name="UxCode_Variables_NfVar006ReasonRequiredError" xml:space="preserve"><value>[NF-VAR-006] Freezing/refreshing runtime variables was rejected: the reason must not be empty; fix: enter a non-empty reason</value></data>
+  <data name="UxCode_Variables_NoLocator" xml:space="preserve"><value>(no locator)</value></data>
+  <data name="UxCode_Variables_NotWrittenEmptyReason" xml:space="preserve"><value>Nothing written: empty reason</value></data>
+  <data name="UxCode_Variables_NotWrittenNoConfirm" xml:space="preserve"><value>Nothing written: confirmation missing</value></data>
+  <data name="UxCode_Variables_ReceiptFormat" xml:space="preserve"><value>Completed {0}: {1} · changed={2} · already={3} · revision={4} · digest={5}{6}</value></data>
+  <data name="UxCode_Variables_ReceiptUnchangedSuffix" xml:space="preserve"><value> (value unchanged: no fake new value/digest; refresh can use a new at or random draw+1)</value></data>
+  <data name="UxCode_Variables_RefreshFailedStatus" xml:space="preserve"><value>Refresh failed: see the error code and fix</value></data>
+  <data name="UxCode_Variables_ResolveFailedStatus" xml:space="preserve"><value>Resolve failed (see the error code and fix)</value></data>
+  <data name="UxCode_Variables_ResolveStatusFormat" xml:space="preserve"><value>Resolved variables manifest: {0} (not frozen: frozen=false; freeze it before attaching to a run)</value></data>
+  <data name="UxCode_Variables_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Variables_RootTextFormat" xml:space="preserve"><value>Data root: {0} · resolve/show/list/usage/audit/diff are read-only and do not write the data root; only freeze/refresh write root/runtime-variables/{{active,declaration,&lt;rv_id&gt;}}.json</value></data>
+  <data name="UxCode_Variables_ServiceNotReadyFormat" xml:space="preserve"><value>Runtime variables service is not ready: {0}</value></data>
+  <data name="UxCode_Variables_ShowFailedStatus" xml:space="preserve"><value>Show failed: the manifest is missing, modified, or inconsistent</value></data>
+  <data name="UxCode_Variables_ShowStatus" xml:space="preserve"><value>Displayed variables manifest: validation passed</value></data>
+  <data name="UxCode_Variables_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Variables_UndeclaredUsedByNote" xml:space="preserve"><value>    (used_by not declared: if this value actually appears in an artifact, the audit reports NF-VAR-020 undeclared usage)</value></data>
+  <data name="UxCode_Variables_UsageFailedStatus" xml:space="preserve"><value>usage failed (see the error code and fix)</value></data>
+  <data name="UxCode_Variables_UsageHeaderFormat" xml:space="preserve"><value>Variable usage locations ({0} · artifact_checked={1}) · {2}</value></data>
+  <data name="UxCode_Variables_UsageNoLocations" xml:space="preserve"><value>(no used_by locations at all; a readability gap, no locations fabricated)</value></data>
+  <data name="UxCode_Variables_UsageStateResolved" xml:space="preserve"><value>[RESOLVED] located</value></data>
+  <data name="UxCode_Variables_UsageStateUnresolved" xml:space="preserve"><value>[UNRESOLVED] not found</value></data>
+  <data name="UxCode_Variables_UsageStateUnverified" xml:space="preserve"><value>[UNVERIFIED] not verified</value></data>
+  <data name="UxCode_Variables_UsageStatus" xml:space="preserve"><value>Viewed variable usage locations (where "today" is used / which slot / which artifact)</value></data>
+  <data name="UxCode_Variables_UsedByLineFormat" xml:space="preserve"><value>    ↳ used by {0}</value></data>
+  <data name="UxCode_Card_ConfirmWriteRequired" xml:space="preserve"><value>Write operations require ticking "Confirm write" first (zero side effects)</value></data>
+  <data name="UxCode_Card_DiffHistoryStatusFormat" xml:space="preserve"><value>Diff: history {0} → current {1}</value></data>
+  <data name="UxCode_Card_DomainAlreadySuffix" xml:space="preserve"><value> · already (idempotent, nothing written to disk)</value></data>
+  <data name="UxCode_Card_DomainDiffStatusFormat" xml:space="preserve"><value>diff: changed={0} added={1} removed={2} unchanged={3} · diff_digest={4} (line-prefix text tags [ADDED]/[REMOVED]/[CHANGED]/[UNCHANGED])</value></data>
+  <data name="UxCode_Card_DomainIssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} → fix: {3}</value></data>
+  <data name="UxCode_Card_DomainListStatusFormat" xml:space="preserve"><value>Card decks: {0} (read-only list; select one then click "Load card deck" or press Enter)</value></data>
+  <data name="UxCode_Card_DomainLoadedOutdatedStatusFormat" xml:space="preserve"><value>Loaded card deck {0} ({1} cards; pending changed={2} added={3} removed={4} unchanged={5}; the status line has text tags)</value></data>
+  <data name="UxCode_Card_DomainLoadedStatusFormat" xml:space="preserve"><value>Loaded card deck {0} ({1} cards; the status line has text tags)</value></data>
+  <data name="UxCode_Card_DomainRuleStatusFormat" xml:space="preserve"><value>Rule {0} (builtin={1}): order={2} · cover={3} · body={4} · source_footnote={5} · rule_digest={6} · valid={7}</value></data>
+  <data name="UxCode_Card_DomainUnchangedLineFormat" xml:space="preserve"><value>[UNCHANGED] {0} unchanged · diff_digest={1}</value></data>
+  <data name="UxCode_Card_EmphasisNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="UxCode_Card_LoadDeckFailed" xml:space="preserve"><value>Failed to load the card deck</value></data>
+  <data name="UxCode_Card_LoadDeckFirst" xml:space="preserve"><value>Load a card deck first</value></data>
+  <data name="UxCode_Card_NoDiffData" xml:space="preserve"><value>No diff data (load a card deck or reproject first)</value></data>
+  <data name="UxCode_Card_PendingDiffStatus" xml:space="preserve"><value>Diff: current record → expected (pending; applied after reprojection)</value></data>
+  <data name="UxCode_Card_ReadDeckListFailed" xml:space="preserve"><value>Failed to read the card deck list</value></data>
+  <data name="UxCode_Card_ReprojectConfirmRequired" xml:space="preserve"><value>Reprojection requires ticking "Confirm write" first (zero side effects)</value></data>
+  <data name="UxCode_Card_ReprojectedMessage" xml:space="preserve"><value>Reprojected (tweaks preserved; only changed/added/removed are updated; fresh cards are byte-identical; old deck snapshots preserved)</value></data>
+  <data name="UxCode_Card_ResetMessageFormat" xml:space="preserve"><value>Restored {0} to the canonical text (source chain unchanged; other cards untouched)</value></data>
+  <data name="UxCode_Card_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Card_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Sources: &lt;root&gt;/projections (V6-30 read-only) + &lt;root&gt;/point-units (V6-26 read-only); rules: &lt;root&gt;/card-rules; card decks: &lt;root&gt;/card-decks; legacy: &lt;root&gt;/card-deck-history</value></data>
+  <data name="UxCode_Card_SelectCardFirst" xml:space="preserve"><value>Select a card in the card sequence first</value></data>
+  <data name="UxCode_Card_SelectOrEnterDeckId" xml:space="preserve"><value>Select or enter a deck id (deck_...)</value></data>
+  <data name="UxCode_Card_ServiceNotReadyFormat" xml:space="preserve"><value>Card service is not ready: {0}</value></data>
+  <data name="UxCode_Card_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Card_TweakEmptyError" xml:space="preserve"><value>A tweak needs at least one of title/body/prefix/suffix/emphasis; use reset to clear</value></data>
+  <data name="UxCode_Card_TweakedMessageFormat" xml:space="preserve"><value>Tweaked card {0} (source_refs/source_digest/rule preserved; other cards untouched)</value></data>
+  <data name="UxCode_Card_WriteFailedStatus" xml:space="preserve"><value>Write operation failed (nothing written / zero writes per core error)</value></data>
+  <data name="UxCode_SlotTasks_RootTextFormat" xml:space="preserve"><value>Data root: {0} · slots/validate/show/list/submit/verify/chain are read-only on the data root; only create writes slot-tasks/&lt;id&gt;.json, and accept writes slot-task-submissions/ + slot-task-acceptances/ (nothing is written on invalid input)</value></data>
+  <data name="UxCode_SlotTasks_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_SlotTasks_SubmissionAcceptedTag" xml:space="preserve"><value>[ACCEPTED accepted]</value></data>
+  <data name="UxCode_SlotTasks_SubmissionRejectedTag" xml:space="preserve"><value>[REJECTED rejected]</value></data>
+  <data name="UxCode_SlotTasks_SubmissionAllPassed" xml:space="preserve"><value>All schema+constraints+acceptance checks passed; only the slot-task accept write gate (confirm+reason) can commit it</value></data>
+  <data name="UxCode_SlotTasks_SubmissionFailedCheck" xml:space="preserve"><value>Does not satisfy schema/constraints/acceptance: it cannot be accepted or committed (fix the output per each issue's path/fix)</value></data>
+  <data name="UxCode_SlotTasks_SlotsReadonlyVerdict" xml:space="preserve"><value>Slot list (read-only): template-unit slots use path=units.&lt;unit_id&gt;; placement slots must exactly match a real projection graph's (form, unit_id, path)</value></data>
+  <data name="UxCode_SlotTasks_TaskCardNotGenerated" xml:space="preserve"><value>Task card: not generated (draft validation failed: no slot / invalid fields / output_schema not a closed subset, etc.)</value></data>
+  <data name="UxCode_SlotTasks_ValidateValidVerdict" xml:space="preserve"><value>Task contract valid: slots resolve for real, ref digests match, output_schema stays within the closed subset, constraints/acceptance are well-formed, and task_digest is recomputable</value></data>
+  <data name="UxCode_SlotTasks_ValidateInvalidVerdictFormat" xml:space="preserve"><value>Task contract invalid: {0} issue(s) total (see the list; validate/save again after fixing)</value></data>
+  <data name="UxCode_SlotTasks_CreateConfirmRequiredError" xml:space="preserve"><value>[NF-STASK-030] Task save rejected: explicit confirmation is missing (check the confirm box); fix: validate the task contract first, then check confirm and enter a non-empty reason before saving; no writes</value></data>
+  <data name="UxCode_SlotTasks_CreateReasonRequiredError" xml:space="preserve"><value>[NF-STASK-031] Task save rejected: the reason cannot be empty; fix: enter a non-empty reason before saving; no writes</value></data>
+  <data name="UxCode_SlotTasks_CreateSavedVerdict" xml:space="preserve"><value>Task saved (saving the same contract again is idempotent, already=true; tasks are immutable: any contract change produces a new digest and a new task)</value></data>
+  <data name="UxCode_SlotTasks_CreateRejectedVerdictFormat" xml:space="preserve"><value>Task save rejected (no writes): the task contract is invalid, {0} issue(s) total</value></data>
+  <data name="UxCode_SlotTasks_StoredVerifyPassedVerdict" xml:space="preserve"><value>Stored task recheck passed (source=stored): id/task_digest recompute, the slot still resolves, and refs are not stale</value></data>
+  <data name="UxCode_SlotTasks_StoredVerifyFailedVerdictFormat" xml:space="preserve"><value>Stored task recheck failed: {0} issue(s)</value></data>
+  <data name="UxCode_SlotTasks_SubmitReadonlySuffix" xml:space="preserve"><value> · read-only; root is not written</value></data>
+  <data name="UxCode_SlotTasks_AcceptConfirmRequiredError" xml:space="preserve"><value>[NF-STASK-032] Acceptance rejected: explicit confirmation is missing (check the confirm box); fix: review the candidate verdict first, then check confirm and enter a non-empty reason before accepting; no writes</value></data>
+  <data name="UxCode_SlotTasks_AcceptReasonRequiredError" xml:space="preserve"><value>[NF-STASK-033] Acceptance rejected: the reason cannot be empty; fix: enter a non-empty reason before accepting; no writes</value></data>
+  <data name="UxCode_SlotTasks_AcceptSucceededVerdictFormat" xml:space="preserve"><value>[ACCEPTED committed] Task → slot → submission → acceptance record is traceable; submission_path={0} · acceptance_path={1} · slot_digest={2} · replaying the same task+output+model is idempotent, already=true</value></data>
+  <data name="UxCode_SlotTasks_AcceptRejectedVerdictFormat" xml:space="preserve"><value>Acceptance rejected (no writes, cannot be committed):
+{0}</value></data>
+  <data name="UxCode_SlotTasks_VerifyPassedVerdict" xml:space="preserve"><value>Verification passed: task/submission/acceptance schemas match the recomputed ids/digests, recomputed status agrees, and the acceptance chain is valid</value></data>
+  <data name="UxCode_SlotTasks_VerifyFailedVerdictFormat" xml:space="preserve"><value>Verification failed: {0} issue(s) (modified / forged digest / broken chain / invalid slot / stale refs → not trustworthy)</value></data>
+  <data name="UxCode_SlotTasks_ChainCompleteAccepted" xml:space="preserve"><value>Chain complete: accepted and committed (recomputed digest/status/acceptance passed)</value></data>
+  <data name="UxCode_SlotTasks_ChainCompleteNotAccepted" xml:space="preserve"><value>Chain complete: no valid acceptance record yet (not accepted)</value></data>
+  <data name="UxCode_SlotTasks_ChainHasIssuesFormat" xml:space="preserve"><value>Chain has problems: {0} issue(s) (bad/modified/broken records are never silently skipped)</value></data>
+  <data name="UxCode_SlotTasks_TaskCardHeaderFormat" xml:space="preserve"><value>Task card {0} · task_digest={1} · title={2}</value></data>
+  <data name="UxCode_SlotTasks_TaskCardResolvedFormat" xml:space="preserve"><value>  resolved: mode={0} · graph={1} · placement={2} · template_digest={3} · form_digest={4} · slot_digest={5} · prompt={6}</value></data>
+  <data name="UxCode_SlotTasks_TaskCardOutputSchemaFormat" xml:space="preserve"><value>  output_schema (closed subset): type={0} · additionalProperties={1} · required={2}</value></data>
+  <data name="UxCode_SlotTasks_SlotsHeaderFormat" xml:space="preserve"><value>Declarable slots: {0} · slots_digest={1} · root={2}</value></data>
+  <data name="UxCode_SlotTasks_CreateSavedDigestFormat" xml:space="preserve"><value>Task saved: task_id={0} · task_digest={1} · path={2} · already={3} · changed={4}</value></data>
+  <data name="UxCode_SlotTasks_AcceptDigestFormat" xml:space="preserve"><value>Acceptance committed: acceptance_id={0} · acceptance_digest={1} · submission_id={2} · submission_digest={3} · task_id={4} · task_digest={5} · already={6} · changed={7}</value></data>
+  <data name="UxCode_SlotTasks_TaskListHeaderFormat" xml:space="preserve"><value>Slot task list: {0} · list_digest={1} · root={2}</value></data>
+  <data name="UxCode_SlotTasks_TaskListAcceptedTag" xml:space="preserve"><value>ACCEPTED committed</value></data>
+  <data name="UxCode_SlotTasks_TaskListNotAcceptedTag" xml:space="preserve"><value>NOT ACCEPTED not committed</value></data>
+  <data name="UxCode_SlotTasks_ChainHeaderFormat" xml:space="preserve"><value>Trace chain task→slot→submission→acceptance: accepted={0} · task_id={1} · task_digest={2} · chain_digest={3}</value></data>
+  <data name="UxCode_SlotTasks_ChainNoAcceptance" xml:space="preserve"><value>  acceptance: (none — not yet accepted/committed)</value></data>
+  <data name="UxCode_Provider_RootTextFormat" xml:space="preserve"><value>Data root: {0} · provider-card-list/show/validate and route-plan/show/list/verify are read-only; provider-card-save / route-save / provider-needs-attach are write ops (fs_write + capability edit + consent; attach-needs also needs confirm+reason); no network access and no real provider calls; switching providers does not change the task/recipe approach or digests</value></data>
+  <data name="UxCode_Provider_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Provider_ServiceNotReadyFormat" xml:space="preserve"><value>Provider capability service is not ready: {0}</value></data>
+  <data name="UxCode_Provider_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Provider_ShowFailedStatus" xml:space="preserve"><value>Show failed (the capability card does not exist or was modified)</value></data>
+  <data name="UxCode_Provider_CardJsonRequiredError" xml:space="preserve"><value>Enter an nf-provider-capability/1 capability card in the card JSON box first</value></data>
+  <data name="UxCode_Provider_NoCandidateCards" xml:space="preserve"><value>(No provider capability cards; save a local/online capability card with provider-card-save first)</value></data>
+  <data name="UxCode_Provider_NoMissingNeeds" xml:space="preserve"><value>(No missing items: the candidates satisfy all needs, or there are no candidates)</value></data>
+  <data name="UxCode_Provider_NeedsJsonRequiredError" xml:space="preserve"><value>Enter needs JSON (required_capabilities/min_context_tokens/min_privacy_level/requires_offline/max_cost), or an nf-routing-request/1 JSON first</value></data>
+  <data name="UxCode_Provider_SavePlanNeedsRequiredError" xml:space="preserve"><value>Saving a route plan requires needs JSON (NeedsBox)</value></data>
+  <data name="UxCode_Provider_PlanIdRequiredError" xml:space="preserve"><value>Enter a plan_id (rp_…) or compute/list plans first</value></data>
+  <data name="UxCode_Provider_AttachTargetRequiredError" xml:space="preserve"><value>Attaching needs requires task_id (st_…) or recipe_path (a relative path inside root)</value></data>
+  <data name="UxCode_Provider_AttachNeedsRequiredError" xml:space="preserve"><value>Attaching needs requires needs JSON (NeedsBox contains only capability/context/privacy/offline/cost)</value></data>
+  <data name="UxCode_Provider_HelpText" xml:space="preserve"><value>Rules: privacy order public&lt;organization&lt;private&lt;local_only; eligible=missing is empty; missing lists need/value/required/actual/message per item; score=100+privacy_rank*10+(offline?10)+(local?10)+min(20,floor((context_limit-min_context_tokens)/1024))-min(20,cost.amount)-(degraded?5); chosen=the first eligible by score descending→cost ascending→context_limit descending→provider_id ascending; no eligible→chosen=null with no silent fallback; invalid card→blocked=true chosen=null; plan_digest excludes id/source/plan_digest; catalog_digest covers provider_id+provider_digest of every card each time.</value></data>
+  <data name="UxCode_Provider_CardHeaderFormat" xml:space="preserve"><value>Provider capability card {0} · {1} · kind={2} ({3}) · version={4}
+  provider_digest={5}
+  capabilities={6} · context_limit={7} tokens
+  cost={8} {9} · privacy_level={10} · offline={11} · availability={12}
+  limits={13}</value></data>
+  <data name="UxCode_Provider_KindLocal" xml:space="preserve"><value>local</value></data>
+  <data name="UxCode_Provider_KindOnline" xml:space="preserve"><value>online</value></data>
+  <data name="UxCode_Provider_ListSummaryFormat" xml:space="preserve"><value>Provider capability cards: {0} (local={1} / online={2}) · invalid={3} · list_digest={4}</value></data>
+  <data name="UxCode_Provider_ValidateHeaderFormat" xml:space="preserve"><value>Capability card validation ok={0} · source={1} · provider_digest={2} · validate_digest={3}</value></data>
+  <data name="UxCode_Provider_CardSavedFormat" xml:space="preserve"><value>Capability card saved: &lt;root&gt;/provider-cards/{0}.json · provider_digest={1} · changing a card with the same id produces a new digest (old route plan verification -&gt; stale); refresh with provider-card-list.</value></data>
+  <data name="UxCode_Provider_PlanCountsFormat" xml:space="preserve"><value>Candidates: {0} (LOCAL {1} / ONLINE {2}) · eligible={3} · routable={4} · blocked={5} · all local and online providers are listed in the candidate table (ineligible ones included)</value></data>
+  <data name="UxCode_Provider_ChosenNullFormat" xml:space="preserve"><value>chosen = null (no provider selected; no silent fallback; see missing items/invalid cards for the reason: {0})</value></data>
+  <data name="UxCode_Provider_PlanSavedFormat" xml:space="preserve"><value>Route plan saved: &lt;root&gt;/route-plans/{0}.json (same id and digest is idempotent; modified files are never overwritten)</value></data>
+  <data name="UxCode_Provider_PlanListSummaryFormat" xml:space="preserve"><value>Route plans: {0} · invalid {1} · list_digest={2}</value></data>
+  <data name="UxCode_Provider_VerifyHeaderFormat" xml:space="preserve"><value>Verification ok={0} · source={1} · plan_id={2}</value></data>
+  <data name="UxCode_Provider_AttachHeaderFormat" xml:space="preserve"><value>provider_needs attached: target={0} {1} -&gt; {2} · already={3} · changed={4}</value></data>
+  <data name="UxCode_Provider_AttachFooter" xml:space="preserve"><value>
+  Switching provider does not change provider_needs / the task contract digest / the recipe approach; re-run route plan after updating a capability card.</value></data>
+  <data name="UxCode_Constraint_RootTextFormat" xml:space="preserve"><value>Data root: {0}</value></data>
+  <data name="UxCode_Constraint_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Constraint_RootTextSuffix" xml:space="preserve"><value> · constraint-pack-list/show/validate/eval are read-only; constraint-attach is a write op (fs_write + capability edit + consent) that attaches the pinned {id,version,digest,disabled_rules?} to a task and creates a new task version (the old task file is unchanged)</value></data>
+  <data name="UxCode_Constraint_SelectedRuleDisabledStateFormat" xml:space="preserve"><value>Selected rule {0}: currently disabled (re-attaching will write disabled_rules) · disabled list=[{1}]</value></data>
+  <data name="UxCode_Constraint_SelectedRuleEnabledStateFormat" xml:space="preserve"><value>Selected rule {0}: currently enabled · disabled list=[{1}]</value></data>
+  <data name="UxCode_Constraint_NoRuleSelectedStateFormat" xml:space="preserve"><value>No rule selected · disabled list=[{0}] (empty=all enabled)</value></data>
+  <data name="UxCode_Constraint_ToggleRuleNeedsSelection" xml:space="preserve"><value>Select a rule in the rule list first, then click enable/disable</value></data>
+  <data name="UxCode_Constraint_PackSummaryFormat" xml:space="preserve"><value>Constraint pack {0}@{1} · {2}
+  pack_digest={3} · rules={4}</value></data>
+  <data name="UxCode_Constraint_ReportPassedTag" xml:space="preserve"><value>PASS passed</value></data>
+  <data name="UxCode_Constraint_ReportFailedTag" xml:space="preserve"><value>FAIL failed</value></data>
+  <data name="UxCode_Constraint_ViolationNoLocation" xml:space="preserve"><value>No location (missing/structural)</value></data>
+  <data name="UxCode_Constraint_ListHeaderFormat" xml:space="preserve"><value>Constraint packs: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_Constraint_ListReadonlyVerdict" xml:space="preserve"><value>Pack list (read-only): bad/modified/renamed/non-normalized packs go into invalid and are never silently skipped; select a row to view its rules</value></data>
+  <data name="UxCode_Constraint_ShowFailedVerdict" xml:space="preserve"><value>Show failed (the pack does not exist or was modified)</value></data>
+  <data name="UxCode_Constraint_LoadedPackVerdictFormat" xml:space="preserve"><value>Loaded constraint pack {0}@{1} · pack_digest={2} · rule-level enabled false=off in the pack; disabled_rules can be added again at attach time</value></data>
+  <data name="UxCode_Constraint_PackIdRequiredError" xml:space="preserve"><value>Enter a pack id (cp_…) or refresh the pack list and select a row first</value></data>
+  <data name="UxCode_Constraint_EvalFailedVerdict" xml:space="preserve"><value>Evaluation failed (pack missing/modified/invalid request)</value></data>
+  <data name="UxCode_Constraint_AttachIdsRequiredError" xml:space="preserve"><value>A pack id (refresh the pack list or view its rules first) and task_id (st_…) are required</value></data>
+  <data name="UxCode_Constraint_AttachRejectedVerdict" xml:space="preserve"><value>Attach rejected (no writes)</value></data>
+  <data name="UxCode_Constraint_AttachSummaryFormat" xml:space="preserve"><value>Constraint pack attached: {0} {1} -&gt; {2} · already={3} · changed={4}
+  attachment={5}@{6} digest={7} disabled_rules=[{8}]
+  target_path={9} target_digest={10} receipt_digest={11}{12}</value></data>
+  <data name="UxCode_Constraint_AttachNewTaskVersionFormat" xml:space="preserve"><value>
+  New task version: {0} (the old task {1} is unchanged; old references still pin the old pack version/digest)</value></data>
+  <data name="UxCode_Constraint_AttachSameVersionSuffix" xml:space="preserve"><value>
+  Same version (the same attachment already exists, already=true)</value></data>
+  <data name="UxCode_Constraint_AttachSucceededVerdictFormat" xml:space="preserve"><value>Attach succeeded: subsequent candidate submit uses the new task_id={0}</value></data>
+  <data name="UxCode_Constraint_HelpText" xml:space="preserve"><value>Rules: offset=0-based Unicode scalar offset; line=1-based (by newline); column=1-based character column; length chars follow V6-25 (count scalars after CRLF/CR→LF); citation defaults to [id] syntax; passed=violations is empty (should=warning still blocks; explicitly disable to allow); pack_digest excludes itself; report_digest=sha256(canonical(report without report_digest))</value></data>
 </root>

@@ -10,6 +10,7 @@ internal static class CardViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             JsonSemantics(check);
             ListAndRule(check);
             ShowView(check);

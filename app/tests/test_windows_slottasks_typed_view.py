@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,12 +23,30 @@ PAGE_STATES = SRC / "NFStudio.App" / "Pages" / "SlotTasksPage.States.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "SlotTasksPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面/Domain 经 UxText/CoreUxText 引用的 zh-CN 资源值；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 SlotTasks 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_slottasks_domain_files_exist() -> None:
@@ -137,7 +156,8 @@ def test_slottasks_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "JsonSerializer.Serialize(" in helper, "缺少旧 S 语义的紧凑 JSON 文本转换"
     assert "JsonValueKind.String" in helper and "OrdinalIgnoreCase" in helper, "Truth 字符串 true 语义丢失"
 
-    text = texts["SlotTaskText.cs"]
+    domain_raw = texts["SlotTaskText.cs"]
+    text = domain_raw + "\n" + _zh_copy(domain_raw)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "任务卡 ", "slot: form=", "解析: mode=", "input_refs=", "    in:  ", "    ctx: ",
         "output_schema（closed 子集）: type=", "    prop ", "  constraint ", "  acceptance ",
@@ -153,9 +173,11 @@ def test_slottasks_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_slottasks_page_keeps_handlers_and_old_copy_anchors() -> None:
-    page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    page_raw = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    page = page_raw + "\n" + _zh_copy(page_raw)  # P1-4：旧中文锚点从 zh-CN resw 读回
     xaml = _read(XAML)
-    text = _read(DOMAIN / "SlotTaskText.cs")
+    domain_raw = _read(DOMAIN / "SlotTaskText.cs")
+    text = domain_raw + "\n" + _zh_copy(domain_raw)
     for handler in (
         "OnBack", "OnPageKeyDown", "OnTaskIdKeyDown", "OnReasonKeyDown", "OnModelNameKeyDown",
         "OnSlots", "OnValidate", "OnCreate", "OnList", "OnSubmit", "OnAccept",
@@ -239,3 +261,29 @@ def test_slottasks_core_tests_wired() -> None:
         "SlotTaskText.VerifyDigest", "SlotTaskText.ChainList",
     ):
         assert needle in tests, f"SlotTasksViewTests 未覆盖 {needle}"
+
+
+def test_slottasks_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    domain = _read(DOMAIN / "SlotTaskText.cs")
+    page_keys = set(UX_REF.findall(page))
+    domain_keys = set(UX_REF.findall(domain))
+    assert len(page_keys) >= 26, f"SlotTasksPage UxText key 数量异常: {len(page_keys)}"
+    assert len(domain_keys) >= 11, f"Domain/SlotTasks CoreUxText key 数量异常: {len(domain_keys)}"
+    for key in sorted(page_keys | domain_keys):
+        assert key in zh and key in en, f"SlotTasks 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"SlotTasks 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_SlotTasks_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_SlotTasks_CreateConfirmRequiredError")' in page
+    assert 'UxText.Format("UxCode_SlotTasks_AcceptSucceededVerdictFormat"' in page
+    assert 'CoreUxText.Format("UxCode_SlotTasks_TaskCardHeaderFormat"' in domain
+    assert 'CoreUxText.Format("UxCode_SlotTasks_AcceptDigestFormat"' in domain
+    assert 'CoreUxText.Get("UxCode_SlotTasks_ChainNoAcceptance")' in domain
+    for name, src in (("SlotTasksPage.xaml.cs", page), ("SlotTaskText.cs", domain)):
+        left = [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+        assert not left, f"{name} 仍含 CJK 字符串字面量：{left[:5]}"
+    assert "槽位清单（只读）" not in page and "任务卡 " not in domain

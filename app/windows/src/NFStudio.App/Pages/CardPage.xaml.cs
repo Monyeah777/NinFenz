@@ -30,7 +30,7 @@ public sealed partial class CardPage : CancellablePage
     public CardPage()
     {
         InitializeComponent();
-        EmphasisBox.Items.Add("(无)");
+        EmphasisBox.Items.Add(UxText.Get("UxCode_Card_EmphasisNone"));
         EmphasisBox.Items.Add("strong");
         EmphasisBox.Items.Add("em");
         EmphasisBox.SelectedIndex = 0;
@@ -42,8 +42,8 @@ public sealed partial class CardPage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         _vm = _svc.Cards is null ? null : new CardPageViewModel(_svc.Cards);
-        RootText.Text = "数据根：" + (_svc.Cards?.Root ?? "(未就绪)") +
-            " · 来源：<root>/projections（V6-30 只读）+ <root>/point-units（V6-26 只读）；规则：<root>/card-rules；卡片组：<root>/card-decks；旧版：<root>/card-deck-history";
+        RootText.Text = UxText.Format("UxCode_Card_RootTextFormat",
+            _svc.Cards?.Root ?? UxText.Get("UxCode_Card_RootNotReady"));
         RefreshList();
     }
 
@@ -52,7 +52,7 @@ public sealed partial class CardPage : CancellablePage
     {
         if (_svc.Cards is null || _vm is null)
         {
-            StatusText.Text = "卡片服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_Card_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Card_TryAgainLater"));
             return;
         }
         DeckList.Items.Clear();
@@ -60,7 +60,7 @@ public sealed partial class CardPage : CancellablePage
         if (res.Value is not { } list)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "读取卡片组列表失败";
+            StatusText.Text = UxText.Get("UxCode_Card_ReadDeckListFailed");
             return;
         }
         foreach (var deck in list.Decks) DeckList.Items.Add(CardPageText.DeckLine(deck));
@@ -106,12 +106,12 @@ public sealed partial class CardPage : CancellablePage
     {
         if (_svc.Cards is null || _vm is null) return;
         var id = IdFromSelection();
-        if (id.Length == 0) { StatusText.Text = "请选择或输入 deck id（deck_...）"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Card_SelectOrEnterDeckId"); return; }
         var res = _vm.Show(id);
         if (res.Value is not { } sh)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "加载卡片组失败";
+            StatusText.Text = UxText.Get("UxCode_Card_LoadDeckFailed");
             return;
         }
         ErrorText.Text = "";
@@ -161,8 +161,8 @@ public sealed partial class CardPage : CancellablePage
     private bool EnsureWritable()
     {
         if (_svc.Cards is null || _vm is null) return false;
-        if (_deckId.Length == 0) { StatusText.Text = "请先加载卡片组"; return false; }
-        if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
+        if (_deckId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Card_LoadDeckFirst"); return false; }
+        if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Card_ConfirmWriteRequired"); return false; }
         return true;
     }
 
@@ -170,48 +170,48 @@ public sealed partial class CardPage : CancellablePage
     {
         if (!EnsureWritable()) return;
         if (_vm is null) return;
-        if (_selectedCard.Length == 0) { StatusText.Text = "请先在卡片序列里选一张卡"; return; }
+        if (_selectedCard.Length == 0) { StatusText.Text = UxText.Get("UxCode_Card_SelectCardFirst"); return; }
         var t = CardTweakDraft.FromInputs(TitleBox.Text, BodyBox.Text, PrefixBox.Text, SuffixBox.Text, EmphasisBox.SelectedIndex);
-        if (t.IsEmpty) { StatusText.Text = "tweak 至少填 title/body/prefix/suffix/emphasis 之一；清除用 reset"; return; }
+        if (t.IsEmpty) { StatusText.Text = UxText.Get("UxCode_Card_TweakEmptyError"); return; }
         var res = _vm.Tweak(_deckId, _selectedCard, t, true, _currentDigest);
-        HandleWrite(res, "已逐张微调 " + _selectedCard + "（source_refs/source_digest/rule 保留；其他卡不动）");
+        HandleWrite(res, UxText.Format("UxCode_Card_TweakedMessageFormat", _selectedCard));
     }
 
     private void OnReset(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
         if (_vm is null) return;
-        if (_selectedCard.Length == 0) { StatusText.Text = "请先在卡片序列里选一张卡"; return; }
+        if (_selectedCard.Length == 0) { StatusText.Text = UxText.Get("UxCode_Card_SelectCardFirst"); return; }
         var res = _vm.Reset(_deckId, _selectedCard, true, _currentDigest);
-        HandleWrite(res, "已还原 " + _selectedCard + " 到 canonical 文本（来源链不变；其他卡不动）");
+        HandleWrite(res, UxText.Format("UxCode_Card_ResetMessageFormat", _selectedCard));
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
         if (_svc.Cards is null || _vm is null) return;
-        if (_deckId.Length == 0) { StatusText.Text = "请先加载卡片组"; return; }
-        if (ConfirmBox.IsChecked != true) { StatusText.Text = "重投影需要先勾选「确认写入」（零副作用）"; return; }
+        if (_deckId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Card_LoadDeckFirst"); return; }
+        if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Card_ReprojectConfirmRequired"); return; }
         var res = _vm.Reproject(_deckId, true, _currentDigest);
-        HandleWrite(res, "已重投影（保留 tweak；只更新 changed/added/removed；fresh 卡字节不变；旧 deck 快照保留）");
+        HandleWrite(res, UxText.Get("UxCode_Card_ReprojectedMessage"));
     }
 
     private void OnDiff(object sender, RoutedEventArgs e)
     {
         if (_svc.Cards is null || _vm is null) return;
-        if (_deckId.Length == 0) { StatusText.Text = "请先加载卡片组"; return; }
+        if (_deckId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Card_LoadDeckFirst"); return; }
         if (_previousDigest.Length > 0 && _previousDigest != _currentDigest)
         {
             var res = _vm.Diff(_deckId, _previousDigest, _deckId, null);
             if (res.Value is { } d)
             {
                 RenderDiff(d);
-                StatusText.Text = "差异：history " + CardPageText.Short(_previousDigest) + " → 当前 " + CardPageText.Short(_currentDigest);
+                StatusText.Text = UxText.Format("UxCode_Card_DiffHistoryStatusFormat", CardPageText.Short(_previousDigest), CardPageText.Short(_currentDigest));
                 return;
             }
             ErrorText.Text = Err(res.Response);
         }
         RenderDiff(_lastDiff);
-        StatusText.Text = _lastDiff is null ? "没有差异数据（先加载卡片组或重投影）" : "差异：当前记录 → 预期（pending；重投影后应用）";
+        StatusText.Text = _lastDiff is null ? UxText.Get("UxCode_Card_NoDiffData") : UxText.Get("UxCode_Card_PendingDiffStatus");
     }
 
     private void RenderDiff(CardDiffView? diff)
@@ -227,7 +227,7 @@ public sealed partial class CardPage : CancellablePage
         if (res.Value is not { } op)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "写操作失败（未写入/按核心错误零写入）";
+            StatusText.Text = UxText.Get("UxCode_Card_WriteFailedStatus");
             return;
         }
         ErrorText.Text = "";

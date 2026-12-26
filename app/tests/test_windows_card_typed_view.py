@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,12 +23,30 @@ DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "Card"
 PAGE = SRC / "NFStudio.App" / "Pages" / "CardPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "CardPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     # conftest 历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：旧中文锚点改从 zh-CN resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Card 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_card_domain_files_exist() -> None:
@@ -124,7 +143,8 @@ def test_card_page_uses_typed_parser_view_and_viewmodel() -> None:
     ):
         assert name in views, f"CardViews 缺 typed view {name}"
 
-    text = _read(DOMAIN / "CardPageText.cs")
+    text_src = _read(DOMAIN / "CardPageText.cs")
+    text = text_src + "\n" + _zh_copy(text_src)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         " · state=", " · ready=", " · cards=", " · pending(changed=", " added=", " removed=", " unchanged=",
         ") · digest=", "卡片组数：", "（只读列表；选择后点「加载卡片组」或回车）",
@@ -147,7 +167,7 @@ def test_card_page_uses_typed_parser_view_and_viewmodel() -> None:
 def test_card_page_keeps_v6_anchors_and_copy() -> None:
     page = _read(PAGE)
     text = _read(DOMAIN / "CardPageText.cs")
-    surface = page + "\n" + text
+    surface = page + "\n" + text + "\n" + _zh_copy(page, text)
     for token in (
         "OnRefresh", "OnLoad", "OnRule", "OnDeckSelected", "OnDeckKeyDown", "OnCardSelected", "OnCardKeyDown",
         "OnReproject", "OnDiff", "OnTweak", "OnReset", "IdFromSelection", "EnsureWritable", "RenderDiff",
@@ -155,7 +175,7 @@ def test_card_page_keeps_v6_anchors_and_copy() -> None:
         "[OUTDATED]", "[CHANGED]", "[ADDED]", "[REMOVED]", "rationale", "V6-31", "V6-30", "V6-26",
         "one_point_cards", "card-show", "Reproject(", "Tweak(", "Reset(", "Show(", "RenderDiff",
     ):
-        assert token in page, f"CardPage 缺 V6 契约锚点 {token}"
+        assert token in surface, f"CardPage 缺 V6 契约锚点 {token}"
     for anchor in (
         "卡片服务未就绪：", "请稍后重试", "读取卡片组列表失败",
         "请选择或输入 deck id（deck_...）", "加载卡片组失败",
@@ -224,3 +244,24 @@ def test_card_core_tests_wired() -> None:
         "CardTweakDraft.FromInputs(", "CardRequestJson.Tweak(", "CoreResponse.Parse(",
     ):
         assert needle in tests, f"CardViewTests 未覆盖 {needle}"
+
+
+def test_card_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    text = _read(DOMAIN / "CardPageText.cs")
+    keys = set(UX_REF.findall(page)) | set(UX_REF.findall(text))
+    assert len(keys) >= 28, f"Card UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Card 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Card 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Card_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Card_TweakEmptyError")' in page
+    assert 'CoreUxText.Format("UxCode_Card_DomainRuleStatusFormat"' in text
+    assert 'CoreUxText.Get("UxCode_Card_DomainAlreadySuffix")' in text
+    for src in (page, text):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "卡片服务未就绪" not in page and "卡片组数：" not in text

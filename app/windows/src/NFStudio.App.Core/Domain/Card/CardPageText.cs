@@ -1,6 +1,7 @@
 namespace NFStudio.App.Core.Domain.Card;
 
-/// <summary>A-02：CardPage 旧展示文案的逐字搬运；只读 typed view，不接触 JSON。</summary>
+/// <summary>A-02：CardPage 旧展示文案的逐字搬运；只读 typed view，不接触 JSON。
+/// P1-4：UI 文案经 CoreUxText 读 resw（zh-CN 逐字保留旧文案，en-US 英文）。</summary>
 public static class CardPageText
 {
     public static string Short(string? v)
@@ -15,12 +16,11 @@ public static class CardPageText
         " removed=" + d.Pending.Removed + " unchanged=" + d.Pending.Unchanged + ") · digest=" + Short(d.DeckDigest);
 
     public static string ListStatus(CardListView list) =>
-        "卡片组数：" + list.Count + "（只读列表；选择后点「加载卡片组」或回车）";
+        CoreUxText.Format("UxCode_Card_DomainListStatusFormat", list.Count);
 
     public static string RuleStatus(CardRuleView rr) =>
-        "规则 " + rr.Id + "（builtin=" + rr.Builtin + "）：order=" + rr.Rule.Order +
-        " · cover=" + rr.Rule.Cover + " · body=" + rr.Rule.Body + " · source_footnote=" + rr.Rule.SourceFootnote +
-        " · rule_digest=" + Short(rr.RuleDigest) + " · valid=" + rr.Valid;
+        CoreUxText.Format("UxCode_Card_DomainRuleStatusFormat", rr.Id, rr.Builtin, rr.Rule.Order,
+            rr.Rule.Cover, rr.Rule.Body, rr.Rule.SourceFootnote, Short(rr.RuleDigest), rr.Valid);
 
     public static string CardTag(string state) =>
         state == "outdated" ? "[OUTDATED]" : (state == "invalid" ? "[INVALID]" : (state == "removed" ? "[REMOVED]" : "[fresh]"));
@@ -41,13 +41,13 @@ public static class CardPageText
         (sh.Historical ? " · historical snapshot" : "");
 
     public static string IssuesText(CardDeckView sh) =>
-        string.Join("\n", sh.Issues.Select(i => "[" + i.Code + "] " + i.Path + " " + i.Message + " → 修复：" + i.Fix));
+        string.Join("\n", sh.Issues.Select(i => CoreUxText.Format("UxCode_Card_DomainIssueLineFormat", i.Code, i.Path, i.Message, i.Fix)));
 
     public static string LoadedStatus(CardDeckView sh, string id, int cardCount) =>
-        "已加载卡片组 " + id + "（" + cardCount + " 张卡" +
-        (sh.State == "outdated" ? "；pending changed=" + sh.PendingSummary.Changed + " added=" + sh.PendingSummary.Added +
-            " removed=" + sh.PendingSummary.Removed + " unchanged=" + sh.PendingSummary.Unchanged : "") +
-        "；状态行有文字标记）";
+        sh.State == "outdated"
+            ? CoreUxText.Format("UxCode_Card_DomainLoadedOutdatedStatusFormat", id, cardCount,
+                sh.PendingSummary.Changed, sh.PendingSummary.Added, sh.PendingSummary.Removed, sh.PendingSummary.Unchanged)
+            : CoreUxText.Format("UxCode_Card_DomainLoadedStatusFormat", id, cardCount);
 
     public static string CardDetail(CardItemView o, string selectedCard)
     {
@@ -85,7 +85,7 @@ public static class CardPageText
                 " · after_digest=" + Short(o.AfterDigest) + src);
         }
         var diffDigest = Short(diff.DiffDigest);
-        lines.Add("[UNCHANGED] " + diff.Summary.Unchanged + " 张未变 · diff_digest=" + diffDigest);
+        lines.Add(CoreUxText.Format("UxCode_Card_DomainUnchangedLineFormat", diff.Summary.Unchanged, diffDigest));
         return lines;
     }
 
@@ -93,12 +93,11 @@ public static class CardPageText
     {
         var sm = diff.Summary;
         var diffDigest = Short(diff.DiffDigest);
-        return "diff：changed=" + sm.Changed + " added=" + sm.Added + " removed=" + sm.Removed +
-            " unchanged=" + sm.Unchanged + " · diff_digest=" + diffDigest + "（行首 [ADDED]/[REMOVED]/[CHANGED]/[UNCHANGED] 文字标记）";
+        return CoreUxText.Format("UxCode_Card_DomainDiffStatusFormat", sm.Changed, sm.Added, sm.Removed, sm.Unchanged, diffDigest);
     }
 
     public static string WriteStatus(CardWriteView op, string okMessage) =>
         okMessage + " · changed=" + op.ChangedCount + " · added=" + op.AddedCount +
         " · removed=" + op.RemovedCount + " · untouched=" + op.Untouched +
-        " · deck_digest=" + Short(op.DeckDigest) + (op.Already ? " · already（幂等，未写盘）" : "");
+        " · deck_digest=" + Short(op.DeckDigest) + (op.Already ? CoreUxText.Get("UxCode_Card_DomainAlreadySuffix") : "");
 }
