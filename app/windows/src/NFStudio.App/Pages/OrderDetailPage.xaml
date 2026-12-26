@@ -26,39 +26,39 @@
                 <Button x:Uid="OrderDetailPage_CopyAddressButton" x:Name="CopyAddressButton" Content="复制地址" Click="OnCopyAddress" AutomationProperties.Name="复制对象地址" />
                 <TextBlock x:Name="CopyAddressStatusText" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_02" Text="装配参数（V6-09，自动表单来自 recipe.parameter_schema）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_02" Text="装配参数（V6-09，自动表单来自 recipe.parameter_schema）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <StackPanel x:Name="ParamFormPanel" Spacing="6" />
             <Button x:Uid="OrderDetailPage_ParamSaveButton" x:Name="ParamSaveButton" Content="保存参数" Click="OnParamSave" IsEnabled="False" AutomationProperties.Name="保存装配参数" />
             <TextBlock x:Name="ParamStatusText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_03" Text="干跑（只读预演：不建 run、不写产物、不改单）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_03" Text="干跑（只读预演：不建 run、不写产物、不改单）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="OrderDetailPage_DryRunPlanPathBox" x:Name="DryRunPlanPathBox" PlaceholderText="nf-assembly-plan/2 JSON 路径" AutomationProperties.Name="装配计划 JSON 路径" KeyDown="OnDryRunPlanKeyDown" />
             <Button x:Uid="OrderDetailPage_DryRunButton" x:Name="DryRunButton" Content="干跑" Click="OnDryRun" AutomationProperties.Name="干跑（只读预演）" />
             <TextBlock x:Name="DryRunStatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="DryRunDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="DryRunSummaryText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_04" Text="槽（槽 / 状态 / 来源 / 候选 / 阻断）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_04" Text="槽（槽 / 状态 / 来源 / 候选 / 阻断）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="DryRunSlotsList" Height="140" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnDryRunSlotSelected" ItemClick="OnDryRunSlotClick" KeyDown="OnDryRunSlotsKeyDown" AutomationProperties.Name="干跑槽位列表" />
             <TextBlock x:Name="DryRunSlotDetailText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_05" Text="步骤（步 / 决策 / gate）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_05" Text="步骤（步 / 决策 / gate）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="DryRunStepsList" Height="140" AutomationProperties.Name="干跑步骤列表" />
             <TextBlock x:Uid="OrderDetailPage_TextBlock_06" Text="干跑阻断与警告" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="DryRunIssuesList" Height="120" AutomationProperties.Name="干跑阻断列表" />
             <Button x:Uid="OrderDetailPage_CanBuildToggleButton" x:Name="CanBuildToggleButton" Content="展开可满足性预检" Click="OnCanBuildToggle" AutomationProperties.Name="展开或收起可满足性预检" />
             <StackPanel x:Name="CanBuildPanel" Spacing="6" Visibility="Collapsed">
-                <TextBlock x:Uid="OrderDetailPage_TextBlock_07" Text="可满足性预检（V6-05 只读：开跑前回答有没有可行方案；不建 run、不写盘）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrderDetailPage_TextBlock_07" Text="可满足性预检（V6-05 只读：开跑前回答有没有可行方案；不建 run、不写盘）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <TextBox x:Uid="OrderDetailPage_CanBuildInventoryPathBox" x:Name="CanBuildInventoryPathBox" PlaceholderText="nf-can-build-inventory/1 快照 JSON 路径（留空 → 数据根 inventory.json，或 verdict=unknown）" AutomationProperties.Name="预检 inventory 快照路径" />
                 <Button x:Uid="OrderDetailPage_CanBuildButton" x:Name="CanBuildButton" Content="可满足性预检" Click="OnCanBuild" AutomationProperties.Name="可满足性预检（只读）" />
                 <TextBlock x:Name="CanBuildVerdictText" TextWrapping="Wrap" />
                 <TextBlock x:Name="CanBuildDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 <TextBlock x:Name="CanBuildSummaryText" TextWrapping="Wrap" />
-                <TextBlock x:Uid="OrderDetailPage_TextBlock_08" Text="条件（requirement / 状态 / 证据）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrderDetailPage_TextBlock_08" Text="条件（requirement / 状态 / 证据）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <ListView x:Name="CanBuildRequirementsList" Height="120" AutomationProperties.Name="预检条件列表" />
-                <TextBlock x:Uid="OrderDetailPage_TextBlock_09" Text="阻断（选中一条 → 缺什么 / 怎么补 / 跳到相关项）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrderDetailPage_TextBlock_09" Text="阻断（选中一条 → 缺什么 / 怎么补 / 跳到相关项）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <ListView x:Name="CanBuildBlockersList" Height="140" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnCanBuildBlockerSelected" ItemClick="OnCanBuildBlockerClick" KeyDown="OnCanBuildBlockersKeyDown" AutomationProperties.Name="预检阻断列表" />
                 <TextBlock x:Name="CanBuildBlockerDetailText" TextWrapping="Wrap" />
                 <TextBlock x:Name="CanBuildJumpText" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_10" Text="来源卡（V6-03 装配解释：来自 run_dir/provenance.json）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_10" Text="来源卡（V6-03 装配解释：来自 run_dir/provenance.json）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <Button x:Uid="OrderDetailPage_ExplainButton" x:Name="ExplainButton" Content="读取解释" Click="OnExplain" AutomationProperties.Name="读取来源卡" />
             <TextBlock x:Name="ExplainStatusText" TextWrapping="Wrap" />
             <ListView x:Name="ExplainFragmentsList" Height="120" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnExplainFragmentSelected" ItemClick="OnExplainFragmentClick" KeyDown="OnExplainFragmentsKeyDown" AutomationProperties.Name="来源片段列表" />
@@ -66,7 +66,7 @@
             <ListView x:Name="ExplainLinksList" Height="100" SelectionMode="Single" SelectionChanged="OnExplainLinkSelected" KeyDown="OnExplainLinksKeyDown" AutomationProperties.Name="来源链接列表" />
             <TextBlock x:Name="ExplainJumpText" TextWrapping="Wrap" />
             <Button x:Uid="OrderDetailPage_ExplainBackButton" x:Name="ExplainBackButton" Content="返回来源卡" Click="OnExplainBack" AutomationProperties.Name="返回来源卡" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_11" Text="输入（槽位 → digest）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_11" Text="输入（槽位 → digest）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="InputsList" Height="110" AutomationProperties.Name="生产单输入列表" />
             <TextBlock x:Uid="OrderDetailPage_TextBlock_12" Text="做法锁（recipe）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="RecipeText" TextWrapping="Wrap" />
@@ -76,12 +76,12 @@
             <ListView x:Name="GatesList" Height="80" AutomationProperties.Name="生产单门列表" />
             <TextBlock x:Uid="OrderDetailPage_TextBlock_15" Text="运行（runs，只读引用）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="RunsList" Height="110" AutomationProperties.Name="生产单运行列表" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_16" Text="历史（append-only）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_16" Text="历史（append-only）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="HistoryList" Height="140" AutomationProperties.Name="生产单历史列表" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_17" Text="V6-11 产出→做法回槽向导（把已交付成品沉淀为可复用做法）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_17" Text="V6-11 产出→做法回槽向导（把已交付成品沉淀为可复用做法）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <Button x:Uid="OrderDetailPage_ReflowButton" x:Name="ReflowButton" Content="沉淀为做法（回槽向导）" Click="OnReflow" AutomationProperties.Name="沉淀为做法：打开产出回槽向导" />
             <TextBlock x:Name="ReflowJumpStatusText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_18" Text="一键复现包（V6-10 · BagIt + RO-Crate；导出/校验/重建同 core op）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_18" Text="一键复现包（V6-10 · BagIt + RO-Crate；导出/校验/重建同 core op）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="OrderDetailPage_ReproOutDirBox" x:Name="ReproOutDirBox" PlaceholderText="复现包目录 / 重建输出目录（必须为空或不存在；重建只写全新 root）" AutomationProperties.Name="复现包目录或重建输出目录" />
             <Button x:Uid="OrderDetailPage_ReproExportButton" x:Name="ReproExportButton" Content="制作复现包" Click="OnReproExport" AutomationProperties.Name="制作复现包（导出当前生产单）" />
             <TextBox x:Uid="OrderDetailPage_ReproBundlePathBox" x:Name="ReproBundlePathBox" PlaceholderText="复现包目录（bagit.txt 所在目录）" AutomationProperties.Name="复现包目录路径" />
@@ -90,13 +90,13 @@
             <Button x:Uid="OrderDetailPage_ReproRebuildButton" x:Name="ReproRebuildButton" Content="导入后重建（→ 全新 root）" Click="OnReproRebuild" AutomationProperties.Name="导入后重建复现包（写入全新 root）" />
             <TextBlock x:Name="ReproDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="ReproStatusText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_19" Text="复现包输出比对（matched / differs / missing / extra）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_19" Text="复现包输出比对（matched / differs / missing / extra）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="ReproOutputsList" Height="120" SelectionMode="None" AutomationProperties.Name="复现包输出比对列表" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_20" Text="复现包缺件（missing → fix）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_20" Text="复现包缺件（missing → fix）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="ReproMissingList" Height="100" SelectionMode="None" AutomationProperties.Name="复现包缺件列表" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_21" Text="复现包分歧（divergences → fix）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_21" Text="复现包分歧（divergences → fix）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="ReproDivergenceList" Height="100" SelectionMode="None" AutomationProperties.Name="复现包分歧列表" />
-            <TextBlock x:Uid="OrderDetailPage_TextBlock_22" Text="运行锁（V6-16 · nf-run-lock/1：精确版本+内容 digest+能力快照；lock_digest 进清单）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="OrderDetailPage_TextBlock_22" Text="运行锁（V6-16 · nf-run-lock/1：精确版本+内容 digest+能力快照；lock_digest 进清单）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <Button x:Uid="OrderDetailPage_LockShowButton" x:Name="LockShowButton" Content="查看运行锁与可用升级（只读）" Click="OnLockShow" AutomationProperties.Name="查看运行锁、lock_digest 与可用升级（只读）" />
             <Button x:Uid="OrderDetailPage_LockUpgradesButton" x:Name="LockUpgradesButton" Content="检查可用升级（仅提示）" Click="OnLockUpgrades" AutomationProperties.Name="检查可用升级：仅提示，不改旧锁，新单才用新版本" />
             <Button x:Uid="OrderDetailPage_LockVerifyButton" x:Name="LockVerifyButton" Content="校验运行锁" Click="OnLockVerify" AutomationProperties.Name="校验运行锁（缺件/同版本异内容/篡改 fail-closed）" />

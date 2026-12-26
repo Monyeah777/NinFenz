@@ -2,7 +2,7 @@ namespace NFStudio.App.Core;
 
 /// <summary>
 /// UX P2-1 外观偏好的纯逻辑（可脱离 WinUI 单测）：主题三档、壳层密度、
-/// 界面字体缩放 90-150%、动效偏好（跟随系统 / 减少 / 允许）。
+/// 界面字体缩放 90-200%（WCAG 1.4.4：文本可放大到 200%）、动效偏好（跟随系统 / 减少 / 允许）。
 /// 只做归一化与计算，不读写盘；AppSettings 负责持久化，App 层负责套用。
 /// </summary>
 public static class AppearanceOptions
@@ -17,7 +17,7 @@ public static class AppearanceOptions
     public const string MotionAllow = "Allow";
     public const int DefaultFontScalePercent = 100;
     public const int MinFontScalePercent = 90;
-    public const int MaxFontScalePercent = 150;
+    public const int MaxFontScalePercent = 200;
     public const int FontScaleStepPercent = 10;
     public const int DenseFontScaleCutoffPercent = 130;
     public const double OverlayRevealDurationMs = 150;

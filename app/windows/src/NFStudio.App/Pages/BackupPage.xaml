@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
         <TextBlock x:Uid="BackupPage_TextBlock_01" x:Name="PageTitleText" Text="Backup" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
-        <TextBlock x:Uid="BackupPage_TextBlock_02" Text="把本机 ~/NFStudio 打成 zip（不含 backups 自身）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="BackupPage_TextBlock_02" Text="把本机 ~/NFStudio 打成 zip（不含 backups 自身）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Uid="BackupPage_Button_01" Content="Create backup" Click="OnCreate" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="BackupPage_Button_02" Content="Restore backup…" Click="OnRestore" />

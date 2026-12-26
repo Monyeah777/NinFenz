@@ -9,6 +9,6 @@
         <TextBox x:Uid="MergePage_OutBox" x:Name="OutBox" Header="输出路径" />
         <Button x:Uid="MergePage_Button_01" Content="Merge" Click="OnMerge" Style="{StaticResource AccentButtonStyle}" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock x:Uid="MergePage_TextBlock_02" Text="冲突写标准标记；不自动裁决。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="MergePage_TextBlock_02" Text="冲突写标准标记；不自动裁决。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

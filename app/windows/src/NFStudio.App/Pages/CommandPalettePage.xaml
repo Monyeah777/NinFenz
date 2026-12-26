@@ -14,8 +14,8 @@
         <TextBox x:Uid="CommandPalettePage_PlanBox" x:Name="PlanBox" Header="计划" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
         <ListView x:Name="CommandList" Height="420" IsItemClickEnabled="True" ItemClick="OnOpen" AutomationProperties.Name="命令候选列表：选择后打开" />
         <TextBlock x:Name="StatusText" />
-        <TextBlock x:Uid="CommandPalettePage_TextBlock_02" Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <TextBlock x:Uid="CommandPalettePage_TextBlock_03" Text="能力目录（registry）" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+        <TextBlock x:Uid="CommandPalettePage_TextBlock_02" Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
+        <TextBlock x:Uid="CommandPalettePage_TextBlock_03" Text="能力目录（registry）" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
         <AutoSuggestBox x:Uid="CommandPalettePage_CapabilityQueryBox" x:Name="CapabilityQueryBox" PlaceholderText="搜索能力名 / 标题 / 风险 / capability / 面（键盘输入即筛）"
                         TextChanged="OnCapabilityQueryChanged" AutomationProperties.Name="搜索能力目录" />
         <TextBlock x:Name="CapabilityMetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -23,7 +23,7 @@
                   SelectionChanged="OnCapabilitySelectionChanged" AutomationProperties.Name="能力目录" />
         <TextBox x:Uid="CommandPalettePage_CapabilityDetailBox" x:Name="CapabilityDetailBox" Header="能力详情（标题 / 风险 / 参数 / 面 / 弃用）"
                  AcceptsReturn="True" Height="160" IsReadOnly="True" TextWrapping="Wrap" />
-        <TextBlock x:Uid="CommandPalettePage_TextBlock_04" Text="我的动作（V6-60 · 用户组合：已注册 op 的命名参数化步骤）" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+        <TextBlock x:Uid="CommandPalettePage_TextBlock_04" Text="我的动作（V6-60 · 用户组合：已注册 op 的命名参数化步骤）" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Uid="CommandPalettePage_MyActionsRefreshButton" x:Name="MyActionsRefreshButton" Content="刷新我的动作" Click="OnMyActionsRefresh" AccessKey="M" AutomationProperties.Name="刷新我的动作列表：my-action-list 显示已保存的命名参数化组合；只读不执行" />
             <Button x:Uid="CommandPalettePage_MyActionsOpenButton" x:Name="MyActionsOpenButton" Content="打开我的动作页" Click="OnMyActionsOpen" AutomationProperties.Name="打开我的动作页面：保存 展示步骤与有效参数 改版 运行我的动作" />

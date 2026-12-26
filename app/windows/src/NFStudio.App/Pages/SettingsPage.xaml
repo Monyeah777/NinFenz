@@ -7,7 +7,7 @@
         <TextBlock x:Uid="SettingsPage_TextBlock_01" x:Name="PageTitleText" Text="Settings" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBlock x:Name="VersionText" />
         <TextBlock x:Name="CoreText" />
-        <TextBlock x:Uid="SettingsPage_TextBlock_02" Text="无账号、无遥测；核心与数据在本机。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="SettingsPage_TextBlock_02" Text="无账号、无遥测；核心与数据在本机。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
         <ToggleSwitch x:Uid="SettingsPage_AuditSurfaceToggle" x:Name="AuditSurfaceToggle" Header="显示验收 / 审计面（默认关闭）"
                       OnContent="显示" OffContent="隐藏" Toggled="OnAuditSurface" />
         <TextBlock x:Uid="SettingsPage_TextBlock_03" Text="门禁与校验始终在后台静默运行（fail-closed）；这里只是决定是否在导航里摆 Validate 面板。"

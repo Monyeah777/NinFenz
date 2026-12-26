@@ -6,12 +6,12 @@
     xmlns:controls="using:NFStudio.App.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="InductionPage_TextBlock_01" Text="样例反推向导：从样例反推做法" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+            <TextBlock x:Uid="InductionPage_TextBlock_01" Text="样例反推向导：从样例反推做法" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1"  TextWrapping="Wrap" />
             <Button x:Uid="InductionPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="InductionPage_TextBlock_02" Text="提示：候选不是事实；样例文字只进 examples/evidence；样例内容不自动变成约束/事实；同形≠同文。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="InductionPage_TextBlock_03" Text="① 选样张：每行一个 .md 或 nf-sdir/1 .json（1–N 份同形样例）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="InductionPage_TextBlock_03" Text="① 选样张：每行一个 .md 或 nf-sdir/1 .json（1–N 份同形样例）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="InductionPage_SamplesBox" x:Name="SamplesBox" AcceptsReturn="True" Height="90" TextWrapping="Wrap" PlaceholderText="每行一个样张文件路径" AutomationProperties.Name="样例文件路径列表，每行一个" />
             <TextBox x:Uid="InductionPage_TitleBox" x:Name="TitleBox" PlaceholderText="可选：草案标题" AutomationProperties.Name="反推草案标题" />
             <Button x:Uid="InductionPage_StartSamplesButton" x:Name="StartSamplesButton" Content="载入样张并生成候选（start）" Click="OnStart" AutomationProperties.Name="载入样张并生成候选草案" />
@@ -19,11 +19,11 @@
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />
             <TextBlock x:Name="DigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="InductionPage_TextBlock_04" Text="② 候选（按 structure/slot/constraint/term 分组）：看支持度与证据 → 逐条接受 / 修改 / 丢弃" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="InductionPage_TextBlock_04" Text="② 候选（按 structure/slot/constraint/term 分组）：看支持度与证据 → 逐条接受 / 修改 / 丢弃" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ListView x:Name="CandidatesList" Height="220" SelectionMode="Single" SelectionChanged="OnCandidateSelected" AutomationProperties.Name="候选列表：kind、cid、状态、支持度、覆盖度" />
             <TextBlock x:Name="CandidateDetailText" TextWrapping="Wrap" />
             <TextBlock x:Name="EvidenceText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <TextBlock x:Uid="InductionPage_TextBlock_05" Text="修改（修改的是当前 proposal；kind 不可改；原提案与 diff 保留）" FontWeight="SemiBold" />
+            <TextBlock x:Uid="InductionPage_TextBlock_05" Text="修改（修改的是当前 proposal；kind 不可改；原提案与 diff 保留）" FontWeight="SemiBold"  TextWrapping="Wrap" />
             <TextBox x:Uid="InductionPage_ProposalEditBox" x:Name="ProposalEditBox" AcceptsReturn="True" Height="80" TextWrapping="Wrap" PlaceholderText="当前 proposal JSON（可编辑）" AutomationProperties.Name="候选 proposal JSON 编辑器" />
             <TextBox x:Uid="InductionPage_NameBox" x:Name="NameBox" PlaceholderText="slot.name / term.label / structure Header label" AutomationProperties.Name="候选名称" />
             <ComboBox x:Uid="InductionPage_KindBox" x:Name="KindBox" Header="slot.kind" AutomationProperties.Name="槽位内容类型" />
@@ -38,7 +38,7 @@
             </StackPanel>
             <TextBlock x:Name="DecideStatusText" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="InductionPage_TextBlock_06" Text="③ 空输入同形预览（same_shape 与 same_text 分开；同形≠同文）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="InductionPage_TextBlock_06" Text="③ 空输入同形预览（same_shape 与 same_text 分开；同形≠同文）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <CheckBox x:Uid="InductionPage_FromLibraryCheck" x:Name="FromLibraryCheck" Content="用库里已保存 template.md 复核（篡改 → 同形失败）" AutomationProperties.Name="用库模板复核同形" />
             <Button x:Uid="InductionPage_CheckButton" x:Name="CheckButton" Content="校验并预览骨架（check）" Click="OnCheck" AutomationProperties.Name="校验候选并预览空输入同形骨架" />
             <TextBlock x:Name="CheckStatusText" TextWrapping="Wrap" />
@@ -46,7 +46,7 @@
             <ListView x:Name="IssuesList" Height="120" SelectionMode="None" AutomationProperties.Name="校验问题列表：code、path、message、fix" />
             <controls:StateView x:Name="IssuesEmptyState" ActionInvoked="OnIssuesEmptyAction" />
 
-            <TextBlock x:Uid="InductionPage_TextBlock_07" Text="④ 确认保存（只写新 recipe/spec/template/graph，新 id；不覆盖旧对象；写库需显式确认）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="InductionPage_TextBlock_07" Text="④ 确认保存（只写新 recipe/spec/template/graph，新 id；不覆盖旧对象；写库需显式确认）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <CheckBox x:Uid="InductionPage_ConfirmApplyCheck" x:Name="ConfirmApplyCheck" Content="我确认把 verified 草案保存为新做法（新 id，derived_from 标注来源）" AutomationProperties.Name="确认保存为新做法" />
             <Button x:Uid="InductionPage_ApplyButton" x:Name="ApplyButton" Content="确认保存（apply）" Click="OnApply" AutomationProperties.Name="保存为新做法并入库" />
             <TextBlock x:Name="ApplyStatusText" TextWrapping="Wrap" />

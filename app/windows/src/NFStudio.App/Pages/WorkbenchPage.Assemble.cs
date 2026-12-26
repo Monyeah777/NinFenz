@@ -116,7 +116,9 @@ public sealed partial class WorkbenchPage
             if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? "core 未加载"; return; }
             var assets = NFStudio.App.Core.AssetLibrary.List(HomePaths.DataHome());
             if (assets.Count == 0) { AssembleStatus.Text = "资产库为空：先到 IADE 页导出资产"; return; }
+            var dialogTitle = "资产入槽";
             var list = new ListView { Height = 200 };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, dialogTitle);
             foreach (var entry in assets)
                 list.Items.Add(entry.Name + " · " + entry.Id + " · " + entry.Digest[..Math.Min(8, entry.Digest.Length)]);
             list.SelectedIndex = 0;
@@ -127,7 +129,7 @@ public sealed partial class WorkbenchPage
             panel.Children.Add(slotBox);
             var dialog = new ContentDialog
             {
-                Title = "资产入槽",
+                Title = dialogTitle,
                 Content = panel,
                 PrimaryButtonText = "入槽",
                 CloseButtonText = "取消",

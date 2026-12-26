@@ -87,7 +87,8 @@ public sealed partial class WorkbenchPage
         if (!_codeMode || CodeRich.Visibility != Visibility.Visible) return;
         CodeRich.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var text);
         text = text.TrimEnd((char)13);
-        var baseColor = CodeRich.Foreground is Microsoft.UI.Xaml.Media.SolidColorBrush sb ? sb.Color : Windows.UI.Color.FromArgb(255, 220, 220, 220);
+        var palette = AccessibleCodePalette.Syntax(_layout.DarkTheme);
+        var baseColor = CodeRich.Foreground is Microsoft.UI.Xaml.Media.SolidColorBrush sb ? sb.Color : ToColor(AccessibleCodePalette.DefaultText(_layout.DarkTheme));
         CodeRich.Document.GetRange(0, text.Length).CharacterFormat.ForegroundColor = baseColor;
         var keyword = new HashSet<string>(StringComparer.Ordinal) { "true", "false", "null", "if", "else", "for", "while", "return", "func", "def", "class", "import", "from", "const", "let", "var", "new", "public", "private", "static", "async", "await", "try", "catch", "throw", "in", "of", "and", "or", "not" };
         var i = 0;
@@ -99,35 +100,35 @@ public sealed partial class WorkbenchPage
                 var j = i + 1;
                 while (j < text.Length && text[j] != c) { if (text[j] == (char)92) j++; j++; }
                 if (j < text.Length) j++;
-                ColorRange(i, j - i, "#CE9178");
+                ColorRange(i, j - i, palette.String);
                 i = j;
             }
             else if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
             {
                 var j = text.IndexOf((char)10, i);
                 if (j < 0) j = text.Length;
-                ColorRange(i, j - i, "#6A9955");
+                ColorRange(i, j - i, palette.Comment);
                 i = j;
             }
             else if (c == '#')
             {
                 var j = text.IndexOf((char)10, i);
                 if (j < 0) j = text.Length;
-                ColorRange(i, j - i, "#6A9955");
+                ColorRange(i, j - i, palette.Comment);
                 i = j;
             }
             else if (char.IsDigit(c))
             {
                 var j = i;
                 while (j < text.Length && (char.IsDigit(text[j]) || text[j] == '.')) j++;
-                ColorRange(i, j - i, "#B5CEA8");
+                ColorRange(i, j - i, palette.Number);
                 i = j;
             }
             else if (char.IsLetter(c) || c == '_')
             {
                 var j = i;
                 while (j < text.Length && (char.IsLetterOrDigit(text[j]) || text[j] == '_')) j++;
-                if (keyword.Contains(text[i..j])) ColorRange(i, j - i, "#569CD6");
+                if (keyword.Contains(text[i..j])) ColorRange(i, j - i, palette.Keyword);
                 i = j;
             }
             else i++;
@@ -137,9 +138,11 @@ public sealed partial class WorkbenchPage
     private void ColorRange(int start, int length, string hex)
     {
         if (length <= 0) return;
-        var color = Windows.UI.Color.FromArgb(255, Convert.ToByte(hex[1..3], 16), Convert.ToByte(hex[3..5], 16), Convert.ToByte(hex[5..7], 16));
-        CodeRich.Document.GetRange(start, start + length).CharacterFormat.ForegroundColor = color;
+        CodeRich.Document.GetRange(start, start + length).CharacterFormat.ForegroundColor = ToColor(hex);
     }
+
+    private static Windows.UI.Color ToColor(string hex) =>
+        Windows.UI.Color.FromArgb(255, Convert.ToByte(hex[1..3], 16), Convert.ToByte(hex[3..5], 16), Convert.ToByte(hex[5..7], 16));
 
     private void OnBlockTextChanged(object sender, TextChangedEventArgs e) { UpdateLineNumbers(); UpdateCodePreview(); }
 
@@ -157,6 +160,7 @@ public sealed partial class WorkbenchPage
         if (!_codeMode || CodePreview is null) return;
         CodePreview.Blocks.Clear();
         var paragraph = new Microsoft.UI.Xaml.Documents.Paragraph();
+        var palette = AccessibleCodePalette.Syntax(_layout.DarkTheme);
         var text = BlockText.Text;
         var keyword = new HashSet<string>(StringComparer.Ordinal) { "true", "false", "null", "if", "else", "for", "while", "return", "func", "def", "class", "import", "from", "const", "let", "var", "new", "public", "private", "static", "async", "await", "try", "catch", "throw", "in", "of", "and", "or", "not" };
         var i = 0;
@@ -168,28 +172,28 @@ public sealed partial class WorkbenchPage
                 var j = i + 1;
                 while (j < text.Length && text[j] != c) { if (text[j] == (char)92) j++; j++; }
                 if (j < text.Length) j++;
-                AddRun(paragraph, text[i..Math.Min(j, text.Length)], "#CE9178");
+                AddRun(paragraph, text[i..Math.Min(j, text.Length)], palette.String);
                 i = j;
             }
             else if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
             {
                 var j = text.IndexOf((char)10, i);
                 if (j < 0) j = text.Length;
-                AddRun(paragraph, text[i..j], "#6A9955");
+                AddRun(paragraph, text[i..j], palette.Comment);
                 i = j;
             }
             else if (c == '#')
             {
                 var j = text.IndexOf((char)10, i);
                 if (j < 0) j = text.Length;
-                AddRun(paragraph, text[i..j], "#6A9955");
+                AddRun(paragraph, text[i..j], palette.Comment);
                 i = j;
             }
             else if (char.IsDigit(c))
             {
                 var j = i;
                 while (j < text.Length && (char.IsDigit(text[j]) || text[j] == '.')) j++;
-                AddRun(paragraph, text[i..j], "#B5CEA8");
+                AddRun(paragraph, text[i..j], palette.Number);
                 i = j;
             }
             else if (char.IsLetter(c) || c == '_')
@@ -197,7 +201,7 @@ public sealed partial class WorkbenchPage
                 var j = i;
                 while (j < text.Length && (char.IsLetterOrDigit(text[j]) || text[j] == '_')) j++;
                 var word = text[i..j];
-                AddRun(paragraph, word, keyword.Contains(word) ? "#569CD6" : null);
+                AddRun(paragraph, word, keyword.Contains(word) ? palette.Keyword : null);
                 i = j;
             }
             else
@@ -212,7 +216,7 @@ public sealed partial class WorkbenchPage
     private static void AddRun(Microsoft.UI.Xaml.Documents.Paragraph paragraph, string text, string? color)
     {
         var run = new Microsoft.UI.Xaml.Documents.Run { Text = text };
-        if (color is not null) run.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, Convert.ToByte(color[1..3], 16), Convert.ToByte(color[3..5], 16), Convert.ToByte(color[5..7], 16)));
+        if (color is not null) run.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(ToColor(color));
         paragraph.Inlines.Add(run);
     }
 

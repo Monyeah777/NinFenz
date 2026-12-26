@@ -543,6 +543,7 @@ var ptiny = WindowPlacement.Clamp(new WindowBounds(10, 10, 100, 100), 0, 0, 800,
 if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement tiny work area clamp failed");
 // 2026-12-26 I-01: core op trace lifecycle (op_id/run/session/duration/ok/error_code) + perf.json 同源 + 50 文件可配置轮转
 NFStudio.App.Core.Tests.I01DiagnosticsLifecycleTests.Run(Check);
+NFStudio.App.Core.Tests.AccessibilityZoomLayoutTests.Run(Check);
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
 Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library");
 return 0;

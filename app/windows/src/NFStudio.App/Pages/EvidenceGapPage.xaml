@@ -46,8 +46,8 @@
             <ListBox x:Name="ReportsList" Height="110" TabIndex="17" AutomationProperties.Name="已存报告与链接列表：report_id status gap_count subject path；链接记录 link_id link_count" />
             <TextBlock x:Name="ReportDetailText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告详情与复核结果：report_digest status summary gaps 与 issues" />
 
-            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误码与消息：失败时显示 NF-EG 错误码" />
-            <TextBlock x:Name="FailureReasonText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示错误码 原因 修复指引 path" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误码与消息：失败时显示 NF-EG 错误码" />
+            <TextBlock x:Name="FailureReasonText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示错误码 原因 修复指引 path" />
             <TextBlock x:Uid="EvidenceGapPage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.Name="帮助：无来源只列缺口不当事实；接受门 gaps 存在时 needs_evidence target 不变；link 只能绑真实 verified claim 与 claim-evidence；WinUI 构建 UI smoke 读屏器未跑" Text="证据缺口提示 = 对候选/提交正文逐句和数字查来源：无引用→needs_evidence（待证，不自动当事实），引用未知/claim 缺失/未核验→invalid_evidence，只有 claim-ledger 与 claim-evidence 实链 valid→supported；candidate accept 在 batch.evidence_gap 或正文含 [claim: 标记时以本审计为门，有 gaps→status=needs_evidence、target 不变、不写 acceptance；gap 的 fix_target 给出 line/span/path/record_path/target_path/link_cmd/recheck_cmd 可一键跳补来源；evidence-gap-link 需 confirm+reason（MCP 另需 consent+edit grant），只能绑定已登记 verified claim；未实机跑 WinUI 构建/UI smoke/读屏器，未做语义蕴含判断，sha256 不加签。" />
         </StackPanel>
     </ScrollViewer>

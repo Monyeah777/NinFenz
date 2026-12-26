@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
         <TextBlock x:Uid="PerformancePage_TextBlock_01" Text="Performance" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
-        <TextBlock x:Uid="PerformancePage_TextBlock_02" Text="本机 P0 导入→装配→导出计时；不是基准承诺。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="PerformancePage_TextBlock_02" Text="本机 P0 导入→装配→导出计时；不是基准承诺。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
         <Button x:Uid="PerformancePage_Button_01" Content="Measure P0" Click="OnMeasure" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>

@@ -573,6 +573,7 @@ public sealed partial class IadePage : CancellablePage
             if (id is null) { SetStatus("先选文档"); return; }
             var current = _vm.FindDocument(id)?.Name ?? "";
             var box = new TextBox { Text = current, PlaceholderText = "文档名" };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, box.PlaceholderText);
             var dialog = new ContentDialog { Title = "重命名文档", Content = box, PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var name = box.Text.Trim();

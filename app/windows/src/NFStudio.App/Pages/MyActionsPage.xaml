@@ -52,7 +52,7 @@
             </StackPanel>
             <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="运行结果：status completed_steps pending_steps run_digest error step_id op code message fix" />
             <TextBlock x:Name="StepResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="逐步运行结果：每步 id op status 是否写 effective_args_digest result_digest error code message fix" />
-            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

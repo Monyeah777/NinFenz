@@ -13,7 +13,7 @@
             <Button x:Uid="ImportPage_SampleButton" x:Name="SampleButton" Content="Load sample" Click="OnSample" AutomationProperties.Name="Load sample document" />
             <Button x:Uid="ImportPage_ImportButton" x:Name="ImportButton" Content="Import" Click="OnImport" AutomationProperties.Name="Import document" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="ImportPage_TextBlock_02" x:Name="ImportHintText" Text="P0 先支持路径输入；文件选择器在 P1 接。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="ImportPage_TextBlock_02" x:Name="ImportHintText" Text="P0 先支持路径输入；文件选择器在 P1 接。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
         </StackPanel>
     </StackPanel>
     </ScrollViewer>

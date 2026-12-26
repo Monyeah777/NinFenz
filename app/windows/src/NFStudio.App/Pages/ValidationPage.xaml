@@ -13,6 +13,6 @@
             <Button x:Uid="ValidationPage_Button_05" Content="AI review" Click="OnAiReview" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock x:Uid="ValidationPage_TextBlock_02" Text="只读 project-validate；不写回。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="ValidationPage_TextBlock_02" Text="只读 project-validate；不写回。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

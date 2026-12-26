@@ -79,7 +79,7 @@
                         <Button x:Uid="IadePage_Button_29" Content="Verify receipt…" Click="OnVerify" />
                     </StackPanel>
                     <TextBlock x:Name="ReceiptStatusText" TextWrapping="Wrap" />
-                    <TextBlock x:Uid="IadePage_TextBlock_06" Text="本机 Ed25519 签名；不是第三方身份。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Uid="IadePage_TextBlock_06" Text="本机 Ed25519 签名；不是第三方身份。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
                 </StackPanel>
             </Expander>
         </StackPanel>

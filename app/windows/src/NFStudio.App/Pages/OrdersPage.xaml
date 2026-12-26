@@ -45,9 +45,9 @@
                     <Button x:Uid="OrdersPage_FromGoalConfirmAllButton" x:Name="FromGoalConfirmAllButton" Content="确认全部（有证据的）" Click="OnFromGoalConfirmAll" AutomationProperties.Name="确认全部有证据需求" />
                     <Button x:Uid="OrdersPage_FromGoalUndoButton" x:Name="FromGoalUndoButton" Content="撤销上一步" Click="OnFromGoalUndo" AutomationProperties.Name="撤销上一步提案编辑" />
                 </StackPanel>
-                <TextBlock x:Uid="OrdersPage_TextBlock_05" Text="要准备什么（必填/可选 · 提示 · digest=null 待补）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrdersPage_TextBlock_05" Text="要准备什么（必填/可选 · 提示 · digest=null 待补）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <ListView x:Name="FromGoalInputsList" Height="90" AutomationProperties.Name="要准备什么清单" />
-                <TextBlock x:Uid="OrdersPage_TextBlock_06" Text="候选路径（fit / 为什么 / 缺件）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrdersPage_TextBlock_06" Text="候选路径（fit / 为什么 / 缺件）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <ListView x:Name="FromGoalPathsList" Height="80" SelectionMode="Single" AutomationProperties.Name="候选路径列表" />
                 <Button x:Uid="OrdersPage_FromGoalSelectPathButton" x:Name="FromGoalSelectPathButton" Content="选中此路径" Click="OnFromGoalSelectPath" AutomationProperties.Name="选中候选路径" />
                 <TextBlock x:Name="FromGoalBuildHintText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />

@@ -19,6 +19,6 @@
             <Button x:Uid="CcosPage_Button_04" Content="Reject result" Click="OnReject" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock x:Uid="CcosPage_TextBlock_02" Text="生成/校验 ccos-task/result；不执行 agent、不联网。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="CcosPage_TextBlock_02" Text="生成/校验 ccos-task/result；不执行 agent、不联网。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

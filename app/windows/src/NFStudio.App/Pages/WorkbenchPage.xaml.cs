@@ -348,6 +348,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             TextWrapping = TextWrapping.Wrap,
             MinHeight = 320
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(editor, UxText.Get("UxCode_Workbench_FloatCanvasTitle"));
         var sync = new Button { Content = UxText.Get("UxCode_Workbench_SyncBackToEditor") };
         sync.Click += (_, _) =>
         {
@@ -384,6 +385,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         if (_floatLeftWindow is not null) { _floatLeftWindow.Activate(); return; }
         var docs = new ListView { Height = 360 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(docs, UxText.Get("UxCode_Workbench_FloatWorkspaceTitle"));
         foreach (var doc in _documents)
             docs.Items.Add(doc.Name ?? "document");
         docs.SelectedIndex = DocList.SelectedIndex;
@@ -430,6 +432,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         }
         var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
         var goal = new TextBox { Text = AgentGoalBox.Text, PlaceholderText = UxText.Get("UxCode_Workbench_AgentGoalPlaceholder") };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(goal, UxText.Get("UxCode_Workbench_AgentGoalPlaceholder"));
         var planButton = new Button { Content = UxText.Get("UxCode_Workbench_GeneratePlan") };
         var reportButton = new Button { Content = UxText.Get("UxCode_Workbench_AgentGenerateReport") };
         planButton.Click += (_, _) => { AgentGoalBox.Text = goal.Text; OnAgentPlan(this, new RoutedEventArgs()); };
@@ -540,10 +543,22 @@ public sealed partial class WorkbenchPage : CancellablePage
 
     private async void OnDocTitleTapped(object sender, TappedRoutedEventArgs e)
     {
+        await RenameSelectedDocumentAsync();
+    }
+
+    private void OnRenameAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        _ = RenameSelectedDocumentAsync();
+    }
+
+    private async Task RenameSelectedDocumentAsync()
+    {
         try
         {
             if (SelectedDocId is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocFirst")); return; }
             var box = new TextBox { Text = DocTitleText.Text, PlaceholderText = UxText.Get("UxCode_Workbench_DocumentNamePlaceholder") };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, UxText.Get("UxCode_Workbench_RenameDocument"));
             var dialog = new ContentDialog
             {
                 Title = UxText.Get("UxCode_Workbench_RenameDocument"), Content = box,
@@ -824,7 +839,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         else SetStatus(UxText.Format("UxCode_Workbench_HitsRangeLast", _searchOffset + 1, _searchOffset + n, _searchTotal));
     }
 
-    private static Microsoft.UI.Xaml.Controls.RichTextBlock HitView(string name, string text, string query)
+    private Microsoft.UI.Xaml.Controls.RichTextBlock HitView(string name, string text, string query)
     {
         var block = new Microsoft.UI.Xaml.Controls.RichTextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
         var para = new Microsoft.UI.Xaml.Documents.Paragraph();
@@ -845,7 +860,7 @@ public sealed partial class WorkbenchPage : CancellablePage
                 {
                     Text = text.Substring(at, query.Length),
                     FontWeight = Microsoft.UI.Text.FontWeights.Bold,
-                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE8, 0xB3, 0x39))
+                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(ToColor(AccessibleCodePalette.Highlight(_layout.DarkTheme)))
                 });
                 index = at + query.Length;
             }
@@ -1190,6 +1205,7 @@ public sealed partial class WorkbenchPage : CancellablePage
                 AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 260,
                 Text = WorkbenchJsonBoundary.ModuleIndented(_module)
             };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, UxText.Get("UxCode_Workbench_EditFormalModule"));
             var panel = new StackPanel { Spacing = 8 };
             panel.Children.Add(new TextBlock
             {
@@ -1244,6 +1260,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             {
                 var block = _blocks.First(b => b.Id == node.Ref);
                 var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, Text = block.Text ?? "" };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, UxText.Get("UxCode_Workbench_EditStructureModule"));
                 var panel = new StackPanel { Spacing = 8 };
                 panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_EditStructureModuleHint"), TextWrapping = TextWrapping.Wrap });
                 panel.Children.Add(box);
@@ -1327,7 +1344,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         {
             Text = text[start..end],
             FontWeight = Microsoft.UI.Text.FontWeights.Bold,
-            Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE8, 0xB3, 0x39))
+            Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(ToColor(AccessibleCodePalette.Highlight(_layout.DarkTheme)))
         });
         p.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text[end..] });
         ClaimPreview.Blocks.Add(p);

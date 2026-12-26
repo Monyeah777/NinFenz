@@ -12,6 +12,6 @@
             <Button x:Uid="ReviewPage_Button_02" Content="Reject" Click="OnReject" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock x:Uid="ReviewPage_TextBlock_02" Text="写回前走 core 校验；本机项目文件。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="ReviewPage_TextBlock_02" Text="写回前走 core 校验；本机项目文件。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

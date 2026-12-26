@@ -61,8 +61,8 @@ public sealed partial class MainWindow
     {
         var compact = AppearanceOptions.EffectiveDensityForFontScale(AppSettings.InterfaceDensity, AppSettings.FontScalePercent)
             == AppearanceOptions.DensityCompact;
-        AppTitleBar.Height = compact ? 28 : 32;
-        ShellBar.Height = compact ? 30 : 36;
+        AppTitleBar.MinHeight = compact ? 28 : 32;
+        ShellBar.MinHeight = compact ? 30 : 36;
         NavHeaderPanel.Padding = compact ? new Thickness(10, 10, 10, 4) : new Thickness(16, 16, 16, 8);
         NavHeaderPanel.Spacing = compact ? 4 : 8;
         NavScrollPanel.Padding = compact ? new Thickness(10, 0, 10, 10) : new Thickness(16, 0, 16, 16);

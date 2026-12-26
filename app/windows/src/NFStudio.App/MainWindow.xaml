@@ -24,7 +24,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Grid x:Name="AppTitleBar" Grid.Row="0" Grid.ColumnSpan="2" Height="32" Padding="12,0" Background="#111820">
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Grid.ColumnSpan="2" MinHeight="32" Padding="12,0" Background="#111820">
             <TextBlock Text="NF Studio" Foreground="White" VerticalAlignment="Center" />
         </Grid>
 
@@ -67,7 +67,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <!-- P1-5 壳层工具条：导航收起/抽屉开关 + 当前位置。放主区顶部而不是 SetTitleBar 区域，保证控件可点。 -->
-            <Border x:Name="ShellBar" Grid.Row="0" Height="36" Padding="8,0" Background="#111820" BorderBrush="#FF3A4552" BorderThickness="0,0,0,1">
+            <Border x:Name="ShellBar" Grid.Row="0" MinHeight="36" Padding="8,0" Background="#111820" BorderBrush="#FF3A4552" BorderThickness="0,0,0,1">
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -212,7 +212,7 @@
                     <AutoSuggestBox x:Name="GlobalSearchBox" PlaceholderText="搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）" QuerySubmitted="OnGlobalSearchQuerySubmitted" TextChanged="OnGlobalSearchTextChanged" AutomationProperties.Name="全局搜索：搜索页面、工具、动作或最近访问" />
                     <TextBlock x:Name="GlobalSearchMeta" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
                     <ListView x:Name="GlobalSearchList" Height="400" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnGlobalSearchItemClick" AutomationProperties.Name="全局搜索结果" />
-                    <TextBlock x:Name="GlobalSearchFooter" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="↑↓ 选择 · Enter 打开 · Esc 关闭" />
+                    <TextBlock x:Name="GlobalSearchFooter" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="↑↓ 选择 · Enter 打开 · Esc 关闭"  TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
         </Grid>

@@ -17,6 +17,7 @@
         <KeyboardAccelerator Key="A" Modifiers="Control,Shift" Invoked="OnAdeApplyAccel" />
         <KeyboardAccelerator Key="Z" Modifiers="Control,Shift" Invoked="OnAdeRollbackAccel" />
         <KeyboardAccelerator Key="Escape" Invoked="OnEscapeAccel" />
+        <KeyboardAccelerator Key="F2" Invoked="OnRenameAccel" />
     </Page.KeyboardAccelerators>
     <Page.Resources>
         <ResourceDictionary>
@@ -223,7 +224,7 @@
                                     <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock x:Uid="WorkbenchPage_ModuleTitle" x:Name="ModuleTitle" Text="文档结构模块" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                        <TextBlock x:Uid="WorkbenchPage_ModuleMeta" x:Name="ModuleMeta" Text="document · 0 块" Style="{StaticResource WbMeta}" />
+                                        <TextBlock x:Uid="WorkbenchPage_ModuleMeta" x:Name="ModuleMeta" Text="document · 0 块" Style="{StaticResource WbMeta}"  TextWrapping="Wrap" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                                         <Button x:Uid="WorkbenchPage_Button_14" Content="编辑" Click="OnEditModule" Style="{StaticResource WbTopButton}" />
@@ -237,7 +238,7 @@
                                     <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock x:Uid="WorkbenchPage_FormalModuleTitle" x:Name="FormalModuleTitle" Text="简报体" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                        <TextBlock x:Uid="WorkbenchPage_FormalModuleMeta" x:Name="FormalModuleMeta" Text="formal · mod-brief · 等待文档" Style="{StaticResource WbMeta}" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalModuleMeta" x:Name="FormalModuleMeta" Text="formal · mod-brief · 等待文档" Style="{StaticResource WbMeta}"  TextWrapping="Wrap" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                                         <Button x:Uid="WorkbenchPage_Button_16" Content="载入模块" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
@@ -279,7 +280,7 @@
                                 <Border Background="{ThemeResource WbSurfaceVariant}" Padding="12,8"><TextBlock x:Uid="WorkbenchPage_FormalStackTitle" x:Name="FormalStackTitle" Text="简报体" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" /></Border>
                                 <Border Background="{ThemeResource WbSurfaceCard}" Padding="12,8" Margin="6,-2,0,0">
                                     <StackPanel Spacing="4">
-                                        <TextBlock x:Uid="WorkbenchPage_FormalStackMeta" x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalStackMeta" x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}"  TextWrapping="Wrap" />
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <Button x:Uid="WorkbenchPage_Button_24" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
                                             <Button x:Uid="WorkbenchPage_Button_25" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
@@ -364,7 +365,7 @@
                     <StackPanel Grid.Row="1" Padding="12,8" Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Border Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="8,4">
-                                <TextBlock x:Uid="WorkbenchPage_PolicyChip" x:Name="PolicyChip" Text="Safe · workspace · audit off" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                <TextBlock x:Uid="WorkbenchPage_PolicyChip" x:Name="PolicyChip" Text="Safe · workspace · audit off" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}"  TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
                         <ComboBox x:Uid="WorkbenchPage_PolicyProfile" x:Name="PolicyProfile" Header="权限档" SelectionChanged="OnPolicyChanged">

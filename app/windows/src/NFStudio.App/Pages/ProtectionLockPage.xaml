@@ -66,9 +66,9 @@
             </StackPanel>
             <TextBox x:Name="BeforeBox" AcceptsReturn="True" Height="70" TextWrapping="Wrap" FontFamily="Consolas" TabIndex="30" AutomationProperties.Name="变更前文本输入框：before UTF-8 文本" />
             <TextBox x:Name="AfterBox" AcceptsReturn="True" Height="70" TextWrapping="Wrap" FontFamily="Consolas" TabIndex="31" AutomationProperties.Name="变更后文本输入框：after UTF-8 文本" />
-            <TextBlock x:Name="BlockText" Foreground="Firebrick" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻塞提示：decision blocked 时显示 NF-PL-030 或 020 或 021 与锁 id 原因 路径 fix；allow 显示未触碰受保护内容" />
+            <TextBlock x:Name="BlockText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻塞提示：decision blocked 时显示 NF-PL-030 或 020 或 021 与锁 id 原因 路径 fix；allow 显示未触碰受保护内容" />
             <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保护锁操作结果：lock_id lock_digest record_path status released_by release_reason previous_lock_digests stale" />
-            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

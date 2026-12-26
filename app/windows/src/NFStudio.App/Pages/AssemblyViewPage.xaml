@@ -22,7 +22,7 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Grid.Column="0" Spacing="6">
-            <TextBlock x:Uid="AssemblyViewPage_TextBlock_02" Text="五段链（键盘上下键选节点；每步可点可查）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="五段链条区域：输入槽做法运行产物交付"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_02" Text="五段链（键盘上下键选节点；每步可点可查）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="五段链条区域：输入槽做法运行产物交付" TextWrapping="Wrap" />
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="6">
                     <TextBlock x:Uid="AssemblyViewPage_TextBlock_03" Text="输入槽 input" FontWeight="Bold" AutomationProperties.Name="输入槽段落" AutomationProperties.HeadingLevel="Level2" />
@@ -43,11 +43,11 @@
         <ScrollViewer Grid.Row="2" Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="6">
                 <TextBlock x:Uid="AssemblyViewPage_SelectedNodeText" x:Name="SelectedNodeText" Text="未选中节点" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="当前选中节点与同一快照 digest"/>
-                <TextBlock x:Uid="AssemblyViewPage_TextBlock_08" Text="详情 detail（同一 view_digest / node_digest）" FontWeight="Bold" AutomationProperties.Name="节点详情区域" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="AssemblyViewPage_TextBlock_08" Text="详情 detail（同一 view_digest / node_digest）" FontWeight="Bold" AutomationProperties.Name="节点详情区域" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <TextBox x:Name="DetailBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="150" FontFamily="Consolas" TabIndex="9" AutomationProperties.Name="选中节点详情：id kind title path digest state links actions"/>
                 <TextBlock x:Uid="AssemblyViewPage_TextBlock_09" Text="预览 preview" FontWeight="Bold" AutomationProperties.Name="节点预览区域" AutomationProperties.HeadingLevel="Level2" />
                 <TextBox x:Name="PreviewBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="200" FontFamily="Consolas" TabIndex="10" AutomationProperties.Name="同 digest 节点预览文本：只读，与选中节点摘要同步"/>
-                <TextBlock x:Uid="AssemblyViewPage_TextBlock_10" Text="差异 diff（可对同快照另一节点）" FontWeight="Bold" AutomationProperties.Name="节点差异区域" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="AssemblyViewPage_TextBlock_10" Text="差异 diff（可对同快照另一节点）" FontWeight="Bold" AutomationProperties.Name="节点差异区域" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox x:Uid="AssemblyViewPage_AgainstBox" x:Name="AgainstBox" Width="320" PlaceholderText="可选：对照节点 id（同 show 快照）" TabIndex="11" KeyDown="OnAgainstKeyDown" AutomationProperties.Name="diff 对照节点 id 输入框：回车对比"/>
                     <Button x:Uid="AssemblyViewPage_DiffButton" x:Name="DiffButton" Content="看 diff" Click="OnDiff" AccessKey="D" TabIndex="12" AutomationProperties.Name="查看选中节点与对照节点的确定性逐行 diff"/>
@@ -57,7 +57,7 @@
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Grid.Column="2" Spacing="6">
-            <TextBlock x:Uid="AssemblyViewPage_TextBlock_11" Text="动作面板 actions（先看 available/why）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="节点动作面板"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_11" Text="动作面板 actions（先看 available/why）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="节点动作面板" TextWrapping="Wrap" />
             <ListBox x:Name="ActionsList" Height="220" TabIndex="14" AutomationProperties.Name="动作描述列表：view diff submit-task execute rollback 各自 available 与 why"/>
             <TextBox x:Name="ActionTemplateText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="90" FontFamily="Consolas" AutomationProperties.Name="所选动作 input_template：只作提示，写入仍需 confirm 与授权" TabIndex="15" />
             <StackPanel Orientation="Horizontal" Spacing="6">

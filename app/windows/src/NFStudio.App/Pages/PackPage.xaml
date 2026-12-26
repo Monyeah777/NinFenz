@@ -9,6 +9,6 @@
         <Button x:Uid="PackPage_Button_02" Content="Install Pack…" Click="OnInstall" />
         <ListView x:Name="PackList" Height="420" AutomationProperties.Name="域包列表" />
         <TextBlock x:Name="StatusText" />
-        <TextBlock x:Uid="PackPage_TextBlock_02" Text="P1 只读列表；安装/校验在下一阶段接。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="PackPage_TextBlock_02" Text="P1 只读列表；安装/校验在下一阶段接。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

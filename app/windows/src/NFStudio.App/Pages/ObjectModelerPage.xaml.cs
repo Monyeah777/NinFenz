@@ -415,12 +415,12 @@ public sealed partial class ObjectModelerPage : CancellablePage
         stack.Children.Add(header);
         if (fo.Description.Length > 0)
         {
-            stack.Children.Add(new TextBlock { Text = fo.Description, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gray), TextWrapping = TextWrapping.Wrap });
+            stack.Children.Add(new TextBlock { Text = fo.Description, Style = (Microsoft.UI.Xaml.Style)Application.Current.Resources["AccessibleHintTextStyle"] });
         }
         var editor = BuildFieldEditor(fo);
         AutomationProperties.SetName(editor, "自动表单字段 " + name + " " + label + " 控件 " + control + (required ? " 必填" : " 可选"));
         stack.Children.Add(editor);
-        var err = new TextBlock { Text = "", Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.DarkRed), TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+        var err = new TextBlock { Text = "", Style = (Microsoft.UI.Xaml.Style)Application.Current.Resources["AccessibleErrorTextStyle"], FontSize = 12 };
         AutomationProperties.SetName(err, "字段 " + name + " 的错误提示");
         stack.Children.Add(err);
         _controls[name] = editor;
@@ -463,6 +463,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
                 editor = tb;
                 break;
         }
+        AutomationProperties.SetName(editor, fo.Label);
         return editor;
     }
 

@@ -85,7 +85,7 @@ def test_app_settings_persists_appearance_and_keeps_legacy_fields() -> None:
 def test_appearance_options_define_safe_ranges_and_motion_policy() -> None:
     src = _read(CORE / "AppearanceOptions.cs")
     for token in (
-        "MinFontScalePercent = 90", "MaxFontScalePercent = 150", "FontScaleStepPercent = 10",
+        "MinFontScalePercent = 90", "MaxFontScalePercent = 200", "FontScaleStepPercent = 10",
         "DenseFontScaleCutoffPercent = 130", "OverlayRevealDurationMs = 150",
         "NormalizeTheme", "NormalizeDensity", "NormalizeMotion", "NormalizeFontScalePercent",
         "PreviousFontScalePercent", "NextFontScalePercent", "ScaleFontSize",

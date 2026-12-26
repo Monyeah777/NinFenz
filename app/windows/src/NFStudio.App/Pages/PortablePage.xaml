@@ -13,6 +13,6 @@
             <Button x:Uid="PortablePage_Button_03" Content="Merge" Click="OnMerge" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock x:Uid="PortablePage_TextBlock_02" Text="本地优先；冲突覆盖前备份到 backups/portable。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="PortablePage_TextBlock_02" Text="本地优先；冲突覆盖前备份到 backups/portable。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

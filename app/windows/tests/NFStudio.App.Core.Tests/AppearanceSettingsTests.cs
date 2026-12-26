@@ -38,12 +38,13 @@ internal static class AppearanceSettingsTests
         check(AppearanceOptions.NormalizeMotion("allow") == AppearanceOptions.MotionAllow, "appearance: motion allow");
         check(AppearanceOptions.NormalizeMotion("warp") == AppearanceOptions.MotionSystem, "appearance: unknown motion follows system");
         check(AppearanceOptions.NormalizeFontScalePercent(10) == AppearanceOptions.MinFontScalePercent, "appearance: font scale clamps low at 90");
-        check(AppearanceOptions.NormalizeFontScalePercent(999) == AppearanceOptions.MaxFontScalePercent, "appearance: font scale clamps high at 150");
+        check(AppearanceOptions.NormalizeFontScalePercent(999) == AppearanceOptions.MaxFontScalePercent, "appearance: font scale clamps high at MaxFontScalePercent");
         check(AppearanceOptions.NormalizeFontScalePercent(125) == 125, "appearance: in-range font scale is kept");
         check(AppearanceOptions.PreviousFontScalePercent(100) == 90, "appearance: font scale step down");
         check(AppearanceOptions.PreviousFontScalePercent(90) == 90, "appearance: font scale floor");
         check(AppearanceOptions.NextFontScalePercent(100) == 110, "appearance: font scale step up");
-        check(AppearanceOptions.NextFontScalePercent(150) == 150, "appearance: font scale ceiling");
+        check(AppearanceOptions.NextFontScalePercent(150) == 160, "appearance: 150 percent can still grow toward 200");
+        check(AppearanceOptions.NextFontScalePercent(200) == 200, "appearance: font scale ceiling is 200 percent");
         check(Math.Abs(AppearanceOptions.FontScaleFactor(120) - 1.2) < 0.0001, "appearance: font scale factor 120 percent");
         check(Math.Abs(AppearanceOptions.ScaleFontSize(14, 120) - 16.8) < 0.0001, "appearance: 14 at 120 percent is 16.8");
         check(Math.Abs(AppearanceOptions.ScaleFontSize(14, 100) - 14) < 0.0001, "appearance: 100 percent is identity");
@@ -119,7 +120,7 @@ internal static class AppearanceSettingsTests
         AppSettings.ResetForTests(invalid);
         check(AppSettings.Theme == AppearanceOptions.ThemeSystem, "appearance: invalid theme normalizes to system");
         check(AppSettings.InterfaceDensity == AppearanceOptions.DensityComfortable, "appearance: invalid density normalizes to comfortable");
-        check(AppSettings.FontScalePercent == AppearanceOptions.MaxFontScalePercent, "appearance: oversized font scale clamps to 150");
+        check(AppSettings.FontScalePercent == AppearanceOptions.MaxFontScalePercent, "appearance: oversized font scale clamps to MaxFontScalePercent");
         check(AppSettings.Motion == AppearanceOptions.MotionSystem, "appearance: invalid motion normalizes to system");
         check(AppSettings.ScreenshotMode, "appearance: screenshot mode still loads when appearance is invalid");
         var corrupt = Path.Combine(dir, "corrupt.json");

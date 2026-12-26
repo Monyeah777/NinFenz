@@ -6,13 +6,13 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="RecordingPage_TextBlock_01" Text="录制为做法：把操作变成可复用流程" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_01" Text="录制为做法：把操作变成可复用流程" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1"  TextWrapping="Wrap" />
             <Button x:Uid="RecordingPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" TabIndex="0" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="RecordingPage_RecordingBannerText" x:Name="RecordingBannerText" Text="○ 未在录制" FontWeight="Bold" AutomationProperties.Name="录制状态条：录制中显示 ● 录制中 · N 步；否则显示停止/已冻结状态" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
             <TextBlock x:Uid="RecordingPage_TextBlock_02" Text="提示：录制只记语义白名单动作（改槽/设参数/装配/导出），不记键盘/剪贴板/屏幕；录制不能绕过授权，不写回原 order/recipe。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="RecordingPage_TextBlock_03" Text="① 开始录制（显式开启；期间可看到状态与步数）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_03" Text="① 开始录制（显式开启；期间可看到状态与步数）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="RecordingPage_TitleBox" x:Name="TitleBox" PlaceholderText="做法标题（可空）" AutomationProperties.Name="录制标题" TabIndex="1" />
             <TextBox x:Uid="RecordingPage_OrderIdBox" x:Name="OrderIdBox" PlaceholderText="可选：关联生产单 po_...（只读来源，不改原单）" AutomationProperties.Name="关联生产单 id（可空）" TabIndex="2" />
             <TextBox x:Uid="RecordingPage_SlotsBox" x:Name="SlotsBox" AcceptsReturn="True" Height="60" TextWrapping="Wrap" PlaceholderText="基准槽位，每行 name=value（如 audience=开发团队）" AutomationProperties.Name="基准槽位，每行 name=value" TabIndex="3" />
@@ -24,7 +24,7 @@
             </StackPanel>
             <TextBlock x:Name="StartStatusText" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="RecordingPage_TextBlock_05" Text="② 录制中：照常做语义动作（改槽 / 设参数 / 装配 / 导出）→ 每步是一块可读信息（label/动作/对象/结果）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_05" Text="② 录制中：照常做语义动作（改槽 / 设参数 / 装配 / 导出）→ 每步是一块可读信息（label/动作/对象/结果）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ComboBox x:Uid="RecordingPage_ActionBox" x:Name="ActionBox" Header="动作（白名单）" AutomationProperties.Name="语义动作白名单：slot.set/slot.edit/param.set/assemble/export" SelectionChanged="OnActionChanged" TabIndex="7" />
             <TextBox x:Uid="RecordingPage_SlotBox" x:Name="SlotBox" PlaceholderText="槽位名（slot.set / slot.edit，如 body）" AutomationProperties.Name="槽位名" TabIndex="8" />
             <TextBox x:Uid="RecordingPage_ParamBox" x:Name="ParamBox" PlaceholderText="参数名（param.set，如 tone）" AutomationProperties.Name="参数名" TabIndex="9" />
@@ -33,11 +33,11 @@
             <ComboBox x:Uid="RecordingPage_FormatBox" x:Name="FormatBox" Header="导出格式（export）" AutomationProperties.Name="导出格式 md/json" TabIndex="12" />
             <Button x:Uid="RecordingPage_StepButton" x:Name="StepButton" Content="记录并执行这一步（step）" Click="OnStep" AutomationProperties.Name="记录并执行语义动作" TabIndex="13" />
             <TextBlock x:Name="StepStatusText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="RecordingPage_TextBlock_06" Text="步骤（seq · action · label · 结果 · exposure）—— 删除保留记录并标 removed，不参与回放，必须重新校验" FontWeight="SemiBold" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_06" Text="步骤（seq · action · label · 结果 · exposure）—— 删除保留记录并标 removed，不参与回放，必须重新校验" FontWeight="SemiBold"  TextWrapping="Wrap" />
             <ListView x:Name="StepsList" Height="170" SelectionMode="Single" SelectionChanged="OnStepSelected" AutomationProperties.Name="录制步骤列表：序号、动作、标签、结果、暴露级别" TabIndex="14" />
             <TextBlock x:Name="StepDetailText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
-            <TextBlock x:Uid="RecordingPage_TextBlock_07" Text="③ 审阅：改 label / 允许的字段（值、参数、export format）→ 保留 original + diff；改/删后旧回放作废" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_07" Text="③ 审阅：改 label / 允许的字段（值、参数、export format）→ 保留 original + diff；改/删后旧回放作废" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="RecordingPage_ReviewLabelBox" x:Name="ReviewLabelBox" PlaceholderText="新 label" AutomationProperties.Name="审阅：新 label" TabIndex="15" />
             <TextBox x:Uid="RecordingPage_ReviewValueBox" x:Name="ReviewValueBox" PlaceholderText="新值：敏感步骤显示 [redacted]，原文不写入录制" AutomationProperties.Name="审阅：新值；敏感字段不写入录制" TabIndex="16" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -47,7 +47,7 @@
             </StackPanel>
             <TextBlock x:Name="ReviewStatusText" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="RecordingPage_TextBlock_08" Text="④ 重验与回放：改/删后先 recompile 重算期望，再 replay 从干净 base_snapshot 对账；最终 digest 一致才 replay_ok" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_08" Text="④ 重验与回放：改/删后先 recompile 重算期望，再 replay 从干净 base_snapshot 对账；最终 digest 一致才 replay_ok" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="RecordingPage_CheckButton" x:Name="CheckButton" Content="完整性校验（check）" Click="OnCheck" AutomationProperties.Name="校验录制链、脱敏和依赖" TabIndex="20" />
                 <Button x:Uid="RecordingPage_RecompileButton" x:Name="RecompileButton" Content="重算期望（recompile）" Click="OnRecompile" AutomationProperties.Name="按当前步骤重算期望摘要" TabIndex="21" />
@@ -58,7 +58,7 @@
             <ListView x:Name="ReplayList" Height="120" SelectionMode="None" AutomationProperties.Name="回放逐步结果：expected vs actual" TabIndex="23" />
             <TextBlock x:Name="IssuesText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 
-            <TextBlock x:Uid="RecordingPage_TextBlock_09" Text="⑤ 保存为新做法：仅 replay_ok 后可保存；新 id/version；derived_from 指 recording；旧 order/recipe 不变" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_09" Text="⑤ 保存为新做法：仅 replay_ok 后可保存；新 id/version；derived_from 指 recording；旧 order/recipe 不变" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <CheckBox x:Uid="RecordingPage_ConfirmSaveCheck" x:Name="ConfirmSaveCheck" Content="我确认写盘（回放写回录制草稿 / 保存为新的做法；不覆盖旧对象）" AutomationProperties.Name="确认回放写盘及保存为新做法" TabIndex="24" />
             <Button x:Uid="RecordingPage_SaveButton" x:Name="SaveButton" Content="保存为做法（Save）" Click="OnSave" AutomationProperties.Name="保存为新的做法 recipe" TabIndex="25" />
             <TextBlock x:Name="SaveStatusText" TextWrapping="Wrap" />
