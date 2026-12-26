@@ -31,31 +31,29 @@ public static class PointText
         + " · " + p.Title + " — " + p.Statement;
 
     public static string LibraryStatus(PointListView view) =>
-        "要点 " + Long(view.Count) + " 条（扫描 " + Long(view.Scanned) + " 条记录）· 无效记录 "
-        + (view.Invalid?.Count ?? 0) + " 条";
+        CoreUxText.Format("UxCode_Point_LibraryStatusFormat", Long(view.Count), Long(view.Scanned), view.Invalid?.Count ?? 0);
 
     public static string CreatedStatus(PointOperationView view) =>
-        "要点" + (view.Already == true ? "已存在(already)" : "已创建") + "：" + view.Point?.Id
-        + " v" + Long(view.Point?.Version) + " · point_digest=" + view.Point?.PointDigest;
+        view.Already == true
+            ? CoreUxText.Format("UxCode_Point_CreatedAlreadyFormat", view.Point?.Id, Long(view.Point?.Version), view.Point?.PointDigest)
+            : CoreUxText.Format("UxCode_Point_CreatedFormat", view.Point?.Id, Long(view.Point?.Version), view.Point?.PointDigest);
 
     public static string DetailText(PointShowView view)
     {
         var p = view.Point;
-        return "要点 " + p?.Id + " v" + Long(p?.Version) + "/" + Long(view.CurrentVersion) + " · "
-            + (view.State == "valid" ? "✓ VALID" : "⚠ INVALID") + " · " + p?.Title
-            + " · labels=" + NodeText(p?.Labels) + " · updated_at=" + p?.UpdatedAt + " by=" + p?.By
-            + " · point_digest=" + p?.PointDigest + " · is_current=" + Bool(view.IsCurrent)
-            + "\nstatement（唯一 canonical 文本）: " + p?.Statement;
+        return CoreUxText.Format("UxCode_Point_DetailFormat", p?.Id, Long(p?.Version), Long(view.CurrentVersion),
+            view.State == "valid" ? "✓ VALID" : "⚠ INVALID", p?.Title,
+            NodeText(p?.Labels), p?.UpdatedAt, p?.By, p?.PointDigest, Bool(view.IsCurrent), p?.Statement);
     }
 
     public static string IssueLine(PointIssueView issue) =>
-        "[" + issue.Code + "] " + issue.Path + " · " + issue.Message + " → 修复：" + issue.Fix;
+        CoreUxText.Format("UxCode_Point_IssueLineFormat", issue.Code, issue.Path, issue.Message, issue.Fix);
 
     public static string IssuesError(IReadOnlyList<PointIssueView?> issues)
     {
         var lines = new List<string>();
         foreach (var issue in issues) if (issue is not null) lines.Add(IssueLine(issue));
-        return "来源/证据问题（要点仍可读，但不构成有效依据）：" + string.Join("\n", lines);
+        return CoreUxText.Get("UxCode_Point_IssuesHeader") + string.Join("\n", lines);
     }
 
     public static string SourceLine(int idx, PointSourceRefView s)
@@ -68,7 +66,9 @@ public static class PointText
     }
 
     public static string SourceSummaryText(int count) =>
-        "来源定位（选中来源后显示可跳 locator；claim 是证据层，不在本页修改）：" + (count == 0 ? "无" : "共 " + count + " 条");
+        CoreUxText.Get("UxCode_Point_SourceSummaryHeader")
+        + (count == 0 ? CoreUxText.Get("UxCode_Point_SourceSummaryNone")
+                      : CoreUxText.Format("UxCode_Point_SourceSummaryCountFormat", count));
 
     /// <summary>旧 ShowSourceJump：claim_id 非空走 claim 分支，否则走 input 分支。</summary>
     public static string SourceJump(PointSourceRefView o)
@@ -77,11 +77,9 @@ public static class PointText
         {
             var lp = o.LedgerPath ?? "";
             if (lp.Length == 0) lp = "claim-ledgers/" + o.LedgerId + ".json";
-            return "跳来源（claim，证据层）：" + lp + "#/claims/" + o.ClaimId + " · ledger_sha256=" + o.LedgerSha256
-                + " · evidence=claim-evidence/" + o.EvidenceSha256 + ".json · claim 仍是依据，要点只是表述";
+            return CoreUxText.Format("UxCode_Point_SourceJumpClaimFormat", lp, o.ClaimId, o.LedgerSha256, o.EvidenceSha256);
         }
-        return "跳来源（input）：locator=" + o.Locator + " · kind=" + o.Kind + " · id=" + o.Id
-            + " · sha256=" + o.Digest + "（root 内相对路径，摘要不符即 invalid）";
+        return CoreUxText.Format("UxCode_Point_SourceJumpInputFormat", o.Locator, o.Kind, o.Id, o.Digest);
     }
 
     public static string VersionsText(IReadOnlyList<PointVersionView?>? versions)
@@ -95,42 +93,42 @@ public static class PointText
                 lines.Add("v" + Long(vo.Version) + (vo.IsCurrent == true ? "★" : "") + " · "
                     + digest.Substring(0, Math.Min(12, digest.Length)) + " · " + vo.UpdatedAt + " by " + vo.By);
             }
-        return "版本历史（旧版本仍可读，不可无版本覆盖）：" + string.Join("；", lines);
+        return CoreUxText.Get("UxCode_Point_VersionsHeader") + string.Join(CoreUxText.Get("UxCode_Point_ListSeparator"), lines);
     }
 
     public static string HistoryText(string id) =>
-        "旧版本仍可读：nf point show " + id + " --version N；旧 view 的旧渲染保留在 point-view-history/" + id + "/。";
+        CoreUxText.Format("UxCode_Point_HistoryFormat", id);
 
     public static string UsageSummaryText(PointUsageView u)
     {
         var sm = u.Summary;
         var bf = u.ByForm;
-        return "被谁引用：total=" + Long(sm?.Total) + " fresh=" + Long(sm?.Fresh) + " stale=" + Long(sm?.Stale)
-            + " · by_form longform=" + Long(bf?.Longform) + " card=" + Long(bf?.Card) + " qa=" + Long(bf?.Qa)
-            + " · point_state=" + (u.PointState == "valid" ? "✓ VALID" : "⚠ INVALID")
-            + " · usage_digest=" + u.UsageDigest + " · scope=" + NodeText(u.Scope);
+        return CoreUxText.Format("UxCode_Point_UsageSummaryFormat",
+            Long(sm?.Total), Long(sm?.Fresh), Long(sm?.Stale),
+            Long(bf?.Longform), Long(bf?.Card), Long(bf?.Qa),
+            u.PointState == "valid" ? "✓ VALID" : "⚠ INVALID",
+            u.UsageDigest, NodeText(u.Scope));
     }
 
     public static string UsageLine(int i, PointUsageRowView row) =>
         i.ToString(CultureInfo.InvariantCulture) + "｜[" + row.Form + "] "
-        + (row.Stale == true ? "⚠ STALE（需重渲染）" : "✓ FRESH") + " · doc=" + row.Doc + " path=" + row.Path
+        + (row.Stale == true ? CoreUxText.Get("UxCode_Point_UsageLineStale") : "✓ FRESH") + " · doc=" + row.Doc + " path=" + row.Path
         + " · view=" + row.ViewId + " · point v" + Long(row.PointVersion);
 
     public static string UsageInvalidError(IReadOnlyList<PointInvalidView?> invalid)
     {
         var msgs = new List<string>();
-        foreach (var v in invalid) if (v is not null) msgs.Add(v.Path + "（" + v.Message + "）");
-        return "无效 view 记录（不静默漏）：" + string.Join("；", msgs);
+        foreach (var v in invalid) if (v is not null) msgs.Add(CoreUxText.Format("UxCode_Point_InvalidViewItemFormat", v.Path, v.Message));
+        return CoreUxText.Get("UxCode_Point_UsageInvalidHeader") + string.Join(CoreUxText.Get("UxCode_Point_ListSeparator"), msgs);
     }
 
     public static string UsageJumpText(PointUsageRowView row) =>
-        "跳引用（" + row.Form + " · " + (row.Stale == true ? "⚠ STALE" : "✓ FRESH") + "）：locator=" + row.Locator
-        + " · address=" + row.Address + " · doc=" + row.Doc + " path=" + row.Path + " · view=" + row.ViewId
-        + " · 所钉 point v" + Long(row.PointVersion) + " digest=" + row.PointDigest;
+        CoreUxText.Format("UxCode_Point_UsageJumpFormat", row.Form, row.Stale == true ? "⚠ STALE" : "✓ FRESH",
+            row.Locator, row.Address, row.Doc, row.Path, row.ViewId, Long(row.PointVersion), row.PointDigest);
 
     public static string PreviewFromUsageText(PointViewStateView st) =>
-        "从引用跳转到 view " + st.ViewId + "：form=" + st.Form + " state=" + st.State + " · 渲染=" + st.RenderedText
-        + (st.Stale == true ? " · ⚠ 旧 view 仍钉 v" + Long(st.PointVersion) + "，当前 point v" + Long(st.CurrentPointVersion) + "，不得当最新" : "");
+        CoreUxText.Format("UxCode_Point_PreviewFromUsageFormat", st.ViewId, st.Form, st.State, st.RenderedText)
+        + (st.Stale == true ? CoreUxText.Format("UxCode_Point_PreviewFromUsageStaleSuffixFormat", Long(st.PointVersion), Long(st.CurrentPointVersion)) : "");
 
     /// <summary>三形态预览：按 longform/card/qa 顺序归并；缺失形态给旧页的「未绑定」提示，旧 view 标 fresh/stale/invalid。</summary>
     public static PointPreviewView Preview(PointViewsView view)
@@ -147,16 +145,16 @@ public static class PointText
         {
             if (!byForm.TryGetValue(f, out var v))
             {
-                if (f == "longform") longform = "（未绑定 longform view：点「应用到三形态」）";
-                else if (f == "card") card = "（未绑定 card view：点「应用到三形态」）";
-                else { qaQuestion = ""; qaAnswer = "（未绑定 qa view：点「应用到三形态」）"; }
+                if (f == "longform") longform = CoreUxText.Get("UxCode_Point_UnboundLongformView");
+                else if (f == "card") card = CoreUxText.Get("UxCode_Point_UnboundCardView");
+                else { qaQuestion = ""; qaAnswer = CoreUxText.Get("UxCode_Point_UnboundQaView"); }
                 continue;
             }
             any = true;
             var st = v.State ?? "";
             var mark = st == "fresh" ? "✓ FRESH" : (st == "stale" ? "⚠ STALE" : "⚠ INVALID");
-            states.Add(f + "=" + mark + "（v" + Long(v.PointVersion) + "→当前 v" + Long(v.CurrentPointVersion) + "）");
-            if (st == "stale") states.Add(f + " 需 nf point render / 点「重渲染该点三形态」");
+            states.Add(CoreUxText.Format("UxCode_Point_StateItemFormat", f, mark, Long(v.PointVersion), Long(v.CurrentPointVersion)));
+            if (st == "stale") states.Add(CoreUxText.Format("UxCode_Point_StaleHintFormat", f));
             if (f == "longform") longform = v.RenderedText ?? "";
             else if (f == "card") card = v.RenderedText ?? "";
             else { qaQuestion = "Q: " + (v.View?.Question ?? ""); qaAnswer = v.RenderedText ?? ""; }
@@ -168,21 +166,20 @@ public static class PointText
             Card = card,
             QaQuestion = qaQuestion,
             QaAnswer = qaAnswer,
-            StateText = any ? "三形态状态：" + string.Join(" · ", states) : "尚无 view（三个形态都只引用 point，不复制正文）。",
+            StateText = any ? CoreUxText.Format("UxCode_Point_PreviewStateFormat", string.Join(" · ", states)) : CoreUxText.Get("UxCode_Point_NoViews"),
             DigestText = string.Join("\n", digests),
         };
     }
 
     public static string EditAlreadyStatus(PointOperationView view) =>
-        "无变更：仍是 v" + Long(view.Point?.Version) + "（零写入）。";
+        CoreUxText.Format("UxCode_Point_EditAlreadyFormat", Long(view.Point?.Version));
 
     public static string EditSavedStatus(PointOperationView view) =>
-        "已保存 statement：v" + Long(view.PreviousVersion) + " → v" + Long(view.Point?.Version)
-        + " · changed=" + NodeText(view.Changed) + " · point_digest=" + view.Point?.PointDigest
-        + "；旧 view 现在 stale，点「重渲染该点三形态」同步。";
+        CoreUxText.Format("UxCode_Point_EditSavedFormat", Long(view.PreviousVersion), Long(view.Point?.Version),
+            NodeText(view.Changed), view.Point?.PointDigest);
 
     public static string RerenderStatus(PointRenderView view) =>
-        "重渲染完成：changed=" + Long(view.Changed) + " total=" + Long(view.Total)
-        + (view.Already == true ? "（已同步，零写入）" : "") + " · point v" + Long(view.PointVersion)
-        + " digest=" + view.PointDigest + "；三形态已从同一 statement 同步。";
+        CoreUxText.Format("UxCode_Point_RerenderFormat", Long(view.Changed), Long(view.Total),
+            view.Already == true ? CoreUxText.Get("UxCode_Point_AlreadySyncedSuffix") : "",
+            Long(view.PointVersion), view.PointDigest);
 }

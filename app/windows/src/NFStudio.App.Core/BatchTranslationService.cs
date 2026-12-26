@@ -12,7 +12,7 @@ public sealed class BatchTranslationService
     public async Task<BatchTranslationResult> TranslateAsync(string markdown, string target, string glossary, int maxSections = 8, CancellationToken cancellationToken = default)
     {
         var sections = SplitSections(markdown).Take(maxSections).ToList();
-        if (sections.Count == 0) return new BatchTranslationResult(false, "", sections, "没有章节。");
+        if (sections.Count == 0) return new BatchTranslationResult(false, "", sections, CoreUxText.Get("UxCode_Translate_EmptySectionsError"));
         var translated = new List<string>();
         foreach (var section in sections)
         {

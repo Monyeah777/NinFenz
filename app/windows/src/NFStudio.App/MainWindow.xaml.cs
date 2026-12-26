@@ -134,7 +134,7 @@ public sealed partial class MainWindow : Window
         StartupDiag.Mark(ok ? "core_ready" : "core_failed", new() { ["ms"] = sw.ElapsedMilliseconds });
         if (!ok)
         {
-            ShowCoreFailure("核心不可用（Degraded）", _svc.Error ?? "nf_app_core.dll 加载失败");
+            ShowCoreFailure(UxText.Get("UxCode_MainWindow_CoreDegradedTitle"), _svc.Error ?? UxText.Get("UxCode_MainWindow_CoreLoadFailedFallback"));
             return;
         }
         await FinishStartupAsync(recovery, sw);
@@ -147,8 +147,8 @@ public sealed partial class MainWindow : Window
         if (recovery)
         {
             StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning;
-            StartupBanner.Title = "恢复模式";
-            StartupBanner.Message = "10 分钟内有多次未完成的启动：已进入恢复模式（跳过可选预热）。";
+            StartupBanner.Title = UxText.Get("UxCode_MainWindow_RecoveryTitle");
+            StartupBanner.Message = UxText.Get("UxCode_MainWindow_RecoveryMessage");
             StartupBanner.IsOpen = true;
             StartupDiag.Mark("recovery_mode");
         }
@@ -159,7 +159,7 @@ public sealed partial class MainWindow : Window
     {
         StartupDiag.Mark("core_timeout", new() { ["ms"] = sw.ElapsedMilliseconds });
         _svc.CancelEnsure();
-        ShowCoreFailure("核心加载超时（15s）", "仍在后台等待；可点「重试」。");
+        ShowCoreFailure(UxText.Get("UxCode_MainWindow_CoreTimeoutTitle"), UxText.Get("UxCode_MainWindow_CoreTimeoutMessage"));
         _ = ensureTask.ContinueWith(t =>
         {
             if (t.Status != TaskStatus.RanToCompletion || !t.Result) return;
@@ -183,7 +183,7 @@ public sealed partial class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(App.StartupNotice))
         {
             StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational;
-            StartupBanner.Title = "数据根提示";
+            StartupBanner.Title = UxText.Get("UxCode_MainWindow_DataRootNoticeTitle");
             StartupBanner.Message = App.StartupNotice!;
             StartupBanner.IsOpen = true;
         }
@@ -209,7 +209,7 @@ public sealed partial class MainWindow : Window
     {
         StartupDiag.WriteCrash(ex, "startup_async");
         StartupDiag.Mark("startup_async_failed", new() { ["error"] = ex.GetType().Name });
-        ShowCoreFailure("启动失败：" + ex.GetType().Name, ex.Message);
+        ShowCoreFailure(UxText.Format("UxCode_MainWindow_StartupFailedTitleFormat", ex.GetType().Name), ex.Message);
     }
 
     /// <summary>核心失败的 Degraded 展示 + 「重试」动作（重试重新走 BeginStartupAsync）。</summary>
@@ -222,7 +222,7 @@ public sealed partial class MainWindow : Window
         SetCoreState(CoreLoadState.Idle, failure: message);
         if (StartupBanner.ActionButton is null)
         {
-            var retry = new Button { Content = "重试" };
+            var retry = new Button { Content = UxText.Get("UxCode_MainWindow_Retry") };
             retry.Click += async (_, _) =>
             {
                 StartupBanner.ActionButton = null;
@@ -264,7 +264,10 @@ public sealed partial class MainWindow : Window
                 var r = _svc.IadeWorkspace?.ImportFile(path);
                 if (r is not null)
                 {
-                    _activationNotice = (r.Ok ? "已由激活导入：" : "激活导入失败：") + Path.GetFileName(path);
+                    var fileName = Path.GetFileName(path);
+                    _activationNotice = r.Ok
+                        ? UxText.Format("UxCode_MainWindow_ActivationImportedFormat", fileName)
+                        : UxText.Format("UxCode_MainWindow_ActivationImportFailedFormat", fileName);
                     RenderModeText();
                 }
             }
@@ -389,19 +392,19 @@ public sealed partial class MainWindow : Window
     /// <summary>P0-4：唯一写 ModeText 的地方。三态 = Idle / Loading / Ready；失败挂在 Idle 上显示 Degraded。</summary>
     private void RenderModeText()
     {
-        var text = _mode + Localization.T("main.mode", " 模式");
+        var text = _mode + UxText.Get("UxCode_MainWindow_ModeSuffix");
         if (_coreState == CoreLoadState.Loading)
-            text += Localization.T("main.mode_loading", "；核心加载中…");
+            text += UxText.Get("UxCode_MainWindow_ModeLoading");
         else if (_coreState == CoreLoadState.Ready)
         {
             // P2-4：截图模式不显示内部 ABI 编号（普通模式保持原样）。
             if (!AppSettings.ScreenshotMode)
-                text += Localization.T("main.mode_abi_suffix", "；核心 ABI ") + (_coreAbi ?? "");
+                text += UxText.Get("UxCode_MainWindow_ModeAbiSuffix") + (_coreAbi ?? "");
         }
         else if (!string.IsNullOrEmpty(_coreFailure))
-            text += Localization.T("main.mode_degraded", "；核心不可用（Degraded）");
+            text += UxText.Get("UxCode_MainWindow_ModeDegraded");
         else
-            text += Localization.T("main.mode_idle", "；核心尚未加载");
+            text += UxText.Get("UxCode_MainWindow_ModeIdle");
         if (!AppSettings.ScreenshotMode && !string.IsNullOrEmpty(_activationNotice)) text += " · " + _activationNotice;
         ModeText.Text = text;
     }

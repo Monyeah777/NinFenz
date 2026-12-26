@@ -4184,4 +4184,81 @@ Current recomputation: affected_objects={0} · report_digest={1}</value></data>
   <data name="UxCode_AiLedger_TraceRecordLineFormat" xml:space="preserve"><value>Record {0} · ledger seq={1} verified={2} entry_digest={3} · trace_digest={4}</value></data>
   <data name="UxCode_AiLedger_VerifySummaryFormat" xml:space="preserve"><value>Ledger verify ok={0} · count={1} · ledger_digest={2} · recomputed_ledger_digest={3} · head_digest={4} · recomputed_head_digest={5} · verify_digest={6}</value></data>
   <data name="UxCode_AiLedger_ExportSummaryFormat" xml:space="preserve"><value>Exported {0} ledger record(s) · format={1} · file={2} · manifest={3} · file_sha256={4} · export_digest={5} · manifest_digest={6} · ledger_digest={7} · head_digest={8} · filters={9} · record_digests={10}</value></data>
+  <data name="UxCode_Point_LibraryStatusFormat" xml:space="preserve"><value>Points: {0} (scanned {1} records) · invalid records: {2}</value></data>
+  <data name="UxCode_Point_CreatedFormat" xml:space="preserve"><value>Point created: {0} v{1} · point_digest={2}</value></data>
+  <data name="UxCode_Point_CreatedAlreadyFormat" xml:space="preserve"><value>Point already exists (already): {0} v{1} · point_digest={2}</value></data>
+  <data name="UxCode_Point_DetailFormat" xml:space="preserve"><value>Point {0} v{1}/{2} · {3} · {4} · labels={5} · updated_at={6} by={7} · point_digest={8} · is_current={9}
+statement (the sole canonical text): {10}</value></data>
+  <data name="UxCode_Point_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} · {2} → fix: {3}</value></data>
+  <data name="UxCode_Point_IssuesHeader" xml:space="preserve"><value>Source/evidence issues (the point is still readable but is not valid evidence):</value></data>
+  <data name="UxCode_Point_SourceSummaryHeader" xml:space="preserve"><value>Source locator (select a source to show a jumpable locator; claim is the evidence layer and is not edited on this page):</value></data>
+  <data name="UxCode_Point_SourceSummaryNone" xml:space="preserve"><value>none</value></data>
+  <data name="UxCode_Point_SourceSummaryCountFormat" xml:space="preserve"><value>{0} total</value></data>
+  <data name="UxCode_Point_SourceJumpClaimFormat" xml:space="preserve"><value>Jump to source (claim, evidence layer): {0}#/claims/{1} · ledger_sha256={2} · evidence=claim-evidence/{3}.json · the claim remains the basis; the point is only a statement</value></data>
+  <data name="UxCode_Point_SourceJumpInputFormat" xml:space="preserve"><value>Jump to source (input): locator={0} · kind={1} · id={2} · sha256={3} (path relative to root; a digest mismatch means invalid)</value></data>
+  <data name="UxCode_Point_VersionsHeader" xml:space="preserve"><value>Version history (old versions stay readable; no unversioned overwrite):</value></data>
+  <data name="UxCode_Point_ListSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_Point_HistoryFormat" xml:space="preserve"><value>Old versions stay readable: nf point show {0} --version N; old renders of old views are kept in point-view-history/{0}/.</value></data>
+  <data name="UxCode_Point_UsageSummaryFormat" xml:space="preserve"><value>Referenced by: total={0} fresh={1} stale={2} · by_form longform={3} card={4} qa={5} · point_state={6} · usage_digest={7} · scope={8}</value></data>
+  <data name="UxCode_Point_UsageLineStale" xml:space="preserve"><value>⚠ STALE (re-render needed)</value></data>
+  <data name="UxCode_Point_UsageInvalidHeader" xml:space="preserve"><value>Invalid view records (not silently dropped):</value></data>
+  <data name="UxCode_Point_InvalidViewItemFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="UxCode_Point_UsageJumpFormat" xml:space="preserve"><value>Jump to reference ({0} · {1}): locator={2} · address={3} · doc={4} path={5} · view={6} · pinned point v{7} digest={8}</value></data>
+  <data name="UxCode_Point_PreviewFromUsageFormat" xml:space="preserve"><value>Jumped from reference to view {0}: form={1} state={2} · render={3}</value></data>
+  <data name="UxCode_Point_PreviewFromUsageStaleSuffixFormat" xml:space="preserve"><value> · ⚠ the old view is still pinned to v{0}; the current point is v{1}; do not treat it as the latest</value></data>
+  <data name="UxCode_Point_UnboundLongformView" xml:space="preserve"><value>(longform view not bound: click "Apply to three forms")</value></data>
+  <data name="UxCode_Point_UnboundCardView" xml:space="preserve"><value>(card view not bound: click "Apply to three forms")</value></data>
+  <data name="UxCode_Point_UnboundQaView" xml:space="preserve"><value>(qa view not bound: click "Apply to three forms")</value></data>
+  <data name="UxCode_Point_StateItemFormat" xml:space="preserve"><value>{0}={1} (v{2} → current v{3})</value></data>
+  <data name="UxCode_Point_StaleHintFormat" xml:space="preserve"><value>{0} needs nf point render / click "Re-render this point's three forms"</value></data>
+  <data name="UxCode_Point_PreviewStateFormat" xml:space="preserve"><value>Three-form state: {0}</value></data>
+  <data name="UxCode_Point_NoViews" xml:space="preserve"><value>No views yet (all three forms only reference the point and do not copy the body).</value></data>
+  <data name="UxCode_Point_EditAlreadyFormat" xml:space="preserve"><value>No change: still v{0} (zero writes).</value></data>
+  <data name="UxCode_Point_EditSavedFormat" xml:space="preserve"><value>Statement saved: v{0} → v{1} · changed={2} · point_digest={3}; old views are now stale — click "Re-render this point's three forms" to sync.</value></data>
+  <data name="UxCode_Point_RerenderFormat" xml:space="preserve"><value>Re-render complete: changed={0} total={1}{2} · point v{3} digest={4}; the three forms are synced from the same statement.</value></data>
+  <data name="UxCode_Point_AlreadySyncedSuffix" xml:space="preserve"><value> (already synced, zero writes)</value></data>
+  <data name="UxCode_Point_SourceMustBeJsonObjectError" xml:space="preserve"><value>source must be a JSON object: at least one of claim_refs or input_refs is required (a point without sources is not valid).</value></data>
+  <data name="UxCode_Point_SourceJsonParseFailedFormat" xml:space="preserve"><value>source JSON parse failed: {0}</value></data>
+  <data name="UxCode_Point_RootTextFormat" xml:space="preserve"><value>Data root: {0} · write locations: point-units/&lt;id&gt;/v&lt;version&gt;.json · point-views/&lt;point_id&gt;/&lt;view_id&gt;.json · history: point-view-history/</value></data>
+  <data name="UxCode_Point_RootNotInitialized" xml:space="preserve"><value>not initialized</value></data>
+  <data name="UxCode_Point_EmptyLibraryHint" xml:space="preserve"><value>(Point library is empty: fill title/statement/source JSON, tick the confirmation, then click "New point")</value></data>
+  <data name="UxCode_Point_CreateConfirmRequired" xml:space="preserve"><value>Creating a point is a write: tick "I confirm this write (confirmation required)" first. Default is no write.</value></data>
+  <data name="UxCode_Point_SourceLocatedStatus" xml:space="preserve"><value>Source located (read-only); failed evidence shows invalid + code/fix.</value></data>
+  <data name="UxCode_Point_NoUsageRowsHint" xml:space="preserve"><value>(truthfully 0: not referenced by any view; see the scope above for the scan range)</value></data>
+  <data name="UxCode_Point_SelectPointFirst" xml:space="preserve"><value>Select a point in the point library first.</value></data>
+  <data name="UxCode_Point_BindViewsConfirmRequired" xml:space="preserve"><value>Binding the three form views is a write: tick the confirmation first. Default is no write.</value></data>
+  <data name="UxCode_Point_DefaultQaQuestion" xml:space="preserve"><value>What does this point say?</value></data>
+  <data name="UxCode_Point_BoundViewsStatusFormat" xml:space="preserve"><value>Bound {0} views (existing ones left unchanged); all three forms reference the same point.</value></data>
+  <data name="UxCode_Point_EditConfirmRequired" xml:space="preserve"><value>Editing a point is a write: tick the confirmation first. Default is no write.</value></data>
+  <data name="UxCode_Point_RerenderConfirmRequired" xml:space="preserve"><value>Re-rendering is a write: tick the confirmation first. Default is no write.</value></data>
+  <data name="UxCode_Translate_WholeDocument" xml:space="preserve"><value>Whole document</value></data>
+  <data name="UxCode_Translate_OfflineNotConfigured" xml:space="preserve"><value>AI/network not configured; offline mode does not translate.</value></data>
+  <data name="UxCode_Translate_MemoryHit" xml:space="preserve"><value>Translation memory hit</value></data>
+  <data name="UxCode_Translate_TranslatedStatus" xml:space="preserve"><value>Translation generated; written to translation memory</value></data>
+  <data name="UxCode_Translate_BlockTranslatedStatus" xml:space="preserve"><value>Selected block translated; written to translation memory</value></data>
+  <data name="UxCode_Translate_OfflineBatchNotConfigured" xml:space="preserve"><value>AI/network not configured; batch translation is unavailable offline.</value></data>
+  <data name="UxCode_Translate_BatchTranslatedFormat" xml:space="preserve"><value>Translated {0} sections; not written back automatically</value></data>
+  <data name="UxCode_Translate_BilingualSummaryFormat" xml:space="preserve"><value>Aligned {0} paragraphs · style delta {1:0.00}</value></data>
+  <data name="UxCode_Translate_GlossaryPassedSuffix" xml:space="preserve"><value> · glossary passed</value></data>
+  <data name="UxCode_Translate_GlossaryIssueSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_Translate_MemoryCountFormat" xml:space="preserve"><value>Translation memory: {0} entries</value></data>
+  <data name="UxCode_Translate_EmptyInputError" xml:space="preserve"><value>There is no text to translate.</value></data>
+  <data name="UxCode_Translate_EmptySectionsError" xml:space="preserve"><value>There are no sections.</value></data>
+  <data name="UxCode_Translate_GlossaryTermMissingFormat" xml:space="preserve"><value>{0} → {1} does not appear in the translation</value></data>
+  <data name="UxCode_MainWindow_CoreDegradedTitle" xml:space="preserve"><value>Core unavailable (Degraded)</value></data>
+  <data name="UxCode_MainWindow_CoreLoadFailedFallback" xml:space="preserve"><value>failed to load nf_app_core.dll</value></data>
+  <data name="UxCode_MainWindow_RecoveryTitle" xml:space="preserve"><value>Recovery mode</value></data>
+  <data name="UxCode_MainWindow_RecoveryMessage" xml:space="preserve"><value>Multiple interrupted startups within 10 minutes: entered recovery mode (optional warm-up skipped).</value></data>
+  <data name="UxCode_MainWindow_CoreTimeoutTitle" xml:space="preserve"><value>Core load timed out (15s)</value></data>
+  <data name="UxCode_MainWindow_CoreTimeoutMessage" xml:space="preserve"><value>Still waiting in the background; you can click "Retry".</value></data>
+  <data name="UxCode_MainWindow_DataRootNoticeTitle" xml:space="preserve"><value>Data root notice</value></data>
+  <data name="UxCode_MainWindow_StartupFailedTitleFormat" xml:space="preserve"><value>Startup failed: {0}</value></data>
+  <data name="UxCode_MainWindow_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="UxCode_MainWindow_ActivationImportedFormat" xml:space="preserve"><value>Imported via activation: {0}</value></data>
+  <data name="UxCode_MainWindow_ActivationImportFailedFormat" xml:space="preserve"><value>Activation import failed: {0}</value></data>
+  <data name="UxCode_MainWindow_ModeSuffix" xml:space="preserve"><value> mode</value></data>
+  <data name="UxCode_MainWindow_ModeLoading" xml:space="preserve"><value>; loading core…</value></data>
+  <data name="UxCode_MainWindow_ModeAbiSuffix" xml:space="preserve"><value>; core ABI </value></data>
+  <data name="UxCode_MainWindow_ModeDegraded" xml:space="preserve"><value>; core unavailable (Degraded)</value></data>
+  <data name="UxCode_MainWindow_ModeIdle" xml:space="preserve"><value>; core not loaded yet</value></data>
 </root>

@@ -33,6 +33,7 @@ MIGRATED = (
     "ProjectionPage.xaml.cs", "MyActionsPage.xaml.cs", "RebuildPage.xaml.cs",
     "MappingPage.xaml.cs", "LengthPage.xaml.cs", "WorkspaceBundlePage.xaml.cs",
     "WorkbenchPage.Ade.cs", "CommandPalettePage.xaml.cs", "AiLedgerPage.xaml.cs",
+    "PointPage.xaml.cs", "TranslatePage.xaml.cs",
 )
 
 
@@ -576,3 +577,132 @@ def test_migrated_workbench_ade_commandpalette_ailedger_copy_routes_through_ux_t
         assert k in en and zh[k] and en[k], k
         assert not CJK.search(en[k]) and en[k] != zh[k], k
         assert sorted(re.findall(r"\{\d+\}", zh[k])) == sorted(re.findall(r"\{\d+\}", en[k])), f"占位符不一致: {k}"
+
+
+def test_migrated_point_translate_mainwindow_copy_routes_through_ux_text() -> None:
+    pp = PAGES / "PointPage.xaml.cs"
+    tp = PAGES / "TranslatePage.xaml.cs"
+    mw = APP / "MainWindow.xaml.cs"
+    pt = CORE / "Domain" / "Point" / "PointText.cs"
+    pv = CORE / "Domain" / "Point" / "PointPageViewModel.cs"
+    ts = CORE / "TranslationService.cs"
+    bs = CORE / "BatchTranslationService.cs"
+    ba = CORE / "BilingualAligner.cs"
+    pp_src = pp.read_text(encoding="utf-8")
+    tp_src = tp.read_text(encoding="utf-8")
+    mw_src = mw.read_text(encoding="utf-8")
+    pt_src = pt.read_text(encoding="utf-8")
+    pv_src = pv.read_text(encoding="utf-8")
+    ts_src = ts.read_text(encoding="utf-8")
+    bs_src = bs.read_text(encoding="utf-8")
+    ba_src = ba.read_text(encoding="utf-8")
+    for needle in (
+        'UxText.Format("UxCode_Point_RootTextFormat"',
+        'UxText.Get("UxCode_Point_RootNotInitialized")',
+        'UxText.Get("UxCode_Point_EmptyLibraryHint")',
+        'UxText.Get("UxCode_Point_CreateConfirmRequired")',
+        'UxText.Get("UxCode_Point_SourceLocatedStatus")',
+        'UxText.Get("UxCode_Point_NoUsageRowsHint")',
+        'UxText.Get("UxCode_Point_SelectPointFirst")',
+        'UxText.Get("UxCode_Point_BindViewsConfirmRequired")',
+        'UxText.Get("UxCode_Point_DefaultQaQuestion")',
+        'UxText.Format("UxCode_Point_BoundViewsStatusFormat"',
+        'UxText.Get("UxCode_Point_EditConfirmRequired")',
+        'UxText.Get("UxCode_Point_RerenderConfirmRequired")',
+    ):
+        assert needle in pp_src, f"PointPage 缺资源路由 {needle}"
+    for needle in (
+        'CoreUxText.Format("UxCode_Point_LibraryStatusFormat"',
+        'CoreUxText.Format("UxCode_Point_CreatedFormat"',
+        'CoreUxText.Format("UxCode_Point_CreatedAlreadyFormat"',
+        'CoreUxText.Format("UxCode_Point_DetailFormat"',
+        'CoreUxText.Format("UxCode_Point_IssueLineFormat"',
+        'CoreUxText.Get("UxCode_Point_IssuesHeader")',
+        'CoreUxText.Get("UxCode_Point_SourceSummaryHeader")',
+        'CoreUxText.Get("UxCode_Point_SourceSummaryNone")',
+        'CoreUxText.Format("UxCode_Point_SourceSummaryCountFormat"',
+        'CoreUxText.Format("UxCode_Point_SourceJumpClaimFormat"',
+        'CoreUxText.Format("UxCode_Point_SourceJumpInputFormat"',
+        'CoreUxText.Get("UxCode_Point_VersionsHeader")',
+        'CoreUxText.Get("UxCode_Point_ListSeparator")',
+        'CoreUxText.Format("UxCode_Point_HistoryFormat"',
+        'CoreUxText.Format("UxCode_Point_UsageSummaryFormat"',
+        'CoreUxText.Get("UxCode_Point_UsageLineStale")',
+        'CoreUxText.Get("UxCode_Point_UsageInvalidHeader")',
+        'CoreUxText.Format("UxCode_Point_InvalidViewItemFormat"',
+        'CoreUxText.Format("UxCode_Point_UsageJumpFormat"',
+        'CoreUxText.Format("UxCode_Point_PreviewFromUsageFormat"',
+        'CoreUxText.Format("UxCode_Point_PreviewFromUsageStaleSuffixFormat"',
+        'CoreUxText.Get("UxCode_Point_UnboundLongformView")',
+        'CoreUxText.Get("UxCode_Point_UnboundCardView")',
+        'CoreUxText.Get("UxCode_Point_UnboundQaView")',
+        'CoreUxText.Format("UxCode_Point_StateItemFormat"',
+        'CoreUxText.Format("UxCode_Point_StaleHintFormat"',
+        'CoreUxText.Format("UxCode_Point_PreviewStateFormat"',
+        'CoreUxText.Get("UxCode_Point_NoViews")',
+        'CoreUxText.Format("UxCode_Point_EditAlreadyFormat"',
+        'CoreUxText.Format("UxCode_Point_EditSavedFormat"',
+        'CoreUxText.Format("UxCode_Point_RerenderFormat"',
+        'CoreUxText.Get("UxCode_Point_AlreadySyncedSuffix")',
+    ):
+        assert needle in pt_src, f"PointText 缺资源路由 {needle}"
+    assert 'CoreUxText.Get("UxCode_Point_SourceMustBeJsonObjectError")' in pv_src
+    assert 'CoreUxText.Format("UxCode_Point_SourceJsonParseFailedFormat"' in pv_src
+    for needle in (
+        'UxText.Get("UxCode_Translate_WholeDocument")',
+        'UxText.Get("UxCode_Translate_OfflineNotConfigured")',
+        'UxText.Get("UxCode_Translate_MemoryHit")',
+        'UxText.Get("UxCode_Translate_TranslatedStatus")',
+        'UxText.Get("UxCode_Translate_BlockTranslatedStatus")',
+        'UxText.Get("UxCode_Translate_OfflineBatchNotConfigured")',
+        'UxText.Format("UxCode_Translate_BatchTranslatedFormat"',
+        'UxText.Format("UxCode_Translate_BilingualSummaryFormat"',
+        'UxText.Get("UxCode_Translate_GlossaryPassedSuffix")',
+        'UxText.Get("UxCode_Translate_GlossaryIssueSeparator")',
+        'UxText.Format("UxCode_Translate_MemoryCountFormat"',
+    ):
+        assert needle in tp_src, f"TranslatePage 缺资源路由 {needle}"
+    assert 'CoreUxText.Get("UxCode_Translate_EmptyInputError")' in ts_src
+    assert 'CoreUxText.Get("UxCode_Translate_EmptySectionsError")' in bs_src
+    assert 'CoreUxText.Format("UxCode_Translate_GlossaryTermMissingFormat"' in ba_src
+    for needle in (
+        'UxText.Get("UxCode_MainWindow_CoreDegradedTitle")',
+        'UxText.Get("UxCode_MainWindow_CoreLoadFailedFallback")',
+        'UxText.Get("UxCode_MainWindow_RecoveryTitle")',
+        'UxText.Get("UxCode_MainWindow_RecoveryMessage")',
+        'UxText.Get("UxCode_MainWindow_CoreTimeoutTitle")',
+        'UxText.Get("UxCode_MainWindow_CoreTimeoutMessage")',
+        'UxText.Get("UxCode_MainWindow_DataRootNoticeTitle")',
+        'UxText.Format("UxCode_MainWindow_StartupFailedTitleFormat"',
+        'UxText.Get("UxCode_MainWindow_Retry")',
+        'UxText.Format("UxCode_MainWindow_ActivationImportedFormat"',
+        'UxText.Format("UxCode_MainWindow_ActivationImportFailedFormat"',
+        'UxText.Get("UxCode_MainWindow_ModeSuffix")',
+        'UxText.Get("UxCode_MainWindow_ModeLoading")',
+        'UxText.Get("UxCode_MainWindow_ModeAbiSuffix")',
+        'UxText.Get("UxCode_MainWindow_ModeDegraded")',
+        'UxText.Get("UxCode_MainWindow_ModeIdle")',
+    ):
+        assert needle in mw_src, f"MainWindow 缺资源路由 {needle}"
+    for src in (pp_src, tp_src, mw_src, pt_src, pv_src):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "UxText." in pp_src and "UxText." in tp_src and "UxText." in mw_src
+    assert "CoreUxText." in pt_src and "CoreUxText." in pv_src
+    assert "数据根：" not in pp_src and "先在要点库中选择一个要点。" not in pp_src
+    assert "整篇" not in tp_src and "命中翻译记忆" not in tp_src
+    assert "恢复模式" not in mw_src and "核心不可用（Degraded）" not in mw_src and "main.mode" not in mw_src
+    assert "来源/证据问题" not in pt_src and "尚无 view" not in pt_src
+    assert "source 必须是 JSON 对象" not in pv_src
+    assert "没有可翻译的正文。" not in ts_src and "没有章节。" not in bs_src and "未出现在译文中" not in ba_src
+    for p in sorted((CORE / "Domain" / "Point").glob("*.cs")):
+        src = p.read_text(encoding="utf-8")
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"
+    zh = _resw("zh-CN")
+    en = _resw("en-US")
+    for prefix, minimum in (("UxCode_Point_", 46), ("UxCode_Translate_", 14), ("UxCode_MainWindow_", 16)):
+        keys = sorted(k for k in zh if k.startswith(prefix))
+        assert len(keys) >= minimum, f"{prefix} 资源 key 数量异常: {len(keys)}"
+        for k in keys:
+            assert k in en and zh[k] and en[k], k
+            assert not CJK.search(en[k]) and en[k] != zh[k], k
+            assert sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", zh[k])) == sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", en[k])), f"占位符不一致: {k}"

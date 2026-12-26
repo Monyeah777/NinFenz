@@ -46,11 +46,11 @@ public sealed class PointPageViewModel
         {
             var node = JsonNode.Parse(string.IsNullOrWhiteSpace(text) ? "null" : text);
             if (node is JsonObject source) return new PointSourceParse { Source = new PointSourceInput(source) };
-            return new PointSourceParse { Error = "source 必须是 JSON 对象：claim_refs 或 input_refs 至少一条（无来源要点不成立）。" };
+            return new PointSourceParse { Error = CoreUxText.Get("UxCode_Point_SourceMustBeJsonObjectError") };
         }
         catch (JsonException ex)
         {
-            return new PointSourceParse { Error = "source JSON 解析失败：" + ex.Message };
+            return new PointSourceParse { Error = CoreUxText.Format("UxCode_Point_SourceJsonParseFailedFormat", ex.Message) };
         }
     }
 

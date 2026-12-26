@@ -40,7 +40,7 @@ public sealed partial class PointPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Points?.Root ?? "未初始化") + " · 写入落点：point-units/<id>/v<version>.json · point-views/<point_id>/<view_id>.json · 历史：point-view-history/";
+        RootText.Text = UxText.Format("UxCode_Point_RootTextFormat", _svc.Points?.Root ?? UxText.Get("UxCode_Point_RootNotInitialized"));
         _vm = new PointPageViewModel(_svc.Points.Require());
         LoadList(SearchBox.Text);
     }
@@ -70,7 +70,7 @@ public sealed partial class PointPage : CancellablePage
                 if (pts[pos] is not { } p) continue;
                 PointsList.Items.Add(PointText.ListLine(pos, p));
             }
-            if (pts.Count == 0) PointsList.Items.Add("（要点库为空：填标题/statement/source JSON，勾选确认后点「新建要点」）");
+            if (pts.Count == 0) PointsList.Items.Add(UxText.Get("UxCode_Point_EmptyLibraryHint"));
             LibraryStatus.Text = PointText.LibraryStatus(list);
         }
         else SetError(Err(call.Response));
@@ -82,7 +82,7 @@ public sealed partial class PointPage : CancellablePage
     {
         if (_vm is null) return;
         SetError("");
-        if (ConfirmCheck.IsChecked != true) { SetError("新建要点是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入。"); return; }
+        if (ConfirmCheck.IsChecked != true) { SetError(UxText.Get("UxCode_Point_CreateConfirmRequired")); return; }
         var parsed = PointPageViewModel.ParseSource(NewSourceBox.Text);
         if (parsed.Source is not { } source) { SetError(parsed.Error ?? ""); return; }
         var call = _vm.Create(NewTitleBox.Text ?? "", NewStatementBox.Text ?? "", source, NewLabelsBox.Text, true, null, (ByBox.Text ?? "").Trim());
@@ -143,7 +143,7 @@ public sealed partial class PointPage : CancellablePage
     {
         if (_sources is null || idx < 0 || idx >= _sources.Count || _sources[idx] is not { } o) return;
         SourceJumpText.Text = PointText.SourceJump(o);
-        SetStatus("已定位来源（只读）；证据失效会显示 invalid + code/fix。");
+        SetStatus(UxText.Get("UxCode_Point_SourceLocatedStatus"));
     }
 
     private void OnSourceSelected(object sender, SelectionChangedEventArgs e) => ShowSourceJump(SelectedIndex(SourceList));
@@ -171,7 +171,7 @@ public sealed partial class PointPage : CancellablePage
             if (rows[i] is not { } row) continue;
             UsageList.Items.Add(PointText.UsageLine(i, row));
         }
-        if (rows.Count == 0) UsageList.Items.Add("（如实 0：没有被任何 view 引用；扫描范围见上方 scope）");
+        if (rows.Count == 0) UsageList.Items.Add(UxText.Get("UxCode_Point_NoUsageRowsHint"));
         if (u.Invalid is { Count: > 0 } inv) SetError(PointText.UsageInvalidError(inv));
     }
 
@@ -223,8 +223,8 @@ public sealed partial class PointPage : CancellablePage
     {
         if (_vm is null) return;
         SetError("");
-        if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
-        if (ConfirmCheck.IsChecked != true) { SetError("绑定三形态 view 是写入：请先勾选确认。缺省不写入。"); return; }
+        if (_point is null) { SetError(UxText.Get("UxCode_Point_SelectPointFirst")); return; }
+        if (ConfirmCheck.IsChecked != true) { SetError(UxText.Get("UxCode_Point_BindViewsConfirmRequired")); return; }
         var id = _point.Id ?? "";
         var views = _vm.Views(id);
         var existing = new HashSet<string>();
@@ -234,7 +234,7 @@ public sealed partial class PointPage : CancellablePage
         var forms = new[] {
             new { Form = "longform", Doc = "guide-main", Path = "body/0", Q = (string?)null },
             new { Form = "card", Doc = "card-3", Path = "cards[0].line", Q = (string?)null },
-            new { Form = "qa", Doc = "faq-1", Path = "qa[0].answer", Q = (string?)"这个要点说了什么？" },
+            new { Form = "qa", Doc = "faq-1", Path = "qa[0].answer", Q = (string?)UxText.Get("UxCode_Point_DefaultQaQuestion") },
         };
         var made = 0;
         foreach (var f in forms)
@@ -243,7 +243,7 @@ public sealed partial class PointPage : CancellablePage
             var call = _vm.ViewCreate(f.Form, id, f.Doc, f.Path, true, f.Q, by);
             if (call.Value is not null) made++; else { SetError(Err(call.Response)); return; }
         }
-        SetStatus("已绑定 " + made + " 个 view（已存在的保持不变）；三形态均引用同一点。");
+        SetStatus(UxText.Format("UxCode_Point_BoundViewsStatusFormat", made));
         LoadPoint(id);
     }
 
@@ -253,8 +253,8 @@ public sealed partial class PointPage : CancellablePage
     {
         if (_vm is null) return;
         SetError("");
-        if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
-        if (ConfirmCheck.IsChecked != true) { SetError("编辑要点是写入：请先勾选确认。缺省不写入。"); return; }
+        if (_point is null) { SetError(UxText.Get("UxCode_Point_SelectPointFirst")); return; }
+        if (ConfirmCheck.IsChecked != true) { SetError(UxText.Get("UxCode_Point_EditConfirmRequired")); return; }
         var id = _point.Id ?? "";
         var call = _vm.Edit(id, _digest, EditStatementBox.Text ?? "", EditNoteBox.Text, (ByBox.Text ?? "").Trim());
         if (call.Value is { Point: { } p } r)
@@ -272,8 +272,8 @@ public sealed partial class PointPage : CancellablePage
     {
         if (_vm is null) return;
         SetError("");
-        if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
-        if (ConfirmCheck.IsChecked != true) { SetError("重渲染是写入：请先勾选确认。缺省不写入。"); return; }
+        if (_point is null) { SetError(UxText.Get("UxCode_Point_SelectPointFirst")); return; }
+        if (ConfirmCheck.IsChecked != true) { SetError(UxText.Get("UxCode_Point_RerenderConfirmRequired")); return; }
         var id = _point.Id ?? "";
         var by = (ByBox.Text ?? "").Trim();
         var res = _svc.Points.Require().Render(id, true, null, null, by);

@@ -4184,4 +4184,81 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_AiLedger_TraceRecordLineFormat" xml:space="preserve"><value>记录 {0} · ledger seq={1} verified={2} entry_digest={3} · trace_digest={4}</value></data>
   <data name="UxCode_AiLedger_VerifySummaryFormat" xml:space="preserve"><value>账本复核 ok={0} · count={1} · ledger_digest={2} · recomputed_ledger_digest={3} · head_digest={4} · recomputed_head_digest={5} · verify_digest={6}</value></data>
   <data name="UxCode_AiLedger_ExportSummaryFormat" xml:space="preserve"><value>已导出史料 {0} 条 · format={1} · file={2} · manifest={3} · file_sha256={4} · export_digest={5} · manifest_digest={6} · ledger_digest={7} · head_digest={8} · filters={9} · record_digests={10}</value></data>
+  <data name="UxCode_Point_LibraryStatusFormat" xml:space="preserve"><value>要点 {0} 条（扫描 {1} 条记录）· 无效记录 {2} 条</value></data>
+  <data name="UxCode_Point_CreatedFormat" xml:space="preserve"><value>要点已创建：{0} v{1} · point_digest={2}</value></data>
+  <data name="UxCode_Point_CreatedAlreadyFormat" xml:space="preserve"><value>要点已存在(already)：{0} v{1} · point_digest={2}</value></data>
+  <data name="UxCode_Point_DetailFormat" xml:space="preserve"><value>要点 {0} v{1}/{2} · {3} · {4} · labels={5} · updated_at={6} by={7} · point_digest={8} · is_current={9}
+statement（唯一 canonical 文本）: {10}</value></data>
+  <data name="UxCode_Point_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} · {2} → 修复：{3}</value></data>
+  <data name="UxCode_Point_IssuesHeader" xml:space="preserve"><value>来源/证据问题（要点仍可读，但不构成有效依据）：</value></data>
+  <data name="UxCode_Point_SourceSummaryHeader" xml:space="preserve"><value>来源定位（选中来源后显示可跳 locator；claim 是证据层，不在本页修改）：</value></data>
+  <data name="UxCode_Point_SourceSummaryNone" xml:space="preserve"><value>无</value></data>
+  <data name="UxCode_Point_SourceSummaryCountFormat" xml:space="preserve"><value>共 {0} 条</value></data>
+  <data name="UxCode_Point_SourceJumpClaimFormat" xml:space="preserve"><value>跳来源（claim，证据层）：{0}#/claims/{1} · ledger_sha256={2} · evidence=claim-evidence/{3}.json · claim 仍是依据，要点只是表述</value></data>
+  <data name="UxCode_Point_SourceJumpInputFormat" xml:space="preserve"><value>跳来源（input）：locator={0} · kind={1} · id={2} · sha256={3}（root 内相对路径，摘要不符即 invalid）</value></data>
+  <data name="UxCode_Point_VersionsHeader" xml:space="preserve"><value>版本历史（旧版本仍可读，不可无版本覆盖）：</value></data>
+  <data name="UxCode_Point_ListSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_Point_HistoryFormat" xml:space="preserve"><value>旧版本仍可读：nf point show {0} --version N；旧 view 的旧渲染保留在 point-view-history/{0}/。</value></data>
+  <data name="UxCode_Point_UsageSummaryFormat" xml:space="preserve"><value>被谁引用：total={0} fresh={1} stale={2} · by_form longform={3} card={4} qa={5} · point_state={6} · usage_digest={7} · scope={8}</value></data>
+  <data name="UxCode_Point_UsageLineStale" xml:space="preserve"><value>⚠ STALE（需重渲染）</value></data>
+  <data name="UxCode_Point_UsageInvalidHeader" xml:space="preserve"><value>无效 view 记录（不静默漏）：</value></data>
+  <data name="UxCode_Point_InvalidViewItemFormat" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="UxCode_Point_UsageJumpFormat" xml:space="preserve"><value>跳引用（{0} · {1}）：locator={2} · address={3} · doc={4} path={5} · view={6} · 所钉 point v{7} digest={8}</value></data>
+  <data name="UxCode_Point_PreviewFromUsageFormat" xml:space="preserve"><value>从引用跳转到 view {0}：form={1} state={2} · 渲染={3}</value></data>
+  <data name="UxCode_Point_PreviewFromUsageStaleSuffixFormat" xml:space="preserve"><value> · ⚠ 旧 view 仍钉 v{0}，当前 point v{1}，不得当最新</value></data>
+  <data name="UxCode_Point_UnboundLongformView" xml:space="preserve"><value>（未绑定 longform view：点「应用到三形态」）</value></data>
+  <data name="UxCode_Point_UnboundCardView" xml:space="preserve"><value>（未绑定 card view：点「应用到三形态」）</value></data>
+  <data name="UxCode_Point_UnboundQaView" xml:space="preserve"><value>（未绑定 qa view：点「应用到三形态」）</value></data>
+  <data name="UxCode_Point_StateItemFormat" xml:space="preserve"><value>{0}={1}（v{2}→当前 v{3}）</value></data>
+  <data name="UxCode_Point_StaleHintFormat" xml:space="preserve"><value>{0} 需 nf point render / 点「重渲染该点三形态」</value></data>
+  <data name="UxCode_Point_PreviewStateFormat" xml:space="preserve"><value>三形态状态：{0}</value></data>
+  <data name="UxCode_Point_NoViews" xml:space="preserve"><value>尚无 view（三个形态都只引用 point，不复制正文）。</value></data>
+  <data name="UxCode_Point_EditAlreadyFormat" xml:space="preserve"><value>无变更：仍是 v{0}（零写入）。</value></data>
+  <data name="UxCode_Point_EditSavedFormat" xml:space="preserve"><value>已保存 statement：v{0} → v{1} · changed={2} · point_digest={3}；旧 view 现在 stale，点「重渲染该点三形态」同步。</value></data>
+  <data name="UxCode_Point_RerenderFormat" xml:space="preserve"><value>重渲染完成：changed={0} total={1}{2} · point v{3} digest={4}；三形态已从同一 statement 同步。</value></data>
+  <data name="UxCode_Point_AlreadySyncedSuffix" xml:space="preserve"><value>（已同步，零写入）</value></data>
+  <data name="UxCode_Point_SourceMustBeJsonObjectError" xml:space="preserve"><value>source 必须是 JSON 对象：claim_refs 或 input_refs 至少一条（无来源要点不成立）。</value></data>
+  <data name="UxCode_Point_SourceJsonParseFailedFormat" xml:space="preserve"><value>source JSON 解析失败：{0}</value></data>
+  <data name="UxCode_Point_RootTextFormat" xml:space="preserve"><value>数据根：{0} · 写入落点：point-units/&lt;id&gt;/v&lt;version&gt;.json · point-views/&lt;point_id&gt;/&lt;view_id&gt;.json · 历史：point-view-history/</value></data>
+  <data name="UxCode_Point_RootNotInitialized" xml:space="preserve"><value>未初始化</value></data>
+  <data name="UxCode_Point_EmptyLibraryHint" xml:space="preserve"><value>（要点库为空：填标题/statement/source JSON，勾选确认后点「新建要点」）</value></data>
+  <data name="UxCode_Point_CreateConfirmRequired" xml:space="preserve"><value>新建要点是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入。</value></data>
+  <data name="UxCode_Point_SourceLocatedStatus" xml:space="preserve"><value>已定位来源（只读）；证据失效会显示 invalid + code/fix。</value></data>
+  <data name="UxCode_Point_NoUsageRowsHint" xml:space="preserve"><value>（如实 0：没有被任何 view 引用；扫描范围见上方 scope）</value></data>
+  <data name="UxCode_Point_SelectPointFirst" xml:space="preserve"><value>先在要点库中选择一个要点。</value></data>
+  <data name="UxCode_Point_BindViewsConfirmRequired" xml:space="preserve"><value>绑定三形态 view 是写入：请先勾选确认。缺省不写入。</value></data>
+  <data name="UxCode_Point_DefaultQaQuestion" xml:space="preserve"><value>这个要点说了什么？</value></data>
+  <data name="UxCode_Point_BoundViewsStatusFormat" xml:space="preserve"><value>已绑定 {0} 个 view（已存在的保持不变）；三形态均引用同一点。</value></data>
+  <data name="UxCode_Point_EditConfirmRequired" xml:space="preserve"><value>编辑要点是写入：请先勾选确认。缺省不写入。</value></data>
+  <data name="UxCode_Point_RerenderConfirmRequired" xml:space="preserve"><value>重渲染是写入：请先勾选确认。缺省不写入。</value></data>
+  <data name="UxCode_Translate_WholeDocument" xml:space="preserve"><value>整篇</value></data>
+  <data name="UxCode_Translate_OfflineNotConfigured" xml:space="preserve"><value>未配置 AI/联网；离线模式不翻译。</value></data>
+  <data name="UxCode_Translate_MemoryHit" xml:space="preserve"><value>命中翻译记忆</value></data>
+  <data name="UxCode_Translate_TranslatedStatus" xml:space="preserve"><value>已生成译文；已写翻译记忆</value></data>
+  <data name="UxCode_Translate_BlockTranslatedStatus" xml:space="preserve"><value>已翻译所选块；已写翻译记忆</value></data>
+  <data name="UxCode_Translate_OfflineBatchNotConfigured" xml:space="preserve"><value>未配置 AI/联网；离线不批量翻译。</value></data>
+  <data name="UxCode_Translate_BatchTranslatedFormat" xml:space="preserve"><value>已翻译 {0} 节；未自动写回</value></data>
+  <data name="UxCode_Translate_BilingualSummaryFormat" xml:space="preserve"><value>对齐 {0} 段 · 风格偏差 {1:0.00}</value></data>
+  <data name="UxCode_Translate_GlossaryPassedSuffix" xml:space="preserve"><value> · 术语通过</value></data>
+  <data name="UxCode_Translate_GlossaryIssueSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_Translate_MemoryCountFormat" xml:space="preserve"><value>翻译记忆 {0} 条</value></data>
+  <data name="UxCode_Translate_EmptyInputError" xml:space="preserve"><value>没有可翻译的正文。</value></data>
+  <data name="UxCode_Translate_EmptySectionsError" xml:space="preserve"><value>没有章节。</value></data>
+  <data name="UxCode_Translate_GlossaryTermMissingFormat" xml:space="preserve"><value>{0} → {1} 未出现在译文中</value></data>
+  <data name="UxCode_MainWindow_CoreDegradedTitle" xml:space="preserve"><value>核心不可用（Degraded）</value></data>
+  <data name="UxCode_MainWindow_CoreLoadFailedFallback" xml:space="preserve"><value>nf_app_core.dll 加载失败</value></data>
+  <data name="UxCode_MainWindow_RecoveryTitle" xml:space="preserve"><value>恢复模式</value></data>
+  <data name="UxCode_MainWindow_RecoveryMessage" xml:space="preserve"><value>10 分钟内有多次未完成的启动：已进入恢复模式（跳过可选预热）。</value></data>
+  <data name="UxCode_MainWindow_CoreTimeoutTitle" xml:space="preserve"><value>核心加载超时（15s）</value></data>
+  <data name="UxCode_MainWindow_CoreTimeoutMessage" xml:space="preserve"><value>仍在后台等待；可点「重试」。</value></data>
+  <data name="UxCode_MainWindow_DataRootNoticeTitle" xml:space="preserve"><value>数据根提示</value></data>
+  <data name="UxCode_MainWindow_StartupFailedTitleFormat" xml:space="preserve"><value>启动失败：{0}</value></data>
+  <data name="UxCode_MainWindow_Retry" xml:space="preserve"><value>重试</value></data>
+  <data name="UxCode_MainWindow_ActivationImportedFormat" xml:space="preserve"><value>已由激活导入：{0}</value></data>
+  <data name="UxCode_MainWindow_ActivationImportFailedFormat" xml:space="preserve"><value>激活导入失败：{0}</value></data>
+  <data name="UxCode_MainWindow_ModeSuffix" xml:space="preserve"><value> 模式</value></data>
+  <data name="UxCode_MainWindow_ModeLoading" xml:space="preserve"><value>；核心加载中…</value></data>
+  <data name="UxCode_MainWindow_ModeAbiSuffix" xml:space="preserve"><value>；核心 ABI </value></data>
+  <data name="UxCode_MainWindow_ModeDegraded" xml:space="preserve"><value>；核心不可用（Degraded）</value></data>
+  <data name="UxCode_MainWindow_ModeIdle" xml:space="preserve"><value>；核心尚未加载</value></data>
 </root>

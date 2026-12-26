@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,16 @@ TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(lang: str) -> dict[str, str]:
+    app = SRC / "NFStudio.App"
+    tree = ET.parse(app / "Strings" / lang / "Resources.resw")
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+
+
+def _zh_point() -> str:
+    return "\n".join(v for k, v in _resw("zh-CN").items() if k.startswith("UxCode_Point_"))
 
 
 def test_point_domain_files_exist() -> None:
@@ -121,7 +132,7 @@ def test_point_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         "PointOperationView? Operation(", "PointRenderView? Render(",
     ):
         assert needle in parser, f"PointViewParser 缺 {needle}"
-    text = texts["PointText.cs"]
+    text = texts["PointText.cs"] + "\n" + _zh_point()
     for needle in (
         "ListLine(", "LibraryStatus(", "CreatedStatus(", "DetailText(", "IssueLine(", "IssuesError(",
         "SourceLine(", "SourceSummaryText(", "SourceJump(", "VersionsText(", "HistoryText(",
@@ -134,7 +145,7 @@ def test_point_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         "重渲染完成：changed=", "来源定位（选中来源后显示可跳 locator；claim 是证据层，不在本页修改）：",
     ):
         assert needle in text, f"PointText 缺 {needle}"
-    vm = texts["PointPageViewModel.cs"]
+    vm = texts["PointPageViewModel.cs"] + "\n" + _zh_point()
     for needle in (
         "PointCall<T>", "PointPageViewModel", "PointSourceInput", "PointSourceParse",
         "source JSON 解析失败：", "source 必须是 JSON 对象：claim_refs 或 input_refs 至少一条（无来源要点不成立）。",
@@ -145,6 +156,7 @@ def test_point_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 def test_point_page_keeps_handlers_and_old_copy_anchors() -> None:
     page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    page_copy = page + "\n" + _zh_point()
     xaml = _read(XAML)
     for handler in (
         "OnBack", "OnSearch", "OnCreate", "OnPointSelected", "OnPointKeyDown", "OnSourceSelected",
@@ -158,11 +170,11 @@ def test_point_page_keeps_handlers_and_old_copy_anchors() -> None:
         "要点库为空", "先在要点库中选择一个要点。", "新建要点是写入", "绑定三形态 view 是写入",
         "编辑要点是写入", "重渲染是写入", "已定位来源（只读）", "如实 0",
     ):
-        assert anchor in page or anchor in xaml, f"PointPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page_copy or anchor in xaml, f"PointPage 缺旧文案/行为锚点 {anchor}"
     for page_only in ("要点库为空", "先在要点库中选择一个要点。", "新建要点是写入", "绑定三形态 view 是写入",
                       "编辑要点是写入", "重渲染是写入", "已定位来源（只读）", "如实 0"):
-        assert page_only in page, f"PointPage 页面缺旧文案锚点 {page_only}"
-    all_text = page + "\n" + xaml + "\n" + "\n".join(_read(p) for p in DOMAIN.glob("*.cs"))
+        assert page_only in page_copy, f"PointPage 页面缺旧文案锚点 {page_only}"
+    all_text = page_copy + "\n" + xaml + "\n" + "\n".join(_read(p) for p in DOMAIN.glob("*.cs"))
     for anchor in ("✓ VALID", "⚠ INVALID", "✓ FRESH", "⚠ STALE", "evidence_sha256", "ledger_sha256",
                    "claim-ledgers/", "claim-evidence/", "point-view-history/", "—"):
         assert anchor in all_text, f"PointPage 缺旧文案锚点 {anchor}"

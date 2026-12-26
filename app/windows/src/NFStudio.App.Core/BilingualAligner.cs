@@ -15,7 +15,7 @@ public sealed class BilingualAligner
         var issues = new List<string>();
         foreach (var (term, expected) in terms)
             if (source.Contains(term, StringComparison.Ordinal) && !target.Contains(expected, StringComparison.Ordinal))
-                issues.Add(term + " → " + expected + " 未出现在译文中");
+                issues.Add(CoreUxText.Format("UxCode_Translate_GlossaryTermMissingFormat", term, expected));
         var sourceAvg = AverageSentence(source);
         var targetAvg = AverageSentence(target);
         var delta = sourceAvg == 0 ? 0 : Math.Abs(targetAvg - sourceAvg) / sourceAvg;

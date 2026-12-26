@@ -10,6 +10,7 @@ internal static class PointViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             ListParsing(check);
             ShowParsing(check);
             UsageParsing(check);
