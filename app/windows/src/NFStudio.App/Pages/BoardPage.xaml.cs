@@ -33,7 +33,7 @@ public sealed partial class BoardPage : CancellablePage
                     (Projects: new ProjectStore().List().Count, Packs: new PackStore().List().Count, Jobs: store.List()), ct),
                 snapshot =>
                 {
-                    SummaryText.Text = snapshot.Projects + " 个项目 · " + snapshot.Packs + " 个 Pack";
+                    SummaryText.Text = UxText.Format("UxCode_Board_SummaryFormat", snapshot.Projects, snapshot.Packs);
                     JobList.Items.Clear();
                     foreach (var job in snapshot.Jobs) JobList.Items.Add(job.Title + " · " + job.Status + " · " + job.Id);
                 });
@@ -65,7 +65,7 @@ public sealed partial class BoardPage : CancellablePage
                 ? Directory.EnumerateFiles(InputBox.Text, "*.*", SearchOption.TopDirectoryOnly)
                     .Where(f => new[] { ".md", ".txt", ".json" }.Contains(Path.GetExtension(f).ToLowerInvariant())).ToList()
                 : new List<string>();
-            if (files.Count == 0) { StatusText.Text = "输入文件夹没有 md/txt/json。"; return; }
+            if (files.Count == 0) { StatusText.Text = UxText.Get("UxCode_Board_NoInputFiles"); return; }
             _controller = new BatchController();
             var job = new JobRecord { Title = "Batch " + DateTime.Now.ToString("HHmmss"), OutDir = OutBox.Text, Files = files };
             await PageOps.RunAsync(lease,
@@ -88,14 +88,14 @@ public sealed partial class BoardPage : CancellablePage
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
             var jobs = _store?.List();
-            if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
+            if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = UxText.Get("UxCode_Board_SelectJobFirst"); return; }
             _controller = new BatchController();
             var target = jobs[JobList.SelectedIndex];
             await PageOps.RunAsync(lease,
                 ct => BackgroundWork.Run(() => EnsureJobs().Retry(target, _controller), ct),
                 retry =>
                 {
-                    StatusText.Text = "重试 " + retry.Status;
+                    StatusText.Text = UxText.Format("UxCode_Board_RetryStatusFormat", retry.Status);
                     Refresh();
                 });
         }
@@ -109,14 +109,14 @@ public sealed partial class BoardPage : CancellablePage
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
             var jobs = _store?.List();
-            if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
+            if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = UxText.Get("UxCode_Board_SelectJobFirst"); return; }
             _controller = new BatchController();
             var target = jobs[JobList.SelectedIndex];
             await PageOps.RunAsync(lease,
                 ct => BackgroundWork.Run(() => EnsureJobs().Replay(target, _controller), ct),
                 replay =>
                 {
-                    StatusText.Text = "回放 " + replay.Status;
+                    StatusText.Text = UxText.Format("UxCode_Board_ReplayStatusFormat", replay.Status);
                     Refresh();
                 });
         }

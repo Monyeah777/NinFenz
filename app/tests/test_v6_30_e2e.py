@@ -274,6 +274,25 @@ def test_s2_three_forms_same_source_not_copies(core, tmp_path) -> None:
 # ------------------------------------------------------------------ S3: impact + reproject only affected
 
 
+def test_reproject_rejects_changed_sources_even_when_graph_revision_is_unchanged(core, tmp_path):
+    ctx = _setup(core, tmp_path)
+    previous = _impact(core, ctx)
+    _edit_point(core, ctx, "修订后的成本说明")
+    current = _impact(core, ctx)
+    assert previous["graph_projection_digest"] == current["graph_projection_digest"]
+    assert previous["impact_digest"] != current["impact_digest"]
+    before = _tree(ctx["root"])
+    _err(core, "projection-reproject", {
+        "root": str(ctx["root"]), "id": ctx["gid"], "confirm": True,
+        "expect_projection_digest": current["graph_projection_digest"],
+        "expect_impact_digest": previous["impact_digest"],
+    }, "NF-PRJ-007")
+    assert before == _tree(ctx["root"])
+    result = _reproject(core, ctx, expect_impact_digest=current["impact_digest"])
+    assert len(result["changed"]) == len(current["affected"]) == 3
+    assert not _impact(core, ctx)["affected"]
+
+
 def test_s3_point_edit_impact_three_positions_reproject_only_affected(core, tmp_path) -> None:
     ctx = _setup(core, tmp_path / "root")
     old_g = _show(core, ctx)["graph"]

@@ -23,7 +23,9 @@ public sealed partial class DeliveryPage : CancellablePage
         if (workbench.CurrentOutput is not { } output) { StatusText.Text = workbench.OutputHint; return; }
         var delivery = _svc.Delivery.Require();
         var result = delivery.Create(string.IsNullOrWhiteSpace(TitleBox.Text) ? output.Title : TitleBox.Text.Trim(), output.Markdown, RootBox.Text.Trim(), formats, CoverBox.Text.Trim(), NFStudio.App.BuildInfo.Display);
-        StatusText.Text = (result.Ok ? "已生成 " : "未完整生成 ") + result.PackagePath + "（" + result.Message + "）";
-        HistoryText.Text = "历史：" + string.Join("\n", delivery.History(RootBox.Text.Trim()).Take(5));
+        StatusText.Text = result.Ok
+            ? UxText.Format("UxCode_Delivery_GeneratedFormat", result.PackagePath, result.Message)
+            : UxText.Format("UxCode_Delivery_IncompleteFormat", result.PackagePath, result.Message);
+        HistoryText.Text = UxText.Format("UxCode_Delivery_HistoryFormat", string.Join("\n", delivery.History(RootBox.Text.Trim()).Take(5)));
     }
 }

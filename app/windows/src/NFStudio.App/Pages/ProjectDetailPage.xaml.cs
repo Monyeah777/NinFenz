@@ -30,7 +30,7 @@ public sealed partial class ProjectDetailPage : CancellablePage
         var project = new ProjectStore().Read(path);
         if (project is null)
         {
-            TitleText.Text = "项目读取失败";
+            TitleText.Text = UxText.Get("UxCode_PageUi_ProjectReadFailed");
             StatusText.Text = "";
             PathText.Text = path;
             ErrorState.Show(PageStates.ProjectUnreadable());
@@ -38,7 +38,7 @@ public sealed partial class ProjectDetailPage : CancellablePage
         }
         ErrorState.Hide();
         TitleText.Text = project.Title + " · " + project.Id;
-        StatusText.Text = "状态：" + project.Status;
+        StatusText.Text = UxText.Format("UxCode_ProjectDetail_StatusFormat", project.Status);
         PathText.Text = project.Path;
         RefsList.Items.Clear();
         foreach (var slot in new ProjectStore().Refs(project.Path))

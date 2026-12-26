@@ -34,7 +34,7 @@ public sealed partial class SettingsPage : CancellablePage
         AiBaseBox.Text = _svc.AiConfig.BaseUrl;
         AiModelBox.Text = _svc.AiConfig.Model;
         AiNetworkToggle.IsOn = _svc.AiConfig.NetworkEnabled;
-        AiStatus.Text = "默认离线；API Key 不落盘。";
+        AiStatus.Text = UxText.Get("UxCode_Settings_DefaultOfflineNote");
         AuditSurfaceToggle.IsOn = AppSettings.ShowAuditSurface;
         _ = RefreshCoreAsync();
     }
@@ -51,8 +51,8 @@ public sealed partial class SettingsPage : CancellablePage
         _svc.AiConfig.ApiKey = AiKeyBox.Password;
         _svc.AiConfig.NetworkEnabled = AiNetworkToggle.IsOn;
         AiStatus.Text = _svc.AiConfig.IsConfigured
-            ? "已启用联网；请求只在点击 Generate 时发出。"
-            : "未启用联网；保持离线。";
+            ? UxText.Get("UxCode_Settings_NetworkEnabledNote")
+            : UxText.Get("UxCode_Settings_NetworkDisabledNote");
     }
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)

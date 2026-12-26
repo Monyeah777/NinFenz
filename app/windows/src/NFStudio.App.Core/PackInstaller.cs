@@ -14,26 +14,26 @@ public sealed class PackInstaller
     public CoreResponse Install(string source, string root)
     {
         if (!Directory.Exists(source))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "Pack 源目录不存在", "选择 Pack 目录", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_Pack_SourceDirMissing"), CoreUxText.Get("UxCode_Pack_FixChoosePackDir"), 2));
         var manifest = Path.Combine(source, "nf-pack.json");
         if (!File.Exists(manifest))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "Pack 缺 nf-pack.json", "选择包含 nf-pack.json 的目录", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_Pack_MissingManifest"), CoreUxText.Get("UxCode_Pack_FixChooseManifestDir"), 2));
         JsonObject obj;
         try
         {
             obj = JsonNode.Parse(File.ReadAllText(manifest)) as JsonObject
-                ?? throw new InvalidOperationException("不是 JSON object");
+                ?? throw new InvalidOperationException(CoreUxText.Get("UxCode_Pack_NotJsonObject"));
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "nf-pack.json 解析失败：" + ex.Message, "按 schema 修正", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Format("UxCode_Pack_ParseFailedFormat", ex.Message), CoreUxText.Get("UxCode_Pack_FixSchema"), 2));
         }
         var id = obj["id"]?.GetValue<string>();
         if (string.IsNullOrWhiteSpace(id))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "Pack 缺 id", "按 schema 修正", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_Pack_MissingId"), CoreUxText.Get("UxCode_Pack_FixSchema"), 2));
         var target = Path.Combine(root, id);
         if (Directory.Exists(target))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "Pack 已存在：" + target, "先卸载/换根目录", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Format("UxCode_Pack_AlreadyExistsFormat", target), CoreUxText.Get("UxCode_Pack_FixUninstallOrRoot"), 2));
 
         var verified = _client.Call(CoreOps.op_pack_verify, new JsonObject { ["root"] = Path.GetFullPath(source) });
         if (!verified.Ok) return verified;
@@ -49,7 +49,7 @@ public sealed class PackInstaller
         catch (Exception ex)
         {
             try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "复制 Pack 失败：" + ex.Message, "检查权限/空间", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Format("UxCode_Pack_CopyFailedFormat", ex.Message), CoreUxText.Get("UxCode_Pack_FixPermissionsSpace"), 2));
         }
     }
 

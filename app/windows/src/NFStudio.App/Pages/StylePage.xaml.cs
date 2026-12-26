@@ -24,29 +24,29 @@ public sealed partial class StylePage : CancellablePage
             Terms = TermsBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
             Banned = BannedBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         };
-        StatusText.Text = "已提取：" + _profile.Fingerprint;
+        StatusText.Text = UxText.Format("UxCode_Style_ExtractedFormat", _profile.Fingerprint);
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (_profile is null) { StatusText.Text = "先提取档案"; return; }
+        if (_profile is null) { StatusText.Text = UxText.Get("UxCode_Style_ExtractFirst"); return; }
         new NFStudio.App.Core.StyleProfileService().Save(_profile, NFStudio.App.Core.HomePaths.DataHome());
-        StatusText.Text = "已保存风格档案";
+        StatusText.Text = UxText.Get("UxCode_Style_Saved");
     }
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
-        if (_profile is null || !_svc.Ensure()) { StatusText.Text = "先提取档案"; return; }
+        if (_profile is null || !_svc.Ensure()) { StatusText.Text = UxText.Get("UxCode_Style_ExtractFirst"); return; }
         var check = new NFStudio.App.Core.StyleProfileService().Check(_svc.Workbench.Require().Markdown, _profile);
-        StatusText.Text = "评分 " + check.Score + (check.Issues.Count == 0 ? " · 通过" : " · " + string.Join("；", check.Issues));
+        StatusText.Text = UxText.Format("UxCode_Style_ScoreFormat", check.Score) + (check.Issues.Count == 0 ? UxText.Get("UxCode_Style_PassedSuffix") : " · " + string.Join(UxText.Get("UxCode_Style_IssueJoinSeparator"), check.Issues));
     }
 
     private async void OnTransfer(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (_profile is null || !_svc.Ensure()) { StatusText.Text = "先提取档案"; return; }
-            if (!_svc.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线不迁移。"; return; }
+            if (_profile is null || !_svc.Ensure()) { StatusText.Text = UxText.Get("UxCode_Style_ExtractFirst"); return; }
+            if (!_svc.AiConfig.IsConfigured) { StatusText.Text = UxText.Get("UxCode_Style_OfflineNotConfigured"); return; }
             using var provider = new OpenAiCompatibleProvider(_svc.AiConfig);
             var result = await new NFStudio.App.Core.StyleProfileService().TransferAsync(provider, _svc.Workbench.Require().Markdown, "English", _profile);
             StatusText.Text = result.Ok ? result.Text : result.Error;
@@ -57,6 +57,6 @@ public sealed partial class StylePage : CancellablePage
     private void OnApply(object sender, RoutedEventArgs e)
     {
         StyleSettings.ReaderFontSize = FontSlider.Value;
-        StatusText.Text = "阅读字号：" + FontSlider.Value.ToString("0");
+        StatusText.Text = UxText.Format("UxCode_Style_ReaderFontSizeFormat", FontSlider.Value.ToString("0"));
     }
 }

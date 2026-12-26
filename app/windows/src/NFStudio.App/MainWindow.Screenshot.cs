@@ -27,10 +27,10 @@ public sealed partial class MainWindow
     private void ApplyScreenshotMode()
     {
         var on = AppSettings.ScreenshotMode;
-        ScreenshotModeLink.Content = on ? "退出截图模式" : "截图模式";
+        ScreenshotModeLink.Content = on ? UxText.Get("UxCode_MainWindowShot_ExitLabel") : UxText.Get("UxCode_MainWindowShot_EnterLabel");
         AutomationProperties.SetName(ScreenshotModeLink, on
-            ? "退出截图模式：恢复显示证据与内部编号"
-            : "开启截图模式：隐藏证据与内部编号，便于分享截图");
+            ? UxText.Get("UxCode_MainWindowShot_ExitAutomation")
+            : UxText.Get("UxCode_MainWindowShot_EnterAutomation"));
         ScreenshotModeBadge.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         VersionText.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         ExpertWorkbenchToggle.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
@@ -70,15 +70,15 @@ public sealed partial class MainWindow
         if (_screenshotMaskBuilt) return;
         _screenshotMaskBuilt = true;
         ScreenshotPrivacyPanel.Children.Clear();
-        var title = PrivacyLine("此页在截图模式中已隐藏", 22, true);
-        AutomationProperties.SetName(title, "截图模式提示：当前页已隐藏");
+        var title = PrivacyLine(UxText.Get("UxCode_MainWindowShot_MaskTitle"), 22, true);
+        AutomationProperties.SetName(title, UxText.Get("UxCode_MainWindowShot_MaskAutomation"));
         ScreenshotPrivacyPanel.Children.Add(title);
-        ScreenshotPrivacyPanel.Children.Add(PrivacyLine("当前页面含内部证据或编号，截图模式下不显示。退出截图模式即可继续查看与编辑；数据没有被修改。", 14, false));
-        var exit = new HyperlinkButton { Content = "退出截图模式，恢复此页" };
-        AutomationProperties.SetName(exit, "退出截图模式并恢复当前页");
+        ScreenshotPrivacyPanel.Children.Add(PrivacyLine(UxText.Get("UxCode_MainWindowShot_MaskBody"), 14, false));
+        var exit = new HyperlinkButton { Content = UxText.Get("UxCode_MainWindowShot_MaskExitLabel") };
+        AutomationProperties.SetName(exit, UxText.Get("UxCode_MainWindowShot_MaskExitAutomation"));
         exit.Click += OnScreenshotMaskExitClick;
         ScreenshotPrivacyPanel.Children.Add(exit);
-        ScreenshotPrivacyPanel.Children.Add(PrivacyLine("也可点顶部工具条的「退出截图模式」；主页、生产单、阅读与编辑等页面仍可正常截图。", 12, false));
+        ScreenshotPrivacyPanel.Children.Add(PrivacyLine(UxText.Get("UxCode_MainWindowShot_MaskHint"), 12, false));
     }
 
     private static TextBlock PrivacyLine(string text, double size, bool bold) => new()

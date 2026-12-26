@@ -56,14 +56,14 @@ public sealed class PortableService
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
+                if (!IsInside(root, target)) return new PortableReport(false, CoreUxText.Get("UxCode_Portable_RejectOutsidePath"), conflicts);
                 if (!File.Exists(target)) { Copy(temp, relative, target); baseMap[relative] = hash; continue; }
                 if (Sha(target) == hash) { baseMap[relative] = hash; continue; }
                 conflicts.Add(relative);
                 if (overwrite) { BackupLocal(root, relative, stamp); Copy(temp, relative, target); baseMap[relative] = hash; }
             }
             WriteBase(root, baseMap);
-            return new PortableReport(true, overwrite ? "已导入/覆盖" : "已导入；冲突项跳过", conflicts);
+            return new PortableReport(true, overwrite ? CoreUxText.Get("UxCode_Portable_ImportOverwritten") : CoreUxText.Get("UxCode_Portable_ImportConflictsSkipped"), conflicts);
         }
         finally
         {
@@ -87,7 +87,7 @@ public sealed class PortableService
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
+                if (!IsInside(root, target)) return new PortableReport(false, CoreUxText.Get("UxCode_Portable_RejectOutsidePath"), conflicts);
                 if (!File.Exists(target)) { Copy(temp, relative, target); nextBase[relative] = remoteHash; continue; }
                 var localHash = Sha(target);
                 if (localHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
@@ -106,7 +106,7 @@ public sealed class PortableService
                 conflicts.Add(relative);
             }
             WriteBase(root, nextBase);
-            return new PortableReport(true, "三向本地优先合并；冲突前已备份", conflicts);
+            return new PortableReport(true, CoreUxText.Get("UxCode_Portable_MergeDone"), conflicts);
         }
         finally
         {

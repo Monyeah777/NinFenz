@@ -38,7 +38,7 @@ public sealed partial class LibraryPage : CancellablePage
         ProjectList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
         if (empty) EmptyState.Show(PageStates.LibraryEmpty());
         else EmptyState.Hide();
-        StatusText.Text = projects.Count == 0 ? "没有项目。" : projects.Count + " 个项目";
+        StatusText.Text = projects.Count == 0 ? UxText.Get("UxCode_Library_NoProjects") : UxText.Format("UxCode_Library_ProjectCountFormat", projects.Count);
     }
 
     private void OnEmptyAction(object? sender, EventArgs e) => Frame.Navigate(typeof(ImportPage));

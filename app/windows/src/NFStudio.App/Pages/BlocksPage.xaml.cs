@@ -11,6 +11,6 @@ public sealed partial class BlocksPage : CancellablePage
         InitializeComponent();
         var markdown = _svc.Ensure() ? _svc.Workbench.Require().Markdown : "";
         var counts = new BlockStore().Count(markdown);
-        SummaryText.Text = $"标题 {counts.Headings} · 列表 {counts.Lists} · 段落 {counts.Paragraphs}";
+        SummaryText.Text = UxText.Format("UxCode_Blocks_SummaryFormat", counts.Headings, counts.Lists, counts.Paragraphs);
     }
 }

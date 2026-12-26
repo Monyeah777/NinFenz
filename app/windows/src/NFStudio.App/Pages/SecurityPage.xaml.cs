@@ -17,7 +17,7 @@ public sealed partial class SecurityPage : CancellablePage
     private void OnScan(object sender, RoutedEventArgs e)
     {
         var scan = _service.Scan(InputBox.Text);
-        StatusText.Text = scan.Safe ? "未发现注入特征" : string.Join("；", scan.Issues);
+        StatusText.Text = scan.Safe ? UxText.Get("UxCode_Security_NoInjectionFound") : string.Join(UxText.Get("UxCode_PageUi_ListSeparator"), scan.Issues);
     }
 
     private void OnRedact(object sender, RoutedEventArgs e) => InputBox.Text = _service.Redact(InputBox.Text);

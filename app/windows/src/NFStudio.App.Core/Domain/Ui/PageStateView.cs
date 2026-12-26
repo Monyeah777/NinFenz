@@ -68,128 +68,128 @@ public static class PageStates
     }
 
     // ---- 第一批接入页面的专用文案（Pages 代码不写字面量，全部从这里取） ----
-    public static PageStateView OrderDetailLoading() => Loading("生产单");
+    public static PageStateView OrderDetailLoading() => Loading(CoreUxText.Get("UxCode_PageState_OrderDetailSubject"));
 
     public static PageStateView OrderDetailNoPath() =>
-        Error("没有选择生产单", "请回到生产单列表，选择一张单再打开。", null, canRetry: false);
+        Error(CoreUxText.Get("UxCode_PageState_OrderDetailNoPathHeadline"), CoreUxText.Get("UxCode_PageState_OrderDetailNoPathMessage"), null, canRetry: false);
 
     public static PageStateView OrderDetailReadFailed(string? message, string? fix) =>
-        Error("这张生产单没有读出来", string.IsNullOrWhiteSpace(message) ? OrderPageText.UnknownReadFailure : message,
-            string.IsNullOrWhiteSpace(fix) ? "确认这张单仍在本机数据目录里，再重试。" : fix);
+        Error(CoreUxText.Get("UxCode_PageState_OrderDetailReadFailedHeadline"), string.IsNullOrWhiteSpace(message) ? OrderPageText.UnknownReadFailure : message,
+            string.IsNullOrWhiteSpace(fix) ? CoreUxText.Get("UxCode_PageState_OrderDetailReadFailedFix") : fix);
 
     public static PageStateView OrderDetailCoreNotReady(string? coreError) =>
-        Error("核心还没有就绪", OrderPageText.CoreNotReady(coreError), "稍等片刻，或重新打开这个页面。");
+        Error(CoreUxText.Get("UxCode_PageState_OrderDetailCoreNotReadyHeadline"), OrderPageText.CoreNotReady(coreError), CoreUxText.Get("UxCode_PageState_OrderDetailCoreNotReadyFix"));
 
     public static PageStateView LibraryEmpty() =>
-        Empty("还没有项目", "导入一份 Markdown 并装配后，项目会出现在这里。", "去导入资料") with
+        Empty(CoreUxText.Get("UxCode_PageState_LibraryEmptyHeadline"), CoreUxText.Get("UxCode_PageState_LibraryEmptyMessage"), CoreUxText.Get("UxCode_PageState_LibraryEmptyAction")) with
         {
             Illustration = StateIllustrationKind.EmptyLibrary,
         };
 
     public static PageStateView SearchInitial() =>
-        Empty("从本机资料里找", "输入项目名、资料包名称或关键词；搜索只查这台机器，不联网。", "输入关键词") with
+        Empty(CoreUxText.Get("UxCode_PageState_SearchInitialHeadline"), CoreUxText.Get("UxCode_PageState_SearchInitialMessage"), CoreUxText.Get("UxCode_PageState_SearchInitialAction")) with
         {
             Illustration = StateIllustrationKind.EmptySearch,
         };
 
     public static PageStateView SearchNoHits() =>
-        Empty("没有找到匹配项", "换一个更短的关键词，或清空后重新输入。", "重新输入") with
+        Empty(CoreUxText.Get("UxCode_PageState_SearchNoHitsHeadline"), CoreUxText.Get("UxCode_PageState_SearchNoHitsMessage"), CoreUxText.Get("UxCode_PageState_SearchNoHitsAction")) with
         {
             Illustration = StateIllustrationKind.EmptySearchNoHits,
         };
 
     public static PageStateView ProjectUnreadable() =>
-        Error("这个项目没有读出来", "它可能已被移动、删除，或路径不正确。", null, canRetry: false, actionLabel: "回到资料库");
+        Error(CoreUxText.Get("UxCode_PageState_ProjectUnreadableHeadline"), CoreUxText.Get("UxCode_PageState_ProjectUnreadableMessage"), null, canRetry: false, actionLabel: CoreUxText.Get("UxCode_PageState_ProjectUnreadableAction"));
 
     // ---- 第二批接入（ux-states3）：同步工具页的空态/失败态 + 域包向导草案列表的加载/空/失败 ----
 
     public static PageStateView RebuildNoEntries() =>
-        Empty("这次重建没有可比条目", "重建在比较前就已被阻断，原因见下方阻断列表；先修复，再重新验证。", "重新验证");
+        Empty(CoreUxText.Get("UxCode_PageState_RebuildNoEntriesHeadline"), CoreUxText.Get("UxCode_PageState_RebuildNoEntriesMessage"), CoreUxText.Get("UxCode_PageState_RebuildNoEntriesAction"));
 
     public static PageStateView RebuildFailed(string? detail) =>
-        Error("重建验证没有完成", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的重建结果。" : detail,
-            "确认生产单已经 release 并跑过一次 run，再重新验证。");
+        Error(CoreUxText.Get("UxCode_PageState_RebuildFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_RebuildFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_RebuildFailedFix"));
 
     public static PageStateView RebuildServiceUnavailable(string? detail) =>
-        Error("重建验证服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新验证。");
+        Error(CoreUxText.Get("UxCode_PageState_RebuildServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_RebuildServiceUnavailableFix"));
 
     public static PageStateView InputLockNoInputs() =>
-        Empty("这把锁里没有输入", "空输入清单也是合法的锁，但它没有记录任何输入；先给生产单绑定真实输入再构建。", "去生产单绑定输入");
+        Empty(CoreUxText.Get("UxCode_PageState_InputLockNoInputsHeadline"), CoreUxText.Get("UxCode_PageState_InputLockNoInputsMessage"), CoreUxText.Get("UxCode_PageState_InputLockBindInputsAction"));
 
     public static PageStateView InputLockNoDiff() =>
-        Empty("两份锁都是空输入清单", "两次记录里都没有输入项，所以没有可比较的差异；先给生产单绑定输入再构建输入锁。", "去生产单绑定输入");
+        Empty(CoreUxText.Get("UxCode_PageState_InputLockNoDiffHeadline"), CoreUxText.Get("UxCode_PageState_InputLockNoDiffMessage"), CoreUxText.Get("UxCode_PageState_InputLockBindInputsAction"));
 
     public static PageStateView InputLockFailed(string? detail) =>
-        Error("输入指纹锁没有构建出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的输入锁。" : detail,
-            "检查生产单的输入是否都指向真实文件，再重新构建。");
+        Error(CoreUxText.Get("UxCode_PageState_InputLockFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_InputLockFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_InputLockFailedFix"));
 
     public static PageStateView InputLockDiffFailed(string? detail) =>
-        Error("输入差异没有比较出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的差异结果。" : detail,
-            "确认两份锁文件都可读且没被改动，再重新比较。");
+        Error(CoreUxText.Get("UxCode_PageState_InputLockDiffFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_InputLockDiffFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_InputLockDiffFailedFix"));
 
     public static PageStateView InputLockServiceUnavailable(string? detail) =>
-        Error("输入指纹锁服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新构建。");
+        Error(CoreUxText.Get("UxCode_PageState_InputLockServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_InputLockServiceUnavailableFix"));
 
     public static PageStateView RegressionNoCases() =>
-        Empty("这次回归没有逐例结果", "套件里没有被选中的样例，或全部被显式跳过；清空变更筛选后可以重跑全部样例。", "重新运行");
+        Empty(CoreUxText.Get("UxCode_PageState_RegressionNoCasesHeadline"), CoreUxText.Get("UxCode_PageState_RegressionNoCasesMessage"), CoreUxText.Get("UxCode_PageState_RegressionNoCasesAction"));
 
     public static PageStateView RegressionFailed(string? detail) =>
-        Error("样例回归没有运行出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的回归报告。" : detail,
-            "确认套件存在且可读，再重新运行。");
+        Error(CoreUxText.Get("UxCode_PageState_RegressionFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_RegressionFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_RegressionFailedFix"));
 
     public static PageStateView RegressionServiceUnavailable(string? detail) =>
-        Error("样例回归服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新运行。");
+        Error(CoreUxText.Get("UxCode_PageState_RegressionServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_RegressionServiceUnavailableFix"));
 
     public static PageStateView StaleAllFresh() =>
-        Empty("没有陈旧项", "所有产物的依赖摘要都与当前活动数据一致；可以按新稿交付。", "查看已保存报告");
+        Empty(CoreUxText.Get("UxCode_PageState_StaleAllFreshHeadline"), CoreUxText.Get("UxCode_PageState_StaleAllFreshMessage"), CoreUxText.Get("UxCode_PageState_StaleAllFreshAction"));
 
     public static PageStateView StaleNoSavedReports() =>
-        Empty("还没有已保存的报告", "检查数据陈旧、重算或记录 ignore 之后，报告会保存在这里。", "去检查数据陈旧");
+        Empty(CoreUxText.Get("UxCode_PageState_StaleNoSavedReportsHeadline"), CoreUxText.Get("UxCode_PageState_StaleNoSavedReportsMessage"), CoreUxText.Get("UxCode_PageState_StaleNoSavedReportsAction"));
 
     public static PageStateView StaleServiceUnavailable(string? detail) =>
-        Error("数据陈旧服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新检查。");
+        Error(CoreUxText.Get("UxCode_PageState_StaleServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_StaleServiceUnavailableFix"));
 
     public static PageStateView StaleCheckFailed(string? detail) =>
-        Error("数据陈旧检查没有完成", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的检查结果。" : detail,
-            "确认本机数据根可读，再重新检查。");
+        Error(CoreUxText.Get("UxCode_PageState_StaleCheckFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_StaleCheckFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_StaleCheckFailedFix"));
 
     public static PageStateView ConstraintNoViolations() =>
-        Empty("这次检测没有违规", "所选约束包的全部规则都通过了；可以清空输出继续检测其他文本，或挂接到任务。", "清空后继续检测");
+        Empty(CoreUxText.Get("UxCode_PageState_ConstraintNoViolationsHeadline"), CoreUxText.Get("UxCode_PageState_ConstraintNoViolationsMessage"), CoreUxText.Get("UxCode_PageState_ConstraintNoViolationsAction"));
 
     public static PageStateView ConstraintEvalFailed(string? detail) =>
-        Error("这次约束检测没有完成", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的检测报告。" : detail,
-            "确认约束包存在且没有被改动，再重新检测。");
+        Error(CoreUxText.Get("UxCode_PageState_ConstraintEvalFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_ConstraintEvalFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_ConstraintEvalFailedFix"));
 
     public static PageStateView ConstraintServiceUnavailable(string? detail) =>
-        Error("约束包服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新检测。");
+        Error(CoreUxText.Get("UxCode_PageState_ConstraintServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_ConstraintServiceUnavailableFix"));
 
     public static PageStateView ReflowNoIssues() =>
-        Empty("回槽校验没有发现问题", "草案的校验与样例回放都通过了；勾选确认后可以入库为新做法。", "去确认入库");
+        Empty(CoreUxText.Get("UxCode_PageState_ReflowNoIssuesHeadline"), CoreUxText.Get("UxCode_PageState_ReflowNoIssuesMessage"), CoreUxText.Get("UxCode_PageState_ReflowNoIssuesAction"));
 
     public static PageStateView ReflowCoreNotReady(string? detail) =>
-        Error("回槽服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新载入交付物。");
+        Error(CoreUxText.Get("UxCode_PageState_ReflowCoreNotReadyHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_ReflowCoreNotReadyFix"));
 
     public static PageStateView ReflowCheckFailed(string? detail) =>
-        Error("回槽校验没有完成", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的校验结果。" : detail,
-            "确认草案仍然存在，再重新校验。");
+        Error(CoreUxText.Get("UxCode_PageState_ReflowCheckFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_ValidationResultMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_ReflowCheckFailedFix"));
 
     public static PageStateView ReflowLoadFailed(string? detail) =>
-        Error("回槽草案没有载入出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的草案。" : detail,
-            "确认生产单已完成 run 且交付物可读，再重新载入。");
+        Error(CoreUxText.Get("UxCode_PageState_ReflowLoadFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_DraftMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_ReflowLoadFailedFix"));
 
     public static PageStateView InductionNoIssues() =>
-        Empty("样例反推校验没有发现问题", "候选与同形预览都通过了校验；勾选确认后可以保存为新做法。", "去确认保存");
+        Empty(CoreUxText.Get("UxCode_PageState_InductionNoIssuesHeadline"), CoreUxText.Get("UxCode_PageState_InductionNoIssuesMessage"), CoreUxText.Get("UxCode_PageState_InductionNoIssuesAction"));
 
     public static PageStateView InductionCoreNotReady(string? detail) =>
-        Error("样例反推服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新载入样张。");
+        Error(CoreUxText.Get("UxCode_PageState_InductionCoreNotReadyHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_InductionCoreNotReadyFix"));
 
     public static PageStateView InductionCheckFailed(string? detail) =>
-        Error("样例反推校验没有完成", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的校验结果。" : detail,
-            "确认草案已经生成，再重新校验。");
+        Error(CoreUxText.Get("UxCode_PageState_InductionCheckFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_ValidationResultMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_InductionCheckFailedFix"));
 
     public static PageStateView InductionStartFailed(string? detail) =>
-        Error("样例反推草案没有生成出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的草案。" : detail,
-            "确认样张文件路径可读，再重新载入样张。");
+        Error(CoreUxText.Get("UxCode_PageState_InductionStartFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_DraftMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_InductionStartFailedFix"));
 
     public static PageStateView StartNoTemplates() =>
         Empty(CoreUxText.Get("UxCode_PageState_StartNoTemplatesHeadline"),
@@ -212,24 +212,24 @@ public static class PageStates
             CoreUxText.Get("UxCode_PageState_StartLoadFailedFix"));
 
     public static PageStateView SlotTasksNoIssues() =>
-        Empty("这次校验没有发现问题", "候选输出满足任务的输出模式、约束与验收；勾选确认并填原因后可以入稿。", "去确认入稿");
+        Empty(CoreUxText.Get("UxCode_PageState_SlotTasksNoIssuesHeadline"), CoreUxText.Get("UxCode_PageState_SlotTasksNoIssuesMessage"), CoreUxText.Get("UxCode_PageState_SlotTasksNoIssuesAction"));
 
     public static PageStateView SlotTasksServiceUnavailable(string? detail) =>
-        Error("槽位任务服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再重新校验。");
+        Error(CoreUxText.Get("UxCode_PageState_SlotTasksServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_SlotTasksServiceUnavailableFix"));
 
     public static PageStateView SlotTasksFailed(string? detail) =>
-        Error("槽位任务操作没有完成", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的槽位任务结果。" : detail,
-            "确认任务编号与输入可读，再重新校验。");
+        Error(CoreUxText.Get("UxCode_PageState_SlotTasksFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_SlotTasksFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_SlotTasksFailedFix"));
 
-    public static PageStateView DomainPackDraftsLoading() => Loading("已保存草案");
+    public static PageStateView DomainPackDraftsLoading() => Loading(CoreUxText.Get("UxCode_PageState_DomainPackDraftsSubject"));
 
     public static PageStateView DomainPackDraftsEmpty() =>
-        Empty("还没有保存过的域包草案", "生成或复制一份草案并保存后，会出现在这里；也可以先刷新列表。", "刷新草案列表");
+        Empty(CoreUxText.Get("UxCode_PageState_DomainPackDraftsEmptyHeadline"), CoreUxText.Get("UxCode_PageState_DomainPackDraftsEmptyMessage"), CoreUxText.Get("UxCode_PageState_DomainPackDraftsEmptyAction"));
 
     public static PageStateView DomainPackDraftsFailed(string? detail) =>
-        Error("已保存草案列表没有读出来", string.IsNullOrWhiteSpace(detail) ? "核心没有返回可用的草案列表。" : detail,
-            "确认本机数据目录可读，再刷新草案列表。");
+        Error(CoreUxText.Get("UxCode_PageState_DomainPackDraftsFailedHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_DomainPackDraftsFailedMessageFallback") : detail,
+            CoreUxText.Get("UxCode_PageState_DomainPackDraftsFailedFix"));
 
     public static PageStateView DomainPackServiceUnavailable(string? detail) =>
-        Error("域包向导服务未就绪", string.IsNullOrWhiteSpace(detail) ? "核心尚未加载完成。" : detail, "稍等片刻再刷新草案列表。");
+        Error(CoreUxText.Get("UxCode_PageState_DomainPackServiceUnavailableHeadline"), string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_PageState_CoreNotLoaded") : detail, CoreUxText.Get("UxCode_PageState_DomainPackServiceUnavailableFix"));
 }

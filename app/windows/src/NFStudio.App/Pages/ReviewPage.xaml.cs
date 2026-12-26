@@ -21,7 +21,7 @@ public sealed partial class ReviewPage : CancellablePage
         base.OnNavigatedTo(e);
         _path = e.Parameter as string ?? "";
         var project = new ProjectStore().Read(_path);
-        TitleText.Text = project is null ? "项目读取失败" : project.Title + " · " + project.Status;
+        TitleText.Text = project is null ? UxText.Get("UxCode_PageUi_ProjectReadFailed") : project.Title + " · " + project.Status;
     }
 
     private void OnApprove(object sender, RoutedEventArgs e) => Save(true);
@@ -35,6 +35,6 @@ public sealed partial class ReviewPage : CancellablePage
             return;
         }
         var response = _svc.ProjectEditor.Require().Review(_path, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
-        StatusText.Text = response.Ok ? (approve ? "已通过并写回" : "已驳回并写回") : (response.Error?.Code + ": " + response.Error?.Message);
+        StatusText.Text = response.Ok ? (approve ? UxText.Get("UxCode_Review_Approved") : UxText.Get("UxCode_Review_Rejected")) : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

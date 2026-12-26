@@ -16,7 +16,7 @@ public sealed partial class AgentPage : CancellablePage
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var response = _svc.Agent.Require().ExecutePlan(PathBox.Text.Trim());
         StatusText.Text = response.Ok
-            ? "只读执行完成；见结果 JSON"
+            ? UxText.Get("UxCode_Agent_ReadOnlyExecuted")
             : (response.Error?.Code + ": " + response.Error?.Message);
         if (response.Ok && response.Result is not null)
             StatusText.Text += "\n" + NFStudio.App.Core.ResultJsonText.Compact(response.Result);
@@ -26,6 +26,6 @@ public sealed partial class AgentPage : CancellablePage
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var response = _svc.Agent.Require().CheckPlan(PathBox.Text.Trim());
-        StatusText.Text = response.Ok ? "计划校验通过" : (response.Error?.Code + ": " + response.Error?.Message);
+        StatusText.Text = response.Ok ? UxText.Get("UxCode_Agent_PlanValidated") : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

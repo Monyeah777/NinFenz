@@ -4389,4 +4389,340 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Studio_Workbench" xml:space="preserve"><value>打开工作台</value></data>
   <data name="UxCode_Studio_TaskActive" xml:space="preserve"><value>正在运行，可请求取消。</value></data>
   <data name="UxCode_Studio_ExportLink" xml:space="preserve"><value>预览与导出</value></data>
+  <data name="UxCode_PageUi_TryAgainLater" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_PageUi_ProjectReadFailed" xml:space="preserve"><value>项目读取失败</value></data>
+  <data name="UxCode_PageUi_ErrorFormat" xml:space="preserve"><value>[{0}] {1} · 修复：{2}</value></data>
+  <data name="UxCode_PageUi_CoreCallFailed" xml:space="preserve"><value>核心调用失败</value></data>
+  <data name="UxCode_PageUi_CheckInput" xml:space="preserve"><value>检查输入</value></data>
+  <data name="UxCode_PageUi_ListSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_Orders_CoreNotReadyFormat" xml:space="preserve"><value>核心尚未就绪：{0}</value></data>
+  <data name="UxCode_Orders_GoalCollapse" xml:space="preserve"><value>收起「从目标倒推」(V6-06)</value></data>
+  <data name="UxCode_Orders_GoalExpand" xml:space="preserve"><value>展开「从目标倒推」(V6-06)</value></data>
+  <data name="UxCode_Migration_PlanGenerated" xml:space="preserve"><value>计划已生成</value></data>
+  <data name="UxCode_Migration_GeneratePlanFirst" xml:space="preserve"><value>先生成计划</value></data>
+  <data name="UxCode_Migration_Completed" xml:space="preserve"><value>迁移完成</value></data>
+  <data name="UxCode_Migration_Failed" xml:space="preserve"><value>迁移失败</value></data>
+  <data name="UxCode_Import_IadeOnlyFormat" xml:space="preserve"><value>该格式不在导入页：请到 IADE 页导入 .pdf/.docx/.epub/.html（图片需 NF_APP_OCR_CMD）。</value></data>
+  <data name="UxCode_Import_SelectedFormat" xml:space="preserve"><value>已选择 {0}</value></data>
+  <data name="UxCode_Import_SelectFileFirst" xml:space="preserve"><value>先选择文件。</value></data>
+  <data name="UxCode_WorkbenchCode_CheckFormat" xml:space="preserve"><value>代码检查：{0}</value></data>
+  <data name="UxCode_WorkbenchCode_FormattedJson" xml:space="preserve"><value>代码已格式化（JSON）</value></data>
+  <data name="UxCode_WorkbenchCode_FormatFailedFormat" xml:space="preserve"><value>格式化失败：{0}</value></data>
+  <data name="UxCode_Validation_ScoreReportFormat" xml:space="preserve"><value>评分 {0}
+{1}
+{2}</value></data>
+  <data name="UxCode_Validation_FixedSpacingStatus" xml:space="preserve"><value>已修复装配结果里的连续空格/多余空行；再次装配会按草稿重算。</value></data>
+  <data name="UxCode_Validation_AiNotConfigured" xml:space="preserve"><value>未配置 AI/联网；离线不评审。</value></data>
+  <data name="UxCode_Validation_SystemPrompt" xml:space="preserve"><value>你是编辑；只给问题清单，不执行工具。</value></data>
+  <data name="UxCode_Validation_ReviewPromptFormat" xml:space="preserve"><value>评审以下 Markdown：
+{0}</value></data>
+  <data name="UxCode_Validation_TermVariantsFormat" xml:space="preserve"><value>
+术语变体：{0}</value></data>
+  <data name="UxCode_Validation_TermSeparator" xml:space="preserve"><value>、</value></data>
+  <data name="UxCode_Validation_Passed" xml:space="preserve"><value>校验通过</value></data>
+  <data name="UxCode_Settings_DefaultOfflineNote" xml:space="preserve"><value>默认离线；API Key 不落盘。</value></data>
+  <data name="UxCode_Settings_NetworkEnabledNote" xml:space="preserve"><value>已启用联网；请求只在点击 Generate 时发出。</value></data>
+  <data name="UxCode_Settings_NetworkDisabledNote" xml:space="preserve"><value>未启用联网；保持离线。</value></data>
+  <data name="UxCode_Review_Approved" xml:space="preserve"><value>已通过并写回</value></data>
+  <data name="UxCode_Review_Rejected" xml:space="preserve"><value>已驳回并写回</value></data>
+  <data name="UxCode_Delivery_GeneratedFormat" xml:space="preserve"><value>已生成 {0}（{1}）</value></data>
+  <data name="UxCode_Delivery_IncompleteFormat" xml:space="preserve"><value>未完整生成 {0}（{1}）</value></data>
+  <data name="UxCode_Delivery_HistoryFormat" xml:space="preserve"><value>历史：{0}</value></data>
+  <data name="UxCode_Stale_ServiceNotReadyFormat" xml:space="preserve"><value>数据陈旧服务未就绪：{0}</value></data>
+  <data name="UxCode_SlotTasks_ServiceNotReadyFormat" xml:space="preserve"><value>槽位任务服务未就绪：{0}</value></data>
+  <data name="UxCode_Rebuild_ServiceNotReadyFormat" xml:space="preserve"><value>重建验证服务未就绪：{0}</value></data>
+  <data name="UxCode_Constraint_ServiceNotReadyFormat" xml:space="preserve"><value>约束包服务未就绪：{0}</value></data>
+  <data name="UxCode_ProjectDetail_StatusFormat" xml:space="preserve"><value>状态：{0}</value></data>
+  <data name="UxCode_Merge_MergedToFormat" xml:space="preserve"><value>已合并到 {0}</value></data>
+  <data name="UxCode_Merge_FailedFormat" xml:space="preserve"><value>合并失败：{0}</value></data>
+  <data name="UxCode_Library_NoProjects" xml:space="preserve"><value>没有项目。</value></data>
+  <data name="UxCode_Library_ProjectCountFormat" xml:space="preserve"><value>{0} 个项目</value></data>
+  <data name="UxCode_Export_SectionCountFormat" xml:space="preserve"><value>{0} 个章节</value></data>
+  <data name="UxCode_Export_NoHistory" xml:space="preserve"><value>没有导出历史</value></data>
+  <data name="UxCode_Export_Missing" xml:space="preserve"><value>缺失</value></data>
+  <data name="UxCode_Export_OutputDirRequired" xml:space="preserve"><value>先填输出目录。</value></data>
+  <data name="UxCode_Export_OutputDirUnavailableFormat" xml:space="preserve"><value>输出目录不可用：{0}</value></data>
+  <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>导出失败</value></data>
+  <data name="UxCode_Export_ExportedFormatsFormat" xml:space="preserve"><value>已导出 {0}/7 种格式到 {1}{2}</value></data>
+  <data name="UxCode_Search_ResultCountFormat" xml:space="preserve"><value>{0} 条结果（本机）</value></data>
+  <data name="UxCode_Security_NoInjectionFound" xml:space="preserve"><value>未发现注入特征</value></data>
+  <data name="UxCode_Blocks_SummaryFormat" xml:space="preserve"><value>标题 {0} · 列表 {1} · 段落 {2}</value></data>
+  <data name="UxCode_Agent_ReadOnlyExecuted" xml:space="preserve"><value>只读执行完成；见结果 JSON</value></data>
+  <data name="UxCode_Agent_PlanValidated" xml:space="preserve"><value>计划校验通过</value></data>
+  <data name="UxCode_AppServices_CoreLoadFailedFormat" xml:space="preserve"><value>加载核心失败：{0}</value></data>
+  <data name="UxCode_AppServices_CoreMissingFormat" xml:space="preserve"><value>找不到 nf_app_core.dll；请设置 NF_CORE_DLL 或放到程序目录。{0}</value></data>
+  <data name="UxCode_AppServices_AttemptedPathFormat" xml:space="preserve"><value>（尝试路径：{0}）</value></data>
+  <data name="UxCode_AppServices_AbiMismatchFormat" xml:space="preserve"><value>核心 ABI 不匹配：{0}（期望 nf-app-core/1）；请用与端壳同批构建的 nf_app_core.dll。</value></data>
+  <data name="UxCode_PageCopy_DeliveryTitle" xml:space="preserve"><value>交付</value></data>
+  <data name="UxCode_PageCopy_BackupTitle" xml:space="preserve"><value>备份与恢复</value></data>
+  <data name="UxCode_PageCopy_LibraryTitle" xml:space="preserve"><value>资料库</value></data>
+  <data name="UxCode_PageCopy_MergeTitle" xml:space="preserve"><value>合并文档</value></data>
+  <data name="UxCode_PageCopy_SearchTitle" xml:space="preserve"><value>搜索</value></data>
+  <data name="UxCode_PageCopy_SettingsTitle" xml:space="preserve"><value>设置</value></data>
+  <data name="UxCode_PageState_OrderDetailSubject" xml:space="preserve"><value>生产单</value></data>
+  <data name="UxCode_PageState_OrderDetailNoPathHeadline" xml:space="preserve"><value>没有选择生产单</value></data>
+  <data name="UxCode_PageState_OrderDetailNoPathMessage" xml:space="preserve"><value>请回到生产单列表，选择一张单再打开。</value></data>
+  <data name="UxCode_PageState_OrderDetailReadFailedHeadline" xml:space="preserve"><value>这张生产单没有读出来</value></data>
+  <data name="UxCode_PageState_OrderDetailReadFailedFix" xml:space="preserve"><value>确认这张单仍在本机数据目录里，再重试。</value></data>
+  <data name="UxCode_PageState_OrderDetailCoreNotReadyHeadline" xml:space="preserve"><value>核心还没有就绪</value></data>
+  <data name="UxCode_PageState_OrderDetailCoreNotReadyFix" xml:space="preserve"><value>稍等片刻，或重新打开这个页面。</value></data>
+  <data name="UxCode_PageState_LibraryEmptyHeadline" xml:space="preserve"><value>还没有项目</value></data>
+  <data name="UxCode_PageState_LibraryEmptyMessage" xml:space="preserve"><value>导入一份 Markdown 并装配后，项目会出现在这里。</value></data>
+  <data name="UxCode_PageState_LibraryEmptyAction" xml:space="preserve"><value>去导入资料</value></data>
+  <data name="UxCode_PageState_SearchInitialHeadline" xml:space="preserve"><value>从本机资料里找</value></data>
+  <data name="UxCode_PageState_SearchInitialMessage" xml:space="preserve"><value>输入项目名、资料包名称或关键词；搜索只查这台机器，不联网。</value></data>
+  <data name="UxCode_PageState_SearchInitialAction" xml:space="preserve"><value>输入关键词</value></data>
+  <data name="UxCode_PageState_SearchNoHitsHeadline" xml:space="preserve"><value>没有找到匹配项</value></data>
+  <data name="UxCode_PageState_SearchNoHitsMessage" xml:space="preserve"><value>换一个更短的关键词，或清空后重新输入。</value></data>
+  <data name="UxCode_PageState_SearchNoHitsAction" xml:space="preserve"><value>重新输入</value></data>
+  <data name="UxCode_PageState_ProjectUnreadableHeadline" xml:space="preserve"><value>这个项目没有读出来</value></data>
+  <data name="UxCode_PageState_ProjectUnreadableMessage" xml:space="preserve"><value>它可能已被移动、删除，或路径不正确。</value></data>
+  <data name="UxCode_PageState_ProjectUnreadableAction" xml:space="preserve"><value>回到资料库</value></data>
+  <data name="UxCode_PageState_RebuildNoEntriesHeadline" xml:space="preserve"><value>这次重建没有可比条目</value></data>
+  <data name="UxCode_PageState_RebuildNoEntriesMessage" xml:space="preserve"><value>重建在比较前就已被阻断，原因见下方阻断列表；先修复，再重新验证。</value></data>
+  <data name="UxCode_PageState_RebuildNoEntriesAction" xml:space="preserve"><value>重新验证</value></data>
+  <data name="UxCode_PageState_RebuildFailedHeadline" xml:space="preserve"><value>重建验证没有完成</value></data>
+  <data name="UxCode_PageState_RebuildFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的重建结果。</value></data>
+  <data name="UxCode_PageState_RebuildFailedFix" xml:space="preserve"><value>确认生产单已经 release 并跑过一次 run，再重新验证。</value></data>
+  <data name="UxCode_PageState_RebuildServiceUnavailableHeadline" xml:space="preserve"><value>重建验证服务未就绪</value></data>
+  <data name="UxCode_PageState_RebuildServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再重新验证。</value></data>
+  <data name="UxCode_PageState_InputLockNoInputsHeadline" xml:space="preserve"><value>这把锁里没有输入</value></data>
+  <data name="UxCode_PageState_InputLockNoInputsMessage" xml:space="preserve"><value>空输入清单也是合法的锁，但它没有记录任何输入；先给生产单绑定真实输入再构建。</value></data>
+  <data name="UxCode_PageState_InputLockBindInputsAction" xml:space="preserve"><value>去生产单绑定输入</value></data>
+  <data name="UxCode_PageState_InputLockNoDiffHeadline" xml:space="preserve"><value>两份锁都是空输入清单</value></data>
+  <data name="UxCode_PageState_InputLockNoDiffMessage" xml:space="preserve"><value>两次记录里都没有输入项，所以没有可比较的差异；先给生产单绑定输入再构建输入锁。</value></data>
+  <data name="UxCode_PageState_InputLockFailedHeadline" xml:space="preserve"><value>输入指纹锁没有构建出来</value></data>
+  <data name="UxCode_PageState_InputLockFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的输入锁。</value></data>
+  <data name="UxCode_PageState_InputLockFailedFix" xml:space="preserve"><value>检查生产单的输入是否都指向真实文件，再重新构建。</value></data>
+  <data name="UxCode_PageState_InputLockDiffFailedHeadline" xml:space="preserve"><value>输入差异没有比较出来</value></data>
+  <data name="UxCode_PageState_InputLockDiffFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的差异结果。</value></data>
+  <data name="UxCode_PageState_InputLockDiffFailedFix" xml:space="preserve"><value>确认两份锁文件都可读且没被改动，再重新比较。</value></data>
+  <data name="UxCode_PageState_InputLockServiceUnavailableHeadline" xml:space="preserve"><value>输入指纹锁服务未就绪</value></data>
+  <data name="UxCode_PageState_InputLockServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再重新构建。</value></data>
+  <data name="UxCode_PageState_RegressionNoCasesHeadline" xml:space="preserve"><value>这次回归没有逐例结果</value></data>
+  <data name="UxCode_PageState_RegressionNoCasesMessage" xml:space="preserve"><value>套件里没有被选中的样例，或全部被显式跳过；清空变更筛选后可以重跑全部样例。</value></data>
+  <data name="UxCode_PageState_RegressionNoCasesAction" xml:space="preserve"><value>重新运行</value></data>
+  <data name="UxCode_PageState_RegressionFailedHeadline" xml:space="preserve"><value>样例回归没有运行出来</value></data>
+  <data name="UxCode_PageState_RegressionFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的回归报告。</value></data>
+  <data name="UxCode_PageState_RegressionFailedFix" xml:space="preserve"><value>确认套件存在且可读，再重新运行。</value></data>
+  <data name="UxCode_PageState_RegressionServiceUnavailableHeadline" xml:space="preserve"><value>样例回归服务未就绪</value></data>
+  <data name="UxCode_PageState_RegressionServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再重新运行。</value></data>
+  <data name="UxCode_PageState_StaleAllFreshHeadline" xml:space="preserve"><value>没有陈旧项</value></data>
+  <data name="UxCode_PageState_StaleAllFreshMessage" xml:space="preserve"><value>所有产物的依赖摘要都与当前活动数据一致；可以按新稿交付。</value></data>
+  <data name="UxCode_PageState_StaleAllFreshAction" xml:space="preserve"><value>查看已保存报告</value></data>
+  <data name="UxCode_PageState_StaleNoSavedReportsHeadline" xml:space="preserve"><value>还没有已保存的报告</value></data>
+  <data name="UxCode_PageState_StaleNoSavedReportsMessage" xml:space="preserve"><value>检查数据陈旧、重算或记录 ignore 之后，报告会保存在这里。</value></data>
+  <data name="UxCode_PageState_StaleNoSavedReportsAction" xml:space="preserve"><value>去检查数据陈旧</value></data>
+  <data name="UxCode_PageState_StaleServiceUnavailableHeadline" xml:space="preserve"><value>数据陈旧服务未就绪</value></data>
+  <data name="UxCode_PageState_StaleServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再重新检查。</value></data>
+  <data name="UxCode_PageState_StaleCheckFailedHeadline" xml:space="preserve"><value>数据陈旧检查没有完成</value></data>
+  <data name="UxCode_PageState_StaleCheckFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的检查结果。</value></data>
+  <data name="UxCode_PageState_StaleCheckFailedFix" xml:space="preserve"><value>确认本机数据根可读，再重新检查。</value></data>
+  <data name="UxCode_PageState_ConstraintNoViolationsHeadline" xml:space="preserve"><value>这次检测没有违规</value></data>
+  <data name="UxCode_PageState_ConstraintNoViolationsMessage" xml:space="preserve"><value>所选约束包的全部规则都通过了；可以清空输出继续检测其他文本，或挂接到任务。</value></data>
+  <data name="UxCode_PageState_ConstraintNoViolationsAction" xml:space="preserve"><value>清空后继续检测</value></data>
+  <data name="UxCode_PageState_ConstraintEvalFailedHeadline" xml:space="preserve"><value>这次约束检测没有完成</value></data>
+  <data name="UxCode_PageState_ConstraintEvalFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的检测报告。</value></data>
+  <data name="UxCode_PageState_ConstraintEvalFailedFix" xml:space="preserve"><value>确认约束包存在且没有被改动，再重新检测。</value></data>
+  <data name="UxCode_PageState_ConstraintServiceUnavailableHeadline" xml:space="preserve"><value>约束包服务未就绪</value></data>
+  <data name="UxCode_PageState_ConstraintServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再重新检测。</value></data>
+  <data name="UxCode_PageState_ReflowNoIssuesHeadline" xml:space="preserve"><value>回槽校验没有发现问题</value></data>
+  <data name="UxCode_PageState_ReflowNoIssuesMessage" xml:space="preserve"><value>草案的校验与样例回放都通过了；勾选确认后可以入库为新做法。</value></data>
+  <data name="UxCode_PageState_ReflowNoIssuesAction" xml:space="preserve"><value>去确认入库</value></data>
+  <data name="UxCode_PageState_ReflowCoreNotReadyHeadline" xml:space="preserve"><value>回槽服务未就绪</value></data>
+  <data name="UxCode_PageState_ReflowCoreNotReadyFix" xml:space="preserve"><value>稍等片刻再重新载入交付物。</value></data>
+  <data name="UxCode_PageState_ReflowCheckFailedHeadline" xml:space="preserve"><value>回槽校验没有完成</value></data>
+  <data name="UxCode_PageState_ValidationResultMessageFallback" xml:space="preserve"><value>核心没有返回可用的校验结果。</value></data>
+  <data name="UxCode_PageState_ReflowCheckFailedFix" xml:space="preserve"><value>确认草案仍然存在，再重新校验。</value></data>
+  <data name="UxCode_PageState_ReflowLoadFailedHeadline" xml:space="preserve"><value>回槽草案没有载入出来</value></data>
+  <data name="UxCode_PageState_DraftMessageFallback" xml:space="preserve"><value>核心没有返回可用的草案。</value></data>
+  <data name="UxCode_PageState_ReflowLoadFailedFix" xml:space="preserve"><value>确认生产单已完成 run 且交付物可读，再重新载入。</value></data>
+  <data name="UxCode_PageState_InductionNoIssuesHeadline" xml:space="preserve"><value>样例反推校验没有发现问题</value></data>
+  <data name="UxCode_PageState_InductionNoIssuesMessage" xml:space="preserve"><value>候选与同形预览都通过了校验；勾选确认后可以保存为新做法。</value></data>
+  <data name="UxCode_PageState_InductionNoIssuesAction" xml:space="preserve"><value>去确认保存</value></data>
+  <data name="UxCode_PageState_InductionCoreNotReadyHeadline" xml:space="preserve"><value>样例反推服务未就绪</value></data>
+  <data name="UxCode_PageState_InductionCoreNotReadyFix" xml:space="preserve"><value>稍等片刻再重新载入样张。</value></data>
+  <data name="UxCode_PageState_InductionCheckFailedHeadline" xml:space="preserve"><value>样例反推校验没有完成</value></data>
+  <data name="UxCode_PageState_InductionCheckFailedFix" xml:space="preserve"><value>确认草案已经生成，再重新校验。</value></data>
+  <data name="UxCode_PageState_InductionStartFailedHeadline" xml:space="preserve"><value>样例反推草案没有生成出来</value></data>
+  <data name="UxCode_PageState_InductionStartFailedFix" xml:space="preserve"><value>确认样张文件路径可读，再重新载入样张。</value></data>
+  <data name="UxCode_PageState_SlotTasksNoIssuesHeadline" xml:space="preserve"><value>这次校验没有发现问题</value></data>
+  <data name="UxCode_PageState_SlotTasksNoIssuesMessage" xml:space="preserve"><value>候选输出满足任务的输出模式、约束与验收；勾选确认并填原因后可以入稿。</value></data>
+  <data name="UxCode_PageState_SlotTasksNoIssuesAction" xml:space="preserve"><value>去确认入稿</value></data>
+  <data name="UxCode_PageState_SlotTasksServiceUnavailableHeadline" xml:space="preserve"><value>槽位任务服务未就绪</value></data>
+  <data name="UxCode_PageState_SlotTasksServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再重新校验。</value></data>
+  <data name="UxCode_PageState_SlotTasksFailedHeadline" xml:space="preserve"><value>槽位任务操作没有完成</value></data>
+  <data name="UxCode_PageState_SlotTasksFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的槽位任务结果。</value></data>
+  <data name="UxCode_PageState_SlotTasksFailedFix" xml:space="preserve"><value>确认任务编号与输入可读，再重新校验。</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsSubject" xml:space="preserve"><value>已保存草案</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsEmptyHeadline" xml:space="preserve"><value>还没有保存过的域包草案</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsEmptyMessage" xml:space="preserve"><value>生成或复制一份草案并保存后，会出现在这里；也可以先刷新列表。</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsEmptyAction" xml:space="preserve"><value>刷新草案列表</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsFailedHeadline" xml:space="preserve"><value>已保存草案列表没有读出来</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsFailedMessageFallback" xml:space="preserve"><value>核心没有返回可用的草案列表。</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsFailedFix" xml:space="preserve"><value>确认本机数据目录可读，再刷新草案列表。</value></data>
+  <data name="UxCode_PageState_DomainPackServiceUnavailableHeadline" xml:space="preserve"><value>域包向导服务未就绪</value></data>
+  <data name="UxCode_PageState_DomainPackServiceUnavailableFix" xml:space="preserve"><value>稍等片刻再刷新草案列表。</value></data>
+  <data name="UxCode_ProtectionLock_RootPrefix" xml:space="preserve"><value>数据根：</value></data>
+  <data name="UxCode_ProtectionLock_RootNotReady" xml:space="preserve"><value>(未就绪)</value></data>
+  <data name="UxCode_ProtectionLock_RootOpsNote" xml:space="preserve"><value> · list/show/digest/check-change 只读零写；create/release 写 op（fs_write + capability edit + consent + confirm + 非空 reason + 具名人类 by）</value></data>
+  <data name="UxCode_ProtectionLock_RootGuardNote" xml:space="preserve"><value> · active 锁在 candidate accept / ai-action apply / projection reproject 等写入前由公共 guard 拦截 → 阻塞零写并给锁 id/原因/路径/fix</value></data>
+  <data name="UxCode_ProtectionLock_HelpAnnouncement" xml:space="preserve"><value>帮助已切换：锁定后要改受保护内容必须先具名 release 并填原因；尝试写入会被公共 guard 阻塞零写并给出锁 id/原因/路径/fix</value></data>
+  <data name="UxCode_ProtectionLock_ErrorPrefix" xml:space="preserve"><value>错误与修复提示：</value></data>
+  <data name="UxCode_ProtectionLock_DetailPrefix" xml:space="preserve"><value>保护锁详情：</value></data>
+  <data name="UxCode_ProtectionLock_CreatePrefix" xml:space="preserve"><value>保护锁创建结果：</value></data>
+  <data name="UxCode_ProtectionLock_ReleasePrefix" xml:space="preserve"><value>保护锁释放结果（留痕）：</value></data>
+  <data name="UxCode_ProtectionLock_CheckPrefix" xml:space="preserve"><value>写前检查结果：</value></data>
+  <data name="UxCode_ProtectionLock_StaleSuffix" xml:space="preserve"><value> · STALE(锁外已改)</value></data>
+  <data name="UxCode_ProtectionLock_ReleasedByPrefix" xml:space="preserve"><value> · 已释放 by </value></data>
+  <data name="UxCode_ProtectionLock_ReasonInlinePrefix" xml:space="preserve"><value> 原因:</value></data>
+  <data name="UxCode_ProtectionLock_ReasonDotPrefix" xml:space="preserve"><value> · 原因:</value></data>
+  <data name="UxCode_ProtectionLock_LockedByPrefix" xml:space="preserve"><value> · 锁定人:</value></data>
+  <data name="UxCode_ProtectionLock_ListTotalPrefix" xml:space="preserve"><value>保护锁 total=</value></data>
+  <data name="UxCode_ProtectionLock_ShowLockPrefix" xml:space="preserve"><value>锁 </value></data>
+  <data name="UxCode_ProtectionLock_RecordKeptPrefix" xml:space="preserve"><value> 记录保留:</value></data>
+  <data name="UxCode_ProtectionLock_BlockedLockInfix" xml:space="preserve"><value>] 锁 </value></data>
+  <data name="UxCode_ProtectionLock_PathPrefix" xml:space="preserve"><value> · 路径:</value></data>
+  <data name="UxCode_ProtectionLock_FixPrefix" xml:space="preserve"><value> · 修复:</value></data>
+  <data name="UxCode_MainWindowShot_ExitLabel" xml:space="preserve"><value>退出截图模式</value></data>
+  <data name="UxCode_MainWindowShot_EnterLabel" xml:space="preserve"><value>截图模式</value></data>
+  <data name="UxCode_MainWindowShot_ExitAutomation" xml:space="preserve"><value>退出截图模式：恢复显示证据与内部编号</value></data>
+  <data name="UxCode_MainWindowShot_EnterAutomation" xml:space="preserve"><value>开启截图模式：隐藏证据与内部编号，便于分享截图</value></data>
+  <data name="UxCode_MainWindowShot_MaskTitle" xml:space="preserve"><value>此页在截图模式中已隐藏</value></data>
+  <data name="UxCode_MainWindowShot_MaskAutomation" xml:space="preserve"><value>截图模式提示：当前页已隐藏</value></data>
+  <data name="UxCode_MainWindowShot_MaskBody" xml:space="preserve"><value>当前页面含内部证据或编号，截图模式下不显示。退出截图模式即可继续查看与编辑；数据没有被修改。</value></data>
+  <data name="UxCode_MainWindowShot_MaskExitLabel" xml:space="preserve"><value>退出截图模式，恢复此页</value></data>
+  <data name="UxCode_MainWindowShot_MaskExitAutomation" xml:space="preserve"><value>退出截图模式并恢复当前页</value></data>
+  <data name="UxCode_MainWindowShot_MaskHint" xml:space="preserve"><value>也可点顶部工具条的「退出截图模式」；主页、生产单、阅读与编辑等页面仍可正常截图。</value></data>
+  <data name="UxCode_MainWindowShot_HiddenPlaceholder" xml:space="preserve"><value>〔已隐去〕</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCollapse" xml:space="preserve"><value>收起导航</value></data>
+  <data name="UxCode_MainWindowResponsive_NavExpand" xml:space="preserve"><value>展开导航</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCollapseTip" xml:space="preserve"><value>收起导航（Ctrl+B）</value></data>
+  <data name="UxCode_MainWindowResponsive_NavExpandTip" xml:space="preserve"><value>展开导航（Ctrl+B）</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCloseDrawer" xml:space="preserve"><value>关闭导航</value></data>
+  <data name="UxCode_MainWindowResponsive_NavOpenDrawer" xml:space="preserve"><value>打开导航</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCloseDrawerTip" xml:space="preserve"><value>关闭导航抽屉（Esc）</value></data>
+  <data name="UxCode_MainWindowResponsive_NavDrawerTip" xml:space="preserve"><value>打开导航抽屉（Ctrl+B）；Esc 关闭</value></data>
+  <data name="UxCode_Style_ExtractedFormat" xml:space="preserve"><value>已提取：{0}</value></data>
+  <data name="UxCode_Style_ExtractFirst" xml:space="preserve"><value>先提取档案</value></data>
+  <data name="UxCode_Style_Saved" xml:space="preserve"><value>已保存风格档案</value></data>
+  <data name="UxCode_Style_ScoreFormat" xml:space="preserve"><value>评分 {0}</value></data>
+  <data name="UxCode_Style_PassedSuffix" xml:space="preserve"><value> · 通过</value></data>
+  <data name="UxCode_Style_IssueJoinSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_Style_OfflineNotConfigured" xml:space="preserve"><value>未配置 AI/联网；离线不迁移。</value></data>
+  <data name="UxCode_Style_ReaderFontSizeFormat" xml:space="preserve"><value>阅读字号：{0}</value></data>
+  <data name="UxCode_Style_IssueDoubleSpace" xml:space="preserve"><value>连续空格</value></data>
+  <data name="UxCode_Style_IssueSentenceLengthFormat" xml:space="preserve"><value>句长偏差过大：{0:0.0} vs {1:0.0}</value></data>
+  <data name="UxCode_Style_IssueBannedFormat" xml:space="preserve"><value>禁词：{0}</value></data>
+  <data name="UxCode_Style_IssueTermVariantFormat" xml:space="preserve"><value>术语变体：{0}</value></data>
+  <data name="UxCode_Style_TermSeparator" xml:space="preserve"><value>、</value></data>
+  <data name="UxCode_Style_FingerprintAvgFormat" xml:space="preserve"><value>平均句长 {0:0.0}</value></data>
+  <data name="UxCode_Style_FingerprintFirstPersonFormat" xml:space="preserve"><value>第一人称 {0}</value></data>
+  <data name="UxCode_Style_FingerprintPassiveFormat" xml:space="preserve"><value>被动标记 {0}</value></data>
+  <data name="UxCode_Style_FingerprintPunctuationFormat" xml:space="preserve"><value>标点 {0}</value></data>
+  <data name="UxCode_Portable_LabelExport" xml:space="preserve"><value>导出</value></data>
+  <data name="UxCode_Portable_LabelImport" xml:space="preserve"><value>导入</value></data>
+  <data name="UxCode_Portable_LabelMerge" xml:space="preserve"><value>合并</value></data>
+  <data name="UxCode_Portable_ExportedFormat" xml:space="preserve"><value>已导出 {0}</value></data>
+  <data name="UxCode_Portable_ConflictsSuffixFormat" xml:space="preserve"><value>；冲突 {0}</value></data>
+  <data name="UxCode_Portable_OverwrittenSuffixFormat" xml:space="preserve"><value>；覆盖 {0}</value></data>
+  <data name="UxCode_Portable_Busy" xml:space="preserve"><value>上一项操作仍在进行中…</value></data>
+  <data name="UxCode_Portable_RunningFormat" xml:space="preserve"><value>{0}中…（后台执行）</value></data>
+  <data name="UxCode_Portable_FailedFormat" xml:space="preserve"><value>{0}失败：{1}</value></data>
+  <data name="UxCode_Portable_RejectOutsidePath" xml:space="preserve"><value>拒绝越界路径</value></data>
+  <data name="UxCode_Portable_ImportOverwritten" xml:space="preserve"><value>已导入/覆盖</value></data>
+  <data name="UxCode_Portable_ImportConflictsSkipped" xml:space="preserve"><value>已导入；冲突项跳过</value></data>
+  <data name="UxCode_Portable_MergeDone" xml:space="preserve"><value>三向本地优先合并；冲突前已备份</value></data>
+  <data name="UxCode_Portable_ZipTooManyEntriesFormat" xml:space="preserve"><value>zip 条目过多：{0} &gt; {1}</value></data>
+  <data name="UxCode_Portable_ZipPathEscapeFormat" xml:space="preserve"><value>zip 含越界路径：{0}</value></data>
+  <data name="UxCode_Portable_ZipDuplicateEntryFormat" xml:space="preserve"><value>zip 含重名条目：{0}</value></data>
+  <data name="UxCode_Portable_ZipTotalSizeExceededFormat" xml:space="preserve"><value>zip 解压总大小超限：{0} &gt; {1}</value></data>
+  <data name="UxCode_Portable_ZipCompressionRatioExceededFormat" xml:space="preserve"><value>zip 条目压缩比超限：{0}</value></data>
+  <data name="UxCode_Reader_EmptyHint" xml:space="preserve"><value>先导入并装配，再进入 Reader。</value></data>
+  <data name="UxCode_Reader_BookmarkPositionFormat" xml:space="preserve"><value>位置 {0}</value></data>
+  <data name="UxCode_Reader_PrintDialogClosed" xml:space="preserve"><value>打印对话框已关闭</value></data>
+  <data name="UxCode_Reader_PrintFailedFormat" xml:space="preserve"><value>打印失败：{0}</value></data>
+  <data name="UxCode_Reader_CoreNotLoaded" xml:space="preserve"><value>core 未加载</value></data>
+  <data name="UxCode_Reader_NoWindowHandle" xml:space="preserve"><value>取不到窗口句柄，无法打开打印</value></data>
+  <data name="UxCode_Reader_PrintPreviewFormat" xml:space="preserve"><value>打印预览：A4 内容宽 {0:0}mm / {1:0}dip，缩放 {2:0.00}；与屏幕同源。</value></data>
+  <data name="UxCode_Board_SummaryFormat" xml:space="preserve"><value>{0} 个项目 · {1} 个 Pack</value></data>
+  <data name="UxCode_Board_NoInputFiles" xml:space="preserve"><value>输入文件夹没有 md/txt/json。</value></data>
+  <data name="UxCode_Board_SelectJobFirst" xml:space="preserve"><value>先选一个 job</value></data>
+  <data name="UxCode_Board_RetryStatusFormat" xml:space="preserve"><value>重试 {0}</value></data>
+  <data name="UxCode_Board_ReplayStatusFormat" xml:space="preserve"><value>回放 {0}</value></data>
+  <data name="UxCode_Board_JobsTopLevelNotArray" xml:space="preserve"><value>jobs.json 顶层不是数组</value></data>
+  <data name="UxCode_Board_JobsCorruptFormat" xml:space="preserve"><value>jobs.json 损坏/不可读：{0}</value></data>
+  <data name="UxCode_Board_JobsCorruptQuarantinedFormat" xml:space="preserve"><value>jobs.json 损坏，已隔离备份：{0}</value></data>
+  <data name="UxCode_Board_UserCancelledMessage" xml:space="preserve"><value>用户取消：剩余项未处理</value></data>
+  <data name="UxCode_Editor_MatchCountFormat" xml:space="preserve"><value>{0} 行匹配</value></data>
+  <data name="UxCode_Editor_SelectMatchFirst" xml:space="preserve"><value>先选一条匹配</value></data>
+  <data name="UxCode_Editor_ReplacedLineFormat" xml:space="preserve"><value>已替换第 {0} 行</value></data>
+  <data name="UxCode_Editor_ReplacedCountFormat" xml:space="preserve"><value>已替换 {0} 行（查询：{1}）</value></data>
+  <data name="UxCode_Editor_DefaultHeading" xml:space="preserve"><value>标题</value></data>
+  <data name="UxCode_Editor_DefaultListItem" xml:space="preserve"><value>条目</value></data>
+  <data name="UxCode_Editor_DefaultQuote" xml:space="preserve"><value>引用</value></data>
+  <data name="UxCode_Ccos_ImportValidated" xml:space="preserve"><value>结果校验通过（未执行 agent）</value></data>
+  <data name="UxCode_Ccos_ImportFirst" xml:space="preserve"><value>先导入任务/结果</value></data>
+  <data name="UxCode_Ccos_ReviewApproved" xml:space="preserve"><value>结果已通过并写回</value></data>
+  <data name="UxCode_Ccos_ReviewRejected" xml:space="preserve"><value>结果已驳回并写回</value></data>
+  <data name="UxCode_Ccos_InvalidMaxSeconds" xml:space="preserve"><value>max_seconds 非法</value></data>
+  <data name="UxCode_Ccos_TaskBuilt" xml:space="preserve"><value>已生成 CCOS 任务</value></data>
+  <data name="UxCode_Ccos_TaskParseFailedFormat" xml:space="preserve"><value>任务/结果解析失败：{0}</value></data>
+  <data name="UxCode_Ccos_FixCheckJson" xml:space="preserve"><value>检查 JSON</value></data>
+  <data name="UxCode_Ccos_TaskNotJsonObject" xml:space="preserve"><value>任务/结果不是 JSON object</value></data>
+  <data name="UxCode_Ccos_ReviewFieldsRequired" xml:space="preserve"><value>reviewer/note 不能为空</value></data>
+  <data name="UxCode_Ccos_FixFillFields" xml:space="preserve"><value>补充字段</value></data>
+  <data name="UxCode_Ccos_ProjectParseFailedFormat" xml:space="preserve"><value>项目解析失败：{0}</value></data>
+  <data name="UxCode_Ccos_ProjectNotJsonObject" xml:space="preserve"><value>项目不是 JSON object</value></data>
+  <data name="UxCode_Ccos_FixCheckProject" xml:space="preserve"><value>检查项目</value></data>
+  <data name="UxCode_Batch_Replaying" xml:space="preserve"><value>重放中…（后台执行）</value></data>
+  <data name="UxCode_Batch_CancelledPrefix" xml:space="preserve"><value>已取消；</value></data>
+  <data name="UxCode_Batch_ReplayResultFormat" xml:space="preserve"><value>重放 {0} 项；{1}</value></data>
+  <data name="UxCode_Batch_RunSummaryFormat" xml:space="preserve"><value>{0}/{1} ok；输出 {2}</value></data>
+  <data name="UxCode_Batch_CancelledUnprocessed" xml:space="preserve"><value>未处理：用户取消</value></data>
+  <data name="UxCode_Backup_RestoredFormat" xml:space="preserve"><value>已恢复到：{0}</value></data>
+  <data name="UxCode_Backup_RestoreFailedFormat" xml:space="preserve"><value>恢复失败：{0}</value></data>
+  <data name="UxCode_Backup_InProgress" xml:space="preserve"><value>备份中…（后台执行）</value></data>
+  <data name="UxCode_Backup_BackedUpFormat" xml:space="preserve"><value>已备份：{0}</value></data>
+  <data name="UxCode_Backup_CreateFailedFormat" xml:space="preserve"><value>备份失败：{0}</value></data>
+  <data name="UxCode_Pack_Installed" xml:space="preserve"><value>已安装 Pack</value></data>
+  <data name="UxCode_Pack_InstallFailedFormat" xml:space="preserve"><value>安装失败：{0}</value></data>
+  <data name="UxCode_Pack_None" xml:space="preserve"><value>没有 Pack。</value></data>
+  <data name="UxCode_Pack_CountFormat" xml:space="preserve"><value>{0} 个 Pack</value></data>
+  <data name="UxCode_Pack_SourceDirMissing" xml:space="preserve"><value>Pack 源目录不存在</value></data>
+  <data name="UxCode_Pack_FixChoosePackDir" xml:space="preserve"><value>选择 Pack 目录</value></data>
+  <data name="UxCode_Pack_MissingManifest" xml:space="preserve"><value>Pack 缺 nf-pack.json</value></data>
+  <data name="UxCode_Pack_FixChooseManifestDir" xml:space="preserve"><value>选择包含 nf-pack.json 的目录</value></data>
+  <data name="UxCode_Pack_NotJsonObject" xml:space="preserve"><value>不是 JSON object</value></data>
+  <data name="UxCode_Pack_ParseFailedFormat" xml:space="preserve"><value>nf-pack.json 解析失败：{0}</value></data>
+  <data name="UxCode_Pack_FixSchema" xml:space="preserve"><value>按 schema 修正</value></data>
+  <data name="UxCode_Pack_MissingId" xml:space="preserve"><value>Pack 缺 id</value></data>
+  <data name="UxCode_Pack_AlreadyExistsFormat" xml:space="preserve"><value>Pack 已存在：{0}</value></data>
+  <data name="UxCode_Pack_FixUninstallOrRoot" xml:space="preserve"><value>先卸载/换根目录</value></data>
+  <data name="UxCode_Pack_CopyFailedFormat" xml:space="preserve"><value>复制 Pack 失败：{0}</value></data>
+  <data name="UxCode_Pack_FixPermissionsSpace" xml:space="preserve"><value>检查权限/空间</value></data>
+  <data name="UxCode_Outline_AssembleFirst" xml:space="preserve"><value>先装配，再查看大纲。</value></data>
+  <data name="UxCode_Outline_HeadingCountFormat" xml:space="preserve"><value>{0} 个标题</value></data>
+  <data name="UxCode_Outline_StatsFormat" xml:space="preserve"><value>总字数 {0} · 章节 {1} · 最短/最长 {2}/{3} · 平衡 {4:0.00}</value></data>
+  <data name="UxCode_Outline_UpdatedNote" xml:space="preserve"><value>大纲已更新；再次装配会按草稿重算。</value></data>
+  <data name="UxCode_Outline_BudgetFormat" xml:space="preserve"><value>\n预算：{0}</value></data>
+  <data name="UxCode_Outline_RhythmFormat" xml:space="preserve"><value>节奏评分 {0} · {1}\n论证边 {2}（顺序）</value></data>
+  <data name="UxCode_Outline_ReasonsSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_Outline_SolveAddSectionsFormat" xml:space="preserve"><value>现有 {0} 节，目标 {1} 节：先补 {2} 个章节，再按预算写作。</value></data>
+  <data name="UxCode_Outline_SolveDistributeFormat" xml:space="preserve"><value>现有 {0} 节，目标 {1} 节：按 {2} 字均分，末节吸收余数。</value></data>
+  <data name="UxCode_Outline_NoSections" xml:space="preserve"><value>没有章节</value></data>
+  <data name="UxCode_Outline_MeanStdFormat" xml:space="preserve"><value>均值 {0:0} 字，标准差 {1:0}</value></data>
+  <data name="UxCode_Outline_TooShort" xml:space="preserve"><value>有过短章节</value></data>
+  <data name="UxCode_Outline_TooLong" xml:space="preserve"><value>有过长章节</value></data>
+  <data name="UxCode_Outline_Balanced" xml:space="preserve"><value>章节长度较均衡</value></data>
+  <data name="UxCode_Outline_DefaultSectionTitle" xml:space="preserve"><value>新章节</value></data>
+  <data name="UxCode_Outline_ArgumentTemplate" xml:space="preserve"><value>## {0}\n\n**论点**\n\n{1}\n\n**论据**\n\n- \n\n**小结**\n</value></data>
+  <data name="UxCode_App_StartupPreflightFailedFormat" xml:space="preserve"><value>启动预检失败（未取得数据根锁）：{0}</value></data>
+  <data name="UxCode_App_RootLockHeldFormat" xml:space="preserve"><value>数据根 {0} 正被另一个 NF Studio 实例占用，或无法建立互斥锁。请切换到已打开的窗口后重试。</value></data>
+  <data name="UxCode_App_NewInstanceUnlockedNotice" xml:space="preserve"><value>独立实例（--new-instance）：未持有数据根互斥锁，避免与主实例同时写同一数据根。</value></data>
+  <data name="UxCode_App_UnhandledTitle" xml:space="preserve"><value>发生未处理错误</value></data>
+  <data name="UxCode_App_UnhandledBodySuffix" xml:space="preserve"><value>\n\n已写入 crashes/ 与 workbench-crash.log；建议重启后再继续编辑。</value></data>
+  <data name="UxCode_App_UnhandledClose" xml:space="preserve"><value>知道了</value></data>
+  <data name="UxCode_App_StartupFailedTitle" xml:space="preserve"><value>NF Studio — 启动失败</value></data>
+  <data name="UxCode_App_FallbackBodyFormat" xml:space="preserve"><value>启动失败：{0}：{1}\n\n诊断：logs/startup-*.ndjson、crashes/。\n可关闭本窗后重试；详情见崩溃文件。</value></data>
 </root>

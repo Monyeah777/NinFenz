@@ -42,13 +42,13 @@ public sealed class JobStore
             try
             {
                 var loaded = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
-                if (loaded is null) throw new JsonException("jobs.json 顶层不是数组");
+                if (loaded is null) throw new JsonException(CoreUxText.Get("UxCode_Board_JobsTopLevelNotArray"));
                 LastLoadError = null;
                 return loaded;
             }
             catch (Exception ex)
             {
-                LastLoadError = "jobs.json 损坏/不可读：" + ex.Message;
+                LastLoadError = CoreUxText.Format("UxCode_Board_JobsCorruptFormat", ex.Message);
                 StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
                 return Array.Empty<JobRecord>();
             }
@@ -71,13 +71,13 @@ public sealed class JobStore
                 try
                 {
                     var parsed = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
-                    if (parsed is null) throw new JsonException("jobs.json 顶层不是数组");
+                    if (parsed is null) throw new JsonException(CoreUxText.Get("UxCode_Board_JobsTopLevelNotArray"));
                     jobs = parsed;
                     LastLoadError = null;
                 }
                 catch (Exception ex)
                 {
-                    LastLoadError = "jobs.json 损坏，已隔离备份：" + ex.Message;
+                    LastLoadError = CoreUxText.Format("UxCode_Board_JobsCorruptQuarantinedFormat", ex.Message);
                     StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
                     var quarantine = Path.Combine(Path.GetDirectoryName(_path).Require(), "jobs.corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json");
                     File.Move(_path, quarantine, false);
@@ -113,7 +113,7 @@ public sealed class BoardJobService
             var result = _batch.Run(job.Files, job.OutDir, controller, maxItems);
             job.Manifest = result.ManifestPath;
             job.Status = result.Cancelled ? "cancelled" : (result.Results.Count(r => !r.Ok) == 0 ? "done" : "partial");
-            if (result.Cancelled) job.Events.Add(new JobEventRecord { At = DateTime.UtcNow.ToString("O"), Status = "cancelled", Message = "用户取消：剩余项未处理" });
+            if (result.Cancelled) job.Events.Add(new JobEventRecord { At = DateTime.UtcNow.ToString("O"), Status = "cancelled", Message = CoreUxText.Get("UxCode_Board_UserCancelledMessage") });
             foreach (var e in result.Events)
                 job.Events.Add(new JobEventRecord { At = e.At, Status = e.Status, Message = Path.GetFileName(e.File) + ": " + e.Message });
         }

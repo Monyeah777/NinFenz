@@ -34,9 +34,9 @@ public sealed partial class ProtectionLockPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.ProtectionLocks?.Root ?? "(未就绪)") +
-            " · list/show/digest/check-change 只读零写；create/release 写 op（fs_write + capability edit + consent + confirm + 非空 reason + 具名人类 by）" +
-            " · active 锁在 candidate accept / ai-action apply / projection reproject 等写入前由公共 guard 拦截 → 阻塞零写并给锁 id/原因/路径/fix";
+        RootText.Text = UxText.Get("UxCode_ProtectionLock_RootPrefix") + (_svc.ProtectionLocks?.Root ?? UxText.Get("UxCode_ProtectionLock_RootNotReady")) +
+            UxText.Get("UxCode_ProtectionLock_RootOpsNote") +
+            UxText.Get("UxCode_ProtectionLock_RootGuardNote");
     }
 
 
@@ -48,14 +48,14 @@ public sealed partial class ProtectionLockPage : CancellablePage
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换：锁定后要改受保护内容必须先具名 release 并填原因；尝试写入会被公共 guard 阻塞零写并给出锁 id/原因/路径/fix");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_ProtectionLock_HelpAnnouncement"));
     }
 
     private void ShowError(CoreResponse r)
     {
         var msg = Err(r);
         ErrorText.Text = msg;
-        AutomationProperties.SetName(ErrorText, "错误与修复提示：" + msg);
+        AutomationProperties.SetName(ErrorText, UxText.Get("UxCode_ProtectionLock_ErrorPrefix") + msg);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
@@ -94,7 +94,7 @@ public sealed partial class ProtectionLockPage : CancellablePage
         ErrorText.Text = "";
         var text = ProtectionLockPageText.Show(view);
         ResultText.Text = text;
-        AutomationProperties.SetName(ResultText, "保护锁详情：" + text);
+        AutomationProperties.SetName(ResultText, UxText.Get("UxCode_ProtectionLock_DetailPrefix") + text);
     }
 
     private void OnCreate(object sender, RoutedEventArgs e)
@@ -109,7 +109,7 @@ public sealed partial class ProtectionLockPage : CancellablePage
         if (!string.IsNullOrWhiteSpace(view.Record.Id)) IdBox.Text = view.Record.Id;
         var text = ProtectionLockPageText.CreateStatus(view);
         ResultText.Text = text;
-        AutomationProperties.SetName(ResultText, "保护锁创建结果：" + text);
+        AutomationProperties.SetName(ResultText, UxText.Get("UxCode_ProtectionLock_CreatePrefix") + text);
     }
 
     private void OnRelease(object sender, RoutedEventArgs e)
@@ -122,7 +122,7 @@ public sealed partial class ProtectionLockPage : CancellablePage
         ErrorText.Text = "";
         var text = ProtectionLockPageText.ReleaseStatus(view);
         ResultText.Text = text;
-        AutomationProperties.SetName(ResultText, "保护锁释放结果（留痕）：" + text);
+        AutomationProperties.SetName(ResultText, UxText.Get("UxCode_ProtectionLock_ReleasePrefix") + text);
     }
 
     private void OnCheck(object sender, RoutedEventArgs e)
@@ -135,6 +135,6 @@ public sealed partial class ProtectionLockPage : CancellablePage
         if (view is null) { ShowError(r); return; }
         ErrorText.Text = "";
         BlockText.Text = ProtectionLockPageText.CheckStatus(view);
-        AutomationProperties.SetName(BlockText, "写前检查结果：" + BlockText.Text);
+        AutomationProperties.SetName(BlockText, UxText.Get("UxCode_ProtectionLock_CheckPrefix") + BlockText.Text);
     }
 }

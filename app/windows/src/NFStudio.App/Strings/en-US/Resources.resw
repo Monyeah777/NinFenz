@@ -4389,4 +4389,340 @@ Instruction: {2}</value></data>
   <data name="UxCode_Studio_Workbench" xml:space="preserve"><value>Open workbench</value></data>
   <data name="UxCode_Studio_TaskActive" xml:space="preserve"><value>Running. You can request cancellation.</value></data>
   <data name="UxCode_Studio_ExportLink" xml:space="preserve"><value>Preview and export</value></data>
+  <data name="UxCode_PageUi_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_PageUi_ProjectReadFailed" xml:space="preserve"><value>Could not read the project</value></data>
+  <data name="UxCode_PageUi_ErrorFormat" xml:space="preserve"><value>[{0}] {1} · Fix: {2}</value></data>
+  <data name="UxCode_PageUi_CoreCallFailed" xml:space="preserve"><value>Core call failed</value></data>
+  <data name="UxCode_PageUi_CheckInput" xml:space="preserve"><value>Check the input</value></data>
+  <data name="UxCode_PageUi_ListSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_Orders_CoreNotReadyFormat" xml:space="preserve"><value>Core is not ready: {0}</value></data>
+  <data name="UxCode_Orders_GoalCollapse" xml:space="preserve"><value>Collapse "From goal" (V6-06)</value></data>
+  <data name="UxCode_Orders_GoalExpand" xml:space="preserve"><value>Expand "From goal" (V6-06)</value></data>
+  <data name="UxCode_Migration_PlanGenerated" xml:space="preserve"><value>Plan generated</value></data>
+  <data name="UxCode_Migration_GeneratePlanFirst" xml:space="preserve"><value>Generate a plan first</value></data>
+  <data name="UxCode_Migration_Completed" xml:space="preserve"><value>Migration complete</value></data>
+  <data name="UxCode_Migration_Failed" xml:space="preserve"><value>Migration failed</value></data>
+  <data name="UxCode_Import_IadeOnlyFormat" xml:space="preserve"><value>This format is not imported on this page: import .pdf/.docx/.epub/.html on the IADE page (images need NF_APP_OCR_CMD).</value></data>
+  <data name="UxCode_Import_SelectedFormat" xml:space="preserve"><value>Selected {0}</value></data>
+  <data name="UxCode_Import_SelectFileFirst" xml:space="preserve"><value>Select a file first.</value></data>
+  <data name="UxCode_WorkbenchCode_CheckFormat" xml:space="preserve"><value>Code check: {0}</value></data>
+  <data name="UxCode_WorkbenchCode_FormattedJson" xml:space="preserve"><value>Code formatted (JSON)</value></data>
+  <data name="UxCode_WorkbenchCode_FormatFailedFormat" xml:space="preserve"><value>Format failed: {0}</value></data>
+  <data name="UxCode_Validation_ScoreReportFormat" xml:space="preserve"><value>Score {0}
+{1}
+{2}</value></data>
+  <data name="UxCode_Validation_FixedSpacingStatus" xml:space="preserve"><value>Collapsed repeated spaces and extra blank lines in the assembled result; reassembling will recompute from the draft.</value></data>
+  <data name="UxCode_Validation_AiNotConfigured" xml:space="preserve"><value>AI/network is not configured; no offline review.</value></data>
+  <data name="UxCode_Validation_SystemPrompt" xml:space="preserve"><value>You are an editor; return only a list of issues and do not call tools.</value></data>
+  <data name="UxCode_Validation_ReviewPromptFormat" xml:space="preserve"><value>Review the following Markdown:
+{0}</value></data>
+  <data name="UxCode_Validation_TermVariantsFormat" xml:space="preserve"><value>
+Term variants: {0}</value></data>
+  <data name="UxCode_Validation_TermSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="UxCode_Validation_Passed" xml:space="preserve"><value>Validation passed</value></data>
+  <data name="UxCode_Settings_DefaultOfflineNote" xml:space="preserve"><value>Offline by default; the API key is never written to disk.</value></data>
+  <data name="UxCode_Settings_NetworkEnabledNote" xml:space="preserve"><value>Network enabled; requests are sent only when you click Generate.</value></data>
+  <data name="UxCode_Settings_NetworkDisabledNote" xml:space="preserve"><value>Network disabled; stays offline.</value></data>
+  <data name="UxCode_Review_Approved" xml:space="preserve"><value>Approved and written back</value></data>
+  <data name="UxCode_Review_Rejected" xml:space="preserve"><value>Rejected and written back</value></data>
+  <data name="UxCode_Delivery_GeneratedFormat" xml:space="preserve"><value>Generated {0} ({1})</value></data>
+  <data name="UxCode_Delivery_IncompleteFormat" xml:space="preserve"><value>Not fully generated {0} ({1})</value></data>
+  <data name="UxCode_Delivery_HistoryFormat" xml:space="preserve"><value>History: {0}</value></data>
+  <data name="UxCode_Stale_ServiceNotReadyFormat" xml:space="preserve"><value>Data-staleness service is not ready: {0}</value></data>
+  <data name="UxCode_SlotTasks_ServiceNotReadyFormat" xml:space="preserve"><value>Slot-tasks service is not ready: {0}</value></data>
+  <data name="UxCode_Rebuild_ServiceNotReadyFormat" xml:space="preserve"><value>Rebuild verification service is not ready: {0}</value></data>
+  <data name="UxCode_Constraint_ServiceNotReadyFormat" xml:space="preserve"><value>Constraint-pack service is not ready: {0}</value></data>
+  <data name="UxCode_ProjectDetail_StatusFormat" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="UxCode_Merge_MergedToFormat" xml:space="preserve"><value>Merged into {0}</value></data>
+  <data name="UxCode_Merge_FailedFormat" xml:space="preserve"><value>Merge failed: {0}</value></data>
+  <data name="UxCode_Library_NoProjects" xml:space="preserve"><value>No projects.</value></data>
+  <data name="UxCode_Library_ProjectCountFormat" xml:space="preserve"><value>{0} projects</value></data>
+  <data name="UxCode_Export_SectionCountFormat" xml:space="preserve"><value>{0} sections</value></data>
+  <data name="UxCode_Export_NoHistory" xml:space="preserve"><value>No export history</value></data>
+  <data name="UxCode_Export_Missing" xml:space="preserve"><value>missing</value></data>
+  <data name="UxCode_Export_OutputDirRequired" xml:space="preserve"><value>Enter an output directory first.</value></data>
+  <data name="UxCode_Export_OutputDirUnavailableFormat" xml:space="preserve"><value>Output directory is unavailable: {0}</value></data>
+  <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>Export failed</value></data>
+  <data name="UxCode_Export_ExportedFormatsFormat" xml:space="preserve"><value>Exported {0}/7 formats to {1}{2}</value></data>
+  <data name="UxCode_Search_ResultCountFormat" xml:space="preserve"><value>{0} results (local)</value></data>
+  <data name="UxCode_Security_NoInjectionFound" xml:space="preserve"><value>No injection patterns found</value></data>
+  <data name="UxCode_Blocks_SummaryFormat" xml:space="preserve"><value>Headings {0} · Lists {1} · Paragraphs {2}</value></data>
+  <data name="UxCode_Agent_ReadOnlyExecuted" xml:space="preserve"><value>Read-only execution complete; see the result JSON</value></data>
+  <data name="UxCode_Agent_PlanValidated" xml:space="preserve"><value>Plan validated</value></data>
+  <data name="UxCode_AppServices_CoreLoadFailedFormat" xml:space="preserve"><value>Failed to load the core: {0}</value></data>
+  <data name="UxCode_AppServices_CoreMissingFormat" xml:space="preserve"><value>Could not find nf_app_core.dll; set NF_CORE_DLL or place it in the application directory.{0}</value></data>
+  <data name="UxCode_AppServices_AttemptedPathFormat" xml:space="preserve"><value> (attempted path: {0})</value></data>
+  <data name="UxCode_AppServices_AbiMismatchFormat" xml:space="preserve"><value>Core ABI mismatch: {0} (expected nf-app-core/1); use an nf_app_core.dll built with this app shell.</value></data>
+  <data name="UxCode_PageCopy_DeliveryTitle" xml:space="preserve"><value>Delivery</value></data>
+  <data name="UxCode_PageCopy_BackupTitle" xml:space="preserve"><value>Backup &amp; restore</value></data>
+  <data name="UxCode_PageCopy_LibraryTitle" xml:space="preserve"><value>Library</value></data>
+  <data name="UxCode_PageCopy_MergeTitle" xml:space="preserve"><value>Merge documents</value></data>
+  <data name="UxCode_PageCopy_SearchTitle" xml:space="preserve"><value>Search</value></data>
+  <data name="UxCode_PageCopy_SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="UxCode_PageState_OrderDetailSubject" xml:space="preserve"><value>Production order</value></data>
+  <data name="UxCode_PageState_OrderDetailNoPathHeadline" xml:space="preserve"><value>No production order selected</value></data>
+  <data name="UxCode_PageState_OrderDetailNoPathMessage" xml:space="preserve"><value>Go back to the production-order list, select an order, and open it again.</value></data>
+  <data name="UxCode_PageState_OrderDetailReadFailedHeadline" xml:space="preserve"><value>Could not read this production order</value></data>
+  <data name="UxCode_PageState_OrderDetailReadFailedFix" xml:space="preserve"><value>Confirm this order is still in the local data directory, then try again.</value></data>
+  <data name="UxCode_PageState_OrderDetailCoreNotReadyHeadline" xml:space="preserve"><value>The core is not ready yet</value></data>
+  <data name="UxCode_PageState_OrderDetailCoreNotReadyFix" xml:space="preserve"><value>Wait a moment, or reopen this page.</value></data>
+  <data name="UxCode_PageState_LibraryEmptyHeadline" xml:space="preserve"><value>No projects yet</value></data>
+  <data name="UxCode_PageState_LibraryEmptyMessage" xml:space="preserve"><value>Import and assemble a Markdown document, and the project will appear here.</value></data>
+  <data name="UxCode_PageState_LibraryEmptyAction" xml:space="preserve"><value>Import material</value></data>
+  <data name="UxCode_PageState_SearchInitialHeadline" xml:space="preserve"><value>Search local material</value></data>
+  <data name="UxCode_PageState_SearchInitialMessage" xml:space="preserve"><value>Enter a project name, package name, or keyword; search stays on this machine and never goes online.</value></data>
+  <data name="UxCode_PageState_SearchInitialAction" xml:space="preserve"><value>Enter a keyword</value></data>
+  <data name="UxCode_PageState_SearchNoHitsHeadline" xml:space="preserve"><value>No matches found</value></data>
+  <data name="UxCode_PageState_SearchNoHitsMessage" xml:space="preserve"><value>Try a shorter keyword, or clear the field and search again.</value></data>
+  <data name="UxCode_PageState_SearchNoHitsAction" xml:space="preserve"><value>Search again</value></data>
+  <data name="UxCode_PageState_ProjectUnreadableHeadline" xml:space="preserve"><value>Could not read this project</value></data>
+  <data name="UxCode_PageState_ProjectUnreadableMessage" xml:space="preserve"><value>It may have been moved or deleted, or the path is incorrect.</value></data>
+  <data name="UxCode_PageState_ProjectUnreadableAction" xml:space="preserve"><value>Back to library</value></data>
+  <data name="UxCode_PageState_RebuildNoEntriesHeadline" xml:space="preserve"><value>This rebuild has no comparable entries</value></data>
+  <data name="UxCode_PageState_RebuildNoEntriesMessage" xml:space="preserve"><value>The rebuild was blocked before comparison; see the blocker list below. Fix it, then verify again.</value></data>
+  <data name="UxCode_PageState_RebuildNoEntriesAction" xml:space="preserve"><value>Verify again</value></data>
+  <data name="UxCode_PageState_RebuildFailedHeadline" xml:space="preserve"><value>Rebuild verification did not complete</value></data>
+  <data name="UxCode_PageState_RebuildFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable rebuild result.</value></data>
+  <data name="UxCode_PageState_RebuildFailedFix" xml:space="preserve"><value>Confirm the production order is released and has had a run, then verify again.</value></data>
+  <data name="UxCode_PageState_RebuildServiceUnavailableHeadline" xml:space="preserve"><value>Rebuild verification service is not ready</value></data>
+  <data name="UxCode_PageState_RebuildServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then verify again.</value></data>
+  <data name="UxCode_PageState_InputLockNoInputsHeadline" xml:space="preserve"><value>This lock has no inputs</value></data>
+  <data name="UxCode_PageState_InputLockNoInputsMessage" xml:space="preserve"><value>An empty input list is a valid lock, but it records no inputs. Bind real inputs to the production order before building.</value></data>
+  <data name="UxCode_PageState_InputLockBindInputsAction" xml:space="preserve"><value>Bind inputs on the production order</value></data>
+  <data name="UxCode_PageState_InputLockNoDiffHeadline" xml:space="preserve"><value>Both locks have empty input lists</value></data>
+  <data name="UxCode_PageState_InputLockNoDiffMessage" xml:space="preserve"><value>Neither record contains inputs, so there is nothing to compare. Bind inputs to the production order and build the input lock first.</value></data>
+  <data name="UxCode_PageState_InputLockFailedHeadline" xml:space="preserve"><value>Input fingerprint lock was not built</value></data>
+  <data name="UxCode_PageState_InputLockFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable input lock.</value></data>
+  <data name="UxCode_PageState_InputLockFailedFix" xml:space="preserve"><value>Check that every production-order input points to a real file, then rebuild.</value></data>
+  <data name="UxCode_PageState_InputLockDiffFailedHeadline" xml:space="preserve"><value>Input differences could not be compared</value></data>
+  <data name="UxCode_PageState_InputLockDiffFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable diff result.</value></data>
+  <data name="UxCode_PageState_InputLockDiffFailedFix" xml:space="preserve"><value>Confirm both lock files are readable and unchanged, then compare again.</value></data>
+  <data name="UxCode_PageState_InputLockServiceUnavailableHeadline" xml:space="preserve"><value>Input fingerprint lock service is not ready</value></data>
+  <data name="UxCode_PageState_InputLockServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then rebuild.</value></data>
+  <data name="UxCode_PageState_RegressionNoCasesHeadline" xml:space="preserve"><value>This regression has no per-case results</value></data>
+  <data name="UxCode_PageState_RegressionNoCasesMessage" xml:space="preserve"><value>No cases were selected in the suite, or all were explicitly skipped. Clear the change filter to run all cases again.</value></data>
+  <data name="UxCode_PageState_RegressionNoCasesAction" xml:space="preserve"><value>Run again</value></data>
+  <data name="UxCode_PageState_RegressionFailedHeadline" xml:space="preserve"><value>Sample regression did not run</value></data>
+  <data name="UxCode_PageState_RegressionFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable regression report.</value></data>
+  <data name="UxCode_PageState_RegressionFailedFix" xml:space="preserve"><value>Confirm the suite exists and is readable, then run it again.</value></data>
+  <data name="UxCode_PageState_RegressionServiceUnavailableHeadline" xml:space="preserve"><value>Sample regression service is not ready</value></data>
+  <data name="UxCode_PageState_RegressionServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then run again.</value></data>
+  <data name="UxCode_PageState_StaleAllFreshHeadline" xml:space="preserve"><value>No stale items</value></data>
+  <data name="UxCode_PageState_StaleAllFreshMessage" xml:space="preserve"><value>Every artifact's dependency digest matches the active data; you can deliver from the new draft.</value></data>
+  <data name="UxCode_PageState_StaleAllFreshAction" xml:space="preserve"><value>View saved reports</value></data>
+  <data name="UxCode_PageState_StaleNoSavedReportsHeadline" xml:space="preserve"><value>No saved reports yet</value></data>
+  <data name="UxCode_PageState_StaleNoSavedReportsMessage" xml:space="preserve"><value>After checking data staleness, recomputing, or recording an ignore, the report is saved here.</value></data>
+  <data name="UxCode_PageState_StaleNoSavedReportsAction" xml:space="preserve"><value>Check data staleness</value></data>
+  <data name="UxCode_PageState_StaleServiceUnavailableHeadline" xml:space="preserve"><value>Data-staleness service is not ready</value></data>
+  <data name="UxCode_PageState_StaleServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then check again.</value></data>
+  <data name="UxCode_PageState_StaleCheckFailedHeadline" xml:space="preserve"><value>Data-staleness check did not complete</value></data>
+  <data name="UxCode_PageState_StaleCheckFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable check result.</value></data>
+  <data name="UxCode_PageState_StaleCheckFailedFix" xml:space="preserve"><value>Confirm the local data root is readable, then check again.</value></data>
+  <data name="UxCode_PageState_ConstraintNoViolationsHeadline" xml:space="preserve"><value>No violations in this check</value></data>
+  <data name="UxCode_PageState_ConstraintNoViolationsMessage" xml:space="preserve"><value>All rules in the selected constraint pack passed; clear the output to check other text, or attach the pack to a task.</value></data>
+  <data name="UxCode_PageState_ConstraintNoViolationsAction" xml:space="preserve"><value>Clear and keep checking</value></data>
+  <data name="UxCode_PageState_ConstraintEvalFailedHeadline" xml:space="preserve"><value>This constraint check did not complete</value></data>
+  <data name="UxCode_PageState_ConstraintEvalFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable check report.</value></data>
+  <data name="UxCode_PageState_ConstraintEvalFailedFix" xml:space="preserve"><value>Confirm the constraint pack exists and is unchanged, then check again.</value></data>
+  <data name="UxCode_PageState_ConstraintServiceUnavailableHeadline" xml:space="preserve"><value>Constraint-pack service is not ready</value></data>
+  <data name="UxCode_PageState_ConstraintServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then check again.</value></data>
+  <data name="UxCode_PageState_ReflowNoIssuesHeadline" xml:space="preserve"><value>Reflow validation found no issues</value></data>
+  <data name="UxCode_PageState_ReflowNoIssuesMessage" xml:space="preserve"><value>The draft's validation and sample replay both passed; confirm below to store it as a new recipe.</value></data>
+  <data name="UxCode_PageState_ReflowNoIssuesAction" xml:space="preserve"><value>Confirm and store</value></data>
+  <data name="UxCode_PageState_ReflowCoreNotReadyHeadline" xml:space="preserve"><value>Reflow service is not ready</value></data>
+  <data name="UxCode_PageState_ReflowCoreNotReadyFix" xml:space="preserve"><value>Wait a moment, then reload the deliverables.</value></data>
+  <data name="UxCode_PageState_ReflowCheckFailedHeadline" xml:space="preserve"><value>Reflow validation did not complete</value></data>
+  <data name="UxCode_PageState_ValidationResultMessageFallback" xml:space="preserve"><value>The core did not return a usable validation result.</value></data>
+  <data name="UxCode_PageState_ReflowCheckFailedFix" xml:space="preserve"><value>Confirm the draft still exists, then validate again.</value></data>
+  <data name="UxCode_PageState_ReflowLoadFailedHeadline" xml:space="preserve"><value>Reflow draft could not be loaded</value></data>
+  <data name="UxCode_PageState_DraftMessageFallback" xml:space="preserve"><value>The core did not return a usable draft.</value></data>
+  <data name="UxCode_PageState_ReflowLoadFailedFix" xml:space="preserve"><value>Confirm the production order has completed a run and the deliverables are readable, then reload.</value></data>
+  <data name="UxCode_PageState_InductionNoIssuesHeadline" xml:space="preserve"><value>Sample induction validation found no issues</value></data>
+  <data name="UxCode_PageState_InductionNoIssuesMessage" xml:space="preserve"><value>The candidates and same-shape preview both passed validation; confirm below to save as a new recipe.</value></data>
+  <data name="UxCode_PageState_InductionNoIssuesAction" xml:space="preserve"><value>Confirm and save</value></data>
+  <data name="UxCode_PageState_InductionCoreNotReadyHeadline" xml:space="preserve"><value>Sample induction service is not ready</value></data>
+  <data name="UxCode_PageState_InductionCoreNotReadyFix" xml:space="preserve"><value>Wait a moment, then reload the samples.</value></data>
+  <data name="UxCode_PageState_InductionCheckFailedHeadline" xml:space="preserve"><value>Sample induction validation did not complete</value></data>
+  <data name="UxCode_PageState_InductionCheckFailedFix" xml:space="preserve"><value>Confirm the draft has been generated, then validate again.</value></data>
+  <data name="UxCode_PageState_InductionStartFailedHeadline" xml:space="preserve"><value>Sample induction draft was not generated</value></data>
+  <data name="UxCode_PageState_InductionStartFailedFix" xml:space="preserve"><value>Confirm the sample paths are readable, then reload the samples.</value></data>
+  <data name="UxCode_PageState_SlotTasksNoIssuesHeadline" xml:space="preserve"><value>No issues found in this validation</value></data>
+  <data name="UxCode_PageState_SlotTasksNoIssuesMessage" xml:space="preserve"><value>The candidate output satisfies the task's output schema, constraints, and acceptance; confirm and enter a reason to accept it.</value></data>
+  <data name="UxCode_PageState_SlotTasksNoIssuesAction" xml:space="preserve"><value>Confirm and accept</value></data>
+  <data name="UxCode_PageState_SlotTasksServiceUnavailableHeadline" xml:space="preserve"><value>Slot-tasks service is not ready</value></data>
+  <data name="UxCode_PageState_SlotTasksServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then validate again.</value></data>
+  <data name="UxCode_PageState_SlotTasksFailedHeadline" xml:space="preserve"><value>Slot-task operation did not complete</value></data>
+  <data name="UxCode_PageState_SlotTasksFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable slot-task result.</value></data>
+  <data name="UxCode_PageState_SlotTasksFailedFix" xml:space="preserve"><value>Confirm the task id and inputs are readable, then validate again.</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsSubject" xml:space="preserve"><value>Saved drafts</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsEmptyHeadline" xml:space="preserve"><value>No saved domain-pack drafts yet</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsEmptyMessage" xml:space="preserve"><value>Generate or copy a draft and save it; it will appear here. You can also refresh the list.</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsEmptyAction" xml:space="preserve"><value>Refresh draft list</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsFailedHeadline" xml:space="preserve"><value>Could not read the saved-draft list</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsFailedMessageFallback" xml:space="preserve"><value>The core did not return a usable draft list.</value></data>
+  <data name="UxCode_PageState_DomainPackDraftsFailedFix" xml:space="preserve"><value>Confirm the local data directory is readable, then refresh the draft list.</value></data>
+  <data name="UxCode_PageState_DomainPackServiceUnavailableHeadline" xml:space="preserve"><value>Domain-pack wizard service is not ready</value></data>
+  <data name="UxCode_PageState_DomainPackServiceUnavailableFix" xml:space="preserve"><value>Wait a moment, then refresh the draft list.</value></data>
+  <data name="UxCode_ProtectionLock_RootPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_ProtectionLock_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_ProtectionLock_RootOpsNote" xml:space="preserve"><value> · list/show/digest/check-change are read-only and write nothing; create/release are write ops (fs_write + capability edit + consent + confirm + non-empty reason + named human by)</value></data>
+  <data name="UxCode_ProtectionLock_RootGuardNote" xml:space="preserve"><value> · active locks are intercepted by the shared guard before writes such as candidate accept / ai-action apply / projection reproject → blocked with zero writes, returning lock id/reason/path/fix</value></data>
+  <data name="UxCode_ProtectionLock_HelpAnnouncement" xml:space="preserve"><value>Help toggled: to change protected content after locking, first release it with a named human and a reason; write attempts are blocked by the shared guard with zero writes, returning lock id/reason/path/fix</value></data>
+  <data name="UxCode_ProtectionLock_ErrorPrefix" xml:space="preserve"><value>Error and fix: </value></data>
+  <data name="UxCode_ProtectionLock_DetailPrefix" xml:space="preserve"><value>Protection lock details: </value></data>
+  <data name="UxCode_ProtectionLock_CreatePrefix" xml:space="preserve"><value>Protection lock created: </value></data>
+  <data name="UxCode_ProtectionLock_ReleasePrefix" xml:space="preserve"><value>Protection lock released (audit trail kept): </value></data>
+  <data name="UxCode_ProtectionLock_CheckPrefix" xml:space="preserve"><value>Pre-write check result: </value></data>
+  <data name="UxCode_ProtectionLock_StaleSuffix" xml:space="preserve"><value> · STALE(changed outside the lock)</value></data>
+  <data name="UxCode_ProtectionLock_ReleasedByPrefix" xml:space="preserve"><value> · released by </value></data>
+  <data name="UxCode_ProtectionLock_ReasonInlinePrefix" xml:space="preserve"><value> reason:</value></data>
+  <data name="UxCode_ProtectionLock_ReasonDotPrefix" xml:space="preserve"><value> · reason:</value></data>
+  <data name="UxCode_ProtectionLock_LockedByPrefix" xml:space="preserve"><value> · locked by:</value></data>
+  <data name="UxCode_ProtectionLock_ListTotalPrefix" xml:space="preserve"><value>Protection locks total=</value></data>
+  <data name="UxCode_ProtectionLock_ShowLockPrefix" xml:space="preserve"><value>Lock </value></data>
+  <data name="UxCode_ProtectionLock_RecordKeptPrefix" xml:space="preserve"><value> record kept:</value></data>
+  <data name="UxCode_ProtectionLock_BlockedLockInfix" xml:space="preserve"><value>] lock </value></data>
+  <data name="UxCode_ProtectionLock_PathPrefix" xml:space="preserve"><value> · path:</value></data>
+  <data name="UxCode_ProtectionLock_FixPrefix" xml:space="preserve"><value> · fix:</value></data>
+  <data name="UxCode_MainWindowShot_ExitLabel" xml:space="preserve"><value>Exit screenshot mode</value></data>
+  <data name="UxCode_MainWindowShot_EnterLabel" xml:space="preserve"><value>Screenshot mode</value></data>
+  <data name="UxCode_MainWindowShot_ExitAutomation" xml:space="preserve"><value>Exit screenshot mode: show evidence and internal IDs again</value></data>
+  <data name="UxCode_MainWindowShot_EnterAutomation" xml:space="preserve"><value>Turn on screenshot mode: hide evidence and internal IDs so screenshots are safe to share</value></data>
+  <data name="UxCode_MainWindowShot_MaskTitle" xml:space="preserve"><value>This page is hidden in screenshot mode</value></data>
+  <data name="UxCode_MainWindowShot_MaskAutomation" xml:space="preserve"><value>Screenshot mode notice: the current page is hidden</value></data>
+  <data name="UxCode_MainWindowShot_MaskBody" xml:space="preserve"><value>This page contains internal evidence or IDs and is not shown in screenshot mode. Exit screenshot mode to view and edit it again; no data was changed.</value></data>
+  <data name="UxCode_MainWindowShot_MaskExitLabel" xml:space="preserve"><value>Exit screenshot mode and show this page</value></data>
+  <data name="UxCode_MainWindowShot_MaskExitAutomation" xml:space="preserve"><value>Exit screenshot mode and restore the current page</value></data>
+  <data name="UxCode_MainWindowShot_MaskHint" xml:space="preserve"><value>You can also click "Exit screenshot mode" on the top toolbar; Home, Orders, Reader and Editor pages can still be captured normally.</value></data>
+  <data name="UxCode_MainWindowShot_HiddenPlaceholder" xml:space="preserve"><value>[redacted]</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCollapse" xml:space="preserve"><value>Collapse navigation</value></data>
+  <data name="UxCode_MainWindowResponsive_NavExpand" xml:space="preserve"><value>Expand navigation</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCollapseTip" xml:space="preserve"><value>Collapse navigation (Ctrl+B)</value></data>
+  <data name="UxCode_MainWindowResponsive_NavExpandTip" xml:space="preserve"><value>Expand navigation (Ctrl+B)</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCloseDrawer" xml:space="preserve"><value>Close navigation</value></data>
+  <data name="UxCode_MainWindowResponsive_NavOpenDrawer" xml:space="preserve"><value>Open navigation</value></data>
+  <data name="UxCode_MainWindowResponsive_NavCloseDrawerTip" xml:space="preserve"><value>Close the navigation drawer (Esc)</value></data>
+  <data name="UxCode_MainWindowResponsive_NavDrawerTip" xml:space="preserve"><value>Open the navigation drawer (Ctrl+B); Esc closes</value></data>
+  <data name="UxCode_Style_ExtractedFormat" xml:space="preserve"><value>Extracted: {0}</value></data>
+  <data name="UxCode_Style_ExtractFirst" xml:space="preserve"><value>Extract a profile first</value></data>
+  <data name="UxCode_Style_Saved" xml:space="preserve"><value>Style profile saved</value></data>
+  <data name="UxCode_Style_ScoreFormat" xml:space="preserve"><value>Score {0}</value></data>
+  <data name="UxCode_Style_PassedSuffix" xml:space="preserve"><value> · passed</value></data>
+  <data name="UxCode_Style_IssueJoinSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_Style_OfflineNotConfigured" xml:space="preserve"><value>AI/network is not configured; offline transfer is unavailable.</value></data>
+  <data name="UxCode_Style_ReaderFontSizeFormat" xml:space="preserve"><value>Reader font size: {0}</value></data>
+  <data name="UxCode_Style_IssueDoubleSpace" xml:space="preserve"><value>Repeated spaces</value></data>
+  <data name="UxCode_Style_IssueSentenceLengthFormat" xml:space="preserve"><value>Sentence length deviation too large: {0:0.0} vs {1:0.0}</value></data>
+  <data name="UxCode_Style_IssueBannedFormat" xml:space="preserve"><value>Banned term: {0}</value></data>
+  <data name="UxCode_Style_IssueTermVariantFormat" xml:space="preserve"><value>Term variants: {0}</value></data>
+  <data name="UxCode_Style_TermSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="UxCode_Style_FingerprintAvgFormat" xml:space="preserve"><value>Average sentence length {0:0.0}</value></data>
+  <data name="UxCode_Style_FingerprintFirstPersonFormat" xml:space="preserve"><value>First person {0}</value></data>
+  <data name="UxCode_Style_FingerprintPassiveFormat" xml:space="preserve"><value>Passive markers {0}</value></data>
+  <data name="UxCode_Style_FingerprintPunctuationFormat" xml:space="preserve"><value>Punctuation {0}</value></data>
+  <data name="UxCode_Portable_LabelExport" xml:space="preserve"><value>Export</value></data>
+  <data name="UxCode_Portable_LabelImport" xml:space="preserve"><value>Import</value></data>
+  <data name="UxCode_Portable_LabelMerge" xml:space="preserve"><value>Merge</value></data>
+  <data name="UxCode_Portable_ExportedFormat" xml:space="preserve"><value>Exported {0}</value></data>
+  <data name="UxCode_Portable_ConflictsSuffixFormat" xml:space="preserve"><value>; conflicts: {0}</value></data>
+  <data name="UxCode_Portable_OverwrittenSuffixFormat" xml:space="preserve"><value>; overwritten: {0}</value></data>
+  <data name="UxCode_Portable_Busy" xml:space="preserve"><value>The previous operation is still running…</value></data>
+  <data name="UxCode_Portable_RunningFormat" xml:space="preserve"><value>{0} in progress… (running in background)</value></data>
+  <data name="UxCode_Portable_FailedFormat" xml:space="preserve"><value>{0} failed: {1}</value></data>
+  <data name="UxCode_Portable_RejectOutsidePath" xml:space="preserve"><value>Rejected path outside the data root</value></data>
+  <data name="UxCode_Portable_ImportOverwritten" xml:space="preserve"><value>Imported/overwritten</value></data>
+  <data name="UxCode_Portable_ImportConflictsSkipped" xml:space="preserve"><value>Imported; conflicting items were skipped</value></data>
+  <data name="UxCode_Portable_MergeDone" xml:space="preserve"><value>Three-way local-first merge; conflicts were backed up before overwriting</value></data>
+  <data name="UxCode_Portable_ZipTooManyEntriesFormat" xml:space="preserve"><value>Too many zip entries: {0} &gt; {1}</value></data>
+  <data name="UxCode_Portable_ZipPathEscapeFormat" xml:space="preserve"><value>Zip contains an out-of-bounds path: {0}</value></data>
+  <data name="UxCode_Portable_ZipDuplicateEntryFormat" xml:space="preserve"><value>Zip contains a duplicate entry: {0}</value></data>
+  <data name="UxCode_Portable_ZipTotalSizeExceededFormat" xml:space="preserve"><value>Zip uncompressed size limit exceeded: {0} &gt; {1}</value></data>
+  <data name="UxCode_Portable_ZipCompressionRatioExceededFormat" xml:space="preserve"><value>Zip entry compression ratio limit exceeded: {0}</value></data>
+  <data name="UxCode_Reader_EmptyHint" xml:space="preserve"><value>Import and assemble a document before entering Reader.</value></data>
+  <data name="UxCode_Reader_BookmarkPositionFormat" xml:space="preserve"><value>Position {0}</value></data>
+  <data name="UxCode_Reader_PrintDialogClosed" xml:space="preserve"><value>The print dialog was closed</value></data>
+  <data name="UxCode_Reader_PrintFailedFormat" xml:space="preserve"><value>Print failed: {0}</value></data>
+  <data name="UxCode_Reader_CoreNotLoaded" xml:space="preserve"><value>core is not loaded</value></data>
+  <data name="UxCode_Reader_NoWindowHandle" xml:space="preserve"><value>Could not get the window handle; printing cannot be opened</value></data>
+  <data name="UxCode_Reader_PrintPreviewFormat" xml:space="preserve"><value>Print preview: A4 content width {0:0}mm / {1:0}dip, scale {2:0.00}; same source as the screen.</value></data>
+  <data name="UxCode_Board_SummaryFormat" xml:space="preserve"><value>{0} projects · {1} packs</value></data>
+  <data name="UxCode_Board_NoInputFiles" xml:space="preserve"><value>The input folder has no md/txt/json files.</value></data>
+  <data name="UxCode_Board_SelectJobFirst" xml:space="preserve"><value>Select a job first</value></data>
+  <data name="UxCode_Board_RetryStatusFormat" xml:space="preserve"><value>Retry: {0}</value></data>
+  <data name="UxCode_Board_ReplayStatusFormat" xml:space="preserve"><value>Replay: {0}</value></data>
+  <data name="UxCode_Board_JobsTopLevelNotArray" xml:space="preserve"><value>The top level of jobs.json is not an array</value></data>
+  <data name="UxCode_Board_JobsCorruptFormat" xml:space="preserve"><value>jobs.json is corrupt/unreadable: {0}</value></data>
+  <data name="UxCode_Board_JobsCorruptQuarantinedFormat" xml:space="preserve"><value>jobs.json is corrupt; quarantined a backup: {0}</value></data>
+  <data name="UxCode_Board_UserCancelledMessage" xml:space="preserve"><value>Cancelled by the user: remaining items were not processed</value></data>
+  <data name="UxCode_Editor_MatchCountFormat" xml:space="preserve"><value>{0} matching lines</value></data>
+  <data name="UxCode_Editor_SelectMatchFirst" xml:space="preserve"><value>Select a match first</value></data>
+  <data name="UxCode_Editor_ReplacedLineFormat" xml:space="preserve"><value>Replaced line {0}</value></data>
+  <data name="UxCode_Editor_ReplacedCountFormat" xml:space="preserve"><value>Replaced {0} lines (query: {1})</value></data>
+  <data name="UxCode_Editor_DefaultHeading" xml:space="preserve"><value>Heading</value></data>
+  <data name="UxCode_Editor_DefaultListItem" xml:space="preserve"><value>Item</value></data>
+  <data name="UxCode_Editor_DefaultQuote" xml:space="preserve"><value>Quote</value></data>
+  <data name="UxCode_Ccos_ImportValidated" xml:space="preserve"><value>Result validation passed (no agent was run)</value></data>
+  <data name="UxCode_Ccos_ImportFirst" xml:space="preserve"><value>Import a task/result first</value></data>
+  <data name="UxCode_Ccos_ReviewApproved" xml:space="preserve"><value>Result approved and written back</value></data>
+  <data name="UxCode_Ccos_ReviewRejected" xml:space="preserve"><value>Result rejected and written back</value></data>
+  <data name="UxCode_Ccos_InvalidMaxSeconds" xml:space="preserve"><value>max_seconds is invalid</value></data>
+  <data name="UxCode_Ccos_TaskBuilt" xml:space="preserve"><value>CCOS task generated</value></data>
+  <data name="UxCode_Ccos_TaskParseFailedFormat" xml:space="preserve"><value>Failed to parse the task/result: {0}</value></data>
+  <data name="UxCode_Ccos_FixCheckJson" xml:space="preserve"><value>Check the JSON</value></data>
+  <data name="UxCode_Ccos_TaskNotJsonObject" xml:space="preserve"><value>The task/result is not a JSON object</value></data>
+  <data name="UxCode_Ccos_ReviewFieldsRequired" xml:space="preserve"><value>reviewer/note must not be empty</value></data>
+  <data name="UxCode_Ccos_FixFillFields" xml:space="preserve"><value>Fill in the fields</value></data>
+  <data name="UxCode_Ccos_ProjectParseFailedFormat" xml:space="preserve"><value>Failed to parse the project: {0}</value></data>
+  <data name="UxCode_Ccos_ProjectNotJsonObject" xml:space="preserve"><value>The project is not a JSON object</value></data>
+  <data name="UxCode_Ccos_FixCheckProject" xml:space="preserve"><value>Check the project</value></data>
+  <data name="UxCode_Batch_Replaying" xml:space="preserve"><value>Replaying… (running in background)</value></data>
+  <data name="UxCode_Batch_CancelledPrefix" xml:space="preserve"><value>Cancelled; </value></data>
+  <data name="UxCode_Batch_ReplayResultFormat" xml:space="preserve"><value>Replayed {0} items; {1}</value></data>
+  <data name="UxCode_Batch_RunSummaryFormat" xml:space="preserve"><value>{0}/{1} ok; output {2}</value></data>
+  <data name="UxCode_Batch_CancelledUnprocessed" xml:space="preserve"><value>Not processed: cancelled by the user</value></data>
+  <data name="UxCode_Backup_RestoredFormat" xml:space="preserve"><value>Restored to: {0}</value></data>
+  <data name="UxCode_Backup_RestoreFailedFormat" xml:space="preserve"><value>Restore failed: {0}</value></data>
+  <data name="UxCode_Backup_InProgress" xml:space="preserve"><value>Backing up… (running in background)</value></data>
+  <data name="UxCode_Backup_BackedUpFormat" xml:space="preserve"><value>Backed up: {0}</value></data>
+  <data name="UxCode_Backup_CreateFailedFormat" xml:space="preserve"><value>Backup failed: {0}</value></data>
+  <data name="UxCode_Pack_Installed" xml:space="preserve"><value>Pack installed</value></data>
+  <data name="UxCode_Pack_InstallFailedFormat" xml:space="preserve"><value>Install failed: {0}</value></data>
+  <data name="UxCode_Pack_None" xml:space="preserve"><value>No packs.</value></data>
+  <data name="UxCode_Pack_CountFormat" xml:space="preserve"><value>{0} packs</value></data>
+  <data name="UxCode_Pack_SourceDirMissing" xml:space="preserve"><value>Pack source directory does not exist</value></data>
+  <data name="UxCode_Pack_FixChoosePackDir" xml:space="preserve"><value>Choose a Pack directory</value></data>
+  <data name="UxCode_Pack_MissingManifest" xml:space="preserve"><value>Pack is missing nf-pack.json</value></data>
+  <data name="UxCode_Pack_FixChooseManifestDir" xml:space="preserve"><value>Choose a directory containing nf-pack.json</value></data>
+  <data name="UxCode_Pack_NotJsonObject" xml:space="preserve"><value>Not a JSON object</value></data>
+  <data name="UxCode_Pack_ParseFailedFormat" xml:space="preserve"><value>Failed to parse nf-pack.json: {0}</value></data>
+  <data name="UxCode_Pack_FixSchema" xml:space="preserve"><value>Fix it according to the schema</value></data>
+  <data name="UxCode_Pack_MissingId" xml:space="preserve"><value>Pack is missing an id</value></data>
+  <data name="UxCode_Pack_AlreadyExistsFormat" xml:space="preserve"><value>Pack already exists: {0}</value></data>
+  <data name="UxCode_Pack_FixUninstallOrRoot" xml:space="preserve"><value>Uninstall it first or use another root directory</value></data>
+  <data name="UxCode_Pack_CopyFailedFormat" xml:space="preserve"><value>Failed to copy the Pack: {0}</value></data>
+  <data name="UxCode_Pack_FixPermissionsSpace" xml:space="preserve"><value>Check permissions and available space</value></data>
+  <data name="UxCode_Outline_AssembleFirst" xml:space="preserve"><value>Assemble first, then view the outline.</value></data>
+  <data name="UxCode_Outline_HeadingCountFormat" xml:space="preserve"><value>{0} headings</value></data>
+  <data name="UxCode_Outline_StatsFormat" xml:space="preserve"><value>Total words {0} · Sections {1} · Shortest/Longest {2}/{3} · Balance {4:0.00}</value></data>
+  <data name="UxCode_Outline_UpdatedNote" xml:space="preserve"><value>Outline updated; assembling again will recompute from the draft.</value></data>
+  <data name="UxCode_Outline_BudgetFormat" xml:space="preserve"><value>\nBudget: {0}</value></data>
+  <data name="UxCode_Outline_RhythmFormat" xml:space="preserve"><value>Rhythm score {0} · {1}\nArgument edges {2} (in order)</value></data>
+  <data name="UxCode_Outline_ReasonsSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_Outline_SolveAddSectionsFormat" xml:space="preserve"><value>Currently {0} sections, target {1}: add {2} sections first, then write to the budget.</value></data>
+  <data name="UxCode_Outline_SolveDistributeFormat" xml:space="preserve"><value>Currently {0} sections, target {1}: split {2} words evenly; the last section absorbs the remainder.</value></data>
+  <data name="UxCode_Outline_NoSections" xml:space="preserve"><value>No sections</value></data>
+  <data name="UxCode_Outline_MeanStdFormat" xml:space="preserve"><value>Mean {0:0} words, standard deviation {1:0}</value></data>
+  <data name="UxCode_Outline_TooShort" xml:space="preserve"><value>Some sections are too short</value></data>
+  <data name="UxCode_Outline_TooLong" xml:space="preserve"><value>Some sections are too long</value></data>
+  <data name="UxCode_Outline_Balanced" xml:space="preserve"><value>Section lengths are fairly balanced</value></data>
+  <data name="UxCode_Outline_DefaultSectionTitle" xml:space="preserve"><value>New section</value></data>
+  <data name="UxCode_Outline_ArgumentTemplate" xml:space="preserve"><value>## {0}\n\n**Claim**\n\n{1}\n\n**Evidence**\n\n- \n\n**Summary**\n</value></data>
+  <data name="UxCode_App_StartupPreflightFailedFormat" xml:space="preserve"><value>Startup preflight failed (could not acquire the data-root lock): {0}</value></data>
+  <data name="UxCode_App_RootLockHeldFormat" xml:space="preserve"><value>Data root {0} is in use by another NF Studio instance, or the mutex could not be created. Switch to the open window and try again.</value></data>
+  <data name="UxCode_App_NewInstanceUnlockedNotice" xml:space="preserve"><value>Separate instance (--new-instance): the data-root mutex is not held, avoiding concurrent writes to the same data root with the primary instance.</value></data>
+  <data name="UxCode_App_UnhandledTitle" xml:space="preserve"><value>An unhandled error occurred</value></data>
+  <data name="UxCode_App_UnhandledBodySuffix" xml:space="preserve"><value>\n\nWritten to crashes/ and workbench-crash.log; restart before continuing to edit.</value></data>
+  <data name="UxCode_App_UnhandledClose" xml:space="preserve"><value>OK</value></data>
+  <data name="UxCode_App_StartupFailedTitle" xml:space="preserve"><value>NF Studio — Startup failed</value></data>
+  <data name="UxCode_App_FallbackBodyFormat" xml:space="preserve"><value>Startup failed: {0}: {1}\n\nDiagnostics: logs/startup-*.ndjson, crashes/.\nClose this window and try again; see the crash files for details.</value></data>
 </root>

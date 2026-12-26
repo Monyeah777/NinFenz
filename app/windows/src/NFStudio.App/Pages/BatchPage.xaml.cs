@@ -36,11 +36,11 @@ public sealed partial class BatchPage : CancellablePage
             if (!_svc.Ensure() || ManifestBox.Text.Length == 0) return;
             var manifest = ManifestBox.Text;
             _controller = new BatchController();
-            StatusText.Text = "重放中…（后台执行）";
+            StatusText.Text = UxText.Get("UxCode_Batch_Replaying");
             await PageOps.RunAsync(lease,
                 ct => BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client))
                     .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest).Require(), "replay"), _controller), ct),
-                result => StatusText.Text = (result.Cancelled ? "已取消；" : "") + "重放 " + result.Results.Count + " 项；" + result.ManifestPath);
+                result => StatusText.Text = (result.Cancelled ? UxText.Get("UxCode_Batch_CancelledPrefix") : "") + UxText.Format("UxCode_Batch_ReplayResultFormat", result.Results.Count, result.ManifestPath));
         }
         catch (Exception uiEx) { if (PageOps.IsCurrent(lease)) App.ReportUiException(uiEx, "OnReplay"); }
     }
@@ -66,7 +66,7 @@ public sealed partial class BatchPage : CancellablePage
                 result =>
                 {
                     ManifestBox.Text = result.ManifestPath;
-                    StatusText.Text = result.Results.Count(r => r.Ok) + "/" + result.Results.Count + " ok；输出 " + outDir + "\n" +
+                    StatusText.Text = UxText.Format("UxCode_Batch_RunSummaryFormat", result.Results.Count(r => r.Ok), result.Results.Count, outDir) + "\n" +
                                       string.Join("\n", result.Results.Where(r => !r.Ok).Take(5).Select(r => Path.GetFileName(r.Path) + ": " + r.Message));
                 });
         }

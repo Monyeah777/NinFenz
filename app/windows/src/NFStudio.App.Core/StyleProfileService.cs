@@ -22,15 +22,15 @@ public sealed class StyleProfileService
     public StyleCheck Check(string text, StyleProfile profile)
     {
         var issues = new List<string>();
-        if (text.Contains("  ")) issues.Add("连续空格");
+        if (text.Contains("  ")) issues.Add(CoreUxText.Get("UxCode_Style_IssueDoubleSpace"));
         var sentences = Regex.Split(text, @"(?<=[。！？.!?])\s+").Where(s => s.Trim().Length > 0).ToList();
         var avg = sentences.Count == 0 ? 0 : sentences.Average(s => s.Length);
         if (profile.AvgSentence > 0 && Math.Abs(avg - profile.AvgSentence) / profile.AvgSentence > 0.5)
-            issues.Add($"句长偏差过大：{avg:0.0} vs {profile.AvgSentence:0.0}");
+            issues.Add(CoreUxText.Format("UxCode_Style_IssueSentenceLengthFormat", avg, profile.AvgSentence));
         foreach (var banned in profile.Banned)
-            if (text.Contains(banned, StringComparison.Ordinal)) issues.Add("禁词：" + banned);
+            if (text.Contains(banned, StringComparison.Ordinal)) issues.Add(CoreUxText.Format("UxCode_Style_IssueBannedFormat", banned));
         var terms = new StyleFingerprintService().Analyze(text).Terms;
-        if (terms.Count > 0) issues.Add("术语变体：" + string.Join("、", terms));
+        if (terms.Count > 0) issues.Add(CoreUxText.Format("UxCode_Style_IssueTermVariantFormat", string.Join(CoreUxText.Get("UxCode_Style_TermSeparator"), terms)));
         var score = Math.Clamp(100 - issues.Count * 10, 0, 100);
         return new StyleCheck(score, issues);
     }

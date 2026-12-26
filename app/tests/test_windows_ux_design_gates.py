@@ -201,7 +201,7 @@ def _empty_factory_calls() -> list[tuple[str, int, list[str], str]]:
         text = p.read_text(encoding="utf-8", errors="ignore")
         for m in _EMPTY_CALL.finditer(text):
             args = _split_call_args(text, m.end() - 1)
-            if args and args[0].startswith('"'):
+            if args and (args[0].startswith('"') or args[0].startswith("CoreUxText.Get(")):
                 rows.append((str(p.relative_to(ROOT)).replace("\\", "/"), text[:m.start()].count("\n") + 1, args, m.group(0)))
     return rows
 
@@ -315,7 +315,9 @@ def test_non_empty_state_factories_always_offer_an_action_label() -> None:
     for path, line, args, _raw in calls:
         label = args[2].strip() if len(args) > 2 else ""
         m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', label)
-        if not m or not m.group(1).strip():
+        g = re.fullmatch(r'CoreUxText\.Get\("([^"]+)"\)', label)
+        value = m.group(1) if m else (_resw("zh-CN").get(g.group(1), "") if g else "")
+        if not value.strip():
             bad.append(f"{path}:{line} actionLabel={label[:60]!r}")
     assert not bad, "空态工厂调用没有非空 ActionLabel（无 CTA）：" + " | ".join(bad)
 

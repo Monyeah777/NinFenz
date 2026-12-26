@@ -36,6 +36,11 @@ def _local(el: ET.Element) -> str:
     return el.tag.split("}")[-1]
 
 
+def _resw(lang: str) -> dict[str, str]:
+    root = ET.parse(APP / "Strings" / lang / "Resources.resw").getroot()
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in root.findall("data")}
+
+
 # ---------------- P0-5：共享空 / 错 / 加载组件与文案 ----------------
 
 def test_shared_state_view_component_contract() -> None:
@@ -84,13 +89,30 @@ def test_shared_state_model_is_single_source_of_copy() -> None:
     zh = _read(APP / "Strings" / "zh-CN" / "Resources.resw")
     for token in ("正在读取本地数据，请稍候。", "怎么办："):
         assert token in zh, token
-    # 空态工厂必须带一个可做的下一步：三个接入页的空态 action 非空。
-    for call in (
-        'Empty("还没有项目", "导入一份 Markdown 并装配后，项目会出现在这里。", "去导入资料")',
-        'Empty("从本机资料里找", "输入项目名、资料包名称或关键词；搜索只查这台机器，不联网。", "输入关键词")',
-        'Empty("没有找到匹配项", "换一个更短的关键词，或清空后重新输入。", "重新输入")',
+    # 空态工厂必须带一个可做的下一步：三个接入页的空态 action 非空（文案经 CoreUxText 读 zh-CN resw）。
+    zh_values = _resw("zh-CN")
+    for factory, triples in (
+        ("LibraryEmpty", (
+            ("UxCode_PageState_LibraryEmptyHeadline", "还没有项目"),
+            ("UxCode_PageState_LibraryEmptyMessage", "导入一份 Markdown 并装配后，项目会出现在这里。"),
+            ("UxCode_PageState_LibraryEmptyAction", "去导入资料"),
+        )),
+        ("SearchInitial", (
+            ("UxCode_PageState_SearchInitialHeadline", "从本机资料里找"),
+            ("UxCode_PageState_SearchInitialMessage", "输入项目名、资料包名称或关键词；搜索只查这台机器，不联网。"),
+            ("UxCode_PageState_SearchInitialAction", "输入关键词"),
+        )),
+        ("SearchNoHits", (
+            ("UxCode_PageState_SearchNoHitsHeadline", "没有找到匹配项"),
+            ("UxCode_PageState_SearchNoHitsMessage", "换一个更短的关键词，或清空后重新输入。"),
+            ("UxCode_PageState_SearchNoHitsAction", "重新输入"),
+        )),
     ):
-        assert call in core, call
+        body = core[core.index(f"public static PageStateView {factory}()"):]
+        body = body[: body.index(";")]
+        for key, old in triples:
+            assert f'CoreUxText.Get("{key}")' in body, key
+            assert zh_values[key] == old, key
     # 新状态文案只在 Core 工厂里出现；页面 code-behind 不复制这些字面量（i18n lint 基线不涨）。
     for name in ("LibraryPage.xaml.cs", "SearchPage.xaml.cs", "ProjectDetailPage.xaml.cs", "OrderDetailPage.States.cs", "OrderDetailPage.Panels.cs"):
         text = _read(PAGES / name)
@@ -235,8 +257,20 @@ def test_first_batch_pages_have_exactly_one_primary_cta() -> None:
 def test_first_batch_h1_is_user_language_at_runtime() -> None:
     """静态 x:Uid 资源不涨 CJK 计数；6 个英文 H1 在运行时按当前语言换成用户语言标题。"""
     copy = _read(DOMAIN / "Ui" / "PageCopy.cs")
-    for token in ("交付", "备份与恢复", "资料库", "合并文档", "搜索", "设置", "Localization.IsEnglish"):
-        assert token in copy, token
+    zh_values = _resw("zh-CN")
+    en_values = _resw("en-US")
+    for key, zh, en in (
+        ("UxCode_PageCopy_DeliveryTitle", "交付", "Delivery"),
+        ("UxCode_PageCopy_BackupTitle", "备份与恢复", "Backup & restore"),
+        ("UxCode_PageCopy_LibraryTitle", "资料库", "Library"),
+        ("UxCode_PageCopy_MergeTitle", "合并文档", "Merge documents"),
+        ("UxCode_PageCopy_SearchTitle", "搜索", "Search"),
+        ("UxCode_PageCopy_SettingsTitle", "设置", "Settings"),
+    ):
+        assert f'CoreUxText.Get("{key}")' in copy, key
+        assert zh_values[key] == zh, key
+        assert en_values[key] == en, key
+    assert "Localization.IsEnglish" not in copy
     titles = {
         "DeliveryPage": "DeliveryTitle",
         "BackupPage": "BackupTitle",
@@ -331,21 +365,23 @@ def test_second_batch_state_factories_and_loading_are_real() -> None:
     )
     for name in factories:
         assert f"public static PageStateView {name}(" in core, name
-    # 第二批空态全部从带 ActionLabel 的 Empty(...) 工厂构造（棘轮门另测非空 label）。
-    for call in (
-        'Empty("这次重建没有可比条目"',
-        'Empty("这把锁里没有输入"',
-        'Empty("两份锁都是空输入清单"',
-        'Empty("这次回归没有逐例结果"',
-        'Empty("没有陈旧项"',
-        'Empty("还没有已保存的报告"',
-        'Empty("这次检测没有违规"',
-        'Empty("回槽校验没有发现问题"',
-        'Empty("样例反推校验没有发现问题"',
-        'Empty("这次校验没有发现问题"',
-        'Empty("还没有保存过的域包草案"',
+    # 第二批空态全部从带 ActionLabel 的 Empty(...) 工厂构造（棘轮门另测非空 label）；旧中文经 zh-CN resw 读回。
+    zh_values = _resw("zh-CN")
+    for key, old in (
+        ("UxCode_PageState_RebuildNoEntriesHeadline", "这次重建没有可比条目"),
+        ("UxCode_PageState_InputLockNoInputsHeadline", "这把锁里没有输入"),
+        ("UxCode_PageState_InputLockNoDiffHeadline", "两份锁都是空输入清单"),
+        ("UxCode_PageState_RegressionNoCasesHeadline", "这次回归没有逐例结果"),
+        ("UxCode_PageState_StaleAllFreshHeadline", "没有陈旧项"),
+        ("UxCode_PageState_StaleNoSavedReportsHeadline", "还没有已保存的报告"),
+        ("UxCode_PageState_ConstraintNoViolationsHeadline", "这次检测没有违规"),
+        ("UxCode_PageState_ReflowNoIssuesHeadline", "回槽校验没有发现问题"),
+        ("UxCode_PageState_InductionNoIssuesHeadline", "样例反推校验没有发现问题"),
+        ("UxCode_PageState_SlotTasksNoIssuesHeadline", "这次校验没有发现问题"),
+        ("UxCode_PageState_DomainPackDraftsEmptyHeadline", "还没有保存过的域包草案"),
     ):
-        assert call in core, call
+        assert f'CoreUxText.Get("{key}")' in core, key
+        assert zh_values[key] == old, key
     # P1-4：Start 两个空态改经 CoreUxText 读 resw；旧中文值仍在 zh-CN 资源里逐字保留。
     zh = _read(APP / "Strings" / "zh-CN" / "Resources.resw")
     for key in ("UxCode_PageState_StartNoTemplatesHeadline", "UxCode_PageState_StartNoSamplesHeadline"):

@@ -18,7 +18,7 @@ public sealed partial class ReaderPage : CancellablePage
         var workbench = _svc.Ensure() ? _svc.Workbench.Require() : null;
         BodyText.Text = workbench is not null && !string.IsNullOrWhiteSpace(workbench.Markdown)
             ? workbench.Markdown
-            : "先导入并装配，再进入 Reader。";
+            : UxText.Get("UxCode_Reader_EmptyHint");
         _fullText = BodyText.Text;
         foreach (var line in _fullText.Split('\n').Where(l => l.TrimStart().StartsWith("#")))
             TocList.Items.Add(line.Trim());
@@ -34,7 +34,7 @@ public sealed partial class ReaderPage : CancellablePage
 
     private void OnBookmark(object sender, RoutedEventArgs e)
     {
-        var label = "位置 " + ((int)ReaderScroll.VerticalOffset);
+        var label = UxText.Format("UxCode_Reader_BookmarkPositionFormat", (int)ReaderScroll.VerticalOffset);
         _bookmarks.Add((label, ReaderScroll.VerticalOffset));
         BookmarkList.Items.Add(label);
     }
@@ -82,11 +82,11 @@ public sealed partial class ReaderPage : CancellablePage
                 AttachPrintDocument();
                 AttachPrintTask(hwnd);
                 await Windows.Graphics.Printing.PrintManagerInterop.ShowPrintUIForWindowAsync(hwnd);
-                ShowPrintNote("打印对话框已关闭");
+                ShowPrintNote(UxText.Get("UxCode_Reader_PrintDialogClosed"));
             }
             catch (Exception ex)
             {
-                ShowPrintNote("打印失败：" + ex.Message);
+                ShowPrintNote(UxText.Format("UxCode_Reader_PrintFailedFormat", ex.Message));
             }
             finally
             {
@@ -100,9 +100,9 @@ public sealed partial class ReaderPage : CancellablePage
     private bool TryBeginPrint(out IntPtr hwnd)
     {
         hwnd = IntPtr.Zero;
-        if (!_svc.Ensure()) { ShowPrintNote(_svc.Error ?? "core 未加载"); return false; }
+        if (!_svc.Ensure()) { ShowPrintNote(_svc.Error ?? UxText.Get("UxCode_Reader_CoreNotLoaded")); return false; }
         hwnd = WindowInterop.HwndFor(this);
-        if (hwnd == IntPtr.Zero) { ShowPrintNote("取不到窗口句柄，无法打开打印"); return false; }
+        if (hwnd == IntPtr.Zero) { ShowPrintNote(UxText.Get("UxCode_Reader_NoWindowHandle")); return false; }
         return true;
     }
 
@@ -206,7 +206,7 @@ public sealed partial class ReaderPage : CancellablePage
             return;
         }
         BodyText.Width = layout.ContentWidthDips;
-        PrintNote.Text = $"打印预览：A4 内容宽 {layout.ContentWidthMm:0}mm / {layout.ContentWidthDips:0}dip，缩放 {layout.FitScale:0.00}；与屏幕同源。";
+        PrintNote.Text = UxText.Format("UxCode_Reader_PrintPreviewFormat", layout.ContentWidthMm, layout.ContentWidthDips, layout.FitScale);
         PrintNote.Visibility = Visibility.Visible;
         PrintButton.Content = "Exit print";
     }

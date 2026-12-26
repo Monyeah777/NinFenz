@@ -45,13 +45,13 @@ public sealed partial class MainWindow
         string tip;
         if (state.Mode == ShellNavMode.Docked)
         {
-            label = state.NavVisible ? Localization.T("shell.nav_collapse", "收起导航") : Localization.T("shell.nav_expand", "展开导航");
-            tip = state.NavVisible ? Localization.T("shell.nav_collapse_tip", "收起导航（Ctrl+B）") : Localization.T("shell.nav_expand_tip", "展开导航（Ctrl+B）");
+            label = state.NavVisible ? UxText.Get("UxCode_MainWindowResponsive_NavCollapse") : UxText.Get("UxCode_MainWindowResponsive_NavExpand");
+            tip = state.NavVisible ? UxText.Get("UxCode_MainWindowResponsive_NavCollapseTip") : UxText.Get("UxCode_MainWindowResponsive_NavExpandTip");
         }
         else
         {
-            label = state.NavVisible ? Localization.T("shell.nav_close_drawer", "关闭导航") : Localization.T("shell.nav_open_drawer", "打开导航");
-            tip = state.NavVisible ? Localization.T("shell.nav_close_drawer_tip", "关闭导航抽屉（Esc）") : Localization.T("shell.nav_drawer_tip", "打开导航抽屉（Ctrl+B）；Esc 关闭");
+            label = state.NavVisible ? UxText.Get("UxCode_MainWindowResponsive_NavCloseDrawer") : UxText.Get("UxCode_MainWindowResponsive_NavOpenDrawer");
+            tip = state.NavVisible ? UxText.Get("UxCode_MainWindowResponsive_NavCloseDrawerTip") : UxText.Get("UxCode_MainWindowResponsive_NavDrawerTip");
         }
         NavToggleButton.Content = "☰ " + label;
         AutomationProperties.SetName(NavToggleButton, tip);

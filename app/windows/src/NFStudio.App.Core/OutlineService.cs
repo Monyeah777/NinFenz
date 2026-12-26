@@ -5,7 +5,7 @@ public sealed class OutlineService
     public string AddSection(string markdown, string title)
     {
         var t = title.Trim();
-        if (t.Length == 0) t = "新章节";
+        if (t.Length == 0) t = CoreUxText.Get("UxCode_Outline_DefaultSectionTitle");
         return markdown.TrimEnd() + "\n\n## " + t + "\n\n";
     }
 

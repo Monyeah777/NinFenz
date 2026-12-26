@@ -37,7 +37,7 @@ public sealed partial class ImportPage : CancellablePage
             PathBox.Text = file.Path;
             if (IsIadeOnly(file.Path))
             {
-                StatusText.Text = "该格式不在导入页：请到 IADE 页导入 .pdf/.docx/.epub/.html（图片需 NF_APP_OCR_CMD）。";
+                StatusText.Text = UxText.Get("UxCode_Import_IadeOnlyFormat");
                 return;
             }
             if (_svc.Ensure())
@@ -66,7 +66,7 @@ public sealed partial class ImportPage : CancellablePage
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
             PathBox.Text = file.Path;
-            StatusText.Text = "已选择 " + file.Name;
+            StatusText.Text = UxText.Format("UxCode_Import_SelectedFormat", file.Name);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnBrowse"); }
     }
@@ -85,10 +85,10 @@ public sealed partial class ImportPage : CancellablePage
     private void OnImport(object sender, RoutedEventArgs e)
     {
         var path = PathBox.Text.Trim();
-        if (path.Length == 0) { StatusText.Text = "先选择文件。"; return; }
+        if (path.Length == 0) { StatusText.Text = UxText.Get("UxCode_Import_SelectFileFirst"); return; }
         if (IsIadeOnly(path))
         {
-            StatusText.Text = "该格式不在导入页：请到 IADE 页导入 .pdf/.docx/.epub/.html（图片需 NF_APP_OCR_CMD）。";
+            StatusText.Text = UxText.Get("UxCode_Import_IadeOnlyFormat");
             return;
         }
         if (!_svc.Ensure())

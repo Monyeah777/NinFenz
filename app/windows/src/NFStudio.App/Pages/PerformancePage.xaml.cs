@@ -19,7 +19,7 @@ public sealed partial class PerformancePage : CancellablePage
         var dir = Path.Combine(Path.GetTempPath(), "nf-perf-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, "input.md");
-        AtomicFile.WriteAllText(file, "# Perf\n\n" + string.Join(" ", Enumerable.Repeat("正文", 200)));
+        AtomicFile.WriteAllText(file, "# Perf\n\n" + string.Join(" ", Enumerable.Repeat("Body", 200)));
         var watch = Stopwatch.StartNew();
         var workbench = new ProductionWorkbench(new ProductionService(_svc.Workbench.Require().Client));
         var imported = workbench.Import(file);

@@ -225,7 +225,7 @@ public sealed partial class WorkbenchPage
         if (!_codeMode) return;
         var lang = CodeLanguageText.Text;
         var check = NFStudio.App.Core.WorkbenchCodeOps.Check(lang, BlockText.Text);
-        SetStatus("代码检查：" + check.Message);
+        SetStatus(UxText.Format("UxCode_WorkbenchCode_CheckFormat", check.Message));
     }
 
     private void OnFormatCode(object sender, RoutedEventArgs e)
@@ -242,12 +242,12 @@ public sealed partial class WorkbenchPage
             if (formatted is not null)
             {
                 BlockText.Text = formatted;
-                SetStatus("代码已格式化（JSON）");
+                SetStatus(UxText.Get("UxCode_WorkbenchCode_FormattedJson"));
             }
         }
         catch (Exception ex)
         {
-            SetStatus("格式化失败：" + ex.Message);
+            SetStatus(UxText.Format("UxCode_WorkbenchCode_FormatFailedFormat", ex.Message));
         }
     }
 

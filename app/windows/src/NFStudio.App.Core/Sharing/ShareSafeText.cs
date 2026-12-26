@@ -10,7 +10,7 @@ namespace NFStudio.App.Core.Sharing;
 public static class ShareSafeText
 {
     /// <summary>被隐去内容的统一占位符。</summary>
-    public const string Hidden = "〔已隐去〕";
+    public static string Hidden => CoreUxText.Get("UxCode_MainWindowShot_HiddenPlaceholder");
 
     private static readonly Regex Address = new(@"\bnf://[^\s<>""'，。；）)]+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex WorkCode = new(@"\bV6-\d+\b", RegexOptions.Compiled | RegexOptions.CultureInvariant);

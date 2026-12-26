@@ -15,7 +15,7 @@ public sealed partial class StalePage
 
     private void ShowStaleServiceUnavailable()
     {
-        SetError("数据陈旧服务未就绪：" + (_svc.Error ?? "请稍后重试"));
+        SetError(UxText.Format("UxCode_Stale_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_PageUi_TryAgainLater")));
         ErrorState.Show(PageStates.StaleServiceUnavailable(_svc.Error));
     }
 

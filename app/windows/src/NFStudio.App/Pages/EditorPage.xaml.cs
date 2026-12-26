@@ -35,18 +35,18 @@ public sealed partial class EditorPage : CancellablePage
         MatchList.Items.Clear();
         foreach (var match in service.Preview(TextBox.Text, CurrentOptions(), ReplaceBox.Text))
             MatchList.Items.Add(match.LineIndex + ": " + match.Replaced);
-        StatusText.Text = MatchList.Items.Count + " 行匹配";
+        StatusText.Text = UxText.Format("UxCode_Editor_MatchCountFormat", MatchList.Items.Count);
     }
 
     private void OnReplaceSelected(object sender, RoutedEventArgs e)
     {
-        if (MatchList.SelectedIndex < 0) { StatusText.Text = "先选一条匹配"; return; }
+        if (MatchList.SelectedIndex < 0) { StatusText.Text = UxText.Get("UxCode_Editor_SelectMatchFirst"); return; }
         var line = MatchList.SelectedIndex;
         if (MatchList.SelectedItem?.ToString() is not { } selected) return;
         var targetLine = int.Parse(selected.Split(':')[0]);
         TextBox.Text = new NFStudio.App.Core.FindReplaceService().ReplaceAt(TextBox.Text, targetLine, CurrentOptions(), ReplaceBox.Text);
         MatchList.Items.RemoveAt(line);
-        StatusText.Text = "已替换第 " + targetLine + " 行";
+        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedLineFormat", targetLine);
     }
 
 
@@ -69,7 +69,7 @@ public sealed partial class EditorPage : CancellablePage
         if (RegexBox.IsChecked == true) options = options with { UseRegex = true };
         var count = service.Matches(TextBox.Text, options).Count;
         TextBox.Text = service.Replace(TextBox.Text, options, ReplaceBox.Text);
-        StatusText.Text = "已替换 " + count + " 行（查询：" + FindBox.Text + "）";
+        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedCountFormat", count, FindBox.Text);
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)

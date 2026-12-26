@@ -20,10 +20,10 @@ public sealed class StyleFingerprintService
         var variants = words.GroupBy(w => w.ToLowerInvariant()).Where(g => g.Select(x => x).Distinct().Count() > 1).Select(g => g.Key).ToList();
         return new StyleReport(fingerprint, variants, new[]
         {
-            "平均句长 " + avg.ToString("0.0"),
-            "第一人称 " + firstPerson,
-            "被动标记 " + passive,
-            "标点 " + punctuation
+            CoreUxText.Format("UxCode_Style_FingerprintAvgFormat", avg),
+            CoreUxText.Format("UxCode_Style_FingerprintFirstPersonFormat", firstPerson),
+            CoreUxText.Format("UxCode_Style_FingerprintPassiveFormat", passive),
+            CoreUxText.Format("UxCode_Style_FingerprintPunctuationFormat", punctuation)
         });
     }
 }

@@ -116,7 +116,7 @@ public sealed class BatchJobService
         foreach (var file in queue.Where(f => !handled.Contains(f)))
         {
             results.Add(new BatchItemResult(file, false, "cancelled"));
-            events.Add(new BatchEvent(at, file, "cancelled", "未处理：用户取消"));
+            events.Add(new BatchEvent(at, file, "cancelled", CoreUxText.Get("UxCode_Batch_CancelledUnprocessed")));
         }
     }
 }

@@ -34,7 +34,7 @@ public sealed partial class RebuildPage
 
     private void ShowRebuildServiceUnavailable()
     {
-        ErrorText.Text = "重建验证服务未就绪：" + (_svc.Error ?? "请稍后重试");
+        ErrorText.Text = UxText.Format("UxCode_Rebuild_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_PageUi_TryAgainLater"));
         ErrorState.Show(PageStates.RebuildServiceUnavailable(_svc.Error));
     }
 

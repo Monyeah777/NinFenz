@@ -13,6 +13,7 @@ internal static class ProtectionLockViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             TextSemantics(check);
             ListingViews(check);
             ShowViews(check);

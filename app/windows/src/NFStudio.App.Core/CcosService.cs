@@ -22,10 +22,10 @@ public sealed class CcosService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果解析失败：" + ex.Message, "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Format("UxCode_Ccos_TaskParseFailedFormat", ex.Message), CoreUxText.Get("UxCode_Ccos_FixCheckJson"), 2));
         }
         if (task is null || result is null)
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果不是 JSON object", "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_Ccos_TaskNotJsonObject"), CoreUxText.Get("UxCode_Ccos_FixCheckJson"), 2));
         return _client.Call(CoreOps.op_ccos_import_result, new JsonObject
         {
             ["task"] = task.DeepClone(),
@@ -36,7 +36,7 @@ public sealed class CcosService
     public CoreResponse ReviewResult(string taskPath, string resultPath, bool approve, string reviewer, string note)
     {
         if (string.IsNullOrWhiteSpace(reviewer) || string.IsNullOrWhiteSpace(note))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "reviewer/note 不能为空", "补充字段", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_Ccos_ReviewFieldsRequired"), CoreUxText.Get("UxCode_Ccos_FixFillFields"), 2));
         JsonObject? task;
         JsonObject? result;
         try
@@ -46,10 +46,10 @@ public sealed class CcosService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果解析失败：" + ex.Message, "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Format("UxCode_Ccos_TaskParseFailedFormat", ex.Message), CoreUxText.Get("UxCode_Ccos_FixCheckJson"), 2));
         }
         if (task is null || result is null)
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果不是 JSON object", "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_Ccos_TaskNotJsonObject"), CoreUxText.Get("UxCode_Ccos_FixCheckJson"), 2));
         result["human_review"] = new JsonObject
         {
             ["required"] = true,
@@ -78,10 +78,10 @@ public sealed class CcosService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目解析失败：" + ex.Message, "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Format("UxCode_Ccos_ProjectParseFailedFormat", ex.Message), CoreUxText.Get("UxCode_Ccos_FixCheckJson"), 2));
         }
         if (project is null)
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目不是 JSON object", "检查项目", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_Ccos_ProjectNotJsonObject"), CoreUxText.Get("UxCode_Ccos_FixCheckProject"), 2));
         var response = _client.Call(CoreOps.op_ccos_build_task, new JsonObject
         {
             ["project"] = project.DeepClone(),

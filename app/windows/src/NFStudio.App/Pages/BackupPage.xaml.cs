@@ -28,11 +28,11 @@ public sealed partial class BackupPage : CancellablePage
             {
                 await PageOps.RunAsync(lease,
                     ct => BackgroundWork.Run(() => new BackupService().Restore(file.Path, ct), ct),
-                    dest => StatusText.Text = "已恢复到：" + dest);
+                    dest => StatusText.Text = UxText.Format("UxCode_Backup_RestoredFormat", dest));
             }
             catch (Exception ex)
             {
-                if (PageOps.IsCurrent(lease)) StatusText.Text = "恢复失败：" + ex.Message;
+                if (PageOps.IsCurrent(lease)) StatusText.Text = UxText.Format("UxCode_Backup_RestoreFailedFormat", ex.Message);
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRestore"); }
@@ -46,14 +46,14 @@ public sealed partial class BackupPage : CancellablePage
         var lease = PageOps.Begin();
         try
         {
-            StatusText.Text = "备份中…（后台执行）";
+            StatusText.Text = UxText.Get("UxCode_Backup_InProgress");
             await PageOps.RunAsync(lease,
                 ct => BackgroundWork.Run(() => new BackupService().Create(HomePaths.DataHome(), ct), ct),
-                path => StatusText.Text = "已备份：" + path);
+                path => StatusText.Text = UxText.Format("UxCode_Backup_BackedUpFormat", path));
         }
         catch (Exception ex)
         {
-            if (PageOps.IsCurrent(lease)) StatusText.Text = "备份失败：" + ex.Message;
+            if (PageOps.IsCurrent(lease)) StatusText.Text = UxText.Format("UxCode_Backup_CreateFailedFormat", ex.Message);
         }
     }
 }

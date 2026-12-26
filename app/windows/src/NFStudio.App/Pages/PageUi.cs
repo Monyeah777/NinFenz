@@ -11,8 +11,10 @@ internal static class PageUi
     public static string Err(CoreResponse r)
     {
         var path = r.Error?.Path;
-        return "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-            " · 修复：" + (r.Error?.Fix ?? "检查输入") +
+        var code = r.Error?.Code ?? "NF-E";
+        var message = r.Error?.Message ?? UxText.Get("UxCode_PageUi_CoreCallFailed");
+        var fix = r.Error?.Fix ?? UxText.Get("UxCode_PageUi_CheckInput");
+        return UxText.Format("UxCode_PageUi_ErrorFormat", code, message, fix) +
             (string.IsNullOrWhiteSpace(path) ? "" : " · path=" + path);
     }
 

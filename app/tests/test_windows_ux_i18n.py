@@ -35,6 +35,38 @@ MIGRATED = (
     "WorkbenchPage.Ade.cs", "CommandPalettePage.xaml.cs", "AiLedgerPage.xaml.cs",
     "PointPage.xaml.cs", "TranslatePage.xaml.cs",
     "ProjectionSpecPage.xaml.cs", "AiPage.xaml.cs", "DeliveryFormPage.xaml.cs", "SharePage.xaml.cs",
+    "OrdersPage.xaml.cs",
+    "MigrationPage.xaml.cs",
+    "ImportPage.xaml.cs",
+    "WorkbenchPage.Code.cs",
+    "ValidationPage.xaml.cs",
+    "SettingsPage.xaml.cs",
+    "ReviewPage.xaml.cs",
+    "PageUi.cs",
+    "DeliveryPage.xaml.cs",
+    "StalePage.States.cs",
+    "SlotTasksPage.States.cs",
+    "RebuildPage.States.cs",
+    "ProjectDetailPage.xaml.cs",
+    "MergePage.xaml.cs",
+    "LibraryPage.xaml.cs",
+    "ExportPage.xaml.cs",
+    "ConstraintPage.States.cs",
+    "SecurityPage.xaml.cs",
+    "SearchPage.xaml.cs",
+    "BlocksPage.xaml.cs",
+    "AgentPage.xaml.cs",
+    "ProtectionLockPage.xaml.cs",
+    "StylePage.xaml.cs",
+    "PortablePage.xaml.cs",
+    "ReaderPage.xaml.cs",
+    "BoardPage.xaml.cs",
+    "EditorPage.xaml.cs",
+    "CcosPage.xaml.cs",
+    "BatchPage.xaml.cs",
+    "BackupPage.xaml.cs",
+    "PackPage.xaml.cs",
+    "OutlinePage.xaml.cs",
 )
 
 
@@ -701,6 +733,332 @@ def test_migrated_point_translate_mainwindow_copy_routes_through_ux_text() -> No
     zh = _resw("zh-CN")
     en = _resw("en-US")
     for prefix, minimum in (("UxCode_Point_", 46), ("UxCode_Translate_", 14), ("UxCode_MainWindow_", 16)):
+        keys = sorted(k for k in zh if k.startswith(prefix))
+        assert len(keys) >= minimum, f"{prefix} 资源 key 数量异常: {len(keys)}"
+        for k in keys:
+            assert k in en and zh[k] and en[k], k
+            assert not CJK.search(en[k]) and en[k] != zh[k], k
+            assert sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", zh[k])) == sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", en[k])), f"占位符不一致: {k}"
+
+
+def test_migrated_orders_migration_import_validation_settings_review_delivery_copy_routes_through_ux_text() -> None:
+    page_routes = {
+        "OrdersPage.xaml.cs": (
+            'UxText.Format("UxCode_Orders_CoreNotReadyFormat"',
+            'UxText.Get("UxCode_Orders_GoalCollapse")',
+            'UxText.Get("UxCode_Orders_GoalExpand")',
+        ),
+        "MigrationPage.xaml.cs": (
+            'UxText.Get("UxCode_Migration_PlanGenerated")',
+            'UxText.Get("UxCode_Migration_GeneratePlanFirst")',
+            'UxText.Get("UxCode_Migration_Completed")',
+            'UxText.Get("UxCode_Migration_Failed")',
+        ),
+        "ImportPage.xaml.cs": (
+            'UxText.Get("UxCode_Import_IadeOnlyFormat")',
+            'UxText.Format("UxCode_Import_SelectedFormat"',
+            'UxText.Get("UxCode_Import_SelectFileFirst")',
+        ),
+        "WorkbenchPage.Code.cs": (
+            'UxText.Format("UxCode_WorkbenchCode_CheckFormat"',
+            'UxText.Get("UxCode_WorkbenchCode_FormattedJson")',
+            'UxText.Format("UxCode_WorkbenchCode_FormatFailedFormat"',
+        ),
+        "ValidationPage.xaml.cs": (
+            'UxText.Format("UxCode_Validation_ScoreReportFormat"',
+            'UxText.Get("UxCode_Validation_FixedSpacingStatus")',
+            'UxText.Get("UxCode_Validation_AiNotConfigured")',
+            'UxText.Get("UxCode_Validation_SystemPrompt")',
+            'UxText.Format("UxCode_Validation_ReviewPromptFormat"',
+            'UxText.Format("UxCode_Validation_TermVariantsFormat"',
+            'UxText.Get("UxCode_Validation_Passed")',
+        ),
+        "SettingsPage.xaml.cs": (
+            'UxText.Get("UxCode_Settings_DefaultOfflineNote")',
+            'UxText.Get("UxCode_Settings_NetworkEnabledNote")',
+            'UxText.Get("UxCode_Settings_NetworkDisabledNote")',
+        ),
+        "ReviewPage.xaml.cs": (
+            'UxText.Get("UxCode_Review_Approved")',
+            'UxText.Get("UxCode_Review_Rejected")',
+        ),
+        "PageUi.cs": (
+            'UxText.Format("UxCode_PageUi_ErrorFormat"',
+            'UxText.Get("UxCode_PageUi_CoreCallFailed")',
+            'UxText.Get("UxCode_PageUi_CheckInput")',
+        ),
+        "DeliveryPage.xaml.cs": (
+            'UxText.Format("UxCode_Delivery_GeneratedFormat"',
+            'UxText.Format("UxCode_Delivery_IncompleteFormat"',
+            'UxText.Format("UxCode_Delivery_HistoryFormat"',
+        ),
+        "StalePage.States.cs": ('UxText.Format("UxCode_Stale_ServiceNotReadyFormat"',),
+        "SlotTasksPage.States.cs": ('UxText.Format("UxCode_SlotTasks_ServiceNotReadyFormat"',),
+        "RebuildPage.States.cs": ('UxText.Format("UxCode_Rebuild_ServiceNotReadyFormat"',),
+        "ConstraintPage.States.cs": ('UxText.Format("UxCode_Constraint_ServiceNotReadyFormat"',),
+        "ProjectDetailPage.xaml.cs": ('UxText.Format("UxCode_ProjectDetail_StatusFormat"',),
+        "MergePage.xaml.cs": (
+            'UxText.Format("UxCode_Merge_MergedToFormat"',
+            'UxText.Format("UxCode_Merge_FailedFormat"',
+        ),
+        "LibraryPage.xaml.cs": (
+            'UxText.Get("UxCode_Library_NoProjects")',
+            'UxText.Format("UxCode_Library_ProjectCountFormat"',
+        ),
+        "ExportPage.xaml.cs": (
+            'UxText.Format("UxCode_Export_SectionCountFormat"',
+            'UxText.Get("UxCode_Export_NoHistory")',
+            'UxText.Get("UxCode_Export_Missing")',
+            'UxText.Get("UxCode_Export_OutputDirRequired")',
+            'UxText.Format("UxCode_Export_OutputDirUnavailableFormat"',
+            'UxText.Get("UxCode_Export_FailedFallback")',
+            'UxText.Format("UxCode_Export_ExportedFormatsFormat"',
+        ),
+        "SecurityPage.xaml.cs": ('UxText.Get("UxCode_Security_NoInjectionFound")',),
+        "SearchPage.xaml.cs": ('UxText.Format("UxCode_Search_ResultCountFormat"',),
+        "BlocksPage.xaml.cs": ('UxText.Format("UxCode_Blocks_SummaryFormat"',),
+        "AgentPage.xaml.cs": (
+            'UxText.Get("UxCode_Agent_ReadOnlyExecuted")',
+            'UxText.Get("UxCode_Agent_PlanValidated")',
+        ),
+    }
+    for name, needles in page_routes.items():
+        src = (PAGES / name).read_text(encoding="utf-8")
+        assert "UxText." in src, name
+        for needle in needles:
+            assert needle in src, f"{name} 缺资源路由 {needle}"
+    appsvc = (APP / "AppServices.cs").read_text(encoding="utf-8")
+    for needle in (
+        'CoreUxText.Format("UxCode_AppServices_CoreLoadFailedFormat"',
+        'CoreUxText.Format("UxCode_AppServices_CoreMissingFormat"',
+        'CoreUxText.Format("UxCode_AppServices_AttemptedPathFormat"',
+        'CoreUxText.Format("UxCode_AppServices_AbiMismatchFormat"',
+    ):
+        assert needle in appsvc, f"AppServices 缺资源路由 {needle}"
+    for old in ("加载核心失败：", "找不到 nf_app_core.dll；请设置", "核心 ABI 不匹配："):
+        assert old not in appsvc, f"AppServices 仍含旧中文 {old}"
+    states = (CORE / "Domain" / "Ui" / "PageStateView.cs").read_text(encoding="utf-8")
+    pagecopy = (CORE / "Domain" / "Ui" / "PageCopy.cs").read_text(encoding="utf-8")
+    for needle in (
+        'CoreUxText.Get("UxCode_PageState_LibraryEmptyHeadline")',
+        'CoreUxText.Get("UxCode_PageState_SearchNoHitsAction")',
+        'CoreUxText.Get("UxCode_PageState_ProjectUnreadableMessage")',
+        'CoreUxText.Get("UxCode_PageState_RebuildServiceUnavailableHeadline")',
+        'CoreUxText.Get("UxCode_PageState_StaleNoSavedReportsAction")',
+        'CoreUxText.Get("UxCode_PageState_ConstraintEvalFailedFix")',
+        'CoreUxText.Get("UxCode_PageState_SlotTasksNoIssuesMessage")',
+        'CoreUxText.Get("UxCode_PageState_DomainPackDraftsEmptyHeadline")',
+    ):
+        assert needle in states, f"PageStateView 缺资源路由 {needle}"
+    for prop in ("DeliveryTitle", "BackupTitle", "LibraryTitle", "MergeTitle", "SearchTitle", "SettingsTitle"):
+        assert f'CoreUxText.Get("UxCode_PageCopy_{prop}")' in pagecopy, prop
+    assert "Localization.IsEnglish" not in pagecopy
+    for name, src in (("PageStateView.cs", states), ("PageCopy.cs", pagecopy), ("AppServices.cs", appsvc)):
+        left = [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+        assert not left, f"{name} 仍含 CJK 字面量：{left[:5]}"
+    for old in ("还没有项目", "从本机资料里找", "没有找到匹配项", "回到资料库"):
+        assert old not in states, f"PageStateView 仍含旧中文 {old}"
+    zh = _resw("zh-CN")
+    en = _resw("en-US")
+    for prefix, minimum in (
+        ("UxCode_Orders_", 3), ("UxCode_Migration_", 4), ("UxCode_Import_", 3),
+        ("UxCode_Validation_", 8), ("UxCode_Review_", 2), ("UxCode_Delivery_", 3),
+        ("UxCode_ProjectDetail_", 1), ("UxCode_Merge_", 2), ("UxCode_Library_", 2),
+        ("UxCode_Export_", 7), ("UxCode_Search_", 1), ("UxCode_Security_", 1),
+        ("UxCode_Blocks_", 1), ("UxCode_Agent_", 2), ("UxCode_PageUi_", 6),
+        ("UxCode_WorkbenchCode_", 3), ("UxCode_AppServices_", 4), ("UxCode_PageCopy_", 6),
+        ("UxCode_PageState_", 121), ("UxCode_Stale_", 1),
+    ):
+        keys = sorted(k for k in zh if k.startswith(prefix))
+        assert len(keys) >= minimum, f"{prefix} 资源 key 数量异常: {len(keys)}"
+        for k in keys:
+            assert k in en and zh[k] and en[k], k
+            assert not CJK.search(en[k]) and en[k] != zh[k], k
+            assert sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", zh[k])) == sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", en[k])), f"占位符不一致: {k}"
+
+
+def test_migrated_last_round_pages_and_shared_shell_copy_routes_through_ux_text() -> None:
+    """I-02 最后一轮：ProtectionLock/Style/Portable/Reader/Board/Editor/Ccos/Batch/Backup/Pack/Outline
+    + 壳层/App 与对应 Core 服务文案，旧 zh 文案读真实 zh-CN resw。"""
+    page_routes = {
+        "ProtectionLockPage.xaml.cs": (
+            "UxCode_ProtectionLock_RootPrefix", "UxCode_ProtectionLock_RootNotReady",
+            "UxCode_ProtectionLock_RootOpsNote", "UxCode_ProtectionLock_RootGuardNote",
+            "UxCode_ProtectionLock_HelpAnnouncement", "UxCode_ProtectionLock_ErrorPrefix",
+            "UxCode_ProtectionLock_DetailPrefix", "UxCode_ProtectionLock_CreatePrefix",
+            "UxCode_ProtectionLock_ReleasePrefix", "UxCode_ProtectionLock_CheckPrefix",
+        ),
+        "StylePage.xaml.cs": (
+            "UxCode_Style_ExtractedFormat", "UxCode_Style_ExtractFirst", "UxCode_Style_Saved",
+            "UxCode_Style_ScoreFormat", "UxCode_Style_PassedSuffix", "UxCode_Style_IssueJoinSeparator",
+            "UxCode_Style_OfflineNotConfigured", "UxCode_Style_ReaderFontSizeFormat",
+        ),
+        "PortablePage.xaml.cs": (
+            "UxCode_Portable_LabelExport", "UxCode_Portable_LabelImport", "UxCode_Portable_LabelMerge",
+            "UxCode_Portable_ExportedFormat", "UxCode_Portable_ConflictsSuffixFormat",
+            "UxCode_Portable_OverwrittenSuffixFormat", "UxCode_Portable_Busy",
+            "UxCode_Portable_RunningFormat", "UxCode_Portable_FailedFormat",
+        ),
+        "ReaderPage.xaml.cs": (
+            "UxCode_Reader_EmptyHint", "UxCode_Reader_BookmarkPositionFormat",
+            "UxCode_Reader_PrintDialogClosed", "UxCode_Reader_PrintFailedFormat",
+            "UxCode_Reader_CoreNotLoaded", "UxCode_Reader_NoWindowHandle", "UxCode_Reader_PrintPreviewFormat",
+        ),
+        "BoardPage.xaml.cs": (
+            "UxCode_Board_SummaryFormat", "UxCode_Board_NoInputFiles", "UxCode_Board_SelectJobFirst",
+            "UxCode_Board_RetryStatusFormat", "UxCode_Board_ReplayStatusFormat",
+        ),
+        "EditorPage.xaml.cs": (
+            "UxCode_Editor_MatchCountFormat", "UxCode_Editor_SelectMatchFirst",
+            "UxCode_Editor_ReplacedLineFormat", "UxCode_Editor_ReplacedCountFormat",
+        ),
+        "CcosPage.xaml.cs": (
+            "UxCode_Ccos_ImportValidated", "UxCode_Ccos_ImportFirst", "UxCode_Ccos_ReviewApproved",
+            "UxCode_Ccos_ReviewRejected", "UxCode_Ccos_InvalidMaxSeconds", "UxCode_Ccos_TaskBuilt",
+        ),
+        "BatchPage.xaml.cs": (
+            "UxCode_Batch_Replaying", "UxCode_Batch_CancelledPrefix",
+            "UxCode_Batch_ReplayResultFormat", "UxCode_Batch_RunSummaryFormat",
+        ),
+        "BackupPage.xaml.cs": (
+            "UxCode_Backup_RestoredFormat", "UxCode_Backup_RestoreFailedFormat",
+            "UxCode_Backup_InProgress", "UxCode_Backup_BackedUpFormat", "UxCode_Backup_CreateFailedFormat",
+        ),
+        "PackPage.xaml.cs": (
+            "UxCode_Pack_Installed", "UxCode_Pack_InstallFailedFormat",
+            "UxCode_Pack_None", "UxCode_Pack_CountFormat",
+        ),
+        "OutlinePage.xaml.cs": (
+            "UxCode_Outline_AssembleFirst", "UxCode_Outline_HeadingCountFormat",
+            "UxCode_Outline_StatsFormat", "UxCode_Outline_UpdatedNote",
+            "UxCode_Outline_BudgetFormat", "UxCode_Outline_RhythmFormat", "UxCode_Outline_ReasonsSeparator",
+        ),
+    }
+    for name, keys in page_routes.items():
+        src = (PAGES / name).read_text(encoding="utf-8")
+        assert "UxText." in src, name
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{name} 仍含 CJK 字面量"
+        for key in keys:
+            assert f'UxText.Get("{key}")' in src or f'UxText.Format("{key}"' in src, f"{name} 缺资源路由 {key}"
+
+    app_routes = {
+        "MainWindow.Screenshot.cs": (
+            "UxCode_MainWindowShot_ExitLabel", "UxCode_MainWindowShot_EnterLabel",
+            "UxCode_MainWindowShot_ExitAutomation", "UxCode_MainWindowShot_EnterAutomation",
+            "UxCode_MainWindowShot_MaskTitle", "UxCode_MainWindowShot_MaskAutomation",
+            "UxCode_MainWindowShot_MaskBody", "UxCode_MainWindowShot_MaskExitLabel",
+            "UxCode_MainWindowShot_MaskExitAutomation", "UxCode_MainWindowShot_MaskHint",
+        ),
+        "MainWindow.Responsive.cs": (
+            "UxCode_MainWindowResponsive_NavCollapse", "UxCode_MainWindowResponsive_NavExpand",
+            "UxCode_MainWindowResponsive_NavCollapseTip", "UxCode_MainWindowResponsive_NavExpandTip",
+            "UxCode_MainWindowResponsive_NavCloseDrawer", "UxCode_MainWindowResponsive_NavOpenDrawer",
+            "UxCode_MainWindowResponsive_NavCloseDrawerTip", "UxCode_MainWindowResponsive_NavDrawerTip",
+        ),
+        "App.xaml.cs": (
+            "UxCode_App_StartupPreflightFailedFormat", "UxCode_App_RootLockHeldFormat",
+            "UxCode_App_NewInstanceUnlockedNotice", "UxCode_App_UnhandledTitle",
+            "UxCode_App_UnhandledBodySuffix", "UxCode_App_UnhandledClose",
+            "UxCode_App_StartupFailedTitle", "UxCode_App_FallbackBodyFormat",
+        ),
+    }
+    for name, keys in app_routes.items():
+        src = (APP / name).read_text(encoding="utf-8")
+        assert "UxText." in src, name
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{name} 仍含 CJK 字面量"
+        for key in keys:
+            assert f'UxText.Get("{key}")' in src or f'UxText.Format("{key}"' in src, f"{name} 缺资源路由 {key}"
+
+    core_zero_literals = (
+        "Domain/ProtectionLock/ProtectionLockText.cs", "PortableService.cs", "SafeZip.cs",
+        "MarkdownBlocks.cs", "CcosService.cs", "BatchJobService.cs", "JobStore.cs",
+        "PackInstaller.cs", "OutlineSolver.cs", "OutlineService.cs", "OutlineStats.cs",
+        "Sharing/ShareSafeText.cs",
+    )
+    for rel in core_zero_literals:
+        src = (CORE / rel).read_text(encoding="utf-8")
+        assert "CoreUxText." in src, rel
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{rel} 仍含 CJK 字面量"
+
+    core_routes = {
+        "Domain/ProtectionLock/ProtectionLockText.cs": (
+            "UxCode_ProtectionLock_StaleSuffix", "UxCode_ProtectionLock_ReleasedByPrefix",
+            "UxCode_ProtectionLock_ReasonInlinePrefix", "UxCode_ProtectionLock_ReasonDotPrefix",
+            "UxCode_ProtectionLock_LockedByPrefix", "UxCode_ProtectionLock_ListTotalPrefix",
+            "UxCode_ProtectionLock_ShowLockPrefix", "UxCode_ProtectionLock_RecordKeptPrefix",
+            "UxCode_ProtectionLock_BlockedLockInfix", "UxCode_ProtectionLock_PathPrefix",
+            "UxCode_ProtectionLock_FixPrefix",
+        ),
+        "PortableService.cs": (
+            "UxCode_Portable_RejectOutsidePath", "UxCode_Portable_ImportOverwritten",
+            "UxCode_Portable_ImportConflictsSkipped", "UxCode_Portable_MergeDone",
+        ),
+        "SafeZip.cs": (
+            "UxCode_Portable_ZipTooManyEntriesFormat", "UxCode_Portable_ZipPathEscapeFormat",
+            "UxCode_Portable_ZipDuplicateEntryFormat", "UxCode_Portable_ZipTotalSizeExceededFormat",
+            "UxCode_Portable_ZipCompressionRatioExceededFormat",
+        ),
+        "MarkdownBlocks.cs": (
+            "UxCode_Editor_DefaultHeading", "UxCode_Editor_DefaultListItem", "UxCode_Editor_DefaultQuote",
+        ),
+        "CcosService.cs": (
+            "UxCode_Ccos_TaskParseFailedFormat", "UxCode_Ccos_FixCheckJson", "UxCode_Ccos_TaskNotJsonObject",
+            "UxCode_Ccos_ReviewFieldsRequired", "UxCode_Ccos_FixFillFields",
+            "UxCode_Ccos_ProjectParseFailedFormat", "UxCode_Ccos_ProjectNotJsonObject", "UxCode_Ccos_FixCheckProject",
+        ),
+        "BatchJobService.cs": ("UxCode_Batch_CancelledUnprocessed",),
+        "JobStore.cs": (
+            "UxCode_Board_JobsTopLevelNotArray", "UxCode_Board_JobsCorruptFormat",
+            "UxCode_Board_JobsCorruptQuarantinedFormat", "UxCode_Board_UserCancelledMessage",
+        ),
+        "PackInstaller.cs": (
+            "UxCode_Pack_SourceDirMissing", "UxCode_Pack_FixChoosePackDir", "UxCode_Pack_MissingManifest",
+            "UxCode_Pack_FixChooseManifestDir", "UxCode_Pack_NotJsonObject", "UxCode_Pack_ParseFailedFormat",
+            "UxCode_Pack_FixSchema", "UxCode_Pack_MissingId", "UxCode_Pack_AlreadyExistsFormat",
+            "UxCode_Pack_FixUninstallOrRoot", "UxCode_Pack_CopyFailedFormat", "UxCode_Pack_FixPermissionsSpace",
+        ),
+        "OutlineSolver.cs": (
+            "UxCode_Outline_SolveAddSectionsFormat", "UxCode_Outline_SolveDistributeFormat",
+            "UxCode_Outline_NoSections", "UxCode_Outline_MeanStdFormat", "UxCode_Outline_TooShort",
+            "UxCode_Outline_TooLong", "UxCode_Outline_Balanced",
+        ),
+        "OutlineService.cs": ("UxCode_Outline_DefaultSectionTitle",),
+        "OutlineStats.cs": ("UxCode_Outline_DefaultSectionTitle", "UxCode_Outline_ArgumentTemplate"),
+        "Sharing/ShareSafeText.cs": ("UxCode_MainWindowShot_HiddenPlaceholder",),
+    }
+    for rel, keys in core_routes.items():
+        src = (CORE / rel).read_text(encoding="utf-8")
+        for key in keys:
+            assert f'CoreUxText.Get("{key}")' in src or f'CoreUxText.Format("{key}"' in src, f"{rel} 缺资源路由 {key}"
+
+    style = (CORE / "StyleProfileService.cs").read_text(encoding="utf-8")
+    for key in (
+        "UxCode_Style_IssueDoubleSpace", "UxCode_Style_IssueSentenceLengthFormat",
+        "UxCode_Style_IssueBannedFormat", "UxCode_Style_IssueTermVariantFormat", "UxCode_Style_TermSeparator",
+    ):
+        assert f'CoreUxText.Get("{key}")' in style or f'CoreUxText.Format("{key}"' in style, f"StyleProfileService 缺资源路由 {key}"
+    for old in ("连续空格", "句长偏差过大", "禁词：", "术语变体："):
+        assert old not in style, f"StyleProfileService 仍含 UI 中文 {old}"
+    fingerprint = (CORE / "StyleFingerprintService.cs").read_text(encoding="utf-8")
+    for key in (
+        "UxCode_Style_FingerprintAvgFormat", "UxCode_Style_FingerprintFirstPersonFormat",
+        "UxCode_Style_FingerprintPassiveFormat", "UxCode_Style_FingerprintPunctuationFormat",
+    ):
+        assert f'CoreUxText.Format("{key}"' in fingerprint, f"StyleFingerprintService 缺资源路由 {key}"
+    for old in ("平均句长 ", "第一人称 ", "被动标记 ", "标点 "):
+        assert old not in fingerprint, f"StyleFingerprintService 仍含 UI 中文 {old}"
+    safe = (CORE / "Sharing" / "ShareSafeText.cs").read_text(encoding="utf-8")
+    assert "public static string Hidden" in safe and "CoreUxText" in safe
+
+    zh = _resw("zh-CN")
+    en = _resw("en-US")
+    for prefix, minimum in (
+        ("UxCode_ProtectionLock_", 21), ("UxCode_MainWindowShot_", 11),
+        ("UxCode_MainWindowResponsive_", 8), ("UxCode_Style_", 17), ("UxCode_Portable_", 18),
+        ("UxCode_Reader_", 7), ("UxCode_Board_", 9), ("UxCode_App_", 8), ("UxCode_Editor_", 7),
+        ("UxCode_Ccos_", 14), ("UxCode_Batch_", 5), ("UxCode_Backup_", 5), ("UxCode_Pack_", 16),
+        ("UxCode_Outline_", 16),
+    ):
         keys = sorted(k for k in zh if k.startswith(prefix))
         assert len(keys) >= minimum, f"{prefix} 资源 key 数量异常: {len(keys)}"
         for k in keys:

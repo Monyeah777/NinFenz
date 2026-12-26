@@ -31,7 +31,7 @@ public sealed partial class SearchPage : CancellablePage
             EmptyState.Hide();
             ResultList.Visibility = Visibility.Visible;
         }
-        StatusText.Text = hits.Count + " 条结果（本机）";
+        StatusText.Text = UxText.Format("UxCode_Search_ResultCountFormat", hits.Count);
     }
 
     private void ShowEmpty(PageStateView state)

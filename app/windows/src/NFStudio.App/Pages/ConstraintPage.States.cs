@@ -34,7 +34,7 @@ public sealed partial class ConstraintPage
 
     private void ShowConstraintServiceUnavailable()
     {
-        ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试");
+        ErrorText.Text = UxText.Format("UxCode_Constraint_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_PageUi_TryAgainLater"));
         ErrorState.Show(PageStates.ConstraintServiceUnavailable(_svc.Error));
     }
 

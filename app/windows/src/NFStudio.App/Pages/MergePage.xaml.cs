@@ -22,11 +22,11 @@ public sealed partial class MergePage : CancellablePage
             var right = File.ReadAllText(RightBox.Text.Trim());
             var merged = new NFStudio.App.Core.MergeService().Merge(left, right);
             AtomicFile.WriteAllText(OutBox.Text.Trim(), merged);
-            StatusText.Text = "已合并到 " + OutBox.Text.Trim();
+            StatusText.Text = UxText.Format("UxCode_Merge_MergedToFormat", OutBox.Text.Trim());
         }
         catch (Exception ex)
         {
-            StatusText.Text = "合并失败：" + ex.Message;
+            StatusText.Text = UxText.Format("UxCode_Merge_FailedFormat", ex.Message);
         }
     }
 }

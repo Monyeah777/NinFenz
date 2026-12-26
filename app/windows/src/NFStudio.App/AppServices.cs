@@ -158,7 +158,7 @@ public static class AppServices
         var configured = string.IsNullOrWhiteSpace(raw)
             ? Path.Combine(AppContext.BaseDirectory, "nf_app_core.dll")
             : raw;
-        return configured.Trim().Trim('"');
+        return configured.Trim().Trim((char)34);
     }
 
     private static bool RunCoreLoad(string path, CancellationTokenSource? source, Stopwatch total)
@@ -222,7 +222,7 @@ public static class AppServices
     private static bool FailException(CoreClient.CoreClient? client, ServiceCatalog next, Exception ex, Stopwatch total)
     {
         try { client?.Dispose(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-        next.Error = "加载核心失败：" + ex.Message;
+        next.Error = CoreUxText.Format("UxCode_AppServices_CoreLoadFailedFormat", ex.Message);
         next.ErrorStage = "exception:" + ex.GetType().Name;
         StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "exception", ["error"] = ex.GetType().Name, ["ms"] = total.ElapsedMilliseconds });
         ServiceGraph.Publish(next);
@@ -238,7 +238,8 @@ public static class AppServices
 
     private static bool FailMissing(ServiceCatalog next, string? raw, string path, Stopwatch total)
     {
-        next.Error = "找不到 nf_app_core.dll；请设置 NF_CORE_DLL 或放到程序目录。" + (string.IsNullOrWhiteSpace(raw) ? "" : "（尝试路径：" + path + "）");
+        next.Error = CoreUxText.Format("UxCode_AppServices_CoreMissingFormat",
+            string.IsNullOrWhiteSpace(raw) ? "" : CoreUxText.Format("UxCode_AppServices_AttemptedPathFormat", path));
         next.ErrorStage = "missing";
         StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "missing", ["ms"] = total.ElapsedMilliseconds });
         ServiceGraph.Publish(next);
@@ -248,7 +249,7 @@ public static class AppServices
     private static bool FailAbiMismatch(IDisposable client, ServiceCatalog next, string abi, Stopwatch total)
     {
         client.Dispose();
-        next.Error = "核心 ABI 不匹配：" + abi + "（期望 nf-app-core/1）；请用与端壳同批构建的 nf_app_core.dll。";
+        next.Error = CoreUxText.Format("UxCode_AppServices_AbiMismatchFormat", abi);
         next.ErrorStage = "abi_mismatch";
         StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "abi_mismatch", ["abi"] = abi });
         ServiceGraph.Publish(next);

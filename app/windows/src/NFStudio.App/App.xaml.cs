@@ -46,7 +46,7 @@ public partial class App : Application
             StartupDiag.Init(Path.Combine(Path.GetTempPath(), "NFStudio"));
             StartupDiag.WriteCrash(ex, "app_ctor");
             // SR-18：预检失败不允许在无锁/无数据根状态下继续进入主窗口。
-            _startupBlock = "启动预检失败（未取得数据根锁）：" + ex.Message;
+            _startupBlock = UxText.Format("UxCode_App_StartupPreflightFailedFormat", ex.Message);
         }
         InitializeComponent();
         StartupDiag.Mark("app_ctor_end");
@@ -95,13 +95,13 @@ public partial class App : Application
         {
             StartupDiag.Mark("root_lock_held");
             // SR-18：不再静默 exit 2；显示可读的阻塞原因。
-            _startupBlock = "数据根 " + root + " 正被另一个 NF Studio 实例占用，或无法建立互斥锁。请切换到已打开的窗口后重试。";
+            _startupBlock = UxText.Format("UxCode_App_RootLockHeldFormat", root);
             return;
         }
         if (newInstance)
         {
             StartupDiag.Mark("new_instance_unlocked");
-            StartupNotice = (string.IsNullOrWhiteSpace(StartupNotice) ? "" : StartupNotice + "\n") + "独立实例（--new-instance）：未持有数据根互斥锁，避免与主实例同时写同一数据根。";
+            StartupNotice = (string.IsNullOrWhiteSpace(StartupNotice) ? "" : StartupNotice + "\n") + UxText.Get("UxCode_App_NewInstanceUnlockedNotice");
         }
         else
         {
@@ -232,9 +232,9 @@ public partial class App : Application
             if (root is null) return;
             var dialog = new ContentDialog
             {
-                Title = "发生未处理错误",
-                Content = exception.Message + "\n\n已写入 crashes/ 与 workbench-crash.log；建议重启后再继续编辑。",
-                CloseButtonText = "知道了",
+                Title = UxText.Get("UxCode_App_UnhandledTitle"),
+                Content = exception.Message + UxText.Get("UxCode_App_UnhandledBodySuffix"),
+                CloseButtonText = UxText.Get("UxCode_App_UnhandledClose"),
                 XamlRoot = root
             };
             await dialog.ShowAsync();
@@ -382,10 +382,10 @@ public partial class App : Application
     {
         try
         {
-            var w = new Window { Title = "NF Studio — 启动失败" };
+            var w = new Window { Title = UxText.Get("UxCode_App_StartupFailedTitle") };
             w.Content = new TextBlock
             {
-                Text = "启动失败：" + ex.GetType().Name + "：" + ex.Message + "\n\n诊断：logs/startup-*.ndjson、crashes/。\n可关闭本窗后重试；详情见崩溃文件。",
+                Text = UxText.Format("UxCode_App_FallbackBodyFormat", ex.GetType().Name, ex.Message),
                 TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24)
             };
             w.Activate();

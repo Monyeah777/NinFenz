@@ -17,35 +17,35 @@ public sealed partial class PortablePage : CancellablePage
     private bool _busy;
 
     private void OnExport(object sender, RoutedEventArgs e) =>
-        _ = RunAsync("导出", ct => "已导出 " + new NFStudio.App.Core.PortableService().Export(RootBox.Text.Trim(), ZipBox.Text.Trim(), ct));
+        _ = RunAsync(UxText.Get("UxCode_Portable_LabelExport"), ct => UxText.Format("UxCode_Portable_ExportedFormat", new NFStudio.App.Core.PortableService().Export(RootBox.Text.Trim(), ZipBox.Text.Trim(), ct)));
 
     private void OnImport(object sender, RoutedEventArgs e) =>
-        _ = RunAsync("导入", ct =>
+        _ = RunAsync(UxText.Get("UxCode_Portable_LabelImport"), ct =>
         {
             var report = new NFStudio.App.Core.PortableService().Import(ZipBox.Text.Trim(), RootBox.Text.Trim(), OverwriteBox.IsChecked == true, ct);
-            return report.Message + (report.Conflicts.Count > 0 ? "；冲突 " + report.Conflicts.Count : "");
+            return report.Message + (report.Conflicts.Count > 0 ? UxText.Format("UxCode_Portable_ConflictsSuffixFormat", report.Conflicts.Count) : "");
         });
 
     private void OnMerge(object sender, RoutedEventArgs e) =>
-        _ = RunAsync("合并", ct =>
+        _ = RunAsync(UxText.Get("UxCode_Portable_LabelMerge"), ct =>
         {
             var report = new NFStudio.App.Core.PortableService().Merge(ZipBox.Text.Trim(), RootBox.Text.Trim(), ct);
-            return report.Message + (report.Conflicts.Count > 0 ? "；覆盖 " + report.Conflicts.Count : "");
+            return report.Message + (report.Conflicts.Count > 0 ? UxText.Format("UxCode_Portable_OverwrittenSuffixFormat", report.Conflicts.Count) : "");
         });
 
     private async Task RunAsync(string label, Func<CancellationToken, string> work)
     {
-        if (_busy) { StatusText.Text = "上一项操作仍在进行中…"; return; }
+        if (_busy) { StatusText.Text = UxText.Get("UxCode_Portable_Busy"); return; }
         _busy = true;
         var lease = PageOps.Begin();
-        StatusText.Text = label + "中…（后台执行）";
+        StatusText.Text = UxText.Format("UxCode_Portable_RunningFormat", label);
         try
         {
             await PageOps.RunAsync(lease,
                 ct => NFStudio.App.Core.BackgroundWork.Run(() => work(ct), ct),
                 text => StatusText.Text = text);
         }
-        catch (Exception ex) { if (PageOps.IsCurrent(lease)) StatusText.Text = label + "失败：" + ex.Message; }
+        catch (Exception ex) { if (PageOps.IsCurrent(lease)) StatusText.Text = UxText.Format("UxCode_Portable_FailedFormat", label, ex.Message); }
         finally { _busy = false; }
     }
 }

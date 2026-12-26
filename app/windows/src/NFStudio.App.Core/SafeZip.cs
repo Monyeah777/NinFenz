@@ -20,14 +20,14 @@ public static class SafeZip
         {
         using var zip = ZipFile.OpenRead(zipPath);
         if (zip.Entries.Count > maxEntries)
-            throw new InvalidOperationException("zip 条目过多：" + zip.Entries.Count + " > " + maxEntries);
+            throw new InvalidOperationException(CoreUxText.Format("UxCode_Portable_ZipTooManyEntriesFormat", zip.Entries.Count, maxEntries));
         long total = 0;
         foreach (var entry in zip.Entries)
         {
             var target = Path.GetFullPath(Path.Combine(destFull, entry.FullName));
             if (!target.StartsWith(boundary, StringComparison.OrdinalIgnoreCase) && !string.Equals(target, destFull, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("zip 含越界路径：" + entry.FullName);
-            if (!seen.Add(target)) throw new InvalidOperationException("zip 含重名条目：" + entry.FullName);
+                throw new InvalidOperationException(CoreUxText.Format("UxCode_Portable_ZipPathEscapeFormat", entry.FullName));
+            if (!seen.Add(target)) throw new InvalidOperationException(CoreUxText.Format("UxCode_Portable_ZipDuplicateEntryFormat", entry.FullName));
             if (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\"))
             {
                 Directory.CreateDirectory(target);
@@ -35,9 +35,9 @@ public static class SafeZip
             }
             total += entry.Length;
             if (total > maxBytes)
-                throw new InvalidOperationException("zip 解压总大小超限：" + total + " > " + maxBytes);
+                throw new InvalidOperationException(CoreUxText.Format("UxCode_Portable_ZipTotalSizeExceededFormat", total, maxBytes));
             if (entry.CompressedLength > 0 && entry.Length / entry.CompressedLength > maxRatio)
-                throw new InvalidOperationException("zip 条目压缩比超限：" + entry.FullName);
+                throw new InvalidOperationException(CoreUxText.Format("UxCode_Portable_ZipCompressionRatioExceededFormat", entry.FullName));
             Directory.CreateDirectory(Path.GetDirectoryName(target).Require());
             entry.ExtractToFile(target, true);
             created.Add(target);

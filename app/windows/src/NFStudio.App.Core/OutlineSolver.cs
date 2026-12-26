@@ -16,8 +16,8 @@ public sealed class OutlineSolver
         var budgets = Enumerable.Repeat(baseBudget, count).ToList();
         budgets[^1] += words - baseBudget * count;
         var rationale = sections.Count < count
-            ? $"现有 {sections.Count} 节，目标 {count} 节：先补 {count - sections.Count} 个章节，再按预算写作。"
-            : $"现有 {sections.Count} 节，目标 {count} 节：按 {words} 字均分，末节吸收余数。";
+            ? CoreUxText.Format("UxCode_Outline_SolveAddSectionsFormat", sections.Count, count, count - sections.Count)
+            : CoreUxText.Format("UxCode_Outline_SolveDistributeFormat", sections.Count, count, words);
         return new OutlinePlan(count, words, budgets, rationale);
     }
 
@@ -31,14 +31,14 @@ public sealed class OutlineSolver
     {
         var ranges = new OutlineService().Sections(markdown);
         var lengths = ranges.Select(r => markdown[r.Start..r.End].Count(char.IsLetterOrDigit)).Select(x => (double)x).ToList();
-        if (lengths.Count == 0) return new RhythmReport(0, 0, 0, 0, new[] { "没有章节" });
+        if (lengths.Count == 0) return new RhythmReport(0, 0, 0, 0, new[] { CoreUxText.Get("UxCode_Outline_NoSections") });
         var mean = lengths.Average();
         var variance = lengths.Select(x => Math.Pow(x - mean, 2)).Average();
         var score = (int)Math.Clamp(100 - Math.Sqrt(variance) / Math.Max(1, mean) * 50, 0, 100);
-        var reasons = new List<string> { $"均值 {mean:0} 字，标准差 {Math.Sqrt(variance):0}" };
-        if (lengths.Any(x => x < mean * 0.5)) reasons.Add("有过短章节");
-        if (lengths.Any(x => x > mean * 2)) reasons.Add("有过长章节");
-        if (reasons.Count == 1) reasons.Add("章节长度较均衡");
+        var reasons = new List<string> { CoreUxText.Format("UxCode_Outline_MeanStdFormat", mean, Math.Sqrt(variance)) };
+        if (lengths.Any(x => x < mean * 0.5)) reasons.Add(CoreUxText.Get("UxCode_Outline_TooShort"));
+        if (lengths.Any(x => x > mean * 2)) reasons.Add(CoreUxText.Get("UxCode_Outline_TooLong"));
+        if (reasons.Count == 1) reasons.Add(CoreUxText.Get("UxCode_Outline_Balanced"));
         return new RhythmReport(lengths.Count, mean, variance, score, reasons);
     }
 }

@@ -1,5 +1,5 @@
 {
-  "digest": "05585a99a535ae4df232b89f5e211910694b51032d575175630b9afd29c93935",
+  "digest": "51d4948a41cdd193d3f3736bb122acd211f871136e30b9a6e37864bb098c1364",
   "generated_by": "scripts/nf_surface_matrix.py --write",
   "ops": [
     {
@@ -1638,7 +1638,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_address_resolve at line 446",
+            "ref": "CoreOps.op_address_resolve at line 480",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -2778,7 +2778,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_dry_run at line 249",
+            "ref": "CoreOps.op_assemble_dry_run at line 287",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -2836,7 +2836,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_explain at line 294",
+            "ref": "CoreOps.op_assemble_explain at line 331",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27048,7 +27048,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_can_build at line 351",
+            "ref": "CoreOps.op_order_can_build at line 385",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27106,7 +27106,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_check at line 66",
+            "ref": "CoreOps.op_order_check at line 108",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27221,7 +27221,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_edit at line 678",
+            "ref": "CoreOps.op_order_edit at line 712",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27335,7 +27335,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_from_goal at line 379",
+            "ref": "CoreOps.op_order_from_goal at line 413",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27393,7 +27393,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_from_proposal at line 412",
+            "ref": "CoreOps.op_order_from_proposal at line 446",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27505,11 +27505,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"order-list\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreClient.Call at line 70",
+            "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -27620,7 +27621,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_new at line 191",
+            "ref": "CoreOps.op_order_new at line 232",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -27735,7 +27736,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_order_proposal_edit at line 385",
+            "ref": "CoreOps.op_order_proposal_edit at line 419",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -29847,7 +29848,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_param_table at line 635",
+            "ref": "CoreOps.op_param_table at line 669",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -29905,7 +29906,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_param_validate at line 630",
+            "ref": "CoreOps.op_param_validate at line 664",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -39142,7 +39143,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_repro_export at line 720",
+            "ref": "CoreOps.op_repro_export at line 754",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -39425,7 +39426,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_repro_rebuild at line 732",
+            "ref": "CoreOps.op_repro_rebuild at line 766",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -39483,7 +39484,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_repro_verify at line 711",
+            "ref": "CoreOps.op_repro_verify at line 745",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40057,7 +40058,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_apply_upgrades at line 879",
+            "ref": "CoreOps.op_run_lock_apply_upgrades at line 913",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40172,7 +40173,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_change at line 893",
+            "ref": "CoreOps.op_run_lock_change at line 927",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40230,7 +40231,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_upgrades at line 835",
+            "ref": "CoreOps.op_run_lock_upgrades at line 869",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -40288,7 +40289,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_run_lock_verify at line 852",
+            "ref": "CoreOps.op_run_lock_verify at line 886",
             "source": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs"
           },
           "status": "present"
@@ -48793,9 +48794,9 @@
         "present": 855
       },
       "studio": {
-        "missing": 424,
+        "missing": 423,
         "not_applicable": 0,
-        "present": 431
+        "present": 432
       },
       "tui": {
         "missing": 0,
@@ -48808,14 +48809,14 @@
     "reason_codes": {
       "android_not_in_daily_registry": 838,
       "op_deprecated_replaced": 1,
-      "studio_not_wired": 424
+      "studio_not_wired": 423
     },
     "rows_with_missing": 848,
     "rows_with_not_applicable": 1,
     "status_totals": {
-      "missing": 1262,
+      "missing": 1261,
       "not_applicable": 1,
-      "present": 3012
+      "present": 3013
     },
     "surfaces_total": 5
   },

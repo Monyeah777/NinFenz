@@ -52,7 +52,7 @@ public sealed partial class OrdersPage : CancellablePage
     private void OnNewOrder(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Orders;
-        if (svc is null) { ShowStatus("核心尚未就绪：" + (_svc.Error ?? "请稍后重试")); return; }
+        if (svc is null) { ShowStatus(UxText.Format("UxCode_Orders_CoreNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_PageUi_TryAgainLater"))); return; }
         if (_listVm is null || !ReferenceEquals(_listVm.Orders, svc)) _listVm = new OrderListViewModel(svc);
         var vm = _listVm;
         var formId = DeliveryFormBox.SelectedItem?.ToString() ?? "";
@@ -98,7 +98,7 @@ public sealed partial class OrdersPage : CancellablePage
     {
         var show = FromGoalPanel.Visibility != Visibility.Visible;
         FromGoalPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        FromGoalToggleButton.Content = show ? "收起「从目标倒推」(V6-06)" : "展开「从目标倒推」(V6-06)";
+        FromGoalToggleButton.Content = show ? UxText.Get("UxCode_Orders_GoalCollapse") : UxText.Get("UxCode_Orders_GoalExpand");
     }
     private void OnFromGoalAnalyze(object sender, RoutedEventArgs e)
     {

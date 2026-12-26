@@ -130,13 +130,29 @@ def test_empty_states_map_to_illustration_keys_and_keep_ctas() -> None:
     for name in ("Loading", "Error"):
         body = _block(core, f"public static PageStateView {name}(")
         assert "Illustration" not in body, name
-    # 既有三条空态文案与 CTA 仍然逐字存在（P0-5/P0-6 合同不回归）。
-    for call in (
-        'Empty("还没有项目", "导入一份 Markdown 并装配后，项目会出现在这里。", "去导入资料")',
-        'Empty("从本机资料里找", "输入项目名、资料包名称或关键词；搜索只查这台机器，不联网。", "输入关键词")',
-        'Empty("没有找到匹配项", "换一个更短的关键词，或清空后重新输入。", "重新输入")',
+    # 既有三条空态文案与 CTA 仍然逐字存在（P0-5/P0-6 合同不回归）；旧中文经 zh-CN resw 读回。
+    zh_values = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(APP / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    for factory, triples in (
+        ("LibraryEmpty", (
+            ("UxCode_PageState_LibraryEmptyHeadline", "还没有项目"),
+            ("UxCode_PageState_LibraryEmptyMessage", "导入一份 Markdown 并装配后，项目会出现在这里。"),
+            ("UxCode_PageState_LibraryEmptyAction", "去导入资料"),
+        )),
+        ("SearchInitial", (
+            ("UxCode_PageState_SearchInitialHeadline", "从本机资料里找"),
+            ("UxCode_PageState_SearchInitialMessage", "输入项目名、资料包名称或关键词；搜索只查这台机器，不联网。"),
+            ("UxCode_PageState_SearchInitialAction", "输入关键词"),
+        )),
+        ("SearchNoHits", (
+            ("UxCode_PageState_SearchNoHitsHeadline", "没有找到匹配项"),
+            ("UxCode_PageState_SearchNoHitsMessage", "换一个更短的关键词，或清空后重新输入。"),
+            ("UxCode_PageState_SearchNoHitsAction", "重新输入"),
+        )),
     ):
-        assert call in core, call
+        body = _block(core, f"public static PageStateView {factory}()")
+        for key, old in triples:
+            assert f'CoreUxText.Get("{key}")' in body, key
+            assert zh_values[key] == old, key
 
 
 def test_state_view_hosts_art_without_changing_cta_or_text_contract() -> None:

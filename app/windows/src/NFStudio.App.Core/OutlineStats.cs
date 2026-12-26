@@ -17,11 +17,11 @@ public sealed class OutlineAnalyzer
 
     public string Generate(string title, string material, string template)
     {
-        var t = string.IsNullOrWhiteSpace(title) ? "新章节" : title.Trim();
+        var t = string.IsNullOrWhiteSpace(title) ? CoreUxText.Get("UxCode_Outline_DefaultSectionTitle") : title.Trim();
         var body = material.Trim();
         var text = template switch
         {
-            "argument" => $"## {t}\n\n**论点**\n\n{body}\n\n**论据**\n\n- \n\n**小结**\n",
+            "argument" => CoreUxText.Format("UxCode_Outline_ArgumentTemplate", t, body),
             "steps" => $"## {t}\n\n1. {body}\n2. \n3. \n",
             _ => $"## {t}\n\n{body}\n"
         };

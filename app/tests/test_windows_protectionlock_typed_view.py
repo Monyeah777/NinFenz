@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,6 +38,16 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_resw() -> dict[str, str]:
+    tree = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw")
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in tree.getroot().findall("data")}
+
+
+def _zh_protectionlock() -> str:
+    # I-02：旧中文文案已迁入 zh-CN resw；锚点改读真实资源值（不放松断言）。
+    return "\n".join(v for k, v in _zh_resw().items() if k.startswith("UxCode_ProtectionLock_"))
 
 
 def test_protectionlock_domain_files_exist() -> None:
@@ -157,6 +168,8 @@ def test_protectionlock_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 def test_protectionlock_text_copy_anchors() -> None:
     text = _read(DOMAIN / "ProtectionLockText.cs")
+    zh = _zh_protectionlock()
+    text_copy = text + "\n" + zh
     for anchor in (
         "保护锁 total=", " count=", " active=", " released=", " invalid=",
         " · INVALID ", " · STALE(锁外已改)", " · 已释放 by ", " 原因:", " · 原因:", " · 锁定人:",
@@ -169,9 +182,10 @@ def test_protectionlock_text_copy_anchors() -> None:
         "blocked", "allow", " · decision=", " · changes_checked=", " · active_locks=",
         "field", "block", "slot",
     ):
-        assert anchor in text, f"ProtectionLockText 缺旧文案锚点 {anchor!r}"
+        assert anchor in text_copy, f"ProtectionLockText 缺旧文案锚点 {anchor!r}"
 
     page = _read(PAGE)
+    page_copy = page + "\n" + zh
     for anchor in (
         "保护锁详情：", "保护锁创建结果：", "保护锁释放结果（留痕）：", "写前检查结果：",
         "错误与修复提示：",
@@ -181,7 +195,7 @@ def test_protectionlock_text_copy_anchors() -> None:
         " · active 锁在 candidate accept / ai-action apply / projection reproject 等写入前由公共 guard 拦截 → 阻塞零写并给锁 id/原因/路径/fix",
         "A-02：读/展示路径经 Domain/ProtectionLock 的 typed view + ProtectionLockViewParser + ProtectionLockPageViewModel；页面不碰 JSON 节点。",
     ):
-        assert anchor in page, f"ProtectionLockPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page_copy, f"ProtectionLockPage 缺旧文案/行为锚点 {anchor}"
 
     combined = page + "\n" + _read(XAML) + "\n" + text + "\n" + _read(SERVICE)
     for anchor in (

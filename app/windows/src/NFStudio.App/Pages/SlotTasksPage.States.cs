@@ -34,7 +34,7 @@ public sealed partial class SlotTasksPage
 
     private void ShowSlotTasksServiceUnavailable()
     {
-        ErrorText.Text = "槽位任务服务未就绪：" + (_svc.Error ?? "请稍后重试");
+        ErrorText.Text = UxText.Format("UxCode_SlotTasks_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_PageUi_TryAgainLater"));
         ErrorState.Show(PageStates.SlotTasksServiceUnavailable(_svc.Error));
     }
 
