@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,11 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 DOMAIN_FILES = (
     "EnvironmentViews.cs",
@@ -36,6 +42,19 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 替换 _svc.；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面/Domain 经 UxText/CoreUxText 引用的 zh-CN 资源值；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 Environment 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_environment_domain_files_exist() -> None:
@@ -155,7 +174,8 @@ def test_environment_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
 
 
 def test_environment_text_copy_anchors() -> None:
-    text = _read(DOMAIN / "EnvironmentText.cs")
+    domain = _read(DOMAIN / "EnvironmentText.cs")
+    text = domain + "\n" + _zh_copy(domain)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     for anchor in (
         "os=", " · arch=", " · core=", " · locale=", "（source=", " · timezone=",
         " · overrides: locale=", " timezone=", " source=", " · fonts: available=",
@@ -182,7 +202,8 @@ def test_environment_text_copy_anchors() -> None:
     ):
         assert anchor in text, f"EnvironmentText 缺旧文案锚点 {anchor}"
 
-    page = _read(PAGE)
+    raw_page = _read(PAGE)
+    page = raw_page + "\n" + _zh_copy(raw_page)
     for anchor in (
         "environment_difference", "content_difference", "environment_only", "unclassified", "blocked", "identical",
         "[ENVIRONMENT_DIFFERENCE] 环境差异（先按环境对齐重跑，不直接判内容坏）",
@@ -197,8 +218,9 @@ def test_environment_text_copy_anchors() -> None:
 
 
 def test_environment_page_keeps_handlers_controls_and_v6_41_anchors() -> None:
-    page = _read(PAGE) + "\n" + _read(PAGE_BACK)
+    raw_page = _read(PAGE) + "\n" + _read(PAGE_BACK)
     xaml = _read(XAML)
+    page = raw_page + "\n" + _zh_copy(raw_page)  # P1-4：NF-ENV-005/006 等旧文案锚点从 zh-CN resw 读回
     for handler in ("OnPageKeyDown", "OnOrderIdKeyDown", "OnCapture", "OnDiff", "OnList", "OnRebuild", "OnShow", "OnSave"):
         assert handler in xaml, f"EnvironmentPage.xaml 缺事件 {handler}"
         assert handler in page, f"EnvironmentPage 缺处理器 {handler}"
@@ -230,7 +252,7 @@ def test_environment_page_keeps_handlers_controls_and_v6_41_anchors() -> None:
     ):
         assert anchor in page, f"EnvironmentPage 缺旧文案/行为锚点 {anchor}"
 
-    combined = page + "\n" + xaml + "\n" + _read(DOMAIN / "EnvironmentText.cs")
+    combined = page + "\n" + xaml + "\n" + _read(DOMAIN / "EnvironmentText.cs") + "\n" + _zh_copy(_read(DOMAIN / "EnvironmentText.cs"))
     for anchor in (
         "AutomationProperties", "LiveSetting", "AccessKey", "TabIndex", "读屏", "不只颜色", "environment_digest", "environment-snapshots",
         "environment_difference", "content_difference", "[DIFF]", "[EQUAL]", "[ADDED]", "[REMOVED]", "[CHANGED]",
@@ -263,3 +285,30 @@ def test_environment_core_tests_wired() -> None:
         "[DIFF] locale: de-DE → en-US", "…（仅显示前 60 / 共 62 项；完整清单见 JSON）",
     ):
         assert needle in tests, f"EnvironmentViewTests 未覆盖 {needle}"
+
+
+
+def test_environment_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    domain = _read(DOMAIN / "EnvironmentText.cs")
+    page_keys = set(UX_REF.findall(page))
+    domain_keys = set(UX_REF.findall(domain))
+    assert len(page_keys) >= 25, f"EnvironmentPage UxText key 数量异常: {len(page_keys)}"
+    assert len(domain_keys) >= 16, f"Domain/Environment CoreUxText key 数量异常: {len(domain_keys)}"
+    for key in sorted(page_keys | domain_keys):
+        assert key in zh and key in en, f"Environment 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Environment 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Environment_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Environment_SaveConfirmRequiredError")' in page
+    assert 'UxText.Get("UxCode_Environment_ClassEnvironmentDifference")' in page
+    assert 'CoreUxText.Format("UxCode_Environment_FingerprintFormat"' in domain
+    assert 'CoreUxText.Get("UxCode_Environment_FontsEmpty")' in domain
+    assert 'CoreUxText.Get("UxCode_Environment_DiffEqualStatus")' in domain
+    for name, src in (("EnvironmentPage.xaml.cs", page), ("EnvironmentText.cs", domain)):
+        left = [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+        assert not left, f"{name} 仍含 CJK 字符串字面量：{left[:5]}"
+    assert "数据根：" not in page and "环境指纹 " not in domain

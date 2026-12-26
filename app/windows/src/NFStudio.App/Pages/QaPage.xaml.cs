@@ -30,8 +30,7 @@ public sealed partial class QaPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Qa?.Root ?? "(未就绪)") +
-            " · 来源：<root>/projections（V6-30 只读）+ <root>/point-units（V6-26 只读）；规则：<root>/qa-rules；问答集：<root>/qa-sets；旧版：<root>/qa-set-history";
+        RootText.Text = UxText.Format("UxCode_Qa_RootTextFormat", _svc.Qa?.Root ?? UxText.Get("UxCode_Qa_NotReady"));
         RefreshList();
     }
 
@@ -40,7 +39,7 @@ public sealed partial class QaPage : CancellablePage
     {
         if (_svc.Qa is null)
         {
-            StatusText.Text = "问答服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_Qa_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Qa_TryAgainLater"));
             return;
         }
         SetList.Items.Clear();
@@ -49,7 +48,7 @@ public sealed partial class QaPage : CancellablePage
         if (list is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "读取问答集列表失败";
+            StatusText.Text = UxText.Get("UxCode_Qa_ListFailed");
             return;
         }
         foreach (var o in list.Sets)
@@ -61,7 +60,7 @@ public sealed partial class QaPage : CancellablePage
                 " confirmed=" + (sc?.Confirmed ?? "") + " deleted=" + (sc?.Deleted ?? "") + ") · pending(changed=" + (pending?.Changed ?? "") +
                 " added=" + (pending?.Added ?? "") + " removed=" + (pending?.Removed ?? "") + " unchanged=" + (pending?.Unchanged ?? "") + ") · digest=" + QaText.Short(o.SetDigest));
         }
-        StatusText.Text = "问答集数：" + list.Count + "（只读列表；选择后点「加载问答集」或回车）";
+        StatusText.Text = UxText.Format("UxCode_Qa_SetCountFormat", list.Count);
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) { RefreshList(); }
@@ -98,29 +97,29 @@ public sealed partial class QaPage : CancellablePage
             return;
         }
         var rule = view.Rule;
-        StatusText.Text = "规则 " + view.Id + "（builtin=" + view.Builtin + "）：question=" + (rule?.Question ?? "") +
-            " · answer=" + (rule?.Answer ?? "") + " · source_kind=" + (rule?.SourceKind ?? "") + " · one_per_source=" + (rule?.OnePerSource ?? "") +
-            " · status=" + (rule?.Status ?? "") + " · max_items=" + (rule?.MaxItems ?? "") + " · rule_digest=" + QaText.Short(view.RuleDigest) + " · valid=" + view.Valid;
+        StatusText.Text = UxText.Format("UxCode_Qa_RuleStatusFormat", view.Id, view.Builtin, rule?.Question ?? "",
+            rule?.Answer ?? "", rule?.SourceKind ?? "", rule?.OnePerSource ?? "", rule?.Status ?? "",
+            rule?.MaxItems ?? "", QaText.Short(view.RuleDigest), view.Valid);
     }
 
     private static string StatusTag(string status, string effective, string state)
     {
         if (status == "confirmed" && effective != "confirmed")
-            return "[CONFIRMED→降级 " + effective + "，不得显示已确认]";
-        return "[" + status + "/有效 " + effective + "]";
+            return UxText.Format("UxCode_Qa_ConfirmedDowngradedFormat", effective);
+        return UxText.Format("UxCode_Qa_StatusEffectiveFormat", status, effective);
     }
 
     private void LoadSet()
     {
         if (_svc.Qa is null) return;
         var id = IdFromSelection();
-        if (id.Length == 0) { StatusText.Text = "请选择或输入 set id（qaset_...）"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Qa_SetIdRequired"); return; }
         var res = _svc.Qa.Show(id);
         var sh = QaViewParser.Show(res);
         if (sh is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "加载问答集失败";
+            StatusText.Text = UxText.Get("UxCode_Qa_LoadSetFailed");
             return;
         }
         ErrorText.Text = "";
@@ -143,12 +142,13 @@ public sealed partial class QaPage : CancellablePage
             " · effective_status_counts=" + sh.EffectiveStatusCounts +
             (sh.Historical ? " · historical snapshot" : "");
         if (sh.Issues.Count > 0)
-            ErrorText.Text = string.Join("\n", sh.Issues.Select(i => "[" + i.Code + "] " + i.Path + " " + i.Message + " → 修复：" + i.Fix));
+            ErrorText.Text = string.Join("\n", sh.Issues.Select(i => UxText.Format("UxCode_Qa_IssueLineFormat", i.Code, i.Path, i.Message, i.Fix)));
         var ps = sh.PendingSummary;
-        StatusText.Text = "已加载问答集 " + id + "（" + _vm.Items.Count + " 条" +
-            (sh.State == "outdated" ? "；pending changed=" + (ps?.Changed ?? "") + " added=" + (ps?.Added ?? "") + " removed=" + (ps?.Removed ?? "") + " unchanged=" + (ps?.Unchanged ?? "") + "，点「重投影」应用" : "") +
-            "；状态行有文字标记）";
-        if (sh.State == "invalid") StatusText.Text += " · 语义校验未通过（看错误区）；坏来源/无来源的 confirmed 显示为有效状态降级";
+        var pendingText = sh.State == "outdated"
+            ? UxText.Format("UxCode_Qa_PendingSuffixFormat", ps?.Changed ?? "", ps?.Added ?? "", ps?.Removed ?? "", ps?.Unchanged ?? "")
+            : "";
+        StatusText.Text = UxText.Format("UxCode_Qa_LoadedSetFormat", id, _vm.Items.Count, pendingText);
+        if (sh.State == "invalid") StatusText.Text += UxText.Get("UxCode_Qa_InvalidStateSuffix");
     }
 
     private void OnItemSelected(object sender, SelectionChangedEventArgs e) => ShowSelectedItem();
@@ -174,8 +174,8 @@ public sealed partial class QaPage : CancellablePage
         };
         foreach (var ro in o.SourceRefs)
         {
-            lines.Add("source_ref（可跳回原块）: source_id=" + ro.SourceId + " kind=" + ro.Kind + " ref=" + ro.Ref +
-                " v" + ro.Version + " digest=" + ro.Digest + " path=" + ro.Path + " locator=" + ro.Locator);
+            lines.Add(UxText.Format("UxCode_Qa_SourceRefLineFormat", ro.SourceId, ro.Kind, ro.Ref,
+                ro.Version, ro.Digest, ro.Path, ro.Locator));
             lines.Add("quote: " + ro.Quote);
         }
         ItemDetailText.Text = string.Join("\n", lines);
@@ -186,55 +186,55 @@ public sealed partial class QaPage : CancellablePage
     private bool EnsureWritable()
     {
         if (_svc.Qa is null) return false;
-        if (_vm.SetId.Length == 0) { StatusText.Text = "请先加载问答集"; return false; }
-        if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
+        if (_vm.SetId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Qa_LoadSetFirst"); return false; }
+        if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Qa_ConfirmWriteRequired"); return false; }
         return true;
     }
 
     private void OnConfirm(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        if (_vm.SelectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
+        if (_vm.SelectedItem.Length == 0) { StatusText.Text = UxText.Get("UxCode_Qa_SelectItemFirst"); return; }
         var res = _svc.Qa.Require().Confirm(_vm.SetId, _vm.SelectedItem, true, NoteBox.Text, _vm.CurrentDigest);
-        HandleWrite(res, "已确认 " + _vm.SelectedItem + "（门槛：来源有效且非 outdated；无来源/坏来源不会 confirmed）");
+        HandleWrite(res, UxText.Format("UxCode_Qa_ConfirmedFormat", _vm.SelectedItem));
     }
 
     private void OnEdit(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        if (_vm.SelectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
+        if (_vm.SelectedItem.Length == 0) { StatusText.Text = UxText.Get("UxCode_Qa_SelectItemFirst"); return; }
         var q = QuestionBox.Text;
         var a = AnswerBox.Text;
-        if (string.IsNullOrWhiteSpace(q) && string.IsNullOrWhiteSpace(a)) { StatusText.Text = "qa-edit 至少填 question 或 answer 之一（非空）"; return; }
+        if (string.IsNullOrWhiteSpace(q) && string.IsNullOrWhiteSpace(a)) { StatusText.Text = UxText.Get("UxCode_Qa_EditEmptyError"); return; }
         var res = _svc.Qa.Require().Edit(_vm.SetId, _vm.SelectedItem, string.IsNullOrWhiteSpace(q) ? null : q, string.IsNullOrWhiteSpace(a) ? null : a, true, NoteBox.Text, _vm.CurrentDigest);
-        HandleWrite(res, "已改写 " + _vm.SelectedItem + "（source_refs 保留；status→needs_review；追加 edits/history）");
+        HandleWrite(res, UxText.Format("UxCode_Qa_EditedFormat", _vm.SelectedItem));
     }
 
     private void OnDelete(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        if (_vm.SelectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
+        if (_vm.SelectedItem.Length == 0) { StatusText.Text = UxText.Get("UxCode_Qa_SelectItemFirst"); return; }
         var res = _svc.Qa.Require().Delete(_vm.SetId, _vm.SelectedItem, true, NoteBox.Text, _vm.CurrentDigest);
-        HandleWrite(res, "已删除 " + _vm.SelectedItem + "（deleted tombstone 不消失；来源/历史保留；其它 item 不动）");
+        HandleWrite(res, UxText.Format("UxCode_Qa_DeletedFormat", _vm.SelectedItem));
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
         var res = _svc.Qa.Require().Reproject(_vm.SetId, true, _vm.CurrentDigest);
-        HandleWrite(res, "已重投影（保留 edits；只更新 changed/added/removed；confirmed 遇源改版降 needs_review；旧 set 快照保留）");
+        HandleWrite(res, UxText.Get("UxCode_Qa_Reprojected"));
     }
 
     private void OnSourceMap(object sender, RoutedEventArgs e)
     {
         if (_svc.Qa is null) return;
-        if (_vm.SetId.Length == 0) { StatusText.Text = "请先加载问答集"; return; }
+        if (_vm.SetId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Qa_LoadSetFirst"); return; }
         var res = _svc.Qa.SourceMap(_vm.SetId);
         var m = QaViewParser.SourceMap(res);
         if (m is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "读取来源地图失败";
+            StatusText.Text = UxText.Get("UxCode_Qa_SourceMapFailed");
             return;
         }
         MapList.Items.Clear();
@@ -269,14 +269,14 @@ public sealed partial class QaPage : CancellablePage
         if (op is null)
         {
             ErrorText.Text = Err(res);
-            StatusText.Text = "写操作失败（未写入/按核心错误零写入）";
+            StatusText.Text = UxText.Get("UxCode_Qa_WriteFailed");
             return;
         }
         ErrorText.Text = "";
         _vm.ApplyWrite(op);
         StatusText.Text = okMessage + " · changed=" + op.ChangedCount + " · added=" + op.AddedCount +
             " · removed=" + op.RemovedCount + " · untouched=" + op.Untouched +
-            " · set_digest=" + QaText.Short(op.SetDigest) + (op.Already ? " · already（幂等，未写盘）" : "");
+            " · set_digest=" + QaText.Short(op.SetDigest) + (op.Already ? UxText.Get("UxCode_Qa_AlreadySuffix") : "");
         RefreshList();
         LoadSet();
     }

@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -774,9 +775,13 @@ def test_s4_registry_consent_and_studio_static() -> None:
     for needle in ("source-map", "confirm", "delete", "reproject", "source_refs", "effective_status", "已确认", "tombstone"):
         assert needle in x, needle
     c = code.read_text(encoding="utf-8")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(
+        REPO / "app" / "windows" / "src" / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(c))
     for needle in ("Confirm(", "Edit(", "Delete(", "Reproject(", "SourceMap(", "[OUTDATED]", "[DELETED]", "[INVALID]",
                    "[MISSING SOURCE]", "[CONFIRMED→降级", "effective_status", "source_refs", "locator"):
-        assert needle in c, needle
+        assert needle in c or needle in copy, needle
     assert "AppServices.Qa" in c
     app_services = "\n".join((REPO / "app" / "windows" / "src" / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "QaService" in app_services and "_next.Qa = new QaService(_client, home);" in app_services

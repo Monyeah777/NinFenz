@@ -3353,4 +3353,198 @@ Sensitive redaction register (raw values never enter recording/errors/recipe): <
   <data name="UxCode_Regression_ReportVerifiedStatusFormat" xml:space="preserve"><value>Regression report verified: valid={0} current={1} stale={2}</value></data>
   <data name="UxCode_Regression_ReportListHeaderFormat" xml:space="preserve"><value>report list: {0} total · invalid {1}</value></data>
   <data name="UxCode_Regression_ReportListedStatus" xml:space="preserve"><value>Regression reports listed</value></data>
+  <data name="UxCode_Qa_RootTextFormat" xml:space="preserve"><value>Data root: {0} · Sources: &lt;root&gt;/projections (V6-30 read-only) + &lt;root&gt;/point-units (V6-26 read-only); rules: &lt;root&gt;/qa-rules; QA sets: &lt;root&gt;/qa-sets; legacy: &lt;root&gt;/qa-set-history</value></data>
+  <data name="UxCode_Qa_NotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Qa_ServiceNotReadyFormat" xml:space="preserve"><value>QA service not ready: {0}</value></data>
+  <data name="UxCode_Qa_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_Qa_ListFailed" xml:space="preserve"><value>Failed to read the QA set list</value></data>
+  <data name="UxCode_Qa_SetCountFormat" xml:space="preserve"><value>QA sets: {0} (read-only list; select one, then click Load QA set or press Enter)</value></data>
+  <data name="UxCode_Qa_RuleStatusFormat" xml:space="preserve"><value>Rule {0} (builtin={1}): question={2} · answer={3} · source_kind={4} · one_per_source={5} · status={6} · max_items={7} · rule_digest={8} · valid={9}</value></data>
+  <data name="UxCode_Qa_ConfirmedDowngradedFormat" xml:space="preserve"><value>[CONFIRMED→downgraded to {0}; must not be shown as confirmed]</value></data>
+  <data name="UxCode_Qa_StatusEffectiveFormat" xml:space="preserve"><value>[{0}/effective {1}]</value></data>
+  <data name="UxCode_Qa_SetIdRequired" xml:space="preserve"><value>Select or enter a set id (qaset_...)</value></data>
+  <data name="UxCode_Qa_LoadSetFailed" xml:space="preserve"><value>Failed to load the QA set</value></data>
+  <data name="UxCode_Qa_IssueLineFormat" xml:space="preserve"><value>[{0}] {1} {2} → fix: {3}</value></data>
+  <data name="UxCode_Qa_PendingSuffixFormat" xml:space="preserve"><value>; pending changed={0} added={1} removed={2} unchanged={3}; click Reproject to apply</value></data>
+  <data name="UxCode_Qa_LoadedSetFormat" xml:space="preserve"><value>Loaded QA set {0} ({1} items{2}; status rows carry text tags)</value></data>
+  <data name="UxCode_Qa_InvalidStateSuffix" xml:space="preserve"><value> · semantic validation failed (see errors); confirmed items with bad or missing sources show a downgraded effective status</value></data>
+  <data name="UxCode_Qa_SourceRefLineFormat" xml:space="preserve"><value>source_ref (jump back to source block): source_id={0} kind={1} ref={2} v{3} digest={4} path={5} locator={6}</value></data>
+  <data name="UxCode_Qa_LoadSetFirst" xml:space="preserve"><value>Load a QA set first</value></data>
+  <data name="UxCode_Qa_ConfirmWriteRequired" xml:space="preserve"><value>Tick Confirm write before a write operation (zero side effects)</value></data>
+  <data name="UxCode_Qa_SelectItemFirst" xml:space="preserve"><value>Select an item in the candidate QA list first</value></data>
+  <data name="UxCode_Qa_ConfirmedFormat" xml:space="preserve"><value>Confirmed {0} (gate: source valid and not outdated; missing or bad sources are never confirmed)</value></data>
+  <data name="UxCode_Qa_EditEmptyError" xml:space="preserve"><value>qa-edit needs at least one non-empty question or answer</value></data>
+  <data name="UxCode_Qa_EditedFormat" xml:space="preserve"><value>Edited {0} (source_refs kept; status→needs_review; edits/history appended)</value></data>
+  <data name="UxCode_Qa_DeletedFormat" xml:space="preserve"><value>Deleted {0} (deleted tombstone stays; sources/history kept; other items untouched)</value></data>
+  <data name="UxCode_Qa_Reprojected" xml:space="preserve"><value>Reprojected (edits kept; only changed/added/removed updated; confirmed drops to needs_review when sources change; old set snapshots kept)</value></data>
+  <data name="UxCode_Qa_SourceMapFailed" xml:space="preserve"><value>Failed to read the source map</value></data>
+  <data name="UxCode_Qa_WriteFailed" xml:space="preserve"><value>Write operation failed (nothing written; zero writes per core error)</value></data>
+  <data name="UxCode_Qa_AlreadySuffix" xml:space="preserve"><value> · already (idempotent, nothing written)</value></data>
+  <data name="UxCode_EvidenceGap_RootTextFormat" xml:space="preserve"><value>Data root: {0} · audit/show/list are read-only with zero writes; link is a write op (fs_write + capability edit + consent; also needs confirm=true + non-empty reason) · no citations = needs_evidence, pending proof (not a fact); acceptance gate: gaps→needs_evidence, target unchanged, never confirmed; only when all are supported can accept/confirmed happen; link may only bind a real verified claim + claim-evidence</value></data>
+  <data name="UxCode_EvidenceGap_NotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_EvidenceGap_FailureReasonPrefix" xml:space="preserve"><value>Failure reason and fix: </value></data>
+  <data name="UxCode_EvidenceGap_HelpStatus" xml:space="preserve"><value>Help toggled; sources without citations only list gaps and are not treated as fact; items with gaps cannot be accepted; link can only bind a real verified claim; WinUI build/UI smoke/screen reader not run</value></data>
+  <data name="UxCode_EvidenceGap_AuditSummaryFormat" xml:space="preserve"><value>Audit result: report_id={0} · status={1} · ok={2} · report_digest={3} · subject={4}:{5} · total={6} · supported={7} · needs_evidence={8} · invalid_evidence={9} · gaps={10}</value></data>
+  <data name="UxCode_EvidenceGap_AllSupported" xml:space="preserve"><value>All supported: can candidate accept; only after a successful accept is it confirmed</value></data>
+  <data name="UxCode_EvidenceGap_GapsFoundFormat" xml:space="preserve"><value>{0} evidence gaps found: needs_evidence is pending proof, must not be accepted/confirmed; select a gap to view the one-click jump and add a real source</value></data>
+  <data name="UxCode_EvidenceGap_AssertionsListNameFormat" xml:space="preserve"><value>Sentence-by-sentence audit list ({0} items): state, kind, line, span, citations, text</value></data>
+  <data name="UxCode_EvidenceGap_GapsListNameFormat" xml:space="preserve"><value>Evidence gap list ({0} items): gap id, reason, line, span, sentence text, fix; select to jump</value></data>
+  <data name="UxCode_EvidenceGap_CoreServiceNotReady" xml:space="preserve"><value>Core service not ready</value></data>
+  <data name="UxCode_EvidenceGap_AuditFailedPrefix" xml:space="preserve"><value>Audit failed (zero writes): </value></data>
+  <data name="UxCode_EvidenceGap_JumpTextFormat" xml:space="preserve"><value>One-click jump to add source: line={0} · span={1} · path={2} · candidate record ={3} · file to edit={4} · claim ledgers dir={5} · evidence dir={6} · link_cmd: {7} · recheck_cmd: {8} · fix: {9}</value></data>
+  <data name="UxCode_EvidenceGap_JumpTargetNameFormat" xml:space="preserve"><value>One-click jump target: line {0} span {1} candidate record {2} file to edit {3}; locates only, does not rewrite the text</value></data>
+  <data name="UxCode_EvidenceGap_LinkRejectedPrefix" xml:space="preserve"><value>Link rejected (zero writes): </value></data>
+  <data name="UxCode_EvidenceGap_LinkedFormat" xml:space="preserve"><value>Source linked: link_id={0} · link_digest={1} · gap={2} · assertion={3} · already={4} · changed={5} · claim={6}@{7} · evidence={8} · recheck status={9} · gap_count={10} · report_id={11} · receipt_digest={12}</value></data>
+  <data name="UxCode_EvidenceGap_ReportUnavailablePrefix" xml:space="preserve"><value>Report unavailable (modified/missing/renamed): </value></data>
+  <data name="UxCode_EvidenceGap_StoredReportVerifiedPrefix" xml:space="preserve"><value>Stored report verified: </value></data>
+  <data name="UxCode_EvidenceGap_ListFailedPrefix" xml:space="preserve"><value>Listing failed: </value></data>
+  <data name="UxCode_EvidenceGap_ListingSummaryFormat" xml:space="preserve"><value>Evidence gap reports/links: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_FormTemplate_RootTextPrefix" xml:space="preserve"><value>Data root: </value></data>
+  <data name="UxCode_FormTemplate_NotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_FormTemplate_RootSourceSuffix" xml:space="preserve"><value> · Sources: builtin templates/samples + &lt;root&gt;/domain_packs/installed/&lt;pack&gt;/{templates,samples}/*.json (source/pack/path/digest traceable)</value></data>
+  <data name="UxCode_FormTemplate_ServiceNotReadyFormat" xml:space="preserve"><value>Form template service not ready: {0}</value></data>
+  <data name="UxCode_FormTemplate_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
+  <data name="UxCode_FormTemplate_ReadTemplateRegistryFailed" xml:space="preserve"><value>Failed to read the template registry (see errors and fixes)</value></data>
+  <data name="UxCode_FormTemplate_ReadSampleRegistryFailed" xml:space="preserve"><value>Failed to read the sample registry (see errors and fixes)</value></data>
+  <data name="UxCode_FormTemplate_SelectTemplateFirst" xml:space="preserve"><value>Select a template first (CONFLICT/INVALID/missing-template rows cannot be started from)</value></data>
+  <data name="UxCode_FormTemplate_ReadTemplateDetailFailed" xml:space="preserve"><value>Failed to read template details</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailLoadedFormat" xml:space="preserve"><value>Template details loaded: {0} (read-only; tick confirm to start an order from this template)</value></data>
+  <data name="UxCode_FormTemplate_ReadSampleDetailFailed" xml:space="preserve"><value>Failed to read sample details</value></data>
+  <data name="UxCode_FormTemplate_SampleDetailLoadedFormat" xml:space="preserve"><value>Sample details loaded: {0} (read-only; can be opened/verified; export and open need the confirm tick)</value></data>
+  <data name="UxCode_FormTemplate_SelectSampleFirst" xml:space="preserve"><value>Select a sample first (CONFLICT/INVALID rows are unavailable)</value></data>
+  <data name="UxCode_FormTemplate_ConfirmRequiredFormat" xml:space="preserve"><value>Confirmation required: {0} is a write operation — tick "I confirm the write" first (templates/samples are read-only and never modified; writes need consent + edit grant)</value></data>
+  <data name="UxCode_FormTemplate_ServiceNotReady" xml:space="preserve"><value>Service not ready</value></data>
+  <data name="UxCode_FormTemplate_UsableTemplateRequired" xml:space="preserve"><value>Select a usable template first (CONFLICT/INVALID/missing-template rows cannot be started from)</value></data>
+  <data name="UxCode_FormTemplate_StartOrderWhat" xml:space="preserve"><value>start an order from this template</value></data>
+  <data name="UxCode_FormTemplate_StartOrderFailed" xml:space="preserve"><value>Failed to start the order (see errors and fixes; no half-finished order is left behind)</value></data>
+  <data name="UxCode_FormTemplate_UsableSampleRequired" xml:space="preserve"><value>Select a usable sample first</value></data>
+  <data name="UxCode_FormTemplate_OpenSampleWhat" xml:space="preserve"><value>open the sample (writes the order store)</value></data>
+  <data name="UxCode_FormTemplate_OpenSampleFailed" xml:space="preserve"><value>Failed to open the sample (does not overwrite a differing existing order; does not modify the sample)</value></data>
+  <data name="UxCode_FormTemplate_VerifyingSample" xml:space="preserve"><value>Verifying the sample (read-only: real order-check + can-build + temporary export compared with expected)…</value></data>
+  <data name="UxCode_FormTemplate_VerifySampleFailed" xml:space="preserve"><value>Sample verification failed (see errors and fixes)</value></data>
+  <data name="UxCode_FormTemplate_VerifyNotPassed" xml:space="preserve"><value>Sample verification did not pass: NF-FT-015 (fix the sample/document/build by the issues' path/fix or rebuild expected)</value></data>
+  <data name="UxCode_FormTemplate_ExportSampleWhat" xml:space="preserve"><value>export the sample</value></data>
+  <data name="UxCode_FormTemplate_ExportingSampleFormat" xml:space="preserve"><value>Exporting sample {0} → {1} (real export, verifies files/manifest/expected)…</value></data>
+  <data name="UxCode_FormTemplate_ExportSampleFailed" xml:space="preserve"><value>Failed to export the sample (never falsely reports success; see errors and fixes)</value></data>
+  <data name="UxCode_FormTemplate_ConflictLineFormat" xml:space="preserve"><value>CONFLICT [{0}] {1} · {2} → fix: {3}</value></data>
+  <data name="UxCode_FormTemplate_InvalidLineFormat" xml:space="preserve"><value>INVALID {0} · [{1}] {2} → fix: {3}</value></data>
+  <data name="UxCode_FormTemplate_MissingTemplateLineFormat" xml:space="preserve"><value>Missing template: form {0}@{1} (place it at &lt;root&gt;/domain_packs/installed/&lt;pack&gt;/templates/*.json)</value></data>
+  <data name="UxCode_FormTemplate_MissingSampleForFormFormat" xml:space="preserve"><value>Missing sample: form {0}@{1}</value></data>
+  <data name="UxCode_FormTemplate_MissingSampleForTemplateFormat" xml:space="preserve"><value>Missing sample: template {0}@{1}</value></data>
+  <data name="UxCode_FormTemplate_LoadedStatusFormat" xml:space="preserve"><value>Loaded: templates={0} · samples={1} (read-only; select a template to see units/starter; tick confirm to start an order from this template; samples can be opened/verified/exported)</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailHeaderFormat" xml:space="preserve"><value>Template {0}@{1} · {2}</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailFormLineFormat" xml:space="preserve"><value>Form={0}@{1} · form_digest={2} · template_digest={3}</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailSourceLineFormat" xml:space="preserve"><value>Source={0}:{1} · path={2}</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailUnitsHeader" xml:space="preserve"><value>Fill-in units (in form order):</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailUnitLineFormat" xml:space="preserve"><value>  - {0} (required={1}): {2}</value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailRelatedSamples" xml:space="preserve"><value>Related samples: </value></data>
+  <data name="UxCode_FormTemplate_TemplateDetailNoSamples" xml:space="preserve"><value>(none: missing-sample notice shown explicitly)</value></data>
+  <data name="UxCode_FormTemplate_SampleDetailHeaderFormat" xml:space="preserve"><value>Sample {0} · {1}</value></data>
+  <data name="UxCode_FormTemplate_SampleDetailDocumentLineFormat" xml:space="preserve"><value>document: {0} · markdown characters={1}</value></data>
+  <data name="UxCode_FormTemplate_TemplateStartStatusFormat" xml:space="preserve"><value>Started an order from this template: order_id={0} · path={1} · delivery_form={2}@{3} · template unchanged and read-only (click Open order list to view/continue)</value></data>
+  <data name="UxCode_FormTemplate_SampleOpenAlreadyFormat" xml:space="preserve"><value>Sample order already exists (already, idempotent, not overwritten): {0} → {1} (click Open order list or run nf order show)</value></data>
+  <data name="UxCode_FormTemplate_SampleOpenFormat" xml:space="preserve"><value>Opened sample order: {0} → {1} (click Open order list or run nf order show)</value></data>
+  <data name="UxCode_FormTemplate_VerifyIssueLineFormat" xml:space="preserve"><value>[{0}] path={1} · {2} → fix: {3}</value></data>
+  <data name="UxCode_FormTemplate_VerifyPassedWord" xml:space="preserve"><value>passed</value></data>
+  <data name="UxCode_FormTemplate_VerifyFailedWord" xml:space="preserve"><value>failed</value></data>
+  <data name="UxCode_FormTemplate_VerifyDetailHeaderFormat" xml:space="preserve"><value>Sample verification {0}: {1}</value></data>
+  <data name="UxCode_FormTemplate_VerifyPassedStatus" xml:space="preserve"><value>Sample verification passed: can open + form-check + real can-build + real export matches expected</value></data>
+  <data name="UxCode_FormTemplate_VerifyFailedStatusFormat" xml:space="preserve"><value>Sample verification failed (issues={0}; see the list and fixes)</value></data>
+  <data name="UxCode_FormTemplate_ExportDetailHeaderFormat" xml:space="preserve"><value>Sample exported: {0} → {1} · format={2} · expected_matches={3}</value></data>
+  <data name="UxCode_FormTemplate_ExportStatusFormat" xml:space="preserve"><value>Sample exported: files + manifest written (expected_matches={0})</value></data>
+  <data name="UxCode_Context_RootTextFormat" xml:space="preserve"><value>Data root: {0} · context-show/list/verify are read-only; context-assemble is the only write op (fs_write + capability edit + consent), saving &lt;root&gt;/context-manifests/&lt;call_id&gt;.json; the same call_id with the same context_digest is idempotent, different content gives an NF-CTX-005 conflict with zero writes</value></data>
+  <data name="UxCode_Context_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Context_NoIssues" xml:space="preserve"><value>(no issues)</value></data>
+  <data name="UxCode_Context_SummaryFormat" xml:space="preserve"><value>Context manifest id={0} · call_id={1} · task_id={2}
+  token_budget={3} · tokens_used={4} · strategy={5} · token_estimate={6} v{7} · at={8} · by={9} · items={10} · skipped={11}</value></data>
+  <data name="UxCode_Context_NoDecisions" xml:space="preserve"><value>(no decisions)</value></data>
+  <data name="UxCode_Context_NoSkipped" xml:space="preserve"><value>(no skipped)</value></data>
+  <data name="UxCode_Context_ServiceNotReadyFormat" xml:space="preserve"><value>Context service not ready: {0}</value></data>
+  <data name="UxCode_Context_TryAgainLater" xml:space="preserve"><value>Please try again shortly</value></data>
+  <data name="UxCode_Context_BudgetInvalidError" xml:space="preserve"><value>[NF-CTX-001] token_budget must be a non-negative integer (required; 0 is valid = all dropped; no implicit unbounded budget) · fix: enter an integer 0..2000000 in the token_budget field · path=$.token_budget</value></data>
+  <data name="UxCode_Context_AssembleRejectedBudgetStatus" xml:space="preserve"><value>Assembly rejected (missing/invalid budget, zero writes)</value></data>
+  <data name="UxCode_Context_AssembleRejectedStatus" xml:space="preserve"><value>Assembly rejected (zero writes)</value></data>
+  <data name="UxCode_Context_AssembledFormat" xml:space="preserve"><value>Saved context manifest: context-assemble call_id={0} → context-manifests/{0}.json · tokens_used={1}/{2} · context_digest={3}</value></data>
+  <data name="UxCode_Context_ShowFailedStatus" xml:space="preserve"><value>Show failed (no manifest for this call_id, or it was modified)</value></data>
+  <data name="UxCode_Context_ShowOkFormat" xml:space="preserve"><value>What the AI saw at the time (call_id={0}): items / decisions / skipped / context_text all come from the saved manifest snapshot; a modified manifest is rejected with NF-CTX-040/041/042</value></data>
+  <data name="UxCode_Context_ListSummaryFormat" xml:space="preserve"><value>Context manifests: {0} · invalid={1} · list_digest={2}</value></data>
+  <data name="UxCode_Context_NoInvalid" xml:space="preserve"><value>(no invalid)</value></data>
+  <data name="UxCode_Context_ListStatus" xml:space="preserve"><value>Manifest list (read-only): broken, modified, or misnamed manifests go to invalid instead of being silently skipped</value></data>
+  <data name="UxCode_Context_VerifyPassedStatus" xml:space="preserve"><value>Verification passed: schema, context_digest/id recomputation, tokens_used==estimate(context_text)&lt;=token_budget, and items/decisions alignment all match</value></data>
+  <data name="UxCode_Context_VerifyFailedFormat" xml:space="preserve"><value>Verification failed: {0} issue(s) (NF-CTX-040 modified / 041 structure / 042 bad JSON / 043 inconsistent / 004 missing)</value></data>
+  <data name="UxCode_Context_SelectAllStatus" xml:space="preserve"><value>Selected all of context_text (the text the AI saw); ready to copy for review</value></data>
+  <data name="UxCode_Context_WrapToggledFormat" xml:space="preserve"><value>Context text wrapping toggled: {0}</value></data>
+  <data name="UxCode_Context_WrapOn" xml:space="preserve"><value>Wrap</value></data>
+  <data name="UxCode_Context_WrapOff" xml:space="preserve"><value>No wrap (horizontal scrolling)</value></data>
+  <data name="UxCode_Context_HelpStatus" xml:space="preserve"><value>Definitions: token_estimate=nf-char-ceil-div4 v1 (ceil(Unicode chars/4), empty string=0); tokens_used=ceil(context_text chars/4) &lt;= token_budget; strategy=priority-v1 (constraint → evidence → block → document, same-kind collection order); context_digest excludes call_id/at/by/id; id=ctx_&lt;digest[:16]&gt;</value></data>
+  <data name="UxCode_Environment_RootTextFormat" xml:space="preserve"><value>Data root: {0} · capture/diff/show/list/rebuild do not write to the data root (rebuild only rebuilds in an isolated system temp directory and then cleans up); only saving a snapshot writes root/environment-snapshots/</value></data>
+  <data name="UxCode_Environment_RootNotReady" xml:space="preserve"><value>(not ready)</value></data>
+  <data name="UxCode_Environment_ServiceNotReadyFormat" xml:space="preserve"><value>Environment fingerprint service not ready: {0}</value></data>
+  <data name="UxCode_Environment_TryAgainLater" xml:space="preserve"><value>Please try again shortly</value></data>
+  <data name="UxCode_Environment_CaptureFailedStatus" xml:space="preserve"><value>Capture failed (see error code and fix)</value></data>
+  <data name="UxCode_Environment_DiffNeedsTwoCapturesError" xml:space="preserve"><value>[NF-ENV-001] capture twice first (optionally with different locale/timezone overrides) before comparing</value></data>
+  <data name="UxCode_Environment_DiffNeedsTwoCapturesStatus" xml:space="preserve"><value>Not compared: two captures are missing</value></data>
+  <data name="UxCode_Environment_RebuildOrderIdRequiredError" xml:space="preserve"><value>[NF-ENV-001] a production order id (po_...) is required; first create an order on the Orders page and release + run it</value></data>
+  <data name="UxCode_Environment_RebuildOrderIdRequiredStatus" xml:space="preserve"><value>Not rerun: order id missing</value></data>
+  <data name="UxCode_Environment_RebuildFailedStatus" xml:space="preserve"><value>Rerun failed (see error code and fix)</value></data>
+  <data name="UxCode_Environment_ClassEnvironmentDifference" xml:space="preserve"><value>[ENVIRONMENT_DIFFERENCE] Environment difference (align the environment and rerun first; do not immediately judge the content bad)</value></data>
+  <data name="UxCode_Environment_ClassContentDifference" xml:space="preserve"><value>[CONTENT_DIFFERENCE] Content difference (effective environment is the same)</value></data>
+  <data name="UxCode_Environment_ClassEnvironmentOnly" xml:space="preserve"><value>[ENVIRONMENT_ONLY] Environment only differs (content is equal item by item)</value></data>
+  <data name="UxCode_Environment_ClassIdentical" xml:space="preserve"><value>[IDENTICAL] Content is equal item by item and the environment is the same</value></data>
+  <data name="UxCode_Environment_ClassUnclassified" xml:space="preserve"><value>[UNCLASSIFIED] The old run did not record an environment; attribution is not possible</value></data>
+  <data name="UxCode_Environment_ClassBlocked" xml:space="preserve"><value>[BLOCKED] Blocked (see blockers)</value></data>
+  <data name="UxCode_Environment_RebuildReasonPrefix" xml:space="preserve"><value>
+Reason: </value></data>
+  <data name="UxCode_Environment_EnvIdRequiredError" xml:space="preserve"><value>[NF-ENV-001] an env_id (env_...) is required; fix: run nf environment list or capture --save first</value></data>
+  <data name="UxCode_Environment_ShowFailedStatus" xml:space="preserve"><value>Show failed: the snapshot does not exist, was modified, or is inconsistent</value></data>
+  <data name="UxCode_Environment_SaveNeedsFingerprintError" xml:space="preserve"><value>[NF-ENV-001] no environment fingerprint to save: capture first</value></data>
+  <data name="UxCode_Environment_SaveConfirmRequiredError" xml:space="preserve"><value>[NF-ENV-005] Environment fingerprint save rejected: explicit confirmation is missing (tick the confirmation box); fix: review the fingerprint, tick confirmation, enter a reason, then save</value></data>
+  <data name="UxCode_Environment_SaveConfirmRequiredStatus" xml:space="preserve"><value>Not saved: confirmation missing</value></data>
+  <data name="UxCode_Environment_SaveReasonRequiredError" xml:space="preserve"><value>[NF-ENV-006] Environment fingerprint save rejected: the reason must not be empty; fix: enter a non-empty save reason</value></data>
+  <data name="UxCode_Environment_SaveReasonRequiredStatus" xml:space="preserve"><value>Not saved: empty reason</value></data>
+  <data name="UxCode_Environment_SaveFailedStatus" xml:space="preserve"><value>Save failed: old snapshots are not overwritten / fingerprint modified / write failed</value></data>
+  <data name="UxCode_Environment_FingerprintFormat" xml:space="preserve"><value>os={0} {1} · arch={2} · core={3} · locale={4} (source={5}) · timezone={6} (source={7}) · overrides: locale={8} timezone={9} source={10} · fonts: available={11} returned={12}/{13} limit={14} truncated={15} source={16}</value></data>
+  <data name="UxCode_Environment_DigestFormat" xml:space="preserve"><value>Environment fingerprint {0} · environment_digest={1} · captured_at={2} · schema={3}</value></data>
+  <data name="UxCode_Environment_FontsTruncatedFormat" xml:space="preserve"><value>… (showing only the first 60 of {0} items; see JSON for the full list)</value></data>
+  <data name="UxCode_Environment_FontsEmpty" xml:space="preserve"><value>(empty: the font directory is unreadable or no fonts were found; see fonts_info.available/reason)</value></data>
+  <data name="UxCode_Environment_DiffHeaderFormat" xml:space="preserve"><value>Environment diff {0} · equal={1} · diff_digest={2} · old={3} → new={4}</value></data>
+  <data name="UxCode_Environment_FontDiffLineFormat" xml:space="preserve"><value>{0} fonts ({1}): {2}</value></data>
+  <data name="UxCode_Environment_DiffEqualStatus" xml:space="preserve"><value>Compared: environments are equal (equal=true)</value></data>
+  <data name="UxCode_Environment_DiffDifferentStatus" xml:space="preserve"><value>Compared: environments differ (see [DIFF] and font changes)</value></data>
+  <data name="UxCode_Environment_ListingHeaderFormat" xml:space="preserve"><value>Environment fingerprint list (root={0}): {1} snapshot(s) · runs {2}</value></data>
+  <data name="UxCode_Environment_BaselineMissingFormat" xml:space="preserve"><value>{0}: (null: the baseline run did not record an environment)</value></data>
+  <data name="UxCode_Environment_RebuildNoDiff" xml:space="preserve"><value>(no differing environment fields / the baseline has no environment to compare)</value></data>
+  <data name="UxCode_Environment_RebuildStatusFormat" xml:space="preserve"><value>Rerun with overrides: {0} · report={1} · report_digest={2}</value></data>
+  <data name="UxCode_Environment_CaptureStatusFormat" xml:space="preserve"><value>Captured environment fingerprint: {0} (if overrides were given, they are recorded in overrides and included in the digest)</value></data>
+  <data name="UxCode_Environment_SavedFormat" xml:space="preserve"><value>Saved: {0} (already={1}, environment_digest={2})</value></data>
+  <data name="UxCode_Environment_ShowStatus" xml:space="preserve"><value>Environment snapshot shown (summary/id recomputation is consistent)</value></data>
+  <data name="UxCode_Environment_ListStatus" xml:space="preserve"><value>Listed environment snapshots and run environments</value></data>
+  <data name="UxCode_Workbench_AssembleNoText" xml:space="preserve"><value>No text to assemble</value></data>
+  <data name="UxCode_Workbench_AssembleFailed" xml:space="preserve"><value>Assembly failed</value></data>
+  <data name="UxCode_Workbench_AssembleProvenanceWriteFailedFormat" xml:space="preserve"><value> · provenance write failed; not saved to workbench-provenance.json: {0}</value></data>
+  <data name="UxCode_Workbench_AssembleAssetLibraryEmpty" xml:space="preserve"><value>Asset library is empty: export an asset from the IADE page first</value></data>
+  <data name="UxCode_Workbench_AssembleAssetToSlotTitle" xml:space="preserve"><value>Insert asset into slot</value></data>
+  <data name="UxCode_Workbench_AssembleSlotIdHeader" xml:space="preserve"><value>Slot id</value></data>
+  <data name="UxCode_Workbench_AssembleAssetToSlotBody" xml:space="preserve"><value>Fill an assembly slot with the signed asset body (takes effect on the next assembly); the asset is verified by the core first.</value></data>
+  <data name="UxCode_Workbench_AssembleInsertButton" xml:space="preserve"><value>Insert</value></data>
+  <data name="UxCode_Workbench_AssembleSlotIdRequired" xml:space="preserve"><value>Enter a slot id first</value></data>
+  <data name="UxCode_Workbench_AssembleAssetVerifyFailedFormat" xml:space="preserve"><value>Asset verification failed: {0} {1}</value></data>
+  <data name="UxCode_Workbench_AssembleAssetContentEmpty" xml:space="preserve"><value>Asset content is empty</value></data>
+  <data name="UxCode_Workbench_AssembleAssetInsertedFormat" xml:space="preserve"><value>Asset {0} inserted into slot {1} ({2} chars); click Assemble to apply</value></data>
+  <data name="UxCode_Workbench_AssembleL1NeedsPlan" xml:space="preserve"><value>Assemble to generate the plan/spec before running L1</value></data>
+  <data name="UxCode_Workbench_AssembleL1PassedFormat" xml:space="preserve"><value>L1 validation passed (error {0})</value></data>
+  <data name="UxCode_Workbench_AssembleL1FailedFormat" xml:space="preserve"><value>L1 failed: {0} {1}</value></data>
+  <data name="UxCode_Workbench_AssembleSeeResultIssues" xml:space="preserve"><value>see result.issues</value></data>
+  <data name="UxCode_Workbench_AssembleCheckpointNeedsPlan" xml:space="preserve"><value>Assemble to generate plan/2 first</value></data>
+  <data name="UxCode_Workbench_AssembleNotPlan2" xml:space="preserve"><value>The current plan is not plan/2</value></data>
+  <data name="UxCode_Workbench_AssembleCheckpointFailedFormat" xml:space="preserve"><value>Checkpoint failed: {0} {1}</value></data>
+  <data name="UxCode_Workbench_AssembleCheckpointStatusFormat" xml:space="preserve"><value>Checkpoint {0} · {1}</value></data>
+  <data name="UxCode_Workbench_AssembleRunCheckpointFirst" xml:space="preserve"><value>Run a checkpoint first</value></data>
+  <data name="UxCode_Workbench_AssembleCheckpointResumedFormat" xml:space="preserve"><value>Checkpoint resumed: {0} · {1}</value></data>
+  <data name="UxCode_Workbench_AssembleResumeFailedFormat" xml:space="preserve"><value>Resume failed: {0} {1}</value></data>
+  <data name="UxCode_Workbench_AssembleCheckpointRolledBackFormat" xml:space="preserve"><value>Checkpoint rolled back: {0} · {1}</value></data>
+  <data name="UxCode_Workbench_AssembleRollbackFailedFormat" xml:space="preserve"><value>Rollback failed: {0} {1}</value></data>
+  <data name="UxCode_Workbench_AssembleFirst" xml:space="preserve"><value>Assemble first</value></data>
+  <data name="UxCode_Workbench_AssembleExportFailed" xml:space="preserve"><value>Export failed</value></data>
+  <data name="UxCode_Workbench_AssembleExportedFormat" xml:space="preserve"><value>Exported {0}: {1}</value></data>
 </root>

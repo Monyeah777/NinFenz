@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,12 +20,32 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "FormTemplatePage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "FormTemplatePage.xaml"
 PAGE_BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+CORE_UX_REF = re.compile(r'CoreUxText\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*texts: str) -> str:
+    """P1-4：经 UxText/CoreUxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys: list[str] = []
+    for text in texts:
+        keys += UX_REF.findall(text) + CORE_UX_REF.findall(text)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 FormTemplate 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_formtemplate_domain_files_exist() -> None:
@@ -126,6 +147,7 @@ def test_formtemplate_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
     assert "JsonSerializer.Serialize(" in helper, "缺少旧 S 语义的紧凑 JSON 文本转换"
 
     text = texts["FormTemplateText.cs"]
+    copy = _zh_copy(text)
     for anchor in (
         "CONFLICT [", "INVALID ", "缺模板：形态 ", "缺样例：形态 ", "缺样例：模板 ",
         "已加载：templates=", "templates registry_digest=", "target_formats=",
@@ -135,7 +157,7 @@ def test_formtemplate_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         "样例订单已存在（already，幂等，未覆盖）：", "已打开样例订单：",
         "已以此形态开一单：", "模板只读未改（可点「打开订单列表」查看/继续）",
     ):
-        assert anchor in text, f"FormTemplateText 缺旧文案锚点 {anchor}"
+        assert anchor in text or anchor in copy, f"FormTemplateText 缺旧文案锚点 {anchor}"
 
 
 def test_formtemplate_page_keeps_handlers_and_old_copy_anchors() -> None:
@@ -158,7 +180,7 @@ def test_formtemplate_page_keeps_handlers_and_old_copy_anchors() -> None:
     ):
         assert control in xaml, f"FormTemplatePage.xaml 缺控件 {control}"
 
-    combined = page + "\n" + xaml + "\n" + text
+    combined = page + "\n" + xaml + "\n" + text + "\n" + _zh_copy(page, text)
     for anchor in (
         "ConfirmCheck", "AutomationProperties", "LiveSetting", "读屏", "不只颜色",
         "NF-FT-015", "以此形态开一单", "AccessKey",
@@ -197,3 +219,28 @@ def test_formtemplate_core_tests_wired() -> None:
         "FormTemplateText.RegistryDigestLine", "FormTemplateText.SelectExportFormat",
     ):
         assert needle in tests, f"FormTemplateViewTests 未覆盖 {needle}"
+
+
+def test_formtemplate_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    domain = _read(DOMAIN / "FormTemplateText.cs")
+    page_keys = set(UX_REF.findall(page))
+    core_keys = set(CORE_UX_REF.findall(domain))
+    assert len(page_keys) >= 27, f"FormTemplatePage UxText key 数量异常: {len(page_keys)}"
+    assert len(core_keys) >= 26, f"Domain/FormTemplates CoreUxText key 数量异常: {len(core_keys)}"
+    for key in sorted(page_keys | core_keys):
+        assert key in zh and key in en, f"FormTemplate 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"FormTemplate 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_FormTemplate_ServiceNotReadyFormat"' in page
+    assert 'UxText.Get("UxCode_FormTemplate_RootSourceSuffix")' in page
+    assert 'UxText.Format("UxCode_FormTemplate_ConfirmRequiredFormat"' in page
+    assert 'UxText.Get("UxCode_FormTemplate_StartOrderWhat")' in page
+    assert 'CoreUxText.Format("UxCode_FormTemplate_ConflictLineFormat"' in domain
+    assert 'CoreUxText.Format("UxCode_FormTemplate_TemplateDetailHeaderFormat"' in domain
+    assert 'CoreUxText.Get("UxCode_FormTemplate_VerifyPassedWord")' in domain
+    assert "缺模板：形态 " not in domain and "样例导出成功：" not in domain
+    assert "形态模板服务未就绪" not in page and "缺样例：形态 " not in domain

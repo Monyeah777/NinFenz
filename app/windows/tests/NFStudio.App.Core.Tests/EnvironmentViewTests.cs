@@ -11,6 +11,7 @@ internal static class EnvironmentViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             FingerprintViews(check);
             FingerprintFontLimits(check);
             DiffViews(check);

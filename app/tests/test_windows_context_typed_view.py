@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,10 +23,28 @@ XAML = SRC / "NFStudio.App" / "Pages" / "ContextPage.xaml"
 BACK = SRC / "NFStudio.App" / "Pages" / "PageBack.g.cs"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("ContextViews.cs", "ContextText.cs", "ContextViewParser.cs", "ContextPageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
+LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*sources: str) -> str:
+    """P1-4：页面经 UxText 引用的 zh-CN 资源值；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys = [key for src in sources for key in UX_REF.findall(src)]
+    missing = [key for key in keys if key not in resw]
+    assert not missing, f"zh-CN resw 缺少 ContextPage 引用的 key: {missing}"
+    return "\n".join(resw[key] for key in keys)
 
 
 def test_context_domain_files_exist() -> None:
@@ -77,8 +96,8 @@ def test_context_page_uses_typed_parser_view_and_viewmodel() -> None:
     assert page.count("_vm.AcceptManifest(") == 1 and page.count("_vm.AcceptList(") == 1 and page.count("_vm.AcceptVerify(") == 1
     assert page.count("if (_svc.Contexts is null)") == 5, "ContextPage 5 个操作入口都应保留服务未就绪分支"
     for gate in (
-        "ErrorText.Text = \"[NF-CTX-001] token_budget 必须是非负整数（必填；0 合法=全部 dropped；无默认无界预算）· 修复：在 token_budget 输入框填 0..2000000 的整数 · path=$.token_budget\";",
-        "VerdictText.Text = \"装配被拒绝（缺/坏预算，零写）\";",
+        'ErrorText.Text = UxText.Get("UxCode_Context_BudgetInvalidError");',
+        'VerdictText.Text = UxText.Get("UxCode_Context_AssembleRejectedBudgetStatus");',
         "if (cid.Length > 0 && LookupCallIdBox.Text.Trim().Length == 0) LookupCallIdBox.Text = cid;",
     ):
         assert gate in page, f"ContextPage 预算/回填口径丢失：{gate}"
@@ -185,6 +204,7 @@ def test_context_domain_is_ui_free_and_typed_boundary() -> None:
 def test_context_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    page = page + "\n" + _zh_copy(page)  # P1-4：旧中文锚点改从 zh-CN resw 读回
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({"OnPageKeyDown", "OnBack", "OnAssemble", "OnClear", "OnCallIdKeyDown",
                               "OnShow", "OnList", "OnVerify", "OnVerifyAll", "OnSelectContext",
@@ -217,7 +237,7 @@ def test_context_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
         "V6-48 上下文装配单 Studio 页（静态面）：经 ContextService 调同一核心 op",
         "context-assemble / context-show / context-list / context-verify。",
         "数据根：", " · context-show/list/verify 只读不写；context-assemble 是唯一写 op（fs_write + capability edit + consent），保存 <root>/context-manifests/<call_id>.json；同 call_id 同 context_digest 幂等，不同内容 NF-CTX-005 冲突零写",
-        "上下文清单 id=", " · call_id=", " · task_id=", "\\n  token_budget=", " · tokens_used=", " · strategy=",
+        "上下文清单 id=", " · call_id=", " · task_id=", "\n  token_budget=", " · tokens_used=", " · strategy=",
         " · token_estimate=", " · at=", " · by=", " · items=", " · skipped=",
         "context_digest=", " · task_digest=", " · id=",
         "context_digest=", "（无 decisions）", "（无 skipped）",
@@ -281,3 +301,25 @@ def test_context_core_tests_wired() -> None:
         "context verify non-object result null", "context parser error envelope null", "context parser null result null",
     ):
         assert needle in tests, f"ContextViewTests 未覆盖 {needle}"
+
+
+
+def test_context_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 24, f"ContextPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Context 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Context 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Context_RootTextFormat"' in page
+    assert 'UxText.Get("UxCode_Context_NoIssues")' in page
+    assert 'UxText.Format("UxCode_Context_VerifyFailedFormat"' in page
+    assert "数据根：" not in page and "上下文服务未就绪" not in page
+    # Domain/Context 没有 UI 字符串字面量（中文只在注释）；随页面迁移一并锁零。
+    for p in DOMAIN.glob("*.cs"):
+        src = _read(p)
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))], f"{p.name} 出现 CJK 字面量"

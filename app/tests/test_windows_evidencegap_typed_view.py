@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,12 +26,32 @@ PAGE = SRC / "NFStudio.App" / "Pages" / "EvidenceGapPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "EvidenceGapPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 DOMAIN_FILES = ("EvidenceGapText.cs", "EvidenceGapViews.cs", "EvidenceGapViewParser.cs", "EvidenceGapPageViewModel.cs")
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+CORE_UX_REF = re.compile(r'CoreUxText\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 造兼容视图；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*texts: str) -> str:
+    """P1-4：经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys: list[str] = []
+    for text in texts:
+        keys += UX_REF.findall(text)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 EvidenceGap 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_evidencegap_domain_files_exist() -> None:
@@ -71,7 +92,8 @@ def test_evidencegap_page_uses_typed_parser_view_and_viewmodel() -> None:
         "Err(r)",
         "if (e.Key == VirtualKey.Escape && Frame.CanGoBack)",
         "if (e.Key == VirtualKey.Enter) { OnAudit(sender, e); e.Handled = true; }",
-        'AutomationProperties.SetName(JumpText, "一键跳转目标：line " + t?.Line + " span " + t?.Span + " 候选记录 " + t?.RecordPath + " 待改文件 " + t?.TargetPath + "；只定位不改写正文")',
+        'AutomationProperties.SetName(JumpText, UxText.Format("UxCode_EvidenceGap_JumpTargetNameFormat",',
+        'UxText.Format("UxCode_EvidenceGap_JumpTextFormat", t?.Line, t?.Span, t?.TextPath,',
     ):
         assert needle in page, f"EvidenceGapPage 未接 typed parser/VM 或丢了旧行为锚点：{needle}"
     assert page.count("EvidenceGapViewParser.Report(r)") == 2, "audit/show 成功路径应各解析 report 一次"
@@ -79,7 +101,7 @@ def test_evidencegap_page_uses_typed_parser_view_and_viewmodel() -> None:
     assert page.count("EvidenceGapViewParser.Listing(r)") == 1
     assert page.count("_vm.AcceptReport(") == 1 and page.count("_vm.AcceptLink(") == 1 and page.count("_vm.AcceptListing(") == 1
     assert page.count("_vm.GapAt(") == 1
-    assert page.count('if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }') == 4, "4 个操作入口都应保留 EvidenceGapService 未就绪分支"
+    assert page.count('if (_svc.EvidenceGap is null) { ErrorText.Text = UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady"); return; }') == 4, "4 个操作入口都应保留 EvidenceGapService 未就绪分支"
     for service_call in (
         "if (cid.Length > 0) r = _svc.EvidenceGap.AuditCandidate(cid);",
         "else if (sid.Length > 0) r = _svc.EvidenceGap.AuditSubmission(sid);",
@@ -91,10 +113,10 @@ def test_evidencegap_page_uses_typed_parser_view_and_viewmodel() -> None:
     ):
         assert service_call in page, f"EvidenceGapPage 未保留同一 EvidenceGapService 调用：{service_call}"
     for gate in (
-        'if (!r.Ok) { AuditSummaryText.Text = "审计失败（零写）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { LinkResultText.Text = "补源被拒绝（零写）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ReportDetailText.Text = "报告不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }',
-        'if (!r.Ok) { ReportDetailText.Text = "列清单失败：" + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { AuditSummaryText.Text = UxText.Get("UxCode_EvidenceGap_AuditFailedPrefix") + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { LinkResultText.Text = UxText.Get("UxCode_EvidenceGap_LinkRejectedPrefix") + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { ReportDetailText.Text = UxText.Get("UxCode_EvidenceGap_ReportUnavailablePrefix") + Err(r); ShowError(r); return; }',
+        'if (!r.Ok) { ReportDetailText.Text = UxText.Get("UxCode_EvidenceGap_ListFailedPrefix") + Err(r); ShowError(r); return; }',
     ):
         assert gate in page, f"EvidenceGapPage 失败分支口径丢失：{gate}"
 
@@ -197,6 +219,7 @@ def test_evidencegap_domain_is_ui_free_and_typed_boundary() -> None:
 def test_evidencegap_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     handlers = sorted(set(re.findall(r'(?:Click|SelectionChanged|TextChanged|KeyDown|ActionInvoked)="([A-Za-z0-9_]+)"', xaml)))
     assert handlers == sorted({
         "OnAudit", "OnBack", "OnCandidateKeyDown", "OnGapSelected", "OnHelp", "OnLink", "OnList",
@@ -248,7 +271,7 @@ def test_evidencegap_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> No
         "证据缺口报告/链接 ", " 条 · invalid=", " · list_digest=",
         "未跑",
     ):
-        assert anchor in page, f"EvidenceGapPage 缺旧文案/行为锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"EvidenceGapPage 缺旧文案/行为锚点 {anchor}"
     for method in ("OnPageKeyDown", "OnCandidateKeyDown", "ShowError", "ClearErrors", "OnHelp", "RenderReport",
                    "OnAudit", "OnGapSelected", "OnLink", "OnShow", "OnList"):
         assert method in page, f"EvidenceGapPage 缺旧方法锚点 {method}"
@@ -260,7 +283,7 @@ def test_evidencegap_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> No
         '(CandidateIdBox.Text ?? "").Trim()', '(SubmissionIdBox.Text ?? "").Trim()',
     ):
         assert anchor in page, f"EvidenceGapPage 缺旧行为锚点 {anchor}"
-    assert "fix_target" in page and "link_cmd" in page and "recheck_cmd" in page
+    assert "fix_target" in page and "link_cmd" in copy and "recheck_cmd" in copy
 
 
 def test_evidencegap_core_tests_wired() -> None:
@@ -305,3 +328,23 @@ def test_evidencegap_core_tests_wired() -> None:
         "evidencegap listing non-object result null",
     ):
         assert needle in tests, f"EvidenceGapViewTests 未覆盖 {needle}"
+
+
+def test_evidencegap_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 19, f"EvidenceGapPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"EvidenceGap 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"EvidenceGap 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_EvidenceGap_RootTextFormat"' in page
+    assert 'UxText.Format("UxCode_EvidenceGap_AuditSummaryFormat"' in page
+    assert 'UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady")' in page
+    assert 'UxText.Format("UxCode_EvidenceGap_JumpTextFormat"' in page
+    assert 'UxText.Format("UxCode_EvidenceGap_LinkedFormat"' in page
+    assert "数据根：" not in page and "核心服务未就绪" not in page and "一键跳转补来源" not in page
+    assert "审计结果：report_id" not in page

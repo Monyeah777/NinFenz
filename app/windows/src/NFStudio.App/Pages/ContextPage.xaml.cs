@@ -34,8 +34,8 @@ public sealed partial class ContextPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Contexts?.Root ?? "(未就绪)") +
-            " · context-show/list/verify 只读不写；context-assemble 是唯一写 op（fs_write + capability edit + consent），保存 <root>/context-manifests/<call_id>.json；同 call_id 同 context_digest 幂等，不同内容 NF-CTX-005 冲突零写";
+        RootText.Text = UxText.Format("UxCode_Context_RootTextFormat",
+            _svc.Contexts?.Root ?? UxText.Get("UxCode_Context_RootNotReady"));
     }
 
 
@@ -78,17 +78,16 @@ public sealed partial class ContextPage : CancellablePage
             n++;
             IssuesList.Items.Add("[" + i.Code + "] " + i.Path + " — " + i.Message + " · fix: " + i.Fix);
         }
-        if (n == 0) IssuesList.Items.Add("（无 issue）");
+        if (n == 0) IssuesList.Items.Add(UxText.Get("UxCode_Context_NoIssues"));
         return n;
     }
 
     private void RenderManifest(ContextManifestView m)
     {
         _vm.AcceptManifest(m);
-        SummaryText.Text = "上下文清单 id=" + m.Id + " · call_id=" + m.CallId + " · task_id=" + m.TaskId +
-            "\n  token_budget=" + m.TokenBudget + " · tokens_used=" + m.TokensUsed + " · strategy=" + m.Strategy +
-            " · token_estimate=" + (m.TokenEstimate?.Method ?? "") + " v" + (m.TokenEstimate?.Version ?? "") + " · at=" + m.At + " · by=" + m.By +
-            " · items=" + m.ItemCount + " · skipped=" + m.SkippedCount;
+        SummaryText.Text = UxText.Format("UxCode_Context_SummaryFormat", m.Id, m.CallId, m.TaskId,
+            m.TokenBudget, m.TokensUsed, m.Strategy, m.TokenEstimate?.Method ?? "", m.TokenEstimate?.Version ?? "",
+            m.At, m.By, m.ItemCount, m.SkippedCount);
         DigestText.Text = "context_digest=" + m.ContextDigest + " · task_digest=" + m.TaskDigest + " · id=" + m.Id;
         ItemsList.Items.Clear();
         foreach (var it in m.Items)
@@ -103,13 +102,13 @@ public sealed partial class ContextPage : CancellablePage
         {
             dl.Add("  " + d.ItemRef + ": " + d.Action + " · before_tokens=" + d.BeforeTokens + " → after_tokens=" + d.AfterTokens + " · reason=" + d.Reason);
         }
-        DecisionsText.Text = dl.Count == 0 ? "（无 decisions）" : string.Join("\n", dl);
+        DecisionsText.Text = dl.Count == 0 ? UxText.Get("UxCode_Context_NoDecisions") : string.Join("\n", dl);
         var sl = new List<string>();
         foreach (var s in m.Skipped)
         {
             sl.Add("  " + s.Field + " · kind=" + s.Kind + " · id=" + s.Id + " · reason=" + s.Reason + " · path=" + s.Path + " · digest=" + s.Digest);
         }
-        SkippedText.Text = sl.Count == 0 ? "（无 skipped）" : string.Join("\n", sl);
+        SkippedText.Text = sl.Count == 0 ? UxText.Get("UxCode_Context_NoSkipped") : string.Join("\n", sl);
         ContextTextBox.Text = m.ContextText;
         var cid = m.CallId;
         if (cid.Length > 0 && LookupCallIdBox.Text.Trim().Length == 0) LookupCallIdBox.Text = cid;
@@ -117,35 +116,35 @@ public sealed partial class ContextPage : CancellablePage
 
     private void OnAssemble(object sender, RoutedEventArgs e)
     {
-        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = UxText.Format("UxCode_Context_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Context_TryAgainLater")); return; }
         ClearOutputs();
         if (!long.TryParse((BudgetBox.Text ?? "").Trim(), out var budget) || budget < 0)
         {
-            ErrorText.Text = "[NF-CTX-001] token_budget 必须是非负整数（必填；0 合法=全部 dropped；无默认无界预算）· 修复：在 token_budget 输入框填 0..2000000 的整数 · path=$.token_budget";
-            VerdictText.Text = "装配被拒绝（缺/坏预算，零写）";
+            ErrorText.Text = UxText.Get("UxCode_Context_BudgetInvalidError");
+            VerdictText.Text = UxText.Get("UxCode_Context_AssembleRejectedBudgetStatus");
             return;
         }
         var res = _svc.Contexts.Assemble(CallIdBox.Text, TaskIdBox.Text, TaskJsonBox.Text, budget, RefsJsonBox.Text, AtBox.Text, ByBox.Text);
-        if (res.Error is not null || ContextViewParser.Manifest(res) is not { } m) { ErrorText.Text = Err(res); VerdictText.Text = "装配被拒绝（零写）"; return; }
+        if (res.Error is not null || ContextViewParser.Manifest(res) is not { } m) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_Context_AssembleRejectedStatus"); return; }
         RenderManifest(m);
-        VerdictText.Text = "已保存上下文清单：context-assemble call_id=" + m.CallId + " → context-manifests/" + m.CallId + ".json · tokens_used=" + m.TokensUsed + "/" + m.TokenBudget + " · context_digest=" + m.ContextDigest;
+        VerdictText.Text = UxText.Format("UxCode_Context_AssembledFormat", m.CallId, m.TokensUsed, m.TokenBudget, m.ContextDigest);
         ShowIssues();
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = UxText.Format("UxCode_Context_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Context_TryAgainLater")); return; }
         ClearOutputs();
         var res = _svc.Contexts.Show(LookupCallIdBox.Text);
-        if (res.Error is not null || ContextViewParser.Manifest(res) is not { } m) { ErrorText.Text = Err(res); VerdictText.Text = "查看失败（该 call_id 无清单或被改）"; return; }
+        if (res.Error is not null || ContextViewParser.Manifest(res) is not { } m) { ErrorText.Text = Err(res); VerdictText.Text = UxText.Get("UxCode_Context_ShowFailedStatus"); return; }
         RenderManifest(m);
-        VerdictText.Text = "AI 当时看到什么（call_id=" + m.CallId + "）：items / decisions / skipped / context_text 均来自保存的清单快照；被改清单会以 NF-CTX-040/041/042 拒绝";
+        VerdictText.Text = UxText.Format("UxCode_Context_ShowOkFormat", m.CallId);
         ShowIssues();
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = UxText.Format("UxCode_Context_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Context_TryAgainLater")); return; }
         ClearOutputs();
         var res = _svc.Contexts.List();
         if (res.Error is not null || ContextViewParser.Listing(res) is not { } r) { ErrorText.Text = Err(res); return; }
@@ -157,7 +156,7 @@ public sealed partial class ContextPage : CancellablePage
                 " · items=" + m.ItemCount + " · included=" + m.IncludedCount + " · truncated=" + m.TruncatedCount + " · dropped=" + m.DroppedCount +
                 " · context_digest=" + m.ContextDigest + " · at=" + m.At + " · by=" + m.By);
         }
-        SummaryText.Text = "上下文清单 " + r.Count + " 份 · invalid=" + r.InvalidCount + " · list_digest=" + r.ListDigest;
+        SummaryText.Text = UxText.Format("UxCode_Context_ListSummaryFormat", r.Count, r.InvalidCount, r.ListDigest);
         DigestText.Text = "list_digest=" + r.ListDigest;
         var lines = new List<string>();
         foreach (var i in r.Invalid)
@@ -165,8 +164,8 @@ public sealed partial class ContextPage : CancellablePage
             lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message + " · fix: " + i.Fix);
         }
         IssuesList.Items.Clear();
-        if (lines.Count == 0) IssuesList.Items.Add("（无 invalid）"); else foreach (var l in lines) IssuesList.Items.Add(l);
-        VerdictText.Text = "清单列表（只读）：坏/被改/文件名与 call_id 不符的清单进 invalid，不静默跳过";
+        if (lines.Count == 0) IssuesList.Items.Add(UxText.Get("UxCode_Context_NoInvalid")); else foreach (var l in lines) IssuesList.Items.Add(l);
+        VerdictText.Text = UxText.Get("UxCode_Context_ListStatus");
     }
 
     private void RenderVerify(ContextVerifyView r)
@@ -179,12 +178,12 @@ public sealed partial class ContextPage : CancellablePage
         }
         DigestText.Text = string.Join("\n", lines);
         var n = ShowIssues();
-        VerdictText.Text = n == 0 ? "核验通过：schema、context_digest/id 复算、tokens_used==estimate(context_text)<=token_budget、items/decisions 对齐全部一致" : "核验不过：" + n + " 条 issue（NF-CTX-040 被改 / 041 结构 / 042 JSON 坏 / 043 不自洽 / 004 缺失）";
+        VerdictText.Text = n == 0 ? UxText.Get("UxCode_Context_VerifyPassedStatus") : UxText.Format("UxCode_Context_VerifyFailedFormat", n);
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = UxText.Format("UxCode_Context_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Context_TryAgainLater")); return; }
         ClearOutputs();
         var res = _svc.Contexts.Verify(LookupCallIdBox.Text);
         if (res.Error is not null || ContextViewParser.Verify(res) is not { } r) { ErrorText.Text = Err(res); return; }
@@ -193,7 +192,7 @@ public sealed partial class ContextPage : CancellablePage
 
     private void OnVerifyAll(object sender, RoutedEventArgs e)
     {
-        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = UxText.Format("UxCode_Context_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Context_TryAgainLater")); return; }
         ClearOutputs();
         var res = _svc.Contexts.Verify(null);
         if (res.Error is not null || ContextViewParser.Verify(res) is not { } r) { ErrorText.Text = Err(res); return; }
@@ -204,19 +203,19 @@ public sealed partial class ContextPage : CancellablePage
     {
         ContextTextBox.Focus(FocusState.Programmatic);
         ContextTextBox.SelectAll();
-        VerdictText.Text = "已全选 context_text（AI 当时看到的文本）；可复制审阅";
+        VerdictText.Text = UxText.Get("UxCode_Context_SelectAllStatus");
     }
 
     private void OnToggleWrap(object sender, RoutedEventArgs e)
     {
         ContextTextBox.TextWrapping = ContextTextBox.TextWrapping == TextWrapping.Wrap ? TextWrapping.NoWrap : TextWrapping.Wrap;
-        VerdictText.Text = "上下文文本换行已切换：" + (ContextTextBox.TextWrapping == TextWrapping.Wrap ? "自动换行" : "不换行（横向滚动）");
+        VerdictText.Text = UxText.Format("UxCode_Context_WrapToggledFormat", ContextTextBox.TextWrapping == TextWrapping.Wrap ? UxText.Get("UxCode_Context_WrapOn") : UxText.Get("UxCode_Context_WrapOff"));
     }
 
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        VerdictText.Text = "口径：token_estimate=nf-char-ceil-div4 v1（ceil(Unicode 字符数/4)，空串=0）；tokens_used=ceil(context_text 字符数/4) <= token_budget；strategy=priority-v1（constraint → evidence → block → document，同 kind 收集顺序）；context_digest 不含 call_id/at/by/id；id=ctx_<digest[:16]>";
+        VerdictText.Text = UxText.Get("UxCode_Context_HelpStatus");
     }
 
     private void OnFocusAssemble(object sender, RoutedEventArgs e) => CallIdBox.Focus(FocusState.Programmatic);

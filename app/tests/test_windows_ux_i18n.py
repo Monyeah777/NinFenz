@@ -24,6 +24,8 @@ MIGRATED = (
     "ReadingSetPage.xaml.cs", "PackageSourcePage.xaml.cs", "OfflineTaskPackagePage.xaml.cs",
     "RecordingPage.xaml.cs", "ImpactPage.xaml.cs",
     "RegressionPage.xaml.cs", "RegressionPage.States.cs",
+    "QaPage.xaml.cs", "EvidenceGapPage.xaml.cs", "FormTemplatePage.xaml.cs",
+    "ContextPage.xaml.cs", "EnvironmentPage.xaml.cs", "WorkbenchPage.Assemble.cs",
 )
 
 
@@ -212,3 +214,50 @@ def test_migrated_recording_impact_regression_copy_routes_through_ux_text() -> N
     assert "● 录制中 · " not in rec and "敏感脱敏登记" not in rec
     assert "影响面报告 " not in imp and "保存回执 " not in imp
 
+
+
+def test_migrated_qa_evidencegap_formtemplate_copy_routes_through_ux_text() -> None:
+    qa = (PAGES / "QaPage.xaml.cs").read_text(encoding="utf-8")
+    eg = (PAGES / "EvidenceGapPage.xaml.cs").read_text(encoding="utf-8")
+    ft = (PAGES / "FormTemplatePage.xaml.cs").read_text(encoding="utf-8")
+    ftt = (CORE / "Domain" / "FormTemplates" / "FormTemplateText.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Qa_RootTextFormat"' in qa
+    assert 'UxText.Format("UxCode_Qa_RuleStatusFormat"' in qa
+    assert 'UxText.Get("UxCode_Qa_ConfirmWriteRequired")' in qa
+    assert 'UxText.Format("UxCode_EvidenceGap_RootTextFormat"' in eg
+    assert 'UxText.Format("UxCode_EvidenceGap_AuditSummaryFormat"' in eg
+    assert 'UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady")' in eg
+    assert 'UxText.Format("UxCode_FormTemplate_ServiceNotReadyFormat"' in ft
+    assert 'UxText.Get("UxCode_FormTemplate_RootSourceSuffix")' in ft
+    assert 'UxText.Format("UxCode_FormTemplate_ConfirmRequiredFormat"' in ft
+    assert 'CoreUxText.Format("UxCode_FormTemplate_ConflictLineFormat"' in ftt
+    assert 'CoreUxText.Format("UxCode_FormTemplate_TemplateDetailHeaderFormat"' in ftt
+    assert 'CoreUxText.Get("UxCode_FormTemplate_VerifyPassedStatus")' in ftt
+    for src in (qa, eg, ft, ftt):
+        assert not [m.group(0) for m in LITERAL.finditer(src) if CJK.search(m.group(0))]
+    assert "问答服务未就绪" not in qa and "一键跳转补来源" not in eg
+    assert "缺模板：形态 " not in ftt and "样例导出成功：" not in ftt
+
+
+def test_migrated_context_environment_workbench_assemble_copy_routes_through_ux_text() -> None:
+    ct = (PAGES / "ContextPage.xaml.cs").read_text(encoding="utf-8")
+    ev = (PAGES / "EnvironmentPage.xaml.cs").read_text(encoding="utf-8")
+    wa = (PAGES / "WorkbenchPage.Assemble.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Context_RootTextFormat"' in ct
+    assert 'UxText.Format("UxCode_Context_SummaryFormat"' in ct
+    assert 'UxText.Get("UxCode_Context_BudgetInvalidError")' in ct
+    assert 'UxText.Get("UxCode_Context_NoIssues")' in ct
+    assert 'UxText.Format("UxCode_Environment_RootTextFormat"' in ev
+    assert 'UxText.Get("UxCode_Environment_SaveConfirmRequiredError")' in ev
+    assert 'UxText.Get("UxCode_Environment_ClassEnvironmentDifference")' in ev
+    assert 'UxText.Get("UxCode_Environment_RebuildReasonPrefix")' in ev
+    assert 'UxText.Format("UxCode_Workbench_AssembleAssetInsertedFormat"' in wa
+    assert 'UxText.Get("UxCode_Workbench_AssembleCheckpointNeedsPlan")' in wa
+    assert 'UxText.Get("UxCode_Workbench_CoreNotLoaded")' in wa
+    assert 'UxText.Get("UxCode_Workbench_Cancel")' in wa
+    ent = (CORE / "Domain" / "Environment" / "EnvironmentText.cs").read_text(encoding="utf-8")
+    assert 'CoreUxText.Format("UxCode_Environment_FingerprintFormat"' in ent
+    assert 'CoreUxText.Format("UxCode_Environment_DiffHeaderFormat"' in ent
+    assert 'CoreUxText.Get("UxCode_Environment_FontsEmpty")' in ent
+    assert "上下文服务未就绪" not in ct and "环境指纹服务未就绪" not in ev and "没有可装配正文" not in wa
+    assert "环境指纹 " not in ent and "（无环境差异字段 / 基线无环境可比较）" not in ent

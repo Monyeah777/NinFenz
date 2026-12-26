@@ -57,8 +57,8 @@ public sealed partial class FormTemplatePage : CancellablePage
         _svc = e.Parameter as ServiceGraph ?? _svc;
         _vm = null;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.FormTemplates?.Root ?? "(未就绪)") +
-            " · 来源：builtin 模板/样例 + <root>/domain_packs/installed/<pack>/{templates,samples}/*.json（source/pack/path/digest 可追）";
+        RootText.Text = UxText.Get("UxCode_FormTemplate_RootTextPrefix") + (_svc.FormTemplates?.Root ?? UxText.Get("UxCode_FormTemplate_NotReady")) +
+            UxText.Get("UxCode_FormTemplate_RootSourceSuffix");
         RefreshAll();
     }
 
@@ -66,7 +66,7 @@ public sealed partial class FormTemplatePage : CancellablePage
     {
         if (_svc.FormTemplates is null || Vm is not { } vm)
         {
-            StatusText.Text = "形态模板服务未就绪：" + (_svc.Error ?? "请稍后重试");
+            StatusText.Text = UxText.Format("UxCode_FormTemplate_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_FormTemplate_TryAgainLater"));
             return;
         }
         _loading = true;
@@ -85,7 +85,7 @@ public sealed partial class FormTemplatePage : CancellablePage
         if (tres.Value is not { } treg)
         {
             ErrorText.Text = Err(tres.Response);
-            StatusText.Text = "读取模板注册表失败（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_ReadTemplateRegistryFailed");
             _loading = false;
             return;
         }
@@ -100,7 +100,7 @@ public sealed partial class FormTemplatePage : CancellablePage
         if (sres.Value is not { } sreg)
         {
             ErrorText.Text = Err(sres.Response);
-            StatusText.Text = "读取样例注册表失败（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_ReadSampleRegistryFailed");
             MissingText.Text = string.Join(" · ", missingLines);
             _loading = false;
             return;
@@ -163,7 +163,7 @@ public sealed partial class FormTemplatePage : CancellablePage
     private void OnShowTemplate(object sender, RoutedEventArgs e)
     {
         var idx = TemplateList.SelectedIndex;
-        if (idx < 0 || idx >= _templates.Count) { StatusText.Text = "请先选择一个模板（CONFLICT/INVALID/缺模板行不可起手）"; return; }
+        if (idx < 0 || idx >= _templates.Count) { StatusText.Text = UxText.Get("UxCode_FormTemplate_SelectTemplateFirst"); return; }
         ShowTemplateFor(idx);
     }
 
@@ -178,11 +178,11 @@ public sealed partial class FormTemplatePage : CancellablePage
         if (res.Value is not { } view)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "读取模板详情失败";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_ReadTemplateDetailFailed");
             return;
         }
         TemplateDetailText.Text = FormTemplateText.TemplateDetail(view);
-        StatusText.Text = "模板详情已加载：" + id + "（只读；勾选确认后可按此形态开一单）";
+        StatusText.Text = UxText.Format("UxCode_FormTemplate_TemplateDetailLoadedFormat", id);
         DigestText.Text = FormTemplateText.TemplateDetailDigest(view);
     }
 
@@ -197,40 +197,40 @@ public sealed partial class FormTemplatePage : CancellablePage
         if (res.Value is not { } view)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "读取样例详情失败";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_ReadSampleDetailFailed");
             return;
         }
         SampleDetailText.Text = FormTemplateText.SampleDetail(view);
-        StatusText.Text = "样例详情已加载：" + id + "（只读；可打开/验证；导出与打开需勾选确认）";
+        StatusText.Text = UxText.Format("UxCode_FormTemplate_SampleDetailLoadedFormat", id);
         DigestText.Text = FormTemplateText.SampleDetailDigest(view);
     }
 
     private void OnShowSample(object sender, RoutedEventArgs e)
     {
         var idx = SampleList.SelectedIndex;
-        if (idx < 0 || idx >= _samples.Count) { StatusText.Text = "请先选择一个样例（CONFLICT/INVALID 行不可用）"; return; }
+        if (idx < 0 || idx >= _samples.Count) { StatusText.Text = UxText.Get("UxCode_FormTemplate_SelectSampleFirst"); return; }
         ShowSampleFor(idx);
     }
 
     private bool RequireConfirm(string what)
     {
         if (ConfirmCheck.IsChecked == true) return true;
-        StatusText.Text = "需确认：" + what + " 是写操作——请先勾选「我确认写入」（模板/样例只读，不被修改；写需 consent + edit grant）";
+        StatusText.Text = UxText.Format("UxCode_FormTemplate_ConfirmRequiredFormat", what);
         return false;
     }
 
     private void OnStartFromTemplate(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = UxText.Get("UxCode_FormTemplate_ServiceNotReady"); return; }
         var id = SelectedTemplateId();
-        if (id.Length == 0) { StatusText.Text = "请先选择一个可用模板（CONFLICT/INVALID/缺模板行不可起手）"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_FormTemplate_UsableTemplateRequired"); return; }
         ClearErrors();
-        if (!RequireConfirm("以此形态开一单")) return;
+        if (!RequireConfirm(UxText.Get("UxCode_FormTemplate_StartOrderWhat"))) return;
         var res = vm.TemplateStart(id, true);
         if (res.Value is not { } r)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "开单失败（见错误与修复；不会留下半成品订单）";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_StartOrderFailed");
             return;
         }
         StatusText.Text = FormTemplateText.TemplateStartStatus(r);
@@ -244,16 +244,16 @@ public sealed partial class FormTemplatePage : CancellablePage
 
     private void OnOpenSample(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = UxText.Get("UxCode_FormTemplate_ServiceNotReady"); return; }
         var id = SelectedSampleId();
-        if (id.Length == 0) { StatusText.Text = "请先选择一个可用样例"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_FormTemplate_UsableSampleRequired"); return; }
         ClearErrors();
-        if (!RequireConfirm("打开样例（写入订单 store）")) return;
+        if (!RequireConfirm(UxText.Get("UxCode_FormTemplate_OpenSampleWhat"))) return;
         var res = vm.SampleOpen(id, true);
         if (res.Value is not { } r)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "打开样例失败（不覆盖内容不同的旧单；不改样例）";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_OpenSampleFailed");
             return;
         }
         StatusText.Text = FormTemplateText.SampleOpenStatus(r);
@@ -262,16 +262,16 @@ public sealed partial class FormTemplatePage : CancellablePage
 
     private void OnVerifySample(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = UxText.Get("UxCode_FormTemplate_ServiceNotReady"); return; }
         var id = SelectedSampleId();
-        if (id.Length == 0) { StatusText.Text = "请先选择一个可用样例"; return; }
+        if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_FormTemplate_UsableSampleRequired"); return; }
         ClearErrors();
-        StatusText.Text = "正在验证样例（只读：真实 order-check + can-build + 临时 export 比对 expected）…";
+        StatusText.Text = UxText.Get("UxCode_FormTemplate_VerifyingSample");
         var res = vm.SampleVerify(id);
         if (res.Value is not { } r)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "样例验证失败（见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_VerifySampleFailed");
             return;
         }
         var passed = r.Passed;
@@ -279,24 +279,24 @@ public sealed partial class FormTemplatePage : CancellablePage
         TemplateDetailText.Text = FormTemplateText.VerifyDetail(r);
         StatusText.Text = FormTemplateText.VerifyStatus(r);
         DigestText.Text = FormTemplateText.VerifyDigest(r);
-        if (!passed && ErrorText.Text.Length == 0) ErrorText.Text = "样例验证不通过：NF-FT-015（按 issues 的 path/fix 修样例/文档/build 或重建 expected）";
+        if (!passed && ErrorText.Text.Length == 0) ErrorText.Text = UxText.Get("UxCode_FormTemplate_VerifyNotPassed");
     }
 
     private void OnExportSample(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = UxText.Get("UxCode_FormTemplate_ServiceNotReady"); return; }
         var idx = SampleList.SelectedIndex;
-        if (idx < 0 || idx >= _samples.Count) { StatusText.Text = "请先选择一个可用样例"; return; }
+        if (idx < 0 || idx >= _samples.Count) { StatusText.Text = UxText.Get("UxCode_FormTemplate_UsableSampleRequired"); return; }
         var id = SelectedSampleId();
         var fmt = FormTemplateText.SelectExportFormat(_samples[idx]);
         ClearErrors();
-        if (!RequireConfirm("导出样例")) return;
-        StatusText.Text = "正在导出样例 " + id + " → " + fmt + "（真实 export，校验文件/manifest/expected）…";
+        if (!RequireConfirm(UxText.Get("UxCode_FormTemplate_ExportSampleWhat"))) return;
+        StatusText.Text = UxText.Format("UxCode_FormTemplate_ExportingSampleFormat", id, fmt);
         var res = vm.SampleExport(id, fmt, true);
         if (res.Value is not { } r)
         {
             ErrorText.Text = Err(res.Response);
-            StatusText.Text = "导出样例失败（不假报成功；见错误与修复）";
+            StatusText.Text = UxText.Get("UxCode_FormTemplate_ExportSampleFailed");
             return;
         }
         SampleDetailText.Text = FormTemplateText.ExportDetail(r);

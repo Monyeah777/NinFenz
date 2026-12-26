@@ -36,9 +36,7 @@ public sealed partial class EvidenceGapPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.EvidenceGap?.Root ?? "(未就绪)") +
-            " · audit/show/list 只读零写；link 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
-            " · 无引用=needs_evidence 待证（不当事实）；接受门有 gaps→needs_evidence、target 不变、不入已确认；全部 supported 才可 accept/confirmed；link 只可绑定真实 verified claim + claim-evidence";
+        RootText.Text = UxText.Format("UxCode_EvidenceGap_RootTextFormat", _svc.EvidenceGap?.Root ?? UxText.Get("UxCode_EvidenceGap_NotReady"));
     }
 
 
@@ -55,9 +53,10 @@ public sealed partial class EvidenceGapPage : CancellablePage
     private void ShowError(CoreResponse r)
     {
         var msg = Err(r);
+        var reason = UxText.Get("UxCode_EvidenceGap_FailureReasonPrefix") + msg;
         ErrorText.Text = msg;
-        FailureReasonText.Text = "失败原因与修复：" + msg;
-        AutomationProperties.SetName(FailureReasonText, "失败原因与修复：" + msg);
+        FailureReasonText.Text = reason;
+        AutomationProperties.SetName(FailureReasonText, reason);
     }
 
     private void ClearErrors()
@@ -69,7 +68,7 @@ public sealed partial class EvidenceGapPage : CancellablePage
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         HelpText.Visibility = HelpText.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetName(HelpText, "帮助已切换；无来源只列缺口不当事实；有 gaps 不能 accepted；link 只能绑真实 verified claim；WinUI 构建/UI smoke/读屏器未跑");
+        AutomationProperties.SetName(HelpText, UxText.Get("UxCode_EvidenceGap_HelpStatus"));
     }
 
     // ---------------------------------------------------------------- render report
@@ -79,10 +78,9 @@ public sealed partial class EvidenceGapPage : CancellablePage
         _vm.AcceptReport(c);
         var r = c ?? new EvidenceGapReportView();
         ReportIdBox.Text = r.Id;
-        AuditSummaryText.Text = "审计结果：report_id=" + r.Id + " · status=" + r.Status + " · ok=" + r.Ok +
-            " · report_digest=" + r.ReportDigest + " · subject=" + r.Subject?.Kind + ":" + r.Subject?.Id +
-            " · total=" + r.Summary?.Total + " · supported=" + r.Summary?.Supported + " · needs_evidence=" + r.Summary?.NeedsEvidence +
-            " · invalid_evidence=" + r.Summary?.InvalidEvidence + " · gaps=" + r.Summary?.Gaps;
+        AuditSummaryText.Text = UxText.Format("UxCode_EvidenceGap_AuditSummaryFormat", r.Id, r.Status, r.Ok,
+            r.ReportDigest, r.Subject?.Kind, r.Subject?.Id, r.Summary?.Total, r.Summary?.Supported,
+            r.Summary?.NeedsEvidence, r.Summary?.InvalidEvidence, r.Summary?.Gaps);
         AssertionsList.Items.Clear();
         foreach (var a in r.Assertions)
         {
@@ -98,17 +96,17 @@ public sealed partial class EvidenceGapPage : CancellablePage
         }
         var gaps = r.Gaps.Count;
         GapStateText.Text = gaps == 0
-            ? "全部 supported（已证实）：可 candidate accept；accept 成功后才 confirmed"
-            : "存在 " + gaps + " 处证据缺口：needs_evidence 待证，不得 accepted/confirmed；选中缺口查看一键跳转并补真实来源";
-        AutomationProperties.SetName(AssertionsList, "逐句审计列表（" + AssertionsList.Items.Count + " 条）：state、kind、line、span、citations、正文");
-        AutomationProperties.SetName(GapsList, "证据缺口列表（" + GapsList.Items.Count + " 条）：gap id、reason、line、span、句文本、fix；选中跳转");
+            ? UxText.Get("UxCode_EvidenceGap_AllSupported")
+            : UxText.Format("UxCode_EvidenceGap_GapsFoundFormat", gaps);
+        AutomationProperties.SetName(AssertionsList, UxText.Format("UxCode_EvidenceGap_AssertionsListNameFormat", AssertionsList.Items.Count));
+        AutomationProperties.SetName(GapsList, UxText.Format("UxCode_EvidenceGap_GapsListNameFormat", GapsList.Items.Count));
     }
 
     // ---------------------------------------------------------------- audit
 
     private void OnAudit(object sender, RoutedEventArgs e)
     {
-        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.EvidenceGap is null) { ErrorText.Text = UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady"); return; }
         CoreResponse r;
         var cid = (CandidateIdBox.Text ?? "").Trim();
         var sid = (SubmissionIdBox.Text ?? "").Trim();
@@ -116,7 +114,7 @@ public sealed partial class EvidenceGapPage : CancellablePage
         if (cid.Length > 0) r = _svc.EvidenceGap.AuditCandidate(cid);
         else if (sid.Length > 0) r = _svc.EvidenceGap.AuditSubmission(sid);
         else r = _svc.EvidenceGap.AuditText(txt);
-        if (!r.Ok) { AuditSummaryText.Text = "审计失败（零写）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { AuditSummaryText.Text = UxText.Get("UxCode_EvidenceGap_AuditFailedPrefix") + Err(r); ShowError(r); return; }
         RenderReport(EvidenceGapViewParser.Report(r));
         ClearErrors();
     }
@@ -130,30 +128,26 @@ public sealed partial class EvidenceGapPage : CancellablePage
         if (g is null) return;
         var t = g.FixTarget;
         GapIdBox.Text = g.Id;
-        JumpText.Text = "一键跳转补来源：line=" + t?.Line + " · span=" + t?.Span + " · path=" + t?.TextPath +
-            " · 候选记录 =" + t?.RecordPath + " · 待改文件=" + t?.TargetPath +
-            " · claim ledgers 目录=" + t?.ClaimLedgersDir + " · evidence 目录=" + t?.EvidenceDir +
-            " · link_cmd: " + t?.LinkCmd + " · recheck_cmd: " + t?.RecheckCmd +
-            " · fix: " + g.Fix;
-        AutomationProperties.SetName(JumpText, "一键跳转目标：line " + t?.Line + " span " + t?.Span + " 候选记录 " + t?.RecordPath + " 待改文件 " + t?.TargetPath + "；只定位不改写正文");
+        JumpText.Text = UxText.Format("UxCode_EvidenceGap_JumpTextFormat", t?.Line, t?.Span, t?.TextPath,
+            t?.RecordPath, t?.TargetPath, t?.ClaimLedgersDir, t?.EvidenceDir, t?.LinkCmd, t?.RecheckCmd, g.Fix);
+        AutomationProperties.SetName(JumpText, UxText.Format("UxCode_EvidenceGap_JumpTargetNameFormat",
+            t?.Line, t?.Span, t?.RecordPath, t?.TargetPath));
     }
 
     // ---------------------------------------------------------------- link (write op)
 
     private void OnLink(object sender, RoutedEventArgs e)
     {
-        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.EvidenceGap is null) { ErrorText.Text = UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady"); return; }
         var r = _svc.EvidenceGap.LinkCandidate(CandidateIdBox.Text ?? "", GapIdBox.Text ?? "", ClaimIdBox.Text ?? "", LedgerIdBox.Text ?? "",
             ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
-        if (!r.Ok) { LinkResultText.Text = "补源被拒绝（零写）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { LinkResultText.Text = UxText.Get("UxCode_EvidenceGap_LinkRejectedPrefix") + Err(r); ShowError(r); return; }
         var c = EvidenceGapViewParser.Link(r);
         _vm.AcceptLink(c);
         var cr = c?.ClaimRef;
-        LinkResultText.Text = "已补源：link_id=" + c?.LinkId + " · link_digest=" + c?.LinkDigest + " · gap=" + c?.GapId +
-            " · assertion=" + c?.AssertionId + " · already=" + c?.Already + " · changed=" + c?.Changed +
-            " · claim=" + cr?.ClaimId + "@" + cr?.LedgerId + " · evidence=" + cr?.EvidenceSha256 +
-            " · 重检 status=" + c?.Status + " · gap_count=" + c?.GapCount + " · report_id=" + c?.ReportId +
-            " · receipt_digest=" + c?.ReceiptDigest;
+        LinkResultText.Text = UxText.Format("UxCode_EvidenceGap_LinkedFormat", c?.LinkId, c?.LinkDigest, c?.GapId,
+            c?.AssertionId, c?.Already, c?.Changed, cr?.ClaimId, cr?.LedgerId, cr?.EvidenceSha256,
+            c?.Status, c?.GapCount, c?.ReportId, c?.ReceiptDigest);
         RenderReport(c?.Report);
         ClearErrors();
     }
@@ -162,20 +156,20 @@ public sealed partial class EvidenceGapPage : CancellablePage
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.EvidenceGap is null) { ErrorText.Text = UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady"); return; }
         var r = _svc.EvidenceGap.Show(ReportIdBox.Text ?? "");
-        if (!r.Ok) { ReportDetailText.Text = "报告不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ReportDetailText.Text = UxText.Get("UxCode_EvidenceGap_ReportUnavailablePrefix") + Err(r); ShowError(r); return; }
         var report = EvidenceGapViewParser.Report(r);
         RenderReport(report);
-        ReportDetailText.Text = "已存报告复核通过：" + report?.Id + " · report_digest=" + report?.ReportDigest + " · status=" + report?.Status;
+        ReportDetailText.Text = UxText.Get("UxCode_EvidenceGap_StoredReportVerifiedPrefix") + report?.Id + " · report_digest=" + report?.ReportDigest + " · status=" + report?.Status;
         ClearErrors();
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.EvidenceGap is null) { ErrorText.Text = UxText.Get("UxCode_EvidenceGap_CoreServiceNotReady"); return; }
         var r = _svc.EvidenceGap.List(CandidateIdBox.Text ?? "");
-        if (!r.Ok) { ReportDetailText.Text = "列清单失败：" + Err(r); ShowError(r); return; }
+        if (!r.Ok) { ReportDetailText.Text = UxText.Get("UxCode_EvidenceGap_ListFailedPrefix") + Err(r); ShowError(r); return; }
         var listing = EvidenceGapViewParser.Listing(r);
         _vm.AcceptListing(listing);
         ReportsList.Items.Clear();
@@ -188,7 +182,7 @@ public sealed partial class EvidenceGapPage : CancellablePage
             foreach (var x in listing.Invalid)
                 ReportsList.Items.Add("[INVALID] " + x.Path + " · " + x.Code + " · " + x.Message + " · fix=" + x.Fix);
         }
-        ReportDetailText.Text = "证据缺口报告/链接 " + listing?.Count + " 条 · invalid=" + (listing?.InvalidCount ?? 0) + " · list_digest=" + listing?.ListDigest;
+        ReportDetailText.Text = UxText.Format("UxCode_EvidenceGap_ListingSummaryFormat", listing?.Count, listing?.InvalidCount ?? 0, listing?.ListDigest);
         ClearErrors();
     }
 }

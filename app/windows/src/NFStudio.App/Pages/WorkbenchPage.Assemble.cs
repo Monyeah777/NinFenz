@@ -15,17 +15,17 @@ public sealed partial class WorkbenchPage
 
     private void RunAssemble(bool allSources)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var claims = ReadAssembleClaims();
         var text = ResolveAssembleText(allSources);
-        if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
+        if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleNoText"); return; }
         var title = WorkbenchAssembleFlow.ResolveTitle(allSources, DocTitleText.Text);
         var workbench = _svc.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
         if (!workbench.Build(WorkbenchJsonBoundary.ClaimObjects(claims), WorkbenchJsonBoundary.AssembleInputsObject(_assembleInputs)))
         {
-            AssembleStatus.Text = workbench.Error ?? "装配失败";
+            AssembleStatus.Text = workbench.Error ?? UxText.Get("UxCode_Workbench_AssembleFailed");
             return;
         }
         ShowAssemblePlan(workbench);
@@ -104,7 +104,7 @@ public sealed partial class WorkbenchPage
         }
         catch (Exception ex)
         {
-            AssembleStatus.Text += " · provenance 写盘失败，未保存到 workbench-provenance.json：" + ex.GetType().Name;
+            AssembleStatus.Text += UxText.Format("UxCode_Workbench_AssembleProvenanceWriteFailedFormat", ex.GetType().Name);
         }
     }
 
@@ -113,113 +113,114 @@ public sealed partial class WorkbenchPage
     {
         try
         {
-            if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? "core 未加载"; return; }
+            if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
             var assets = NFStudio.App.Core.AssetLibrary.List(HomePaths.DataHome());
-            if (assets.Count == 0) { AssembleStatus.Text = "资产库为空：先到 IADE 页导出资产"; return; }
-            var dialogTitle = "资产入槽";
+            if (assets.Count == 0) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleAssetLibraryEmpty"); return; }
+            var dialogTitle = UxText.Get("UxCode_Workbench_AssembleAssetToSlotTitle");
             var list = new ListView { Height = 200 };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, dialogTitle);
             foreach (var entry in assets)
                 list.Items.Add(entry.Name + " · " + entry.Id + " · " + entry.Digest[..Math.Min(8, entry.Digest.Length)]);
             list.SelectedIndex = 0;
-            var slotBox = new TextBox { Header = "槽位 id", PlaceholderText = "SLT-01" };
+            var slotBox = new TextBox { Header = UxText.Get("UxCode_Workbench_AssembleSlotIdHeader"), PlaceholderText = "SLT-01" };
             var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(new TextBlock { Text = "把签名资产正文填入装配槽位（下次装配生效）；资产会先经核心验签。", TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_AssembleAssetToSlotBody"), TextWrapping = TextWrapping.Wrap });
             panel.Children.Add(list);
             panel.Children.Add(slotBox);
             var dialog = new ContentDialog
             {
                 Title = dialogTitle,
                 Content = panel,
-                PrimaryButtonText = "入槽",
-                CloseButtonText = "取消",
+                PrimaryButtonText = UxText.Get("UxCode_Workbench_AssembleInsertButton"),
+                CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"),
                 XamlRoot = XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var index = list.SelectedIndex;
             if (index < 0 || index >= assets.Count) return;
             var slot = slotBox.Text.Trim();
-            if (slot.Length == 0) { AssembleStatus.Text = "先填槽位 id"; return; }
+            if (slot.Length == 0) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleSlotIdRequired"); return; }
             var chosen = assets[index];
             var verified = _svc.IadeWorkspace.Require().VerifyAsset(chosen.ManifestPath);
-            if (!verified.Ok) { AssembleStatus.Text = "资产校验失败：" + verified.Error?.Code + " " + verified.Error?.Message; return; }
+            if (!verified.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleAssetVerifyFailedFormat", verified.Error?.Code, verified.Error?.Message); return; }
             var content = NFStudio.App.Core.AssetLibrary.ReadContent(chosen);
-            if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = "资产正文为空"; return; }
+            if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleAssetContentEmpty"); return; }
             _assembleInputs.Set(slot, content);
             _assetProvenance[slot] = chosen.Id + " · sha256:" + chosen.Digest[..Math.Min(12, chosen.Digest.Length)];
-            AssembleStatus.Text = $"资产 {chosen.Id} 已入槽 {slot}（{content.Length} 字符）；点装配生效";
+            AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleAssetInsertedFormat", chosen.Id, slot, content.Length);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnAssetToSlot"); }
     }
 
     private void OnValidateL1(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? "core 未加载"; return; }
+        if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
         var plan = _svc.Workbench?.LastPlan;
         var spec = _svc.Workbench?.LastSpec;
-        if (plan is null || spec is null) { AssembleStatus.Text = "先装配生成 plan/spec，再跑 L1"; return; }
+        if (plan is null || spec is null) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleL1NeedsPlan"); return; }
         var response = _svc.Production.Require().Validate(_svc.Workbench.Require().Markdown, spec, plan, "L1");
         if (response.Ok)
         {
             var count = WorkbenchViewParser.Validation(response).ErrorCount;
-            AssembleStatus.Text = "L1 校验通过（error " + count + "）";
+            AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleL1PassedFormat", count);
         }
         else
         {
-            AssembleStatus.Text = "L1 失败：" + (response.Error?.Code ?? "N/A") + " " + (response.Error?.Message ?? "见 result.issues");
+            AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleL1FailedFormat",
+                response.Error?.Code ?? "N/A", response.Error?.Message ?? UxText.Get("UxCode_Workbench_AssembleSeeResultIssues"));
         }
     }
 
     private void OnRunCheckpoint(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? "core 未加载"; return; }
+        if (!_svc.Ensure()) { AssembleStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
         var plan = _svc.Workbench?.LastPlan;
-        if (plan is null) { AssembleStatus.Text = "先装配生成 plan/2"; return; }
-        if (WorkbenchJsonBoundary.PlanSchema(plan) != "nf-assembly-plan/2") { AssembleStatus.Text = "当前不是 plan/2"; return; }
+        if (plan is null) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleCheckpointNeedsPlan"); return; }
+        if (WorkbenchJsonBoundary.PlanSchema(plan) != "nf-assembly-plan/2") { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleNotPlan2"); return; }
         var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var response = _svc.Production.Require().RunAssemble(plan, runDir);
-        if (!response.Ok) { AssembleStatus.Text = "检查点失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
+        if (!response.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleCheckpointFailedFormat", response.Error?.Code, response.Error?.Message); return; }
         _lastRunDir = runDir;
         SaveSession();
         var checkpoint = WorkbenchViewParser.Checkpoint(response);
         var status = checkpoint.Status;
         var next = checkpoint.Next;
-        AssembleStatus.Text = $"检查点 {status} · {runDir}" + (string.IsNullOrEmpty(next) ? "" : " · next " + next);
+        AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleCheckpointStatusFormat", status, runDir) + (string.IsNullOrEmpty(next) ? "" : " · next " + next);
     }
 
     private void OnResumeCheckpoint(object sender, RoutedEventArgs e)
     {
-        if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
+        if (_lastRunDir is null) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleRunCheckpointFirst"); return; }
         var response = _svc.Production.Require().ResumeAssemble(_lastRunDir);
         AssembleStatus.Text = response.Ok
-            ? "检查点恢复：" + (WorkbenchViewParser.Status(response) ?? "?") + " · " + _lastRunDir
-            : "恢复失败：" + response.Error?.Code + " " + response.Error?.Message;
+            ? UxText.Format("UxCode_Workbench_AssembleCheckpointResumedFormat", WorkbenchViewParser.Status(response) ?? "?", _lastRunDir)
+            : UxText.Format("UxCode_Workbench_AssembleResumeFailedFormat", response.Error?.Code, response.Error?.Message);
     }
 
     private void OnRollbackCheckpoint(object sender, RoutedEventArgs e)
     {
-        if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
+        if (_lastRunDir is null) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleRunCheckpointFirst"); return; }
         var response = _svc.Production.Require().RollbackAssemble(_lastRunDir);
         AssembleStatus.Text = response.Ok
-            ? "检查点回滚：" + (WorkbenchViewParser.Status(response) ?? "?") + " · " + _lastRunDir
-            : "回滚失败：" + response.Error?.Code + " " + response.Error?.Message;
+            ? UxText.Format("UxCode_Workbench_AssembleCheckpointRolledBackFormat", WorkbenchViewParser.Status(response) ?? "?", _lastRunDir)
+            : UxText.Format("UxCode_Workbench_AssembleRollbackFailedFormat", response.Error?.Code, response.Error?.Message);
     }
 
     private void OnExportResult(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var workbench = _svc.Workbench!;
-        if (string.IsNullOrWhiteSpace(workbench.Markdown)) { AssembleStatus.Text = "先装配"; return; }
+        if (string.IsNullOrWhiteSpace(workbench.Markdown)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleFirst"); return; }
         var format = (ExportFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "md";
         var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var outDir = Path.Combine(HomePaths.DataHome(), "exports", stamp);
         Directory.CreateDirectory(outDir);
         if (!workbench.Export(outDir, format))
         {
-            AssembleStatus.Text = workbench.Error ?? "导出失败";
+            AssembleStatus.Text = workbench.Error ?? UxText.Get("UxCode_Workbench_AssembleExportFailed");
             return;
         }
-        AssembleStatus.Text = $"已导出 {format}：" + outDir;
+        AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleExportedFormat", format, outDir);
         _artifacts.RemoveAll(a => a.Id == "result-export");
         var resultPath = Directory.EnumerateFiles(outDir, "*", SearchOption.TopDirectoryOnly).FirstOrDefault();
         if (resultPath is not null)

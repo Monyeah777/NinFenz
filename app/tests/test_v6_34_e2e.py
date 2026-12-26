@@ -7,7 +7,9 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -783,6 +785,11 @@ def test_q14_studio_static_surface():
     for p in files:
         assert p.is_file(), f"Studio 静态面缺 {p}"
     text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in files)
+    code = (src / "NFStudio.App" / "Pages" / "FormTemplatePage.xaml.cs").read_text(encoding="utf-8")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(
+        src / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+    text = text + "\n" + "\n".join(zh.get(k, "") for k in ux_ref.findall(code))
     for needle in ("form-template-list", "form-template-show", "form-template-start", "form-sample-list",
                    "form-sample-show", "form-sample-verify", "form-sample-open", "form-sample-export",
                    "FormTemplateService", "FormTemplatePage", "OnFormTemplates",

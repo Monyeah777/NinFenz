@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,11 +21,31 @@ DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "Qa"
 PAGE = SRC / "NFStudio.App" / "Pages" / "QaPage.xaml.cs"
 XAML = SRC / "NFStudio.App" / "Pages" / "QaPage.xaml"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
+RESW_ZH = SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw"
+RESW_EN = SRC / "NFStudio.App" / "Strings" / "en-US" / "Resources.resw"
+UX_REF = re.compile(r'UxText\.(?:Get|Format)\("([^"]+)"')
+CORE_UX_REF = re.compile(r'CoreUxText\.(?:Get|Format)\("([^"]+)"')
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def _read(path: Path) -> str:
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _resw(path: Path) -> dict[str, str]:
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(path).getroot().findall("data")}
+
+
+def _zh_copy(*texts: str) -> str:
+    """P1-4：经 UxText 引用的 zh-CN 文案；旧中文锚点改从真实 resw 读回。"""
+    resw = _resw(RESW_ZH)
+    keys: list[str] = []
+    for text in texts:
+        keys += UX_REF.findall(text)
+    missing = [k for k in keys if k not in resw]
+    assert not missing, f"zh-CN resw 缺少 Qa 引用的 key: {missing}"
+    return "\n".join(resw[k] for k in keys)
 
 
 def test_qa_domain_files_exist() -> None:
@@ -93,14 +114,14 @@ def test_qa_page_uses_typed_parser_and_keeps_service_calls() -> None:
 
 def test_qa_confirm_gate_and_write_calls_kept() -> None:
     page = _read(PAGE)
-    assert "if (ConfirmBox.IsChecked != true) { StatusText.Text = \"写操作需先勾选「确认写入」（零副作用）\"; return false; }" in page, "QaPage 确认闸提示被改"
+    assert "if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get(\"UxCode_Qa_ConfirmWriteRequired\"); return false; }" in page, "QaPage 确认闸提示被改"
     assert page.count("if (!EnsureWritable()) return;") == 4, "确认/改写/删除/重投影 都应在写 op 前过确认闸"
     for call in (".Confirm(", ".Edit(", ".Delete(", ".Reproject("):
         i = page.index(call)
         assert page.rfind("if (!EnsureWritable()) return;", 0, i) != -1, f"{call} 前缺少 EnsureWritable 闸"
-    assert "if (_vm.SetId.Length == 0) { StatusText.Text = \"请先加载问答集\"; return false; }" in page, "未加载问答集闸丢失"
-    assert "if (_vm.SelectedItem.Length == 0) { StatusText.Text = \"请先在候选问答列表里选一条\"; return; }" in page, "未选 item 闸丢失"
-    assert page.count("if (_vm.SelectedItem.Length == 0) { StatusText.Text = \"请先在候选问答列表里选一条\"; return; }") == 3, "确认/改写/删除需检查已选 item"
+    assert "if (_vm.SetId.Length == 0) { StatusText.Text = UxText.Get(\"UxCode_Qa_LoadSetFirst\"); return false; }" in page, "未加载问答集闸丢失"
+    assert "if (_vm.SelectedItem.Length == 0) { StatusText.Text = UxText.Get(\"UxCode_Qa_SelectItemFirst\"); return; }" in page, "未选 item 闸丢失"
+    assert page.count("if (_vm.SelectedItem.Length == 0) { StatusText.Text = UxText.Get(\"UxCode_Qa_SelectItemFirst\"); return; }") == 3, "确认/改写/删除需检查已选 item"
     assert "var q = QuestionBox.Text;" in page and "var a = AnswerBox.Text;" in page, "改写需从 QuestionBox/AnswerBox 取文本"
     assert "if (string.IsNullOrWhiteSpace(q) && string.IsNullOrWhiteSpace(a))" in page, "改写空文本校验丢失"
     assert "string.IsNullOrWhiteSpace(q) ? null : q" in page and "string.IsNullOrWhiteSpace(a) ? null : a" in page, "改写空项应按旧语义传 null"
@@ -205,6 +226,7 @@ def test_qa_domain_is_ui_free_and_typed_boundary() -> None:
 def test_qa_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
     page = _read(PAGE)
     xaml = _read(XAML)
+    copy = _zh_copy(page)
     for handler in (
         "OnRefresh", "OnLoad", "OnRule", "OnSetSelected", "OnSetKeyDown", "OnItemSelected", "OnItemKeyDown",
         "OnConfirm", "OnDelete", "OnReproject", "OnSourceMap", "OnEdit",
@@ -224,7 +246,8 @@ def test_qa_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
         "问答服务未就绪：", "请稍后重试", "读取问答集列表失败",
         "（只读列表；选择后点「加载问答集」或回车）",
         "）：question=", " · answer=", " · source_kind=", " · one_per_source=", " · status=", " · max_items=", " · rule_digest=", " · valid=",
-        "[CONFIRMED→降级 ", "，不得显示已确认]", "[\" + status + \"/有效 \" + effective + \"]",
+        "[CONFIRMED→降级 ", "，不得显示已确认]",
+        'UxText.Format("UxCode_Qa_StatusEffectiveFormat", status, effective)',
         "请选择或输入 set id（qaset_...）", "加载问答集失败",
         "[OUTDATED]", "[INVALID]", "[REMOVED]", "[DELETED]", "[fresh]",
         " · state=", " · ready=", " · rule=", " v", " digest=", " · rule_changed=", " · source_graph=", " · effective_status_counts=", " · historical snapshot",
@@ -243,7 +266,7 @@ def test_qa_page_keeps_handlers_xaml_controls_old_copy_and_a11y() -> None:
         "写操作失败（未写入/按核心错误零写入）", " · changed=", " · added=", " · removed=", " · untouched=", " · set_digest=",
         " · already（幂等，未写盘）", "本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记",
     ):
-        assert anchor in page, f"QaPage 缺旧文案锚点 {anchor}"
+        assert anchor in page or anchor in copy, f"QaPage 缺旧文案锚点 {anchor}"
     for needle in (
         "VirtualKey.Enter", "AutomationProperties.LiveSetting", "AutomationProperties.Name",
     ):
@@ -290,3 +313,23 @@ def test_qa_core_tests_wired() -> None:
         "qa list non-object result null", "qa list error envelope null", "qa show error envelope null",
     ):
         assert needle in tests, f"QaViewTests 未覆盖 {needle}"
+
+
+def test_qa_localized_copy_keys_are_bilingual_and_routed() -> None:
+    zh = _resw(RESW_ZH)
+    en = _resw(RESW_EN)
+    page = _read(PAGE)
+    keys = set(UX_REF.findall(page))
+    assert len(keys) >= 27, f"QaPage UxText key 数量异常: {len(keys)}"
+    for key in sorted(keys):
+        assert key in zh and key in en, f"Qa 资源 key 未同时存在于 zh-CN/en-US: {key}"
+        assert zh[key] and en[key], f"Qa 资源值为空: {key}"
+        assert zh[key] != en[key], f"en-US 与 zh-CN 相同（未翻译？）: {key}"
+        assert not CJK.search(en[key]), f"en-US 仍含中文: {key}"
+    assert 'UxText.Format("UxCode_Qa_RootTextFormat"' in page
+    assert 'UxText.Format("UxCode_Qa_RuleStatusFormat"' in page
+    assert 'UxText.Get("UxCode_Qa_ConfirmWriteRequired")' in page
+    assert 'UxText.Format("UxCode_Qa_LoadedSetFormat"' in page
+    assert 'UxText.Format("UxCode_Qa_SourceRefLineFormat"' in page
+    assert "数据根：" not in page and "问答服务未就绪" not in page and "写操作需先勾选" not in page
+    assert "已加载问答集 " not in page and "source_ref（可跳回原块）" not in page

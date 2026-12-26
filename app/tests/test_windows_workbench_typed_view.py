@@ -133,6 +133,20 @@ def test_workbench_page_resource_text_stays_in_main_partial() -> None:
     ):
         assert key in agent, f"WorkbenchPage.Agent.cs 缺 UxCode 资源锚点 {key}"
 
+    assemble = _read(PAGES / "WorkbenchPage.Assemble.cs")
+    assemble_left = [m.group(0) for m in re.finditer(r'"(?:[^"\\]|\\.)*"', assemble) if CJK.search(m.group(0))]
+    assert not assemble_left, f"WorkbenchPage.Assemble.cs 含 CJK 字面量：{assemble_left[:5]}"
+    assert "UxText." in assemble
+    for key in (
+        "UxCode_Workbench_AssembleNoText",
+        "UxCode_Workbench_AssembleAssetInsertedFormat",
+        "UxCode_Workbench_AssembleCheckpointStatusFormat",
+        "UxCode_Workbench_AssembleExportedFormat",
+        "UxCode_Workbench_CoreNotLoaded",
+        "UxCode_Workbench_Cancel",
+    ):
+        assert key in assemble, f"WorkbenchPage.Assemble.cs 缺 UxCode 资源锚点 {key}"
+
 
 def test_workbench_pages_use_typed_domain_for_every_path() -> None:
     text = _pages_text()

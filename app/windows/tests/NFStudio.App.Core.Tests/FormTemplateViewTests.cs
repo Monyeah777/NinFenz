@@ -10,6 +10,7 @@ internal static class FormTemplateViewTests
     {
         try
         {
+            CoreUxTextTestCatalog.InstallZh();
             TemplateRegistries(check);
             SampleRegistries(check);
             TemplateDetails(check);

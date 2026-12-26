@@ -13,9 +13,11 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -753,10 +755,13 @@ def test_q10_three_surfaces_same_digest_and_studio_static(core):
                    "fonts", "覆盖", "确认", "未跑", "屏幕阅读器"):
         assert needle in xaml, needle
     cs = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml.cs").read_text(encoding="utf-8")
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
     for needle in ("AppServices.Environments.Capture", "AppServices.Environments.Diff", "AppServices.Environments.Rebuild",
                    "AppServices.Environments.Save", "AppServices.Environments.List", "AppServices.Environments.Show",
                    "VirtualKey.Escape", "VirtualKey.Enter", "NF-ENV-005", "NF-ENV-006", "environment_difference", "content_difference"):
-        assert needle in cs, needle
+        assert needle in cs or needle in copy, needle
     appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "EnvironmentService? Environments" in appsvc and "new EnvironmentService(_client, home)" in appsvc and "_next.Environments = new EnvironmentService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")

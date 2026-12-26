@@ -34,8 +34,8 @@ public sealed partial class EnvironmentPage : CancellablePage
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (_svc.Environments?.Root ?? "(未就绪)") +
-            " · capture/diff/show/list/rebuild 只读不写数据根（rebuild 只在系统临时目录隔离重建并清理）；只有保存快照才写 root/environment-snapshots/";
+        RootText.Text = UxText.Format("UxCode_Environment_RootTextFormat",
+            _svc.Environments?.Root ?? UxText.Get("UxCode_Environment_RootNotReady"));
     }
 
 
@@ -71,10 +71,10 @@ public sealed partial class EnvironmentPage : CancellablePage
 
     private void OnCapture(object sender, RoutedEventArgs e)
     {
-        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = UxText.Format("UxCode_Environment_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Environment_TryAgainLater")); return; }
         var res = _svc.Environments.Capture((LocaleBox.Text ?? "").Trim(), (TimezoneBox.Text ?? "").Trim());
         var fp = EnvironmentViewParser.Fingerprint(res);
-        if (fp is null) { ErrorText.Text = Err(res); StatusText.Text = "采集失败（见错误码与修复）"; return; }
+        if (fp is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Environment_CaptureFailedStatus"); return; }
         _vm.AcceptCapture(fp);
         ErrorText.Text = "";
         ShowFingerprint(fp);
@@ -85,7 +85,7 @@ public sealed partial class EnvironmentPage : CancellablePage
     {
         if (_svc.Environments is null || _vm.Current is null || _vm.Previous is null ||
             _vm.PreviousRaw is not { } oldRaw || _vm.CurrentRaw is not { } newRaw)
-        { ErrorText.Text = "[NF-ENV-001] 需要先采集两次（可用不同 locale/timezone 覆盖）再对比"; StatusText.Text = "未对比：缺两次采集"; return; }
+        { ErrorText.Text = UxText.Get("UxCode_Environment_DiffNeedsTwoCapturesError"); StatusText.Text = UxText.Get("UxCode_Environment_DiffNeedsTwoCapturesStatus"); return; }
         var res = _svc.Environments.Diff(oldRaw, newRaw);
         var d = EnvironmentViewParser.Diff(res);
         if (d is null) { ErrorText.Text = Err(res); return; }
@@ -96,7 +96,7 @@ public sealed partial class EnvironmentPage : CancellablePage
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = UxText.Format("UxCode_Environment_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Environment_TryAgainLater")); return; }
         var res = _svc.Environments.List();
         var lv = EnvironmentViewParser.Listing(res);
         if (lv is null) { ErrorText.Text = Err(res); return; }
@@ -107,22 +107,22 @@ public sealed partial class EnvironmentPage : CancellablePage
 
     private void OnRebuild(object sender, RoutedEventArgs e)
     {
-        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = UxText.Format("UxCode_Environment_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Environment_TryAgainLater")); return; }
         var oid = (OrderIdBox.Text ?? "").Trim();
-        if (oid.Length == 0) { ErrorText.Text = "[NF-ENV-001] 需要生产单 id（po_...）；先在订单页建单并 release + run"; StatusText.Text = "未重跑：缺订单 id"; return; }
+        if (oid.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Environment_RebuildOrderIdRequiredError"); StatusText.Text = UxText.Get("UxCode_Environment_RebuildOrderIdRequiredStatus"); return; }
         var res = _svc.Environments.Rebuild(oid, (LocaleBox.Text ?? "").Trim(), (TimezoneBox.Text ?? "").Trim(), AlignBaselineCheck.IsChecked == true);
         var rep = EnvironmentViewParser.Rebuild(res);
-        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "重跑失败（见错误码与修复）"; return; }
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Environment_RebuildFailedStatus"); return; }
         var cls = rep.Classification;
-        ClassificationText.Text = (cls == "environment_difference" ? "[ENVIRONMENT_DIFFERENCE] 环境差异（先按环境对齐重跑，不直接判内容坏）" :
-            cls == "content_difference" ? "[CONTENT_DIFFERENCE] 内容差异（有效环境相同）" :
-            cls == "environment_only" ? "[ENVIRONMENT_ONLY] 仅环境不同（内容逐项相等）" :
-            cls == "identical" ? "[IDENTICAL] 内容逐项相等、环境相同" :
-            cls == "unclassified" ? "[UNCLASSIFIED] 旧 run 未记录环境，不能归因" :
-            cls == "blocked" ? "[BLOCKED] 阻断（见 blockers）" : cls) +
+        ClassificationText.Text = (cls == "environment_difference" ? UxText.Get("UxCode_Environment_ClassEnvironmentDifference") :
+            cls == "content_difference" ? UxText.Get("UxCode_Environment_ClassContentDifference") :
+            cls == "environment_only" ? UxText.Get("UxCode_Environment_ClassEnvironmentOnly") :
+            cls == "identical" ? UxText.Get("UxCode_Environment_ClassIdentical") :
+            cls == "unclassified" ? UxText.Get("UxCode_Environment_ClassUnclassified") :
+            cls == "blocked" ? UxText.Get("UxCode_Environment_ClassBlocked") : cls) +
             " · verdict=" + rep.Verdict + " · comparison=" + (rep.Environment?.Comparison ?? "") +
             " · effective_changed_fields=" + (rep.Environment?.EffectiveChangedFields ?? "") +
-            "\n原因：" + (rep.Environment?.Reason ?? "");
+            UxText.Get("UxCode_Environment_RebuildReasonPrefix") + (rep.Environment?.Reason ?? "");
         BaselineText.Text = EnvironmentPageText.Baseline(rep);
         DiffText.Text = EnvironmentPageText.RebuildDiff(rep);
         ErrorText.Text = EnvironmentPageText.Blockers(rep);
@@ -131,12 +131,12 @@ public sealed partial class EnvironmentPage : CancellablePage
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = UxText.Format("UxCode_Environment_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Environment_TryAgainLater")); return; }
         var id = (EnvIdBox.Text ?? "").Trim();
-        if (id.Length == 0) { ErrorText.Text = "[NF-ENV-001] 需要 env_id（env_...）；修复：先 nf environment list 或 capture --save"; return; }
+        if (id.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Environment_EnvIdRequiredError"); return; }
         var res = _svc.Environments.Show(id);
         var fp = EnvironmentViewParser.Fingerprint(res);
-        if (fp is null) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：快照不存在/被改/不自洽"; return; }
+        if (fp is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Environment_ShowFailedStatus"); return; }
         ClearDisplay();
         _vm.AcceptShown(fp);
         ShowFingerprint(fp);
@@ -146,15 +146,15 @@ public sealed partial class EnvironmentPage : CancellablePage
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
-        if (_vm.Current is null || _vm.CurrentRaw is not { } fingerprint) { ErrorText.Text = "[NF-ENV-001] 没有可保存的环境指纹：先采集"; return; }
+        if (_svc.Environments is null) { ErrorText.Text = UxText.Format("UxCode_Environment_ServiceNotReadyFormat", _svc.Error ?? UxText.Get("UxCode_Environment_TryAgainLater")); return; }
+        if (_vm.Current is null || _vm.CurrentRaw is not { } fingerprint) { ErrorText.Text = UxText.Get("UxCode_Environment_SaveNeedsFingerprintError"); return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
-        if (!confirm) { ErrorText.Text = "[NF-ENV-005] 保存环境指纹被拒绝：缺少显式确认（勾选确认框）；修复：看指纹后勾选确认并填原因再保存"; StatusText.Text = "未保存：缺确认"; return; }
-        if (reason.Length == 0) { ErrorText.Text = "[NF-ENV-006] 保存环境指纹被拒绝：原因不能为空；修复：填写非空保存原因"; StatusText.Text = "未保存：空原因"; return; }
+        if (!confirm) { ErrorText.Text = UxText.Get("UxCode_Environment_SaveConfirmRequiredError"); StatusText.Text = UxText.Get("UxCode_Environment_SaveConfirmRequiredStatus"); return; }
+        if (reason.Length == 0) { ErrorText.Text = UxText.Get("UxCode_Environment_SaveReasonRequiredError"); StatusText.Text = UxText.Get("UxCode_Environment_SaveReasonRequiredStatus"); return; }
         var res = _svc.Environments.Save(fingerprint, confirm, reason);
         var sv = EnvironmentViewParser.Save(res);
-        if (sv is null) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：旧快照不覆盖 / 指纹被改 / 写盘失败"; return; }
+        if (sv is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Environment_SaveFailedStatus"); return; }
         ErrorText.Text = "";
         StatusText.Text = EnvironmentPageText.Saved(sv);
     }
