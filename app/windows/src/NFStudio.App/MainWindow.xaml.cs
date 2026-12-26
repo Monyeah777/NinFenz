@@ -52,7 +52,7 @@ public sealed partial class MainWindow : Window
             ApplyAppearance();
         };
         AppSettings.Changed += _onSettingsChanged;
-        Closed += (_, _) => { AppSettings.Changed -= _onSettingsChanged; NFStudio.App.Core.ProcessRegistry.KillAll(); };
+        Closed += (_, _) => AppSettings.Changed -= _onSettingsChanged;
         VersionText.Text = BuildInfo.Display;
         // 首屏 ImportPage 延迟到 RootGrid.Loaded（T2 之后）再导航：构造只做窗壳。
         RootGrid.Loaded += OnRootGridLoaded;

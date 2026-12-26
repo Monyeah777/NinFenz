@@ -105,13 +105,13 @@ internal static class HomeUxTests
         check(top.Items.All(i => i.ActionText.Length > 0 && i.StatusLabel.Length > 0 && i.Path.StartsWith("/mem/", StringComparison.Ordinal)), "home queue: row fields present");
         var all = HomeQueue.Build(rows, 10, now);
         check(all.Items.Count == 4 && !all.HasMore && all.MoreCount == 0, "home queue: delivered rows never listed");
-        check(all.Items.All(i => i.Status != OrderListStatus.Delivered), "home queue: delivered excluded");
-        check(all.Items.Any(i => i.Status == OrderListStatus.Running), "home queue: running row kept when room");
+        check(all.Items.All(i => i.Status is not (OrderListStatus.Closed or OrderListStatus.Archived)), "home queue: delivered excluded");
+        check(all.Items.Any(i => i.Status == OrderListStatus.HasRuns), "home queue: running row kept when room");
         var empty = HomeQueue.Build(Array.Empty<OrderRowView>(), 3, now);
         check(empty.Items.Count == 0 && empty.PendingCount == 0 && empty.TotalCount == 0 && !empty.HasMore, "home queue: empty list");
         var deliveredOnly = HomeQueue.Build(new[] { rows[4], rows[5] }, 3, now);
         check(deliveredOnly.Items.Count == 0 && deliveredOnly.PendingCount == 0 && deliveredOnly.TotalCount == 2, "home queue: only delivered means nothing to do");
-        check(HomeQueue.Priority(OrderListStatus.Blocked) < HomeQueue.Priority(OrderListStatus.Running), "home queue: blocked beats running");
+        check(HomeQueue.Priority(OrderListStatus.Blocked) < HomeQueue.Priority(OrderListStatus.HasRuns), "home queue: blocked beats running");
     }
 
     private static void Sample(Action<bool, string> check)

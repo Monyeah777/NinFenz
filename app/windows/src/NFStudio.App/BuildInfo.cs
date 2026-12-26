@@ -8,7 +8,8 @@ public static class BuildInfo
 
     public static string Version => Properties.GetValueOrDefault("product.version", "0.0.0");
     public static string Preview => Properties.GetValueOrDefault("product.preview", "");
-    public static string Display => string.IsNullOrWhiteSpace(Preview) ? Version : Version + "-" + Preview;
+    public static string Display => Properties.GetValueOrDefault("windows.studioDisplay",
+        string.IsNullOrWhiteSpace(Preview) ? Version : Version + "-" + Preview);
 
     private static Dictionary<string, string> Load()
     {

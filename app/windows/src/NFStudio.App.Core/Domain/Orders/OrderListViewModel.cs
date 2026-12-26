@@ -14,7 +14,7 @@ public sealed class OrderListViewModel
 {
     private readonly IOrdersService _orders;
     private readonly Func<DateTimeOffset> _clock;
-    private static readonly string[] Filters = { "全部", "需要输入", "草稿", "运行中", "阻断", "已交付" };
+    private static readonly OrderListStatus[] FilterStates = Enum.GetValues<OrderListStatus>();
     private static readonly string[] Sorts = { "更新时间：新→旧", "更新时间：旧→新", "标题：A→Z", "标题：Z→A" };
 
     public OrderListViewModel(IOrdersService orders) : this(orders, null) { }
@@ -38,7 +38,8 @@ public sealed class OrderListViewModel
     public OrderDraftRequest? PendingCreate { get; private set; }
 
     // ---- UX P0-3：列表工具栏状态与文案（页面只绑定，不拼 UI 文案） ----
-    public IReadOnlyList<string> FilterOptions => Filters;
+    public IReadOnlyList<string> FilterOptions =>
+        FilterStates.Select(OrderListPresentation.Label).Prepend(CoreUxText.Get("UxCode_Studio_All")).ToArray();
     public IReadOnlyList<string> SortOptions => Sorts;
     public string SearchPlaceholder => "搜索标题 / 对象地址";
     public string FilterHeader => "状态";
@@ -73,7 +74,7 @@ public sealed class OrderListViewModel
     /// <summary>0=全部，其余对应 <see cref="OrderListStatus"/> 的展示状态（+1）。越界回落到全部。</summary>
     public void SetFilter(int index)
     {
-        FilterIndex = index >= 0 && index < Filters.Length ? index : 0;
+        FilterIndex = index >= 0 && index <= FilterStates.Length ? index : 0;
         ApplyView();
     }
 
@@ -100,6 +101,21 @@ public sealed class OrderListViewModel
         ApplyView();
     }
 
+    public void LoadSnapshot(OrderListSnapshot snapshot)
+    {
+        ErrorMessage = null;
+        PendingCreate = null;
+        Rows = snapshot.Orders ?? Array.Empty<OrderRowView>();
+        Invalid = snapshot.Invalid ?? Array.Empty<OrderIssueView>();
+        InvalidText = Invalid.Count > 0 ? "无效文件：" + string.Join(" | ", Invalid.Select(item => item.File + ": " + item.Message)) : "";
+        var invalidPart = Invalid.Count > 0 ? "；" + Invalid.Count + " 个文件无效" : "";
+        StatusText = Rows.Count == 0
+            ? "还没有生产单。输入标题后点「新建生产单」；空草稿会先进入 draft。" + invalidPart
+            : "共 " + Rows.Count + " 张生产单" + invalidPart;
+        State = OrderUiState.Loaded;
+        ApplyView();
+    }
+
     /// <summary>重新读取列表；结果写入 Rows/Invalid/StatusText，异常转为 Error 状态（不冒泡到 UI 线程）。
     /// 搜索/筛选/排序偏好跨刷新保留，刷新后重算 DisplayRows。</summary>
     public void Refresh()
@@ -109,16 +125,7 @@ public sealed class OrderListViewModel
         PendingCreate = null;
         try
         {
-            var snapshot = _orders.ListOrders();
-            Rows = snapshot.Orders ?? Array.Empty<OrderRowView>();
-            Invalid = snapshot.Invalid ?? Array.Empty<OrderIssueView>();
-            InvalidText = Invalid.Count > 0 ? "无效文件：" + string.Join(" | ", Invalid.Select(item => item.File + ": " + item.Message)) : "";
-            var invalidPart = Invalid.Count > 0 ? "；" + Invalid.Count + " 个文件无效" : "";
-            StatusText = Rows.Count == 0
-                ? "还没有生产单。输入标题后点「新建生产单」；空草稿会先进入 draft。" + invalidPart
-                : "共 " + Rows.Count + " 张生产单" + invalidPart;
-            State = OrderUiState.Loaded;
-            ApplyView();
+            LoadSnapshot(_orders.ListOrders());
         }
         catch (Exception ex)
         {
@@ -206,7 +213,7 @@ public sealed class OrderListViewModel
         IEnumerable<OrderListRow> cards = Rows.Select(row => OrderListPresentation.Card(row, now, ShareSafe));
         if (FilterIndex > 0)
         {
-            var wanted = (OrderListStatus)(FilterIndex - 1);
+            var wanted = FilterStates[FilterIndex - 1];
             cards = cards.Where(card => card.Status == wanted);
         }
         if (SearchText.Length > 0) cards = cards.Where(card => OrderListPresentation.Matches(card.Source, SearchText));

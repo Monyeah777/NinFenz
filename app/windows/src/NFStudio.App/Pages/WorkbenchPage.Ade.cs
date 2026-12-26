@@ -67,7 +67,7 @@ public sealed partial class WorkbenchPage
             {
                 var artifact = AdeArtifactApplier.Apply(HomePaths.DataHome(), step.Type, step.Ref, step.Text);
                 if (!artifact.Ok) continue;
-                _adeHistory.Push(new AdeRollback("artifact", artifact.Before, null, null, artifact.Path, artifact.Diff));
+                _adeHistory.Push(new AdeRollbackEntry("artifact", artifact.Before, null, null, artifact.Path, artifact.Diff).Bind(step.DocId, step.Text));
                 diffs.AppendLine(artifact.Diff);
                 applied++;
             }
@@ -79,21 +79,22 @@ public sealed partial class WorkbenchPage
                 if (old is null) continue;
                 if (!_svc.IadeWorkspace.Require().ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
                 var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(old, step.Text);
-                _adeHistory.Push(new AdeRollback("claim", old, null, step.Ref, null, diff));
+                _adeHistory.Push(new AdeRollbackEntry("claim", old, null, step.Ref, null, diff).Bind(step.DocId, step.Text));
                 diffs.AppendLine(diff);
                 applied++;
             }
             else if (step.Type == "block" && step.DocId is not null)
             {
-                var current = _blocks.FirstOrDefault(b => b.Id == step.Ref)?.Text;
+                var current = ReadBlock(step.DocId, step.Ref);
                 if (current is null) continue;
                 if (!_svc.IadeWorkspace.Require().UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
                 var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(current, step.Text);
-                _adeHistory.Push(new AdeRollback("block", current, step.Ref, null, null, diff));
+                _adeHistory.Push(new AdeRollbackEntry("block", current, step.Ref, null, null, diff).Bind(step.DocId, step.Text));
                 diffs.AppendLine(diff);
                 applied++;
             }
         }
+        if (applied > 0) { _svc.Workbench?.InvalidateOutput(); SaveSession(); }
         AdeDiffText.Text = diffs.ToString();
         AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeMultiStepAppliedFormat", applied, _adeTaskSteps.Count, _adeHistory.Count);
         _adeTaskSteps.Clear();
@@ -129,10 +130,11 @@ public sealed partial class WorkbenchPage
     {
         AdeStatus.Text = outcome.Message;
         if (!outcome.Ok || outcome.Rollback is not { } entry) return;
-        _adeHistory.Push(new AdeRollback(entry.Kind, entry.Before, entry.BlockId, entry.ClaimId, entry.ArtifactPath, entry.Diff));
+        _adeHistory.Push(entry);
         AdeDiffText.Text = outcome.Diff;
         if (outcome.RefreshDocument) OnDocSelected(this, null!);
-        if (outcome.SaveSession) SaveSession();
+        _svc.Workbench?.InvalidateOutput();
+        SaveSession();
     }
 
     /// <summary>A-04：把 ServiceGraph 的 IADE 服务面适配成 Core 协调器需要的网关（只做调用与 Ok/Error 映射）。</summary>
@@ -170,40 +172,55 @@ public sealed partial class WorkbenchPage
     private void OnAdeRollback(object sender, RoutedEventArgs e)
     {
         if (_adeHistory.Count == 0) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeNothingToRollback"); return; }
-        var item = _adeHistory.Pop();
+        var item = _adeHistory.Peek();
+        try
+        {
+            if (!TryRestore(item))
+            {
+                AdeStatus.Text = UxText.Get("UxCode_Studio_RollbackConflict");
+                return;
+            }
+            _adeHistory.Pop();
+            _svc.Workbench?.InvalidateOutput();
+            SaveSession();
+            AdeDiffText.Text = item.Diff;
+            AdeStatus.Text = item.Kind == "artifact"
+                ? UxText.Format("UxCode_Workbench_AdeArtifactRolledBackFormat", item.ArtifactPath, _adeHistory.Count)
+                : UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.ClaimId ?? item.BlockId, _adeHistory.Count);
+            if (SelectedDocId == item.DocumentId && item.DocumentId is not null) OnDocSelected(this, null!);
+        }
+        catch (Exception ex) { AdeStatus.Text = UxText.Get("UxCode_Workbench_RollbackFailed") + ex.Message; }
+    }
+
+    private string? ReadBlock(string document, string block)
+    {
+        var response = _svc.IadeWorkspace.Require().Open(document);
+        return response.Ok ? WorkbenchViewParser.Open(response)?.Blocks.FirstOrDefault(b => b.Id == block)?.Text : null;
+    }
+
+    private bool TryRestore(AdeRollbackEntry item)
+    {
+        if (item.AfterDigest is null) return false;
         if (item.Kind == "artifact" && item.ArtifactPath is not null)
         {
-            AtomicFile.WriteAllText(item.ArtifactPath, item.Before);
-            AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeArtifactRolledBackFormat", item.ArtifactPath, _adeHistory.Count);
-            AdeDiffText.Text = item.Diff;
-            SaveSession();
-            return;
+            var path = AdePathPolicy.ResolveWritableRef(HomePaths.DataHome(), item.ArtifactPath);
+            if (path is null || !item.Matches(File.ReadAllText(path))) return false;
+            AtomicFile.WriteAllText(path, item.Before);
+            return true;
         }
-        if (item.Kind == "claim" && item.ClaimId is not null)
+        var gateway = new AdeServiceGateway(_svc);
+        if (item.Kind == "claim" && item.ClaimId is { } claim)
+            return item.Matches(gateway.Claims().FirstOrDefault(c => c.Id == claim)?.Text)
+                && gateway.ClaimUpdate(claim, item.Before).Ok;
+        if (item.DocumentId is not { } doc) return false;
+        if (item.Kind == "annotation" && item.ClaimId is { } annotation)
         {
-            var claimResponse = _svc.IadeWorkspace.Require().ClaimUpdate(item.ClaimId, text: item.Before);
-            AdeStatus.Text = claimResponse.Ok
-                ? UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.ClaimId, _adeHistory.Count)
-                : UxText.Get("UxCode_Workbench_RollbackFailed") + claimResponse.Error?.Code;
-            if (claimResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
-            return;
+            var current = gateway.Annotations(doc).FirstOrDefault(a => a.Id == annotation);
+            return current is not null && current.Kind == item.BlockId && item.Matches(current.Text)
+                && gateway.UpdateAnnotation(annotation, item.Before, item.BlockId ?? "evidence").Ok;
         }
-        if (item.Kind == "annotation" && item.ClaimId is not null)
-        {
-            var annotationResponse = _svc.IadeWorkspace.Require().UpdateAnnotation(item.ClaimId, item.Before, item.BlockId ?? "evidence");
-            AdeStatus.Text = annotationResponse.Ok
-                ? UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.ClaimId, _adeHistory.Count)
-                : UxText.Get("UxCode_Workbench_RollbackFailed") + annotationResponse.Error?.Code;
-            if (annotationResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
-            return;
-        }
-        var doc = SelectedDocId;
-        if (doc is null || item.BlockId is null) { AdeStatus.Text = UxText.Get("UxCode_Workbench_AdeNothingToRollback"); return; }
-        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, item.BlockId, item.Before);
-        AdeStatus.Text = response.Ok
-            ? UxText.Format("UxCode_Workbench_AdeRolledBackFormat", item.BlockId, _adeHistory.Count)
-            : UxText.Get("UxCode_Workbench_RollbackFailed") + response.Error?.Code;
-        if (response.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
+        return item.Kind == "block" && item.BlockId is { } block && item.Matches(ReadBlock(doc, block))
+            && gateway.UpdateBlock(doc, block, item.Before).Ok;
     }
 
 }

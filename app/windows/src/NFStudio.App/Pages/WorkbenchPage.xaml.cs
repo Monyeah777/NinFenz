@@ -50,7 +50,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private int _agentCursor;
     private bool _agentCancelled;
     private static string AgentRunPath => Path.Combine(HomePaths.DataHome(), "agent-runs", "last.json");
-    private readonly Stack<AdeRollback> _adeHistory = new();
+    private readonly Stack<AdeRollbackEntry> _adeHistory = new();
     private readonly List<AdeTaskStep> _adeTaskSteps = new();
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
@@ -65,7 +65,6 @@ public sealed partial class WorkbenchPage : CancellablePage
     private string? _lastRunDir;
     private bool _initialized;
 
-    private sealed record AdeRollback(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
     private sealed record AdeTaskStep(string NodeId, string Type, string Ref, string Text, string? DocId);
 
     private static readonly string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"" + UxText.Get("UxCode_Workbench_BriefTitle") + "\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
@@ -134,9 +133,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             {
                 DocumentId = SelectedDocId,
                 LastRunDir = _lastRunDir,
-                Rollback = _adeHistory
-                    .Select(r => new AdeRollbackEntry(r.Kind, r.Before, r.BlockId, r.ClaimId, r.ArtifactPath, r.Diff))
-                    .ToList()
+                Rollback = _adeHistory.ToList()
             };
             _sessionStore.Save(session);
         }
@@ -152,7 +149,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         _lastRunDir = session.LastRunDir;
         foreach (var entry in Enumerable.Reverse(session.Rollback))
         {
-            _adeHistory.Push(new AdeRollback(entry.Kind, entry.Before, entry.BlockId, entry.ClaimId, entry.ArtifactPath, entry.Diff));
+            _adeHistory.Push(entry);
         }
         if (_adeHistory.Count > 0)
             AdeStatus.Text = UxText.Format("UxCode_Workbench_RollbackRestored", _adeHistory.Count);
@@ -1143,7 +1140,11 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (doc is null || block is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentAndBlock")); return; }
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
         SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_BlockSaved") : (response.Error?.Code + ": " + response.Error?.Message));
-        if (response.Ok) OnDocSelected(this, null!);
+        if (response.Ok)
+        {
+            _svc.Workbench?.InvalidateOutput();
+            OnDocSelected(this, null!);
+        }
     }
 
     private void OnAnnotate(object sender, RoutedEventArgs e)
@@ -1288,6 +1289,7 @@ public sealed partial class WorkbenchPage : CancellablePage
 
     private void OnEvidenceToggled(object sender, RoutedEventArgs e)
     {
+        if (_initialized) _svc.Workbench?.InvalidateOutput();
         var on = EvidenceToggle.IsOn;
         if (!on) ClaimPreview.Visibility = Visibility.Collapsed; else RenderClaimPreview();
         RefreshFormalModule();

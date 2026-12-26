@@ -16,8 +16,15 @@ public sealed partial class ExportPage : CancellablePage
     private void OnPreview(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) return;
-        PreviewBox.Text = _svc.Workbench.Require().Markdown;
+        var workbench = _svc.Workbench.Require();
+        PreviewBox.Text = workbench.Markdown;
         SectionList.Items.Clear();
+        if (workbench.CurrentOutput is null)
+        {
+            PreviewBox.Text = workbench.PreviousOutput?.Markdown ?? "";
+            StatusText.Text = workbench.OutputHint;
+            return;
+        }
         foreach (var line in PreviewBox.Text.Split('\n').Where(l => l.TrimStart().StartsWith("#"))) SectionList.Items.Add(line.Trim());
         StatusText.Text = SectionList.Items.Count + " 个章节";
     }
@@ -26,7 +33,9 @@ public sealed partial class ExportPage : CancellablePage
     {
         if (!_svc.Ensure()) return;
         var workbench = _svc.Workbench.Require();
-        StatusText.Text = workbench.Build() ? workbench.Message : workbench.Error;
+        var built = workbench.Build();
+        OnPreview(sender, e);
+        StatusText.Text = built ? workbench.Message : workbench.Error + " " + workbench.OutputHint;
     }
 
     private ExportHistory History => new(NFStudio.App.Core.HomePaths.DataHome());
@@ -53,9 +62,19 @@ public sealed partial class ExportPage : CancellablePage
         StatusText.Text = string.Join("\n", results.Select(r => Path.GetFileName(r.Path) + ": " + (r.Exists ? r.Sha256[..12] : "缺失")));
     }
 
+    private bool CheckOutput()
+    {
+        var workbench = _svc.Workbench.Require();
+        if (workbench.CurrentOutput is null) { StatusText.Text = workbench.OutputHint; return false; }
+        if (PreviewBox.Text.Length == 0 || PreviewBox.Text.ReplaceLineEndings() == workbench.Markdown.ReplaceLineEndings()) return true;
+        StatusText.Text = UxText.Get("UxCode_Studio_RefreshPreview");
+        return false;
+    }
+
     private void OnExportAll(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) return;
+        if (!CheckOutput()) return;
         var outDir = OutDirBox.Text.Trim();
         if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
         try { Directory.CreateDirectory(outDir); }
@@ -78,6 +97,7 @@ public sealed partial class ExportPage : CancellablePage
     {
         if (!_svc.Ensure()) return;
         var format = (FormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "md";
+        if (!CheckOutput()) return;
         var outDir = OutDirBox.Text.Trim();
         if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
         try { Directory.CreateDirectory(outDir); }

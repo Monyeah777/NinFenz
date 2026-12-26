@@ -226,7 +226,7 @@ def test_pages_zh_matches_xaml_verbatim_and_en_is_translated() -> None:
                     assert enval != literal and not CJK.search(enval), f"en-US 未翻译/仍含中文：{key}"
     assert not mismatches, f"zh-CN 与 XAML 字面量不一致（前 5 个）：{mismatches[:5]}"
     assert len(expected) == PAGE_TEXT_PROP_TOTAL == 1939
-    assert cjk_keys == 1505, f"中文静态文本属性计数变了：{cjk_keys}"
+    assert cjk_keys == 1517, f"中文静态文本属性计数变了：{cjk_keys}"
     stems = {p.stem for p in _pages()}
     old_nav = {"ModeBox.Header", "StatusHeader.Text"}
     actual_page_keys = {k for k in zh if any(k.startswith(stem + "_") for stem in stems)}

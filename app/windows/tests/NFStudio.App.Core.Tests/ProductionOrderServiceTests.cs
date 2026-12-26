@@ -320,8 +320,12 @@ internal static class ProductionOrderServiceTests
             check(new[] { "zz-bad.json", "zz-array.json", "zz-invalid.json" }.All(f => list.Invalid.Any(i => i.File == f && i.Message.Length > 0)),
                 "g04.order List reports every invalid file with name+message");
             check(list.Invalid.Any(i => i.File == "zz-array.json" && i.Message.Contains("顶层不是")), "g04.order List reports non-object JSON");
+            var mixed = System.IO.Path.Combine(ordersDir, "mixed.JSON");
+            CoreTestSupport.WriteText(mixed, "[]");
+            var fallback = svc.List();
+            check(fallback.Invalid.Count == 4 && fallback.Items.SequenceEqual(list.Items), "order-list compatibility fallback preserves valid rows and mixed-case extensions");
             var typedList = svc.ListOrders();
-            check(typedList.Orders.Count == list.Items.Count && typedList.Invalid.Count == list.Invalid.Count, "g04.order ListOrders keeps counts");
+            check(typedList.Orders.Count == list.Items.Count && typedList.Invalid.Count == fallback.Invalid.Count, "g04.order ListOrders keeps counts");
             var row = typedList.Orders.FirstOrDefault(r => r.Title == "测试订单");
             check(row is not null && row!.Id.Value == madeId && row.State == OrderState.Draft && row.Revision >= 1 && row.Path == madePath,
                 "g04.order ListOrders maps typed row");

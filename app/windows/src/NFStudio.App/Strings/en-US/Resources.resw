@@ -4355,4 +4355,38 @@ Instruction: {2}</value></data>
   <data name="UxCode_Share_UndoFailedFormat" xml:space="preserve"><value>Undo failed: {0}</value></data>
   <data name="UxCode_Share_AssembleBeforeCopy" xml:space="preserve"><value>Assemble first, then copy.</value></data>
   <data name="UxCode_Share_CopiedMarkdown" xml:space="preserve"><value>Copied Markdown (local clipboard)</value></data>
+  <data name="UxCode_Studio_Ready" xml:space="preserve"><value>Ready to run</value></data>
+  <data name="UxCode_Studio_HasRuns" xml:space="preserve"><value>Run recorded</value></data>
+  <data name="UxCode_Studio_Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="UxCode_Studio_Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="UxCode_Studio_NeedsInput" xml:space="preserve"><value>Needs input</value></data>
+  <data name="UxCode_Studio_Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="UxCode_Studio_Blocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="UxCode_Studio_All" xml:space="preserve"><value>All</value></data>
+  <data name="UxCode_Studio_Unknown" xml:space="preserve"><value>Unverified</value></data>
+  <data name="UxCode_Studio_DeliveryUnknown" xml:space="preserve"><value>Delivery records for this revision have not been checked.</value></data>
+  <data name="UxCode_Studio_OutputUnknown" xml:space="preserve"><value>Check the run for outputs.</value></data>
+  <data name="UxCode_Studio_NotRun" xml:space="preserve"><value>Not started</value></data>
+  <data name="UxCode_Studio_NoOutput" xml:space="preserve"><value>No runs recorded</value></data>
+  <data name="UxCode_Studio_BuildFirst" xml:space="preserve"><value>Build the content first.</value></data>
+  <data name="UxCode_Studio_Stale" xml:space="preserve"><value>The previous output is retained as history. Rebuild to export current content.</value></data>
+  <data name="UxCode_Studio_EmptyResult" xml:space="preserve"><value>No output was produced. Check the input and rebuild.</value></data>
+  <data name="UxCode_Studio_Code" xml:space="preserve"><value>Diagnostic code {0}</value></data>
+  <data name="UxCode_Studio_Exit" xml:space="preserve"><value>Operation did not complete. Exit code {0}</value></data>
+  <data name="UxCode_Studio_DeliveryInputs" xml:space="preserve"><value>Provide content, an output folder and at least one format.</value></data>
+  <data name="UxCode_Studio_RefreshPreview" xml:space="preserve"><value>Content changed. Refresh the preview before exporting.</value></data>
+  <data name="UxCode_Studio_GateTitle" xml:space="preserve"><value>This step needs your approval</value></data>
+  <data name="UxCode_Studio_GateBody" xml:space="preserve"><value>Run {0}, step {1}. Approval continues this plan. Plan digest {2}. Checkpoint folder {3}</value></data>
+  <data name="UxCode_Studio_Approve" xml:space="preserve"><value>Approve this step and continue</value></data>
+  <data name="UxCode_Studio_KeepPaused" xml:space="preserve"><value>Keep paused</value></data>
+  <data name="UxCode_Studio_GateChanged" xml:space="preserve"><value>Cannot confirm checkpoint state. Reopen and review the plan.</value></data>
+  <data name="UxCode_Studio_Incomplete" xml:space="preserve"><value>No usable content. Check the selected materials before building.</value></data>
+  <data name="UxCode_Studio_ResultMismatch" xml:space="preserve"><value>The preview differs from the current output. Rebuild before exporting.</value></data>
+  <data name="UxCode_Studio_StepPaused" xml:space="preserve"><value>Step did not pass. Review the result before resuming.</value></data>
+  <data name="UxCode_Studio_RollbackConflict" xml:space="preserve"><value>The original item changed, is unavailable, or lacks version data. Review it before retrying. Undo history was preserved.</value></data>
+  <data name="UxCode_Studio_Edit" xml:space="preserve"><value>Edit directly</value></data>
+  <data name="UxCode_Studio_Organize" xml:space="preserve"><value>Organize sources</value></data>
+  <data name="UxCode_Studio_Workbench" xml:space="preserve"><value>Open workbench</value></data>
+  <data name="UxCode_Studio_TaskActive" xml:space="preserve"><value>Running. You can request cancellation.</value></data>
+  <data name="UxCode_Studio_ExportLink" xml:space="preserve"><value>Preview and export</value></data>
 </root>

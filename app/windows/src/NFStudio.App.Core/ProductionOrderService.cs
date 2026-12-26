@@ -52,7 +52,50 @@ public sealed class ProductionOrderService : IOrdersService
         try { return node.GetValue<long>(); } catch { return fallback; }
     }
 
+    private static JsonObject ReadObject(string path, string kind) =>
+        JsonNode.Parse(File.ReadAllText(path)) as JsonObject
+        ?? throw new InvalidOperationException(kind + "顶层不是 JSON object");
+
+    private static string LatestRunId(JsonObject summary) => summary["latest_run"] is JsonObject run
+        ? Str(run["run_id"]) : Str(summary["latest_run"]);
+
     public ProductionOrderList List()
+    {
+        if (!Directory.Exists(_root)) return new(Array.Empty<ProductionOrderSummary>(), Array.Empty<ProductionOrderIssue>());
+        // Older cores only match lowercase ".json". Keep Windows extension semantics and
+        // a complete diagnostic row for every file if a file changes during enumeration.
+        var paths = Directory.EnumerateFiles(_root, "*.json").ToArray();
+        if (_client is null || paths.Any(p => !p.EndsWith(".json", StringComparison.Ordinal)))
+            return ListIndividually();
+        var result = _client.Call("order-list", new JsonObject { ["dir"] = _root });
+        if (!result.Ok || result.Result?["orders"] is not JsonArray orders ||
+            result.Result?["invalid"] is not JsonArray invalid || orders.Count + invalid.Count != paths.Length)
+            return ListIndividually();
+
+        var files = new HashSet<string>(paths.Select(p => Path.GetFileName(p)), StringComparer.Ordinal);
+        var rows = new List<ProductionOrderSummary>(orders.Count);
+        var issues = new List<ProductionOrderIssue>(invalid.Count);
+        foreach (var node in orders)
+        {
+            if (node is not JsonObject summary) return ListIndividually();
+            var name = Str(summary["file"]);
+            if (!files.Remove(name)) return ListIndividually();
+            rows.Add(new ProductionOrderSummary(Str(summary["id"]), Str(summary["title"]), Str(summary["state"]),
+                Long(summary["revision"]), Str(summary["next_action"]), Str(summary["updated_at"]),
+                LatestRunId(summary), Path.Combine(_root, name)));
+        }
+        foreach (var node in invalid)
+        {
+            if (node is not JsonObject issue) return ListIndividually();
+            var name = Str(issue["file"]);
+            if (!files.Remove(name)) return ListIndividually();
+            issues.Add(new(name, Str(issue["error"]?["message"])));
+        }
+        return new(rows.OrderBy(row => row.Path, StringComparer.OrdinalIgnoreCase).ToList(),
+            issues.OrderBy(issue => issue.File, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    private ProductionOrderList ListIndividually()
     {
         var items = new List<ProductionOrderSummary>();
         var invalid = new List<ProductionOrderIssue>();
@@ -61,8 +104,7 @@ public sealed class ProductionOrderService : IOrdersService
         {
             try
             {
-                var doc = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
-                    ?? throw new InvalidOperationException("顶层不是 JSON object");
+                var doc = ReadObject(file, "");
                 var check = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
                 if (!check.Ok)
                 {
@@ -84,7 +126,7 @@ public sealed class ProductionOrderService : IOrdersService
                 items.Add(new ProductionOrderSummary(
                     Str(summary["id"]), Str(summary["title"]), Str(summary["state"]),
                     Long(summary["revision"]), Str(summary["next_action"]),
-                    Str(summary["updated_at"]), Str(summary["latest_run"]), file));
+                    Str(summary["updated_at"]), LatestRunId(summary), file));
             }
             catch (Exception ex)
             {
@@ -118,8 +160,7 @@ public sealed class ProductionOrderService : IOrdersService
         JsonObject doc;
         try
         {
-            doc = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
-                ?? throw new InvalidOperationException("顶层不是 JSON object");
+            doc = ReadObject(path, "");
         }
         catch (Exception ex)
         {
@@ -132,7 +173,7 @@ public sealed class ProductionOrderService : IOrdersService
             var issue = (check.Result?["issues"] as JsonArray)?.FirstOrDefault();
             return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单不变量不合法：" + Str(issue?["message"]), "按 path 修复或从备份恢复", 1));
         }
-        var detail = check.Result.DeepClone() as JsonObject ?? new JsonObject();
+        var detail = check.Result.DeepClone().AsObject();
         detail["order"] = doc.DeepClone();
         return new CoreResponse(true, 0, detail, null);
     }
@@ -211,7 +252,7 @@ public sealed class ProductionOrderService : IOrdersService
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
         }
-        var result = madeResult.DeepClone() as JsonObject ?? new JsonObject();
+        var result = madeResult.DeepClone().AsObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
     }
@@ -233,14 +274,11 @@ public sealed class ProductionOrderService : IOrdersService
             return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
         if (string.IsNullOrWhiteSpace(planPath) || !File.Exists(planPath))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "计划文件不存在：" + planPath, "填写 nf-assembly-plan/2 JSON 的路径", 2));
-        JsonObject orderDoc;
-        JsonObject planDoc;
+        JsonObject orderDoc, planDoc;
         try
         {
-            orderDoc = JsonNode.Parse(File.ReadAllText(orderPath)) as JsonObject
-                ?? throw new InvalidOperationException("生产单顶层不是 JSON object");
-            planDoc = JsonNode.Parse(File.ReadAllText(planPath)) as JsonObject
-                ?? throw new InvalidOperationException("计划顶层不是 JSON object");
+            orderDoc = ReadObject(orderPath, "生产单");
+            planDoc = ReadObject(planPath, "计划");
         }
         catch (Exception ex)
         {
@@ -262,8 +300,7 @@ public sealed class ProductionOrderService : IOrdersService
         JsonObject doc;
         try
         {
-            doc = JsonNode.Parse(File.ReadAllText(orderPath)) as JsonObject
-                ?? throw new InvalidOperationException("生产单顶层不是 JSON object");
+            doc = ReadObject(orderPath, "生产单");
         }
         catch (Exception ex)
         {
@@ -307,14 +344,11 @@ public sealed class ProductionOrderService : IOrdersService
             return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
         if (string.IsNullOrWhiteSpace(planPath) || !File.Exists(planPath))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "计划文件不存在：" + planPath, "填写 nf-assembly-plan/2 JSON 的路径", 2));
-        JsonObject orderDoc;
-        JsonObject planDoc;
+        JsonObject orderDoc, planDoc;
         try
         {
-            orderDoc = JsonNode.Parse(File.ReadAllText(orderPath)) as JsonObject
-                ?? throw new InvalidOperationException("生产单顶层不是 JSON object");
-            planDoc = JsonNode.Parse(File.ReadAllText(planPath)) as JsonObject
-                ?? throw new InvalidOperationException("计划顶层不是 JSON object");
+            orderDoc = ReadObject(orderPath, "生产单");
+            planDoc = ReadObject(planPath, "计划");
         }
         catch (Exception ex)
         {
@@ -433,7 +467,7 @@ public sealed class ProductionOrderService : IOrdersService
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
         }
-        var result = madeResult.DeepClone() as JsonObject ?? new JsonObject();
+        var result = madeResult.DeepClone().AsObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
     }

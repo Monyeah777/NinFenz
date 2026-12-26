@@ -60,6 +60,14 @@ public sealed partial class ImportPage
         ImportSection.Children.Insert(0, Heading(HomeCopy.ImportTitle(), "SubtitleTextBlockStyle"));
     }
 
+    private void AddWorkspaceLink<T>(StackPanel panel, string label) where T : Page
+    {
+        var link = new HyperlinkButton { Content = label };
+        AutomationProperties.SetName(link, label);
+        link.Click += (_, _) => Frame.Navigate(typeof(T), ServiceGraph.Current);
+        panel.Children.Add(link);
+    }
+
     private Border BuildHeroCard()
     {
         var panel = new StackPanel { Spacing = 8 };
@@ -83,6 +91,11 @@ public sealed partial class ImportPage
         };
         actions.Children.Add(import);
         panel.Children.Add(actions);
+        var general = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        AddWorkspaceLink<EditorPage>(general, UxText.Get("UxCode_Studio_Edit"));
+        AddWorkspaceLink<IadePage>(general, UxText.Get("UxCode_Studio_Organize"));
+        AddWorkspaceLink<WorkbenchPage>(general, UxText.Get("UxCode_Studio_Workbench"));
+        panel.Children.Add(general);
         return Card(panel);
     }
 
@@ -188,8 +201,9 @@ public sealed partial class ImportPage
         try
         {
             Loaded -= OnHomeLoaded;
+            var lease = PageOps.Begin();
             await _svc.EnsureAsync();
-            RefreshQueue();
+            if (PageOps.IsCurrent(lease)) await RefreshQueueAsync(lease);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnHomeLoaded"); }
     }
@@ -203,17 +217,17 @@ public sealed partial class ImportPage
         if (_queueMoreLink is not null) _queueMoreLink.Visibility = Visibility.Collapsed;
     }
 
-    private void RefreshQueue()
+    private async Task RefreshQueueAsync(PageOperationLease lease)
     {
         if (_queueItemsHost is null) return;
         var orders = _svc.Orders;
         if (orders is null) { RenderQueueMessage(HomeCopy.QueueUnavailable()); return; }
         try
         {
-            var snapshot = orders.ListOrders();
-            RenderQueue(HomeQueue.Build(snapshot.Orders ?? Array.Empty<OrderRowView>(), HomeQueue.DefaultTake));
+            await PageOps.RunAsync(lease, ct => BackgroundWork.Run(() => orders.ListOrders(), ct),
+                snapshot => RenderQueue(HomeQueue.Build(snapshot.Orders, HomeQueue.DefaultTake)));
         }
-        catch (Exception ex) { RenderQueueMessage(HomeCopy.QueueError(ex.Message)); }
+        catch (Exception ex) { if (PageOps.IsCurrent(lease)) RenderQueueMessage(HomeCopy.QueueError(ex.Message)); }
     }
 
     private void RenderQueue(HomeQueueResult result)

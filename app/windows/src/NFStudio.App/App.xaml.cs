@@ -352,6 +352,7 @@ public partial class App : Application
         window.Closed += (_, _) =>
         {
             Windows.Remove(window);
+            if (Windows.Count == 0) NFStudio.App.Core.ProcessRegistry.KillAll();
             try { _windowRegistry.Remove(window.AppWindow.Id.Value); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             if (ReferenceEquals(window, _primaryWindow)) _primaryWindow = null;
             if (ReferenceEquals(window, MainWindow)) MainWindow = Windows.LastOrDefault();

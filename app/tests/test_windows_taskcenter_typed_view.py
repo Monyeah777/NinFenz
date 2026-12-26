@@ -100,7 +100,12 @@ def test_taskcenter_page_uses_typed_parser_view_and_viewmodel() -> None:
     for service_call in (
         'var r = svc.Submit(SelectedKind(), TitleBox.Text ?? "", InputBox.Text ?? "", ContentBox.Text ?? "", PaceMs(), IdempotencyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");',
         'var r = svc.List("", FilterStatusBox.Text ?? "", "");',
-        'var r = svc.Run(id, ResumeCheck.IsChecked == true, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");',
+        'var resume = ResumeCheck.IsChecked == true;',
+        'var confirm = ConfirmCheck.IsChecked == true;',
+        'var reason = ReasonBox.Text ?? "";',
+        'await PageOps.RunAsync(lease,',
+        'BackgroundWork.Run(() => svc.Run(id, resume, confirm, reason), ct)',
+        'if (TaskIdBox.Text.Trim() == id) RenderRun(result)',
         'var r = svc.Cancel(id, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");',
         'var r = svc.Retry(id, RetryKeyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");',
         'var r = svc.Show(id);',

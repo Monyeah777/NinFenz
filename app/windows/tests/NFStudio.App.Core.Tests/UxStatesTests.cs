@@ -90,29 +90,29 @@ internal static class UxStatesTests
         check(draftSteps.Count == OrderChainPresentation.StepCount && OrderChainPresentation.StepCount == 5, "p0-6: five chain steps");
         check(string.Join(",", draftSteps.Select(s => s.Title)) == "输入,做法,运行,产物,交付", "p0-6: chain titles in user language");
         check(draftSteps[0].State == OrderChainStepState.Current && draftSteps[0].Glyph == "▶", "p0-6: draft starts at input");
-        check(draftSteps.Skip(1).All(s => s.State == OrderChainStepState.Pending), "p0-6: later steps stay pending");
+        check(draftSteps.Skip(1).Take(3).All(s => s.State == OrderChainStepState.Pending), "p0-6: later steps stay pending");
         check(draftSteps[0].Summary.Contains("下一步：绑定输入"), "p0-6: current step says the next action");
         check(draftSteps.All(s => s.AutomationName.Contains("第 ") && s.StatusLabel.Length > 0), "p0-6: every step has a screen-reader name");
 
         var releaseSteps = OrderChainPresentation.Build(OrderDetailView.From(Full("draft"), "x"));
         check(releaseSteps[0].State == OrderChainStepState.Done && releaseSteps[1].State == OrderChainStepState.Done, "p0-6: input and recipe done");
-        check(releaseSteps[4].State == OrderChainStepState.Current && releaseSteps[4].Summary.Contains("下一步：释放"), "p0-6: draft moves to deliver when ready to release");
+        check(releaseSteps[2].State == OrderChainStepState.Current && releaseSteps[2].Summary.Contains("下一步：释放"), "p0-6: draft moves to deliver when ready to release");
 
         var releasedView = OrderDetailView.From(Full("released"), "x", "cd", "latest-run-1");
         var releasedSteps = OrderChainPresentation.Build(releasedView);
         check(releasedSteps.Count(s => s.State == OrderChainStepState.Current) == 1 && releasedSteps[3].State == OrderChainStepState.Current, "p0-6: released order with runs inspects outputs");
-        check(releasedSteps[4].State == OrderChainStepState.Done, "p0-6: delivered state is done");
+        check(releasedSteps[4].State == OrderChainStepState.Unknown, "p0-6: release is not delivery");
         check(OrderChainPresentation.HasNextStep(releasedView) && OrderChainPresentation.PrimaryActionText(releasedView) == "继续：检查运行", "p0-6: primary action is user language");
 
         var errorView = OrderDetailView.From(Full("draft"), "x");
         var withError = errorView with { LastError = new OrderErrorView("NF-X-001", "写盘失败", "检查磁盘空间后重试", "2026-12-24T00:00:00Z") };
         var errorSteps = OrderChainPresentation.Build(withError);
-        check(errorSteps[4].State == OrderChainStepState.Attention && errorSteps[4].Glyph == "⚠", "p0-6: failure marks the current step");
-        check(errorSteps[4].Summary.Contains("上次失败") && errorSteps[4].Summary.Contains("检查磁盘空间"), "p0-6: failure summary carries the fix");
+        check(errorSteps[2].State == OrderChainStepState.Attention && errorSteps[2].Glyph == "⚠", "p0-6: failure marks the current step");
+        check(errorSteps[2].Summary.Contains("上次失败") && errorSteps[2].Summary.Contains("检查磁盘空间"), "p0-6: failure summary carries the fix");
 
         var archivedView = OrderDetailView.From(Full("archived"), "x", "cd", "latest-run-1");
         var archivedSteps = OrderChainPresentation.Build(archivedView);
-        check(archivedSteps.All(s => s.State == OrderChainStepState.Done), "p0-6: archived order has all five steps done");
+        check(archivedSteps[4].State == OrderChainStepState.Unknown && OrderChainPresentation.FindCurrent(archivedView) is null, "p0-6: archive does not imply delivery or require input");
         check(!OrderChainPresentation.HasNextStep(archivedView), "p0-6: archived order has no primary CTA");
     }
 

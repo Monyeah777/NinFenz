@@ -20,16 +20,18 @@ var exe = Environment.GetEnvironmentVariable("NF_WORKBENCH_EXE")
         Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", "Release", "net8.0-windows10.0.19041.0", "NFStudio.App.exe"),
         Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe")
     }.FirstOrDefault(File.Exists) ?? "";
-var dll = Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
+var dll = args.Contains("preview")
+    ? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(exe))!, "nf_app_core.dll")
+    : Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
 if (!File.Exists(exe)) { Log("missing exe: " + exe); return 1; }
 if (!File.Exists(dll)) { Log("missing core dll: " + dll); return 1; }
 
-var smokeHome = Path.Combine(repo, ".nf-logs", "workbench-smoke-home");
-if (Directory.Exists(smokeHome)) Directory.Delete(smokeHome, true);
+var smokeHome = Path.Combine(repo, ".nf-logs", "workbench-smoke-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(smokeHome);
 var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
 psi.Environment["NF_CORE_DLL"] = dll;
 psi.Environment["NFSTUDIO_HOME"] = smokeHome;
+psi.ArgumentList.Add("--new-instance");
 if (args.Contains("code")) psi.Environment["NF_WORKBENCH_CODE_SMOKE"] = "1";
 using var process = Process.Start(psi) ?? throw new InvalidOperationException("start failed");
 IntPtr hwnd = IntPtr.Zero;
@@ -84,7 +86,74 @@ void Invoke(AutomationElement? element, string label)
 }
 string Title() => ById("WorkspaceTitle")?.Current.Name ?? "<none>";
 
-Invoke(ByName("工作台"), "工作台");
+if (args.Contains("preview"))
+{
+    try
+    {
+        var entry = WaitFor(() => ByName("直接编辑") ?? ByName("Edit directly"), "edit entry");
+        if (entry is null)
+        {
+            foreach (AutomationElement item in root.FindAll(TreeScope.Descendants, Condition.TrueCondition))
+            {
+                var current = item.Current;
+                if (current.ControlType == ControlType.Hyperlink || current.AutomationId is "VersionText" or "ModeText" or "PageTitleText" or "StatusText")
+                    Log(current.AutomationId + " " + current.Name);
+            }
+            return 50;
+        }
+        Invoke(entry, "edit entry");
+        var body = WaitFor(() => ById("TextBox"), "editor body");
+        var build = WaitFor(() => ById("BuildButton"), "assemble");
+        if (body is null || build is null) return 51;
+        Invoke(build, "empty build");
+        var warning = WaitFor(() =>
+        {
+            var status = ById("StatusText");
+            return status?.Current.Name.Contains("NF-E-003") == true ? status : null;
+        }, "diagnostic");
+        if (warning is null || warning.Current.Name.StartsWith("NF-E-003")) return 52;
+        Log("diagnostic=" + warning.Current.Name);
+        ((ValuePattern)body.GetCurrentPattern(ValuePattern.Pattern)).SetValue("Preview sample");
+        Invoke(build, "assemble draft");
+        var built = WaitFor(() =>
+        {
+            var status = ById("StatusText");
+            return status?.Current.Name.Contains("Markdown") == true ? status : null;
+        }, "built");
+        if (built is null) return 53;
+        if (Directory.Exists(Path.Combine(smokeHome, "orders")) &&
+            Directory.EnumerateFiles(Path.Combine(smokeHome, "orders"), "*.json").Any()) return 54;
+        Log("PASS direct edit without an order: " + built.Current.Name);
+        var version = ById("VersionText")?.Current.Name;
+        Log("version=" + version);
+        ((ValuePattern)body.GetCurrentPattern(ValuePattern.Pattern)).SetValue("Revised preview");
+        Invoke(ById("GoToExport"), "export link");
+        var destination = WaitFor(() => ById("OutDirBox"), "export destination");
+        if (destination is null) return 55;
+        var dir = Path.Combine(smokeHome, "output");
+        ((ValuePattern)destination.GetCurrentPattern(ValuePattern.Pattern)).SetValue(dir);
+        Invoke(ById("ExportButton"), "attempt stale export");
+        var stale = ById("StatusText")?.Current.Name ?? "";
+        Log("stale=" + stale);
+        if ((!stale.Contains("历史版本") && !stale.Contains("history")) || Directory.Exists(dir)) return 56;
+        Invoke(ById("RebuildButton"), "rebuild");
+        Invoke(ById("ExportButton"), "export revised draft");
+        var output = Path.Combine(dir, "result.md");
+        if (!File.Exists(output)) { Log(ById("StatusText")?.Current.Name ?? "no result"); return 57; }
+        var content = File.ReadAllText(output);
+        if (!content.Contains("Revised preview") || content.Contains("Preview sample")) return 58;
+        if (Directory.Exists(Path.Combine(smokeHome, "orders")) &&
+            Directory.EnumerateFiles(Path.Combine(smokeHome, "orders"), "*.json").Any()) return 59;
+        Log("PASS stale export blocked, revised Markdown verified on disk");
+        return 0;
+    }
+    finally
+    {
+        if (!process.HasExited) process.CloseMainWindow();
+    }
+}
+
+Invoke(WaitFor(() => ByName("打开工作台") ?? ByName("Open workbench") ?? ByName("工作台"), "workbench entry"), "工作台");
 if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.Kill(); return 3; }
 Log("initial=" + Title());
 if (args.Contains("minimal")) { process.Kill(); Log("PASS minimal: " + exe); return 0; }

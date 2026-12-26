@@ -10,10 +10,14 @@ public sealed partial class EditorPage : CancellablePage
     public EditorPage()
     {
         InitializeComponent();
+        GoToExport.Content = UxText.Get("UxCode_Studio_ExportLink");
+        GoToExport.Click += (_, _) => Frame.Navigate(typeof(ExportPage), _svc);
         if (!_svc.Ensure()) return;
         var workbench = _svc.Workbench.Require();
         TitleBox.Text = workbench.Title;
         TextBox.Text = workbench.Text;
+        TitleBox.TextChanged += (_, _) => workbench.Title = TitleBox.Text;
+        TextBox.TextChanged += (_, _) => workbench.SetText(TextBox.Text);
     }
 
     private NFStudio.App.Core.FindOptions CurrentOptions()

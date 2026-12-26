@@ -20,6 +20,9 @@ def test_product_version_source() -> None:
     assert p["product.version"] == "0.4.0"
     assert p["product.preview"] == "preview.2"
     assert p["product.versionCode"] == "13"
+    assert p["windows.studioDisplay"] == "0.1-preview"
+    win = (ROOT / "windows/src/NFStudio.App/BuildInfo.cs").read_text(encoding="utf-8")
+    assert 'Properties.GetValueOrDefault("windows.studioDisplay"' in win
 
 
 def test_android_version_is_not_hardcoded() -> None:

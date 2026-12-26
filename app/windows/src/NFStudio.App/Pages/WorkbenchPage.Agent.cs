@@ -160,6 +160,15 @@ public sealed partial class WorkbenchPage
         var response = _svc.Agent.Require().ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
         var verdict = response.Ok ? (WorkbenchViewParser.Verdict(response) ?? "?") : "error";
         AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepProgressFormat", _agentCursor + 1, plan.StepCount, step.Tool, verdict);
+        if (!response.Ok || verdict != "pass")
+        {
+            _agentCancelled = true;
+            AgentStepButton.IsEnabled = AgentRunButton.IsEnabled = false;
+            AgentResumeButton.IsEnabled = true;
+            AgentStatus.Text += " · " + UxText.Get("UxCode_Studio_StepPaused");
+            SaveAgentRun();
+            return;
+        }
         _agentCursor++;
         SaveAgentRun();
         if (_agentCursor >= plan.StepCount) AgentStepButton.IsEnabled = false;
@@ -237,7 +246,8 @@ public sealed partial class WorkbenchPage
         }
         var executed = WorkbenchViewParser.AgentExecute(response);
         var verdict = executed.Verdict;
-        _agentCursor = _agentPlan.HasStepsArray ? _agentPlan.StepCount : _agentCursor;
+        if (verdict == "pass" && _agentPlan.HasStepsArray) _agentCursor = _agentPlan.StepCount;
+        else _agentCancelled = true;
         SaveAgentRun();
         AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentExecutedFormat", verdict, executed.EventCount ?? 0);
         AgentPlanList.Items.Clear();

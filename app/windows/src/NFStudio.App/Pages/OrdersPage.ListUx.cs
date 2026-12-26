@@ -8,6 +8,39 @@ namespace NFStudio.App.Pages;
 public sealed partial class OrdersPage
 {
     private bool _listSyncing;
+    private long _readVersion;
+
+    private async Task RefreshListAsync()
+    {
+        var version = ++_readVersion;
+        var lease = PageOps.Begin();
+        await _svc.EnsureAsync();
+        if (!PageOps.IsCurrent(lease) || version != _readVersion) return;
+        var svc = _svc.Orders;
+        if (svc is null)
+        {
+            ApplyListChrome(null);
+            ShowStatus(OrderPageText.CoreNotReady(_svc.Error));
+            return;
+        }
+        if (DeliveryFormBox.Items.Count == 0) LoadDeliveryForms();
+        var vm = new OrderListViewModel(svc);
+        await PageOps.RunAsync(lease, ct => NFStudio.App.Core.BackgroundWork.Run(() => svc.ListOrders(), ct),
+            snapshot =>
+            {
+                if (version != _readVersion) return;
+                if (_listVm is { } previous)
+                {
+                    vm.SetSearch(previous.SearchText);
+                    vm.SetFilter(previous.FilterIndex);
+                    vm.SetSort(previous.SortIndex);
+                }
+                vm.LoadSnapshot(snapshot);
+                _listVm = vm;
+                ApplyList();
+            });
+    }
+
 
     private void ApplyListChrome(OrderListViewModel? vm)
     {
@@ -91,7 +124,6 @@ public sealed partial class OrdersPage
         SetCardText(root, "CardStatusGlyph", row.StatusGlyph);
         SetCardText(root, "CardStatusLabel", row.StatusLabel);
         SetCardText(root, "CardTitle", row.Title);
-        SetCardText(root, "CardProgressText", row.ProgressText);
         SetCardText(root, "CardUpdated", row.UpdatedText);
         SetCardText(root, "CardAction", row.ActionText);
         if (root.FindName("CardSubtitle") is TextBlock subtitle)

@@ -3,7 +3,19 @@ using System.Text.Json;
 namespace NFStudio.App.Core;
 
 /// <summary>ADE 回滚栈的一层（持久化形态；只存回滚所需的最小字段）。</summary>
-public sealed record AdeRollbackEntry(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
+public sealed record AdeRollbackEntry(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff)
+{
+    public string? DocumentId { get; init; }
+    public string? AfterDigest { get; init; }
+
+    public AdeRollbackEntry Bind(string? documentId, string appliedText) =>
+        this with { DocumentId = documentId, AfterDigest = Digest(appliedText) };
+
+    public bool Matches(string? currentText) => currentText is not null && AfterDigest == Digest(currentText);
+
+    private static string Digest(string text) => Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+}
 
 /// <summary>工作台跨进程会话：选中文档、检查点目录、回滚栈。</summary>
 public sealed class WorkbenchSession

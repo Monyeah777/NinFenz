@@ -7,9 +7,11 @@ public enum OrderListStatus
 {
     NeedsInput,
     Draft,
-    Running,
+    HasRuns,
     Blocked,
-    Delivered,
+    Closed,
+    Archived,
+    Ready,
 }
 
 /// <summary>列表行卡片：把 typed <see cref="OrderRowView"/> 转成用户语言的列（标题/徽标/进度/更新/主操作）。</summary>
@@ -20,8 +22,6 @@ public sealed record OrderListRow(
     string StatusGlyph,
     string Title,
     string Subtitle,
-    string ProgressText,
-    double ProgressPercent,
     string UpdatedText,
     string ActionText,
     string AddressText,
@@ -48,7 +48,7 @@ public static class OrderListPresentation
     /// <param name="shareSafe">UX P2-4：截图模式下不复述修订号、证据入口与本机对象地址，只保留标题/状态/进度/下一步人话。</param>
     public static OrderListRow Card(OrderRowView row, DateTimeOffset now, bool shareSafe = false)
     {
-        var (status, progress, glyph) = Classify(row);
+        var (status, glyph) = Classify(row);
         var label = Label(status);
         var updatedAt = ParseUpdatedAt(row.UpdatedAt);
         var updated = RelativeTime(updatedAt, row.UpdatedAt, now);
@@ -57,44 +57,39 @@ public static class OrderListPresentation
             : (row.State == OrderState.Archived ? "已归档 · r" + row.Revision : "下一步：" + NextActionLabel(row.NextAction) + " · r" + row.Revision);
         var action = status switch
         {
-            OrderListStatus.Delivered => shareSafe ? "打开" : "查看证据",
+            OrderListStatus.Closed or OrderListStatus.Archived => shareSafe ? "打开" : "查看证据",
             OrderListStatus.Blocked => "查看原因 →",
             _ => "继续 →",
         };
         var address = shareSafe ? "" : "nf://order/" + row.Id.Value;
-        var automation = label + "，" + row.Title + "，进度 " + progress + "/5，" + subtitle + "，更新 " + updated + "，" + action;
-        return new OrderListRow(row, status, label, glyph, row.Title, subtitle, progress + "/5", progress * 20.0, updated, action, address, automation, updatedAt);
+        var automation = label + "，" + row.Title + "，" + subtitle + "，更新 " + updated + "，" + action;
+        return new OrderListRow(row, status, label, glyph, row.Title, subtitle, updated, action, address, automation, updatedAt);
     }
 
-    private static (OrderListStatus Status, int Progress, string Glyph) Classify(OrderRowView row)
-    {
-        if (row.State is OrderState.Archived or OrderState.Closed) return (OrderListStatus.Delivered, 5, "✔");
-        if (row.State == OrderState.Released)
+    private static (OrderListStatus Status, string Glyph) Classify(OrderRowView row) =>
+        (row.State, row.NextAction) switch
         {
-            return row.NextAction is "run" or "inspect_runs"
-                ? (OrderListStatus.Running, 4, "▶")
-                : (OrderListStatus.Blocked, 0, "⚠");
-        }
-        if (row.State != OrderState.Draft) return (OrderListStatus.Blocked, 0, "⚠");
-        return row.NextAction switch
-        {
-            "bind_inputs" => (OrderListStatus.NeedsInput, 1, "●"),
-            "fill_inputs" or "bind_recipe" => (OrderListStatus.NeedsInput, 2, "●"),
-            "add_target" => (OrderListStatus.NeedsInput, 3, "●"),
-            "release" => (OrderListStatus.Draft, 4, "○"),
-            _ => (OrderListStatus.Blocked, 0, "⚠"),
+            (OrderState.Archived, _) => (OrderListStatus.Archived, "▤"),
+            (OrderState.Closed, _) => (OrderListStatus.Closed, "■"),
+            (OrderState.Released, "run") => (OrderListStatus.Ready, "○"),
+            (OrderState.Released, "inspect_runs") => (OrderListStatus.HasRuns, "≡"),
+            (OrderState.Draft, "bind_inputs" or "fill_inputs" or "bind_recipe" or "add_target") =>
+                (OrderListStatus.NeedsInput, "●"),
+            (OrderState.Draft, "release") => (OrderListStatus.Draft, "○"),
+            _ => (OrderListStatus.Blocked, "⚠"),
         };
-    }
 
-    private static string Label(OrderListStatus status) => status switch
-    {
-        OrderListStatus.NeedsInput => "需要输入",
-        OrderListStatus.Draft => "草稿",
-        OrderListStatus.Running => "运行中",
-        OrderListStatus.Blocked => "阻断",
-        OrderListStatus.Delivered => "已交付",
-        _ => "阻断",
-    };
+    internal static string Label(OrderListStatus status) =>
+        status switch
+        {
+            OrderListStatus.NeedsInput => CoreUxText.Get("UxCode_Studio_NeedsInput"),
+            OrderListStatus.Draft => CoreUxText.Get("UxCode_Studio_Draft"),
+            OrderListStatus.HasRuns => CoreUxText.Get("UxCode_Studio_HasRuns"),
+            OrderListStatus.Closed => CoreUxText.Get("UxCode_Studio_Closed"),
+            OrderListStatus.Archived => CoreUxText.Get("UxCode_Studio_Archived"),
+            OrderListStatus.Ready => CoreUxText.Get("UxCode_Studio_Ready"),
+            _ => CoreUxText.Get("UxCode_Studio_Blocked"),
+        };
 
     internal static string NextActionLabel(string nextAction) => nextAction switch
     {

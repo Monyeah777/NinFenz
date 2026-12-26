@@ -20,8 +20,7 @@ public sealed record HomeQueueResult(IReadOnlyList<HomeQueueItem> Items, int Pen
 }
 
 /// <summary>
-/// UX P1-1 主页待办：复用 OrderListPresentation 的 5 态派生（不另造状态），
-/// 只收未交付的单，按「阻断 → 需要输入 → 草稿 → 运行中」再按更新时间取前 N 张。
+/// Reuse the card status. Closed and archived records leave the active queue.
 /// </summary>
 public static class HomeQueue
 {
@@ -35,7 +34,7 @@ public static class HomeQueue
         {
             if (row is null) continue;
             var card = OrderListPresentation.Card(row, at);
-            if (card.Status == OrderListStatus.Delivered) continue;
+            if (card.Status is OrderListStatus.Closed or OrderListStatus.Archived) continue;
             var item = new HomeQueueItem(
                 card.Title,
                 card.StatusLabel,
@@ -61,7 +60,7 @@ public static class HomeQueue
         OrderListStatus.Blocked => 0,
         OrderListStatus.NeedsInput => 1,
         OrderListStatus.Draft => 2,
-        OrderListStatus.Running => 3,
+        OrderListStatus.Ready or OrderListStatus.HasRuns => 3,
         _ => 4,
     };
 }

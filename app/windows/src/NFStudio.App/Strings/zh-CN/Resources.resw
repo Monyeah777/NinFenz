@@ -540,10 +540,10 @@
   <data name="DomainPackWizardPage_TextBlock_02.Text" xml:space="preserve"><value>① 参数表单（空白新建；编号查重通过才可生成）</value></data>
   <data name="DomainPackWizardPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
   <data name="DomainPackWizardPage_TextBlock_01.Text" xml:space="preserve"><value>域包制作向导：从模板到本地安装</value></data>
-  <data name="EditorPage_BuildButton.Content" xml:space="preserve"><value>Build</value></data>
-  <data name="EditorPage_Button_07.Content" xml:space="preserve"><value>Replace selected</value></data>
-  <data name="EditorPage_Button_06.Content" xml:space="preserve"><value>Preview</value></data>
-  <data name="EditorPage_ReplaceAllButton.Content" xml:space="preserve"><value>Replace all</value></data>
+  <data name="EditorPage_BuildButton.Content" xml:space="preserve"><value>装配</value></data>
+  <data name="EditorPage_Button_07.Content" xml:space="preserve"><value>替换选中项</value></data>
+  <data name="EditorPage_Button_06.Content" xml:space="preserve"><value>预览替换</value></data>
+  <data name="EditorPage_ReplaceAllButton.Content" xml:space="preserve"><value>全部替换</value></data>
   <data name="EditorPage_ComboBoxItem_04.Content" xml:space="preserve"><value>H3</value></data>
   <data name="EditorPage_ComboBoxItem_03.Content" xml:space="preserve"><value>H2</value></data>
   <data name="EditorPage_ComboBoxItem_02.Content" xml:space="preserve"><value>H1</value></data>
@@ -559,7 +559,7 @@
   <data name="EditorPage_Button_01.Content" xml:space="preserve"><value>标题 1</value></data>
   <data name="EditorPage_TextBox.Header" xml:space="preserve"><value>正文</value></data>
   <data name="EditorPage_TitleBox.Header" xml:space="preserve"><value>标题</value></data>
-  <data name="EditorPage_TextBlock_01.Text" xml:space="preserve"><value>Editor</value></data>
+  <data name="EditorPage_TextBlock_01.Text" xml:space="preserve"><value>编辑</value></data>
   <data name="EnvironmentPage_TextBlock_07.Text" xml:space="preserve"><value>说明：本页经同一 core op 与 CLI/MCP 共享 environment_digest / 字段级 diff / classification；只读面不写数据根（重跑只在系统临时目录重建并清理）；保存需勾选确认 + 非空原因；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。</value></data>
   <data name="EnvironmentPage_SaveButton.Content" xml:space="preserve"><value>保存环境指纹</value></data>
   <data name="EnvironmentPage_SaveReasonBox.PlaceholderText" xml:space="preserve"><value>保存原因（非空）</value></data>
@@ -602,13 +602,13 @@
   <data name="EvidenceGapPage_TextBlock_02.Text" xml:space="preserve"><value>1) 审计（只读：evidence-gap-audit；候选 id / 提交 id / 内联文本三选一；纯标题/分隔线/代码块不误报）</value></data>
   <data name="EvidenceGapPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
   <data name="EvidenceGapPage_TextBlock_01.Text" xml:space="preserve"><value>证据缺口提示：没有来源的内容先待证</value></data>
-  <data name="ExportPage_Button_04.Content" xml:space="preserve"><value>Verify all</value></data>
-  <data name="ExportPage_Button_03.Content" xml:space="preserve"><value>Redo last</value></data>
+  <data name="ExportPage_Button_04.Content" xml:space="preserve"><value>检查文件</value></data>
+  <data name="ExportPage_Button_03.Content" xml:space="preserve"><value>沿用上次设置导出</value></data>
   <data name="ExportPage_PreviewBox.Header" xml:space="preserve"><value>预览</value></data>
-  <data name="ExportPage_Button_02.Content" xml:space="preserve"><value>Retry build</value></data>
-  <data name="ExportPage_Button_01.Content" xml:space="preserve"><value>Preview</value></data>
-  <data name="ExportPage_ExportAllButton.Content" xml:space="preserve"><value>Export all formats</value></data>
-  <data name="ExportPage_ExportButton.Content" xml:space="preserve"><value>Export</value></data>
+  <data name="ExportPage_Button_02.Content" xml:space="preserve"><value>重新装配</value></data>
+  <data name="ExportPage_Button_01.Content" xml:space="preserve"><value>预览</value></data>
+  <data name="ExportPage_ExportAllButton.Content" xml:space="preserve"><value>导出全部格式</value></data>
+  <data name="ExportPage_ExportButton.Content" xml:space="preserve"><value>导出</value></data>
   <data name="ExportPage_ComboBoxItem_07.Content" xml:space="preserve"><value>pdf</value></data>
   <data name="ExportPage_ComboBoxItem_06.Content" xml:space="preserve"><value>epub</value></data>
   <data name="ExportPage_ComboBoxItem_05.Content" xml:space="preserve"><value>html</value></data>
@@ -619,7 +619,7 @@
   <data name="ExportPage_FormatBox.Header" xml:space="preserve"><value>格式</value></data>
   <data name="ExportPage_OutDirBox.Header" xml:space="preserve"><value>输出目录</value></data>
   <data name="ExportPage_OutDirBox.PlaceholderText" xml:space="preserve"><value>D:\exports</value></data>
-  <data name="ExportPage_TextBlock_01.Text" xml:space="preserve"><value>Export</value></data>
+  <data name="ExportPage_TextBlock_01.Text" xml:space="preserve"><value>导出</value></data>
   <data name="FormPreviewPage_TextBlock_07.Text" xml:space="preserve"><value>说明：长文/卡片/问答各自形态化展示，不用长文页冒充卡片或问答；parity 来自真实 V6-10 export（与 V6-34 sample-export 同路径），aligned=true 才算对齐；本机 WinUI 构建/UI smoke/读屏实测未跑，方案 §10 如实登记。</value></data>
   <data name="FormPreviewPage_VerifyButton.Content" xml:space="preserve"><value>复核预览（preview-verify，只读）</value></data>
   <data name="FormPreviewPage_SourceButton.Content" xml:space="preserve"><value>回源解析（preview-source，只读）</value></data>
@@ -4355,4 +4355,38 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Share_UndoFailedFormat" xml:space="preserve"><value>撤销失败：{0}</value></data>
   <data name="UxCode_Share_AssembleBeforeCopy" xml:space="preserve"><value>先装配，再复制。</value></data>
   <data name="UxCode_Share_CopiedMarkdown" xml:space="preserve"><value>已复制 Markdown（本机剪贴板）</value></data>
+  <data name="UxCode_Studio_Ready" xml:space="preserve"><value>待运行</value></data>
+  <data name="UxCode_Studio_HasRuns" xml:space="preserve"><value>有运行记录</value></data>
+  <data name="UxCode_Studio_Closed" xml:space="preserve"><value>已关闭</value></data>
+  <data name="UxCode_Studio_Archived" xml:space="preserve"><value>已归档</value></data>
+  <data name="UxCode_Studio_NeedsInput" xml:space="preserve"><value>需要输入</value></data>
+  <data name="UxCode_Studio_Draft" xml:space="preserve"><value>草稿</value></data>
+  <data name="UxCode_Studio_Blocked" xml:space="preserve"><value>阻断</value></data>
+  <data name="UxCode_Studio_All" xml:space="preserve"><value>全部</value></data>
+  <data name="UxCode_Studio_Unknown" xml:space="preserve"><value>待核实</value></data>
+  <data name="UxCode_Studio_DeliveryUnknown" xml:space="preserve"><value>尚未核对本版的交付记录</value></data>
+  <data name="UxCode_Studio_OutputUnknown" xml:space="preserve"><value>请查看运行记录核对产物</value></data>
+  <data name="UxCode_Studio_NotRun" xml:space="preserve"><value>尚未运行</value></data>
+  <data name="UxCode_Studio_NoOutput" xml:space="preserve"><value>暂无运行记录</value></data>
+  <data name="UxCode_Studio_BuildFirst" xml:space="preserve"><value>请先装配正文。</value></data>
+  <data name="UxCode_Studio_Stale" xml:space="preserve"><value>上次结果已保留为历史版本。请重新装配后再导出当前内容。</value></data>
+  <data name="UxCode_Studio_EmptyResult" xml:space="preserve"><value>未生成正文，请检查输入后重新装配。</value></data>
+  <data name="UxCode_Studio_Code" xml:space="preserve"><value>诊断码 {0}</value></data>
+  <data name="UxCode_Studio_Exit" xml:space="preserve"><value>操作未完成。退出码 {0}</value></data>
+  <data name="UxCode_Studio_DeliveryInputs" xml:space="preserve"><value>请提供正文、输出目录和至少一种格式。</value></data>
+  <data name="UxCode_Studio_RefreshPreview" xml:space="preserve"><value>当前内容已改变。请刷新预览后再导出。</value></data>
+  <data name="UxCode_Studio_GateTitle" xml:space="preserve"><value>此步骤需要你的批准</value></data>
+  <data name="UxCode_Studio_GateBody" xml:space="preserve"><value>运行 {0}，步骤 {1}。批准后将继续执行此计划。计划摘要 {2}。检查点目录 {3}</value></data>
+  <data name="UxCode_Studio_Approve" xml:space="preserve"><value>批准此步骤并继续</value></data>
+  <data name="UxCode_Studio_KeepPaused" xml:space="preserve"><value>保持暂停</value></data>
+  <data name="UxCode_Studio_GateChanged" xml:space="preserve"><value>无法确认检查点状态。请重新打开并检查计划。</value></data>
+  <data name="UxCode_Studio_Incomplete" xml:space="preserve"><value>缺少可用正文。请检查所选资料再装配。</value></data>
+  <data name="UxCode_Studio_ResultMismatch" xml:space="preserve"><value>预览与当前结果不同。请重新装配后再导出。</value></data>
+  <data name="UxCode_Studio_StepPaused" xml:space="preserve"><value>此步骤未通过，已暂停。核对结果后再继续。</value></data>
+  <data name="UxCode_Studio_RollbackConflict" xml:space="preserve"><value>原对象已变更、无法读取或缺少版本信息。已保留撤销记录，请先核对原文。</value></data>
+  <data name="UxCode_Studio_Edit" xml:space="preserve"><value>直接编辑</value></data>
+  <data name="UxCode_Studio_Organize" xml:space="preserve"><value>整理资料</value></data>
+  <data name="UxCode_Studio_Workbench" xml:space="preserve"><value>打开工作台</value></data>
+  <data name="UxCode_Studio_TaskActive" xml:space="preserve"><value>正在运行，可请求取消。</value></data>
+  <data name="UxCode_Studio_ExportLink" xml:space="preserve"><value>预览与导出</value></data>
 </root>

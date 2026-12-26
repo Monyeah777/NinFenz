@@ -97,10 +97,6 @@
                             <TextBlock x:Name="CardTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="CardSubtitle" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center" Width="84">
-                            <TextBlock x:Name="CardProgressText" FontSize="12" />
-                            <ProgressBar Value="{x:Bind ProgressPercent}" Maximum="100" />
-                        </StackPanel>
                         <TextBlock x:Name="CardUpdated" Grid.Column="3" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <TextBlock x:Name="CardAction" Grid.Column="4" VerticalAlignment="Center" FontWeight="SemiBold" />
                     </Grid>

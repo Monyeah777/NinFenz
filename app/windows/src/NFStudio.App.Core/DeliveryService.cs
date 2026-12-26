@@ -15,25 +15,29 @@ public sealed class DeliveryService
 
     public DeliveryResult Create(string title, string markdown, string root, IEnumerable<string> formats, string cover = "", string version = "")
     {
-        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var requested = formats.Where(f => !string.IsNullOrWhiteSpace(f))
+            .Select(f => f.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
+        if (requested.Length == 0 || string.IsNullOrWhiteSpace(markdown) || string.IsNullOrWhiteSpace(root))
+            return new DeliveryResult(false, "", "", CoreUxText.Get("UxCode_Studio_DeliveryInputs"));
+        var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N");
         var packageDir = Path.Combine(root, "deliveries", "NF-" + stamp);
         Directory.CreateDirectory(packageDir);
         var temp = Path.Combine(Path.GetDirectoryName(root).Require(), ".nf-delivery-tmp-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
         var files = new List<(string Path, string Hash)>();
-        var requested = formats.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var delivered = new List<string>();
         var missing = new List<string>();
         try
         {
             foreach (var format in requested)
             {
-                var response = _production.Export(title, markdown, temp, format);
-                if (!response.Ok) { missing.Add(format); continue; }
+                var staging = Directory.CreateDirectory(Path.Combine(temp, Guid.NewGuid().ToString("N"))).FullName;
+                var response = _production.Export(title, markdown, staging, format);
+                if (!response.Ok || !File.Exists(Path.Combine(staging, "result." + format))) { missing.Add(format); continue; }
                 delivered.Add(format);
-                foreach (var file in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories))
+                foreach (var file in Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories))
                 {
-                    var relative = Path.GetRelativePath(temp, file);
+                    var relative = Path.GetRelativePath(staging, file);
                     var target = Path.Combine(packageDir, relative);
                     Directory.CreateDirectory(Path.GetDirectoryName(target).Require());
                     File.Copy(file, target, true);

@@ -100,7 +100,7 @@ public static class AdeApplyCoordinator
     {
         var applied = AdeArtifactApplier.Apply(request.DataHome, request.NodeType, request.NodeRef, request.Text);
         if (!applied.Ok) return AdeApplyOutcome.Reject(applied.Message);
-        var entry = new AdeRollbackEntry("artifact", applied.Before, null, null, applied.Path, applied.Diff);
+        var entry = new AdeRollbackEntry("artifact", applied.Before, null, null, applied.Path, applied.Diff).Bind(request.DocumentId, request.Text);
         var message = CoreUxText.Format("UxCode_Workbench_DomainAdeArtifactPatchAppliedFormat", request.NodeType, applied.Path, request.RollbackCount);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: false, saveSession: true);
     }
@@ -113,7 +113,7 @@ public static class AdeApplyCoordinator
         var response = gateway.ClaimUpdate(request.NodeRef, request.Text);
         if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeClaimApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(oldText, request.Text);
-        var entry = new AdeRollbackEntry("claim", oldText, null, request.NodeRef, null, diff);
+        var entry = new AdeRollbackEntry("claim", oldText, null, request.NodeRef, null, diff).Bind(request.DocumentId, request.Text);
         var message = CoreUxText.Format("UxCode_Workbench_DomainAdeClaimPatchAppliedFormat", request.NodeRef, request.RollbackCount);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }
@@ -127,7 +127,7 @@ public static class AdeApplyCoordinator
         var response = gateway.UpdateAnnotation(request.NodeRef, request.Text, kind);
         if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeAnnotationApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(oldText, request.Text);
-        var entry = new AdeRollbackEntry("annotation", oldText, kind, request.NodeRef, null, diff);
+        var entry = new AdeRollbackEntry("annotation", oldText, kind, request.NodeRef, null, diff).Bind(request.DocumentId, request.Text);
         var message = CoreUxText.Format("UxCode_Workbench_DomainAdeAnnotationPatchAppliedFormat", request.NodeRef, request.RollbackCount);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }
@@ -149,7 +149,7 @@ public static class AdeApplyCoordinator
         var response = gateway.UpdateBlock(documentId, request.NodeRef, request.Text);
         if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(beforeText, request.Text);
-        var entry = new AdeRollbackEntry("block", beforeText, request.NodeRef, null, null, diff);
+        var entry = new AdeRollbackEntry("block", beforeText, request.NodeRef, null, null, diff).Bind(request.DocumentId, request.Text);
         var message = CoreUxText.Format("UxCode_Workbench_DomainAdeBlockPatchAppliedFormat", request.NodeRef, request.RollbackCount, patchPath);
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }

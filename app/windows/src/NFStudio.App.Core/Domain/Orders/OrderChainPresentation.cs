@@ -7,6 +7,7 @@ public enum OrderChainStepState
     Current,
     Attention,
     Pending,
+    Unknown,
 }
 
 public sealed record OrderChainStepView(
@@ -37,20 +38,20 @@ public static class OrderChainPresentation
         ArgumentNullException.ThrowIfNull(view);
         var done = new[]
         {
-            view.Inputs.Count > 0,
+            view.Inputs.Count > 0 && view.Inputs.All(input => !string.IsNullOrWhiteSpace(input.Digest)),
             view.Recipe is not null,
-            view.Runs.Count > 0,
-            view.Runs.Count > 0 && !string.IsNullOrWhiteSpace(view.LatestRunText),
-            view.State != OrderState.Draft || view.ReleaseDigest is { Length: > 0 },
+            false, // A run reference does not attest to successful completion.
+            false,
+            false, // Only a matching receipt can establish delivery.
         };
         var titles = new[] { "输入", "做法", "运行", "产物", "交付" };
         var summaries = new[]
         {
-            done[Input] ? "已绑定 " + view.Inputs.Count + " 项输入" : "尚未绑定输入",
+            view.Inputs.Count == 0 ? "尚未绑定输入" : "已绑定 " + view.Inputs.Count(input => !string.IsNullOrWhiteSpace(input.Digest)) + "/" + view.Inputs.Count,
             done[Recipe] ? "已锁定做法" : "尚未绑定做法",
-            done[Run] ? "已有 " + view.Runs.Count + " 次运行" : "尚未运行",
-            done[Output] ? "最新运行已产出" : "运行后在这里查看产物",
-            done[Deliver] ? DeliverSummary(view) : "尚未交付",
+            view.Runs.Count > 0 ? CoreUxText.Get("UxCode_Studio_HasRuns") : CoreUxText.Get("UxCode_Studio_NotRun"),
+            view.Runs.Count > 0 ? CoreUxText.Get("UxCode_Studio_OutputUnknown") : CoreUxText.Get("UxCode_Studio_NoOutput"),
+            CoreUxText.Get("UxCode_Studio_DeliveryUnknown"),
         };
         var current = CurrentStep(view, done);
         var nextLabel = OrderListPresentation.NextActionLabel(view.NextAction);
@@ -66,6 +67,7 @@ public static class OrderChainPresentation
         var error = isCurrent ? view.LastError : null;
         var state = error is not null ? OrderChainStepState.Attention
             : isCurrent ? OrderChainStepState.Current
+            : index == Deliver || (view.Runs.Count > 0 && index is Run or Output) ? OrderChainStepState.Unknown
             : done ? OrderChainStepState.Done
             : OrderChainStepState.Pending;
         if (error is not null) summary = "上次失败：" + ErrorFix(error);
@@ -73,6 +75,7 @@ public static class OrderChainPresentation
         var (glyph, label) = state switch
         {
             OrderChainStepState.Done => ("✔", "已完成"),
+            OrderChainStepState.Unknown => ("–", CoreUxText.Get("UxCode_Studio_Unknown")),
             OrderChainStepState.Current => ("▶", "当前"),
             OrderChainStepState.Attention => ("⚠", "需处理"),
             _ => ("○", "未开始"),
@@ -81,7 +84,7 @@ public static class OrderChainPresentation
             "第 " + (index + 1) + " 步，共 " + StepCount + " 步：" + title + "，" + label + "，" + summary);
     }
 
-    public static bool HasNextStep(OrderDetailView view) => view.NextAction is not ("" or "none");
+    public static bool HasNextStep(OrderDetailView view) => view.State is OrderState.Draft or OrderState.Released && view.NextAction is not ("" or "none");
 
     public static string PrimaryActionText(OrderDetailView view) =>
         "继续：" + OrderListPresentation.NextActionLabel(view.NextAction);
@@ -91,13 +94,15 @@ public static class OrderChainPresentation
 
     private static int CurrentStep(OrderDetailView view, bool[] done)
     {
+        if (!HasNextStep(view)) return -1;
         var mapped = view.NextAction switch
         {
             "bind_inputs" or "fill_inputs" => Input,
             "bind_recipe" => Recipe,
             "run" => Run,
             "inspect_runs" => Output,
-            "add_target" or "release" or "archive" => Deliver,
+            "add_target" => Deliver,
+            "release" => Run,
             _ => -1,
         };
         if (mapped >= 0) return mapped;
@@ -105,14 +110,6 @@ public static class OrderChainPresentation
             if (!done[i]) return i;
         return -1;
     }
-
-    private static string DeliverSummary(OrderDetailView view) => view.State switch
-    {
-        OrderState.Released => "已释放，等待运行或归档",
-        OrderState.Closed => "已关闭",
-        OrderState.Archived => "已归档",
-        _ => "已交付",
-    };
 
     private static string ErrorFix(OrderErrorView error) =>
         string.IsNullOrWhiteSpace(error.Fix)

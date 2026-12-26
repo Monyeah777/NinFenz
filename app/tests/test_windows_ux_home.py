@@ -104,7 +104,7 @@ def test_trial_sample_is_sandboxed_labelled_and_clearable() -> None:
 def test_home_queue_reuses_order_list_presentation_and_never_writes() -> None:
     queue = _read(HOME_CORE / "HomeQueue.cs")
     assert "OrderListPresentation.Card(row, at)" in queue
-    assert "OrderListStatus.Delivered" in queue
+    assert "OrderListStatus.Closed or OrderListStatus.Archived" in queue
     assert "DefaultTake = 3" in queue
     assert "File." not in queue and "Directory." not in queue, "home queue must be read-only"
     home_cs = _read(PAGES / "ImportPage.Home.cs")

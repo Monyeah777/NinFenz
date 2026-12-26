@@ -16,11 +16,25 @@ public sealed partial class WorkbenchPage
     private void RunAssemble(bool allSources)
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
-        var claims = ReadAssembleClaims();
-        var text = ResolveAssembleText(allSources);
+        var workbench = _svc.Workbench.Require();
+        workbench.InvalidateOutput();
+        ResultBox.Text = "";
+        PlanList.Items.Clear();
+        PlanStatus.Text = "";
+        List<WorkbenchClaimView> claims;
+        string text;
+        try
+        {
+            claims = ReadAssembleClaims();
+            text = ResolveAssembleText(allSources);
+        }
+        catch (InvalidDataException error)
+        {
+            AssembleStatus.Text = error.Message;
+            return;
+        }
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleNoText"); return; }
         var title = WorkbenchAssembleFlow.ResolveTitle(allSources, DocTitleText.Text);
-        var workbench = _svc.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
         if (!workbench.Build(WorkbenchJsonBoundary.ClaimObjects(claims), WorkbenchJsonBoundary.AssembleInputsObject(_assembleInputs)))
@@ -39,7 +53,8 @@ public sealed partial class WorkbenchPage
         var claims = new List<WorkbenchClaimView>();
         if (!EvidenceToggle.IsOn) return claims;
         var claimResponse = _svc.IadeWorkspace.Require().ClaimList();
-        if (claimResponse.Ok) claims.AddRange(WorkbenchViewParser.Claims(claimResponse));
+        if (!claimResponse.Ok) throw new InvalidDataException(ProductionWorkbench.DescribeFailure(claimResponse));
+        claims.AddRange(WorkbenchViewParser.Claims(claimResponse));
         return claims;
     }
 
@@ -49,19 +64,22 @@ public sealed partial class WorkbenchPage
         var sourceTexts = new List<string?>();
         if (allSources)
         {
+            if (_documents.Count == 0) throw new InvalidDataException(UxText.Get("UxCode_Workbench_AssembleNoText"));
             foreach (var doc in _documents)
             {
                 var id = doc.Id;
-                if (string.IsNullOrWhiteSpace(id)) continue;
+                if (string.IsNullOrWhiteSpace(id)) throw new InvalidDataException(UxText.Get("UxCode_Studio_Incomplete"));
                 var opened = _svc.IadeWorkspace.Require().Open(id);
                 var openedView = WorkbenchViewParser.Open(opened);
-                if (openedView is null) continue;
+                if (!opened.Ok) throw new InvalidDataException(id + " · " + ProductionWorkbench.DescribeFailure(opened));
+                if (openedView is null || !openedView.Blocks.Any(b => !string.IsNullOrWhiteSpace(b.Text)))
+                    throw new InvalidDataException(id + " · " + UxText.Get("UxCode_Studio_Incomplete"));
                 foreach (var block in openedView.Blocks) sourceTexts.Add(block.Text);
             }
         }
         else
         {
-            foreach (var block in _blocks) sourceTexts.Add(block.Text);
+            foreach (var block in _blocks) sourceTexts.Add(block.Id == SelectedBlockId ? BlockText.Text : block.Text);
         }
         return WorkbenchAssembleFlow.ComposeSourceText(sourceTexts, BlockText.Text);
     }
@@ -145,6 +163,7 @@ public sealed partial class WorkbenchPage
             if (!verified.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleAssetVerifyFailedFormat", verified.Error?.Code, verified.Error?.Message); return; }
             var content = NFStudio.App.Core.AssetLibrary.ReadContent(chosen);
             if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleAssetContentEmpty"); return; }
+            _svc.Workbench.Require().InvalidateOutput();
             _assembleInputs.Set(slot, content);
             _assetProvenance[slot] = chosen.Id + " · sha256:" + chosen.Digest[..Math.Min(12, chosen.Digest.Length)];
             AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleAssetInsertedFormat", chosen.Id, slot, content.Length);
@@ -177,7 +196,12 @@ public sealed partial class WorkbenchPage
         var plan = _svc.Workbench?.LastPlan;
         if (plan is null) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleCheckpointNeedsPlan"); return; }
         if (WorkbenchJsonBoundary.PlanSchema(plan) != "nf-assembly-plan/2") { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleNotPlan2"); return; }
-        var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        if (ResultBox.Text.ReplaceLineEndings() != _svc.Workbench.Require().Markdown.ReplaceLineEndings())
+        {
+            AssembleStatus.Text = UxText.Get("UxCode_Studio_ResultMismatch");
+            return;
+        }
+        var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N"));
         var response = _svc.Production.Require().RunAssemble(plan, runDir);
         if (!response.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleCheckpointFailedFormat", response.Error?.Code, response.Error?.Message); return; }
         _lastRunDir = runDir;
@@ -188,13 +212,39 @@ public sealed partial class WorkbenchPage
         AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleCheckpointStatusFormat", status, runDir) + (string.IsNullOrEmpty(next) ? "" : " · next " + next);
     }
 
-    private void OnResumeCheckpoint(object sender, RoutedEventArgs e)
+    private bool _resuming;
+    private async void OnResumeCheckpoint(object sender, RoutedEventArgs e)
     {
-        if (_lastRunDir is null) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleRunCheckpointFirst"); return; }
-        var response = _svc.Production.Require().ResumeAssemble(_lastRunDir);
-        AssembleStatus.Text = response.Ok
-            ? UxText.Format("UxCode_Workbench_AssembleCheckpointResumedFormat", WorkbenchViewParser.Status(response) ?? "?", _lastRunDir)
-            : UxText.Format("UxCode_Workbench_AssembleResumeFailedFormat", response.Error?.Code, response.Error?.Message);
+        if (_resuming) return;
+        if (_lastRunDir is not { } directory) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleRunCheckpointFirst"); return; }
+        _resuming = true;
+        try
+        {
+            var response = _svc.Production.Require().ResumeAssemble(directory, confirmGate: false);
+            if (!response.Ok && response.Error?.Code == "NF-ASM-009")
+            {
+                var review = CheckpointReview.Read(directory);
+                var lease = PageOps.Begin();
+                if (review is null) { AssembleStatus.Text = UxText.Get("UxCode_Studio_GateChanged"); return; }
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = XamlRoot,
+                    Title = UxText.Get("UxCode_Studio_GateTitle"),
+                    Content = UxText.Format("UxCode_Studio_GateBody", review.RunId, review.Step, review.PlanDigest, directory),
+                    PrimaryButtonText = UxText.Get("UxCode_Studio_Approve"),
+                    CloseButtonText = UxText.Get("UxCode_Studio_KeepPaused"),
+                    DefaultButton = ContentDialogButton.Close
+                };
+                if (await dialog.ShowAsync() != ContentDialogResult.Primary || !PageOps.IsCurrent(lease)) return;
+                if (!review.IsCurrent(_lastRunDir)) { AssembleStatus.Text = UxText.Get("UxCode_Studio_GateChanged"); return; }
+                response = _svc.Production.Require().ResumeAssemble(directory, confirmGate: true);
+            }
+            AssembleStatus.Text = response.Ok
+                ? UxText.Format("UxCode_Workbench_AssembleCheckpointResumedFormat", WorkbenchViewParser.Status(response) ?? "?", directory)
+                : UxText.Format("UxCode_Workbench_AssembleResumeFailedFormat", response.Error?.Message, response.Error?.Code);
+        }
+        catch (Exception ex) { AssembleStatus.Text = UxText.Get("UxCode_Studio_GateChanged") + " · " + ex.Message; }
+        finally { _resuming = false; }
     }
 
     private void OnRollbackCheckpoint(object sender, RoutedEventArgs e)
@@ -210,9 +260,14 @@ public sealed partial class WorkbenchPage
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var workbench = _svc.Workbench!;
-        if (string.IsNullOrWhiteSpace(workbench.Markdown)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleFirst"); return; }
+        if (workbench.CurrentOutput is null) { AssembleStatus.Text = workbench.PreviousOutput is null ? UxText.Get("UxCode_Workbench_AssembleFirst") : workbench.OutputHint; return; }
+        if (ResultBox.Text.ReplaceLineEndings() != workbench.Markdown.ReplaceLineEndings())
+        {
+            AssembleStatus.Text = UxText.Get("UxCode_Studio_ResultMismatch");
+            return;
+        }
         var format = (ExportFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "md";
-        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N");
         var outDir = Path.Combine(HomePaths.DataHome(), "exports", stamp);
         Directory.CreateDirectory(outDir);
         if (!workbench.Export(outDir, format))

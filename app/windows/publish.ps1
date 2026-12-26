@@ -70,7 +70,21 @@ Copy-Item $coreDll (Join-Path $OutDir "nf_app_core.dll") -Force
 
 # Compiled XAML (.xbf) lives only in bin; without it the app crashes on startup (stowed exception).
 $binDir = Join-Path $repo "app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64"
+# Keep MRT Core's compiled language catalog beside the executable in unpackaged builds.
+$pri = Join-Path $binDir "NFStudio.App.pri"
+if (!(Test-Path -LiteralPath $pri -PathType Leaf) -or (Get-Item -LiteralPath $pri).Length -eq 0) {
+    throw "Missing or empty NFStudio.App.pri; localized resources are required"
+}
+Copy-Item -LiteralPath $pri -Destination $OutDir -Force
 Get-ChildItem $binDir -Filter *.xbf -File | Copy-Item -Destination $OutDir -Force
+# Nested WinUI controls are loaded on demand. Check names, not only page counts.
+$controls = Join-Path $OutDir "Controls"
+New-Item -Type Directory -Path $controls -Force | Out-Null
+Get-ChildItem (Join-Path $PSScriptRoot "src/NFStudio.App/Controls") -File -Filter *.xaml | ForEach-Object {
+    $compiled = Join-Path $binDir ("Controls/" + $_.BaseName + ".xbf")
+    if (!(Test-Path -LiteralPath $compiled -PathType Leaf)) { throw "Missing control: $compiled" }
+    Copy-Item -LiteralPath $compiled -Destination $controls -Force
+}
 $binPages = Join-Path $binDir "Pages"
 if (Test-Path $binPages) {
     New-Item -ItemType Directory -Path (Join-Path $OutDir "Pages") -Force | Out-Null
@@ -82,6 +96,11 @@ $xbfPages = 0
 $xbfPagesDir = Join-Path $OutDir "Pages"
 if (Test-Path $xbfPagesDir) { $xbfPages = (Get-ChildItem $xbfPagesDir -Filter *.xbf -File).Count }
 if ($xbfPages -ne $srcPages) { throw ("xbf coverage mismatch: {0}/{1} (Pages/*.xbf vs Pages/*.xaml); final dir not replaced" -f $xbfPages, $srcPages) }
+}
+
+Get-ChildItem (Join-Path $PSScriptRoot "src/NFStudio.App/Pages") -File -Filter *.xaml | ForEach-Object {
+    $page = Join-Path $OutDir ("Pages/" + $_.BaseName + ".xbf")
+    if (!(Test-Path -LiteralPath $page -PathType Leaf)) { throw "Missing page: $page" }
 }
 
 # Optional local OCR adapter (Windows.Media.Ocr); skipped if dotnet or the project is missing.

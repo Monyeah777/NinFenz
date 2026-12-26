@@ -5,7 +5,7 @@ namespace NFStudio.App.Core;
 /// <summary>A-06：RunAsync 的返回。TimedOut 表示达到超时后已杀进程树；调用方据情况报 NF-E-005。</summary>
 public sealed record ProcessRunResult(int ExitCode, string StdOut, string StdErr, bool TimedOut);
 
-/// <summary>A-06：全局子进程登记。窗口关闭时 KillAll 杀整棵进程树，避免孤儿 python/core 进程。</summary>
+/// <summary>A-06：全局子进程登记。最后一个主窗口关闭时 KillAll 杀整棵进程树，避免孤儿 python/core 进程。</summary>
 public static class ProcessRegistry
 {
     private static readonly object Gate = new();

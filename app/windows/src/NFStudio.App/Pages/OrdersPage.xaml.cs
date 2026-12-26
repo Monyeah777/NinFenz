@@ -13,9 +13,13 @@ public sealed partial class OrdersPage : CancellablePage
     {
         InitializeComponent();
         LoadDeliveryForms();
-        RefreshList(); AttachScreenshotMode();
+        Loaded += OnRefresh; AttachScreenshotMode();
     }
-    private void OnRefresh(object sender, RoutedEventArgs e) => RefreshList();
+    private async void OnRefresh(object sender, RoutedEventArgs e)
+    {
+        try { await RefreshListAsync(); }
+        catch (Exception ex) { ShowStatus(ex.Message); App.ReportUiException(ex, "Orders.Refresh"); }
+    }
     private void OnEmptyStateCta(object sender, RoutedEventArgs e) => HandleEmptyStateCta();
     private void OnOrderKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -37,22 +41,6 @@ public sealed partial class OrdersPage : CancellablePage
         foreach (var id in OrdersPageQueries.DeliveryFormIds(_svc.DeliveryForms)) DeliveryFormBox.Items.Add(id);
         if (DeliveryFormBox.Items.Count > 0) DeliveryFormBox.SelectedIndex = 0;
     }
-    private void RefreshList()
-    {
-        var svc = _svc.Orders;
-        if (svc is null)
-        {
-            _listVm = null;
-            OrderList.ItemsSource = null;
-            InvalidText.Text = "";
-            ShowStatus("核心尚未就绪：" + (_svc.Error ?? "请稍后重试"));
-            ApplyListChrome(null);
-            return;
-        }
-        _listVm = new OrderListViewModel(svc);
-        _listVm.Refresh();
-        ApplyList();
-    }
     private void ApplyList()
     {
         var vm = _listVm;
@@ -69,6 +57,7 @@ public sealed partial class OrdersPage : CancellablePage
         var vm = _listVm;
         var formId = DeliveryFormBox.SelectedItem?.ToString() ?? "";
         if (!vm.ProposeCreate(NewTitleBox.Text ?? "", formId)) { ApplyList(); return; }
+        _readVersion++;
         var result = vm.ConfirmCreate();
         ApplyList();
         if (result is { Ok: true } && vm.CreatedPath is { Length: > 0 } path)

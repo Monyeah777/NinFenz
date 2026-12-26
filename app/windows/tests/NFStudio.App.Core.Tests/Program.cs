@@ -6,6 +6,7 @@ if (args.Length > 0 && args[0] == "--perf-harness")
     return NFStudio.App.Core.Tests.P01PerfHarness.Run(args[1..]);
 }
 
+NFStudio.App.Core.Tests.CoreUxTextTestCatalog.InstallZh();
 var failures = new List<string>();
 void Check(bool ok, string label) { if (!ok) failures.Add(label); }
 
@@ -292,6 +293,7 @@ NFStudio.App.Core.Tests.ProcessRunnerTests.Run(Check);
 
 // 2026-12-24 A-02/A-03：Orders typed 领域 + ViewModel 四态单测
 NFStudio.App.Core.Tests.OrderDomainTests.Run(Check);
+NFStudio.App.Core.Tests.ProductionContinuityTests.Run(Check);
 NFStudio.App.Core.Tests.OrderViewModelTests.Run(Check);
 NFStudio.App.Core.Tests.OrderDetailDisplayTests.Run(Check);
 NFStudio.App.Core.Tests.ObjectModelerDomainTests.Run(Check);

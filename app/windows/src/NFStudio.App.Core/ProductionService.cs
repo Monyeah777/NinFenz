@@ -58,7 +58,7 @@ public sealed class ProductionService
         });
     }
 
-    public CoreResponse ResumeAssemble(string runDir, bool confirmGate = true)
+    public CoreResponse ResumeAssemble(string runDir, bool confirmGate)
         => _client.Call(CoreOps.op_assemble_resume, new JsonObject
         {
             ["run_dir"] = Path.GetFullPath(runDir),

@@ -187,13 +187,31 @@ public sealed partial class TaskCenterPage : CancellablePage
         }
     }
 
-    private void OnRun(object sender, RoutedEventArgs e)
+    private async void OnRun(object sender, RoutedEventArgs e)
     {
         ClearErrors();
         var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = UxText.Get("UxCode_TaskCenter_ServiceNotReady"); return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
-        var r = svc.Run(id, ResumeCheck.IsChecked == true, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        if (!RunButton.IsEnabled) return;
+        var resume = ResumeCheck.IsChecked == true;
+        var confirm = ConfirmCheck.IsChecked == true;
+        var reason = ReasonBox.Text ?? "";
+        var lease = PageOps.Begin();
+        RunButton.IsEnabled = false;
+        StatusText.Text = UxText.Get("UxCode_Studio_TaskActive");
+        try
+        {
+            await PageOps.RunAsync(lease,
+                ct => NFStudio.App.Core.BackgroundWork.Run(() => svc.Run(id, resume, confirm, reason), ct),
+                result => { if (TaskIdBox.Text.Trim() == id) RenderRun(result); });
+        }
+        catch (Exception ex) { if (PageOps.IsCurrent(lease)) ErrorText.Text = ex.Message; }
+        finally { RunButton.IsEnabled = true; }
+    }
+
+    private void RenderRun(CoreResponse r)
+    {
         if (!r.Ok) { ShowError(r); RenderTask(TaskCenterViewParser.Operation(r)?.Task, UxText.Get("UxCode_TaskCenter_RunFailed")); return; }
         var res = TaskCenterViewParser.Operation(r);
         RenderTask(res?.Task, UxText.Format("UxCode_TaskCenter_RunFinishedStatusFormat", res?.Action ?? "", res?.Changed ?? "", res?.Cancelled ?? "", res?.Refused ?? ""));

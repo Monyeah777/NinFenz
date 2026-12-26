@@ -117,21 +117,21 @@ internal static class OrderViewModelTests
         check(vm.ListSummaryText == "共 7 条" && !vm.ShowEmptyState && !vm.HasActiveQuery, "list ux summary and empty flag");
         OrderListRow Card(string id) => vm.DisplayRows.First(card => card.Id == id);
         var alpha = Card("po_alpha-0001");
-        check(alpha.Status == OrderListStatus.NeedsInput && alpha.StatusLabel == "需要输入" && alpha.ProgressText == "1/5" && alpha.ProgressPercent == 20, "list ux card needs-input progress");
+        check(alpha.Status == OrderListStatus.NeedsInput && alpha.StatusLabel == "需要输入" && !alpha.AutomationName.Contains("/5"), "list ux card needs-input progress");
         check(alpha.Subtitle.Contains("绑定输入", StringComparison.Ordinal) && alpha.UpdatedText == "2 小时前" && alpha.ActionText == "继续 →" && alpha.AutomationName.Contains("Alpha 标准说明书", StringComparison.Ordinal), "list ux card wording and relative time");
         var beta = Card("po_beta-0002");
-        check(beta.Status == OrderListStatus.NeedsInput && beta.ProgressText == "3/5" && beta.Subtitle.Contains("添加目标", StringComparison.Ordinal), "list ux add-target progress");
+        check(beta.Status == OrderListStatus.NeedsInput && beta.Subtitle.Contains("添加目标", StringComparison.Ordinal), "list ux add-target progress");
         var gamma = Card("po_gamma-0003");
-        check(gamma.Status == OrderListStatus.Draft && gamma.StatusLabel == "草稿" && gamma.ProgressText == "4/5" && gamma.UpdatedText == "昨天" && gamma.Subtitle.Contains("释放", StringComparison.Ordinal), "list ux draft release card");
+        check(gamma.Status == OrderListStatus.Draft && gamma.StatusLabel == "草稿" && gamma.UpdatedText == "昨天" && gamma.Subtitle.Contains("释放", StringComparison.Ordinal), "list ux draft release card");
         var delta = Card("po_delta-0004");
-        check(delta.Status == OrderListStatus.Running && delta.StatusLabel == "运行中" && delta.ProgressText == "4/5" && delta.Subtitle.Contains("检查运行", StringComparison.Ordinal), "list ux released running card");
+        check(delta.Status == OrderListStatus.HasRuns && delta.StatusLabel == "有运行记录" && !delta.AutomationName.Contains("运行中") && delta.Subtitle.Contains("检查运行", StringComparison.Ordinal), "list ux released running card");
         check(delta.UpdatedText == delta.UpdatedAtValue.ToLocalTime().ToString("MM-dd", System.Globalization.CultureInfo.InvariantCulture), "list ux older date text");
         var epsilon = Card("po_epsilon-0005");
-        check(epsilon.Status == OrderListStatus.Delivered && epsilon.StatusLabel == "已交付" && epsilon.ProgressText == "5/5" && epsilon.ActionText == "查看证据" && epsilon.Subtitle.Contains("归档", StringComparison.Ordinal), "list ux closed delivered card");
+        check(epsilon.Status == OrderListStatus.Closed && epsilon.StatusLabel == "已关闭" && epsilon.AutomationName.StartsWith("已关闭，", StringComparison.Ordinal) && epsilon.ActionText == "查看证据" && epsilon.Subtitle.Contains("归档", StringComparison.Ordinal), "list ux closed status is independent of title and delivery");
         var eta = Card("po_eta-0007");
-        check(eta.Status == OrderListStatus.Delivered && eta.ProgressText == "5/5" && eta.Subtitle.StartsWith("已归档", StringComparison.Ordinal), "list ux archived delivered card");
+        check(eta.Status == OrderListStatus.Archived && !eta.AutomationName.Contains("已交付") && eta.Subtitle.StartsWith("已归档", StringComparison.Ordinal), "list ux archive is independent of delivery");
         var zeta = Card("po_zeta-0006");
-        check(zeta.Status == OrderListStatus.Blocked && zeta.StatusLabel == "阻断" && zeta.ProgressText == "0/5" && zeta.ActionText == "查看原因 →" && zeta.Subtitle.Contains("检查生产单", StringComparison.Ordinal), "list ux unknown next action becomes blocked");
+        check(zeta.Status == OrderListStatus.Blocked && zeta.StatusLabel == "阻断" && zeta.ActionText == "查看原因 →" && zeta.Subtitle.Contains("检查生产单", StringComparison.Ordinal), "list ux unknown next action becomes blocked");
         check(alpha.AddressText == "nf://order/po_alpha-0001" && alpha.StatusGlyph.Length > 0, "list ux address meta and glyph");
 
         vm.SetSearch("说明书");
@@ -153,7 +153,8 @@ internal static class OrderViewModelTests
         vm.SetFilter(2); check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_gamma-0003", "list ux filter draft");
         vm.SetFilter(3); check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_delta-0004", "list ux filter running");
         vm.SetFilter(4); check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_zeta-0006", "list ux filter blocked");
-        vm.SetFilter(5); check(vm.DisplayRows.Count == 2 && vm.DisplayRows.All(card => card.Status == OrderListStatus.Delivered), "list ux filter delivered");
+        vm.SetFilter(5); check(vm.DisplayRows.Single().Status == OrderListStatus.Closed, "list ux filter closed");
+        vm.SetFilter(6); check(vm.DisplayRows.Single().Status == OrderListStatus.Archived, "list ux filter archived");
         vm.SetFilter(99);
         check(vm.FilterIndex == 0 && vm.DisplayRows.Count == 7, "list ux out-of-range filter falls back to all");
 
