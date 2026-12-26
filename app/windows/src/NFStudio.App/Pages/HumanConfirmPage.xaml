@@ -22,7 +22,7 @@
                 <TextBox x:Uid="HumanConfirmPage_PrincipalRoleBox" x:Name="PrincipalRoleBox" Width="140" PlaceholderText="角色（如 editor）" TabIndex="6" AutomationProperties.Name="确认人角色输入框：可选，如 editor 或 approver" />
                 <TextBox x:Uid="HumanConfirmPage_ReasonBox" x:Name="ReasonBox" Width="230" PlaceholderText="确认原因（必填非空）" TabIndex="7" AutomationProperties.Name="确认原因输入框：必填非空；空 reason 拒 NF-HC-003" />
                 <CheckBox x:Uid="HumanConfirmPage_ConfirmCheck" x:Name="ConfirmCheck" Content="显式确认 confirm" TabIndex="8" AutomationProperties.Name="显式确认复选框：默认不勾选，未勾选拒 NF-HC-003；不是默认选中" />
-                <Button x:Uid="HumanConfirmPage_ConfirmButton" x:Name="ConfirmButton" Content="confirm 单条确认" Click="OnConfirm" AccessKey="C" TabIndex="9" AutomationProperties.Name="单条人工确认：写 human-confirmations 记录，含 human id name role at reason confirmation_digest" />
+                <Button x:Uid="HumanConfirmPage_ConfirmButton" x:Name="ConfirmButton" Content="confirm 单条确认" Click="OnConfirm" AccessKey="C" TabIndex="9" AutomationProperties.Name="单条人工确认：写 human-confirmations 记录，含 human id name role at reason confirmation_digest" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
 
             <TextBlock x:Uid="HumanConfirmPage_TextBlock_03" Text="2) 批量确认（写 op：human-confirm-batch；subjects 每项 kind id digest + subject_digests 逐项列全；缺项→NF-HC-020 整批零写；仅计数/一键全选→NF-HC-021；每项各自具名人类确认）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />

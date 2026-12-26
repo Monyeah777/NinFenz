@@ -15,7 +15,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RegressionPage_SuiteBox" x:Name="SuiteBox" Width="300" PlaceholderText="suite_id（rs_...）或 suite.json 路径" TabIndex="1" KeyDown="OnSuiteKeyDown" AutomationProperties.Name="回归套件输入框：rs_ 开头的 suite_id 或 suite json 文件路径；回车执行" />
                 <TextBox x:Uid="RegressionPage_ChangedBox" x:Name="ChangedBox" Width="260" PlaceholderText="--changed（如 asset:cost_summary, app/core/src/form_templates.rs）" TabIndex="2" AutomationProperties.Name="变更输入框：可选 逗号分隔的资产 模块 路径；只重跑 covers 或输入文件依赖 匹配 的样例 未选 显式 跳过 无 covers 显式 unknown" />
-                <Button x:Uid="RegressionPage_RunButton" x:Name="RunButton" Content="运行样例回归（只读）" Click="OnRun" AccessKey="R" TabIndex="3" AutomationProperties.Name="运行样例回归：调用 regression-run 真实执行每个样例 输出 verdict 与 逐例 PASS FAIL SKIP expected actual path first_diff；verdict 失败退出码 1 错误码 NF-REG-015 报告仍在结果中" />
+                <Button x:Uid="RegressionPage_RunButton" x:Name="RunButton" Content="运行样例回归（只读）" Click="OnRun" AccessKey="R" TabIndex="3" AutomationProperties.Name="运行样例回归：调用 regression-run 真实执行每个样例 输出 verdict 与 逐例 PASS FAIL SKIP expected actual path first_diff；verdict 失败退出码 1 错误码 NF-REG-015 报告仍在结果中" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="RegressionPage_ListSuitesButton" x:Name="ListSuitesButton" Content="列出 suite（只读）" Click="OnListSuites" AccessKey="L" TabIndex="4" AutomationProperties.Name="列出已保存样例回归套件：regression-suite-list 显示 valid 与 case 数 pack recipe 版本绑定 suite_digest 坏文件不静默跳过" />
             </StackPanel>
 

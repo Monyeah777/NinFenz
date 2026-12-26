@@ -16,7 +16,7 @@
                         <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_07" Content="pdf" />
         </ComboBox>
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="ExportPage_ExportButton" x:Name="ExportButton" Content="导出" Click="OnExport" />
+            <Button x:Uid="ExportPage_ExportButton" x:Name="ExportButton" Content="导出" Click="OnExport" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="ExportPage_ExportAllButton" x:Name="ExportAllButton" Content="导出全部格式" Click="OnExportAll" />
             <Button x:Uid="ExportPage_Button_01" Content="预览" Click="OnPreview" />
             <Button x:Uid="ExportPage_Button_02" x:Name="RebuildButton" Content="重新装配" Click="OnRetry" />

@@ -4445,8 +4445,10 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>导出失败</value></data>
   <data name="UxCode_Export_ExportedFormatsFormat" xml:space="preserve"><value>已导出 {0}/7 种格式到 {1}{2}</value></data>
   <data name="UxCode_Search_ResultCountFormat" xml:space="preserve"><value>{0} 条结果（本机）</value></data>
+  <data name="UxCode_Search_SubmitButton" xml:space="preserve"><value>搜索</value></data>
   <data name="UxCode_Security_NoInjectionFound" xml:space="preserve"><value>未发现注入特征</value></data>
   <data name="UxCode_Blocks_SummaryFormat" xml:space="preserve"><value>标题 {0} · 列表 {1} · 段落 {2}</value></data>
+  <data name="UxCode_Blocks_RefreshButton" xml:space="preserve"><value>刷新分类</value></data>
   <data name="UxCode_Agent_ReadOnlyExecuted" xml:space="preserve"><value>只读执行完成；见结果 JSON</value></data>
   <data name="UxCode_Agent_PlanValidated" xml:space="preserve"><value>计划校验通过</value></data>
   <data name="UxCode_AppServices_CoreLoadFailedFormat" xml:space="preserve"><value>加载核心失败：{0}</value></data>

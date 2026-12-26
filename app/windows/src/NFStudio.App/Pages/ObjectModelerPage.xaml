@@ -89,7 +89,7 @@
                 <CheckBox x:Uid="ObjectModelerPage_DeferRefsCheck" x:Name="DeferRefsCheck" Content="显式延后 ref 目标校验（defer_refs）" VerticalAlignment="Bottom" AutomationProperties.Name="显式延后引用目标存在性校验（保存为 deferred，不静默通过）" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="ObjectModelerPage_NewInstanceButton" x:Name="NewInstanceButton" Content="新建实例（自动表单）" Click="OnNewInstance" AutomationProperties.Name="按选中类型自动生成空白表单（控件/必填/默认/枚举/引用）" />
+                <Button x:Uid="ObjectModelerPage_NewInstanceButton" x:Name="NewInstanceButton" Content="新建实例（自动表单）" Click="OnNewInstance" AutomationProperties.Name="按选中类型自动生成空白表单（控件/必填/默认/枚举/引用）" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="ObjectModelerPage_ValidateButton" x:Name="ValidateButton" Content="校验（只读）" Click="OnValidateInstance" AutomationProperties.Name="校验实例字段：required 类型 枚举 约束 引用 未知字段，默认值应用并记 defaulted" />
                 <Button x:Uid="ObjectModelerPage_SaveInstanceButton" x:Name="SaveInstanceButton" Content="保存（需确认）" Click="OnSaveInstance" AutomationProperties.Name="保存实例到 object-instances（需勾选确认；无效保存被拒且原对象不变）" />
                 <Button x:Uid="ObjectModelerPage_RevalidateButton" x:Name="RevalidateButton" Content="重验全部（只读）" Click="OnRevalidate" AutomationProperties.Name="重验全部实例：valid stale invalid missing_type 与 latest_issues" />

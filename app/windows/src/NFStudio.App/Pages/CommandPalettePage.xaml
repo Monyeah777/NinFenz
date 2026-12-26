@@ -8,7 +8,7 @@
         <TextBlock x:Name="RecentText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <TextBox x:Uid="CommandPalettePage_PlanRoutesBox" x:Name="PlanRoutesBox" Header="组合命令（逗号分隔 route）" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="CommandPalettePage_Button_01" Content="Compose plan" Click="OnCompose" />
+            <Button x:Uid="CommandPalettePage_Button_01" Content="Compose plan" Click="OnCompose" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="CommandPalettePage_Button_02" Content="Validate plan" Click="OnValidatePlan" />
         </StackPanel>
         <TextBox x:Uid="CommandPalettePage_PlanBox" x:Name="PlanBox" Header="计划" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />

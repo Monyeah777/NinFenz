@@ -47,7 +47,7 @@
             <ListBox x:Name="StepsList" Height="150" SelectionMode="Multiple" TabIndex="15" AutomationProperties.Name="步骤列表：先查看步骤后填充；仅其中的写步骤可多选作为本次显式 approve_steps；选中的只读步骤不进入 approve_steps" />
             <TextBlock x:Name="ApproveNoteText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="显式批准说明：当前勾选批准用于本次运行的步骤 id 会列在这里；每次运行都需重新显式选择" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="MyActionsPage_RunButton" x:Name="RunButton" Content="运行我的动作（逐步骤结果）" Click="OnRun" AccessKey="R" TabIndex="16" AutomationProperties.Name="运行我的动作：my-action-run 按序走同一 core op 层；只读步骤直接；写步骤需显式选中的 approve_steps、会话 grant 与该步有效参数显式 confirm/reason，缺则在该步 blocked 并停" />
+                <Button x:Uid="MyActionsPage_RunButton" x:Name="RunButton" Content="运行我的动作（逐步骤结果）" Click="OnRun" AccessKey="R" TabIndex="16" AutomationProperties.Name="运行我的动作：my-action-run 按序走同一 core op 层；只读步骤直接；写步骤需显式选中的 approve_steps、会话 grant 与该步有效参数显式 confirm/reason，缺则在该步 blocked 并停" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="MyActionsPage_ClearApprovalButton" x:Name="ClearApprovalButton" Content="清空本次批准选择" Click="OnClearApproval" AccessKey="C" TabIndex="17" AutomationProperties.Name="清空本次显式批准的步骤选择：不会改变已保存动作" />
             </StackPanel>
             <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="运行结果：status completed_steps pending_steps run_digest error step_id op code message fix" />

@@ -14,7 +14,7 @@
             <TextBlock x:Uid="InductionPage_TextBlock_03" Text="① 选样张：每行一个 .md 或 nf-sdir/1 .json（1–N 份同形样例）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="InductionPage_SamplesBox" x:Name="SamplesBox" AcceptsReturn="True" Height="90" TextWrapping="Wrap" PlaceholderText="每行一个样张文件路径" AutomationProperties.Name="样例文件路径列表，每行一个" />
             <TextBox x:Uid="InductionPage_TitleBox" x:Name="TitleBox" PlaceholderText="可选：草案标题" AutomationProperties.Name="反推草案标题" />
-            <Button x:Uid="InductionPage_StartSamplesButton" x:Name="StartSamplesButton" Content="载入样张并生成候选（start）" Click="OnStart" AutomationProperties.Name="载入样张并生成候选草案" />
+            <Button x:Uid="InductionPage_StartSamplesButton" x:Name="StartSamplesButton" Content="载入样张并生成候选（start）" Click="OnStart" AutomationProperties.Name="载入样张并生成候选草案" Style="{StaticResource AccentButtonStyle}" />
             <TextBlock x:Name="DraftStatusText" TextWrapping="Wrap" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />
             <TextBlock x:Name="DigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

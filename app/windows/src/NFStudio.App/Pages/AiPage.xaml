@@ -7,7 +7,7 @@
         <TextBlock x:Uid="AiPage_TextBlock_02" Text="默认离线。用户到 Settings 配置 API 并开启网络后才联网；不接 API 也能用编辑器。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         <TextBox x:Uid="AiPage_InstructionBox" x:Name="InstructionBox" Header="指令" PlaceholderText="例如：把这段压缩 20%，保留术语" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="AiPage_GenerateButton" x:Name="GenerateButton" Content="Generate" Click="OnGenerate" />
+            <Button x:Uid="AiPage_GenerateButton" x:Name="GenerateButton" Content="Generate" Click="OnGenerate" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="AiPage_Button_01" Content="Apply to editor" Click="OnApply" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />

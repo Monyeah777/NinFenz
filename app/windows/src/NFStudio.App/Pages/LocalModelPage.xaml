@@ -15,7 +15,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="LocalModelPage_ConfirmReasonBox" x:Name="ConfirmReasonBox" Width="320" PlaceholderText="reason（保存或运行原因，必填）" TabIndex="2" AutomationProperties.Name="写入原因输入框：保存配置与运行都必须给非空 reason；空 reason 报 NF-LMP-033 零写" />
                 <CheckBox x:Uid="LocalModelPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="3" AutomationProperties.Name="确认写入复选框：必须勾选；未勾选 报 NF-LMP-031 零写；写 op 需要 capability edit 与 consent" />
-                <Button x:Uid="LocalModelPage_ConfigButton" x:Name="ConfigButton" Content="保存本地配置（写 op）" Click="OnConfig" AccessKey="C" TabIndex="4" AutomationProperties.Name="保存本地 provider 配置：调用 local-provider-save；显示归一化配置 config_digest 与 provider_card_id；缺 confirm 报 NF-LMP-031 空 reason 报 NF-LMP-033 零写；配置非法或远端 URL 或密钥字段 报 NF-LMP-002" />
+                <Button x:Uid="LocalModelPage_ConfigButton" x:Name="ConfigButton" Content="保存本地配置（写 op）" Click="OnConfig" AccessKey="C" TabIndex="4" AutomationProperties.Name="保存本地 provider 配置：调用 local-provider-save；显示归一化配置 config_digest 与 provider_card_id；缺 confirm 报 NF-LMP-031 空 reason 报 NF-LMP-033 零写；配置非法或远端 URL 或密钥字段 报 NF-LMP-002" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="LocalModelPage_ListButton" x:Name="ListButton" Content="刷新本地 provider 列表" Click="OnList" AccessKey="L" TabIndex="5" AutomationProperties.Name="刷新本地 provider 配置列表：调用 local-provider-list 显示全部配置 mode model timeout config_digest 与 invalid 列表 坏或被改 不静默跳过" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">

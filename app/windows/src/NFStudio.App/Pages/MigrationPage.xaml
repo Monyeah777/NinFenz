@@ -14,7 +14,7 @@
                 <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_04" Content="nf-doc/1" />
                 <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_05" Content="nf-sdir/1" />
             </ComboBox>
-            <Button x:Uid="MigrationPage_Button_01" Content="Plan" Click="OnPlan" />
+            <Button x:Uid="MigrationPage_Button_01" Content="Plan" Click="OnPlan" Style="{StaticResource AccentButtonStyle}" />
         </StackPanel>
         <TextBox x:Uid="MigrationPage_DocBox" x:Name="DocBox" Header="文档 JSON 路径" />
         <CheckBox x:Uid="MigrationPage_ConfirmBox" x:Name="ConfirmBox" Content="确认不可逆迁移" />

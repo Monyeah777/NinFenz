@@ -44,7 +44,7 @@
                 <TextBox x:Uid="ProtectionLockPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="锁定原因（必填非空）" TabIndex="18" AutomationProperties.Name="锁定原因输入框：必填非空，否则 NF-PL-007 零写；写入锁记录作为原因" />
                 <CheckBox x:Uid="ProtectionLockPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="19" AutomationProperties.Name="确认写入复选框：未勾选核心报 NF-PL-009 零写" />
             </StackPanel>
-            <Button x:Uid="ProtectionLockPage_CreateButton" x:Name="CreateButton" Content="创建保护锁（写 op）" Click="OnCreate" AccessKey="C" TabIndex="20" AutomationProperties.Name="创建保护锁：protection-lock-create 锁定受保护对象并记录 digest 原因 具名人类 锁定时间；同目标 active 冲突不叠加" />
+            <Button x:Uid="ProtectionLockPage_CreateButton" x:Name="CreateButton" Content="创建保护锁（写 op）" Click="OnCreate" AccessKey="C" TabIndex="20" AutomationProperties.Name="创建保护锁：protection-lock-create 锁定受保护对象并记录 digest 原因 具名人类 锁定时间；同目标 active 冲突不叠加" Style="{StaticResource AccentButtonStyle}" />
 
             <TextBlock x:Uid="ProtectionLockPage_TextBlock_04" Text="3) 展示与释放（写 op protection-lock-release：必须具名人类+原因+勾选确认；记录不删除，保留 released_by/at/reason 与 previous_lock_digests）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">

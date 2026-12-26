@@ -386,3 +386,103 @@ def test_design_gate_counterexamples_are_classified() -> None:
     dead_cta = _el('<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="EmptyStatePanel"><Button Content="新建" IsEnabled="False" Click="OnCreate" /></StackPanel>')
     assert not _empty_container_has_cta(dead_cta)
     assert len(_empty_containers(no_cta)) == 1
+
+
+# ---- UX P0-6 收口：82 页每页恰好 1 个 Accent 主 CTA（必须可点、有文案、有真实处理器） ----
+
+PRIMARY_STYLE = "AccentButtonStyle"
+# 主色候选不能改名绕过：Workbench 的 WbPrimaryButton 已收口为唯一 AccentButtonStyle。
+_OTHER_PRIMARY_STYLE = re.compile(r"(Accent|Primary|DefaultButton)", re.I)
+
+
+def _page_code(page: Path) -> str:
+    return "\n".join(
+        c.read_text(encoding="utf-8", errors="ignore")
+        for c in sorted(PAGES.glob(page.stem + "*.cs"))
+    )
+
+
+def _accent_ctas(root: ET.Element) -> list[ET.Element]:
+    return [el for el in root.iter() if PRIMARY_STYLE in (el.get("Style") or "")]
+
+
+def _has_accent_label(page: Path, el: ET.Element, zh: dict[str, str], en: dict[str, str]) -> bool:
+    content = (el.get("Content") or "").strip()
+    if _is_static(content) and content:
+        return True
+    uid = el.get(X_NS + "Uid") or ""
+    if uid and (zh.get(uid + ".Content", "").strip() or en.get(uid + ".Content", "").strip()):
+        return True
+    name = el.get(X_NS + "Name") or ""
+    return bool(name) and bool(re.search(re.escape(name) + r"\s*\??\.\s*Content\s*=\s*[^;]+;", _page_code(page)))
+
+
+def _accent_cta_problems(page: Path, el: ET.Element, zh: dict[str, str], en: dict[str, str]) -> list[str]:
+    name = el.get(X_NS + "Name") or el.get(X_NS + "Uid") or "?"
+    problems: list[str] = []
+    if _local(el) != "Button":
+        problems.append(f"{page.name}:{name}=不是 Button（{_local(el)}）")
+    if (el.get("IsEnabled") or "").strip().lower() == "false":
+        problems.append(f"{page.name}:{name}=主 CTA 被禁用")
+    if not _has_accent_label(page, el, zh, en):
+        problems.append(f"{page.name}:{name}=主 CTA 没有用户可见文案")
+    click = (el.get("Click") or "").strip()
+    command = (el.get("Command") or "").strip()
+    if not click and not command:
+        problems.append(f"{page.name}:{name}=主 CTA 没有 Click/Command")
+    elif click and not re.search(r"\b" + re.escape(click) + r"\s*\(", _page_code(page)):
+        problems.append(f"{page.name}:{name}=Click {click} 在 code-behind 没有定义")
+    return problems
+
+
+def test_every_page_has_exactly_one_real_primary_accent_cta() -> None:
+    """82 页每页恰好 1 个 AccentButtonStyle 的 Button：可点、未被禁用、有可见文案、Click 有真实处理器。
+
+    这是 UX P0-6「每页一个主 CTA」的全站收口门；第一批 7 页的 BATCH_CTA 仍保留在 ux_states 里。
+    另禁止其它带 Primary/Accent/DefaultButton 的样式另起一个主 CTA（Workbench 的 WbPrimaryButton 已收口）。
+    """
+    zh, en = _resw("zh-CN"), _resw("en-US")
+    pages = _pages()
+    assert len(pages) == PAGE_COUNT, f"Pages 数变了：{len(pages)}"
+    missing: list[str] = []
+    duplicates: list[str] = []
+    bad: list[str] = []
+    checked = 0
+    for p in pages:
+        root = ET.parse(p).getroot()
+        ctas = _accent_ctas(root)
+        if not ctas:
+            missing.append(p.name)
+            continue
+        if len(ctas) != 1:
+            duplicates.append(f"{p.name}:{len(ctas)}")
+            continue
+        checked += 1
+        bad += _accent_cta_problems(p, ctas[0], zh, en)
+        for el in root.iter():
+            style = el.get("Style") or ""
+            if not style or PRIMARY_STYLE in style:
+                continue
+            if _OTHER_PRIMARY_STYLE.search(style):
+                bad.append(f"{p.name}:{el.get(X_NS + 'Name') or _local(el)} 另用主 CTA 样式 {style}")
+    assert not missing, "没有 Accent 主 CTA 的页面：" + ", ".join(missing)
+    assert not duplicates, "Accent 主 CTA 不唯一的页面：" + ", ".join(duplicates)
+    assert not bad, "主 CTA 不是真实可点的主操作：" + " | ".join(bad[:12])
+    assert checked == PAGE_COUNT == 82, f"已核对的主 CTA 页面数异常：{checked}"
+
+
+def test_primary_cta_gate_counterexamples_are_red() -> None:
+    clean = _el('<Button Style="{StaticResource AccentButtonStyle}" Content="Go" Click="OnNewOrder" />')
+    assert len(_accent_ctas(_el('<Button Click="OnNewOrder" Content="Go" />'))) == 0
+    assert len(_accent_ctas(clean)) == 1
+    assert len(_accent_ctas(_el('<StackPanel><Button Style="{StaticResource AccentButtonStyle}" Content="A" /><Button Style="{StaticResource AccentButtonStyle}" Content="B" /></StackPanel>'))) == 2
+    zh, en = _resw("zh-CN"), _resw("en-US")
+    assert _accent_cta_problems(PAGES / "OrdersPage.xaml", clean, zh, en) == []
+    dead = _el('<Button Style="{StaticResource AccentButtonStyle}" Content="Go" IsEnabled="False" Click="OnNewOrder" />')
+    assert _accent_cta_problems(PAGES / "OrdersPage.xaml", dead, zh, en), "禁用按钮不能冒充主 CTA"
+    nolabel = _el('<Button Style="{StaticResource AccentButtonStyle}" Click="OnNewOrder" />')
+    assert _accent_cta_problems(PAGES / "OrdersPage.xaml", nolabel, zh, en), "无文案按钮不能冒充主 CTA"
+    nolink = _el('<Button Style="{StaticResource AccentButtonStyle}" Content="Go" Click="OnNotDefinedAnywhere" />')
+    assert _accent_cta_problems(PAGES / "OrdersPage.xaml", nolink, zh, en), "无处理器按钮不能冒充主 CTA"
+    link = _el('<HyperlinkButton Style="{StaticResource AccentButtonStyle}" Content="Go" Click="OnNewOrder" />')
+    assert _accent_cta_problems(PAGES / "OrdersPage.xaml", link, zh, en), "主 CTA 必须是 Button"

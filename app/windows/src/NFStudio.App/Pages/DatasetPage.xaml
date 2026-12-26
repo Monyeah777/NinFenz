@@ -45,7 +45,7 @@
             <TextBox x:Uid="DatasetPage_DataTextBox" x:Name="DataTextBox" Header="源数据（CSV 首行表头 / JSON array&lt;object&gt; 或 {columns,rows}；在此可直接编辑）" AcceptsReturn="True" Height="120" TextWrapping="NoWrap" AutomationProperties.Name="CSV 或 JSON 源文本：在此粘贴或编辑；校验错误定位到列和行" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DatasetPage_ValidateDataButton" x:Name="ValidateDataButton" Content="校验数据（只读）" Click="OnValidateData" AutomationProperties.Name="按契约校验数据：只读不落盘；问题逐条列出列 行 path 修复" />
-                <Button x:Uid="DatasetPage_ImportButton" x:Name="ImportButton" Content="导入并保存数据集（需确认）" Click="OnImport" AutomationProperties.Name="导入 CSV 或 JSON 为数据集并保存：需勾选确认；不合 schema 拒绝并定位到列" />
+                <Button x:Uid="DatasetPage_ImportButton" x:Name="ImportButton" Content="导入并保存数据集（需确认）" Click="OnImport" AutomationProperties.Name="导入 CSV 或 JSON 为数据集并保存：需勾选确认；不合 schema 拒绝并定位到列" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="DatasetPage_RefreshDatasetsButton" x:Name="RefreshDatasetsButton" Content="刷新数据集列表" Click="OnRefreshDatasets" AutomationProperties.Name="刷新数据集列表与摘要状态" />
                 <Button x:Uid="DatasetPage_VerifyDatasetButton" x:Name="VerifyDatasetButton" Content="复核摘要 verify（只读）" Click="OnVerifyDataset" AutomationProperties.Name="复核所选数据集 rows dataset contract schema id 摘要与源字节" />
             </StackPanel>

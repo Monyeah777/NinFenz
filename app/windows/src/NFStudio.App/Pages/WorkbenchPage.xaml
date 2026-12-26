@@ -308,7 +308,7 @@
                             <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="13" MaxHeight="160" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Uid="WorkbenchPage_Button_26" Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_26" Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_Button_27" Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="BlockMetaText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
                             </StackPanel>
@@ -325,7 +325,7 @@
                             </StackPanel>
                             <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" AutomationProperties.Name="claim 列表" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Uid="WorkbenchPage_AssembleButton" x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
+                                <Button x:Uid="WorkbenchPage_AssembleButton" x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource AccentButtonStyle}" />
                                 <Button x:Uid="WorkbenchPage_AssembleAllButton" x:Name="AssembleAllButton" Content="三源合并装配" Click="OnAssembleAll" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_ValidateL1Button" x:Name="ValidateL1Button" Content="L1 校验" Click="OnValidateL1" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_AssetToSlotButton" x:Name="AssetToSlotButton" Content="资产入槽" Click="OnAssetToSlot" Style="{StaticResource WbTopButton}" />
@@ -401,7 +401,7 @@
                         <ListView x:Name="AgentStepList" Height="100" AutomationProperties.Name="agent 执行步骤列表" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Uid="WorkbenchPage_AgentPlanButton" x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
-                            <Button x:Uid="WorkbenchPage_AgentRunButton" x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentRunButton" x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentStepButton" x:Name="AgentStepButton" Content="执行一步" Click="OnAgentStep" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentCancelButton" x:Name="AgentCancelButton" Content="取消" Click="OnAgentCancel" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentReportButton" x:Name="AgentReportButton" Content="生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />

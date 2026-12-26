@@ -6,7 +6,7 @@
         <TextBlock x:Uid="BatchPage_TextBlock_01" Text="Batch" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBlock x:Uid="BatchPage_TextBlock_02" Text="选择输入文件夹；每个 md/txt/json 独立装配导出。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="BatchPage_Button_01" Content="Run folder batch…" Click="OnRun" />
+            <Button x:Uid="BatchPage_Button_01" Content="Run folder batch…" Click="OnRun" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="BatchPage_Button_02" Content="Pause" Click="OnPause" />
             <Button x:Uid="BatchPage_Button_03" Content="Resume" Click="OnResume" />
             <Button x:Uid="BatchPage_Button_04" Content="Cancel" Click="OnCancel" />

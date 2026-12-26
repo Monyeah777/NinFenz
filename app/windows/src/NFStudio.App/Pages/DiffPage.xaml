@@ -14,7 +14,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="DiffPage_FromBox" x:Name="FromBox" Width="300" PlaceholderText="from（如 run:runs/po_demo/r1 或 output:out/from.md）" TabIndex="1" KeyDown="OnFromKeyDown" AutomationProperties.Name="diff from 输入框：kind 冒号 ref，如 run 冒号 runs 路径 或 output 冒号 md 路径 或 assembly 冒号 deck qa graph preview 路径；回车执行比较" />
                 <TextBox x:Uid="DiffPage_ToBox" x:Name="ToBox" Width="300" PlaceholderText="to（如 run:runs/po_demo/r2 或 output:out/to.md）" TabIndex="2" KeyDown="OnToKeyDown" AutomationProperties.Name="diff to 输入框：与 from 同一形态 同一对齐策略；kind 冒号 ref；回车执行比较" />
-                <Button x:Uid="DiffPage_BuildButton" x:Name="BuildButton" Content="比较（只读）" Click="OnBuild" AccessKey="C" TabIndex="3" AutomationProperties.Name="比较两次装配：调用 diff-build 按 section 块 card qa 对齐 输出 nf-assembly-diff 报告 与 summary report_digest；同输入同 digest；比较不写数据根 不改交付指针" />
+                <Button x:Uid="DiffPage_BuildButton" x:Name="BuildButton" Content="比较（只读）" Click="OnBuild" AccessKey="C" TabIndex="3" AutomationProperties.Name="比较两次装配：调用 diff-build 按 section 块 card qa 对齐 输出 nf-assembly-diff 报告 与 summary report_digest；同输入同 digest；比较不写数据根 不改交付指针" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="DiffPage_ListReportsButton" x:Name="ListReportsButton" Content="列出报告（只读）" Click="OnListReports" AccessKey="L" TabIndex="4" AutomationProperties.Name="列出已保存 diff 报告：diff-list 显示 valid issues_count from to summary report_digest created_at；坏文件列 invalid 不静默跳过" />
             </StackPanel>
 

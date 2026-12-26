@@ -13,11 +13,11 @@ BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_I18N_LINT_BASELINE-2026-12-2
 def test_cjk_lint_check_passes_and_xaml_is_fully_owned() -> None:
     base = json.loads(BASELINE.read_text(encoding="utf-8"))
     assert base["xaml_untagged"] == []
-    assert base["cjk_code_literals"] > 0
+    assert base["cjk_code_literals"] == 0, "i18n 收口后 code-behind CJK 字面量基线必须是 0（只许降）"
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "windows_i18n_lint.py"), "--check"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
     assert p.returncode == 0, p.stdout + p.stderr
     out = json.loads(p.stdout.strip().splitlines()[-1])
-    assert out["ok"] is True and out["xaml_untagged"] == 0
+    assert out["ok"] is True and out["xaml_untagged"] == 0 and out["cjk_code_literals"] == 0
 
 
 def _lum(hex6: str) -> float:

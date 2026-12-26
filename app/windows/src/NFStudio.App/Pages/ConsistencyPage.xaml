@@ -16,7 +16,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ConsistencyPage_RefreshButton" x:Name="RefreshButton" Content="_刷新策略与报告（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新一致性格局：列出 consistency-policies 与 consistency-reports 只读" />
                 <Button x:Uid="ConsistencyPage_PolicyShowButton" x:Name="PolicyShowButton" Content="看_策略（只读）" Click="OnPolicyShow" AccessKey="Y" AutomationProperties.Name="查看所选一致性策略的 units forms field match normalize source_graph policy_digest 与校验 issues" />
-                <Button x:Uid="ConsistencyPage_RunButton" x:Name="RunButton" Content="运行检查（_只读 check）" Click="OnRun" AccessKey="C" AutomationProperties.Name="运行形态间一致性检查：只读 不改任何文件 产出 nf consistency report 逐 unit 状态 expected 与三形 observations mismatch 定位 found expected 修复建议" />
+                <Button x:Uid="ConsistencyPage_RunButton" x:Name="RunButton" Content="运行检查（_只读 check）" Click="OnRun" AccessKey="C" AutomationProperties.Name="运行形态间一致性检查：只读 不改任何文件 产出 nf consistency report 逐 unit 状态 expected 与三形 observations mismatch 定位 found expected 修复建议" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="ConsistencyPage_SaveButton" x:Name="SaveButton" Content="_保存报告（--confirm）" Click="OnSave" AccessKey="S" AutomationProperties.Name="保存一致性报告：consistency-report-save 需要先勾选确认写入 按内容寻址不覆盖旧报告" />
                 <Button x:Uid="ConsistencyPage_VerifyButton" x:Name="VerifyButton" Content="复核所选报告（只读）" Click="OnVerify" AccessKey="V" AutomationProperties.Name="复核一致性报告：重算 report_digest id summary mismatches 并标注 current 或 stale 旧报告不冒充当前" />
             </StackPanel>

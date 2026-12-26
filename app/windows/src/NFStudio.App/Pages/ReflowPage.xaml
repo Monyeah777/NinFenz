@@ -13,7 +13,7 @@
             <TextBox x:Uid="ReflowPage_OrderIdBox" x:Name="OrderIdBox" PlaceholderText="生产单 id（po_...）" AutomationProperties.Name="回槽源生产单 id" />
             <TextBox x:Uid="ReflowPage_RunBox" x:Name="RunBox" PlaceholderText="run：latest | run_id | run_dir（缺省 latest）" AutomationProperties.Name="回槽源运行选择" />
             <TextBox x:Uid="ReflowPage_SdirBox" x:Name="SdirBox" PlaceholderText="可选：nf-sdir/1 文件路径（留空 → 把 result.md 正文真实块化）" AutomationProperties.Name="可选 nf-sdir 块文档路径" />
-            <Button x:Uid="ReflowPage_StartButton" x:Name="StartButton" Content="载入交付物（start）" Click="OnStart" AutomationProperties.Name="载入已完成交付物并生成回槽草案" />
+            <Button x:Uid="ReflowPage_StartButton" x:Name="StartButton" Content="载入交付物（start）" Click="OnStart" AutomationProperties.Name="载入已完成交付物并生成回槽草案" Style="{StaticResource AccentButtonStyle}" />
             <TextBlock x:Name="SourceStatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="ReflowDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />

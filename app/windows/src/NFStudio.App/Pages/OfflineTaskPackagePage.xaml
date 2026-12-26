@@ -17,7 +17,7 @@
                 <TextBox x:Uid="OfflineTaskPackagePage_ExportOutBox" x:Name="ExportOutBox" Width="230" PlaceholderText="out zip（可省，默认 task-packages）" TabIndex="3" AutomationProperties.Name="导出 zip 输出路径输入框：可省略用默认 task-packages" />
                 <TextBox x:Uid="OfflineTaskPackagePage_ExportReasonBox" x:Name="ExportReasonBox" Width="200" PlaceholderText="导出 reason（必填）" TabIndex="4" AutomationProperties.Name="导出原因输入框：必填非空，空报 NF-OTP-061" />
                 <CheckBox x:Uid="OfflineTaskPackagePage_ExportConfirmCheck" x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="5" AutomationProperties.Name="确认导出复选框：未勾选报 NF-OTP-060 零写" />
-                <Button x:Uid="OfflineTaskPackagePage_ExportButton" x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="6" AutomationProperties.Name="导出离线任务包：调用 task-package-export 生成确定性 zip 含 manifest 校验清单" />
+                <Button x:Uid="OfflineTaskPackagePage_ExportButton" x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="6" AutomationProperties.Name="导出离线任务包：调用 task-package-export 生成确定性 zip 含 manifest 校验清单" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="ExportResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果显示：package_id package_digest zip_path zip_sha256 file_count" />
 

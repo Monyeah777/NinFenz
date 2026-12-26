@@ -18,7 +18,7 @@
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_05" Text="资产（可多选；包名:资产键）" FontWeight="SemiBold"  TextWrapping="Wrap" />
             <ListView x:Name="AssetsList" Height="100" SelectionMode="Multiple" SelectionChanged="OnAssetSelectionChanged" AutomationProperties.Name="候选资产多选列表" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="ComboWorkbenchPage_SolveButton" x:Name="SolveButton" Content="只读试算并集/去重/用量/缺口" Click="OnSolve" AutomationProperties.Name="只读求解当前选择，不写盘" />
+                <Button x:Uid="ComboWorkbenchPage_SolveButton" x:Name="SolveButton" Content="只读试算并集/去重/用量/缺口" Click="OnSolve" AutomationProperties.Name="只读求解当前选择，不写盘" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="ComboWorkbenchPage_NewButton" x:Name="NewButton" Content="保存为新工作台" Click="OnNew" AutomationProperties.Name="把当前命名选择保存为新工作台 revision 1" />
                 <Button x:Uid="ComboWorkbenchPage_SaveButton" x:Name="SaveButton" Content="保存新 revision（再编辑）" Click="OnSave" AutomationProperties.Name="按 expected_revision 保存新 revision" />
             </StackPanel>

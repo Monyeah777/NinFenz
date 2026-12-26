@@ -6,6 +6,7 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock x:Uid="SearchPage_TextBlock_01" x:Name="PageTitleText" Text="Search" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <AutoSuggestBox x:Uid="SearchPage_QueryBox" x:Name="QueryBox" PlaceholderText="项目 / Pack" QuerySubmitted="OnQuery" AutomationProperties.Name="搜索输入框：输入项目或 Pack 关键词后回车" />
+        <Button x:Name="SearchButton" Click="OnSearchClick" Style="{StaticResource AccentButtonStyle}" />
         <controls:StateView x:Name="EmptyState" ActionInvoked="OnEmptyAction" />
         <ListView x:Name="ResultList" Height="420" AutomationProperties.Name="搜索结果列表" />
         <TextBlock x:Name="StatusText" />

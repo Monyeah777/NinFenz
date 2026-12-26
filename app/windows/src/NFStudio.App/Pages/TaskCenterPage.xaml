@@ -43,7 +43,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="TaskCenterPage_TaskIdBox" x:Name="TaskIdBox" Width="220" PlaceholderText="任务 id（tc_…16hex）" TabIndex="14" AutomationProperties.Name="任务编号输入框：tc 开头 16 位 hex；选中列表或提交后自动回填" />
                 <CheckBox x:Uid="TaskCenterPage_ResumeCheck" x:Name="ResumeCheck" Content="resume 接管崩溃" TabIndex="15" AutomationProperties.Name="恢复复选框：接管崩溃遗留 run lock，已 done 步骤跳过，产物 sha256 匹配则跳过重写" />
-                <Button x:Uid="TaskCenterPage_RunButton" x:Name="RunButton" Content="运行 / 继续（写 op）" Click="OnRun" AccessKey="R" TabIndex="16" AutomationProperties.Name="运行任务：task-center-run 执行剩余步骤，每步落盘；取消后不再写产物；失败给 error 与 fix" />
+                <Button x:Uid="TaskCenterPage_RunButton" x:Name="RunButton" Content="运行 / 继续（写 op）" Click="OnRun" AccessKey="R" TabIndex="16" AutomationProperties.Name="运行任务：task-center-run 执行剩余步骤，每步落盘；取消后不再写产物；失败给 error 与 fix" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="TaskCenterPage_CancelButton" x:Name="CancelButton" Content="取消（写 op）" Click="OnCancel" AccessKey="C" TabIndex="17" AutomationProperties.Name="取消任务：task-center-cancel，queued 或 running 立即 cancelled，succeeded 或 failed 拒绝且不改结果" />
                 <TextBox x:Uid="TaskCenterPage_RetryKeyBox" x:Name="RetryKeyBox" Width="150" PlaceholderText="retry_key（可省）" TabIndex="18" AutomationProperties.Name="重试幂等键输入框：同父同键返回已有 attempt already=true" />
                 <Button x:Uid="TaskCenterPage_RetryButton" x:Name="RetryButton" Content="重试（写 op）" Click="OnRetry" AccessKey="T" TabIndex="19" AutomationProperties.Name="重试失败任务：task-center-retry 生成新 attempt，retry_of 指父任务，旧失败记录与日志保留" />

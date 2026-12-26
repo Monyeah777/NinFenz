@@ -15,7 +15,7 @@
                 <TextBox x:Uid="ReadingSetPage_TaskIdBox" x:Name="TaskIdBox" Width="210" PlaceholderText="task_id（st_…）" TabIndex="1" KeyDown="OnTaskKeyDown" AutomationProperties.Name="槽位任务编号输入框：V6-45 已存任务 st 开头；回车直接 build" />
                 <TextBox x:Uid="ReadingSetPage_NeedsBox" x:Name="NeedsBox" Width="260" PlaceholderText='needs JSON（可省；如 {"capabilities":["citations"]}）' TabIndex="2" AutomationProperties.Name="needs 输入框：可省；task_kind capabilities route_ids include_optional max_tokens" />
                 <TextBox x:Uid="ReadingSetPage_IndexPathBox" x:Name="IndexPathBox" Width="190" PlaceholderText="index_path（可省，默认 reading-index.json）" TabIndex="3" AutomationProperties.Name="路由索引相对路径输入框：可省默认 root 内 reading-index.json；未命中路由不读取" />
-                <Button x:Uid="ReadingSetPage_BuildButton" x:Name="BuildButton" Content="build 生成读集（只读）" Click="OnBuild" AccessKey="G" TabIndex="4" AutomationProperties.Name="生成最小读集：reading-set-build 产出 items optional skipped why digest，不落盘" />
+                <Button x:Uid="ReadingSetPage_BuildButton" x:Name="BuildButton" Content="build 生成读集（只读）" Click="OnBuild" AccessKey="G" TabIndex="4" AutomationProperties.Name="生成最小读集：reading-set-build 产出 items optional skipped why digest，不落盘" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="BuildSummaryText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="生成读集结果显示：id task reading_set_digest token_estimate matched_routes skipped" />
             <ListBox x:Name="ReadSetItems" Height="150" TabIndex="5" AutomationProperties.Name="最小读集项列表：每条显示 required 或 optional id kind path digest why tokens；why 写明哪条需求对应哪项" />

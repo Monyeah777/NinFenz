@@ -62,7 +62,7 @@ def audit_page(path):
 def main():
     rows = [audit_page(p) for p in sorted(PAGES.glob("*.xaml"))]
     out_md = []
-    out_md.append("# Windows IADE 逐页 H1 / 主 CTA / 状态面审计（2026-12-24）\n")
+    out_md.append("# Windows IADE 逐页 H1 / 主 CTA / 状态面审计（2026-12-26 复跑）\n")
     out_md.append("> 生成脚本：\`results/app/WINDOWS_IADE_AUDIT-2026-12-21/scripts/ux_states_page_audit.py\`；可复跑：\`python <script> --write\`。只读扫描 \`app/windows/src/NFStudio.App/Pages/*.xaml\`。\n")
     out_md.append("## 汇总\n")
     out_md.append(f"- 页面数：{len(rows)}")

@@ -25,7 +25,7 @@
                 <Button x:Uid="ProjectionSpecPage_ValidateButton" x:Name="ValidateButton" Content="_校验声明（只读）" Click="OnValidate" AccessKey="V" AutomationProperties.Name="校验声明：schema 注册表形态与单元 path 占位符白名单 spec_digest 与冲突；错误逐条 code path message fix" />
                 <Button x:Uid="ProjectionSpecPage_PreviewButton" x:Name="PreviewButton" Content="_预览投影（只读零写盘）" Click="OnPreview" AccessKey="P" AutomationProperties.Name="预览投影：返回将生成的 placements 路径 渲染文本 render_digest graph_digest preview_digest；不写盘 相同输入相同摘要" />
                 <ToggleButton x:Uid="ProjectionSpecPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认应用声明（会经 V6-30 projection-create 写入新 graph；旧 graph 不重写）" AutomationProperties.Name="应用确认：勾选后才允许写入；未勾选只提示不落盘" />
-                <Button x:Uid="ProjectionSpecPage_ApplyButton" x:Name="ApplyButton" Content="_应用声明（写 graph）" Click="OnApply" AccessKey="A" AutomationProperties.Name="应用声明：确认后经 V6-30 projection-create 真实生成 nf-projection-graph；改声明得新 spec_digest 与新派生 graph id；旧 graph 保留" />
+                <Button x:Uid="ProjectionSpecPage_ApplyButton" x:Name="ApplyButton" Content="_应用声明（写 graph）" Click="OnApply" AccessKey="A" AutomationProperties.Name="应用声明：确认后经 V6-30 projection-create 真实生成 nf-projection-graph；改声明得新 spec_digest 与新派生 graph id；旧 graph 保留" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达（合法 不合法 预览通过 已应用 已存在 需确认），不只颜色" />

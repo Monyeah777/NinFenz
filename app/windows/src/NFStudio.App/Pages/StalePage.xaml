@@ -18,7 +18,7 @@
 
             <TextBlock x:Uid="StalePage_TextBlock_02" Text="1) 数据陈旧检查与交付前预检（只读；同 core stale-check / stale-preflight）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第一部分：数据陈旧检查与交付前预检，只读，同 core stale-check 与 stale-preflight" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="StalePage_CheckButton" x:Name="CheckButton" Content="检查数据陈旧（只读）" Click="OnCheck" AutomationProperties.Name="检查数据陈旧：只读扫 computed 节点 当前 output head 与 number-render manifest 列出 stale 与 unknown 项" />
+                <Button x:Uid="StalePage_CheckButton" x:Name="CheckButton" Content="检查数据陈旧（只读）" Click="OnCheck" AutomationProperties.Name="检查数据陈旧：只读扫 computed 节点 当前 output head 与 number-render manifest 列出 stale 与 unknown 项" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="StalePage_PreflightButton" x:Name="PreflightButton" Content="交付前预检（只读）" Click="OnPreflight" AutomationProperties.Name="交付前预检：stale 与 unknown 计入 blockers，can_deliver 仅全 fresh 时为 true" />
                 <Button x:Uid="StalePage_ShowReportsButton" x:Name="ShowReportsButton" Content="已保存报告（只读）" Click="OnShowReports" AutomationProperties.Name="列出已保存的报告：data-stale/reports 下按 report_digest 不可变保存的旧报告" />
             </StackPanel>

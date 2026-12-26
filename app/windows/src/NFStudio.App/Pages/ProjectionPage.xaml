@@ -22,7 +22,7 @@
             <ListView x:Name="PlacementList" Height="220" SelectionMode="Single" SelectionChanged="OnPlacementSelected" KeyDown="OnPlacementKeyDown" AutomationProperties.Name="三形态 placement 列表：状态 fresh 或 affected 或 invalid；form；unit；path；来源 id 与 digest；渲染文本与 tweak；受影响行有文字标记可跳转" />
             <TextBlock x:Name="PlacementDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选 placement 详情：rendered 文本 render_digest source_id source_digest source_version tweak tweak_digest；来源链仍指向 source 本体" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="ProjectionPage_ReprojectButton" x:Name="ReprojectButton" Content="_重投影受影响" Click="OnReproject" AccessKey="P" AutomationProperties.Name="重投影受影响 placements：projection-reproject 只更新 affected fresh 字节不变 旧 projection 快照保留 需要勾选确认" />
+                <Button x:Uid="ProjectionPage_ReprojectButton" x:Name="ReprojectButton" Content="_重投影受影响" Click="OnReproject" AccessKey="P" AutomationProperties.Name="重投影受影响 placements：projection-reproject 只更新 affected fresh 字节不变 旧 projection 快照保留 需要勾选确认" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <CheckBox x:Uid="ProjectionPage_ConfirmBox" x:Name="ConfirmBox" Content="确认写入（写 op 需要显式确认；不经确认零写入）" AutomationProperties.Name="确认写入：勾选后才允许重投影 微调 还原" />
             <TextBlock x:Uid="ProjectionPage_TextBlock_04" Text="本地微调（仅所选 placement；prefix/suffix/label/emphasis 展示修饰；source_id/base_digest 来源链保留；✱ 可 reset 回 canonical）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />

@@ -14,7 +14,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="EnvironmentPage_LocaleBox" x:Name="LocaleBox" Width="150" PlaceholderText="locale（如 de-DE）" TabIndex="1" AutomationProperties.Name="locale 覆盖输入框：可留空；填写则记为 overrides.locale 并作为有效 locale 进入 environment_digest" />
                 <TextBox x:Uid="EnvironmentPage_TimezoneBox" x:Name="TimezoneBox" Width="200" PlaceholderText="timezone（如 UTC）" TabIndex="2" AutomationProperties.Name="时区覆盖输入框：可留空；填写则记为 overrides.timezone 并作为有效 timezone 进入 environment_digest" />
-                <Button x:Uid="EnvironmentPage_CaptureButton" x:Name="CaptureButton" Content="采集环境指纹（只读）" Click="OnCapture" AccessKey="C" TabIndex="3" AutomationProperties.Name="采集环境指纹：调用 environment-capture 输出 操作系统 架构 核心 语言 时区 字体 清单 环境摘要 environment_digest" />
+                <Button x:Uid="EnvironmentPage_CaptureButton" x:Name="CaptureButton" Content="采集环境指纹（只读）" Click="OnCapture" AccessKey="C" TabIndex="3" AutomationProperties.Name="采集环境指纹：调用 environment-capture 输出 操作系统 架构 核心 语言 时区 字体 清单 环境摘要 environment_digest" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="EnvironmentPage_DiffButton" x:Name="DiffButton" Content="与上次对比（只读）" Click="OnDiff" AccessKey="D" TabIndex="4" AutomationProperties.Name="与上次采集的环境对比：调用 environment-diff 字段级 旧值 新值 相等 差异 字体 新增 删除 变更 摘要" />
                 <Button x:Uid="EnvironmentPage_ListButton" x:Name="ListButton" Content="列出已保存与运行环境（只读）" Click="OnList" AccessKey="L" TabIndex="5" AutomationProperties.Name="列出环境快照 与 运行 环境摘要：environment-list 扫描 数据根 environment-snapshots 与 runs 的 lock 环境 坏文件 被改 不静默跳过" />
             </StackPanel>

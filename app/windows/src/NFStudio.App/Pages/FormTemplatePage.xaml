@@ -15,7 +15,7 @@
                 <Button x:Uid="FormTemplatePage_RefreshButton" x:Name="RefreshButton" Content="_刷新模板与样例（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新形态模板与样例注册表：读 builtin 与已装域包 templates samples 合并结果，缺模板 缺样例 冲突 坏数据显式列出" />
                 <Button x:Uid="FormTemplatePage_TemplateShowButton" x:Name="TemplateShowButton" Content="查看模板（只读）" Click="OnShowTemplate" AutomationProperties.Name="查看所选模板详情：units 填写提示 starter form-check template_digest 来源与关联样例" />
                 <ToggleButton x:Uid="FormTemplatePage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认写入（开单/打开/导出会写本地文件，模板/样例只读不改）" AutomationProperties.Name="写操作确认：勾选后才允许以此形态开单 打开样例 导出样例" />
-                <Button x:Uid="FormTemplatePage_StartButton" x:Name="StartButton" Content="以此形态开一单" Click="OnStartFromTemplate" AccessKey="S" AutomationProperties.Name="以此形态开一单：按所选模板新建 nf-production-order 带 delivery_form 归档和 form_origin 来源链 显示新订单 id 与路径 可跳转订单列表" />
+                <Button x:Uid="FormTemplatePage_StartButton" x:Name="StartButton" Content="以此形态开一单" Click="OnStartFromTemplate" AccessKey="S" AutomationProperties.Name="以此形态开一单：按所选模板新建 nf-production-order 带 delivery_form 归档和 form_origin 来源链 显示新订单 id 与路径 可跳转订单列表" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="FormTemplatePage_OrdersButton" x:Name="OrdersButton" Content="打开订单列表" Click="OnOpenOrders" AutomationProperties.Name="跳转到订单列表查看刚开出的生产单" />
             </StackPanel>
             <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="缺模板 缺样例 冲突 非法数据提示（文字化，不只颜色）" />

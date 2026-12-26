@@ -15,7 +15,7 @@
                 <TextBox x:Uid="EvidenceGapPage_CandidateIdBox" x:Name="CandidateIdBox" Width="230" PlaceholderText="candidate_id（cd_…）" TabIndex="1" KeyDown="OnCandidateKeyDown" AutomationProperties.Name="候选编号输入框：cd 开头 16 位 hex；回车直接审计，审计其 output.text" />
                 <TextBox x:Uid="EvidenceGapPage_SubmissionIdBox" x:Name="SubmissionIdBox" Width="210" PlaceholderText="submission_id（可省）" TabIndex="2" AutomationProperties.Name="提交编号输入框：已存 slot-task-submission id，可省；与候选二选一" />
                 <TextBox x:Uid="EvidenceGapPage_TextInputBox" x:Name="TextInputBox" Width="260" PlaceholderText="内联文本（可省，仅只读审计）" TabIndex="3" AutomationProperties.Name="内联文本输入框：无来源句 数字 引用标记；只读审计不落盘，不当事实" />
-                <Button x:Uid="EvidenceGapPage_AuditButton" x:Name="AuditButton" Content="audit 审计缺口（只读）" Click="OnAudit" AccessKey="A" TabIndex="4" AutomationProperties.Name="审计证据缺口：evidence-gap-audit 产出 assertions gaps summary report_digest，不写盘" />
+                <Button x:Uid="EvidenceGapPage_AuditButton" x:Name="AuditButton" Content="audit 审计缺口（只读）" Click="OnAudit" AccessKey="A" TabIndex="4" AutomationProperties.Name="审计证据缺口：evidence-gap-audit 产出 assertions gaps summary report_digest，不写盘" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="AuditSummaryText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="审计结果显示：report_id status summary supported needs_evidence invalid_evidence gaps 无来源不是事实" />
             <ListBox x:Name="AssertionsList" Height="130" TabIndex="5" AutomationProperties.Name="逐句审计列表：每条显示 state supported needs_evidence invalid_evidence、kind assertion 或 number、line、span、citations、正文" />

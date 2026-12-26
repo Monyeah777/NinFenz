@@ -21,7 +21,7 @@
             <TextBlock x:Name="ItemDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选问答 item 详情：Q A status effective_status source_refs source_id kind ref version digest path locator quote 可跳回原 point 块；edits history item_digest" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="QaPage_SourceMapButton" x:Name="SourceMapButton" Content="来源_地图（只读 / 来源→items）" Click="OnSourceMap" AccessKey="M" AutomationProperties.Name="查看双向来源地图：qa-source-map 列出每个 source 到 items 的列表 计数 路径 零项也明确 坏来源标 invalid 已删来源进 missing" />
-                <Button x:Uid="QaPage_ConfirmButton" x:Name="ConfirmButton" Content="_确认该条（--confirm）" Click="OnConfirm" AccessKey="O" AutomationProperties.Name="确认所选问答 item：qa-confirm 需要来源有效 非 outdated 非 deleted 无来源不给已确认 需要勾选确认" />
+                <Button x:Uid="QaPage_ConfirmButton" x:Name="ConfirmButton" Content="_确认该条（--confirm）" Click="OnConfirm" AccessKey="O" AutomationProperties.Name="确认所选问答 item：qa-confirm 需要来源有效 非 outdated 非 deleted 无来源不给已确认 需要勾选确认" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="QaPage_DeleteButton" x:Name="DeleteButton" Content="_删除该条（tombstone）" Click="OnDelete" AccessKey="D" AutomationProperties.Name="删除所选问答 item：qa-delete 变 deleted tombstone 不消失 保留来源与历史 需要勾选确认" />
                 <Button x:Uid="QaPage_ReprojectButton" x:Name="ReprojectButton" Content="重投影（--confirm）" Click="OnReproject" AccessKey="P" AutomationProperties.Name="重投影问答集：qa-reproject 按当前来源与规则重算 保留 edits 只更新 changed added removed 旧 set 快照保留 confirmed 遇源改版降 needs_review" />
             </StackPanel>

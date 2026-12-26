@@ -8,7 +8,7 @@
         <TextBox x:Uid="ReviewPage_ReviewerBox" x:Name="ReviewerBox" Header="评审人" />
         <TextBox x:Uid="ReviewPage_NoteBox" x:Name="NoteBox" Header="评审意见" AcceptsReturn="True" Height="120" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="ReviewPage_Button_01" Content="Approve" Click="OnApprove" />
+            <Button x:Uid="ReviewPage_Button_01" Content="Approve" Click="OnApprove" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="ReviewPage_Button_02" Content="Reject" Click="OnReject" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />

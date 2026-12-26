@@ -23,7 +23,7 @@
             <TextBox x:Uid="PointPage_NewStatementBox" x:Name="NewStatementBox" Header="新要点 statement（唯一 canonical 文本）" AcceptsReturn="True" TextWrapping="Wrap" Height="70" AutomationProperties.Name="新要点 statement：唯一权威文本，三形态都从这里取" />
             <TextBox x:Uid="PointPage_NewLabelsBox" x:Name="NewLabelsBox" Header="labels（逗号分隔，可空）" AutomationProperties.Name="新要点标签：逗号分隔" />
             <TextBox x:Uid="PointPage_NewSourceBox" x:Name="NewSourceBox" Header="source JSON（claim_refs 需真实 ledger/claim/evidence；input_refs 需 root 内文件 + sha256）" AcceptsReturn="True" TextWrapping="Wrap" Height="80" AutomationProperties.Name="新要点来源 JSON：claim_refs 或 input_refs 至少一条，无来源拒" />
-            <Button x:Uid="PointPage_CreateButton" x:Name="CreateButton" Content="新建要点（写；需勾选确认）" Click="OnCreate" AutomationProperties.Name="新建要点：写 op，需勾选确认与真实来源校验" />
+            <Button x:Uid="PointPage_CreateButton" x:Name="CreateButton" Content="新建要点（写；需勾选确认）" Click="OnCreate" AutomationProperties.Name="新建要点：写 op，需勾选确认与真实来源校验" Style="{StaticResource AccentButtonStyle}" />
             <ListView x:Name="PointsList" Height="190" SelectionMode="Single" SelectionChanged="OnPointSelected" KeyDown="OnPointKeyDown" AutomationProperties.Name="要点库列表：id 版本 状态 来源状态 使用数 标题 statement；回车或空格加载详情" />
             <TextBlock x:Name="LibraryStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="要点库状态：要点数 已扫描记录 无效记录" />
 

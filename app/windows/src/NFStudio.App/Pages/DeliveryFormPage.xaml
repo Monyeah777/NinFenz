@@ -28,7 +28,7 @@
             <TextBox x:Uid="DeliveryFormPage_UnitsBox" x:Name="UnitsBox" Header="交付单元 id（逗号或换行分隔，按交付顺序：如 title, lead, body, sources）" AcceptsReturn="True" Height="70" TextWrapping="Wrap" AutomationProperties.Name="交付单元列表，按阅读顺序输入：title lead body sources" />
             <TextBox x:Uid="DeliveryFormPage_FormatsBox" x:Name="FormatsBox" Header="目标格式（逗号分隔；可空；如 md,html）" AutomationProperties.Name="目标格式白名单：md html docx pdf 等，必填声明外的格式被拒" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="DeliveryFormPage_CheckButton" x:Name="CheckButton" Content="_校验交付（只读，可重复）" Click="OnCheck" AccessKey="K" AutomationProperties.Name="校验交付单元与所选形态：必备单元 顺序 目标格式，显示 issues unit 级错误与修复指引" />
+                <Button x:Uid="DeliveryFormPage_CheckButton" x:Name="CheckButton" Content="_校验交付（只读，可重复）" Click="OnCheck" AccessKey="K" AutomationProperties.Name="校验交付单元与所选形态：必备单元 顺序 目标格式，显示 issues unit 级错误与修复指引" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达（通过 不通过 未选形态），不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-DF 错误码 message path fix 或 issues code path unit fix" />

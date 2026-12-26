@@ -21,7 +21,7 @@
             <ComboBoxItem x:Uid="OutlinePage_ComboBoxItem_02" Content="argument" />
             <ComboBoxItem x:Uid="OutlinePage_ComboBoxItem_03" Content="steps" />
         </ComboBox>
-        <Button x:Uid="OutlinePage_Button_06" Content="Generate section" Click="OnGenerate" />
+        <Button x:Uid="OutlinePage_Button_06" Content="Generate section" Click="OnGenerate" Style="{StaticResource AccentButtonStyle}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBox x:Uid="OutlinePage_TargetSectionsBox" x:Name="TargetSectionsBox" Header="目标节数" Text="6" Width="100" />
             <TextBox x:Uid="OutlinePage_TargetWordsBox" x:Name="TargetWordsBox" Header="目标字数" Text="6000" Width="120" />

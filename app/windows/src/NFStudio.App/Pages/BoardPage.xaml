@@ -8,7 +8,7 @@
         <TextBox x:Uid="BoardPage_InputBox" x:Name="InputBox" Header="输入文件夹" />
         <TextBox x:Uid="BoardPage_OutBox" x:Name="OutBox" Header="输出文件夹" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="BoardPage_Button_01" Content="Queue job" Click="OnQueue" />
+            <Button x:Uid="BoardPage_Button_01" Content="Queue job" Click="OnQueue" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="BoardPage_Button_02" Content="Pause" Click="OnPause" />
             <Button x:Uid="BoardPage_Button_03" Content="Resume" Click="OnResume" />
             <Button x:Uid="BoardPage_Button_04" Content="Retry" Click="OnRetry" />

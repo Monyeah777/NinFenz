@@ -13,7 +13,7 @@
             <ComboBoxItem x:Uid="TranslatePage_ComboBoxItem_03" Content="日本語" />
         </ComboBox>
         <ComboBox x:Uid="TranslatePage_SectionBox" x:Name="SectionBox" Header="块" />
-        <Button x:Uid="TranslatePage_Button_01" Content="Translate current body" Click="OnTranslate" />
+        <Button x:Uid="TranslatePage_Button_01" Content="Translate current body" Click="OnTranslate" Style="{StaticResource AccentButtonStyle}" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <Grid ColumnSpacing="12">
             <Grid.ColumnDefinitions>

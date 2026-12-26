@@ -17,7 +17,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="StartPage_RefreshButton" x:Name="RefreshButton" Content="_刷新形态选项（只读）" Click="OnRefresh" AccessKey="R" TabIndex="2" AutomationProperties.Name="刷新形态选项：只读 start-options，来自 V6-29 注册表，含域包新形态；不写盘" />
                 <ToggleButton x:Uid="StartPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认写入（建 state / 选形态 / 开单会写本地 state 与 orders；不勾选不落盘）" TabIndex="3" AutomationProperties.Name="写操作确认：勾选后才允许新建 state、选形态、开单、后退；未勾选显示提示且零写" />
-                <Button x:Uid="StartPage_ChooseButton" x:Name="ChooseButton" Content="选这个形态 →" Click="OnChoose" AccessKey="C" TabIndex="4" AutomationProperties.Name="选这个形态：写入 state 并进入 2/3，显示该形态的模板、完整样例、空白开单与缺模板缺样例提示" />
+                <Button x:Uid="StartPage_ChooseButton" x:Name="ChooseButton" Content="选这个形态 →" Click="OnChoose" AccessKey="C" TabIndex="4" AutomationProperties.Name="选这个形态：写入 state 并进入 2/3，显示该形态的模板、完整样例、空白开单与缺模板缺样例提示" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="StartPage_StateIdBox" x:Name="StateIdBox" Width="260" PlaceholderText="start_...（可粘贴/保留上次 state id）" TabIndex="5" AutomationProperties.Name="恢复用 state id 输入框：start_ 开头；用于中断后继续上次的按形态起步" />

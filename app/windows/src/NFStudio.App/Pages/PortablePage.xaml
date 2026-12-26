@@ -8,7 +8,7 @@
         <TextBox x:Uid="PortablePage_ZipBox" x:Name="ZipBox" Header="Bundle zip" />
         <CheckBox x:Uid="PortablePage_OverwriteBox" x:Name="OverwriteBox" Content="冲突覆盖" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="PortablePage_Button_01" Content="Export" Click="OnExport" />
+            <Button x:Uid="PortablePage_Button_01" Content="Export" Click="OnExport" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="PortablePage_Button_02" Content="Import" Click="OnImport" />
             <Button x:Uid="PortablePage_Button_03" Content="Merge" Click="OnMerge" />
         </StackPanel>

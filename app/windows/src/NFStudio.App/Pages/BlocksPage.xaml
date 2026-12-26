@@ -5,6 +5,7 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock x:Uid="BlocksPage_TextBlock_01" Text="Blocks" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBlock x:Name="SummaryText" />
+        <Button x:Name="RefreshBlocksButton" Click="OnRefreshBlocks" Style="{StaticResource AccentButtonStyle}" />
         <TextBlock x:Uid="BlocksPage_TextBlock_02" Text="只读分类；不伪造富块编辑。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </nfpages:CancellablePage>

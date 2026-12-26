@@ -33,7 +33,7 @@
                 <CheckBox x:Uid="PackageSourcePage_AckDependentsCheck" x:Name="AckDependentsCheck" Content="有依赖者时仍卸载（只删本包）" VerticalAlignment="Bottom" AutomationProperties.Name="有依赖者时确认继续卸载（不删依赖者）" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="PackageSourcePage_InstallButton" x:Name="InstallButton" Content="安装（需确认）" Click="OnInstall" AutomationProperties.Name="从本地源验签后显式安装到本地库（需勾选确认）" />
+                <Button x:Uid="PackageSourcePage_InstallButton" x:Name="InstallButton" Content="安装（需确认）" Click="OnInstall" AutomationProperties.Name="从本地源验签后显式安装到本地库（需勾选确认）" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="PackageSourcePage_UpgradeButton" x:Name="UpgradeButton" Content="升级（需确认）" Click="OnUpgrade" AutomationProperties.Name="显式升级已装包到源内更高版本（需勾选确认；旧版本与旧锁不变）" />
                 <Button x:Uid="PackageSourcePage_UninstallButton" x:Name="UninstallButton" Content="卸载（需确认）" Click="OnUninstall" AutomationProperties.Name="卸载该包或版本（需勾选确认；只删自己的记录和文件，不回滚别的包）" />
             </StackPanel>

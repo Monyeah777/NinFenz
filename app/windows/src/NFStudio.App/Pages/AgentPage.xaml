@@ -6,7 +6,7 @@
         <TextBlock x:Uid="AgentPage_TextBlock_01" Text="Agent Plan Check" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1"  TextWrapping="Wrap" />
         <TextBox x:Uid="AgentPage_PathBox" x:Name="PathBox" Header="计划 JSON 路径" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="AgentPage_Button_01" Content="Check plan" Click="OnCheck" />
+            <Button x:Uid="AgentPage_Button_01" Content="Check plan" Click="OnCheck" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="AgentPage_Button_02" Content="Execute read-only" Click="OnExecute" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />

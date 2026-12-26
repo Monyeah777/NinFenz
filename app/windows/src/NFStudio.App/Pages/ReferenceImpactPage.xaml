@@ -31,7 +31,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReferenceImpactPage_DigestBox" x:Name="DigestBox" Header="digest（可选，64hex）" Width="380" AutomationProperties.Name="目标内容摘要 digest（可选）" />
                 <TextBox x:Uid="ReferenceImpactPage_ScopeBox" x:Name="ScopeBox" Header="scope（constraint 的 spec id）" Width="240" AutomationProperties.Name="constraint 作用域 spec id" />
-                <Button x:Uid="ReferenceImpactPage_LookupButton" x:Name="LookupButton" Content="谁在用（只读）" Click="OnLookup" AutomationProperties.Name="查询谁在用（只读扫描全部已知引用来源）" />
+                <Button x:Uid="ReferenceImpactPage_LookupButton" x:Name="LookupButton" Content="谁在用（只读）" Click="OnLookup" AutomationProperties.Name="查询谁在用（只读扫描全部已知引用来源）" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="查询状态文字" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />

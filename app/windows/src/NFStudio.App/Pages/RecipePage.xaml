@@ -9,7 +9,7 @@
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <ListView x:Name="RecipeList" Height="220" SelectionMode="Single" SelectionChanged="OnRecipeSelectionChanged" AutomationProperties.Name="做法列表：选择查看或编辑" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="RecipePage_LoadCardButton" x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" />
+                <Button x:Uid="RecipePage_LoadCardButton" x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="RecipePage_RecipeStartButton" x:Name="RecipeStartButton" Content="跑这个（建 draft 单）" Click="OnRecipeStart" IsEnabled="False" AutomationProperties.Name="跑这个：用做法建 draft 生产单" />
                 <Button x:Uid="RecipePage_InduceButton" x:Name="InduceButton" Content="从样例起做法（反推向导）" Click="OnInduce" AutomationProperties.Name="从样例起做法：打开样例反推向导" />
                 <Button x:Uid="RecipePage_RecordButton" x:Name="RecordButton" Content="开始录制（录制为做法）" Click="OnRecord" AutomationProperties.Name="开始录制：打开录制为做法向导" />

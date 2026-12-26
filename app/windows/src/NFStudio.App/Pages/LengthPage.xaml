@@ -17,7 +17,7 @@
             <TextBlock x:Uid="LengthPage_TextBlock_02" Text="1) 模板/规格预算与实时用量（只读；同 core length-budget-build / length-check）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第一部分：加载模板规格中的长度预算，实时显示每个槽位用量与差多少" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="LengthPage_SpecPathBox" x:Name="SpecPathBox" Header="模板 spec 路径（数据根内相对路径）" Width="360" Text="templates/length-demo/spec.json" AutomationProperties.Name="模板规格路径：相对数据根的 nf-md-spec JSON 路径，例如 templates/length-demo/spec.json" />
-                <Button x:Uid="LengthPage_LoadButton" x:Name="LoadButton" Content="加载模板预算（只读）" Click="OnLoadSpec" AutomationProperties.Name="加载模板预算：读取数据根内 spec 的 slot.budget 与 section.budget，显示预算摘要与可编辑槽位" />
+                <Button x:Uid="LengthPage_LoadButton" x:Name="LoadButton" Content="加载模板预算（只读）" Click="OnLoadSpec" AutomationProperties.Name="加载模板预算：读取数据根内 spec 的 slot.budget 与 section.budget，显示预算摘要与可编辑槽位" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="LengthPage_CheckButton" x:Name="CheckButton" Content="重新检查（只读）" Click="OnCheck" AutomationProperties.Name="重新检查长度用量：调用同一 core length-check，只读不改内容" />
             </StackPanel>
             <TextBlock x:Name="BudgetText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预算摘要：budget_id budget_digest units 与每槽位 min max unit" />

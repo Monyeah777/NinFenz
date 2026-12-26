@@ -18,7 +18,7 @@
             <ListView x:Name="NumberList" Height="130" SelectionMode="Single" SelectionChanged="OnNumberSelected" KeyDown="OnNumberKeyDown" AutomationProperties.Name="可复算数字列表：id 名称 槽位 display value stale value_digest computed_digest；回车加载节点" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="NumberPage_RefreshNumbersButton" x:Name="RefreshNumbersButton" Content="刷新数字列表（只读）" Click="OnRefreshNumbers" AutomationProperties.Name="刷新可复算数字列表：只读列出节点与 stale 标记" />
-                <Button x:Uid="NumberPage_RecomputeButton" x:Name="RecomputeButton" Content="重算预览（只读）" Click="OnRecompute" AutomationProperties.Name="用槽位当前数据集只读重算所选公式：显示新结果与 digests 但不落盘" />
+                <Button x:Uid="NumberPage_RecomputeButton" x:Name="RecomputeButton" Content="重算预览（只读）" Click="OnRecompute" AutomationProperties.Name="用槽位当前数据集只读重算所选公式：显示新结果与 digests 但不落盘" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="NumberPage_TraceButton" x:Name="TraceButton" Content="查看回溯 trace（只读）" Click="OnTrace" AutomationProperties.Name="查看所选数字的回溯证据：公式 列 过滤 期间 行计数 dataset digest digests" />
             </StackPanel>
             <TextBlock x:Name="NumberResultText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="所选可复算数字结果：recomputable display value value_digest formula_digest computed_digest" />

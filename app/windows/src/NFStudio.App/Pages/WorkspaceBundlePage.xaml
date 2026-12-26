@@ -18,7 +18,7 @@
                 <TextBox x:Uid="WorkspaceBundlePage_ExportOutBox" x:Name="ExportOutBox" Width="220" PlaceholderText="out zip（可省，默认 workspace-bundles）" TabIndex="4" AutomationProperties.Name="导出 zip 输出路径输入框：可省略用默认 workspace-bundles" />
                 <TextBox x:Uid="WorkspaceBundlePage_ExportReasonBox" x:Name="ExportReasonBox" Width="180" PlaceholderText="导出 reason（必填）" TabIndex="5" AutomationProperties.Name="导出原因输入框：必填非空，空报 NF-WSB-005" />
                 <CheckBox x:Uid="WorkspaceBundlePage_ExportConfirmCheck" x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="6" AutomationProperties.Name="确认导出复选框：未勾选报 NF-WSB-004 零写" />
-                <Button x:Uid="WorkspaceBundlePage_ExportButton" x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="7" AutomationProperties.Name="导出工作区可携带包：调用 workspace-bundle-export 生成确定性单项目 zip" />
+                <Button x:Uid="WorkspaceBundlePage_ExportButton" x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="7" AutomationProperties.Name="导出工作区可携带包：调用 workspace-bundle-export 生成确定性单项目 zip" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="ExportResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果显示：bundle_id manifest_digest zip_path included_roles complete missing_count" />
             <ListBox x:Name="MissingList" Height="110" TabIndex="8" AutomationProperties.Name="导出/导入缺件列表：逐项 kind ref slot reason needed_by；缺件时不称 ready" />

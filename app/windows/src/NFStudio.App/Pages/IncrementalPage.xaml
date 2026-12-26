@@ -7,7 +7,7 @@
         <TextBox x:Uid="IncrementalPage_OldBox" x:Name="OldBox" Header="旧 graph JSON" />
         <TextBox x:Uid="IncrementalPage_NewBox" x:Name="NewBox" Header="新 graph JSON" />
         <TextBox x:Uid="IncrementalPage_OutBox" x:Name="OutBox" Header="产物目录（可选）" />
-        <Button x:Uid="IncrementalPage_Button_01" Content="Compare" Click="OnCompare" />
+        <Button x:Uid="IncrementalPage_Button_01" Content="Compare" Click="OnCompare" Style="{StaticResource AccentButtonStyle}" />
         <TextBox x:Uid="IncrementalPage_ResultBox" x:Name="ResultBox" Header="结果" AcceptsReturn="True" Height="200" IsReadOnly="True" TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

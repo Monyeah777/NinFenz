@@ -14,7 +14,7 @@
             <TextBlock x:Uid="RebuildPage_TextBlock_02" Text="一键重建验证（只读，不写原交付；隔离临时目录按同输入真重建）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RebuildPage_OrderIdBox" x:Name="OrderIdBox" Width="300" PlaceholderText="po_..." TabIndex="1" KeyDown="OnOrderIdKeyDown" AutomationProperties.Name="生产单 id 输入框：po_ 开头；读该单最新已交付 run 的 run.json lock.json input-lock.json 并在隔离临时目录重建" />
-                <Button x:Uid="RebuildPage_VerifyButton" x:Name="VerifyButton" Content="一键重建验证（只读）" Click="OnVerify" AccessKey="V" TabIndex="2" AutomationProperties.Name="一键重建验证：调用 rebuild-verify 隔离重建 逐项比较 旧新 摘要 与 字节 不同 给出 首个差异 偏移 行 旧新文本" />
+                <Button x:Uid="RebuildPage_VerifyButton" x:Name="VerifyButton" Content="一键重建验证（只读）" Click="OnVerify" AccessKey="V" TabIndex="2" AutomationProperties.Name="一键重建验证：调用 rebuild-verify 隔离重建 逐项比较 旧新 摘要 与 字节 不同 给出 首个差异 偏移 行 旧新文本" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="RebuildPage_ListButton" x:Name="ListButton" Content="列出已保存报告（只读）" Click="OnList" AccessKey="L" TabIndex="3" AutomationProperties.Name="列出已保存重建报告：rebuild-report-list 扫描 数据根 rebuild-reports 目录 坏文件 被改 报告 列 不合法" />
             </StackPanel>
 

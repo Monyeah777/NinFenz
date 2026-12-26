@@ -6,7 +6,7 @@
         <TextBlock x:Uid="ValidationPage_TextBlock_01" Text="Validation" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBox x:Uid="ValidationPage_PathBox" x:Name="PathBox" Header="项目 JSON 路径" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="ValidationPage_Button_01" Content="Validate project" Click="OnValidate" />
+            <Button x:Uid="ValidationPage_Button_01" Content="Validate project" Click="OnValidate" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="ValidationPage_Button_02" Content="Analyze text" Click="OnAnalyze" />
             <Button x:Uid="ValidationPage_Button_03" Content="Fix text" Click="OnFix" />
             <Button x:Uid="ValidationPage_Button_04" Content="Style fingerprint" Click="OnStyle" />

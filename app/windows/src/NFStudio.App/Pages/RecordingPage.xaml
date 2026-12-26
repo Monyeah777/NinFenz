@@ -18,7 +18,7 @@
             <TextBox x:Uid="RecordingPage_SlotsBox" x:Name="SlotsBox" AcceptsReturn="True" Height="60" TextWrapping="Wrap" PlaceholderText="基准槽位，每行 name=value（如 audience=开发团队）" AutomationProperties.Name="基准槽位，每行 name=value" TabIndex="3" />
             <TextBlock x:Uid="RecordingPage_TextBlock_04" Text="敏感字段（api_key / password / token / secret 等）不写入录制：界面只显示 [redacted] 与 value_digest；输入框旁提示：此字段不写入录制。" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="RecordingPage_StartButton" x:Name="StartButton" Content="开始录制（start）" Click="OnStart" AutomationProperties.Name="开始录制（显式开启）" TabIndex="4" />
+                <Button x:Uid="RecordingPage_StartButton" x:Name="StartButton" Content="开始录制（start）" Click="OnStart" AutomationProperties.Name="开始录制（显式开启）" TabIndex="4" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="RecordingPage_StopButton" x:Name="StopButton" Content="停止（stop）" Click="OnStop" AutomationProperties.Name="停止录制并冻结步骤" TabIndex="5" IsEnabled="False" />
                 <Button x:Uid="RecordingPage_CancelButton" x:Name="CancelButton" Content="取消/丢弃（cancel）" Click="OnCancel" AutomationProperties.Name="取消录制，已录不生效" TabIndex="6" IsEnabled="False" />
             </StackPanel>

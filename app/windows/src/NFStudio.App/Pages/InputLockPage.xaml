@@ -14,7 +14,7 @@
             <TextBlock x:Uid="InputLockPage_TextBlock_02" Text="按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="InputLockPage_OrderIdBox" x:Name="OrderIdBox" Width="300" PlaceholderText="po_..." TabIndex="1" KeyDown="OnOrderIdKeyDown" AutomationProperties.Name="生产单 id 输入框：po_ 开头；按该单 inputs 槽位读取数据根中的实际输入文件并重算 sha256" />
-                <Button x:Uid="InputLockPage_BuildButton" x:Name="BuildButton" Content="构建输入指纹锁（只读）" Click="OnBuild" AccessKey="L" TabIndex="2" AutomationProperties.Name="构建输入指纹锁：调用 input-lock-build 只读复算每个槽位的实际内容 digest 与字节数，缺 digest 直接失败" />
+                <Button x:Uid="InputLockPage_BuildButton" x:Name="BuildButton" Content="构建输入指纹锁（只读）" Click="OnBuild" AccessKey="L" TabIndex="2" AutomationProperties.Name="构建输入指纹锁：调用 input-lock-build 只读复算每个槽位的实际内容 digest 与字节数，缺 digest 直接失败" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="InputLockPage_ShowButton" x:Name="ShowButton" Content="显示已保存/最新 run 的锁（只读）" Click="OnShow" AccessKey="S" TabIndex="3" AutomationProperties.Name="显示已保存或最新 run 的输入指纹锁：input-lock-show 读 head 或 run 的 input-lock.json，复算摘要" />
             </StackPanel>
 

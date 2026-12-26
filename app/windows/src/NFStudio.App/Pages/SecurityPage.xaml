@@ -7,7 +7,7 @@
         <TextBlock x:Uid="SecurityPage_TextBlock_02" Text="默认无网络；只读能力白名单；外部文本先扫描。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
         <TextBox x:Uid="SecurityPage_InputBox" x:Name="InputBox" Header="外部文本" AcceptsReturn="True" Height="160" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="SecurityPage_Button_01" Content="Scan" Click="OnScan" />
+            <Button x:Uid="SecurityPage_Button_01" Content="Scan" Click="OnScan" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="SecurityPage_Button_02" Content="Redact" Click="OnRedact" />
             <Button x:Uid="SecurityPage_Button_03" Content="Check capabilities" Click="OnCapabilities" />
         </StackPanel>

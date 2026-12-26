@@ -11,7 +11,7 @@
             <Button x:Uid="ReaderPage_Button_02" Content="Clear" Click="OnClear" />
             <Button x:Uid="ReaderPage_NightButton" x:Name="NightButton" Content="Night" Click="OnNight" />
             <Button x:Uid="ReaderPage_FocusButton" x:Name="FocusButton" Content="Focus" Click="OnFocus" />
-            <Button x:Uid="ReaderPage_PrintButton" x:Name="PrintButton" Content="Print…" Click="OnPrint" />
+            <Button x:Uid="ReaderPage_PrintButton" x:Name="PrintButton" Content="Print…" Click="OnPrint" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="ReaderPage_PrintPreviewButton" x:Name="PrintPreviewButton" Content="Preview" Click="OnPrintPreview" />
         </StackPanel>
         <StackPanel x:Name="ChromePanel">

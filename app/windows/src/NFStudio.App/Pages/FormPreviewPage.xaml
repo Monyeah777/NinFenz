@@ -25,7 +25,7 @@
                     <ComboBoxItem x:Uid="FormPreviewPage_ComboBoxItem_07" Content="docx" />
                 </ComboBox>
                 <TextBox x:Uid="FormPreviewPage_CapacityBox" x:Name="CapacityBox" Width="70" Text="3" TabIndex="4" AutomationProperties.Name="卡片每页容量 page_capacity：1 到 50，默认 3；只用于卡片分页" />
-                <Button x:Uid="FormPreviewPage_LoadButton" x:Name="LoadButton" Content="生成形态专用预览（只读）" Click="OnLoad" AccessKey="L" TabIndex="5" AutomationProperties.Name="生成形态专用预览：preview-show 按 artifact 生成 blocks 或 pages 或 list 并跑真实导出一致性 parity，只读，不写盘" />
+                <Button x:Uid="FormPreviewPage_LoadButton" x:Name="LoadButton" Content="生成形态专用预览（只读）" Click="OnLoad" AccessKey="L" TabIndex="5" AutomationProperties.Name="生成形态专用预览：preview-show 按 artifact 生成 blocks 或 pages 或 list 并跑真实导出一致性 parity，只读，不写盘" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="FormPreviewPage_FilePathBox" x:Name="FilePathBox" Width="460" PlaceholderText="或给内联 artifact JSON 文件路径（- 不支持；路径读本地文件）" TabIndex="6" AutomationProperties.Name="内联 artifact JSON 文件路径输入框：读本地文件传给 preview-build" />

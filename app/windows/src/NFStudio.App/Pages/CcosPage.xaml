@@ -9,7 +9,7 @@
         <TextBox x:Uid="CcosPage_CreatedBox" x:Name="CreatedBox" Header="created_at (RFC3339)" Text="2026-12-09T00:00:00Z" />
         <TextBox x:Uid="CcosPage_BudgetBox" x:Name="BudgetBox" Header="max_seconds" Text="60" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Uid="CcosPage_Button_01" Content="Build CCOS task" Click="OnBuild" />
+            <Button x:Uid="CcosPage_Button_01" Content="Build CCOS task" Click="OnBuild" Style="{StaticResource AccentButtonStyle}" />
             <Button x:Uid="CcosPage_Button_02" Content="Import result…" Click="OnImport" />
         </StackPanel>
         <TextBox x:Uid="CcosPage_ReviewerBox" x:Name="ReviewerBox" Header="reviewer" />

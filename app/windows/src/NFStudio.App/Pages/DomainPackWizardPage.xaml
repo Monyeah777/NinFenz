@@ -32,7 +32,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DomainPackWizardPage_CheckButton" x:Name="CheckButton" Content="查重并给可用号建议（只读）" Click="OnCheck" AutomationProperties.Name="检查编号命名空间冲突并给出可用号建议" />
-                <Button x:Uid="DomainPackWizardPage_NewButton" x:Name="NewButton" Content="生成完整草案（protocol/modules/pipelines/assets/samples/README）" Click="OnNew" AutomationProperties.Name="按参数生成域包完整草案" />
+                <Button x:Uid="DomainPackWizardPage_NewButton" x:Name="NewButton" Content="生成完整草案（protocol/modules/pipelines/assets/samples/README）" Click="OnNew" AutomationProperties.Name="按参数生成域包完整草案" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="DomainPackWizardPage_TemplatesButton" x:Name="TemplatesButton" Content="查看内置模板版本" Click="OnTemplates" AutomationProperties.Name="查看内置模板版本与摘要" />
             </StackPanel>
             <TextBlock x:Name="CheckResultText" TextWrapping="Wrap" AutomationProperties.Name="编号查重结果：冲突项与可用号建议" />

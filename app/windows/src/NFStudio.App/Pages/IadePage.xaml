@@ -6,7 +6,7 @@
         <StackPanel Spacing="12" Padding="24">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Uid="IadePage_TextBlock_01" Text="IADE" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
-                <Button x:Uid="IadePage_Button_01" Content="在统一工作台打开" Click="OnOpenWorkbench" />
+                <Button x:Uid="IadePage_Button_01" Content="在统一工作台打开" Click="OnOpenWorkbench" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Uid="IadePage_TextBlock_02" Text="本地资料工作台：导入 → 块 → 标注 → 搜索；数据面在共享 Rust core。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">

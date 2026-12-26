@@ -16,7 +16,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="SlotTasksPage_SlotsButton" x:Name="SlotsButton" Content="列出真实槽位（只读）" Click="OnSlots" AccessKey="L" TabIndex="2" AutomationProperties.Name="列出真实可声明槽位：调用 slot-task-slots 列出 V6-34 模板单元槽 与 V6-30 真实 placement 槽 表单 单元 路径 模板 摘要；模板 未注册 或 projection 图 被改 的 不列为可用" />
                 <Button x:Uid="SlotTasksPage_ValidateButton" x:Name="ValidateButton" Content="校验任务合同（只读）" Click="OnValidate" AccessKey="V" TabIndex="3" AutomationProperties.Name="校验任务合同草稿：调用 slot-task-validate 检查 槽位 是否 真实 可解析 引用 摘要 输出模式 是否 封闭 子集 约束 验收 定义 与 任务摘要 复算；不写盘；不合 给 issues 与 path 与 fix" />
-                <Button x:Uid="SlotTasksPage_CreateButton" x:Name="CreateButton" Content="保存任务合同" Click="OnCreate" AccessKey="C" TabIndex="4" AutomationProperties.Name="保存任务合同：调用 slot-task-create 写 任务 文件 到 槽位任务 目录；需要 勾选确认 与 非空原因；无槽位 或 未知槽位 或 输出模式 非法 拒绝 并 零写；同合同 重复保存 幂等 不可变；缺确认 NF-STASK-030 空原因 NF-STASK-031" />
+                <Button x:Uid="SlotTasksPage_CreateButton" x:Name="CreateButton" Content="保存任务合同" Click="OnCreate" AccessKey="C" TabIndex="4" AutomationProperties.Name="保存任务合同：调用 slot-task-create 写 任务 文件 到 槽位任务 目录；需要 勾选确认 与 非空原因；无槽位 或 未知槽位 或 输出模式 非法 拒绝 并 零写；同合同 重复保存 幂等 不可变；缺确认 NF-STASK-030 空原因 NF-STASK-031" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="SlotTasksPage_ListButton" x:Name="ListButton" Content="任务清单（只读）" Click="OnList" TabIndex="5" AutomationProperties.Name="列出已存槽位任务清单：任务编号 摘要 已入稿 路径 提交数 入稿编号；含 invalid 条目" />

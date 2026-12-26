@@ -15,7 +15,7 @@
         <ListView x:Name="AssetList" Height="160" AutomationProperties.Name="资产列表" />
         <TextBlock x:Uid="ProjectDetailPage_TextBlock_04" Text="History" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
         <ListView x:Name="HistoryList" Height="200" AutomationProperties.Name="历史记录列表" />
-        <Button x:Uid="ProjectDetailPage_Button_01" Content="Review" Click="OnReview" />
+        <Button x:Uid="ProjectDetailPage_Button_01" Content="Review" Click="OnReview" Style="{StaticResource AccentButtonStyle}" />
         <TextBlock x:Uid="ProjectDetailPage_TextBlock_05" Text="P1 详情只读；评审写回走 Review。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
     </StackPanel>
 </nfpages:CancellablePage>

@@ -4445,8 +4445,10 @@ Term variants: {0}</value></data>
   <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>Export failed</value></data>
   <data name="UxCode_Export_ExportedFormatsFormat" xml:space="preserve"><value>Exported {0}/7 formats to {1}{2}</value></data>
   <data name="UxCode_Search_ResultCountFormat" xml:space="preserve"><value>{0} results (local)</value></data>
+  <data name="UxCode_Search_SubmitButton" xml:space="preserve"><value>Search</value></data>
   <data name="UxCode_Security_NoInjectionFound" xml:space="preserve"><value>No injection patterns found</value></data>
   <data name="UxCode_Blocks_SummaryFormat" xml:space="preserve"><value>Headings {0} · Lists {1} · Paragraphs {2}</value></data>
+  <data name="UxCode_Blocks_RefreshButton" xml:space="preserve"><value>Refresh blocks</value></data>
   <data name="UxCode_Agent_ReadOnlyExecuted" xml:space="preserve"><value>Read-only execution complete; see the result JSON</value></data>
   <data name="UxCode_Agent_PlanValidated" xml:space="preserve"><value>Plan validated</value></data>
   <data name="UxCode_AppServices_CoreLoadFailedFormat" xml:space="preserve"><value>Failed to load the core: {0}</value></data>

@@ -10,7 +10,7 @@
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；卡片规则在 card-rules 卡片组在 card-decks 旧版在 card-deck-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="CardPage_DeckIdBox" x:Name="DeckIdBox" Header="deck id（deck_...）" Width="300" AutomationProperties.Name="卡片组 deck id 输入：deck_ 开头 16 位小写字母数字" />
-                <Button x:Uid="CardPage_RefreshButton" x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新卡片组列表：card-list 只读 显示 fresh 或 outdated 摘要 pending changed added removed unchanged" />
+                <Button x:Uid="CardPage_RefreshButton" x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新卡片组列表：card-list 只读 显示 fresh 或 outdated 摘要 pending changed added removed unchanged" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="CardPage_LoadButton" x:Name="LoadButton" Content="_加载卡片组（只读）" Click="OnLoad" AccessKey="L" AutomationProperties.Name="加载所选卡片组：card-show 返回封面 正文卡 来源脚注卡 每卡 rationale 与 source_refs 状态" />
                 <Button x:Uid="CardPage_RuleButton" x:Name="RuleButton" Content="看_规则（只读）" Click="OnRule" AccessKey="U" AutomationProperties.Name="查看内置规则 one_point_cards：cover enabled from source.title body one_point_one_card source_kind point_unit max_cards 30 source_footnote enabled position end order cover body sources" />
             </StackPanel>

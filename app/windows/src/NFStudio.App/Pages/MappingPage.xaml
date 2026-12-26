@@ -45,7 +45,7 @@
             <TextBox x:Uid="MappingPage_DataTextBox" x:Name="DataTextBox" Header="源数据文本（CSV 首行表头 / JSON array&lt;object&gt; 或 {columns,rows}）" AcceptsReturn="True" Height="110" TextWrapping="NoWrap" AutomationProperties.Name="源数据文本：CSV 表头或 JSON 键按已选预设映射到契约字段；不按位置猜" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="MappingPage_PreviewButton" x:Name="PreviewButton" Content="预览（只读）" Click="OnPreview" AutomationProperties.Name="按预设预览：显示 source 到 target 表 mapping_digest source_header_digest dataset_digest issues path fix suggestion" />
-                <Button x:Uid="MappingPage_ApplyButton" x:Name="ApplyButton" Content="应用并导入（需确认）" Click="OnApply" AutomationProperties.Name="按预设应用并导入数据集：需勾选确认；V6-22 校验 落盘 映射快照归档到 dataset.input_mapping" />
+                <Button x:Uid="MappingPage_ApplyButton" x:Name="ApplyButton" Content="应用并导入（需确认）" Click="OnApply" AutomationProperties.Name="按预设应用并导入数据集：需勾选确认；V6-22 校验 落盘 映射快照归档到 dataset.input_mapping" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <ListView x:Name="IssueList" Height="120" AutomationProperties.Name="错列/校验问题列表：code path source_column target_column message fix suggestion 文字化不只颜色" />
             <TextBlock x:Name="OutputText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预览或应用结果：valid mapping_digest mapping_source overridden dataset_digest rows_digest rows path" />

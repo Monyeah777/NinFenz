@@ -19,7 +19,7 @@
                 <TextBox x:Uid="CandidatesPage_ModelNameBox" x:Name="ModelNameBox" Width="150" PlaceholderText="model name" TabIndex="5" AutomationProperties.Name="模型名称输入框：候选 保留 模型 名称" />
                 <TextBox x:Uid="CandidatesPage_ContextDigestBox" x:Name="ContextDigestBox" Width="300" PlaceholderText="context_digest（64hex）" TabIndex="6" AutomationProperties.Name="上下文摘要输入框：候选 保留 模型 上下文 摘要 64 位 十六进制" />
                 <TextBox x:Uid="CandidatesPage_TaskIdBox" x:Name="TaskIdBox" Width="190" PlaceholderText="task_id（可选 st_…）" TabIndex="7" AutomationProperties.Name="槽位任务编号输入框：可选 给了 就 按 V6-45 任务 输出模式 约束 验收 复核 候选 输出；不写 任务 记录" />
-                <Button x:Uid="CandidatesPage_SubmitButton" x:Name="SubmitButton" Content="提交到候选区（不改目标）" Click="OnSubmit" AccessKey="S" TabIndex="8" AutomationProperties.Name="提交候选：调用 candidate-submit 只写 候选区 批次 文件；不写目标 不写 正文；保留 来源 模型 上下文 摘要 与 对照 diff；同请求 幂等 同一个 批次 编号" />
+                <Button x:Uid="CandidatesPage_SubmitButton" x:Name="SubmitButton" Content="提交到候选区（不改目标）" Click="OnSubmit" AccessKey="S" TabIndex="8" AutomationProperties.Name="提交候选：调用 candidate-submit 只写 候选区 批次 文件；不写目标 不写 正文；保留 来源 模型 上下文 摘要 与 对照 diff；同请求 幂等 同一个 批次 编号" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
 
             <TextBlock x:Uid="CandidatesPage_TextBlock_03" Text="2) 只读查看：候选清单 / 候选视图 / 对照 diff / 完整性核验" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
