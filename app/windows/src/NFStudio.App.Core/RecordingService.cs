@@ -38,7 +38,7 @@ public sealed class RecordingService
         var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
-        if (text.Length == 0) return Fail("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
+        if (text.Length == 0) return Fail("NF-E-002", CoreUxText.Get("UxCode_CoreB_Recording_001"), CoreUxText.Get("UxCode_CoreB_Recording_002"), 4);
         Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
@@ -61,7 +61,7 @@ public sealed class RecordingService
     {
         var doc = ReadObj(ActivePath);
         var id = S(doc?["recording_id"]);
-        if (id.Length == 0) return Fail("NF-REC-014", "没有进行中的录制", "点「开始录制」或 nf record start");
+        if (id.Length == 0) return Fail("NF-REC-014", CoreUxText.Get("UxCode_CoreB_Recording_003"), CoreUxText.Get("UxCode_CoreB_Recording_004"));
         return ShowCore(id);
     }
 
@@ -81,13 +81,13 @@ public sealed class RecordingService
             var oid = orderId.Trim();
             var op = Path.Combine(_home, "orders", oid + ".json");
             var order = ReadObj(op);
-            if (order is null) return Fail("NF-REC-014", "order 不存在或不可读：" + oid, "检查生产单 id 或先建单（录制不修改原单）");
+            if (order is null) return Fail("NF-REC-014", CoreUxText.Get("UxCode_CoreB_Recording_005") + oid, CoreUxText.Get("UxCode_CoreB_Recording_006"));
             req["order"] = order.DeepClone();
         }
         if (!string.IsNullOrWhiteSpace(recipePath))
         {
             var recipe = ReadObj(recipePath.Trim().Trim('"'));
-            if (recipe is null) return Fail("NF-REC-001", "recipe 文件不存在或不可读", "给 <home>/recipes 里的 recipe.json 路径");
+            if (recipe is null) return Fail("NF-REC-001", CoreUxText.Get("UxCode_CoreB_Recording_007"), CoreUxText.Get("UxCode_CoreB_Recording_008"));
             req["recipe"] = recipe.DeepClone();
         }
         if (slots is not null && slots.Count > 0)
@@ -155,8 +155,8 @@ public sealed class RecordingService
             // core recording-replay 声明只读（side_effect=none）；C# 侧写回草稿是额外写，必须显式确认。
             if (!confirm)
                 return new CoreResponse(false, 3, result?.DeepClone(), new CoreError("NF-E-003",
-                    "recording-replay 将把回放结果写回 recordings/<id>.json；需要显式确认（confirm=true）",
-                    "在录制页勾选确认后再回放；未确认不写盘", 3));
+                    CoreUxText.Get("UxCode_CoreB_Recording_009"),
+                    CoreUxText.Get("UxCode_CoreB_Recording_010"), 3));
             var w = WriteCanonical(DraftPath(recordingId), updated);
             if (!w.Ok) return w;
         }

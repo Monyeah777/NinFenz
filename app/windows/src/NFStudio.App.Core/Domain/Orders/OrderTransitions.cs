@@ -17,7 +17,7 @@ public sealed class OrderTransitionException : Exception
     public OrderAction Action { get; }
 
     public OrderTransitionException(OrderState from, OrderAction action)
-        : base("生产单状态 " + OrderStates.ToWire(from) + " 不允许动作 " + action)
+        : base(CoreUxText.Get("UxCode_CoreB_OrderTransitions_001") + OrderStates.ToWire(from) + CoreUxText.Get("UxCode_CoreB_OrderTransitions_002") + action)
     {
         From = from;
         Action = action;

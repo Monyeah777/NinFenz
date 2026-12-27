@@ -17,17 +17,17 @@ public sealed class TextValidationService
         var words = Regex.Matches(text, @"[\p{L}\p{N}]+").Select(m => m.Value.ToLowerInvariant()).ToList();
         var repeated = words.GroupBy(w => w).Where(g => g.Key.Length > 1 && g.Count() > 3).OrderByDescending(g => g.Count()).Take(5).Select(g => g.Key).ToList();
         var issues = new List<string>();
-        if (longSentences > 0) issues.Add(longSentences + " 个长句（>80 字符）");
-        if (repeated.Count > 0) issues.Add("重复词：" + string.Join("、", repeated));
-        if (headings == 0) issues.Add("没有标题，覆盖结构不足");
-        if (text.Contains("  ")) issues.Add("存在连续空格");
+        if (longSentences > 0) issues.Add(longSentences + CoreUxText.Get("UxCode_CoreB_TextValidation_001"));
+        if (repeated.Count > 0) issues.Add(CoreUxText.Get("UxCode_CoreB_TextValidation_002") + string.Join(CoreUxText.Get("UxCode_CoreB_TextValidation_009"), repeated));
+        if (headings == 0) issues.Add(CoreUxText.Get("UxCode_CoreB_TextValidation_003"));
+        if (text.Contains("  ")) issues.Add(CoreUxText.Get("UxCode_CoreB_TextValidation_004"));
         var score = Math.Clamp(100 - longSentences * 5 - repeated.Count * 3 - (headings == 0 ? 20 : 0), 0, 100);
         return new TextValidationReport(score, issues, new[]
         {
-            "句子 " + sentences.Count,
-            "平均长度 " + avg.ToString("0.0"),
-            "标题 " + headings,
-            "词数 " + words.Count
+            CoreUxText.Get("UxCode_CoreB_TextValidation_005") + sentences.Count,
+            CoreUxText.Get("UxCode_CoreB_TextValidation_006") + avg.ToString("0.0"),
+            CoreUxText.Get("UxCode_CoreB_TextValidation_007") + headings,
+            CoreUxText.Get("UxCode_CoreB_TextValidation_008") + words.Count
         });
     }
 

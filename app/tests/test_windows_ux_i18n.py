@@ -9,10 +9,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app" / "windows" / "src" / "NFStudio.App"
 CORE = ROOT / "app" / "windows" / "src" / "NFStudio.App.Core"
+CORE_CLIENT = ROOT / "app" / "windows" / "src" / "NFStudio.CoreClient"
 PAGES = APP / "Pages"
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
-RES_REF = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+RES_REF = re.compile(r'(?:UxText|CoreUxText|CoreClientText)\.(?:Get|Format)\("([^"]+)"')
 MIGRATED = (
     "WorkbenchPage.xaml.cs", "ComboWorkbenchPage.xaml.cs",
     "DomainPackWizardPage.xaml.cs", "ObjectModelerPage.xaml.cs", "RecipePage.xaml.cs",
@@ -82,7 +83,7 @@ def _ux_code_keys() -> set[str]:
 
 def _code_refs() -> set[str]:
     refs: set[str] = set()
-    for base in (APP, CORE):
+    for base in (APP, CORE, CORE_CLIENT):
         for p in sorted(base.rglob("*.cs")):
             if any(part in ("bin", "obj") for part in p.parts):
                 continue

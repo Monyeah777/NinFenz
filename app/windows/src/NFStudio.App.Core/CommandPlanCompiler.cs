@@ -27,7 +27,7 @@ public static class CommandPlanCompiler
         {
             ["schema"] = "nf-agent-plan/1",
             ["id"] = "ap_command-compose",
-            ["goal"] = "组合命令并预检",
+            ["goal"] = CoreUxText.Get("UxCode_CoreB_CommandPlanCompiler_001"),
             ["mode"] = "co_pilot",
             ["steps"] = steps,
             ["budget"] = new JsonObject { ["max_steps"] = steps.Count, ["max_tokens"] = 1000, ["max_seconds"] = 60 },

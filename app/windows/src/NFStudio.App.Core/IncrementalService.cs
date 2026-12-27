@@ -22,7 +22,7 @@ public sealed class IncrementalService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "图解析失败：" + ex.Message, "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_Incremental_001") + ex.Message, CoreUxText.Get("UxCode_CoreB_Incremental_002"), 2));
         }
         var payload = new JsonObject
         {

@@ -111,6 +111,22 @@ if (args.Contains("round2"))
     string ReadStatus(string id = "StatusText") => ById(id)?.Current.Name ?? "(no status)";
     try
     {
+        if (args.Contains("guide"))
+        {
+            if (ById("ExpertWorkbenchToggle") is null) Click("NavToggleButton");
+            Click("ExpertWorkbenchToggle");
+            foreach (var (navigation, field) in new[] { ("AiLedgerNav", "context_digest"), ("RebuildNav", "NF-RB-030"), ("DiffNav", "source_refs") })
+            {
+                Click(navigation);
+                var drawer = Control("Drawer");
+                ((ExpandCollapsePattern)drawer.GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand();
+                Thread.Sleep(400);
+                var evidence = Control("EvidenceText").Current.Name;
+                if (!evidence.Contains(field) || !Control("CopyButton").Current.IsEnabled) return 85;
+                Log("PASS accessible field guide " + navigation + " with " + field);
+            }
+            return 0;
+        }
         if (args.Contains("projection"))
         {
             var graphFile = Directory.GetFiles(Path.Combine(smokeHome, "projections"), "proj_*.json").Single();

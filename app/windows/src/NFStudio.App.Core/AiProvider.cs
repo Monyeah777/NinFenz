@@ -39,7 +39,7 @@ public interface IAiProvider
 public sealed class OfflineAiProvider : IAiProvider
 {
     public Task<AiResult> CompleteAsync(string system, string prompt, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new AiResult(false, "", "未启用 AI。到 Settings 配置 API 后才联网；离线模式不生成建议。"));
+        Task.FromResult(new AiResult(false, "", CoreUxText.Get("UxCode_CoreB_AiProvider_001")));
 }
 
 /// <summary>用户显式配置后的 OpenAI-compatible chat completions 适配器。</summary>
@@ -58,9 +58,9 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     public async Task<AiResult> CompleteAsync(string system, string prompt, CancellationToken cancellationToken = default)
     {
         if (!_config.IsConfigured)
-            return new AiResult(false, "", "AI 未配置或网络未启用。");
+            return new AiResult(false, "", CoreUxText.Get("UxCode_CoreB_AiProvider_002"));
         if (!AiProviderConfig.IsAllowedBaseUrl(_config.BaseUrl, out var baseUri))
-            return new AiResult(false, "", "AI BaseUrl 只允许 https（本机回环可 http），且不能含 userinfo/query/fragment。");
+            return new AiResult(false, "", CoreUxText.Get("UxCode_CoreB_AiProvider_003"));
         var url = baseUri.ToString().TrimEnd('/') + "/chat/completions";
         var payload = new
         {
@@ -91,11 +91,11 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
         }
         catch (OperationCanceledException)
         {
-            return new AiResult(false, "", "AI 请求超时/已取消。");
+            return new AiResult(false, "", CoreUxText.Get("UxCode_CoreB_AiProvider_004"));
         }
         catch (Exception ex)
         {
-            return new AiResult(false, "", SecurityService.RedactText("AI 请求失败：" + ex.Message));
+            return new AiResult(false, "", SecurityService.RedactText(CoreUxText.Get("UxCode_CoreB_AiProvider_005") + ex.Message));
         }
     }
 

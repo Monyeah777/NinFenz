@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -14,7 +15,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
+MANIFEST = r"""<?xml version="1.0" encoding="utf-8"?>
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -51,8 +52,10 @@ def runtime_dependency(source: Path, framework: str = "") -> str:
         if len(versions) != 1:
             raise ValueError("Expected one Windows App SDK version in NFStudio.App.deps.json")
         cache = Path(os.environ.get("NUGET_PACKAGES", str(Path.home() / ".nuget" / "packages")))
-        candidates = list((cache / "microsoft.windowsappsdk" / versions[0] / "tools" / "MSIX" / "win10-x64")
-                          .glob("Microsoft.WindowsAppRuntime.*.msix"))
+        candidates = [path for path in
+                      (cache / "microsoft.windowsappsdk" / versions[0] / "tools" / "MSIX" / "win10-x64")
+                      .glob("Microsoft.WindowsAppRuntime.*.msix")
+                      if re.fullmatch(r"Microsoft\.WindowsAppRuntime\.\d+\.\d+\.msix", path.name)]
         if len(candidates) != 1:
             raise ValueError("SDK framework MSIX unavailable. Supply --runtime-framework from the same SDK.")
         archive = candidates[0]

@@ -25,7 +25,24 @@ internal static class RoundTripTests
         TestAgent(new AgentService(client), new ProductionService(client), dir, check);
         TestPackages(new DeliveryService(new ProductionService(client)), dir, check);
         TestRebuild(new ProductionService(client), dir, check);
+        TestDocumentRevision(client, dir, check);
         Console.WriteLine("RoundTrip: native agent, journal, editor and package assertions executed");
+    }
+
+    private static void TestDocumentRevision(NFStudio.CoreClient.CoreClient client, string dir, Action<bool, string> check)
+    {
+        var firstWindow = new IadeWorkspaceService(client, Path.Combine(dir, "workspace"));
+        var imported = firstWindow.ImportText("Shared document", "original text");
+        var id = WorkbenchViewParser.DocumentId(imported);
+        if (id is null) { check(false, "shared document imported"); return; }
+        var opened = WorkbenchViewParser.Open(firstWindow.Open(id));
+        if (opened is null || opened.Blocks.Count == 0) { check(false, "shared document opened"); return; }
+        var revision = AgentProgress.DocumentRevision(opened);
+        check(AgentProgress.DocumentCurrent(firstWindow, id, revision), "same source can continue");
+        var secondWindow = new IadeWorkspaceService(client, Path.Combine(dir, "workspace"));
+        check(secondWindow.UpdateBlock(id, opened.Blocks[0].Id!, "new content in another window").Ok, "other window saves");
+        check(!AgentProgress.DocumentCurrent(firstWindow, id, revision), "stale window blocked after external source change");
+        check(!AgentProgress.DocumentCurrent(firstWindow, "missing", revision), "missing document blocked");
     }
 
     private static void TestAgent(AgentService agent, ProductionService production, string dir, Action<bool, string> check)

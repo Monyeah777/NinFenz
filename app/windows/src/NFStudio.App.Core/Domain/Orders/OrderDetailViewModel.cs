@@ -60,7 +60,7 @@ public sealed class OrderDetailViewModel
             var result = _orders.ReadOrderDetail(_path);
             if (!result.Ok || result.View is null)
             {
-                ApplyFailure(result.Error ?? new OrderFailure("NF-E-005", "读取结果为空", "重新加载"));
+                ApplyFailure(result.Error ?? new OrderFailure("NF-E-005", CoreUxText.Get("UxCode_CoreB_OrderDetailVm_001"), CoreUxText.Get("UxCode_CoreB_OrderDetailVm_002")));
                 return;
             }
             View = result.View;
@@ -68,7 +68,7 @@ public sealed class OrderDetailViewModel
         }
         catch (Exception ex)
         {
-            ApplyFailure(new OrderFailure("NF-E-005", "读取生产单失败：" + ex.Message, "稍后重试"));
+            ApplyFailure(new OrderFailure("NF-E-005", CoreUxText.Get("UxCode_CoreB_OrderDetailVm_003") + ex.Message, CoreUxText.Get("UxCode_CoreB_OrderDetailVm_004")));
         }
     }
 
@@ -105,7 +105,7 @@ public sealed class OrderDetailViewModel
     {
         if (State != OrderUiState.Confirm || _pending != OrderDetailPending.SaveParams || _pendingSave is null)
         {
-            FailWrite(new OrderFailure("NF-E-003", OrderPageText.NoPendingParamSave, "重新载入"), OrderPageText.NoPendingParamSave);
+            FailWrite(new OrderFailure("NF-E-003", OrderPageText.NoPendingParamSave, CoreUxText.Get("UxCode_CoreB_OrderDetailVm_005")), OrderPageText.NoPendingParamSave);
             return null;
         }
         var request = _pendingSave;
@@ -116,7 +116,7 @@ public sealed class OrderDetailViewModel
             var result = _orders.SaveOrderParams(request.OrderId, request.Inputs);
             if (!result.Ok)
             {
-                var error = result.Error ?? new OrderFailure("NF-E-005", "未知错误", "稍后重试");
+                var error = result.Error ?? new OrderFailure("NF-E-005", CoreUxText.Get("UxCode_CoreB_OrderDetailVm_006"), CoreUxText.Get("UxCode_CoreB_OrderDetailVm_004"));
                 FailWrite(error, OrderPageText.ParamSaveRejected(error.Code, error.Message, error.Fix));
                 return result;
             }
@@ -126,7 +126,7 @@ public sealed class OrderDetailViewModel
         }
         catch (Exception ex)
         {
-            var error = new OrderFailure("NF-E-005", ex.Message, "稍后重试");
+            var error = new OrderFailure("NF-E-005", ex.Message, CoreUxText.Get("UxCode_CoreB_OrderDetailVm_004"));
             FailWrite(error, OrderPageText.ParamSaveRejected(error.Code, error.Message, error.Fix));
             return new OrderWriteResult(false, error);
         }
@@ -146,7 +146,7 @@ public sealed class OrderDetailViewModel
         View = null;
         ErrorCode = failure.Code;
         ErrorFix = failure.Fix;
-        ErrorMessage = "读取失败：" + failure.Message;
+        ErrorMessage = CoreUxText.Get("UxCode_CoreB_OrderDetailVm_007") + failure.Message;
         State = OrderUiState.Error;
     }
 

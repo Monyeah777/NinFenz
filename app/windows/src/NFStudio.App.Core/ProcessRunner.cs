@@ -98,7 +98,7 @@ public static class ProcessRunner
         var scope = owner ?? ProcessRegistry.Global;
         if (scope.IsClosed) throw new OperationCanceledException("process scope closed: " + scope.Name);
         using var proc = new Process { StartInfo = psi };
-        if (!proc.Start()) throw new InvalidOperationException("无法启动子进程：" + psi.FileName);
+        if (!proc.Start()) throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_ProcessRunner_001") + psi.FileName);
         if (!scope.TryAdd(proc))
         {
             KillTree(proc);

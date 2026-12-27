@@ -32,15 +32,6 @@ public sealed partial class MainWindow : Window
         StartupDiag.Mark("window_ctor_begin");
         InitializeComponent();
         StartupDiag.Mark("window_xaml_init", new() { ["ms"] = sw.ElapsedMilliseconds });
-        if (Localization.IsEnglish)
-            foreach (var child in NavPanel.Children)
-                if (child is Button navButton && navButton.Content is string navText)
-                {
-                    // x:Uid 已按 en-US 资源填好英文时，词典不会再命中：只在译文与当前 Content 不同时才改写。
-                    var navEn = Localization.Nav(navText);
-                    if (!string.Equals(navEn, navText, StringComparison.Ordinal))
-                        navButton.Content = navEn;
-                }
         BuildNavigationShell();
         InitializeActionHistory();
         InitializeHelp();

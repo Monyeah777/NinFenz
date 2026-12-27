@@ -67,7 +67,7 @@ public sealed class RecipeUpgradeService
         var p = path.Trim();
         if (!File.Exists(p))
         {
-            error = Err("NF-E-004", "文件不存在：" + p, "给出存在的 " + key + " JSON 文件路径");
+            error = Err("NF-E-004", CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_001") + p, CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_002") + key + CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_003"));
             return false;
         }
         try
@@ -75,7 +75,7 @@ public sealed class RecipeUpgradeService
             var node = JsonNode.Parse(File.ReadAllText(p));
             if (node is not JsonObject obj)
             {
-                error = Err("NF-MIG-001", key + " 顶层必须是 JSON object", "给合法 JSON object");
+                error = Err("NF-MIG-001", key + CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_004"), CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_005"));
                 return false;
             }
             req[key] = obj.DeepClone();
@@ -83,7 +83,7 @@ public sealed class RecipeUpgradeService
         }
         catch (Exception ex)
         {
-            error = Err("NF-MIG-001", key + " 不是合法 JSON：" + ex.Message, "修正 JSON 后重试");
+            error = Err("NF-MIG-001", key + CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_006") + ex.Message, CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_007"));
             return false;
         }
     }
@@ -96,13 +96,13 @@ public sealed class RecipeUpgradeService
         try
         {
             var node = JsonNode.Parse(raw);
-            if (node is not JsonObject obj) { error = Err("NF-MIG-025", "parameters 必须是 JSON object", "传 {\"参数\": 值}"); return false; }
+            if (node is not JsonObject obj) { error = Err("NF-MIG-025", CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_008"), CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_009")); return false; }
             req["parameters"] = obj.DeepClone();
             return true;
         }
         catch (Exception ex)
         {
-            error = Err("NF-MIG-025", "parameters 不是合法 JSON object：" + ex.Message, "传 {\"参数\": 值}");
+            error = Err("NF-MIG-025", CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_010") + ex.Message, CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_009"));
             return false;
         }
     }
@@ -114,7 +114,7 @@ public sealed class RecipeUpgradeService
         var from = RecipeByDigest(recipeId, fromDigest);
         var to = RecipeByDigest(recipeId, toDigest);
         if (from is null || to is null)
-            return Err("NF-MIG-007", "找不到用于对比的 recipe 快照（id=" + recipeId + "）", "确认 <root>/recipes/ 同时有旧/新 digest 的精确快照");
+            return Err("NF-MIG-007", CoreUxText.Format("UxCode_CoreB_RecipeUpgrade_011", recipeId), CoreUxText.Get("UxCode_CoreB_RecipeUpgrade_012"));
         return _client.CallOp(CoreOps.op_recipe_diff, new JsonObject { ["from"] = from.DeepClone(), ["to"] = to.DeepClone() });
     }
 

@@ -69,11 +69,12 @@ def test_whole_windows_source_surface_residual_is_quantified() -> None:
     base = json.loads(BASELINE.read_text(encoding="utf-8"))
     src = base["source"]
     residual = src["residual_files"]
+    assert base["schema"] == "nf-windows-i18n-lint-baseline/2"
     assert src["files_scanned"] >= 600, "全量源面扫描必须覆盖 app/windows/src 的 605 个 .cs（排除 bin/obj）"
     assert src["cjk_literals"] == sum(v["literals"] for v in residual.values())
     assert src["cjk_chars"] == sum(v["chars"] for v in residual.values())
-    assert 0 < src["cjk_literals"] <= 462, "source 面 CJK 字面量棘轮只许降（本轮 1115 -> 462）"
-    assert 0 < len(residual) <= 49, "残留文件只许降（本轮 60 -> 49）"
+    assert 0 <= src["cjk_literals"] <= 462, "source 面 CJK 字面量棘轮只许降（1115 -> 462 -> 0 可达）"
+    assert 0 <= len(residual) <= 49, "残留文件只许降（60 -> 49 -> 0 可达）"
     for rel, v in residual.items():
         assert rel.endswith(".cs") and v["literals"] > 0 and v["chars"] > 0, rel
     for gone in (
@@ -98,15 +99,49 @@ def test_source_surface_ratchet_fails_on_new_or_regressed_file() -> None:
     base = json.loads(BASELINE.read_text(encoding="utf-8"))
     assert gate._diff(cur, base)[0] == [], "当前源面与基线一致，不应有回退文件"
 
-    tightened = json.loads(json.dumps(base))
-    name = sorted(cur["source"]["residual_files"])[0]
-    tightened["source"]["residual_files"][name]["literals"] -= 1
-    tightened["source"]["residual_files"][name]["chars"] -= 1
-    assert name in gate._diff(cur, tightened)[0], "文件字面量回涨必须被棘轮识别"
+    # Per-file ratchet on a synthetic pair: one extra literal/char in an existing file regresses.
+    # (After the residual reaches zero there is no real residual file left to tighten.)
+    before = {"source": {"cjk_literals": 3, "cjk_chars": 6, "residual_files": {"Probe.cs": {"literals": 3, "chars": 6}}}}
+    after = {"source": {"cjk_literals": 4, "cjk_chars": 8, "residual_files": {"Probe.cs": {"literals": 4, "chars": 8}}}}
+    assert "Probe.cs" in gate._diff(after, before)[0], "文件字面量回涨必须被棘轮识别"
+    assert gate._diff(before, before)[0] == [], "与基线相同的残余不算回退"
+
+    # Tightening the baseline below the current residual must report regressions too.
+    if cur["source"]["residual_files"]:
+        tightened = json.loads(json.dumps(cur))
+        tightened["source"]["residual_files"] = {}
+        tightened["source"]["cjk_literals"] = 0
+        tightened["source"]["cjk_chars"] = 0
+        assert gate._diff(cur, tightened)[0], "当前残余高于收紧后的基线必须报回退"
 
     extended = json.loads(json.dumps(cur))
     extended["source"]["residual_files"]["NFStudio.App.Core/NewHardcodedFile.cs"] = {"literals": 1, "chars": 2}
     assert "NFStudio.App.Core/NewHardcodedFile.cs" in gate._diff(extended, base)[0], "新增含 CJK 字面量的文件必须被棘轮识别"
+
+
+def test_source_allowlist_is_exact_counted_live_and_justified() -> None:
+    """Pure data / non-user-facing literals stay CJK only via an explicit, audited allowlist."""
+    gate = _load_gate()
+    assert gate.SOURCE_ALLOWLIST, "纯数据/非用户文案必须逐条登记在 gate allowlist 并写明理由"
+    assert gate._allowlist_problems() == [], gate._allowlist_problems()
+    total = sum(count for entries in gate.SOURCE_ALLOWLIST.values() for _, count, _, _ in entries)
+    assert total > 0
+    for rel, entries in gate.SOURCE_ALLOWLIST.items():
+        assert rel.endswith(".cs") and entries, rel
+        for literal, count, category, reason in entries:
+            assert isinstance(count, int) and count >= 1, (rel, literal)
+            assert category.strip() and reason.strip(), (rel, literal)
+            assert category in {"keyword_data", "match_pattern", "llm_prompt"}, (rel, category)
+    cur = gate.scan()
+    assert cur["source"]["allowlisted_literals"] == total, "allowlist 的 count 必须被源面恰好用尽（不允许过宽或陈旧条目）"
+    assert cur["source"]["allowlisted_chars"] > 0
+    base = json.loads(BASELINE.read_text(encoding="utf-8"))
+    assert base["source"].get("allowlisted_literals") == cur["source"]["allowlisted_literals"]
+    assert base["source"].get("allowlisted_chars") == cur["source"]["allowlisted_chars"]
+    # Allowlisting only removes data literals from the source ratchet; every allowlisted file
+    # still exists in the 605-file scan and is not counted as residual.
+    for rel in gate.SOURCE_ALLOWLIST:
+        assert rel not in cur["source"]["residual_files"], rel
 
 
 def _resw_pairs():
@@ -126,7 +161,9 @@ def test_migrated_core_catalog_has_en_resources_and_placeholder_parity() -> None
     assert set(zh) == set(en), "zh-CN / en-US resw key set diverged"
     prefixes = ("UxCode_Nav_", "UxCode_OrderChain_", "UxCode_OrderList_", "UxCode_OrderDetailView_",
                 "UxCode_OrderListVm_", "UxCode_OrderPanels_", "UxCode_StaleText_",
-                "UxCode_ReflowService_", "UxCode_ProdOrder_")
+                "UxCode_ReflowService_", "UxCode_ProdOrder_",
+                # i18n-core final pass: both source-CJK workstreams get the same bilingual/parity check.
+                "UxCode_CoreA_", "UxCode_CoreB_")
     keys = [k for k in zh if k.startswith(prefixes) or k.startswith("home.") or k.startswith("help.")]
     assert len(keys) > 500, len(keys)
     han = re.compile(r"[\u4e00-\u9fff]")

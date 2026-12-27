@@ -130,7 +130,7 @@ public sealed class IadeSigningService
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("IADE 密钥目录 ACL 收紧失败（拒绝留下未受保护的密钥目录）：" + ex.Message, ex);
+            throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_IadeSigning_001") + ex.Message, ex);
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class IadeSigningService
         {
             if (!privateExists || !publicExists)
                 throw new InvalidOperationException(
-                    "IADE 密钥对不完整（缺私钥或公钥）；拒绝重新生成覆盖现有钥匙。请从备份恢复，或确认放弃旧回执后手工移走钥匙再初始化。");
+                    CoreUxText.Get("UxCode_CoreB_IadeSigning_002"));
             try
             {
                 _private = PrivateKeyFactory.CreateKey(File.ReadAllBytes(_privateFile)) as Ed25519PrivateKeyParameters;
@@ -156,19 +156,19 @@ public sealed class IadeSigningService
             {
                 _private = null;
                 _public = null;
-                throw new InvalidOperationException("IADE 密钥无法读取或已损坏；拒绝重新生成覆盖现有钥匙：" + ex.Message, ex);
+                throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_IadeSigning_003") + ex.Message, ex);
             }
             if (_private is null || _public is null)
             {
                 _private = null;
                 _public = null;
-                throw new InvalidOperationException("IADE 密钥格式不符；拒绝重新生成覆盖现有钥匙。");
+                throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_IadeSigning_004"));
             }
             if (!_private.GeneratePublicKey().GetEncoded().SequenceEqual(_public.GetEncoded()))
             {
                 _private = null;
                 _public = null;
-                throw new InvalidOperationException("IADE 公私钥不匹配；拒绝重新生成覆盖现有钥匙。");
+                throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_IadeSigning_005"));
             }
             HardenPrivateKey();
             return;
@@ -219,7 +219,7 @@ public sealed class IadeSigningService
         catch (Exception ex)
         {
             // SR-11：不再吞异常；无法收紧 ACL 时不在未保护状态下继续签名/生成。
-            throw new InvalidOperationException("IADE 私钥 ACL 收紧失败（拒绝在未保护状态下留下/使用私钥）：" + ex.Message, ex);
+            throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_IadeSigning_006") + ex.Message, ex);
         }
     }
 }

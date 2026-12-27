@@ -19,9 +19,9 @@ public sealed class IadeReceiptService
     public CoreResponse Create(string subjectDigest, string operation, string actor)
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(subjectDigest, "^[0-9a-f]{64}$"))
-            return Err("subject_digest 非法", "使用 sha256");
+            return Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_001"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_002"));
         if (string.IsNullOrWhiteSpace(operation) || string.IsNullOrWhiteSpace(actor))
-            return Err("operation/actor 不能为空", "补充字段");
+            return Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_003"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_004"));
         var payloadDigest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             Encoding.UTF8.GetBytes(subjectDigest + "\n" + operation + "\n" + actor))).ToLowerInvariant();
         var id = "r_" + Guid.NewGuid().ToString();
@@ -62,7 +62,7 @@ public sealed class IadeReceiptService
     {
         var signature = receipt["signature"]?.GetValue<string>();
         if (string.IsNullOrEmpty(signature))
-            return Err("回执缺 signature", "检查回执");
+            return Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_005"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_006"));
         var payload = (JsonObject)receipt.DeepClone();
         payload.Remove("signature");
         var subject = payload["subject_digest"]?.GetValue<string>() ?? "";
@@ -72,7 +72,7 @@ public sealed class IadeReceiptService
         var actual = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             Encoding.UTF8.GetBytes(subject + "\n" + operation + "\n" + actor))).ToLowerInvariant();
         if (expected != actual)
-            return Err("payload_digest 不匹配", "回执被改");
+            return Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_007"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_008"));
         // SR-05：优先用回执自带的公钥验签（换钥后历史回执仍可验证）；只有旧回执才回退本机公钥。
         var declared = payload["public_key"] is JsonValue pkValue ? (string?)pkValue : null;
         var declaredFp = payload["key_fingerprint"] is JsonValue fpValue ? (string?)fpValue : null;
@@ -81,14 +81,14 @@ public sealed class IadeReceiptService
         {
             publicKey = _signing.ReadPublicKeyBase64();
             if (string.IsNullOrWhiteSpace(publicKey))
-                return Err("回执缺 public_key 且本机无可用公钥", "检查回执或恢复本机公钥");
+                return Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_009"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_010"));
         }
         if (!string.IsNullOrWhiteSpace(declaredFp) && declaredFp != IadeSigningService.FingerprintOf(publicKey))
-            return Err("key_fingerprint 与公钥不匹配", "回执被改");
+            return Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_011"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_008"));
         var ok = _signing.Verify(Encoding.UTF8.GetBytes(SigningText(payload)), signature, publicKey);
         return ok
             ? new CoreResponse(true, 0, new JsonObject { ["verified"] = true }, null)
-            : Err("签名不匹配", "回执被改");
+            : Err(CoreUxText.Get("UxCode_CoreA_IadeReceipt_012"), CoreUxText.Get("UxCode_CoreA_IadeReceipt_008"));
     }
 
     private static CoreResponse Err(string message, string fix) =>

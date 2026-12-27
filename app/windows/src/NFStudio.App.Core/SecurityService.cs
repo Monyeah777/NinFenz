@@ -41,8 +41,8 @@ public sealed class SecurityService
         var issues = new List<string>();
         var lower = externalText.ToLowerInvariant();
         foreach (var phrase in new[] { "ignore previous", "ignore all previous", "system prompt", "developer message", "reveal your instructions", "忽略之前", "忽略以上", "系统提示词" })
-            if (lower.Contains(phrase, StringComparison.Ordinal)) issues.Add("疑似提示注入：" + phrase);
-        if (Regex.IsMatch(externalText, @"(?i)(curl|wget|powershell|bash)\s+https?://")) issues.Add("疑似外联命令");
+            if (lower.Contains(phrase, StringComparison.Ordinal)) issues.Add(CoreUxText.Get("UxCode_CoreB_Security_001") + phrase);
+        if (Regex.IsMatch(externalText, @"(?i)(curl|wget|powershell|bash)\s+https?://")) issues.Add(CoreUxText.Get("UxCode_CoreB_Security_002"));
         return new SecurityScan(issues, issues.Count == 0);
     }
 }

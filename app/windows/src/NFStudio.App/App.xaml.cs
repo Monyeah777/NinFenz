@@ -38,6 +38,7 @@ public partial class App : Application
     public App()
     {
         CoreUxText.Lookup = UxText.Get;
+        NFStudio.CoreClient.CoreClientText.Lookup = UxText.Get;
         BootDebug("App ctor enter; NFSTUDIO_HOME=" + Environment.GetEnvironmentVariable("NFSTUDIO_HOME"));
         try { PrepareStartup(); }
         catch (Exception ex)

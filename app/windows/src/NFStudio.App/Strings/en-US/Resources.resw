@@ -5360,4 +5360,388 @@ Give the conclusion first, then two supporting points.
   <data name="UxCode_Nav_Extra_Recording" xml:space="preserve"><value>Recording</value></data>
   <data name="UxCode_Nav_Extra_Reflow" xml:space="preserve"><value>Reflow</value></data>
   <data name="UxCode_Nav_Extra_Review" xml:space="preserve"><value>Review</value></data>
+  <data name="UxCode_CoreB_AgentPolicy_001" xml:space="preserve"><value>Power/Custom requires the disclaimer; falling back to Safe</value></data>
+  <data name="UxCode_CoreB_AgentService_001" xml:space="preserve"><value>Failed to parse the plan: </value></data>
+  <data name="UxCode_CoreB_AgentService_002" xml:space="preserve"><value>Check the JSON</value></data>
+  <data name="UxCode_CoreB_AgentService_003" xml:space="preserve"><value>The plan is not a JSON object</value></data>
+  <data name="UxCode_CoreB_AgentService_005" xml:space="preserve"><value>Failed to parse the plan</value></data>
+  <data name="UxCode_CoreB_AgentService_004" xml:space="preserve"><value>Check the plan</value></data>
+  <data name="UxCode_CoreB_AiProvider_001" xml:space="preserve"><value>AI is not enabled. Configure an API in Settings to go online; offline mode does not generate suggestions.</value></data>
+  <data name="UxCode_CoreB_AiProvider_002" xml:space="preserve"><value>AI is not configured or network access is not enabled.</value></data>
+  <data name="UxCode_CoreB_AiProvider_003" xml:space="preserve"><value>AI BaseUrl allows only https (http is allowed for localhost loopback) and must not contain userinfo/query/fragment.</value></data>
+  <data name="UxCode_CoreB_AiProvider_004" xml:space="preserve"><value>AI request timed out or was canceled.</value></data>
+  <data name="UxCode_CoreB_AiProvider_005" xml:space="preserve"><value>AI request failed: </value></data>
+  <data name="UxCode_CoreB_AiRouter_001" xml:space="preserve"><value>Daily budget is insufficient or no model is available; no request was sent.</value></data>
+  <data name="UxCode_CoreB_AiRouter_002" xml:space="preserve"><value>All models failed; </value></data>
+  <data name="UxCode_CoreB_CommandPlanCompiler_001" xml:space="preserve"><value>Compose commands and precheck</value></data>
+  <data name="UxCode_CoreB_DeliveryService_001" xml:space="preserve"><value> files</value></data>
+  <data name="UxCode_CoreB_DeliveryService_002" xml:space="preserve"><value>; failed formats: </value></data>
+  <data name="UxCode_CoreB_FakeOrdersService_001" xml:space="preserve"><value>Production order not found</value></data>
+  <data name="UxCode_CoreB_FakeOrdersService_002" xml:space="preserve"><value>Check the path</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_001" xml:space="preserve"><value>The read result is empty</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_002" xml:space="preserve"><value>Reload</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_003" xml:space="preserve"><value>Failed to read the production order: </value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_004" xml:space="preserve"><value>Try again later</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_005" xml:space="preserve"><value>Reload</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_006" xml:space="preserve"><value>Unknown error</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_007" xml:space="preserve"><value>Read failed: </value></data>
+  <data name="UxCode_CoreB_OrderId_001" xml:space="preserve"><value>Invalid production order id: </value></data>
+  <data name="UxCode_CoreB_OrderService_001" xml:space="preserve"><value> · Next step </value></data>
+  <data name="UxCode_CoreB_OrderService_002" xml:space="preserve"><value>Production order summary is empty</value></data>
+  <data name="UxCode_CoreB_OrderService_003" xml:space="preserve"><value>Invalid production order state: </value></data>
+  <data name="UxCode_CoreB_OrderState_001" xml:space="preserve"><value>Unknown production order state</value></data>
+  <data name="UxCode_CoreB_OrderTransitions_001" xml:space="preserve"><value>Production order state </value></data>
+  <data name="UxCode_CoreB_OrderTransitions_002" xml:space="preserve"><value> does not allow action </value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_001" xml:space="preserve"><value>Domain pack wizard CLI not found (scripts/nf.py)</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_002" xml:space="preserve"><value>Set NF_REPO_ROOT to the repository root or run Studio inside the repository; this page only bridges the same Python core and adds no wizard rules of its own</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_003" xml:space="preserve"><value>Domain pack wizard CLI timed out (180s)</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_004" xml:space="preserve"><value>Reduce the draft size or check the local Python/disk</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_005" xml:space="preserve"><value>Domain pack wizard CLI output is not the expected JSON: </value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_006" xml:space="preserve"><value>Check scripts/nf.py and the Python version (3.11+ required); the core and its consumers must use the same version</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_007" xml:space="preserve"><value>Cannot run the domain pack wizard CLI: </value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_008" xml:space="preserve"><value>Check NF_PYTHON/PATH and NF_REPO_ROOT</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_009" xml:space="preserve"><value>Installing a domain pack requires explicit confirmation from the caller</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_010" xml:space="preserve"><value>Tick the install confirmation and try again; without confirmation there are zero side effects</value></data>
+  <data name="UxCode_CoreB_HomeSampleArea_001" xml:space="preserve"><value>The sample area must be outside the data root: </value></data>
+  <data name="UxCode_CoreB_HomePaths_001" xml:space="preserve"><value>Data root </value></data>
+  <data name="UxCode_CoreB_HomePaths_002" xml:space="preserve"><value> is not writable; switched to the fallback data root </value></data>
+  <data name="UxCode_CoreB_HomePaths_003" xml:space="preserve"><value> (the two data roots do not share data).</value></data>
+  <data name="UxCode_CoreB_HomePaths_004" xml:space="preserve"><value>Migrated the legacy data root&#10;{0}&#10;to&#10;{1}&#10;({2} files; the old directory is kept and not deleted)</value></data>
+  <data name="UxCode_CoreB_HomePaths_005" xml:space="preserve"><value>Legacy data root migration failed (the original directory was not changed): </value></data>
+  <data name="UxCode_CoreB_IadeSigning_001" xml:space="preserve"><value>Failed to tighten the IADE key directory ACL (refusing to leave the key directory unprotected): </value></data>
+  <data name="UxCode_CoreB_IadeSigning_002" xml:space="preserve"><value>The IADE key pair is incomplete (the private or public key is missing); refusing to regenerate and overwrite the existing keys. Restore from backup, or confirm abandoning old receipts, manually move the keys away, and initialize again.</value></data>
+  <data name="UxCode_CoreB_IadeSigning_003" xml:space="preserve"><value>The IADE keys cannot be read or are corrupted; refusing to regenerate and overwrite the existing keys: </value></data>
+  <data name="UxCode_CoreB_IadeSigning_004" xml:space="preserve"><value>The IADE key format is invalid; refusing to regenerate and overwrite the existing keys.</value></data>
+  <data name="UxCode_CoreB_IadeSigning_005" xml:space="preserve"><value>The IADE public and private keys do not match; refusing to regenerate and overwrite the existing keys.</value></data>
+  <data name="UxCode_CoreB_IadeSigning_006" xml:space="preserve"><value>Failed to tighten the IADE private key ACL (refusing to keep or use the private key unprotected): </value></data>
+  <data name="UxCode_CoreB_IadeWorkspace_001" xml:space="preserve"><value>Restoring an IADE backup requires explicit confirmation</value></data>
+  <data name="UxCode_CoreB_IadeWorkspace_002" xml:space="preserve"><value>Confirm the restore on the page first</value></data>
+  <data name="UxCode_CoreB_Incremental_001" xml:space="preserve"><value>Graph parse failed: </value></data>
+  <data name="UxCode_CoreB_Incremental_002" xml:space="preserve"><value>Check the JSON</value></data>
+  <data name="UxCode_CoreB_Migration_001" xml:space="preserve"><value>JSON parse failed: </value></data>
+  <data name="UxCode_CoreB_Migration_002" xml:space="preserve"><value>Check the input</value></data>
+  <data name="UxCode_CoreB_NullGuard_001" xml:space="preserve"><value>{0} is null</value></data>
+  <data name="UxCode_CoreB_ProcessRunner_001" xml:space="preserve"><value>Cannot start the child process: </value></data>
+  <data name="UxCode_CoreB_ProductionWorkbench_001" xml:space="preserve"><value>Imported {0} ({1} chars)</value></data>
+  <data name="UxCode_CoreB_ProductionWorkbench_002" xml:space="preserve"><value>Assembly complete: Markdown {0} chars</value></data>
+  <data name="UxCode_CoreB_ProductionWorkbench_003" xml:space="preserve"><value>Exported {0} to {1}</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_001" xml:space="preserve"><value>Project parse failed: </value></data>
+  <data name="UxCode_CoreB_ProjectValidator_002" xml:space="preserve"><value>Check the JSON</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_003" xml:space="preserve"><value>The project is not a JSON object</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_004" xml:space="preserve"><value>Check the project</value></data>
+  <data name="UxCode_CoreB_RecipeCard_001" xml:space="preserve"><value>Recipe not found: </value></data>
+  <data name="UxCode_CoreB_RecipeCard_002" xml:space="preserve"><value>Check &lt;datahome&gt;/recipes/*.json</value></data>
+  <data name="UxCode_CoreB_RecipeCard_003" xml:space="preserve"><value>Could not generate a unique production order id</value></data>
+  <data name="UxCode_CoreB_RecipeCard_004" xml:space="preserve"><value>Try again later</value></data>
+  <data name="UxCode_CoreB_RecipeCard_005" xml:space="preserve"><value>order-new did not return an order</value></data>
+  <data name="UxCode_CoreB_RecipeCard_006" xml:space="preserve"><value>Check the core version</value></data>
+  <data name="UxCode_CoreB_RecipeCard_007" xml:space="preserve"><value>canonical did not return a canonical value</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_001" xml:space="preserve"><value>File not found: </value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_002" xml:space="preserve"><value>Provide an existing </value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_003" xml:space="preserve"><value> JSON file path</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_004" xml:space="preserve"><value> top level must be a JSON object</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_005" xml:space="preserve"><value>Provide a valid JSON object</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_006" xml:space="preserve"><value> is not valid JSON: </value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_007" xml:space="preserve"><value>Fix the JSON and try again</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_008" xml:space="preserve"><value>parameters must be a JSON object</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_009" xml:space="preserve"><value>Pass {"parameter": value}</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_010" xml:space="preserve"><value>parameters is not a valid JSON object: </value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_011" xml:space="preserve"><value>Recipe snapshots for comparison not found (id={0})</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_012" xml:space="preserve"><value>Make sure &lt;root&gt;/recipes/ has exact snapshots for both the old and new digests</value></data>
+  <data name="UxCode_CoreB_Recording_001" xml:space="preserve"><value>canonical did not return a canonical value</value></data>
+  <data name="UxCode_CoreB_Recording_002" xml:space="preserve"><value>Check the core version</value></data>
+  <data name="UxCode_CoreB_Recording_003" xml:space="preserve"><value>No recording is in progress</value></data>
+  <data name="UxCode_CoreB_Recording_004" xml:space="preserve"><value>Click "Start recording" or run nf record start</value></data>
+  <data name="UxCode_CoreB_Recording_005" xml:space="preserve"><value>Order does not exist or is unreadable: </value></data>
+  <data name="UxCode_CoreB_Recording_006" xml:space="preserve"><value>Check the production order id or create an order first (recording does not modify the original order)</value></data>
+  <data name="UxCode_CoreB_Recording_007" xml:space="preserve"><value>The recipe file does not exist or is unreadable</value></data>
+  <data name="UxCode_CoreB_Recording_008" xml:space="preserve"><value>Provide the path to a recipe.json in &lt;home&gt;/recipes</value></data>
+  <data name="UxCode_CoreB_Recording_009" xml:space="preserve"><value>recording-replay will write the replay result back to recordings/&lt;id&gt;.json; explicit confirmation is required (confirm=true)</value></data>
+  <data name="UxCode_CoreB_Recording_010" xml:space="preserve"><value>Tick the confirmation on the Recording page before replaying; nothing is written without confirmation</value></data>
+  <data name="UxCode_CoreB_Security_001" xml:space="preserve"><value>Suspected prompt injection: </value></data>
+  <data name="UxCode_CoreB_Security_002" xml:space="preserve"><value>Suspected outbound command</value></data>
+  <data name="UxCode_CoreB_TextValidation_001" xml:space="preserve"><value> long sentences (&gt;80 chars)</value></data>
+  <data name="UxCode_CoreB_TextValidation_002" xml:space="preserve"><value>Repeated words: </value></data>
+  <data name="UxCode_CoreB_TextValidation_003" xml:space="preserve"><value>No headings; insufficient structural coverage</value></data>
+  <data name="UxCode_CoreB_TextValidation_004" xml:space="preserve"><value>Consecutive spaces found</value></data>
+  <data name="UxCode_CoreB_TextValidation_005" xml:space="preserve"><value>Sentences </value></data>
+  <data name="UxCode_CoreB_TextValidation_006" xml:space="preserve"><value>Avg length </value></data>
+  <data name="UxCode_CoreB_TextValidation_007" xml:space="preserve"><value>Headings </value></data>
+  <data name="UxCode_CoreB_TextValidation_008" xml:space="preserve"><value>Words </value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_001" xml:space="preserve"><value>Valid JSON</value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_002" xml:space="preserve"><value>JSON error · </value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_003" xml:space="preserve"><value>{0} brackets are balanced</value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_004" xml:space="preserve"><value>{0} brackets are unbalanced ({1})</value></data>
+  <data name="UxCode_CoreB_CoreClient_001" xml:space="preserve"><value>Core returned a value that is not a JSON object</value></data>
+  <data name="UxCode_CoreB_CoreClient_002" xml:space="preserve"><value>The core DLL path is empty</value></data>
+  <data name="UxCode_CoreB_CoreClient_003" xml:space="preserve"><value>The core DLL does not exist: </value></data>
+  <data name="UxCode_CoreB_CoreClient_004" xml:space="preserve"><value>The core DLL could not be loaded (architecture/dependency mismatch?): </value></data>
+  <data name="UxCode_CoreB_CoreClient_005" xml:space="preserve"><value>The core DLL is missing the export: </value></data>
+  <data name="UxCode_CoreB_CoreClient_006" xml:space="preserve"><value>Core returned NULL</value></data>
+  <data name="UxCode_CoreB_CoreClient_007" xml:space="preserve"><value>Check the core stderr</value></data>
+  <data name="UxCode_CoreA_OrderPanel_001" xml:space="preserve"><value>verdict=ready · runnable (forecast only, not a success yet)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_002" xml:space="preserve"><value> · blocked: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_003" xml:space="preserve"><value> hard blocker(s)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_004" xml:space="preserve"><value>Blocked </value></data>
+  <data name="UxCode_CoreA_OrderPanel_005" xml:space="preserve"><value>Warning </value></data>
+  <data name="UxCode_CoreA_OrderPanel_006" xml:space="preserve"><value>(no blockers and no warnings)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_007" xml:space="preserve"><value> (would_run </value></data>
+  <data name="UxCode_CoreA_OrderPanel_008" xml:space="preserve"><value>) · slots </value></data>
+  <data name="UxCode_CoreA_OrderPanel_009" xml:space="preserve"><value> (bound </value></data>
+  <data name="UxCode_CoreA_OrderPanel_010" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_011" xml:space="preserve"><value>] · source </value></data>
+  <data name="UxCode_CoreA_OrderPanel_012" xml:space="preserve"><value> · candidates </value></data>
+  <data name="UxCode_CoreA_OrderPanel_013" xml:space="preserve"><value> · producers </value></data>
+  <data name="UxCode_CoreA_OrderPanel_014" xml:space="preserve"><value> · blocked </value></data>
+  <data name="UxCode_CoreA_OrderPanel_015" xml:space="preserve"><value>Slot </value></data>
+  <data name="UxCode_CoreA_OrderPanel_016" xml:space="preserve"><value>
+source: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_017" xml:space="preserve"><value>none</value></data>
+  <data name="UxCode_CoreA_OrderPanel_018" xml:space="preserve"><value>
+candidates: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_019" xml:space="preserve"><value>(plan.slots is empty)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_020" xml:space="preserve"><value>Satisfiable: witness provided (existence only, not a success yet)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_021" xml:space="preserve"><value>Not satisfiable: apply the fixes listed under blockers below</value></data>
+  <data name="UxCode_CoreA_OrderPanel_022" xml:space="preserve"><value>Unknown: search not exhausted or inventory missing — do not treat as runnable</value></data>
+  <data name="UxCode_CoreA_OrderPanel_023" xml:space="preserve"><value>(unknown: no decidable blockers; see gap)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_024" xml:space="preserve"><value>(no blockers)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_025" xml:space="preserve"><value> (met </value></data>
+  <data name="UxCode_CoreA_OrderPanel_026" xml:space="preserve"><value>) · blockers </value></data>
+  <data name="UxCode_CoreA_OrderPanel_027" xml:space="preserve"><value>Missing: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_028" xml:space="preserve"><value>Why: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_029" xml:space="preserve"><value> (</value></data>
+  <data name="UxCode_CoreA_OrderPanel_030" xml:space="preserve"><value>)
+</value></data>
+  <data name="UxCode_CoreA_OrderPanel_031" xml:space="preserve"><value>Fix: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_032" xml:space="preserve"><value>Note: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_033" xml:space="preserve"><value>Requires: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_034" xml:space="preserve"><value> · fixes </value></data>
+  <data name="UxCode_CoreA_OrderPanel_035" xml:space="preserve"><value> total</value></data>
+  <data name="UxCode_CoreA_OrderPanel_036" xml:space="preserve"><value> · slot </value></data>
+  <data name="UxCode_CoreA_OrderPanel_037" xml:space="preserve"><value> · producer </value></data>
+  <data name="UxCode_CoreA_OrderPanel_038" xml:space="preserve"><value>Source card </value></data>
+  <data name="UxCode_CoreA_OrderPanel_039" xml:space="preserve"><value> · module </value></data>
+  <data name="UxCode_CoreA_OrderPanel_040" xml:space="preserve"><value> · assets </value></data>
+  <data name="UxCode_CoreA_OrderPanel_041" xml:space="preserve"><value> · variables </value></data>
+  <data name="UxCode_CoreA_OrderPanel_042" xml:space="preserve"><value> · transforms </value></data>
+  <data name="UxCode_CoreA_OrderPanel_043" xml:space="preserve"><value> · gate </value></data>
+  <data name="UxCode_CoreA_OrderPanel_044" xml:space="preserve"><value>This recipe declares no parameter_schema (no parameters)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_045" xml:space="preserve"><value> · required</value></data>
+  <data name="UxCode_CoreA_OrderPanel_046" xml:space="preserve"><value> · optional</value></data>
+  <data name="UxCode_CoreA_OrderPanel_047" xml:space="preserve"><value>Parameter table: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_048" xml:space="preserve"><value> rows · schema_digest=</value></data>
+  <data name="UxCode_CoreA_OrderPanel_049" xml:space="preserve"><value>Repro bundle exported (complete)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_050" xml:space="preserve"><value>Repro bundle incomplete (incomplete; fail-closed, no approximate result produced)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_051" xml:space="preserve"><value>Verification passed (pass)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_052" xml:space="preserve"><value>Verification failed (fail)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_053" xml:space="preserve"><value>Rebuild passed (every output matches the declared rule)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_054" xml:space="preserve"><value>Rebuild failed (fail-closed, no approximate result produced)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_055" xml:space="preserve"><value>(no output declarations)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_056" xml:space="preserve"><value>(no output comparisons)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_057" xml:space="preserve"><value>Missing </value></data>
+  <data name="UxCode_CoreA_OrderPanel_058" xml:space="preserve"><value>(no missing pieces)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_059" xml:space="preserve"><value>(no divergences)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_060" xml:space="preserve"><value>(no catalog found: no upgrade hints; nothing guessed or relocked)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_061" xml:space="preserve"><value>Run lock loaded (read-only): upgrades never modify the old lock; old orders rebuild under the old lock; changing locks requires explicit confirmation and a reason.</value></data>
+  <data name="UxCode_CoreA_OrderPanel_062" xml:space="preserve"><value>Upgrades are available (advisory only; the old lock is untouched; only new orders use new versions). Changing locks is explicit: enter a reason, tick confirm, then click "Upgrade and relock".</value></data>
+  <data name="UxCode_CoreA_OrderPanel_063" xml:space="preserve"><value>Verification failed (fail-closed: missing pieces, same-version-different-content and tampering never change the lock or fall back to newer versions)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_064" xml:space="preserve"><value>[Incompatible · </value></data>
+  <data name="UxCode_CoreA_OrderPanel_065" xml:space="preserve"><value>[Compatible · </value></data>
+  <data name="UxCode_CoreA_OrderPanel_066" xml:space="preserve"><value>(no package differences)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_067" xml:space="preserve"><value>Explicit lock change recorded (lock revision </value></data>
+  <data name="UxCode_CoreA_OrderPanel_068" xml:space="preserve"><value>) · by=</value></data>
+  <data name="UxCode_CoreA_OrderPanel_069" xml:space="preserve"><value> · the old lock is preserved; the next run uses the new lock; re-run preflight (dry-run / can-build).</value></data>
+  <data name="UxCode_CoreA_OrderPanel_070" xml:space="preserve"><value>(no packages in the lock)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_071" xml:space="preserve"><value>Incompatible</value></data>
+  <data name="UxCode_CoreA_OrderPanel_072" xml:space="preserve"><value>Compatible</value></data>
+  <data name="UxCode_CoreA_OrderPanel_073" xml:space="preserve"><value> · same version, different content</value></data>
+  <data name="UxCode_CoreA_OrderPanel_074" xml:space="preserve"><value> · advisory only (the old lock is untouched; only new orders use new versions)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_075" xml:space="preserve"><value>(no upgrades available)</value></data>
+  <data name="UxCode_CoreA_OrderPanel_076" xml:space="preserve"><value>Issue </value></data>
+  <data name="UxCode_CoreA_OrderPanel_077" xml:space="preserve"><value>(no missing pieces / no verification issues)</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_001" xml:space="preserve"><value>Back-solving unavailable: core is not ready yet</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_002" xml:space="preserve"><value>Analysis rejected: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_003" xml:space="preserve"><value>Unknown error</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_004" xml:space="preserve"><value> · fix: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_005" xml:space="preserve"><value>Analysis result missing</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_006" xml:space="preserve"><value>Analysis complete: proposal created (all proposed, unconfirmed → cannot build an order yet)</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_007" xml:space="preserve"><value>Requirement </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_008" xml:space="preserve"><value> · how to verify: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_009" xml:space="preserve"><value> (confirmed </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_010" xml:space="preserve"><value>) · gaps </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_011" xml:space="preserve"><value>[Required] </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_012" xml:space="preserve"><value>[Optional] </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_013" xml:space="preserve"><value> · why: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_014" xml:space="preserve"><value> · missing: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_015" xml:space="preserve"><value>Ready to build: creates an nf-production-order/1 draft (no release, no run).</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_016" xml:space="preserve"><value>Cannot build yet: unresolved gap — </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_017" xml:space="preserve"><value>Cannot build yet: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_018" xml:space="preserve"><value> requirement(s) are still proposed/unknown — confirm or reject them one by one, or click "Confirm all".</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_019" xml:space="preserve"><value>Cannot build yet: no requirement is confirmed.</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_020" xml:space="preserve"><value>Select a requirement from the list before confirming</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_021" xml:space="preserve"><value>Confirmed </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_022" xml:space="preserve"><value>Select a requirement from the list before rejecting</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_023" xml:space="preserve"><value>Rejected </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_024" xml:space="preserve"><value>Confirmed all requirements that have evidence</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_025" xml:space="preserve"><value>Select a requirement from the list first</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_026" xml:space="preserve"><value>statement cannot be empty</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_027" xml:space="preserve"><value>Rewrote </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_028" xml:space="preserve"><value>'s statement</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_029" xml:space="preserve"><value>Select a candidate path from the list first</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_030" xml:space="preserve"><value>Selected candidate path #</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_031" xml:space="preserve"><value>Undid the last step (proposal_digest returned to the previous version)</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_032" xml:space="preserve"><value>Order build rejected: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_033" xml:space="preserve"><value>Built draft production order (state=draft, not released / not run) · proposal_digest=</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_034" xml:space="preserve"><value>Edit rejected: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_035" xml:space="preserve"><value>Address resolution unavailable: core is not ready yet</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_036" xml:space="preserve"><value>Paste an nf:// address into the address box first</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_037" xml:space="preserve"><value>Resolution rejected: </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_038" xml:space="preserve"><value> → open </value></data>
+  <data name="UxCode_CoreA_OrderParser_001" xml:space="preserve"><value>Production order must be a JSON object</value></data>
+  <data name="UxCode_CoreA_OrderParser_002" xml:space="preserve"><value>schema must be nf-production-order/1, got: </value></data>
+  <data name="UxCode_CoreA_OrderParser_003" xml:space="preserve"><value>title cannot be empty</value></data>
+  <data name="UxCode_CoreA_OrderParser_004" xml:space="preserve"><value>invalid state: </value></data>
+  <data name="UxCode_CoreA_OrderParser_005" xml:space="preserve"><value>slot cannot be empty</value></data>
+  <data name="UxCode_CoreA_OrderParser_006" xml:space="preserve"><value>recipe must be an object or null</value></data>
+  <data name="UxCode_CoreA_OrderParser_007" xml:space="preserve"><value>history requires at least 1 event</value></data>
+  <data name="UxCode_CoreA_OrderParser_008" xml:space="preserve"><value>last_error must be an object or null</value></data>
+  <data name="UxCode_CoreA_OrderParser_009" xml:space="preserve"><value>Missing required field </value></data>
+  <data name="UxCode_CoreA_OrderParser_010" xml:space="preserve"><value> must be a string</value></data>
+  <data name="UxCode_CoreA_OrderParser_011" xml:space="preserve"><value> must be an integer</value></data>
+  <data name="UxCode_CoreA_OrderParser_012" xml:space="preserve"><value> must be &gt;= </value></data>
+  <data name="UxCode_CoreA_OrderParser_013" xml:space="preserve"><value> must be a boolean</value></data>
+  <data name="UxCode_CoreA_OrderParser_014" xml:space="preserve"><value> must be an array</value></data>
+  <data name="UxCode_CoreA_OrderParser_015" xml:space="preserve"><value>must be a JSON object</value></data>
+  <data name="UxCode_CoreA_Induction_001" xml:space="preserve"><value>canonical did not return canonical</value></data>
+  <data name="UxCode_CoreA_Induction_002" xml:space="preserve"><value>Check the core version</value></data>
+  <data name="UxCode_CoreA_Induction_003" xml:space="preserve"><value>Sample path is empty</value></data>
+  <data name="UxCode_CoreA_Induction_004" xml:space="preserve"><value>Provide 1–N .md or nf-sdir/1 .json samples</value></data>
+  <data name="UxCode_CoreA_Induction_005" xml:space="preserve"><value>Sample file does not exist or is not a file: </value></data>
+  <data name="UxCode_CoreA_Induction_006" xml:space="preserve"><value>Check the path; v1 accepts only UTF-8 .md or nf-sdir/1 .json</value></data>
+  <data name="UxCode_CoreA_Induction_007" xml:space="preserve"><value>Sample file is not readable: </value></data>
+  <data name="UxCode_CoreA_Induction_008" xml:space="preserve"><value> (</value></data>
+  <data name="UxCode_CoreA_Induction_009" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_CoreA_Induction_010" xml:space="preserve"><value>Check permissions/path</value></data>
+  <data name="UxCode_CoreA_Induction_011" xml:space="preserve"><value>Sample file is empty: </value></data>
+  <data name="UxCode_CoreA_Induction_012" xml:space="preserve"><value>An empty sample cannot be reverse-engineered; choose a non-empty sample</value></data>
+  <data name="UxCode_CoreA_Induction_013" xml:space="preserve"><value>Sample is not UTF-8 text: </value></data>
+  <data name="UxCode_CoreA_Induction_014" xml:space="preserve"><value>Convert it to UTF-8 Markdown or sdir-import it into nf-sdir/1 JSON</value></data>
+  <data name="UxCode_CoreA_Induction_015" xml:space="preserve"><value>Sample read returned no sample: </value></data>
+  <data name="UxCode_CoreA_Induction_016" xml:space="preserve"><value>Check the sample file and retry</value></data>
+  <data name="UxCode_CoreA_Induction_017" xml:space="preserve"><value>Provide at least one sample file</value></data>
+  <data name="UxCode_CoreA_Induction_018" xml:space="preserve"><value>Write one .md or nf-sdir/1 .json path per line in the text box</value></data>
+  <data name="UxCode_CoreA_Induction_019" xml:space="preserve"><value>induction-start did not return an id</value></data>
+  <data name="UxCode_CoreA_Induction_020" xml:space="preserve"><value>No saved template in the library: </value></data>
+  <data name="UxCode_CoreA_Induction_021" xml:space="preserve"><value>Apply first, then recheck with --from-library; or check directly to recompute from the candidate</value></data>
+  <data name="UxCode_CoreA_Capability_001" xml:space="preserve"><value>Capability </value></data>
+  <data name="UxCode_CoreA_Capability_002" xml:space="preserve"><value>Risk: </value></data>
+  <data name="UxCode_CoreA_Capability_003" xml:space="preserve"><value> · side effect: </value></data>
+  <data name="UxCode_CoreA_Capability_004" xml:space="preserve"><value>Surfaces: </value></data>
+  <data name="UxCode_CoreA_Capability_005" xml:space="preserve"><value>Input fields: </value></data>
+  <data name="UxCode_CoreA_Capability_006" xml:space="preserve"><value>Required: </value></data>
+  <data name="UxCode_CoreA_Capability_007" xml:space="preserve"><value>Status: deprecated · replaced by: </value></data>
+  <data name="UxCode_CoreA_Capability_008" xml:space="preserve"><value>Status: active</value></data>
+  <data name="UxCode_CoreA_Capability_009" xml:space="preserve"><value>capability registry entries must be an array</value></data>
+  <data name="UxCode_CoreA_Capability_010" xml:space="preserve"><value>capability registry top level must be an object</value></data>
+  <data name="UxCode_CoreA_Capability_011" xml:space="preserve"><value>capability registry schema is not </value></data>
+  <data name="UxCode_CoreA_Capability_012" xml:space="preserve"><value>capability registry digest is not 64 lowercase hex characters</value></data>
+  <data name="UxCode_CoreA_Capability_013" xml:space="preserve"><value>capability registry digest verification failed: file and content disagree</value></data>
+  <data name="UxCode_CoreA_Capability_014" xml:space="preserve"><value>capability registry entry name missing or duplicated: </value></data>
+  <data name="UxCode_CoreA_Capability_015" xml:space="preserve"><value>read</value></data>
+  <data name="UxCode_CoreA_Capability_016" xml:space="preserve"><value>write</value></data>
+  <data name="UxCode_CoreA_Capability_017" xml:space="preserve"><value>canonical digest accepts objects only</value></data>
+  <data name="UxCode_CoreA_Combo_001" xml:space="preserve"><value>Combo Workbench CLI not found (scripts/nf.py)</value></data>
+  <data name="UxCode_CoreA_Combo_002" xml:space="preserve"><value>Set NF_REPO_ROOT to the repository root, or run Studio inside the repository; this page only bridges the same Python core and adds no solving rules</value></data>
+  <data name="UxCode_CoreA_Combo_003" xml:space="preserve"><value>Combo Workbench CLI timed out (180s)</value></data>
+  <data name="UxCode_CoreA_Combo_004" xml:space="preserve"><value>Reduce the selection size or check local Python/disk</value></data>
+  <data name="UxCode_CoreA_Combo_005" xml:space="preserve"><value>Combo Workbench CLI exit code </value></data>
+  <data name="UxCode_CoreA_Combo_006" xml:space="preserve"><value>: </value></data>
+  <data name="UxCode_CoreA_Combo_007" xml:space="preserve"><value>Combo Workbench CLI output is not the expected JSON: </value></data>
+  <data name="UxCode_CoreA_Combo_008" xml:space="preserve"><value>Check scripts/nf.py and the Python version (3.11+ required); core and consumers must match versions</value></data>
+  <data name="UxCode_CoreA_Combo_009" xml:space="preserve"><value>Cannot run Combo Workbench CLI: </value></data>
+  <data name="UxCode_CoreA_Combo_010" xml:space="preserve"><value>Check NF_PYTHON/PATH and NF_REPO_ROOT</value></data>
+  <data name="UxCode_CoreA_Combo_011" xml:space="preserve"><value> requires explicit caller confirmation (page checkbox/dialog) before writing to disk</value></data>
+  <data name="UxCode_CoreA_Combo_012" xml:space="preserve"><value>Tick the confirmation and retry; without confirmation there are no side effects</value></data>
+  <data name="UxCode_CoreA_Combo_013" xml:space="preserve"><value>New workbench</value></data>
+  <data name="UxCode_CoreA_Combo_014" xml:space="preserve"><value>Save workbench revision</value></data>
+  <data name="UxCode_CoreA_Combo_015" xml:space="preserve"><value>Materialize to disk</value></data>
+  <data name="UxCode_CoreA_Combo_016" xml:space="preserve"><value>Create production order draft</value></data>
+  <data name="UxCode_CoreA_Combo_017" xml:space="preserve"><value>Save compatibility report</value></data>
+  <data name="UxCode_CoreA_Combo_018" xml:space="preserve"><value>Record explicit ack for soft finding</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_001" xml:space="preserve"><value>Core is not ready yet: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_002" xml:space="preserve"><value>Try again later</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_003" xml:space="preserve"><value>Core/order is not ready yet: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_004" xml:space="preserve"><value>Load an order first</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_005" xml:space="preserve"><value>No production order path</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_006" xml:space="preserve"><value>Read failed: unknown error</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_007" xml:space="preserve"><value>No order loaded yet</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_008" xml:space="preserve"><value>No address to copy</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_009" xml:space="preserve"><value>Copied: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_010" xml:space="preserve"><value>Copy failed: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_011" xml:space="preserve"><value>Object address: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_012" xml:space="preserve"><value>Saved parameters (draft)</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_013" xml:space="preserve"><value>No pending parameter save request</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>Save rejected: </value></data>
+  <data name="UxCode_CoreA_IadeReceipt_001" xml:space="preserve"><value>Invalid subject_digest</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_002" xml:space="preserve"><value>Use sha256</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_003" xml:space="preserve"><value>operation/actor cannot be empty</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_004" xml:space="preserve"><value>Fill in the fields</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_005" xml:space="preserve"><value>Receipt is missing signature</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_006" xml:space="preserve"><value>Check the receipt</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_007" xml:space="preserve"><value>payload_digest does not match</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_008" xml:space="preserve"><value>Receipt was modified</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_009" xml:space="preserve"><value>Receipt is missing public_key and no local public key is available</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_010" xml:space="preserve"><value>Check the receipt or restore the local public key</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_011" xml:space="preserve"><value>key_fingerprint does not match the public key</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_012" xml:space="preserve"><value>Signature does not match</value></data>
+  <data name="UxCode_CoreA_Production_ExportUnsupportedFormat" xml:space="preserve"><value>Unsupported export format: {0}</value></data>
+  <data name="UxCode_CoreA_Production_001" xml:space="preserve"><value>Untitled</value></data>
+  <data name="UxCode_CoreA_Production_002" xml:space="preserve"><value>Body is empty</value></data>
+  <data name="UxCode_CoreA_Production_003" xml:space="preserve"><value>Import or enter a body first</value></data>
+  <data name="UxCode_CoreA_Production_004" xml:space="preserve"><value>draft-create did not return an object</value></data>
+  <data name="UxCode_CoreA_Production_005" xml:space="preserve"><value>Check the core ABI</value></data>
+  <data name="UxCode_CoreA_Production_006" xml:space="preserve"><value>Use md/docx/zip/json/html/epub/pdf</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_001" xml:space="preserve"><value>Reviewer cannot be empty</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_002" xml:space="preserve"><value>Fill in reviewer</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_003" xml:space="preserve"><value>Review note cannot be empty</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_004" xml:space="preserve"><value>Fill in note</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_005" xml:space="preserve"><value>Project file does not exist</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_006" xml:space="preserve"><value>Choose another path</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_007" xml:space="preserve"><value>canonical did not return a digest</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_008" xml:space="preserve"><value>Check the core version</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_009" xml:space="preserve"><value>Not a JSON object</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_010" xml:space="preserve"><value>Project parse failed: </value></data>
+  <data name="UxCode_CoreA_ProjectEditor_011" xml:space="preserve"><value>Check the JSON</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_012" xml:space="preserve"><value>Project write failed: </value></data>
+  <data name="UxCode_CoreA_ProjectEditor_013" xml:space="preserve"><value>Check directory permissions/path</value></data>
+  <data name="UxCode_CoreA_ActionUndo_SaveSavedDetailFormat" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="UxCode_CoreA_ActionUndo_001" xml:space="preserve"><value>Edit slot</value></data>
+  <data name="UxCode_CoreA_ActionUndo_002" xml:space="preserve"><value>Rewrite block</value></data>
+  <data name="UxCode_CoreA_ActionUndo_003" xml:space="preserve"><value>Insert suggestion</value></data>
+  <data name="UxCode_CoreA_ActionUndo_004" xml:space="preserve"><value>Action</value></data>
+  <data name="UxCode_CoreA_ActionUndo_005" xml:space="preserve"><value>↶ Undo</value></data>
+  <data name="UxCode_CoreA_ActionUndo_006" xml:space="preserve"><value>↷ Redo</value></data>
+  <data name="UxCode_CoreA_ActionUndo_007" xml:space="preserve"><value>My Actions</value></data>
+  <data name="UxCode_CoreA_ActionUndo_008" xml:space="preserve"><value>Undo (Ctrl+Z): </value></data>
+  <data name="UxCode_CoreA_ActionUndo_009" xml:space="preserve"><value>Undo (Ctrl+Z) · nothing to undo</value></data>
+  <data name="UxCode_CoreA_ActionUndo_010" xml:space="preserve"><value>Redo (Ctrl+Y): </value></data>
+  <data name="UxCode_CoreA_ActionUndo_011" xml:space="preserve"><value>Redo (Ctrl+Y) · nothing to redo</value></data>
+  <data name="UxCode_CoreA_ActionUndo_012" xml:space="preserve"><value>Can undo: </value></data>
+  <data name="UxCode_CoreA_ActionUndo_013" xml:space="preserve"><value>Can redo: </value></data>
+  <data name="UxCode_CoreA_ActionUndo_014" xml:space="preserve"><value>Nothing to undo</value></data>
+  <data name="UxCode_CoreA_ActionUndo_015" xml:space="preserve"><value>Undone: </value></data>
+  <data name="UxCode_CoreA_ActionUndo_016" xml:space="preserve"><value> (Ctrl+Y redo)</value></data>
+  <data name="UxCode_CoreA_ActionUndo_017" xml:space="preserve"><value>Redone: </value></data>
+  <data name="UxCode_CoreA_ActionUndo_018" xml:space="preserve"><value>Nothing to redo</value></data>
+  <data name="UxCode_CoreA_ActionUndo_019" xml:space="preserve"><value>Core not ready; undo/redo is unavailable</value></data>
+  <data name="UxCode_CoreA_ActionUndo_020" xml:space="preserve"><value>Previous undo/redo is still running…</value></data>
+  <data name="UxCode_CoreA_ActionUndo_021" xml:space="preserve"><value>Undo/redo failed: </value></data>
+  <data name="UxCode_CoreA_ActionUndo_022" xml:space="preserve"><value>Open My Actions (saved named action sets)</value></data>
+  <data name="UxCode_CoreA_ActionUndo_023" xml:space="preserve"><value>Refresh undoable actions (read the action journal)</value></data>
+  <data name="UxCode_CoreA_ActionUndo_024" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="UxCode_CoreA_ActionUndo_025" xml:space="preserve"><value>Saving…</value></data>
+  <data name="UxCode_CoreA_ActionUndo_026" xml:space="preserve"><value>Saved</value></data>
+  <data name="UxCode_CoreA_ActionUndo_027" xml:space="preserve"><value>Save failed</value></data>
+  <data name="UxCode_CoreA_ActionUndo_028" xml:space="preserve"><value>Save failed: </value></data>
+  <data name="UxCode_CoreB_TextValidation_009" xml:space="preserve"><value>, </value></data>
 </root>

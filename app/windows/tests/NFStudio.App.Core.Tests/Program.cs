@@ -229,9 +229,12 @@ Check(wptResult.Labels.Count == 1 && wptResult.Labels[0] == "SLT-01 ← asset-1"
 // 2026-12-22 i18n 基建：Localization 默认中文 + en-US 查表 + 回退
 Localization.SetLanguage("zh-CN");
 Check(Localization.T("nav.workbench", "工作台") == "工作台", "localization zh baseline");
-Check(Localization.Nav("工作台") == "工作台", "localization nav zh");
+Check(CoreUxText.Get("UxCode_Nav_Title_workbench") == "工作台", "localization nav zh from resw");
+var navWorkbench = AppNavigation.Primary.First(i => i.Id == "workbench");
+Check(AppNavigation.DisplayTitle(navWorkbench) == "工作台", "localization nav display zh");
 Localization.SetLanguage("en-US");
-Check(Localization.Nav("工作台") == "Workbench", "localization nav en");
+Check(AppNavigation.DisplayTitle(navWorkbench) == "Workbench", "localization nav display en");
+Check(AppNavigation.Search("Workbench", AppNavigation.All, Array.Empty<string>(), 12).Any(h => h.Item.Id == "workbench"), "localization nav search en");
 Localization.SetLanguage("zh-CN");
 Localization.SetLanguage("en-US");
 Check(Localization.T("nav.workbench", "工作台") == "Workbench", "localization en lookup");

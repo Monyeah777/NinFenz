@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Xml.Linq;
 using NFStudio.App.Core;
 
 namespace NFStudio.App.Core.Tests;
@@ -18,7 +19,7 @@ internal static class ActionUndoTests
             Copy(check);
             SaveStatus(check);
             Localization.SetLanguage("en-US");
-            EnglishCopy(check);
+            WithEnglishCatalog(check);
         }
         catch (Exception ex)
         {
@@ -226,6 +227,40 @@ internal static class ActionUndoTests
         check(ActionUndoCopy.Redone(cand).Contains("已重做", StringComparison.Ordinal), "undo copy: redone text");
         check(ActionUndoCopy.UndoTooltip(state).Contains("Ctrl+Z", StringComparison.Ordinal), "undo copy: tooltip mentions Ctrl+Z");
         check(ActionUndoCopy.RedoTooltip(state).Contains("Ctrl+Y", StringComparison.Ordinal), "undo copy: redo tooltip mentions Ctrl+Y");
+    }
+
+    /// <summary>App 在 en-US 资源语言下由 ResourceLoader 解析 CoreUxText；Core 测试默认只装 zh-CN，这里按同一份 en-US resw 模拟。</summary>
+    private static void WithEnglishCatalog(Action<bool, string> check)
+    {
+        var previous = CoreUxText.Lookup;
+        try
+        {
+            var path = FindResw("en-US") ?? throw new FileNotFoundException("en-US Resources.resw not found for Core tests");
+            var map = XDocument.Load(path).Root?.Elements("data")
+                .ToDictionary(d => d.Attribute("name")?.Value ?? "", d => d.Element("value")?.Value ?? "")
+                ?? new Dictionary<string, string>();
+            CoreUxText.Lookup = key => map.TryGetValue(key, out var value) ? value : key;
+            EnglishCopy(check);
+        }
+        finally
+        {
+            CoreUxText.Lookup = previous;
+        }
+    }
+
+    private static string? FindResw(string lang)
+    {
+        foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            var dir = new DirectoryInfo(start);
+            while (dir is not null)
+            {
+                var candidate = Path.Combine(dir.FullName, "app", "windows", "src", "NFStudio.App", "Strings", lang, "Resources.resw");
+                if (File.Exists(candidate)) return candidate;
+                dir = dir.Parent;
+            }
+        }
+        return null;
     }
 
     private static void EnglishCopy(Action<bool, string> check)

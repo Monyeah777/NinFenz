@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using NFStudio.App.Core;
+using NFStudio.CoreClient;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -11,12 +12,14 @@ internal static class CoreUxTextTestCatalog
 {
     public static void InstallZh()
     {
-        if (CoreUxText.Lookup is not null) return;
+        if (CoreUxText.Lookup is not null && CoreClientText.Lookup is not null) return;
         var path = FindZhResw() ?? throw new FileNotFoundException("zh-CN Resources.resw not found for Core tests");
         var map = XDocument.Load(path).Root?.Elements("data")
             .ToDictionary(d => d.Attribute("name")?.Value ?? "", d => d.Element("value")?.Value ?? "")
             ?? new Dictionary<string, string>();
-        CoreUxText.Lookup = key => map.TryGetValue(key, out var value) ? value : key;
+        string Lookup(string key) => map.TryGetValue(key, out var value) ? value : key;
+        CoreUxText.Lookup ??= Lookup;
+        CoreClientText.Lookup ??= Lookup;
     }
 
     private static string? FindZhResw()

@@ -22,13 +22,13 @@ public static class OrderParser
 {
     public static OrderView Parse(JObject order)
     {
-        if (order is null) throw new OrderParseException("$", "生产单必须是 JSON object");
+        if (order is null) throw new OrderParseException("$", CoreUxText.Get("UxCode_CoreA_OrderParser_001"));
         var schema = RequiredString(order, "schema", "$.schema");
         if (schema != "nf-production-order/1")
-            throw new OrderParseException("$.schema", "schema 必须是 nf-production-order/1，实际：" + schema);
+            throw new OrderParseException("$.schema", CoreUxText.Get("UxCode_CoreA_OrderParser_002") + schema);
         var id = OrderId.Parse(RequiredString(order, "id", "$.id"));
         var title = RequiredString(order, "title", "$.title");
-        if (title.Length == 0) throw new OrderParseException("$.title", "title 不能为空");
+        if (title.Length == 0) throw new OrderParseException("$.title", CoreUxText.Get("UxCode_CoreA_OrderParser_003"));
         var state = ParseState(RequiredString(order, "state", "$.state"));
         var revision = RequiredLong(order, "revision", "$.revision", 1);
         var createdAt = RequiredString(order, "created_at", "$.created_at");
@@ -53,7 +53,7 @@ public static class OrderParser
     private static OrderState ParseState(string text)
     {
         if (OrderStates.TryParse(text, out var state)) return state;
-        throw new OrderParseException("$.state", "state 不合法：" + text);
+        throw new OrderParseException("$.state", CoreUxText.Get("UxCode_CoreA_OrderParser_004") + text);
     }
 
     private static IReadOnlyList<OrderInputView> ParseInputs(JObject order)
@@ -65,7 +65,7 @@ public static class OrderParser
             var path = "$.inputs[" + i + "]";
             var item = ItemObject(array[i], path);
             var slot = RequiredString(item, "slot", path + ".slot");
-            if (slot.Length == 0) throw new OrderParseException(path + ".slot", "slot 不能为空");
+            if (slot.Length == 0) throw new OrderParseException(path + ".slot", CoreUxText.Get("UxCode_CoreA_OrderParser_005"));
             var uri = RequiredNullableString(item, "uri", path + ".uri");
             var digest = RequiredNullableString(item, "digest", path + ".digest");
             var kind = RequiredString(item, "kind", path + ".kind");
@@ -78,7 +78,7 @@ public static class OrderParser
     {
         var node = RequiredNullableProperty(order, "recipe", "$.recipe");
         if (node is null) return null;
-        if (node is not JObject recipe) throw new OrderParseException("$.recipe", "recipe 必须是 object 或 null");
+        if (node is not JObject recipe) throw new OrderParseException("$.recipe", CoreUxText.Get("UxCode_CoreA_OrderParser_006"));
         return new OrderRecipeView(
             RequiredString(recipe, "id", "$.recipe.id"),
             RequiredString(recipe, "version", "$.recipe.version"),
@@ -137,7 +137,7 @@ public static class OrderParser
     {
         var items = new List<OrderHistoryEventView>();
         var array = RequiredArray(order, "history", "$.history");
-        if (array.Count == 0) throw new OrderParseException("$.history", "history 至少需要 1 条事件");
+        if (array.Count == 0) throw new OrderParseException("$.history", CoreUxText.Get("UxCode_CoreA_OrderParser_007"));
         for (var i = 0; i < array.Count; i++)
         {
             var path = "$.history[" + i + "]";
@@ -155,7 +155,7 @@ public static class OrderParser
     private static OrderErrorView? ParseLastError(JObject order)
     {
         if (!order.TryGetPropertyValue("last_error", out var node) || node is null) return null;
-        if (node is not JObject item) throw new OrderParseException("$.last_error", "last_error 必须是 object 或 null");
+        if (node is not JObject item) throw new OrderParseException("$.last_error", CoreUxText.Get("UxCode_CoreA_OrderParser_008"));
         return new OrderErrorView(
             OptionalString(item, "code", "$.last_error.code") ?? "",
             OptionalString(item, "message", "$.last_error.message") ?? "",
@@ -166,14 +166,14 @@ public static class OrderParser
     private static JNode RequireProperty(JObject obj, string name, string path)
     {
         if (!obj.TryGetPropertyValue(name, out var node) || node is null)
-            throw new OrderParseException(path, "缺少必填字段 " + name);
+            throw new OrderParseException(path, CoreUxText.Get("UxCode_CoreA_OrderParser_009") + name);
         return node;
     }
 
     private static JNode? RequiredNullableProperty(JObject obj, string name, string path)
     {
         if (!obj.TryGetPropertyValue(name, out var node))
-            throw new OrderParseException(path, "缺少必填字段 " + name);
+            throw new OrderParseException(path, CoreUxText.Get("UxCode_CoreA_OrderParser_009") + name);
         return node;
     }
 
@@ -197,17 +197,17 @@ public static class OrderParser
 
     private static string AsString(JNode node, string path, string name)
     {
-        if (node is not JValue) throw new OrderParseException(path, name + " 必须是字符串");
+        if (node is not JValue) throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_010"));
         try
         {
             var value = (string?)node;
-            if (value is null) throw new OrderParseException(path, name + " 必须是字符串");
+            if (value is null) throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_010"));
             return value;
         }
         catch (OrderParseException) { throw; }
         catch (Exception ex) when (ex is InvalidOperationException or FormatException or OverflowException)
         {
-            throw new OrderParseException(path, name + " 必须是字符串");
+            throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_010"));
         }
     }
 
@@ -215,10 +215,10 @@ public static class OrderParser
     {
         var node = RequireProperty(obj, name, path);
         if (node.GetValueKind() != JsonValueKind.Number)
-            throw new OrderParseException(path, name + " 必须是整数");
+            throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_011"));
         if (!long.TryParse(node.ToJsonString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-            throw new OrderParseException(path, name + " 必须是整数");
-        if (value < min) throw new OrderParseException(path, name + " 必须 >= " + min);
+            throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_011"));
+        if (value < min) throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_012") + min);
         return value;
     }
 
@@ -227,27 +227,27 @@ public static class OrderParser
         var node = RequireProperty(obj, name, path);
         var kind = node.GetValueKind();
         if (kind != JsonValueKind.True && kind != JsonValueKind.False)
-            throw new OrderParseException(path, name + " 必须是布尔值");
+            throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_013"));
         return kind == JsonValueKind.True;
     }
 
     private static JArray RequiredArray(JObject obj, string name, string path)
     {
         var node = RequireProperty(obj, name, path);
-        if (node is not JArray array) throw new OrderParseException(path, name + " 必须是数组");
+        if (node is not JArray array) throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_014"));
         return array;
     }
 
     private static JArray OptionalArray(JObject obj, string name, string path)
     {
         if (!obj.TryGetPropertyValue(name, out var node) || node is null) return new JArray();
-        if (node is not JArray array) throw new OrderParseException(path, name + " 必须是数组");
+        if (node is not JArray array) throw new OrderParseException(path, name + CoreUxText.Get("UxCode_CoreA_OrderParser_014"));
         return array;
     }
 
     private static JObject ItemObject(JNode? node, string path)
     {
-        if (node is not JObject obj) throw new OrderParseException(path, "必须是 JSON object");
+        if (node is not JObject obj) throw new OrderParseException(path, CoreUxText.Get("UxCode_CoreA_OrderParser_015"));
         return obj;
     }
 }

@@ -118,7 +118,7 @@ public sealed class AgentPolicyStore
         var os = effective == AgentProfile.Safe ? AgentOsScope.Workspace : policy.OsScope;
         var audit = effective == AgentProfile.Safe ? AgentAuditMode.Off : policy.Audit;
         var summary = needsDisclaimer
-            ? "Power/Custom 需要免责声明；当前回退 Safe"
+            ? CoreUxText.Get("UxCode_CoreB_AgentPolicy_001")
             : $"{effective} · {os} · audit {audit}";
         return new AgentPolicyResolution(effective, needsDisclaimer, readOnly, granted, denied, os, audit, policy.Evidence, summary);
     }

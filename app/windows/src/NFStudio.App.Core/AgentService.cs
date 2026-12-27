@@ -20,10 +20,10 @@ public sealed class AgentService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "计划解析失败：" + ex.Message, "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_AgentService_001") + ex.Message, CoreUxText.Get("UxCode_CoreB_AgentService_002"), 2));
         }
         if (plan is null)
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "计划不是 JSON object", "检查计划", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_AgentService_003"), CoreUxText.Get("UxCode_CoreB_AgentService_004"), 2));
         return _client.Call(CoreOps.op_agent_plan_check, new JsonObject { ["plan"] = plan.DeepClone() });
     }
 
@@ -40,7 +40,7 @@ public sealed class AgentService
     public CoreResponse ExecutePlan(string path, int maxSteps = 10)
     {
         var parsed = ReadPlan(path);
-        if (parsed is null) return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "计划解析失败", "检查 JSON", 2));
+        if (parsed is null) return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_AgentService_005"), CoreUxText.Get("UxCode_CoreB_AgentService_002"), 2));
         return _client.Call(CoreOps.op_agent_plan_execute, new JsonObject
         {
             ["plan"] = parsed.DeepClone(),

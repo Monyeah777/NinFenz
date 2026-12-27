@@ -32,17 +32,17 @@ public sealed class OrdersGoalPanelViewModel
 
     public void Analyze(string? samplePath, string? specPath, string? candidatesPath)
     {
-        if (_orders is null) { StatusText = "倒推不可用：核心尚未就绪"; return; }
+        if (_orders is null) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_001"); return; }
         var res = _orders.GoalProposal((samplePath ?? "").Trim(), (specPath ?? "").Trim(), (candidatesPath ?? "").Trim());
         if (!res.Ok)
         {
-            StatusText = "分析被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_002") + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? CoreUxText.Get("UxCode_CoreA_OrdersGoal_003")) + CoreUxText.Get("UxCode_CoreA_OrdersGoal_004") + (res.Error?.Fix ?? "");
             return;
         }
         _proposal = res.Result as JObject;
         _history.Clear();
-        if (_proposal is null) { StatusText = "分析结果缺失"; return; }
-        RenderProposal("分析完成：proposal 已生成（全部 proposed，未确认 → 还不能建单）");
+        if (_proposal is null) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_005"); return; }
+        RenderProposal(CoreUxText.Get("UxCode_CoreA_OrdersGoal_006"));
     }
 
     private void RenderProposal(string headline)
@@ -68,16 +68,16 @@ public sealed class OrdersGoalPanelViewModel
             }
             var id = Text(req["id"]);
             _reqIds.Add(id);
-            _reqDetails.Add("需求 " + id + " [" + status + " / " + Text(req["origin"]) + " / " + Text(req["kind"]) + "]\n"
+            _reqDetails.Add(CoreUxText.Get("UxCode_CoreA_OrdersGoal_007") + id + " [" + status + " / " + Text(req["origin"]) + " / " + Text(req["kind"]) + "]\n"
                 + Text(req["statement"]) + "\n"
-                + "path: " + Text(req["path"]) + " · 怎么验：" + Text(req["verification"]) + "\n"
+                + "path: " + Text(req["path"]) + CoreUxText.Get("UxCode_CoreA_OrdersGoal_008") + Text(req["verification"]) + "\n"
                 + "evidence: " + AsArray(req["evidence"]).ToJsonString());
             reqItems.Add(id + " · [" + status + "/" + Text(req["origin"]) + "] · " + Text(req["statement"]));
         }
         RequirementItems = reqItems;
         var gaps = AsArray(proposal["gaps"]);
-        SummaryText = "requirements " + reqs.Count + "（confirmed " + confirmed + " / proposed " + proposed
-            + " / rejected " + rejected + " / unknown " + unknown + "） · gaps " + gaps.Count
+        SummaryText = "requirements " + reqs.Count + CoreUxText.Get("UxCode_CoreA_OrdersGoal_009") + confirmed + " / proposed " + proposed
+            + " / rejected " + rejected + " / unknown " + unknown + CoreUxText.Get("UxCode_CoreA_OrdersGoal_010") + gaps.Count
             + " · inputs_needed " + AsArray(proposal["inputs_needed"]).Count
             + " · candidate_paths " + AsArray(proposal["candidate_paths"]).Count;
         InputItems = BuildInputs(proposal);
@@ -91,8 +91,8 @@ public sealed class OrdersGoalPanelViewModel
     {
         var items = new List<string>();
         foreach (var input in AsArray(proposal["inputs_needed"]).OfType<JObject>())
-            items.Add((Bool(input["required"]) ? "[必填] " : "[可选] ") + Text(input["slot"]) + " · " + Text(input["hint"]) + " · digest="
-                + (input["digest"] is null ? "null" : Text(input["digest"])) + " · 为什么：" + Text(input["why"]));
+            items.Add((Bool(input["required"]) ? CoreUxText.Get("UxCode_CoreA_OrdersGoal_011") : CoreUxText.Get("UxCode_CoreA_OrdersGoal_012")) + Text(input["slot"]) + " · " + Text(input["hint"]) + " · digest="
+                + (input["digest"] is null ? "null" : Text(input["digest"])) + CoreUxText.Get("UxCode_CoreA_OrdersGoal_013") + Text(input["why"]));
         return items;
     }
 
@@ -105,7 +105,7 @@ public sealed class OrdersGoalPanelViewModel
             items.Add((selected ? "● " : "") + Text(candidate["kind"]) + ":" + Text(candidate["id"])
                 + (candidate["version"] is null ? "" : "@" + Text(candidate["version"]))
                 + " fit=" + Text(candidate["fit"]) + " · " + Text(candidate["why"])
-                + " · 缺：" + AsArray(candidate["missing"]).ToJsonString());
+                + CoreUxText.Get("UxCode_CoreA_OrdersGoal_014") + AsArray(candidate["missing"]).ToJsonString());
         }
         return items;
     }
@@ -134,10 +134,10 @@ public sealed class OrdersGoalPanelViewModel
         }
         var can = remaining == 0 && confirmed > 0 && blocker.Length == 0;
         CanBuild = can;
-        if (can) BuildHintText = "可以建单：会生成 nf-production-order/1 draft（不 release、不 run）。";
-        else if (blocker.Length > 0) BuildHintText = "还不能建单：有未解决的 gap —— " + blocker;
-        else if (remaining > 0) BuildHintText = "还不能建单：" + remaining + " 条 requirement 还是 proposed/unknown —— 先逐条确认/拒绝，或点「确认全部」。";
-        else BuildHintText = "还不能建单：没有 confirmed 的 requirement。";
+        if (can) BuildHintText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_015");
+        else if (blocker.Length > 0) BuildHintText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_016") + blocker;
+        else if (remaining > 0) BuildHintText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_017") + remaining + CoreUxText.Get("UxCode_CoreA_OrdersGoal_018");
+        else BuildHintText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_019");
         CanUndo = _history.Count > 0;
     }
 
@@ -153,34 +153,34 @@ public sealed class OrdersGoalPanelViewModel
     public void Accept(int index)
     {
         var id = ReqIdAt(index);
-        if (id is null) { StatusText = "先在需求列表里选一条，再点确认"; return; }
-        ApplyEdits(new JArray { new JObject { ["op"] = "accept", ["id"] = id } }, "已确认 " + id);
+        if (id is null) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_020"); return; }
+        ApplyEdits(new JArray { new JObject { ["op"] = "accept", ["id"] = id } }, CoreUxText.Get("UxCode_CoreA_OrdersGoal_021") + id);
     }
 
     public void Reject(int index)
     {
         var id = ReqIdAt(index);
-        if (id is null) { StatusText = "先在需求列表里选一条，再点拒绝"; return; }
-        ApplyEdits(new JArray { new JObject { ["op"] = "reject", ["id"] = id } }, "已拒绝 " + id);
+        if (id is null) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_022"); return; }
+        ApplyEdits(new JArray { new JObject { ["op"] = "reject", ["id"] = id } }, CoreUxText.Get("UxCode_CoreA_OrdersGoal_023") + id);
     }
 
     public void ConfirmAll() =>
-        ApplyEdits(new JArray { new JObject { ["op"] = "confirm_all" } }, "已确认全部有证据的 requirement");
+        ApplyEdits(new JArray { new JObject { ["op"] = "confirm_all" } }, CoreUxText.Get("UxCode_CoreA_OrdersGoal_024"));
 
     public void SaveStatement(int index, string? text)
     {
         var id = ReqIdAt(index);
         var statement = (text ?? "").Trim();
-        if (id is null) { StatusText = "先在需求列表里选一条"; return; }
-        if (statement.Length == 0) { StatusText = "statement 不能为空"; return; }
+        if (id is null) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_025"); return; }
+        if (statement.Length == 0) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_026"); return; }
         ApplyEdits(new JArray { new JObject { ["op"] = "set_requirement", ["id"] = id, ["statement"] = statement } },
-            "已改写 " + id + " 的 statement");
+            CoreUxText.Get("UxCode_CoreA_OrdersGoal_027") + id + CoreUxText.Get("UxCode_CoreA_OrdersGoal_028"));
     }
 
     public void SelectPath(int index)
     {
-        if (index < 0) { StatusText = "先在候选路径列表里选一条"; return; }
-        ApplyEdits(new JArray { new JObject { ["op"] = "select_path", ["index"] = index } }, "已选中候选路径 #" + index);
+        if (index < 0) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_029"); return; }
+        ApplyEdits(new JArray { new JObject { ["op"] = "select_path", ["index"] = index } }, CoreUxText.Get("UxCode_CoreA_OrdersGoal_030") + index);
     }
 
     public void Undo()
@@ -189,7 +189,7 @@ public sealed class OrdersGoalPanelViewModel
         var previous = _history[^1];
         _history.RemoveAt(_history.Count - 1);
         _proposal = JNode.Parse(previous) as JObject;
-        if (_proposal is not null) RenderProposal("已撤销上一步（proposal_digest 回到上一版）");
+        if (_proposal is not null) RenderProposal(CoreUxText.Get("UxCode_CoreA_OrdersGoal_031"));
     }
 
     /// <summary>确认建单（仅 draft）；成功返回新单路径，失败写 ResultText 并返回 null。</summary>
@@ -200,12 +200,12 @@ public sealed class OrdersGoalPanelViewModel
         var res = _orders.GoalProposalCreate(proposal);
         if (!res.Ok)
         {
-            ResultText = "建单被拒：" + (res.Error?.Code ?? "NF-GOAL-007") + " · " + (res.Error?.Message ?? "");
+            ResultText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_032") + (res.Error?.Code ?? "NF-GOAL-007") + " · " + (res.Error?.Message ?? "");
             return null;
         }
         var path = (string?)res.Result?["path"] ?? "";
         var digest = Text(res.Result?["proposal_digest"]);
-        ResultText = "已建 draft 生产单（state=draft，未 release / 未 run）· proposal_digest=" + digest + " · path=" + path;
+        ResultText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_033") + digest + " · path=" + path;
         return path.Length > 0 ? path : null;
     }
 
@@ -218,7 +218,7 @@ public sealed class OrdersGoalPanelViewModel
         var res = _orders.GoalProposalEdit(proposal, edits);
         if (!res.Ok)
         {
-            StatusText = "编辑被拒：" + (res.Error?.Code ?? "NF-GOAL-006") + " · " + (res.Error?.Message ?? "");
+            StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_034") + (res.Error?.Code ?? "NF-GOAL-006") + " · " + (res.Error?.Message ?? "");
             return;
         }
         var next = res.Result as JObject;
@@ -257,13 +257,13 @@ public sealed class OrdersAddressViewModel
 
     public string? Resolve(string? raw)
     {
-        if (_orders is null) { StatusText = "地址解析不可用：核心尚未就绪"; return null; }
+        if (_orders is null) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_035"); return null; }
         var text = (raw ?? "").Trim();
-        if (text.Length == 0) { StatusText = "先在地址框里粘贴 nf:// 地址"; return null; }
+        if (text.Length == 0) { StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_036"); return null; }
         var res = _orders.AddressResolve(text);
         if (!res.Ok)
         {
-            StatusText = "解析被拒：" + (res.Error?.Code ?? "NF-ADDR-008") + " · " + (res.Error?.Message ?? "") + " · 修复：" + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_CoreA_OrdersGoal_037") + (res.Error?.Code ?? "NF-ADDR-008") + " · " + (res.Error?.Message ?? "") + CoreUxText.Get("UxCode_CoreA_OrdersGoal_004") + (res.Error?.Fix ?? "");
             return null;
         }
         var state = Text(res.Result?["state"]);
@@ -276,10 +276,10 @@ public sealed class OrdersAddressViewModel
         if (state == "resolved" && kind == "order" && orderId.Length > 0)
         {
             var path = Path.Combine(_orders.Root, orderId + ".json");
-            StatusText = "resolved " + Text(res.Result?["address"]) + " → 打开 " + orderId;
+            StatusText = "resolved " + Text(res.Result?["address"]) + CoreUxText.Get("UxCode_CoreA_OrdersGoal_038") + orderId;
             return path;
         }
-        StatusText = state + " " + code + " · " + msg + " · 修复：" + fix + (successor.Length > 0 ? " · successor: " + successor : "");
+        StatusText = state + " " + code + " · " + msg + CoreUxText.Get("UxCode_CoreA_OrdersGoal_004") + fix + (successor.Length > 0 ? " · successor: " + successor : "");
         return null;
     }
 

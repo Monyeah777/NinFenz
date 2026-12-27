@@ -67,8 +67,8 @@ public sealed class ComboWorkbenchService
         var repo = FindRepoRoot();
         var cli = repo.Length == 0 ? "" : Path.Combine(repo, "scripts", "nf.py");
         if (cli.Length == 0 || !File.Exists(cli))
-            return Err("NF-E-005", "找不到组合工作台 CLI（scripts/nf.py）",
-                "设置 NF_REPO_ROOT 指向仓库根，或在仓库内运行 Studio；本页只桥接同一 Python 核心，不另造求解规则", 4);
+            return Err("NF-E-005", CoreUxText.Get("UxCode_CoreA_Combo_001"),
+                CoreUxText.Get("UxCode_CoreA_Combo_002"), 4);
         var psi = new ProcessStartInfo(PythonExe())
         {
             RedirectStandardOutput = true,
@@ -87,7 +87,7 @@ public sealed class ComboWorkbenchService
         {
             var run = ProcessRunner.Run(psi, cancellationToken, TimeSpan.FromSeconds(180), _owner);
             if (run.TimedOut)
-                return Err("NF-E-005", "组合工作台 CLI 超时（180s）", "缩小选择规模或检查本机 Python/磁盘", 4);
+                return Err("NF-E-005", CoreUxText.Get("UxCode_CoreA_Combo_003"), CoreUxText.Get("UxCode_CoreA_Combo_004"), 4);
             var stdout = run.StdOut.Trim();
             var stderr = run.StdErr.Trim();
             JsonNode? node = null;
@@ -97,7 +97,7 @@ public sealed class ComboWorkbenchService
                 var exitObj = node as JsonObject;
                 var exitErr = exitObj?["error"] as JsonObject;
                 var exitMsg = S(exitErr?["message"]);
-                if (exitMsg.Length == 0) exitMsg = "组合工作台 CLI 退出码 " + run.ExitCode + "：" + (stdout.Length > 200 ? stdout[..200] : stdout);
+                if (exitMsg.Length == 0) exitMsg = CoreUxText.Get("UxCode_CoreA_Combo_005") + run.ExitCode + CoreUxText.Get("UxCode_CoreA_Combo_006") + (stdout.Length > 200 ? stdout[..200] : stdout);
                 return Err(S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), run.ExitCode);
             }
             if (node is JsonObject okObj && okObj["schema"] is not null)
@@ -113,11 +113,11 @@ public sealed class ComboWorkbenchService
             }
             var tail = (stdout + " " + stderr).Trim();
             if (tail.Length > 400) tail = tail[..400];
-            return Err("NF-E-005", "组合工作台 CLI 输出不是预期 JSON：" + tail,
-                "检查 scripts/nf.py 与 Python 版本（需 3.11+）；核心与消费面必须同版本", 4);
+            return Err("NF-E-005", CoreUxText.Get("UxCode_CoreA_Combo_007") + tail,
+                CoreUxText.Get("UxCode_CoreA_Combo_008"), 4);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception ex) { return Err("NF-E-005", "无法执行组合工作台 CLI：" + ex.Message, "检查 NF_PYTHON/PATH 与 NF_REPO_ROOT", 4); }
+        catch (Exception ex) { return Err("NF-E-005", CoreUxText.Get("UxCode_CoreA_Combo_009") + ex.Message, CoreUxText.Get("UxCode_CoreA_Combo_010"), 4); }
     }
 
     public CoreResponse Catalog(CancellationToken cancellationToken = default) => Run(cancellationToken, "catalog");
@@ -134,19 +134,19 @@ public sealed class ComboWorkbenchService
 
     private static CoreResponse? Consent(bool confirmed, string action) => confirmed
         ? null
-        : Err("NF-E-CONSENT", action + " 需要调用方显式确认（页面勾选/对话框）后才能写盘", "勾选确认后再重试；无确认零副作用", 2);
+        : Err("NF-E-CONSENT", action + CoreUxText.Get("UxCode_CoreA_Combo_011"), CoreUxText.Get("UxCode_CoreA_Combo_012"), 2);
 
     // SR-06：--confirm 不再由 service 写死；调用方必须显式 confirmed=true（页面从确认控件取值）。
     public CoreResponse New(string name, IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets, bool confirmed = false)
     {
-        if (Consent(confirmed, "新建工作台") is { } no) return no;
+        if (Consent(confirmed, CoreUxText.Get("UxCode_CoreA_Combo_013")) is { } no) return no;
         return Run("new", "--name", name, "--packs", Csv(packs), "--modules", Csv(modules), "--assets", Csv(assets), "--confirm");
     }
 
     public CoreResponse Edit(string id, int expectedRevision, string name,
         IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets, bool confirmed = false)
     {
-        if (Consent(confirmed, "保存工作台 revision") is { } no) return no;
+        if (Consent(confirmed, CoreUxText.Get("UxCode_CoreA_Combo_014")) is { } no) return no;
         return Run("edit", id, "--expected-revision", expectedRevision.ToString(), "--name", name,
             "--packs", Csv(packs), "--modules", Csv(modules), "--assets", Csv(assets), "--confirm");
     }
@@ -160,7 +160,7 @@ public sealed class ComboWorkbenchService
 
     public CoreResponse Materialize(string id, int expectedRevision, string packageName, string? reportId = null, bool confirmed = false)
     {
-        if (Consent(confirmed, "物化写盘") is { } no) return no;
+        if (Consent(confirmed, CoreUxText.Get("UxCode_CoreA_Combo_015")) is { } no) return no;
         var args = new List<string> { "materialize", id, "--write", "--confirm",
             "--expected-revision", expectedRevision.ToString() };
         if (!string.IsNullOrWhiteSpace(packageName)) { args.Add("--package-name"); args.Add(packageName.Trim()); }
@@ -170,7 +170,7 @@ public sealed class ComboWorkbenchService
 
     public CoreResponse CreateOrder(string id, int expectedRevision, string orderId, string title, string patchPath, string? reportId = null, bool confirmed = false)
     {
-        if (Consent(confirmed, "创建生产单 draft") is { } no) return no;
+        if (Consent(confirmed, CoreUxText.Get("UxCode_CoreA_Combo_016")) is { } no) return no;
         var args = new List<string> { "create-order", id, "--confirm", "--expected-revision", expectedRevision.ToString() };
         if (!string.IsNullOrWhiteSpace(orderId)) { args.Add("--order-id"); args.Add(orderId.Trim()); }
         if (!string.IsNullOrWhiteSpace(title)) { args.Add("--title"); args.Add(title.Trim()); }
@@ -191,12 +191,12 @@ public sealed class ComboWorkbenchService
     public CoreResponse CompatCheck(string reportId) => Run("compat-check", reportId.Trim());
     public CoreResponse CompatSave(string id, bool confirmed = false)
     {
-        if (Consent(confirmed, "保存相容性报告") is { } no) return no;
+        if (Consent(confirmed, CoreUxText.Get("UxCode_CoreA_Combo_017")) is { } no) return no;
         return Run("compat-save", id, "--confirm");
     }
     public CoreResponse CompatAck(string reportId, string findingId, string by, bool confirmed = false)
     {
-        if (Consent(confirmed, "记录 soft finding 的显式 ack") is { } no) return no;
+        if (Consent(confirmed, CoreUxText.Get("UxCode_CoreA_Combo_018")) is { } no) return no;
         return Run("compat-ack", reportId.Trim(), "--finding", findingId.Trim(), "--by", string.IsNullOrWhiteSpace(by) ? "local-user" : by.Trim(), "--confirm");
     }
 }

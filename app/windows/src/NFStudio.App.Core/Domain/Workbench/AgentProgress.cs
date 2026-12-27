@@ -13,10 +13,20 @@ public sealed class AgentProgress(string path)
     public string Goal { get; private set; } = "";
     public string FilePath => path;
 
-    public static string Fingerprint(string? document, string title, string text, string goal)
+    public static string Fingerprint(string? document, string title, string text, string goal, string revision = "")
     {
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(new[] { document ?? "", title, text.ReplaceLineEndings("\n"), goal.Trim() });
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new[] { document ?? "", title, text.ReplaceLineEndings("\n"), goal.Trim(), revision });
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+    }
+
+    public static string DocumentRevision(WorkbenchDocumentOpenView document) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(document)));
+
+    public static bool DocumentCurrent(IadeWorkspaceService workspace, string? document, string revision)
+    {
+        if (document is null) return revision.Length == 0;
+        var response = workspace.Open(document);
+        return response.Ok && WorkbenchViewParser.Open(response) is { } view && DocumentRevision(view) == revision;
     }
 
     public static AgentProgress Start(string folder, string context) =>

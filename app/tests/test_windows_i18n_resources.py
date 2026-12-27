@@ -37,17 +37,6 @@ def _mainwindow_chinese_nav_buttons() -> list[ET.Element]:
     return [b for b in _mainwindow_buttons() if CJK.search(b.get("Content", ""))]
 
 
-def _nav_en_dictionary() -> dict[str, str]:
-    """Localization.cs 的 NavEn 词典（中文 → 英文）是 en-US 资源的唯一来源。"""
-    src = (CORE / "Localization.cs").read_text(encoding="utf-8")
-    block = re.search(r"NavEn\s*=\s*new\(StringComparer\.Ordinal\)\s*\{(.*?)\};", src, re.S)
-    assert block, "Localization.cs 缺 NavEn 词典"
-    pairs = re.findall(r'\["([^"]+)"\]\s*=\s*"([^"]+)"', block.group(1))
-    dictionary = dict(pairs)
-    assert len(dictionary) == len(pairs), "NavEn 词典有重复键"
-    return dictionary
-
-
 def test_resw_bilingual_exists_and_keys_match() -> None:
     zh = _resw("zh-CN")
     en = _resw("en-US")
@@ -89,23 +78,31 @@ def test_mainwindow_chinese_nav_buttons_use_xuid_content_resources() -> None:
     assert len(set(names)) == len(names) == NAV_CHINESE_TOTAL, "x:Uid 重复"
 
 
-def test_mainwindow_en_nav_resources_match_localization_nav_dictionary() -> None:
-    """en-US 的 <uid>.Content 必须逐条取自 Localization.NavEn；英文值本身不能再被词典改写。"""
+def test_mainwindow_en_nav_resources_are_translated_from_en_resw() -> None:
+    """en-US 的 <uid>.Content 由 resw 直接拥有：非空、无汉字、与 zh-CN 不同且互不重复。
+
+    旧的 zh→en NavEn 词典已从 Core 的 Localization.cs 移除；导航标题唯一来源是 x:Uid + resw。
+    """
     zh = _resw("zh-CN")
     en = _resw("en-US")
-    dictionary = _nav_en_dictionary()
-    assert len(dictionary) == NAV_CHINESE_TOTAL
     chinese = _mainwindow_chinese_nav_buttons()
+    assert len(chinese) == NAV_CHINESE_TOTAL
     assert all(b.get(f"{{{X_NS}}}Name") for b in chinese), "中文导航 Button 缺 x:Name"
     buttons = {b.get(f"{{{X_NS}}}Name"): b.get("Content", "") for b in chinese}
-    assert set(buttons.values()) == set(dictionary), "中文导航 Button 文案与 Localization.NavEn 的 key 不是同一套"
+    assert len(buttons) == NAV_CHINESE_TOTAL
+    english: dict[str, str] = {}
     for name, content in buttons.items():
         key = f"{name}.Content"
         assert zh.get(key) == content
-        assert en.get(key) == dictionary[content], f"{key} 的 en-US 文案必须取自 Localization.NavEn"
+        assert en.get(key), f"{key} 缺 en-US 译文"
+        assert not CJK.search(en[key]), f"{key} 的 en-US 仍含中文"
         assert en[key] != content, f"{key} 的 en-US 文案没有翻译"
-    # 运行时若 x:Uid 已把 Content 设为英文，Localization.Nav(英文) 不在词典 → 原样返回，不再改写。
-    assert not (set(dictionary.values()) & set(dictionary)), "英文译文与中文词典 key 冲突，运行时会二次翻译"
+        english[name] = en[key]
+    assert len(set(english.values())) == NAV_CHINESE_TOTAL, "en-US 导航译文出现重复"
+    assert not (set(english.values()) & set(buttons.values())), "英文译文与中文导航文案冲突（x:Uid 已本地化后不得再被改写）"
+    loc = (CORE / "Localization.cs").read_text(encoding="utf-8")
+    mainwindow = (APP / "MainWindow.xaml.cs").read_text(encoding="utf-8")
+    assert "NavEn" not in loc and "Localization.Nav" not in mainwindow, "导航标题只由 resw 拥有，Core 不再保留 zh→en 词典"
 
 
 def test_mainwindow_nav_structure_preserved() -> None:

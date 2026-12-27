@@ -16,7 +16,7 @@ public sealed class HomeSampleArea
         var home = Path.GetFullPath(dataHome ?? HomePaths.Resolve().Root);
         var candidate = Path.GetFullPath(root ?? DefaultRoot());
         if (Overlaps(candidate, home))
-            throw new InvalidOperationException("试用样例区必须位于数据根之外：" + candidate);
+            throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreB_HomeSampleArea_001") + candidate);
         _root = candidate;
     }
 

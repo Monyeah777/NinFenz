@@ -138,7 +138,7 @@ public sealed class IadeWorkspaceService
     public CoreResponse Restore(string archive, bool confirmed = false)
         => confirmed
             ? Call(CoreOps.op_iade_restore, new JsonObject { ["archive"] = archive, ["confirm"] = true })
-            : new CoreResponse(false, 2, null, new CoreError("NF-E-CONSENT", "恢复 IADE 备份需要显式确认", "先在页面确认恢复", 2));
+            : new CoreResponse(false, 2, null, new CoreError("NF-E-CONSENT", CoreUxText.Get("UxCode_CoreB_IadeWorkspace_001"), CoreUxText.Get("UxCode_CoreB_IadeWorkspace_002"), 2));
 
     public CoreResponse ReviewAnnotation(string id, string decision)
         => Call(CoreOps.op_iade_review_annotation, new JsonObject { ["id"] = id, ["decision"] = decision });

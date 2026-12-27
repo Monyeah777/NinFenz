@@ -6,6 +6,25 @@ using System.Text.Json.Nodes;
 
 namespace NFStudio.CoreClient;
 
+/// <summary>
+/// Low-level core loader diagnostics bridge to the WinUI resw catalog. The App host
+/// installs UxText.Get at startup; CoreClient tests install a resw-backed lookup too.
+/// A missing lookup or key returns the key itself (never a hidden Chinese literal).
+/// </summary>
+public static class CoreClientText
+{
+    public static Func<string, string>? Lookup { get; set; }
+
+    public static string Get(string key)
+    {
+        var value = Lookup?.Invoke(key);
+        return string.IsNullOrEmpty(value) ? key : value;
+    }
+
+    public static string Format(string key, params object?[] args) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, Get(key), args);
+}
+
 /// <summary>A-08：CoreError 的结构化失败类别，页面据此决定提示/重试/是否可继续。</summary>
 public enum FailureKind
 {
@@ -55,7 +74,7 @@ public sealed record CoreResponse(bool Ok, int Exit, JsonNode? Result, CoreError
     public static CoreResponse Parse(string json)
     {
         var root = JsonNode.Parse(json) as JsonObject
-            ?? throw new InvalidOperationException("核心返回不是 JSON object");
+            ?? throw new InvalidOperationException(CoreClientText.Get("UxCode_CoreB_CoreClient_001"));
         var ok = root["ok"]?.GetValue<bool>() ?? false;
         var exit = root["exit"]?.GetValue<int>() ?? 1;
         var error = root["error"] as JsonObject;
@@ -103,12 +122,12 @@ public sealed class CoreClient : IDisposable
     public static CoreClient Load(string libraryPath)
     {
         if (string.IsNullOrWhiteSpace(libraryPath))
-            throw new ArgumentException("核心 DLL 路径为空", nameof(libraryPath));
+            throw new ArgumentException(CoreClientText.Get("UxCode_CoreB_CoreClient_002"), nameof(libraryPath));
         var full = Path.GetFullPath(libraryPath);
         if (!File.Exists(full))
-            throw new FileNotFoundException("核心 DLL 不存在：" + full, full);
+            throw new FileNotFoundException(CoreClientText.Get("UxCode_CoreB_CoreClient_003") + full, full);
         if (!NativeLibrary.TryLoad(full, out var handle) || handle == IntPtr.Zero)
-            throw new BadImageFormatException("核心 DLL 无法加载（位数/依赖不匹配？）：" + full);
+            throw new BadImageFormatException(CoreClientText.Get("UxCode_CoreB_CoreClient_004") + full);
         try
         {
             var call = Bind<CallFn>(handle, "nf_app_core_call");
@@ -126,7 +145,7 @@ public sealed class CoreClient : IDisposable
     private static T Bind<T>(IntPtr handle, string exportName) where T : Delegate
     {
         if (!NativeLibrary.TryGetExport(handle, exportName, out var fn) || fn == IntPtr.Zero)
-            throw new EntryPointNotFoundException("核心 DLL 缺少导出：" + exportName);
+            throw new EntryPointNotFoundException(CoreClientText.Get("UxCode_CoreB_CoreClient_005") + exportName);
         return Marshal.GetDelegateForFunctionPointer<T>(fn);
     }
 
@@ -162,7 +181,7 @@ public sealed class CoreClient : IDisposable
                 var resultPtr = _call(requestPtr);
                 if (resultPtr == IntPtr.Zero)
                 {
-                    response = new CoreResponse(false, 4, null, new CoreError("NF-E-005", "核心返回 NULL", "查看 core stderr", 4));
+                    response = new CoreResponse(false, 4, null, new CoreError("NF-E-005", CoreClientText.Get("UxCode_CoreB_CoreClient_006"), CoreClientText.Get("UxCode_CoreB_CoreClient_007"), 4));
                     return response;
                 }
                 try

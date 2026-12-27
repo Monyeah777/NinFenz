@@ -29,6 +29,6 @@ public static class OrderStates
         OrderState.Released => "released",
         OrderState.Closed => "closed",
         OrderState.Archived => "archived",
-        _ => throw new ArgumentOutOfRangeException(nameof(state), state, "未知生产单状态"),
+        _ => throw new ArgumentOutOfRangeException(nameof(state), state, CoreUxText.Get("UxCode_CoreB_OrderState_001")),
     };
 }

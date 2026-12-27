@@ -8,7 +8,7 @@ public sealed class FakeOrdersService : IOrdersService
     public string Root { get; set; } = "mem-orders";
     public OrderListSnapshot ListResult { get; set; } = new(Array.Empty<OrderRowView>(), Array.Empty<OrderIssueView>());
     public Exception? ListException { get; set; }
-    public OrderDetailResult DetailResult { get; set; } = OrderDetailResult.Fail(new OrderFailure("NF-ORD-006", "生产单不存在", "检查路径"));
+    public OrderDetailResult DetailResult { get; set; } = OrderDetailResult.Fail(new OrderFailure("NF-ORD-006", CoreUxText.Get("UxCode_CoreB_FakeOrdersService_001"), CoreUxText.Get("UxCode_CoreB_FakeOrdersService_002")));
     public Exception? DetailException { get; set; }
     public Func<string, OrderDetailResult>? DetailHandler { get; set; }
     public OrderCreateResult CreateResult { get; set; } = new(true, "", null);

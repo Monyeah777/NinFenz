@@ -23,8 +23,8 @@ public static class WorkbenchCodeOps
     {
         if (language == "JSON")
         {
-            try { JsonNode.Parse(text); return (true, "JSON 合法"); }
-            catch (Exception ex) { return (false, "JSON 错误 · " + ex.Message); }
+            try { JsonNode.Parse(text); return (true, CoreUxText.Get("UxCode_CoreB_WorkbenchCodeOps_001")); }
+            catch (Exception ex) { return (false, CoreUxText.Get("UxCode_CoreB_WorkbenchCodeOps_002") + ex.Message); }
         }
         var balance = 0;
         foreach (var ch in text)
@@ -32,6 +32,6 @@ public static class WorkbenchCodeOps
             if (ch is '{' or '[' or '(') balance++;
             else if (ch is '}' or ']' or ')') balance--;
         }
-        return (balance == 0, balance == 0 ? $"{language} 括号平衡" : $"{language} 括号不平衡 {balance}");
+        return (balance == 0, balance == 0 ? CoreUxText.Format("UxCode_CoreB_WorkbenchCodeOps_003", language) : CoreUxText.Format("UxCode_CoreB_WorkbenchCodeOps_004", language, balance));
     }
 }

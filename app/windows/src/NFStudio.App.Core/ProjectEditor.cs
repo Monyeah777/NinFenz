@@ -14,11 +14,11 @@ public sealed class ProjectEditor
     public CoreResponse Review(string path, bool approve, string reviewer, string note)
     {
         if (string.IsNullOrWhiteSpace(reviewer))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "评审人不能为空", "填写 reviewer", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_CoreA_ProjectEditor_001"), CoreUxText.Get("UxCode_CoreA_ProjectEditor_002"), 2));
         if (string.IsNullOrWhiteSpace(note))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "评审意见不能为空", "填写 note", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_CoreA_ProjectEditor_003"), CoreUxText.Get("UxCode_CoreA_ProjectEditor_004"), 2));
         if (!File.Exists(path))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "项目文件不存在", "换路径", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_CoreA_ProjectEditor_005"), CoreUxText.Get("UxCode_CoreA_ProjectEditor_006"), 2));
         var readError = ReadProject(path, out var raw);
         if (readError is not null) return readError;
 
@@ -26,7 +26,7 @@ public sealed class ProjectEditor
         if (!canonical.Ok) return canonical;
         var digest = canonical.Result?["digest"]?.GetValue<string>();
         if (string.IsNullOrEmpty(digest))
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 digest", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreA_ProjectEditor_007"), CoreUxText.Get("UxCode_CoreA_ProjectEditor_008"), 4));
 
         var updated = BuildReviewed(raw, approve, reviewer, note, digest);
         var validated = _client.Call(CoreOps.op_project_validate, new JsonObject { ["project"] = updated.DeepClone() });
@@ -40,13 +40,13 @@ public sealed class ProjectEditor
         try
         {
             project = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
-                ?? throw new InvalidOperationException("不是 JSON object");
+                ?? throw new InvalidOperationException(CoreUxText.Get("UxCode_CoreA_ProjectEditor_009"));
             return null;
         }
         catch (Exception ex)
         {
             project = new JsonObject();
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目解析失败：" + ex.Message, "检查 JSON", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreA_ProjectEditor_010") + ex.Message, CoreUxText.Get("UxCode_CoreA_ProjectEditor_011"), 2));
         }
     }
 
@@ -89,7 +89,7 @@ public sealed class ProjectEditor
         catch (Exception ex)
         {
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写项目失败：" + ex.Message, "检查目录权限/路径", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_CoreA_ProjectEditor_012") + ex.Message, CoreUxText.Get("UxCode_CoreA_ProjectEditor_013"), 2));
         }
     }
 }

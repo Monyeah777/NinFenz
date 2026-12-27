@@ -5360,4 +5360,388 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Nav_Extra_Recording" xml:space="preserve"><value>录制</value></data>
   <data name="UxCode_Nav_Extra_Reflow" xml:space="preserve"><value>重排</value></data>
   <data name="UxCode_Nav_Extra_Review" xml:space="preserve"><value>评审</value></data>
+  <data name="UxCode_CoreB_AgentPolicy_001" xml:space="preserve"><value>Power/Custom 需要免责声明；当前回退 Safe</value></data>
+  <data name="UxCode_CoreB_AgentService_001" xml:space="preserve"><value>计划解析失败：</value></data>
+  <data name="UxCode_CoreB_AgentService_002" xml:space="preserve"><value>检查 JSON</value></data>
+  <data name="UxCode_CoreB_AgentService_003" xml:space="preserve"><value>计划不是 JSON object</value></data>
+  <data name="UxCode_CoreB_AgentService_005" xml:space="preserve"><value>计划解析失败</value></data>
+  <data name="UxCode_CoreB_AgentService_004" xml:space="preserve"><value>检查计划</value></data>
+  <data name="UxCode_CoreB_AiProvider_001" xml:space="preserve"><value>未启用 AI。到 Settings 配置 API 后才联网；离线模式不生成建议。</value></data>
+  <data name="UxCode_CoreB_AiProvider_002" xml:space="preserve"><value>AI 未配置或网络未启用。</value></data>
+  <data name="UxCode_CoreB_AiProvider_003" xml:space="preserve"><value>AI BaseUrl 只允许 https（本机回环可 http），且不能含 userinfo/query/fragment。</value></data>
+  <data name="UxCode_CoreB_AiProvider_004" xml:space="preserve"><value>AI 请求超时/已取消。</value></data>
+  <data name="UxCode_CoreB_AiProvider_005" xml:space="preserve"><value>AI 请求失败：</value></data>
+  <data name="UxCode_CoreB_AiRouter_001" xml:space="preserve"><value>日预算不足/没有可用模型；未发请求。</value></data>
+  <data name="UxCode_CoreB_AiRouter_002" xml:space="preserve"><value>所有模型失败；</value></data>
+  <data name="UxCode_CoreB_CommandPlanCompiler_001" xml:space="preserve"><value>组合命令并预检</value></data>
+  <data name="UxCode_CoreB_DeliveryService_001" xml:space="preserve"><value> 个文件</value></data>
+  <data name="UxCode_CoreB_DeliveryService_002" xml:space="preserve"><value>；失败格式：</value></data>
+  <data name="UxCode_CoreB_FakeOrdersService_001" xml:space="preserve"><value>生产单不存在</value></data>
+  <data name="UxCode_CoreB_FakeOrdersService_002" xml:space="preserve"><value>检查路径</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_001" xml:space="preserve"><value>读取结果为空</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_002" xml:space="preserve"><value>重新加载</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_003" xml:space="preserve"><value>读取生产单失败：</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_004" xml:space="preserve"><value>稍后重试</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_005" xml:space="preserve"><value>重新载入</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_006" xml:space="preserve"><value>未知错误</value></data>
+  <data name="UxCode_CoreB_OrderDetailVm_007" xml:space="preserve"><value>读取失败：</value></data>
+  <data name="UxCode_CoreB_OrderId_001" xml:space="preserve"><value>生产单 id 不合法：</value></data>
+  <data name="UxCode_CoreB_OrderService_001" xml:space="preserve"><value> · 下一步 </value></data>
+  <data name="UxCode_CoreB_OrderService_002" xml:space="preserve"><value>生产单摘要为空</value></data>
+  <data name="UxCode_CoreB_OrderService_003" xml:space="preserve"><value>生产单状态不合法：</value></data>
+  <data name="UxCode_CoreB_OrderState_001" xml:space="preserve"><value>未知生产单状态</value></data>
+  <data name="UxCode_CoreB_OrderTransitions_001" xml:space="preserve"><value>生产单状态 </value></data>
+  <data name="UxCode_CoreB_OrderTransitions_002" xml:space="preserve"><value> 不允许动作 </value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_001" xml:space="preserve"><value>找不到域包向导 CLI（scripts/nf.py）</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_002" xml:space="preserve"><value>设置 NF_REPO_ROOT 指向仓库根，或在仓库内运行 Studio；本页只桥接同一 Python 核心，不另造向导规则</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_003" xml:space="preserve"><value>域包向导 CLI 超时（180s）</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_004" xml:space="preserve"><value>缩小草案规模或检查本机 Python/磁盘</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_005" xml:space="preserve"><value>域包向导 CLI 输出不是预期 JSON：</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_006" xml:space="preserve"><value>检查 scripts/nf.py 与 Python 版本（需 3.11+）；核心与消费面必须同版本</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_007" xml:space="preserve"><value>无法执行域包向导 CLI：</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_008" xml:space="preserve"><value>检查 NF_PYTHON/PATH 与 NF_REPO_ROOT</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_009" xml:space="preserve"><value>安装域包需要调用方显式确认</value></data>
+  <data name="UxCode_CoreB_DomainPackWizard_010" xml:space="preserve"><value>勾选安装确认后再重试；无确认零副作用</value></data>
+  <data name="UxCode_CoreB_HomeSampleArea_001" xml:space="preserve"><value>试用样例区必须位于数据根之外：</value></data>
+  <data name="UxCode_CoreB_HomePaths_001" xml:space="preserve"><value>数据根 </value></data>
+  <data name="UxCode_CoreB_HomePaths_002" xml:space="preserve"><value> 不可写，已改用备用数据根 </value></data>
+  <data name="UxCode_CoreB_HomePaths_003" xml:space="preserve"><value>（两处数据不共享）。</value></data>
+  <data name="UxCode_CoreB_HomePaths_004" xml:space="preserve"><value>已把旧数据根&#10;{0}&#10;迁移到&#10;{1}&#10;（{2} 个文件；旧目录保留未删）</value></data>
+  <data name="UxCode_CoreB_HomePaths_005" xml:space="preserve"><value>旧数据根迁移失败（原目录未改）：</value></data>
+  <data name="UxCode_CoreB_IadeSigning_001" xml:space="preserve"><value>IADE 密钥目录 ACL 收紧失败（拒绝留下未受保护的密钥目录）：</value></data>
+  <data name="UxCode_CoreB_IadeSigning_002" xml:space="preserve"><value>IADE 密钥对不完整（缺私钥或公钥）；拒绝重新生成覆盖现有钥匙。请从备份恢复，或确认放弃旧回执后手工移走钥匙再初始化。</value></data>
+  <data name="UxCode_CoreB_IadeSigning_003" xml:space="preserve"><value>IADE 密钥无法读取或已损坏；拒绝重新生成覆盖现有钥匙：</value></data>
+  <data name="UxCode_CoreB_IadeSigning_004" xml:space="preserve"><value>IADE 密钥格式不符；拒绝重新生成覆盖现有钥匙。</value></data>
+  <data name="UxCode_CoreB_IadeSigning_005" xml:space="preserve"><value>IADE 公私钥不匹配；拒绝重新生成覆盖现有钥匙。</value></data>
+  <data name="UxCode_CoreB_IadeSigning_006" xml:space="preserve"><value>IADE 私钥 ACL 收紧失败（拒绝在未保护状态下留下/使用私钥）：</value></data>
+  <data name="UxCode_CoreB_IadeWorkspace_001" xml:space="preserve"><value>恢复 IADE 备份需要显式确认</value></data>
+  <data name="UxCode_CoreB_IadeWorkspace_002" xml:space="preserve"><value>先在页面确认恢复</value></data>
+  <data name="UxCode_CoreB_Incremental_001" xml:space="preserve"><value>图解析失败：</value></data>
+  <data name="UxCode_CoreB_Incremental_002" xml:space="preserve"><value>检查 JSON</value></data>
+  <data name="UxCode_CoreB_Migration_001" xml:space="preserve"><value>JSON 解析失败：</value></data>
+  <data name="UxCode_CoreB_Migration_002" xml:space="preserve"><value>检查输入</value></data>
+  <data name="UxCode_CoreB_NullGuard_001" xml:space="preserve"><value>{0} 为空</value></data>
+  <data name="UxCode_CoreB_ProcessRunner_001" xml:space="preserve"><value>无法启动子进程：</value></data>
+  <data name="UxCode_CoreB_ProductionWorkbench_001" xml:space="preserve"><value>已导入 {0}（{1} 字符）</value></data>
+  <data name="UxCode_CoreB_ProductionWorkbench_002" xml:space="preserve"><value>装配完成：Markdown {0} 字符</value></data>
+  <data name="UxCode_CoreB_ProductionWorkbench_003" xml:space="preserve"><value>已导出 {0} 到 {1}</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_001" xml:space="preserve"><value>项目解析失败：</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_002" xml:space="preserve"><value>检查 JSON</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_003" xml:space="preserve"><value>项目不是 JSON object</value></data>
+  <data name="UxCode_CoreB_ProjectValidator_004" xml:space="preserve"><value>检查项目</value></data>
+  <data name="UxCode_CoreB_RecipeCard_001" xml:space="preserve"><value>找不到 recipe: </value></data>
+  <data name="UxCode_CoreB_RecipeCard_002" xml:space="preserve"><value>检查 &lt;datahome&gt;/recipes/*.json</value></data>
+  <data name="UxCode_CoreB_RecipeCard_003" xml:space="preserve"><value>无法生成唯一生产单 id</value></data>
+  <data name="UxCode_CoreB_RecipeCard_004" xml:space="preserve"><value>稍后重试</value></data>
+  <data name="UxCode_CoreB_RecipeCard_005" xml:space="preserve"><value>order-new 未返回 order</value></data>
+  <data name="UxCode_CoreB_RecipeCard_006" xml:space="preserve"><value>检查核心版本</value></data>
+  <data name="UxCode_CoreB_RecipeCard_007" xml:space="preserve"><value>canonical 未返回 canonical</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_001" xml:space="preserve"><value>文件不存在：</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_002" xml:space="preserve"><value>给出存在的 </value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_003" xml:space="preserve"><value> JSON 文件路径</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_004" xml:space="preserve"><value> 顶层必须是 JSON object</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_005" xml:space="preserve"><value>给合法 JSON object</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_006" xml:space="preserve"><value> 不是合法 JSON：</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_007" xml:space="preserve"><value>修正 JSON 后重试</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_008" xml:space="preserve"><value>parameters 必须是 JSON object</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_009" xml:space="preserve"><value>传 {"参数": 值}</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_010" xml:space="preserve"><value>parameters 不是合法 JSON object：</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_011" xml:space="preserve"><value>找不到用于对比的 recipe 快照（id={0}）</value></data>
+  <data name="UxCode_CoreB_RecipeUpgrade_012" xml:space="preserve"><value>确认 &lt;root&gt;/recipes/ 同时有旧/新 digest 的精确快照</value></data>
+  <data name="UxCode_CoreB_Recording_001" xml:space="preserve"><value>canonical 未返回 canonical</value></data>
+  <data name="UxCode_CoreB_Recording_002" xml:space="preserve"><value>检查核心版本</value></data>
+  <data name="UxCode_CoreB_Recording_003" xml:space="preserve"><value>没有进行中的录制</value></data>
+  <data name="UxCode_CoreB_Recording_004" xml:space="preserve"><value>点「开始录制」或 nf record start</value></data>
+  <data name="UxCode_CoreB_Recording_005" xml:space="preserve"><value>order 不存在或不可读：</value></data>
+  <data name="UxCode_CoreB_Recording_006" xml:space="preserve"><value>检查生产单 id 或先建单（录制不修改原单）</value></data>
+  <data name="UxCode_CoreB_Recording_007" xml:space="preserve"><value>recipe 文件不存在或不可读</value></data>
+  <data name="UxCode_CoreB_Recording_008" xml:space="preserve"><value>给 &lt;home&gt;/recipes 里的 recipe.json 路径</value></data>
+  <data name="UxCode_CoreB_Recording_009" xml:space="preserve"><value>recording-replay 将把回放结果写回 recordings/&lt;id&gt;.json；需要显式确认（confirm=true）</value></data>
+  <data name="UxCode_CoreB_Recording_010" xml:space="preserve"><value>在录制页勾选确认后再回放；未确认不写盘</value></data>
+  <data name="UxCode_CoreB_Security_001" xml:space="preserve"><value>疑似提示注入：</value></data>
+  <data name="UxCode_CoreB_Security_002" xml:space="preserve"><value>疑似外联命令</value></data>
+  <data name="UxCode_CoreB_TextValidation_001" xml:space="preserve"><value> 个长句（&gt;80 字符）</value></data>
+  <data name="UxCode_CoreB_TextValidation_002" xml:space="preserve"><value>重复词：</value></data>
+  <data name="UxCode_CoreB_TextValidation_003" xml:space="preserve"><value>没有标题，覆盖结构不足</value></data>
+  <data name="UxCode_CoreB_TextValidation_004" xml:space="preserve"><value>存在连续空格</value></data>
+  <data name="UxCode_CoreB_TextValidation_005" xml:space="preserve"><value>句子 </value></data>
+  <data name="UxCode_CoreB_TextValidation_006" xml:space="preserve"><value>平均长度 </value></data>
+  <data name="UxCode_CoreB_TextValidation_007" xml:space="preserve"><value>标题 </value></data>
+  <data name="UxCode_CoreB_TextValidation_008" xml:space="preserve"><value>词数 </value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_001" xml:space="preserve"><value>JSON 合法</value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_002" xml:space="preserve"><value>JSON 错误 · </value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_003" xml:space="preserve"><value>{0} 括号平衡</value></data>
+  <data name="UxCode_CoreB_WorkbenchCodeOps_004" xml:space="preserve"><value>{0} 括号不平衡 {1}</value></data>
+  <data name="UxCode_CoreB_CoreClient_001" xml:space="preserve"><value>核心返回不是 JSON object</value></data>
+  <data name="UxCode_CoreB_CoreClient_002" xml:space="preserve"><value>核心 DLL 路径为空</value></data>
+  <data name="UxCode_CoreB_CoreClient_003" xml:space="preserve"><value>核心 DLL 不存在：</value></data>
+  <data name="UxCode_CoreB_CoreClient_004" xml:space="preserve"><value>核心 DLL 无法加载（位数/依赖不匹配？）：</value></data>
+  <data name="UxCode_CoreB_CoreClient_005" xml:space="preserve"><value>核心 DLL 缺少导出：</value></data>
+  <data name="UxCode_CoreB_CoreClient_006" xml:space="preserve"><value>核心返回 NULL</value></data>
+  <data name="UxCode_CoreB_CoreClient_007" xml:space="preserve"><value>查看 core stderr</value></data>
+  <data name="UxCode_CoreA_OrderPanel_001" xml:space="preserve"><value>verdict=ready · 可开跑（这是预报，不是已成功）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_002" xml:space="preserve"><value> · blocked：</value></data>
+  <data name="UxCode_CoreA_OrderPanel_003" xml:space="preserve"><value> 条硬阻断</value></data>
+  <data name="UxCode_CoreA_OrderPanel_004" xml:space="preserve"><value>阻断 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_005" xml:space="preserve"><value>警告 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_006" xml:space="preserve"><value>（没有阻断，也没有警告）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_007" xml:space="preserve"><value>（would_run </value></data>
+  <data name="UxCode_CoreA_OrderPanel_008" xml:space="preserve"><value>） · slots </value></data>
+  <data name="UxCode_CoreA_OrderPanel_009" xml:space="preserve"><value>（bound </value></data>
+  <data name="UxCode_CoreA_OrderPanel_010" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_011" xml:space="preserve"><value>] · 来源 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_012" xml:space="preserve"><value> · 候选 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_013" xml:space="preserve"><value> · 生产 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_014" xml:space="preserve"><value> · 阻断 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_015" xml:space="preserve"><value>槽 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_016" xml:space="preserve"><value>
+来源: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_017" xml:space="preserve"><value>无</value></data>
+  <data name="UxCode_CoreA_OrderPanel_018" xml:space="preserve"><value>
+候选: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_019" xml:space="preserve"><value>（plan.slots 为空）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_020" xml:space="preserve"><value>可满足：给了 witness（存在性，不是已成功）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_021" xml:space="preserve"><value>不可满足：按下面 blockers 的修法补齐</value></data>
+  <data name="UxCode_CoreA_OrderPanel_022" xml:space="preserve"><value>未知：搜索未穷尽或缺 inventory —— 不能当可跑</value></data>
+  <data name="UxCode_CoreA_OrderPanel_023" xml:space="preserve"><value>（unknown：没有可判定的阻断；见 gap）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_024" xml:space="preserve"><value>（没有阻断）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_025" xml:space="preserve"><value>（met </value></data>
+  <data name="UxCode_CoreA_OrderPanel_026" xml:space="preserve"><value>） · blockers </value></data>
+  <data name="UxCode_CoreA_OrderPanel_027" xml:space="preserve"><value>缺什么：</value></data>
+  <data name="UxCode_CoreA_OrderPanel_028" xml:space="preserve"><value>为什么：</value></data>
+  <data name="UxCode_CoreA_OrderPanel_029" xml:space="preserve"><value>（</value></data>
+  <data name="UxCode_CoreA_OrderPanel_030" xml:space="preserve"><value>）
+</value></data>
+  <data name="UxCode_CoreA_OrderPanel_031" xml:space="preserve"><value>修法：</value></data>
+  <data name="UxCode_CoreA_OrderPanel_032" xml:space="preserve"><value>说明：</value></data>
+  <data name="UxCode_CoreA_OrderPanel_033" xml:space="preserve"><value>条件：</value></data>
+  <data name="UxCode_CoreA_OrderPanel_034" xml:space="preserve"><value> · 修法 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_035" xml:space="preserve"><value> 条</value></data>
+  <data name="UxCode_CoreA_OrderPanel_036" xml:space="preserve"><value> · 槽 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_037" xml:space="preserve"><value> · 生成者 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_038" xml:space="preserve"><value>来源卡 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_039" xml:space="preserve"><value> · 模块 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_040" xml:space="preserve"><value> · 资产 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_041" xml:space="preserve"><value> · 变量 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_042" xml:space="preserve"><value> · 变换 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_043" xml:space="preserve"><value> · 门 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_044" xml:space="preserve"><value>该 recipe 未声明 parameter_schema（无参数字段）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_045" xml:space="preserve"><value> · 必填</value></data>
+  <data name="UxCode_CoreA_OrderPanel_046" xml:space="preserve"><value> · 可选</value></data>
+  <data name="UxCode_CoreA_OrderPanel_047" xml:space="preserve"><value>参数表: </value></data>
+  <data name="UxCode_CoreA_OrderPanel_048" xml:space="preserve"><value> 行 · schema_digest=</value></data>
+  <data name="UxCode_CoreA_OrderPanel_049" xml:space="preserve"><value>复现包已导出（complete）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_050" xml:space="preserve"><value>复现包不完整（incomplete；已 fail-closed，不产近似结果）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_051" xml:space="preserve"><value>校验通过（pass）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_052" xml:space="preserve"><value>校验未通过（fail）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_053" xml:space="preserve"><value>重建通过（逐输出按声明规则一致）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_054" xml:space="preserve"><value>重建未通过（fail-closed，不产近似结果）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_055" xml:space="preserve"><value>（无输出声明）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_056" xml:space="preserve"><value>（无输出比对）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_057" xml:space="preserve"><value>缺件 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_058" xml:space="preserve"><value>（无缺件）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_059" xml:space="preserve"><value>（无分歧）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_060" xml:space="preserve"><value>（未发现 catalog：无升级提示，不猜、不改锁）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_061" xml:space="preserve"><value>运行锁已读取（只读）：旧锁不被升级修改；旧单按旧锁重建；换锁必须显式确认+原因。</value></data>
+  <data name="UxCode_CoreA_OrderPanel_062" xml:space="preserve"><value>有可用升级（仅提示；不改旧锁；新单才用新版本）。换锁必须显式操作：填原因 + 勾选确认后点「升级并换锁」。</value></data>
+  <data name="UxCode_CoreA_OrderPanel_063" xml:space="preserve"><value>校验未通过（fail-closed：缺件/同版本异内容/篡改均不改锁、不回退最新）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_064" xml:space="preserve"><value>[不相容 · </value></data>
+  <data name="UxCode_CoreA_OrderPanel_065" xml:space="preserve"><value>[兼容 · </value></data>
+  <data name="UxCode_CoreA_OrderPanel_066" xml:space="preserve"><value>（无包差异）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_067" xml:space="preserve"><value>显式换锁已记录（lock revision </value></data>
+  <data name="UxCode_CoreA_OrderPanel_068" xml:space="preserve"><value>）· by=</value></data>
+  <data name="UxCode_CoreA_OrderPanel_069" xml:space="preserve"><value> · 旧锁保留；下一次 run 用新锁；请重新 preflight（dry-run / can-build）。</value></data>
+  <data name="UxCode_CoreA_OrderPanel_070" xml:space="preserve"><value>（锁内没有 packages）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_071" xml:space="preserve"><value>不相容</value></data>
+  <data name="UxCode_CoreA_OrderPanel_072" xml:space="preserve"><value>兼容</value></data>
+  <data name="UxCode_CoreA_OrderPanel_073" xml:space="preserve"><value> · 同版本异内容</value></data>
+  <data name="UxCode_CoreA_OrderPanel_074" xml:space="preserve"><value> · 仅提示（不改旧锁；新单才用新版本）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_075" xml:space="preserve"><value>（没有可用升级）</value></data>
+  <data name="UxCode_CoreA_OrderPanel_076" xml:space="preserve"><value>问题 </value></data>
+  <data name="UxCode_CoreA_OrderPanel_077" xml:space="preserve"><value>（无缺件 / 无校验问题）</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_001" xml:space="preserve"><value>倒推不可用：核心尚未就绪</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_002" xml:space="preserve"><value>分析被拒：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_003" xml:space="preserve"><value>未知错误</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_004" xml:space="preserve"><value> · 修复：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_005" xml:space="preserve"><value>分析结果缺失</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_006" xml:space="preserve"><value>分析完成：proposal 已生成（全部 proposed，未确认 → 还不能建单）</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_007" xml:space="preserve"><value>需求 </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_008" xml:space="preserve"><value> · 怎么验：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_009" xml:space="preserve"><value>（confirmed </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_010" xml:space="preserve"><value>） · gaps </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_011" xml:space="preserve"><value>[必填] </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_012" xml:space="preserve"><value>[可选] </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_013" xml:space="preserve"><value> · 为什么：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_014" xml:space="preserve"><value> · 缺：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_015" xml:space="preserve"><value>可以建单：会生成 nf-production-order/1 draft（不 release、不 run）。</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_016" xml:space="preserve"><value>还不能建单：有未解决的 gap —— </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_017" xml:space="preserve"><value>还不能建单：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_018" xml:space="preserve"><value> 条 requirement 还是 proposed/unknown —— 先逐条确认/拒绝，或点「确认全部」。</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_019" xml:space="preserve"><value>还不能建单：没有 confirmed 的 requirement。</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_020" xml:space="preserve"><value>先在需求列表里选一条，再点确认</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_021" xml:space="preserve"><value>已确认 </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_022" xml:space="preserve"><value>先在需求列表里选一条，再点拒绝</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_023" xml:space="preserve"><value>已拒绝 </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_024" xml:space="preserve"><value>已确认全部有证据的 requirement</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_025" xml:space="preserve"><value>先在需求列表里选一条</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_026" xml:space="preserve"><value>statement 不能为空</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_027" xml:space="preserve"><value>已改写 </value></data>
+  <data name="UxCode_CoreA_OrdersGoal_028" xml:space="preserve"><value> 的 statement</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_029" xml:space="preserve"><value>先在候选路径列表里选一条</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_030" xml:space="preserve"><value>已选中候选路径 #</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_031" xml:space="preserve"><value>已撤销上一步（proposal_digest 回到上一版）</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_032" xml:space="preserve"><value>建单被拒：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_033" xml:space="preserve"><value>已建 draft 生产单（state=draft，未 release / 未 run）· proposal_digest=</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_034" xml:space="preserve"><value>编辑被拒：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_035" xml:space="preserve"><value>地址解析不可用：核心尚未就绪</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_036" xml:space="preserve"><value>先在地址框里粘贴 nf:// 地址</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_037" xml:space="preserve"><value>解析被拒：</value></data>
+  <data name="UxCode_CoreA_OrdersGoal_038" xml:space="preserve"><value> → 打开 </value></data>
+  <data name="UxCode_CoreA_OrderParser_001" xml:space="preserve"><value>生产单必须是 JSON object</value></data>
+  <data name="UxCode_CoreA_OrderParser_002" xml:space="preserve"><value>schema 必须是 nf-production-order/1，实际：</value></data>
+  <data name="UxCode_CoreA_OrderParser_003" xml:space="preserve"><value>title 不能为空</value></data>
+  <data name="UxCode_CoreA_OrderParser_004" xml:space="preserve"><value>state 不合法：</value></data>
+  <data name="UxCode_CoreA_OrderParser_005" xml:space="preserve"><value>slot 不能为空</value></data>
+  <data name="UxCode_CoreA_OrderParser_006" xml:space="preserve"><value>recipe 必须是 object 或 null</value></data>
+  <data name="UxCode_CoreA_OrderParser_007" xml:space="preserve"><value>history 至少需要 1 条事件</value></data>
+  <data name="UxCode_CoreA_OrderParser_008" xml:space="preserve"><value>last_error 必须是 object 或 null</value></data>
+  <data name="UxCode_CoreA_OrderParser_009" xml:space="preserve"><value>缺少必填字段 </value></data>
+  <data name="UxCode_CoreA_OrderParser_010" xml:space="preserve"><value> 必须是字符串</value></data>
+  <data name="UxCode_CoreA_OrderParser_011" xml:space="preserve"><value> 必须是整数</value></data>
+  <data name="UxCode_CoreA_OrderParser_012" xml:space="preserve"><value> 必须 &gt;= </value></data>
+  <data name="UxCode_CoreA_OrderParser_013" xml:space="preserve"><value> 必须是布尔值</value></data>
+  <data name="UxCode_CoreA_OrderParser_014" xml:space="preserve"><value> 必须是数组</value></data>
+  <data name="UxCode_CoreA_OrderParser_015" xml:space="preserve"><value>必须是 JSON object</value></data>
+  <data name="UxCode_CoreA_Induction_001" xml:space="preserve"><value>canonical 未返回 canonical</value></data>
+  <data name="UxCode_CoreA_Induction_002" xml:space="preserve"><value>检查核心版本</value></data>
+  <data name="UxCode_CoreA_Induction_003" xml:space="preserve"><value>样张路径为空</value></data>
+  <data name="UxCode_CoreA_Induction_004" xml:space="preserve"><value>给出 1–N 份 .md 或 nf-sdir/1 .json</value></data>
+  <data name="UxCode_CoreA_Induction_005" xml:space="preserve"><value>样例文件不存在或不是文件：</value></data>
+  <data name="UxCode_CoreA_Induction_006" xml:space="preserve"><value>检查路径；v1 只收 UTF-8 的 .md 或 nf-sdir/1 .json</value></data>
+  <data name="UxCode_CoreA_Induction_007" xml:space="preserve"><value>样例文件不可读：</value></data>
+  <data name="UxCode_CoreA_Induction_008" xml:space="preserve"><value>（</value></data>
+  <data name="UxCode_CoreA_Induction_009" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_CoreA_Induction_010" xml:space="preserve"><value>检查权限/路径</value></data>
+  <data name="UxCode_CoreA_Induction_011" xml:space="preserve"><value>样例文件为空：</value></data>
+  <data name="UxCode_CoreA_Induction_012" xml:space="preserve"><value>空样张不能反推；换非空样张</value></data>
+  <data name="UxCode_CoreA_Induction_013" xml:space="preserve"><value>样例不是 UTF-8 文本：</value></data>
+  <data name="UxCode_CoreA_Induction_014" xml:space="preserve"><value>先转成 UTF-8 Markdown 或 sdir-import 成 nf-sdir/1 JSON</value></data>
+  <data name="UxCode_CoreA_Induction_015" xml:space="preserve"><value>样例读取未返回样张：</value></data>
+  <data name="UxCode_CoreA_Induction_016" xml:space="preserve"><value>检查样张文件后重试</value></data>
+  <data name="UxCode_CoreA_Induction_017" xml:space="preserve"><value>至少给一份样张文件</value></data>
+  <data name="UxCode_CoreA_Induction_018" xml:space="preserve"><value>在文本框里每行写一个 .md 或 nf-sdir/1 .json 路径</value></data>
+  <data name="UxCode_CoreA_Induction_019" xml:space="preserve"><value>induction-start 未返回 id</value></data>
+  <data name="UxCode_CoreA_Induction_020" xml:space="preserve"><value>库里没有已保存模板：</value></data>
+  <data name="UxCode_CoreA_Induction_021" xml:space="preserve"><value>先 apply，再用 --from-library 复核；或直接 check 用候选重算</value></data>
+  <data name="UxCode_CoreA_Capability_001" xml:space="preserve"><value>能力 </value></data>
+  <data name="UxCode_CoreA_Capability_002" xml:space="preserve"><value>风险: </value></data>
+  <data name="UxCode_CoreA_Capability_003" xml:space="preserve"><value> · 侧效: </value></data>
+  <data name="UxCode_CoreA_Capability_004" xml:space="preserve"><value>面: </value></data>
+  <data name="UxCode_CoreA_Capability_005" xml:space="preserve"><value>输入字段: </value></data>
+  <data name="UxCode_CoreA_Capability_006" xml:space="preserve"><value>必填: </value></data>
+  <data name="UxCode_CoreA_Capability_007" xml:space="preserve"><value>状态: deprecated · 替代: </value></data>
+  <data name="UxCode_CoreA_Capability_008" xml:space="preserve"><value>状态: active</value></data>
+  <data name="UxCode_CoreA_Capability_009" xml:space="preserve"><value>capability registry entries 必须是数组</value></data>
+  <data name="UxCode_CoreA_Capability_010" xml:space="preserve"><value>capability registry 顶层必须是对象</value></data>
+  <data name="UxCode_CoreA_Capability_011" xml:space="preserve"><value>capability registry schema 不是 </value></data>
+  <data name="UxCode_CoreA_Capability_012" xml:space="preserve"><value>capability registry digest 不是 64 位小写 hex</value></data>
+  <data name="UxCode_CoreA_Capability_013" xml:space="preserve"><value>capability registry digest 校验失败：文件与内容不一致</value></data>
+  <data name="UxCode_CoreA_Capability_014" xml:space="preserve"><value>capability registry entry name 缺失或重复：</value></data>
+  <data name="UxCode_CoreA_Capability_015" xml:space="preserve"><value>读</value></data>
+  <data name="UxCode_CoreA_Capability_016" xml:space="preserve"><value>写</value></data>
+  <data name="UxCode_CoreA_Capability_017" xml:space="preserve"><value>canonical digest 只接受对象</value></data>
+  <data name="UxCode_CoreA_Combo_001" xml:space="preserve"><value>找不到组合工作台 CLI（scripts/nf.py）</value></data>
+  <data name="UxCode_CoreA_Combo_002" xml:space="preserve"><value>设置 NF_REPO_ROOT 指向仓库根，或在仓库内运行 Studio；本页只桥接同一 Python 核心，不另造求解规则</value></data>
+  <data name="UxCode_CoreA_Combo_003" xml:space="preserve"><value>组合工作台 CLI 超时（180s）</value></data>
+  <data name="UxCode_CoreA_Combo_004" xml:space="preserve"><value>缩小选择规模或检查本机 Python/磁盘</value></data>
+  <data name="UxCode_CoreA_Combo_005" xml:space="preserve"><value>组合工作台 CLI 退出码 </value></data>
+  <data name="UxCode_CoreA_Combo_006" xml:space="preserve"><value>：</value></data>
+  <data name="UxCode_CoreA_Combo_007" xml:space="preserve"><value>组合工作台 CLI 输出不是预期 JSON：</value></data>
+  <data name="UxCode_CoreA_Combo_008" xml:space="preserve"><value>检查 scripts/nf.py 与 Python 版本（需 3.11+）；核心与消费面必须同版本</value></data>
+  <data name="UxCode_CoreA_Combo_009" xml:space="preserve"><value>无法执行组合工作台 CLI：</value></data>
+  <data name="UxCode_CoreA_Combo_010" xml:space="preserve"><value>检查 NF_PYTHON/PATH 与 NF_REPO_ROOT</value></data>
+  <data name="UxCode_CoreA_Combo_011" xml:space="preserve"><value> 需要调用方显式确认（页面勾选/对话框）后才能写盘</value></data>
+  <data name="UxCode_CoreA_Combo_012" xml:space="preserve"><value>勾选确认后再重试；无确认零副作用</value></data>
+  <data name="UxCode_CoreA_Combo_013" xml:space="preserve"><value>新建工作台</value></data>
+  <data name="UxCode_CoreA_Combo_014" xml:space="preserve"><value>保存工作台 revision</value></data>
+  <data name="UxCode_CoreA_Combo_015" xml:space="preserve"><value>物化写盘</value></data>
+  <data name="UxCode_CoreA_Combo_016" xml:space="preserve"><value>创建生产单 draft</value></data>
+  <data name="UxCode_CoreA_Combo_017" xml:space="preserve"><value>保存相容性报告</value></data>
+  <data name="UxCode_CoreA_Combo_018" xml:space="preserve"><value>记录 soft finding 的显式 ack</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_001" xml:space="preserve"><value>核心尚未就绪：</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_002" xml:space="preserve"><value>请稍后重试</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_003" xml:space="preserve"><value>核心/订单尚未就绪：</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_004" xml:space="preserve"><value>请先载入订单</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_005" xml:space="preserve"><value>没有生产单路径</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_006" xml:space="preserve"><value>读取失败：未知错误</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_007" xml:space="preserve"><value>订单尚未载入</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_008" xml:space="preserve"><value>没有地址可复制</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_009" xml:space="preserve"><value>已复制: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_010" xml:space="preserve"><value>复制失败: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_011" xml:space="preserve"><value>对象地址: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_012" xml:space="preserve"><value>已保存 parameters（draft）</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_013" xml:space="preserve"><value>没有待确认的参数保存请求</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>保存被拒：</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_001" xml:space="preserve"><value>subject_digest 非法</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_002" xml:space="preserve"><value>使用 sha256</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_003" xml:space="preserve"><value>operation/actor 不能为空</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_004" xml:space="preserve"><value>补充字段</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_005" xml:space="preserve"><value>回执缺 signature</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_006" xml:space="preserve"><value>检查回执</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_007" xml:space="preserve"><value>payload_digest 不匹配</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_008" xml:space="preserve"><value>回执被改</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_009" xml:space="preserve"><value>回执缺 public_key 且本机无可用公钥</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_010" xml:space="preserve"><value>检查回执或恢复本机公钥</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_011" xml:space="preserve"><value>key_fingerprint 与公钥不匹配</value></data>
+  <data name="UxCode_CoreA_IadeReceipt_012" xml:space="preserve"><value>签名不匹配</value></data>
+  <data name="UxCode_CoreA_Production_ExportUnsupportedFormat" xml:space="preserve"><value>不支持的导出格式: {0}</value></data>
+  <data name="UxCode_CoreA_Production_001" xml:space="preserve"><value>未命名</value></data>
+  <data name="UxCode_CoreA_Production_002" xml:space="preserve"><value>正文为空</value></data>
+  <data name="UxCode_CoreA_Production_003" xml:space="preserve"><value>先导入或输入正文</value></data>
+  <data name="UxCode_CoreA_Production_004" xml:space="preserve"><value>draft-create 未返回对象</value></data>
+  <data name="UxCode_CoreA_Production_005" xml:space="preserve"><value>检查核心 ABI</value></data>
+  <data name="UxCode_CoreA_Production_006" xml:space="preserve"><value>用 md/docx/zip/json/html/epub/pdf</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_001" xml:space="preserve"><value>评审人不能为空</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_002" xml:space="preserve"><value>填写 reviewer</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_003" xml:space="preserve"><value>评审意见不能为空</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_004" xml:space="preserve"><value>填写 note</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_005" xml:space="preserve"><value>项目文件不存在</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_006" xml:space="preserve"><value>换路径</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_007" xml:space="preserve"><value>canonical 未返回 digest</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_008" xml:space="preserve"><value>检查核心版本</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_009" xml:space="preserve"><value>不是 JSON object</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_010" xml:space="preserve"><value>项目解析失败：</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_011" xml:space="preserve"><value>检查 JSON</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_012" xml:space="preserve"><value>写项目失败：</value></data>
+  <data name="UxCode_CoreA_ProjectEditor_013" xml:space="preserve"><value>检查目录权限/路径</value></data>
+  <data name="UxCode_CoreA_ActionUndo_SaveSavedDetailFormat" xml:space="preserve"><value>已保存：{0}</value></data>
+  <data name="UxCode_CoreA_ActionUndo_001" xml:space="preserve"><value>编辑槽位</value></data>
+  <data name="UxCode_CoreA_ActionUndo_002" xml:space="preserve"><value>改写块</value></data>
+  <data name="UxCode_CoreA_ActionUndo_003" xml:space="preserve"><value>插入建议</value></data>
+  <data name="UxCode_CoreA_ActionUndo_004" xml:space="preserve"><value>动作</value></data>
+  <data name="UxCode_CoreA_ActionUndo_005" xml:space="preserve"><value>↶ 撤销</value></data>
+  <data name="UxCode_CoreA_ActionUndo_006" xml:space="preserve"><value>↷ 重做</value></data>
+  <data name="UxCode_CoreA_ActionUndo_007" xml:space="preserve"><value>我的动作</value></data>
+  <data name="UxCode_CoreA_ActionUndo_008" xml:space="preserve"><value>撤销（Ctrl+Z）：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_009" xml:space="preserve"><value>撤销（Ctrl+Z）· 没有可撤销的动作</value></data>
+  <data name="UxCode_CoreA_ActionUndo_010" xml:space="preserve"><value>重做（Ctrl+Y）：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_011" xml:space="preserve"><value>重做（Ctrl+Y）· 没有可重做的动作</value></data>
+  <data name="UxCode_CoreA_ActionUndo_012" xml:space="preserve"><value>可撤销：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_013" xml:space="preserve"><value>可重做：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_014" xml:space="preserve"><value>没有可撤销的动作</value></data>
+  <data name="UxCode_CoreA_ActionUndo_015" xml:space="preserve"><value>已撤销：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_016" xml:space="preserve"><value>（Ctrl+Y 可重做）</value></data>
+  <data name="UxCode_CoreA_ActionUndo_017" xml:space="preserve"><value>已重做：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_018" xml:space="preserve"><value>没有可重做的动作</value></data>
+  <data name="UxCode_CoreA_ActionUndo_019" xml:space="preserve"><value>核心尚未就绪，暂时不能撤销/重做</value></data>
+  <data name="UxCode_CoreA_ActionUndo_020" xml:space="preserve"><value>正在处理上一个撤销/重做请求…</value></data>
+  <data name="UxCode_CoreA_ActionUndo_021" xml:space="preserve"><value>撤销/重做失败：</value></data>
+  <data name="UxCode_CoreA_ActionUndo_022" xml:space="preserve"><value>打开我的动作（保存的命名动作组合）</value></data>
+  <data name="UxCode_CoreA_ActionUndo_023" xml:space="preserve"><value>刷新可撤销动作（读 action journal）</value></data>
+  <data name="UxCode_CoreA_ActionUndo_024" xml:space="preserve"><value>未保存的修改</value></data>
+  <data name="UxCode_CoreA_ActionUndo_025" xml:space="preserve"><value>保存中…</value></data>
+  <data name="UxCode_CoreA_ActionUndo_026" xml:space="preserve"><value>已保存</value></data>
+  <data name="UxCode_CoreA_ActionUndo_027" xml:space="preserve"><value>保存失败</value></data>
+  <data name="UxCode_CoreA_ActionUndo_028" xml:space="preserve"><value>保存失败：</value></data>
+  <data name="UxCode_CoreB_TextValidation_009" xml:space="preserve"><value>、</value></data>
 </root>

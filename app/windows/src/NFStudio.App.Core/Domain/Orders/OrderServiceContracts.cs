@@ -27,14 +27,14 @@ public sealed record OrderRowView(
     string LatestRun,
     string Path)
 {
-    public string DisplayText => "● " + OrderStates.ToWire(State) + " · " + Title + " · " + Id + " · r" + Revision + " · 下一步 " + NextAction + " · " + UpdatedAt;
+    public string DisplayText => "● " + OrderStates.ToWire(State) + " · " + Title + " · " + Id + " · r" + Revision + CoreUxText.Get("UxCode_CoreB_OrderService_001") + NextAction + " · " + UpdatedAt;
 
     public static OrderRowView FromSummary(ProductionOrderSummary summary)
     {
-        if (summary is null) throw new OrderParseException("$", "生产单摘要为空");
+        if (summary is null) throw new OrderParseException("$", CoreUxText.Get("UxCode_CoreB_OrderService_002"));
         var id = OrderId.Parse(summary.Id);
         if (!OrderStates.TryParse(summary.State, out var state))
-            throw new OrderParseException("$.state", "生产单状态不合法：" + summary.State);
+            throw new OrderParseException("$.state", CoreUxText.Get("UxCode_CoreB_OrderService_003") + summary.State);
         return new OrderRowView(id, summary.Title, state, summary.Revision, summary.NextAction, summary.UpdatedAt, summary.LatestRun, summary.Path);
     }
 }

@@ -31,7 +31,7 @@ public sealed class ProductionService
     public CoreResponse CreateDraft(string title, string text) =>
         _client.Call(CoreOps.op_draft_create, new JsonObject
         {
-            ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
+            ["title"] = string.IsNullOrWhiteSpace(title) ? CoreUxText.Get("UxCode_CoreA_Production_001") : title,
             ["text"] = text
         });
 
@@ -39,13 +39,13 @@ public sealed class ProductionService
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_CoreA_Production_002"), CoreUxText.Get("UxCode_CoreA_Production_003"), 2));
         }
         var draft = CreateDraft(title, text);
         if (!draft.Ok) return draft;
         if (draft.Result is not JsonObject draftObject)
         {
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreA_Production_004"), CoreUxText.Get("UxCode_CoreA_Production_005"), 4));
         }
         return _client.Call(CoreOps.op_quick_assemble, new JsonObject { ["draft"] = draftObject.DeepClone() });
     }
@@ -87,13 +87,13 @@ public sealed class ProductionService
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_CoreA_Production_002"), CoreUxText.Get("UxCode_CoreA_Production_003"), 2));
         }
         var draft = CreateDraft(title, text);
         if (!draft.Ok) return draft;
         if (draft.Result is not JsonObject draftObject)
         {
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreA_Production_004"), CoreUxText.Get("UxCode_CoreA_Production_005"), 4));
         }
         var args = new JsonObject { ["draft"] = draftObject.DeepClone() };
         if (inputs is not null && inputs.Count > 0) args["inputs"] = inputs.DeepClone();
@@ -108,7 +108,7 @@ public sealed class ProductionService
     public CoreResponse AgentReport(string title, string text, JsonObject policy, JsonObject? module = null, string? outDir = null)
     {
         if (string.IsNullOrWhiteSpace(text))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_CoreA_Production_002"), CoreUxText.Get("UxCode_CoreA_Production_003"), 2));
         var draft = _client.Call(CoreOps.op_draft_create, new JsonObject
         {
             ["title"] = string.IsNullOrWhiteSpace(title) ? "Agent report" : title,
@@ -134,7 +134,7 @@ public sealed class ProductionService
     {
         if (format is not ("md" or "docx" or "zip" or "json" or "html" or "epub" or "pdf"))
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", $"不支持的导出格式: {format}", "用 md/docx/zip/json/html/epub/pdf", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Format("UxCode_CoreA_Production_ExportUnsupportedFormat", format), CoreUxText.Get("UxCode_CoreA_Production_006"), 2));
         }
         return _client.Call(CoreOps.op_export, new JsonObject
         {

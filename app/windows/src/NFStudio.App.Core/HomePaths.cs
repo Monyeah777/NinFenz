@@ -45,7 +45,7 @@ public static class HomePaths
             {
                 Directory.CreateDirectory(fallback);
                 EnsureLayout(fallback);
-                FallbackNotice = "数据根 " + r.Root + " 不可写，已改用备用数据根 " + fallback + "（两处数据不共享）。";
+                FallbackNotice = CoreUxText.Get("UxCode_CoreB_HomePaths_001") + r.Root + CoreUxText.Get("UxCode_CoreB_HomePaths_002") + fallback + CoreUxText.Get("UxCode_CoreB_HomePaths_003");
                 try { StartupDiag.Mark("data_home_fallback", new() { ["from"] = r.Root, ["to"] = fallback }); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
                 return fallback;
             }
@@ -114,12 +114,12 @@ public static class HomePaths
             EnsureLayout(root, legacy);
             File.AppendAllText(Path.Combine(root, "logs", "migration.ndjson"),
                 JsonSerializer.Serialize(new { at = DateTimeOffset.UtcNow.ToString("O"), from = legacy, files = n }) + "\n");
-            return n > 0 ? $"已把旧数据根\n{legacy}\n迁移到\n{root}\n（{n} 个文件；旧目录保留未删）" : null;
+            return n > 0 ? CoreUxText.Format("UxCode_CoreB_HomePaths_004", legacy, root, n) : null;
         }
         catch (Exception ex)
         {
             StartupDiag.WriteCrash(ex, "legacy_migrate_failed");
-            return "旧数据根迁移失败（原目录未改）：" + ex.Message;
+            return CoreUxText.Get("UxCode_CoreB_HomePaths_005") + ex.Message;
         }
     }
 

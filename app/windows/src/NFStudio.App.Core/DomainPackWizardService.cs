@@ -62,8 +62,8 @@ public sealed class DomainPackWizardService
         var repo = FindRepoRoot();
         var cli = repo.Length == 0 ? "" : Path.Combine(repo, "scripts", "nf.py");
         if (cli.Length == 0 || !File.Exists(cli))
-            return Err("NF-E-005", "找不到域包向导 CLI（scripts/nf.py）",
-                "设置 NF_REPO_ROOT 指向仓库根，或在仓库内运行 Studio；本页只桥接同一 Python 核心，不另造向导规则", 4);
+            return Err("NF-E-005", CoreUxText.Get("UxCode_CoreB_DomainPackWizard_001"),
+                CoreUxText.Get("UxCode_CoreB_DomainPackWizard_002"), 4);
         var psi = new ProcessStartInfo(PythonExe())
         {
             RedirectStandardOutput = true,
@@ -83,7 +83,7 @@ public sealed class DomainPackWizardService
         {
             var run = ProcessRunner.Run(psi, cancellationToken, TimeSpan.FromSeconds(180), _owner);
             if (run.TimedOut)
-                return Err("NF-E-005", "域包向导 CLI 超时（180s）", "缩小草案规模或检查本机 Python/磁盘", 4);
+                return Err("NF-E-005", CoreUxText.Get("UxCode_CoreB_DomainPackWizard_003"), CoreUxText.Get("UxCode_CoreB_DomainPackWizard_004"), 4);
             var stdout = run.StdOut.Trim();
             var stderr = run.StdErr.Trim();
             JsonNode? node = null;
@@ -101,8 +101,8 @@ public sealed class DomainPackWizardService
             }
             var tail = (stdout + " " + stderr).Trim();
             if (tail.Length > 400) tail = tail[..400];
-            return Err("NF-E-005", "域包向导 CLI 输出不是预期 JSON：" + tail,
-                "检查 scripts/nf.py 与 Python 版本（需 3.11+）；核心与消费面必须同版本", 4);
+            return Err("NF-E-005", CoreUxText.Get("UxCode_CoreB_DomainPackWizard_005") + tail,
+                CoreUxText.Get("UxCode_CoreB_DomainPackWizard_006"), 4);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -110,7 +110,7 @@ public sealed class DomainPackWizardService
         }
         catch (Exception ex)
         {
-            return Err("NF-E-005", "无法执行域包向导 CLI：" + ex.Message, "检查 NF_PYTHON/PATH 与 NF_REPO_ROOT", 4);
+            return Err("NF-E-005", CoreUxText.Get("UxCode_CoreB_DomainPackWizard_007") + ex.Message, CoreUxText.Get("UxCode_CoreB_DomainPackWizard_008"), 4);
         }
     }
 
@@ -169,5 +169,5 @@ public sealed class DomainPackWizardService
     // SR-06：--confirm 由页面确认控件驱动，service 不再写死。
     public CoreResponse Install(string id, bool confirmed = false) => confirmed
         ? Run("install", id.Trim(), "--confirm")
-        : Err("NF-E-CONSENT", "安装域包需要调用方显式确认", "勾选安装确认后再重试；无确认零副作用", 2);
+        : Err("NF-E-CONSENT", CoreUxText.Get("UxCode_CoreB_DomainPackWizard_009"), CoreUxText.Get("UxCode_CoreB_DomainPackWizard_010"), 2);
 }

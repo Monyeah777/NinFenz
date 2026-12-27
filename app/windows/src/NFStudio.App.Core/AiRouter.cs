@@ -62,7 +62,7 @@ public sealed class AiRouter
             .Where(m => _budget.CanSpend(m.CostPerCall))
             .ToList();
         if (candidates.Count == 0)
-            return new AiResult(false, "", "日预算不足/没有可用模型；未发请求。");
+            return new AiResult(false, "", CoreUxText.Get("UxCode_CoreB_AiRouter_001"));
         var errors = new List<string>();
         foreach (var model in candidates)
         {
@@ -74,6 +74,6 @@ public sealed class AiRouter
             }
             errors.Add(model.Id + ": " + result.Error);
         }
-        return new AiResult(false, "", "所有模型失败；" + string.Join(" | ", errors));
+        return new AiResult(false, "", CoreUxText.Get("UxCode_CoreB_AiRouter_002") + string.Join(" | ", errors));
     }
 }

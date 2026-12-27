@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using NFStudio.App.Core;
 
 namespace NFStudio.App;
 
@@ -8,5 +9,5 @@ public static class NullGuardExtensions
 {
     public static T Require<T>(this T? value, [CallerArgumentExpression(nameof(value))] string? expression = null)
         where T : class =>
-        value ?? throw new InvalidOperationException($"{expression ?? typeof(T).Name} 为空");
+        value ?? throw new InvalidOperationException(CoreUxText.Format("UxCode_CoreB_NullGuard_001", expression ?? typeof(T).Name));
 }

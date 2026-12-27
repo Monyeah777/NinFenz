@@ -384,7 +384,15 @@ def test_studio_consumes_registry_with_digest_and_keyboard_catalog():
     assert "Describe()" in code
     assert "RegistryDigest" in code
     catalog = (REPO / "app" / "windows" / "src" / "NFStudio.App.Core" / "CapabilityCatalog.cs").read_text(encoding="utf-8")
-    assert "CanonicalDigest" in catalog and "digest 校验失败" in catalog
+    assert "CanonicalDigest" in catalog
+    # 旧中文锚点现在由 zh-CN resw 拥有：源码必须走资源键，值仍是旧文案。
+    import xml.etree.ElementTree as ET
+    zh_resw = {
+        d.attrib["name"]: (d.findtext("value") or "")
+        for d in ET.parse(REPO / "app" / "windows" / "src" / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")
+    }
+    assert 'CoreUxText.Get("UxCode_CoreA_Capability_013")' in catalog
+    assert "digest 校验失败" in zh_resw["UxCode_CoreA_Capability_013"]
     assert "Search(string? query)" in catalog
 
 

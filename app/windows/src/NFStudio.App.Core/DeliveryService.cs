@@ -72,7 +72,7 @@ public sealed partial class DeliveryService
             AtomicFile.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
             var zip = Path.Combine(root, "deliveries", "NF-" + stamp + ".zip");
             ZipFile.CreateFromDirectory(packageDir, zip);
-            var message = files.Count + " 个文件" + (missing.Count == 0 ? "" : "；失败格式：" + string.Join(", ", missing));
+            var message = files.Count + CoreUxText.Get("UxCode_CoreB_DeliveryService_001") + (missing.Count == 0 ? "" : CoreUxText.Get("UxCode_CoreB_DeliveryService_002") + string.Join(", ", missing));
             if (missing.Count == 0 && !Verify(zip).Ok)
                 return new DeliveryResult(false, zip, manifestPath, CoreUxText.Get("UxCode_Studio_BadZip"));
             return new DeliveryResult(missing.Count == 0, zip, manifestPath, message);

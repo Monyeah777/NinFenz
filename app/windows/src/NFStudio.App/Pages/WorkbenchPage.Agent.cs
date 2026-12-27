@@ -13,6 +13,24 @@ public sealed partial class WorkbenchPage
     private AgentProgress _progress = AgentProgress.Start(AgentRunFolder, "");
     private string? _stepsContext;
     private bool _updatingHistory;
+    private string _openedDocumentRevision = "";
+
+    private bool EnsureWorkbench()
+    {
+        if (_svc.Ensure()) return true;
+        AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded");
+        return false;
+    }
+
+    private bool CheckDocument()
+    {
+        if (SelectedDocId is null) return true;
+        if (AgentProgress.DocumentCurrent(_svc.IadeWorkspace.Require(), SelectedDocId, _openedDocumentRevision)) return true;
+        _agentPlan = null;
+        RefreshAgentButtons();
+        AgentStatus.Text = UxText.Get("UxCode_Studio_ContextChanged");
+        return false;
+    }
 
     private void HistorySelected(object sender, SelectionChangedEventArgs e)
     {
@@ -51,7 +69,7 @@ public sealed partial class WorkbenchPage
             _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "")
                 .Where(t => !string.IsNullOrWhiteSpace(t)));
         return AgentProgress.Fingerprint(SelectedDocId, DocTitleText.Text,
-            string.IsNullOrWhiteSpace(text) ? BlockText.Text : text, AgentGoalBox.Text);
+            string.IsNullOrWhiteSpace(text) ? BlockText.Text : text, AgentGoalBox.Text, _openedDocumentRevision);
     }
 
     private void RefreshHistory()
@@ -85,6 +103,7 @@ public sealed partial class WorkbenchPage
 
     private bool CheckContext()
     {
+        if (!CheckDocument()) return false;
         if (_progress.Context == CurrentContext()) return true;
         _agentPlan = null;
         RefreshAgentButtons();
@@ -101,7 +120,8 @@ public sealed partial class WorkbenchPage
 
     private void OnAgentPlan(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        if (!EnsureWorkbench()) return;
+        if (!CheckDocument()) return;
         _agentPlan = null;
         RefreshAgentButtons();
         var goal = AgentGoalBox.Text.Trim();
@@ -148,7 +168,7 @@ public sealed partial class WorkbenchPage
 
     private void OnAgentExport(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        if (!EnsureWorkbench()) return;
         if (string.IsNullOrWhiteSpace(ResultBox.Text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNeedResult"); return; }
         if (_svc.Workbench.Require().CurrentOutput is not { } current ||
             current.Markdown.ReplaceLineEndings() != ResultBox.Text.ReplaceLineEndings())
@@ -167,7 +187,7 @@ public sealed partial class WorkbenchPage
 
     private void OnAgentReport(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        if (!EnsureWorkbench()) return;
         var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
         if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoReportText"); return; }
@@ -192,6 +212,7 @@ public sealed partial class WorkbenchPage
 
     private void OnAgentAutoPlan(object sender, RoutedEventArgs e)
     {
+        if (!EnsureWorkbench() || !CheckDocument()) return;
         var goal = AgentGoalBox.Text.Trim();
         if (goal.Length == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentGoalRequired"); return; }
         var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
@@ -479,7 +500,7 @@ public sealed partial class WorkbenchPage
 
     private void OnCcosTask(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        if (!EnsureWorkbench()) return;
         var doc = SelectedDocId;
         if (doc is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_SelectDocumentFirst"); return; }
         var outDir = Path.Combine(HomePaths.DataHome(), "ccos", DateTime.Now.ToString("yyyyMMdd-HHmmss"));

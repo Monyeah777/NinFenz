@@ -25,7 +25,7 @@ public readonly record struct OrderId
     public static OrderId Parse(string? value)
     {
         if (TryParse(value, out var id)) return id;
-        throw new OrderParseException("$.id", "生产单 id 不合法：" + (value ?? "null"));
+        throw new OrderParseException("$.id", CoreUxText.Get("UxCode_CoreB_OrderId_001") + (value ?? "null"));
     }
 
     public override string ToString() => Value ?? "";

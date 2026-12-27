@@ -61,8 +61,8 @@ public sealed class RecipeCardService
     {
         var recipe = LoadRecipe(recipeId);
         if (recipe is null)
-            return new CoreResponse(false, 1, null, new CoreError("NF-CARD-008", "找不到 recipe: " + recipeId,
-                "检查 <datahome>/recipes/*.json", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-CARD-008", CoreUxText.Get("UxCode_CoreB_RecipeCard_001") + recipeId,
+                CoreUxText.Get("UxCode_CoreB_RecipeCard_002"), 1));
         var req = new JsonObject { ["recipe"] = recipe.DeepClone() };
         var refs = recipe["refs"] as JsonObject;
         var specId = S(refs?["spec"]?["id"]);
@@ -92,8 +92,8 @@ public sealed class RecipeCardService
     {
         var recipe = LoadRecipe(recipeId);
         if (recipe is null)
-            return new CoreResponse(false, 1, null, new CoreError("NF-CARD-008", "找不到 recipe: " + recipeId,
-                "检查 <datahome>/recipes/*.json", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-CARD-008", CoreUxText.Get("UxCode_CoreB_RecipeCard_001") + recipeId,
+                CoreUxText.Get("UxCode_CoreB_RecipeCard_002"), 1));
         var (patch, form) = BuildDraftPatch(recipe);
         var ordersDir = Path.Combine(_home, "orders");
         Directory.CreateDirectory(ordersDir);
@@ -104,7 +104,7 @@ public sealed class RecipeCardService
             if (!File.Exists(Path.Combine(ordersDir, id + ".json"))) break;
         }
         if (File.Exists(Path.Combine(ordersDir, id + ".json")))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_CoreB_RecipeCard_003"), CoreUxText.Get("UxCode_CoreB_RecipeCard_004"), 2));
         var req = new JObj
         {
             ["id"] = id, ["title"] = string.IsNullOrWhiteSpace(title) ? S(recipe["title"]) : title,
@@ -117,7 +117,7 @@ public sealed class RecipeCardService
         var madeResult = made.Result.Require();
         var order = made.Result?["order"] as JObj;
         if (order is null)
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_RecipeCard_005"), CoreUxText.Get("UxCode_CoreB_RecipeCard_006"), 4));
         var path = Path.Combine(ordersDir, id + ".json");
         var writeErr = WriteOrderCanonical(order, path);
         if (writeErr is not null) return writeErr;
@@ -177,7 +177,7 @@ public sealed class RecipeCardService
         if (!canon2.Ok) return canon2;
         var text = S(canon2.Result?["canonical"]);
         if (text.Length == 0)
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_RecipeCard_007"), CoreUxText.Get("UxCode_CoreB_RecipeCard_006"), 4));
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return null;
     }

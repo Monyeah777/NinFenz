@@ -50,7 +50,7 @@ public sealed class InductionService
         var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
-        if (text.Length == 0) return Fail("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
+        if (text.Length == 0) return Fail("NF-E-002", CoreUxText.Get("UxCode_CoreA_Induction_001"), CoreUxText.Get("UxCode_CoreA_Induction_002"), 4);
         Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
@@ -62,15 +62,15 @@ public sealed class InductionService
     private CoreResponse SampleFromFile(string path, out JsonObject? sample)
     {
         sample = null;
-        if (string.IsNullOrWhiteSpace(path)) return Fail("NF-IND-002", "样张路径为空", "给出 1–N 份 .md 或 nf-sdir/1 .json");
-        if (!File.Exists(path)) return Fail("NF-IND-002", "样例文件不存在或不是文件：" + path, "检查路径；v1 只收 UTF-8 的 .md 或 nf-sdir/1 .json");
+        if (string.IsNullOrWhiteSpace(path)) return Fail("NF-IND-002", CoreUxText.Get("UxCode_CoreA_Induction_003"), CoreUxText.Get("UxCode_CoreA_Induction_004"));
+        if (!File.Exists(path)) return Fail("NF-IND-002", CoreUxText.Get("UxCode_CoreA_Induction_005") + path, CoreUxText.Get("UxCode_CoreA_Induction_006"));
         byte[] bytes;
         try { bytes = File.ReadAllBytes(path); }
-        catch (Exception ex) { return Fail("NF-IND-002", "样例文件不可读：" + path + "（" + ex.Message + "）", "检查权限/路径"); }
-        if (bytes.Length == 0) return Fail("NF-IND-002", "样例文件为空：" + path, "空样张不能反推；换非空样张");
+        catch (Exception ex) { return Fail("NF-IND-002", CoreUxText.Get("UxCode_CoreA_Induction_007") + path + CoreUxText.Get("UxCode_CoreA_Induction_008") + ex.Message + CoreUxText.Get("UxCode_CoreA_Induction_009"), CoreUxText.Get("UxCode_CoreA_Induction_010")); }
+        if (bytes.Length == 0) return Fail("NF-IND-002", CoreUxText.Get("UxCode_CoreA_Induction_011") + path, CoreUxText.Get("UxCode_CoreA_Induction_012"));
         string text;
         try { text = new UTF8Encoding(false, true).GetString(bytes); }
-        catch (Exception ex) { return Fail("NF-IND-002", "样例不是 UTF-8 文本：" + path + "（" + ex.Message + "）", "先转成 UTF-8 Markdown 或 sdir-import 成 nf-sdir/1 JSON"); }
+        catch (Exception ex) { return Fail("NF-IND-002", CoreUxText.Get("UxCode_CoreA_Induction_013") + path + CoreUxText.Get("UxCode_CoreA_Induction_008") + ex.Message + CoreUxText.Get("UxCode_CoreA_Induction_009"), CoreUxText.Get("UxCode_CoreA_Induction_014")); }
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var fmt = ext == ".json" ? "sdir" : (ext is ".md" or ".markdown" or ".txt" ? "markdown" : "auto");
         sample = new JsonObject
@@ -95,18 +95,18 @@ public sealed class InductionService
             if (p.Length == 0) continue;
             var one = SampleFromFile(p, out var sample);
             if (!one.Ok) return one;
-            if (sample is null) return Fail("NF-IND-002", "样例读取未返回样张：" + p, "检查样张文件后重试");
+            if (sample is null) return Fail("NF-IND-002", CoreUxText.Get("UxCode_CoreA_Induction_015") + p, CoreUxText.Get("UxCode_CoreA_Induction_016"));
             arr.Add(sample.DeepClone());
             count++;
         }
-        if (count == 0) return Fail("NF-IND-001", "至少给一份样张文件", "在文本框里每行写一个 .md 或 nf-sdir/1 .json 路径");
+        if (count == 0) return Fail("NF-IND-001", CoreUxText.Get("UxCode_CoreA_Induction_017"), CoreUxText.Get("UxCode_CoreA_Induction_018"));
         var req = new JsonObject { ["samples"] = arr.DeepClone() };
         if (!string.IsNullOrWhiteSpace(title)) req["title"] = title.Trim();
         var made = _client.Call(CoreOps.op_induction_start, req);
         if (!made.Ok) return made;
         var madeResult = made.Result.Require();
         var id = S(made.Result?["id"]);
-        if (id.Length == 0) return Fail("NF-IND-012", "induction-start 未返回 id", "检查核心版本");
+        if (id.Length == 0) return Fail("NF-IND-012", CoreUxText.Get("UxCode_CoreA_Induction_019"), CoreUxText.Get("UxCode_CoreA_Induction_002"));
         var path = DraftPath(id);
         if (File.Exists(path)) return ShowDraft(id);  // 同源重开草案，不覆盖已有决定
         var w = WriteCanonical(path, madeResult);
@@ -161,7 +161,7 @@ public sealed class InductionService
             var tid = S(draft["draft"]?["target"]?["template_id"]);
             var tp = Path.Combine(_home, "templates", tid, "template.md");
             if (tid.Length == 0 || !File.Exists(tp))
-                return Fail("NF-IND-011", "库里没有已保存模板：" + tp, "先 apply，再用 --from-library 复核；或直接 check 用候选重算");
+                return Fail("NF-IND-011", CoreUxText.Get("UxCode_CoreA_Induction_020") + tp, CoreUxText.Get("UxCode_CoreA_Induction_021"));
             req["template_text"] = File.ReadAllText(tp, new UTF8Encoding(false));
         }
         var env = _client.Call(CoreOps.op_induction_check, req);

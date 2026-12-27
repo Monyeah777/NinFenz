@@ -195,72 +195,70 @@ public static class ActionUndoPlanner
     }
 }
 
-/// <summary>壳层撤销/重做/保存状态的本地化文案（中文基线，英文直接内联；不进 Localization 大词典以避开成员块棘轮）。</summary>
+/// <summary>壳层撤销/重做/保存状态的本地化文案（CoreUxText → zh-CN/en-US Resources.resw）。</summary>
 public static class ActionUndoCopy
 {
-    private static string L(string zh, string en) => Localization.IsEnglish ? en : zh;
-
     public static string KindLabel(string kind) => kind switch
     {
-        "slot-edit" => L("编辑槽位", "Edit slot"),
-        "block-rewrite" => L("改写块", "Rewrite block"),
-        "suggestion-insert" => L("插入建议", "Insert suggestion"),
-        _ => L("动作", "Action"),
+        "slot-edit" => CoreUxText.Get("UxCode_CoreA_ActionUndo_001"),
+        "block-rewrite" => CoreUxText.Get("UxCode_CoreA_ActionUndo_002"),
+        "suggestion-insert" => CoreUxText.Get("UxCode_CoreA_ActionUndo_003"),
+        _ => CoreUxText.Get("UxCode_CoreA_ActionUndo_004"),
     };
 
     public static string Label(ActionUndoCandidate c)
         => string.IsNullOrWhiteSpace(c.TargetPath) ? KindLabel(c.Kind) : KindLabel(c.Kind) + " · " + c.TargetPath;
 
-    public static string UndoButton() => L("↶ 撤销", "↶ Undo");
-    public static string RedoButton() => L("↷ 重做", "↷ Redo");
-    public static string HistoryLink() => L("我的动作", "My Actions");
-    public static string RefreshLink() => L("↻", "↻");
+    public static string UndoButton() => CoreUxText.Get("UxCode_CoreA_ActionUndo_005");
+    public static string RedoButton() => CoreUxText.Get("UxCode_CoreA_ActionUndo_006");
+    public static string HistoryLink() => CoreUxText.Get("UxCode_CoreA_ActionUndo_007");
+    public static string RefreshLink() => "↻";
 
     public static string UndoTooltip(ActionUndoState s)
         => s.CanUndo
-            ? L("撤销（Ctrl+Z）：", "Undo (Ctrl+Z): ") + Label(s.Undo!)
-            : L("撤销（Ctrl+Z）· 没有可撤销的动作", "Undo (Ctrl+Z) · nothing to undo");
+            ? CoreUxText.Get("UxCode_CoreA_ActionUndo_008") + Label(s.Undo!)
+            : CoreUxText.Get("UxCode_CoreA_ActionUndo_009");
 
     public static string RedoTooltip(ActionUndoState s)
         => s.CanRedo
-            ? L("重做（Ctrl+Y）：", "Redo (Ctrl+Y): ") + Label(s.Redo!)
-            : L("重做（Ctrl+Y）· 没有可重做的动作", "Redo (Ctrl+Y) · nothing to redo");
+            ? CoreUxText.Get("UxCode_CoreA_ActionUndo_010") + Label(s.Redo!)
+            : CoreUxText.Get("UxCode_CoreA_ActionUndo_011");
 
     public static string Status(ActionUndoState s)
     {
-        if (s.CanUndo) return L("可撤销：", "Can undo: ") + Label(s.Undo!);
-        if (s.CanRedo) return L("可重做：", "Can redo: ") + Label(s.Redo!);
-        return L("没有可撤销的动作", "Nothing to undo");
+        if (s.CanUndo) return CoreUxText.Get("UxCode_CoreA_ActionUndo_012") + Label(s.Undo!);
+        if (s.CanRedo) return CoreUxText.Get("UxCode_CoreA_ActionUndo_013") + Label(s.Redo!);
+        return CoreUxText.Get("UxCode_CoreA_ActionUndo_014");
     }
 
     public static string Undone(ActionUndoCandidate c)
-        => L("已撤销：", "Undone: ") + Label(c) + (Localization.IsEnglish ? " (Ctrl+Y redo)" : "（Ctrl+Y 可重做）");
+        => CoreUxText.Get("UxCode_CoreA_ActionUndo_015") + Label(c) + CoreUxText.Get("UxCode_CoreA_ActionUndo_016");
 
     public static string Redone(ActionUndoCandidate c)
-        => L("已重做：", "Redone: ") + Label(c);
+        => CoreUxText.Get("UxCode_CoreA_ActionUndo_017") + Label(c);
 
-    public static string NothingToUndo() => L("没有可撤销的动作", "Nothing to undo");
-    public static string NothingToRedo() => L("没有可重做的动作", "Nothing to redo");
-    public static string CoreNotReady() => L("核心尚未就绪，暂时不能撤销/重做", "Core not ready; undo/redo is unavailable");
-    public static string Busy() => L("正在处理上一个撤销/重做请求…", "Previous undo/redo is still running…");
+    public static string NothingToUndo() => CoreUxText.Get("UxCode_CoreA_ActionUndo_014");
+    public static string NothingToRedo() => CoreUxText.Get("UxCode_CoreA_ActionUndo_018");
+    public static string CoreNotReady() => CoreUxText.Get("UxCode_CoreA_ActionUndo_019");
+    public static string Busy() => CoreUxText.Get("UxCode_CoreA_ActionUndo_020");
 
     public static string Failed(string code, string message)
     {
         var text = string.IsNullOrWhiteSpace(message) ? (code ?? "") : (code ?? "") + " · " + message;
-        return L("撤销/重做失败：", "Undo/redo failed: ") + text;
+        return CoreUxText.Get("UxCode_CoreA_ActionUndo_021") + text;
     }
 
-    public static string HistoryTooltip() => L("打开我的动作（保存的命名动作组合）", "Open My Actions (saved named action sets)");
-    public static string RefreshTooltip() => L("刷新可撤销动作（读 action journal）", "Refresh undoable actions (read the action journal)");
+    public static string HistoryTooltip() => CoreUxText.Get("UxCode_CoreA_ActionUndo_022");
+    public static string RefreshTooltip() => CoreUxText.Get("UxCode_CoreA_ActionUndo_023");
 
     // ----- 保存状态（我的动作编辑器）：Idle / Dirty / Saving / Saved / Failed -----
-    public static string SaveDirty() => L("未保存的修改", "Unsaved changes");
-    public static string SaveSaving() => L("保存中…", "Saving…");
-    public static string SaveSaved() => L("已保存", "Saved");
+    public static string SaveDirty() => CoreUxText.Get("UxCode_CoreA_ActionUndo_024");
+    public static string SaveSaving() => CoreUxText.Get("UxCode_CoreA_ActionUndo_025");
+    public static string SaveSaved() => CoreUxText.Get("UxCode_CoreA_ActionUndo_026");
 
     public static string SaveSavedDetail(string detail)
-        => string.IsNullOrWhiteSpace(detail) ? SaveSaved() : SaveSaved() + (Localization.IsEnglish ? ": " : "：") + detail;
+        => string.IsNullOrWhiteSpace(detail) ? SaveSaved() : CoreUxText.Format("UxCode_CoreA_ActionUndo_SaveSavedDetailFormat", detail);
 
     public static string SaveFailed(string detail)
-        => string.IsNullOrWhiteSpace(detail) ? L("保存失败", "Save failed") : L("保存失败：", "Save failed: ") + detail;
+        => string.IsNullOrWhiteSpace(detail) ? CoreUxText.Get("UxCode_CoreA_ActionUndo_027") : CoreUxText.Get("UxCode_CoreA_ActionUndo_028") + detail;
 }

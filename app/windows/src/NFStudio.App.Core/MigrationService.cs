@@ -24,7 +24,7 @@ public sealed class MigrationService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "JSON 解析失败：" + ex.Message, "检查输入", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_CoreB_Migration_001") + ex.Message, CoreUxText.Get("UxCode_CoreB_Migration_002"), 2));
         }
         return _client.Call(CoreOps.op_migrate_apply, new JsonObject
         {

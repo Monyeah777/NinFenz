@@ -62,7 +62,7 @@ public sealed class ProductionWorkbench
             Text = response.Result?["text"]?.GetValue<string>() ?? "";
             SourcePath = Path.GetFullPath(path);
             Title = Path.GetFileNameWithoutExtension(path);
-            Message = $"已导入 {Path.GetFileName(path)}（{Text.Length} 字符）";
+            Message = CoreUxText.Format("UxCode_CoreB_ProductionWorkbench_001", Path.GetFileName(path), Text.Length);
             return true;
         }
         finally
@@ -116,7 +116,7 @@ public sealed class ProductionWorkbench
             var source = LastPlan is null || LastSpec is null ? null :
                 AssemblySource.Capture(Title, Text, rows, inputs, LastPlan, LastSpec);
             CurrentOutput = new(Title, markdown, SourcePath, source);
-            Message = $"装配完成：Markdown {Markdown.Length} 字符";
+            Message = CoreUxText.Format("UxCode_CoreB_ProductionWorkbench_002", Markdown.Length);
             return true;
         }
         finally
@@ -140,7 +140,7 @@ public sealed class ProductionWorkbench
                 Error = Describe(response);
                 return false;
             }
-            Message = $"已导出 {format} 到 {Path.GetFullPath(outDir)}";
+            Message = CoreUxText.Format("UxCode_CoreB_ProductionWorkbench_003", format, Path.GetFullPath(outDir));
             return true;
         }
         finally

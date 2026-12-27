@@ -23,15 +23,15 @@ public sealed record StudioCapability(
     public string Describe()
     {
         var text = new StringBuilder();
-        text.AppendLine("能力 " + Name + " · " + Title);
-        text.AppendLine("风险: " + Risk + " · 侧效: " + SideEffect + " · capability: " + (Capability ?? "-")
+        text.AppendLine(CoreUxText.Get("UxCode_CoreA_Capability_001") + Name + " · " + Title);
+        text.AppendLine(CoreUxText.Get("UxCode_CoreA_Capability_002") + Risk + CoreUxText.Get("UxCode_CoreA_Capability_003") + SideEffect + " · capability: " + (Capability ?? "-")
             + " · consent_required: " + (ConsentRequired ? "true" : "false"));
-        text.AppendLine("面: " + string.Join(", ", Surfaces));
-        text.AppendLine("输入字段: " + string.Join(", ", InputFields));
-        text.AppendLine("必填: " + string.Join(", ", RequiredFields));
+        text.AppendLine(CoreUxText.Get("UxCode_CoreA_Capability_004") + string.Join(", ", Surfaces));
+        text.AppendLine(CoreUxText.Get("UxCode_CoreA_Capability_005") + string.Join(", ", InputFields));
+        text.AppendLine(CoreUxText.Get("UxCode_CoreA_Capability_006") + string.Join(", ", RequiredFields));
         text.AppendLine(Deprecated
-            ? "状态: deprecated · 替代: " + (ReplacedBy ?? "-")
-            : "状态: active");
+            ? CoreUxText.Get("UxCode_CoreA_Capability_007") + (ReplacedBy ?? "-")
+            : CoreUxText.Get("UxCode_CoreA_Capability_008"));
         text.AppendLine(Summary);
         return text.ToString();
     }
@@ -71,7 +71,7 @@ public sealed class CapabilityCatalog
         var root = doc.RootElement;
         var header = ReadHeader(root);
         if (!root.TryGetProperty("entries", out var entriesEl) || entriesEl.ValueKind != JsonValueKind.Array)
-            throw new InvalidDataException("capability registry entries 必须是数组");
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_009"));
         return new CapabilityCatalog(header.Version, header.Digest, ReadEntries(entriesEl));
     }
 
@@ -79,17 +79,17 @@ public sealed class CapabilityCatalog
     private static (string Version, string Digest) ReadHeader(JsonElement root)
     {
         if (root.ValueKind != JsonValueKind.Object)
-            throw new InvalidDataException("capability registry 顶层必须是对象");
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_010"));
         var schema = root.TryGetProperty("schema", out var schemaEl) ? schemaEl.GetString() : null;
         if (schema != Schema)
-            throw new InvalidDataException("capability registry schema 不是 " + Schema);
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_011") + Schema);
         var version = root.TryGetProperty("version", out var v) ? v.GetString() ?? "" : "";
         var digest = root.TryGetProperty("registry_digest", out var d) ? d.GetString() ?? "" : "";
         if (digest.Length != 64 || !digest.All(c => "0123456789abcdef".Contains(c)))
-            throw new InvalidDataException("capability registry digest 不是 64 位小写 hex");
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_012"));
         var actual = CanonicalDigest(root);
         if (!StringComparer.Ordinal.Equals(actual, digest))
-            throw new InvalidDataException("capability registry digest 校验失败：文件与内容不一致");
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_013"));
         return (version, digest);
     }
 
@@ -109,7 +109,7 @@ public sealed class CapabilityCatalog
     {
         var name = e.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
         if (name.Length == 0 || !names.Add(name))
-            throw new InvalidDataException("capability registry entry name 缺失或重复：" + name);
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_014") + name);
         var ann = e.TryGetProperty("annotations", out var a) && a.ValueKind == JsonValueKind.Object ? a : default;
         var readOnly = ann.ValueKind == JsonValueKind.Object && ann.TryGetProperty("readOnlyHint", out var ro)
             && ro.ValueKind == JsonValueKind.True;
@@ -119,7 +119,7 @@ public sealed class CapabilityCatalog
             name,
             e.TryGetProperty("title", out var t) ? t.GetString() ?? name : name,
             e.TryGetProperty("summary", out var su) ? su.GetString() ?? "" : "",
-            readOnly ? "读" : "写",
+            readOnly ? CoreUxText.Get("UxCode_CoreA_Capability_015") : CoreUxText.Get("UxCode_CoreA_Capability_016"),
             e.TryGetProperty("side_effect", out var se) ? se.GetString() ?? "" : "",
             e.TryGetProperty("capability", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null,
             e.TryGetProperty("consent_required", out var cr) && cr.ValueKind == JsonValueKind.True,
@@ -173,7 +173,7 @@ public sealed class CapabilityCatalog
     {
         var sb = new StringBuilder();
         if (root.ValueKind != JsonValueKind.Object)
-            throw new InvalidDataException("canonical digest 只接受对象");
+            throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_017"));
         WriteObject(root, sb, skipDigest: true);
         var bytes = Encoding.UTF8.GetBytes(sb.ToString());
         return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();

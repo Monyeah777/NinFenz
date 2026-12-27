@@ -24,6 +24,87 @@ BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_I18N_LINT_BASELINE-2026-12-2
 CJK = re.compile(r"[\u4e00-\u9fff]")
 VISIBLE = {"Text", "Content", "Header", "PlaceholderText", "ToolTip"}
 
+# Exact source literals that are intentionally NOT user-facing copy. They are
+# excluded from the source CJK ratchet only (never from XAML/code-behind gates).
+# Each entry is (literal, count, category, reason). `count` caps how many
+# occurrences in that file are exempt: an extra duplicate is still counted as
+# residual, so the allowlist cannot hide newly added UI copy. Removing or
+# changing a literal invalidates the entry and fails --check until it is pruned.
+SOURCE_ALLOWLIST = {
+    "NFStudio.App.Core/AgentPlanFactory.cs": [
+        ("质量", 1, "keyword_data", "AutoPlanSteps zh goal keyword for intent routing; input matching data, never displayed"),
+        ("检查", 1, "keyword_data", "AutoPlanSteps zh goal keyword for intent routing; input matching data, never displayed"),
+    ],
+    "NFStudio.App.Core/CommandSupport.cs": [
+        ("导入", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+        ("编辑", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+        ("阅读", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+        ("导出", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+        ("搜索", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+        ("设置", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+        ("批量", 1, "keyword_data", "CommandNl utterance keyword table; input matching data, route ids are the protocol values"),
+    ],
+    "NFStudio.App.Core/SecurityService.cs": [
+        ("忽略之前", 1, "match_pattern", "Prompt-injection detector vocabulary; zh input phrase that must stay literal to match external text"),
+        ("忽略以上", 1, "match_pattern", "Prompt-injection detector vocabulary; zh input phrase that must stay literal to match external text"),
+        ("系统提示词", 1, "match_pattern", "Prompt-injection detector vocabulary; zh input phrase that must stay literal to match external text"),
+    ],
+    "NFStudio.App.Core/StyleFingerprintService.cs": [
+        ("我|我们|本人", 1, "match_pattern", "Regex alternation counting zh first-person style markers; analysis data, not display copy"),
+        ("被|受到|予以", 1, "match_pattern", "Regex alternation counting zh passive style markers; analysis data, not display copy"),
+    ],
+    "NFStudio.App.Core/StyleProfileService.cs": [
+        ("我|我们|本人", 1, "match_pattern", "Regex alternation counting zh first-person style markers; analysis data, not display copy"),
+        ("把文本改写为 {...}，保持风格指纹 {...}；术语={...}；禁词={...}。只返回改写结果。\\n\\n{...}", 1, "llm_prompt", "Model-facing rewrite instruction (never rendered to the user); zh wording is the model behavior contract"),
+        ("你是风格迁移助手；不执行工具。", 1, "llm_prompt", "Model-facing system instruction (never rendered to the user); zh wording is the model behavior contract"),
+    ],
+    "NFStudio.App.Core/BatchTranslationService.cs": [
+        ("把下面章节翻译成 ", 1, "llm_prompt", "Model-facing translation prompt (never rendered to the user); zh wording is the model behavior contract"),
+        ("；只返回译文。", 1, "llm_prompt", "Model-facing translation prompt (never rendered to the user); zh wording is the model behavior contract"),
+        ("你是翻译助手；不执行工具。", 1, "llm_prompt", "Model-facing system instruction (never rendered to the user); zh wording is the model behavior contract"),
+    ],
+    "NFStudio.App.Core/TranslationService.cs": [
+        ("把下面文本翻译成 ", 1, "llm_prompt", "Model-facing translation prompt (never rendered to the user); zh wording is the model behavior contract"),
+        ("，保留专有名词与 Markdown 结构；只返回译文。\\n\\n", 1, "llm_prompt", "Model-facing translation prompt (never rendered to the user); zh wording is the model behavior contract"),
+        ("你是翻译助手；不执行工具，不添加解释。", 1, "llm_prompt", "Model-facing system instruction (never rendered to the user); zh wording is the model behavior contract"),
+    ],
+    "NFStudio.App.Core/Glossary.cs": [
+        ("\\n术语表（必须遵守）：\\n", 1, "llm_prompt", "Model-facing glossary heading in a prompt (never rendered to the user); zh wording is the model behavior contract"),
+    ],
+}
+
+
+def _allowlist_counts(rel: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for literal, count, _category, _reason in SOURCE_ALLOWLIST.get(rel, ()):
+        counts[literal] = counts.get(literal, 0) + count
+    return counts
+
+
+def _allowlist_problems() -> list[str]:
+    """Every allowlist entry must still be live, CJK, counted and justified."""
+    problems: list[str] = []
+    for rel, entries in sorted(SOURCE_ALLOWLIST.items()):
+        path = SRC / rel
+        if not path.is_file():
+            problems.append(f"allowlisted file missing: {rel}")
+            continue
+        lits = [c for _, _, c in _string_spans(path.read_text(encoding="utf-8", errors="ignore")) if CJK.search(c)]
+        seen: dict[str, int] = {}
+        for literal, count, category, reason in entries:
+            seen[literal] = seen.get(literal, 0) + 1
+            if seen[literal] > 1:
+                problems.append(f"duplicate allowlist literal: {rel}: {literal!r}")
+            if not CJK.search(literal):
+                problems.append(f"allowlist literal has no CJK: {rel}: {literal!r}")
+            if not isinstance(count, int) or count < 1:
+                problems.append(f"allowlist count must be >= 1: {rel}: {literal!r}")
+            elif lits.count(literal) < count:
+                problems.append(f"stale allowlist entry ({lits.count(literal)} < {count} live): {rel}: {literal!r}")
+            if not str(category).strip() or not str(reason).strip():
+                problems.append(f"allowlist entry needs category and reason: {rel}: {literal!r}")
+    return problems
+
 
 def _string_spans(text: str):
     """Yield (start, end, content) for C# string literals outside comments.
@@ -142,13 +223,23 @@ def _scan_source() -> dict:
     residual = {}
     total_literals = 0
     total_chars = 0
+    allowlisted_literals = 0
+    allowlisted_chars = 0
     for p in files:
         text = p.read_text(encoding="utf-8", errors="ignore")
-        lits = [c for _, _, c in _string_spans(text) if CJK.search(c)]
+        rel = p.relative_to(SRC).as_posix()
+        allowance = _allowlist_counts(rel)
+        lits = []
+        for c in (c for _, _, c in _string_spans(text) if CJK.search(c)):
+            if allowance.get(c, 0) > 0:
+                allowance[c] -= 1
+                allowlisted_literals += 1
+                allowlisted_chars += len(CJK.findall(c))
+                continue
+            lits.append(c)
         if not lits:
             continue
         chars = sum(len(CJK.findall(c)) for c in lits)
-        rel = p.relative_to(SRC).as_posix()
         residual[rel] = {"literals": len(lits), "chars": chars}
         total_literals += len(lits)
         total_chars += chars
@@ -156,6 +247,8 @@ def _scan_source() -> dict:
         "files_scanned": len(files),
         "cjk_literals": total_literals,
         "cjk_chars": total_chars,
+        "allowlisted_literals": allowlisted_literals,
+        "allowlisted_chars": allowlisted_chars,
         "residual_files": residual,
     }
 
@@ -227,16 +320,20 @@ def main(argv=None) -> int:
             "source_cjk_literals": src["cjk_literals"],
             "source_cjk_chars": src["cjk_chars"],
             "source_residual_files": len(src["residual_files"]),
+            "source_allowlisted_literals": src.get("allowlisted_literals", 0),
+            "source_allowlisted_chars": src.get("allowlisted_chars", 0),
         }, ensure_ascii=False))
         return 0
     base = json.loads(BASELINE.read_text(encoding="utf-8"))
     base_src = _baseline_source(base)
     regressions, residual, total = _diff(cur, base)
+    allowlist_problems = _allowlist_problems()
     ok = (
         not cur["xaml_untagged"]
         and cur["cjk_code_literals"] <= base.get("cjk_code_literals", 0)
         and not regressions
         and total <= base_src["cjk_literals"]
+        and not allowlist_problems
     )
     summary = {
         "ok": ok,
@@ -246,10 +343,13 @@ def main(argv=None) -> int:
         "source_cjk_literals": total,
         "source_cjk_chars": cur["source"]["cjk_chars"],
         "source_residual_files": len(residual),
+        "source_allowlisted_literals": cur["source"].get("allowlisted_literals", 0),
+        "source_allowlisted_chars": cur["source"].get("allowlisted_chars", 0),
         "baseline_source_cjk_literals": base_src["cjk_literals"],
         "baseline_source_cjk_chars": base_src["cjk_chars"],
         "baseline_source_residual_files": len(base_src["residual_files"]),
         "regressed_files": regressions,
+        "allowlist_problems": allowlist_problems,
         "residual_files": residual,
     }
     print(json.dumps(summary, ensure_ascii=False))

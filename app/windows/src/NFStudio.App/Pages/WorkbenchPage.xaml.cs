@@ -1060,6 +1060,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().Open(id);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         var opened = WorkbenchViewParser.Open(response) ?? WorkbenchDocumentOpenView.Empty;
+        _openedDocumentRevision = AgentProgress.DocumentRevision(opened);
         _blocks.Clear();
         BlockList.Items.Clear();
         ClaimEvidenceList.Items.Clear();

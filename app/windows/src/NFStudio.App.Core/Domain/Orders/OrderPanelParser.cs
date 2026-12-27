@@ -14,8 +14,8 @@ public static class OrderPanelParser
         var blocking = OrderText.Arr(dry["blocking"]);
         var warnings = OrderText.Arr(dry["warnings"]);
         var status = verdict == "ready"
-            ? "verdict=ready · 可开跑（这是预报，不是已成功）"
-            : "verdict=" + verdict + " · blocked：" + blocking.Count + " 条硬阻断";
+            ? CoreUxText.Get("UxCode_CoreA_OrderPanel_001")
+            : "verdict=" + verdict + CoreUxText.Get("UxCode_CoreA_OrderPanel_002") + blocking.Count + CoreUxText.Get("UxCode_CoreA_OrderPanel_003");
         var oref = OrderText.Obj(dry["order_ref"]);
         var digest = "dry_run_digest: " + OrderText.Str(dry["dry_run_digest"]) + " · plan_digest: " + OrderText.Str(dry["plan_digest"])
             + " · order_ref: " + OrderText.Str(oref?["order_id"]) + " r" + OrderText.Number(oref?["revision"]);
@@ -27,18 +27,18 @@ public static class OrderPanelParser
         ReadDryRunSteps(dry["steps"] as JArray, steps);
         var issues = new List<string>();
         foreach (var b in blocking.OfType<JObject>())
-            issues.Add("阻断 " + OrderText.Str(b["code"]) + " " + OrderText.Str(b["path"]) + " · " + OrderText.Str(b["message"]) + " → " + OrderText.Str(b["fix"]));
+            issues.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_004") + OrderText.Str(b["code"]) + " " + OrderText.Str(b["path"]) + " · " + OrderText.Str(b["message"]) + " → " + OrderText.Str(b["fix"]));
         foreach (var w in warnings.OfType<JObject>())
-            issues.Add("警告 " + OrderText.Str(w["code"]) + " " + OrderText.Str(w["path"]) + " · " + OrderText.Str(w["message"]));
-        if (blocking.Count == 0 && warnings.Count == 0) issues.Add("（没有阻断，也没有警告）");
+            issues.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_005") + OrderText.Str(w["code"]) + " " + OrderText.Str(w["path"]) + " · " + OrderText.Str(w["message"]));
+        if (blocking.Count == 0 && warnings.Count == 0) issues.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_006"));
         return new OrderDryRunView(verdict, status, digest, summary, slots, details, steps, issues);
     }
 
     private static string ReadDryRunSummary(JObject? sum)
     {
         if (sum is null) return "";
-        return "summary: steps " + OrderText.Number(sum["steps_total"]) + "（would_run " + OrderText.Number(sum["would_run"]) + " / would_gate " + OrderText.Number(sum["would_gate"])
-            + "） · slots " + OrderText.Number(sum["slots_total"]) + "（bound " + OrderText.Number(sum["slots_bound"]) + " / missing " + OrderText.Number(sum["slots_missing"]) + "）";
+        return "summary: steps " + OrderText.Number(sum["steps_total"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_007") + OrderText.Number(sum["would_run"]) + " / would_gate " + OrderText.Number(sum["would_gate"])
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_008") + OrderText.Number(sum["slots_total"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_009") + OrderText.Number(sum["slots_bound"]) + " / missing " + OrderText.Number(sum["slots_missing"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_010");
     }
 
     private static void ReadDryRunSlots(JArray? slots, JArray blocking, List<string> items, List<string> details)
@@ -55,13 +55,13 @@ public static class OrderPanelParser
                 var cands = slot["candidates"] as JArray ?? new JArray();
                 var prod = slot["producers"] as JArray ?? new JArray();
                 var codes = string.Join(",", blocking.OfType<JObject>().Where(b => OrderText.Str(b["path"]) == "$.slots[" + i + "]").Select(b => OrderText.Str(b["code"])));
-                items.Add(slotName + " · [" + status + "] · 来源 " + srcText + " · 候选 " + cands.Count + " · 生产 " + string.Join(",", prod.Select(p => OrderText.Str(p))) + (codes.Length > 0 ? " · 阻断 " + codes : ""));
-                var detail = "槽 " + slotName + " [" + status + "] reason: " + OrderText.Str(slot["reason"]) + "\n来源: " + (src is null ? "无" : src.ToJsonString())
-                    + "\n候选: " + cands.ToJsonString() + "\nproducers: " + prod.ToJsonString();
+                items.Add(slotName + " · [" + status + CoreUxText.Get("UxCode_CoreA_OrderPanel_011") + srcText + CoreUxText.Get("UxCode_CoreA_OrderPanel_012") + cands.Count + CoreUxText.Get("UxCode_CoreA_OrderPanel_013") + string.Join(",", prod.Select(p => OrderText.Str(p))) + (codes.Length > 0 ? CoreUxText.Get("UxCode_CoreA_OrderPanel_014") + codes : ""));
+                var detail = CoreUxText.Get("UxCode_CoreA_OrderPanel_015") + slotName + " [" + status + "] reason: " + OrderText.Str(slot["reason"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_016") + (src is null ? CoreUxText.Get("UxCode_CoreA_OrderPanel_017") : src.ToJsonString())
+                    + CoreUxText.Get("UxCode_CoreA_OrderPanel_018") + cands.ToJsonString() + "\nproducers: " + prod.ToJsonString();
                 details.Add(detail);
             }
         }
-        if (slots is null || slots.Count == 0) items.Add("（plan.slots 为空）");
+        if (slots is null || slots.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_019"));
     }
 
     private static void ReadDryRunSteps(JArray? steps, List<string> items)
@@ -82,9 +82,9 @@ public static class OrderPanelParser
         var verdict = OrderText.Str(cb["verdict"]);
         var verdictZh = verdict switch
         {
-            "can_build" => "可满足：给了 witness（存在性，不是已成功）",
-            "cannot_build" => "不可满足：按下面 blockers 的修法补齐",
-            "unknown" => "未知：搜索未穷尽或缺 inventory —— 不能当可跑",
+            "can_build" => CoreUxText.Get("UxCode_CoreA_OrderPanel_020"),
+            "cannot_build" => CoreUxText.Get("UxCode_CoreA_OrderPanel_021"),
+            "unknown" => CoreUxText.Get("UxCode_CoreA_OrderPanel_022"),
             _ => verdict,
         };
         var oref = cb["order_ref"] as JObject;
@@ -99,7 +99,7 @@ public static class OrderPanelParser
         var paths = new List<string>();
         ReadCanBuildBlockers(cb["blockers"] as JArray, blockers, details, paths);
         if (blockers.Count == 0)
-            blockers.Add(verdict == "unknown" ? "（unknown：没有可判定的阻断；见 gap）" : "（没有阻断）");
+            blockers.Add(verdict == "unknown" ? CoreUxText.Get("UxCode_CoreA_OrderPanel_023") : CoreUxText.Get("UxCode_CoreA_OrderPanel_024"));
         return new OrderCanBuildView(verdict, "verdict=" + verdict + " · " + verdictZh, digest, summary, reqs, blockers, details, paths);
     }
 
@@ -107,8 +107,8 @@ public static class OrderPanelParser
     {
         if (sum is null) return "";
         return "summary: requirements " + OrderText.Number(sum["requirements_total"])
-            + "（met " + OrderText.Number(sum["met"]) + " / unmet " + OrderText.Number(sum["unmet"]) + " / unknown " + OrderText.Number(sum["unknown"])
-            + "） · blockers " + OrderText.Number(sum["blockers"]) + " · node " + OrderText.Number(sr?["nodes"]) + "/" + OrderText.Number(sr?["limit"])
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_025") + OrderText.Number(sum["met"]) + " / unmet " + OrderText.Number(sum["unmet"]) + " / unknown " + OrderText.Number(sum["unknown"])
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_026") + OrderText.Number(sum["blockers"]) + " · node " + OrderText.Number(sr?["nodes"]) + "/" + OrderText.Number(sr?["limit"])
             + " hit_limit=" + OrderText.Str(sr?["hit_limit"]) + " exhausted=" + OrderText.Str(sr?["exhausted"]);
     }
 
@@ -129,16 +129,16 @@ public static class OrderPanelParser
         foreach (var b in blockers.OfType<JObject>())
         {
             var fixes = b["fix_options"] as JArray ?? new JArray();
-            var detail = "阻断 " + OrderText.Str(b["id"]) + " [" + OrderText.Str(b["kind"]) + "] " + OrderText.Str(b["path"]) + "\n"
-                + "缺什么：" + OrderText.Str(b["message"]) + "\n"
-                + "为什么：" + OrderText.Str(b["reason"]) + "（" + OrderText.Str(b["reason_code"]) + "）\n";
+            var detail = CoreUxText.Get("UxCode_CoreA_OrderPanel_004") + OrderText.Str(b["id"]) + " [" + OrderText.Str(b["kind"]) + "] " + OrderText.Str(b["path"]) + "\n"
+                + CoreUxText.Get("UxCode_CoreA_OrderPanel_027") + OrderText.Str(b["message"]) + "\n"
+                + CoreUxText.Get("UxCode_CoreA_OrderPanel_028") + OrderText.Str(b["reason"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_029") + OrderText.Str(b["reason_code"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_030");
             foreach (var f in fixes.OfType<JObject>())
-                detail += "修法：" + OrderText.Str(f["action"]) + " → " + OrderText.Str(f["target"]) + " · " + OrderText.Str(f["why"]) + "\n";
-            if (OrderText.Str(b["fix_note"]).Length > 0) detail += "说明：" + OrderText.Str(b["fix_note"]) + "\n";
-            detail += "条件：" + string.Join(",", (b["requirements"] as JArray ?? new JArray()).Select(x => OrderText.Str(x)));
+                detail += CoreUxText.Get("UxCode_CoreA_OrderPanel_031") + OrderText.Str(f["action"]) + " → " + OrderText.Str(f["target"]) + " · " + OrderText.Str(f["why"]) + "\n";
+            if (OrderText.Str(b["fix_note"]).Length > 0) detail += CoreUxText.Get("UxCode_CoreA_OrderPanel_032") + OrderText.Str(b["fix_note"]) + "\n";
+            detail += CoreUxText.Get("UxCode_CoreA_OrderPanel_033") + string.Join(",", (b["requirements"] as JArray ?? new JArray()).Select(x => OrderText.Str(x)));
             details.Add(detail);
             paths.Add(OrderText.Str(b["path"]));
-            items.Add(OrderText.Str(b["id"]) + " · [" + OrderText.Str(b["kind"]) + "] " + OrderText.Str(b["path"]) + " · " + OrderText.Str(b["message"]) + " · 修法 " + fixes.Count + " 条");
+            items.Add(OrderText.Str(b["id"]) + " · [" + OrderText.Str(b["kind"]) + "] " + OrderText.Str(b["path"]) + " · " + OrderText.Str(b["message"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_034") + fixes.Count + CoreUxText.Get("UxCode_CoreA_OrderPanel_035"));
         }
     }
 
@@ -157,8 +157,8 @@ public static class OrderPanelParser
             {
                 var fid = OrderText.Str(fo["fragment_id"]);
                 ids.Add(fid);
-                items.Add(fid + " · 槽 " + (OrderText.Str(fo["slot"]).Length > 0 ? OrderText.Str(fo["slot"]) : "—")
-                    + " · 生成者 " + OrderText.Str(fo["generated_by"]) + " · [" + OrderText.Number(fo["start"]) + "," + OrderText.Number(fo["end"])
+                items.Add(fid + CoreUxText.Get("UxCode_CoreA_OrderPanel_036") + (OrderText.Str(fo["slot"]).Length > 0 ? OrderText.Str(fo["slot"]) : "—")
+                    + CoreUxText.Get("UxCode_CoreA_OrderPanel_037") + OrderText.Str(fo["generated_by"]) + " · [" + OrderText.Number(fo["start"]) + "," + OrderText.Number(fo["end"])
                     + ") · text_digest " + OrderText.Short(OrderText.Str(fo["text_digest"])));
             }
         return new OrderExplainListView(status, ids, items);
@@ -197,13 +197,13 @@ public static class OrderPanelParser
         var transforms = string.Join(",", OrderText.Arr(card["transforms"]).OfType<JObject>().Select(x => OrderText.Str(x["step"]) + "/" + OrderText.Str(x["executor"])));
         var gate = card["gate"] as JObject;
         var gtxt = gate is null ? "—" : OrderText.Str(gate["step"]) + " " + OrderText.Str(gate["prompt"]) + " block_on=" + OrderText.Str(gate["block_on"]);
-        return "来源卡 " + OrderText.Str(card["fragment_id"])
-            + " · 槽 " + (slots.Length > 0 ? slots : "—")
-            + " · 模块 " + modtxt
-            + " · 资产 " + (assets.Length > 0 ? assets : "—")
-            + " · 变量 " + (vars.Length > 0 ? vars : "—")
-            + " · 变换 " + (transforms.Length > 0 ? transforms : "—")
-            + " · 门 " + gtxt
+        return CoreUxText.Get("UxCode_CoreA_OrderPanel_038") + OrderText.Str(card["fragment_id"])
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_036") + (slots.Length > 0 ? slots : "—")
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_039") + modtxt
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_040") + (assets.Length > 0 ? assets : "—")
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_041") + (vars.Length > 0 ? vars : "—")
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_042") + (transforms.Length > 0 ? transforms : "—")
+            + CoreUxText.Get("UxCode_CoreA_OrderPanel_043") + gtxt
             + "\nquote: " + (a is null ? "" : OrderText.Str(a["quote"]))
             + "\nprovenance_digest: " + OrderText.Str(card["provenance_digest"]);
     }
@@ -213,7 +213,7 @@ public static class OrderPanelParser
     {
         var root = node as JObject;
         if (root is null || !OrderText.Bool(root["has_schema"]))
-            return new OrderParamFormView(orderId, false, false, "该 recipe 未声明 parameter_schema（无参数字段）", Array.Empty<OrderParamFieldView>());
+            return new OrderParamFormView(orderId, false, false, CoreUxText.Get("UxCode_CoreA_OrderPanel_044"), Array.Empty<OrderParamFieldView>());
         var table = root["table"] as JObject;
         var rows = table?["rows"] as JArray ?? new JArray();
         var check = root["check"] as JObject;
@@ -228,11 +228,11 @@ public static class OrderPanelParser
             if (title.Length == 0) title = name;
             var ty = OrderText.Str(rr["type"]);
             var req = OrderText.Bool(rr["required"]);
-            var label = title + " (" + name + ") · " + ty + (req ? " · 必填" : " · 可选")
+            var label = title + " (" + name + ") · " + ty + (req ? CoreUxText.Get("UxCode_CoreA_OrderPanel_045") : CoreUxText.Get("UxCode_CoreA_OrderPanel_046"))
                 + (OrderText.Str(rr["description"]).Length > 0 ? " · " + OrderText.Str(rr["description"]) : "");
             fields.Add(ReadParamField(rr, name, label, ty, eff));
         }
-        var status = "参数表: " + rows.Count + " 行 · schema_digest=" + OrderText.Str(table?["schema_digest"]);
+        var status = CoreUxText.Get("UxCode_CoreA_OrderPanel_047") + rows.Count + CoreUxText.Get("UxCode_CoreA_OrderPanel_048") + OrderText.Str(table?["schema_digest"]);
         return new OrderParamFormView(orderId, true, OrderText.Str(root["state"]) == "draft", status, fields);
     }
 
@@ -261,16 +261,16 @@ public static class OrderPanelParser
         var outputs = new List<string>();
         string status;
         if (mode == OrderReproMode.Export)
-            status = (ok ? "复现包已导出（complete）" : "复现包不完整（incomplete；已 fail-closed，不产近似结果）") + " · outputs=" + ((r?["outputs"] as JArray)?.Count ?? 0) + " · " + OrderText.Str(r?["bundle_dir"]);
+            status = (ok ? CoreUxText.Get("UxCode_CoreA_OrderPanel_049") : CoreUxText.Get("UxCode_CoreA_OrderPanel_050")) + " · outputs=" + ((r?["outputs"] as JArray)?.Count ?? 0) + " · " + OrderText.Str(r?["bundle_dir"]);
         else if (mode == OrderReproMode.Verify)
         {
-            status = (ok ? "校验通过（pass）" : "校验未通过（fail）") + " · bag_valid=" + OrderText.Number(r?["bag_valid"]) + " · crate_valid=" + OrderText.Number(r?["crate_valid"]) + " · bundle_valid=" + OrderText.Number(r?["bundle_valid"]);
+            status = (ok ? CoreUxText.Get("UxCode_CoreA_OrderPanel_051") : CoreUxText.Get("UxCode_CoreA_OrderPanel_052")) + " · bag_valid=" + OrderText.Number(r?["bag_valid"]) + " · crate_valid=" + OrderText.Number(r?["crate_valid"]) + " · bundle_valid=" + OrderText.Number(r?["bundle_valid"]);
             ReadReproVerifyOutputs(r?["outputs"] as JArray, outputs);
         }
         else
         {
             var sm = r?["summary"] as JObject;
-            status = (ok ? "重建通过（逐输出按声明规则一致）" : "重建未通过（fail-closed，不产近似结果）") + " · matched=" + OrderText.Number(sm?["matched"]) + " differs=" + OrderText.Number(sm?["differs"]) + " missing=" + OrderText.Number(sm?["missing"]) + " extra=" + OrderText.Number(sm?["extra"]) + " · run_dir=" + OrderText.Str(r?["run_dir"]);
+            status = (ok ? CoreUxText.Get("UxCode_CoreA_OrderPanel_053") : CoreUxText.Get("UxCode_CoreA_OrderPanel_054")) + " · matched=" + OrderText.Number(sm?["matched"]) + " differs=" + OrderText.Number(sm?["differs"]) + " missing=" + OrderText.Number(sm?["missing"]) + " extra=" + OrderText.Number(sm?["extra"]) + " · run_dir=" + OrderText.Str(r?["run_dir"]);
             ReadReproRebuildOutputs(r?["outputs"] as JArray, outputs);
         }
         return new OrderReproView(status, digest, bundleDir, outputs, ReadReproMissing(r?["missing"] as JArray), ReadReproDivergences(r?["divergences"] as JArray));
@@ -281,7 +281,7 @@ public static class OrderPanelParser
         if (outs is not null)
             foreach (var o in outs.OfType<JObject>())
                 items.Add(OrderText.Str(o["path"]) + " [" + OrderText.Str(o["state"]) + "] rule=" + OrderText.Str(o["compare_rule"]));
-        if (outs is null || outs.Count == 0) items.Add("（无输出声明）");
+        if (outs is null || outs.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_055"));
     }
 
     private static void ReadReproRebuildOutputs(JArray? outs, List<string> items)
@@ -289,7 +289,7 @@ public static class OrderPanelParser
         if (outs is not null)
             foreach (var o in outs.OfType<JObject>())
                 items.Add(OrderText.Str(o["path"]) + " [" + OrderText.Str(o["state"]) + "] rule=" + OrderText.Str(o["rule"]) + " expected=" + OrderText.Short(OrderText.Str(o["expected_sha256"])) + " actual=" + OrderText.Short(OrderText.Str(o["actual_sha256"])));
-        if (outs is null || outs.Count == 0) items.Add("（无输出比对）");
+        if (outs is null || outs.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_056"));
     }
 
     private static List<string> ReadReproMissing(JArray? missing)
@@ -297,8 +297,8 @@ public static class OrderPanelParser
         var items = new List<string>();
         if (missing is not null)
             foreach (var m in missing.OfType<JObject>())
-                items.Add("缺件 " + OrderText.Str(m["kind"]) + " · slot=" + OrderText.Str(m["slot"]) + " · " + OrderText.Str(m["reason"]) + " · expected=" + OrderText.Short(OrderText.Str(m["expected_digest"])) + " · where=" + OrderText.Str(m["where"]) + " · fix: " + OrderText.Str(m["fix"]));
-        if (missing is null || missing.Count == 0) items.Add("（无缺件）");
+                items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_057") + OrderText.Str(m["kind"]) + " · slot=" + OrderText.Str(m["slot"]) + " · " + OrderText.Str(m["reason"]) + " · expected=" + OrderText.Short(OrderText.Str(m["expected_digest"])) + " · where=" + OrderText.Str(m["where"]) + " · fix: " + OrderText.Str(m["fix"]));
+        if (missing is null || missing.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_058"));
         return items;
     }
 
@@ -308,7 +308,7 @@ public static class OrderPanelParser
         if (divs is not null)
             foreach (var d in divs.OfType<JObject>())
                 items.Add(OrderText.Str(d["code"]) + " · " + OrderText.Str(d["path"]) + " · " + OrderText.Str(d["message"]) + " · fix: " + OrderText.Str(d["fix"]));
-        if (divs is null || divs.Count == 0) items.Add("（无分歧）");
+        if (divs is null || divs.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_059"));
         return items;
     }
 
@@ -319,10 +319,10 @@ public static class OrderPanelParser
         var packages = ReadLockPackages(r?["lock"] as JObject);
         var upgrades = new List<string>();
         if (r?["upgrades"] is JObject up) upgrades.AddRange(ReadLockUpgradeItems(up));
-        else upgrades.Add("（未发现 catalog：无升级提示，不猜、不改锁）");
+        else upgrades.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_060"));
         return new OrderLockView(
             "lock_digest=" + OrderText.Str(r?["lock_digest"]) + " · source=" + OrderText.Str(r?["source"]) + " · " + OrderText.Str(r?["lock_path"]),
-            "运行锁已读取（只读）：旧锁不被升级修改；旧单按旧锁重建；换锁必须显式确认+原因。",
+            CoreUxText.Get("UxCode_CoreA_OrderPanel_061"),
             packages, upgrades, new List<string>());
     }
 
@@ -331,7 +331,7 @@ public static class OrderPanelParser
         var r = node as JObject;
         return new OrderLockView(
             "lock_digest=" + OrderText.Str(r?["lock_digest"]) + " · advisory=true · changes_lock=false",
-            "有可用升级（仅提示；不改旧锁；新单才用新版本）。换锁必须显式操作：填原因 + 勾选确认后点「升级并换锁」。",
+            CoreUxText.Get("UxCode_CoreA_OrderPanel_062"),
             new List<string>(), ReadLockUpgradeItems(r), new List<string>());
     }
 
@@ -339,7 +339,7 @@ public static class OrderPanelParser
     {
         var r = node as JObject;
         var ok = OrderText.Bool(r?["ok"]);
-        var status = (ok ? "校验通过（pass）" : "校验未通过（fail-closed：缺件/同版本异内容/篡改均不改锁、不回退最新）")
+        var status = (ok ? CoreUxText.Get("UxCode_CoreA_OrderPanel_051") : CoreUxText.Get("UxCode_CoreA_OrderPanel_063"))
             + " · digest_match=" + OrderText.Str(r?["digest_match"]) + " normalized=" + OrderText.Str(r?["normalized"]) + " catalog=" + OrderText.Str(r?["catalog_checked"]) + " content=" + OrderText.Str(r?["content_checked"]);
         return new OrderLockView(
             "lock_digest=" + OrderText.Str(r?["lock_digest"]) + " · computed=" + OrderText.Short(OrderText.Str(r?["computed_digest"])) + " · registry_match=" + OrderText.Str(r?["registry_match"]),
@@ -358,15 +358,15 @@ public static class OrderPanelParser
                 var before = c["before"] as JObject;
                 var after = c["after"] as JObject;
                 var incompatible = OrderText.Bool(c["incompatible"]);
-                items.Add((incompatible ? "[不相容 · " : "[兼容 · ") + OrderText.Str(c["semver_relation"]) + "] "
+                items.Add((incompatible ? CoreUxText.Get("UxCode_CoreA_OrderPanel_064") : CoreUxText.Get("UxCode_CoreA_OrderPanel_065")) + OrderText.Str(c["semver_relation"]) + "] "
                     + OrderText.Str(c["kind"]) + ":" + OrderText.Str(c["id"]) + " " + OrderText.Str(before?["version"]) + " → " + OrderText.Str(after?["version"])
                     + " · " + OrderText.Str(before?["digest"]) + " → " + OrderText.Str(after?["digest"]));
             }
-        if (changed is null || changed.Count == 0) items.Add("（无包差异）");
+        if (changed is null || changed.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_066"));
         return new OrderLockView(
             "old_lock_digest=" + OrderText.Str(rec?["old_lock_digest"]) + " · new_lock_digest=" + OrderText.Str(rec?["new_lock_digest"]),
-            "显式换锁已记录（lock revision " + OrderText.Number(rec?["change_revision"]) + "）· by=" + OrderText.Str(rec?["by"]) + " · reason=" + OrderText.Str(rec?["reason"])
-                + " · 旧锁保留；下一次 run 用新锁；请重新 preflight（dry-run / can-build）。",
+            CoreUxText.Get("UxCode_CoreA_OrderPanel_067") + OrderText.Number(rec?["change_revision"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_068") + OrderText.Str(rec?["by"]) + " · reason=" + OrderText.Str(rec?["reason"])
+                + CoreUxText.Get("UxCode_CoreA_OrderPanel_069"),
             new List<string>(), items, new List<string>());
     }
 
@@ -377,7 +377,7 @@ public static class OrderPanelParser
         if (pkgs is not null)
             foreach (var p in pkgs.OfType<JObject>())
                 items.Add(OrderText.Str(p["kind"]) + ":" + OrderText.Str(p["id"]) + "@" + OrderText.Str(p["version"]) + " · digest=" + OrderText.Str(p["digest"]));
-        if (pkgs is null || pkgs.Count == 0) items.Add("（锁内没有 packages）");
+        if (pkgs is null || pkgs.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_070"));
         var caps = lockData?["capabilities"] as JObject;
         if (caps is not null)
             items.Add("capabilities · registry_digest=" + OrderText.Str(caps["registry_digest"]) + " · used=" + ((caps["used"] as JArray)?.Count ?? 0));
@@ -392,12 +392,12 @@ public static class OrderPanelParser
             foreach (var u in rows.OfType<JObject>())
             {
                 var incompatible = OrderText.Bool(u["incompatible"]);
-                var tag = incompatible ? "不相容" : "兼容";
+                var tag = incompatible ? CoreUxText.Get("UxCode_CoreA_OrderPanel_071") : CoreUxText.Get("UxCode_CoreA_OrderPanel_072");
                 var change = OrderText.Str(u["change"]);
-                items.Add("[" + tag + " · " + OrderText.Str(u["semver_relation"]) + (change == "digest_drift" ? " · 同版本异内容" : "") + "] "
-                    + OrderText.Str(u["kind"]) + ":" + OrderText.Str(u["id"]) + " " + OrderText.Str(u["locked_version"]) + " → " + OrderText.Str(u["current_version"]) + " · 仅提示（不改旧锁；新单才用新版本）");
+                items.Add("[" + tag + " · " + OrderText.Str(u["semver_relation"]) + (change == "digest_drift" ? CoreUxText.Get("UxCode_CoreA_OrderPanel_073") : "") + "] "
+                    + OrderText.Str(u["kind"]) + ":" + OrderText.Str(u["id"]) + " " + OrderText.Str(u["locked_version"]) + " → " + OrderText.Str(u["current_version"]) + CoreUxText.Get("UxCode_CoreA_OrderPanel_074"));
             }
-        if (rows is null || rows.Count == 0) items.Add("（没有可用升级）");
+        if (rows is null || rows.Count == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_075"));
         return items;
     }
 
@@ -407,13 +407,13 @@ public static class OrderPanelParser
         var missing = r?["missing"] as JArray;
         if (missing is not null)
             foreach (var m in missing.OfType<JObject>())
-                items.Add("缺件 " + OrderText.Str(m["kind"]) + ":" + OrderText.Str(m["id"]) + "@" + OrderText.Str(m["version"])
+                items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_057") + OrderText.Str(m["kind"]) + ":" + OrderText.Str(m["id"]) + "@" + OrderText.Str(m["version"])
                     + " · expected=" + OrderText.Str(m["expected_digest"]) + " · " + OrderText.Str(m["reason"]) + " · fix: " + OrderText.Str(m["fix"]));
         var issues = r?["issues"] as JArray;
         if (issues is not null)
             foreach (var it in issues.OfType<JObject>())
-                items.Add("问题 " + OrderText.Str(it["code"]) + " · " + OrderText.Str(it["path"]) + " · " + OrderText.Str(it["message"]) + " · fix: " + OrderText.Str(it["fix"]));
-        if ((missing?.Count ?? 0) == 0 && (issues?.Count ?? 0) == 0) items.Add("（无缺件 / 无校验问题）");
+                items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_076") + OrderText.Str(it["code"]) + " · " + OrderText.Str(it["path"]) + " · " + OrderText.Str(it["message"]) + " · fix: " + OrderText.Str(it["fix"]));
+        if ((missing?.Count ?? 0) == 0 && (issues?.Count ?? 0) == 0) items.Add(CoreUxText.Get("UxCode_CoreA_OrderPanel_077"));
         return items;
     }
 
