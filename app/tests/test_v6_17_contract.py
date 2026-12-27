@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
@@ -218,6 +219,10 @@ def test_studio_wizard_static_accessibility_and_no_fake_green():
     xaml = (app / "NFStudio.App" / "Pages" / "DomainPackWizardPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "DomainPackWizardPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "DomainPackWizardService.cs").read_text(encoding="utf-8")
+    # UX P0-1/P1-4：旧中文/协议锚点已迁入 zh-CN resw，经页面引用的 UxText key 读回真实文案。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
     for needle in ("DomainBox", "CategoryBox", "PackIdBox", "TitleBox", "ModulePrefixBox", "CheckButton",
                    "NewButton", "SourcePackBox", "CopyButton", "FilesList", "EditFileButton", "EditTitleButton",
                    "ValidateButton", "IssuesList", "CheckSummaryText", "InstallConfirmCheck", "InstallButton",
@@ -231,11 +236,11 @@ def test_studio_wizard_static_accessibility_and_no_fake_green():
     assert names >= 35, names
     for needle in ("AutomationProperties.LiveSetting", "修复指引", "stale", "validated", "invalid", "installed",
                    "state=", "不覆盖", "旧校验失效", "本地仓库视图", "V6-14", "V6-15", "V6-16"):
-        assert needle in xaml or needle in cs, needle
+        assert needle in xaml or needle in cs or needle in copy, needle
     for needle in ("OnCheck", "OnNew", "OnCopy", "OnValidate", "OnInstall", "OnEditFile", "OnEditTitle", "OnRepo",
                    "OnDraftSelected", "ApplyDoc", "IsEnabled = state == \"validated\"", "不只靠颜色", "读屏",
                    "修复指引", "state=", "issues", "InstallConfirmCheck.IsChecked != true"):
-        assert needle in cs, needle
+        assert needle in cs or needle in copy, needle
     for needle in ("domain-pack", "templates", "copy", "validate", "install", "--confirm", "domain_pack_wizard.py",
                    "Run(\"show\"", "\"list\"", "Run(\"repo\""):
         assert needle in svc, needle

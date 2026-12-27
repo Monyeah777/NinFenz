@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
@@ -277,6 +278,12 @@ def test_studio_modeler_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "ObjectModelerPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "ObjectModelerPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "ObjectTypeService.cs").read_text(encoding="utf-8")
+    # UX P0-1/P1-4：旧中文/证据锚点迁入 zh-CN resw；OnBack 收口到共享 partial；op 走 CoreOps 生成常量。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    page_back = (app / "NFStudio.App" / "Pages" / "PageBack.g.cs").read_text(encoding="utf-8")
+    coreops = (app / "NFStudio.App.Core" / "CoreOps.g.cs").read_text(encoding="utf-8")
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
@@ -306,9 +313,11 @@ def test_studio_modeler_ui_static_accessibility_and_links():
                    "object-instance-export", "object-instance-search", "object-instance-revalidate", "object-export-verify",
                    "stale", "defaulted", "schema_valid", "可独立过该版本 schema"):
         if needle.startswith("object-"):
-            assert needle in svc or needle in cs, needle
+            cname = "op_" + needle.replace("-", "_")
+            assert (needle in svc or needle in cs or
+                    (("CoreOps." + cname) in svc and ('public const string ' + cname + ' = "' + needle + '";') in coreops)), needle
         else:
-            assert needle in cs, needle
+            assert needle in cs or needle in page_back or needle in copy, needle
     for name in ("TypeList", "TypeShow", "TypeValidate", "TypeRegister", "InstanceList", "InstanceShow",
                  "InstanceValidate", "InstanceSave", "InstanceSearch", "InstanceRevalidate", "InstanceExport",
                  "InstanceDelete", "ExportVerify"):

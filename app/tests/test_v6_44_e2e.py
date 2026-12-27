@@ -17,9 +17,11 @@ import copy
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -824,16 +826,21 @@ def test_q13_studio_static_accessibility_and_wiring():
         assert op in svc, op
     assert "class VariablesService" in svc and "confirm" in svc and "reason" in svc
     xaml = (win / "NFStudio.App" / "Pages" / "VariablesPage.xaml").read_text(encoding="utf-8")
+    cs = (win / "NFStudio.App" / "Pages" / "VariablesPage.xaml.cs").read_text(encoding="utf-8")
+    # P1-4/UX P0-1：variables_digest/读屏声明等锚点在 zh-CN resw 动态文案与页面注释里；从页面/领域 Text 的 UxText key 读回。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    vars_text = (win / "NFStudio.App.Core" / "Domain" / "Variables" / "VariablesText.cs").read_text(encoding="utf-8")
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs + "\n" + vars_text))
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "variables_digest", "runtime-variables", "used_by", "[RESOLVED]", "[UNRESOLVED]", "[UNVERIFIED]",
                    "NF-VAR-020", "NF-VAR-021", "NF-VAR-022", "variable_drift", "确认", "未跑", "屏幕阅读器", "今天"):
-        assert needle in xaml, needle
-    cs = (win / "NFStudio.App" / "Pages" / "VariablesPage.xaml.cs").read_text(encoding="utf-8")
+        assert needle in xaml or needle in cs or needle in copy, needle
     for needle in ("AppServices.Variables.Resolve", "AppServices.Variables.Show", "AppServices.Variables.List",
                    "AppServices.Variables.Usage", "AppServices.Variables.Audit", "AppServices.Variables.Freeze",
                    "AppServices.Variables.Refresh", "VirtualKey.Escape", "VirtualKey.Enter",
                    "NF-VAR-005", "NF-VAR-006", "NF-VAR-020"):
-        assert needle in cs, needle
+        assert needle in cs or needle in copy, needle
     appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "VariablesService? Variables" in appsvc and "new VariablesService(_client, home)" in appsvc and "_next.Variables = new VariablesService(_client, home);" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")

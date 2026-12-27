@@ -22,9 +22,11 @@ import copy
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -148,10 +150,15 @@ def test_01_schema_fixtures_registry_docs_errors_and_studio_static():
         assert f'Call("{op}"' in svc, op
     page_xaml = (win / "NFStudio.App" / "Pages" / "MyActionsPage.xaml").read_text(encoding="utf-8")
     page_cs = (win / "NFStudio.App" / "Pages" / "MyActionsPage.xaml.cs").read_text(encoding="utf-8")
+    # P1-4/UX P0-1：NF-MA- 码族等文案在 zh-CN resw；与已迁出的领域 Text 一起，从页面引用 key 读回真实文案。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    ma_domain = "\n".join(p.read_text(encoding="utf-8") for p in sorted((win / "NFStudio.App.Core" / "Domain" / "MyActions").glob("*.cs")))
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(page_cs + "\n" + ma_domain))
     for tok in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey=", "TabIndex="):
         assert tok in page_xaml, tok
     for tok in ("approve_steps", "ApprovedSteps", "NF-MA-"):
-        assert tok.lower() in (page_cs + page_xaml).lower(), tok
+        assert tok.lower() in (page_cs + page_xaml + copy).lower(), tok
     pal_xaml = (win / "NFStudio.App" / "Pages" / "CommandPalettePage.xaml").read_text(encoding="utf-8")
     pal_cs = (win / "NFStudio.App" / "Pages" / "CommandPalettePage.xaml.cs").read_text(encoding="utf-8")
     assert "MyActionsList" in pal_xaml and "LoadMyActions" in pal_cs and "MyActionsPage" in pal_cs

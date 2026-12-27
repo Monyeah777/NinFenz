@@ -17,9 +17,11 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -868,19 +870,31 @@ def test_q12_studio_static_accessibility_keyboard_and_unrun_declaration():
     assert "token_budget" in svc and "context_digest" in svc and "AI 当时看到什么" in svc
     xaml = (win / "NFStudio.App" / "Pages" / "ContextPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App" / "Pages" / "ContextPage.xaml.cs").read_text(encoding="utf-8")
+    # P1-4/UX P0-1：旧中文/证据锚点迁入 zh-CN resw；OnBack 收口到共享 partial。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    page_back = (win / "NFStudio.App" / "Pages" / "PageBack.g.cs").read_text(encoding="utf-8")
     assert xaml.count("AutomationProperties.Name=") >= 20, xaml.count("AutomationProperties.Name=")
     assert "AutomationProperties.LiveSetting" in xaml
     assert xaml.count("AccessKey=") >= 12 and xaml.count("TabIndex=") >= 20
-    for k in ("上下文装配单", "AI 当时看到什么", "文档", "块", "约束", "证据", "token_budget", "tokens_used", "token_estimate",
+    for k in ("上下文装配单", "AI 当时看到什么", "document", "block", "constraint", "evidence", "token_budget", "tokens_used", "token_estimate",
               "nf-char-ceil-div4", "priority-v1", "included", "truncated", "dropped", "before_tokens", "after_tokens",
               "reason", "context_text", "context_digest", "digest", "text_digest", "skipped", "budget_truncated",
-              "budget_exhausted", "within_budget", "NF-CTX-001", "NF-CTX-004", "NF-CTX-005", "NF-CTX-010", "NF-CTX-014",
-              "NF-CTX-040", "NF-CTX-041", "NF-CTX-042", "NF-CTX-043"):
-        assert k in xaml or k in cs, k
+              "budget_exhausted", "within_budget", "NF-CTX-001", "NF-CTX-005",
+              "NF-CTX-040", "NF-CTX-040 被改 / 041 结构 / 042 JSON 坏 / 043 不自洽 / 004 缺失"):
+        assert k in xaml or k in cs or k in copy, k
+    # UX P0-1：内部错误码不再写进 xaml/读屏名；页面把 core 返回的 i.Code / Err(res) 动态呈现。
+    # 被清出可见文案的码仍由 core 上下文实现定义，并由本文件 q7/q8 行为断言逐码覆盖。
+    assert 'IssuesList.Items.Add("[" + i.Code + "] "' in cs
+    assert "Err(res)" in cs
+    core_ctx = (REPO / "app" / "core" / "src" / "context_manifest.rs").read_text(encoding="utf-8")
+    for code in ("NF-CTX-004", "NF-CTX-010", "NF-CTX-014", "NF-CTX-041", "NF-CTX-042", "NF-CTX-043"):
+        assert code in core_ctx, code
     for k in ("OnPageKeyDown", "VirtualKey.Escape", "VirtualKey.Enter", "OnAssemble", "OnShow", "OnList", "OnVerify",
               "OnVerifyAll", "OnBack", "OnClear", "ShowIssues", "RenderManifest", "RenderVerify", "OnSelectContext",
               "OnToggleWrap", "OnHelp", "OnFocusAssemble", "OnFocusLookup", "OnCallIdKeyDown"):
-        assert k in cs, k
+        assert k in cs or k in page_back, k
     assert "ContextPage" in xaml and "ContextPage" in cs
     appsvc = "\n".join((win / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     assert "ContextService? Contexts" in appsvc and "new ContextService(_client, home)" in appsvc and "_next.Contexts = new ContextService(_client, home);" in appsvc

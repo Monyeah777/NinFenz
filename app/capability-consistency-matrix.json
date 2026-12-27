@@ -1,5 +1,5 @@
 {
-  "digest": "51d4948a41cdd193d3f3736bb122acd211f871136e30b9a6e37864bb098c1364",
+  "digest": "2b1bc9d002b64b6f1b9172678b9eda11d1e27a95093236e9462bc814d086e476",
   "generated_by": "scripts/nf_surface_matrix.py --write",
   "ops": [
     {
@@ -1867,7 +1867,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_agent_report_v2 at line 131",
+            "ref": "CoreOps.op_agent_report_v2 at line 130",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -3066,7 +3066,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_resume at line 62",
+            "ref": "CoreOps.op_assemble_resume at line 65",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -3124,7 +3124,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_rollback at line 69",
+            "ref": "CoreOps.op_assemble_rollback at line 72",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -3182,7 +3182,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_assemble_run at line 53",
+            "ref": "CoreOps.op_assemble_run at line 56",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -13865,7 +13865,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_draft_create at line 37",
+            "ref": "CoreOps.op_draft_create at line 32",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -15749,7 +15749,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_export at line 140",
+            "ref": "CoreOps.op_export at line 139",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -32178,7 +32178,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_projection_reproject at line 62",
+            "ref": "CoreOps.op_projection_reproject at line 63",
             "source": "app/windows/src/NFStudio.App.Core/ProjectionService.cs"
           },
           "status": "present"
@@ -32236,7 +32236,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_projection_reset at line 82",
+            "ref": "CoreOps.op_projection_reset at line 83",
             "source": "app/windows/src/NFStudio.App.Core/ProjectionService.cs"
           },
           "status": "present"
@@ -32642,7 +32642,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_projection_tweak at line 72",
+            "ref": "CoreOps.op_projection_tweak at line 73",
             "source": "app/windows/src/NFStudio.App.Core/ProjectionService.cs"
           },
           "status": "present"
@@ -35001,7 +35001,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_quick_assemble at line 47",
+            "ref": "CoreOps.op_quick_assemble at line 50",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -46598,7 +46598,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_validate at line 75",
+            "ref": "CoreOps.op_validate at line 78",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"
@@ -47960,7 +47960,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_workbench_assemble_v2 at line 106",
+            "ref": "CoreOps.op_workbench_assemble_v2 at line 105",
             "source": "app/windows/src/NFStudio.App.Core/ProductionService.cs"
           },
           "status": "present"

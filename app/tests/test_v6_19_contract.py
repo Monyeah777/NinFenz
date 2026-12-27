@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
@@ -226,6 +227,11 @@ def test_studio_reference_impact_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "ReferenceImpactPage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "ReferenceImpactPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "ReferenceImpactService.cs").read_text(encoding="utf-8")
+    # UX P0-1/P1-4：旧中文/协议锚点已迁入 zh-CN resw；OnBack 收口到共享 partial。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    page_back = (app / "NFStudio.App" / "Pages" / "PageBack.g.cs").read_text(encoding="utf-8")
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
@@ -237,7 +243,7 @@ def test_studio_reference_impact_ui_static_accessibility_and_links():
                    "LocatorBox", "CoverageText", "UnresolvedList", "SaveConfirmCheck", "OutPathBox", "SaveButton",
                    "SaveResultText", "ReportIdBox", "VerifyButton", "VerifyResultText", "LinksText",
                    "AutomationProperties.LiveSetting", "KeyDown=", "只读", "V6-07", "引用影响面"):
-        assert needle in xaml, needle
+        assert needle in xaml or needle in copy, needle
     assert "读屏" in cs and "不只颜色" in cs
     assert "不只靠颜色" in xaml or "不只靠颜色" in cs or "文字+数字" in cs
     assert xaml.count("AutomationProperties.Name=") >= 25
@@ -249,7 +255,7 @@ def test_studio_reference_impact_ui_static_accessibility_and_links():
         if needle in ("reference-impact", "reference-impact-verify", "reference-impact-locate", "reference-impact-save"):
             assert needle in svc or needle in cs, needle
         else:
-            assert needle in cs, needle
+            assert needle in cs or needle in page_back, needle
     assert "reference-impact" in svc and "reference-impact-verify" in svc and "reference-impact-locate" in svc and "reference-impact-save" in svc
     assert "WhoUses" in svc and "Verify" in svc and "Locate" in svc and "Save" in svc
     assert "ReferenceImpactService? ReferenceImpacts" in apps and "new ReferenceImpactService(_client, home)" in apps
@@ -275,4 +281,3 @@ def test_plan_progress_no_todo_rows_and_14_checks():
         assert needle in plan10, needle
     for needle in ("七面镜子", "五条保证", "14 道内部检验题", "反模式", "实施进度"):
         assert needle in plan, needle
-

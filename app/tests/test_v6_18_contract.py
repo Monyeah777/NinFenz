@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
@@ -245,6 +246,10 @@ def test_studio_upgrade_ui_static_accessibility_and_links():
     xaml = (app / "NFStudio.App" / "Pages" / "RecipePage.xaml").read_text(encoding="utf-8")
     cs = (app / "NFStudio.App" / "Pages" / "RecipePage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "RecipeUpgradeService.cs").read_text(encoding="utf-8")
+    # UX P0-1/P1-4：旧中文/协议锚点已迁入 zh-CN resw，经页面引用的 UxText key 读回真实文案。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     for needle in ("UpgradeRefreshButton", "UpgradeDiffButton", "UpgradeStatusText", "UpgradeList",
                    "UpgradeDiffSummaryText", "UpgradeDiffList", "AffectedOrdersList", "UpgradeOrderIdBox",
@@ -255,14 +260,14 @@ def test_studio_upgrade_ui_static_accessibility_and_links():
                    "UpgradeVerifyButton", "UpgradeListButton", "UpgradeResultText", "UpgradeMigrationList",
                    "UpgradeVerifyText", "UpgradeLinksText", "AutomationProperties.LiveSetting", "KeyDown=",
                    "不只靠颜色", "读屏", "V6-07", "V6-08", "V6-16"):
-        assert needle in xaml, needle
+        assert needle in xaml or needle in copy, needle
     assert xaml.count("AutomationProperties.Name=") >= 30
     for needle in ("OnUpgradeRefresh", "OnUpgradeDiff", "OnUpgradePreview", "OnUpgradeApply", "OnUpgradeStay",
                    "OnUpgradeRollbackPreview", "OnUpgradeRollback", "OnUpgradeVerify", "OnUpgradeList",
                    "OnUpgradeSelected", "OnAffectedOrderSelected", "OnUpgradeMigrationSelected",
                    "OnUpgradeListKeyDown", "OnUpgradeMigrationListKeyDown", "impact=", "can_build=",
                    "expected_preview_digest", "old_lock_digest", "new_lock_digest", "can_build=unknown"):
-        assert needle in cs, needle
+        assert needle in cs or needle in copy, needle
     for needle in ("recipe-diff", "recipe-upgrades", "recipe-migration-preview", "recipe-migration-migrate",
                    "recipe-migration-stay", "recipe-migration-rollback", "recipe-migration-list",
                    "recipe-migration-show", "recipe-migration-verify", "expected_preview_digest", "confirm",

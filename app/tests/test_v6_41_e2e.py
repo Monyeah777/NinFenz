@@ -749,15 +749,17 @@ def test_q10_three_surfaces_same_digest_and_studio_static(core):
         assert op in svc, op
     assert "class EnvironmentService" in svc and "confirm" in svc and "reason" in svc
     xaml = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml").read_text(encoding="utf-8")
+    cs = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml.cs").read_text(encoding="utf-8")
+    # P1-4/UX P0-1：环境证据文案在 Domain/Environment 的 CoreUxText key 指向 zh-CN resw；读屏长文移除后锚点读真实资源。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    env_text = (win / "NFStudio.App.Core" / "Domain" / "Environment" / "EnvironmentText.cs").read_text(encoding="utf-8")
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs + "\n" + env_text))
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "environment_digest", "environment-snapshots", "[DIFF]", "[EQUAL]", "[ADDED]", "[REMOVED]",
                    "[CHANGED]", "environment_difference", "content_difference", "environment_only", "unclassified", "blocked",
                    "fonts", "覆盖", "确认", "未跑", "屏幕阅读器"):
-        assert needle in xaml, needle
-    cs = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml.cs").read_text(encoding="utf-8")
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+        assert needle in xaml or needle in cs or needle in copy, needle
     for needle in ("AppServices.Environments.Capture", "AppServices.Environments.Diff", "AppServices.Environments.Rebuild",
                    "AppServices.Environments.Save", "AppServices.Environments.List", "AppServices.Environments.Show",
                    "VirtualKey.Escape", "VirtualKey.Enter", "NF-ENV-005", "NF-ENV-006", "environment_difference", "content_difference"):

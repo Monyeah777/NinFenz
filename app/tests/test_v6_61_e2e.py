@@ -22,9 +22,11 @@ import copy
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -195,8 +197,13 @@ def test_01_schema_fixtures_registry_docs_errors_and_studio_static():
     page_cs = (win / "NFStudio.App" / "Pages" / "ProtectionLockPage.xaml.cs").read_text(encoding="utf-8")
     for tok in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey=", "TabIndex="):
         assert tok in page_xaml, tok
+    # P1-4/UX P0-1：released_by 等保护锁证据文案在 Domain/ProtectionLock 的 CoreUxText key + zh-CN resw。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    pl_domain = "\n".join(p.read_text(encoding="utf-8") for p in sorted((win / "NFStudio.App.Core" / "Domain" / "ProtectionLock").glob("*.cs")))
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(page_cs + "\n" + pl_domain))
     for tok in ("protection-lock", "NF-PL-", "released_by", "previous_lock_digests", "blocked", "fix"):
-        assert tok.lower() in (page_cs + page_xaml).lower(), tok
+        assert tok.lower() in (page_cs + page_xaml + pl_domain + copy).lower(), tok
     assert "ProtectionLockService? ProtectionLocks" in (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
     assert "ProtectionLockNav" in (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     assert "OnProtectionLock" in (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")

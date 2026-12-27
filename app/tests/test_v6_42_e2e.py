@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import sys
 import time
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import jsonschema
@@ -934,11 +936,18 @@ def test_q11_cli_registry_consent_and_studio_static(core):
         assert op in svc, op
     assert "class RegressionService" in svc and "confirm" in svc and "reason" in svc
     xaml = (win / "NFStudio.App/Pages/RegressionPage.xaml").read_text(encoding="utf-8")
+    cs = (win / "NFStudio.App/Pages/RegressionPage.xaml.cs").read_text(encoding="utf-8")
+    # P1-4/UX P0-1：[SKIP]/report_digest/读屏声明迁入 resw 动态文案或页面注释；锚点读真实资源。
+    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App/Strings/zh-CN/Resources.resw").getroot().findall("data")}
+    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
+    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "[PASS]", "[FAIL]", "[SKIP]", "first_diff", "path", "expected", "actual", "report_digest",
                    "selection", "--changed", "deliverable", "reason", "fix", "NF-REG-015", "未跑", "屏幕阅读器", "受影响"):
-        assert needle in xaml, needle
-    cs = (win / "NFStudio.App/Pages/RegressionPage.xaml.cs").read_text(encoding="utf-8")
+        # UX P0-1 不再把内部错误码写进可见文案：运行失败由 UxCode_Regression_RunFailedStatus 呈现、Err(res) 带出码；
+        # NF-REG-015 的协议/CLI 锚点仍由本文件 CLI.md/CONTRACT.md/error_codes 断言锁定。
+        needle = "UxCode_Regression_RunFailedStatus" if needle == "NF-REG-015" else needle
+        assert needle in xaml or needle in cs or needle in copy, needle
     for needle in ("AppServices.Regression.Run", "AppServices.Regression.Deliverable", "AppServices.Regression.SaveSuite",
                    "AppServices.Regression.SaveReport", "AppServices.Regression.ShowReport", "AppServices.Regression.VerifyReport",
                    "AppServices.Regression.ListReports", "AppServices.Regression.ListSuites", "VirtualKey.Escape", "VirtualKey.Enter",
