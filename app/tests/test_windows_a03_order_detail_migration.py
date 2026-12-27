@@ -1,6 +1,6 @@
-"""A-03：OrderDetail 详情 code-behind 三文件总行数闸 + Confirm 写迁移（经 IOrdersService / Fake）。
+"""A-03：OrderDetail 全部 partial 的 code-behind 行数闸 + Core 声明式绑定/动作单测接线。
 
-只读源码；不改 baseline/threshold；补充 test_windows_order_detail_typed_view.py 只量主 .xaml.cs 的口径。
+只读源码；不改 baseline/threshold。页面只留控件适配（UiSurfaceBinder 套 Core 产出的 UiSurface）。
 """
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "app" / "windows" / "src"
 PAGES = SRC / "NFStudio.App" / "Pages"
 DOMAIN = SRC / "NFStudio.App.Core" / "Domain" / "Orders"
+UI = SRC / "NFStudio.App.Core" / "Domain" / "Ui"
 TESTS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests"
 
 
@@ -22,8 +23,13 @@ def _lines(path: Path) -> int:
     return len(_read(path).splitlines())
 
 
-def test_order_detail_code_behind_three_files_total_under_150_lines() -> None:
-    files = ("OrderDetailPage.xaml.cs", "OrderDetailPage.Panels.cs", "OrderDetailPage.Params.cs")
+def test_order_detail_code_behind_all_partials_total_under_150_lines() -> None:
+    # 收口口径：OrderDetailPage*.cs 全部 partial 一起算；新增 OrderDetailPage.*.cs 借壳也会计入/报错。
+    files = sorted(p.name for p in PAGES.glob("OrderDetailPage*.cs"))
+    assert files == [
+        "OrderDetailPage.Binding.cs", "OrderDetailPage.Panels.cs", "OrderDetailPage.Params.cs",
+        "OrderDetailPage.States.cs", "OrderDetailPage.xaml.cs",
+    ], files
     counts = {name: _lines(PAGES / name) for name in files}
     assert sum(counts.values()) <= 150, counts
     assert counts["OrderDetailPage.xaml.cs"] <= 150
@@ -35,6 +41,37 @@ def test_order_detail_binding_helper_is_controls_only() -> None:
         assert forbidden not in binding, forbidden
     for needed in ("OrderDetailPanelsViewModel", "OrderDetailViewModel", "RequestSaveParams", "ConfirmSaveParams"):
         assert needed in binding, needed
+    # 绑定层不再自己写展示映射：控件名/文案只在 Core 的 surfaces 里出现。
+    for control in ("TitleText", "StatusText", "InputsList", "DryRunSlotsList", "CanBuildToggleButton",
+                    "ExplainLinksList", "ReproOutputsList", "LockPackagesList", "ParamSaveButton", "ParamStatusText"):
+        assert control not in binding, control
+
+
+def test_order_detail_binding_logic_lives_in_testable_core_surface_and_actions() -> None:
+    surface = _read(UI / "UiSurface.cs")
+    for name in ("UiText", "UiItems", "UiShown", "UiEnabled", "UiSelected", "UiSurface"):
+        assert name in surface, name
+    surfaces = _read(DOMAIN / "OrderDetailSurfaces.cs")
+    for token in ("Detail(", "DetailCleared(", "DryRun(", "DryRunStatus(", "DryRunSlotDetail(", "CanBuild(",
+                  "CanBuildToggle(", "BlockerJump(", "Explain(", "ExplainCard(", "ExplainJump(", "Repro(",
+                  "ReproCleared(", "Lock(", "LockCleared(", "ReflowStatus(", "ParamForm(", "ParamStatus("):
+        assert token in surfaces, token
+    actions = _read(DOMAIN / "OrderDetailActions.cs")
+    assert "interface IOrderDetailHost" in actions
+    for action in ("DetailBound(", "DryRun(", "DryRunSlot(", "ToggleCanBuild(", "CanBuild(", "Blocker(",
+                   "ExplainLoad(", "ExplainCard(", "ExplainLink(", "ExplainBack(", "ReproExport(",
+                   "ReproVerify(", "ReproRebuild(", "LockShow(", "LockUpgrades(", "LockVerify(",
+                   "LockChangeLatest(", "Reflow("):
+        assert action in actions, action
+    for text in (surface, surfaces, actions):
+        assert "Microsoft.UI.Xaml" not in text
+    program = _read(TESTS / "Program.cs")
+    assert "OrderDetailBindingTests.Run(Check)" in program
+    tests = _read(TESTS / "OrderDetailBindingTests.cs")
+    for token in ("IOrderDetailHost", "FakeHost", "OrderDetailSurfaces.Detail(", "OrderDetailSurfaces.DryRun(",
+                  "OrderDetailSurfaces.BlockerJump(", "OrderDetailActions.DryRun(", "OrderDetailActions.Blocker(",
+                  "OrderDetailActions.ReproRebuild(", "OrderDetailActions.LockChangeLatest(", "OrderDetailActions.DetailBound("):
+        assert token in tests, token
 
 
 def test_order_detail_panels_vms_take_i_orders_service_interface() -> None:

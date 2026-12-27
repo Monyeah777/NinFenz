@@ -27,9 +27,12 @@ def v6_pages() -> list[str]:
 
 def _handler_body(cs: str, name: str) -> str | None:
     """Naive brace-matching extraction of a handler body from C# code."""
-    m = re.search(r"(?:private|public|internal|protected)\s+(?:async\s+)?[\w<>\[\],? ]+\s+" + re.escape(name) + r"\s*\([^)]*\)\s*\{", cs)
+    m = re.search(r"(?:private|public|internal|protected)\s+(?:async\s+)?[\w<>\[\],? ]+\s+" + re.escape(name) + r"\s*\([^)]*\)\s*(\{|=>)", cs)
     if not m:
         return None
+    if m.group(1) == "=>":
+        end = cs.find(";", m.end())
+        return cs[m.end():(end + 1 if end != -1 else len(cs))]
     start = cs.find("{", m.start())
     depth = 0
     for i in range(start, len(cs)):

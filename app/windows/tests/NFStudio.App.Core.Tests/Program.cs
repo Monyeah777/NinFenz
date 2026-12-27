@@ -297,6 +297,7 @@ NFStudio.App.Core.Tests.ProductionContinuityTests.Run(Check);
 NFStudio.App.Core.Tests.RoundTripTests.Run(Check);
 NFStudio.App.Core.Tests.OrderViewModelTests.Run(Check);
 NFStudio.App.Core.Tests.OrderDetailDisplayTests.Run(Check);
+NFStudio.App.Core.Tests.OrderDetailBindingTests.Run(Check);
 NFStudio.App.Core.Tests.ObjectModelerDomainTests.Run(Check);
 
 // 2026-12-24 A-02：DatasetPage typed view model 边界解析/草稿/文案单测
