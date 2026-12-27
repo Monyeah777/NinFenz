@@ -546,6 +546,25 @@ NFStudio.App.Core.Tests.HumanConfirmationServiceTests.Run(Check);
 // 2026-12-27 transaction-boundary: 两个 WorkbenchSessionStore 实例共享 Home → 后写者 stale 冲突零覆盖并记冲突
 NFStudio.App.Core.Tests.TransactionBoundaryTests.Run(Check);
 
+// 2026-12-27 setparams-cas + session-conflict-ui: 订单锁/CAS 读时版本（真核心）+ 工作台会话冲突选择行为
+NFStudio.App.Core.Tests.SetParamsCasTests.Run(Check);
+NFStudio.App.Core.Tests.SessionConflictFlowTests.Run(Check);
+
+// branch-80: thin Studio control-plane bridges — op ids, trimmed/omitted optionals, write gates and error propagation
+// over CoreClient.CreateForTest (managed invoker through the real Call/CoreResponse.Parse path).
+NFStudio.App.Core.Tests.AiControlPlaneContractsTests.Run(Check);
+NFStudio.App.Core.Tests.PlanningControlPlaneContractsTests.Run(Check);
+NFStudio.App.Core.Tests.RegressionContractsTests.Run(Check);
+NFStudio.App.Core.Tests.ObjectTypeContractsTests.Run(Check);
+NFStudio.App.Core.Tests.ContextContractsTests.Run(Check);
+NFStudio.App.Core.Tests.ProjectionContractsTests.Run(Check);
+NFStudio.App.Core.Tests.PackageProviderContractsTests.Run(Check);
+NFStudio.App.Core.Tests.IadeWorkspaceContractsTests.Run(Check);
+NFStudio.App.Core.Tests.ProtectionSlotContractsTests.Run(Check);
+NFStudio.App.Core.Tests.VariablesReadingContractsTests.Run(Check);
+NFStudio.App.Core.Tests.OfflineDiffContractsTests.Run(Check);
+NFStudio.App.Core.Tests.AssemblyViewContractsTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

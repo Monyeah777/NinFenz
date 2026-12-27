@@ -26,6 +26,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import delivery_receipt as dr  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-08_DELIVERY_RECEIPT_REDELIVERY_TOP_BENCHMARK.md"
 RSCHEMA = SCHEMA_DIR / "delivery-receipt" / "nf-delivery-receipt.schema.json"
@@ -1038,6 +1039,8 @@ def test_q13_cli_human_stdin_inline_alias_and_ref_errors(tmp_path: Path):
 
 # 14 perf + docs CLI §70 / plan §10 + existing CLI/schema regression
 def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     head = "## 70. " + BT + "nf delivery-receipt" + BT
     assert head in cli_text
@@ -1070,13 +1073,13 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
     t0 = time.perf_counter()
     recs = [_ok(_deliver(root, oid, directory=out, at=AT_DEL))["receipt"] for oid in oids]
     deliver_elapsed = time.perf_counter() - t0
-    assert deliver_elapsed < 30.0, deliver_elapsed
+    perf_results.append(perf_gate.check_samples("v7_08_e2e.deliver_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(deliver_elapsed) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     for i, rec in enumerate(recs):
         rr = _ok(_redeliver(root, rec["id"], at=AT_RD, by="human:bob", name="Bob"))
         assert rr["seq"] == 2 and rr["receipt"]["redelivery_of"] == rec["id"]
     redeliver_elapsed = time.perf_counter() - t1
-    assert redeliver_elapsed < 30.0, redeliver_elapsed
+    perf_results.append(perf_gate.check_samples("v7_08_e2e.redeliver_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(redeliver_elapsed) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     for _ in range(2):
         for rec in recs:
@@ -1089,7 +1092,7 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
         lst = _ok(_cli(root, "list"))
         assert lst["total"] == 6 and lst["invalid_count"] == 0
     query_elapsed = time.perf_counter() - t2
-    assert query_elapsed < 30.0, query_elapsed
+    perf_results.append(perf_gate.check_samples("v7_08_e2e.query_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(query_elapsed) * 1000.0], environment=_perf_env))
     # 回归：既有未冻结订单生命周期照常；交付回执不阻塞写入；新稿旧回执仍验证
     p = _order_path(root, oids[0])
     _ok_res(_ord(root, "revise", oids[0], "--at", AT_REV))
@@ -1103,3 +1106,4 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
     assert _ok(_cli(root, "verify", recs[0]["id"]))["verified"] is True
     assert _ok(_cli(root, "verify"))["verified"] is True and _ok(_cli(root, "verify"))["total"] == 7
     print(f"V7-08 perf: deliver_x3={deliver_elapsed:.2f}s redeliver_x3={redeliver_elapsed:.2f}s query_x2={query_elapsed:.2f}s")
+    perf_gate.enforce(perf_results)

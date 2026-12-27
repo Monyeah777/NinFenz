@@ -41,6 +41,7 @@ from nf_app import cost_limit as cl  # noqa: E402
 from nf_app import provider_trial as pt  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "cost_limit"
 ROOT_FX = FX / "root"
@@ -1383,6 +1384,8 @@ def test_t13_cli_envelopes_human_root_positions_and_alias(tmp_path: Path) -> Non
 
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_lf_hygiene_regression(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     big = 10 ** 12
     r = cl.create(root, order_id="po_v760-perf", currency="USD", order_tokens=big, order_amount_micro=big, at=AT0)
@@ -1409,10 +1412,10 @@ def test_t14_perf_lf_hygiene_regression(tmp_path: Path) -> None:
     t_verify = time.perf_counter() - t2
     _validate("verify", rep)
     assert rep["state"] == "valid" and rep["totals"]["order"]["usage_count"] == 120 and rep["issues"] == []
-    assert t_rec < 25.0, t_rec
-    assert t_bill < 5.0, t_bill
-    assert t_verify < 5.0, t_verify
-    assert t_rec + t_bill + t_verify < 30.0, (t_rec, t_bill, t_verify)
+    perf_results.append(perf_gate.check_samples("v7_60_e2e.t_rec.max", budget_ms=25000.0, metric="max", samples_ms=[(t_rec) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_60_e2e.t_bill.max", budget_ms=5000.0, metric="max", samples_ms=[(t_bill) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_60_e2e.t_verify.max", budget_ms=5000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_60_e2e.t_rec_t_bill_t_verify.max", budget_ms=30000.0, metric="max", samples_ms=[(t_rec + t_bill + t_verify) * 1000.0], environment=_perf_env))
     # all new/modified text files are UTF-8 without BOM and LF
     files = [MODULE, CMD_MODULE, TEST_FILE, FX / "examples.json", _doc_path(ROOT_FX), CLI_DOC, PLAN_DOC,
              SCHEMA_DIR / "error_codes.json", CLI_DIR / "nf_app" / "cli.py"]
@@ -1448,3 +1451,4 @@ def test_t14_perf_lf_hygiene_regression(tmp_path: Path) -> None:
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

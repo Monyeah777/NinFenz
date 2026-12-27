@@ -21,6 +21,7 @@ import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 from nf_app.canonical import digest, canonical_bytes
+import perf_gate
 
 FIX = REPO / "app" / "fixtures" / "v6_18"
 SCHEMA = REPO / "app" / "schema"
@@ -879,6 +880,8 @@ def test_s5_concurrency_lock_conflict_snapshot_conflict_and_no_partial(tmp_path,
 
 
 def test_s5_performance_budget_100_orders(tmp_path, core) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     (root / "recipes").mkdir(parents=True); (root / "orders").mkdir(parents=True)
     v1, v2 = _load(FIX / "recipe_v1.json"), _load(FIX / "recipe_v2.json")
@@ -924,6 +927,7 @@ def test_s5_performance_budget_100_orders(tmp_path, core) -> None:
         applies.append((time.perf_counter() - t0) * 1000)
     print("V6-18 PERF ms: scan100_orders_p95=%.1f preview_p95=%.1f apply_p95=%.1f" % (p95(scan), p95(previews), p95(applies)))
     # 工程预算：100 旧单扫描 p95 <= 300ms；单预览 p95 <= 100ms；迁移应用 p95 <= 300ms
-    assert p95(scan) <= 300.0, p95(scan)
-    assert p95(previews) <= 100.0, p95(previews)
-    assert p95(applies) <= 300.0, p95(applies)
+    perf_results.append(perf_gate.check_samples("v6_18_e2e.p95_scan.p95", budget_ms=300.0, metric="p95", samples_ms=[(p95(scan))], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_18_e2e.p95_previews.p95", budget_ms=100.0, metric="p95", samples_ms=[(p95(previews))], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_18_e2e.p95_applies.p95", budget_ms=300.0, metric="p95", samples_ms=[(p95(applies))], environment=_perf_env))
+    perf_gate.enforce(perf_results)

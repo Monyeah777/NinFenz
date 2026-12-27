@@ -27,6 +27,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import compare_version as cv  # noqa: E402
 from nf_app.canonical import canonical_bytes, canonical_text, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "compare_version"
 ROOT_FX = FX / "root"
@@ -804,6 +805,8 @@ def test_t08_save_report_store_idempotent_overwrite_guard_list_show(tmp_path: Pa
 
 # --------------------------------------------------------------------------- T09
 def test_t09_verify_show_list_happy_human_parity_root_inference_and_perf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     v = cv.verify(root=ROOT_FX)
     _validate("verify", v)
     assert v["scope"] == "root" and v["state"] == "current" and v["verified"] is True
@@ -872,12 +875,13 @@ def test_t09_verify_show_list_happy_human_parity_root_inference_and_perf(tmp_pat
     t0 = time.perf_counter()
     for _ in range(10):
         assert cv.verify(SAVED_ID, root=ROOT_FX)["state"] == "current"
-    assert time.perf_counter() - t0 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_48_e2e.elapsed_t0.max", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     for _ in range(3):
         rr, ee = _run("compare-version", "verify", SAVED_ID, "--root", str(ROOT_FX))
         assert rr.returncode == 0 and ee["ok"]
-    assert time.perf_counter() - t1 < 30.0
+    perf_results.append(perf_gate.check_samples("v7_48_e2e.elapsed_t1.max", budget_ms=30000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T10
@@ -1245,6 +1249,8 @@ def test_t13_text_hygiene_docs110_plan10_no_temp_leaks() -> None:
 # --------------------------------------------------------------------------- T14
 def test_t14_regression_scope_14_tests_error_codes_schemas_and_perf() -> None:
     # 前序命令 help 回归（不改既有语义）
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     for cmd, word in (("verify-only", "verify-only"), ("build-receipt", "build-receipt"), ("repro-failure", "repro-failure"),
                       ("form-a11y", "form-a11y"), ("order", "order"), ("change-set", "change-set"),
                       ("release-note", "release-note"), ("compare-version", "compare-version")):
@@ -1296,13 +1302,14 @@ def test_t14_regression_scope_14_tests_error_codes_schemas_and_perf() -> None:
     for _ in range(10):
         rep = cv.compare("xingqiao-1.0", "xingqiao-2.0", by="human:alice", at=AT, root=ROOT_FX)
         assert rep["summary"]["total_changes"] == 23
-    assert time.perf_counter() - t0 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_48_e2e.elapsed_t0.max_2", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     for _ in range(10):
         assert cv.verify(SAVED_ID, root=ROOT_FX)["state"] == "current"
-    assert time.perf_counter() - t1 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_48_e2e.elapsed_t1.max_2", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     for _ in range(3):
         rr, ee = _run("compare-version", "diff", "xingqiao-1.0", "xingqiao-2.0", "--by", "human:alice", "--at", AT, "--root", str(ROOT_FX))
         assert rr.returncode == 0 and ee["ok"]
-    assert time.perf_counter() - t2 < 30.0
+    perf_results.append(perf_gate.check_samples("v7_48_e2e.elapsed_t2.max", budget_ms=30000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)

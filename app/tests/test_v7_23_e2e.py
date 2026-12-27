@@ -33,6 +33,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import param_snippet as ps  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-23_PARAMETERIZED_SNIPPET_LIBRARY_TOP_BENCHMARK.md"
 PS_SCHEMA_DIR = SCHEMA_DIR / "param-snippet"
@@ -1318,6 +1319,8 @@ def test_q13_insert_writes_controlled_out_cli_human_json_root_and_values_forms(t
 
 
 def test_q14_determinism_two_copies_perf_regressions_and_clean_state(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     def flow(root: Path) -> dict:
         f = _create(root, {"name": "流水页脚", "params": [{"name": "code", "required": True}],
                            "body": "流水 {{code}}"})["snippet"]
@@ -1356,7 +1359,7 @@ def test_q14_determinism_two_copies_perf_regressions_and_clean_state(tmp_path):
         assert e["text"] == f"《甲》流水2 C{i}"
         assert ps.verify_target(ra, outa["ex"]["export_id"])["verified"] is True
     elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_23_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
 
     # 既有 help 回归 + 顶层 schema 计数 383 不变（本任务只加子目录 schema）
     for argv in (("human-log", "--help"), ("tbd-draft", "--help"), ("repair", "--help"),
@@ -1367,3 +1370,4 @@ def test_q14_determinism_two_copies_perf_regressions_and_clean_state(tmp_path):
     # 未知子命令仍是 argparse 统一错误 NF-E-003
     bad = run_cli("--json", "param-snippet", "no-such-subcommand")
     assert bad.returncode != 0 and bad.json()["error"]["code"] == "NF-E-003"
+    perf_gate.enforce(perf_results)

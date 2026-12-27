@@ -33,6 +33,7 @@ from nf_app import human_log as hl  # noqa: E402
 from nf_app import order_timeline as ot  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-22_HUMAN_READABLE_LOG_TOP_BENCHMARK.md"
 HL_SCHEMA_DIR = SCHEMA_DIR / "human-log"
@@ -900,6 +901,8 @@ def test_q12_list_copy_human_json_parity_root_position_errors_empty_no_dir(tmp_p
 
 
 def test_q13_determinism_two_copies_readonly_perf_and_help_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     r1 = _fresh(tmp_path, "copy1")
     r2 = _fresh(tmp_path, "copy2")
     b1 = _state(r1)
@@ -918,7 +921,7 @@ def test_q13_determinism_two_copies_readonly_perf_and_help_regression(tmp_path):
         assert v["verified"] is True
         hl.show_human_log(r1, OID)
     t_engine = time.perf_counter() - t0
-    assert t_engine < 15.0, t_engine
+    perf_results.append(perf_gate.check_samples("v7_22_e2e.t_engine.max", budget_ms=15000.0, metric="max", samples_ms=[(t_engine) * 1000.0], environment=_perf_env))
     assert _state(r1) == b1
     # CLI 主流程性能（show / expand / export / verify --pack / verify live）
     out = tmp_path / "perf-pack"
@@ -929,7 +932,7 @@ def test_q13_determinism_two_copies_readonly_perf_and_help_regression(tmp_path):
     assert _cli(r1, "verify", "--pack", str(out)).returncode == 0
     assert _cli(r1, "verify", OID).returncode == 0
     t_cli = time.perf_counter() - t0
-    assert t_cli < 40.0, t_cli
+    perf_results.append(perf_gate.check_samples("v7_22_e2e.t_cli.max", budget_ms=40000.0, metric="max", samples_ms=[(t_cli) * 1000.0], environment=_perf_env))
     assert _state(r1) == b1
     assert _state(r2) == b1
     # 既有 help 回归
@@ -948,6 +951,7 @@ def test_q13_determinism_two_copies_readonly_perf_and_help_regression(tmp_path):
     bad = _mutate_snap(snap, tmp_path / "bad.json", lambda d: d["entries"][0].update(what="x"))
     _app_err(lambda: hl.verify_snapshot(r1, bad), "NF-HL-003")
     assert _state(r1) == b1
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- Q14

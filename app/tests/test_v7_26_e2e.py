@@ -27,6 +27,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import refactor as rf  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-26_REFERENCE_REFACTOR_TOP_BENCHMARK.md"
 RF_SCHEMA_DIR = SCHEMA_DIR / "refactor"
@@ -1075,6 +1076,8 @@ def _perf_root(root: Path) -> None:
 
 
 def test_q14_performance_determinism_and_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     _perf_root(root)
     t0 = time.perf_counter()
@@ -1089,7 +1092,7 @@ def test_q14_performance_determinism_and_regression(tmp_path):
     t2 = time.perf_counter()
     rf.undo(root, res["receipt_id"], confirm=True, by=UBY, reason=UREASON, at=AT_U)
     t_undo = time.perf_counter() - t2
-    assert t_preview + t_apply + t_undo < 15.0, (t_preview, t_apply, t_undo)
+    perf_results.append(perf_gate.check_samples("v7_26_e2e.t_preview_t_apply_t_undo.max", budget_ms=15000.0, metric="max", samples_ms=[(t_preview + t_apply + t_undo) * 1000.0], environment=_perf_env))
     assert res["occurrences"] == 380
     assert rf.verify(root)["counts"]["undone"] == 1
     # section / term 也在一轮内完成
@@ -1105,7 +1108,7 @@ def test_q14_performance_determinism_and_regression(tmp_path):
     rf.undo(root, r_term["receipt_id"], confirm=True, by=UBY, reason=UREASON, at=AT_U)
     assert rf.verify(root)["counts"] == {"docs": 20, "plans": 3, "receipts": 3, "undos": 3,
                                          "applied": 0, "undone": 3}
-    assert time.perf_counter() - t0 < 20.0
+    perf_results.append(perf_gate.check_samples("v7_26_e2e.elapsed_t0.max", budget_ms=20000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
 
     # 确定性：两副本同参数 apply → 全部文件字节一致
     ra, rb = tmp_path / "pa", tmp_path / "pb"
@@ -1132,3 +1135,4 @@ def test_q14_performance_determinism_and_regression(tmp_path):
         raw = (FX_ROOT / "refactor-docs" / fn).read_bytes()
         assert raw == canonical_bytes(rf.loads_strict(raw)) and b"\r\n" not in raw
     assert rf.preview(FX_ROOT, "id", "sec-intro", "sec-overview")["plan_digest"] == EXP["id"]["plan_digest"]
+    perf_gate.enforce(perf_results)

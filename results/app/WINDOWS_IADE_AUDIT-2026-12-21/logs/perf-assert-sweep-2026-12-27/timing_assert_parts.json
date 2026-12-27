@@ -1,0 +1,4346 @@
+[
+ {
+  "file": "app/tests/test_integrity_lock.py",
+  "fn": "test_timeout_while_held_and_message_has_owner",
+  "line": 100,
+  "raw": "0.15 <= elapsed < 3.0",
+  "parts": [
+   [
+    "FUNC",
+    "0.15 <= elapsed < 3.0",
+    0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_order_perf.py",
+  "fn": "test_10k_list_filter_and_detail_budget",
+  "line": 49,
+  "raw": "p95 <= 200",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    200.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_order_perf.py",
+  "fn": "test_10k_list_filter_and_detail_budget",
+  "line": 60,
+  "raw": "fp95 <= 200",
+  "parts": [
+   [
+    "LtE",
+    "fp95",
+    200.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_order_perf.py",
+  "fn": "test_10k_list_filter_and_detail_budget",
+  "line": 71,
+  "raw": "sp95 <= 1000",
+  "parts": [
+   [
+    "LtE",
+    "sp95",
+    1000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_plugin_sandbox.py",
+  "fn": "test_infinite_loop_times_out_and_kills_process_tree",
+  "line": 409,
+  "raw": "rec['duration_ms'] >= 250 and elapsed < 15",
+  "parts": [
+   [
+    "GtE",
+    "rec['duration_ms']",
+    250.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_recording_perf.py",
+  "fn": "test_recording_perf_subprocess_wall_and_zero_overhead",
+  "line": 88,
+  "raw": "t_replay_cli < 10000 and t_save_cli < 10000",
+  "parts": [
+   [
+    "Lt",
+    "t_replay_cli",
+    10000.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_save_cli",
+    10000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_reflow_perf.py",
+  "fn": "test_reflow_perf_1k_and_small_fixture",
+  "line": 135,
+  "raw": "p50_sel < 500 and statistics.median(dec_ts) < 2000 and (t_chk1k < 30000)",
+  "parts": [
+   [
+    "Lt",
+    "p50_sel",
+    500.0,
+    false
+   ],
+   [
+    "Lt",
+    "statistics.median(dec_ts)",
+    2000.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_chk1k",
+    30000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_reflow_perf.py",
+  "fn": "test_reflow_perf_1k_and_small_fixture",
+  "line": 136,
+  "raw": "t_cli_check < 10000 and t_cli_apply < 10000",
+  "parts": [
+   [
+    "Lt",
+    "t_cli_check",
+    10000.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_cli_apply",
+    10000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_18_e2e.py",
+  "fn": "test_s5_performance_budget_100_orders",
+  "line": 927,
+  "raw": "p95(scan) <= 300.0",
+  "parts": [
+   [
+    "LtE",
+    "p95(scan)",
+    300.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_18_e2e.py",
+  "fn": "test_s5_performance_budget_100_orders",
+  "line": 928,
+  "raw": "p95(previews) <= 100.0",
+  "parts": [
+   [
+    "LtE",
+    "p95(previews)",
+    100.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_18_e2e.py",
+  "fn": "test_s5_performance_budget_100_orders",
+  "line": 929,
+  "raw": "p95(applies) <= 300.0",
+  "parts": [
+   [
+    "LtE",
+    "p95(applies)",
+    300.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_26_e2e.py",
+  "fn": "test_s5_perf_1000_points_10000_refs_p95_and_edit_render",
+  "line": 803,
+  "raw": "p95 <= 200.0",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    200.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_26_e2e.py",
+  "fn": "test_s5_perf_1000_points_10000_refs_p95_and_edit_render",
+  "line": 811,
+  "raw": "edit_ms <= 500.0",
+  "parts": [
+   [
+    "LtE",
+    "edit_ms",
+    500.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_26_e2e.py",
+  "fn": "test_s5_perf_1000_points_10000_refs_p95_and_edit_render",
+  "line": 821,
+  "raw": "show_ms <= 200.0",
+  "parts": [
+   [
+    "LtE",
+    "show_ms",
+    200.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_27_e2e.py",
+  "fn": "test_performance_single_and_batch",
+  "line": 395,
+  "raw": "elapsed_ms <= 200.0",
+  "parts": [
+   [
+    "LtE",
+    "elapsed_ms",
+    200.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_27_e2e.py",
+  "fn": "test_performance_single_and_batch",
+  "line": 401,
+  "raw": "len(pout['results']) == 1000 and pms <= 5000.0",
+  "parts": [
+   [
+    "Eq",
+    "len(pout['results'])",
+    1000.0,
+    false
+   ],
+   [
+    "LtE",
+    "pms",
+    5000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_28_e2e.py",
+  "fn": "test_performance_1000_columns_and_10k_rows",
+  "line": 655,
+  "raw": "t_val <= 1.5",
+  "parts": [
+   [
+    "LtE",
+    "t_val",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_28_e2e.py",
+  "fn": "test_performance_1000_columns_and_10k_rows",
+  "line": 678,
+  "raw": "t_apply <= 5.0",
+  "parts": [
+   [
+    "LtE",
+    "t_apply",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_29_e2e.py",
+  "fn": "test_performance_registry_and_validator",
+  "line": 644,
+  "raw": "p95(times_list) <= 100",
+  "parts": [
+   [
+    "LtE",
+    "p95(times_list)",
+    100.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_29_e2e.py",
+  "fn": "test_performance_registry_and_validator",
+  "line": 645,
+  "raw": "p95(times_check) <= 100",
+  "parts": [
+   [
+    "LtE",
+    "p95(times_check)",
+    100.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_37_e2e.py",
+  "fn": "test_q12_determinism_and_perf_1000",
+  "line": 430,
+  "raw": "p95 <= 4000.0",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    4000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_38_e2e.py",
+  "fn": "test_q10_perf_determinism_1000_inputs",
+  "line": 772,
+  "raw": "p95 <= 5000.0",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    5000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_38_e2e.py",
+  "fn": "test_q10_perf_determinism_1000_inputs",
+  "line": 775,
+  "raw": "dt <= 5000.0",
+  "parts": [
+   [
+    "LtE",
+    "dt",
+    5000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_38_e2e.py",
+  "fn": "test_q10_perf_determinism_1000_inputs",
+  "line": 778,
+  "raw": "vt <= 5000.0",
+  "parts": [
+   [
+    "LtE",
+    "vt",
+    5000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_39_e2e.py",
+  "fn": "test_q10_perf_many_inputs_and_bounded_preview",
+  "line": 672,
+  "raw": "dt <= 30000.0",
+  "parts": [
+   [
+    "LtE",
+    "dt",
+    30000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_40_e2e.py",
+  "fn": "test_q10_perf_100_sources_500_refs_and_evaluated_counts",
+  "line": 680,
+  "raw": "p95 <= 3000.0",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    3000.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_41_e2e.py",
+  "fn": "test_q9_fonts_1000_perf_sorted_truncated",
+  "line": 715,
+  "raw": "dt < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 895,
+  "raw": "t_validate < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_validate",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 902,
+  "raw": "dt_changed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_changed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 909,
+  "raw": "dt_none < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_none",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 914,
+  "raw": "dt_all < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_all",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1120,
+  "raw": "dt < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1139,
+  "raw": "dt2 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt2",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1152,
+  "raw": "v['valid'] is True and v['current'] is True and (dt3 < 30.0)",
+  "parts": [
+   [
+    "FUNC",
+    "v['valid'] is True",
+    0,
+    false
+   ],
+   [
+    "FUNC",
+    "v['current'] is True",
+    0,
+    false
+   ],
+   [
+    "Lt",
+    "dt3",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1162,
+  "raw": "dt4 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt4",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_44_e2e.py",
+  "fn": "test_q14_perf_and_regressions",
+  "line": 878,
+  "raw": "p95 <= 1.0",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_44_e2e.py",
+  "fn": "test_q14_perf_and_regressions",
+  "line": 894,
+  "raw": "a['summary']['occurrences'] >= 1 and audit_s <= 3.0",
+  "parts": [
+   [
+    "GtE",
+    "a['summary']['occurrences']",
+    1.0,
+    false
+   ],
+   [
+    "LtE",
+    "audit_s",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1126,
+  "raw": "p95 <= 0.6",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    0.6,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1134,
+  "raw": "create_total <= 20.0",
+  "parts": [
+   [
+    "LtE",
+    "create_total",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1138,
+  "raw": "lst['count'] == 21 and lst['invalid'] == [] and (list_total <= 10.0)",
+  "parts": [
+   [
+    "Eq",
+    "lst['count']",
+    21.0,
+    false
+   ],
+   [
+    "FUNC",
+    "lst['invalid'] == []",
+    0,
+    false
+   ],
+   [
+    "LtE",
+    "list_total",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1142,
+  "raw": "slots['count'] == 11 and slots_total <= 3.0",
+  "parts": [
+   [
+    "Eq",
+    "slots['count']",
+    11.0,
+    false
+   ],
+   [
+    "LtE",
+    "slots_total",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 963,
+  "raw": "p95 <= 0.8",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    0.8,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 967,
+  "raw": "lst['count'] == 60 and lst['invalid'] == [] and (list_total <= 10.0)",
+  "parts": [
+   [
+    "Eq",
+    "lst['count']",
+    60.0,
+    false
+   ],
+   [
+    "FUNC",
+    "lst['invalid'] == []",
+    0,
+    false
+   ],
+   [
+    "LtE",
+    "list_total",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 976,
+  "raw": "dp95 <= 0.8",
+  "parts": [
+   [
+    "LtE",
+    "dp95",
+    0.8,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 980,
+  "raw": "acc['applied'] is True and accept_total <= 5.0",
+  "parts": [
+   [
+    "FUNC",
+    "acc['applied'] is True",
+    0,
+    false
+   ],
+   [
+    "LtE",
+    "accept_total",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1198,
+  "raw": "p95_preview <= 1.2",
+  "parts": [
+   [
+    "LtE",
+    "p95_preview",
+    1.2,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1199,
+  "raw": "p95_apply <= 1.2",
+  "parts": [
+   [
+    "LtE",
+    "p95_apply",
+    1.2,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1204,
+  "raw": "replay_total <= 2.0",
+  "parts": [
+   [
+    "LtE",
+    "replay_total",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1208,
+  "raw": "vf['ok'] is True and vf['checked_entries'] == 30 and (verify_total <= 2.0)",
+  "parts": [
+   [
+    "FUNC",
+    "vf['ok'] is True",
+    0,
+    false
+   ],
+   [
+    "Eq",
+    "vf['checked_entries']",
+    30.0,
+    false
+   ],
+   [
+    "LtE",
+    "verify_total",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1212,
+  "raw": "su['changed'] is True and len(su['undone_action_ids']) == 15 and (su_total <= 3.0)",
+  "parts": [
+   [
+    "FUNC",
+    "su['changed'] is True",
+    0,
+    false
+   ],
+   [
+    "Eq",
+    "len(su['undone_action_ids'])",
+    15.0,
+    false
+   ],
+   [
+    "LtE",
+    "su_total",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_48_e2e.py",
+  "fn": "test_q13_performance_1000_items",
+  "line": 951,
+  "raw": "p95_a <= 4.0",
+  "parts": [
+   [
+    "LtE",
+    "p95_a",
+    4.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_48_e2e.py",
+  "fn": "test_q13_performance_1000_items",
+  "line": 952,
+  "raw": "t_verify <= 4.0",
+  "parts": [
+   [
+    "LtE",
+    "t_verify",
+    4.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_48_e2e.py",
+  "fn": "test_q13_performance_1000_items",
+  "line": 953,
+  "raw": "t_show <= 2.0 and t_list <= 2.0",
+  "parts": [
+   [
+    "LtE",
+    "t_show",
+    2.0,
+    false
+   ],
+   [
+    "LtE",
+    "t_list",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_49_e2e.py",
+  "fn": "test_16_performance_large_text_forbidden_terms_linear",
+  "line": 840,
+  "raw": "dt < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_50_e2e.py",
+  "fn": "test_15_performance_route_many_providers",
+  "line": 803,
+  "raw": "dt < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_50_e2e.py",
+  "fn": "test_15_performance_route_many_providers",
+  "line": 807,
+  "raw": "v['ok'] is True and dt2 < 5.0",
+  "parts": [
+   [
+    "FUNC",
+    "v['ok'] is True",
+    0,
+    false
+   ],
+   [
+    "Lt",
+    "dt2",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_03_check_command_success_missing_timeout_nonzero_empty",
+  "line": 376,
+  "raw": "dt < 4.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    4.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_07_execution_failures_timeout_nonzero_badjson_and_mismatch_zero_write",
+  "line": 563,
+  "raw": "time.perf_counter() - t0 < 4.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    4.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_13_performance_check_run_verify_within_budget",
+  "line": 803,
+  "raw": "dt_check < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_check",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_13_performance_check_run_verify_within_budget",
+  "line": 804,
+  "raw": "dt_run < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_run",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_13_performance_check_run_verify_within_budget",
+  "line": 805,
+  "raw": "dt_ver < 5.0 and dt_list < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_ver",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_list",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1000,
+  "raw": "t_export < 8.0",
+  "parts": [
+   [
+    "Lt",
+    "t_export",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1001,
+  "raw": "t_verify < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1002,
+  "raw": "t_inspect < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_inspect",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1003,
+  "raw": "t_list < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_list",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1004,
+  "raw": "t_import < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_import",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1005,
+  "raw": "t_confirm < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_confirm",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1006,
+  "raw": "t_rverify < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_rverify",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1011,
+  "raw": "max(ts) < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "max(ts)",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_54_e2e.py",
+  "fn": "test_11_performance_and_oversize_limit",
+  "line": 783,
+  "raw": "p95 <= 1.5",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_54_e2e.py",
+  "fn": "test_11_performance_and_oversize_limit",
+  "line": 789,
+  "raw": "g['allowed'] is True and gp95 <= 1.0",
+  "parts": [
+   [
+    "FUNC",
+    "g['allowed'] is True",
+    0,
+    false
+   ],
+   [
+    "LtE",
+    "gp95",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_55_e2e.py",
+  "fn": "test_14_cli_full_flow_empty_text_perf_permissions_regression",
+  "line": 693,
+  "raw": "p95 <= 2.0",
+  "parts": [
+   [
+    "LtE",
+    "p95",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_56_e2e.py",
+  "fn": "test_14_perf_permissions_registry_consent_and_legacy_regression",
+  "line": 828,
+  "raw": "t_batch < 10.0 and t_gate < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_batch",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_gate",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_58_e2e.py",
+  "fn": "test_13_performance_large_input_logs_slicing",
+  "line": 663,
+  "raw": "elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_58_e2e.py",
+  "fn": "test_13_performance_large_input_logs_slicing",
+  "line": 677,
+  "raw": "show_elapsed < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "show_elapsed",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_58_e2e.py",
+  "fn": "test_13_performance_large_input_logs_slicing",
+  "line": 682,
+  "raw": "time.perf_counter() - t2 < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t2",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 899,
+  "raw": "t_export < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_export",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 900,
+  "raw": "t_verify < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 901,
+  "raw": "t_import < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_import",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 902,
+  "raw": "t_verify2 < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify2",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 909,
+  "raw": "time.perf_counter() - t4 < 4.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t4",
+    4.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_60_e2e.py",
+  "fn": "test_13_performance_64_step_show_12_step_run_and_30_action_list",
+  "line": 698,
+  "raw": "t_show < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "t_show",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_60_e2e.py",
+  "fn": "test_13_performance_64_step_show_12_step_run_and_30_action_list",
+  "line": 708,
+  "raw": "max(times) < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "max(times)",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_60_e2e.py",
+  "fn": "test_13_performance_64_step_show_12_step_run_and_30_action_list",
+  "line": 714,
+  "raw": "t_list < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "t_list",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_61_e2e.py",
+  "fn": "test_13_concurrent_create_release_and_guard_performance",
+  "line": 900,
+  "raw": "max(times) < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "max(times)",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_61_e2e.py",
+  "fn": "test_13_concurrent_create_release_and_guard_performance",
+  "line": 905,
+  "raw": "dt < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_62_e2e.py",
+  "fn": "test_q11_perf_large_node_bounded",
+  "line": 408,
+  "raw": "t_show < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_show",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_62_e2e.py",
+  "fn": "test_q11_perf_large_node_bounded",
+  "line": 415,
+  "raw": "elapsed < 4.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    4.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_63_e2e.py",
+  "fn": "test_q17_allowed_gate_payload_retained_not_loaded_and_perf",
+  "line": 470,
+  "raw": "dt < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_64_e2e.py",
+  "fn": "test_q14_report_schemas_permissions_perf",
+  "line": 622,
+  "raw": "elapsed < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_64_e2e.py",
+  "fn": "test_q14_report_schemas_permissions_perf",
+  "line": 627,
+  "raw": "proc.returncode == 0 and cli_elapsed < 20.0",
+  "parts": [
+   [
+    "Eq",
+    "proc.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "cli_elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 589,
+  "raw": "t_check < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_check",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 590,
+  "raw": "t_verify < 6.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    6.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 591,
+  "raw": "t_search < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "t_search",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 596,
+  "raw": "env.returncode == 0 and t_cli < 20.0",
+  "parts": [
+   [
+    "Eq",
+    "env.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_cli",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 624,
+  "raw": "t_write_big < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "t_write_big",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 625,
+  "raw": "t_verify_big < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify_big",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 626,
+  "raw": "t_search_big < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "t_search_big",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_66_e2e.py",
+  "fn": "test_q14_performance_docs_and_regression",
+  "line": 772,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v6_66_e2e.py",
+  "fn": "test_q14_performance_docs_and_regression",
+  "line": 776,
+  "raw": "report['ok'] is True and report['records'] == n and (v_elapsed < 10.0)",
+  "parts": [
+   [
+    "FUNC",
+    "report['ok'] is True",
+    0,
+    false
+   ],
+   [
+    "FUNC",
+    "report['records'] == n",
+    0,
+    false
+   ],
+   [
+    "Lt",
+    "v_elapsed",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_01_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 645,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_01_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 650,
+  "raw": "time.perf_counter() - t1 < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_01_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 654,
+  "raw": "time.perf_counter() - t2 < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t2",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 847,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 852,
+  "raw": "time.perf_counter() - t1 < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 859,
+  "raw": "time.perf_counter() - t2 < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t2",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 864,
+  "raw": "time.perf_counter() - t3 < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t3",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_03_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 1030,
+  "raw": "t_plan < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_plan",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_03_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 1037,
+  "raw": "t_run < 60.0",
+  "parts": [
+   [
+    "Lt",
+    "t_run",
+    60.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_03_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 1047,
+  "raw": "t_read < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_read",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 916,
+  "raw": "elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 926,
+  "raw": "time.perf_counter() - t1 < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 933,
+  "raw": "time.perf_counter() - t2 < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t2",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 939,
+  "raw": "time.perf_counter() - t3 < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t3",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_05_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 971,
+  "raw": "elapsed_mark < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_mark",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_05_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 983,
+  "raw": "elapsed_read < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_read",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_05_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 992,
+  "raw": "elapsed_auto < 60.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_auto",
+    60.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_06_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 777,
+  "raw": "plan_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "plan_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_06_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 782,
+  "raw": "apply_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "apply_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_06_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 793,
+  "raw": "query_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "query_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_07_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 741,
+  "raw": "freeze_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "freeze_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_07_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 750,
+  "raw": "check_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "check_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_07_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 758,
+  "raw": "query_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "query_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_08_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 1073,
+  "raw": "deliver_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "deliver_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_08_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 1079,
+  "raw": "redeliver_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "redeliver_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_08_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 1092,
+  "raw": "query_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "query_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_09_e2e.py",
+  "fn": "test_q13_performance_and_basic_regression_lifecycle",
+  "line": 802,
+  "raw": "elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_09_e2e.py",
+  "fn": "test_q13_performance_and_basic_regression_lifecycle",
+  "line": 820,
+  "raw": "t_gen < 15.0 and t_val < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "t_gen",
+    15.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_val",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_10_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 844,
+  "raw": "elapsed < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_10_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 847,
+  "raw": "d_again == d and time.perf_counter() - t1 < 3.0",
+  "parts": [
+   [
+    "FUNC",
+    "d_again == d",
+    0,
+    false
+   ],
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 726,
+  "raw": "elapsed_v < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_v",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 733,
+  "raw": "elapsed_e < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_e",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 737,
+  "raw": "up['up_to_date'] is True and up['summary']['total'] == 40 and (elapsed_u < 2.0)",
+  "parts": [
+   [
+    "FUNC",
+    "up['up_to_date'] is True",
+    0,
+    false
+   ],
+   [
+    "Eq",
+    "up['summary']['total']",
+    40.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_u",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 741,
+  "raw": "cli_res.returncode == 0 and elapsed_cli < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "cli_res.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_cli",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 966,
+  "raw": "pres['status'] == 'created' and len(pres['override_paths']) == 40 and (elapsed_create < 3.0)",
+  "parts": [
+   [
+    "FUNC",
+    "pres['status'] == 'created'",
+    0,
+    false
+   ],
+   [
+    "Eq",
+    "len(pres['override_paths'])",
+    40.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_create",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 973,
+  "raw": "elapsed_eff < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_eff",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 985,
+  "raw": "elapsed_imp < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_imp",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 989,
+  "raw": "cli_eff.returncode == 0 and elapsed_cli < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "cli_eff.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_cli",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 997,
+  "raw": "plist['count'] == 11 and elapsed_list < 2.0",
+  "parts": [
+   [
+    "Eq",
+    "plist['count']",
+    11.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_list",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 822,
+  "raw": "elapsed_save < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_save",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 829,
+  "raw": "elapsed_eval < 8.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed_eval",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 833,
+  "raw": "hbig.returncode == 0 and elapsed_cli < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "hbig.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_cli",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 841,
+  "raw": "plist['count'] == 11 and elapsed_list < 2.0",
+  "parts": [
+   [
+    "Eq",
+    "plist['count']",
+    11.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed_list",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_14_e2e.py",
+  "fn": "test_q14_abort_human_perf_docs_and_regression",
+  "line": 838,
+  "raw": "t1 - t0 < 5.0 and t2 - t1 < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t1 - t0",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "t2 - t1",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_15_e2e.py",
+  "fn": "test_q14_perf_docs_and_regression",
+  "line": 925,
+  "raw": "t1 - t0 < 12.0",
+  "parts": [
+   [
+    "Lt",
+    "t1 - t0",
+    12.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_16_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression_baseline",
+  "line": 704,
+  "raw": "elapsed < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_16_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression_baseline",
+  "line": 709,
+  "raw": "time.perf_counter() - t0 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_17_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 940,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_17_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 952,
+  "raw": "cli_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "cli_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_18_e2e.py",
+  "fn": "test_q14_docs_determinism_performance_and_regression",
+  "line": 1227,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_18_e2e.py",
+  "fn": "test_q14_docs_determinism_performance_and_regression",
+  "line": 1242,
+  "raw": "cli_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "cli_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_19_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 880,
+  "raw": "engine_elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "engine_elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_19_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 889,
+  "raw": "cli_elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "cli_elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_21_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 789,
+  "raw": "time.perf_counter() - t0 < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_21_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 797,
+  "raw": "time.perf_counter() - t1 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_22_e2e.py",
+  "fn": "test_q13_determinism_two_copies_readonly_perf_and_help_regression",
+  "line": 921,
+  "raw": "t_engine < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "t_engine",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_22_e2e.py",
+  "fn": "test_q13_determinism_two_copies_readonly_perf_and_help_regression",
+  "line": 932,
+  "raw": "t_cli < 40.0",
+  "parts": [
+   [
+    "Lt",
+    "t_cli",
+    40.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_23_e2e.py",
+  "fn": "test_q14_determinism_two_copies_perf_regressions_and_clean_state",
+  "line": 1359,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_25_e2e.py",
+  "fn": "test_q14_determinism_performance_regression_and_full_cli_story",
+  "line": 1222,
+  "raw": "elapsed < 60",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    60.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_26_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 1092,
+  "raw": "t_preview + t_apply + t_undo < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "t_preview + t_apply + t_undo",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_26_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 1108,
+  "raw": "time.perf_counter() - t0 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_28_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 790,
+  "raw": "dt < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_28_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 802,
+  "raw": "dt2 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt2",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_28_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 812,
+  "raw": "dt3 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt3",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_29_e2e.py",
+  "fn": "test_q14_performance_determinism_regression_lf",
+  "line": 993,
+  "raw": "dt < 8.0",
+  "parts": [
+   [
+    "Lt",
+    "dt",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_29_e2e.py",
+  "fn": "test_q14_performance_determinism_regression_lf",
+  "line": 1008,
+  "raw": "dt1 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt1",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_29_e2e.py",
+  "fn": "test_q14_performance_determinism_regression_lf",
+  "line": 1017,
+  "raw": "dt2 < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "dt2",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_30_e2e.py",
+  "fn": "test_q14_cli_performance_regression_lf",
+  "line": 1025,
+  "raw": "t_prev < 5.0 and t_app < 5.0 and (t_ver < 10.0) and (t_undo < 5.0)",
+  "parts": [
+   [
+    "Lt",
+    "t_prev",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_app",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_ver",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_undo",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1164,
+  "raw": "t_scan < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_scan",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1171,
+  "raw": "t_merge < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "t_merge",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1176,
+  "raw": "t_verify < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1180,
+  "raw": "ur['undone'] is True and t_undo < 20.0",
+  "parts": [
+   [
+    "FUNC",
+    "ur['undone'] is True",
+    0,
+    false
+   ],
+   [
+    "Lt",
+    "t_undo",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_32_e2e.py",
+  "fn": "test_q14_performance_regression_and_new_text_lf",
+  "line": 1065,
+  "raw": "t_show < 5.0 and t_list < 10.0 and (t_sel < 8.0) and (t_verify < 15.0)",
+  "parts": [
+   [
+    "Lt",
+    "t_show",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_list",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_sel",
+    8.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_verify",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_33_e2e.py",
+  "fn": "test_q14_performance_regression_and_new_text_lf",
+  "line": 1292,
+  "raw": "t_build < 10.0 and t_show < 5.0 and (t_impact < 5.0) and (t_rebuild < 10.0) and (t_verify < 10.0)",
+  "parts": [
+   [
+    "Lt",
+    "t_build",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_show",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_impact",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_rebuild",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "t_verify",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1360,
+  "raw": "t_build < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_build",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1361,
+  "raw": "t_show < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_show",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1362,
+  "raw": "t_impact < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_impact",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1363,
+  "raw": "t_verify < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1364,
+  "raw": "t_links < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_links",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1365,
+  "raw": "t_impact2 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_impact2",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1366,
+  "raw": "t_reproj < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_reproj",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_35_e2e.py",
+  "fn": "test_13_cli_human_help_verify_perf_and_docs",
+  "line": 954,
+  "raw": "len(set(digests)) == 1 and elapsed < 3.0",
+  "parts": [
+   [
+    "Eq",
+    "len(set(digests))",
+    1.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_36_e2e.py",
+  "fn": "test_13_cli_human_help_perf_and_docs",
+  "line": 1044,
+  "raw": "len(set(digs)) == 1 and elapsed < 3.0",
+  "parts": [
+   [
+    "Eq",
+    "len(set(digs))",
+    1.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_37_e2e.py",
+  "fn": "test_14_cli_human_help_perf_docs_regression_and_lf_hygiene",
+  "line": 1132,
+  "raw": "len(set(digs)) == 1 and elapsed < 6.0",
+  "parts": [
+   [
+    "Eq",
+    "len(set(digs))",
+    1.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed",
+    6.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_38_e2e.py",
+  "fn": "test_14_cli_human_help_perf_docs_regression_and_lf_hygiene",
+  "line": 907,
+  "raw": "len(set(digs)) == 1 and elapsed < 8.0",
+  "parts": [
+   [
+    "Eq",
+    "len(set(digs))",
+    1.0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_39_e2e.py",
+  "fn": "test_14_cli_human_perf_docs_regression_and_lf_hygiene",
+  "line": 940,
+  "raw": "elapsed < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_39_e2e.py",
+  "fn": "test_14_cli_human_perf_docs_regression_and_lf_hygiene",
+  "line": 948,
+  "raw": "time.perf_counter() - t1 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_40_e2e.py",
+  "fn": "test_14_conflicts_upgrade_human_help_perf_regression_and_lf",
+  "line": 1069,
+  "raw": "dt_validate < 5.0 and dt_project < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_validate",
+    5.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_project",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_40_e2e.py",
+  "fn": "test_14_conflicts_upgrade_human_help_perf_regression_and_lf",
+  "line": 1072,
+  "raw": "time.perf_counter() - t0 < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_41_docx_e2e.py",
+  "fn": "test_t04_docx_cli_manifest_digests_verify_and_determinism",
+  "line": 505,
+  "raw": "elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_41_e2e.py",
+  "fn": "test_t13_cli_json_human_determinism_order_id_and_perf",
+  "line": 1134,
+  "raw": "t1 - t0 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "t1 - t0",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_41_e2e.py",
+  "fn": "test_t13_cli_json_human_determinism_order_id_and_perf",
+  "line": 1139,
+  "raw": "t3 - t2 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "t3 - t2",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_41_pdf_epub_e2e.py",
+  "fn": "test_t05_cli_run_pdf_epub_manifest_digests_verify_and_determinism",
+  "line": 566,
+  "raw": "elapsed < 60.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    60.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_42_e2e.py",
+  "fn": "test_t13_cli_human_output_perf_verify_root_and_pure_python",
+  "line": 992,
+  "raw": "r1.returncode == 0 and t1 - t0 < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "r1.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t1 - t0",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_42_e2e.py",
+  "fn": "test_t13_cli_human_output_perf_verify_root_and_pure_python",
+  "line": 996,
+  "raw": "hp.returncode == 0 and t2 - t1 < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "hp.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t2 - t1",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_42_e2e.py",
+  "fn": "test_t13_cli_human_output_perf_verify_root_and_pure_python",
+  "line": 1003,
+  "raw": "t3 - t2 < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t3 - t2",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_43_e2e.py",
+  "fn": "test_t13_list_empty_root_perf_determinism_independence_and_pure_python",
+  "line": 952,
+  "raw": "gp.returncode == 0 and t1 - t0 < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "gp.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t1 - t0",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_43_e2e.py",
+  "fn": "test_t13_list_empty_root_perf_determinism_independence_and_pure_python",
+  "line": 955,
+  "raw": "vp.returncode == 0 and t2 - t1 < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "vp.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t2 - t1",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_43_e2e.py",
+  "fn": "test_t13_list_empty_root_perf_determinism_independence_and_pure_python",
+  "line": 958,
+  "raw": "rp.returncode == 0 and t3 - t2 < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "rp.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t3 - t2",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_44_e2e.py",
+  "fn": "test_t13_cli_placements_determinism_perf_and_pure_python",
+  "line": 747,
+  "raw": "vp.returncode == 0 and t1 - t0 < 10.0",
+  "parts": [
+   [
+    "Eq",
+    "vp.returncode",
+    0.0,
+    false
+   ],
+   [
+    "Lt",
+    "t1 - t0",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_44_e2e.py",
+  "fn": "test_t13_cli_placements_determinism_perf_and_pure_python",
+  "line": 752,
+  "raw": "t2 - t1 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t2 - t1",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_45_e2e.py",
+  "fn": "test_t13_cli_root_positions_ids_reproduced_list_determinism_perf",
+  "line": 902,
+  "raw": "mod_elapsed < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "mod_elapsed",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_45_e2e.py",
+  "fn": "test_t13_cli_root_positions_ids_reproduced_list_determinism_perf",
+  "line": 908,
+  "raw": "cli_elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "cli_elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_46_e2e.py",
+  "fn": "test_t13_cli_positions_ids_determinism_perf",
+  "line": 1413,
+  "raw": "mod_elapsed < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "mod_elapsed",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_46_e2e.py",
+  "fn": "test_t13_cli_positions_ids_determinism_perf",
+  "line": 1419,
+  "raw": "cli_elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "cli_elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_47_e2e.py",
+  "fn": "test_t12_cli_surface_errors_schema_invalid_perf",
+  "line": 1118,
+  "raw": "time.perf_counter() - t0 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_47_e2e.py",
+  "fn": "test_t12_cli_surface_errors_schema_invalid_perf",
+  "line": 1123,
+  "raw": "time.perf_counter() - t1 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t09_verify_show_list_happy_human_parity_root_inference_and_perf",
+  "line": 875,
+  "raw": "time.perf_counter() - t0 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t09_verify_show_list_happy_human_parity_root_inference_and_perf",
+  "line": 880,
+  "raw": "time.perf_counter() - t1 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1299,
+  "raw": "time.perf_counter() - t0 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1303,
+  "raw": "time.perf_counter() - t1 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1308,
+  "raw": "time.perf_counter() - t2 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t2",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_49_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1223,
+  "raw": "time.perf_counter() - t0 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_49_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1228,
+  "raw": "time.perf_counter() - t1 < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t1",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_49_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1233,
+  "raw": "time.perf_counter() - t2 < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t2",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_50_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_fourteen_tests",
+  "line": 989,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_51_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_fourteen_tests",
+  "line": 983,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_52_e2e.py",
+  "fn": "test_t14_cli_human_json_errors_show_perf_hygiene_and_regression",
+  "line": 733,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_53_e2e.py",
+  "fn": "test_t14_cli_human_json_list_perf_hygiene_regression_14_tests",
+  "line": 1096,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_54_e2e.py",
+  "fn": "test_t14_performance_hygiene_regression_exactly_14",
+  "line": 916,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_55_e2e.py",
+  "fn": "test_t14_performance_hygiene_regression_exactly_14",
+  "line": 1153,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_56_e2e.py",
+  "fn": "test_t14_performance_hygiene_regression_exactly_14",
+  "line": 1113,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_57_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression_exact14",
+  "line": 1107,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_58_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression_exact14",
+  "line": 900,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_59_e2e.py",
+  "fn": "test_t14_tamper_stale_list_cli_perf_lf_regression",
+  "line": 1159,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1412,
+  "raw": "t_rec < 25.0",
+  "parts": [
+   [
+    "Lt",
+    "t_rec",
+    25.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1413,
+  "raw": "t_bill < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_bill",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1414,
+  "raw": "t_verify < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1415,
+  "raw": "t_rec + t_bill + t_verify < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "t_rec + t_bill + t_verify",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_61_e2e.py",
+  "fn": "test_t14_idempotent_conflict_record_work_tamper_stale_perf_hygiene_regression",
+  "line": 1245,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_62_e2e.py",
+  "fn": "test_t14_idempotent_show_list_invalid_perf_hygiene_regression_no_temp",
+  "line": 1189,
+  "raw": "elapsed < 30.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    30.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_63_e2e.py",
+  "fn": "test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests",
+  "line": 1146,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_63_e2e.py",
+  "fn": "test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests",
+  "line": 1184,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_64_e2e.py",
+  "fn": "test_t14_perf_hygiene_final_digests_no_temp_regression_count",
+  "line": 766,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_65_e2e.py",
+  "fn": "test_t13_perf_hygiene_final_digests_determinism_regression_and_count",
+  "line": 1215,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_66_e2e.py",
+  "fn": "test_t14_perf_hygiene_final_digests_rebuild_regression_count",
+  "line": 1082,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_68_e2e.py",
+  "fn": "test_t13_perf_large_scene_lf_no_temp_files",
+  "line": 1048,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_69_e2e.py",
+  "fn": "test_t13_performance",
+  "line": 897,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_69_e2e.py",
+  "fn": "test_t13_performance",
+  "line": 906,
+  "raw": "time.perf_counter() - cli_t < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - cli_t",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_70_e2e.py",
+  "fn": "test_t14_perf_hygiene_no_temp_regression_subcommands",
+  "line": 1065,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_71_e2e.py",
+  "fn": "test_t14_perf_hygiene_no_temp_regression_subcommands",
+  "line": 1315,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_72_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_14_tests",
+  "line": 728,
+  "raw": "dt_verify < 10.0 and dt_help < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "dt_verify",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_help",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_73_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_14_tests",
+  "line": 851,
+  "raw": "dt_verify < 10.0 and dt_bar < 10.0 and (dt_search < 10.0)",
+  "parts": [
+   [
+    "Lt",
+    "dt_verify",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_bar",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_search",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_74_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_exactly_14",
+  "line": 899,
+  "raw": "dt_verify < 10.0 and dt_preview < 10.0 and (dt_drop < 10.0) and (dt_undo < 10.0)",
+  "parts": [
+   [
+    "Lt",
+    "dt_verify",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_preview",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_drop",
+    10.0,
+    false
+   ],
+   [
+    "Lt",
+    "dt_undo",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_75_e2e.py",
+  "fn": "test_t14_performance_hygiene_no_temp_regression_exactly_14",
+  "line": 1320,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_76_e2e.py",
+  "fn": "test_t14_cli_human_performance_hygiene_regression_exactly_14",
+  "line": 1374,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_77_e2e.py",
+  "fn": "test_t14_cli_human_performance_hygiene_regression_exactly_14",
+  "line": 1035,
+  "raw": "v['state'] == 'current' and v['counts']['history'] == 1 + 30 and (elapsed < 20.0)",
+  "parts": [
+   [
+    "FUNC",
+    "v['state'] == 'current'",
+    0,
+    false
+   ],
+   [
+    "FUNC",
+    "v['counts']['history'] == 1 + 30",
+    0,
+    false
+   ],
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_78_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 880,
+  "raw": "elapsed < 25.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    25.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_79_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 1362,
+  "raw": "d_install < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "d_install",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_79_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 1363,
+  "raw": "d_list < 0.5",
+  "parts": [
+   [
+    "Lt",
+    "d_list",
+    0.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_79_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 1364,
+  "raw": "d_run < 0.5",
+  "parts": [
+   [
+    "Lt",
+    "d_run",
+    0.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1379,
+  "raw": "d_export < 2.5",
+  "parts": [
+   [
+    "Lt",
+    "d_export",
+    2.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1380,
+  "raw": "d_annotate < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "d_annotate",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1381,
+  "raw": "d_import < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "d_import",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1382,
+  "raw": "d_merge < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "d_merge",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1383,
+  "raw": "d_verify < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "d_verify",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_81_e2e.py",
+  "fn": "test_t14_subprocess_perf_regression_hygiene_exactly_14",
+  "line": 1186,
+  "raw": "d_generate < 2.5 and d_check < 1.5 and (d_verify < 1.5) and (d_show < 1.0)",
+  "parts": [
+   [
+    "Lt",
+    "d_generate",
+    2.5,
+    false
+   ],
+   [
+    "Lt",
+    "d_check",
+    1.5,
+    false
+   ],
+   [
+    "Lt",
+    "d_verify",
+    1.5,
+    false
+   ],
+   [
+    "Lt",
+    "d_show",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_82_e2e.py",
+  "fn": "test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene",
+  "line": 1335,
+  "raw": "elapsed < 15.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    15.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_83_docx_render_e2e.py",
+  "fn": "test_r06_performance_hygiene_and_regression_inventory",
+  "line": 815,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_83_e2e.py",
+  "fn": "test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene",
+  "line": 1354,
+  "raw": "elapsed < 20.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    20.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_84_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1441,
+  "raw": "elapsed < 8.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_84_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1446,
+  "raw": "time.perf_counter() - t0 < 8.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_84_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1451,
+  "raw": "time.perf_counter() - t0 < 8.0",
+  "parts": [
+   [
+    "Lt",
+    "time.perf_counter() - t0",
+    8.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1161,
+  "raw": "t_new < 3.0",
+  "parts": [
+   [
+    "Lt",
+    "t_new",
+    3.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1162,
+  "raw": "t_val < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "t_val",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1163,
+  "raw": "t_test < 10.0",
+  "parts": [
+   [
+    "Lt",
+    "t_test",
+    10.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1164,
+  "raw": "t_dry < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "t_dry",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1165,
+  "raw": "t_up < 2.5",
+  "parts": [
+   [
+    "Lt",
+    "t_up",
+    2.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1166,
+  "raw": "t_link < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "t_link",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1171,
+  "raw": "avg < 0.5",
+  "parts": [
+   [
+    "Lt",
+    "avg",
+    0.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1713,
+  "raw": "t_capture < 2.0",
+  "parts": [
+   [
+    "Lt",
+    "t_capture",
+    2.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1714,
+  "raw": "t_show < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "t_show",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1715,
+  "raw": "t_export < 1.0",
+  "parts": [
+   [
+    "Lt",
+    "t_export",
+    1.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1716,
+  "raw": "t_replay < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "t_replay",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1717,
+  "raw": "t_verify < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "t_verify",
+    1.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1722,
+  "raw": "avg < 0.3",
+  "parts": [
+   [
+    "Lt",
+    "avg",
+    0.3,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1727,
+  "raw": "avg_v < 0.5",
+  "parts": [
+   [
+    "Lt",
+    "avg_v",
+    0.5,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_network_http_e2e.py",
+  "fn": "test_extension_http_failure_reasons_4xx_5xx_timeout_truncated_oversize_redirect",
+  "line": 401,
+  "raw": "elapsed < 5.0",
+  "parts": [
+   [
+    "Lt",
+    "elapsed",
+    5.0,
+    false
+   ]
+  ]
+ },
+ {
+  "file": "app/tests/test_v7_network_http_e2e.py",
+  "fn": "test_provider_http_errors_4xx5xx_timeout_truncated_oversize_missing_key_no_secret",
+  "line": 831,
+  "raw": "time.monotonic() - started < 1.5",
+  "parts": [
+   [
+    "Lt",
+    "time.monotonic() - started",
+    1.5,
+    false
+   ]
+  ]
+ }
+]

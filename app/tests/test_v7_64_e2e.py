@@ -41,6 +41,7 @@ from nf_app import collab_edit as ce  # noqa: E402
 from nf_app import source_coloring as sc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "source_coloring"
 ROOT_FX = FX / "root"
@@ -754,6 +755,8 @@ def test_t13_cli_envelopes_human_outputs_root_positions_view_alias(tmp_path: Pat
 
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_hygiene_final_digests_no_temp_regression_count(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     started = time.perf_counter()
     for i in range(30):
@@ -763,7 +766,7 @@ def test_t14_perf_hygiene_final_digests_no_temp_regression_count(tmp_path: Path)
         j = sc.jump(root, CID, "sp%d" % (i % 4 + 1))
         assert j["source_status"] == "ok"
     elapsed = time.perf_counter() - started
-    assert elapsed < 15.0, "30 show + 30 jump 过慢: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_64_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 新文本/夹具 LF 无 BOM（未经事后转换）
     new_files = [MODULE, CMD_MODULE, TEST_FILE, REPO / "app" / "schema" / "error_codes.json"]
     new_files += sorted((SCHEMA_ROOT).glob("*.json"))
@@ -792,3 +795,4 @@ def test_t14_perf_hygiene_final_digests_no_temp_regression_count(tmp_path: Path)
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

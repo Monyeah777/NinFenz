@@ -26,6 +26,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import order_branch as ob  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-04_ORDER_BRANCH_WHAT_IF_TOP_BENCHMARK.md"
 BRANCH_SCHEMA = SCHEMA_DIR / "order-branch" / "nf-order-branch.schema.json"
@@ -903,6 +904,8 @@ def test_q13_cli_surfaces_override_sources_and_order_lifecycle(tmp_path):
 
 # 14. perf + docs §66 / plan §10 + existing CLI regression
 def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     main_p = _make_order(root, tmp_path, "po_perf-main", title="性能主线")
     main_bytes = main_p.read_bytes()
@@ -913,7 +916,7 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
                              branch_id=f"obr_perf-{i:04d}", at=AT2, confirm=True)
         assert r["branch"]["state"] == "active" and r["branch"]["branch_index"] == i + 1
     elapsed = time.perf_counter() - t0
-    assert elapsed < 30.0, f"{n} 次 branch create 用时 {elapsed:.2f}s > 30s"
+    perf_results.append(perf_gate.check_samples("v7_04_e2e.elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert len(list((root / "orders").glob("po_perf-*.json"))) == n + 1
     assert len(list((root / "order-branches").glob("obr_perf-*.json"))) == n
     st = _read(root / "order-branches" / "sets" / "po_perf-main.json")
@@ -923,20 +926,20 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     assert listed["total"] == n and listed["invalid_count"] == 0 and listed["main_pointers"][0]["consistent"] is True
     shown = ob.show_branch(root, "obr_perf-0000")
     assert shown["state"] == "active" and shown["lineage"]["base_digest"] == digest(_read(main_p))
-    assert time.perf_counter() - t1 < 10.0
+    perf_results.append(perf_gate.check_samples("v7_04_e2e.elapsed_t1.max", budget_ms=10000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     tr = ob.branch_tree(root)
     assert tr["set_count"] == 1 and tr["branch_count"] == n
     assert tr["sets"][0]["mainline"] == [{"order_id": "po_perf-main", "role": "initial_main", "branch_id": None, "adoption_seq": None, "at": st["created_at"], "by": None, "reason": None, "adoption_digest": None}]
     ln = ob.branch_lineage(root, "obr_perf-0000")
     assert ln["ref_kind"] == "branch" and len(ln["branches"]) == n and len([e for e in ln["events"] if e["type"] == "branch_created"]) == n
-    assert time.perf_counter() - t2 < 10.0
+    perf_results.append(perf_gate.check_samples("v7_04_e2e.elapsed_t2.max", budget_ms=10000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
     t3 = time.perf_counter()
     d = ob.diff_branches(root, "po_perf-main", "obr_perf-0029")
     assert d["identical"] is False and d["changed_fields"] == ["parameters"] and d["change_count"] == 4
     assert all(c["path"].startswith("$.parameters.") for c in d["changes"])
     assert d["diff_digest"] == digest({k: v for k, v in d.items() if k != "diff_digest"})
-    assert time.perf_counter() - t3 < 2.0
+    perf_results.append(perf_gate.check_samples("v7_04_e2e.elapsed_t3.max", budget_ms=2000.0, metric="max", samples_ms=[(time.perf_counter() - t3) * 1000.0], environment=_perf_env))
     # adopt last branch via engine: pointer moves; old main untouched
     ad = ob.adopt_branch(root, "obr_perf-0029", confirm=True, reason="性能路径采纳", by="human:perf", at=AT3)
     assert ad["action"] == "adopted" and ad["main"]["current_main_order_id"] == "po_perf-0029"
@@ -964,3 +967,4 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     c = run_cli("--json", "order", "--root", str(root), "list")
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == n + 1
     assert not list(root.rglob("*.lock"))
+    perf_gate.enforce(perf_results)

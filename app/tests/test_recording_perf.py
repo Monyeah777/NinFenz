@@ -17,6 +17,7 @@ from conftest import REPO, run_cli
 
 sys.path.insert(0, str(REPO / "app" / "cli"))
 from nf_app import core as ncore  # noqa: E402
+import perf_gate
 
 AT0 = "2026-12-16T00:00:00Z"
 
@@ -41,6 +42,8 @@ def _ok(res):
 
 
 def test_recording_perf_subprocess_wall_and_zero_overhead(tmp_path: Path, core: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     # 录制关闭时零记录开销：没显式 start 时 list/常规读取不创建 recordings/ 任何文件
     assert _ok(run_cli("record", "list", "--root", str(root), "--json"))["count"] == 0
@@ -83,6 +86,8 @@ def test_recording_perf_subprocess_wall_and_zero_overhead(tmp_path: Path, core: 
     print("[perf] CLI replay wall=%.1f ms; CLI save wall=%.1f ms (10 steps)" % (t_replay_cli, t_save_cli))
     print("[perf] 录制关闭零开销：未 start 时 root 无 recordings/ 文件（显式 start 才建录音目录）")
     # 宽松防回归阈值（含进程启动的 wall；预算达标状态见方案 §10 实测）
-    assert statistics.median(chk_ts) < 5000
-    assert statistics.median(rep_ts) < 5000
-    assert t_replay_cli < 10000 and t_save_cli < 10000
+    perf_results.append(perf_gate.check_samples("recording_perf.recording_check_core.p50", budget_ms=5000.0, metric="p50", samples_ms=chk_ts, environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("recording_perf.recording_replay_core.p50", budget_ms=5000.0, metric="p50", samples_ms=rep_ts, environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("recording_perf.t_replay_cli.max", budget_ms=10000.0, metric="max", samples_ms=[(t_replay_cli)], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("recording_perf.t_save_cli.max", budget_ms=10000.0, metric="max", samples_ms=[(t_save_cli)], environment=_perf_env))
+    perf_gate.enforce(perf_results)

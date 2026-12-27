@@ -36,6 +36,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import plugin_debug as pdbg  # noqa: E402
 from nf_app.canonical import loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "plugin_debug"
 SCHEMA_ROOT = SCHEMA_DIR / "plugin_debug"
@@ -1688,6 +1689,8 @@ def test_t13_cli_subprocess_json_human_help_exit_codes_no_global_env(tmp_path: P
 
 # ---------------------------------------------------------------- T14
 def test_t14_performance_regression_hygiene_scope(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     root.mkdir()
     (root / "product.dat").write_bytes(b"x" * 1024)
@@ -1710,21 +1713,21 @@ def test_t14_performance_regression_hygiene_scope(tmp_path: Path) -> None:
     assert rec["event_count"] == 6 and show["count"] == 6 and ex["count"] == 6 and ex["format"] == "jsonl"
     assert rp["status"] == "ok" and rp["replay_digest"] == pins["replay"]["evt_0001"]["replay_digest"]
     assert vr["state"] == "current" and vr["counts"]["sessions"] == 1 and vr["counts"]["replays"] == 1
-    assert t_capture < 2.0, t_capture
-    assert t_show < 1.0, t_show
-    assert t_export < 1.0, t_export
-    assert t_replay < 1.5, t_replay
-    assert t_verify < 1.5, t_verify
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.t_capture.max", budget_ms=2000.0, metric="max", samples_ms=[(t_capture) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.t_show.max", budget_ms=1000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.t_export.max", budget_ms=1000.0, metric="max", samples_ms=[(t_export) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.t_replay.max", budget_ms=1500.0, metric="max", samples_ms=[(t_replay) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.t_verify.max", budget_ms=1500.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     for _ in range(10):
         _ok("show", SID, "--root", str(root))
     avg = (time.perf_counter() - t0) / 10.0
-    assert avg < 0.3, avg
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.avg.max", budget_ms=300.0, metric="max", samples_ms=[(avg) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     for _ in range(10):
         pdbg.verify_store(root)
     avg_v = (time.perf_counter() - t0) / 10.0
-    assert avg_v < 0.5, avg_v
+    perf_results.append(perf_gate.check_samples("v7_86_e2e.avg_v.max", budget_ms=500.0, metric="max", samples_ms=[(avg_v) * 1000.0], environment=_perf_env))
 
     ds = run_cli("--json", "data-source", "list", "--root", str(tmp_path / "ds-root"))
     assert ds.returncode == 0, ds.stderr
@@ -1762,3 +1765,4 @@ def test_t14_performance_regression_hygiene_scope(tmp_path: Path) -> None:
         assert not list(root_dir.rglob("*.tmp")), root_dir
     assert not list((CLI_DIR / "nf_app").rglob(".nf-pdbg-*"))
     assert MODULE.is_file() and CMD_MODULE.is_file() and TEST_FILE.is_file()
+    perf_gate.enforce(perf_results)

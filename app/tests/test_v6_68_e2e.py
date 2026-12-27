@@ -36,6 +36,7 @@ from nf_app import domain_pack_test as dpt  # noqa: E402
 from nf_app.canonical import digest_excluding  # noqa: E402
 from nf_app.errors import error_info  # noqa: E402
 from core import domain_pack_wizard as w  # noqa: E402
+import perf_gate
 
 KINDS = {"schema", "sample", "assertion", "reachability", "reference", "compat"}
 
@@ -590,13 +591,15 @@ def test_q13_report_digest_and_verify_report(tmp_path):
 
 # 14. 性能 / 只读 / 人读摘要 / 文档 §62+§10 / 错误码 / 既有 pack 命令回归 / 坏输入不崩
 def test_q14_perf_human_docs_errorcodes_and_existing_pack_surface(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     b = copy_bundle(tmp_path)
     before = tree_hashes(b)
     t0 = time.time()
     proc = run_cli("pack", "test", str(b), "--json", cwd=tmp_path, timeout=60)
     elapsed = time.time() - t0
     assert proc.returncode == 0, proc.stderr
-    assert elapsed < 20.0, "单包 CLI 测试耗时 %.2fs（目标 <20s）" % elapsed
+    perf_results.append(perf_gate.check_samples("v6_68_e2e.pack_test.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert tree_hashes(b) == before, "只读：不得改输入包"
     env = envelope(proc)
     rep = env["result"]
@@ -634,3 +637,4 @@ def test_q14_perf_human_docs_errorcodes_and_existing_pack_surface(tmp_path):
     assert "§62" in plan_doc or "CLI.md" in plan_doc
     # schema 仍在子目录（不改变顶层 schema 计数契约）
     assert len(sorted(SCHEMA_DIR.glob("*.schema.json"))) == 2
+    perf_gate.enforce(perf_results)

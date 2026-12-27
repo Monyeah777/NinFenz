@@ -39,6 +39,7 @@ from nf_app import collab_edit as ce  # noqa: E402
 from nf_app import permission_request as pr  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "collab_edit"
 ROOT_FX = FX / "root"
@@ -1132,6 +1133,8 @@ def test_t13_real_subprocess_cli_envelopes_human_help_positions_and_exit_codes(t
 
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     cid = _create(root)
     src_before = _read(root / SRC)
@@ -1143,7 +1146,7 @@ def test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests(tmp_path: P
         else:
             ce.ai_edit(root, cid, paragraph="p%d" % n, agent="agent:writer", text="性能编辑 AI 第 %d 版。" % i, reason="perf ai %d" % i, at=AT(i))
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "40 次 in-process 编辑耗时 %.2fs 超过预算" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_63_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     rec = _rec(root, cid)
     assert len(rec["revisions"]) == 40 and len(rec["history"]) == 41 and [r["seq"] for r in rec["revisions"]] == list(range(1, 41))
     assert rec["history"][0]["action"] == "create" and all(h["action"] == "edit" for h in rec["history"][1:])
@@ -1181,4 +1184,5 @@ def test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests(tmp_path: P
     assert ce.verify(ROOT_FX, EDIT_ID)["checks"]["revisions"] == 3
     tests = _test_count()
     assert len(tests) == 14, tests
-    assert elapsed < 20.0
+    perf_results.append(perf_gate.check_samples("v7_63_e2e.elapsed.max_2", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)

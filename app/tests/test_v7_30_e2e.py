@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import outline as ol  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-30_OUTLINE_DRAG_SYNC_TOP_BENCHMARK.md"
 OL_SCHEMA_DIR = SCHEMA_DIR / "outline"
@@ -902,6 +903,8 @@ def test_q13_stale_after_change_and_tamper_zero_write(tmp_path: Path) -> None:
 
 # Q14
 def test_q14_cli_performance_regression_lf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _copy_root(tmp_path / "cli")
     plan = _preview(root)
     plan_file = _save_json(tmp_path, "plan.json", plan)
@@ -1022,7 +1025,10 @@ def test_q14_cli_performance_regression_lf(tmp_path: Path) -> None:
     _undo(br, rb["receipt_id"])
     t_undo = time.perf_counter() - t0
     assert big_path.read_bytes() == orig_big == (br / "outline-docs" / "versions" / "outl_big" / "v1.json").read_bytes()
-    assert t_prev < 5.0 and t_app < 5.0 and t_ver < 10.0 and t_undo < 5.0, (t_prev, t_app, t_ver, t_undo)
+    perf_results.append(perf_gate.check_samples("v7_30_e2e.t_prev.max", budget_ms=5000.0, metric="max", samples_ms=[(t_prev) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_30_e2e.t_app.max", budget_ms=5000.0, metric="max", samples_ms=[(t_app) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_30_e2e.t_ver.max", budget_ms=10000.0, metric="max", samples_ms=[(t_ver) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_30_e2e.t_undo.max", budget_ms=5000.0, metric="max", samples_ms=[(t_undo) * 1000.0], environment=_perf_env))
 
     # 前序回归：命令/错误码仍可用；空 root list 不建目录
     assert run_cli("term-change", "--help").returncode == 0
@@ -1046,3 +1052,4 @@ def test_q14_cli_performance_regression_lf(tmp_path: Path) -> None:
             assert not data.startswith(b"\xef\xbb\xbf"), p
             assert b"\r\n" not in data, p
             data.decode("utf-8")
+    perf_gate.enforce(perf_results)

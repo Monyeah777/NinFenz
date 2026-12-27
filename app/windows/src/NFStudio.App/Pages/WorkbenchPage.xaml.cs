@@ -27,6 +27,9 @@ public sealed partial class WorkbenchPage : CancellablePage
     private int _searchOffset;
     private readonly WorkbenchLayoutStore _layoutStore = new();
     private readonly WorkbenchSessionStore _sessionStore = new();
+    private WorkbenchSessionConflictFlow? _sessionFlow;
+    private bool _sessionConflictPrompting;
+    private WorkbenchSessionConflictFlow SessionFlow => _sessionFlow ??= new WorkbenchSessionConflictFlow(_sessionStore);
     private WorkbenchModule _module = WorkbenchModule.Empty;
     private readonly AgentPolicyStore _policyStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
@@ -116,6 +119,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (!_initialized) return; // 首次进入由 OnLoaded 全量初始化
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         Refresh();
+        if (SessionFlow.HasConflict) _ = ShowSessionConflictAsync();
         try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
@@ -137,26 +141,16 @@ public sealed partial class WorkbenchPage : CancellablePage
                 LastRunDir = _lastRunDir,
                 Rollback = _adeHistory.ToList()
             };
-            _sessionStore.Save(session);
+            if (!SessionFlow.TrySave(session))
+            {
+                SetStatus(UxText.Get("UxCode_Workbench_SessionConflictPending"));
+                _ = ShowSessionConflictAsync();
+            }
         }
         catch
         {
             // 会话落盘失败不阻塞编辑；下次进入回退到空会话。
         }
-    }
-
-    private void RestoreSession()
-    {
-        var session = _sessionStore.Load();
-        _lastRunDir = session.LastRunDir;
-        foreach (var entry in Enumerable.Reverse(session.Rollback))
-        {
-            _adeHistory.Push(entry);
-        }
-        if (_adeHistory.Count > 0)
-            AdeStatus.Text = UxText.Format("UxCode_Workbench_RollbackRestored", _adeHistory.Count);
-        if (!string.IsNullOrWhiteSpace(session.DocumentId))
-            SelectDocById(session.DocumentId);
     }
 
     private string? SelectedDocId =>

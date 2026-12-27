@@ -29,6 +29,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -984,6 +985,8 @@ def test_12_cross_root_path_independence_stub_identity_and_moved_zip(core: Path,
 # ---------------------------------------------------------------- 13. performance
 
 def test_13_performance_export_verify_inspect_list_import_confirm(core: Path, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh_root(tmp_path, "perf"); _assemble(core, root, call_id="call_v653", at=AT)
     t0 = time.perf_counter(); exp = _export(core, root, call_id="call_v653", at=AT); t_export = time.perf_counter() - t0
     zp = root / exp["zip_path"]
@@ -997,18 +1000,19 @@ def test_13_performance_export_verify_inspect_list_import_confirm(core: Path, tm
     t0 = time.perf_counter(); rv = _ok(core, "task-package-result-verify", {"root": str(dest), "result_id": res["id"]}); t_rverify = time.perf_counter() - t0
     assert v["ok"] and ins["ok"] and ls["count"] == 1 and imp["accepted"] and cf["status"] == "confirmed" and rv["ok"]
     # budgets (measured locally; headroom generous but meaningful: each op is small I/O)
-    assert t_export < 8.0, f"export 过慢 {t_export:.3f}s"
-    assert t_verify < 3.0, f"verify 过慢 {t_verify:.3f}s"
-    assert t_inspect < 3.0, f"inspect 过慢 {t_inspect:.3f}s"
-    assert t_list < 3.0, f"list 过慢 {t_list:.3f}s"
-    assert t_import < 5.0, f"import 过慢 {t_import:.3f}s"
-    assert t_confirm < 3.0, f"confirm 过慢 {t_confirm:.3f}s"
-    assert t_rverify < 3.0, f"result-verify 过慢 {t_rverify:.3f}s"
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_export.max", budget_ms=8000.0, metric="max", samples_ms=[(t_export) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_verify.max", budget_ms=3000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_inspect.max", budget_ms=3000.0, metric="max", samples_ms=[(t_inspect) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_list.max", budget_ms=3000.0, metric="max", samples_ms=[(t_list) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_import.max", budget_ms=5000.0, metric="max", samples_ms=[(t_import) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_confirm.max", budget_ms=3000.0, metric="max", samples_ms=[(t_confirm) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.t_rverify.max", budget_ms=3000.0, metric="max", samples_ms=[(t_rverify) * 1000.0], environment=_perf_env))
     # a few repeat verifies stable and bounded (no pathological blowup)
     ts = []
     for _ in range(3):
         t0 = time.perf_counter(); assert _ok(core, "task-package-verify", {"zip": str(zp)})["ok"]; ts.append(time.perf_counter() - t0)
-    assert max(ts) < 3.0
+    perf_results.append(perf_gate.check_samples("v6_53_e2e.ts.max.max", budget_ms=3000.0, metric="max", samples_ms=[(max(ts)) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14. regression V6-45/48/51 semantics unchanged

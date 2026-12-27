@@ -223,4 +223,60 @@ public sealed partial class WorkbenchPage
             && gateway.UpdateBlock(doc, block, item.Before).Ok;
     }
 
+    /// <summary>恢复共享工作台会话：先刷新到磁盘基线并清掉本地回滚栈，再应用对方的会话。</summary>
+    private void RestoreSession()
+    {
+        var session = SessionFlow.Load();
+        _lastRunDir = session.LastRunDir;
+        _adeHistory.Clear();
+        foreach (var entry in Enumerable.Reverse(session.Rollback))
+            _adeHistory.Push(entry);
+        if (_adeHistory.Count > 0)
+            AdeStatus.Text = UxText.Format("UxCode_Workbench_RollbackRestored", _adeHistory.Count);
+        if (!string.IsNullOrWhiteSpace(session.DocumentId))
+            SelectDocById(session.DocumentId);
+    }
+
+    /// <summary>会话被另一窗口改动时显式询问：重新载入采用对方版本 / 保留本地才覆盖；关闭则继续待决不写。</summary>
+    private async Task ShowSessionConflictAsync()
+    {
+        if (_sessionConflictPrompting) return;
+        _sessionConflictPrompting = true;
+        try
+        {
+            while (SessionFlow.HasConflict)
+            {
+                var dialog = new ContentDialog
+                {
+                    Title = UxText.Get("UxCode_Workbench_SessionConflictTitle"),
+                    Content = UxText.Get("UxCode_Workbench_SessionConflictContent"),
+                    PrimaryButtonText = UxText.Get("UxCode_Workbench_SessionConflictReload"),
+                    SecondaryButtonText = UxText.Get("UxCode_Workbench_SessionConflictKeepLocal"),
+                    CloseButtonText = UxText.Get("UxCode_Workbench_SessionConflictCancel"),
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = XamlRoot,
+                };
+                var choice = await dialog.ShowAsync();
+                if (choice == ContentDialogResult.Primary)
+                {
+                    RestoreSession();
+                    SetStatus(UxText.Get("UxCode_Workbench_SessionConflictReloaded"));
+                    return;
+                }
+                if (choice != ContentDialogResult.Secondary)
+                {
+                    SetStatus(UxText.Get("UxCode_Workbench_SessionConflictPending"));
+                    return;
+                }
+                if (SessionFlow.KeepLocal())
+                {
+                    SetStatus(UxText.Get("UxCode_Workbench_SessionConflictLocalKept"));
+                    return;
+                }
+                SetStatus(UxText.Get("UxCode_Workbench_SessionConflictRetry"));
+            }
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "ShowSessionConflictAsync"); }
+        finally { _sessionConflictPrompting = false; }
+    }
 }

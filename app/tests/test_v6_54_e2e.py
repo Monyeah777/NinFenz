@@ -33,6 +33,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -771,6 +772,8 @@ def test_10_local_model_run_minimal_gate_wiring(core: Path, tmp_path: Path):
 # ---------------------------------------------------------------- 13 perf + limits
 
 def test_11_performance_and_oversize_limit(core: Path, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh_root(tmp_path)
     # add many unrelated files; selection stays minimal and build doesn't scan them
     for i in range(120):
@@ -780,13 +783,14 @@ def test_11_performance_and_oversize_limit(core: Path, tmp_path: Path):
         t0 = time.perf_counter(); r = _build(core, root); times.append(time.perf_counter() - t0)
     times.sort(); p95 = times[int(0.95 * (len(times) - 1))]
     assert len(r["items"]) == 5 and len(r["optional"]) == 1 and len(r["skipped"]) == 2
-    assert p95 <= 1.5, f"build p95={p95:.3f}s"
+    perf_results.append(perf_gate.check_samples("v6_54_e2e.p95.p95", budget_ms=1500.0, metric="p95", samples_ms=[(p95) * 1000.0], environment=_perf_env))
     _save(core, root, r); _attach(core, root, TASK_ID, r["id"])
     gt = []
     for _ in range(15):
         t0 = time.perf_counter(); g = _gate(core, root, task_id=TASK_ID); gt.append(time.perf_counter() - t0)
     gt.sort(); gp95 = gt[int(0.95 * (len(gt) - 1))]
-    assert g["allowed"] is True and gp95 <= 1.0, f"gate p95={gp95:.3f}s"
+    assert g['allowed'] is True, f'gate p95={gp95:.3f}s'
+    perf_results.append(perf_gate.check_samples("v6_54_e2e.gp95.p95", budget_ms=1000.0, metric="p95", samples_ms=[(gp95) * 1000.0], environment=_perf_env))
     # oversize required route doc -> NF-RDS-023 (8MiB cap), no huge set emitted
     big = root / "guides" / "slot_task.md"
     big.write_bytes(b"x" * (8 * 1024 * 1024 + 1))
@@ -795,6 +799,7 @@ def test_11_performance_and_oversize_limit(core: Path, tmp_path: Path):
     badidx = tmp_path / "bad_index.json"; badidx.write_text("{oops", encoding="utf-8")
     e = _err(core, "reading-set-build", {"root": str(root), "task_id": TASK_ID, "index_path": str(badidx)}); assert e["error"]["code"] in ("NF-RDS-016", "NF-RDS-025")
     e = _err(core, "reading-set-build", {"root": str(root), "task_id": TASK_ID, "bogus": 1}); assert e["error"]["code"] == "NF-RDS-001"
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14 regressions + immutability

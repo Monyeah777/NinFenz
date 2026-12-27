@@ -26,6 +26,7 @@ from nf_app import duplicate as dup  # noqa: E402
 from nf_app import shared_block as sb  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-31_DUPLICATE_CONTENT_MERGE_TOP_BENCHMARK.md"
 DUP_SCHEMA_DIR = SCHEMA_DIR / "duplicate"
@@ -1124,6 +1125,8 @@ def test_q13_cli_full_flow_plan_stdin_and_errors(tmp_path: Path) -> None:
 # Q14
 def test_q14_performance_regression_lf(tmp_path: Path) -> None:
     # 40 docs × 8 blocks = 320 blocks；3 段 exact 各出现 40 次 + 1 段 near 出现 40 次（每份轻微变体）+ 4 段唯一
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     docs_dir = root / "duplicate-docs"
     docs_dir.mkdir(parents=True)
@@ -1161,23 +1164,24 @@ def test_q14_performance_regression_lf(tmp_path: Path) -> None:
     near = next(g for g in scan["groups"] if g["kind"] == "near")
     assert len(near["occurrences"]) == 40 and near["similarity_ppm"] >= scan["method"]["threshold_ppm"]
     assert scan["counts"]["groups_exact"] == 3 and scan["counts"]["groups_near"] == 1
-    assert t_scan < 10.0, t_scan
+    perf_results.append(perf_gate.check_samples("v7_31_e2e.t_scan.max", budget_ms=10000.0, metric="max", samples_ms=[(t_scan) * 1000.0], environment=_perf_env))
     assert dup.scan(root) == scan  # 确定性
     t0 = time.perf_counter()
     res = dup.merge(root, ex["id"], confirm=True, by=BY, at=AT, reason=REASON)
     t_merge = time.perf_counter() - t0
     _schema("nf-duplicate-merge-result/1", res)
     assert res["summary"]["occurrences"] == 40 and len(res["changes"]) == 40 and res["summary"]["blocks_replaced"] == 40
-    assert t_merge < 20.0, t_merge
+    perf_results.append(perf_gate.check_samples("v7_31_e2e.t_merge.max", budget_ms=20000.0, metric="max", samples_ms=[(t_merge) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     v = dup.verify(root)
     t_verify = time.perf_counter() - t0
     assert v["verified"] is True and v["counts"]["stale"] == 0 and v["counts"]["receipts"] == 1
-    assert t_verify < 20.0, t_verify
+    perf_results.append(perf_gate.check_samples("v7_31_e2e.t_verify.max", budget_ms=20000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     ur = dup.undo(root, res["receipt_id"], confirm=True, by=UBY, at=UAT, reason=UREASON)
     t_undo = time.perf_counter() - t0
-    assert ur["undone"] is True and t_undo < 20.0, t_undo
+    assert ur['undone'] is True, t_undo
+    perf_results.append(perf_gate.check_samples("v7_31_e2e.t_undo.max", budget_ms=20000.0, metric="max", samples_ms=[(t_undo) * 1000.0], environment=_perf_env))
     # undo 后 40 份文档全部精确恢复
     assert dup.scan(root) == scan
     assert sb.verify(root)["verified"] is True and sb.verify(root)["counts"]["blocks"] == 0
@@ -1194,4 +1198,5 @@ def test_q14_performance_regression_lf(tmp_path: Path) -> None:
                 ".nf-logs/plans/2026-12-15_V7-31_DUPLICATE_CONTENT_MERGE_TOP_BENCHMARK.md"):
         raw = (REPO / rel).read_bytes()
         assert not raw.startswith(b"\xef\xbb\xbf") and b"\r\n" not in raw, rel
+    perf_gate.enforce(perf_results)
 

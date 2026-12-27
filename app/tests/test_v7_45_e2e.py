@@ -29,6 +29,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import repro_failure as rf  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "repro_failure"
 ROOT_FX = FX / "root"
@@ -839,6 +840,8 @@ def test_t12_tamper_stale_schema_errors_and_recovery(tmp_path: Path) -> None:
 
 # --------------------------------------------------------------------------- T13
 def test_t13_cli_root_positions_ids_reproduced_list_determinism_perf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     s = SCEN["reproduced"]
     r = _rep("reproduced")
     assert r["state"] == "reproduced" and r["classification"] is None and r["primary"] is None and r["contributors"] == [] and r["actions"] == []
@@ -899,13 +902,14 @@ def test_t13_cli_root_positions_ids_reproduced_list_determinism_perf(tmp_path: P
     for _ in range(10):
         assert rf.classify(str(ROOT_FX / SCEN["multi_diff"]["expected"]["path"]), str(ROOT_FX / SCEN["multi_diff"]["actual"]["path"]), ROOT_FX) == _rep("multi_diff")
     mod_elapsed = time.monotonic() - t0
-    assert mod_elapsed < 5.0, mod_elapsed
+    perf_results.append(perf_gate.check_samples("v7_45_e2e.mod_elapsed.max", budget_ms=5000.0, metric="max", samples_ms=[(mod_elapsed) * 1000.0], environment=_perf_env))
     t1 = time.monotonic()
     for sub in (["classify", s["expected"]["path"], s["actual"]["path"], "--root", str(ROOT_FX)], ["verify", s["report"]["id"], "--root", str(ROOT_FX)], ["list", "--root", str(ROOT_FX)]):
         rr, _ = _run("repro-failure", *sub)
         assert rr.returncode == 0
     cli_elapsed = time.monotonic() - t1
-    assert cli_elapsed < 20.0, cli_elapsed
+    perf_results.append(perf_gate.check_samples("v7_45_e2e.cli_elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(cli_elapsed) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

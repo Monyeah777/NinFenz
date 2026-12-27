@@ -19,6 +19,7 @@ from pathlib import Path
 import jsonschema
 
 from conftest import FIXTURES, REPO, run_cli_inprocess as run_cli, run_core_raw
+import perf_gate
 
 SCHEMA = REPO / "app" / "schema"
 
@@ -634,6 +635,8 @@ def test_csv_edge_cases_bom_quoted_multiline_empty(core, tmp_path):
 
 
 def test_performance_1000_columns_and_10k_rows(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "data"
     root.mkdir()
     ncol = 512  # V6-22 contract 列上限 MAX_COLUMNS=512（计划 1000 列在 V6-22 上限内取 512；>512 由 V6-22 拒）
@@ -652,7 +655,7 @@ def test_performance_1000_columns_and_10k_rows(core, tmp_path):
     assert v["valid"] is True and len(v["mapping_columns"]) == ncol
     # 1000 列映射校验工程预算 ≤100ms（含进程启动；按实测记录，超时视为缺陷）
     print(f"PERF validate 512 cols (V6-22 cap): {t_val*1000:.1f} ms")
-    assert t_val <= 1.5, t_val  # 进程/IO 抖动上限；实测打印供 §10
+    perf_results.append(perf_gate.check_samples("v6_28_e2e.t_val.max", budget_ms=1500.0, metric="max", samples_ms=[(t_val) * 1000.0], environment=_perf_env))
     # 超过 V6-22 512 列上限：映射 columns 长度 >512 直接 NF-MAP-101；1000 列映射无法绑定（V6-22 上限，不绕）
     over = copy.deepcopy(mapping); over["id"] = "map_over"; over["columns"] = [{"source": f"源{i:04d}", "target": f"c{i:04d}"} for i in range(1000)]
     ov = _ok(core, "mapping-validate", {"root": str(root), "mapping": over})
@@ -675,4 +678,5 @@ def test_performance_1000_columns_and_10k_rows(core, tmp_path):
     t_apply = time.perf_counter() - t0
     assert a["row_count"] == 10000
     print(f"PERF apply 10000 rows x 3 cols: {t_apply*1000:.1f} ms")
-    assert t_apply <= 5.0, t_apply
+    perf_results.append(perf_gate.check_samples("v6_28_e2e.t_apply.max", budget_ms=5000.0, metric="max", samples_ms=[(t_apply) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)

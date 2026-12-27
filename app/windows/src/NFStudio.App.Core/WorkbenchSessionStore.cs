@@ -169,3 +169,59 @@ public sealed class WorkbenchSessionStore
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
     };
 }
+/// <summary>工作台会话的双窗口冲突决策：Save 只在基线一致时写入；冲突时保留本地快照，
+/// 等用户明确选择“重新载入”（采用磁盘版本、丢弃本地）或“保留本地”（显式以本地覆盖磁盘，仍走存储 guard）。</summary>
+public sealed class WorkbenchSessionConflictFlow
+{
+    private readonly WorkbenchSessionStore _store;
+
+    public WorkbenchSessionConflictFlow(WorkbenchSessionStore store)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+    }
+
+    public WorkbenchSessionStore Store => _store;
+    /// <summary>false 表示 Save 被拒、当前存在待用户选择的写冲突；此期间绝不自动覆盖磁盘。</summary>
+    public bool HasConflict { get; private set; }
+    /// <summary>冲突期间最新的本地会话快照；重新载入/保留本地之后清空。</summary>
+    public WorkbenchSession? PendingLocal { get; private set; }
+
+    /// <summary>尝试保存；失败（stale-writer 或 lock-busy）时记住本地快照并要求页面提示用户选择。</summary>
+    public bool TrySave(WorkbenchSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (HasConflict)
+        {
+            PendingLocal = session; // 等用户选择前只更新本地快照，不写盘、不再产生冲突日志
+            return false;
+        }
+        if (_store.Save(session)) return true;
+        HasConflict = true;
+        PendingLocal = session;
+        return false;
+    }
+
+    /// <summary>普通读取/初次恢复：清除待决冲突并刷新存储基线。</summary>
+    public WorkbenchSession Load()
+    {
+        HasConflict = false;
+        PendingLocal = null;
+        return _store.Load();
+    }
+
+    /// <summary>选择“重新载入”：采用另一窗口落盘的会话并刷新基线，丢弃本地待保存的会话变更。</summary>
+    public WorkbenchSession Reload() => Load();
+
+    /// <summary>选择“保留本地”：先刷新到当前磁盘基线，再以本地快照走正常 CAS Save 显式覆盖。
+    /// 期间又被别窗写入时返回 false（保存仍被拒，冲突保留，页面再次提示选择）。</summary>
+    public bool KeepLocal()
+    {
+        if (!HasConflict || PendingLocal is null) return false;
+        _store.Load(); // 只取得当前基线；不采用对方内容，覆盖来自用户明确选择
+        var local = PendingLocal;
+        if (!_store.Save(local)) return false;
+        HasConflict = false;
+        PendingLocal = null;
+        return true;
+    }
+}

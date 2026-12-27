@@ -10,6 +10,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+import perf_gate
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("bench_replace", ROOT / "scripts" / "bench_replace.py")
@@ -21,8 +22,11 @@ SPEC.loader.exec_module(MOD)
 def test_replace_latency_stays_well_under_budget(core) -> None:
     if not MOD.CORE.is_file():
         pytest.skip("release 核心不在（先 cargo build --release）")
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     result = MOD.run(3)
     assert result["runs"] == 3
-    assert result["total_ms"]["p95"] <= 3000, result
+    perf_results.append(perf_gate.check_samples("bench_replace.total_ms.p95", budget_ms=3000.0, metric="p95", samples_ms=[result["total_ms"]["p95"]], environment=_perf_env))
     # 报告里必须带上实际数字，避免"通过"却没有证据
     assert result["compile_ms"]["p50"] > 0 and result["replace_ms"]["p50"] > 0, result
+    perf_gate.enforce(perf_results)

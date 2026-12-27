@@ -25,6 +25,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import multiform_export as mfx  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "multiform_export"
 SCHEMA_ROOT = SCHEMA_DIR / "multiform_export"
@@ -1051,6 +1052,8 @@ def test_t12_changed_or_missing_source_is_stale_zero_write_and_recoverable(tmp_p
 
 # --------------------------------------------------------------------------- T13
 def test_t13_cli_json_human_determinism_order_id_and_perf(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     h = run_cli("multiform-export", "run", "--help")
     assert h.returncode == 0
     for word in ["--source", "--targets", "--at", "--order-id"]:
@@ -1131,12 +1134,13 @@ def test_t13_cli_json_human_determinism_order_id_and_perf(tmp_path):
     rr, ee = _run(rp, TARGETS_ALL, sp, AT)
     t1 = time.perf_counter()
     assert rr.returncode == 0 and ee["result"]["counts"]["done"] == 9
-    assert (t1 - t0) < 30.0, t1 - t0
+    perf_results.append(perf_gate.check_samples("v7_41_e2e.t1_minus_t0.max", budget_ms=30000.0, metric="max", samples_ms=[(t1 - t0) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     vr, ve = _verify(rp, EXAMPLES["complete"]["export_id"])
     t3 = time.perf_counter()
     assert vr.returncode == 0 and ve["result"]["verified"] is True
-    assert (t3 - t2) < 30.0, t3 - t2
+    perf_results.append(perf_gate.check_samples("v7_41_e2e.t3_minus_t2.max", budget_ms=30000.0, metric="max", samples_ms=[(t3 - t2) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

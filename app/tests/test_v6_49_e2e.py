@@ -25,6 +25,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -825,6 +826,8 @@ def test_15_studio_static_surface():
 
 
 def test_16_performance_large_text_forbidden_terms_linear(core: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     terms = [f"禁用词{i:03d}" for i in range(512)]
     pack = {"schema": "nf-constraint-pack/1", "id": "cp_perf", "version": "1.0.0", "title": "perf", "rules": [
         {"id": "no_terms", "kind": "forbidden_terms", "level": "must_not", "params": {"terms": terms}},
@@ -837,7 +840,8 @@ def test_16_performance_large_text_forbidden_terms_linear(core: Path):
     assert rep["passed"] is False and len(rep["violations"]) == 2
     hit = [v for v in rep["violations"] if v["rule_id"] == "no_terms"][0]
     assert hit["offset"] == 1000000 and hit["match"] == "禁用词511" and hit["line"] == 1 and hit["column"] == 1000001
-    assert dt < 10.0, f"1M 字符 × 512 禁用词判定过慢：{dt:.2f}s（期望线性 AC 扫描 <10s）"
+    perf_results.append(perf_gate.check_samples("v6_49_e2e.dt.max", budget_ms=10000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 def test_17_regression_existing_v645_v646_v648_semantics(core: Path, tmp_path: Path):

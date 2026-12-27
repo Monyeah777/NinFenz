@@ -28,6 +28,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import version_matrix as vm  # noqa: E402
 from nf_app.canonical import digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-33_VERSION_MATRIX_TOP_BENCHMARK.md"
 VM_SCHEMA_DIR = SCHEMA_DIR / "version_matrix"
@@ -1238,6 +1239,8 @@ def test_q13_unit_add_remove_reorder_dependencies_and_conditions(tmp_path: Path)
 
 # --------------------------------------------------------------------------- Q14
 def test_q14_performance_regression_and_new_text_lf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     CRLF = bytes([13, 10])
     BOM = bytes([239, 187, 191])
     root = tmp_path / "perfroot"
@@ -1289,8 +1292,11 @@ def test_q14_performance_regression_and_new_text_lf(tmp_path: Path) -> None:
     t_verify = time.perf_counter() - t0
     _schema("nf-version-matrix-verify/1", v)
     assert v["counts"]["matrices"] == 1 and v["counts"]["cells"] == 36 and v["counts"]["stale"] == 0
-    assert t_build < 10.0 and t_show < 5.0 and t_impact < 5.0 and t_rebuild < 10.0 and t_verify < 10.0, (
-        t_build, t_show, t_impact, t_rebuild, t_verify)
+    perf_results.append(perf_gate.check_samples("v7_33_e2e.t_build.max", budget_ms=10000.0, metric="max", samples_ms=[(t_build) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_33_e2e.t_show.max", budget_ms=5000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_33_e2e.t_impact.max", budget_ms=5000.0, metric="max", samples_ms=[(t_impact) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_33_e2e.t_rebuild.max", budget_ms=10000.0, metric="max", samples_ms=[(t_rebuild) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_33_e2e.t_verify.max", budget_ms=10000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
     # determinism on a fresh root
     root2 = tmp_path / "perfroot2"
     (root2 / "matrix-sources").mkdir(parents=True)
@@ -1324,3 +1330,4 @@ def test_q14_performance_regression_and_new_text_lf(tmp_path: Path) -> None:
                 raw = p.read_bytes()
                 assert CRLF not in raw and not raw.startswith(BOM), p
                 raw.decode("utf-8")
+    perf_gate.enforce(perf_results)

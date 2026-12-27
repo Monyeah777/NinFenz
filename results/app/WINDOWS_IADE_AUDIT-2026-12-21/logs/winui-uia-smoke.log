@@ -1,0 +1,77 @@
+== NF Studio WinUI/UIA smoke == 2026-12-27T11:09:33Z
+repo HEAD adcf6ec06e1794fe018cfe2e9315355735502fdd dirty paths 162
+dataRoot D:\NinFenz\.nf-logs\winui-uia-runs\20261227-190933-18740
+seeded action aa_43671f489759b06e; iade block b_iade-cdf-0
+PASS: launch.process_alive :: pid=15560; hasExited=False
+PASS: window.hwnd_created :: hwnd=2556134; childMainWindowTitle=NF Studio
+window: hwnd=2556134 class=WinUIDesktopWin32WindowClass title=NF Studio ownerPid=15560 visible=True
+PASS: window.real_win32_window :: IsWindow=True; IsWindowVisible=True; ownerPid=15560; class=WinUIDesktopWin32WindowClass
+PASS: window.title :: uiaRootName=NF Studio; processMainWindowTitle=NF Studio
+PASS: window.uia_root :: controlType=ControlType.Window; bounds=1280x800; offscreen=False
+PASS: shell.ready :: ActionStatusText present in the UIA tree
+PASS: a11y.shell_context_home :: ShellContextText=主页
+PASS: a11y.undo_name_has_shortcut :: name=撤销（Ctrl+Z）：编辑槽位 · drafts/doc.json; controlType=ControlType.Hyperlink
+PASS: a11y.redo_name_has_shortcut :: name=重做（Ctrl+Y）· 没有可重做的动作; controlType=ControlType.Hyperlink
+PASS: a11y.nav_toggle_name_has_shortcut :: name=打开导航抽屉（Ctrl+B）；Esc 关闭; controlType=ControlType.Hyperlink
+PASS: a11y.help_link_has_name :: name=help.shell_link_tip; controlType=ControlType.Hyperlink
+PASS: shortcut.undo_hint_visible :: ActionStatusText=可撤销：编辑槽位 · drafts/doc.json
+PASS: shortcut.undo_hint_names_kind_target :: ActionStatusText=可撤销：编辑槽位 · drafts/doc.json
+PASS: shortcut.undo_initial_enabled :: undo=True; redo=False
+PASS: focus.undo_link :: FocusedElement=UndoLink; name=撤销（Ctrl+Z）：编辑槽位 · drafts/doc.json
+PASS: shortcut.ctrl_z_status :: ActionStatusText=已撤销：编辑槽位 · drafts/doc.json（Ctrl+Y 可重做）
+PASS: shortcut.ctrl_z_reverted_target_bytes :: drafts/doc.json read back after Ctrl+Z
+PASS: shortcut.after_undo_button_state :: undo=False; redo=True
+PASS: shortcut.ctrl_y_status :: ActionStatusText=已重做：编辑槽位 · drafts/doc.json
+PASS: shortcut.ctrl_y_reapplied_target_bytes :: drafts/doc.json read back after Ctrl+Y
+PASS: shortcut.after_redo_button_state :: undo=True; redo=False
+PASS: shortcut.ctrl_shift_z_redoes :: ActionStatusText=已重做：编辑槽位 · drafts/doc.json
+PASS: nav.expert_workbench_opens :: ExpertWorkbenchToggle opened the expert navigation overlay
+PASS: a11y.myactions_nav_name :: name=打开我的动作（V6-60）：把已注册 op 组合成命名参数化动作 保存 列出 展示 改版 运行；每步可见可改 op args 是否写；只读步骤直接 写步骤需显式批准与会话授权且有效参数显式 confirm reason 缺则在该步 blocked 不继续；失败定位 step op code message fix 与已完成步 摘要；不写脚本 同层执行; controlType=ControlType.Button
+PASS: nav.page_switched_to_my_actions :: ShellContextText=我的动作
+PASS: a11y.specbox_name :: name=动作规格 JSON 输入框：{name,description?,params?,steps}；可由查看步骤回填后修改再更新为新版本; controlType=ControlType.Edit
+PASS: input.myactions_dirty_state :: ShellSaveText=未保存的修改
+PASS: input.confirm_check_toggled :: ConfirmCheck ToggleState=On
+PASS: focus.specbox :: FocusedElement=SpecBox; name=动作规格 JSON 输入框：{name,description?,params?,steps}；可由查看步骤回填后修改再更新为新版本
+PASS: shortcut.ctrl_z_in_textbox_does_not_undo_shell :: doc unchanged; ActionStatusText=可撤销：编辑槽位 · drafts/doc.json
+PASS: shortcut.ctrl_s_myactions_saved :: ShellSaveText=已保存：read-proof
+PASS: shortcut.ctrl_s_myactions_ran_save_op :: ResultText=保存或更新结果：my-action save action_id=ma_bc27924c685af54a name=read-proof version=1 previous_version= already=false changed=true
+action_digest=514f0419654df4387e6e8cf5275098ef4c9031b748eb67b4b326ea00b3d24fb1 receipt_digest=6a4ae378b96628fc95ff835cb0e5da448e4db7489529b1a5afe003e2413ac723
+saved=my-actions/actions/ma_bc27924c685af54a.json history=[{"action_digest":"514f0419654df4387e6e8cf5275098ef4c9031b748eb67b4b326ea00b3d24fb1","by":"studio","path":"my-actions/versions/ma_bc27924c685af54a/v1.json","updated_at":"2026-12-27T11:09:38Z","version":1}]
+name=read-proof description=V6-60 fixture：命名参数化只读组合（无脚本，仅注册 op） by=studio created_at=2026-12-27T11:09:38Z updated_at=2026-12-27T11:09:38Z
+  step id=s1 op=canonical args={"value":{"topic":"{{topic}}"}}
+  step id=s2 op=canonical args={"value":{"limit":"{{limit}}","topic":"{{topic}}"}}
+
+PASS: shortcut.ctrl_s_myactions_shell_state :: ShellSaveText=已保存：read-proof
+PASS: input.myactions_wrote_action_file :: files=1 [ma_bc27924c685af54a.json]
+PASS: nav.page_switched_to_workbench :: ShellContextText=工作台
+PASS: nav.stale_shell_save_cleared :: ShellSaveText=
+PASS: a11y.workbench_list_names :: DocList name=文档列表
+PASS: a11y.workbench_blocklist_name :: BlockList name=语义块列表
+PASS: a11y.block_text_name :: BlockText name=块正文编辑框
+PASS: focus.block_text :: FocusedElement=BlockText; name=块正文编辑框
+PASS: shortcut.ctrl_s_workbench_saved :: ShellSaveText=已保存：b_iade-cdf-0
+PASS: shortcut.ctrl_s_workbench_saved_block :: expected=已保存：b_iade-cdf-0; actual=已保存：b_iade-cdf-0
+PASS: workbench.block_updated_on_disk :: blockFile=iade-cdfc8293f324.json
+PASS: workbench.status_line_visible :: LeftStatus=已打开：3 块 / 0 标注
+PASS: nav.expert_workbench_reopens_for_editor :: expert overlay reopened
+PASS: a11y.editor_title_name :: TitleBox name=标题; controlType=ControlType.Edit
+PASS: a11y.editor_body_name :: TextBox name=正文; controlType=ControlType.Edit
+PASS: editor.build_assembled_markdown :: Editor StatusText=装配完成：Markdown 77 字符
+PASS: nav.expert_workbench_reopens_for_share :: expert overlay reopened (share)
+PASS: a11y.share_copy_name :: CopyButton name=Copy Markdown; controlType=ControlType.Button
+PASS: nav.share_no_stale_save_state :: ShellSaveText=
+PASS: focus.copy_button :: FocusedElement=CopyButton; name=Copy Markdown
+PASS: shortcut.ctrl_s_share_saved_status :: Share StatusText=已保存 D:\NinFenz\.nf-logs\winui-uia-runs\20261227-190933-18740\share\share-20261227-190947.md
+PASS: export.share_md_written :: files=1
+PASS: export.share_md_contains_assembled_body :: shareFile=share-20261227-190947.md; bytes=81
+PASS: shortcut.ctrl_s_share_shell_state :: ShellSaveText=已保存：share-20261227-190947.md
+PASS: a11y.goal_save_statement_button :: FromGoalSaveStatementButton name=保存需求陈述修改
+PASS: orders.proposal_has_no_durable_save_state :: ShellSaveText=
+PASS: shortcut.ctrl_s_orders_goal_save_statement :: FromGoalStatusText=已改写 req:1 的 statement
+PASS: orders.goal_requirement_row_reflects_edit :: row=req:1 · [proposed/observed] · Rewritten requirement for Ctrl+S UIA.
+PASS: orders.proposal_edit_does_not_claim_durable_save :: ShellSaveText=
+PASS: session.process_alive_at_end :: pid=15560; hasExited=False
+PASS: session.window_closed :: CloseMainWindow=True; exitedGracefully=True
+
+winui-uia: PASS (63 passed / 0 failed)
+json: D:\NinFenz\results\app\WINDOWS_IADE_AUDIT-2026-12-21\logs\winui-uia-smoke.json

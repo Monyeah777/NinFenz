@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 import pytest
+import perf_gate
 
 try:
     import psutil  # type: ignore
@@ -85,6 +86,8 @@ def _call(core: Path, op: str, req: dict):
 
 @pytest.mark.skipif(os.environ.get("NF_RUN_GOAL_PERF") != "1", reason="set NF_RUN_GOAL_PERF=1")
 def test_goal_inference_budget_200_slots_and_build(core):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     spec = _spec(200)
     sample = "# 产品概览\n\n简介内容\n\n# 功能清单\n\n- 功能 A\n"
     ms1 = []
@@ -99,7 +102,7 @@ def test_goal_inference_budget_200_slots_and_build(core):
         assert proposal["proposal_digest"]
     ms1.sort()
     p95_1 = ms1[math.ceil(0.95 * len(ms1)) - 1]
-    assert p95_1 <= 1000, (p95_1, ms1)
+    perf_results.append(perf_gate.check_samples("order_from_goal_perf.analyze_200.p95", budget_ms=1000.0, metric="p95", samples_ms=ms1, environment=_perf_env))
 
     blob = json.dumps(proposal, ensure_ascii=False).encode("utf-8")
     assert len(blob) <= 500 * 1024, len(blob)
@@ -124,6 +127,7 @@ def test_goal_inference_budget_200_slots_and_build(core):
         ms2.append(ms)
     ms2.sort()
     p95_2 = ms2[math.ceil(0.95 * len(ms2)) - 1]
-    assert p95_2 <= 200, (p95_2, ms2)
+    perf_results.append(perf_gate.check_samples("order_from_goal_perf.build_one.p95", budget_ms=200.0, metric="p95", samples_ms=ms2, environment=_perf_env))
     print("GOAL PERF 200slot_analyze_p95_ms=%.1f | proposal_bytes=%d | build_p95_ms=%.1f"
           % (p95_1, len(blob), p95_2))
+    perf_gate.enforce(perf_results)

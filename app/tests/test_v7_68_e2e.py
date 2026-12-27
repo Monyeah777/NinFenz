@@ -39,6 +39,7 @@ from nf_app import task_thread as tt  # noqa: E402
 from nf_app import undo_tree as ut  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "session_snapshot"
 ROOT_FX = FX / "root"
@@ -1012,6 +1013,8 @@ def test_t12_real_cli_subprocess_envelopes_human_stdin_help(tmp_path: Path) -> N
 
 # --------------------------------------------------------------------------- T13
 def test_t13_perf_large_scene_lf_no_temp_files(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     tabs = []
     for i in range(24):
@@ -1045,7 +1048,7 @@ def test_t13_perf_large_scene_lf_no_temp_files(tmp_path: Path) -> None:
         assert sh["summary"]["tab_count"] == 24 and sh["summary"]["selected_total"] == 24 * 24
         assert sh["summary"]["panel_count"] == 12 and sh["summary"]["expanded_count"] == 200
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_68_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # LF/no BOM on every generated file; canonical snapshot bytes; no temp/undefined artifacts
     snames = set()
     for p in root.rglob("*"):
@@ -1059,6 +1062,7 @@ def test_t13_perf_large_scene_lf_no_temp_files(tmp_path: Path) -> None:
             snames.add(p.name)
     assert len(list((root / "session-snapshots").iterdir())) == 20 and len(snames) >= 20
     assert not (root / "session-snapshot-history").exists() or list((root / "session-snapshot-history").rglob("*")) == []
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

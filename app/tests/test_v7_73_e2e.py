@@ -40,6 +40,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import context_action_bar as cab  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "context_action_bar"
 SCHEMA_ROOT = SCHEMA_DIR / "context_action_bar"
@@ -834,6 +835,8 @@ def test_t13_no_selection_errors_explicit_override_list_and_human(tmp_path: Path
 
 # ---------------------------------------------------------------- T14
 def test_t14_perf_hygiene_regression_and_14_tests(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     t0 = time.perf_counter()
     vr = cab.verify(repo=REPO)
     dt_verify = time.perf_counter() - t0
@@ -848,7 +851,9 @@ def test_t14_perf_hygiene_regression_and_14_tests(tmp_path: Path) -> None:
     sr = _ok(_cab("search", "verify", root=root))
     dt_search = time.perf_counter() - t0
     assert sr["count"] == 1
-    assert dt_verify < 10.0 and dt_bar < 10.0 and dt_search < 10.0, (dt_verify, dt_bar, dt_search)
+    perf_results.append(perf_gate.check_samples("v7_73_e2e.dt_verify.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_73_e2e.dt_bar.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_bar) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_73_e2e.dt_search.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_search) * 1000.0], environment=_perf_env))
     # 新写/修改文本 LF 无 BOM（fixtures/schema/docs/plan/tests/CLI/error_codes）
     files = [MODULE, CMD_MODULE, CLI_FILE, CODES_FILE, TEST_FILE, CLI_DOC, PLAN_DOC,
              FX / "bindings.json", FX / "examples.json"] + sorted(SCHEMA_ROOT.glob("*.schema.json"))
@@ -874,3 +879,4 @@ def test_t14_perf_hygiene_regression_and_14_tests(tmp_path: Path) -> None:
     # 摘要口径独立复核
     assert b["bar_digest"] == digest({k: v for k, v in b.items() if k != "bar_digest"})
     assert vr["verify_digest"] == digest({k: v for k, v in vr.items() if k != "verify_digest"})
+    perf_gate.enforce(perf_results)

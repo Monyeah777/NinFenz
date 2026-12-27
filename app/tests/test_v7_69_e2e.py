@@ -38,6 +38,7 @@ from nf_app import session_snapshot as ss  # noqa: E402
 from nf_app import workspace_layout as wl  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "workspace_layout"
 ROOT_FX = FX / "root"
@@ -869,6 +870,8 @@ def test_t12_readonly_no_dirs_canonical_atomic_no_leftovers(tmp_path: Path) -> N
 
 # --------------------------------------------------------------------------- T13
 def test_t13_performance(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     t0 = time.perf_counter()
     sources = ["writing", "review", "assembly"]
@@ -894,7 +897,7 @@ def test_t13_performance(tmp_path: Path) -> None:
     last = wl.resolve_layout(root, names[-1], "1440x900")
     assert wl.verify(root, resolved=last, resolved_label="perf")["state"] == "valid"
     elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, "性能预算超出：%.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_69_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert resolved == 48
     big = wl.resolve_layout(root, "assembly", "1600x1200")
     assert big["viewport"] == {"width": 1600, "height": 1200}
@@ -903,7 +906,8 @@ def test_t13_performance(tmp_path: Path) -> None:
     _ok(_cli(root, "list"))
     _ok(_cli(root, "verify"))
     _ok(_cli(root, "resolve", "room-00", "--viewport", "1024x768"))
-    assert time.perf_counter() - cli_t < 10.0
+    perf_results.append(perf_gate.check_samples("v7_69_e2e.elapsed_cli_t.max", budget_ms=10000.0, metric="max", samples_ms=[(time.perf_counter() - cli_t) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

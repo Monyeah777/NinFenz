@@ -21,6 +21,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 AT = "2026-12-17T21:20:00+08:00"
@@ -662,6 +663,8 @@ def test_q9_studio_static_accessibility_and_plan_honest():
 # ================================================================== Q10 perf + bounded preview
 
 def test_q10_perf_many_inputs_and_bounded_preview(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     slots = ["SLT-%04d" % i for i in range(1, 121)]
     d = _make_delivery(tmp_path, "many", oid="po_rb-many", slots=slots)
     root, oid, run_dir = d["root"], d["oid"], d["run_dir"]
@@ -669,7 +672,7 @@ def test_q10_perf_many_inputs_and_bounded_preview(core, tmp_path):
     rep = _verify(root, oid)
     dt = time.perf_counter() - t0
     assert rep["verdict"] == "identical" and rep["summary"]["by_kind"]["slot"] == 120
-    assert dt <= 30000.0, f"120 inputs rebuild verify took {dt:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_39_e2e.dt.max", budget_ms=30000000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
 
     # bounded first_diff preview: long differing line is clipped (truncated=true)
     res_p = run_dir / "result.md"
@@ -687,6 +690,7 @@ def test_q10_perf_many_inputs_and_bounded_preview(core, tmp_path):
     assert fd2["truncated"] is True and len(fd2["old"]) <= 241
     res_p.write_bytes(orig)
     assert _verify(root, oid)["verdict"] == "identical"
+    perf_gate.enforce(perf_results)
 
 
 # ================================================================== Q11 request errors / path traversal / bad reports

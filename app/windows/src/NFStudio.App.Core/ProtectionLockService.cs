@@ -46,21 +46,22 @@ public sealed class ProtectionLockService
     /// <summary>写 op（fs_write + edit + consent + confirm + non-empty reason + named human by）：创建 active 保护锁 → nf-protection-lock-operation/1。</summary>
     public CoreResponse Create(JsonObject target, string? digest, string by, string? byName, string role, string reason, bool confirm, string? at = null)
     {
+        if (string.IsNullOrWhiteSpace(digest))
+        {
+            // 页面允许把 digest 留空：由核心 protection-lock-digest 复算当前摘要后再创建。
+            // 复算与创建各用独立 clone：调用方的 target 不再被两个 JsonObject 争用父节点。
+            var dg = Digest((JsonObject)target.DeepClone());
+            if (!dg.Ok) return dg;
+            digest = dg.Result?["digest"]?.GetValue<string>();
+        }
         var req = new JsonObject
         {
             ["root"] = _home,
-            ["target"] = target,
+            ["target"] = target.DeepClone(),
             ["reason"] = reason ?? "",
             ["confirm"] = confirm,
             ["by"] = (by ?? "").Trim(),
         };
-        if (string.IsNullOrWhiteSpace(digest))
-        {
-            // 页面允许把 digest 留空：由核心 protection-lock-digest 复算当前摘要后再创建。
-            var dg = Digest(target);
-            if (!dg.Ok) return dg;
-            digest = dg.Result?["digest"]?.GetValue<string>();
-        }
         if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest.Trim();
         if (!string.IsNullOrWhiteSpace(byName)) req["by_name"] = byName.Trim();
         if (!string.IsNullOrWhiteSpace(role)) req["role"] = role.Trim();

@@ -94,7 +94,8 @@ public sealed class OrderDetailViewModel
     public bool RequestSaveParams(string orderId, IReadOnlyList<OrderParamInput> inputs)
     {
         if (State != OrderUiState.Loaded || View is null) return false;
-        _pendingSave = new OrderParamSaveRequest(orderId ?? "", (inputs ?? Array.Empty<OrderParamInput>()).ToArray());
+        _pendingSave = new OrderParamSaveRequest(orderId ?? "", (inputs ?? Array.Empty<OrderParamInput>()).ToArray(),
+            View.Revision, View.CanonicalDigest);
         _pending = OrderDetailPending.SaveParams;
         State = OrderUiState.Confirm;
         return true;
@@ -113,7 +114,7 @@ public sealed class OrderDetailViewModel
         _pending = OrderDetailPending.None;
         try
         {
-            var result = _orders.SaveOrderParams(request.OrderId, request.Inputs);
+            var result = _orders.SaveOrderParams(request.OrderId, request.Inputs, request.ExpectedRevision, request.ExpectedDigest);
             if (!result.Ok)
             {
                 var error = result.Error ?? new OrderFailure("NF-E-005", CoreUxText.Get("UxCode_CoreB_OrderDetailVm_006"), CoreUxText.Get("UxCode_CoreB_OrderDetailVm_004"));

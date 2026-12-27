@@ -39,6 +39,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import work_mode as wm  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "work_mode"
 SCHEMA_ROOT = SCHEMA_DIR / "work_mode"
@@ -1283,6 +1284,8 @@ def test_t13_cli_init_stdin_current_human_alias_envelopes(tmp_path: Path) -> Non
 # ====================================================================== T14
 def test_t14_performance_hygiene_no_temp_regression_exactly_14(tmp_path: Path) -> None:
     # 新文本 LF 无 BOM（hygiene 未经事后转换即绿）
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     files = [MODULE, CMD_MODULE, CLI_FILE, TEST_FILE, FX / "modes.json", FX / "workspace.json",
              FX / "examples.json", CLI_DOC] + [SCHEMA_ROOT / n for n in SCHEMA_NAMES]
     for path in files:
@@ -1317,7 +1320,7 @@ def test_t14_performance_hygiene_no_temp_regression_exactly_14(tmp_path: Path) -
     ver = wm.verify(root)
     elapsed = time.monotonic() - t0
     assert ver["state"] == "current" and ver["verified"] is True
-    assert elapsed < 20.0, "25 switches+views+verify took %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_75_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     hist = wm.history(root)
     assert hist["count"] == 25 and len(hist["history"]) == 25
     assert all(h["workspace_digest"] == digest(seed) for h in hist["history"])
@@ -1338,3 +1341,4 @@ def test_t14_performance_hygiene_no_temp_regression_exactly_14(tmp_path: Path) -
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(names) == 14 and names == EXPECTED_TESTS
+    perf_gate.enforce(perf_results)

@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import fact_conflict as fc  # noqa: E402
 from nf_app.canonical import sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-32_FACT_CONFLICT_SIDE_BY_SIDE_TOP_BENCHMARK.md"
 FC_SCHEMA_DIR = SCHEMA_DIR / "fact_conflict"
@@ -1018,6 +1019,8 @@ def _audit_history_digest(h: dict) -> bool:
 
 # --------------------------------------------------------------------------- Q14
 def test_q14_performance_regression_and_new_text_lf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perfroot"
     (root / "fact-claims").mkdir(parents=True)
     (root / "fact-sources").mkdir(parents=True)
@@ -1062,7 +1065,10 @@ def test_q14_performance_regression_and_new_text_lf(tmp_path: Path) -> None:
     v = fc.verify(root)
     t_verify = time.perf_counter() - t0
     assert v["counts"]["facts"] == n_facts and v["counts"]["resolutions"] == 1 and v["counts"]["resolved"] == 1 and v["counts"]["stale"] == 0
-    assert t_show < 5.0 and t_list < 10.0 and t_sel < 8.0 and t_verify < 15.0, (t_show, t_list, t_sel, t_verify)
+    perf_results.append(perf_gate.check_samples("v7_32_e2e.t_show.max", budget_ms=5000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_32_e2e.t_list.max", budget_ms=10000.0, metric="max", samples_ms=[(t_list) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_32_e2e.t_sel.max", budget_ms=8000.0, metric="max", samples_ms=[(t_sel) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_32_e2e.t_verify.max", budget_ms=15000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
     # regression: previous V7 subcommands still parse / help; error code registry keeps prior codes
     for cmd in ("duplicate", "outline", "term-change", "shared-block", "fact-conflict"):
         h = run_cli(cmd, "--help")
@@ -1083,3 +1089,4 @@ def test_q14_performance_regression_and_new_text_lf(tmp_path: Path) -> None:
                 raw = p.read_bytes()
                 assert b"\r\n" not in raw and not raw.startswith(b"\xef\xbb\xbf"), p
                 raw.decode("utf-8")
+    perf_gate.enforce(perf_results)

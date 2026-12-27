@@ -25,6 +25,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -783,6 +784,8 @@ def test_14_cli_parity_consent_studio_static(core: Path, tmp_path: Path):
 
 
 def test_15_performance_route_many_providers(core: Path, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf_root"; (root / "provider-cards").mkdir(parents=True)
     for i in range(200):
         cid = f"perf_provider_{i:03d}"
@@ -800,11 +803,13 @@ def test_15_performance_route_many_providers(core: Path, tmp_path: Path):
     assert plan["local_count"] == 100 and plan["online_count"] == 100
     assert plan["chosen"] is not None and plan["chosen"]["kind"] in ("local", "online")
     assert plan["eligible_count"] >= 1
-    assert dt < 5.0, f"200 provider 能力卡 × needs 的路由过慢：{dt:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_50_e2e.dt.max", budget_ms=5000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     v = _ok(core, "route-verify", {"root": str(root), "plan": plan})
     dt2 = time.perf_counter() - t1
-    assert v["ok"] is True and dt2 < 5.0, f"route-verify 200 cards 过慢：{dt2:.2f}s"
+    assert v['ok'] is True, f'route-verify 200 cards 过慢：{dt2:.2f}s'
+    perf_results.append(perf_gate.check_samples("v6_50_e2e.dt2.max", budget_ms=5000.0, metric="max", samples_ms=[(dt2) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 def test_16_regression_existing_v645_v646_v648(core: Path, tmp_path: Path):

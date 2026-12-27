@@ -24,6 +24,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import term_change as tc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-29_TERM_REPLACE_IMPACT_TOP_BENCHMARK.md"
 TC_SCHEMA_DIR = SCHEMA_DIR / "term-change"
@@ -977,6 +978,8 @@ def test_q13_stale_tamper_and_fail_closed_zero_write(tmp_path: Path) -> None:
 
 # Q14
 def test_q14_performance_determinism_regression_lf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf-root"
     (root / "term-docs").mkdir(parents=True)
     shutil.copy(FX_ROOT / "term-protection.json", root / "term-protection.json")
@@ -990,7 +993,7 @@ def test_q14_performance_determinism_regression_lf(tmp_path: Path) -> None:
     t0 = time.perf_counter()
     plan = tc.preview(root, OLD, NEW)
     dt = time.perf_counter() - t0
-    assert dt < 8.0, dt
+    perf_results.append(perf_gate.check_samples("v7_29_e2e.dt.max", budget_ms=8000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
     assert plan["summary"]["occurrences"] == n_docs * n_lines * 4 == 1600
     assert plan["summary"]["replaceable"] == 1200 and plan["summary"]["protected"] == 400
     assert plan["summary"]["protected_by_kind"] == {"proper_name": 400}
@@ -1005,7 +1008,7 @@ def test_q14_performance_determinism_regression_lf(tmp_path: Path) -> None:
     res = _ok(_cli(root, "apply", "--plan", str(plan_f), "--decisions", str(dec_f), "--confirm", "--by", "perf-owner",
                    "--reason", "性能夹具：批量替换主数据→基准数据", "--at", AT), "nf-term-change-apply-result/1")
     dt1 = time.perf_counter() - t1
-    assert dt1 < 20.0, dt1
+    perf_results.append(perf_gate.check_samples("v7_29_e2e.dt1.max", budget_ms=20000.0, metric="max", samples_ms=[(dt1) * 1000.0], environment=_perf_env))
     assert res["summary"] == {"occurrences": 1600, "replaced": 1200, "kept": 400, "protected": 400, "files_changed": n_docs}
     sample = (root / "term-docs" / "doc-00.md").read_text(encoding="utf-8")
     assert sample.count(NEW) == 30 and "基准数据平台" not in sample and "主数据平台" in sample
@@ -1014,7 +1017,7 @@ def test_q14_performance_determinism_regression_lf(tmp_path: Path) -> None:
     vu = _ok(_cli(root, "undo", res["receipt_id"], "--confirm", "--by", "perf-owner", "--at", AT, "--reason", "回滚性能夹具"),
              "nf-term-change-undo-result.schema.json")
     dt2 = time.perf_counter() - t2
-    assert dt2 < 20.0, dt2
+    perf_results.append(perf_gate.check_samples("v7_29_e2e.dt2.max", budget_ms=20000.0, metric="max", samples_ms=[(dt2) * 1000.0], environment=_perf_env))
     assert v["counts"] == {"plans": 1, "receipts": 1, "undos": 0, "stale": 0, "invalid": 0}
     assert vu["restored_root_digest"] == plan["root_digest"]
     for i in range(n_docs):
@@ -1035,3 +1038,4 @@ def test_q14_performance_determinism_regression_lf(tmp_path: Path) -> None:
             REPO / "app" / "tests" / "test_v7_29_e2e.py"]:
         if p.is_file():
             assert b"\r\n" not in p.read_bytes(), p
+    perf_gate.enforce(perf_results)

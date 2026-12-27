@@ -664,6 +664,63 @@ def check(
     return results[0]
 
 
+def preflight(baseline: dict | None = None) -> dict:
+    """Environment snapshot taken BEFORE a one-shot timed block.
+
+    Uses the same baseline / calibration references as measure(). Pass the
+    result to check_samples() so the noise attribution sees the host as it was
+    when the measurement ran, not after it. Costs ~0.2s (calibration only).
+    """
+    doc = baseline if baseline is not None else load_baseline()
+    return snapshot_environment(doc)
+
+
+def check_samples(
+    check_id: str,
+    *,
+    budget_ms: float,
+    metric: str,
+    samples_ms: Sequence[float],
+    environment: dict,
+    unit: str = "ms",
+    relative_limit: float | None = None,
+    baseline: dict | None = None,
+    persist: bool = True,
+) -> CheckResult:
+    """Judge durations already measured in a one-shot timed block.
+
+    Legacy timing budgets often wrap an operation that mutates state, or a fixed
+    loop of samples, and run it only once. Such a block cannot be replayed by
+    measure(round_fn, ...); the caller records the raw samples and the preflight
+    snapshot taken before the block (see preflight()), then asks this function
+    to apply exactly the same absolute-budget / baseline-ratio / noise
+    attribution rules as measure(). The recorded samples are the single round:
+    no retry, no widened budget. Returns the CheckResult (not enforced); callers
+    collect them and call enforce() after their functional assertions.
+    """
+    if not isinstance(environment, dict):
+        raise PerfGateConfigError(
+            f"{check_id}: check_samples needs the pre-measurement environment "
+            "snapshot (use preflight())"
+        )
+    if unit not in ("ms", "s"):
+        raise ValueError("unit must be 'ms' or 's'")
+    vals = [float(x) for x in samples_ms]
+    if unit == "s":
+        vals = [v * 1000.0 for v in vals]
+    env = dict(environment)
+    results = measure(
+        lambda: list(vals),
+        [CheckSpec(check_id, float(budget_ms), metric, relative_limit)],
+        unit="ms",
+        max_rounds=1,
+        baseline=baseline,
+        env_provider=lambda _round: env,
+        persist=persist,
+    )
+    return results[0]
+
+
 # --------------------------------------------------------------------------- baseline builder
 
 def build_baseline_from_capture(

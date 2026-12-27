@@ -1,0 +1,6223 @@
+[
+ {
+  "file": "app/tests/test_order_perf.py",
+  "fn": "test_10k_list_filter_and_detail_budget",
+  "line": 49,
+  "code": "assert p95 <= 200, (p95, list_ms)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 200.0,
+    "unit": "ms",
+    "code": "p95 <= 200"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "cold_ms": "ms",
+   "list_ms": "ms",
+   "filt_ms": "ms",
+   "show_ms": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_order_perf.py",
+  "fn": "test_10k_list_filter_and_detail_budget",
+  "line": 60,
+  "code": "assert fp95 <= 200, (fp95, filt_ms)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "fp95",
+    "const": 200.0,
+    "unit": "ms",
+    "code": "fp95 <= 200"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "cold_ms": "ms",
+   "list_ms": "ms",
+   "filt_ms": "ms",
+   "show_ms": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_order_perf.py",
+  "fn": "test_10k_list_filter_and_detail_budget",
+  "line": 71,
+  "code": "assert sp95 <= 1000, (sp95, show_ms)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "sp95",
+    "const": 1000.0,
+    "unit": "ms",
+    "code": "sp95 <= 1000"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "cold_ms": "ms",
+   "list_ms": "ms",
+   "filt_ms": "ms",
+   "show_ms": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_plugin_sandbox.py",
+  "fn": "test_infinite_loop_times_out_and_kills_process_tree",
+  "line": 409,
+  "code": "assert rec['duration_ms'] >= 250 and elapsed < 15",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15"
+   }
+  ],
+  "src_counts": {
+   "started": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_recording_perf.py",
+  "fn": "test_recording_perf_subprocess_wall_and_zero_overhead",
+  "line": 88,
+  "code": "assert t_replay_cli < 10000 and t_save_cli < 10000",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_replay_cli",
+    "const": 10000.0,
+    "unit": "ms",
+    "code": "t_replay_cli < 10000"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_save_cli",
+    "const": 10000.0,
+    "unit": "ms",
+    "code": "t_save_cli < 10000"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_replay_cli": "ms",
+   "t_save_cli": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_reflow_perf.py",
+  "fn": "test_reflow_perf_1k_and_small_fixture",
+  "line": 135,
+  "code": "assert p50_sel < 500 and statistics.median(dec_ts) < 2000 and (t_chk1k < 30000)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_chk1k",
+    "const": 30000.0,
+    "unit": "ms",
+    "code": "t_chk1k < 30000"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_chk1k": "ms",
+   "t_cli_check": "ms",
+   "t_cli_apply": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_reflow_perf.py",
+  "fn": "test_reflow_perf_1k_and_small_fixture",
+  "line": 136,
+  "code": "assert t_cli_check < 10000 and t_cli_apply < 10000",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_cli_check",
+    "const": 10000.0,
+    "unit": "ms",
+    "code": "t_cli_check < 10000"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_cli_apply",
+    "const": 10000.0,
+    "unit": "ms",
+    "code": "t_cli_apply < 10000"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_chk1k": "ms",
+   "t_cli_check": "ms",
+   "t_cli_apply": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_18_e2e.py",
+  "fn": "test_s5_performance_budget_100_orders",
+  "line": 927,
+  "code": "assert p95(scan) <= 300.0, p95(scan)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95(scan)",
+    "const": 300.0,
+    "unit": "s",
+    "code": "p95(scan) <= 300.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "scan": "ms",
+   "previews": "ms",
+   "applies": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_18_e2e.py",
+  "fn": "test_s5_performance_budget_100_orders",
+  "line": 928,
+  "code": "assert p95(previews) <= 100.0, p95(previews)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95(previews)",
+    "const": 100.0,
+    "unit": "s",
+    "code": "p95(previews) <= 100.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "scan": "ms",
+   "previews": "ms",
+   "applies": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_18_e2e.py",
+  "fn": "test_s5_performance_budget_100_orders",
+  "line": 929,
+  "code": "assert p95(applies) <= 300.0, p95(applies)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95(applies)",
+    "const": 300.0,
+    "unit": "s",
+    "code": "p95(applies) <= 300.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "scan": "ms",
+   "previews": "ms",
+   "applies": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_26_e2e.py",
+  "fn": "test_s5_perf_1000_points_10000_refs_p95_and_edit_render",
+  "line": 803,
+  "code": "assert p95 <= 200.0, times",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 200.0,
+    "unit": "ms",
+    "code": "p95 <= 200.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "gen": "s",
+   "t": "ts",
+   "edit_ms": "ms",
+   "show_ms": "ms",
+   "times": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_26_e2e.py",
+  "fn": "test_s5_perf_1000_points_10000_refs_p95_and_edit_render",
+  "line": 811,
+  "code": "assert edit_ms <= 500.0, edit_ms",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "edit_ms",
+    "const": 500.0,
+    "unit": "ms",
+    "code": "edit_ms <= 500.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "gen": "s",
+   "t": "ts",
+   "edit_ms": "ms",
+   "show_ms": "ms",
+   "times": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_26_e2e.py",
+  "fn": "test_s5_perf_1000_points_10000_refs_p95_and_edit_render",
+  "line": 821,
+  "code": "assert show_ms <= 200.0, show_ms",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "show_ms",
+    "const": 200.0,
+    "unit": "ms",
+    "code": "show_ms <= 200.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "gen": "s",
+   "t": "ts",
+   "edit_ms": "ms",
+   "show_ms": "ms",
+   "times": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_27_e2e.py",
+  "fn": "test_performance_single_and_batch",
+  "line": 395,
+  "code": "assert elapsed_ms <= 200.0, f'1000 renders took {elapsed_ms:.1f}ms > 200ms'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "elapsed_ms",
+    "const": 200.0,
+    "unit": "ms",
+    "code": "elapsed_ms <= 200.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_ms": "ms",
+   "pms": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_27_e2e.py",
+  "fn": "test_performance_single_and_batch",
+  "line": 401,
+  "code": "assert len(pout['results']) == 1000 and pms <= 5000.0",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "pms",
+    "const": 5000.0,
+    "unit": "ms",
+    "code": "pms <= 5000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_ms": "ms",
+   "pms": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_28_e2e.py",
+  "fn": "test_performance_1000_columns_and_10k_rows",
+  "line": 655,
+  "code": "assert t_val <= 1.5, t_val",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "t_val",
+    "const": 1.5,
+    "unit": "s",
+    "code": "t_val <= 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_val": "s",
+   "t_apply": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_28_e2e.py",
+  "fn": "test_performance_1000_columns_and_10k_rows",
+  "line": 678,
+  "code": "assert t_apply <= 5.0, t_apply",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "t_apply",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_apply <= 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_val": "s",
+   "t_apply": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_29_e2e.py",
+  "fn": "test_performance_registry_and_validator",
+  "line": 644,
+  "code": "assert p95(times_list) <= 100, f'form-list p95={p95(times_list):.1f}ms'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95(times_list)",
+    "const": 100.0,
+    "unit": "s",
+    "code": "p95(times_list) <= 100"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times_list": "ms",
+   "times_check": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_29_e2e.py",
+  "fn": "test_performance_registry_and_validator",
+  "line": 645,
+  "code": "assert p95(times_check) <= 100, f'form-check p95={p95(times_check):.1f}ms (budget validator <=20ms 纯计算；含子进程/JSON 启动)'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95(times_check)",
+    "const": 100.0,
+    "unit": "s",
+    "code": "p95(times_check) <= 100"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times_list": "ms",
+   "times_check": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_37_e2e.py",
+  "fn": "test_q12_determinism_and_perf_1000",
+  "line": 430,
+  "code": "assert p95 <= 4000.0, f'1000 items preview-build md p95={p95:.1f}ms times={[round(x, 1) for x in times]}'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 4000.0,
+    "unit": "ms",
+    "code": "p95 <= 4000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_38_e2e.py",
+  "fn": "test_q10_perf_determinism_1000_inputs",
+  "line": 772,
+  "code": "assert p95 <= 5000.0, f'1000 inputs build max={p95:.1f}ms times={[round(x * 1000, 1) for x in times]}'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 5000.0,
+    "unit": "ms",
+    "code": "p95 <= 5000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "first": "s",
+   "p95": "ms",
+   "dt": "ms",
+   "vt": "ms",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_38_e2e.py",
+  "fn": "test_q10_perf_determinism_1000_inputs",
+  "line": 775,
+  "code": "assert dt <= 5000.0, f'1000 inputs diff {dt:.1f}ms'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "dt",
+    "const": 5000.0,
+    "unit": "ms",
+    "code": "dt <= 5000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "first": "s",
+   "p95": "ms",
+   "dt": "ms",
+   "vt": "ms",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_38_e2e.py",
+  "fn": "test_q10_perf_determinism_1000_inputs",
+  "line": 778,
+  "code": "assert vt <= 5000.0, f'1000 inputs verify {vt:.1f}ms'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "vt",
+    "const": 5000.0,
+    "unit": "ms",
+    "code": "vt <= 5000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "first": "s",
+   "p95": "ms",
+   "dt": "ms",
+   "vt": "ms",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_39_e2e.py",
+  "fn": "test_q10_perf_many_inputs_and_bounded_preview",
+  "line": 672,
+  "code": "assert dt <= 30000.0, f'120 inputs rebuild verify took {dt:.2f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "dt",
+    "const": 30000.0,
+    "unit": "s",
+    "code": "dt <= 30000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_40_e2e.py",
+  "fn": "test_q10_perf_100_sources_500_refs_and_evaluated_counts",
+  "line": 680,
+  "code": "assert p95 <= 3000.0, f'100 sources/500 refs p95={p95:.1f}ms > 3000ms'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 3000.0,
+    "unit": "ms",
+    "code": "p95 <= 3000.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times": "ms"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_41_e2e.py",
+  "fn": "test_q9_fonts_1000_perf_sorted_truncated",
+  "line": 715,
+  "code": "assert dt < 5.0, f'capture 1000 fonts took {dt:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 895,
+  "code": "assert t_validate < 10.0, 'validate 1000 cases took %.2fs' % t_validate",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_validate",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_validate < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_validate": "s",
+   "dt_changed": "s",
+   "dt_none": "s",
+   "dt_all": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 902,
+  "code": "assert dt_changed < 20.0, 'changed 1000-case run took %.2fs' % dt_changed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_changed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt_changed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_validate": "s",
+   "dt_changed": "s",
+   "dt_none": "s",
+   "dt_all": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 909,
+  "code": "assert dt_none < 10.0, 'no-match 1000-case run took %.2fs' % dt_none",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_none",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_none < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_validate": "s",
+   "dt_changed": "s",
+   "dt_none": "s",
+   "dt_all": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_42_e2e.py",
+  "fn": "test_q10_perf_1000_cases_selection_and_run",
+  "line": 914,
+  "code": "assert dt_all < 30.0, 'full 1000-case run took %.2fs' % dt_all",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_all",
+    "const": 30.0,
+    "unit": "s",
+    "code": "dt_all < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_validate": "s",
+   "dt_changed": "s",
+   "dt_none": "s",
+   "dt_all": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1120,
+  "code": "assert dt < 20.0, '10k 块 diff 太慢：%.2fs' % dt",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "dt2": "s",
+   "dt3": "s",
+   "dt4": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1139,
+  "code": "assert dt2 < 20.0, '10k 行 diff 太慢：%.2fs' % dt2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt2",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt2 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "dt2": "s",
+   "dt3": "s",
+   "dt4": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1152,
+  "code": "assert v['valid'] is True and v['current'] is True and (dt3 < 30.0), (dt3, v['issues'][:1])",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt3",
+    "const": 30.0,
+    "unit": "s",
+    "code": "dt3 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "dt2": "s",
+   "dt3": "s",
+   "dt4": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_43_e2e.py",
+  "fn": "test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback",
+  "line": 1162,
+  "code": "assert dt4 < 20.0, '病态大 D 输入太慢：%.2fs' % dt4",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt4",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt4 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "dt2": "s",
+   "dt3": "s",
+   "dt4": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_44_e2e.py",
+  "fn": "test_q14_perf_and_regressions",
+  "line": 878,
+  "code": "assert p95 <= 1.0, ('64-var resolve p95 too slow', p95, times[-1])",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 1.0,
+    "unit": "s",
+    "code": "p95 <= 1.0"
+   }
+  ],
+  "src_counts": {
+   "ta": "ts",
+   "audit_s": "s",
+   "t0": "ts",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_44_e2e.py",
+  "fn": "test_q14_perf_and_regressions",
+  "line": 894,
+  "code": "assert a['summary']['occurrences'] >= 1 and audit_s <= 3.0, ('audit too slow', audit_s, a['summary'])",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "audit_s",
+    "const": 3.0,
+    "unit": "s",
+    "code": "audit_s <= 3.0"
+   }
+  ],
+  "src_counts": {
+   "ta": "ts",
+   "audit_s": "s",
+   "t0": "ts",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1126,
+  "code": "assert p95 <= 0.6, f'slot-task-submit p95={p95:.3f}s > 0.6s（预算）'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 0.6,
+    "unit": "s",
+    "code": "p95 <= 0.6"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "create_total": "s",
+   "list_total": "s",
+   "slots_total": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1134,
+  "code": "assert create_total <= 20.0, f'20 creates total={create_total:.2f}s > 20s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "create_total",
+    "const": 20.0,
+    "unit": "s",
+    "code": "create_total <= 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "create_total": "s",
+   "list_total": "s",
+   "slots_total": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1138,
+  "code": "assert lst['count'] == 21 and lst['invalid'] == [] and (list_total <= 10.0), f'list 21 tasks={list_total:.2f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "list_total",
+    "const": 10.0,
+    "unit": "s",
+    "code": "list_total <= 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "create_total": "s",
+   "list_total": "s",
+   "slots_total": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_45_e2e.py",
+  "fn": "test_q14_performance_and_regression",
+  "line": 1142,
+  "code": "assert slots['count'] == 11 and slots_total <= 3.0, f'slots={slots_total:.2f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "slots_total",
+    "const": 3.0,
+    "unit": "s",
+    "code": "slots_total <= 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "create_total": "s",
+   "list_total": "s",
+   "slots_total": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 963,
+  "code": "assert p95 <= 0.8, f'candidate-submit p95={p95:.3f}s > 0.8s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 0.8,
+    "unit": "s",
+    "code": "p95 <= 0.8"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "list_total": "s",
+   "accept_total": "s",
+   "times": "s",
+   "dtimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 967,
+  "code": "assert lst['count'] == 60 and lst['invalid'] == [] and (list_total <= 10.0), (lst['count'], list_total)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "list_total",
+    "const": 10.0,
+    "unit": "s",
+    "code": "list_total <= 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "list_total": "s",
+   "accept_total": "s",
+   "times": "s",
+   "dtimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 976,
+  "code": "assert dp95 <= 0.8, f'candidate-diff p95={dp95:.3f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "dp95",
+    "const": 0.8,
+    "unit": "s",
+    "code": "dp95 <= 0.8"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "list_total": "s",
+   "accept_total": "s",
+   "times": "s",
+   "dtimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_46_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 980,
+  "code": "assert acc['applied'] is True and accept_total <= 5.0, accept_total",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "accept_total",
+    "const": 5.0,
+    "unit": "s",
+    "code": "accept_total <= 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "list_total": "s",
+   "accept_total": "s",
+   "times": "s",
+   "dtimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1198,
+  "code": "assert p95_preview <= 1.2, f'action-preview p95={p95_preview:.3f}s > 1.2s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95_preview",
+    "const": 1.2,
+    "unit": "s",
+    "code": "p95_preview <= 1.2"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "replay_total": "s",
+   "verify_total": "s",
+   "su_total": "s",
+   "ptimes": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1199,
+  "code": "assert p95_apply <= 1.2, f'action-apply p95={p95_apply:.3f}s > 1.2s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95_apply",
+    "const": 1.2,
+    "unit": "s",
+    "code": "p95_apply <= 1.2"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "replay_total": "s",
+   "verify_total": "s",
+   "su_total": "s",
+   "ptimes": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1204,
+  "code": "assert replay_total <= 2.0, f'action-replay(30 events)={replay_total:.3f}s > 2.0s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "replay_total",
+    "const": 2.0,
+    "unit": "s",
+    "code": "replay_total <= 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "replay_total": "s",
+   "verify_total": "s",
+   "su_total": "s",
+   "ptimes": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1208,
+  "code": "assert vf['ok'] is True and vf['checked_entries'] == 30 and (verify_total <= 2.0)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "verify_total",
+    "const": 2.0,
+    "unit": "s",
+    "code": "verify_total <= 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "replay_total": "s",
+   "verify_total": "s",
+   "su_total": "s",
+   "ptimes": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_47_e2e.py",
+  "fn": "test_q14_studio_static_accessibility_performance_and_regression",
+  "line": 1212,
+  "code": "assert su['changed'] is True and len(su['undone_action_ids']) == 15 and (su_total <= 3.0)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "su_total",
+    "const": 3.0,
+    "unit": "s",
+    "code": "su_total <= 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "replay_total": "s",
+   "verify_total": "s",
+   "su_total": "s",
+   "ptimes": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_48_e2e.py",
+  "fn": "test_q13_performance_1000_items",
+  "line": 951,
+  "code": "assert p95_a <= 4.0, f'context-assemble(1000 items) p95={p95_a:.3f}s > 4.0s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95_a",
+    "const": 4.0,
+    "unit": "s",
+    "code": "p95_a <= 4.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_verify": "s",
+   "t_show": "s",
+   "t_list": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_48_e2e.py",
+  "fn": "test_q13_performance_1000_items",
+  "line": 952,
+  "code": "assert t_verify <= 4.0, f'context-verify(5x1000 items)={t_verify:.3f}s > 4.0s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "t_verify",
+    "const": 4.0,
+    "unit": "s",
+    "code": "t_verify <= 4.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_verify": "s",
+   "t_show": "s",
+   "t_list": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_48_e2e.py",
+  "fn": "test_q13_performance_1000_items",
+  "line": 953,
+  "code": "assert t_show <= 2.0 and t_list <= 2.0, (t_show, t_list)",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "t_show",
+    "const": 2.0,
+    "unit": "s",
+    "code": "t_show <= 2.0"
+   },
+   {
+    "op": "LtE",
+    "expr": "t_list",
+    "const": 2.0,
+    "unit": "s",
+    "code": "t_list <= 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_verify": "s",
+   "t_show": "s",
+   "t_list": "s",
+   "atimes": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_49_e2e.py",
+  "fn": "test_16_performance_large_text_forbidden_terms_linear",
+  "line": 840,
+  "code": "assert dt < 10.0, f'1M 字符 × 512 禁用词判定过慢：{dt:.2f}s（期望线性 AC 扫描 <10s）'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_50_e2e.py",
+  "fn": "test_15_performance_route_many_providers",
+  "line": 803,
+  "code": "assert dt < 5.0, f'200 provider 能力卡 × needs 的路由过慢：{dt:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt2": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_50_e2e.py",
+  "fn": "test_15_performance_route_many_providers",
+  "line": 807,
+  "code": "assert v['ok'] is True and dt2 < 5.0, f'route-verify 200 cards 过慢：{dt2:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt2",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt2 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt2": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_03_check_command_success_missing_timeout_nonzero_empty",
+  "line": 376,
+  "code": "assert dt < 4.0, f'timeout 未及时终止：{dt:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 4.0,
+    "unit": "s",
+    "code": "dt < 4.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_07_execution_failures_timeout_nonzero_badjson_and_mismatch_zero_write",
+  "line": 563,
+  "code": "assert time.perf_counter() - t0 < 4.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 4.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 4.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_13_performance_check_run_verify_within_budget",
+  "line": 803,
+  "code": "assert dt_check < 5.0, f'check 过慢 {dt_check:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_check",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt_check < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_check": "s",
+   "t1": "ts",
+   "dt_run": "s",
+   "t2": "ts",
+   "dt_ver": "s",
+   "t3": "ts",
+   "dt_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_13_performance_check_run_verify_within_budget",
+  "line": 804,
+  "code": "assert dt_run < 10.0, f'run 过慢 {dt_run:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_run",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_run < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_check": "s",
+   "t1": "ts",
+   "dt_run": "s",
+   "t2": "ts",
+   "dt_ver": "s",
+   "t3": "ts",
+   "dt_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "fn": "test_13_performance_check_run_verify_within_budget",
+  "line": 805,
+  "code": "assert dt_ver < 5.0 and dt_list < 5.0, (dt_ver, dt_list)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_ver",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt_ver < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_list",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt_list < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_check": "s",
+   "t1": "ts",
+   "dt_run": "s",
+   "t2": "ts",
+   "dt_ver": "s",
+   "t3": "ts",
+   "dt_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1000,
+  "code": "assert t_export < 8.0, f'export 过慢 {t_export:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_export",
+    "const": 8.0,
+    "unit": "s",
+    "code": "t_export < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1001,
+  "code": "assert t_verify < 3.0, f'verify 过慢 {t_verify:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_verify < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1002,
+  "code": "assert t_inspect < 3.0, f'inspect 过慢 {t_inspect:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_inspect",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_inspect < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1003,
+  "code": "assert t_list < 3.0, f'list 过慢 {t_list:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_list",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_list < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1004,
+  "code": "assert t_import < 5.0, f'import 过慢 {t_import:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_import",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_import < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1005,
+  "code": "assert t_confirm < 3.0, f'confirm 过慢 {t_confirm:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_confirm",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_confirm < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1006,
+  "code": "assert t_rverify < 3.0, f'result-verify 过慢 {t_rverify:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_rverify",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_rverify < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_53_e2e.py",
+  "fn": "test_13_performance_export_verify_inspect_list_import_confirm",
+  "line": 1011,
+  "code": "assert max(ts) < 3.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "max(ts)",
+    "const": 3.0,
+    "unit": "s",
+    "code": "max(ts) < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t_verify": "s",
+   "t_inspect": "s",
+   "t_list": "s",
+   "t_import": "s",
+   "t_confirm": "s",
+   "t_rverify": "s",
+   "ts": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_54_e2e.py",
+  "fn": "test_11_performance_and_oversize_limit",
+  "line": 783,
+  "code": "assert p95 <= 1.5, f'build p95={p95:.3f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 1.5,
+    "unit": "s",
+    "code": "p95 <= 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times": "s",
+   "gt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_54_e2e.py",
+  "fn": "test_11_performance_and_oversize_limit",
+  "line": 789,
+  "code": "assert g['allowed'] is True and gp95 <= 1.0, f'gate p95={gp95:.3f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "gp95",
+    "const": 1.0,
+    "unit": "s",
+    "code": "gp95 <= 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times": "s",
+   "gt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_55_e2e.py",
+  "fn": "test_14_cli_full_flow_empty_text_perf_permissions_regression",
+  "line": 693,
+  "code": "assert p95 <= 2.0, f'audit 200 lines took {p95:.3f}s'",
+  "parts": [
+   {
+    "op": "LtE",
+    "expr": "p95",
+    "const": 2.0,
+    "unit": "s",
+    "code": "p95 <= 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_56_e2e.py",
+  "fn": "test_14_perf_permissions_registry_consent_and_legacy_regression",
+  "line": 828,
+  "code": "assert t_batch < 10.0 and t_gate < 10.0, (t_batch, t_gate)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_batch",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_batch < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_gate",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_gate < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_batch": "s",
+   "t_gate": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_58_e2e.py",
+  "fn": "test_13_performance_large_input_logs_slicing",
+  "line": 663,
+  "code": "assert elapsed < 30.0, f'5000 行 import 提交+运行耗时 {elapsed:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "show_elapsed": "s",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_58_e2e.py",
+  "fn": "test_13_performance_large_input_logs_slicing",
+  "line": 677,
+  "code": "assert show_elapsed < 5.0, f'list 10 任务耗时 {show_elapsed:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "show_elapsed",
+    "const": 5.0,
+    "unit": "s",
+    "code": "show_elapsed < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "show_elapsed": "s",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_58_e2e.py",
+  "fn": "test_13_performance_large_input_logs_slicing",
+  "line": 682,
+  "code": "assert time.perf_counter() - t2 < 15.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t2",
+    "const": 15.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t2 < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "show_elapsed": "s",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 899,
+  "code": "assert t_export < 5.0, f'export 耗时 {t_export:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_export",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_export < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t1": "ts",
+   "t_verify": "s",
+   "t2": "ts",
+   "t_import": "s",
+   "t3": "ts",
+   "t_verify2": "s",
+   "t4": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 900,
+  "code": "assert t_verify < 3.0, f'verify 耗时 {t_verify:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_verify < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t1": "ts",
+   "t_verify": "s",
+   "t2": "ts",
+   "t_import": "s",
+   "t3": "ts",
+   "t_verify2": "s",
+   "t4": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 901,
+  "code": "assert t_import < 5.0, f'import 耗时 {t_import:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_import",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_import < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t1": "ts",
+   "t_verify": "s",
+   "t2": "ts",
+   "t_import": "s",
+   "t3": "ts",
+   "t_verify2": "s",
+   "t4": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 902,
+  "code": "assert t_verify2 < 3.0, f'verify imported 耗时 {t_verify2:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify2",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_verify2 < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t1": "ts",
+   "t_verify": "s",
+   "t2": "ts",
+   "t_import": "s",
+   "t3": "ts",
+   "t_verify2": "s",
+   "t4": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_59_e2e.py",
+  "fn": "test_13_performance_export_verify_import_roundtrip",
+  "line": 909,
+  "code": "assert time.perf_counter() - t4 < 4.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t4",
+    "const": 4.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t4 < 4.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_export": "s",
+   "t1": "ts",
+   "t_verify": "s",
+   "t2": "ts",
+   "t_import": "s",
+   "t3": "ts",
+   "t_verify2": "s",
+   "t4": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_60_e2e.py",
+  "fn": "test_13_performance_64_step_show_12_step_run_and_30_action_list",
+  "line": 698,
+  "code": "assert t_show < 2.0, f'64 步 show 耗时 {t_show:.3f}s 超预算 2s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_show",
+    "const": 2.0,
+    "unit": "s",
+    "code": "t_show < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_show": "s",
+   "t_list": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_60_e2e.py",
+  "fn": "test_13_performance_64_step_show_12_step_run_and_30_action_list",
+  "line": 708,
+  "code": "assert max(times) < 2.0, f'12 步 run 最慢 {max(times):.3f}s 超预算 2s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "max(times)",
+    "const": 2.0,
+    "unit": "s",
+    "code": "max(times) < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_show": "s",
+   "t_list": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_60_e2e.py",
+  "fn": "test_13_performance_64_step_show_12_step_run_and_30_action_list",
+  "line": 714,
+  "code": "assert t_list < 2.0, f'30 动作 list 耗时 {t_list:.3f}s 超预算 2s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_list",
+    "const": 2.0,
+    "unit": "s",
+    "code": "t_list < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_show": "s",
+   "t_list": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_61_e2e.py",
+  "fn": "test_13_concurrent_create_release_and_guard_performance",
+  "line": 900,
+  "code": "assert max(times) < 5.0, times",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "max(times)",
+    "const": 5.0,
+    "unit": "s",
+    "code": "max(times) < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_61_e2e.py",
+  "fn": "test_13_concurrent_create_release_and_guard_performance",
+  "line": 905,
+  "code": "assert dt < 5.0, dt",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "times": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_62_e2e.py",
+  "fn": "test_q11_perf_large_node_bounded",
+  "line": 408,
+  "code": "assert t_show < 3.0, t_show",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_show",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_show < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_show": "s",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_62_e2e.py",
+  "fn": "test_q11_perf_large_node_bounded",
+  "line": 415,
+  "code": "assert elapsed < 4.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 4.0,
+    "unit": "s",
+    "code": "elapsed < 4.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_show": "s",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_63_e2e.py",
+  "fn": "test_q17_allowed_gate_payload_retained_not_loaded_and_perf",
+  "line": 470,
+  "code": "assert dt < 3.0, f'300 negotiations took {dt:.3f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 3.0,
+    "unit": "s",
+    "code": "dt < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_64_e2e.py",
+  "fn": "test_q14_report_schemas_permissions_perf",
+  "line": 622,
+  "code": "assert elapsed < 5.0, '30 次 run 超过 5s：%.3fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 5.0,
+    "unit": "s",
+    "code": "elapsed < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_64_e2e.py",
+  "fn": "test_q14_report_schemas_permissions_perf",
+  "line": 627,
+  "code": "assert proc.returncode == 0 and cli_elapsed < 20.0, '单次 CLI run 过慢：%.3fs' % cli_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "cli_elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "cli_elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 589,
+  "code": "assert t_check < 3.0, '855 op --check 耗时 %.3fs > 3s' % t_check",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_check",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_check < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 590,
+  "code": "assert t_verify < 6.0, '855 op verify(含 schema) 耗时 %.3fs > 6s' % t_verify",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 6.0,
+    "unit": "s",
+    "code": "t_verify < 6.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 591,
+  "code": "assert t_search < 1.0, 'search 耗时 %.3fs > 1s' % t_search",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_search",
+    "const": 1.0,
+    "unit": "s",
+    "code": "t_search < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 596,
+  "code": "assert env.returncode == 0 and t_cli < 20.0, 'CLI verify 子进程耗时 %.3fs' % t_cli",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_cli",
+    "const": 20.0,
+    "unit": "s",
+    "code": "t_cli < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 624,
+  "code": "assert t_write_big < 30.0, '3255 op --write 耗时 %.3fs' % t_write_big",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_write_big",
+    "const": 30.0,
+    "unit": "s",
+    "code": "t_write_big < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 625,
+  "code": "assert t_verify_big < 30.0, '3255 op verify 耗时 %.3fs' % t_verify_big",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify_big",
+    "const": 30.0,
+    "unit": "s",
+    "code": "t_verify_big < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_65_e2e.py",
+  "fn": "test_14_performance_854_and_large_synthetic_index",
+  "line": 626,
+  "code": "assert t_search_big < 2.0, '3255 op search 耗时 %.3fs' % t_search_big",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_search_big",
+    "const": 2.0,
+    "unit": "s",
+    "code": "t_search_big < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_check": "s",
+   "t_verify": "s",
+   "t_search": "s",
+   "t_cli": "s",
+   "t_write_big": "s",
+   "t_verify_big": "s",
+   "t_search_big": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_66_e2e.py",
+  "fn": "test_q14_performance_docs_and_regression",
+  "line": 772,
+  "code": "assert elapsed < 15.0, '300 次 check（含链式审计写入）耗时 %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "v_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v6_66_e2e.py",
+  "fn": "test_q14_performance_docs_and_regression",
+  "line": 776,
+  "code": "assert report['ok'] is True and report['records'] == n and (v_elapsed < 10.0), (report['records'], v_elapsed)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "v_elapsed",
+    "const": 10.0,
+    "unit": "s",
+    "code": "v_elapsed < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "v_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_01_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 645,
+  "code": "assert elapsed < 20.0, f'{n} 次 instantiate 用时 {elapsed:.2f}s > 20s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_01_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 650,
+  "code": "assert time.perf_counter() - t1 < 1.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 1.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_01_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 654,
+  "code": "assert time.perf_counter() - t2 < 1.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t2",
+    "const": 1.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t2 < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 847,
+  "code": "assert elapsed < 20.0, f'{n} 次 series-next 用时 {elapsed:.2f}s > 20s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 852,
+  "code": "assert time.perf_counter() - t1 < 1.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 1.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 859,
+  "code": "assert time.perf_counter() - t2 < 10.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t2",
+    "const": 10.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t2 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_02_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 864,
+  "code": "assert time.perf_counter() - t3 < 2.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t3",
+    "const": 2.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t3 < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_03_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 1030,
+  "code": "assert t_plan < 5.0, f'30 行 plan 用时 {t_plan:.2f}s > 5s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_plan",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_plan < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_plan": "s",
+   "t_run": "s",
+   "t_read": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_03_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 1037,
+  "code": "assert t_run < 60.0, f'{n} 行 run 用时 {t_run:.2f}s > 60s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_run",
+    "const": 60.0,
+    "unit": "s",
+    "code": "t_run < 60.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_plan": "s",
+   "t_run": "s",
+   "t_read": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_03_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 1047,
+  "code": "assert t_read < 10.0, f'30 行 list/show/export 用时 {t_read:.2f}s > 10s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_read",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_read < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_plan": "s",
+   "t_run": "s",
+   "t_read": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 916,
+  "code": "assert elapsed < 30.0, f'{n} 次 branch create 用时 {elapsed:.2f}s > 30s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 926,
+  "code": "assert time.perf_counter() - t1 < 10.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 10.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 933,
+  "code": "assert time.perf_counter() - t2 < 10.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t2",
+    "const": 10.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t2 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_04_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 939,
+  "code": "assert time.perf_counter() - t3 < 2.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t3",
+    "const": 2.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t3 < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_05_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 971,
+  "code": "assert elapsed_mark < 10.0, f'mark_pending scan n={n} 用时 {elapsed_mark:.2f}s > 10s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_mark",
+    "const": 10.0,
+    "unit": "s",
+    "code": "elapsed_mark < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_mark": "s",
+   "t1": "ts",
+   "elapsed_read": "s",
+   "t2": "ts",
+   "elapsed_auto": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_05_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 983,
+  "code": "assert elapsed_read < 10.0, f'watch list/show/events/event-show 用时 {elapsed_read:.2f}s > 10s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_read",
+    "const": 10.0,
+    "unit": "s",
+    "code": "elapsed_read < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_mark": "s",
+   "t1": "ts",
+   "elapsed_read": "s",
+   "t2": "ts",
+   "elapsed_auto": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_05_e2e.py",
+  "fn": "test_q14_perf_docs_and_existing_cli_regression",
+  "line": 992,
+  "code": "assert elapsed_auto < 60.0, f'auto_rerun scan n={n} 用时 {elapsed_auto:.2f}s > 60s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_auto",
+    "const": 60.0,
+    "unit": "s",
+    "code": "elapsed_auto < 60.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_mark": "s",
+   "t1": "ts",
+   "elapsed_read": "s",
+   "t2": "ts",
+   "elapsed_auto": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_06_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 777,
+  "code": "assert plan_elapsed < 30.0, plan_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "plan_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "plan_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "plan_elapsed": "s",
+   "t1": "ts",
+   "apply_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_06_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 782,
+  "code": "assert apply_elapsed < 30.0, apply_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "apply_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "apply_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "plan_elapsed": "s",
+   "t1": "ts",
+   "apply_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_06_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 793,
+  "code": "assert query_elapsed < 30.0, query_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "query_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "query_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "plan_elapsed": "s",
+   "t1": "ts",
+   "apply_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_07_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 741,
+  "code": "assert freeze_elapsed < 30.0, freeze_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "freeze_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "freeze_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "freeze_elapsed": "s",
+   "t1": "ts",
+   "check_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_07_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 750,
+  "code": "assert check_elapsed < 30.0, check_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "check_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "check_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "freeze_elapsed": "s",
+   "t1": "ts",
+   "check_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_07_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 758,
+  "code": "assert query_elapsed < 30.0, query_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "query_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "query_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "freeze_elapsed": "s",
+   "t1": "ts",
+   "check_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_08_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 1073,
+  "code": "assert deliver_elapsed < 30.0, deliver_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "deliver_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "deliver_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "deliver_elapsed": "s",
+   "t1": "ts",
+   "redeliver_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_08_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 1079,
+  "code": "assert redeliver_elapsed < 30.0, redeliver_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "redeliver_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "redeliver_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "deliver_elapsed": "s",
+   "t1": "ts",
+   "redeliver_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_08_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression",
+  "line": 1092,
+  "code": "assert query_elapsed < 30.0, query_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "query_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "query_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "deliver_elapsed": "s",
+   "t1": "ts",
+   "redeliver_elapsed": "s",
+   "t2": "ts",
+   "query_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_09_e2e.py",
+  "fn": "test_q13_performance_and_basic_regression_lifecycle",
+  "line": 802,
+  "code": "assert elapsed < 30.0, f'3×generate+show+verify 太慢: {elapsed:.2f}s'",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t_gen": "s",
+   "t2": "ts",
+   "t_val": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_09_e2e.py",
+  "fn": "test_q13_performance_and_basic_regression_lifecycle",
+  "line": 820,
+  "code": "assert t_gen < 15.0 and t_val < 20.0, (t_gen, t_val)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_gen",
+    "const": 15.0,
+    "unit": "s",
+    "code": "t_gen < 15.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_val",
+    "const": 20.0,
+    "unit": "s",
+    "code": "t_val < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts",
+   "t_gen": "s",
+   "t2": "ts",
+   "t_val": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_10_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 844,
+  "code": "assert elapsed < 3.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 3.0,
+    "unit": "s",
+    "code": "elapsed < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_10_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 847,
+  "code": "assert d_again == d and time.perf_counter() - t1 < 3.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 3.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 726,
+  "code": "assert elapsed_v < 2.0, elapsed_v",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_v",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_v < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_v": "s",
+   "t1": "ts",
+   "elapsed_e": "s",
+   "t2": "ts",
+   "elapsed_u": "s",
+   "t3": "ts",
+   "elapsed_cli": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 733,
+  "code": "assert elapsed_e < 2.0, elapsed_e",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_e",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_e < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_v": "s",
+   "t1": "ts",
+   "elapsed_e": "s",
+   "t2": "ts",
+   "elapsed_u": "s",
+   "t3": "ts",
+   "elapsed_cli": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 737,
+  "code": "assert up['up_to_date'] is True and up['summary']['total'] == 40 and (elapsed_u < 2.0), elapsed_u",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_u",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_u < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_v": "s",
+   "t1": "ts",
+   "elapsed_e": "s",
+   "t2": "ts",
+   "elapsed_u": "s",
+   "t3": "ts",
+   "elapsed_cli": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_11_e2e.py",
+  "fn": "test_q14_docs_plan_perf_and_existing_cli_regression",
+  "line": 741,
+  "code": "assert cli_res.returncode == 0 and elapsed_cli < 10.0, elapsed_cli",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_cli",
+    "const": 10.0,
+    "unit": "s",
+    "code": "elapsed_cli < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_v": "s",
+   "t1": "ts",
+   "elapsed_e": "s",
+   "t2": "ts",
+   "elapsed_u": "s",
+   "t3": "ts",
+   "elapsed_cli": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 966,
+  "code": "assert pres['status'] == 'created' and len(pres['override_paths']) == 40 and (elapsed_create < 3.0), elapsed_create",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_create",
+    "const": 3.0,
+    "unit": "s",
+    "code": "elapsed_create < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_create": "s",
+   "t1": "ts",
+   "elapsed_eff": "s",
+   "t2": "ts",
+   "elapsed_imp": "s",
+   "t3": "ts",
+   "elapsed_cli": "s",
+   "t4": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 973,
+  "code": "assert elapsed_eff < 2.0, elapsed_eff",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_eff",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_eff < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_create": "s",
+   "t1": "ts",
+   "elapsed_eff": "s",
+   "t2": "ts",
+   "elapsed_imp": "s",
+   "t3": "ts",
+   "elapsed_cli": "s",
+   "t4": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 985,
+  "code": "assert elapsed_imp < 2.0, elapsed_imp",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_imp",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_imp < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_create": "s",
+   "t1": "ts",
+   "elapsed_eff": "s",
+   "t2": "ts",
+   "elapsed_imp": "s",
+   "t3": "ts",
+   "elapsed_cli": "s",
+   "t4": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 989,
+  "code": "assert cli_eff.returncode == 0 and elapsed_cli < 10.0, elapsed_cli",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_cli",
+    "const": 10.0,
+    "unit": "s",
+    "code": "elapsed_cli < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_create": "s",
+   "t1": "ts",
+   "elapsed_eff": "s",
+   "t2": "ts",
+   "elapsed_imp": "s",
+   "t3": "ts",
+   "elapsed_cli": "s",
+   "t4": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_12_e2e.py",
+  "fn": "test_q14_cli_usage_human_tamper_perf_docs_and_regression",
+  "line": 997,
+  "code": "assert plist['count'] == 11 and elapsed_list < 2.0, elapsed_list",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_list",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_list < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_create": "s",
+   "t1": "ts",
+   "elapsed_eff": "s",
+   "t2": "ts",
+   "elapsed_imp": "s",
+   "t3": "ts",
+   "elapsed_cli": "s",
+   "t4": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 822,
+  "code": "assert elapsed_save < 3.0, elapsed_save",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_save",
+    "const": 3.0,
+    "unit": "s",
+    "code": "elapsed_save < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_save": "s",
+   "t1": "ts",
+   "elapsed_eval": "s",
+   "t2": "ts",
+   "elapsed_cli": "s",
+   "t3": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 829,
+  "code": "assert elapsed_eval < 8.0, elapsed_eval",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_eval",
+    "const": 8.0,
+    "unit": "s",
+    "code": "elapsed_eval < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_save": "s",
+   "t1": "ts",
+   "elapsed_eval": "s",
+   "t2": "ts",
+   "elapsed_cli": "s",
+   "t3": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 833,
+  "code": "assert hbig.returncode == 0 and elapsed_cli < 10.0, elapsed_cli",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_cli",
+    "const": 10.0,
+    "unit": "s",
+    "code": "elapsed_cli < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_save": "s",
+   "t1": "ts",
+   "elapsed_eval": "s",
+   "t2": "ts",
+   "elapsed_cli": "s",
+   "t3": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_13_e2e.py",
+  "fn": "test_q14_cli_usage_human_errors_perf_docs_and_regression",
+  "line": 841,
+  "code": "assert plist['count'] == 11 and elapsed_list < 2.0, elapsed_list",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed_list",
+    "const": 2.0,
+    "unit": "s",
+    "code": "elapsed_list < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed_save": "s",
+   "t1": "ts",
+   "elapsed_eval": "s",
+   "t2": "ts",
+   "elapsed_cli": "s",
+   "t3": "ts",
+   "elapsed_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_14_e2e.py",
+  "fn": "test_q14_abort_human_perf_docs_and_regression",
+  "line": 838,
+  "code": "assert t1 - t0 < 5.0 and t2 - t1 < 3.0, (t1 - t0, t2 - t1)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t1 - t0",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t1 - t0 < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t2 - t1",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t2 - t1 < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_15_e2e.py",
+  "fn": "test_q14_perf_docs_and_regression",
+  "line": 925,
+  "code": "assert t1 - t0 < 12.0, t1 - t0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t1 - t0",
+    "const": 12.0,
+    "unit": "s",
+    "code": "t1 - t0 < 12.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_16_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression_baseline",
+  "line": 704,
+  "code": "assert elapsed < 10.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 10.0,
+    "unit": "s",
+    "code": "elapsed < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_16_e2e.py",
+  "fn": "test_q14_perf_docs_plan_and_regression_baseline",
+  "line": 709,
+  "code": "assert time.perf_counter() - t0 < 20.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 20.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_17_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 940,
+  "code": "assert elapsed < 15.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_17_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 952,
+  "code": "assert cli_elapsed < 30.0, cli_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "cli_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "cli_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_18_e2e.py",
+  "fn": "test_q14_docs_determinism_performance_and_regression",
+  "line": 1227,
+  "code": "assert elapsed < 15.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_18_e2e.py",
+  "fn": "test_q14_docs_determinism_performance_and_regression",
+  "line": 1242,
+  "code": "assert cli_elapsed < 30.0, cli_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "cli_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "cli_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_19_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 880,
+  "code": "assert engine_elapsed < 15.0, engine_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "engine_elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "engine_elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "engine_elapsed": "s",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_19_e2e.py",
+  "fn": "test_q14_determinism_performance_and_regression",
+  "line": 889,
+  "code": "assert cli_elapsed < 30.0, cli_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "cli_elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "cli_elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "engine_elapsed": "s",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_21_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 789,
+  "code": "assert time.perf_counter() - t0 < 15.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 15.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_21_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 797,
+  "code": "assert time.perf_counter() - t1 < 30.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 30.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_22_e2e.py",
+  "fn": "test_q13_determinism_two_copies_readonly_perf_and_help_regression",
+  "line": 921,
+  "code": "assert t_engine < 15.0, t_engine",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_engine",
+    "const": 15.0,
+    "unit": "s",
+    "code": "t_engine < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_engine": "s",
+   "t_cli": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_22_e2e.py",
+  "fn": "test_q13_determinism_two_copies_readonly_perf_and_help_regression",
+  "line": 932,
+  "code": "assert t_cli < 40.0, t_cli",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_cli",
+    "const": 40.0,
+    "unit": "s",
+    "code": "t_cli < 40.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_engine": "s",
+   "t_cli": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_23_e2e.py",
+  "fn": "test_q14_determinism_two_copies_perf_regressions_and_clean_state",
+  "line": 1359,
+  "code": "assert elapsed < 15.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_25_e2e.py",
+  "fn": "test_q14_determinism_performance_regression_and_full_cli_story",
+  "line": 1222,
+  "code": "assert elapsed < 60, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 60.0,
+    "unit": "s",
+    "code": "elapsed < 60"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_26_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 1092,
+  "code": "assert t_preview + t_apply + t_undo < 15.0, (t_preview, t_apply, t_undo)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_preview + t_apply + t_undo",
+    "const": 15.0,
+    "unit": "s",
+    "code": "t_preview + t_apply + t_undo < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_preview": "s",
+   "t1": "ts",
+   "t_apply": "s",
+   "t2": "ts",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_26_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 1108,
+  "code": "assert time.perf_counter() - t0 < 20.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 20.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_preview": "s",
+   "t1": "ts",
+   "t_apply": "s",
+   "t2": "ts",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_28_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 790,
+  "code": "assert dt < 5.0, dt",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt2": "s",
+   "t2": "ts",
+   "dt3": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_28_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 802,
+  "code": "assert dt2 < 5.0, dt2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt2",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt2 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt2": "s",
+   "t2": "ts",
+   "dt3": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_28_e2e.py",
+  "fn": "test_q14_performance_determinism_and_regression",
+  "line": 812,
+  "code": "assert dt3 < 20.0, dt3",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt3",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt3 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt2": "s",
+   "t2": "ts",
+   "dt3": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_29_e2e.py",
+  "fn": "test_q14_performance_determinism_regression_lf",
+  "line": 993,
+  "code": "assert dt < 8.0, dt",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt",
+    "const": 8.0,
+    "unit": "s",
+    "code": "dt < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt1": "s",
+   "t2": "ts",
+   "dt2": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_29_e2e.py",
+  "fn": "test_q14_performance_determinism_regression_lf",
+  "line": 1008,
+  "code": "assert dt1 < 20.0, dt1",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt1",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt1 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt1": "s",
+   "t2": "ts",
+   "dt2": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_29_e2e.py",
+  "fn": "test_q14_performance_determinism_regression_lf",
+  "line": 1017,
+  "code": "assert dt2 < 20.0, dt2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt2",
+    "const": 20.0,
+    "unit": "s",
+    "code": "dt2 < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt": "s",
+   "t1": "ts",
+   "dt1": "s",
+   "t2": "ts",
+   "dt2": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_30_e2e.py",
+  "fn": "test_q14_cli_performance_regression_lf",
+  "line": 1025,
+  "code": "assert t_prev < 5.0 and t_app < 5.0 and (t_ver < 10.0) and (t_undo < 5.0), (t_prev, t_app, t_ver, t_undo)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_prev",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_prev < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_app",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_app < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_ver",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_ver < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_undo",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_undo < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_prev": "s",
+   "t_app": "s",
+   "t_ver": "s",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1164,
+  "code": "assert t_scan < 10.0, t_scan",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_scan",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_scan < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_scan": "s",
+   "t_merge": "s",
+   "t_verify": "s",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1171,
+  "code": "assert t_merge < 20.0, t_merge",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_merge",
+    "const": 20.0,
+    "unit": "s",
+    "code": "t_merge < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_scan": "s",
+   "t_merge": "s",
+   "t_verify": "s",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1176,
+  "code": "assert t_verify < 20.0, t_verify",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 20.0,
+    "unit": "s",
+    "code": "t_verify < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_scan": "s",
+   "t_merge": "s",
+   "t_verify": "s",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_31_e2e.py",
+  "fn": "test_q14_performance_regression_lf",
+  "line": 1180,
+  "code": "assert ur['undone'] is True and t_undo < 20.0, t_undo",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_undo",
+    "const": 20.0,
+    "unit": "s",
+    "code": "t_undo < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_scan": "s",
+   "t_merge": "s",
+   "t_verify": "s",
+   "t_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_32_e2e.py",
+  "fn": "test_q14_performance_regression_and_new_text_lf",
+  "line": 1065,
+  "code": "assert t_show < 5.0 and t_list < 10.0 and (t_sel < 8.0) and (t_verify < 15.0), (t_show, t_list, t_sel, t_verify)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_show",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_show < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_list",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_list < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_sel",
+    "const": 8.0,
+    "unit": "s",
+    "code": "t_sel < 8.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 15.0,
+    "unit": "s",
+    "code": "t_verify < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_show": "s",
+   "t_list": "s",
+   "t_sel": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_33_e2e.py",
+  "fn": "test_q14_performance_regression_and_new_text_lf",
+  "line": 1292,
+  "code": "assert t_build < 10.0 and t_show < 5.0 and (t_impact < 5.0) and (t_rebuild < 10.0) and (t_verify < 10.0), (t_build, t_show, t_impact, t_rebuild, t_verify)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_build",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_build < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_show",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_show < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_impact",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_impact < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_rebuild",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_rebuild < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_verify < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_rebuild": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1360,
+  "code": "assert t_build < 10.0, t_build",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_build",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_build < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1361,
+  "code": "assert t_show < 5.0, t_show",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_show",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_show < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1362,
+  "code": "assert t_impact < 5.0, t_impact",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_impact",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_impact < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1363,
+  "code": "assert t_verify < 10.0, t_verify",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_verify < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1364,
+  "code": "assert t_links < 5.0, t_links",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_links",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_links < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1365,
+  "code": "assert t_impact2 < 5.0, t_impact2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_impact2",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_impact2 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_34_e2e.py",
+  "fn": "test_q14_performance_regression_and_lf_hygiene",
+  "line": 1366,
+  "code": "assert t_reproj < 10.0, t_reproj",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_reproj",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_reproj < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_build": "s",
+   "t_show": "s",
+   "t_impact": "s",
+   "t_verify": "s",
+   "t_links": "s",
+   "t_impact2": "s",
+   "t_reproj": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_35_e2e.py",
+  "fn": "test_13_cli_human_help_verify_perf_and_docs",
+  "line": 954,
+  "code": "assert len(set(digests)) == 1 and elapsed < 3.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 3.0,
+    "unit": "s",
+    "code": "elapsed < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_36_e2e.py",
+  "fn": "test_13_cli_human_help_perf_and_docs",
+  "line": 1044,
+  "code": "assert len(set(digs)) == 1 and elapsed < 3.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 3.0,
+    "unit": "s",
+    "code": "elapsed < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_37_e2e.py",
+  "fn": "test_14_cli_human_help_perf_docs_regression_and_lf_hygiene",
+  "line": 1132,
+  "code": "assert len(set(digs)) == 1 and elapsed < 6.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 6.0,
+    "unit": "s",
+    "code": "elapsed < 6.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_38_e2e.py",
+  "fn": "test_14_cli_human_help_perf_docs_regression_and_lf_hygiene",
+  "line": 907,
+  "code": "assert len(set(digs)) == 1 and elapsed < 8.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 8.0,
+    "unit": "s",
+    "code": "elapsed < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_39_e2e.py",
+  "fn": "test_14_cli_human_perf_docs_regression_and_lf_hygiene",
+  "line": 940,
+  "code": "assert elapsed < 5.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 5.0,
+    "unit": "s",
+    "code": "elapsed < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_39_e2e.py",
+  "fn": "test_14_cli_human_perf_docs_regression_and_lf_hygiene",
+  "line": 948,
+  "code": "assert time.perf_counter() - t1 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_40_e2e.py",
+  "fn": "test_14_conflicts_upgrade_human_help_perf_regression_and_lf",
+  "line": 1069,
+  "code": "assert dt_validate < 5.0 and dt_project < 5.0, (dt_validate, dt_project)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_validate",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt_validate < 5.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_project",
+    "const": 5.0,
+    "unit": "s",
+    "code": "dt_project < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_validate": "s",
+   "dt_project": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_40_e2e.py",
+  "fn": "test_14_conflicts_upgrade_human_help_perf_regression_and_lf",
+  "line": 1072,
+  "code": "assert time.perf_counter() - t0 < 15.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 15.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_validate": "s",
+   "dt_project": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_41_docx_e2e.py",
+  "fn": "test_t04_docx_cli_manifest_digests_verify_and_determinism",
+  "line": 505,
+  "code": "assert elapsed < 30.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_41_e2e.py",
+  "fn": "test_t13_cli_json_human_determinism_order_id_and_perf",
+  "line": 1134,
+  "code": "assert t1 - t0 < 30.0, t1 - t0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t1 - t0",
+    "const": 30.0,
+    "unit": "s",
+    "code": "t1 - t0 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_41_e2e.py",
+  "fn": "test_t13_cli_json_human_determinism_order_id_and_perf",
+  "line": 1139,
+  "code": "assert t3 - t2 < 30.0, t3 - t2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t3 - t2",
+    "const": 30.0,
+    "unit": "s",
+    "code": "t3 - t2 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_41_pdf_epub_e2e.py",
+  "fn": "test_t05_cli_run_pdf_epub_manifest_digests_verify_and_determinism",
+  "line": 566,
+  "code": "assert elapsed < 60.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 60.0,
+    "unit": "s",
+    "code": "elapsed < 60.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_42_e2e.py",
+  "fn": "test_t13_cli_human_output_perf_verify_root_and_pure_python",
+  "line": 992,
+  "code": "assert r1.returncode == 0 and t1 - t0 < 10.0, t1 - t0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t1 - t0",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t1 - t0 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_42_e2e.py",
+  "fn": "test_t13_cli_human_output_perf_verify_root_and_pure_python",
+  "line": 996,
+  "code": "assert hp.returncode == 0 and t2 - t1 < 10.0, t2 - t1",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t2 - t1",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t2 - t1 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_42_e2e.py",
+  "fn": "test_t13_cli_human_output_perf_verify_root_and_pure_python",
+  "line": 1003,
+  "code": "assert t3 - t2 < 10.0, t3 - t2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t3 - t2",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t3 - t2 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_43_e2e.py",
+  "fn": "test_t13_list_empty_root_perf_determinism_independence_and_pure_python",
+  "line": 952,
+  "code": "assert gp.returncode == 0 and t1 - t0 < 10.0, t1 - t0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t1 - t0",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t1 - t0 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_43_e2e.py",
+  "fn": "test_t13_list_empty_root_perf_determinism_independence_and_pure_python",
+  "line": 955,
+  "code": "assert vp.returncode == 0 and t2 - t1 < 10.0, t2 - t1",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t2 - t1",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t2 - t1 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_43_e2e.py",
+  "fn": "test_t13_list_empty_root_perf_determinism_independence_and_pure_python",
+  "line": 958,
+  "code": "assert rp.returncode == 0 and t3 - t2 < 10.0, t3 - t2",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t3 - t2",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t3 - t2 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts",
+   "t3": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_44_e2e.py",
+  "fn": "test_t13_cli_placements_determinism_perf_and_pure_python",
+  "line": 747,
+  "code": "assert vp.returncode == 0 and t1 - t0 < 10.0, t1 - t0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t1 - t0",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t1 - t0 < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_44_e2e.py",
+  "fn": "test_t13_cli_placements_determinism_perf_and_pure_python",
+  "line": 752,
+  "code": "assert t2 - t1 < 5.0, t2 - t1",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t2 - t1",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t2 - t1 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_45_e2e.py",
+  "fn": "test_t13_cli_root_positions_ids_reproduced_list_determinism_perf",
+  "line": 902,
+  "code": "assert mod_elapsed < 5.0, mod_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "mod_elapsed",
+    "const": 5.0,
+    "unit": "s",
+    "code": "mod_elapsed < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "mod_elapsed": "s",
+   "t1": "ts",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_45_e2e.py",
+  "fn": "test_t13_cli_root_positions_ids_reproduced_list_determinism_perf",
+  "line": 908,
+  "code": "assert cli_elapsed < 20.0, cli_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "cli_elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "cli_elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "mod_elapsed": "s",
+   "t1": "ts",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_46_e2e.py",
+  "fn": "test_t13_cli_positions_ids_determinism_perf",
+  "line": 1413,
+  "code": "assert mod_elapsed < 5.0, mod_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "mod_elapsed",
+    "const": 5.0,
+    "unit": "s",
+    "code": "mod_elapsed < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "mod_elapsed": "s",
+   "t1": "ts",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_46_e2e.py",
+  "fn": "test_t13_cli_positions_ids_determinism_perf",
+  "line": 1419,
+  "code": "assert cli_elapsed < 20.0, cli_elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "cli_elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "cli_elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "mod_elapsed": "s",
+   "t1": "ts",
+   "cli_elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_47_e2e.py",
+  "fn": "test_t12_cli_surface_errors_schema_invalid_perf",
+  "line": 1118,
+  "code": "assert time.perf_counter() - t0 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_47_e2e.py",
+  "fn": "test_t12_cli_surface_errors_schema_invalid_perf",
+  "line": 1123,
+  "code": "assert time.perf_counter() - t1 < 30.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 30.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t09_verify_show_list_happy_human_parity_root_inference_and_perf",
+  "line": 875,
+  "code": "assert time.perf_counter() - t0 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t09_verify_show_list_happy_human_parity_root_inference_and_perf",
+  "line": 880,
+  "code": "assert time.perf_counter() - t1 < 30.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 30.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1299,
+  "code": "assert time.perf_counter() - t0 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1303,
+  "code": "assert time.perf_counter() - t1 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_48_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1308,
+  "code": "assert time.perf_counter() - t2 < 30.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t2",
+    "const": 30.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t2 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_49_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1223,
+  "code": "assert time.perf_counter() - t0 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_49_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1228,
+  "code": "assert time.perf_counter() - t1 < 5.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t1",
+    "const": 5.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t1 < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_49_e2e.py",
+  "fn": "test_t14_regression_scope_14_tests_error_codes_schemas_and_perf",
+  "line": 1233,
+  "code": "assert time.perf_counter() - t2 < 30.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t2",
+    "const": 30.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t2 < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t1": "ts",
+   "t2": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_50_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_fourteen_tests",
+  "line": 989,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_51_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_fourteen_tests",
+  "line": 983,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_52_e2e.py",
+  "fn": "test_t14_cli_human_json_errors_show_perf_hygiene_and_regression",
+  "line": 733,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_53_e2e.py",
+  "fn": "test_t14_cli_human_json_list_perf_hygiene_regression_14_tests",
+  "line": 1096,
+  "code": "assert elapsed < 20.0, 'AI task board perf too slow: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_54_e2e.py",
+  "fn": "test_t14_performance_hygiene_regression_exactly_14",
+  "line": 916,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_55_e2e.py",
+  "fn": "test_t14_performance_hygiene_regression_exactly_14",
+  "line": 1153,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_56_e2e.py",
+  "fn": "test_t14_performance_hygiene_regression_exactly_14",
+  "line": 1113,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_57_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression_exact14",
+  "line": 1107,
+  "code": "assert elapsed < 20.0, 'perf too slow: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_58_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression_exact14",
+  "line": 900,
+  "code": "assert elapsed < 20.0, 'V7-58 perf budget exceeded: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "start": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_59_e2e.py",
+  "fn": "test_t14_tamper_stale_list_cli_perf_lf_regression",
+  "line": 1159,
+  "code": "assert elapsed < 20.0, '16-trial perf took %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1412,
+  "code": "assert t_rec < 25.0, t_rec",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_rec",
+    "const": 25.0,
+    "unit": "s",
+    "code": "t_rec < 25.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_rec": "s",
+   "t1": "ts",
+   "t_bill": "s",
+   "t2": "ts",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1413,
+  "code": "assert t_bill < 5.0, t_bill",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_bill",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_bill < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_rec": "s",
+   "t1": "ts",
+   "t_bill": "s",
+   "t2": "ts",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1414,
+  "code": "assert t_verify < 5.0, t_verify",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 5.0,
+    "unit": "s",
+    "code": "t_verify < 5.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_rec": "s",
+   "t1": "ts",
+   "t_bill": "s",
+   "t2": "ts",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_60_e2e.py",
+  "fn": "test_t14_perf_lf_hygiene_regression",
+  "line": 1415,
+  "code": "assert t_rec + t_bill + t_verify < 30.0, (t_rec, t_bill, t_verify)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_rec + t_bill + t_verify",
+    "const": 30.0,
+    "unit": "s",
+    "code": "t_rec + t_bill + t_verify < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_rec": "s",
+   "t1": "ts",
+   "t_bill": "s",
+   "t2": "ts",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_61_e2e.py",
+  "fn": "test_t14_idempotent_conflict_record_work_tamper_stale_perf_hygiene_regression",
+  "line": 1245,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_62_e2e.py",
+  "fn": "test_t14_idempotent_show_list_invalid_perf_hygiene_regression_no_temp",
+  "line": 1189,
+  "code": "assert elapsed < 30.0, '权限升级请求 12 轮总耗时过高: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 30.0,
+    "unit": "s",
+    "code": "elapsed < 30.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_63_e2e.py",
+  "fn": "test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests",
+  "line": 1146,
+  "code": "assert elapsed < 20.0, '40 次 in-process 编辑耗时 %.2fs 超过预算' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_63_e2e.py",
+  "fn": "test_t14_perf_hygiene_fixture_digests_no_temp_and_exact_14_tests",
+  "line": 1184,
+  "code": "assert elapsed < 20.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_64_e2e.py",
+  "fn": "test_t14_perf_hygiene_final_digests_no_temp_regression_count",
+  "line": 766,
+  "code": "assert elapsed < 15.0, '30 show + 30 jump 过慢: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "started": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_65_e2e.py",
+  "fn": "test_t13_perf_hygiene_final_digests_determinism_regression_and_count",
+  "line": 1215,
+  "code": "assert elapsed < 15.0, '30 次实例 verify + 30 次模板 verify 过慢: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "started": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_66_e2e.py",
+  "fn": "test_t14_perf_hygiene_final_digests_rebuild_regression_count",
+  "line": 1082,
+  "code": "assert elapsed < 15.0, '30 show + 30 context + 10 verify 过慢: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "started": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_68_e2e.py",
+  "fn": "test_t13_perf_large_scene_lf_no_temp_files",
+  "line": 1048,
+  "code": "assert elapsed < 20.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_69_e2e.py",
+  "fn": "test_t13_performance",
+  "line": 897,
+  "code": "assert elapsed < 15.0, '性能预算超出：%.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "cli_t": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_69_e2e.py",
+  "fn": "test_t13_performance",
+  "line": 906,
+  "code": "assert time.perf_counter() - cli_t < 10.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - cli_t",
+    "const": 10.0,
+    "unit": "s",
+    "code": "time.perf_counter() - cli_t < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s",
+   "cli_t": "ts"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_70_e2e.py",
+  "fn": "test_t14_perf_hygiene_no_temp_regression_subcommands",
+  "line": 1065,
+  "code": "assert elapsed < 20.0, '性能预算 20s 超出：%.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_71_e2e.py",
+  "fn": "test_t14_perf_hygiene_no_temp_regression_subcommands",
+  "line": 1315,
+  "code": "assert elapsed < 20.0, '性能预算 20s 超出：%.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_72_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_14_tests",
+  "line": 728,
+  "code": "assert dt_verify < 10.0 and dt_help < 10.0, (dt_verify, dt_help)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_verify",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_verify < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_help",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_help < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_verify": "s",
+   "dt_help": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_73_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_14_tests",
+  "line": 851,
+  "code": "assert dt_verify < 10.0 and dt_bar < 10.0 and (dt_search < 10.0), (dt_verify, dt_bar, dt_search)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_verify",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_verify < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_bar",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_bar < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_search",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_search < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_verify": "s",
+   "dt_bar": "s",
+   "dt_search": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_74_e2e.py",
+  "fn": "test_t14_perf_hygiene_regression_and_exactly_14",
+  "line": 899,
+  "code": "assert dt_verify < 10.0 and dt_preview < 10.0 and (dt_drop < 10.0) and (dt_undo < 10.0), (dt_verify, dt_preview, dt_drop, dt_undo)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "dt_verify",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_verify < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_preview",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_preview < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_drop",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_drop < 10.0"
+   },
+   {
+    "op": "Lt",
+    "expr": "dt_undo",
+    "const": 10.0,
+    "unit": "s",
+    "code": "dt_undo < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "dt_verify": "s",
+   "dt_preview": "s",
+   "dt_drop": "s",
+   "dt_undo": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_75_e2e.py",
+  "fn": "test_t14_performance_hygiene_no_temp_regression_exactly_14",
+  "line": 1320,
+  "code": "assert elapsed < 20.0, '25 switches+views+verify took %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_76_e2e.py",
+  "fn": "test_t14_cli_human_performance_hygiene_regression_exactly_14",
+  "line": 1374,
+  "code": "assert elapsed < 20.0, '25 press+status+view+verify took %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_77_e2e.py",
+  "fn": "test_t14_cli_human_performance_hygiene_regression_exactly_14",
+  "line": 1035,
+  "code": "assert v['state'] == 'current' and v['counts']['history'] == 1 + 30 and (elapsed < 20.0), elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "start": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_78_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 880,
+  "code": "assert elapsed < 25.0, 'perf budget exceeded: %.3fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 25.0,
+    "unit": "s",
+    "code": "elapsed < 25.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_79_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 1362,
+  "code": "assert d_install < 2.0, d_install",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_install",
+    "const": 2.0,
+    "unit": "s",
+    "code": "d_install < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_install": "s",
+   "d_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_79_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 1363,
+  "code": "assert d_list < 0.5, d_list",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_list",
+    "const": 0.5,
+    "unit": "s",
+    "code": "d_list < 0.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_install": "s",
+   "d_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_79_e2e.py",
+  "fn": "test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14",
+  "line": 1364,
+  "code": "assert d_run < 0.5, d_run",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_run",
+    "const": 0.5,
+    "unit": "s",
+    "code": "d_run < 0.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_install": "s",
+   "d_list": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1379,
+  "code": "assert d_export < 2.5, d_export",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_export",
+    "const": 2.5,
+    "unit": "s",
+    "code": "d_export < 2.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_export": "s",
+   "d_annotate": "s",
+   "d_import": "s",
+   "d_merge": "s",
+   "d_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1380,
+  "code": "assert d_annotate < 1.0, d_annotate",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_annotate",
+    "const": 1.0,
+    "unit": "s",
+    "code": "d_annotate < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_export": "s",
+   "d_annotate": "s",
+   "d_import": "s",
+   "d_merge": "s",
+   "d_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1381,
+  "code": "assert d_import < 1.5, d_import",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_import",
+    "const": 1.5,
+    "unit": "s",
+    "code": "d_import < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_export": "s",
+   "d_annotate": "s",
+   "d_import": "s",
+   "d_merge": "s",
+   "d_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1382,
+  "code": "assert d_merge < 1.5, d_merge",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_merge",
+    "const": 1.5,
+    "unit": "s",
+    "code": "d_merge < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_export": "s",
+   "d_annotate": "s",
+   "d_import": "s",
+   "d_merge": "s",
+   "d_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_80_e2e.py",
+  "fn": "test_t14_cli_human_help_perf_hygiene_regression_exactly_14",
+  "line": 1383,
+  "code": "assert d_verify < 1.5, d_verify",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_verify",
+    "const": 1.5,
+    "unit": "s",
+    "code": "d_verify < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_export": "s",
+   "d_annotate": "s",
+   "d_import": "s",
+   "d_merge": "s",
+   "d_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_81_e2e.py",
+  "fn": "test_t14_subprocess_perf_regression_hygiene_exactly_14",
+  "line": 1186,
+  "code": "assert d_generate < 2.5 and d_check < 1.5 and (d_verify < 1.5) and (d_show < 1.0), (d_generate, d_check, d_verify, d_show)",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "d_generate",
+    "const": 2.5,
+    "unit": "s",
+    "code": "d_generate < 2.5"
+   },
+   {
+    "op": "Lt",
+    "expr": "d_check",
+    "const": 1.5,
+    "unit": "s",
+    "code": "d_check < 1.5"
+   },
+   {
+    "op": "Lt",
+    "expr": "d_verify",
+    "const": 1.5,
+    "unit": "s",
+    "code": "d_verify < 1.5"
+   },
+   {
+    "op": "Lt",
+    "expr": "d_show",
+    "const": 1.0,
+    "unit": "s",
+    "code": "d_show < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "d_generate": "s",
+   "d_check": "s",
+   "d_verify": "s",
+   "d_show": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_82_e2e.py",
+  "fn": "test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene",
+  "line": 1335,
+  "code": "assert elapsed < 15.0, 'V7-82 关键路径过慢: %.3fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 15.0,
+    "unit": "s",
+    "code": "elapsed < 15.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_83_docx_render_e2e.py",
+  "fn": "test_r06_performance_hygiene_and_regression_inventory",
+  "line": 815,
+  "code": "assert elapsed < 20.0, '性能阈值超出: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_83_e2e.py",
+  "fn": "test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene",
+  "line": 1354,
+  "code": "assert elapsed < 20.0, '性能阈值超出: %.2fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 20.0,
+    "unit": "s",
+    "code": "elapsed < 20.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_84_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1441,
+  "code": "assert elapsed < 8.0, '20x CSV refresh+read 过慢: %.3fs' % elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 8.0,
+    "unit": "s",
+    "code": "elapsed < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_84_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1446,
+  "code": "assert time.perf_counter() - t0 < 8.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 8.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_84_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1451,
+  "code": "assert time.perf_counter() - t0 < 8.0",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.perf_counter() - t0",
+    "const": 8.0,
+    "unit": "s",
+    "code": "time.perf_counter() - t0 < 8.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1161,
+  "code": "assert t_new < 3.0, t_new",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_new",
+    "const": 3.0,
+    "unit": "s",
+    "code": "t_new < 3.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1162,
+  "code": "assert t_val < 1.5, t_val",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_val",
+    "const": 1.5,
+    "unit": "s",
+    "code": "t_val < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1163,
+  "code": "assert t_test < 10.0, t_test",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_test",
+    "const": 10.0,
+    "unit": "s",
+    "code": "t_test < 10.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1164,
+  "code": "assert t_dry < 1.5, t_dry",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_dry",
+    "const": 1.5,
+    "unit": "s",
+    "code": "t_dry < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1165,
+  "code": "assert t_up < 2.5, t_up",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_up",
+    "const": 2.5,
+    "unit": "s",
+    "code": "t_up < 2.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1166,
+  "code": "assert t_link < 1.5, t_link",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_link",
+    "const": 1.5,
+    "unit": "s",
+    "code": "t_link < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_85_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1171,
+  "code": "assert avg < 0.5, avg",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "avg",
+    "const": 0.5,
+    "unit": "s",
+    "code": "avg < 0.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_new": "s",
+   "t_val": "s",
+   "t_test": "s",
+   "t_dry": "s",
+   "t_up": "s",
+   "t_link": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1713,
+  "code": "assert t_capture < 2.0, t_capture",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_capture",
+    "const": 2.0,
+    "unit": "s",
+    "code": "t_capture < 2.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1714,
+  "code": "assert t_show < 1.0, t_show",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_show",
+    "const": 1.0,
+    "unit": "s",
+    "code": "t_show < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1715,
+  "code": "assert t_export < 1.0, t_export",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_export",
+    "const": 1.0,
+    "unit": "s",
+    "code": "t_export < 1.0"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1716,
+  "code": "assert t_replay < 1.5, t_replay",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_replay",
+    "const": 1.5,
+    "unit": "s",
+    "code": "t_replay < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1717,
+  "code": "assert t_verify < 1.5, t_verify",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "t_verify",
+    "const": 1.5,
+    "unit": "s",
+    "code": "t_verify < 1.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1722,
+  "code": "assert avg < 0.3, avg",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "avg",
+    "const": 0.3,
+    "unit": "s",
+    "code": "avg < 0.3"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_86_e2e.py",
+  "fn": "test_t14_performance_regression_hygiene_scope",
+  "line": 1727,
+  "code": "assert avg_v < 0.5, avg_v",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "avg_v",
+    "const": 0.5,
+    "unit": "s",
+    "code": "avg_v < 0.5"
+   }
+  ],
+  "src_counts": {
+   "t0": "ts",
+   "t_capture": "s",
+   "t_show": "s",
+   "t_export": "s",
+   "t_replay": "s",
+   "t_verify": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_network_http_e2e.py",
+  "fn": "test_extension_http_failure_reasons_4xx_5xx_timeout_truncated_oversize_redirect",
+  "line": 401,
+  "code": "assert elapsed < 5.0, elapsed",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "elapsed",
+    "const": 5.0,
+    "unit": "s",
+    "code": "elapsed < 5.0"
+   }
+  ],
+  "src_counts": {
+   "started": "ts",
+   "elapsed": "s"
+  }
+ },
+ {
+  "file": "app/tests/test_v7_network_http_e2e.py",
+  "fn": "test_provider_http_errors_4xx5xx_timeout_truncated_oversize_missing_key_no_secret",
+  "line": 831,
+  "code": "assert time.monotonic() - started < 1.5",
+  "parts": [
+   {
+    "op": "Lt",
+    "expr": "time.monotonic() - started",
+    "const": 1.5,
+    "unit": "s",
+    "code": "time.monotonic() - started < 1.5"
+   }
+  ],
+  "src_counts": {
+   "started": "ts"
+  }
+ }
+]

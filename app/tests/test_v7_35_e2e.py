@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import card_writeback as cw  # noqa: E402
 from nf_app.canonical import digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-35_CARD_WRITEBACK_SOURCE_TOP_BENCHMARK.md"
 CLI_DOC = REPO / "app" / "docs" / "CLI.md"
@@ -905,6 +906,8 @@ def test_12_undo_writeback_and_only_card_restore_prior_state_keep_history_and_re
 
 # --------------------------------------------------------------------------- 13 human CLI / help / verify / perf / docs
 def test_13_cli_human_help_verify_perf_and_docs(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     # help surfaces: root help lists subcommand; subcommand help lists all verbs
     hr = run_cli("card-writeback", "--help")
@@ -951,12 +954,14 @@ def test_13_cli_human_help_verify_perf_and_docs(tmp_path: Path) -> None:
         pp = cw.preview(root, NOTE, mode="only_card", text=LOCAL + "（再改）")
         digests.append(pp["preview_digest"])
     elapsed = time.perf_counter() - t0
-    assert len(set(digests)) == 1 and elapsed < 3.0, elapsed
+    assert len(set(digests)) == 1, elapsed
+    perf_results.append(perf_gate.check_samples("v7_35_e2e.elapsed.max", budget_ms=3000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # docs/story present and UTF-8
     cli_text = CLI_DOC.read_text(encoding="utf-8")
     plan_text = PLAN_DOC.read_text(encoding="utf-8")
     assert "## 97." in cli_text and "card-writeback" in cli_text and "only_this_form" in cli_text
     assert "## 10." in plan_text and "S1" in plan_text and "S5" in plan_text
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- 14 regression / prior feature / LF hygiene

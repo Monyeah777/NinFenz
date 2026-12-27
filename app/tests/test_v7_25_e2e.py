@@ -28,6 +28,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import content_branch as cb  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-25_CONTENT_BRANCH_MERGE_TOP_BENCHMARK.md"
 CB_SCHEMA_DIR = SCHEMA_DIR / "content-branch"
@@ -1191,6 +1192,8 @@ def test_q13_cli_human_json_root_stdin_error_envelopes(tmp_path):
 
 def test_q14_determinism_performance_regression_and_full_cli_story(tmp_path):
     # 确定性：两副本 apply 后整树字节相同；undo 后整树与返回值也相同
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     ra = _copy_fixture(tmp_path, "det_a")
     rb = _copy_fixture(tmp_path, "det_b")
     aa = _apply_fixture(ra)
@@ -1219,7 +1222,7 @@ def test_q14_determinism_performance_regression_and_full_cli_story(tmp_path):
         cb.merge_undo(perf, ap["merge_id"], confirm=True, by="dave", at=T5, reason="rollback")
         assert cb.verify(perf)["verified"] is True
     elapsed = time.perf_counter() - t0
-    assert elapsed < 60, elapsed
+    perf_results.append(perf_gate.check_samples("v7_25_e2e.elapsed.max", budget_ms=60000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     ls = cb.list_all(perf)
     _schema("nf-content-branch-list.schema.json", ls)
     assert ls["invalid"] == [] and ls["counts"] == {"docs": 5, "branches": 5, "merges": 5, "undos": 5, "invalid": 0}
@@ -1265,3 +1268,4 @@ def test_q14_determinism_performance_regression_and_full_cli_story(tmp_path):
     assert sl["merges"][0]["status"] == "undone" and sl["undos"][0]["undo_digest"] == EXPECTED["undo_digest"]
     sdoc = _ok(_cli(story, "doc-show", sdid), "nf-content-doc-show.schema.json")
     assert sdoc["doc"]["revision"] == 2 and [v["revision"] for v in sdoc["versions"]] == [1, 2]
+    perf_gate.enforce(perf_results)

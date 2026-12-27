@@ -40,6 +40,7 @@ from nf_app import handoff_pack as hp  # noqa: E402
 from nf_app import clarification_box as cb  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "permission_request"
 ROOT_FX = FX / "root"
@@ -1145,6 +1146,8 @@ def test_t13_cli_envelopes_human_help_root_positions_errors(tmp_path: Path) -> N
 
 # --------------------------------------------------------------------------- T14
 def test_t14_idempotent_show_list_invalid_perf_hygiene_regression_no_temp(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     r = _seq(root, at=AT(0), targets=["docs/draft"], reason="幂等申请")
     rid = r["id"]
@@ -1186,7 +1189,7 @@ def test_t14_idempotent_show_list_invalid_perf_hygiene_regression_no_temp(tmp_pa
         xx = pr.execute(root2, p["id"], target="docs/p%d" % i, value={"i": i}, at="2026-12-19T06:%02d:40Z" % i)
         assert xx["status"] == "used" and aa["status"] == "approved"
     elapsed = time.monotonic() - t0
-    assert elapsed < 30.0, "权限升级请求 12 轮总耗时过高: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_62_e2e.elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert pr.verify(root2)["state"] == "valid"
     assert pr.verify(root2)["checks"]["requests"] == 12 and pr.verify(root2)["checks"]["audit_entries"] == 36
     # new/modified text files: UTF-8 no BOM, LF only (no post-hoc conversion)
@@ -1216,3 +1219,4 @@ def test_t14_idempotent_show_list_invalid_perf_hygiene_regression_no_temp(tmp_pa
     assert not list(FX.rglob("*undefined*")) and not list(FX.rglob("*.tmp")) and not list(FX.rglob("*.bak"))
     assert not list(SCHEMA_ROOT.glob("*.tmp"))
     assert not list((root / "permission-requests").glob(".nf-tmp-*"))
+    perf_gate.enforce(perf_results)

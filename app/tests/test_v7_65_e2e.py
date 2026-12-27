@@ -40,6 +40,7 @@ from nf_app import slot_task_template as stt  # noqa: E402
 from nf_app import source_coloring as sc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "slot_task_template"
 ROOT_FX = FX / "root"
@@ -1203,6 +1204,8 @@ def test_t12_list_instances_invalid_not_silent_filters_missing_and_empty_root(tm
 
 # --------------------------------------------------------------------------- T13
 def test_t13_perf_hygiene_final_digests_determinism_regression_and_count(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path, "perf")
     aid = EX["instances"]["docA"]["id"]
     started = time.perf_counter()
@@ -1212,7 +1215,7 @@ def test_t13_perf_hygiene_final_digests_determinism_regression_and_count(tmp_pat
         r2 = stt.verify(root, "outline-slot@1.1.0")
         assert r2["state"] == "valid" and r2["kind"] == "template"
     elapsed = time.perf_counter() - started
-    assert elapsed < 15.0, "30 次实例 verify + 30 次模板 verify 过慢: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_65_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 新写/修改文本（模块/测试/schema/error_codes/fixtures/docs/plan）LF 无 BOM 未做事后转换
     new_files = [MODULE, CMD_MODULE, TEST_FILE, SCHEMA_DIR / "error_codes.json", CLI_DOC, PLAN_DOC]
     new_files += sorted(SCHEMA_ROOT.glob("*.json"))
@@ -1259,6 +1262,7 @@ def test_t13_perf_hygiene_final_digests_determinism_regression_and_count(tmp_pat
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

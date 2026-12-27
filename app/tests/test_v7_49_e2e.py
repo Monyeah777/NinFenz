@@ -29,6 +29,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import evidence_snapshot as es  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "evidence_snapshot"
 ROOT_FX = FX / "root"
@@ -1171,6 +1172,8 @@ def test_t13_text_hygiene_docs111_plan10_no_temp_leaks() -> None:
 
 # --------------------------------------------------------------------------- T14
 def test_t14_regression_scope_14_tests_error_codes_schemas_and_perf() -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     for cmd, word in (("verify-only", "verify-only"), ("build-receipt", "build-receipt"), ("repro-failure", "repro-failure"),
                       ("form-a11y", "form-a11y"), ("order", "order"), ("change-set", "change-set"),
                       ("release-note", "release-note"), ("compare-version", "compare-version"), ("evidence-snapshot", "evidence-snapshot")):
@@ -1220,14 +1223,15 @@ def test_t14_regression_scope_14_tests_error_codes_schemas_and_perf() -> None:
     t0 = time.perf_counter()
     for _ in range(10):
         assert es.verify(SID, root=ROOT_FX)["state"] == "valid"
-    assert time.perf_counter() - t0 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_49_e2e.elapsed_t0.max", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     for _ in range(10):
         rp = es.compare_current(SID, by="human:alice", at=CHECKED, root=ROOT_FX)
         assert rp["summary"] == {"items": 3, "same": 1, "changed": 1, "missing": 1, "drifted": 2}
-    assert time.perf_counter() - t1 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_49_e2e.elapsed_t1.max", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     for _ in range(3):
         rr, ee = _run("evidence-snapshot", "verify", "--root", str(ROOT_FX))
         assert rr.returncode == 0 and ee["ok"] and ee["result"]["state"] == "current"
-    assert time.perf_counter() - t2 < 30.0
+    perf_results.append(perf_gate.check_samples("v7_49_e2e.elapsed_t2.max", budget_ms=30000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)

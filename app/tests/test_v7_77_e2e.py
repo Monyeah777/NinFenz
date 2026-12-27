@@ -36,6 +36,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import plugin_lifecycle as pl  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "plugin_lifecycle"
 BUNDLES = FX / "bundles"
@@ -991,6 +992,8 @@ def test_t13_stale_bundle_changed_missing_and_expect_digest(tmp_path: Path) -> N
 
 # ====================================================================== T14
 def test_t14_cli_human_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     res = run_cli("--json", "plugin-lifecycle", "list", "--root", str(root))
     env = res.envelope()
@@ -1032,7 +1035,8 @@ def test_t14_cli_human_performance_hygiene_regression_exactly_14(tmp_path: Path)
         assert d["status"] == "disabled" and e["status"] == "enabled" and d["changed"] and e["changed"]
     v = _do(root, "verify", WORDS, bundles=broot)
     elapsed = time.perf_counter() - start
-    assert v["state"] == "current" and v["counts"]["history"] == 1 + 30 and elapsed < 20.0, elapsed
+    assert v['state'] == 'current' and v['counts']['history'] == 1 + 30, elapsed
+    perf_results.append(perf_gate.check_samples("v7_77_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     store = pl.store_dir(root)
     assert sorted(p.name for p in store.iterdir()) == [WORDS + ".json"]
     check_files = [MODULE, CMD_MODULE, TEST_FILE, CLI_DOC, PLAN_DOC]
@@ -1051,3 +1055,4 @@ def test_t14_cli_human_performance_hygiene_regression_exactly_14(tmp_path: Path)
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert tests == EXPECTED_TESTS and len(tests) == 14
+    perf_gate.enforce(perf_results)

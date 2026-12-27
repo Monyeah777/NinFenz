@@ -22,6 +22,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import delivery_spec as dsp  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-37_DELIVERY_SPEC_PACK_TOP_BENCHMARK.md"
 CLI_DOC = REPO / "app" / "docs" / "CLI.md"
@@ -1084,6 +1085,8 @@ def test_13_tamper_output_spec_source_fail_closed_while_list_shows_invalid(tmp_p
 
 # --------------------------------------------------------------------------- T14 CLI / human / perf / docs / regression / hygiene
 def test_14_cli_human_help_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     hr = run_cli("delivery-spec", "--help")
     assert hr.returncode == 0, hr.stderr[:1000]
@@ -1129,7 +1132,8 @@ def test_14_cli_human_help_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -
         digs.append((dsp.list_specs(FX_ROOT)["list_digest"], dsp.outputs(FX_ROOT, SRC)["outputs_digest"],
                      dsp.verify(FX_ROOT)["verify_digest"]))
     elapsed = time.perf_counter() - t0
-    assert len(set(digs)) == 1 and elapsed < 6.0, elapsed
+    assert len(set(digs)) == 1, elapsed
+    perf_results.append(perf_gate.check_samples("v7_37_e2e.elapsed.max", budget_ms=6000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert digs[0] == (EXAMPLES["list_digest"], EXAMPLES["outputs_digest"], EXAMPLES["verify_digest"])
     # docs present + LF
     cli_text = CLI_DOC.read_text(encoding="utf-8")
@@ -1176,3 +1180,4 @@ def test_14_cli_human_help_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -
     assert len(codes) == len(set(codes))
     for code in DSP_CODES:
         assert codes.count(code) == 1, code
+    perf_gate.enforce(perf_results)

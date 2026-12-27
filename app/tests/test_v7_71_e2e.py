@@ -38,6 +38,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import window_object as wo  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "window_conflict"
 ROOT_FX = FX / "root"
@@ -1266,6 +1267,8 @@ def test_t13_cli_subprocess_envelopes_human_prompt_and_input_validation(tmp_path
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_hygiene_no_temp_regression_subcommands(tmp_path: Path) -> None:
     # 读/校验/冲突列表性能（fixture 副本：1 对象 3 版本 + 2 冲突 + 2 会话）
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh_root(tmp_path, "perf")
     t0 = time.perf_counter()
     for k in range(30):
@@ -1312,7 +1315,7 @@ def test_t14_perf_hygiene_no_temp_regression_subcommands(tmp_path: Path) -> None
     assert wo.verify(root2, oid2)["state"] == "current"
     wo.verify(root2)
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "性能预算 20s 超出：%.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_71_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 无临时残留 / undefined/temp
     for r in (root, root2):
         assert not any(".tmp." in p.name for p in r.rglob("*")), "无临时残留"
@@ -1342,3 +1345,4 @@ def test_t14_perf_hygiene_no_temp_regression_subcommands(tmp_path: Path) -> None
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

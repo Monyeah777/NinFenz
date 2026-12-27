@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Diagnostics.CodeAnalysis;
 using NFStudio.CoreClient;
@@ -676,12 +677,18 @@ public sealed class ProductionOrderService : IOrdersService
         }, null);
     }
 
-    /// <summary>V6-09：按 schema 校验后写 order.parameters（只允许 draft；走 core order-edit）。</summary>
-    public CoreResponse SetParams(string orderId, JsonObject values)
+    /// <summary>V6-09：按 schema 校验后写 order.parameters（只允许 draft；走 core order-edit）。
+    /// 读-校验-写都在订单统一 &lt;id&gt;.lock（nf-file-lock/1）内；expectedRevision/expectedDigest 是调用方读时版本，不符即 NF-ORD-004 零写。</summary>
+    public CoreResponse SetParams(string orderId, JObj values, long? expectedRevision = null, string? expectedDigest = null)
     {
         if (!SafeOrderId(orderId)) // SetParams id guard（SR-08：禁止 .. 穿越）
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_058"), CoreUxText.Get("UxCode_ProdOrder_059"), 2));
         var path = Path.Combine(_root, orderId + ".json");
+        if (!File.Exists(path))
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_060"), CoreUxText.Get("UxCode_ProdOrder_061"), 1));
+        using var locked = OrderFileLock.TryAcquire(_root, orderId, out var busyDetail);
+        if (locked is null)
+            return LockError("NF-ORD-008", CoreUxText.Format("UxCode_ProdOrder_LockBusyMessage", orderId, busyDetail), CoreUxText.Get("UxCode_ProdOrder_LockBusyFix"), 2);
         if (!File.Exists(path))
             return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_060"), CoreUxText.Get("UxCode_ProdOrder_061"), 1));
         JsonObject? doc;
@@ -690,13 +697,21 @@ public sealed class ProductionOrderService : IOrdersService
         catch (Exception ex) { return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_062") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_007"), 2)); }
         if (doc is null)
             return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_063"), CoreUxText.Get("UxCode_ProdOrder_007"), 2));
+        return SetParamsLocked(path, raw, doc, values, expectedRevision, expectedDigest);
+    }
+
+    /// <summary>锁内参数写：基于锁内刚读到的最新 doc；expected 版本不符零写（不调用 order-edit）。</summary>
+    private CoreResponse SetParamsLocked(string path, string raw, JObj doc, JObj values, long? expectedRevision, string? expectedDigest)
+    {
         if (Str(doc["state"]) != "draft")
             return new CoreResponse(false, 3, null, new CoreError("NF-ORD-002", "state=" + Str(doc["state"]) + CoreUxText.Get("UxCode_ProdOrder_064"), CoreUxText.Get("UxCode_ProdOrder_065"), 3));
+        var expected = CheckExpectedParamsVersion(doc, expectedRevision, expectedDigest);
+        if (!expected.Ok) return expected;
         var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]), out var recipeError);
         if (recipeError is not null)
             return LockError("NF-ORD-009", CoreUxText.Get("UxCode_ProdOrder_066") + recipeError, CoreUxText.Get("UxCode_ProdOrder_057"), 2);
         var schema = recipe?["parameter_schema"] as JsonObject;
-        var patch = new JsonObject { ["parameters"] = values.DeepClone() };
+        var patch = new JObj { ["parameters"] = values.DeepClone() };
         if (schema is not null)
         {
             var chk = _client.Call(CoreOps.op_param_validate, new JsonObject { ["schema"] = schema.DeepClone(), ["values"] = values.DeepClone() });
@@ -709,28 +724,47 @@ public sealed class ProductionOrderService : IOrdersService
             }
             patch["parameter_schema_digest"] = chk.Result?["schema_digest"]?.DeepClone();
         }
-        var edit = _client.Call(CoreOps.op_order_edit, new JsonObject
+        var editReq = new JObj
         {
             ["order"] = doc.DeepClone(), ["patch"] = patch,
             ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["actor"] = "ui",
-        });
+        };
+        if (expectedRevision.HasValue) editReq["expected_revision"] = expectedRevision.Value;
+        var edit = _client.Call(CoreOps.op_order_edit, editReq);
         if (!edit.Ok) return edit;
         var order = edit.Result?["order"]?.DeepClone();
-        var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order });
+        var canon = _client.Call(CoreOps.op_canonical, new JObj { ["value"] = order });
         if (!canon.Ok) return canon;
         var text = Str(canon.Result?["canonical"]);
         if (text.Length == 0)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_023"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
-        // SR-22：写前复核文件仍是我们读到的版本，避免并发读改写互相覆盖（冲突则零写并报错）。
+        // SR-22 内容复核改为锁内第二道防线；并发写者只要也遵守 <id>.lock 就不会交错，非配合写者改动仍零写报冲突。
         if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, text))
             return LockError("NF-ORD-008", CoreUxText.Get("UxCode_ProdOrder_067"), CoreUxText.Get("UxCode_ProdOrder_068"), 2);
         return edit;
     }
 
-    /// <summary>A-03：IOrdersService 的 typed 参数写入口；委托 SetParams（order-edit + canonical + 原子写）。</summary>
-    public OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs)
+    /// <summary>读时版本 CAS：先比 revision（生命周期版本），再比 order-check canonical_digest（同 revision 内容版本）。</summary>
+    private CoreResponse CheckExpectedParamsVersion(JObj doc, long? expectedRevision, string? expectedDigest)
     {
-        var res = SetParams(orderId, OrderParamValues.Build(inputs));
+        if (expectedRevision.HasValue)
+        {
+            var actualRevision = Long(doc["revision"], 0);
+            if (actualRevision != expectedRevision.Value)
+                return LockError("NF-ORD-004", CoreUxText.Format("UxCode_ProdOrder_RevisionMismatchMessage", expectedRevision.Value, actualRevision), CoreUxText.Get("UxCode_ProdOrder_CasMismatchFix"), 3);
+        }
+        if (string.IsNullOrEmpty(expectedDigest)) return new CoreResponse(true, 0, null, null);
+        var check = _client.Call(CoreOps.op_order_check, new JObj { ["order"] = doc.DeepClone() });
+        if (!check.Ok) return check;
+        var actualDigest = Str(check.Result?["canonical_digest"]);
+        if (string.Equals(expectedDigest, actualDigest, StringComparison.Ordinal)) return new CoreResponse(true, 0, null, null);
+        return LockError("NF-ORD-004", CoreUxText.Format("UxCode_ProdOrder_CasMismatchMessage", expectedDigest, actualDigest), CoreUxText.Get("UxCode_ProdOrder_CasMismatchFix"), 3);
+    }
+
+    /// <summary>A-03：IOrdersService 的 typed 参数写入口；委托 SetParams（order-edit + canonical + 原子写）。</summary>
+    public OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs, long? expectedRevision = null, string? expectedDigest = null)
+    {
+        var res = SetParams(orderId, OrderParamValues.Build(inputs), expectedRevision, expectedDigest);
         if (res.Ok) return new OrderWriteResult(true, null);
         return new OrderWriteResult(false, new OrderFailure(res.Error?.Code ?? "", res.Error?.Message ?? "", res.Error?.Fix ?? ""));
     }
@@ -951,4 +985,222 @@ public sealed class ProductionOrderService : IOrdersService
         return _client.Call(CoreOps.op_run_lock_change, req);
     }
 
+}
+/// <summary>订单统一 &lt;id&gt;.lock 的 C# 端：与 Python file_lock.FileLock 共用 nf-file-lock/1 协议
+/// （guard 串行、owner lock_id、同机死 PID/lease 回收）。路径 &lt;home&gt;/orders/&lt;id&gt;.lock。</summary>
+public sealed class OrderFileLock : IDisposable
+{
+    public const string LockFormat = "nf-file-lock/1";
+    private const double LeaseSeconds = 24 * 3600.0;
+    private const double GuardStaleSeconds = 10.0;
+    private const double CorruptStaleSeconds = 5.0;
+    private readonly string _path;
+    private readonly string _guardPath;
+    private string? _lockId;
+
+    private OrderFileLock(string path, string lockId)
+    {
+        _path = path;
+        _guardPath = path + ".guard";
+        _lockId = lockId;
+    }
+
+    public string LockPath => _path;
+    public string? LockId => _lockId;
+
+    /// <summary>timeout=0：拿不到（活锁/guard 忙）返回 null 零写；同机死 PID 或过期租约立即回收。</summary>
+    public static OrderFileLock? TryAcquire(string ordersDirectory, string orderId, out string busyDetail)
+    {
+        busyDetail = "";
+        var path = Path.Combine(ordersDirectory, orderId + ".lock");
+        var guardPath = path + ".guard";
+        try
+        {
+            Directory.CreateDirectory(ordersDirectory);
+            if (TryReadLegacyLock(path, out var legacyPid))
+            {
+                if (IsPidAlive(legacyPid)) { busyDetail = "legacy owner_pid=" + legacyPid; return null; }
+                TryDelete(path);
+            }
+            var guardToken = AcquireGuard(guardPath);
+            if (guardToken is null) { busyDetail = "guard busy: " + guardPath; return null; }
+            try
+            {
+                if (File.Exists(path))
+                {
+                    if (!IsStaleLock(path)) { busyDetail = "lock=" + path; return null; }
+                    TryDelete(path);
+                }
+                var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+                var now = NowSeconds();
+                var doc = new Dictionary<string, object?>
+                {
+                    ["format"] = LockFormat, ["lock_id"] = token, ["pid"] = Environment.ProcessId,
+                    ["host"] = Environment.MachineName, ["acquired_at"] = now,
+                    ["lease_seconds"] = LeaseSeconds, ["expires_at"] = now + LeaseSeconds,
+                };
+                var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(doc));
+                try
+                {
+                    using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(true);
+                }
+                catch (IOException)
+                {
+                    busyDetail = "lock=" + path;
+                    return null;
+                }
+                return new OrderFileLock(path, token);
+            }
+            finally { ReleaseGuard(guardPath, guardToken); }
+        }
+        catch (Exception ex)
+        {
+            busyDetail = "lock-error=" + ex.GetType().Name + ": " + ex.Message;
+            return null;
+        }
+    }
+
+    /// <summary>guard 是短命 O_EXCL 文件：只写 token/pid/at，10s 以上陈旧 guard 可回收。</summary>
+    private static string? AcquireGuard(string guardPath)
+    {
+        var deadline = NowSeconds() + 2.0;
+        while (true)
+        {
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(8)).ToLowerInvariant();
+            try
+            {
+                var doc = new Dictionary<string, object?> { ["pid"] = Environment.ProcessId, ["at"] = NowSeconds(), ["token"] = token };
+                var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(doc));
+                using var stream = new FileStream(guardPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+                return token;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (TryReclaimStaleGuard(guardPath)) continue;
+            }
+            if (NowSeconds() >= deadline) return null;
+            SpinWait.SpinUntil(() => false, 5);
+        }
+    }
+
+    private static bool TryReclaimStaleGuard(string guardPath)
+    {
+        try
+        {
+            var mtime = File.GetLastWriteTimeUtc(guardPath);
+            if ((DateTime.UtcNow - mtime).TotalSeconds <= GuardStaleSeconds) return false;
+            var again = File.GetLastWriteTimeUtc(guardPath);
+            if (again != mtime) return false;
+            return TryDelete(guardPath);
+        }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_guard_stale"); return false; }
+    }
+
+    private static void ReleaseGuard(string guardPath, string token)
+    {
+        try
+        {
+            if (!File.Exists(guardPath)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(guardPath));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return;
+            if (!doc.RootElement.TryGetProperty("token", out var t) || t.ValueKind != JsonValueKind.String || t.GetString() != token) return;
+            TryDelete(guardPath);
+        }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_guard_release"); }
+    }
+
+    private static bool TryReadLegacyLock(string path, out int pid)
+    {
+        pid = 0;
+        try
+        {
+            if (!File.Exists(path)) return false;
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return false;
+            if (root.TryGetProperty("format", out var fmt) && fmt.ValueKind != JsonValueKind.Null) return false;
+            if (!root.TryGetProperty("pid", out var pidEl) || !pidEl.TryGetInt32(out pid)) { pid = 0; return false; }
+            return true;
+        }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_legacy_read"); return false; }
+    }
+
+    private static bool IsStaleLock(string path)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return CorruptLockStale(path);
+            if (!root.TryGetProperty("format", out var fmt) || fmt.ValueKind != JsonValueKind.String || fmt.GetString() != LockFormat) return CorruptLockStale(path);
+            if (!root.TryGetProperty("lock_id", out var lid) || lid.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(lid.GetString())) return CorruptLockStale(path);
+            if (!root.TryGetProperty("pid", out var pidEl) || !pidEl.TryGetInt32(out var pid)) return CorruptLockStale(path);
+            if (!root.TryGetProperty("expires_at", out var expEl) || expEl.ValueKind != JsonValueKind.Number || !expEl.TryGetDouble(out var expires)) return CorruptLockStale(path);
+            if (double.IsNaN(expires) || double.IsInfinity(expires)) return CorruptLockStale(path);
+            if (expires <= NowSeconds()) return true;
+            if (root.TryGetProperty("host", out var hostEl) && hostEl.ValueKind == JsonValueKind.String && string.Equals(hostEl.GetString(), Environment.MachineName, StringComparison.OrdinalIgnoreCase))
+                return !IsPidAlive(pid);
+            return false;
+        }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_read"); return CorruptLockStale(path); }
+    }
+
+    private static bool CorruptLockStale(string path)
+    {
+        try { return (DateTime.UtcNow - File.GetLastWriteTimeUtc(path)).TotalSeconds > CorruptStaleSeconds; }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_mtime"); return false; }
+    }
+
+    private static bool IsPidAlive(int pid)
+    {
+        if (pid <= 0) return false;
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(pid);
+            return !process.HasExited;
+        }
+        catch (ArgumentException) { return false; }
+        catch (InvalidOperationException) { return false; }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_pid"); return true; }
+    }
+
+    private static bool OwnsLock(string path, string lockId)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return false;
+            if (!root.TryGetProperty("format", out var fmt) || fmt.ValueKind != JsonValueKind.String || fmt.GetString() != LockFormat) return false;
+            return root.TryGetProperty("lock_id", out var lid) && lid.ValueKind == JsonValueKind.String && lid.GetString() == lockId;
+        }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_owner"); return false; }
+    }
+
+    private static bool TryDelete(string path)
+    {
+        try { File.Delete(path); return !File.Exists(path); }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "order_lock_delete"); return false; }
+    }
+
+    private static double NowSeconds() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
+
+    /// <summary>只删 lock_id 属于自己的锁；被回收/替换成别人的锁时零删。</summary>
+    public void Dispose()
+    {
+        var lockId = _lockId;
+        _lockId = null;
+        if (lockId is null) return;
+        var guardToken = AcquireGuard(_guardPath);
+        if (guardToken is null) return;
+        try
+        {
+            if (OwnsLock(_path, lockId)) TryDelete(_path);
+        }
+        finally { ReleaseGuard(_guardPath, guardToken); }
+    }
 }

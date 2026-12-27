@@ -34,6 +34,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import domain_scaffold as dsc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "domain_scaffold"
 SCHEMA_ROOT = SCHEMA_DIR / "domain_scaffold"
@@ -1134,6 +1135,8 @@ def test_t13_cli_subprocess_json_human_help_exit_codes_no_global_env(tmp_path: P
 
 # ---------------------------------------------------------------- T14
 def test_t14_performance_regression_hygiene_scope(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     t0 = time.perf_counter()
     pkg = _new_at(tmp_path / "perf-pkg", "release-ops", "1.0.0")
     t_new = time.perf_counter() - t0
@@ -1158,17 +1161,17 @@ def test_t14_performance_regression_hygiene_scope(tmp_path: Path) -> None:
     v2 = dsc.validate_package(pkg)
     assert v["state"] == "current" and t["passed"] is True and dry["applied"] is False and up["applied"] is True
     assert v2["state"] == "current" and lk["current_count"] == 1 and vf["state"] == "current"
-    assert t_new < 3.0, t_new
-    assert t_val < 1.5, t_val
-    assert t_test < 10.0, t_test
-    assert t_dry < 1.5, t_dry
-    assert t_up < 2.5, t_up
-    assert t_link < 1.5, t_link
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.t_new.max", budget_ms=3000.0, metric="max", samples_ms=[(t_new) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.t_val.max", budget_ms=1500.0, metric="max", samples_ms=[(t_val) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.t_test.max", budget_ms=10000.0, metric="max", samples_ms=[(t_test) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.t_dry.max", budget_ms=1500.0, metric="max", samples_ms=[(t_dry) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.t_up.max", budget_ms=2500.0, metric="max", samples_ms=[(t_up) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.t_link.max", budget_ms=1500.0, metric="max", samples_ms=[(t_link) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     for _ in range(5):
         dsc.validate_package(pkg)
     avg = (time.perf_counter() - t0) / 5.0
-    assert avg < 0.5, avg
+    perf_results.append(perf_gate.check_samples("v7_85_e2e.avg.max", budget_ms=500.0, metric="max", samples_ms=[(avg) * 1000.0], environment=_perf_env))
 
     ds = run_cli("--json", "data-source", "list", "--root", str(tmp_path / "ds-root"))
     assert ds.returncode == 0, ds.stderr
@@ -1206,3 +1209,4 @@ def test_t14_performance_regression_hygiene_scope(tmp_path: Path) -> None:
             expected.add("templates/nf-domain-basic/%s/files/%s" % (v, rel))
     assert fixture_files == expected, sorted(fixture_files ^ expected)
     assert MODULE.is_file() and CMD_MODULE.is_file() and TEST_FILE.is_file()
+    perf_gate.enforce(perf_results)

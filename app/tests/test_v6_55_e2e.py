@@ -32,6 +32,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -652,6 +653,8 @@ def test_13_show_list_tamper_filters_and_subjects(core: Path, tmp_path: Path):
 # ---------------------------------------------------------------- 14
 
 def test_14_cli_full_flow_empty_text_perf_permissions_regression(core: Path, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     out_file = tmp_path / "cand.json"
     out_file.write_text(json.dumps({"text": TEXT}, ensure_ascii=False), encoding="utf-8")
@@ -690,7 +693,7 @@ def test_14_cli_full_flow_empty_text_perf_permissions_regression(core: Path, tmp
         t0 = time.perf_counter(); r = _audit(core, root, text=big); times.append(time.perf_counter() - t0)
     times.sort(); p95 = times[-1]
     assert r["summary"]["total"] == 200 and r["summary"]["gaps"] == 200 and r["summary"]["needs_evidence"] == 200
-    assert p95 <= 2.0, f"audit 200 lines took {p95:.3f}s"
+    perf_results.append(perf_gate.check_samples("v6_55_e2e.p95.p95", budget_ms=2000.0, metric="p95", samples_ms=[(p95) * 1000.0], environment=_perf_env))
     reg = {e["name"]: e for e in json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))["entries"]}
     assert reg["evidence-gap-link"]["consent_required"] is True and reg["evidence-gap-link"]["capability"] == "edit"
     assert reg["evidence-gap-audit"]["consent_required"] is False and reg["evidence-gap-audit"]["capability"] is None
@@ -699,3 +702,4 @@ def test_14_cli_full_flow_empty_text_perf_permissions_regression(core: Path, tmp
     env = _accept(core, root_old, old["candidate_ids"][0])
     assert env["exit"] == 0 and env["result"]["status"] == "accepted"
     print(f"[V6-55 perf] audit200 max={p95:.3f}s")
+    perf_gate.enforce(perf_results)

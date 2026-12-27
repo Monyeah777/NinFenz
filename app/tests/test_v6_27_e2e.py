@@ -20,6 +20,7 @@ import jsonschema
 import pytest
 
 from conftest import FIXTURES, REPO, run_cli_inprocess as run_cli, run_core_raw
+import perf_gate
 
 SCHEMA = REPO / "app" / "schema"
 FIX = json.loads((FIXTURES / "quantity" / "cases.json").read_text(encoding="utf-8"))
@@ -383,6 +384,8 @@ def test_readonly_core_does_not_write_workspace(core):
 
 def test_performance_single_and_batch(core):
     # 单值 validate+render（一次进程内批量做，测纯处理预算）：1000 个 quantity ≤200ms（不含外部 PDF 平台）。
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     items = [
         {"value": f"{12345 + i}.678", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_even"}, "locale": FIX["locales"][i % 5]}
         for i in range(1000)
@@ -392,13 +395,15 @@ def test_performance_single_and_batch(core):
     out = _core_ok(core, "quantity-validate", req)
     elapsed_ms = (time.perf_counter() - t0) * 1000
     assert len(out["results"]) == 1000 and all(x["valid"] for x in out["results"])
-    assert elapsed_ms <= 200.0, f"1000 renders took {elapsed_ms:.1f}ms > 200ms"
+    perf_results.append(perf_gate.check_samples("v6_27_e2e.elapsed_ms.max", budget_ms=200.0, metric="max", samples_ms=[(elapsed_ms)], environment=_perf_env))
     # 单值 parse/format 的纯处理远低于 5ms（同一进程批量 1000 次 parse）
     disp = out["results"][0]["quantity"]["display"]
     t0 = time.perf_counter()
     pout = _core_ok(core, "quantity-parse", {"display": disp, "locale": "en-US", "rounding": "half_even", "batch": 1000})
     pms = (time.perf_counter() - t0) * 1000
-    assert len(pout["results"]) == 1000 and pms <= 5000.0
+    assert len(pout['results']) == 1000
+    perf_results.append(perf_gate.check_samples("v6_27_e2e.pms.max", budget_ms=5000.0, metric="max", samples_ms=[(pms)], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 def test_boundaries_unicode_and_no_crash(core):

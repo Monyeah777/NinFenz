@@ -39,6 +39,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import inline_help as ih  # noqa: E402
 from nf_app.canonical import digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "inline_help"
 SCHEMA_ROOT = SCHEMA_DIR / "inline_help"
@@ -717,6 +718,8 @@ def test_t13_verify_help_file_tamper_expect_digest(tmp_path: Path) -> None:
 
 # ---------------------------------------------------------------- T14
 def test_t14_perf_hygiene_regression_and_14_tests() -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     t0 = time.perf_counter()
     rep = ih.verify(repo=REPO)
     dt_verify = time.perf_counter() - t0
@@ -725,7 +728,8 @@ def test_t14_perf_hygiene_regression_and_14_tests() -> None:
     rec = ih.build_help("object", "window-object", repo=REPO)
     dt_help = time.perf_counter() - t0
     _validate("nf-inline-help.schema.json", rec)
-    assert dt_verify < 10.0 and dt_help < 10.0, (dt_verify, dt_help)
+    perf_results.append(perf_gate.check_samples("v7_72_e2e.dt_verify.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_72_e2e.dt_help.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_help) * 1000.0], environment=_perf_env))
     # 新写/修改文本 LF 无 BOM（含 fixtures、schema、docs、plan、tests、CLI/error_codes）
     files = [MODULE, CMD_MODULE, CLI_FILE, CODES_FILE, TEST_FILE, CLI_DOC, PLAN_DOC, FX / "bindings.json", FX / "examples.json"]
     files += sorted(SCHEMA_ROOT.glob("*.schema.json"))
@@ -747,3 +751,4 @@ def test_t14_perf_hygiene_regression_and_14_tests() -> None:
     # 人类模式可读（非 JSON 不崩溃）
     human = run_cli("inline-help", "hint", "--object", "window-object", "--root", str(REPO / "app" / "tests" / "_no_root_t14"))
     assert human.returncode == 0 and "下一步" in human.stdout and "help_digest" in human.stdout
+    perf_gate.enforce(perf_results)

@@ -42,6 +42,7 @@ from nf_app import cost_limit as cl  # noqa: E402
 from nf_app import clarification_box as cb  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "handoff"
 PACK_FX = FX / "pack"
@@ -1123,6 +1124,8 @@ def test_t13_cli_envelopes_human_root_positions_subprocess_and_errors(tmp_path: 
 # --------------------------------------------------------------------------- T14
 def test_t14_idempotent_conflict_record_work_tamper_stale_perf_hygiene_regression(tmp_path: Path) -> None:
     # ---- import idempotency / same id different content conflict / export existing target conflict
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "r"
     ir = hp.import_pack(PACK_FX, root, at=AT1)
     tree1 = _tree(root)
@@ -1242,7 +1245,7 @@ def test_t14_idempotent_conflict_record_work_tamper_stale_perf_hygiene_regressio
         assert _work_chain(proot, ir["id"])["status"] == "completed"
         assert len(v["checks"]) >= 8 and len(v["issues"]) == 0
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_61_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # ---- LF/no BOM hygiene of every new/modified text file + fixture digests from final disk bytes
     files = [MODULE, CMD_MODULE, TEST_FILE, FX / "examples.json", CLI_DOC, PLAN_DOC, SCHEMA_DIR / "error_codes.json", CLI_DIR / "nf_app" / "cli.py"]
     files += sorted(SCHEMA_ROOT.glob("*.json"))
@@ -1275,3 +1278,4 @@ def test_t14_idempotent_conflict_record_work_tamper_stale_perf_hygiene_regressio
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

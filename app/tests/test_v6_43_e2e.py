@@ -22,6 +22,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures" / "assembly-diff"
@@ -1103,6 +1104,8 @@ def test_q12_cli_mcp_studio_static_and_consent(tmp_path, core):
 # ============================================================ Q13 performance: 10k blocks, 10k lines, pathological fallback
 
 def test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback(tmp_path, core):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     import time
     root = tmp_path / "root"
     root.mkdir()
@@ -1117,7 +1120,7 @@ def test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback(tmp_path, core):
     t0 = time.perf_counter()
     rep = _build(core, root, {"kind": "output", "ref": "big_a.md"}, {"kind": "output", "ref": "big_b.md"}, at=AT)
     dt = time.perf_counter() - t0
-    assert dt < 20.0, "10k 块 diff 太慢：%.2fs" % dt
+    perf_results.append(perf_gate.check_samples("v6_43_e2e.dt.max", budget_ms=20000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
     _assert_summary(rep)
     assert rep["summary"]["changed"] == 1 and rep["summary"]["added"] == 0 and rep["summary"]["removed"] == 0
     assert rep["inputs"]["from"]["units"] == n + 1 and rep["inputs"]["to"]["units"] == n + 1
@@ -1136,7 +1139,7 @@ def test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback(tmp_path, core):
     t0 = time.perf_counter()
     r2 = _build(core, root, {"kind": "output", "ref": "lines_a.md"}, {"kind": "output", "ref": "lines_b.md"}, context=2, at=AT)
     dt2 = time.perf_counter() - t0
-    assert dt2 < 20.0, "10k 行 diff 太慢：%.2fs" % dt2
+    perf_results.append(perf_gate.check_samples("v6_43_e2e.dt2.max", budget_ms=20000.0, metric="max", samples_ms=[(dt2) * 1000.0], environment=_perf_env))
     c2 = r2["changes"][0]
     ld = c2["line_diff"]
     assert ld["exact"] is True and ld["algorithm"] == "myers"
@@ -1149,7 +1152,8 @@ def test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback(tmp_path, core):
     t0 = time.perf_counter()
     v = _ok(core, "diff-verify", {"root": str(root), "report": rep})
     dt3 = time.perf_counter() - t0
-    assert v["valid"] is True and v["current"] is True and dt3 < 30.0, (dt3, v["issues"][:1])
+    assert v['valid'] is True and v['current'] is True, (dt3, v['issues'][:1])
+    perf_results.append(perf_gate.check_samples("v6_43_e2e.dt3.max", budget_ms=30000.0, metric="max", samples_ms=[(dt3) * 1000.0], environment=_perf_env))
 
     # 病态输入：1500 行 → 1500 行完全不同（D>MAX_D）→ 显式 exact=false 退化，仍可还原、可 verify、不 OOM
     pa = "\n".join("a%05d" % i for i in range(1500)) + "\n"
@@ -1159,7 +1163,7 @@ def test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback(tmp_path, core):
     t0 = time.perf_counter()
     r3 = _build(core, root, {"kind": "output", "ref": "path_a.md"}, {"kind": "output", "ref": "path_b.md"}, at=AT)
     dt4 = time.perf_counter() - t0
-    assert dt4 < 20.0, "病态大 D 输入太慢：%.2fs" % dt4
+    perf_results.append(perf_gate.check_samples("v6_43_e2e.dt4.max", budget_ms=20000.0, metric="max", samples_ms=[(dt4) * 1000.0], environment=_perf_env))
     c3 = r3["changes"][0]
     ld3 = c3["line_diff"]
     assert ld3["exact"] is False, "D 超过上限必须显式 exact=false，不冒充最短脚本"
@@ -1168,6 +1172,7 @@ def test_q13_perf_10k_blocks_10k_lines_and_exact_false_fallback(tmp_path, core):
     _verify_line_diff(ld3, pa, pb)
     v3 = _ok(core, "diff-verify", {"root": str(root), "report": r3})
     assert v3["valid"] is True
+    perf_gate.enforce(perf_results)
 
 
 # ============================================================ Q14 regressions: old semantics untouched

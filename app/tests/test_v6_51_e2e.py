@@ -28,6 +28,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -784,6 +785,8 @@ def test_12_offline_stub_no_outbound_with_proxy_canary(core: Path, tmp_path: Pat
 # ---------------------------------------------------------------- 13. performance
 
 def test_13_performance_check_run_verify_within_budget(core: Path, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh_root(tmp_path)
     _save(core, root, _cfg("local_stub"))
     _assemble(core, root, call_id="call_v651", at=AT)
@@ -800,12 +803,14 @@ def test_13_performance_check_run_verify_within_budget(core: Path, tmp_path: Pat
     lst = _ok(core, "local-model-list", {"root": str(root)})
     dt_list = time.perf_counter() - t3
     assert chk["ok"] and ver["ok"] and lst["count"] == 1
-    assert dt_check < 5.0, f"check 过慢 {dt_check:.2f}s"
-    assert dt_run < 10.0, f"run 过慢 {dt_run:.2f}s"
-    assert dt_ver < 5.0 and dt_list < 5.0, (dt_ver, dt_list)
+    perf_results.append(perf_gate.check_samples("v6_51_e2e.dt_check.max", budget_ms=5000.0, metric="max", samples_ms=[(dt_check) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_51_e2e.dt_run.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_run) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_51_e2e.dt_ver.max", budget_ms=5000.0, metric="max", samples_ms=[(dt_ver) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_51_e2e.dt_list.max", budget_ms=5000.0, metric="max", samples_ms=[(dt_list) * 1000.0], environment=_perf_env))
     # context manifest big-ish: 300 refs -> run still within budget and exact digest propagated (budget truncation allowed)
     # (简单验证 single run already has deterministic output; timeout path tested in test_03/07)
-    assert run["duration_ms"] < 10000
+    perf_results.append(perf_gate.check_samples("v6_51_e2e.run_reported_duration.max", budget_ms=10000.0, metric="max", samples_ms=[run["duration_ms"]], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14. regression existing V6-45/48/49/50 semantics

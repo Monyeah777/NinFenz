@@ -30,6 +30,7 @@ from nf_app import evidence_snapshot as es  # noqa: E402
 from nf_app import preservation_archive as pa  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "preservation_archive"
 ROOT_FX = FX / "root"
@@ -958,6 +959,8 @@ def test_t13_cli_errors_codes_human_json_and_root_placement(tmp_path: Path) -> N
 
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_hygiene_regression_and_fourteen_tests(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path, "t14")
     t0 = time.perf_counter()
     for i in range(3):
@@ -980,7 +983,7 @@ def test_t14_perf_hygiene_regression_and_fourteen_tests(tmp_path: Path) -> None:
         l = pa.list_archives(root=root)
         assert l["counts"]["archives"] == 6 and l["counts"]["valid"] == 6
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_51_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 新写/改的文本文件：无 BOM、无 CR、LF 结尾
     rels = ["app/cli/nf_app/preservation_archive.py", "app/cli/nf_app/commands/preservation_archive_cmd.py",
             "app/tests/test_v7_51_e2e.py", "app/docs/CLI.md", "app/schema/error_codes.json",
@@ -1006,4 +1009,5 @@ def test_t14_perf_hygiene_regression_and_fourteen_tests(tmp_path: Path) -> None:
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(names) == 14 and len(set(names)) == 14
     assert "MCP/Studio 如实未做" in CLI_DOC.read_text(encoding="utf-8")
+    perf_gate.enforce(perf_results)
 

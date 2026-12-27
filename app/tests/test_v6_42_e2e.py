@@ -26,6 +26,7 @@ import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
 from windows_ux_contract import ux_copy
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 REG_FIX = REPO / "app" / "fixtures" / "regression" / "suites"
@@ -872,6 +873,8 @@ def test_q9_rebuild_verify_case_real_delivered_order(tmp_path, core):
 # ============================================================ Q10 performance: 1000-case selection
 
 def test_q10_perf_1000_cases_selection_and_run(tmp_path, core):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"; root.mkdir()
     cases = []
     for i in range(1000):
@@ -892,28 +895,29 @@ def test_q10_perf_1000_cases_selection_and_run(tmp_path, core):
     v = _ok(core, "regression-suite-validate", {"suite": suite})
     t_validate = time.perf_counter() - t0
     assert v["valid"] is True and v["case_count"] == 1000
-    assert t_validate < 10.0, "validate 1000 cases took %.2fs" % t_validate
+    perf_results.append(perf_gate.check_samples("v6_42_e2e.t_validate.max", budget_ms=10000.0, metric="max", samples_ms=[(t_validate) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     rep = _ok(core, "regression-run", {"root": str(root), "suite": suite, "changed": ["asset:group_3"], "at": AT})
     dt_changed = time.perf_counter() - t0
     assert rep["selection"]["affected"] == ["case_perf_%04d" % i for i in range(3, 1000, 10)]
     assert rep["summary"]["total"] == 1000 and rep["summary"]["selected"] == 100 and rep["summary"]["skipped"] == 900
     assert rep["summary"]["passed"] == 100 and rep["summary"]["verdict"] == "passed"
-    assert dt_changed < 20.0, "changed 1000-case run took %.2fs" % dt_changed
+    perf_results.append(perf_gate.check_samples("v6_42_e2e.dt_changed.max", budget_ms=20000.0, metric="max", samples_ms=[(dt_changed) * 1000.0], environment=_perf_env))
     assert _report_digest(rep) == rep["report_digest"]
     _js("nf-regression-report", rep)
     t0 = time.perf_counter()
     rep0 = _ok(core, "regression-run", {"root": str(root), "suite": suite, "changed": ["asset:missing"], "at": AT})
     dt_none = time.perf_counter() - t0
     assert rep0["summary"]["verdict"] == "empty_selection" and rep0["summary"]["selected"] == 0 and rep0["summary"]["skipped"] == 1000
-    assert dt_none < 10.0, "no-match 1000-case run took %.2fs" % dt_none
+    perf_results.append(perf_gate.check_samples("v6_42_e2e.dt_none.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_none) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     rep_all = _ok(core, "regression-run", {"root": str(root), "suite": suite, "at": AT})
     dt_all = time.perf_counter() - t0
     assert rep_all["summary"]["passed"] == 1000 and rep_all["summary"]["verdict"] == "passed"
-    assert dt_all < 30.0, "full 1000-case run took %.2fs" % dt_all
+    perf_results.append(perf_gate.check_samples("v6_42_e2e.dt_all.max", budget_ms=30000.0, metric="max", samples_ms=[(dt_all) * 1000.0], environment=_perf_env))
     assert list(root.iterdir()) == []
     print("[perf] validate=%.2fs changed_100=%.2fs none=%.2fs all_1000=%.2fs" % (t_validate, dt_changed, dt_none, dt_all))
+    perf_gate.enforce(perf_results)
 
 
 # ============================================================ Q11 three surfaces + Studio static

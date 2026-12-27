@@ -40,6 +40,7 @@ from nf_app import clarification_box as cb  # noqa: E402
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import slot_candidates as sc  # noqa: E402
 from nf_app.canonical import canonical_bytes, canonical_text, digest, loads_strict, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "clarification_box"
 ROOT_FX = FX / "root"
@@ -885,6 +886,8 @@ def test_t13_cli_human_json_list_show_flags(tmp_path: Path) -> None:
 
 # --------------------------------------------------------------------------- T14
 def test_t14_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     src = TEST_FILE.read_text(encoding="utf-8")
     assert len(re.findall(r"^def test_", src, flags=re.M)) == 14
     # LF hygiene on every new/modified text we own (no post-conversion)
@@ -913,7 +916,7 @@ def test_t14_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
         _ok(_cli(root, "context", "notes"))
         _ok(_cli(root, "verify", bid))
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_54_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # regression: V7-53 fixture board still valid; V7-17 candidate set still verified; V7-54 fixture verify valid
     assert atb.verify(ROOT_FX, EX["board_id"])["state"] == "valid"
     sd = loads_strict((ROOT_FX / "slot-candidate-sets" / "scs_f407dfbb7703fe74.json").read_bytes())
@@ -923,3 +926,4 @@ def test_t14_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
     for i in range(1, 6):
         assert ("NF-ATB-%03d" % i) in CODES and ("NF-CLB-%03d" % i) in CODES
     assert len([c for c in CODES if c.startswith("NF-CLB-")]) == 5
+    perf_gate.enforce(perf_results)

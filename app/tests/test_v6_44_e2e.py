@@ -29,6 +29,7 @@ import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
 from windows_ux_contract import ux_copy
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 AT = "2026-12-18T00:30:00+08:00"
@@ -852,6 +853,8 @@ def test_q13_studio_static_accessibility_and_wiring():
 
 def test_q14_perf_and_regressions(core, tmp_path):
     # 64 变量（上限）解析性能：20 轮 p95
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     decls = []
     for i in range(64):
         if i % 4 == 0:
@@ -875,7 +878,7 @@ def test_q14_perf_and_regressions(core, tmp_path):
             assert m["variables_digest"] == digest
     times.sort()
     p95 = times[int(len(times) * 0.95) - 1]
-    assert p95 <= 1.0, ("64-var resolve p95 too slow", p95, times[-1])
+    perf_results.append(perf_gate.check_samples("v6_44_e2e.p95.p95", budget_ms=1000.0, metric="p95", samples_ms=[(p95) * 1000.0], environment=_perf_env))
     # 256KB result.md 审计性能（64 变量）
     root = tmp_path / "perfroot"
     run_dir = root / "runs" / "po_rv-perf" / "r1-01"
@@ -891,7 +894,8 @@ def test_q14_perf_and_regressions(core, tmp_path):
     a = _ok(core, "var-audit", {"root": str(root), "run_dir": "runs/po_rv-perf/r1-01",
                                 "manifest": _seal(m["variables"], m["captured_at"])})
     audit_s = time.perf_counter() - ta
-    assert a["summary"]["occurrences"] >= 1 and audit_s <= 3.0, ("audit too slow", audit_s, a["summary"])
+    assert a['summary']['occurrences'] >= 1, ('audit too slow', audit_s, a['summary'])
+    perf_results.append(perf_gate.check_samples("v6_44_e2e.audit_s.max", budget_ms=3000.0, metric="max", samples_ms=[(audit_s) * 1000.0], environment=_perf_env))
 
     # 回归：旧 schema valid fixtures 在修改后的 schema 下仍合法
     reg_lock = json.loads((SCHEMA_DIR / "nf-run-lock.schema.json").read_text(encoding="utf-8"))
@@ -913,3 +917,4 @@ def test_q14_perf_and_regressions(core, tmp_path):
     assert "runtime_variables" not in lock
     _js("nf-run-lock", lock)
     print("PERF resolve64_p95=%.4fs audit_256kb=%.4fs" % (p95, audit_s))
+    perf_gate.enforce(perf_results)

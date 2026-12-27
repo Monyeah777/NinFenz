@@ -5744,4 +5744,18 @@ candidates: </value></data>
   <data name="UxCode_CoreA_ActionUndo_027" xml:space="preserve"><value>Save failed</value></data>
   <data name="UxCode_CoreA_ActionUndo_028" xml:space="preserve"><value>Save failed: </value></data>
   <data name="UxCode_CoreB_TextValidation_009" xml:space="preserve"><value>, </value></data>
+  <data name="UxCode_ProdOrder_LockBusyMessage" xml:space="preserve"><value>Order {0} is locked by another writer: {1}</value></data>
+  <data name="UxCode_ProdOrder_LockBusyFix" xml:space="preserve"><value>Wait for the other writer to finish; retry only after confirming the holder process has exited (live locks are never reclaimed automatically)</value></data>
+  <data name="UxCode_ProdOrder_RevisionMismatchMessage" xml:space="preserve"><value>expected revision={0}, actual revision={1} (the order was changed by another writer; parameters were not written)</value></data>
+  <data name="UxCode_ProdOrder_CasMismatchMessage" xml:space="preserve"><value>expected canonical_digest={0}, actual canonical_digest={1} (the order content was changed by another writer; parameters were not written)</value></data>
+  <data name="UxCode_ProdOrder_CasMismatchFix" xml:space="preserve"><value>Reload the order before editing again; an old snapshot must never silently overwrite newer content</value></data>
+  <data name="UxCode_Workbench_SessionConflictTitle" xml:space="preserve"><value>Workbench session changed in another window</value></data>
+  <data name="UxCode_Workbench_SessionConflictContent" xml:space="preserve"><value>Another window or process changed or is writing the shared workbench session (selected document, checkpoint directory, rollback stack). Reload adopts the other version and discards local unsaved session changes; Keep local overwrites it with the local version. Close leaves the conflict pending and writes nothing over the file on disk.</value></data>
+  <data name="UxCode_Workbench_SessionConflictReload" xml:space="preserve"><value>Reload</value></data>
+  <data name="UxCode_Workbench_SessionConflictKeepLocal" xml:space="preserve"><value>Keep local</value></data>
+  <data name="UxCode_Workbench_SessionConflictCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="UxCode_Workbench_SessionConflictPending" xml:space="preserve"><value>Workbench session save conflict: another window has changed it. Choose Reload or Keep local (nothing local was written yet).</value></data>
+  <data name="UxCode_Workbench_SessionConflictReloaded" xml:space="preserve"><value>Reloaded the workbench session saved by the other window</value></data>
+  <data name="UxCode_Workbench_SessionConflictLocalKept" xml:space="preserve"><value>Kept the local workbench session and overwrote the file as you chose</value></data>
+  <data name="UxCode_Workbench_SessionConflictRetry" xml:space="preserve"><value>While keeping local, another window wrote again. Please choose again.</value></data>
 </root>

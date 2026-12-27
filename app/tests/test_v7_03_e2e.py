@@ -31,6 +31,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import production_template as pt  # noqa: E402
 from nf_app import order_batch as ob  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-03_DATA_DRIVEN_ORDER_BATCH_TOP_BENCHMARK.md"
 SCHEMA = SCHEMA_DIR / "order-batch" / "nf-order-batch.schema.json"
@@ -1019,6 +1020,8 @@ def test_q13_cli_human_honest_surface_and_order_regression(tmp_path):
 
 # 14. performance (30 rows) + docs §65/§10 + existing CLI regression
 def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     _make_template(root, tmp_path)
     n = 30
@@ -1027,14 +1030,14 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     plan = ob.plan_batch(root, TID, str(csv_path), MAPPING, schema=SCHEMA_DOC, key_column="name")
     t_plan = time.perf_counter() - t0
     assert plan["valid"] is True and plan["summary"] == {"total": n, "valid": n, "invalid": 0}
-    assert t_plan < 5.0, f"30 行 plan 用时 {t_plan:.2f}s > 5s"
+    perf_results.append(perf_gate.check_samples("v7_03_e2e.t_plan.max", budget_ms=5000.0, metric="max", samples_ms=[(t_plan) * 1000.0], environment=_perf_env))
     assert not (root / "order-batches").exists()
     t0 = time.perf_counter()
     res = ob.run_batch(root, TID, str(csv_path), MAPPING, schema=SCHEMA_DOC, key_column="name",
                        batch_id="ob_perf-0001", by="human:perf", at=AT4, confirm=True)
     t_run = time.perf_counter() - t0
     assert res["summary"] == {"total": n, "succeeded": n, "failed": 0, "queued": 0}
-    assert t_run < 60.0, f"{n} 行 run 用时 {t_run:.2f}s > 60s"
+    perf_results.append(perf_gate.check_samples("v7_03_e2e.t_run.max", budget_ms=60000.0, metric="max", samples_ms=[(t_run) * 1000.0], environment=_perf_env))
     assert len(_order_files(root)) == n
     assert len(res["batch"]["history"]) == n
     t0 = time.perf_counter()
@@ -1044,7 +1047,7 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     t_read = time.perf_counter() - t0
     assert listed["total"] == 1 and len(shown["orders"]) == n and exp["exported_count"] == n
     assert all(o["exists"] is True and o["digest_matches"] is True for o in shown["orders"])
-    assert t_read < 10.0, f"30 行 list/show/export 用时 {t_read:.2f}s > 10s"
+    perf_results.append(perf_gate.check_samples("v7_03_e2e.t_read.max", budget_ms=10000.0, metric="max", samples_ms=[(t_read) * 1000.0], environment=_perf_env))
     # 文档 app/docs/CLI.md §65
     cli_doc = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 65." in cli_doc and "nf order-batch" in cli_doc
@@ -1066,3 +1069,4 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     c = run_cli("--json", "order", "--root", str(root), "list")
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == n + 1
     assert not list(root.rglob("*.lock"))
+    perf_gate.enforce(perf_results)

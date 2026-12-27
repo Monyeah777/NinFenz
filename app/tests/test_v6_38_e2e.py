@@ -21,6 +21,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures" / "input-lock"
@@ -750,6 +751,8 @@ def test_q9_studio_static_accessibility_and_three_surface_tokens():
 # ================================================================== Q10 performance / determinism (1000 inputs)
 
 def test_q10_perf_determinism_1000_inputs(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf-root"; root.mkdir()
     text = "V6-38 输入指纹锁性能样本：同一文件 1000 个槽位。\n"
     (root / "data.txt").write_bytes(text.encode("utf-8"))
@@ -769,17 +772,18 @@ def test_q10_perf_determinism_1000_inputs(core, tmp_path):
         t0 = time.perf_counter(); l2 = _ok(core, "input-lock-build", req); times.append(time.perf_counter() - t0)
         assert l2["lock_digest"] == lock["lock_digest"] and l2["id"] == lock["id"]
     p95 = sorted(times)[-1] * 1000
-    assert p95 <= 5000.0, f"1000 inputs build max={p95:.1f}ms times={[round(x*1000,1) for x in times]}"
+    perf_results.append(perf_gate.check_samples("v6_38_e2e.p95.p95", budget_ms=5000.0, metric="p95", samples_ms=[(p95)], environment=_perf_env))
     t0 = time.perf_counter(); diff = _ok(core, "input-lock-diff", {"from_lock": lock, "to_lock": lock}); dt = (time.perf_counter() - t0) * 1000
     assert diff["summary"] == {"total": 1000, "added": 0, "removed": 0, "changed": 0, "equal": 1000}
-    assert dt <= 5000.0, f"1000 inputs diff {dt:.1f}ms"
+    perf_results.append(perf_gate.check_samples("v6_38_e2e.dt.max", budget_ms=5000.0, metric="max", samples_ms=[(dt)], environment=_perf_env))
     t0 = time.perf_counter(); v = _ok(core, "input-lock-verify", {"lock": lock, "root": str(root)}); vt = (time.perf_counter() - t0) * 1000
     assert v["ok"] is True and v["content_checked"] and v["entries_checked"] == 1000
-    assert vt <= 5000.0, f"1000 inputs verify {vt:.1f}ms"
+    perf_results.append(perf_gate.check_samples("v6_38_e2e.vt.max", budget_ms=5000.0, metric="max", samples_ms=[(vt)], environment=_perf_env))
     # 1000 inputs -> one changed: diff not falsely equal
     inputs2 = copy.deepcopy(inputs); inputs2[500]["digest"] = "0" * 64
     # only diff same lock twice; changed case covered by Q6
     assert len(lock["entries"]) == len(set(e["slot"] for e in lock["entries"]))
+    perf_gate.enforce(perf_results)
 
 
 def test_q11_verify_order_mismatch_and_order_inputs_compare(core, tmp_path):

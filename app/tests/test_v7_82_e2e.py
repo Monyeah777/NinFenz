@@ -34,6 +34,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import extension_update as eu  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "extension_update"
 SCHEMA_ROOT = SCHEMA_DIR / "extension_update"
@@ -1265,6 +1266,8 @@ def test_t13_registry_remove_show_verify_expect_digest_stale_registry_tamper(tmp
 
 # ---------------------------------------------------------------- T14
 def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _seed(tmp_path)
     # 子进程 CLI：add 三源（folder/intranet/zip）
     zp = _build_zip(tmp_path, name="cli.zip")
@@ -1332,7 +1335,7 @@ def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_pat
     eu.upgrade(perf_root, EXT, source="src_folder", confirm=True, by="alice", reason="perf", at=AT1, plan_digest=df["plan_digest"])
     eu.rollback(perf_root, EXT, confirm=True, by="alice", reason="perf", at=AT2)
     elapsed = time.monotonic() - t0
-    assert elapsed < 15.0, "V7-82 关键路径过慢: %.3fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_82_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 回归：既有 V7 CLI 帮助/只读仍可用（不涉及修改既有语义）
     for cmd in ("schema-gen", "review-pack", "plugin-lifecycle"):
         rh = run_cli(cmd, "--help")
@@ -1345,3 +1348,4 @@ def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_pat
     # 本文件恰好 14 个 test_*（与 T01 一致）
     names = [n.name for n in ast.parse(TEST_FILE.read_bytes()).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert names == EXPECTED_TESTS and len(names) == 14
+    perf_gate.enforce(perf_results)

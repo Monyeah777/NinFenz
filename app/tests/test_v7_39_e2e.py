@@ -22,6 +22,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import form_consistency as fc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-39_FORM_CONSISTENCY_REPAIR_TOP_BENCHMARK.md"
 CLI_DOC = REPO / "app" / "docs" / "CLI.md"
@@ -887,6 +888,8 @@ def test_13_tamper_fail_closed_report_preview_receipt_doc(tmp_path: Path) -> Non
 
 # --------------------------------------------------------------------------- T14 CLI / human / perf / docs / regression / LF hygiene
 def test_14_cli_human_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     verbs = ("check", "show", "fix-preview", "fix-apply", "receipts", "verify")
     hr = run_cli("form-consistency", "--help")
@@ -937,7 +940,7 @@ def test_14_cli_human_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -> Non
     t0 = time.perf_counter()
     brep = fc.check(bulk)
     elapsed = time.perf_counter() - t0
-    assert elapsed < 5.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_39_e2e.elapsed.max", budget_ms=5000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert len(brep["facts"]) == n and brep["counts"]["issues"] == 2
     assert [i["id"] for i in brep["issues"]] == ["csi_fact_000", "csi_fact_001"]
     assert {i["kind"] for i in brep["issues"]} == {"value_mismatch", "missing"}
@@ -945,7 +948,7 @@ def test_14_cli_human_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -> Non
     t1 = time.perf_counter()
     for _ in range(5):
         fc.fix_preview(bulk, "csi_fact_000", mode="authority", authority_form="source")
-    assert time.perf_counter() - t1 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_39_e2e.elapsed_t1.max", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     # regression: earlier read-only i18n face still works on its fixture root (not touched by this feature)
     i18n_root = REPO / "app" / "fixtures" / "i18n" / "root"
     iv = run_cli("--json", "i18n", "--root", str(i18n_root), "verify")
@@ -971,3 +974,4 @@ def test_14_cli_human_perf_docs_regression_and_lf_hygiene(tmp_path: Path) -> Non
     # docs/CLI §101 and plan §10 must exist with LF (already covered by explicit read)
     assert "\r" not in CLI_DOC.read_text(encoding="utf-8")
     assert "\r" not in PLAN_DOC.read_text(encoding="utf-8")
+    perf_gate.enforce(perf_results)

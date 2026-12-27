@@ -29,6 +29,7 @@ sys.path.insert(0, str(CLI_DIR))
 
 from nf_app import adapter  # noqa: E402
 from nf_app.canonical import digest, digest_excluding  # noqa: E402
+import perf_gate
 
 
 # --------------------------------------------------------------------------- helpers
@@ -571,6 +572,8 @@ def test_q13_contract_version_reject(tmp_path: Path):
 
 # 14 报告 schema/确定性/只读权限矩阵/未知适配器/性能/人类摘要
 def test_q14_report_schemas_permissions_perf(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     install_fixture(root, "csv-json")
     env = dict(os.environ); env["PYTHONPATH"] = str(CLI_DIR); env["PYTHONIOENCODING"] = "utf-8"
@@ -619,9 +622,11 @@ def test_q14_report_schemas_permissions_perf(tmp_path: Path):
     t0 = time.perf_counter()
     outs = [adapter.run_adapter(root, "csv_json", "import", "id,name,age\n1,Alice,30\n") for _ in range(30)]
     elapsed = time.perf_counter() - t0
-    assert elapsed < 5.0, "30 次 run 超过 5s：%.3fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v6_64_e2e.elapsed.max", budget_ms=5000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert len({r["run_digest"] for r in outs}) == 1
     t1 = time.perf_counter()
     proc, envl = run_cli("run", "--id", "csv_json", "--direction", "import", "--root", str(root), "--input-json", csv_in)
     cli_elapsed = time.perf_counter() - t1
-    assert proc.returncode == 0 and cli_elapsed < 20.0, "单次 CLI run 过慢：%.3fs" % cli_elapsed
+    assert proc.returncode == 0, '单次 CLI run 过慢：%.3fs' % cli_elapsed
+    perf_results.append(perf_gate.check_samples("v6_64_e2e.cli_elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(cli_elapsed) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)

@@ -40,6 +40,7 @@ from nf_app import source_coloring as scl  # noqa: E402
 from nf_app import task_thread as tt  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "task_thread"
 ROOT_FX = FX / "root"
@@ -1068,6 +1069,8 @@ def test_t13_list_verify_all_mixed_states_bad_json_and_empty_root(tmp_path: Path
 
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_hygiene_final_digests_rebuild_regression_count(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path, "a")
     started = time.perf_counter()
     for i in range(30):
@@ -1079,7 +1082,7 @@ def test_t14_perf_hygiene_final_digests_rebuild_regression_count(tmp_path: Path)
             v = tt.verify(root, CID)
             assert v["state"] == "valid"
     elapsed = time.perf_counter() - started
-    assert elapsed < 15.0, "30 show + 30 context + 10 verify 过慢: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_66_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 新文本/夹具 LF 无 BOM（未经事后转换）
     new_files = [MODULE, CMD_MODULE, TEST_FILE, CLI_DOC, PLAN_DOC, REPO / "app" / "schema" / "error_codes.json", REPO / "app" / "cli" / "nf_app" / "cli.py"]
     new_files += sorted(SCHEMA_ROOT.glob("*.json"))
@@ -1118,3 +1121,4 @@ def test_t14_perf_hygiene_final_digests_rebuild_regression_count(tmp_path: Path)
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

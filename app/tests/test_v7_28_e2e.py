@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import live_lint as ll  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-28_LIVE_LINT_TOP_BENCHMARK.md"
 LL_SCHEMA_DIR = SCHEMA_DIR / "live-lint"
@@ -774,6 +775,8 @@ def test_q13_stale_tamper_and_verify_closed(tmp_path: Path) -> None:
 
 # Q14
 def test_q14_performance_determinism_and_regression(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     (root / "live-lint-docs").mkdir(parents=True)
     shutil.copytree(FX_ROOT / "live-lint-rules", root / "live-lint-rules")
@@ -787,7 +790,7 @@ def test_q14_performance_determinism_and_regression(tmp_path: Path) -> None:
     t0 = time.perf_counter()
     reports = [ll.check(root, doc_id) for doc_id in ids]
     dt = time.perf_counter() - t0
-    assert dt < 5.0, dt
+    perf_results.append(perf_gate.check_samples("v7_28_e2e.dt.max", budget_ms=5000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
     for rep in reports:
         assert rep["counts"] == {"error": 0, "warn": 36, "info": 0} and rep["can_save"] is True
         assert len(rep["issues"]) == 36
@@ -799,7 +802,7 @@ def test_q14_performance_determinism_and_regression(tmp_path: Path) -> None:
     t1 = time.perf_counter()
     allv = ll.verify(root)
     dt2 = time.perf_counter() - t1
-    assert dt2 < 5.0, dt2
+    perf_results.append(perf_gate.check_samples("v7_28_e2e.dt2.max", budget_ms=5000.0, metric="max", samples_ms=[(dt2) * 1000.0], environment=_perf_env))
     _schema("nf-live-lint-verify.schema.json", allv)
     assert allv["counts"] == {"docs": 20, "errors": 0, "warnings": 720, "infos": 0}
     # CLI 端到端仍正常（一次 check --all + 一次 verify），且耗时合理
@@ -809,7 +812,7 @@ def test_q14_performance_determinism_and_regression(tmp_path: Path) -> None:
     dt3 = time.perf_counter() - t2
     assert cres["digest"] == reports[0]["digest"] and len(cres["issues"]) == 36
     assert callv["counts"]["docs"] == 20 and callv["counts"]["warnings"] == 720
-    assert dt3 < 20.0, dt3
+    perf_results.append(perf_gate.check_samples("v7_28_e2e.dt3.max", budget_ms=20000.0, metric="max", samples_ms=[(dt3) * 1000.0], environment=_perf_env))
     # 前序 CLI / error_codes 回归：saved-view 只读命令仍工作，NF-SV 码仍在
     empty = tmp_path / "empty"
     sv = run_cli("--json", "saved-view", "--root", str(empty), "list")
@@ -822,4 +825,5 @@ def test_q14_performance_determinism_and_regression(tmp_path: Path) -> None:
     for p in list((FX_ROOT).rglob("*")) + list(LL_SCHEMA_DIR.glob("*.json")):
         if p.is_file():
             assert b"\r\n" not in p.read_bytes(), p
+    perf_gate.enforce(perf_results)
 

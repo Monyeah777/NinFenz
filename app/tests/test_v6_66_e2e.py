@@ -28,6 +28,7 @@ sys.path.insert(0, str(CLI_DIR))
 
 from nf_app import plugin_permissions as pp  # noqa: E402
 from nf_app.canonical import digest, digest_excluding  # noqa: E402
+import perf_gate
 
 
 # --------------------------------------------------------------------------- helpers
@@ -749,6 +750,8 @@ def test_q13_cli_end_to_end_human_permissions_and_audit(tmp_path):
 
 # 14 性能/吞吐 + 文档 §60/§10 + 只读面边界回归
 def test_q14_performance_docs_and_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = make_root(tmp_path)
     install(root, full_doc())
     n = 300
@@ -769,11 +772,12 @@ def test_q14_performance_docs_and_regression(tmp_path):
             assert d["decision"] == "deny" and d["reason_code"] == "not_granted"
         assert d["audit_seq"] == i + 1
     elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, "300 次 check（含链式审计写入）耗时 %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v6_66_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     report = pp.verify_audit(root)
     v_elapsed = time.perf_counter() - t1
-    assert report["ok"] is True and report["records"] == n and v_elapsed < 10.0, (report["records"], v_elapsed)
+    assert report['ok'] is True and report['records'] == n, (report['records'], v_elapsed)
+    perf_results.append(perf_gate.check_samples("v6_66_e2e.v_elapsed.max", budget_ms=10000.0, metric="max", samples_ms=[(v_elapsed) * 1000.0], environment=_perf_env))
     body = pp.audit_records(root, limit=10)
     assert body["total"] == n and body["count"] == 10 and body["truncated"] is True
     assert (root / "plugin-audit" / "events.jsonl").stat().st_size < 2 * 1024 * 1024
@@ -792,3 +796,4 @@ def test_q14_performance_docs_and_regression(tmp_path):
     # 错误码真源入口可查
     from nf_app.errors import error_info
     assert error_info("NF-PLGM-020")["exit"] == 3 and error_info("NF-PLGM-010")["exit"] == 3
+    perf_gate.enforce(perf_results)

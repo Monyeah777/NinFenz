@@ -33,6 +33,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import style_pack as eu  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "style_pack"
 SCHEMA_ROOT = SCHEMA_DIR / "style_pack"
@@ -1264,6 +1265,8 @@ def test_t13_cross_root_list_invalid_apply_expect_stale_readonly(tmp_path: Path)
 
 # ---------------------------------------------------------------- T14
 def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _seed(tmp_path)
     fx_formal = str(FX / "packs" / (FORMAL + ".json"))
     # in-process CLI JSON 全链路
@@ -1351,7 +1354,7 @@ def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_pat
         rr = _apply(root, root / "docs" / "doc_release_notes.md", style, at=AT3, by="perf")
         assert rr["content_digest"] == ap["content_digest"]
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "性能阈值超出: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_83_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert eu.verify(root)["state"] == "current"
 
     # 前序回归：旧命令仍在 parser；extension-source list 空 root 仍可跑
@@ -1376,4 +1379,5 @@ def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_pat
     for p in sorted(SCHEMA_ROOT.glob("*.json")) + sorted(FX.rglob("*.json")):
         loads_strict(p.read_bytes())
     assert len([n for n in ast.parse(TEST_FILE.read_bytes()).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]) == 14
+    perf_gate.enforce(perf_results)
 

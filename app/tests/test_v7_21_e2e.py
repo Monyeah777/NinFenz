@@ -29,6 +29,7 @@ from nf_app import debug_session as dbg  # noqa: E402
 from nf_app import failure_diagnosis as fd  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-21_FAILURE_DIAGNOSIS_TOP_BENCHMARK.md"
 FD_SCHEMA_DIR = SCHEMA_DIR / "failure-diagnosis"
@@ -771,6 +772,8 @@ def test_q13_cli_human_json_root_position_and_error_envelopes(tmp_path):
 # --------------------------------------------------------------------------- Q14
 
 def test_q14_performance_determinism_and_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     _failed(root)
     root_copy = tmp_path / "copy"
@@ -786,7 +789,7 @@ def test_q14_performance_determinism_and_regression(tmp_path):
         assert fd.verify_diagnosis(root, fid)["verified"] is True
         assert fd.show_diagnosis(root, fid)["id"] == fid
         assert fd.list_diagnoses(root)["count"] == 1
-    assert time.perf_counter() - t0 < 15.0
+    perf_results.append(perf_gate.check_samples("v7_21_e2e.elapsed_t0.max", budget_ms=15000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     # CLI 主流程（diagnose/show/list/verify）性能
     t1 = time.perf_counter()
     c = _ok(_diag(root_copy, SID))
@@ -794,7 +797,7 @@ def test_q14_performance_determinism_and_regression(tmp_path):
     assert _ok(_cli(root_copy, "show", fid))["id"] == fid
     assert _ok(_cli(root_copy, "list"))["count"] == 1
     assert _ok(_cli(root_copy, "verify", fid))["verified"] is True
-    assert time.perf_counter() - t1 < 30.0
+    perf_results.append(perf_gate.check_samples("v7_21_e2e.elapsed_t1.max", budget_ms=30000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     # 既有 help / 顶层 schema 计数不回归
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     for cmd in ("debug-session", "repair", "tbd-draft", "recipe-standoff", "run-replay"):
@@ -802,3 +805,4 @@ def test_q14_performance_determinism_and_regression(tmp_path):
         assert rr.returncode == 0 and cmd in rr.stdout
     # 旧夹具未被改动
     assert FX_PLAN.read_bytes() == (REPO / "app" / "fixtures" / "debug-session" / "valid" / "plan-debug-demo.json").read_bytes()
+    perf_gate.enforce(perf_results)

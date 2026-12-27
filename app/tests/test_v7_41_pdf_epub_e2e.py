@@ -34,6 +34,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import multiform_export as mfx  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "multiform_export"
 SCHEMA_ROOT = SCHEMA_DIR / "multiform_export"
@@ -479,6 +480,8 @@ def test_t04_epub_lists_escaping_and_block_errors():
 
 # --------------------------------------------------------------------------- T05
 def test_t05_cli_run_pdf_epub_manifest_digests_verify_and_determinism(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     src = _copy_source(root)
     t0 = time.perf_counter()
@@ -563,7 +566,8 @@ def test_t05_cli_run_pdf_epub_manifest_digests_verify_and_determinism(tmp_path):
     assert _mpath(root2, m3["id"]).read_bytes() == before
     for e in m["manifest"]:
         assert (root / e["path"]).read_bytes() == (root2 / e["path"]).read_bytes()
-    assert elapsed < 60.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_41_pdf_epub_e2e.elapsed.max", budget_ms=60000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T06

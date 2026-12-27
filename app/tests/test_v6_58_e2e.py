@@ -34,6 +34,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import core  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FIX = REPO / "app" / "fixtures" / "task-center"
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V6-58_UNIFIED_TASK_CENTER_TOP_BENCHMARK.md"
@@ -257,6 +258,8 @@ def test_03_run_five_kinds_progress_artifacts_verify(tmp_path: Path):
 
 # ---------------------------------------------------------------- 4
 def test_04_progress_each_step_and_cancel_running_immediate(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     root.mkdir()
     tq = _submit(root, kind="import", title="queued cancel")["task"]
@@ -283,7 +286,7 @@ def test_04_progress_each_step_and_cancel_running_immediate(tmp_path: Path):
             c = run_cli("task-center", "--root", str(root), "cancel", "--id", tr["id"], "--confirm", "--reason", "stop now", "--json")
             cenv = c.envelope()
             dt = time.time() - t0
-            assert dt < 5.0, f"取消响应太慢：{dt:.2f}s"
+            perf_results.append(perf_gate.check_samples("v6_58_e2e.cancel_response.max", budget_ms=5000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
             assert cenv["result"]["cancelled"] is True and cenv["result"]["changed"] is True
             assert cenv["result"]["task"]["status"] == "cancelled"
     finally:
@@ -305,6 +308,7 @@ def test_04_progress_each_step_and_cancel_running_immediate(tmp_path: Path):
     again = _call("task-center-run", {"root": str(root), "id": tr["id"], "confirm": True, "reason": "after cancel"})
     assert again["ok"] is False and again["refused"] is True and again["task"]["status"] == "cancelled"
     assert again["task"]["task_digest"] == final["task_digest"]
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 5
@@ -649,6 +653,8 @@ def test_12_mcp_registry_parity_and_surface_metadata(tmp_path: Path):
 
 # ---------------------------------------------------------------- 13
 def test_13_performance_large_input_logs_slicing(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     root.mkdir()
     big = json.dumps([{"id": i, "name": f"row-{i}", "value": i * 3} for i in range(5000)])
@@ -660,7 +666,7 @@ def test_13_performance_large_input_logs_slicing(tmp_path: Path):
     assert done["status"] == "succeeded" and done["artifacts"][0]["bytes"] > 200_000
     body = json.loads((root / done["artifacts"][0]["path"]).read_text(encoding="utf-8"))
     assert body["count"] == 5000 and body["items"][4999]["id"] == 4999
-    assert elapsed < 30.0, f"5000 行 import 提交+运行耗时 {elapsed:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_58_e2e.elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     full = _call("task-center-logs", {"root": str(root), "id": t["id"], "limit": 1000})
     assert full["count"] == full["total"] and full["truncated"] is False and full["total"] >= 10
     part = _call("task-center-logs", {"root": str(root), "id": t["id"], "limit": 3})
@@ -674,13 +680,14 @@ def test_13_performance_large_input_logs_slicing(tmp_path: Path):
     lst = _call("task-center-list", {"root": str(root)})
     show_elapsed = time.perf_counter() - t1
     assert lst["count"] == 10
-    assert show_elapsed < 5.0, f"list 10 任务耗时 {show_elapsed:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_58_e2e.show_elapsed.max", budget_ms=5000.0, metric="max", samples_ms=[(show_elapsed) * 1000.0], environment=_perf_env))
     bad = _submit(root, kind="import", content="x" * 500_000)["task"]
     t2 = time.perf_counter()
     r = _run(root, bad["id"])
     assert r["task"]["status"] == "failed" and r["task"]["error"]["code"] == "NF-TC-102"
-    assert time.perf_counter() - t2 < 15.0
+    perf_results.append(perf_gate.check_samples("v6_58_e2e.elapsed_t2.max", budget_ms=15000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
     assert r["task"]["artifacts"] == [] and _call("task-center-list", {"root": str(root)})["count"] == 11
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14

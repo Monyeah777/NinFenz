@@ -29,6 +29,7 @@ from nf_app import slot_candidates as sc  # noqa: E402
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "slot-candidates"
 ROOT = FX / "root"
@@ -907,6 +908,8 @@ def test_q13_list_empty_no_mkdir_show_verify_history_file_stdin_human_docs(tmp_p
 # --------------------------------------------------------------------------- q14
 def test_q14_determinism_performance_and_regression(tmp_path):
     # deterministic across independent copies (create/add/compare/verify/history digests)
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     r1 = _copy(tmp_path, "r1"); r2 = _copy(tmp_path, "r2")
     c1 = _create(r1); c2 = _create(r2)
     assert c1["set_id"] == c2["set_id"] and c1["set"] == c2["set"]
@@ -937,7 +940,7 @@ def test_q14_determinism_performance_and_regression(tmp_path):
         h = sc.history_set_doc(r1, doc)
         assert len(h["history"]) == 1
     elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_17_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # CLI wall time for the main flow on a fresh copy (generous bound, no network/AI)
     fresh = _copy(tmp_path, "fresh")
     t0 = time.perf_counter()
@@ -949,10 +952,11 @@ def test_q14_determinism_performance_and_regression(tmp_path):
     _ok(_cli(fresh, "verify", sidf))
     _ok(_cli(fresh, "list"))
     cli_elapsed = time.perf_counter() - t0
-    assert cli_elapsed < 30.0, cli_elapsed
+    perf_results.append(perf_gate.check_samples("v7_17_e2e.cli_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(cli_elapsed) * 1000.0], environment=_perf_env))
     # regression sanity: legacy commands and counts remain present; no rust/mcp/studio changes required by this task
     assert (REPO / "app" / "tests" / "test_v7_16_e2e.py").is_file()
     assert (REPO / "app" / "cli" / "nf_app" / "recipe_change_impact.py").is_file()
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     assert all(c in CODES for c in SCS_CODES)
     assert (REPO / "app" / "schema" / "slot-candidates" / "nf-slot-candidate-comparison.schema.json").is_file()
+    perf_gate.enforce(perf_results)

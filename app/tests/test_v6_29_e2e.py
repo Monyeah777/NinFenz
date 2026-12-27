@@ -13,6 +13,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 AT = "2026-12-17T12:00:00+08:00"
 AT2 = "2026-12-17T12:30:00+08:00"
@@ -632,6 +633,8 @@ def test_q14_studio_delivery_form_surface_static():
 # ---------------------------------------------------------------- performance budget
 
 def test_performance_registry_and_validator(core):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     def p95(xs):
         xs = sorted(xs); return xs[max(0, int(len(xs) * 0.95) - 1)]
     times_list = []
@@ -641,6 +644,7 @@ def test_performance_registry_and_validator(core):
     times_check = []
     for _ in range(30):
         t0 = time.perf_counter(); _ok(core, "form-check", good); times_check.append((time.perf_counter() - t0) * 1000)
-    assert p95(times_list) <= 100, f"form-list p95={p95(times_list):.1f}ms"
-    assert p95(times_check) <= 100, f"form-check p95={p95(times_check):.1f}ms (budget validator <=20ms 纯计算；含子进程/JSON 启动)"
+    perf_results.append(perf_gate.check_samples("v6_29_e2e.p95_times_list.p95", budget_ms=100.0, metric="p95", samples_ms=[(p95(times_list))], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_29_e2e.p95_times_check.p95", budget_ms=100.0, metric="p95", samples_ms=[(p95(times_check))], environment=_perf_env))
     print(f"[perf] form-list p95={p95(times_list):.1f}ms form-check p95={p95(times_check):.1f}ms")
+    perf_gate.enforce(perf_results)

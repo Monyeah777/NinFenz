@@ -27,6 +27,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from nf_app import capability_index as ci  # noqa: E402
 from nf_app import core  # noqa: E402
 from nf_app.canonical import canonical_bytes  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V6-65_CAPABILITY_INDEX_AUTOGEN_TOP_BENCHMARK.md"
 INDEX = REPO / ci.INDEX_REL
@@ -576,6 +577,8 @@ def test_13_cli_show_search_verify_read_only_and_validation(tmp_path):
 
 # ------------------------------------------------------------------ 14
 def test_14_performance_854_and_large_synthetic_index(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     t0 = time.perf_counter()
     assert ci.check(REPO)["ok"] is True
     t_check = time.perf_counter() - t0
@@ -586,14 +589,15 @@ def test_14_performance_854_and_large_synthetic_index(tmp_path):
     s = ci.search(REPO, "task", limit=20)
     t_search = time.perf_counter() - t0
     assert s["count"] == 20
-    assert t_check < 3.0, "855 op --check 耗时 %.3fs > 3s" % t_check
-    assert t_verify < 6.0, "855 op verify(含 schema) 耗时 %.3fs > 6s" % t_verify
-    assert t_search < 1.0, "search 耗时 %.3fs > 1s" % t_search
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_check.max", budget_ms=3000.0, metric="max", samples_ms=[(t_check) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_verify.max", budget_ms=6000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_search.max", budget_ms=1000.0, metric="max", samples_ms=[(t_search) * 1000.0], environment=_perf_env))
     assert INDEX.stat().st_size < 4 * 1024 * 1024
     t0 = time.perf_counter()
     env = _cli("verify")
     t_cli = time.perf_counter() - t0
-    assert env.returncode == 0 and t_cli < 20.0, "CLI verify 子进程耗时 %.3fs" % t_cli
+    assert env.returncode == 0, 'CLI verify 子进程耗时 %.3fs' % t_cli
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_cli.max", budget_ms=20000.0, metric="max", samples_ms=[(t_cli) * 1000.0], environment=_perf_env))
     # 大索引（854 + 2400 fake ops = 3255）：生成/校验/搜索仍在预算内
     repo = _clone(tmp_path)
     reg = _load(repo / ci.REGISTRY_REL)
@@ -621,7 +625,8 @@ def test_14_performance_854_and_large_synthetic_index(tmp_path):
     hit = ci.search(repo, "perf-2399")
     t_search_big = time.perf_counter() - t0
     assert [o["name"] for o in hit["ops"]] == ["perf-2399"]
-    assert t_write_big < 30.0, "3255 op --write 耗时 %.3fs" % t_write_big
-    assert t_verify_big < 30.0, "3255 op verify 耗时 %.3fs" % t_verify_big
-    assert t_search_big < 2.0, "3255 op search 耗时 %.3fs" % t_search_big
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_write_big.max", budget_ms=30000.0, metric="max", samples_ms=[(t_write_big) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_verify_big.max", budget_ms=30000.0, metric="max", samples_ms=[(t_verify_big) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_65_e2e.t_search_big.max", budget_ms=2000.0, metric="max", samples_ms=[(t_search_big) * 1000.0], environment=_perf_env))
     assert (repo / ci.INDEX_REL).stat().st_size < 16 * 1024 * 1024
+    perf_gate.enforce(perf_results)

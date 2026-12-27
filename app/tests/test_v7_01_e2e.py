@@ -26,6 +26,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import production_template as pt  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-01_PRODUCTION_TEMPLATE_TOP_BENCHMARK.md"
 SCHEMA = SCHEMA_DIR / "production-template" / "nf-production-template.schema.json"
@@ -632,6 +633,8 @@ def test_q13_consent_gates_error_codes_and_zero_write(tmp_path):
 
 # 14. performance + docs §63/§10 + existing CLI regression
 def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     _saved(root, tmp_path)
     pt.lock_template(root, TID, by="human:alice", confirm=True)
@@ -642,16 +645,16 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
                                     order_id=f"po_perf-{i:04d}", confirm=True)
         assert r["order"]["state"] == "draft"
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, f"{n} 次 instantiate 用时 {elapsed:.2f}s > 20s"
+    perf_results.append(perf_gate.check_samples("v7_01_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert len(list((root / "orders").glob("po_perf-*.json"))) == n
     t1 = time.perf_counter()
     listed = pt.list_templates(root)
     assert listed["total"] == 1 and listed["templates"][0]["status"] == "locked"
-    assert time.perf_counter() - t1 < 1.0
+    perf_results.append(perf_gate.check_samples("v7_01_e2e.elapsed_t1.max", budget_ms=1000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     for _ in range(30):
         assert pt.show_template(root, TID)["template"]["status"] == "locked"
-    assert time.perf_counter() - t2 < 1.0
+    perf_results.append(perf_gate.check_samples("v7_01_e2e.elapsed_t2.max", budget_ms=1000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
     # docs
     cli_doc = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 63." in cli_doc and "nf production-template" in cli_doc
@@ -667,3 +670,4 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     assert env.returncode == 0
     c = run_cli("--json", "order", "--root", str(root), "list")
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == n + 1
+    perf_gate.enforce(perf_results)

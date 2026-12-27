@@ -24,6 +24,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import length_variant as lv  # noqa: E402
 from nf_app.canonical import digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError, error_info  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-34_LENGTH_VARIANTS_TOP_BENCHMARK.md"
 LV_SCHEMA_DIR = SCHEMA_DIR / "length_variant"
@@ -1297,6 +1298,8 @@ def test_q13_units_add_remove_reorder_priority_and_target_changes(tmp_path):
 
 # --------------------------------------------------------------------------- Q14
 def test_q14_performance_regression_and_lf_hygiene(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     def big_units(n: int = 120) -> dict:
         base_texts = [
             "星桥把要点按优先级排列，并在目标篇幅内选择整段或安全前缀，任何片段都能回到原始要点核对来源。",
@@ -1357,13 +1360,13 @@ def test_q14_performance_regression_and_lf_hygiene(tmp_path):
     assert rb["set_digest"] == res["set_digest"]
 
     # generous budgets (pure Python, canonical sha256 over ~120 units)
-    assert t_build < 10.0, t_build
-    assert t_show < 5.0, t_show
-    assert t_impact < 5.0, t_impact
-    assert t_verify < 10.0, t_verify
-    assert t_links < 5.0, t_links
-    assert t_impact2 < 5.0, t_impact2
-    assert t_reproj < 10.0, t_reproj
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_build.max", budget_ms=10000.0, metric="max", samples_ms=[(t_build) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_show.max", budget_ms=5000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_impact.max", budget_ms=5000.0, metric="max", samples_ms=[(t_impact) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_verify.max", budget_ms=10000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_links.max", budget_ms=5000.0, metric="max", samples_ms=[(t_links) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_impact2.max", budget_ms=5000.0, metric="max", samples_ms=[(t_impact2) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_34_e2e.t_reproj.max", budget_ms=10000.0, metric="max", samples_ms=[(t_reproj) * 1000.0], environment=_perf_env))
 
     # prior CLI --help / commands still work (no regression)
     root_help = run_cli("--help")
@@ -1395,3 +1398,4 @@ def test_q14_performance_regression_and_lf_hygiene(tmp_path):
         _assert_lf_bytes(data, str(p))
     for p in sorted(FX_DIR.rglob("*.json")):
         _assert_lf_bytes(p.read_bytes(), str(p))
+    perf_gate.enforce(perf_results)

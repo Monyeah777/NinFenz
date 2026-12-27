@@ -38,6 +38,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import a11y_route as ar  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "a11y_route"
 SCHEMA_ROOT = SCHEMA_DIR / "a11y_route"
@@ -1231,6 +1232,8 @@ def test_t13_stale_order_route_drift_expect_digests(tmp_path: Path) -> None:
 # ====================================================================== T14
 def test_t14_cli_human_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
     # 未初始化：需要 state 的命令 → NF-AR-002 exit3，不创建 root；只读目录命令不需要 state
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     missing = tmp_path / "missing-root"
     for cmd, extra in [("start", []), ("press", ["--key", "Enter"]), ("run", ["--keys", "Enter"]),
                        ("status", []), ("view", []), ("verify", [])]:
@@ -1371,7 +1374,7 @@ def test_t14_cli_human_performance_hygiene_regression_exactly_14(tmp_path: Path)
         ver = ar.verify(perf)
         assert s["history_count"] == i + 1 and v["clipped"] is False and ver["state"] == "current"
     elapsed = time.monotonic() - t0
-    assert elapsed < 20.0, "25 press+status+view+verify took %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_76_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert ar.status(perf)["history_count"] == 25
     # hygiene：新文本 LF 无 BOM（app/tests/test_text_hygiene.py 未经事后转换即绿）
     files = [MODULE, CMD_MODULE, CLI_FILE, TEST_FILE, CODES_FILE, CLI_DOC, PLAN_DOC,
@@ -1390,3 +1393,4 @@ def test_t14_cli_human_performance_hygiene_regression_exactly_14(tmp_path: Path)
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(names) == 14 and names == EXPECTED_TESTS
+    perf_gate.enforce(perf_results)

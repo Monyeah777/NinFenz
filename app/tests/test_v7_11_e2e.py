@@ -25,6 +25,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import recipe_composition as rc  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-11_RECIPE_COMPOSITION_TOP_BENCHMARK.md"
 SCHEMA_DIR_RC = SCHEMA_DIR / "recipe-composition"
@@ -692,6 +693,8 @@ def test_q13_cli_usage_human_output_and_no_execution_surface(tmp_path: Path):
 
 # --------------------------------------------------------------------------- q14
 def test_q14_docs_plan_perf_and_existing_cli_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 73." in cli_text and "nf recipe-composition" in cli_text
     for token in ("nf-recipe-composition/1", "save", "list", "show", "validate", "expand", "upgrades", "verify",
@@ -723,22 +726,24 @@ def test_q14_docs_plan_perf_and_existing_cli_regression(tmp_path: Path):
     v = rc.build_validation(d, root)
     elapsed_v = time.perf_counter() - t0
     assert v["valid"] is True and v["summary"]["components"] == 40 and v["summary"]["connections"] == 40
-    assert elapsed_v < 2.0, elapsed_v
+    perf_results.append(perf_gate.check_samples("v7_11_e2e.elapsed_v.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_v) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     ex = rc.build_expansion(d, root)
     elapsed_e = time.perf_counter() - t1
     assert len(ex["steps"]) == 40 and len(ex["edges"]) == 40
     assert ex["steps"][0]["qualified_id"] == "rcpcomp-q14-perf.s00" and ex["steps"][-1]["ordinal"] == 40
     assert ex["expanded_digest"] == _redigest(ex, "expanded_digest")
-    assert elapsed_e < 2.0, elapsed_e
+    perf_results.append(perf_gate.check_samples("v7_11_e2e.elapsed_e.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_e) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     up = rc.build_upgrades(d, root)
     elapsed_u = time.perf_counter() - t2
-    assert up["up_to_date"] is True and up["summary"]["total"] == 40 and elapsed_u < 2.0, elapsed_u
+    assert up['up_to_date'] is True and up['summary']['total'] == 40, elapsed_u
+    perf_results.append(perf_gate.check_samples("v7_11_e2e.elapsed_u.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_u) * 1000.0], environment=_perf_env))
     t3 = time.perf_counter()
     cli_res = _cli(root, "validate", "--file", str(p))
     elapsed_cli = time.perf_counter() - t3
-    assert cli_res.returncode == 0 and elapsed_cli < 10.0, elapsed_cli
+    assert cli_res.returncode == 0, elapsed_cli
+    perf_results.append(perf_gate.check_samples("v7_11_e2e.elapsed_cli.max", budget_ms=10000.0, metric="max", samples_ms=[(elapsed_cli) * 1000.0], environment=_perf_env))
     # existing CLI surface regression: help still works, old error codes/schema count intact
     assert run_cli("recipe", "--help").returncode == 0
     assert "card" in run_cli("recipe", "--help").stdout and "start" in run_cli("recipe", "--help").stdout
@@ -749,3 +754,4 @@ def test_q14_docs_plan_perf_and_existing_cli_regression(tmp_path: Path):
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     # docs plan evidence records the actual run command
     assert "python -X utf8 -m pytest app/tests/test_v7_11_e2e.py -q" in plan_text
+    perf_gate.enforce(perf_results)

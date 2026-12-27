@@ -38,6 +38,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import side_by_side as sb  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "side_by_side"
 ROOT_FX = FX / "root"
@@ -1032,6 +1033,8 @@ def test_t13_cli_subprocess_envelopes_human_output_root_positions_and_errors(tmp
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_hygiene_no_temp_regression_subcommands(tmp_path: Path) -> None:
     # 性能：240 行级源 create + 60 次窗口 + 60 次同步滚动 + 10 次 jump + 6 次 verify 在宽松预算内
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf-root"
     (root / "big").mkdir(parents=True)
     left = ["第%03d行 公共内容 %d" % (i, i % 7) for i in range(240)]
@@ -1062,7 +1065,7 @@ def test_t14_perf_hygiene_no_temp_regression_subcommands(tmp_path: Path) -> None
     for _ in range(6):
         assert sb.verify(root, big_id)["state"] == "current"
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "性能预算 20s 超出：%.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_70_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert not any(".tmp." in p.name for p in root.rglob("*")), "无临时残留"
     # hygiene：新写/修改文本全部 UTF-8 无 BOM + LF（app 下本任务全部文件 + docs/plan/cli/error_codes）
     app_files = [
@@ -1091,3 +1094,4 @@ def test_t14_perf_hygiene_no_temp_regression_subcommands(tmp_path: Path) -> None
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

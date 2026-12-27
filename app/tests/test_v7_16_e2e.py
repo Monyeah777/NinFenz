@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import recipe_change_impact as rci  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "recipe-change-impact"
 ROOT = FX / "root"
@@ -696,17 +697,19 @@ def test_q13_cli_json_human_stdin_at_file_and_help(tmp_path: Path):
 
 # --------------------------------------------------------------------------- q14
 def test_q14_perf_docs_plan_and_regression_baseline(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _copy(tmp_path)
     doc = copy.deepcopy(PROPOSAL_DOC)
     t0 = time.perf_counter()
     r1 = rci.preview_impact(root, "rcp-demo", proposal=doc)
     elapsed = time.perf_counter() - t0
-    assert elapsed < 10.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_16_e2e.elapsed.max", budget_ms=10000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     for _ in range(3):
         r = rci.preview_impact(root, "rcp-demo", proposal=copy.deepcopy(doc))
         assert r["impact_digest"] == r1["impact_digest"] and r["id"] == r1["id"]
-    assert (time.perf_counter() - t0) < 20.0
+    perf_results.append(perf_gate.check_samples("v7_16_e2e.elapsed_t0.max", budget_ms=20000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     tick = chr(96)
     cli_md = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert ("## 78. " + tick + "nf recipe-change-impact" + tick) in cli_md
@@ -731,3 +734,4 @@ def test_q14_perf_docs_plan_and_regression_baseline(tmp_path: Path):
     codes = json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]
     assert len({c["code"] for c in codes}) == len(codes), "错误码单一真源不得重复"
     assert {"NF-RCP-001", "NF-RV-001", "NF-CR-001", "NF-RPR-001", "NF-WCH-001"} <= {c["code"] for c in codes}
+    perf_gate.enforce(perf_results)

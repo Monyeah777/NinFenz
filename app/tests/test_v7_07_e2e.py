@@ -23,6 +23,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import order_freeze as of  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-07_FREEZE_UNFREEZE_TOP_BENCHMARK.md"
 RSCHEMA = SCHEMA_DIR / "order-freeze" / "nf-order-freeze.schema.json"
@@ -710,6 +711,8 @@ def test_q13_cli_human_files_stdin_filters_and_errors(tmp_path: Path):
 
 # 14 perf + docs CLI §69 / plan §10 + existing CLI regression
 def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     head = "## 69. " + BT + "nf order-freeze" + BT
     assert head in cli_text
@@ -738,7 +741,7 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
     t0 = time.perf_counter()
     recs = [_freeze(root, oid) for oid in oids]
     freeze_elapsed = time.perf_counter() - t0
-    assert freeze_elapsed < 30.0, freeze_elapsed
+    perf_results.append(perf_gate.check_samples("v7_07_e2e.freeze_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(freeze_elapsed) * 1000.0], environment=_perf_env))
     fid0, base0 = recs[0]["freeze_id"], recs[0]["order_digest"]
     other = "0" * 64 if base0 != "0" * 64 else "1" * 64
     t1 = time.perf_counter()
@@ -747,7 +750,7 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
         assert a["allowed"] is True and a["freeze_id"] == fid0
         _err(_cli(root, "check-change", oids[i % 4], "--proposed-digest", other), "NF-FRZ-008")
     check_elapsed = time.perf_counter() - t1
-    assert check_elapsed < 30.0, check_elapsed
+    perf_results.append(perf_gate.check_samples("v7_07_e2e.check_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(check_elapsed) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     for _ in range(3):
         assert _ok(_cli(root, "show", fid0))["verified"] is True
@@ -755,7 +758,7 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
         lst = _ok(_cli(root, "list"))
         assert lst["total"] == 4 and lst["valid_count"] == 4 and lst["invalid_count"] == 0
     query_elapsed = time.perf_counter() - t2
-    assert query_elapsed < 30.0, query_elapsed
+    perf_results.append(perf_gate.check_samples("v7_07_e2e.query_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(query_elapsed) * 1000.0], environment=_perf_env))
     # 无冻结订单仍可走既有 revise/edit/release 生命周期（hooks 不破坏正常流程）
     p_plain = _make_released(root, "po_plain-0001")
     _ok_res(_ord(root, "revise", "po_plain-0001", "--at", AT_REVISE))
@@ -765,3 +768,4 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
     assert _read(p_plain)["state"] == "released" and _read(p_plain)["title"] == "普通单可改"
     assert _read(_order_path(root, oids[0]))["title"] == "性能单 po_perf-0"
     print(f"V7-07 perf: freeze_x4={freeze_elapsed:.2f}s check_x16={check_elapsed:.2f}s query_x3={query_elapsed:.2f}s")
+    perf_gate.enforce(perf_results)

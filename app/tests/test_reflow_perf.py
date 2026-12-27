@@ -20,6 +20,7 @@ sys.path.insert(0, str(REPO / "app" / "cli"))
 from nf_app import core as ncore  # noqa: E402
 from nf_app.canonical import digest as dg  # noqa: E402
 import reflow_fixture as rf  # noqa: E402
+import perf_gate
 
 
 def _build_1k(tmp_path: Path):
@@ -64,6 +65,8 @@ def _core_wall(core: Path, op: str, req: dict, loops: int = 5):
 
 
 def test_reflow_perf_1k_and_small_fixture(tmp_path: Path, core: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     b = _build_1k(tmp_path)
     draft, blocks = b["draft"], b["draft"]["source"]["blocks"]
     print("\n[perf] sdir-import 1k blocks = %.1f ms; reflow-start(1k) = %.1f ms" % (b["t_import"], b["t_start"]))
@@ -132,5 +135,9 @@ def test_reflow_perf_1k_and_small_fixture(tmp_path: Path, core: Path):
     assert e2["ok"], e2
     print("[perf] small fixture CLI check = %.1f ms; CLI apply(write 8+ files) = %.1f ms" % (t_cli_check, t_cli_apply))
     # 宽松正确性/防回归阈值（不作预算达标声明；预算对照如实写 §10）
-    assert p50_sel < 500 and statistics.median(dec_ts) < 2000 and t_chk1k < 30000
-    assert t_cli_check < 10000 and t_cli_apply < 10000
+    perf_results.append(perf_gate.check_samples("reflow_perf.select_1k.p50", budget_ms=500.0, metric="p50", samples_ms=sel_ts, environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("reflow_perf.decide_1k.p50", budget_ms=2000.0, metric="p50", samples_ms=dec_ts, environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("reflow_perf.t_chk1k.max", budget_ms=30000.0, metric="max", samples_ms=[(t_chk1k)], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("reflow_perf.t_cli_check.max", budget_ms=10000.0, metric="max", samples_ms=[(t_cli_check)], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("reflow_perf.t_cli_apply.max", budget_ms=10000.0, metric="max", samples_ms=[(t_cli_apply)], environment=_perf_env))
+    perf_gate.enforce(perf_results)

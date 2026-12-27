@@ -27,6 +27,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import verify_only as vo  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "verify_only"
 ROOT_FX = FX / "root"
@@ -722,6 +723,8 @@ def test_t12_human_json_parity_show_list_and_invalid_human(tmp_path):
 
 # --------------------------------------------------------------------------- T13
 def test_t13_cli_placements_determinism_perf_and_pure_python(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     mp = _mpath(root)
     r1, e1 = _run("verify-only", "--root", str(root), "verify", MID)
@@ -744,12 +747,13 @@ def test_t13_cli_placements_determinism_perf_and_pure_python(tmp_path):
     t0 = time.perf_counter()
     vp, ve = _verify(a)
     t1 = time.perf_counter()
-    assert vp.returncode == 0 and (t1 - t0) < 10.0, t1 - t0
+    assert vp.returncode == 0, t1 - t0
+    perf_results.append(perf_gate.check_samples("v7_44_e2e.t1_minus_t0.max", budget_ms=10000.0, metric="max", samples_ms=[(t1 - t0) * 1000.0], environment=_perf_env))
     vo.verify(str(_mpath(a)), a)
     vo.show(str(_mpath(a)), a)
     vo.list_manifests(a)
     t2 = time.perf_counter()
-    assert (t2 - t1) < 5.0, t2 - t1
+    perf_results.append(perf_gate.check_samples("v7_44_e2e.t2_minus_t1.max", budget_ms=5000.0, metric="max", samples_ms=[(t2 - t1) * 1000.0], environment=_perf_env))
     # pure python module assertions
     src = (REPO / "app" / "cli" / "nf_app" / "verify_only.py").read_text(encoding="utf-8")
     for bad in ("subprocess", "requests", "urllib", "socket", "httpx", "tempfile", "zipfile", "tarfile"):
@@ -763,6 +767,7 @@ def test_t13_cli_placements_determinism_perf_and_pure_python(tmp_path):
     assert rej.returncode == 1 and set(enve) == {"ok", "exit", "result", "error"} and enve["ok"] is False
     assert enve["error"]["code"] == "NF-VFY-004" and enve["error"]["message"] and enve["error"]["fix"]
     assert enve["result"]["overall"] == "invalid" and enve["result"]["counts"]["missing"] == 1
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

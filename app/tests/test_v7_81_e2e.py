@@ -33,6 +33,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import schema_gen as sg  # noqa: E402
 from nf_app.canonical import canonical_bytes, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "schema_gen"
 PROJECT = FX / "release_note"
@@ -1121,6 +1122,8 @@ def test_t13_cli_init_show_validate_human_readonly_errors(tmp_path: Path) -> Non
 
 # ---------------------------------------------------------------- T14
 def test_t14_subprocess_perf_regression_hygiene_exactly_14(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     proj = _copy_project(tmp_path, "sub")
     rv = run_cli("--json", "schema-gen", "verify", "--project", str(proj))
     env = rv.envelope()
@@ -1183,7 +1186,10 @@ def test_t14_subprocess_perf_regression_hygiene_exactly_14(tmp_path: Path) -> No
     ps = _ok("show", project=p)
     d_show = time.perf_counter() - t0
     assert pg["changed"] is True and pc["state"] == "current" and pv["state"] == "current" and ps["state"] == "current"
-    assert d_generate < 2.5 and d_check < 1.5 and d_verify < 1.5 and d_show < 1.0, (d_generate, d_check, d_verify, d_show)
+    perf_results.append(perf_gate.check_samples("v7_81_e2e.d_generate.max", budget_ms=2500.0, metric="max", samples_ms=[(d_generate) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_81_e2e.d_check.max", budget_ms=1500.0, metric="max", samples_ms=[(d_check) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_81_e2e.d_verify.max", budget_ms=1500.0, metric="max", samples_ms=[(d_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_81_e2e.d_show.max", budget_ms=1000.0, metric="max", samples_ms=[(d_show) * 1000.0], environment=_perf_env))
     assert not list(p.rglob("*.tmp")) and not list(p.rglob(".nf-tmp-*")), "无临时文件残留"
     # 旧命令回归（未改语义）
     rr = _run_raw(["--json", "recipe-pack", "list", "--root", str(tmp_path / "rpk_empty")]).envelope()
@@ -1218,3 +1224,4 @@ def test_t14_subprocess_perf_regression_hygiene_exactly_14(tmp_path: Path) -> No
     # 恰好 14 道，名字精确
     names = [n.name for n in ast.parse(TEST_FILE.read_bytes()).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert names == EXPECTED_TESTS and len(names) == 14 and len(set(names)) == 14
+    perf_gate.enforce(perf_results)

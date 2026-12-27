@@ -24,6 +24,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import form_a11y as fa  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "form_a11y"
 FORMS_FX = FX / "forms"
@@ -966,6 +967,8 @@ def test_t12_stale_and_tamper_docs_report_preview_receipt(tmp_path):
 
 # --------------------------------------------------------------------------- T13
 def test_t13_cli_human_output_perf_verify_root_and_pure_python(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path, ALL_DOCS)
     # human check（--json 缺省 false）：状态/定位/why 可读
     hr = run_cli("form-a11y", "check", *_docs(root, BAD), "--root", str(root), "--at", AT)
@@ -989,18 +992,20 @@ def test_t13_cli_human_output_perf_verify_root_and_pure_python(tmp_path):
     t0 = time.perf_counter()
     r1 = run_cli("--json", "form-a11y", "check", *_docs(root, FIX), "--root", str(root), "--at", AT, "--out", str(report))
     t1 = time.perf_counter()
-    assert r1.returncode == 0 and (t1 - t0) < 10.0, t1 - t0
+    assert r1.returncode == 0, t1 - t0
+    perf_results.append(perf_gate.check_samples("v7_42_e2e.t1_minus_t0.max", budget_ms=10000.0, metric="max", samples_ms=[(t1 - t0) * 1000.0], environment=_perf_env))
     hp = run_cli("form-a11y", "fix-preview", *_docs(root, FIX), "--root", str(root), "--at", AT,
                  "--expires-at", EXP, "--report", str(report), "--out", str(preview))
     t2 = time.perf_counter()
-    assert hp.returncode == 0 and (t2 - t1) < 10.0, t2 - t1
+    assert hp.returncode == 0, t2 - t1
+    perf_results.append(perf_gate.check_samples("v7_42_e2e.t2_minus_t1.max", budget_ms=10000.0, metric="max", samples_ms=[(t2 - t1) * 1000.0], environment=_perf_env))
     for word in ["changes=4", "unrepairable=0", "old=", "new=", "diff:", "+ alt:", "preview_digest=", "form=long"]:
         assert word in hp.stdout, word
     ha = run_cli("form-a11y", "fix-apply", str(preview), "--root", str(root), "--confirm", "--by", BY,
                  "--reason", REASON, "--at", AT2)
     t3 = time.perf_counter()
     assert ha.returncode == 0, (ha.stdout, ha.stderr)
-    assert (t3 - t2) < 10.0, t3 - t2
+    perf_results.append(perf_gate.check_samples("v7_42_e2e.t3_minus_t2.max", budget_ms=10000.0, metric="max", samples_ms=[(t3 - t2) * 1000.0], environment=_perf_env))
     for word in ["overall=pass", "receipt=", "PASS", "recheck id=", "by=" + BY, "reason=" + REASON,
                  "old=", "new="]:
         assert word in ha.stdout, word
@@ -1040,6 +1045,7 @@ def test_t13_cli_human_output_perf_verify_root_and_pure_python(tmp_path):
     for bad_mod in ("subprocess", "requests", "urllib", "socket", "httpx"):
         assert ("import " + bad_mod) not in src and ("from " + bad_mod) not in src, bad_mod
     assert "from .canonical import" in src and "jsonschema" in src
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

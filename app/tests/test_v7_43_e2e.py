@@ -26,6 +26,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import build_receipt as br  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "build_receipt"
 ROOT_FX = FX / "root"
@@ -885,6 +886,8 @@ def test_t12_human_render_show_and_verify_consistency(tmp_path):
 
 # --------------------------------------------------------------------------- T13
 def test_t13_list_empty_root_perf_determinism_independence_and_pure_python(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path, "t13root")
     before = _tree(root)
     r, env = _list(root)
@@ -949,13 +952,16 @@ def test_t13_list_empty_root_perf_determinism_independence_and_pure_python(tmp_p
     t0 = time.perf_counter()
     gp, _ = _generate(ra, "--out", str(tmp_path / "perf.json"))
     t1 = time.perf_counter()
-    assert gp.returncode == 0 and (t1 - t0) < 10.0, t1 - t0
+    assert gp.returncode == 0, t1 - t0
+    perf_results.append(perf_gate.check_samples("v7_43_e2e.t1_minus_t0.max", budget_ms=10000.0, metric="max", samples_ms=[(t1 - t0) * 1000.0], environment=_perf_env))
     vp, _ = _run("build-receipt", "verify", "--receipt", str(tmp_path / "perf.json"), "--root", str(ra))
     t2 = time.perf_counter()
-    assert vp.returncode == 0 and (t2 - t1) < 10.0, t2 - t1
+    assert vp.returncode == 0, t2 - t1
+    perf_results.append(perf_gate.check_samples("v7_43_e2e.t2_minus_t1.max", budget_ms=10000.0, metric="max", samples_ms=[(t2 - t1) * 1000.0], environment=_perf_env))
     rp, _ = _run("build-receipt", "render", str(tmp_path / "perf.json"), "--root", str(ra))
     t3 = time.perf_counter()
-    assert rp.returncode == 0 and (t3 - t2) < 10.0, t3 - t2
+    assert rp.returncode == 0, t3 - t2
+    perf_results.append(perf_gate.check_samples("v7_43_e2e.t3_minus_t2.max", budget_ms=10000.0, metric="max", samples_ms=[(t3 - t2) * 1000.0], environment=_perf_env))
 
     rr = run_cli("--json", "build-receipt", "--root", str(ra), "list")
     assert rr.returncode == 0 and "\n" not in rr.stdout.strip() and rr.json()["result"]["counts"]["receipts"] == 0
@@ -967,6 +973,7 @@ def test_t13_list_empty_root_perf_determinism_independence_and_pure_python(tmp_p
     cmdsrc = (REPO / "app" / "cli" / "nf_app" / "commands" / "build_receipt_cmd.py").read_text(encoding="utf-8")
     for bad_mod in ("subprocess", "requests", "urllib", "socket", "httpx"):
         assert ("import " + bad_mod) not in cmdsrc and ("from " + bad_mod) not in cmdsrc
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

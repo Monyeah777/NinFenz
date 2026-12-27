@@ -28,6 +28,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import order_handoff as oh  # noqa: E402
 from nf_app import watch  # noqa: E402
 from nf_app.canonical import canonical_text, digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-09_HUMAN_HANDOFF_PACK_TOP_BENCHMARK.md"
 OHSCHEMA = SCHEMA_DIR / "order-handoff" / "nf-order-handoff.schema.json"
@@ -789,6 +790,8 @@ def test_q12_cli_human_json_export_readonly_and_confirm_gate(tmp_path: Path):
 # --------------------------------------------------------------------------- q13
 
 def test_q13_performance_and_basic_regression_lifecycle(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"; patches = tmp_path / "patches"
     oid = "po_handoff-0013"
     _new_order(root, patches, oid, _good_patch(root, title="性能单"))
@@ -799,7 +802,7 @@ def test_q13_performance_and_basic_regression_lifecycle(tmp_path: Path):
     v = _verify(root, oid)
     elapsed = time.perf_counter() - t0
     assert h["word_count"] <= 1000 and s["verified"] is True and v["verified"] is True
-    assert elapsed < 30.0, f"3×generate+show+verify 太慢: {elapsed:.2f}s"
+    perf_results.append(perf_gate.check_samples("v7_09_e2e.elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
 
     # 大单（多个输入）CLI 生成/显示/验证仍在宽限内，且 ≤300s 阅读预算
     root2 = tmp_path / "root2"; patches2 = tmp_path / "patches2"
@@ -817,7 +820,8 @@ def test_q13_performance_and_basic_regression_lifecycle(tmp_path: Path):
     sb = _show(root2, oid2); vb = _verify(root2, oid2)
     t_val = time.perf_counter() - t2
     assert sb["verified"] is True and vb["verified"] is True
-    assert t_gen < 15.0 and t_val < 20.0, (t_gen, t_val)
+    perf_results.append(perf_gate.check_samples("v7_09_e2e.t_gen.max", budget_ms=15000.0, metric="max", samples_ms=[(t_gen) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_09_e2e.t_val.max", budget_ms=20000.0, metric="max", samples_ms=[(t_val) * 1000.0], environment=_perf_env))
 
     # 既有 order 生命周期不受影响
     _edit_order(root, patches, oid, {"title": "性能单-改"}, at=AT_EDIT)
@@ -826,6 +830,7 @@ def test_q13_performance_and_basic_regression_lifecycle(tmp_path: Path):
     assert h3["order_state"] == "released" and h3["next_action"] == "run"
     assert _ok(_ord(root, "show", oid))["order"]["id"] == oid
     assert any(o["id"] == oid for o in _ok(_ord(root, "list"))["orders"])
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- q14

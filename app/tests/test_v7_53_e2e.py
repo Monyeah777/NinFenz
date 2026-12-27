@@ -32,6 +32,7 @@ from nf_app import ai_task_board as atb  # noqa: E402
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import slot_candidates as sc  # noqa: E402
 from nf_app.canonical import digest, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "ai_task_board"
 ROOT_FX = FX / "root"
@@ -1054,6 +1055,8 @@ def test_t13_candidate_missing_tampered_and_slot_mismatch_in_verify(tmp_path: Pa
 
 # --------------------------------------------------------------------------- T14
 def test_t14_cli_human_json_list_perf_hygiene_regression_14_tests(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _copy(tmp_path)
     # --root 可放在 ai-task-board 后或子命令后；human 与 JSON 同源；默认（无 --json）human 输出
     h = _run_argv(["ai-task-board", "--root", str(root), "derive", "orders/po_ai-board-0001.json", "--plan", "plans/board-plan.json", "--at", AT])
@@ -1093,7 +1096,7 @@ def test_t14_cli_human_json_list_perf_hygiene_regression_14_tests(tmp_path: Path
         _ok(_cli(root, "show", EX["board_id"]))
         _ok(_cli(root, "blockers", EX["board_id"]))
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "AI task board perf too slow: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_53_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 文本 hygiene：新文件（模块/命令/schema/fixtures/测试/文档）当前磁盘字节 UTF-8 无 BOM + LF
     paths = [MODULE, CMD_MODULE, TEST_FILE, CLI_DOC, *(SCHEMA_ROOT.glob("*.json")), *(FX.rglob("*"))]
     for p in paths:
@@ -1115,3 +1118,4 @@ def test_t14_cli_human_json_list_perf_hygiene_regression_14_tests(tmp_path: Path
     # 本文件恰好 14 道 test_ 函数
     funcs = [n.name for n in ast.parse(TEST_FILE.read_text(encoding="utf-8")).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(funcs) == 14, funcs
+    perf_gate.enforce(perf_results)

@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import pytest
+import perf_gate
 
 try:
     import psutil  # type: ignore
@@ -121,6 +122,8 @@ def _inv(n: int, budget: int | None = None) -> dict:
                     reason="set NF_RUN_CAN_BUILD_PERF=1")
 def test_can_build_budget_at_1000x1000_and_10000_slots(core, tmp_path: Path) -> None:
     # ---- 1,000 模块 × 1,000 槽
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     slots = [f"SLT-{i:05d}" for i in range(1000)]
     order = _make_released(core, slots, "po_perf-0001")
     plan = _plan(slots)
@@ -135,7 +138,7 @@ def test_can_build_budget_at_1000x1000_and_10000_slots(core, tmp_path: Path) -> 
         peaks1.append(peak)
     ms1.sort()
     p95_1 = ms1[math.ceil(0.95 * len(ms1)) - 1]
-    assert p95_1 <= 500, (p95_1, ms1)
+    perf_results.append(perf_gate.check_samples("can_build_perf.can_build_1000x1000.p95", budget_ms=500.0, metric="p95", samples_ms=ms1, environment=_perf_env))
 
     # ---- 10,000 槽（10,000 模块，各 provides 5 槽 → 50,000 provides 边）
     slots2 = [f"SLT-{i:05d}" for i in range(10000)]
@@ -152,7 +155,7 @@ def test_can_build_budget_at_1000x1000_and_10000_slots(core, tmp_path: Path) -> 
         peaks2.append(peak)
     ms2.sort()
     p95_2 = ms2[-1]
-    assert p95_2 <= 2000, (p95_2, ms2)
+    perf_results.append(perf_gate.check_samples("can_build_perf.can_build_10000x10000.p95", budget_ms=2000.0, metric="p95", samples_ms=ms2, environment=_perf_env))
 
     # ---- 1,000 项 blockers ≤ 1 MB
     order3 = _order_draft("po_perf-0003")
@@ -172,3 +175,4 @@ def test_can_build_budget_at_1000x1000_and_10000_slots(core, tmp_path: Path) -> 
 
     print("CAN-BUILD PERF 1000x1000_p95_ms=%.1f peak_mb=%.1f | 10000slot_ms=%.1f peak_mb=%.1f | blockers_bytes=%d"
           % (p95_1, max(peaks1) / 1048576, p95_2, max(peaks2) / 1048576, len(blob)))
+    perf_gate.enforce(perf_results)

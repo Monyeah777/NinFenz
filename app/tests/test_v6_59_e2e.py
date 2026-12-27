@@ -39,6 +39,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import core  # noqa: E402
 
 import test_v6_39_e2e as t39  # noqa: E402
+import perf_gate
 
 FIX = REPO / "app" / "fixtures" / "workspace-bundle"
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V6-59_PORTABLE_WORKSPACE_BUNDLE_TOP_BENCHMARK.md"
@@ -879,6 +880,8 @@ def test_12_registry_mcp_metadata_parity_and_cli_help():
 # ================================================================== 13
 
 def test_13_performance_export_verify_import_roundtrip(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     d = _build_root(tmp_path)
     root = d["root"]
     t0 = time.perf_counter()
@@ -896,17 +899,18 @@ def test_13_performance_export_verify_import_roundtrip(tmp_path: Path):
     ver2 = _ok("workspace-bundle-verify", {"root": str(fresh), "bundle_id": exp["bundle_id"]})
     t_verify2 = time.perf_counter() - t3
     assert ver["ok"] is True and ver2["ok"] is True and imp["status"] == "ready"
-    assert t_export < 5.0, f"export 耗时 {t_export:.2f}s"
-    assert t_verify < 3.0, f"verify 耗时 {t_verify:.2f}s"
-    assert t_import < 5.0, f"import 耗时 {t_import:.2f}s"
-    assert t_verify2 < 3.0, f"verify imported 耗时 {t_verify2:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_59_e2e.t_export.max", budget_ms=5000.0, metric="max", samples_ms=[(t_export) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_59_e2e.t_verify.max", budget_ms=3000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_59_e2e.t_import.max", budget_ms=5000.0, metric="max", samples_ms=[(t_import) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_59_e2e.t_verify2.max", budget_ms=3000.0, metric="max", samples_ms=[(t_verify2) * 1000.0], environment=_perf_env))
     # 第二次导出幂等 + list 不慢
     t4 = time.perf_counter()
     exp2 = _export(root)
     assert exp2["already"] is True and exp2["zip_sha256"] == exp["zip_sha256"]
     lst = _ok("workspace-bundle-list", {"root": str(root)})
     assert lst["count"] == 1
-    assert time.perf_counter() - t4 < 4.0
+    perf_results.append(perf_gate.check_samples("v6_59_e2e.elapsed_t4.max", budget_ms=4000.0, metric="max", samples_ms=[(time.perf_counter() - t4) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ================================================================== 14

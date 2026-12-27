@@ -13,6 +13,7 @@ import subprocess
 import time
 
 import pytest
+import perf_gate
 
 AT = "2026-12-15T20:00:00+08:00"
 
@@ -65,6 +66,8 @@ def _build_fixture(core, n: int):
 @pytest.mark.skipif(os.environ.get("NF_RUN_EXPLAIN_PERF") != "1",
                     reason="set NF_RUN_EXPLAIN_PERF=1")
 def test_explain_budget_at_10k_fragments(core):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     fx = _build_fixture(core, 10000)
     req = {"plan": fx["plan"], "spec": fx["spec"], "inputs": fx["inputs"],
            "with_spans": True, "with_provenance": True, "order": fx["order"]}
@@ -75,7 +78,7 @@ def test_explain_budget_at_10k_fragments(core):
         times.append(ms)
     times.sort()
     p95 = times[math.ceil(0.95 * len(times)) - 1]
-    assert p95 <= 2000, (p95, times)
+    perf_results.append(perf_gate.check_samples("explain_perf.build_10k.p95", budget_ms=2000.0, metric="p95", samples_ms=times, environment=_perf_env))
     res = json.loads(p.stdout)["result"]
     prov = res["provenance"]
     assert len(prov["fragments"]) == 10000
@@ -87,11 +90,12 @@ def test_explain_budget_at_10k_fragments(core):
         cms.append(ms)
     cms.sort()
     cp95 = cms[math.ceil(0.95 * len(cms)) - 1]
-    assert cp95 <= 200, (cp95, cms)
+    perf_results.append(perf_gate.check_samples("explain_perf.card_10k.p95", budget_ms=200.0, metric="p95", samples_ms=cms, environment=_perf_env))
     card = json.loads(p.stdout)["result"]
     assert card["schema"] == "nf-source-card/1"
     assert card["provenance_digest"] == prov["provenance_digest"]
     print("EXPLAIN PERF 10k_build_p95_ms=%.1f card_p95_ms=%.1f" % (p95, cp95))
+    perf_gate.enforce(perf_results)
 
 
 @pytest.mark.skipif(os.environ.get("NF_RUN_EXPLAIN_PERF") != "1",

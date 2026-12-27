@@ -30,6 +30,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import delivery_receipt as dr  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "tbd-draft"
 ROOT = FX / "root"
@@ -1183,6 +1184,8 @@ def test_q13_cli_surface_human_outputs_aliases_and_readonly(tmp_path: Path):
 # --------------------------------------------------------------------------- q14
 def test_q14_docs_determinism_performance_and_regression(tmp_path: Path):
     # docs CLI §80 + plan §10
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     docs = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     for needle in ("## 80.", "nf tbd-draft", "nf-tbd-draft/1", "nf-tbd-draft-gate/1", "NF-TBD-001", "NF-TBD-004", "NF-TBD-008", "V7-18", "[TBD:<slot>]"):
         assert needle in docs, needle
@@ -1224,7 +1227,7 @@ def test_q14_docs_determinism_performance_and_regression(tmp_path: Path):
         sh = td.show_draft(r1, did)
         assert g["deliverable"] is True and g["blocked"] is False and v["verified"] is True and sh["document"]["revision"] == 8
     elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_18_e2e.elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # CLI wall time for the main flow on a fresh copy (generous bound, no network/AI)
     fresh = _copy(tmp_path, "fresh")
     t0 = time.perf_counter()
@@ -1239,7 +1242,7 @@ def test_q14_docs_determinism_performance_and_regression(tmp_path: Path):
     _ok(_finalize(fresh, didf, at=AT8))
     _ok(_cli(fresh, "show", didf)); _ok(_cli(fresh, "verify", didf))
     cli_elapsed = time.perf_counter() - t0
-    assert cli_elapsed < 30.0, cli_elapsed
+    perf_results.append(perf_gate.check_samples("v7_18_e2e.cli_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(cli_elapsed) * 1000.0], environment=_perf_env))
     # regression sanity: prior V7 modules/tests/schemas and error codes remain; legacy help & command still work
     for rel in ("app/cli/nf_app/slot_candidates.py", "app/cli/nf_app/production_template.py", "app/cli/nf_app/delivery_receipt.py",
                 "app/cli/nf_app/debug_session.py", "app/tests/test_v7_01_e2e.py", "app/tests/test_v7_08_e2e.py",
@@ -1257,6 +1260,7 @@ def test_q14_docs_determinism_performance_and_regression(tmp_path: Path):
     assert td.DRAFTS_DIR == "tbd-drafts" and td.TEMPLATE_SCHEMA == "nf-tbd-template/1"
     for code in TBD_CODES:
         assert code in CODES and CODES[code]["exit"] == {"NF-TBD-001": 1, "NF-TBD-002": 1, "NF-TBD-003": 3, "NF-TBD-004": 3, "NF-TBD-005": 3, "NF-TBD-006": 1, "NF-TBD-007": 2, "NF-TBD-008": 3}[code]
+    perf_gate.enforce(perf_results)
 
 
 

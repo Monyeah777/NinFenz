@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import debug_session as dbg  # noqa: E402
 from nf_app.canonical import digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-14_STEP_DEBUG_ASSEMBLY_TOP_BENCHMARK.md"
 DS_SCHEMA_DIR = SCHEMA_DIR / "debug-session"
@@ -776,6 +777,8 @@ def test_q13_tamper_semantic_stale_and_revision_conflict(tmp_path):
 
 # --------------------------------------------------------------------------- q14
 def test_q14_abort_human_perf_docs_and_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     sid = _start(root)["session"]["id"]
     _step(root, sid)
@@ -835,7 +838,8 @@ def test_q14_abort_human_perf_docs_and_regression(tmp_path):
     assert pv["verified"] is True and pv["steps_checked"] == 40 and pv["attempts_checked"] == 40
     pfinal = _read(perf_root / "debug-sessions" / (psid + ".json"))
     assert pfinal["status"] == "completed" and pfinal["cursor"] == 40
-    assert (t1 - t0) < 5.0 and (t2 - t1) < 3.0, (t1 - t0, t2 - t1)
+    perf_results.append(perf_gate.check_samples("v7_14_e2e.t1_minus_t0.max", budget_ms=5000.0, metric="max", samples_ms=[(t1 - t0) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_14_e2e.t2_minus_t1.max", budget_ms=3000.0, metric="max", samples_ms=[(t2 - t1) * 1000.0], environment=_perf_env))
     # ---- docs §76 / plan §10
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 76." in cli_text and "nf debug-session" in cli_text
@@ -856,4 +860,5 @@ def test_q14_abort_human_perf_docs_and_regression(tmp_path):
         assert code in CODES, code
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     assert _formal(root) == before
+    perf_gate.enforce(perf_results)
 

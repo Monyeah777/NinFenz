@@ -26,6 +26,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -919,6 +920,8 @@ def test_q13_cli_flow_consent_matrix_and_same_digest(core, tmp_path):
 # ---------------------------------------------------------------- q14
 
 def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     win = REPO / "app" / "windows" / "src"
     svc = (win / "NFStudio.App.Core" / "CandidatesService.cs").read_text(encoding="utf-8")
     assert "class CandidatesService" in svc and "confirm" in svc and "reason" in svc and "_home" in svc
@@ -960,11 +963,12 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
         assert r["candidate_ids"]
     times.sort()
     p95 = times[int(len(times) * 0.95) - 1]
-    assert p95 <= 0.8, f"candidate-submit p95={p95:.3f}s > 0.8s"
+    perf_results.append(perf_gate.check_samples("v6_46_e2e.p95.p95", budget_ms=800.0, metric="p95", samples_ms=[(p95) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     lst = _ok(core, "candidate-list", {"root": str(root)})
     list_total = time.perf_counter() - t0
-    assert lst["count"] == 60 and lst["invalid"] == [] and list_total <= 10.0, (lst["count"], list_total)
+    assert lst['count'] == 60 and lst['invalid'] == [], (lst['count'], list_total)
+    perf_results.append(perf_gate.check_samples("v6_46_e2e.list_total.max", budget_ms=10000.0, metric="max", samples_ms=[(list_total) * 1000.0], environment=_perf_env))
     cid = lst["candidates"][0]["candidate_id"]
     dtimes = []
     for _ in range(20):
@@ -973,11 +977,12 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
         dtimes.append(time.perf_counter() - t0)
     dtimes.sort()
     dp95 = dtimes[int(len(dtimes) * 0.95) - 1]
-    assert dp95 <= 0.8, f"candidate-diff p95={dp95:.3f}s"
+    perf_results.append(perf_gate.check_samples("v6_46_e2e.dp95.p95", budget_ms=800.0, metric="p95", samples_ms=[(dp95) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     acc = _accept(core, root, cid)
     accept_total = time.perf_counter() - t0
-    assert acc["applied"] is True and accept_total <= 5.0, accept_total
+    assert acc['applied'] is True, accept_total
+    perf_results.append(perf_gate.check_samples("v6_46_e2e.accept_total.max", budget_ms=5000.0, metric="max", samples_ms=[(accept_total) * 1000.0], environment=_perf_env))
     # 回归：既有核心面摘要不变（只做最小接线：slot_task.rs 未改，assembly_diff 仅把 line_diff_value 改 pub(crate)）
     ft = _ok(core, "form-template-list", {"root": str(root)})
     assert ft["registry_digest"] == "6a586f5a3f0643196ad2ebedbc8c4bb5e97ccfbbd6643c45878b6f5de87624c3"
@@ -996,3 +1001,4 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
     assert len(stems) == 383
     print(f"[V6-46 perf] submit p95={p95:.3f}s total30={sum(times):.2f}s; list60={list_total:.3f}s; diff p95={dp95:.3f}s; accept={accept_total:.3f}s")
+    perf_gate.enforce(perf_results)

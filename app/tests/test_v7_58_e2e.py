@@ -39,6 +39,7 @@ from nf_app import context_budget as cb  # noqa: E402
 from nf_app import project_memory as pm  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "context_budget"
 ROOT_FX = FX / "root"
@@ -878,6 +879,8 @@ def test_t13_cli_envelopes_human_root_placement_and_list_bad_items(tmp_path: Pat
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_lf_hygiene_regression_exact14(tmp_path: Path) -> None:
     # performance: build + adjust + verify loops stay well under 20s in-process
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     start = time.perf_counter()
     root = tmp_path / "perf"
     inp = tmp_path / "perf_input.json"
@@ -897,7 +900,7 @@ def test_t14_perf_lf_hygiene_regression_exact14(tmp_path: Path) -> None:
     assert cb.show(root, r["plan_id"])["state"] == "valid"
     assert cb.list_plans(root)["count"] == 1
     elapsed = time.perf_counter() - start
-    assert elapsed < 20.0, "V7-58 perf budget exceeded: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_58_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # LF/UTF-8/no BOM hygiene for every new file (without any post-conversion)
     new_files = [MODULE, CMD_MODULE, TEST_FILE]
     new_files += sorted(SCHEMA_ROOT.glob("*.json"))
@@ -917,3 +920,4 @@ def test_t14_perf_lf_hygiene_regression_exact14(tmp_path: Path) -> None:
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
     assert sum(1 for _ in TEST_FILE.read_text(encoding="utf-8").splitlines()) > 300
+    perf_gate.enforce(perf_results)

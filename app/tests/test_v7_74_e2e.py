@@ -40,6 +40,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import drag_drop as dnd  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "drag_drop"
 SCHEMA_ROOT = SCHEMA_DIR / "drag_drop"
@@ -881,6 +882,8 @@ def test_t13_cli_views_filters_human_not_found_init_and_input_errors(tmp_path: P
 
 # ---------------------------------------------------------------- T14
 def test_t14_perf_hygiene_regression_and_exactly_14(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     _init(root)
     t0 = time.perf_counter()
@@ -896,7 +899,10 @@ def test_t14_perf_hygiene_regression_and_exactly_14(tmp_path: Path) -> None:
     u = dnd.undo(root, r["transfer"]["id"], at=AT3)
     dt_undo = time.perf_counter() - t0
     assert v["state"] == "current" and p["allowed"] and r["action"] == "committed" and u["restored_before"] is True
-    assert dt_verify < 10.0 and dt_preview < 10.0 and dt_drop < 10.0 and dt_undo < 10.0, (dt_verify, dt_preview, dt_drop, dt_undo)
+    perf_results.append(perf_gate.check_samples("v7_74_e2e.dt_verify.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_74_e2e.dt_preview.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_preview) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_74_e2e.dt_drop.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_drop) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_74_e2e.dt_undo.max", budget_ms=10000.0, metric="max", samples_ms=[(dt_undo) * 1000.0], environment=_perf_env))
     # 真实新进程 CLI（不是 in-process）
     sub = _proc("verify", root=root)
     _validate("nf-dnd-verify.schema.json", _ok(sub))
@@ -933,6 +939,7 @@ def test_t14_perf_hygiene_regression_and_exactly_14(tmp_path: Path) -> None:
     assert v["verify_digest"] == digest({k: x for k, x in v.items() if k != "verify_digest"})
     assert p["preview_digest"] == digest({k: x for k, x in p.items() if k != "preview_digest"})
     assert r["drop_digest"] == digest({k: x for k, x in r.items() if k != "drop_digest"})
+    perf_gate.enforce(perf_results)
 
 
 def find_action(parser, path):

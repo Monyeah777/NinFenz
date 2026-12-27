@@ -28,6 +28,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import production_series as ps  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-02_PRODUCTION_SERIES_TOP_BENCHMARK.md"
 SCHEMA = SCHEMA_DIR / "production-series" / "nf-production-series.schema.json"
@@ -835,6 +836,8 @@ def test_q13_cli_surfaces_override_files_and_order_lifecycle(tmp_path):
 
 # 14. performance + docs §64/§10 + existing CLI regression
 def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     _make_order(root, tmp_path, "po_perf-root", title="性能系列根")
     _create(root, "po_perf-root", name="性能系列", sid="ps_perf-0001")
@@ -844,24 +847,24 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
         r = ps.next_order(root, "po_perf-root", {"parameters": {"i": i}}, order_id=f"po_perf-{i:04d}", at=AT, confirm=True)
         assert r["order"]["state"] == "draft" and r["node"]["version"] == i + 2
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, f"{n} 次 series-next 用时 {elapsed:.2f}s > 20s"
+    perf_results.append(perf_gate.check_samples("v7_02_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert len(list((root / "orders").glob("po_perf-*.json"))) == n + 1
     t1 = time.perf_counter()
     listed = ps.list_series(root)
     assert listed["total"] == 1 and listed["series"][0]["node_count"] == n + 1
-    assert time.perf_counter() - t1 < 1.0
+    perf_results.append(perf_gate.check_samples("v7_02_e2e.elapsed_t1.max", budget_ms=1000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     assert ps.show_series(root, "ps_perf-0001")["node_count"] == n + 1
     tr = ps.series_tree(root, "ps_perf-0001")
     assert tr["edge_count"] == n and tr["nodes"][0]["order_id"] == "po_perf-root"
     assert tr["nodes"][0]["children"] == [f"po_perf-{i:04d}" for i in range(n)]
     assert ps.series_ancestors(root, f"po_perf-{n - 1:04d}")["depth"] == 1
-    assert time.perf_counter() - t2 < 10.0
+    perf_results.append(perf_gate.check_samples("v7_02_e2e.elapsed_t2.max", budget_ms=10000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
     t3 = time.perf_counter()
     d = ps.diff_orders(root, "po_perf-root", f"po_perf-{n - 1:04d}")
     assert d["identical"] is False and len(d["changes"]) == 4
     assert all(c["path"].startswith("$.parameters.") for c in d["changes"])
-    assert time.perf_counter() - t3 < 2.0
+    perf_results.append(perf_gate.check_samples("v7_02_e2e.elapsed_t3.max", budget_ms=2000.0, metric="max", samples_ms=[(time.perf_counter() - t3) * 1000.0], environment=_perf_env))
     # docs CLI §64
     cli_doc = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 64." in cli_doc and "nf production-series" in cli_doc
@@ -883,3 +886,4 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     c = run_cli("--json", "order", "--root", str(root), "list")
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == n + 1
     assert not list(root.rglob("*.lock"))
+    perf_gate.enforce(perf_results)

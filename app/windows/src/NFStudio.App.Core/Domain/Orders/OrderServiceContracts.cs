@@ -52,8 +52,10 @@ public sealed record OrderCreateResult(bool Ok, string Path, OrderFailure? Error
 
 public sealed record OrderDraftRequest(string Title, string DeliveryFormId);
 
-/// <summary>A-03：详情页参数保存的待确认请求（OrderDetailViewModel 在 Confirm 前不调用服务）。</summary>
-public sealed record OrderParamSaveRequest(string OrderId, IReadOnlyList<OrderParamInput> Inputs);
+/// <summary>A-03：详情页参数保存的待确认请求（OrderDetailViewModel 在 Confirm 前不调用服务）。
+/// ExpectedRevision/ExpectedDigest 是 Load 时读到的版本：写入在订单锁内按它做 CAS，旧快照不得覆盖新内容。</summary>
+public sealed record OrderParamSaveRequest(string OrderId, IReadOnlyList<OrderParamInput> Inputs,
+    long? ExpectedRevision = null, string? ExpectedDigest = null);
 
 /// <summary>A-03：typed 写结果；VM 不再直接解析服务信封。</summary>
 public sealed record OrderWriteResult(bool Ok, OrderFailure? Error);
@@ -92,8 +94,10 @@ public interface IOrdersService
     /// <summary>V6-09：读取装配参数表视图。</summary>
     CoreResponse ParamsViewAt(string orderPath);
 
-    /// <summary>V6-09/A-03：写装配参数（只允许 draft）；写入是否成功以 typed 结果返回。</summary>
-    OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs);
+    /// <summary>V6-09/A-03：写装配参数（只允许 draft）；写入是否成功以 typed 结果返回。
+    /// expectedRevision/expectedDigest 传读时版本：订单锁内比对，旧摘要/旧 revision → NF-ORD-004 零写。</summary>
+    OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs,
+        long? expectedRevision = null, string? expectedDigest = null);
 
     /// <summary>V6-10：复现包导出 / 校验 / 重建。</summary>
     CoreResponse ExportReproBundle(string orderId, string outDir);

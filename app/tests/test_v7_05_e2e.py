@@ -27,6 +27,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import watch as wt  # noqa: E402
 from nf_app import production_template as pt  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-05_WATCH_TRIGGERED_RERUN_TOP_BENCHMARK.md"
 WSCHEMA = SCHEMA_DIR / "watch" / "nf-watch.schema.json"
@@ -956,6 +957,8 @@ def test_q13_cli_surfaces_watch_sources_and_order_lifecycle(tmp_path):
 
 # 14. perf + docs §67 / plan §10 + existing CLI regression
 def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     (root / "inputs").mkdir(parents=True)
     (root / "inputs" / "brief.md").write_text("brief perf v1\n", encoding="utf-8")
@@ -968,7 +971,7 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     t0 = time.perf_counter()
     r = _ok(_scan(root, "wt_perf-0001", at=AT2))
     elapsed_mark = time.perf_counter() - t0
-    assert elapsed_mark < 10.0, f"mark_pending scan n={n} 用时 {elapsed_mark:.2f}s > 10s"
+    perf_results.append(perf_gate.check_samples("v7_05_e2e.elapsed_mark.max", budget_ms=10000.0, metric="max", samples_ms=[(elapsed_mark) * 1000.0], environment=_perf_env))
     assert len(r["events"]) == 1 and len(r["events"][0]["triggered"]) == n and len(r["pending_orders"]) == n
     assert all(t["action"] == "pending_rerun" for t in r["events"][0]["triggered"])
     assert len(list((root / "watch-pending").glob("po_*.json"))) == n
@@ -980,7 +983,7 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     assert listed["total"] == 1 and shown["event_count"] == 1 and shown["pending_count"] == n
     assert evs["total"] == 1 and len(es["pending"]) == n
     elapsed_read = time.perf_counter() - t1
-    assert elapsed_read < 10.0, f"watch list/show/events/event-show 用时 {elapsed_read:.2f}s > 10s"
+    perf_results.append(perf_gate.check_samples("v7_05_e2e.elapsed_read.max", budget_ms=10000.0, metric="max", samples_ms=[(elapsed_read) * 1000.0], environment=_perf_env))
     for p in (root / "orders").glob("po_*.json"):
         assert p.read_bytes() == parent_bytes[p.name]
     # auto_rerun scanning 30 draft orders -> 30 new draft children
@@ -989,7 +992,7 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     t2 = time.perf_counter()
     r2 = _ok(_scan(root, "wt_perf-0002", at=AT3))
     elapsed_auto = time.perf_counter() - t2
-    assert elapsed_auto < 60.0, f"auto_rerun scan n={n} 用时 {elapsed_auto:.2f}s > 60s"
+    perf_results.append(perf_gate.check_samples("v7_05_e2e.elapsed_auto.max", budget_ms=60000.0, metric="max", samples_ms=[(elapsed_auto) * 1000.0], environment=_perf_env))
     assert len(r2["events"]) == 1 and len(r2["derived_orders"]) == n
     assert all(t["action"] == "new_draft" and t["new_order_id"] and t["pending"] is False for t in r2["events"][0]["triggered"])
     assert len(list((root / "orders").glob("po_*.json"))) == 2 * n
@@ -1019,3 +1022,4 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     c = run_cli("--json", "order", "--root", str(root), "list")
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == 2 * n
     print(f"perf: mark_pending n={n} {elapsed_mark:.2f}s; read {elapsed_read:.2f}s; auto_rerun n={n} {elapsed_auto:.2f}s")
+    perf_gate.enforce(perf_results)

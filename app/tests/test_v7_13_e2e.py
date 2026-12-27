@@ -25,6 +25,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import conditional_route as cr  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-13_CONDITIONAL_ROUTING_TOP_BENCHMARK.md"
 SCHEMA_DIR_CR = SCHEMA_DIR / "conditional-route"
@@ -758,6 +759,8 @@ def test_q13_save_idempotent_no_overwrite_list_show_verify_and_tamper_fail_close
 
 # --------------------------------------------------------------------------- q14
 def test_q14_cli_usage_human_errors_perf_docs_and_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     # usage errors
     for cmd in ("show", "validate", "evaluate", "verify"):
@@ -819,18 +822,19 @@ def test_q14_cli_usage_human_errors_perf_docs_and_regression(tmp_path: Path):
     t0 = time.perf_counter()
     cr.save_route(perf_root, big, confirm=True)
     elapsed_save = time.perf_counter() - t0
-    assert elapsed_save < 3.0, elapsed_save
+    perf_results.append(perf_gate.check_samples("v7_13_e2e.elapsed_save.max", budget_ms=3000.0, metric="max", samples_ms=[(elapsed_save) * 1000.0], environment=_perf_env))
     facts = {"language": "lang150", "length": 2000}
     t1 = time.perf_counter()
     for _ in range(20):
         dd = cr.evaluate_route(perf_root, ref="cr_perf-big", facts=facts)
         assert dd["matched_rule_id"] == "r150"
     elapsed_eval = time.perf_counter() - t1
-    assert elapsed_eval < 8.0, elapsed_eval
+    perf_results.append(perf_gate.check_samples("v7_13_e2e.elapsed_eval.max", budget_ms=8000.0, metric="max", samples_ms=[(elapsed_eval) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     hbig = _cli(perf_root, "evaluate", "cr_perf-big", "--facts-json", _js(facts))
     elapsed_cli = time.perf_counter() - t2
-    assert hbig.returncode == 0 and elapsed_cli < 10.0, elapsed_cli
+    assert hbig.returncode == 0, elapsed_cli
+    perf_results.append(perf_gate.check_samples("v7_13_e2e.elapsed_cli.max", budget_ms=10000.0, metric="max", samples_ms=[(elapsed_cli) * 1000.0], environment=_perf_env))
     assert _ok(hbig)["matched_rule_id"] == "r150"
     for i in range(10):
         small = _demo(); small["id"] = f"cr_perf-small-{i:02d}"; _sign(small)
@@ -838,7 +842,8 @@ def test_q14_cli_usage_human_errors_perf_docs_and_regression(tmp_path: Path):
     t3 = time.perf_counter()
     plist = cr.list_routes(perf_root)
     elapsed_list = time.perf_counter() - t3
-    assert plist["count"] == 11 and elapsed_list < 2.0, elapsed_list
+    assert plist['count'] == 11, elapsed_list
+    perf_results.append(perf_gate.check_samples("v7_13_e2e.elapsed_list.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_list) * 1000.0], environment=_perf_env))
     # ---- docs §75 / plan §10
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 75." in cli_text and "nf conditional-route" in cli_text
@@ -858,3 +863,4 @@ def test_q14_cli_usage_human_errors_perf_docs_and_regression(tmp_path: Path):
     for code in ("NF-RCP-001", "NF-RCP-009", "NF-RV-003", "NF-RV-010", "NF-CR-001", "NF-CR-009"):
         assert code in CODES, code
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
+    perf_gate.enforce(perf_results)

@@ -28,6 +28,7 @@ sys.path.insert(0, str(CLI_DIR))
 
 from nf_app import compat  # noqa: E402
 from nf_app.canonical import digest_excluding  # noqa: E402
+import perf_gate
 
 
 def fixture(name: str) -> dict:
@@ -456,6 +457,8 @@ def test_q16_cli_list_show_negotiate_and_human_reasons():
 
 # 17 allowed gate keeps payload digest, not silent load; perf
 def test_q17_allowed_gate_payload_retained_not_loaded_and_perf():
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     m = fixture("slot-task-protocol.json")
     r = compat.negotiate(m, profile())
     g = compat.load_gate(m, profile())
@@ -467,5 +470,6 @@ def test_q17_allowed_gate_payload_retained_not_loaded_and_perf():
     for _ in range(300):
         compat.negotiate(m, profile())
     dt = time.perf_counter() - t0
-    assert dt < 3.0, f"300 negotiations took {dt:.3f}s"
+    perf_results.append(perf_gate.check_samples("v6_63_e2e.dt.max", budget_ms=3000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
     print("perf: 300 negotiations", round(dt, 4), "s")
+    perf_gate.enforce(perf_results)

@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import pytest
+import perf_gate
 
 try:
     import psutil  # type: ignore
@@ -74,6 +75,8 @@ def _call(core: Path, op: str, req: dict):
 @pytest.mark.skipif(os.environ.get("NF_RUN_DRY_RUN_PERF") != "1",
                     reason="set NF_RUN_DRY_RUN_PERF=1")
 def test_dry_run_budget_at_1000_steps_and_10000_slots(core, tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     _, o, _ = _call(core, "order-new", {"legacy": True, "id": "po_perf-0001", "title": "perf", "at": AT})
     order = json.loads(o)["result"]["order"]
 
@@ -91,7 +94,7 @@ def test_dry_run_budget_at_1000_steps_and_10000_slots(core, tmp_path: Path) -> N
         peaks1.append(peak)
     ms1.sort()
     p95_1 = ms1[math.ceil(0.95 * len(ms1)) - 1]
-    assert p95_1 <= 1000, (p95_1, ms1)
+    perf_results.append(perf_gate.check_samples("dry_run_perf.steps_1000.p95", budget_ms=1000.0, metric="p95", samples_ms=ms1, environment=_perf_env))
     peak1 = max(peaks1)
     if psutil is not None:
         assert peak1 <= 100 * 1024 * 1024, peak1 / 1048576
@@ -112,9 +115,10 @@ def test_dry_run_budget_at_1000_steps_and_10000_slots(core, tmp_path: Path) -> N
         peaks2.append(peak)
     ms2.sort()
     p95_2 = ms2[math.ceil(0.95 * len(ms2)) - 1]
-    assert p95_2 <= 2000, (p95_2, ms2)
+    perf_results.append(perf_gate.check_samples("dry_run_perf.slots_10000.p95", budget_ms=2000.0, metric="p95", samples_ms=ms2, environment=_perf_env))
     peak2 = max(peaks2)
     if psutil is not None:
         assert peak2 <= 100 * 1024 * 1024, peak2 / 1048576
     print("DRY-RUN PERF 1000step_p95_ms=%.1f peak_mb=%.1f | 10000slot_p95_ms=%.1f peak_mb=%.1f"
           % (p95_1, peak1 / 1048576, p95_2, peak2 / 1048576))
+    perf_gate.enforce(perf_results)

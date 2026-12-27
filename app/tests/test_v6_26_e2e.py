@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
+import perf_gate
 
 SCHEMA = REPO / "app" / "schema"
 AT = "2026-12-17T01:00:00Z"
@@ -757,6 +758,8 @@ def _raw_view(pid: str, point_digest: str, form: str, idx: int) -> dict:
 
 
 def test_s5_perf_1000_points_10000_refs_p95_and_edit_render(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     fx = make_root(tmp_path)
     root = fx["root"]
     n_points, per_point = 1000, 10
@@ -800,7 +803,7 @@ def test_s5_perf_1000_points_10000_refs_p95_and_edit_render(core, tmp_path):
     times_sorted = sorted(times)
     p95 = times_sorted[int(len(times_sorted) * 0.95) - 1]
     print("V6-26 PERF usage p50=%.1fms p95=%.1fms max=%.1fms gen=%.2fs" % (times_sorted[len(times_sorted) // 2], p95, max(times), gen))
-    assert p95 <= 200.0, times
+    perf_results.append(perf_gate.check_samples("v6_26_e2e.p95.p95", budget_ms=200.0, metric="p95", samples_ms=[(p95)], environment=_perf_env))
     # 一次改 point + 三形态（10 个 view）重渲染 <= 500 ms
     before = _ok(core, "point-show", {"root": str(root), "id": pids[0]})
     t = time.perf_counter()
@@ -808,7 +811,7 @@ def test_s5_perf_1000_points_10000_refs_p95_and_edit_render(core, tmp_path):
     edit_ms = (time.perf_counter() - t) * 1000.0
     print("V6-26 PERF edit+render(10 views)=%.1fms" % edit_ms)
     assert ed["point"]["version"] == 2 and ed["rerendered"]["changed"] == per_point
-    assert edit_ms <= 500.0, edit_ms
+    perf_results.append(perf_gate.check_samples("v6_26_e2e.edit_ms.max", budget_ms=500.0, metric="max", samples_ms=[(edit_ms)], environment=_perf_env))
     ue = _ok(core, "point-usage", {"root": str(root), "id": pids[0]})
     assert ue["summary"] == {"total": per_point, "fresh": per_point, "stale": 0}
     assert ue["point_version"] == 2 and all(x["point_version"] == 2 for x in ue["used_by"])
@@ -818,10 +821,11 @@ def test_s5_perf_1000_points_10000_refs_p95_and_edit_render(core, tmp_path):
     sh = _ok(core, "point-show", {"root": str(root), "id": pids[1]})
     show_ms = (time.perf_counter() - t) * 1000.0
     assert sh["point"]["point_digest"] == _unit_digest(sh["point"])
-    assert show_ms <= 200.0, show_ms
+    perf_results.append(perf_gate.check_samples("v6_26_e2e.show_ms.max", budget_ms=200.0, metric="max", samples_ms=[(show_ms)], environment=_perf_env))
     # 另一未被改的点/视图不受影响（字节级）
     p1 = root / "point-units" / pids[1] / "v1.json"
     assert _ok(core, "point-show", {"root": str(root), "id": pids[1]})["point"]["version"] == 1
     # point-list 可用（大库全量；只断言计数/状态，不计入 usage 预算）
     lst = _ok(core, "point-list", {"root": str(root), "query": "性能测试要点 1"})
     assert lst["count"] == len(lst["points"]) and all(p["state"] == "valid" for p in lst["points"])
+    perf_gate.enforce(perf_results)

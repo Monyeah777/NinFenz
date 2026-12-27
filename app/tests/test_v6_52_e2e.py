@@ -34,6 +34,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -1401,6 +1402,8 @@ def test_12_verify_empty_ledger_bad_json_and_missing(core: Path, tmp_path: Path)
 # ---------------------------------------------------------------- 13. performance (300 records)
 
 def test_13_performance_synthetic_300_records(core: Path, all_root: dict, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     base = copy.deepcopy(all_root["appends"][0]["record"])
     n = 300
     entries = []
@@ -1431,14 +1434,14 @@ def test_13_performance_synthetic_300_records(core: Path, all_root: dict, tmp_pa
     v = _ok(core, "ai-ledger-verify", {"root": str(root)})
     t_verify = time.time() - t0
     assert v["ok"] is True and v["count"] == n and v["issues"] == []
-    assert t_verify < 15.0, f"verify 300 records took {t_verify:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_52_e2e.ledger_verify_300.max", budget_ms=15000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
     t0 = time.time()
     h = _ok(core, "ai-ledger-history", {"root": str(root)})
     t_hist = time.time() - t0
     _js("nf-ai-history", h)
     assert h["count"] == n and h["total"] == n
     assert h["list_digest"] == _dg({k: h[k] for k in ("selection", "total", "count", "records", "ledger_digest", "head_digest")})
-    assert t_hist < 15.0, f"history 300 records took {t_hist:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_52_e2e.ledger_history_300.max", budget_ms=15000.0, metric="max", samples_ms=[(t_hist) * 1000.0], environment=_perf_env))
     target = entries[149]["record"]["output_digest"]
     hd = _ok(core, "ai-ledger-history", {"root": str(root), "digest": target})
     assert hd["count"] == 1 and hd["records"][0]["id"] == entries[149]["record"]["id"]
@@ -1447,7 +1450,8 @@ def test_13_performance_synthetic_300_records(core: Path, all_root: dict, tmp_pa
     res = _ok(core, "ai-ledger-export", {"root": str(root), "out": str(out), "format": "json", "confirm": True,
                                          "reason": "perf export", "by": "perf", "at": A1})
     t_exp = time.time() - t0
-    assert res["count"] == n and t_exp < 20.0, f"export 300 records took {t_exp:.2f}s"
+    assert res["count"] == n, f"export 300 records took {t_exp:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_52_e2e.ledger_export_300.max", budget_ms=20000.0, metric="max", samples_ms=[(t_exp) * 1000.0], environment=_perf_env))
     doc = _load(out)
     _js("nf-ai-ledger-export", doc)
     _js("nf-ai-ledger-export-manifest", res)
@@ -1465,9 +1469,11 @@ def test_13_performance_synthetic_300_records(core: Path, all_root: dict, tmp_pa
     t0 = time.time()
     ap = _append(core, aroot, "candidate", cidp, at="2026-12-18T11:22:00+08:00")
     t_app = time.time() - t0
-    assert ap["seq"] == 7 and t_app < 15.0, f"append took {t_app:.2f}s"
+    assert ap["seq"] == 7, f"append took {t_app:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_52_e2e.ledger_append.max", budget_ms=15000.0, metric="max", samples_ms=[(t_app) * 1000.0], environment=_perf_env))
     av = _ok(core, "ai-ledger-verify", {"root": str(aroot)})
     assert av["ok"] is True and av["count"] == 7
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14. regression + docs/plan

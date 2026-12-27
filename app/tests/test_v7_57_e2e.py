@@ -39,6 +39,7 @@ from nf_app import ai_retry as rty  # noqa: E402
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import project_memory as pm  # noqa: E402
 from nf_app.canonical import CanonicalError, canonical_bytes, digest, loads_strict  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "project_memory"
 ROOT_FX = FX / "root"
@@ -1091,6 +1092,8 @@ def test_t13_cli_envelopes_root_placement_expect_digest(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------- T14
 def test_t14_perf_lf_hygiene_regression_exact14(tmp_path: Path) -> None:
     # 性能：30 次读 + 若干写/校验在 20s 内
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _copy(tmp_path)
     rel, sha = _release_source(root)
     t0 = time.perf_counter()
@@ -1104,7 +1107,7 @@ def test_t14_perf_lf_hygiene_regression_exact14(tmp_path: Path) -> None:
     _ok(_cli(root, "verify"))
     _ok(_cli(root, "refresh", "--at", AT))
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "perf too slow: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_57_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 新写条目 canonical JSON + LF（无 CRLF/BOM）
     for p in (root / "project-memory" / "entries").glob("*.json"):
         raw = p.read_bytes()
@@ -1130,4 +1133,5 @@ def test_t14_perf_lf_hygiene_regression_exact14(tmp_path: Path) -> None:
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14 and len(set(tests)) == 14, tests
     print("V7-57 perf elapsed=%.2fs" % elapsed)
+    perf_gate.enforce(perf_results)
 

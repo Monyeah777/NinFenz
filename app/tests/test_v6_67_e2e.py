@@ -649,25 +649,27 @@ def test_q13_visible_in_production_order_and_step_list(tmp_path):
 
 # 14 性能/文档 §61/§10/回归与边界
 def test_q14_performance_docs_and_regression(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = make_root(tmp_path)
     full = fixture("full")
     t0 = time.perf_counter()
     for _ in range(200):
         assert ec.validate_manifest(full, root)["command_digest"] == full["command_digest"]
     v_elapsed = time.perf_counter() - t0
-    assert v_elapsed < 10.0, "200 次 manifest 校验耗时 %.2fs" % v_elapsed
+    perf_results.append(perf_gate.check_samples("v6_67.manifest_validate_200.max", budget_ms=10000.0, metric="max", samples_ms=[(v_elapsed) * 1000.0], environment=_perf_env))
     install_enabled(root, fixture("basic"))
     t1 = time.perf_counter()
     for i in range(8):
         rec = ec.run_command(root, "ec_echo", {"value": "perf-%d" % i}, ["tools/step_tool.py"], confirm=True, reason="perf")
         assert rec["ok"] is True and rec["output"]["echo"]["value"] == "perf-%d" % i
     run_elapsed = time.perf_counter() - t1
-    assert run_elapsed < 15.0, "8 次真实 spawn 耗时 %.2fs" % run_elapsed
+    perf_results.append(perf_gate.check_samples("v6_67.run_8_spawns.max", budget_ms=15000.0, metric="max", samples_ms=[(run_elapsed) * 1000.0], environment=_perf_env))
     t2 = time.perf_counter()
     for _ in range(30):
         lst = ec.list_commands(root)
         assert lst["count"] == 1
-    assert time.perf_counter() - t2 < 5.0
+    perf_results.append(perf_gate.check_samples("v6_67.list_30_calls.max", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t2) * 1000.0], environment=_perf_env))
     assert len(run_files(root)) == 8
     # 文档：CLI.md §61 与方案 §10
     cli_doc = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
@@ -689,4 +691,4 @@ def test_q14_performance_docs_and_regression(tmp_path):
     tool_text = (FX / "tools" / "step_tool.py").read_text(encoding="utf-8")
     assert "socket" not in tool_text and "urllib" not in tool_text and "requests" not in tool_text
     assert (FX / "invalid" / "EXPECTED.json").is_file()
-
+    perf_gate.enforce(perf_results)

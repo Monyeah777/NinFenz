@@ -1,0 +1,38 @@
+[
+ {
+  "file": "app/tests/test_integrity_lock.py",
+  "line": 100,
+  "assert": "0.15 <= elapsed < 3.0",
+  "reason": "lock timeout semantics: waiter timeout=0.18s must actually wait >=0.15s and return <3s; wait duration is the behavior under test, not throughput"
+ },
+ {
+  "file": "app/tests/test_plugin_sandbox.py",
+  "line": 409,
+  "assert": "rec['duration_ms'] >= 250 and elapsed < 15",
+  "reason": "infinite-loop sandbox kill: deliberate timeout=300ms; assertions are timeout/kill semantics"
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "line": 377,
+  "assert": "dt < 4.0",
+  "reason": "local-model-check timeout_ms=250 must terminate promptly; timeout semantics"
+ },
+ {
+  "file": "app/tests/test_v6_51_e2e.py",
+  "line": 564,
+  "assert": "time.perf_counter() - t0 < 4.0",
+  "reason": "loop of failure modes incl. sleep timeout_ms=250; timeout semantics"
+ },
+ {
+  "file": "app/tests/test_v7_network_http_e2e.py",
+  "line": 401,
+  "assert": "elapsed < 5.0",
+  "reason": "HTTP slow source fails by configured timeout=0.2s; timeout semantics"
+ },
+ {
+  "file": "app/tests/test_v7_network_http_e2e.py",
+  "line": 831,
+  "assert": "time.monotonic() - started < 1.5",
+  "reason": "provider /slow timeout=0.25s must fail fast; timeout semantics"
+ }
+]

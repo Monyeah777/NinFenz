@@ -36,6 +36,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import adapter_matrix as am  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "adapter_matrix"
 SCHEMA_ROOT = SCHEMA_DIR / "adapter_matrix"
@@ -824,6 +825,8 @@ def test_t13_expect_digest_unknown_format_and_digest_recompute(tmp_path: Path) -
 
 
 def test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14() -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     def human(*args: str) -> _InProcResult:
         return _run_raw(["adapter-matrix", *args])
 
@@ -877,7 +880,7 @@ def test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14() -> Non
         _ok("report")
         _ok("verify")
     elapsed = time.perf_counter() - t0
-    assert elapsed < 25.0, "perf budget exceeded: %.3fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_78_e2e.elapsed.max", budget_ms=25000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # hygiene: all new/modified text files are UTF-8 no BOM + LF
     hygiene_files = [MODULE, CMD_MODULE, TEST_FILE, CLI_DOC, PLAN_DOC, CODES_FILE]
     hygiene_files += sorted(SCHEMA_ROOT.glob("*.json"))
@@ -890,3 +893,4 @@ def test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14() -> Non
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert names == EXPECTED_TESTS and len(names) == 14
+    perf_gate.enforce(perf_results)

@@ -25,6 +25,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import form_pack as fp  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-40_FORM_PACK_TOP_BENCHMARK.md"
 CLI_DOC = REPO / "app" / "docs" / "CLI.md"
@@ -960,6 +961,8 @@ def test_13_tamper_pack_records_registry_fail_closed_and_recover(tmp_path: Path)
 
 # --------------------------------------------------------------------------- T14 conflict/version/human/help/perf/regression/LF
 def test_14_conflicts_upgrade_human_help_perf_regression_and_lf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"
     _install_ok(root, FAQ_DIR, AT0)
     _ok(_cli(root, "enable", "fpk_faq_pack", "--version", "1.0.0"))
@@ -1066,10 +1069,11 @@ def test_14_conflicts_upgrade_human_help_perf_regression_and_lf(tmp_path: Path) 
     for _ in range(20):
         fp.project(root, "faq_list")
     dt_project = time.perf_counter() - t0
-    assert dt_validate < 5.0 and dt_project < 5.0, (dt_validate, dt_project)
+    perf_results.append(perf_gate.check_samples("v7_40_e2e.dt_validate.max", budget_ms=5000.0, metric="max", samples_ms=[(dt_validate) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_40_e2e.dt_project.max", budget_ms=5000.0, metric="max", samples_ms=[(dt_project) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     _ok(_cli(tmp_path / "perf-root", "validate", str(FAQ_DIR)))
-    assert time.perf_counter() - t0 < 15.0
+    perf_results.append(perf_gate.check_samples("v7_40_e2e.elapsed_t0.max", budget_ms=15000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
 
     # ---------- regression: prior pure-Python command help still works
     mh = run_cli("multiform", "--help")
@@ -1093,3 +1097,4 @@ def test_14_conflicts_upgrade_human_help_perf_regression_and_lf(tmp_path: Path) 
         for p in base.rglob("*"):
             if p.is_file() and p.suffix in (".json", ".md", ".txt"):
                 assert b"\r" not in p.read_bytes(), p
+    perf_gate.enforce(perf_results)

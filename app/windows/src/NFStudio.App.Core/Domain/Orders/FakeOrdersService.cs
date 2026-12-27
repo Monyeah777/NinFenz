@@ -90,10 +90,11 @@ public sealed class FakeOrdersService : IOrdersService
         return CreateResult;
     }
 
-    public OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs)
+    public OrderWriteResult SaveOrderParams(string orderId, IReadOnlyList<OrderParamInput> inputs,
+        long? expectedRevision = null, string? expectedDigest = null)
     {
         SaveParamsCalls++;
-        SaveParamRequests.Add(new OrderParamSaveRequest(orderId, inputs.ToArray()));
+        SaveParamRequests.Add(new OrderParamSaveRequest(orderId, inputs.ToArray(), expectedRevision, expectedDigest));
         if (SaveParamsException is not null) throw SaveParamsException;
         return SaveParamsResult;
     }

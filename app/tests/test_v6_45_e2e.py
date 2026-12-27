@@ -26,6 +26,7 @@ import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
 from windows_ux_contract import ux_copy, ux_keys
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -1110,6 +1111,8 @@ def test_q13_studio_static_accessibility_and_wiring():
 # ---------------------------------------------------------------- q14
 
 def test_q14_performance_and_regression(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path, "perf")
     rec = _create(core, root)
     tid = rec["task_id"]
@@ -1123,7 +1126,7 @@ def test_q14_performance_and_regression(core, tmp_path):
         assert sub["status"] == "accepted"
     times.sort()
     p95 = times[int(len(times) * 0.95) - 1]
-    assert p95 <= 0.6, f"slot-task-submit p95={p95:.3f}s > 0.6s（预算）"
+    perf_results.append(perf_gate.check_samples("v6_45_e2e.p95.p95", budget_ms=600.0, metric="p95", samples_ms=[(p95) * 1000.0], environment=_perf_env))
     # 20 个任务 create + list（复核全部）
     t0 = time.perf_counter()
     for i in range(20):
@@ -1131,15 +1134,17 @@ def test_q14_performance_and_regression(core, tmp_path):
         d["title"] = f"perf-task-{i}"
         _ok(core, "slot-task-create", {"root": str(root), "task": d, "confirm": True, "reason": "perf", "by": "pytest", "at": AT})
     create_total = time.perf_counter() - t0
-    assert create_total <= 20.0, f"20 creates total={create_total:.2f}s > 20s"
+    perf_results.append(perf_gate.check_samples("v6_45_e2e.create_total.max", budget_ms=20000.0, metric="max", samples_ms=[(create_total) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     lst = _ok(core, "slot-task-list", {"root": str(root)})
     list_total = time.perf_counter() - t0
-    assert lst["count"] == 21 and lst["invalid"] == [] and list_total <= 10.0, f"list 21 tasks={list_total:.2f}s"
+    assert lst['count'] == 21 and lst['invalid'] == [], f'list 21 tasks={list_total:.2f}s'
+    perf_results.append(perf_gate.check_samples("v6_45_e2e.list_total.max", budget_ms=10000.0, metric="max", samples_ms=[(list_total) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     slots = _ok(core, "slot-task-slots", {"root": str(root)})
     slots_total = time.perf_counter() - t0
-    assert slots["count"] == 11 and slots_total <= 3.0, f"slots={slots_total:.2f}s"
+    assert slots['count'] == 11, f'slots={slots_total:.2f}s'
+    perf_results.append(perf_gate.check_samples("v6_45_e2e.slots_total.max", budget_ms=3000.0, metric="max", samples_ms=[(slots_total) * 1000.0], environment=_perf_env))
     # 回归：既有注册表/模板摘要/var/旧 schema 计数未变（仅最小接线，不改既有语义）
     ft = _ok(core, "form-template-list", {"root": str(root)})
     assert ft["registry_digest"] == "6a586f5a3f0643196ad2ebedbc8c4bb5e97ccfbbd6643c45878b6f5de87624c3", ft["registry_digest"]
@@ -1155,3 +1160,4 @@ def test_q14_performance_and_regression(core, tmp_path):
     reg = _load(REPO / "app" / "capability-registry.json")
     assert len(reg["entries"]) == 855  # + V6-46 candidate-* (9)
     print(f"[V6-45 perf] submit p95={p95:.3f}s total30={sum(times):.2f}s; create20={create_total:.2f}s; list21={list_total:.2f}s; slots={slots_total:.3f}s")
+    perf_gate.enforce(perf_results)

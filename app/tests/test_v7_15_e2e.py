@@ -25,6 +25,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import repair as rp  # noqa: E402
 from nf_app.canonical import digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-15_AUTO_REPAIR_CANDIDATES_TOP_BENCHMARK.md"
 R_SCHEMA_DIR = SCHEMA_DIR / "repair"
@@ -904,6 +905,8 @@ def test_q13_cli_json_human_and_constraint_report_adapter(tmp_path):
 # --------------------------------------------------------------------------- q14
 def test_q14_perf_docs_and_regression(tmp_path):
     # ---- 性能：120 个 image 缺 alt + 120 条 issue；plan→accept→verify
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     perf = tmp_path / "perf"
     perf.mkdir()
     big_target = perf / "big-target.json"
@@ -922,7 +925,7 @@ def test_q14_perf_docs_and_regression(tmp_path):
     pv = rp.verify_session(perf, ref=ps["id"])
     t1 = time.perf_counter()
     assert pv["verified"] is True and pv["candidates_checked"] == 120 and pv["applied_checked"] == 1
-    assert (t1 - t0) < 12.0, t1 - t0
+    perf_results.append(perf_gate.check_samples("v7_15_e2e.t1_minus_t0.max", budget_ms=12000.0, metric="max", samples_ms=[(t1 - t0) * 1000.0], environment=_perf_env))
     assert _read(big_target)["sentinel"] == {"keep": True}
     # ---- docs §77 / plan §10
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
@@ -951,3 +954,4 @@ def test_q14_perf_docs_and_regression(tmp_path):
     after = _all(root)
     assert set(after) - set(before) == {"repair-sessions/%s.json" % s["id"], "repair-sessions/snapshots/%s.orig.json" % s["id"]}
     assert target.read_bytes() == TARGET_FIX.read_bytes()
+    perf_gate.enforce(perf_results)

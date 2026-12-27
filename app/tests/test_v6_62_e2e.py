@@ -21,6 +21,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import core  # noqa: E402
 
 import test_v6_59_e2e as t59  # noqa: E402
+import perf_gate
 
 OID = t59.OID
 ALICE = {"id": "human:alice", "kind": "human", "name": "Alice", "role": "editor"}
@@ -401,22 +402,25 @@ def test_q10_real_delivery_acceptance_flows_to_chain(tmp_path):
 
 # 11 large node bounded preview/perf
 def test_q11_perf_large_node_bounded(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     t0 = time.perf_counter()
     v = _show(root)
     t_show = time.perf_counter() - t0
-    assert t_show < 3.0, t_show
+    perf_results.append(perf_gate.check_samples("v6_62_e2e.t_show.max", budget_ms=3000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
     big = "line-%06d " + "x" * 60 + "\n"
     p = root / _node(v, "artifact:runs/po_wsb-0001/r1-01/result.md")["path"]
     p.write_text("".join(big % i for i in range(4000)), encoding="utf-8")  # ~1.2MB
     t0 = time.perf_counter()
     s = _sel(root, "artifact:runs/po_wsb-0001/r1-01/result.md", against="input:SLT-01")
     elapsed = time.perf_counter() - t0
-    assert elapsed < 4.0, elapsed
+    perf_results.append(perf_gate.check_samples("v6_62_e2e.elapsed.max", budget_ms=4000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert s["preview"]["truncated"] is True and len(s["preview"]["content"]) <= 2000 and s["preview"]["chars"] <= 2000
     assert s["diff"]["available"] is True and s["diff"]["truncated"] in (True, False)
     assert len(s["diff"]["lines"]) <= 800 + 400
     assert s["node_digest"] == hashlib.sha256(p.read_bytes()).hexdigest()
+    perf_gate.enforce(perf_results)
 
 
 # 12 generators --check + plan §10 + regression anchors

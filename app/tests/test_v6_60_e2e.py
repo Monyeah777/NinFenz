@@ -38,6 +38,7 @@ from windows_ux_contract import ux_copy
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import core  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FIX = REPO / "app" / "fixtures" / "my-action"
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V6-60_MY_ACTIONS_TOP_BENCHMARK.md"
@@ -689,13 +690,15 @@ def test_12_registry_mcp_consent_parity():
 
 # ---------------------------------------------------------------- 13
 def test_13_performance_64_step_show_12_step_run_and_30_action_list(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "root"; root.mkdir()
     steps = [{"id": f"s{i}", "op": "canonical", "args": {"value": {"i": i, "topic": "{{topic}}"}}} for i in range(64)]
     spec = {"name": "perf-64", "description": "64 steps", "params": [{"name": "topic", "type": "string", "required": True}], "steps": steps}
     _save(root, spec, at="2026-12-18T08:00:00+08:00")
     t0 = time.perf_counter(); sh = _call("my-action-show", {"root": str(root), "name": "perf-64", "params": {"topic": "p"}}); t_show = time.perf_counter() - t0
     assert len(sh["steps"]) == 64 and sh["all_valid"] is True
-    assert t_show < 2.0, f"64 步 show 耗时 {t_show:.3f}s 超预算 2s"
+    perf_results.append(perf_gate.check_samples("v6_60_e2e.t_show.max", budget_ms=2000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
     steps12 = [{"id": f"s{i}", "op": "canonical", "args": {"value": {"i": i, "topic": "{{topic}}"}}} for i in range(12)]
     spec12 = {"name": "perf-12", "params": [{"name": "topic", "type": "string", "required": True}], "steps": steps12}
     _save(root, spec12, at="2026-12-18T08:01:00+08:00")
@@ -705,13 +708,14 @@ def test_13_performance_64_step_show_12_step_run_and_30_action_list(tmp_path):
         r = _run(root, name="perf-12", params={"topic": f"p{k}"}, at=f"2026-12-18T08:02:{k:02d}+08:00")
         times.append(time.perf_counter() - t0)
         assert r["status"] == "succeeded" and len(r["completed_steps"]) == 12
-    assert max(times) < 2.0, f"12 步 run 最慢 {max(times):.3f}s 超预算 2s"
+    perf_results.append(perf_gate.check_samples("v6_60_e2e.times.max.max", budget_ms=2000.0, metric="max", samples_ms=[(max(times)) * 1000.0], environment=_perf_env))
     for k in range(28):
         sp = {"name": f"perf-extra-{k:02d}", "params": [], "steps": [{"id": "s1", "op": "canonical", "args": {"value": {"k": k}}}]}
         _save(root, sp, at=f"2026-12-18T08:03:{k:02d}+08:00")
     t0 = time.perf_counter(); lst = _call("my-action-list", {"root": str(root)}); t_list = time.perf_counter() - t0
     assert lst["count"] == 30 and lst["invalid_count"] == 0
-    assert t_list < 2.0, f"30 动作 list 耗时 {t_list:.3f}s 超预算 2s"
+    perf_results.append(perf_gate.check_samples("v6_60_e2e.t_list.max", budget_ms=2000.0, metric="max", samples_ms=[(t_list) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14

@@ -105,10 +105,14 @@ def test_help_copy_documents_ctrl_s_in_both_languages() -> None:
 
 
 def test_real_window_uia_keyboard_harness_is_present() -> None:
-    script = ROOT / "scripts" / "windows_ux_p12_uia.ps1"
+    script = ROOT / "scripts" / "windows_ui_uia_smoke.ps1"
     assert script.is_file(), "missing real-window UIA/keyboard injection harness"
     text = _read(script)
     for token in ("UIAutomationClient", "SendWait", "SetForegroundWindow", "ActionStatusText", "ShellSaveText",
-                  "FromGoalSaveStatementButton", "BlockText", "SpecBox"):
+                  "FromGoalSaveStatementButton", "BlockText", "SpecBox", "FocusedElement",
+                  "NFSTUDIO_HOME", "winui-uia-smoke.json", "Focused-Info"):
         assert token in text, token
-    assert "exit 1" in text and "PASS" in text
+    assert "PASS" in text and "FAIL" in text and "exit $script:exitCode" in text
+    # The old one-off probe is now only a compatibility alias of the canonical harness.
+    legacy = _read(ROOT / "scripts" / "windows_ux_p12_uia.ps1")
+    assert "windows_ui_uia_smoke.ps1" in legacy and "$LASTEXITCODE" in legacy

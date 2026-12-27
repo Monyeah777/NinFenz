@@ -26,6 +26,7 @@ sys.path.insert(0, str(REPO / "app" / "cli"))
 from nf_app import debug_session as dbg  # noqa: E402
 from nf_app import run_replay as rr  # noqa: E402
 from nf_app.canonical import digest, sha256_hex  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-19_RUN_REPLAY_CHANGE_ONE_TOP_BENCHMARK.md"
 RR_SCHEMA_DIR = SCHEMA_DIR / "run-replay"
@@ -842,6 +843,8 @@ def test_q13_cli_human_list_empty_docs_81_and_plan_10(tmp_path):
 
 def test_q14_determinism_performance_and_regression(tmp_path):
     # 两个独立副本按相同 at/by 走同一流程 → 所有 digest/id/字节一致
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     roots = []
     results = []
     for name in ("a", "b"):
@@ -877,7 +880,7 @@ def test_q14_determinism_performance_and_regression(tmp_path):
         assert rr.show_replay(root, rid)["replay_id"] == rid
         assert rr.list_replays(root)["count"] == 2
     engine_elapsed = time.perf_counter() - t0
-    assert engine_elapsed < 15.0, engine_elapsed
+    perf_results.append(perf_gate.check_samples("v7_19_e2e.engine_elapsed.max", budget_ms=15000.0, metric="max", samples_ms=[(engine_elapsed) * 1000.0], environment=_perf_env))
     # CLI 主流程（replay→diff→verify→promote→show/list）< 30s
     t0 = time.perf_counter()
     r = _replay(root, CHANGE_SLOT, at=T0)
@@ -886,7 +889,7 @@ def test_q14_determinism_performance_and_regression(tmp_path):
     _ok(_cli(root, "promote", rid2, "--confirm", "--by", "alice", "--reason", "perf", "--at", T4))
     _ok(_cli(root, "show", rid2)); _ok(_cli(root, "list"))
     cli_elapsed = time.perf_counter() - t0
-    assert cli_elapsed < 30.0, cli_elapsed
+    perf_results.append(perf_gate.check_samples("v7_19_e2e.cli_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(cli_elapsed) * 1000.0], environment=_perf_env))
     # 回归：V7-14 debug_session 的 artifact_for/step_inputs_digest 原语义仍在（fixture 源 artifact 可直接对账）
     run = _read(root / PARENT_REL / "run.json"); plan = _read(root / PARENT_REL / "plan.json")
     for row, pstep in zip(run["steps"], plan["steps"]):
@@ -896,3 +899,4 @@ def test_q14_determinism_performance_and_regression(tmp_path):
     for legacy in ("tbd-draft", "debug-session", "run-replay"):
         res = run_cli(legacy, "--help")
         assert res.returncode == 0 and legacy in res.stdout
+    perf_gate.enforce(perf_results)

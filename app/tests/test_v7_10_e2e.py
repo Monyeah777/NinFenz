@@ -29,6 +29,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import order_timeline as ot  # noqa: E402
 from nf_app import watch  # noqa: E402
 from nf_app.canonical import canonical_text, digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-10_ORDER_TIMELINE_TOP_BENCHMARK.md"
 SCHEMA = SCHEMA_DIR / "order-timeline" / "nf-order-timeline.schema.json"
@@ -815,6 +816,8 @@ def test_q13_tamper_stale_and_verify_live_and_snapshot(tmp_path: Path):
 
 # --------------------------------------------------------------------------- q14
 def test_q14_docs_plan_perf_and_existing_cli_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 72." in cli_text and "nf order-timeline" in cli_text
     for token in ("nf-order-timeline/1", "--failed", "--delivered", "--kind", "只读", "NF-OTL-007", "Studio"):
@@ -841,10 +844,11 @@ def test_q14_docs_plan_perf_and_existing_cli_regression(tmp_path: Path):
     elapsed = time.perf_counter() - t0
     _assert_doc(d)
     assert len(d["entries"]) == 50 and len(_by_kind(d, "delivered")) == 8
-    assert elapsed < 3.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_10_e2e.elapsed.max", budget_ms=3000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     d_again = _show(root, oid)
-    assert d_again == d and (time.perf_counter() - t1) < 3.0
+    assert d_again == d
+    perf_results.append(perf_gate.check_samples("v7_10_e2e.elapsed_t1.max", budget_ms=3000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
     assert ot.check_refs(root, d) == []
     # 既有 CLI / 既有错误码回归：order check、order-handoff 仍工作，V7-09 错误码仍在
     chk = _ok(_ord(root, "check", oid))
@@ -855,3 +859,4 @@ def test_q14_docs_plan_perf_and_existing_cli_regression(tmp_path: Path):
         assert code in CODES
     # 方案 §10 结果记录要求（本测试运行时的实质内容由 docs/plan 文本承载）
     assert "test_v7_10_e2e.py" in cli_text
+    perf_gate.enforce(perf_results)

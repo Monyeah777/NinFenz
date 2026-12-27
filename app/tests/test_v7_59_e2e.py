@@ -40,6 +40,7 @@ from nf_app import provider_trial as pt  # noqa: E402
 from nf_app import slot_candidates as sc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "provider_trial"
 ROOT_FX = FX / "root"
@@ -977,6 +978,8 @@ def test_t13_choose_idempotent_repeat_second_stale_conflict(tmp_path: Path) -> N
 # --------------------------------------------------------------------------- T14
 def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     # --- tamper 1: embedded trial text modified -> invalid (trial digest / doc digest / source content mismatch)
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     r = _copy(tmp_path, "tamper_text")
     doc = _read(_doc_path(r))
     doc["trials"][0]["output"]["text"] = "被篡改的输出文本"
@@ -1156,7 +1159,7 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     assert rep["state"] == "valid" and cmp["trial_count"] == 16 and cmp["pair_count"] == 120 and cmp["status_counts"] == {"done": 12, "failed": 4, "total": 16}
     assert rep["summary"]["total"]["total_tokens"] == sum(t["cost"]["input_tokens"] + t["cost"]["output_tokens"] for t in d["trials"])
     assert rep["summary"]["failed_count"] == 4 and rep["summary"]["total"]["priced_trials"] == 16
-    assert elapsed < 20.0, "16-trial perf took %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_59_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # --- LF/no BOM text hygiene on all new/modified text artifacts (no post-conversion)
     new_files = [MODULE, CMD_MODULE, TEST_FILE, CLI_DOC, PLAN_DOC, SCHEMA_DIR / "error_codes.json"] + sorted(SCHEMA_ROOT.glob("*.json")) + sorted(FX.rglob("*"))
     for p in new_files:
@@ -1175,3 +1178,4 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     tree = ast.parse(TEST_FILE.read_text(encoding="utf-8"))
     tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(tests) == 14, tests
+    perf_gate.enforce(perf_results)

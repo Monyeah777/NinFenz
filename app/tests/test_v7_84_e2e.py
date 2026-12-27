@@ -36,6 +36,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import data_source as ds  # noqa: E402
 from nf_app.canonical import digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "data_source"
 SCHEMA_ROOT = SCHEMA_DIR / "data_source"
@@ -1430,6 +1431,8 @@ def test_t13_cli_subprocess_json_human_help_exit_codes_no_secret(tmp_path) -> No
 
 # ---------------------------------------------------------------- T14
 def test_t14_performance_regression_hygiene_scope(tmp_path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _seed(tmp_path)
     _add_all(root)
     t0 = time.perf_counter()
@@ -1438,17 +1441,17 @@ def test_t14_performance_regression_hygiene_scope(tmp_path) -> None:
         rd = ds.read_source(root, CSV, at=AT1)
         assert rr["state"] == "connected" and rd["row_count"] == 3
     elapsed = time.perf_counter() - t0
-    assert elapsed < 8.0, "20x CSV refresh+read 过慢: %.3fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_84_e2e.elapsed.max", budget_ms=8000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     for _ in range(10):
         assert ds.status_source(root, CSV, at=AT1)["state"] == "connected"
         assert ds.list_sources(root)["count"] == 4
-    assert time.perf_counter() - t0 < 8.0
+    perf_results.append(perf_gate.check_samples("v7_84_e2e.elapsed_t0.max", budget_ms=8000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     _refresh_all(root)
     t0 = time.perf_counter()
     for _ in range(5):
         assert ds.verify_sources(root, at=AT1)["state"] == "current"
-    assert time.perf_counter() - t0 < 8.0
+    perf_results.append(perf_gate.check_samples("v7_84_e2e.elapsed_t0.max_2", budget_ms=8000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
 
     # 旧命令回归：同名 parser 仍可用；V7-83 style-pack list 空 root 仍 exit0
     top = _run_inproc(["--help"])
@@ -1492,4 +1495,5 @@ def test_t14_performance_regression_hygiene_scope(tmp_path) -> None:
     assert list(FX.rglob(".nf-data-source-tmp-*")) == []
     assert list(root.rglob(".nf-data-source-tmp-*")) == []
     assert not (REPO / "undefined").exists() and not (REPO / "temp").exists()
+    perf_gate.enforce(perf_results)
 

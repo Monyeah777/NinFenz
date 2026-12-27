@@ -25,6 +25,7 @@ from conftest import REPO, run_cli_inprocess as run_cli
 import test_v6_30_e2e as t30
 import test_v6_39_e2e as t39
 import test_v6_32_e2e as t32
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 AT = "2026-12-18T00:30:00+08:00"
@@ -640,6 +641,8 @@ def test_q9_corrupt_artifact_blockers_and_unknown_explicit(core, tmp_path):
 # ================================================================== Q10 perf: 100 sources / 500 refs
 
 def test_q10_perf_100_sources_500_refs_and_evaluated_counts(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "perf"
     (root / "point-units").mkdir(parents=True)
     (root / "projections").mkdir(parents=True)
@@ -677,7 +680,8 @@ def test_q10_perf_100_sources_500_refs_and_evaluated_counts(core, tmp_path):
     ts = sorted(times)
     p95 = ts[max(0, int(round(0.95 * (len(ts) - 1))))]
     print("V6-40 PERF 100 sources / 500 refs n=6 p95=%.1fms times=%s" % (p95, [round(x, 1) for x in times]))
-    assert p95 <= 3000.0, f"100 sources/500 refs p95={p95:.1f}ms > 3000ms"
+    perf_results.append(perf_gate.check_samples("v6_40_e2e.p95.p95", budget_ms=3000.0, metric="p95", samples_ms=[(p95)], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ================================================================== Q11 determinism / digest formulas / existing semantics

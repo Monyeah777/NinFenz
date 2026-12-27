@@ -29,6 +29,7 @@ from nf_app import change_set as cs  # noqa: E402
 from nf_app import release_note as rn  # noqa: E402
 from nf_app.canonical import canonical_bytes, canonical_text, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "release_note"
 ROOT_FX = FX / "root"
@@ -1055,6 +1056,8 @@ def test_t11_stale_when_source_or_change_set_changes_blocks_reads_and_writes(tmp
 
 # --------------------------------------------------------------------------- T12
 def test_t12_cli_surface_errors_schema_invalid_perf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     # CLI draft：--root 前置、id/.json、绝对路径、--title/--version/--at/--by
     r, env = _run("release-note", "--root", str(root), "draft", SET_ID, "--title", "CLI 起草的说明", "--version", "v1.2.0", "--by", "human:alice", "--at", DRAFT_AT)
@@ -1115,12 +1118,13 @@ def test_t12_cli_surface_errors_schema_invalid_perf(tmp_path: Path) -> None:
     t0 = time.perf_counter()
     for _ in range(10):
         assert rn.verify(nid, root=root)["state"] == "current"
-    assert time.perf_counter() - t0 < 5.0
+    perf_results.append(perf_gate.check_samples("v7_47_e2e.elapsed_t0.max", budget_ms=5000.0, metric="max", samples_ms=[(time.perf_counter() - t0) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     for _ in range(3):
         rr, ee = _run("release-note", "verify", nid, "--root", str(root))
         assert rr.returncode == 0 and ee["ok"]
-    assert time.perf_counter() - t1 < 30.0
+    perf_results.append(perf_gate.check_samples("v7_47_e2e.elapsed_t1.max", budget_ms=30000.0, metric="max", samples_ms=[(time.perf_counter() - t1) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T13

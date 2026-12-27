@@ -24,6 +24,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -1148,6 +1149,8 @@ def test_q13_cli_flow_consent_matrix_and_same_digest(core, tmp_path):
 # ---------------------------------------------------------------- q14
 
 def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     win = REPO / "app" / "windows" / "src"
     svc = (win / "NFStudio.App.Core" / "AiActionsService.cs").read_text(encoding="utf-8")
     assert "class AiActionsService" in svc and "confirm" in svc and "_home" in svc
@@ -1195,21 +1198,23 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     ptimes.sort(); atimes.sort()
     p95_preview = ptimes[int(len(ptimes) * 0.95) - 1]
     p95_apply = atimes[int(len(atimes) * 0.95) - 1]
-    assert p95_preview <= 1.2, f"action-preview p95={p95_preview:.3f}s > 1.2s"
-    assert p95_apply <= 1.2, f"action-apply p95={p95_apply:.3f}s > 1.2s"
+    perf_results.append(perf_gate.check_samples("v6_47_e2e.p95_preview.p95", budget_ms=1200.0, metric="p95", samples_ms=[(p95_preview) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_47_e2e.p95_apply.p95", budget_ms=1200.0, metric="p95", samples_ms=[(p95_apply) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     rp = _replay(core, root, sid)
     replay_total = time.perf_counter() - t0
     assert rp["ok"] is True and rp["total_seq"] == 30 and len(rp["steps"]) == 30
-    assert replay_total <= 2.0, f"action-replay(30 events)={replay_total:.3f}s > 2.0s"
+    perf_results.append(perf_gate.check_samples("v6_47_e2e.replay_total.max", budget_ms=2000.0, metric="max", samples_ms=[(replay_total) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     vf = _ok(core, "action-verify", {"root": str(root)})
     verify_total = time.perf_counter() - t0
-    assert vf["ok"] is True and vf["checked_entries"] == 30 and verify_total <= 2.0
+    assert vf['ok'] is True and vf['checked_entries'] == 30
+    perf_results.append(perf_gate.check_samples("v6_47_e2e.verify_total.max", budget_ms=2000.0, metric="max", samples_ms=[(verify_total) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     su = _ok(core, "action-session-undo", {"root": str(root), "session_id": sid, "to_seq": 0, "confirm": True, "at": AT4})
     su_total = time.perf_counter() - t0
-    assert su["changed"] is True and len(su["undone_action_ids"]) == 15 and su_total <= 3.0
+    assert su['changed'] is True and len(su['undone_action_ids']) == 15
+    perf_results.append(perf_gate.check_samples("v6_47_e2e.su_total.max", budget_ms=3000.0, metric="max", samples_ms=[(su_total) * 1000.0], environment=_perf_env))
     assert _live_digest(root) == _digest(DOC)
     assert _replay(core, root, sid)["ok"] is True
 
@@ -1238,3 +1243,4 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
     assert len(stems) == 383
     print(f"[V6-47 perf] preview p95={p95_preview:.3f}s; apply p95={p95_apply:.3f}s; replay30={replay_total:.3f}s; verify30={verify_total:.3f}s; session-undo15={su_total:.3f}s")
+    perf_gate.enforce(perf_results)

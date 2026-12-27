@@ -35,6 +35,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import review_pack as rvp  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "review_pack"
 SCHEMA_ROOT = SCHEMA_DIR / "review_pack"
@@ -1299,6 +1300,8 @@ def test_t13_tamper_return_import_anchors_store(tmp_path: Path) -> None:
 
 # ================================================================ T14
 def test_t14_cli_human_help_perf_hygiene_regression_exactly_14(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _setup(tmp_path, "cli_root")
     exp = run_cli("--json", "review-pack", "export", "rvd_launch_notes", "--at", AT, "--by", BY, "--root", str(root))
     env = exp.envelope()
@@ -1376,11 +1379,11 @@ def test_t14_cli_human_help_perf_hygiene_regression_exactly_14(tmp_path: Path) -
     t0 = time.perf_counter()
     pv = _ok("verify", root=proot)
     d_verify = time.perf_counter() - t0
-    assert d_export < 2.5, d_export
-    assert d_annotate < 1.0, d_annotate
-    assert d_import < 1.5, d_import
-    assert d_merge < 1.5, d_merge
-    assert d_verify < 1.5, d_verify
+    perf_results.append(perf_gate.check_samples("v7_80_e2e.d_export.max", budget_ms=2500.0, metric="max", samples_ms=[(d_export) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_80_e2e.d_annotate.max", budget_ms=1000.0, metric="max", samples_ms=[(d_annotate) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_80_e2e.d_import.max", budget_ms=1500.0, metric="max", samples_ms=[(d_import) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_80_e2e.d_merge.max", budget_ms=1500.0, metric="max", samples_ms=[(d_merge) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_80_e2e.d_verify.max", budget_ms=1500.0, metric="max", samples_ms=[(d_verify) * 1000.0], environment=_perf_env))
     assert pv["state"] == "current" and pm["changed"] is True
     assert not list(proot.rglob("*.tmp")) and not list(proot.rglob(".nf-tmp-*")), "无临时文件残留"
 
@@ -1415,3 +1418,4 @@ def test_t14_cli_human_help_perf_hygiene_regression_exactly_14(tmp_path: Path) -
     # exactly 14 tests, names exactly as declared
     names = _test_names()
     assert names == EXPECTED_TESTS and len(names) == 14 and len(set(names)) == 14
+    perf_gate.enforce(perf_results)

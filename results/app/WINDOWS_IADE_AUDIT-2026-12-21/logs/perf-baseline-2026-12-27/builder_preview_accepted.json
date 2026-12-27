@@ -1,0 +1,85 @@
+{
+  "schema": "nf-perf-gate-baseline/1",
+  "created_at": "2026-12-27T10:49:17+00:00",
+  "note": "Quiet-time reference for app/tests/perf_gate.py. Absolute budgets stay in the tests; baseline_ms is the median of the captured quiet rounds and relative_limit is max(1.25, worst_capture/baseline*1.15) — a measured allowance, not a relaxed SLO.",
+  "host": {
+    "platform": "win32",
+    "cpu_count": 20
+  },
+  "calibration": {
+    "method": "150000 SHA-256 of a fixed JSON blob (pure Python) + median of 3 nf-app-core canonical spawns",
+    "python_cpu_ms": 34.121,
+    "core_spawn_ms": 10.675
+  },
+  "thresholds": {
+    "cpu_busy_max_pct": 30.0,
+    "calibration_ratio_max": 1.35,
+    "spawn_ratio_max": 1.6,
+    "freq_ratio_min": 0.8,
+    "relative_limit": 1.25,
+    "max_rounds": 3,
+    "noisy_regression_guard": 2.0
+  },
+  "capture": {
+    "records": 5,
+    "checks": 5,
+    "duplicates_last_wins": []
+  },
+  "checks": {
+    "v6_30.projection_impact.p95": {
+      "metric": "p95",
+      "budget_ms": 200.0,
+      "baseline_ms": 141.3336,
+      "relative_limit": 1.25,
+      "capture_rounds_ms": [
+        141.3336
+      ],
+      "capture_rounds": 1,
+      "captured_at": "2026-12-27T10:45:58+00:00"
+    },
+    "v6_34.template_list.p95": {
+      "metric": "p95",
+      "budget_ms": 100.0,
+      "baseline_ms": 68.6861,
+      "relative_limit": 1.25,
+      "capture_rounds_ms": [
+        68.6861
+      ],
+      "capture_rounds": 1,
+      "captured_at": "2026-12-27T10:45:36+00:00"
+    },
+    "v6_35.spec_list.p95": {
+      "metric": "p95",
+      "budget_ms": 150.0,
+      "baseline_ms": 90.8227,
+      "relative_limit": 1.25,
+      "capture_rounds_ms": [
+        90.8227
+      ],
+      "capture_rounds": 1,
+      "captured_at": "2026-12-27T10:45:45+00:00"
+    },
+    "v7_24.q13_shared_block_20_rounds.sum": {
+      "metric": "sum",
+      "budget_ms": 15000.0,
+      "baseline_ms": 8039.5601,
+      "relative_limit": 1.25,
+      "capture_rounds_ms": [
+        8039.5601
+      ],
+      "capture_rounds": 1,
+      "captured_at": "2026-12-27T10:48:36+00:00"
+    },
+    "v7_27.views20_create_run_verify_pin.sum": {
+      "metric": "sum",
+      "budget_ms": 15000.0,
+      "baseline_ms": 5550.2924,
+      "relative_limit": 1.25,
+      "capture_rounds_ms": [
+        5550.2924
+      ],
+      "capture_rounds": 1,
+      "captured_at": "2026-12-27T10:46:08+00:00"
+    }
+  }
+}

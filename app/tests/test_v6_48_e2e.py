@@ -29,6 +29,7 @@ import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
 from windows_ux_contract import ux_copy, ux_keys
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -911,6 +912,8 @@ def test_q12_studio_static_accessibility_keyboard_and_unrun_declaration():
 # ---------------------------------------------------------------- q13
 
 def test_q13_performance_1000_items(core, tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "q13_perf"
     (root / "inputs").mkdir(parents=True)
     (root / "inputs" / "a.md").write_text("性能测试输入：批处理降低单件成本。\n", encoding="utf-8")
@@ -948,10 +951,12 @@ def test_q13_performance_1000_items(core, tmp_path):
     li = _ok(core, "context-list", {"root": str(root)})
     t_list = time.perf_counter() - t0
     assert li["count"] == 5 and all(m["item_count"] == 1000 for m in li["manifests"])
-    assert p95_a <= 4.0, f"context-assemble(1000 items) p95={p95_a:.3f}s > 4.0s"
-    assert t_verify <= 4.0, f"context-verify(5x1000 items)={t_verify:.3f}s > 4.0s"
-    assert t_show <= 2.0 and t_list <= 2.0, (t_show, t_list)
+    perf_results.append(perf_gate.check_samples("v6_48_e2e.p95_a.p95", budget_ms=4000.0, metric="p95", samples_ms=[(p95_a) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_48_e2e.t_verify.max", budget_ms=4000.0, metric="max", samples_ms=[(t_verify) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_48_e2e.t_show.max", budget_ms=2000.0, metric="max", samples_ms=[(t_show) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_48_e2e.t_list.max", budget_ms=2000.0, metric="max", samples_ms=[(t_list) * 1000.0], environment=_perf_env))
     print(f"[V6-48 perf] assemble1000 max={p95_a:.3f}s; verify5x1000={t_verify:.3f}s; show1000={t_show:.3f}s; list5={t_list:.3f}s")
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- q14

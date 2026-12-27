@@ -24,6 +24,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import multiform as mf  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, sha256_hex  # noqa: E402
+import perf_gate
 
 PLAN_DOC = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-36_MULTIFORM_BIDIRECTIONAL_LINKS_TOP_BENCHMARK.md"
 CLI_DOC = REPO / "app" / "docs" / "CLI.md"
@@ -1000,6 +1001,8 @@ def test_12_invalid_inputs_unknown_targets_empty_root_and_gates(tmp_path: Path) 
 
 # --------------------------------------------------------------------------- 13 human CLI / help / perf / docs
 def test_13_cli_human_help_perf_and_docs(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path)
     hr = run_cli("multiform", "--help")
     assert hr.returncode == 0, hr.stderr[:1000]
@@ -1041,7 +1044,8 @@ def test_13_cli_human_help_perf_and_docs(tmp_path: Path) -> None:
         digs.append((mf.show(FX_ROOT)["show_digest"], mf.links(FX_ROOT, U_DATE)["links_digest"],
                      mf.trace(FX_ROOT, IT_CARD_DATE)["trace_digest"], mf.graph(FX_ROOT)["graph_digest"]))
     elapsed = time.perf_counter() - t0
-    assert len(set(digs)) == 1 and elapsed < 3.0, elapsed
+    assert len(set(digs)) == 1, elapsed
+    perf_results.append(perf_gate.check_samples("v7_36_e2e.elapsed.max", budget_ms=3000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert digs[0] == (EXAMPLES["show_digest"], EXAMPLES["links_unit_date_digest"],
                        EXAMPLES["trace_card_date_digest"], EXAMPLES["graph_digest"])
     # docs/story present and UTF-8
@@ -1049,6 +1053,7 @@ def test_13_cli_human_help_perf_and_docs(tmp_path: Path) -> None:
     plan_text = PLAN_DOC.read_text(encoding="utf-8")
     assert "## 98." in cli_text and "nf multiform" in cli_text and "nf-multiform-source/1" in cli_text
     assert "## 10." in plan_text and "V7-36" in plan_text and "S1" in plan_text and "S5" in plan_text
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- 14 regression / hygiene

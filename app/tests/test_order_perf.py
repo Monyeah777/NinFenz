@@ -13,10 +13,13 @@ from types import SimpleNamespace
 import pytest
 
 from nf_app.commands import order_cmd
+import perf_gate
 
 
 @pytest.mark.skipif(os.environ.get("NF_RUN_ORDER_PERF") != "1", reason="set NF_RUN_ORDER_PERF=1")
 def test_10k_list_filter_and_detail_budget(tmp_path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     home = tmp_path / "data"
     orders_dir = home / "orders"
     orders_dir.mkdir(parents=True)
@@ -46,7 +49,7 @@ def test_10k_list_filter_and_detail_budget(tmp_path) -> None:
         assert got["total"] == 10000
     list_ms.sort()
     p95 = list_ms[math.ceil(0.95 * len(list_ms)) - 1]
-    assert p95 <= 200, (p95, list_ms)
+    perf_results.append(perf_gate.check_samples("order_perf.p95.p95", budget_ms=200.0, metric="p95", samples_ms=[(p95)], environment=_perf_env))
 
     filter_ns = SimpleNamespace(root=str(home), state="draft")
     filt_ms = []
@@ -57,7 +60,7 @@ def test_10k_list_filter_and_detail_budget(tmp_path) -> None:
         assert got["total"] == 10000
     filt_ms.sort()
     fp95 = filt_ms[math.ceil(0.95 * len(filt_ms)) - 1]
-    assert fp95 <= 200, (fp95, filt_ms)
+    perf_results.append(perf_gate.check_samples("order_perf.fp95.p95", budget_ms=200.0, metric="p95", samples_ms=[(fp95)], environment=_perf_env))
 
     show_ns = SimpleNamespace(root=str(home), order_id="po_perf-00000", revision=None)
     show_ms = []
@@ -68,5 +71,6 @@ def test_10k_list_filter_and_detail_budget(tmp_path) -> None:
         assert got["order"]["id"] == "po_perf-00000"
     show_ms.sort()
     sp95 = show_ms[math.ceil(0.95 * len(show_ms)) - 1]
-    assert sp95 <= 1000, (sp95, show_ms)
+    perf_results.append(perf_gate.check_samples("order_perf.sp95.p95", budget_ms=1000.0, metric="p95", samples_ms=[(sp95)], environment=_perf_env))
     print("PERF cold_ms=%.1f list_p95=%.1f filter_p95=%.1f detail_p95=%.1f" % (cold_ms, p95, fp95, sp95))
+    perf_gate.enforce(perf_results)

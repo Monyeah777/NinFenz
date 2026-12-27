@@ -267,3 +267,54 @@ def test_build_baseline_from_references_keeps_budget_and_provisional(tmp_path) -
     with pytest.raises(pg.PerfGateConfigError, match="budget mismatch"):
         pg.measure(lambda: [40.0], [{"id": "x.p95", "budget_ms": 101.0, "metric": "p95"}],
                    baseline=doc, env_provider=lambda r: _quiet(r), persist=False)
+
+
+def test_check_samples_judges_prerecorded_p95_in_one_round() -> None:
+    base = _baseline()
+    res = pg.check_samples("unit.op.p95", budget_ms=100.0, metric="p95",
+                           samples_ms=[10.0, 20.0, 30.0, 90.0, 95.0],
+                           environment=_quiet(), baseline=base, persist=False)
+    assert res.verdict == "ok" and res.rounds == 1
+    assert res.measured_ms == 95.0 and res.budget_ms == 100.0 and res.baseline_ms == 60.0
+    assert res.environments[0]["cpu_busy_pct"] == 3.0
+    assert res.captured is False
+    # the pre-measurement snapshot is carried verbatim, not re-taken after the fact
+    assert res.environments[0]["noise_reasons"] == []
+
+
+def test_check_samples_keeps_absolute_budget_and_noise_attribution() -> None:
+    base = _baseline({"unit.op.max": {"metric": "max", "budget_ms": 1000.0, "baseline_ms": 1000.0, "relative_limit": 1.25}})
+    over = pg.check_samples("unit.op.max", budget_ms=1000.0, metric="max", samples_ms=[1050.0],
+                            environment=_quiet(), baseline=base, persist=False)
+    assert over.verdict == "over_budget" and over.rounds == 1
+    with pytest.raises(AssertionError, match="PERF GATE FAIL"):
+        pg.enforce([over])
+    noisy = pg.check_samples("unit.op.max", budget_ms=1000.0, metric="max", samples_ms=[1500.0],
+                             environment=_busy(ratio=1.8), baseline=base, persist=False)
+    assert noisy.verdict == "noisy_environment" and noisy.env_noisy is True
+    with pytest.raises(pytest.skip.Exception, match="PERF GATE INCONCLUSIVE"):
+        pg.enforce([noisy])
+    # unit='s' converts to ms before judging
+    secs = pg.check_samples("unit.op.max", budget_ms=1000.0, metric="max", samples_ms=[0.95],
+                            unit="s", environment=_quiet(), baseline=base, persist=False)
+    assert secs.verdict == "ok" and secs.measured_ms == 950.0
+
+
+def test_check_samples_is_fail_closed_without_environment_or_matching_budget() -> None:
+    base = _baseline()
+    with pytest.raises(pg.PerfGateConfigError, match="pre-measurement environment"):
+        pg.check_samples("unit.op.max", budget_ms=1000.0, metric="max", samples_ms=[1.0],
+                         environment=None, baseline=base, persist=False)  # type: ignore[arg-type]
+    with pytest.raises(pg.PerfGateConfigError, match="budget mismatch"):
+        pg.check_samples("unit.op.max", budget_ms=999.0, metric="max", samples_ms=[1.0],
+                         environment=_quiet(), baseline=base, persist=False)
+    with pytest.raises(pg.PerfGateConfigError, match="metric mismatch"):
+        pg.check_samples("unit.op.max", budget_ms=1000.0, metric="p95", samples_ms=[1.0],
+                         environment=_quiet(), baseline=base, persist=False)
+
+
+def test_preflight_returns_snapshot_with_noisy_flag() -> None:
+    env = pg.preflight()
+    for key in ("cpu_busy_pct", "python_cpu_calibration_ms", "calibration_ratio", "noisy", "noise_reasons"):
+        assert key in env, key
+    assert isinstance(env["noisy"], bool) and isinstance(env["noise_reasons"], list)

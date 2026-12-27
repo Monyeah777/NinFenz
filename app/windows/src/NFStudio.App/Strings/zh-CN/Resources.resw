@@ -5744,4 +5744,18 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_CoreA_ActionUndo_027" xml:space="preserve"><value>保存失败</value></data>
   <data name="UxCode_CoreA_ActionUndo_028" xml:space="preserve"><value>保存失败：</value></data>
   <data name="UxCode_CoreB_TextValidation_009" xml:space="preserve"><value>、</value></data>
+  <data name="UxCode_ProdOrder_LockBusyMessage" xml:space="preserve"><value>生产单 {0} 正被另一个写入者锁住：{1}</value></data>
+  <data name="UxCode_ProdOrder_LockBusyFix" xml:space="preserve"><value>等另一个写入者完成；确认持有进程已退出后再重试（活锁不会被自动回收）</value></data>
+  <data name="UxCode_ProdOrder_RevisionMismatchMessage" xml:space="preserve"><value>expected revision={0}，实际 revision={1}（订单已被其它写入者改动，本次参数未写入）</value></data>
+  <data name="UxCode_ProdOrder_CasMismatchMessage" xml:space="preserve"><value>expected canonical_digest={0}，实际 canonical_digest={1}（订单内容已被其它写入者改动，本次参数未写入）</value></data>
+  <data name="UxCode_ProdOrder_CasMismatchFix" xml:space="preserve"><value>重新加载生产单后再改；旧快照不得静默覆盖新内容</value></data>
+  <data name="UxCode_Workbench_SessionConflictTitle" xml:space="preserve"><value>另一窗口已修改工作台会话</value></data>
+  <data name="UxCode_Workbench_SessionConflictContent" xml:space="preserve"><value>另一窗口或进程已修改或正在写入共享的工作台会话（选中文档、检查点目录、回滚栈）。重新载入会采用对方的版本并丢弃本地待保存的会话变更；保留本地会用本地版本覆盖对方。关闭则先不处理，本地不会覆盖磁盘。</value></data>
+  <data name="UxCode_Workbench_SessionConflictReload" xml:space="preserve"><value>重新载入</value></data>
+  <data name="UxCode_Workbench_SessionConflictKeepLocal" xml:space="preserve"><value>保留本地</value></data>
+  <data name="UxCode_Workbench_SessionConflictCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="UxCode_Workbench_SessionConflictPending" xml:space="preserve"><value>工作台会话保存冲突：另一窗口已修改；请选择重新载入或保留本地（本地尚未写入）</value></data>
+  <data name="UxCode_Workbench_SessionConflictReloaded" xml:space="preserve"><value>已重新载入另一窗口保存的工作台会话</value></data>
+  <data name="UxCode_Workbench_SessionConflictLocalKept" xml:space="preserve"><value>已按你的选择保留本地工作台会话并覆盖磁盘</value></data>
+  <data name="UxCode_Workbench_SessionConflictRetry" xml:space="preserve"><value>保留本地时另一窗口又写入；请重新选择</value></data>
 </root>

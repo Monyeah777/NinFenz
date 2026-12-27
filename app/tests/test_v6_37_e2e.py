@@ -16,6 +16,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FP = REPO / "app" / "fixtures" / "form-previews"
@@ -402,6 +403,8 @@ def test_q11_bad_artifact_and_errors(core, tmp_path):
 # ------------------------------------------------------------------ Q12 determinism / performance
 
 def test_q12_determinism_and_perf_1000(core):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     qa = _load(ARTIFACTS["qa"])
     tmpl = qa["items"][0]
     big = copy.deepcopy(qa)
@@ -427,7 +430,8 @@ def test_q12_determinism_and_perf_1000(core):
         t0 = time.perf_counter(); r = _build(core, "qa", artifact=big); times.append((time.perf_counter() - t0) * 1000)
         assert r["preview_digest"] == a["preview_digest"]
     ys = sorted(times); p95 = ys[int(0.95 * (len(ys) - 1))]
-    assert p95 <= 4000.0, f"1000 items preview-build md p95={p95:.1f}ms times={[round(x,1) for x in times]}"
+    perf_results.append(perf_gate.check_samples("v6_37_e2e.p95.p95", budget_ms=4000.0, metric="p95", samples_ms=[(p95)], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ------------------------------------------------------------------ Q13 permissions / three surfaces

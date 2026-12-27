@@ -31,6 +31,7 @@ sys.path.insert(0, str(CLI_DIR))
 from nf_app import change_set as cs  # noqa: E402
 from nf_app.canonical import canonical_bytes, canonical_text, digest, loads_strict  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "change_set"
 ROOT_FX = FX / "root"
@@ -1365,6 +1366,8 @@ def test_t12_stale_sources_changed_version_missing_block_all_writes(tmp_path: Pa
 
 # --------------------------------------------------------------------------- T13
 def test_t13_cli_positions_ids_determinism_perf(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     base_r, base_e = _run("change-set", "verify", SET_ID, "--root", str(ROOT_FX))
     assert base_r.returncode == 0 and base_e["ok"] is True and base_e["exit"] == 0 and base_e["error"] is None
     before_r, before_e = _run("change-set", "--root", str(ROOT_FX), "verify", SET_ID)
@@ -1410,13 +1413,14 @@ def test_t13_cli_positions_ids_determinism_perf(tmp_path: Path) -> None:
     for _ in range(10):
         assert cs.verify(SET_ID, root=ROOT_FX)["verified"] is True
     mod_elapsed = time.monotonic() - t0
-    assert mod_elapsed < 5.0, mod_elapsed
+    perf_results.append(perf_gate.check_samples("v7_46_e2e.mod_elapsed.max", budget_ms=5000.0, metric="max", samples_ms=[(mod_elapsed) * 1000.0], environment=_perf_env))
     t1 = time.monotonic()
     for sub in (("verify", SET_ID, "--root", str(ROOT_FX)), ("show", SET_ID, "--root", str(ROOT_FX)), ("list", "--root", str(ROOT_FX))):
         rr, _ee = _run("change-set", *sub)
         assert rr.returncode == 0
     cli_elapsed = time.monotonic() - t1
-    assert cli_elapsed < 20.0, cli_elapsed
+    perf_results.append(perf_gate.check_samples("v7_46_e2e.cli_elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(cli_elapsed) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- T14

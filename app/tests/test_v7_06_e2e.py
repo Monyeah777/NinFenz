@@ -27,6 +27,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import order_merge as om  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-06_ORDER_MERGE_TOP_BENCHMARK.md"
 PSCHEMA = SCHEMA_DIR / "order-merge" / "nf-order-merge-plan.schema.json"
@@ -746,6 +747,8 @@ def test_q13_cli_human_file_stdin_path_errors(tmp_path: Path):
 
 
 def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     head = "## 68. " + BT + "nf order-merge" + BT
     assert head in cli_text
@@ -774,12 +777,12 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
         again = _plan(root, "po_perf-l", "po_perf-r")
         assert again["plan_digest"] == first["plan_digest"]
     plan_elapsed = time.perf_counter() - t0
-    assert plan_elapsed < 30.0, plan_elapsed
+    perf_results.append(perf_gate.check_samples("v7_06_e2e.plan_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(plan_elapsed) * 1000.0], environment=_perf_env))
     t1 = time.perf_counter()
     merged = _do_merge(root, "po_perf-l", "po_perf-r", '{"$.intent":"left","$.parameters":"left"}',
                        "po_perf-m", "om_perf-0001")
     apply_elapsed = time.perf_counter() - t1
-    assert apply_elapsed < 30.0, apply_elapsed
+    perf_results.append(perf_gate.check_samples("v7_06_e2e.apply_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(apply_elapsed) * 1000.0], environment=_perf_env))
     assert merged["merged_order_id"] == "po_perf-m"
     t2 = time.perf_counter()
     for _ in range(3):
@@ -790,5 +793,6 @@ def test_q14_perf_docs_plan_and_regression(tmp_path: Path):
         l = _ok(_cli(root, "list"))
         assert l["valid_count"] == 1
     query_elapsed = time.perf_counter() - t2
-    assert query_elapsed < 30.0, query_elapsed
+    perf_results.append(perf_gate.check_samples("v7_06_e2e.query_elapsed.max", budget_ms=30000.0, metric="max", samples_ms=[(query_elapsed) * 1000.0], environment=_perf_env))
     print(f"V7-06 perf: plan_x9={plan_elapsed:.2f}s apply={apply_elapsed:.2f}s query_x3={query_elapsed:.2f}s")
+    perf_gate.enforce(perf_results)

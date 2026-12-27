@@ -28,6 +28,7 @@ from nf_app import preservation_archive as pa  # noqa: E402
 from nf_app import verify_only as vo  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "export_checksum"
 ROOT_FX = FX / "root"
@@ -649,6 +650,8 @@ def test_t13_receipt_interop_generate_and_verify_match_mismatch(tmp_path: Path) 
 
 # --------------------------------------------------------------------------- T14
 def test_t14_cli_human_json_errors_show_perf_hygiene_and_regression(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     d = _fresh(tmp_path, "t14")
     h = run_cli("export-checksum", "generate", str(d), "--at", EX["at"], "--by", EX["by"])
     assert h.returncode == 0 and "action=created" in h.stdout and "changed=true" in h.stdout and "manifest_digest=" in h.stdout
@@ -730,7 +733,7 @@ def test_t14_cli_human_json_errors_show_perf_hygiene_and_regression(tmp_path: Pa
     for _ in range(3):
         assert xc.verify(dp)["state"] == "valid"
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_52_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # 新写/改的文本文件 + fixtures：无 BOM、无 CR、LF 结尾
     rels = ["app/cli/nf_app/export_checksum.py", "app/cli/nf_app/commands/export_checksum_cmd.py",
             "app/cli/nf_app/cli.py", "app/tests/test_v7_52_e2e.py", "app/docs/CLI.md", "app/schema/error_codes.json",
@@ -757,3 +760,4 @@ def test_t14_cli_human_json_errors_show_perf_hygiene_and_regression(tmp_path: Pa
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(names) == 14 and len(set(names)) == 14, names
     assert "MCP/Studio 如实未做" in CLI_DOC.read_text(encoding="utf-8")
+    perf_gate.enforce(perf_results)

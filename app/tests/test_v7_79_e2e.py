@@ -33,6 +33,7 @@ from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import recipe_pack as rp  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "recipe_pack"
 BUNDLES = FX / "bundles"
@@ -1318,6 +1319,8 @@ def test_t13_tamper_store_invalid_and_source_stale(tmp_path: Path) -> None:
 # ================================================================ T14
 def test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14(tmp_path: Path) -> None:
     # --- subprocess CLI: --json envelope, human output, help, exit codes ---
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = tmp_path / "cli_root"
     empty = run_cli("--json", "recipe-pack", "list", "--root", str(root))
     e = empty.envelope()
@@ -1359,9 +1362,9 @@ def test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14(tmp_path
     for _ in range(5):
         _ok("run", "tpl_outline", root=perf_root)
     d_run = (time.perf_counter() - t0) / 5
-    assert d_install < 2.0, d_install
-    assert d_list < 0.5, d_list
-    assert d_run < 0.5, d_run
+    perf_results.append(perf_gate.check_samples("v7_79_e2e.d_install.max", budget_ms=2000.0, metric="max", samples_ms=[(d_install) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_79_e2e.d_list.max", budget_ms=500.0, metric="max", samples_ms=[(d_list) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v7_79_e2e.d_run.max", budget_ms=500.0, metric="max", samples_ms=[(d_run) * 1000.0], environment=_perf_env))
     assert _ok("verify", root=perf_root)["state"] == "current"
     assert not list(perf_root.rglob("*.tmp")), "无 .tmp 残留"
 
@@ -1389,3 +1392,4 @@ def test_t14_cli_human_help_readonly_perf_hygiene_regression_exactly_14(tmp_path
     # --- exactly 14 tests, names exactly as declared ---
     names = _test_names()
     assert names == EXPECTED_TESTS and len(names) == 14 and len(set(names)) == 14
+    perf_gate.enforce(perf_results)

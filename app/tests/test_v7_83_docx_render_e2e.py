@@ -30,6 +30,7 @@ from nf_app import multiform_export as mfx  # noqa: E402
 from nf_app import style_pack as sp  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict, sha256_hex  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 FX = FIXTURES / "style_pack"
 RFX = FIXTURES / "style_pack_render"
@@ -799,6 +800,8 @@ def test_r05_multiform_generated_docx_and_edge_text_render_without_loss(tmp_path
 
 # ---------------------------------------------------------------- R06
 def test_r06_performance_hygiene_and_regression_inventory(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     ex = _examples()
     src = tmp_path / "source_rich.docx"
     src.write_bytes(_build_source_zip())
@@ -812,7 +815,7 @@ def test_r06_performance_hygiene_and_regression_inventory(tmp_path: Path) -> Non
         assert r["content_digest"] == ex["content"]["content_digest"]
         assert out.read_bytes()[:2] == b"PK"
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, "性能阈值超出: %.2fs" % elapsed
+    perf_results.append(perf_gate.check_samples("v7_83_docx_render_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     assert len(list(tmp_path.glob("perf-*.docx"))) == 12
     assert not list(tmp_path.glob(".nf-style-pack-*")), "不应残留临时文件"
 
@@ -851,3 +854,4 @@ def test_r06_performance_hygiene_and_regression_inventory(tmp_path: Path) -> Non
                             "packs/sty_modern_brief.json"]
     assert "V7-83" in PLAN_DOC.read_text(encoding="utf-8")
     print("render-docx perf 12 renders: %.3fs" % elapsed)
+    perf_gate.enforce(perf_results)

@@ -26,6 +26,7 @@ from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import recipe_variant as rv  # noqa: E402
 from nf_app.canonical import digest  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V7-12_RECIPE_VARIANT_TOP_BENCHMARK.md"
 SCHEMA_DIR_RV = SCHEMA_DIR / "recipe-variant"
@@ -854,6 +855,8 @@ def test_q13_revert_clears_overrides_falls_back_to_base_and_keeps_old_decisions(
 
 # --------------------------------------------------------------------------- q14
 def test_q14_cli_usage_human_tamper_perf_docs_and_regression(tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     # --- usage errors
     for cmd in ("show", "effective", "impact", "verify"):
@@ -963,14 +966,15 @@ def test_q14_cli_usage_human_tamper_perf_docs_and_regression(tmp_path: Path):
     pres = rv.create_variant(perf_root, base_recipe_id="rcp-variant-perf", name="40 覆盖性能", variant_id="rv_q14-perf",
                              overrides=pov, confirm=True, at="2026-12-19T00:00:00+08:00", by="perf", reason="perf")
     elapsed_create = time.perf_counter() - t0
-    assert pres["status"] == "created" and len(pres["override_paths"]) == 40 and elapsed_create < 3.0, elapsed_create
+    assert pres['status'] == 'created' and len(pres['override_paths']) == 40, elapsed_create
+    perf_results.append(perf_gate.check_samples("v7_12_e2e.elapsed_create.max", budget_ms=3000.0, metric="max", samples_ms=[(elapsed_create) * 1000.0], environment=_perf_env))
     pdoc = _read(_demo_variant_path(perf_root, "rv_q14-perf"))
     t1 = time.perf_counter()
     peff = rv.build_effective_report(pdoc, perf_root)
     elapsed_eff = time.perf_counter() - t1
     assert peff["effective_recipe"]["parameter_schema"]["properties"]["p39"]["default"] == "o39"
     assert peff["effective_digest"] == digest(peff["effective_recipe"])
-    assert elapsed_eff < 2.0, elapsed_eff
+    perf_results.append(perf_gate.check_samples("v7_12_e2e.elapsed_eff.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_eff) * 1000.0], environment=_perf_env))
     pnew = copy.deepcopy(pbase)
     pnew["version"] = "1.1.0"
     for i in range(40):
@@ -982,11 +986,12 @@ def test_q14_cli_usage_human_tamper_perf_docs_and_regression(tmp_path: Path):
     elapsed_imp = time.perf_counter() - t2
     assert pimp["upgrade_available"] is True and len(pimp["conflicts"]) == 40 and len(pimp["changed_paths"]) >= 41
     assert pimp["impact_digest"] == _redigest(pimp, "impact_digest")
-    assert elapsed_imp < 2.0, elapsed_imp
+    perf_results.append(perf_gate.check_samples("v7_12_e2e.elapsed_imp.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_imp) * 1000.0], environment=_perf_env))
     t3 = time.perf_counter()
     cli_eff = _cli(perf_root, "effective", "rv_q14-perf")
     elapsed_cli = time.perf_counter() - t3
-    assert cli_eff.returncode == 0 and elapsed_cli < 10.0, elapsed_cli
+    assert cli_eff.returncode == 0, elapsed_cli
+    perf_results.append(perf_gate.check_samples("v7_12_e2e.elapsed_cli.max", budget_ms=10000.0, metric="max", samples_ms=[(elapsed_cli) * 1000.0], environment=_perf_env))
     for i in range(1, 11):
         rv.create_variant(perf_root, base_recipe_id="rcp-variant-perf", name=f"批量 {i}",
                           variant_id=f"rv_q14-bulk-{i:02d}", overrides={f"/parameter_schema/properties/p{i:02d}/default": f"b{i}"},
@@ -994,7 +999,8 @@ def test_q14_cli_usage_human_tamper_perf_docs_and_regression(tmp_path: Path):
     t4 = time.perf_counter()
     plist = rv.list_variants(perf_root)
     elapsed_list = time.perf_counter() - t4
-    assert plist["count"] == 11 and elapsed_list < 2.0, elapsed_list
+    assert plist['count'] == 11, elapsed_list
+    perf_results.append(perf_gate.check_samples("v7_12_e2e.elapsed_list.max", budget_ms=2000.0, metric="max", samples_ms=[(elapsed_list) * 1000.0], environment=_perf_env))
     # --- docs §74 / plan §10 / regression
     cli_text = (REPO / "app" / "docs" / "CLI.md").read_text(encoding="utf-8")
     assert "## 74." in cli_text and "nf recipe-variant" in cli_text
@@ -1013,3 +1019,4 @@ def test_q14_cli_usage_human_tamper_perf_docs_and_regression(tmp_path: Path):
     for code in ("NF-RCP-001", "NF-RCP-009", "NF-OTL-001", "NF-PTM-001", "NF-PSR-001" if "NF-PSR-001" in CODES else "NF-RCP-012"):
         assert code in CODES, code
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
+    perf_gate.enforce(perf_results)

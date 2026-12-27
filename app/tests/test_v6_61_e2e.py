@@ -38,6 +38,7 @@ from windows_ux_contract import ux_copy
 sys.path.insert(0, str(CLI_DIR))
 from nf_app import core  # noqa: E402
 from nf_app.errors import AppError  # noqa: E402
+import perf_gate
 
 PLAN = REPO / ".nf-logs" / "plans" / "2026-12-15_V6-61_PROTECTION_LOCKS_TOP_BENCHMARK.md"
 VALID_DIR = REPO / "app" / "fixtures" / "schema" / "valid"
@@ -842,6 +843,8 @@ def _raw_call(op: str, req: dict) -> dict:
 
 
 def test_13_concurrent_create_release_and_guard_performance(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _fresh(tmp_path, "root")
     target = {"kind": "path", "path": "docs/final.md"}
     dg = _digest(root, target)
@@ -897,12 +900,13 @@ def test_13_concurrent_create_release_and_guard_performance(tmp_path):
         g = _raw_call("protection-lock-check-change", {"root": str(root2), "changes": changes})
         times.append(time.perf_counter() - t0)
         assert g["ok"] and g["result"]["decision"] == "blocked" and len(g["result"]["violations"]) == 100
-    assert max(times) < 5.0, times
+    perf_results.append(perf_gate.check_samples("v6_61_e2e.times.max.max", budget_ms=5000.0, metric="max", samples_ms=[(max(times)) * 1000.0], environment=_perf_env))
     t0 = time.perf_counter()
     lst = _call("protection-lock-list", {"root": str(root2)})
     dt = time.perf_counter() - t0
     assert lst["total"] == 100 and lst["active_count"] == 100 and lst["invalid_count"] == 0
-    assert dt < 5.0, dt
+    perf_results.append(perf_gate.check_samples("v6_61_e2e.dt.max", budget_ms=5000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
+    perf_gate.enforce(perf_results)
 
 
 # ---------------------------------------------------------------- 14 regression

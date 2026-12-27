@@ -30,6 +30,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -810,6 +811,8 @@ def test_13_cli_full_flow_human_and_json(core: Path, tmp_path: Path):
 # ---------------------------------------------------------------- 14
 
 def test_14_perf_permissions_registry_consent_and_legacy_regression(core: Path, tmp_path: Path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     root = _root(tmp_path)
     # 性能：40 项 batch + 40 项 gate（含 3 次重复），留余量
     N = 40
@@ -825,7 +828,8 @@ def test_14_perf_permissions_registry_consent_and_legacy_regression(core: Path, 
         g = _ok(core, "human-gate", {"root": str(root), "action": "deliver", "subjects": subs})
     t_gate = time.perf_counter() - t0
     assert g["decision"] == "allow" and g["summary"]["confirmed"] == N
-    assert t_batch < 10.0 and t_gate < 10.0, (t_batch, t_gate)
+    perf_results.append(perf_gate.check_samples("v6_56_e2e.t_batch.max", budget_ms=10000.0, metric="max", samples_ms=[(t_batch) * 1000.0], environment=_perf_env))
+    perf_results.append(perf_gate.check_samples("v6_56_e2e.t_gate.max", budget_ms=10000.0, metric="max", samples_ms=[(t_gate) * 1000.0], environment=_perf_env))
     # 权限矩阵：读免 consent、写需 consent+edit+confirm+reason
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
@@ -859,3 +863,4 @@ def test_14_perf_permissions_registry_consent_and_legacy_regression(core: Path, 
     assert "candidate-accept" in v646 and "task-package-confirm" in v653
     assert "nf-human-confirmation" not in (REPO / "app" / "core" / "src" / "candidate.rs").read_text(encoding="utf-8")
     assert "nf-human-confirmation" not in (REPO / "app" / "core" / "src" / "offline_task_package.rs").read_text(encoding="utf-8")
+    perf_gate.enforce(perf_results)

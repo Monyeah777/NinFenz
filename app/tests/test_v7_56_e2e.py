@@ -42,6 +42,7 @@ from nf_app import clarification_box as cb  # noqa: E402
 from nf_app import cli as nf_cli  # noqa: E402
 from nf_app import slot_candidates as sc  # noqa: E402
 from nf_app.canonical import canonical_bytes, digest, loads_strict  # noqa: E402
+import perf_gate
 
 FX = REPO / "app" / "fixtures" / "ai_retry"
 ROOT_FX = FX / "root"
@@ -1080,6 +1081,8 @@ def test_t13_constraints_all_kinds_nested_pointer_definitions_and_schema_edges()
 
 # --------------------------------------------------------------------------- T14
 def test_t14_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     src = TEST_FILE.read_text(encoding="utf-8")
     assert len(re.findall(r"^def test_", src, flags=re.M)) == 14
     # a) LF hygiene：新写/修改文本（代码/schema/fixtures/examples/docs/plan/error_codes）未经事后转换即 UTF-8 无 BOM + LF
@@ -1110,7 +1113,7 @@ def test_t14_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
         rty.show(root, rid)
         rty.list_runs(root)
     elapsed = time.perf_counter() - t0
-    assert elapsed < 20.0, elapsed
+    perf_results.append(perf_gate.check_samples("v7_56_e2e.elapsed.max", budget_ms=20000.0, metric="max", samples_ms=[(elapsed) * 1000.0], environment=_perf_env))
     # c) 回归：V7-55 任务链 / V7-54 澄清问题箱 / V7-53 任务板 / V7-17 候选区 fixture 仍 valid（只读）
     ac_fx = REPO / "app" / "fixtures" / "action_chain"
     ac_ex = json.loads((ac_fx / "examples.json").read_text(encoding="utf-8"))
@@ -1129,3 +1132,4 @@ def test_t14_performance_hygiene_regression_exactly_14(tmp_path: Path) -> None:
     # e) CLI 注册且未动既有 V7-55 命令入口
     top_help = _run_argv(["--help"])
     assert "ai-retry" in top_help.stdout and "action-chain" in top_help.stdout and "clarification-box" in top_help.stdout
+    perf_gate.enforce(perf_results)

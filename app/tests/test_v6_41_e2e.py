@@ -25,6 +25,7 @@ import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
 from windows_ux_contract import ux_copy
+import perf_gate
 
 SCHEMA_DIR = REPO / "app" / "schema"
 AT = "2026-12-17T23:20:00+08:00"
@@ -704,6 +705,8 @@ def test_q8_bad_empty_unavailable_and_privacy_canary(tmp_path, core):
 # ================================================================== Q9 perf: 1000 fonts list bounded/sorted
 
 def test_q9_fonts_1000_perf_sorted_truncated(tmp_path):
+    _perf_env = perf_gate.preflight()
+    perf_results: list = []
     fd = tmp_path / "fonts1000"; fd.mkdir()
     for i in range(1000):
         (fd / f"font_{i:04d}.ttf").write_bytes(b"x")
@@ -712,7 +715,7 @@ def test_q9_fonts_1000_perf_sorted_truncated(tmp_path):
     t0 = time.perf_counter()
     fp = _capture("--at", AT, "--fonts-dir", str(fd))
     dt = time.perf_counter() - t0
-    assert dt < 5.0, f"capture 1000 fonts took {dt:.2f}s"
+    perf_results.append(perf_gate.check_samples("v6_41_e2e.dt.max", budget_ms=5000.0, metric="max", samples_ms=[(dt) * 1000.0], environment=_perf_env))
     fi = fp["fonts_info"]
     assert fi["limit"] == 500 and fi["returned"] == 500 and fi["truncated"] is True
     assert fi["total"] in (1000, 1001) and fi["total"] > 500
@@ -726,6 +729,7 @@ def test_q9_fonts_1000_perf_sorted_truncated(tmp_path):
     assert fp2["fonts_info"]["truncated"] is False and fp2["environment_digest"] != fp["environment_digest"]
     fp3 = _capture("--at", AT, "--fonts-dir", str(fd), "--fonts-limit", "1")
     assert fp3["fonts_info"]["returned"] == 1 and fp3["fonts_info"]["truncated"] is True and len(fp3["fonts"]) == 1
+    perf_gate.enforce(perf_results)
 
 
 # ================================================================== Q10 three surfaces same digest + Studio static
