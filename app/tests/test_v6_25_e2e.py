@@ -21,6 +21,8 @@ from pathlib import Path
 
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA = REPO / "app" / "schema"
@@ -801,55 +803,59 @@ def test_s5_performance_1000_and_10000_slots(core) -> None:
         return json.dumps({"budget": budget, "contents": contents}, ensure_ascii=False,
                           sort_keys=True, separators=(",", ":")).encode("utf-8")
 
-    def bench_wall(n: int, runs: int):
-        payload = req_for(n)
+    def _slots_1000_round() -> list[float]:
+        payload = req_for(1000)
         for _ in range(2):  # 预热：OS 文件缓存/首启不参与 p95
             p = subprocess.run([str(core), "length-check", "--in", "-"], input=payload,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
             assert p.returncode == 0
         times = []
-        for _ in range(runs):
+        for _ in range(30):
             t0 = time.perf_counter()
             p = subprocess.run([str(core), "length-check", "--in", "-"], input=payload,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
             times.append((time.perf_counter() - t0) * 1000)
             env = json.loads(p.stdout.decode("utf-8"))
-            assert env["ok"] is True and env["exit"] == 0 and len(env["result"]["items"]) == n
-            assert env["result"]["summary"]["ok"] == n
-        times.sort()
-        p95 = times[max(0, int(len(times) * 0.95) - 1)]
-        return times, p95
+            assert env["ok"] is True and env["exit"] == 0 and len(env["result"]["items"]) == 1000
+            assert env["result"]["summary"]["ok"] == 1000
+        return times
 
-    # 1000 个槽位：CLI 进程 + 输出往返的 p95 ≤ 50 ms（内部 check 仅数毫秒）
-    t1000, p95_1000 = bench_wall(1000, 30)
-    assert p95_1000 <= 50.0, (p95_1000, t1000)
+    # 1000 个槽位：CLI 进程 + 输出往返的 p95 ≤ 50 ms（内部 check 仅数毫秒）；绝对预算原值不变，噪声归因走 perf_gate。
+    perf_results = perf_gate.measure(_slots_1000_round, [
+        {"id": "v6_25.length_check_1000_slots.p95", "budget_ms": 50.0, "metric": "p95"},
+    ], unit="ms")
 
     # 100 篇文档规模 = 单报告 10000 槽位：check 计算本身（预算构建+内容计数+差值+digest）≤ 200 ms。
     # 用 core 的只读计时探针 NF_LEN_TIMING（仅 stderr 输出，不进结果/digest）测内部 check_total；
     # 另记录墙钟（进程启动 + 2.3MB 输出 canonical 编码 + Python 解析）作参考。
-    payload = req_for(10000)
-    envir = dict(os.environ)
-    envir["NF_LEN_TIMING"] = "1"
-    totals = []
-    walls = []
-    for _ in range(8):
-        t0 = time.perf_counter()
-        p = subprocess.run([str(core), "length-check", "--in", "-"], input=payload,
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, env=envir)
-        walls.append((time.perf_counter() - t0) * 1000)
-        assert p.returncode == 0
-        err = p.stderr.decode("utf-8", errors="replace")
-        m = re.search(r"check_total=([0-9.]+)ms", err)
-        assert m, err[:500]
-        totals.append(float(m.group(1)))
-        body = json.loads(p.stdout.decode("utf-8"))
-        assert body["ok"] is True and len(body["result"]["items"]) == 10000
-    totals.sort()
-    walls.sort()
-    assert totals[int(len(totals) * 0.95) - 1] <= 200.0, (totals, walls)
+    def _slots_10000_round() -> list[float]:
+        payload = req_for(10000)
+        envir = dict(os.environ)
+        envir["NF_LEN_TIMING"] = "1"
+        totals = []
+        walls = []
+        for _ in range(8):
+            t0 = time.perf_counter()
+            p = subprocess.run([str(core), "length-check", "--in", "-"], input=payload,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, env=envir)
+            walls.append((time.perf_counter() - t0) * 1000)
+            assert p.returncode == 0
+            err = p.stderr.decode("utf-8", errors="replace")
+            m = re.search(r"check_total=([0-9.]+)ms", err)
+            assert m, err[:500]
+            totals.append(float(m.group(1)))
+            body = json.loads(p.stdout.decode("utf-8"))
+            assert body["ok"] is True and len(body["result"]["items"]) == 10000
+        print("V6-25 perf: 10000 slots totals_ms=%s walls_ms=%s" % ([round(x, 1) for x in totals], [round(x, 1) for x in walls]))
+        return totals
+
+    perf_results += perf_gate.measure(_slots_10000_round, [
+        {"id": "v6_25.length_check_10000_slots.p95", "budget_ms": 200.0, "metric": "p95"},
+    ], unit="ms")
 
     # 超长单槽位文本安全（不崩溃；used/over_by/remaining 为整数，无负数 used/NaN）
     huge = "a" * 200_000
     r = _core_ok(core, "length-check", {"budget": _budget_raw(slots=[{"slot_id": "H", "max": 100, "unit": "chars"}]), "contents": {"H": huge}})
     assert r["items"][0]["used"] == 200_000 and r["items"][0]["over_by"] == 199_900 and r["state"] == "violations"
     assert isinstance(r["items"][0]["remaining"], int) and r["items"][0]["remaining"] == -199_900
+    perf_gate.enforce(perf_results)

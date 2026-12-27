@@ -21,6 +21,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
+import perf_gate
+
 from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
@@ -1366,38 +1368,87 @@ PERF_QUERIES = [
 
 def test_q14_performance_determinism_and_regression(tmp_path):
     fx_before = _state(FX_ROOT)
-    root = tmp_path / "perf"
-    _perf_root(root)
-    t0 = time.perf_counter()
-    for i in range(20):
-        r = sv.create(root, "性能视图-%02d" % i, PERF_QUERIES[i % len(PERF_QUERIES)],
-                      description="perf view %d" % (i % len(PERF_QUERIES)), confirm=True, by="perf", at=AT)
-        assert r["written"] is True
-    t_create = time.perf_counter() - t0
-    t1 = time.perf_counter()
-    runs = []
-    for i in range(20):
-        run = sv.run(root, "性能视图-%02d" % i)
-        _schema("nf-view-result.schema.json", run)
-        assert run["dataset_count"] == 300 and run["total"] == len(run["items"]) > 0
-        assert run["dataset_digest"] == runs[0]["dataset_digest"] if runs else True
-        runs.append(run)
-    t_run = time.perf_counter() - t1
-    t2 = time.perf_counter()
-    v = sv.verify(root)
-    t_verify = time.perf_counter() - t2
-    _schema("nf-saved-view-verify.schema.json", v)
-    assert v["verified"] is True and v["counts"] == {"views": 20, "items": 300, "pinned": 0, "result_items": 0}
-    assert len(v["runs"]) == 20
-    assert [r["result_digest"] for r in v["runs"]] == sorted(
-        [r["result_digest"] for r in v["runs"]], key=lambda x: x) or len(set(r["result_digest"] for r in v["runs"])) >= 1
-    t3 = time.perf_counter()
-    for i in range(5):
-        p = sv.pin(root, "性能视图-%02d" % i, confirm=True)
-        assert p["changed"] is True
-    t_pin = time.perf_counter() - t3
-    assert t_create + t_run + t_verify + t_pin < 15.0, (t_create, t_run, t_verify, t_pin)
-    assert t_run < 10.0 and t_verify < 10.0, (t_run, t_verify)
+    perf_state: dict = {}
+    _perf_roots: list[Path] = []
+
+    def _perf_make_root(tag: str) -> Path:
+        r = tmp_path / ("perf-%s-%d" % (tag, len(_perf_roots)))
+        _perf_root(r)
+        _perf_roots.append(r)
+        return r
+
+    def _perf_create_views(r: Path) -> None:
+        for i in range(20):
+            rr = sv.create(r, "性能视图-%02d" % i, PERF_QUERIES[i % len(PERF_QUERIES)],
+                           description="perf view %d" % (i % len(PERF_QUERIES)), confirm=True, by="perf", at=AT)
+            assert rr["written"] is True
+
+    def _perf_total_round() -> list[float]:
+        r = _perf_make_root("total")
+        t0 = time.perf_counter()
+        _perf_create_views(r)
+        t_create = time.perf_counter() - t0
+        t1 = time.perf_counter()
+        runs = []
+        for i in range(20):
+            run = sv.run(r, "性能视图-%02d" % i)
+            _schema("nf-view-result.schema.json", run)
+            assert run["dataset_count"] == 300 and run["total"] == len(run["items"]) > 0
+            assert run["dataset_digest"] == runs[0]["dataset_digest"] if runs else True
+            runs.append(run)
+        t_run = time.perf_counter() - t1
+        t2 = time.perf_counter()
+        v = sv.verify(r)
+        t_verify = time.perf_counter() - t2
+        _schema("nf-saved-view-verify.schema.json", v)
+        assert v["verified"] is True and v["counts"] == {"views": 20, "items": 300, "pinned": 0, "result_items": 0}
+        assert len(v["runs"]) == 20
+        assert [x["result_digest"] for x in v["runs"]] == sorted(
+            [x["result_digest"] for x in v["runs"]], key=lambda x: x) or len(set(x["result_digest"] for x in v["runs"])) >= 1
+        t3 = time.perf_counter()
+        for i in range(5):
+            p = sv.pin(r, "性能视图-%02d" % i, confirm=True)
+            assert p["changed"] is True
+        t_pin = time.perf_counter() - t3
+        perf_state.update(root=r, runs=runs, v=v)
+        return [t_create + t_run + t_verify + t_pin]
+
+    perf_results = perf_gate.measure(_perf_total_round, [
+        {"id": "v7_27.views20_create_run_verify_pin.sum", "budget_ms": 15000.0, "metric": "sum"},
+    ], unit="s")
+
+    def _perf_run_round() -> list[float]:
+        r = _perf_make_root("run")
+        _perf_create_views(r)
+        t1 = time.perf_counter()
+        for i in range(20):
+            run = sv.run(r, "性能视图-%02d" % i)
+            _schema("nf-view-result.schema.json", run)
+            assert run["dataset_count"] == 300 and run["total"] == len(run["items"]) > 0
+        return [time.perf_counter() - t1]
+
+    perf_results += perf_gate.measure(_perf_run_round, [
+        {"id": "v7_27.views20_run.sum", "budget_ms": 10000.0, "metric": "sum"},
+    ], unit="s")
+
+    def _perf_verify_round() -> list[float]:
+        r = _perf_make_root("verify")
+        _perf_create_views(r)
+        for i in range(20):
+            sv.run(r, "性能视图-%02d" % i)
+        t2 = time.perf_counter()
+        v = sv.verify(r)
+        elapsed = time.perf_counter() - t2
+        _schema("nf-saved-view-verify.schema.json", v)
+        assert v["verified"] is True and v["counts"] == {"views": 20, "items": 300, "pinned": 0, "result_items": 0}
+        assert len(v["runs"]) == 20
+        return [elapsed]
+
+    perf_results += perf_gate.measure(_perf_verify_round, [
+        {"id": "v7_27.verify_20_views.sum", "budget_ms": 10000.0, "metric": "sum"},
+    ], unit="s")
+    root = perf_state["root"]
+    runs = perf_state["runs"]
     # 确定性：同状态重复 run 完全一致；不缓存
     assert sv.run(root, "性能视图-00") == runs[0]
     assert sv.run(root, "性能视图-03") == runs[3]
@@ -1435,3 +1486,4 @@ def test_q14_performance_determinism_and_regression(tmp_path):
     assert sv.verify(FX_ROOT)["verified"] is True
     assert _state(FX_ROOT) == fx_before, "夹具字节不得被测试改写"
     assert not any(p.name.startswith(".") for p in (root / "saved-views").iterdir()), "无遗留临时文件"
+    perf_gate.enforce(perf_results)

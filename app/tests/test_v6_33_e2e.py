@@ -25,6 +25,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-18T10:00:00+08:00"
@@ -903,23 +905,36 @@ def test_s5_perf_100_units_many_observations(core, tmp_path) -> None:
     report = _ok(core, "consistency-check", {"root": str(root), "policy_id": "shared_core"})
     assert report["summary"]["units"] == 100 and report["summary"]["observations"] == 700 and report["summary"]["passed"] is True, report["summary"]
     # 检查 ≤200ms：5 次实测（子进程往返）取中位数；计时不含报告保存
-    times = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        rr = _ok(core, "consistency-check", {"root": str(root), "policy_id": "shared_core"})
-        times.append((time.perf_counter() - t0) * 1000.0)
-        assert rr["report_digest"] == report["report_digest"]
-    times.sort()
-    median = times[len(times) // 2]
+    def _consistency_round() -> list[float]:
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            rr = _ok(core, "consistency-check", {"root": str(root), "policy_id": "shared_core"})
+            inner.append((time.perf_counter() - t0) * 1000.0)
+            assert rr["report_digest"] == report["report_digest"]
+        return inner
+
+    perf_results = perf_gate.measure(_consistency_round, [
+        {"id": "v6_33.consistency_check_100_units_700_obs.p50", "budget_ms": 200.0, "metric": "p50"},
+    ], unit="ms")
     # report digest 复算 ≤50ms
     c = copy.deepcopy(report)
     for k in ("report_digest", "id", "created_at", "by"):
         c.pop(k, None)
-    t0 = time.perf_counter()
-    for _ in range(10):
-        d = _sha(c)
-    digest_ms = (time.perf_counter() - t0) * 1000.0 / 10
-    assert d == report["report_digest"]
-    print("V6-33 perf: check 100 units/700 obs times_ms=%s median=%.1f; digest_ms=%.2f" % ([round(x, 1) for x in times], median, digest_ms))
-    assert median <= 200.0, "consistency-check 100 units / 700 observations median %.1fms > 200ms (times=%s)" % (median, times)
-    assert digest_ms <= 50.0, "report digest recompute %.2fms > 50ms" % digest_ms
+
+    def _report_digest_round() -> list[float]:
+        inner = []
+        d = None
+        for _ in range(10):
+            t0 = time.perf_counter()
+            d = _sha(c)
+            inner.append((time.perf_counter() - t0) * 1000.0)
+        assert d == report["report_digest"]
+        return inner
+
+    perf_results += perf_gate.measure(_report_digest_round, [
+        {"id": "v6_33.report_digest_recompute.mean", "budget_ms": 50.0, "metric": "mean"},
+    ], unit="ms")
+    print("V6-33 perf: check 100 units/700 obs median=%.1fms; digest_ms=%.2f"
+          % (perf_results[0].measured_ms, perf_results[1].measured_ms))
+    perf_gate.enforce(perf_results)

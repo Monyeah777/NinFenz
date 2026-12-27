@@ -1,7 +1,7 @@
 {
   "schema": "nf-perf-gate-baseline/1",
-  "created_at": "2026-12-27T07:44:04+00:00",
-  "note": "Documented quiet-time measurements on this same machine (2026-12-17 plan closeouts) + one quiet calibration snapshot (2026-12-27 15:27 local, CPU busy 3.0%). A fresh quiet capture was impossible: user process ds.exe (Death Stranding) held ~7-12 cores throughout the capture window. Entries marked provisional use the unchanged nominal budget as their pessimistic reference until a quiet capture replaces them. Noisy-host regression attribution additionally requires the measured slowdown to exceed the calibration slowdown by noisy_regression_guard=2.0; otherwise it stays inconclusive.",
+  "created_at": "2026-12-27T09:56:19+00:00",
+  "note": "Documented quiet-time measurements on this same machine (2026-12-17 plan closeouts) + one quiet calibration snapshot (2026-12-27 15:27 local, CPU busy 3.0%). A fresh quiet capture was impossible: user process ds.exe (Death Stranding) held ~7-12 cores throughout the capture window. Entries marked provisional use the unchanged nominal budget as their pessimistic reference until a quiet capture replaces them. Noisy-host regression attribution additionally requires the measured slowdown to exceed the calibration slowdown by noisy_regression_guard=2.0; otherwise it stays inconclusive. Tail additions 2026-12-27: 20 more legacy absolute timing checks (V6-22/V6-25/V6-33/V7-24/V7-27/V7-67/V6-12 induction) routed through the same gate; baselines use the plan S5/§10 recorded measurements where available, otherwise provisional = unchanged nominal budget.",
   "host": {
     "platform": "win32",
     "cpu_count": 20
@@ -24,7 +24,7 @@
   "capture": {
     "mode": "quiet-reference-sources",
     "records": 0,
-    "checks": 42,
+    "checks": 63,
     "provisional": [
       "v6_19.reference_impact.max",
       "v6_23.digest_sha.avg",
@@ -35,14 +35,19 @@
       "v6_34.template_start.p95",
       "v6_35.preview_40.p95",
       "v6_35.spec_list.p95",
+      "v6_67.timeout_kill.elapsed",
       "v7_20.cli_main_flow.sum",
-      "v7_20.engine_15_rounds.sum"
+      "v7_20.engine_15_rounds.sum",
+      "v7_24.q13_shared_block_20_rounds.sum",
+      "v7_27.verify_20_views.sum",
+      "v7_27.views20_create_run_verify_pin.sum",
+      "v7_27.views20_run.sum"
     ]
   },
   "checks": {
     "v6_31.card_project.p95": {
       "metric": "p95",
-      "budget_ms": 120,
+      "budget_ms": 120.0,
       "baseline_ms": 93.2,
       "relative_limit": 1.3,
       "source": "V6-31 plan S5 2026-12-17: card-project p95=93.2ms median=89.1 min=87.0",
@@ -50,7 +55,7 @@
     },
     "v6_31.card_diff.p95": {
       "metric": "p95",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 42.7,
       "relative_limit": 1.3,
       "source": "V6-31 plan S5 2026-12-17: card-diff p95=42.7ms",
@@ -58,7 +63,7 @@
     },
     "v6_31.digest_recompute.min": {
       "metric": "min",
-      "budget_ms": 50,
+      "budget_ms": 50.0,
       "baseline_ms": 1.01,
       "relative_limit": 1.3,
       "source": "V6-31 plan S5 2026-12-17: digest recompute 1.01ms",
@@ -66,7 +71,7 @@
     },
     "v6_19.reference_impact.p95": {
       "metric": "p95",
-      "budget_ms": 300,
+      "budget_ms": 300.0,
       "baseline_ms": 269.6,
       "relative_limit": 1.3,
       "source": "V6-19 plan S5 2026-12-17: 1000 obj/5000 edges p95=269.6ms min=257.4 max=269.6",
@@ -74,7 +79,7 @@
     },
     "v6_20.package_source_list.p95": {
       "metric": "p95",
-      "budget_ms": 200,
+      "budget_ms": 200.0,
       "baseline_ms": 134.2,
       "relative_limit": 1.3,
       "source": "V6-20 plan S10.1 2026-12-17: list100 p95=134.2ms",
@@ -82,7 +87,7 @@
     },
     "v6_20.package_verify.p95": {
       "metric": "p95",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 67.9,
       "relative_limit": 1.3,
       "source": "V6-20 plan S10.1 2026-12-17: verify p95=67.9ms",
@@ -90,15 +95,15 @@
     },
     "v6_20.package_install.p95": {
       "metric": "p95",
-      "budget_ms": 300,
-      "baseline_ms": 144,
+      "budget_ms": 300.0,
+      "baseline_ms": 144.0,
       "relative_limit": 1.3,
       "source": "V6-20 plan S10.1 2026-12-17: install p95=144.0ms",
       "provisional": false
     },
     "v6_20.package_uninstall.p95": {
       "metric": "p95",
-      "budget_ms": 300,
+      "budget_ms": 300.0,
       "baseline_ms": 25.3,
       "relative_limit": 1.3,
       "source": "V6-20 plan S10.1 2026-12-17: uninstall p95=25.3ms",
@@ -106,7 +111,7 @@
     },
     "v6_20.installed_verify.p95": {
       "metric": "p95",
-      "budget_ms": 200,
+      "budget_ms": 200.0,
       "baseline_ms": 19.7,
       "relative_limit": 1.3,
       "source": "V6-20 plan S10.1 2026-12-17: installed_verify p95=19.7ms",
@@ -114,7 +119,7 @@
     },
     "v6_21.compile_50_fields.p50": {
       "metric": "p50",
-      "budget_ms": 50,
+      "budget_ms": 50.0,
       "baseline_ms": 18.96,
       "relative_limit": 1.3,
       "source": "V6-21 plan S5 2026-12-17: compile p50=18.96ms p95=19.55",
@@ -122,7 +127,7 @@
     },
     "v6_21.validate_instance.p50": {
       "metric": "p50",
-      "budget_ms": 20,
+      "budget_ms": 20.0,
       "baseline_ms": 17.93,
       "relative_limit": 1.3,
       "source": "V6-21 plan S5 2026-12-17: validate p50=17.93ms p95=18.5",
@@ -130,7 +135,7 @@
     },
     "v6_21.form_show.p50": {
       "metric": "p50",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 20.87,
       "relative_limit": 1.3,
       "source": "V6-21 plan S5 2026-12-17: form show p50=20.87ms p95=26.97",
@@ -138,7 +143,7 @@
     },
     "v6_21.search_1000.p50": {
       "metric": "p50",
-      "budget_ms": 200,
+      "budget_ms": 200.0,
       "baseline_ms": 106.63,
       "relative_limit": 1.3,
       "source": "V6-21 plan S5 2026-12-17: search 1000 p50=106.63ms p95=109.53",
@@ -146,55 +151,55 @@
     },
     "v6_23.number_eval.sum.max": {
       "metric": "max",
-      "budget_ms": 100,
-      "baseline_ms": 77,
+      "budget_ms": 100.0,
+      "baseline_ms": 77.0,
       "relative_limit": 1.3,
       "source": "V6-23 plan S5 2026-12-17: 10k sum=0.077s",
       "provisional": false
     },
     "v6_23.number_eval.count.max": {
       "metric": "max",
-      "budget_ms": 100,
-      "baseline_ms": 78,
+      "budget_ms": 100.0,
+      "baseline_ms": 78.0,
       "relative_limit": 1.3,
       "source": "V6-23 plan S5 2026-12-17: 10k count=0.078s",
       "provisional": false
     },
     "v6_23.number_eval.avg.max": {
       "metric": "max",
-      "budget_ms": 100,
-      "baseline_ms": 85,
+      "budget_ms": 100.0,
+      "baseline_ms": 85.0,
       "relative_limit": 1.3,
       "source": "V6-23 plan S5 2026-12-17: 10k avg=0.085s",
       "provisional": false
     },
     "v6_23.number_eval.ratio.max": {
       "metric": "max",
-      "budget_ms": 200,
-      "baseline_ms": 83,
+      "budget_ms": 200.0,
+      "baseline_ms": 83.0,
       "relative_limit": 1.3,
       "source": "V6-23 plan S5 2026-12-17: 10k ratio=0.083s",
       "provisional": false
     },
     "v6_23.number_eval.yoy.max": {
       "metric": "max",
-      "budget_ms": 200,
-      "baseline_ms": 79,
+      "budget_ms": 200.0,
+      "baseline_ms": 79.0,
       "relative_limit": 1.3,
       "source": "V6-23 plan S5 2026-12-17: 10k yoy=0.079s",
       "provisional": false
     },
     "v6_23.reassemble_100.sum": {
       "metric": "sum",
-      "budget_ms": 1000,
-      "baseline_ms": 313,
+      "budget_ms": 1000.0,
+      "baseline_ms": 313.0,
       "relative_limit": 1.3,
       "source": "V6-23 plan S5 2026-12-17: dataset-reassemble 100=0.313s",
       "provisional": false
     },
     "v6_36.start_options.p95": {
       "metric": "p95",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 55.9,
       "relative_limit": 1.3,
       "source": "V6-36 plan S5 2026-12-17: start-options p95~55.9ms",
@@ -202,15 +207,15 @@
     },
     "v6_36.start_new.p95": {
       "metric": "p95",
-      "budget_ms": 300,
-      "baseline_ms": 23,
+      "budget_ms": 300.0,
+      "baseline_ms": 23.0,
       "relative_limit": 1.3,
       "source": "V6-36 plan S5 2026-12-17: start-new ~23.0ms",
       "provisional": false
     },
     "v6_36.start_choose.p95": {
       "metric": "p95",
-      "budget_ms": 300,
+      "budget_ms": 300.0,
       "baseline_ms": 23.4,
       "relative_limit": 1.3,
       "source": "V6-36 plan S5 2026-12-17: start-choose ~23.4ms",
@@ -218,7 +223,7 @@
     },
     "v6_36.start_start.p95": {
       "metric": "p95",
-      "budget_ms": 300,
+      "budget_ms": 300.0,
       "baseline_ms": 31.3,
       "relative_limit": 1.3,
       "source": "V6-36 plan S5 2026-12-17: sample start ~31.3ms",
@@ -226,23 +231,23 @@
     },
     "v6_24.stale_check.max": {
       "metric": "max",
-      "budget_ms": 200,
-      "baseline_ms": 171,
+      "budget_ms": 200.0,
+      "baseline_ms": 171.0,
       "relative_limit": 1.3,
       "source": "V6-24 plan S5 2026-12-17: stale-check 1001 items p95(=max of 5)=0.171s; plan S10 final builds 0.153-0.174s",
       "provisional": false
     },
     "v6_24.stale_recompute.sum": {
       "metric": "sum",
-      "budget_ms": 2000,
-      "baseline_ms": 820,
+      "budget_ms": 2000.0,
+      "baseline_ms": 820.0,
       "relative_limit": 1.3,
       "source": "V6-24 plan S5 2026-12-17: recompute 100 stale nodes=0.820s",
       "provisional": false
     },
     "run_lock_cli.run_lock_build.p50": {
       "metric": "p50",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 31.8,
       "relative_limit": 1.3,
       "source": "V6-16 plan S5 2026-12-17: build median=31.8ms",
@@ -250,7 +255,7 @@
     },
     "run_lock_cli.run_lock_verify.p50": {
       "metric": "p50",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 36.3,
       "relative_limit": 1.3,
       "source": "V6-16 plan S5 2026-12-17: verify median=36.3ms",
@@ -258,7 +263,7 @@
     },
     "run_lock_cli.run_lock_upgrades.p50": {
       "metric": "p50",
-      "budget_ms": 100,
+      "budget_ms": 100.0,
       "baseline_ms": 32.5,
       "relative_limit": 1.3,
       "source": "V6-16 plan S5 2026-12-17: upgrades median=32.5ms",
@@ -266,7 +271,7 @@
     },
     "v6_32.qa_generate.p95": {
       "metric": "p95",
-      "budget_ms": 120,
+      "budget_ms": 120.0,
       "baseline_ms": 85.2,
       "relative_limit": 1.3,
       "source": "V6-32 plan perf 2026-12-17: qa-generate(already) p95=0.0852s",
@@ -274,7 +279,7 @@
     },
     "v6_32.qa_source_map.p95": {
       "metric": "p95",
-      "budget_ms": 1500,
+      "budget_ms": 1500.0,
       "baseline_ms": 373.7,
       "relative_limit": 1.3,
       "source": "V6-32 plan task-29 optimized: qa-source-map p95=0.3737s (50ms budget recorded unmet; regression guard 1.5s)",
@@ -282,7 +287,7 @@
     },
     "v6_32.digest_recompute.min": {
       "metric": "min",
-      "budget_ms": 50,
+      "budget_ms": 50.0,
       "baseline_ms": 6.4,
       "relative_limit": 1.3,
       "source": "V6-32 plan 2026-12-17: 1000-item set_digest recompute 0.0064s",
@@ -290,99 +295,259 @@
     },
     "v6_30.projection_impact.p95": {
       "metric": "p95",
-      "budget_ms": 200,
-      "baseline_ms": 200,
+      "budget_ms": 200.0,
+      "baseline_ms": 200.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_30.projection_reproject.sum": {
       "metric": "sum",
-      "budget_ms": 500,
-      "baseline_ms": 500,
+      "budget_ms": 500.0,
+      "baseline_ms": 500.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_30.digest_recompute.min": {
       "metric": "min",
-      "budget_ms": 50,
-      "baseline_ms": 50,
+      "budget_ms": 50.0,
+      "baseline_ms": 50.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_19.reference_impact.max": {
       "metric": "max",
-      "budget_ms": 900,
-      "baseline_ms": 900,
+      "budget_ms": 900.0,
+      "baseline_ms": 900.0,
       "relative_limit": 1.3,
       "source": "max-outlier tail baseline not recorded (plan max=269.6 was a single run); provisional reference = nominal budget",
       "provisional": true
     },
     "v6_34.template_list.p95": {
       "metric": "p95",
-      "budget_ms": 100,
-      "baseline_ms": 100,
+      "budget_ms": 100.0,
+      "baseline_ms": 100.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_34.template_start.p95": {
       "metric": "p95",
-      "budget_ms": 300,
-      "baseline_ms": 300,
+      "budget_ms": 300.0,
+      "baseline_ms": 300.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_35.spec_list.p95": {
       "metric": "p95",
-      "budget_ms": 150,
-      "baseline_ms": 150,
+      "budget_ms": 150.0,
+      "baseline_ms": 150.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_35.preview_40.p95": {
       "metric": "p95",
-      "budget_ms": 200,
-      "baseline_ms": 200,
+      "budget_ms": 200.0,
+      "baseline_ms": 200.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_23.digest_sha.avg": {
       "metric": "mean",
-      "budget_ms": 20,
-      "baseline_ms": 20,
+      "budget_ms": 20.0,
+      "baseline_ms": 20.0,
       "relative_limit": 1.3,
       "source": "digest mean only bounded by budget in plan; provisional reference = nominal budget",
       "provisional": true
     },
     "v7_20.engine_15_rounds.sum": {
       "metric": "sum",
-      "budget_ms": 15000,
-      "baseline_ms": 15000,
+      "budget_ms": 15000.0,
+      "baseline_ms": 15000.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v7_20.cli_main_flow.sum": {
       "metric": "sum",
-      "budget_ms": 30000,
-      "baseline_ms": 30000,
+      "budget_ms": 30000.0,
+      "baseline_ms": 30000.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
     },
     "v6_67.timeout_kill.elapsed": {
       "metric": "sum",
-      "budget_ms": 3500,
-      "baseline_ms": 3500,
+      "budget_ms": 3500.0,
+      "baseline_ms": 3500.0,
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
+    },
+    "v6_25.length_check_1000_slots.p95": {
+      "metric": "p95",
+      "budget_ms": 50.0,
+      "baseline_ms": 30.0,
+      "relative_limit": 1.3,
+      "source": "V6-25 plan S5 2026-12-17: 1000 slot length-check CLI roundtrip p95≈30.0ms (预算 ≤50ms)",
+      "provisional": false
+    },
+    "v6_25.length_check_10000_slots.p95": {
+      "metric": "p95",
+      "budget_ms": 200.0,
+      "baseline_ms": 86.0,
+      "relative_limit": 1.3,
+      "source": "V6-25 plan S5 2026-12-17: 10000 slot internal check_total median≈82ms max≈86ms (预算 ≤200ms); perf_gate nearest-rank p95 over 8 samples = max",
+      "provisional": false
+    },
+    "v7_67.t14_undo_tree_flow.sum": {
+      "metric": "sum",
+      "budget_ms": 30000.0,
+      "baseline_ms": 14000.0,
+      "relative_limit": 1.3,
+      "source": "V7-67 plan §10 2026-12-19: T14 60 commit+60 undo+60 redo+20 show ≈14s < 30s 阈值",
+      "provisional": false
+    },
+    "v6_22.dataset_validate_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 2000.0,
+      "baseline_ms": 115.0,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k row CSV validate p95=0.115s (≤2s)",
+      "provisional": false
+    },
+    "v6_22.dataset_import_10k.sum": {
+      "metric": "sum",
+      "budget_ms": 2000.0,
+      "baseline_ms": 122.0,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k row import wall=0.122s (≤2s)",
+      "provisional": false
+    },
+    "v6_22.dataset_verify_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 200.0,
+      "baseline_ms": 83.0,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k row verify p95=0.083s (≤200ms)",
+      "provisional": false
+    },
+    "v6_22.binding_validate_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 500.0,
+      "baseline_ms": 131.0,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k binding-validate incl. full digest re-verify p95=0.131s (≤500ms)",
+      "provisional": false
+    },
+    "v6_22.binding_resolve_small.p95": {
+      "metric": "p95",
+      "budget_ms": 50.0,
+      "baseline_ms": 20.0,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: small dataset binding resolve end-to-end p95=0.020s (≤50ms)",
+      "provisional": false
+    },
+    "v6_22.slot_show_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 100.0,
+      "baseline_ms": 21.0,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: slot view p95=0.021s (≤100ms)",
+      "provisional": false
+    },
+    "v6_33.consistency_check_100_units_700_obs.p50": {
+      "metric": "p50",
+      "budget_ms": 200.0,
+      "baseline_ms": 67.2,
+      "relative_limit": 1.3,
+      "source": "V6-33 plan S5 2026-12-17: 100 units × 700 observations consistency-check median 67.2ms (≤200ms)",
+      "provisional": false
+    },
+    "v6_33.report_digest_recompute.mean": {
+      "metric": "mean",
+      "budget_ms": 50.0,
+      "baseline_ms": 3.11,
+      "relative_limit": 1.3,
+      "source": "V6-33 plan S5 2026-12-17: report_digest recompute 3.11ms (≤50ms)",
+      "provisional": false
+    },
+    "v7_27.views20_create_run_verify_pin.sum": {
+      "metric": "sum",
+      "budget_ms": 15000.0,
+      "baseline_ms": 15000.0,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v7_27.views20_run.sum": {
+      "metric": "sum",
+      "budget_ms": 10000.0,
+      "baseline_ms": 10000.0,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v7_27.verify_20_views.sum": {
+      "metric": "sum",
+      "budget_ms": 10000.0,
+      "baseline_ms": 10000.0,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v7_24.q13_shared_block_20_rounds.sum": {
+      "metric": "sum",
+      "budget_ms": 15000.0,
+      "baseline_ms": 15000.0,
+      "relative_limit": 1.3,
+      "source": "V7-24 plan 2026-12-17 only records whole q13 call 12.16s (includes determinism flows), not an isolated quiet 20-round flow number; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "induction.start_10x1000_blocks.p50": {
+      "metric": "p50",
+      "budget_ms": 10000.0,
+      "baseline_ms": 1159.5,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: induction-start 10×1000 blocks p50=1159.5ms max=1168.0ms (assert budget 10s)",
+      "provisional": false
+    },
+    "induction.decide_1_candidate.p50": {
+      "metric": "p50",
+      "budget_ms": 3000.0,
+      "baseline_ms": 1137.6,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: induction-decide 1 candidate p50=1137.6ms (assert budget 3s)",
+      "provisional": false
+    },
+    "induction.check_10x1000_blocks.p50": {
+      "metric": "p50",
+      "budget_ms": 30000.0,
+      "baseline_ms": 2086.8,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: induction-check 10×1000 blocks p50=2086.8ms (assert budget 30s)",
+      "provisional": false
+    },
+    "induction.small_fixture_cli_check.sum": {
+      "metric": "sum",
+      "budget_ms": 15000.0,
+      "baseline_ms": 194.5,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: small fixture CLI check wall=194.5ms (assert budget 15s)",
+      "provisional": false
+    },
+    "induction.small_fixture_cli_apply.sum": {
+      "metric": "sum",
+      "budget_ms": 15000.0,
+      "baseline_ms": 206.4,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: small fixture CLI apply wall=206.4ms (assert budget 15s)",
+      "provisional": false
     }
   }
 }

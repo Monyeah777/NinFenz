@@ -18,6 +18,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA = REPO / "app" / "schema"
@@ -847,26 +849,51 @@ def test_s5_perf_and_size_limits(core, tmp_path) -> None:
     }
     _core_ok(core, "dataset-contract-register", {"root": str(root), "contract": big_contract, "confirm": True, "at": AT})
 
-    times = []
-    for _ in range(5):
+    perf_results = []
+
+    def _validate_round() -> list[float]:
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            chk = _core_ok(core, "dataset-validate", {"root": str(root), "contract_id": "big_contract", "text": big_csv, "format": "csv", "source_name": "big.csv", "slot": "big"})
+            inner.append(time.perf_counter() - t0)
+            assert chk["valid"] is True and chk["row_count"] == n
+        return inner
+
+    perf_results += perf_gate.measure(_validate_round, [
+        {"id": "v6_22.dataset_validate_10k.p95", "budget_ms": 2000.0, "metric": "p95"},
+    ], unit="s")
+    p95 = perf_results[-1].measured_ms / 1000.0
+
+    import_state: dict = {}
+
+    def _import_round() -> list[float]:
         t0 = time.perf_counter()
-        chk = _core_ok(core, "dataset-validate", {"root": str(root), "contract_id": "big_contract", "text": big_csv, "format": "csv", "source_name": "big.csv", "slot": "big"})
-        times.append(time.perf_counter() - t0)
-    assert chk["valid"] is True and chk["row_count"] == n
-    p95 = sorted(times)[-1]
-    assert p95 <= 2.0, ("10k validate p95", p95, times)
-    t0 = time.perf_counter()
-    imp = _import(core, root, text=big_csv, contract_id="big_contract", slot="big", source_name="big.csv")
-    t_import = time.perf_counter() - t0
-    assert imp["row_count"] == n and t_import <= 2.0, ("10k import", t_import)
-    vtimes = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        v = _core_ok(core, "dataset-verify", {"root": str(root), "id": imp["id"]})
-        vtimes.append(time.perf_counter() - t0)
-    assert v["verdict"] == "pass"
-    vp95 = sorted(vtimes)[-1]
-    assert vp95 <= 0.2, ("10k digest verify p95", vp95, vtimes)
+        imp = _import(core, root, text=big_csv, contract_id="big_contract", slot="big", source_name="big.csv")
+        elapsed = time.perf_counter() - t0
+        assert imp["row_count"] == n
+        import_state["imp"] = imp
+        return [elapsed]
+
+    perf_results += perf_gate.measure(_import_round, [
+        {"id": "v6_22.dataset_import_10k.sum", "budget_ms": 2000.0, "metric": "sum"},
+    ], unit="s")
+    imp = import_state["imp"]
+    t_import = perf_results[-1].measured_ms / 1000.0
+
+    def _verify_round() -> list[float]:
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            v = _core_ok(core, "dataset-verify", {"root": str(root), "id": imp["id"]})
+            inner.append(time.perf_counter() - t0)
+            assert v["verdict"] == "pass"
+        return inner
+
+    perf_results += perf_gate.measure(_verify_round, [
+        {"id": "v6_22.dataset_verify_10k.p95", "budget_ms": 200.0, "metric": "p95"},
+    ], unit="s")
+    vp95 = perf_results[-1].measured_ms / 1000.0
     for b in [
         {"schema": "nf-dataset-binding/1", "id": "big_table", "slot": "big", "target": {"kind": "table", "ref": "table:1"},
          "scope": {"columns": ["id", "region", "amount"], "rows": {"mode": "range", "start": 0, "end": 4}}},
@@ -876,15 +903,21 @@ def test_s5_perf_and_size_limits(core, tmp_path) -> None:
         _core_ok(core, "dataset-binding-save", {"root": str(root), "binding": b, "confirm": True, "at": AT})
     big_binding = {"schema": "nf-dataset-binding/1", "id": "big_chart", "slot": "big",
         "target": {"kind": "chart", "ref": "chart:9"}, "scope": {"columns": ["id", "amount"], "rows": {"mode": "range", "start": 0, "end": 4}}, "roles": {"x": "id", "y": ["amount"]}}
-    btimes10k = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        c = _core_ok(core, "dataset-binding-validate", {"root": str(root), "binding": big_binding})
-        btimes10k.append(time.perf_counter() - t0)
-    assert c["valid"] is True
+
+    def _binding_validate_10k_round() -> list[float]:
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            c = _core_ok(core, "dataset-binding-validate", {"root": str(root), "binding": big_binding})
+            inner.append(time.perf_counter() - t0)
+            assert c["valid"] is True
+        return inner
+
     # 10k binding validate includes full dataset digest re-verification (verify ~75ms) to refuse tampered data
-    bp95_10k = sorted(btimes10k)[-1]
-    assert bp95_10k <= 0.5, ("10k binding validate incl. verify p95", bp95_10k, btimes10k)
+    perf_results += perf_gate.measure(_binding_validate_10k_round, [
+        {"id": "v6_22.binding_validate_10k.p95", "budget_ms": 500.0, "metric": "p95"},
+    ], unit="s")
+    bp95_10k = perf_results[-1].measured_ms / 1000.0
     # binding parse budget <= 50ms measured on a small dataset (process roundtrip incl. dataset verify)
     sc = {"schema": "nf-dataset-contract/1", "id": "small_contract", "title": "小表", "version": "1.0.0",
           "columns": [{"name": "region", "type": "string", "required": True}, {"name": "amount", "type": "number", "required": True}], "primary_key": ["region"]}
@@ -892,20 +925,34 @@ def test_s5_perf_and_size_limits(core, tmp_path) -> None:
     _import(core, root, text="region,amount\neast,10.5\nwest,20\n", contract_id="small_contract", slot="small", source_name="small.csv")
     small_binding = {"schema": "nf-dataset-binding/1", "id": "b_small", "slot": "small", "target": {"kind": "text", "ref": "body:p"},
                      "scope": {"columns": ["region", "amount"], "rows": {"mode": "all"}}, "template": "{region}:{amount}"}
-    btimes = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        c = _core_ok(core, "dataset-binding-validate", {"root": str(root), "binding": small_binding})
-        btimes.append(time.perf_counter() - t0)
-    assert c["valid"] is True and c["resolved"]["text"] == "east:10.5\nwest:20"
-    bp95 = sorted(btimes)[-1]
-    assert bp95 <= 0.05, ("binding resolve p95", bp95, btimes)
-    stimes = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        sres = _core_ok(core, "dataset-slot-show", {"root": str(root), "slot": "big"})
-        stimes.append(time.perf_counter() - t0)
-    assert sres["found"] is True and sorted(stimes)[-1] <= 0.1, ("slot view p95", stimes)
+
+    def _binding_resolve_small_round() -> list[float]:
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            c = _core_ok(core, "dataset-binding-validate", {"root": str(root), "binding": small_binding})
+            inner.append(time.perf_counter() - t0)
+            assert c["valid"] is True and c["resolved"]["text"] == "east:10.5\nwest:20"
+        return inner
+
+    perf_results += perf_gate.measure(_binding_resolve_small_round, [
+        {"id": "v6_22.binding_resolve_small.p95", "budget_ms": 50.0, "metric": "p95"},
+    ], unit="s")
+    bp95 = perf_results[-1].measured_ms / 1000.0
+
+    def _slot_show_round() -> list[float]:
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            sres = _core_ok(core, "dataset-slot-show", {"root": str(root), "slot": "big"})
+            inner.append(time.perf_counter() - t0)
+            assert sres["found"] is True
+        return inner
+
+    perf_results += perf_gate.measure(_slot_show_round, [
+        {"id": "v6_22.slot_show_10k.p95", "budget_ms": 100.0, "metric": "p95"},
+    ], unit="s")
+    slot_p95 = perf_results[-1].measured_ms / 1000.0
 
     huge = "x" * (32 * 1024 * 1024 + 16)
     env = _core_ok(core, "dataset-validate", {"root": str(root), "contract_id": "big_contract", "text": huge, "format": "csv", "source_name": "huge.csv"})
@@ -913,7 +960,8 @@ def test_s5_perf_and_size_limits(core, tmp_path) -> None:
     too_many = "id,region,amount,qty,note\n" + "1,r,1,1,n\n" * 200001
     env = _core_ok(core, "dataset-validate", {"root": str(root), "contract_id": "big_contract", "text": too_many, "format": "csv", "source_name": "rows.csv"})
     assert env["valid"] is False and any(i["code"] == "NF-DS-014" for i in env["issues"])
-    print("PERF V6-22: validate_p95=%.3fs import=%.3fs verify_p95=%.3fs binding_p95=%.3fs binding10k_p95=%.3fs slot_p95=%.3fs" % (p95, t_import, vp95, bp95, bp95_10k, sorted(stimes)[-1]))
+    print("PERF V6-22: validate_p95=%.3fs import=%.3fs verify_p95=%.3fs binding_p95=%.3fs binding10k_p95=%.3fs slot_p95=%.3fs" % (p95, t_import, vp95, bp95, bp95_10k, slot_p95))
+    perf_gate.enforce(perf_results)
 
 def test_s2_v6_05_can_build_and_v6_16_lock_carry_dataset_digests(core, tmp_path) -> None:
     root = _setup_root(core, tmp_path)

@@ -30,6 +30,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
+import perf_gate
+
 from conftest import CLI_DIR, FIXTURES, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
@@ -1048,34 +1050,43 @@ def test_t14_perf_hygiene_rebuild_no_temp_regression_count(tmp_path: Path) -> No
     assert r["head"] == N["new_branch"] and r["tree_digest"] == EX["tree_digest"]
     assert _snapshot(root) == {rel: meta["sha256"] for rel, meta in EX["files"].items()}
     assert _tpath(root, tid).read_bytes() == _tpath(ROOT_FX, tid).read_bytes()
-    # 2) 性能：60 commit + 60 undo + 60 redo + 20 show 在 20s 内
-    perf = tmp_path / "perf"
-    p0 = ut.init(perf, "性能树", {"pages": {"p": "0", "q": "0"}, "objects": {"o": {"v": 0}}}, at="2026-12-19T08:00:00Z")
-    pid = p0["id"]
-    t0 = time.perf_counter()
-    cp, cq, cv = "0", "0", 0
-    for i in range(1, 61):
-        if i % 4 == 0:
-            ut.commit(perf, pid, "batch", "human:bob", "b%d" % i, [_ch("/pages/p", cp, str(i)), _ch("/pages/q", cq, str(i))])
-            cp, cq = str(i), str(i)
-        elif i % 4 == 1:
-            ut.commit(perf, pid, "manual", "human:alice", "m%d" % i, [_ch("/pages/p", cp, str(i))])
-            cp = str(i)
-        elif i % 4 == 2:
-            ut.commit(perf, pid, "ai", "ai:writer", "a%d" % i, [_ch("/pages/q", cq, str(i))])
-            cq = str(i)
-        else:
-            ut.commit(perf, pid, "rerun", "system:rerun", "r%d" % i, [_ch("/objects/o", cv, i, pointer="/v")])
-            cv = i
-    for _ in range(60):
-        ut.undo(perf, pid)
-    for _ in range(60):
-        ut.redo(perf, pid)
-    for _ in range(20):
-        ut.show(perf, pid)
-    elapsed = time.perf_counter() - t0
-    assert elapsed < 30.0, elapsed
-    assert ut.verify(perf, pid)["state"] == "valid"
+    # 2) 性能：60 commit + 60 undo + 60 redo + 20 show 在 30s 内（绝对预算不动；噪声归因走 perf_gate）
+    perf_roots: list[Path] = []
+
+    def _undo_tree_round() -> list[float]:
+        perf = tmp_path / ("perf%d" % len(perf_roots))
+        perf_roots.append(perf)
+        p0 = ut.init(perf, "性能树", {"pages": {"p": "0", "q": "0"}, "objects": {"o": {"v": 0}}}, at="2026-12-19T08:00:00Z")
+        pid = p0["id"]
+        t0 = time.perf_counter()
+        cp, cq, cv = "0", "0", 0
+        for i in range(1, 61):
+            if i % 4 == 0:
+                ut.commit(perf, pid, "batch", "human:bob", "b%d" % i, [_ch("/pages/p", cp, str(i)), _ch("/pages/q", cq, str(i))])
+                cp, cq = str(i), str(i)
+            elif i % 4 == 1:
+                ut.commit(perf, pid, "manual", "human:alice", "m%d" % i, [_ch("/pages/p", cp, str(i))])
+                cp = str(i)
+            elif i % 4 == 2:
+                ut.commit(perf, pid, "ai", "ai:writer", "a%d" % i, [_ch("/pages/q", cq, str(i))])
+                cq = str(i)
+            else:
+                ut.commit(perf, pid, "rerun", "system:rerun", "r%d" % i, [_ch("/objects/o", cv, i, pointer="/v")])
+                cv = i
+        for _ in range(60):
+            ut.undo(perf, pid)
+        for _ in range(60):
+            ut.redo(perf, pid)
+        for _ in range(20):
+            ut.show(perf, pid)
+        elapsed = time.perf_counter() - t0
+        assert ut.verify(perf, pid)["state"] == "valid"
+        return [elapsed]
+
+    perf_results = perf_gate.measure(_undo_tree_round, [
+        {"id": "v7_67.t14_undo_tree_flow.sum", "budget_ms": 30000.0, "metric": "sum"},
+    ], unit="s")
+    perf = perf_roots[-1]
     # 3) hygiene：新写/修改文本 LF 无 BOM；无 temp/undefined 残留
     touched = [MODULE, CMD_MODULE, TEST_FILE, CLI_DOC, CODES_FILE, PLAN_DOC, FX / "examples.json"]
     touched += sorted(p for p in SCHEMA_ROOT.rglob("*") if p.is_file())
@@ -1094,3 +1105,4 @@ def test_t14_perf_hygiene_rebuild_no_temp_regression_count(tmp_path: Path) -> No
     assert nf_cli.build_parser() is not None
     fns = [n.name for n in ast.parse(TEST_FILE.read_text(encoding="utf-8")).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert len(fns) == 14, fns
+    perf_gate.enforce(perf_results)

@@ -1,7 +1,7 @@
 {
   "schema": "nf-perf-gate-quiet-reference-sources/1",
   "created_at": "2026-12-27",
-  "note": "Documented quiet-time measurements on this same machine (2026-12-17 plan closeouts) + one quiet calibration snapshot (2026-12-27 15:27 local, CPU busy 3.0%). A fresh quiet capture was impossible: user process ds.exe (Death Stranding) held ~7-12 cores throughout the capture window. Entries marked provisional use the unchanged nominal budget as their pessimistic reference until a quiet capture replaces them. Noisy-host regression attribution additionally requires the measured slowdown to exceed the calibration slowdown by noisy_regression_guard=2.0; otherwise it stays inconclusive.",
+  "note": "Documented quiet-time measurements on this same machine (2026-12-17 plan closeouts) + one quiet calibration snapshot (2026-12-27 15:27 local, CPU busy 3.0%). A fresh quiet capture was impossible: user process ds.exe (Death Stranding) held ~7-12 cores throughout the capture window. Entries marked provisional use the unchanged nominal budget as their pessimistic reference until a quiet capture replaces them. Noisy-host regression attribution additionally requires the measured slowdown to exceed the calibration slowdown by noisy_regression_guard=2.0; otherwise it stays inconclusive. Tail additions 2026-12-27: 20 more legacy absolute timing checks (V6-22/V6-25/V6-33/V7-24/V7-27/V7-67/V6-12 induction) routed through the same gate; baselines use the plan S5/§10 recorded measurements where available, otherwise provisional = unchanged nominal budget.",
   "calibration": {
     "python_cpu_ms": 33.96,
     "core_spawn_ms": 9.255,
@@ -353,6 +353,174 @@
       "relative_limit": 1.3,
       "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
       "provisional": true
+    },
+    "v6_67.timeout_kill.elapsed": {
+      "metric": "sum",
+      "budget_ms": 3500,
+      "baseline_ms": 3500,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v6_25.length_check_1000_slots.p95": {
+      "metric": "p95",
+      "budget_ms": 50,
+      "baseline_ms": 30,
+      "relative_limit": 1.3,
+      "source": "V6-25 plan S5 2026-12-17: 1000 slot length-check CLI roundtrip p95≈30.0ms (预算 ≤50ms)",
+      "provisional": false
+    },
+    "v6_25.length_check_10000_slots.p95": {
+      "metric": "p95",
+      "budget_ms": 200,
+      "baseline_ms": 86,
+      "relative_limit": 1.3,
+      "source": "V6-25 plan S5 2026-12-17: 10000 slot internal check_total median≈82ms max≈86ms (预算 ≤200ms); perf_gate nearest-rank p95 over 8 samples = max",
+      "provisional": false
+    },
+    "v7_67.t14_undo_tree_flow.sum": {
+      "metric": "sum",
+      "budget_ms": 30000,
+      "baseline_ms": 14000,
+      "relative_limit": 1.3,
+      "source": "V7-67 plan §10 2026-12-19: T14 60 commit+60 undo+60 redo+20 show ≈14s < 30s 阈值",
+      "provisional": false
+    },
+    "v6_22.dataset_validate_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 2000,
+      "baseline_ms": 115,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k row CSV validate p95=0.115s (≤2s)",
+      "provisional": false
+    },
+    "v6_22.dataset_import_10k.sum": {
+      "metric": "sum",
+      "budget_ms": 2000,
+      "baseline_ms": 122,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k row import wall=0.122s (≤2s)",
+      "provisional": false
+    },
+    "v6_22.dataset_verify_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 200,
+      "baseline_ms": 83,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k row verify p95=0.083s (≤200ms)",
+      "provisional": false
+    },
+    "v6_22.binding_validate_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 500,
+      "baseline_ms": 131,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: 10k binding-validate incl. full digest re-verify p95=0.131s (≤500ms)",
+      "provisional": false
+    },
+    "v6_22.binding_resolve_small.p95": {
+      "metric": "p95",
+      "budget_ms": 50,
+      "baseline_ms": 20,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: small dataset binding resolve end-to-end p95=0.020s (≤50ms)",
+      "provisional": false
+    },
+    "v6_22.slot_show_10k.p95": {
+      "metric": "p95",
+      "budget_ms": 100,
+      "baseline_ms": 21,
+      "relative_limit": 1.3,
+      "source": "V6-22 plan S5 2026-12-17: slot view p95=0.021s (≤100ms)",
+      "provisional": false
+    },
+    "v6_33.consistency_check_100_units_700_obs.p50": {
+      "metric": "p50",
+      "budget_ms": 200,
+      "baseline_ms": 67.2,
+      "relative_limit": 1.3,
+      "source": "V6-33 plan S5 2026-12-17: 100 units × 700 observations consistency-check median 67.2ms (≤200ms)",
+      "provisional": false
+    },
+    "v6_33.report_digest_recompute.mean": {
+      "metric": "mean",
+      "budget_ms": 50,
+      "baseline_ms": 3.11,
+      "relative_limit": 1.3,
+      "source": "V6-33 plan S5 2026-12-17: report_digest recompute 3.11ms (≤50ms)",
+      "provisional": false
+    },
+    "v7_27.views20_create_run_verify_pin.sum": {
+      "metric": "sum",
+      "budget_ms": 15000,
+      "baseline_ms": 15000,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v7_27.views20_run.sum": {
+      "metric": "sum",
+      "budget_ms": 10000,
+      "baseline_ms": 10000,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v7_27.verify_20_views.sum": {
+      "metric": "sum",
+      "budget_ms": 10000,
+      "baseline_ms": 10000,
+      "relative_limit": 1.3,
+      "source": "no documented quiet measurement found; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "v7_24.q13_shared_block_20_rounds.sum": {
+      "metric": "sum",
+      "budget_ms": 15000,
+      "baseline_ms": 15000,
+      "relative_limit": 1.3,
+      "source": "V7-24 plan 2026-12-17 only records whole q13 call 12.16s (includes determinism flows), not an isolated quiet 20-round flow number; provisional reference = unchanged nominal budget (replace via quiet capture)",
+      "provisional": true
+    },
+    "induction.start_10x1000_blocks.p50": {
+      "metric": "p50",
+      "budget_ms": 10000,
+      "baseline_ms": 1159.5,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: induction-start 10×1000 blocks p50=1159.5ms max=1168.0ms (assert budget 10s)",
+      "provisional": false
+    },
+    "induction.decide_1_candidate.p50": {
+      "metric": "p50",
+      "budget_ms": 3000,
+      "baseline_ms": 1137.6,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: induction-decide 1 candidate p50=1137.6ms (assert budget 3s)",
+      "provisional": false
+    },
+    "induction.check_10x1000_blocks.p50": {
+      "metric": "p50",
+      "budget_ms": 30000,
+      "baseline_ms": 2086.8,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: induction-check 10×1000 blocks p50=2086.8ms (assert budget 30s)",
+      "provisional": false
+    },
+    "induction.small_fixture_cli_check.sum": {
+      "metric": "sum",
+      "budget_ms": 15000,
+      "baseline_ms": 194.5,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: small fixture CLI check wall=194.5ms (assert budget 15s)",
+      "provisional": false
+    },
+    "induction.small_fixture_cli_apply.sum": {
+      "metric": "sum",
+      "budget_ms": 15000,
+      "baseline_ms": 206.4,
+      "relative_limit": 1.3,
+      "source": "V6-12 plan §10.1 2026-12-16: small fixture CLI apply wall=206.4ms (assert budget 15s)",
+      "provisional": false
     }
   }
 }

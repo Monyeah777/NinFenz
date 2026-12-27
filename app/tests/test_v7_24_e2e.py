@@ -21,6 +21,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
+import perf_gate
+
 from conftest import CLI_DIR, REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(CLI_DIR))
@@ -1322,35 +1324,45 @@ def test_q13_determinism_performance_and_existing_regression(tmp_path):
     assert f1["verify"]["verified"] is True and f1["verify"]["counts"]["uses"] == 4
     # 目标文档/订单字节自始至终未变
     assert _target_state(r1) == _target_state(r2) == _target_state(FX_ROOT)
-    # 20 轮完整主流程性能（create+latest/pinned use+update+notify+resolve+verify block --current）< 15s
-    perf = _fresh_targets(tmp_path, "perf")
-    t0 = time.perf_counter()
-    last = None
-    for i in range(20):
-        title = f"性能块{i:02d}"
-        body1 = f"性能正文 {i} v1"
-        body2 = f"性能正文 {i} v2"
-        t = f"2026-12-15T05:{i // 60:02d}:{i % 60:02d}Z"
-        c = sb.create_block(perf, {"title": title, "body": body1}, by="perf", at=t)
-        bid = c["block"]["id"]
-        u1 = sb.use_block(perf, bid, mode="latest", kind="order", target_id="po_v724-001", path="orders/po_v724-001.json",
-                          pointer="/intent", by="perf", at=t, confirm=True)
-        u2 = sb.use_block(perf, bid, mode="pinned", revision=1, kind="document", target_id="doc_sop_v724",
-                          path="docs/sop-v724.md", pointer="line:3", by="perf", at=t, confirm=True)
-        assert u1["resolved"]["revision"] == 1 and u2["resolved"]["revision"] == 1
-        up = sb.update_block(perf, bid, {"body": body2}, revision=1, confirm=True, by="perf", at=t, reason="perf")
-        assert up["revision"] == 2
-        nt = sb.notify_block(perf, bid, revision=2, confirm=True, by="perf", at=t, reason="perf")
-        assert nt["written"] is True and nt["notification"]["affected"] == [u1["use"]["id"]]
-        assert nt["notification"]["unaffected"] == [u2["use"]["id"]]
-        rf = sb.refs_block(perf, bid)
-        assert rf["latest_count"] == 1 and rf["pinned_count"] == 1
-        by_id = {x["use_id"]: x for x in rf["uses"]}
-        assert by_id[u1["use"]["id"]]["resolved_revision"] == 2 and by_id[u2["use"]["id"]]["resolved_revision"] == 1
-        last = sb.verify(perf, bid, current=True)
-        assert last["verified"] is True and last["counts"]["uses"] == 2 and last["counts"]["notifications"] == 1
-    elapsed = time.perf_counter() - t0
-    assert elapsed < 15.0, f"20 轮共享块主流程耗时 {elapsed:.2f}s 超过 15s"
+    # 20 轮完整主流程性能（create+latest/pinned use+update+notify+resolve+verify block --current）< 15s；
+    # 绝对预算不动，每轮用全新 targets root，噪声归因走 perf_gate。
+    perf_roots: list[Path] = []
+
+    def _shared_block_round() -> list[float]:
+        perf = _fresh_targets(tmp_path, "perf%d" % len(perf_roots))
+        perf_roots.append(perf)
+        t0 = time.perf_counter()
+        last = None
+        for i in range(20):
+            title = f"性能块{i:02d}"
+            body1 = f"性能正文 {i} v1"
+            body2 = f"性能正文 {i} v2"
+            t = f"2026-12-15T05:{i // 60:02d}:{i % 60:02d}Z"
+            c = sb.create_block(perf, {"title": title, "body": body1}, by="perf", at=t)
+            bid = c["block"]["id"]
+            u1 = sb.use_block(perf, bid, mode="latest", kind="order", target_id="po_v724-001", path="orders/po_v724-001.json",
+                              pointer="/intent", by="perf", at=t, confirm=True)
+            u2 = sb.use_block(perf, bid, mode="pinned", revision=1, kind="document", target_id="doc_sop_v724",
+                              path="docs/sop-v724.md", pointer="line:3", by="perf", at=t, confirm=True)
+            assert u1["resolved"]["revision"] == 1 and u2["resolved"]["revision"] == 1
+            up = sb.update_block(perf, bid, {"body": body2}, revision=1, confirm=True, by="perf", at=t, reason="perf")
+            assert up["revision"] == 2
+            nt = sb.notify_block(perf, bid, revision=2, confirm=True, by="perf", at=t, reason="perf")
+            assert nt["written"] is True and nt["notification"]["affected"] == [u1["use"]["id"]]
+            assert nt["notification"]["unaffected"] == [u2["use"]["id"]]
+            rf = sb.refs_block(perf, bid)
+            assert rf["latest_count"] == 1 and rf["pinned_count"] == 1
+            by_id = {x["use_id"]: x for x in rf["uses"]}
+            assert by_id[u1["use"]["id"]]["resolved_revision"] == 2 and by_id[u2["use"]["id"]]["resolved_revision"] == 1
+            last = sb.verify(perf, bid, current=True)
+            assert last["verified"] is True and last["counts"]["uses"] == 2 and last["counts"]["notifications"] == 1
+        elapsed = time.perf_counter() - t0
+        return [elapsed]
+
+    perf_results = perf_gate.measure(_shared_block_round, [
+        {"id": "v7_24.q13_shared_block_20_rounds.sum", "budget_ms": 15000.0, "metric": "sum"},
+    ], unit="s")
+    perf = perf_roots[-1]
     assert len(list((perf / "shared-blocks").glob("*.json"))) == 20
     assert len(list((perf / "shared-block-uses").glob("*.json"))) == 40
     assert len(list((perf / "shared-block-notifications").glob("*.json"))) == 20
@@ -1364,6 +1376,7 @@ def test_q13_determinism_performance_and_existing_regression(tmp_path):
     assert len(list(SB_SCHEMA_DIR.glob("*.schema.json"))) == 14
     codes = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}
     assert all(c in codes for c in SB_CODES) and codes["NF-PSN-001"]["exit"] == 1 and codes["NF-SB-007"]["exit"] == 3
+    perf_gate.enforce(perf_results)
 
 
 # --------------------------------------------------------------------------- Q14
