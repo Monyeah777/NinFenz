@@ -208,6 +208,9 @@ def test_workbench_pages_use_typed_domain_for_every_path() -> None:
         "ProvenanceIndented", "SerializeSearchHistory", "SingleAgentStep",
     ):
         haystack = combined if boundary in ("AdePatchCompact", "AdePatchJson") else text
+        if boundary == "ParseAgentRun":
+            assert "_progress.Load()" in text and "AgentProgress.Accepted(" in text
+            haystack = _read(DOMAIN / "AgentProgress.cs")
         assert f"WorkbenchJsonBoundary.{boundary}(" in haystack, f"Workbench pages 未走 JsonObject 边界 {boundary}"
 
 

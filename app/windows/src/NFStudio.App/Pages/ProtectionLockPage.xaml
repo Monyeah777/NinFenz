@@ -11,8 +11,8 @@
                 <Button x:Uid="ProtectionLockPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：保护锁返回" />
                 <Button x:Uid="ProtectionLockPage_HelpButton" x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏保护锁帮助：锁定 创建 列表 原因 释放 留痕 阻塞提示 修复" TabIndex="1" />
             </StackPanel>
-            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：list/show/digest/check-change 只读零写；create/release 是写操作需勾选确认并填非空原因与具名人类；被锁内容不可静默覆盖" />
-            <TextBlock x:Uid="ProtectionLockPage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：先填充目标 kind/path/pointer/行区间/selector 与原因、具名人类 by 再点创建；写操作需勾选 confirm 并填非空原因（缺→NF-PL-009/007/008 零写）；释放必须具名人类+原因并保留记录与 previous_lock_digests 链；check-change 只读，命中 active 锁→NF-PL-030（stale→NF-PL-020；不可复算→NF-PL-021），显示锁 id/原因/路径/fix。WinUI 构建/UI smoke/读屏器未实机跑。" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明" />
+            <TextBlock x:Uid="ProtectionLockPage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：先填写目标种类、路径、指针、行区间或选择器，以及原因和具名的人类操作者，再点创建；写操作需勾选确认并填写非空原因（缺少时零写入）；释放必须具名人类与原因，并保留记录和上一把锁的指纹链；check-change 只读，命中有效锁时阻止（过期或不可复算也各有提示），显示锁 id、原因、路径与修复。" />
 
             <TextBlock x:Uid="ProtectionLockPage_TextBlock_02" Text="1) 保护锁列表（只读 protection-lock-list；含 active 与 released 释放历史；坏/被改记录进 invalid 不静默跳过）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -22,9 +22,9 @@
                 <Button x:Uid="ProtectionLockPage_ListButton" x:Name="ListButton" Content="刷新保护锁列表（只读）" Click="OnList" AccessKey="L" TabIndex="5" AutomationProperties.Name="刷新保护锁列表：protection-lock-list 列出 id 类型 路径 原因 锁定人 状态 stale 释放信息" />
             </StackPanel>
             <ListBox x:Name="LocksList" Height="140" TabIndex="6" SelectionChanged="OnLockSelected" AutomationProperties.Name="保护锁列表：每项显示 id、kind、path、原因、锁定人、状态、stale；选中回填锁 id 与详情" />
-            <TextBlock x:Name="StatusText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保护锁列表状态：total count active released invalid list_digest 与无效记录" />
+            <TextBlock x:Name="StatusText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保护锁列表状态" />
 
-            <TextBlock x:Uid="ProtectionLockPage_TextBlock_03" Text="2) 创建保护锁（写 op protection-lock-create；digest 可留空由核心复算当前摘要；同目标已有 active 锁→NF-PL-003 零写，同参数幂等 already）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="ProtectionLockPage_TextBlock_03" Text="2) 创建保护锁（写入；内容指纹可留空，由核心复算当前指纹；同一目标已有有效锁时零写入，同参数幂等返回 already）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ProtectionLockPage_KindBox" x:Name="KindBox" Width="90" PlaceholderText="kind" TabIndex="7" AutomationProperties.Name="保护对象类型：path 整文件 或 field 或 block 或 slot" />
                 <TextBox x:Uid="ProtectionLockPage_PathBox" x:Name="PathBox" Width="260" PlaceholderText="root 内相对路径" TabIndex="8" AutomationProperties.Name="保护对象路径输入框：root 内相对路径，如 result.md 或 projections/g.json" />
@@ -35,18 +35,18 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ProtectionLockPage_CollectionBox" x:Name="CollectionBox" Width="130" PlaceholderText="collection（slot）" TabIndex="12" AutomationProperties.Name="槽位集合输入框：kind slot 时 slots placements blocks sections 之一" />
                 <TextBox x:Uid="ProtectionLockPage_SelectorIdBox" x:Name="SelectorIdBox" Width="170" PlaceholderText="selector id（slot）" TabIndex="13" AutomationProperties.Name="槽位 id 输入框：集合数组里按 id 相等的项，如 SLT-01 或 pl_long_body" />
-                <TextBox x:Uid="ProtectionLockPage_DigestBox" x:Name="DigestBox" Width="260" PlaceholderText="digest（可省=当前摘要）" TabIndex="14" AutomationProperties.Name="摘要输入框：可留空由核心按当前受保护内容复算；手动填写须与当前内容相符，否则 NF-PL-004" />
+                <TextBox x:Uid="ProtectionLockPage_DigestBox" x:Name="DigestBox" Width="260" PlaceholderText="内容指纹（可省略；默认当前摘要）" TabIndex="14" AutomationProperties.Name="摘要输入框" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="ProtectionLockPage_ByBox" x:Name="ByBox" Width="160" PlaceholderText="锁定人 id（必填）" TabIndex="15" AutomationProperties.Name="锁定人 id 输入框：必填具名人类如 human:alice；机器身份拒绝 NF-PL-008" />
+                <TextBox x:Uid="ProtectionLockPage_ByBox" x:Name="ByBox" Width="160" PlaceholderText="锁定人 id（必填）" TabIndex="15" AutomationProperties.Name="锁定人 id 输入框" />
                 <TextBox x:Uid="ProtectionLockPage_ByNameBox" x:Name="ByNameBox" Width="140" PlaceholderText="锁定人姓名" TabIndex="16" AutomationProperties.Name="锁定人显示名输入框：具名人类姓名，可留空同 id" />
                 <TextBox x:Uid="ProtectionLockPage_RoleBox" x:Name="RoleBox" Width="110" PlaceholderText="role（可省）" TabIndex="17" AutomationProperties.Name="锁定人角色输入框：可省" />
-                <TextBox x:Uid="ProtectionLockPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="锁定原因（必填非空）" TabIndex="18" AutomationProperties.Name="锁定原因输入框：必填非空，否则 NF-PL-007 零写；写入锁记录作为原因" />
-                <CheckBox x:Uid="ProtectionLockPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="19" AutomationProperties.Name="确认写入复选框：未勾选核心报 NF-PL-009 零写" />
+                <TextBox x:Uid="ProtectionLockPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="锁定原因（必填非空）" TabIndex="18" AutomationProperties.Name="锁定原因输入框" />
+                <CheckBox x:Uid="ProtectionLockPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="19" AutomationProperties.Name="确认写入复选框" />
             </StackPanel>
-            <Button x:Uid="ProtectionLockPage_CreateButton" x:Name="CreateButton" Content="创建保护锁（写 op）" Click="OnCreate" AccessKey="C" TabIndex="20" AutomationProperties.Name="创建保护锁：protection-lock-create 锁定受保护对象并记录 digest 原因 具名人类 锁定时间；同目标 active 冲突不叠加" Style="{StaticResource AccentButtonStyle}" />
+            <Button x:Uid="ProtectionLockPage_CreateButton" x:Name="CreateButton" Content="创建保护锁（写 op）" Click="OnCreate" AccessKey="C" TabIndex="20" AutomationProperties.Name="创建保护锁" Style="{StaticResource AccentButtonStyle}" />
 
-            <TextBlock x:Uid="ProtectionLockPage_TextBlock_04" Text="3) 展示与释放（写 op protection-lock-release：必须具名人类+原因+勾选确认；记录不删除，保留 released_by/at/reason 与 previous_lock_digests）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="ProtectionLockPage_TextBlock_04" Text="3) 展示与释放（写入；必须具名人类、原因并勾选确认；记录不删除，保留释放人、时间、原因与上一把锁的指纹链）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ProtectionLockPage_IdBox" x:Name="IdBox" Width="210" PlaceholderText="锁 id（pl_…16hex）" TabIndex="21" AutomationProperties.Name="保护锁 id 输入框：pl 开头 16 位 hex；选中列表项自动回填" />
                 <Button x:Uid="ProtectionLockPage_ShowButton" x:Name="ShowButton" Content="展示锁详情（只读）" Click="OnShow" AccessKey="W" TabIndex="22" AutomationProperties.Name="展示保护锁详情：protection-lock-show 显示完整记录与 stale 当前摘要；被改坏记录 fail-closed" />
@@ -55,7 +55,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ProtectionLockPage_ReleaseRoleBox" x:Name="ReleaseRoleBox" Width="120" PlaceholderText="role（可省）" TabIndex="25" AutomationProperties.Name="释放人角色输入框：可省" />
-                <TextBox x:Uid="ProtectionLockPage_ReleaseReasonBox" x:Name="ReleaseReasonBox" Width="360" PlaceholderText="释放原因（必填非空）" TabIndex="26" AutomationProperties.Name="释放原因输入框：必填非空，否则 NF-PL-007 零写；其余释放人/原因不同会被 NF-PL-012 拒绝" />
+                <TextBox x:Uid="ProtectionLockPage_ReleaseReasonBox" x:Name="ReleaseReasonBox" Width="360" PlaceholderText="释放原因（必填非空）" TabIndex="26" AutomationProperties.Name="释放原因输入框" />
                 <Button x:Uid="ProtectionLockPage_ReleaseButton" x:Name="ReleaseButton" Content="释放保护锁（留痕）" Click="OnRelease" AccessKey="R" TabIndex="27" AutomationProperties.Name="释放保护锁：protection-lock-release 具名人类 原因 确认；重放幂等；记录保留不删" />
             </StackPanel>
 
@@ -66,10 +66,11 @@
             </StackPanel>
             <TextBox x:Name="BeforeBox" AcceptsReturn="True" Height="70" TextWrapping="Wrap" FontFamily="Consolas" TabIndex="30" AutomationProperties.Name="变更前文本输入框：before UTF-8 文本" />
             <TextBox x:Name="AfterBox" AcceptsReturn="True" Height="70" TextWrapping="Wrap" FontFamily="Consolas" TabIndex="31" AutomationProperties.Name="变更后文本输入框：after UTF-8 文本" />
-            <TextBlock x:Name="BlockText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻塞提示：decision blocked 时显示 NF-PL-030 或 020 或 021 与锁 id 原因 路径 fix；allow 显示未触碰受保护内容" />
-            <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保护锁操作结果：lock_id lock_digest record_path status released_by release_reason previous_lock_digests stale" />
+            <TextBlock x:Name="BlockText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻塞提示" />
+            <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保护锁操作结果" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
+            <controls:EvidenceDrawer x:Name="FieldGuide" GuideKey="UxCode_Studio_ProtectionLockGuide" Reference="NF-PL-030 • NF-PL-020 • NF-PL-021 • NF-PL-009 • NF-PL-003" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

@@ -145,8 +145,24 @@ public static class WorkbenchJsonBoundary
         ParseAgentPlan(AgentPlanFactory.BuiltinPlan(goal, mode, docId, docTitle, text, planId));
 
     public static IReadOnlyList<WorkbenchAgentStep> AutoAgentSteps(
-        string goal, string docId, string docTitle, string text) =>
-        WorkbenchViewParser.AgentSteps(JsonSerializer.SerializeToElement(AgentPlanFactory.AutoPlanSteps(goal, docId, docTitle, text)));
+        string goal, string docId, string docTitle, string text, ProductionService? production = null)
+    {
+        var steps = AgentPlanFactory.AutoPlanSteps(goal, docId, docTitle, text);
+        if (production is not null)
+        {
+            foreach (var step in steps)
+            {
+                if ((string?)step?["tool"] != "quality-lite") continue;
+                var draft = production.CreateDraft(docTitle, text);
+                if (!draft.Ok || draft.Result is null)
+                    throw new InvalidDataException(ProductionWorkbench.DescribeFailure(draft));
+                var args = step.Require()["args"].Require().AsObject();
+                args.Remove("text");
+                args["draft"] = draft.Result.DeepClone();
+            }
+        }
+        return WorkbenchViewParser.AgentSteps(JsonSerializer.SerializeToElement(steps));
+    }
 
     /// <summary>旧 OnAgentAddStep 的参数解析：空串 =&gt; {}；合法对象原文；否则包装为 {"value": raw}。
     /// 非法 JSON 照旧抛 JsonException（由页面 catch 显示「参数不是 JSON：」+ Message）。</summary>
@@ -247,6 +263,8 @@ public static class WorkbenchJsonBoundary
     /// <summary>旧 OnAgentStep：DeepClone 计划，只保留当前步（未找到则该数组为空），budget.max_steps=1。</summary>
     public static JsonObject SingleAgentStep(WorkbenchAgentPlan plan, int cursor)
     {
+        if (cursor < 0 || cursor >= plan.StepCount || plan.Steps[cursor] is null)
+            throw new ArgumentOutOfRangeException(nameof(cursor));
         var one = AgentPlanObject(plan);
         if (one["steps"] is JsonArray steps && cursor >= 0 && cursor < steps.Count)
         {

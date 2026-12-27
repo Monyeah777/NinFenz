@@ -7,31 +7,31 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="FormTemplatePage_TextBlock_01" Text="形态模板与样例库：选一个起点开始写" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态模板与样例库标题：每形态至少一份模板和完整样例 可打开 可装配 可导出 可以此形态开一单" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="FormTemplatePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源：builtin 模板/样例 + 已装域包 templates/samples；source/pack/path/digest 可追" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源" />
 
-            <TextBlock x:Uid="FormTemplatePage_TextBlock_02" Text="形态模板（只读；来自 form-template-list 注册表，不硬编码）：form_id/version/form_digest、units 填写提示、starter、template_digest、source" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <ListView x:Name="TemplateList" Height="150" SelectionMode="Single" SelectionChanged="OnTemplateSelected" KeyDown="OnTemplateKeyDown" AutomationProperties.Name="形态模板列表：id 标题 版本 所属形态 template_digest 目标格式 来源；回车加载模板详情" />
+            <TextBlock x:Uid="FormTemplatePage_TextBlock_02" Text="形态模板（只读；来自注册表，不写死）：形态编号、版本、形态指纹、单位填写提示、起始样例、模板指纹与来源" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <ListView x:Name="TemplateList" Height="150" SelectionMode="Single" SelectionChanged="OnTemplateSelected" KeyDown="OnTemplateKeyDown" AutomationProperties.Name="形态模板列表" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="FormTemplatePage_RefreshButton" x:Name="RefreshButton" Content="_刷新模板与样例（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新形态模板与样例注册表：读 builtin 与已装域包 templates samples 合并结果，缺模板 缺样例 冲突 坏数据显式列出" />
-                <Button x:Uid="FormTemplatePage_TemplateShowButton" x:Name="TemplateShowButton" Content="查看模板（只读）" Click="OnShowTemplate" AutomationProperties.Name="查看所选模板详情：units 填写提示 starter form-check template_digest 来源与关联样例" />
+                <Button x:Uid="FormTemplatePage_TemplateShowButton" x:Name="TemplateShowButton" Content="查看模板（只读）" Click="OnShowTemplate" AutomationProperties.Name="查看所选模板详情" />
                 <ToggleButton x:Uid="FormTemplatePage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认写入（开单/打开/导出会写本地文件，模板/样例只读不改）" AutomationProperties.Name="写操作确认：勾选后才允许以此形态开单 打开样例 导出样例" />
-                <Button x:Uid="FormTemplatePage_StartButton" x:Name="StartButton" Content="以此形态开一单" Click="OnStartFromTemplate" AccessKey="S" AutomationProperties.Name="以此形态开一单：按所选模板新建 nf-production-order 带 delivery_form 归档和 form_origin 来源链 显示新订单 id 与路径 可跳转订单列表" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Uid="FormTemplatePage_StartButton" x:Name="StartButton" Content="以此形态开一单" Click="OnStartFromTemplate" AccessKey="S" AutomationProperties.Name="以此形态开一单" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="FormTemplatePage_OrdersButton" x:Name="OrdersButton" Content="打开订单列表" Click="OnOpenOrders" AutomationProperties.Name="跳转到订单列表查看刚开出的生产单" />
             </StackPanel>
             <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="缺模板 缺样例 冲突 非法数据提示（文字化，不只颜色）" />
-            <TextBlock x:Name="TemplateDetailText" TextWrapping="Wrap" AutomationProperties.Name="模板详情：form 引用 units 提示 starter recipe target_formats form_check passed 关联样例 template_digest" />
+            <TextBlock x:Name="TemplateDetailText" TextWrapping="Wrap" AutomationProperties.Name="模板详情" />
 
-            <TextBlock x:Uid="FormTemplatePage_TextBlock_03" Text="形态完整样例（只读；可打开/可装配/可导出；出自 form-sample-list 注册表）：内嵌真实 nf-production-order、document、build(plan/inventory/delivery)、expected 输出 sha256" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <ListView x:Name="SampleList" Height="150" SelectionMode="Single" SelectionChanged="OnSampleSelected" KeyDown="OnSampleKeyDown" AutomationProperties.Name="形态样例列表：id 标题 形态 模板 order_id 导出格式 sample_digest；回车加载样例详情" />
+            <TextBlock x:Uid="FormTemplatePage_TextBlock_03" Text="形态完整样例（只读；可打开、装配或导出；来自样例注册表）：内嵌真实生产单、文档、装配计划/清单/交付与期望输出的 SHA-256" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <ListView x:Name="SampleList" Height="150" SelectionMode="Single" SelectionChanged="OnSampleSelected" KeyDown="OnSampleKeyDown" AutomationProperties.Name="形态样例列表" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="FormTemplatePage_OpenSampleButton" x:Name="OpenSampleButton" Content="打开样例（写入订单 store）" Click="OnOpenSample" AccessKey="O" AutomationProperties.Name="打开所选样例：把内嵌 nf-production-order 写入本机 store 后可用订单列表查看 需勾选确认 不覆盖不同旧单" />
+                <Button x:Uid="FormTemplatePage_OpenSampleButton" x:Name="OpenSampleButton" Content="打开样例（写入订单 store）" Click="OnOpenSample" AccessKey="O" AutomationProperties.Name="打开所选样例" />
                 <Button x:Uid="FormTemplatePage_VerifyButton" x:Name="VerifyButton" Content="验证样例（真实 build+export）" Click="OnVerifySample" AccessKey="V" AutomationProperties.Name="验证所选样例：检查订单可打开 form-check 真实 order-can-build 临时目录真实 export 比对 expected sha256" />
-                <Button x:Uid="FormTemplatePage_ExportButton" x:Name="ExportButton" Content="导出样例（首个声明格式）" Click="OnExportSample" AccessKey="E" AutomationProperties.Name="导出所选样例：真实走 V6-10 export 产出文件与 manifest 需勾选确认 显示文件 sha256 manifest_sha256 expected_matches" />
+                <Button x:Uid="FormTemplatePage_ExportButton" x:Name="ExportButton" Content="导出样例（首个声明格式）" Click="OnExportSample" AccessKey="E" AutomationProperties.Name="导出所选样例" />
             </StackPanel>
             <TextBlock x:Name="SampleDetailText" TextWrapping="Wrap" AutomationProperties.Name="样例详情：内嵌订单 id 状态 delivery_form form_origin 文档字数 expected form_check can_build 导出格式与 sha256" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达（通过 不通过 已开单 已写入 已导出 需确认），不只颜色" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要：registry_digest template_digest sample_digest verify_digest export_digest can_build_digest order id 路径" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-FT 错误码 message path fix 或 issues code path message fix" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <ListView x:Name="IssueList" Height="130" SelectionMode="None" AutomationProperties.Name="校验问题列表：code path message fix；空列表表示通过" />
             <TextBlock x:Uid="FormTemplatePage_TextBlock_04" Text="说明：模板/样例是只读数据；开单只生成独立新订单（模板/样例不被修改），打开只复制样例订单（不覆盖不同旧单），导出真实写文件+manifest 并校验 sha。未勾选确认时写按钮只提示不落盘。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

@@ -326,7 +326,9 @@ public sealed partial class DomainPackWizardPage : CancellablePage
         {
             ApplyDoc(doc, UxText.Get("UxCode_DomainPackWizard_InstallSucceededPrefix"));
             var ins = doc.Install;
-            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_InstalledPrefix") + (ins?.Path ?? "") + " · tree_digest=" + (ins?.TreeDigest ?? "") +
+            EvidenceDrawer.Show(UxText.Get("UxCode_DomainPackWizard_InstalledPrefix") + (ins?.Path ?? "") + " · tree_digest=" + (ins?.TreeDigest ?? "") +
+                UxText.Get("UxCode_DomainPackWizard_SepLocalRepoView") + (ins?.LocalRepo ?? "") + UxText.Get("UxCode_DomainPackWizard_InstalledRepoHint"));
+            StatusText.Text = UxText.Get("UxCode_DomainPackWizard_InstalledPrefix") + (ins?.Path ?? "") +
                 UxText.Get("UxCode_DomainPackWizard_SepLocalRepoView") + (ins?.LocalRepo ?? "") + UxText.Get("UxCode_DomainPackWizard_InstalledRepoHint");
             _ = LoadDraftsAsync();
         }

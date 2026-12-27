@@ -124,7 +124,7 @@ def test_projection_page_uses_typed_view_model_for_all_paths() -> None:
         "_svc.Projections.Show(_vm.GraphId)",
         "_svc.Projections.Require().Tweak(_vm.GraphId, _vm.SelectedPlacement, ProjectionRequestJson.Tweak(t), true, _vm.CurrentDigest)",
         "_svc.Projections.Require().Reset(_vm.GraphId, _vm.SelectedPlacement, true, _vm.CurrentDigest)",
-        "_svc.Projections.Reproject(_vm.GraphId, true, _vm.CurrentDigest)",
+        "_svc.Projections.Reproject(_vm.GraphId, true, _vm.CurrentDigest, expectImpactDigest: _vm.ImpactDigest)",
     ):
         assert service_call in page, f"ProjectionPage 未保留同一 ProjectionService 调用：{service_call}"
 

@@ -313,7 +313,8 @@ def test_ailedger_page_keeps_handlers_and_old_copy_anchors() -> None:
     for anchor in (
         'x:Class="NFStudio.App.Pages.AiLedgerPage"', "AccessKey=", "AutomationProperties.Name=",
         "AutomationProperties.LiveSetting=", "accepted_by", "context_digest", "失败原因与修复",
-        "导出", "追源", "复核", "数据根与读写说明", "帮助文本", "仅静态面",
+        "导出", "追源", "复核", "数据根与读写说明", "帮助文本",
+        '<controls:EvidenceDrawer x:Name="FieldGuide"', 'GuideKey="UxCode_Studio_AiLedgerGuide"',
     ):
         assert anchor in xaml, f"AiLedgerPage.xaml 缺旧文案锚点 {anchor}"
     assert xaml.count("AutomationProperties.Name=") >= 30, "XAML 可访问性名被删"

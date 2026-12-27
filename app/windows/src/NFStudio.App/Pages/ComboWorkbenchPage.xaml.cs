@@ -138,8 +138,10 @@ public sealed partial class ComboWorkbenchPage : CancellablePage
         if (!res.Ok) { StatusText.Text = UxText.Get("UxCode_Combo_SolveFailed") + Err(res); return; }
         var r = ComboWorkbenchParser.Solve(res);
         RenderResult(r?.Result);
-        StatusText.Text = UxText.Get("UxCode_Combo_ReadOnlySolvePrefix") + (r?.Legal ?? "") + " · state=" + (r?.State ?? "") +
+        var evidence = UxText.Get("UxCode_Combo_ReadOnlySolvePrefix") + (r?.Legal ?? "") + " · state=" + (r?.State ?? "") +
             " · selection_digest=" + (r?.SelectionDigest ?? "") + " · combo_digest=" + (r?.Result?.ComboDigest ?? "");
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = UxText.Get("UxCode_Combo_ReadOnlySolvePrefix") + (r?.Legal ?? "") + " · state=" + (r?.State ?? "");
     }
 
     private void OnNew(object sender, RoutedEventArgs e)
@@ -277,16 +279,24 @@ public sealed partial class ComboWorkbenchPage : CancellablePage
     private void RenderSide(ComboWorkbenchDoc d)
     {
         var m = d.Materialized;
-        MaterializeStatusText.Text = m is null ? UxText.Get("UxCode_Combo_NotMaterialized") :
-            UxText.Get("UxCode_Combo_MaterializedPrefix") + m.Package + " · " + m.Path + " · pipeline " + m.Pipeline +
-            " · package_digest=" + m.Digest + " · combo_digest=" + m.ComboDigest;
+        if (m is null)
+        {
+            MaterializeStatusText.Text = UxText.Get("UxCode_Combo_NotMaterialized");
+        }
+        else
+        {
+            EvidenceDrawer.Show(UxText.Get("UxCode_Combo_MaterializedPrefix") + m.Package + " · " + m.Path + " · pipeline " + m.Pipeline +
+                " · package_digest=" + m.Digest + " · combo_digest=" + m.ComboDigest);
+            MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializedPrefix") + m.Package + " · " + m.Path + " · pipeline " + m.Pipeline;
+        }
         var o = d.OrderRef;
         if (o is not null)
         {
             _vm.LastOrderId = o.OrderId;
             OrderStatusText.Text = UxText.Get("UxCode_Combo_CreatedOrderDraft") + _vm.LastOrderId + "@r" + o.Revision + UxText.Get("UxCode_Combo_NotReleasedNotRunSuffix");
-            OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressPrefix") + o.Address + " · selection_digest=" + o.SelectionDigest +
-                " · combo_digest=" + o.ComboDigest;
+            EvidenceDrawer.Show(UxText.Get("UxCode_Combo_OrderAddressPrefix") + o.Address + " · selection_digest=" + o.SelectionDigest +
+                " · combo_digest=" + o.ComboDigest);
+            OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressPrefix") + o.Address;
             RecipeLinkText.Text = UxText.Get("UxCode_Combo_RecipeCardLinkedHint");
         }
         else
@@ -303,9 +313,12 @@ public sealed partial class ComboWorkbenchPage : CancellablePage
         var res = svc.PreviewMaterialize(_vm.Id, PackageNameBox.Text ?? "");
         if (!res.Ok) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_PreviewRejected") + Err(res); FilesList.Items.Clear(); return; }
         var p = ComboWorkbenchParser.PreviewMaterialize(res);
-        MaterializeStatusText.Text = UxText.Get("UxCode_Combo_DryRunPreviewPrefix") + (p?.Package ?? "") + " · pipeline=" + (p?.Pipeline ?? "") +
+        var evidence = UxText.Get("UxCode_Combo_DryRunPreviewPrefix") + (p?.Package ?? "") + " · pipeline=" + (p?.Pipeline ?? "") +
             UxText.Get("UxCode_Combo_DryRunFilesPrefix") + (p?.Files ?? 0) + UxText.Get("UxCode_Combo_FilesToWrite") + (p?.WillWrite ?? 0) + " · references " + (p?.References ?? 0) +
             UxText.Get("UxCode_Combo_DryRunLegalDigestPrefix") + (p?.ComboDigest ?? "") + UxText.Get("UxCode_Combo_CloseParen");
+        EvidenceDrawer.Show(evidence);
+        MaterializeStatusText.Text = UxText.Get("UxCode_Combo_DryRunPreviewPrefix") + (p?.Package ?? "") + " · pipeline=" + (p?.Pipeline ?? "") +
+            UxText.Get("UxCode_Combo_DryRunFilesPrefix") + (p?.Files ?? 0) + UxText.Get("UxCode_Combo_FilesToWrite") + (p?.WillWrite ?? 0) + " · references " + (p?.References ?? 0);
         FilesList.Items.Clear();
         if (p is not null) foreach (var x in p.Paths) FilesList.Items.Add(x);
     }
@@ -318,8 +331,11 @@ public sealed partial class ComboWorkbenchPage : CancellablePage
         var res = svc.Materialize(_vm.Id, _vm.Doc?.Revision ?? 0, PackageNameBox.Text ?? "", _vm.Compat?.Id ?? "", true);
         if (!res.Ok) { MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializeFailed") + Err(res); return; }
         var p = ComboWorkbenchParser.Materialize(res);
-        MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializedPrefix") + (p?.Package ?? "") + " · " + (p?.Path ?? "") + " · pipeline " + (p?.Pipeline ?? "") +
+        var evidence = UxText.Get("UxCode_Combo_MaterializedPrefix") + (p?.Package ?? "") + " · " + (p?.Path ?? "") + " · pipeline " + (p?.Pipeline ?? "") +
             UxText.Get("UxCode_Combo_MaterializedWrittenPrefix") + (p?.Written ?? 0) + UxText.Get("UxCode_Combo_WrittenPackageDigest") + (p?.PackageDigest ?? "") + " · registered=" + (p?.Registered ?? "");
+        EvidenceDrawer.Show(evidence);
+        MaterializeStatusText.Text = UxText.Get("UxCode_Combo_MaterializedPrefix") + (p?.Package ?? "") + " · " + (p?.Path ?? "") + " · pipeline " + (p?.Pipeline ?? "") +
+            UxText.Get("UxCode_Combo_MaterializedWrittenPrefix") + (p?.Written ?? 0) + " · registered=" + (p?.Registered ?? "");
         FilesList.Items.Clear();
         if (p is not null)
         {
@@ -338,10 +354,11 @@ public sealed partial class ComboWorkbenchPage : CancellablePage
         if (!res.Ok) { OrderStatusText.Text = UxText.Get("UxCode_Combo_CreateOrderFailed") + Err(res); return; }
         var o = ComboWorkbenchParser.CreateOrder(res);
         _vm.LastOrderId = o?.OrderId ?? "";
-        OrderStatusText.Text = UxText.Get("UxCode_Combo_CreatedOrderDraftPoId") + _vm.LastOrderId + " · state=" + (o?.OrderState ?? "") +
+        var evidence = UxText.Get("UxCode_Combo_CreatedOrderDraftPoId") + _vm.LastOrderId + " · state=" + (o?.OrderState ?? "") +
             UxText.Get("UxCode_Combo_DraftNotReleasedDigest") + (o?.ComboDigest ?? "");
-        OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressPrefix") + (o?.OrderLink ?? "") +
-            " · selection_digest=" + (o?.SelectionDigest ?? "");
+        EvidenceDrawer.Show(evidence + " · selection_digest=" + (o?.SelectionDigest ?? ""));
+        OrderStatusText.Text = UxText.Get("UxCode_Combo_CreatedOrderDraftPoId") + _vm.LastOrderId + " · state=" + (o?.OrderState ?? "");
+        OrderLinkText.Text = UxText.Get("UxCode_Combo_OrderAddressPrefix") + (o?.OrderLink ?? "");
         var recipeId = o?.RecipeId ?? "";
         RecipeLinkText.Text = recipeId.Length > 0
             ? UxText.Get("UxCode_Combo_RecipeCardEntryPrefix") + recipeId + UxText.Get("UxCode_Combo_RecipeRootSuffix")

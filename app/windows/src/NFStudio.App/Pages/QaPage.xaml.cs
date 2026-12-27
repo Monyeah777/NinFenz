@@ -259,8 +259,11 @@ public sealed partial class QaPage : CancellablePage
                 MapList.Items.Add("   → " + mo.QaId + " " + StatusTag(mo.Status, mo.EffectiveStatus, "invalid") + " · " + mo.Question);
             }
         }
-        StatusText.Text = "qa-source-map state=" + m.State + " · items=" + m.ItemCount + " · sources=" + m.SourceCount +
+        var evidence = "qa-source-map state=" + m.State + " · items=" + m.ItemCount + " · sources=" + m.SourceCount +
             " · links=" + m.LinkCount + " · missing=" + m.MissingCount + " · map_digest=" + QaText.Short(m.MapDigest);
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = "qa-source-map state=" + m.State + " · items=" + m.ItemCount + " · sources=" + m.SourceCount +
+            " · links=" + m.LinkCount + " · missing=" + m.MissingCount;
     }
 
     private void HandleWrite(CoreResponse res, string okMessage)
@@ -274,9 +277,12 @@ public sealed partial class QaPage : CancellablePage
         }
         ErrorText.Text = "";
         _vm.ApplyWrite(op);
-        StatusText.Text = okMessage + " · changed=" + op.ChangedCount + " · added=" + op.AddedCount +
+        var evidence = okMessage + " · changed=" + op.ChangedCount + " · added=" + op.AddedCount +
             " · removed=" + op.RemovedCount + " · untouched=" + op.Untouched +
             " · set_digest=" + QaText.Short(op.SetDigest) + (op.Already ? UxText.Get("UxCode_Qa_AlreadySuffix") : "");
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = okMessage + " · changed=" + op.ChangedCount + " · added=" + op.AddedCount +
+            " · removed=" + op.RemovedCount + " · untouched=" + op.Untouched + (op.Already ? UxText.Get("UxCode_Qa_AlreadySuffix") : "");
         RefreshList();
         LoadSet();
     }

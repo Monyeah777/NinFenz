@@ -8,49 +8,49 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="HumanConfirmPage_TextBlock_01" Text="人工确认点：重要内容由具名的人确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="HumanConfirmPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：人工确认点页面返回" />
-            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op 需 confirm 与 reason；机器身份 空 reason 无 digest 拒；确认只增不改不删" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明" />
 
-            <TextBlock x:Uid="HumanConfirmPage_TextBlock_02" Text="1) 单条确认（写 op：human-confirm；具名人类 principal + subject digest + 明确 reason；机器/模型身份拒 NF-HC-002）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="HumanConfirmPage_TextBlock_02" Text="1) 单条确认（写入操作；需要具名的人类确认者、对象内容指纹与明确原因；机器或模型身份会被拒绝）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="HumanConfirmPage_SingleSubjectKindBox" x:Name="SingleSubjectKindBox" Width="150" PlaceholderText="subject kind（candidate/local-run/…）" TabIndex="1" AutomationProperties.Name="单条 subject 类型输入框：candidate local-run ai-action artifact deliverable 等" />
                 <TextBox x:Uid="HumanConfirmPage_SingleSubjectIdBox" x:Name="SingleSubjectIdBox" Width="190" PlaceholderText="subject id" TabIndex="2" AutomationProperties.Name="单条 subject 编号输入框：被确认对象 id" />
-                <TextBox x:Uid="HumanConfirmPage_SingleDigestBox" x:Name="SingleDigestBox" Width="280" PlaceholderText="subject digest（sha256 64hex，必填）" TabIndex="3" AutomationProperties.Name="单条 subject 摘要输入框：64 位小写 sha256；无 digest 拒 NF-HC-004" />
+                <TextBox x:Uid="HumanConfirmPage_SingleDigestBox" x:Name="SingleDigestBox" Width="280" PlaceholderText="对象内容指纹（SHA-256，64 位十六进制，必填）" TabIndex="3" AutomationProperties.Name="单条 subject 摘要输入框" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="HumanConfirmPage_PrincipalIdBox" x:Name="PrincipalIdBox" Width="170" PlaceholderText="principal id（human:alice）" TabIndex="4" AutomationProperties.Name="确认人 principal id 输入框：必须具名人类，machine model ai bot 等机器身份拒" />
                 <TextBox x:Uid="HumanConfirmPage_PrincipalNameBox" x:Name="PrincipalNameBox" Width="150" PlaceholderText="确认人姓名（必填）" TabIndex="5" AutomationProperties.Name="确认人姓名输入框：具名人类姓名，必填" />
                 <TextBox x:Uid="HumanConfirmPage_PrincipalRoleBox" x:Name="PrincipalRoleBox" Width="140" PlaceholderText="角色（如 editor）" TabIndex="6" AutomationProperties.Name="确认人角色输入框：可选，如 editor 或 approver" />
-                <TextBox x:Uid="HumanConfirmPage_ReasonBox" x:Name="ReasonBox" Width="230" PlaceholderText="确认原因（必填非空）" TabIndex="7" AutomationProperties.Name="确认原因输入框：必填非空；空 reason 拒 NF-HC-003" />
-                <CheckBox x:Uid="HumanConfirmPage_ConfirmCheck" x:Name="ConfirmCheck" Content="显式确认 confirm" TabIndex="8" AutomationProperties.Name="显式确认复选框：默认不勾选，未勾选拒 NF-HC-003；不是默认选中" />
-                <Button x:Uid="HumanConfirmPage_ConfirmButton" x:Name="ConfirmButton" Content="confirm 单条确认" Click="OnConfirm" AccessKey="C" TabIndex="9" AutomationProperties.Name="单条人工确认：写 human-confirmations 记录，含 human id name role at reason confirmation_digest" Style="{StaticResource AccentButtonStyle}" />
+                <TextBox x:Uid="HumanConfirmPage_ReasonBox" x:Name="ReasonBox" Width="230" PlaceholderText="确认原因（必填非空）" TabIndex="7" AutomationProperties.Name="确认原因输入框" />
+                <CheckBox x:Uid="HumanConfirmPage_ConfirmCheck" x:Name="ConfirmCheck" Content="显式确认 confirm" TabIndex="8" AutomationProperties.Name="显式确认复选框" />
+                <Button x:Uid="HumanConfirmPage_ConfirmButton" x:Name="ConfirmButton" Content="confirm 单条确认" Click="OnConfirm" AccessKey="C" TabIndex="9" AutomationProperties.Name="单条人工确认" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
 
-            <TextBlock x:Uid="HumanConfirmPage_TextBlock_03" Text="2) 批量确认（写 op：human-confirm-batch；subjects 每项 kind id digest + subject_digests 逐项列全；缺项→NF-HC-020 整批零写；仅计数/一键全选→NF-HC-021；每项各自具名人类确认）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <TextBox x:Uid="HumanConfirmPage_BatchSubjectsBox" x:Name="BatchSubjectsBox" Height="80" AcceptsReturn="True" PlaceholderText="subjects JSON 数组：[{&quot;kind&quot;:&quot;candidate&quot;,&quot;id&quot;:&quot;cd_…&quot;,&quot;digest&quot;:&quot;…&quot;}]" TabIndex="10" AutomationProperties.Name="批量 subjects JSON 输入框：每项 kind id digest path 可选；不能只给数量" />
-            <TextBox x:Uid="HumanConfirmPage_BatchDigestsBox" x:Name="BatchDigestsBox" Height="60" AcceptsReturn="True" PlaceholderText="subject_digests：逐行一个 digest（必须列全每个 subject；缺项整批拒绝）" TabIndex="11" AutomationProperties.Name="批量 subject_digests 输入框：逐项显式列出全部 digest，与 subjects 一一对应；缺项整批拒绝" />
-            <Button x:Uid="HumanConfirmPage_BatchButton" x:Name="BatchButton" Content="batch 批量逐项确认（写 op）" Click="OnBatch" AccessKey="T" TabIndex="12" AutomationProperties.Name="批量确认：human-confirm-batch 显式列全每项；缺项报 NF-HC-020；部分已确认状态显示在列表" />
-            <ListBox x:Name="BatchStatusList" Height="120" TabIndex="13" AutomationProperties.Name="批量确认状态列表：逐项显示已确认 confirmed 或待确认 missing 或阻断 blocked；缺项列出 missing digest；不得默认全选" />
+            <TextBlock x:Uid="HumanConfirmPage_TextBlock_03" Text="2) 批量确认（写入操作；每个对象都要列出种类、id 与内容指纹；缺项整批零写入；只计数或一键全选会被拒绝；每项仍需各自具名的人类确认）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBox x:Uid="HumanConfirmPage_BatchSubjectsBox" x:Name="BatchSubjectsBox" Height="80" AcceptsReturn="True" PlaceholderText="对象列表 JSON 数组：每项包含种类、编号与内容指纹" TabIndex="10" AutomationProperties.Name="批量 subjects JSON 输入框" />
+            <TextBox x:Uid="HumanConfirmPage_BatchDigestsBox" x:Name="BatchDigestsBox" Height="60" AcceptsReturn="True" PlaceholderText="对象内容指纹：每行一个（必须列全每个对象；缺项整批拒绝）" TabIndex="11" AutomationProperties.Name="批量对象指纹输入框" />
+            <Button x:Uid="HumanConfirmPage_BatchButton" x:Name="BatchButton" Content="batch 批量逐项确认（写 op）" Click="OnBatch" AccessKey="T" TabIndex="12" AutomationProperties.Name="批量确认" />
+            <ListBox x:Name="BatchStatusList" Height="120" TabIndex="13" AutomationProperties.Name="批量确认状态列表" />
 
-            <TextBlock x:Uid="HumanConfirmPage_TextBlock_04" Text="3) 恒真门与受保护动作（只读 human-gate；写 human-gate-apply：export/deliver/mark-reviewed；无确认→blocked 零写 NF-HC-030）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="HumanConfirmPage_TextBlock_04" Text="3) 恒真门与受保护动作（只读 human-gate；写入 human-gate-apply：导出、交付、标记已复核；没有确认则阻止并零写入）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="HumanConfirmPage_GateActionBox" x:Name="GateActionBox" Width="160" PlaceholderText="action：export/deliver/mark-reviewed" TabIndex="14" AutomationProperties.Name="门动作输入框：export deliver mark-reviewed 三者之一" />
                 <Button x:Uid="HumanConfirmPage_GateButton" x:Name="GateButton" Content="gate 只读检查（blocked/allow）" Click="OnGate" AccessKey="G" TabIndex="15" AutomationProperties.Name="恒真人工确认门检查：human-gate 只读；无确认 AI-origin 状态 blocked，非 AI 显示 non_ai，确认记录被改显示 tampered" />
-                <Button x:Uid="HumanConfirmPage_GateApplyButton" x:Name="GateApplyButton" Content="gate-apply 执行受保护动作（写 op）" Click="OnGateApply" AccessKey="X" TabIndex="16" AutomationProperties.Name="受门保护动作执行：blocked 时 NF-HC-030 零写；allow 才写 human-gate-actions 回执" />
+                <Button x:Uid="HumanConfirmPage_GateApplyButton" x:Name="GateApplyButton" Content="gate-apply 执行受保护动作（写 op）" Click="OnGateApply" AccessKey="X" TabIndex="16" AutomationProperties.Name="受门保护动作执行" />
                 <Button x:Uid="HumanConfirmPage_HelpButton" x:Name="HelpButton" Content="帮助（键盘/读屏）" Click="OnHelp" AccessKey="H" TabIndex="17" AutomationProperties.Name="帮助：Tab 移动 AccessKey 快捷键 Enter 执行 Escape 返回；读屏说明" />
             </StackPanel>
-            <TextBlock x:Name="GateDecisionText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="门判定：decision allow 或 blocked；待确认 missing 或已确认 confirmed 或非 AI non_ai 或 tampered；阻断时列出需人工确认的 subject 与 digest" />
+            <TextBlock x:Name="GateDecisionText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="门判定" />
 
             <TextBlock x:Uid="HumanConfirmPage_TextBlock_05" Text="4) 已存确认 / 复核（只读：human-confirm-show / verify / list；可追到人 id name role at reason；被改 tamper fail）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="HumanConfirmPage_ConfirmationIdBox" x:Name="ConfirmationIdBox" Width="220" PlaceholderText="confirmation_id（hc_…）" TabIndex="18" AutomationProperties.Name="确认编号输入框：hc_ 开头 16 位 hex" />
                 <Button x:Uid="HumanConfirmPage_ShowButton" x:Name="ShowButton" Content="show 复核取回" Click="OnShow" AccessKey="S" TabIndex="19" AutomationProperties.Name="取回单条确认并复核：显示 human id name role at reason method batch" />
-                <Button x:Uid="HumanConfirmPage_VerifyButton" x:Name="VerifyButton" Content="verify 复核报告" Click="OnVerify" AccessKey="Y" TabIndex="20" AutomationProperties.Name="复核报告：ok 与 issues；被改 NF-HC-040" />
+                <Button x:Uid="HumanConfirmPage_VerifyButton" x:Name="VerifyButton" Content="verify 复核报告" Click="OnVerify" AccessKey="Y" TabIndex="20" AutomationProperties.Name="复核报告" />
                 <Button x:Uid="HumanConfirmPage_ListButton" x:Name="ListButton" Content="list 列表" Click="OnList" AccessKey="L" TabIndex="21" AutomationProperties.Name="列出确认与批次；坏记录进 invalid 不静默跳过" />
             </StackPanel>
-            <ListBox x:Name="ConfirmationsList" Height="150" TabIndex="22" AutomationProperties.Name="人工确认列表：显示 confirmation_id subject digest 确认人姓名 id 角色 状态 已确认 或 待确认 或 tampered 被改；批次列表；invalid 不跳过" />
-            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误显示：NF-HC 错误码 消息 修复 path" />
+            <ListBox x:Name="ConfirmationsList" Height="150" TabIndex="22" AutomationProperties.Name="人工确认列表" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误显示" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
-            <TextBlock x:Name="FailureReasonText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="失败原因与修复：缺项 missing digest；机器身份；空 reason；无 digest；阻断 blocked 不能导出交付或标已审" />
+            <TextBlock x:Name="FailureReasonText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="失败原因与修复" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

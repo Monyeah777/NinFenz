@@ -87,6 +87,14 @@ def _code_refs() -> set[str]:
             if any(part in ("bin", "obj") for part in p.parts):
                 continue
             refs.update(RES_REF.findall(p.read_text(encoding="utf-8", errors="ignore")))
+    # EvidenceDrawer resolves GuideKey through UxText when the control is loaded.
+    for path in PAGES.glob("*.xaml"):
+        for element in ET.parse(path).getroot().iter():
+            key = element.get("GuideKey")
+            if key:
+                assert element.tag.endswith("EvidenceDrawer"), path
+                assert key.startswith("UxCode_"), (path, key)
+                refs.add(key)
     return refs
 
 

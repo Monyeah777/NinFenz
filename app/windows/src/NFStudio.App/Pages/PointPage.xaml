@@ -8,7 +8,7 @@
             <TextBlock x:Uid="PointPage_TextBlock_01" Text="要点单元：一份要点，多处引用" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="要点单元工作台标题：一个稳定 id 的单一表述 长文段 卡片 问答只引用同一点，改一处三形态同步，来源可追，被谁引用可看" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="PointPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：point-units 只增不改的版本快照、point-views 只存引用模板与位置、claim-ledgers 与 claim-evidence 是证据层" />
-            <TextBlock x:Uid="PointPage_HintText" x:Name="HintText" Text="要点 = 一个稳定 id 的单一 statement + 来源（claim/input）。长文段、卡片一句、问答摘要都只写 point_id/version/digest 引用，不复制正文；改 statement 一次 → version/digest 变 → 旧 view 标 stale → 重渲染三形态同步。claim 是证据层：ledger/证据/status 失效时要点标 invalid 并给 code/fix；要点不替代证据。" TextWrapping="Wrap" AutomationProperties.Name="要点单元说明：一处定义多处引用 改一次三形态同步 来源 claim input 证据层 旧 view stale 被谁引用可数可跳" />
+            <TextBlock x:Uid="PointPage_HintText" x:Name="HintText" Text="要点 = 一个稳定 id 的单一陈述 + 来源（声明或输入）。长文段、卡片一句、问答摘要都只写要点编号、版本与内容指纹的引用，不复制正文；改一次陈述 → 版本与指纹更新 → 旧视图标旧 → 重渲染三种形态同步。声明属于证据层：账本、证据或状态失效时要点标 invalid 并给出错误与修复；要点不替代证据。" TextWrapping="Wrap" AutomationProperties.Name="要点单元说明：一处定义多处引用 改一次三形态同步 来源 claim input 证据层 旧 view stale 被谁引用可数可跳" />
             <CheckBox x:Uid="PointPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认本次写入（新建/编辑/绑定 view/重渲染；需确认）" AutomationProperties.Name="写入确认：新建 编辑 绑定 重渲染均需勾选，缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色，读屏可读" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
@@ -29,12 +29,12 @@
             <controls:StateView x:Name="PointsEmptyState" ActionInvoked="OnPointsEmptyAction" />
             <TextBlock x:Name="LibraryStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="要点库状态：要点数 已扫描记录 无效记录" />
 
-            <TextBlock x:Uid="PointPage_TextBlock_03" Text="2) 要点详情 · 来源 · 被谁引用（只读）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第二部分：要点详情 来源 claim input 版本 digest 被谁引用 usage 跳转" AutomationProperties.HeadingLevel="Level2" />
-            <TextBlock x:Name="DetailText" TextWrapping="Wrap" AutomationProperties.Name="所选要点详情：id 标题 当前版本 point_digest 状态 标签 更新者 时间 statement" />
+            <TextBlock x:Uid="PointPage_TextBlock_03" Text="2) 要点详情 · 来源 · 被谁引用（只读）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第二部分" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Name="DetailText" TextWrapping="Wrap" AutomationProperties.Name="所选要点详情" />
             <ListView x:Name="SourceList" Height="90" SelectionMode="Single" SelectionChanged="OnSourceSelected" KeyDown="OnSourceKeyDown" AutomationProperties.Name="来源列表：claim ledger/claim/evidence 与 input 文件摘要；回车或空格跳到来源位置" />
             <TextBlock x:Name="SourceJumpText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="来源跳转定位：claim ledger 路径 claim id evidence 路径 或 input locator 与 sha256" />
             <TextBlock x:Name="VersionsText" TextWrapping="Wrap" AutomationProperties.Name="版本历史：旧版本仍可读，当前版本标星" />
-            <TextBlock x:Name="UsageSummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="引用清账汇总：total fresh stale by_form usage_digest scope" />
+            <TextBlock x:Name="UsageSummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="引用清账汇总" />
             <ListView x:Name="UsageList" Height="120" SelectionMode="Single" SelectionChanged="OnUsageSelected" KeyDown="OnUsageKeyDown" AutomationProperties.Name="被谁引用列表：形态 fresh 或 stale 文档 位置 视图 id locator；回车或空格跳到引用处并预览该 view" />
             <controls:StateView x:Name="UsageEmptyState" ActionInvoked="OnUsageEmptyAction" />
             <TextBlock x:Name="UsageJumpText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="引用跳转定位：locator address doc path 与所钉版本" />
@@ -45,7 +45,7 @@
             <TextBox x:Uid="PointPage_ByBox" x:Name="ByBox" Header="操作者 by" Text="studio-user" AutomationProperties.Name="操作者：写入记录中的 by" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="PointPage_EditButton" x:Name="EditButton" Content="保存要点陈述（写入）" Click="OnEdit" AutomationProperties.Name="保存要点陈述（写入）" />
-                <Button x:Uid="PointPage_RerenderButton" x:Name="RerenderButton" Content="重渲染该点三形态（写）" Click="OnRerender" AutomationProperties.Name="重渲染该点全部 view：从当前 statement 同步长文段 卡片 问答并更新 render_digest" />
+                <Button x:Uid="PointPage_RerenderButton" x:Name="RerenderButton" Content="重渲染该点三形态（写）" Click="OnRerender" AutomationProperties.Name="重渲染该点全部 view" />
                 <Button x:Uid="PointPage_ApplyFormsButton" x:Name="ApplyFormsButton" Content="应用到三形态（绑定缺少的 view；写）" Click="OnApplyForms" AutomationProperties.Name="应用到三形态：给 longform 段落 card 一句 qa 摘要各绑定同一 point 的引用，不复制正文" />
             </StackPanel>
 
@@ -58,7 +58,7 @@
             <TextBlock x:Uid="PointPage_TextBlock_08" Text="qa（问答摘要）" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.Name="qa 问答摘要标签" />
             <TextBlock x:Name="QaQuestionText" TextWrapping="Wrap" AutomationProperties.Name="qa 问题：引用同一点的答案" />
             <TextBlock x:Name="QaText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="qa 答案渲染：由同一 point statement 重算" />
-            <TextBlock x:Name="PreviewDigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="三形态摘要：view id point_version point_digest render_digest" />
+            <TextBlock x:Name="PreviewDigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="三形态摘要" />
             <TextBlock x:Name="HistoryText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="旧版本与旧渲染仍可追：历史版本与 view 历史" />
         </StackPanel>
     </ScrollViewer>

@@ -171,7 +171,8 @@ public static class WorkbenchViewParser
         var root = WorkbenchJson.Root(response);
         if (root is null) return new WorkbenchAgentExecuteView();
         var events = new List<WorkbenchAgentEventView>();
-        var eventsValue = WorkbenchJson.Property(root.Value, "events");
+        var trace = WorkbenchJson.Object(root.Value, "trace");
+        var eventsValue = WorkbenchJson.Property(trace ?? root.Value, "events");
         int? count = null;
         if (eventsValue is not null && eventsValue.Value.ValueKind == JsonValueKind.Array)
         {
@@ -182,7 +183,8 @@ public static class WorkbenchViewParser
                 events.Add(new WorkbenchAgentEventView(
                     WorkbenchJson.StringOrNull(item, "step_id"),
                     WorkbenchJson.StringOrNull(item, "status"),
-                    WorkbenchJson.StringOrNull(item, "tool")));
+                    WorkbenchJson.StringOrNull(item, "tool"),
+                    WorkbenchJson.StringOrNull(item, "error")));
             }
         }
         return new WorkbenchAgentExecuteView

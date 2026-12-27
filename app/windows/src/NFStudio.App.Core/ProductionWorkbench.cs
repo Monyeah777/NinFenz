@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace NFStudio.App.Core;
 
 /// <summary>P0 窗口/视图模型：Import → Build → Export；不直接碰 UI 或 core 语义。</summary>
-public sealed record WorkbenchOutput(string Title, string Markdown, string? SourcePath);
+public sealed record WorkbenchOutput(string Title, string Markdown, string? SourcePath, AssemblySource? Source = null);
 
 public sealed class ProductionWorkbench
 {
@@ -95,7 +95,8 @@ public sealed class ProductionWorkbench
         try
         {
             InvalidateOutput();
-            var response = _service.BuildV2(Title, Text, claims, inputs);
+            var rows = claims?.ToArray();
+            var response = _service.BuildV2(Title, Text, rows, inputs);
             if (!response.Ok)
             {
                 Error = Describe(response);
@@ -112,7 +113,9 @@ public sealed class ProductionWorkbench
             LastPlan = response.Result?["plan"] as JsonObject;
             LastSpec = response.Result?["spec"] as JsonObject;
             LastMeta = response.Result?["meta"] as JsonObject;
-            CurrentOutput = new(Title, markdown, SourcePath);
+            var source = LastPlan is null || LastSpec is null ? null :
+                AssemblySource.Capture(Title, Text, rows, inputs, LastPlan, LastSpec);
+            CurrentOutput = new(Title, markdown, SourcePath, source);
             Message = $"装配完成：Markdown {Markdown.Length} 字符";
             return true;
         }

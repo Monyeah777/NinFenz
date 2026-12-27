@@ -30,9 +30,9 @@
             <TextBlock x:Name="AddressOpenStatusText" TextWrapping="Wrap" />
             <Button x:Uid="OrdersPage_FromGoalToggleButton" x:Name="FromGoalToggleButton" Content="展开「从目标倒推」" Click="OnFromGoalToggle" AutomationProperties.Name="展开或收起从目标倒推" />
             <StackPanel x:Name="FromGoalPanel" Spacing="6" Visibility="Collapsed">
-                <TextBlock x:Uid="OrdersPage_TextBlock_03" Text="从目标倒推（V6-06：样张 / nf-md-spec → 可编辑提案 → 确认后建 draft；只读分析，不自动 release）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock x:Uid="OrdersPage_TextBlock_03" Text="从目标倒推（样张 → 可编辑提案 → 确认后建草稿；只读分析，不自动发布）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                 <TextBox x:Uid="OrdersPage_FromGoalSamplePathBox" x:Name="FromGoalSamplePathBox" PlaceholderText="目标样张 markdown 文件路径" AutomationProperties.Name="样张路径" />
-                <TextBox x:Uid="OrdersPage_FromGoalSpecPathBox" x:Name="FromGoalSpecPathBox" PlaceholderText="nf-md-spec/1 JSON 文件路径" AutomationProperties.Name="交付规格 spec 路径" />
+                <TextBox x:Uid="OrdersPage_FromGoalSpecPathBox" x:Name="FromGoalSpecPathBox" PlaceholderText="目标规格 JSON 文件路径" AutomationProperties.Name="交付规格 spec 路径" />
                 <TextBox x:Uid="OrdersPage_FromGoalCandidatesPathBox" x:Name="FromGoalCandidatesPathBox" PlaceholderText="候选路径 JSON 数组文件（可选）" AutomationProperties.Name="候选路径文件" />
                 <Button x:Uid="OrdersPage_FromGoalAnalyzeButton" x:Name="FromGoalAnalyzeButton" Content="分析目标" Click="OnFromGoalAnalyze" AutomationProperties.Name="分析目标并生成提案" />
                 <TextBlock x:Name="FromGoalStatusText" TextWrapping="Wrap" />
@@ -49,7 +49,7 @@
                     <Button x:Uid="OrdersPage_FromGoalConfirmAllButton" x:Name="FromGoalConfirmAllButton" Content="确认全部（有证据的）" Click="OnFromGoalConfirmAll" AutomationProperties.Name="确认全部有证据需求" />
                     <Button x:Uid="OrdersPage_FromGoalUndoButton" x:Name="FromGoalUndoButton" Content="撤销上一步" Click="OnFromGoalUndo" AutomationProperties.Name="撤销上一步提案编辑" />
                 </StackPanel>
-                <TextBlock x:Uid="OrdersPage_TextBlock_05" Text="要准备什么（必填/可选 · 提示 · digest=null 待补）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
+                <TextBlock x:Uid="OrdersPage_TextBlock_05" Text="要准备什么（必填/可选 · 提示 · 指纹为空时待补）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <ListView x:Name="FromGoalInputsList" Height="90" AutomationProperties.Name="要准备什么清单" />
                 <TextBlock x:Uid="OrdersPage_TextBlock_06" Text="候选路径（fit / 为什么 / 缺件）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
                 <ListView x:Name="FromGoalPathsList" Height="80" SelectionMode="Single" AutomationProperties.Name="候选路径列表" />

@@ -2,7 +2,7 @@
 <nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.RecordingPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:NFStudio.App.Controls"
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
@@ -16,13 +16,14 @@
             <TextBox x:Uid="RecordingPage_TitleBox" x:Name="TitleBox" PlaceholderText="做法标题（可空）" AutomationProperties.Name="录制标题" TabIndex="1" />
             <TextBox x:Uid="RecordingPage_OrderIdBox" x:Name="OrderIdBox" PlaceholderText="可选：关联生产单 po_...（只读来源，不改原单）" AutomationProperties.Name="关联生产单 id（可空）" TabIndex="2" />
             <TextBox x:Uid="RecordingPage_SlotsBox" x:Name="SlotsBox" AcceptsReturn="True" Height="60" TextWrapping="Wrap" PlaceholderText="基准槽位，每行 name=value（如 audience=开发团队）" AutomationProperties.Name="基准槽位，每行 name=value" TabIndex="3" />
-            <TextBlock x:Uid="RecordingPage_TextBlock_04" Text="敏感字段（api_key / password / token / secret 等）不写入录制：界面只显示 [redacted] 与 value_digest；输入框旁提示：此字段不写入录制。" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_04" Text="敏感字段（api_key / password / token / secret 等）不写入录制：界面只显示 [redacted] 与值指纹；输入框旁提示：此字段不写入录制。" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="RecordingPage_StartButton" x:Name="StartButton" Content="开始录制（start）" Click="OnStart" AutomationProperties.Name="开始录制（显式开启）" TabIndex="4" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="RecordingPage_StopButton" x:Name="StopButton" Content="停止（stop）" Click="OnStop" AutomationProperties.Name="停止录制并冻结步骤" TabIndex="5" IsEnabled="False" />
                 <Button x:Uid="RecordingPage_CancelButton" x:Name="CancelButton" Content="取消/丢弃（cancel）" Click="OnCancel" AutomationProperties.Name="取消录制，已录不生效" TabIndex="6" IsEnabled="False" />
             </StackPanel>
             <TextBlock x:Name="StartStatusText" TextWrapping="Wrap" />
+            <controls:EvidenceDrawer x:Name="EvidenceDrawer" />
 
             <TextBlock x:Uid="RecordingPage_TextBlock_05" Text="② 录制中：照常做语义动作（改槽 / 设参数 / 装配 / 导出）→ 每步是一块可读信息（label/动作/对象/结果）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <ComboBox x:Uid="RecordingPage_ActionBox" x:Name="ActionBox" Header="动作（白名单）" AutomationProperties.Name="语义动作白名单：slot.set/slot.edit/param.set/assemble/export" SelectionChanged="OnActionChanged" TabIndex="7" />
@@ -47,7 +48,7 @@
             </StackPanel>
             <TextBlock x:Name="ReviewStatusText" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="RecordingPage_TextBlock_08" Text="④ 重验与回放：改/删后先 recompile 重算期望，再 replay 从干净 base_snapshot 对账；最终 digest 一致才 replay_ok" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_08" Text="④ 重验与回放：改或删后先重新编译并重算期望，再从干净的基线快照回放对账；最终指纹一致才算回放成功" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="RecordingPage_CheckButton" x:Name="CheckButton" Content="完整性校验（check）" Click="OnCheck" AutomationProperties.Name="校验录制链、脱敏和依赖" TabIndex="20" />
                 <Button x:Uid="RecordingPage_RecompileButton" x:Name="RecompileButton" Content="重算期望（recompile）" Click="OnRecompile" AutomationProperties.Name="按当前步骤重算期望摘要" TabIndex="21" />
@@ -63,7 +64,7 @@
             <Button x:Uid="RecordingPage_SaveButton" x:Name="SaveButton" Content="保存为做法（Save）" Click="OnSave" AutomationProperties.Name="保存为新的做法 recipe" TabIndex="25" />
             <TextBlock x:Name="SaveStatusText" TextWrapping="Wrap" />
             <TextBlock x:Uid="RecordingPage_TextBlock_10" Text="键盘：Tab 依次到标题/开始/动作/值/记录/步骤列表/编辑/删除/恢复/校验/重算/回放/确认/保存；F5 回放、Ctrl+S 保存；操作可用 Enter/Space。状态与错误均文字显示（不只颜色）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-            <TextBlock x:Uid="RecordingPage_TextBlock_11" Text="敏感提示：api_key / password / token / secret 等字段只记 [redacted] + value_digest；原文不写入录制、回放、错误或 recipe。" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RecordingPage_TextBlock_11" Text="敏感提示：api_key / password / token / secret 等字段只记 [redacted] 与值指纹；原文不写入录制、回放、错误或做法。" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

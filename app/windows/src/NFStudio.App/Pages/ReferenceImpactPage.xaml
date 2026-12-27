@@ -25,11 +25,11 @@
                     <ComboBoxItem x:Uid="ReferenceImpactPage_ComboBoxItem_12" Content="document" />
                     <ComboBoxItem x:Uid="ReferenceImpactPage_ComboBoxItem_13" Content="order" />
                 </ComboBox>
-                <TextBox x:Uid="ReferenceImpactPage_TargetIdBox" x:Name="TargetIdBox" Header="target id（asset 可留空只填 digest）" Width="300" AutomationProperties.Name="目标 id" />
+                <TextBox x:Uid="ReferenceImpactPage_TargetIdBox" x:Name="TargetIdBox" Header="目标 id（资产可留空，只填内容指纹）" Width="300" AutomationProperties.Name="目标 id" />
                 <TextBox x:Uid="ReferenceImpactPage_VersionBox" x:Name="VersionBox" Header="version/revision（可选）" Width="160" AutomationProperties.Name="目标版本或 revision（可选）" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="ReferenceImpactPage_DigestBox" x:Name="DigestBox" Header="digest（可选，64hex）" Width="380" AutomationProperties.Name="目标内容摘要 digest（可选）" />
+                <TextBox x:Uid="ReferenceImpactPage_DigestBox" x:Name="DigestBox" Header="内容指纹（可选，64 位十六进制）" Width="380" AutomationProperties.Name="目标内容指纹输入框" />
                 <TextBox x:Uid="ReferenceImpactPage_ScopeBox" x:Name="ScopeBox" Header="scope（constraint 的 spec id）" Width="240" AutomationProperties.Name="constraint 作用域 spec id" />
                 <Button x:Uid="ReferenceImpactPage_LookupButton" x:Name="LookupButton" Content="谁在用（只读）" Click="OnLookup" AutomationProperties.Name="查询谁在用（只读扫描全部已知引用来源）" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
@@ -37,7 +37,7 @@
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.Name="影响面数量摘要：受影响对象 位置 按类型计数 unresolved" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="report_digest 与 index_digest（可复算）" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="报告与索引指纹（可复算）" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReferenceImpactPage_KindFilterBox" x:Name="KindFilterBox" Header="按类型筛选（留空=全部）" Width="200" TextChanged="OnFilterTextChanged" AutomationProperties.Name="按受影响对象类型筛选" />
                 <CheckBox x:Uid="ReferenceImpactPage_TransitiveOnlyCheck" x:Name="TransitiveOnlyCheck" Content="只看转导(transitive)" Click="OnFilterChanged" AutomationProperties.Name="只看经由其它受影响对象转导的引用" />
@@ -52,7 +52,7 @@
                 <Button x:Uid="ReferenceImpactPage_JumpButton" x:Name="JumpButton" Content="跳转到受影响对象 / 字段" Click="OnJump" AutomationProperties.Name="跳转到当前选中引用的源对象或字段" />
                 <Button x:Uid="ReferenceImpactPage_CopyLocatorButton" x:Name="CopyLocatorButton" Content="复制 locator" Click="OnCopyLocator" AutomationProperties.Name="复制当前引用的 locator（地址加 JSON Pointer）" />
             </StackPanel>
-            <TextBox x:Uid="ReferenceImpactPage_LocatorBox" x:Name="LocatorBox" Header="当前 locator（可复制；V6-07 地址#/pointer 或 path:相对文件#/pointer）" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.Name="当前 locator 文本框" />
+            <TextBox x:Uid="ReferenceImpactPage_LocatorBox" x:Name="LocatorBox" Header="当前定位（可复制；形如 地址#/pointer 或 路径:相对文件#/pointer）" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.Name="当前 locator 文本框" />
 
             <TextBlock x:Uid="ReferenceImpactPage_TextBlock_05" Text="覆盖范围（扫了哪些 kind、未扫 kind、失败 / 不支持 shape）——0 影响不等于没扫" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="CoverageText" TextWrapping="Wrap" AutomationProperties.Name="覆盖范围：scanned_by_kind not_scanned failures unsupported_shapes complete" />
@@ -71,8 +71,8 @@
                 <TextBox x:Uid="ReferenceImpactPage_ReportIdBox" x:Name="ReportIdBox" Header="已保存 report_id（ref_&lt;16hex&gt;）" Width="300" AutomationProperties.Name="要复核的已保存报告 id" />
                 <Button x:Uid="ReferenceImpactPage_VerifyButton" x:Name="VerifyButton" Content="复核报告" Click="OnVerify" AutomationProperties.Name="复核已保存报告的摘要并检测过期 stale" />
             </StackPanel>
-            <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：verdict digest_match stale 当前重算数量 修复指引" />
-            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="交叉入口：V6-07 地址 V6-18 迁移 V6-16 锁 V6-14 工作台" />
+            <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果" />
+            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="交叉入口" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

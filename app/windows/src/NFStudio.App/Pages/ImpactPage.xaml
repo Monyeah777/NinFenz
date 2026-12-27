@@ -14,14 +14,14 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ImpactPage_KindBox" x:Name="KindBox" Width="120" Text="point" Header="kind" TabIndex="1" AutomationProperties.Name="变更类型输入框：input dataset point computed quantity recipe asset form；缺省 point" />
                 <TextBox x:Uid="ImpactPage_TargetBox" x:Name="TargetBox" Width="260" PlaceholderText="target：pt_… / ds_… / num_… / slot 名" TabIndex="2" KeyDown="OnTargetKeyDown" AutomationProperties.Name="变更目标输入框：要点 id 或数据 id 或槽位名；回车预演影响面" />
-                <TextBox x:Uid="ImpactPage_OldDigestBox" x:Name="OldDigestBox" Width="260" PlaceholderText="old_digest（64hex）" TabIndex="3" AutomationProperties.Name="变更前摘要输入框：64 位十六进制 sha256" />
-                <TextBox x:Uid="ImpactPage_NewDigestBox" x:Name="NewDigestBox" Width="260" PlaceholderText="new_digest（64hex，提案）" TabIndex="4" AutomationProperties.Name="提案新摘要输入框：64 位十六进制 sha256；改前预演用" />
+                <TextBox x:Uid="ImpactPage_OldDigestBox" x:Name="OldDigestBox" Width="260" PlaceholderText="Old content fingerprint (64 hex digits)" TabIndex="3" AutomationProperties.Name="变更前摘要输入框：64 位十六进制 sha256" />
+                <TextBox x:Uid="ImpactPage_NewDigestBox" x:Name="NewDigestBox" Width="260" PlaceholderText="新内容指纹（64 位十六进制，提案）" TabIndex="4" AutomationProperties.Name="提案新摘要输入框：64 位十六进制 sha256；改前预演用" />
                 <Button x:Uid="ImpactPage_AnalyzeButton" x:Name="AnalyzeButton" Content="预演影响面（只读）" Click="OnAnalyze" AccessKey="A" TabIndex="5" AutomationProperties.Name="预演影响面：调用 impact-analyze 只读扫描真实依赖 返回跨形态受影响清单 按形态分组 显示路径 来源 旧新摘要 原因 重建计划" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
-            <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="影响面摘要：report id report_digest complete affected evaluated unaffected by_kind by_form warnings blockers 数量自洽" />
-            <TextBlock x:Uid="ImpactPage_TextBlock_03" Text="受影响清单（按 form / kind 分组；[SLOT] [SEGMENT] [CARD] [QA] [PREVIEW] [CONSISTENCY] [OUTPUT] [SOURCE] 文字标记，不只颜色；只列 affected，unaffected 不列；点击一行看 path/source/old→new digest/reason）：" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="影响面摘要" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_03" Text="受影响清单（按形态或种类分组；用 [SLOT]、[SEGMENT]、[CARD]、[QA]、[PREVIEW]、[CONSISTENCY]、[OUTPUT]、[SOURCE] 文字标记，不只靠颜色；只列受影响项；点击一行查看路径、来源、新旧内容指纹与原因）：" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="AffectedList" Height="260" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnAffectedClick" TabIndex="6" AutomationProperties.Name="受影响清单：每行文字标记 kind form path id 旧新摘要 原因 重建操作；点选一行显示详情并可按来源 artifact 路径定位" />
-            <TextBlock x:Name="DetailText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="选中项详情：form kind unit path source old digest new digest 新摘要状态 reason rebuild_op artifact kind id digest path locator" />
+            <TextBlock x:Name="DetailText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="选中项详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ImpactPage_SourceButton" x:Name="SourceButton" Content="查看来源位置（source 跳转：artifact path）" Click="OnSourceClick" AccessKey="S" TabIndex="7" AutomationProperties.Name="查看来源位置：按选中项 artifact 的真实路径与 locator 跳转到来源制品 不伪造来源" />
             </StackPanel>
@@ -31,10 +31,10 @@
             <TextBlock x:Uid="ImpactPage_TextBlock_04" Text="2) 确认后只重建受影响项（apply：仅 auto=true 的既有 reproject；未受影响不重写；任一失败按快照整体回滚；preview/consistency/output 等手工项列 not_executed）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox x:Uid="ImpactPage_ApplyConfirmCheck" x:Name="ApplyConfirmCheck" Content="确认只重建受影响项（confirm）" TabIndex="8" AutomationProperties.Name="确认只重建受影响项：勾选后才允许调用 impact-apply 写回受影响的三类形态 未受影响不重写 失败回滚" />
-                <TextBox x:Uid="ImpactPage_ApplyReasonBox" x:Name="ApplyReasonBox" Width="360" PlaceholderText="重建原因（非空）" TabIndex="9" AutomationProperties.Name="重建原因输入框：为何只重建受影响项 必填 空原因会被拒绝 NF-CI-020" />
+                <TextBox x:Uid="ImpactPage_ApplyReasonBox" x:Name="ApplyReasonBox" Width="360" PlaceholderText="重建原因（非空）" TabIndex="9" AutomationProperties.Name="重建原因输入框" />
                 <Button x:Uid="ImpactPage_ApplyButton" x:Name="ApplyButton" Content="只重建受影响项（apply）" Click="OnApply" AccessKey="P" TabIndex="10" AutomationProperties.Name="只重建受影响项：调用 impact-apply 仅执行报告 rebuild_plan 自动项 projection-reproject card-reproject qa-reproject 显示 before after 摘要 changed_artifacts 与重析 affected" />
             </StackPanel>
-            <TextBlock x:Name="ApplyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重建结果：id applied report_digest ops 每项 before after 摘要 已变更 id 未变更数 changed_artifacts 未受影响数 not_executed 手工项 reanalysis 重析 affected" />
+            <TextBlock x:Name="ApplyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重建结果" />
 
             <TextBlock x:Uid="ImpactPage_TextBlock_05" Text="3) 报告存证与复核（save 需确认+原因；show/verify/list 只读）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -43,17 +43,17 @@
                 <Button x:Uid="ImpactPage_VerifyButton" x:Name="VerifyButton" Content="复核报告 + 当前证据（只读）" Click="OnVerify" AccessKey="R" TabIndex="13" AutomationProperties.Name="复核影响报告：impact-report-verify 复算摘要与自洽 并重扫当前数据根证据快照 已变 标过期 stale 不假绿" />
                 <Button x:Uid="ImpactPage_ListButton" x:Name="ListButton" Content="列出已保存报告（只读）" Click="OnList" AccessKey="L" TabIndex="14" AutomationProperties.Name="列出已保存影响报告：impact-report-list 扫描数据根 impact-reports 目录 坏文件 被改 报告 列 invalid" />
             </StackPanel>
-            <TextBlock x:Name="ReportVerifyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告复核结果：ok valid stale digest_match id_match schema_ok snapshot_checked snapshot_matches verify_digest 与 issues 错误码 修复" />
+            <TextBlock x:Name="ReportVerifyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告复核结果" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox x:Uid="ImpactPage_SaveConfirmCheck" x:Name="SaveConfirmCheck" Content="确认保存到数据根 impact-reports（写 op，需确认 + 原因）" TabIndex="15" AutomationProperties.Name="确认保存影响报告：勾选后仍需填写原因 保存到数据根 impact-reports 报告 id 文件 旧报告不覆盖" />
-                <TextBox x:Uid="ImpactPage_SaveReasonBox" x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="16" AutomationProperties.Name="保存原因输入框：为何保存这份影响报告 必填 空原因会被拒绝 NF-CI-016" />
-                <Button x:Uid="ImpactPage_SaveButton" x:Name="SaveButton" Content="保存影响报告" Click="OnSave" AccessKey="W" TabIndex="17" AutomationProperties.Name="保存影响报告：impact-report-save 需勾选确认与原因非空 缺一拒绝 错误码 NF-CI-015 或 NF-CI-016 旧报告不覆盖" />
+                <TextBox x:Uid="ImpactPage_SaveReasonBox" x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="16" AutomationProperties.Name="保存原因输入框" />
+                <Button x:Uid="ImpactPage_SaveButton" x:Name="SaveButton" Content="保存影响报告" Click="OnSave" AccessKey="W" TabIndex="17" AutomationProperties.Name="保存影响报告" />
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：未预演 已预演 已定位来源 已重建 已保存 已显示 已复核 未跑" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CI 错误码 message path fix；未知目标 坏摘要 坏制品 过期报告 写入被拒 等等直接显示 不吞错" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
-            <TextBlock x:Uid="ImpactPage_TextBlock_06" Text="说明：本页经同一 core op 与 CLI/MCP 共享 report_digest / affected / rebuild_plan；analyze 只读零写；apply 仅执行 auto=true 的三类 reproject（preview/consistency/output 等手工项不自动执行，列 not_executed，重析 affected 如实显示）；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_06" Text="说明：本页与命令行和 MCP 共用同一个核心操作，共享报告指纹、受影响项与重建计划；分析只读零写入；应用只自动执行确实可以自动重投影的三类项，手工项列为 not_executed 并如实显示。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

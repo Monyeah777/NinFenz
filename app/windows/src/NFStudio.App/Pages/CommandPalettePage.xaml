@@ -23,7 +23,7 @@
                   SelectionChanged="OnCapabilitySelectionChanged" AutomationProperties.Name="能力目录" />
         <TextBox x:Uid="CommandPalettePage_CapabilityDetailBox" x:Name="CapabilityDetailBox" Header="能力详情（标题 / 风险 / 参数 / 面 / 弃用）"
                  AcceptsReturn="True" Height="160" IsReadOnly="True" TextWrapping="Wrap" />
-        <TextBlock x:Uid="CommandPalettePage_TextBlock_04" Text="我的动作（V6-60 · 用户组合：已注册 op 的命名参数化步骤）" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
+        <TextBlock x:Uid="CommandPalettePage_TextBlock_04" Text="我的动作（把已支持的操作组合成带名字和参数的可复用步骤）" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Uid="CommandPalettePage_MyActionsRefreshButton" x:Name="MyActionsRefreshButton" Content="刷新我的动作" Click="OnMyActionsRefresh" AccessKey="M" AutomationProperties.Name="刷新我的动作列表：my-action-list 显示已保存的命名参数化组合；只读不执行" />
             <Button x:Uid="CommandPalettePage_MyActionsOpenButton" x:Name="MyActionsOpenButton" Content="打开我的动作页" Click="OnMyActionsOpen" AutomationProperties.Name="打开我的动作页面：保存 展示步骤与有效参数 改版 运行我的动作" />

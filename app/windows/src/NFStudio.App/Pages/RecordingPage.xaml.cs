@@ -73,7 +73,8 @@ public sealed partial class RecordingPage : CancellablePage
         if (d is null) return;
         _recId = d.Id;
         RecordingBannerText.Text = RecordingText.Banner(d);
-        StartStatusText.Text = "recording_id=" + _recId + " · state=" + d.State + " · recording_digest=" + d.RecordingDigest;
+        EvidenceDrawer.Show("recording_id=" + _recId + " · state=" + d.State + " · recording_digest=" + d.RecordingDigest);
+        StartStatusText.Text = "recording_id=" + _recId + " · state=" + d.State;
         StepsList.Items.Clear();
         foreach (var st in d.Steps) StepsList.Items.Add(RecordingText.StepLine(st));
         var saved = d.HasRecipe;

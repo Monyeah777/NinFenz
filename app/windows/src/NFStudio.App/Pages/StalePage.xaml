@@ -9,8 +9,8 @@
             <TextBlock x:Uid="StalePage_TextBlock_01" Text="数据陈旧标记：哪些内容需要更新" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据陈旧标记工作台标题：记录摘要对当前活动数据集摘要 旧稿可看但标 stale 交付前预检阻断 一键只重算受影响项" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="StalePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：computed-numbers 节点、dataset-outputs 当前输出头、number-render manifest、data-stale 报告与 heads" />
-            <TextBlock x:Uid="StalePage_HintText" x:Name="HintText" Text="数据陈旧标记 = 把产物里的计算数字/表格/卡片/文档记到它用过的 dataset / value / computed digest。当前活动数据集或当前节点摘要已变而产物记录仍旧时逐项报 stale，同时给旧/新 digest、来源与原因；旧稿仍可看，但显著标旧：数据已更新，本内容基于旧数据，不得当新数交付。unknown 不等于 fresh。预检把 stale/unknown 计入 blockers；一键重算只重算受影响部分，fresh 节点字节不变，旧值/旧 trace/旧 report 保留；重算失败保持 stale 且无半写。" TextWrapping="Wrap" AutomationProperties.Name="数据陈旧标记说明：stale fresh unknown mixed 旧稿可看但不得冒充新数 数据已更新 本内容基于旧数据 预检阻断 一键只重算受影响项 失败保持 stale 无半写" />
-            <TextBlock x:Name="LinksText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="互操作：V6-22 数据槽位与输出；V6-23 可复算数字与三格式渲染；V6-16 运行锁；V6-10 复现包；CLI nf stale 与 MCP 同 report_digest" />
+            <TextBlock x:Uid="StalePage_HintText" x:Name="HintText" Text="数据陈旧标记 = 把产物里的计算数字、表格、卡片或文档记到它用过的数据集、数值或计算指纹。当前活动数据集或节点摘要变了而产物记录仍旧时，逐项报 stale，同时给出新旧指纹、来源与原因；旧稿仍可看，但会显著标注：数据已更新，本内容基于旧数据，不得当作新数据交付。unknown 不等于 fresh。预检会把 stale/unknown 计入阻断；一键重算只重算受影响部分，未变节点字节不变，旧值、旧记录与旧报告保留；重算失败保持 stale 且不会半写。" TextWrapping="Wrap" AutomationProperties.Name="数据陈旧标记说明：stale fresh unknown mixed 旧稿可看但不得冒充新数 数据已更新 本内容基于旧数据 预检阻断 一键只重算受影响项 失败保持 stale 无半写" />
+            <TextBlock x:Name="LinksText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="互操作" />
             <CheckBox x:Uid="StalePage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认本次写入（重算受影响项 / 记录 ignore；需确认）" AutomationProperties.Name="写入确认：重算或 ignore 均需勾选；缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色，读屏可读" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
@@ -20,16 +20,16 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="StalePage_CheckButton" x:Name="CheckButton" Content="检查数据陈旧（只读）" Click="OnCheck" AutomationProperties.Name="检查数据陈旧：只读扫 computed 节点 当前 output head 与 number-render manifest 列出 stale 与 unknown 项" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="StalePage_PreflightButton" x:Name="PreflightButton" Content="交付前预检（只读）" Click="OnPreflight" AutomationProperties.Name="交付前预检：stale 与 unknown 计入 blockers，can_deliver 仅全 fresh 时为 true" />
-                <Button x:Uid="StalePage_ShowReportsButton" x:Name="ShowReportsButton" Content="已保存报告（只读）" Click="OnShowReports" AutomationProperties.Name="列出已保存的报告：data-stale/reports 下按 report_digest 不可变保存的旧报告" />
+                <Button x:Uid="StalePage_ShowReportsButton" x:Name="ShowReportsButton" Content="已保存报告（只读）" Click="OnShowReports" AutomationProperties.Name="列出已保存的报告" />
             </StackPanel>
-            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="陈旧汇总：state stale fresh unknown stale_outputs can_deliver report_digest" />
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="陈旧汇总" />
             <TextBlock x:Name="PreflightText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="交付预检状态：counted blocking can_deliver 与阻断数" />
-            <ListView x:Name="StaleList" Height="170" SelectionMode="Single" SelectionChanged="OnStaleSelected" KeyDown="OnStaleKeyDown" AutomationProperties.Name="受影响项列表：状态图标与文字 不只颜色 kind id path reason 旧值 旧/新 digest；回车或空格查看旧稿详情" />
+            <ListView x:Name="StaleList" Height="170" SelectionMode="Single" SelectionChanged="OnStaleSelected" KeyDown="OnStaleKeyDown" AutomationProperties.Name="受影响项列表" />
             <controls:StateView x:Name="AllFreshState" ActionInvoked="OnAllFreshAction" />
             <controls:StateView x:Name="ReportsEmptyState" ActionInvoked="OnReportsEmptyAction" />
-            <TextBlock x:Name="DetailText" TextWrapping="Wrap" AutomationProperties.Name="所选陈旧项详情：kind id path reason recorded_digest current_digest recorded_dataset_digest current_dataset_digest value_digest node_id slot" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="摘要文字：旧/新 value_digest computed_digest dataset_digest output_digest 与 report_digest" />
-            <TextBlock x:Name="OldDraftText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="旧稿面板：旧稿基于旧数据不是新数，显示旧值 旧显示串 旧 digest 与它记录的 dataset" />
+            <TextBlock x:Name="DetailText" TextWrapping="Wrap" AutomationProperties.Name="所选陈旧项详情" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="摘要文字" />
+            <TextBlock x:Name="OldDraftText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="旧稿面板" />
             <Button x:Uid="StalePage_ViewOldButton" x:Name="ViewOldButton" Content="查看旧稿（只读）" Click="OnViewOld" AutomationProperties.Name="查看所选项的旧稿：仍可读但明确标注旧数据，不冒充新稿" />
             <TextBlock x:Uid="StalePage_TextBlock_03" Text="预检阻断与修复（stale / unknown；文字化）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="BlockerList" Height="100" AutomationProperties.Name="预检阻断列表：code kind id path message 修复 fix，不只颜色" />
@@ -39,9 +39,9 @@
                 <Button x:Uid="StalePage_RecomputeButton" x:Name="RecomputeButton" Content="重算受影响部分（需确认）" Click="OnRecompute" AutomationProperties.Name="一键重算受影响部分：需勾选确认 只重算 stale 的 node 与受影响输出 fresh 节点字节不变 旧值旧报告保留 失败整次回滚保持 stale" />
                 <TextBox x:Uid="StalePage_ByBox" x:Name="ByBox" Header="记录人 by（ignore 必填）" Width="180" AutomationProperties.Name="记录人 by：ignore 必填，记录谁选择暂不重算" />
                 <TextBox x:Uid="StalePage_NoteBox" x:Name="NoteBox" Header="ignore 备注（暂不重算原因）" Width="320" AutomationProperties.Name="ignore 备注：暂不重算的原因" />
-                <Button x:Uid="StalePage_IgnoreButton" x:Name="IgnoreButton" Content="暂不重算（记录 ack，仍 stale）" Click="OnIgnore" AutomationProperties.Name="暂不重算：记录显式 ack（谁 何时 report_digest 备注）；内容仍标 stale 且不解除交付阻断" />
+                <Button x:Uid="StalePage_IgnoreButton" x:Name="IgnoreButton" Content="暂不重算（记录 ack，仍 stale）" Click="OnIgnore" AutomationProperties.Name="暂不重算" />
             </StackPanel>
-            <TextBlock x:Name="ResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重算结果：before 到 after report_digest 逐项 changed 与失败 code path fix" />
+            <TextBlock x:Name="ResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重算结果" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

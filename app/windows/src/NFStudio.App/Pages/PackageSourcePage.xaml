@@ -11,7 +11,7 @@
             <TextBlock x:Uid="PackageSourcePage_OfflineText" x:Name="OfflineText" Text="完全离线：只读本地文件夹 / zip / 已装区；不支持 URL 抓取，不会偷偷联网。源只读（不会被修改）；安装只写数据根 packages/ 下的本地安装库与审计。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="离线说明：不联网 源只读 安装库独立" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="PackageSourcePage_SourceBox" x:Name="SourceBox" Header="本地源路径（folder 或 zip；或填 installed 用当前已装区作源）" Width="520" AutomationProperties.Name="本地包源路径：本地文件夹或 zip 路径，或 installed 表示当前已装区" />
-                <TextBox x:Uid="PackageSourcePage_TrustBox" x:Name="TrustBox" Header="信任根 nf-trust-root/1 JSON 路径（验签必需）" Width="420" AutomationProperties.Name="信任根 JSON 文件路径：用于验签；缺省时签名显示 unknown 不冒充 verified" />
+                <TextBox x:Uid="PackageSourcePage_TrustBox" x:Name="TrustBox" Header="信任根 JSON 路径（验签必需）" Width="420" AutomationProperties.Name="信任根 JSON 文件路径：用于验签；缺省时签名显示 unknown 不冒充 verified" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="PackageSourcePage_ListSourceButton" x:Name="ListSourceButton" Content="列源（只读）" Click="OnListSource" AutomationProperties.Name="列出本地源内的包：id 版本 类型 摘要 来源 签名状态（只读）" />
@@ -20,9 +20,9 @@
                 <Button x:Uid="PackageSourcePage_VerifyButton" x:Name="VerifyButton" Content="验签 / 复核（只读）" Click="OnVerify" AutomationProperties.Name="对选中包验签并复核完整性：候选源或已装" />
                 <Button x:Uid="PackageSourcePage_AuditButton" x:Name="AuditButton" Content="审计（只读）" Click="OnAudit" AutomationProperties.Name="列出安装 升级 卸载审计事件" />
             </StackPanel>
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_02" Text="本地源包（只读视图；选中一行可看详情/验签；source_digest 覆盖源清单）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_02" Text="本地源包（只读视图；选中一行可看详情或验签；内容指纹覆盖源清单）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="SourceList" Height="170" SelectionMode="Single" SelectionChanged="OnSourceSelected" KeyDown="OnSourceKeyDown" AutomationProperties.Name="本地源包列表：id 版本 类型 摘要 来源 签名状态 可安装" />
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_03" Text="已装包（V6-20 安装库 + V6-17 已装域包；文字状态而非颜色）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_03" Text="已装包（安装库与已装域包；用文字状态，不只靠颜色）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="InstalledList" Height="170" SelectionMode="Single" SelectionChanged="OnInstalledSelected" KeyDown="OnInstalledKeyDown" AutomationProperties.Name="已装包列表：id 版本 状态 来源 签名 安装记录；旧单旧锁不变" />
             <TextBlock x:Uid="PackageSourcePage_TextBlock_04" Text="可用升级（只提示，不自动安装；显式升级后旧版本保留、旧单旧锁不变）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="UpgradesList" Height="110" SelectionMode="Single" SelectionChanged="OnUpgradeSelected" KeyDown="OnInstalledKeyDown" AutomationProperties.Name="可用升级列表：from 到 to 版本 摘要 是否可安装；需显式升级" />
@@ -48,7 +48,7 @@
             <TextBlock x:Name="OperationResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="写操作结果：动作 版本 记录 摘要 旧单旧锁不变提示" />
             <TextBlock x:Name="DependentsText" TextWrapping="Wrap" AutomationProperties.Name="依赖者提示：谁依赖该包（卸载前提示）" />
             <ListView x:Name="AuditList" Height="150" SelectionMode="None" AutomationProperties.Name="审计事件列表：动作 包 版本 摘要 时间 操作者 签名状态" />
-            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="互操作说明：V6-14 工作台可消费 packages/local_repo；V6-16 旧锁不变需显式换锁；V6-17 已装域包只读列出；V6-19 谁在用可查引用" />
+            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="互操作说明" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

@@ -28,17 +28,20 @@ public sealed class ProductionService
         return _client.Call(CoreOps.op_import, payload);
     }
 
+    public CoreResponse CreateDraft(string title, string text) =>
+        _client.Call(CoreOps.op_draft_create, new JsonObject
+        {
+            ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
+            ["text"] = text
+        });
+
     public CoreResponse Build(string title, string text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
         }
-        var draft = _client.Call(CoreOps.op_draft_create, new JsonObject
-        {
-            ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
-            ["text"] = text
-        });
+        var draft = CreateDraft(title, text);
         if (!draft.Ok) return draft;
         if (draft.Result is not JsonObject draftObject)
         {
@@ -86,11 +89,7 @@ public sealed class ProductionService
         {
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
         }
-        var draft = _client.Call(CoreOps.op_draft_create, new JsonObject
-        {
-            ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
-            ["text"] = text
-        });
+        var draft = CreateDraft(title, text);
         if (!draft.Ok) return draft;
         if (draft.Result is not JsonObject draftObject)
         {

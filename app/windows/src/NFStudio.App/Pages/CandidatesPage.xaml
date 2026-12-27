@@ -17,8 +17,8 @@
                 <TextBox x:Uid="CandidatesPage_ActorBox" x:Name="ActorBox" Width="150" PlaceholderText="actor（如 agent:me）" TabIndex="3" AutomationProperties.Name="来源 actor 输入框：候选 保留 来源 谁 提交" />
                 <TextBox x:Uid="CandidatesPage_ModelProviderBox" x:Name="ModelProviderBox" Width="130" PlaceholderText="model provider" TabIndex="4" AutomationProperties.Name="模型供应方输入框：候选 保留 模型 供应方" />
                 <TextBox x:Uid="CandidatesPage_ModelNameBox" x:Name="ModelNameBox" Width="150" PlaceholderText="model name" TabIndex="5" AutomationProperties.Name="模型名称输入框：候选 保留 模型 名称" />
-                <TextBox x:Uid="CandidatesPage_ContextDigestBox" x:Name="ContextDigestBox" Width="300" PlaceholderText="context_digest（64hex）" TabIndex="6" AutomationProperties.Name="上下文摘要输入框：候选 保留 模型 上下文 摘要 64 位 十六进制" />
-                <TextBox x:Uid="CandidatesPage_TaskIdBox" x:Name="TaskIdBox" Width="190" PlaceholderText="task_id（可选 st_…）" TabIndex="7" AutomationProperties.Name="槽位任务编号输入框：可选 给了 就 按 V6-45 任务 输出模式 约束 验收 复核 候选 输出；不写 任务 记录" />
+                <TextBox x:Uid="CandidatesPage_ContextDigestBox" x:Name="ContextDigestBox" Width="300" PlaceholderText="Context content fingerprint (64 hex digits)" TabIndex="6" AutomationProperties.Name="上下文摘要输入框：候选 保留 模型 上下文 摘要 64 位 十六进制" />
+                <TextBox x:Uid="CandidatesPage_TaskIdBox" x:Name="TaskIdBox" Width="190" PlaceholderText="task_id（可选 st_…）" TabIndex="7" AutomationProperties.Name="槽位任务编号输入框" />
                 <Button x:Uid="CandidatesPage_SubmitButton" x:Name="SubmitButton" Content="提交到候选区（不改目标）" Click="OnSubmit" AccessKey="S" TabIndex="8" AutomationProperties.Name="提交候选：调用 candidate-submit 只写 候选区 批次 文件；不写目标 不写 正文；保留 来源 模型 上下文 摘要 与 对照 diff；同请求 幂等 同一个 批次 编号" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
 
@@ -39,9 +39,9 @@
 
             <TextBlock x:Uid="CandidatesPage_TextBlock_04" Text="3) 显式决策：接受 / 拒绝 / 再改 / 整批丢弃" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="CandidatesPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="原因（接受/拒绝/再改/丢弃必填）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="决策原因输入框：非空；空原因 接受 拒绝 再改 丢弃 全部 拒绝 错误码 NF-CAND-031 零写" />
-                <CheckBox x:Uid="CandidatesPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认接受（显式勾选）" TabIndex="15" AutomationProperties.Name="显式确认接受复选框：只有 勾选 且 原因 非空 且 目标 基线 仍匹配 且 输出 校验 通过 才 能 接受 入稿；未勾选 错误码 NF-CAND-030 零写" />
-                <Button x:Uid="CandidatesPage_AcceptButton" x:Name="AcceptButton" Content="接受并应用到目标" Click="OnAccept" AccessKey="A" TabIndex="16" AutomationProperties.Name="接受候选：调用 candidate-accept 写门；需要 勾选 确认 与 非空 原因；目标 已变 过期 拒绝 错误码 NF-CAND-020 零写；输出 无效 标 已拒绝 不改 目标；通过 才 写 接受记录 并 应用 正文" />
+                <TextBox x:Uid="CandidatesPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="原因（接受/拒绝/再改/丢弃必填）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="决策原因输入框" />
+                <CheckBox x:Uid="CandidatesPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认接受（显式勾选）" TabIndex="15" AutomationProperties.Name="显式确认接受复选框" />
+                <Button x:Uid="CandidatesPage_AcceptButton" x:Name="AcceptButton" Content="接受并应用到目标" Click="OnAccept" AccessKey="A" TabIndex="16" AutomationProperties.Name="接受候选" />
                 <Button x:Uid="CandidatesPage_RejectButton" x:Name="RejectButton" Content="拒绝（不进源）" Click="OnReject" AccessKey="J" TabIndex="17" AutomationProperties.Name="拒绝候选：调用 candidate-reject 把 候选 标 已拒绝；不写目标 不进正文；需要 非空 原因" />
                 <Button x:Uid="CandidatesPage_DiscardButton" x:Name="DiscardButton" Content="整批丢弃（保留已接受）" Click="OnDiscard" AccessKey="X" TabIndex="18" AutomationProperties.Name="整批丢弃：调用 candidate-discard 一次 丢弃 整批 所有 待定 与 需再改 候选；已接受 保留；不改目标；需要 非空 原因" />
             </StackPanel>

@@ -25,8 +25,8 @@
                 <ComboBoxItem x:Uid="EditorPage_ComboBoxItem_04" Content="H3" />
             </ComboBox>
             <Button x:Uid="EditorPage_ReplaceAllButton" x:Name="ReplaceAllButton" Content="全部替换" Click="OnReplace" />
-            <Button x:Uid="EditorPage_Button_06" Content="预览替换" Click="OnPreview" />
-            <Button x:Uid="EditorPage_Button_07" Content="替换选中项" Click="OnReplaceSelected" />
+            <Button x:Uid="EditorPage_Button_06" x:Name="PreviewChanges" Content="预览替换" Click="OnPreview" />
+            <Button x:Uid="EditorPage_Button_07" x:Name="ReplaceSelection" Content="替换选中项" Click="OnReplaceSelected" />
         </StackPanel>
         <ListView x:Name="MatchList" Height="120" AutomationProperties.Name="查找匹配列表" />
         <StackPanel Orientation="Horizontal" Spacing="12">

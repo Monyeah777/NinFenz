@@ -5,7 +5,8 @@
     按钮与复选项的可见文案、标题的读屏名称，以及纯字面的状态提示；
   - 其余页面正文与动态状态行里保留的证据文本按棘轮只许下降（不允许新增内部术语）。
 
-本门不修改任何基线文件；两个存量预算常量是本轮清理后的实测值（只许降）。
+本门不修改任何基线文件；三项预算已收紧为 0：用户可见文案、读屏名与 *StatusText 字面量都不再允许内部术语。
+技术证据仍在可折叠 EvidenceDrawer 中可查看（不是删除证据）。
 """
 
 from __future__ import annotations
@@ -24,10 +25,10 @@ VISIBLE_TEXT_PROPS = ("Text", "Content", "Header", "PlaceholderText", "ToolTipSe
 TITLE_STYLE_MARKER = "TitleTextBlockStyle"
 LABEL_TAGS = {"Button", "CheckBox", "RadioButton", "ToggleSwitch"}
 
-# 2026-12-24 本轮 P0-1 清理后的存量（只许下降；任何新增内部术语都会在这里变红）。
-VISIBLE_TEXT_TERM_BUDGET = 150  # Pages/*.xaml 的 Text/Content/Header/PlaceholderText/ToolTip 含术语的属性数
-AUTOMATION_NAME_TERM_BUDGET = 481  # Pages/*.xaml 的 AutomationProperties.Name 含术语的属性数
-STATUS_TERM_LITERAL_BUDGET = 94  # Pages/*.xaml.cs 的 *StatusText.Text 赋值里含术语的字符串字面量片段数
+# 2026-12-26 UX P0-1 收口：三项预算全部收紧为 0（只许更严，不再调松）。
+VISIBLE_TEXT_TERM_BUDGET = 0  # Pages/*.xaml 的 Text/Content/Header/PlaceholderText/ToolTip 含术语的属性数
+AUTOMATION_NAME_TERM_BUDGET = 0  # Pages/*.xaml 的 AutomationProperties.Name 含术语的属性数
+STATUS_TERM_LITERAL_BUDGET = 0  # Pages/*.xaml.cs 的 *StatusText.Text 赋值里含术语的字符串字面量片段数
 
 
 def _is_static(value: str | None) -> bool:
@@ -197,7 +198,7 @@ def test_pure_literal_status_text_has_no_internal_terms() -> None:
 
 
 def test_remaining_visible_terms_are_ratchet_only_down() -> None:
-    """正文/动态状态行的存量证据术语只许下降：可见属性 150、读屏名 481、动态状态字面量 94。"""
+    """剩余证据面也只许为零：可见属性 0、读屏名 0、动态状态字面量 0。"""
     attrs = _xaml_term_attrs()
     visible = [r for r in attrs if r[1] in VISIBLE_TEXT_PROPS]
     automations = [r for r in attrs if r[1] == "AutomationProperties.Name"]
@@ -231,3 +232,43 @@ def test_gate_counterexamples_are_red() -> None:
     assert _status_term_literals(mixed_cs) and not _pure_literal_status_violations(mixed_cs)
     other_cs = 'ErrorText.Text = "V6-01 / digest";'
     assert not _status_term_literals(other_cs), "只检查 *StatusText，不误伤错误区证据文本"
+
+def test_evidence_drawer_is_collapsible_and_keeps_evidence_reachable() -> None:
+    """P0-1：清掉的状态证据放入共享可折叠 EvidenceDrawer，可展开、可选择、可复制（不是删除证据）。"""
+    drawer = APP / "Controls" / "EvidenceDrawer.xaml"
+    drawer_code = APP / "Controls" / "EvidenceDrawer.xaml.cs"
+    assert drawer.is_file() and drawer_code.is_file()
+    root = ET.parse(drawer).getroot()
+    expander = next(el for el in root.iter() if el.tag.split("}")[-1] == "Expander")
+    assert expander.get(f"{X_NS}Uid"), "EvidenceDrawer 的开关标题必须走 x:Uid 资源"
+    assert expander.get("Header"), "EvidenceDrawer 必须有可读的开关标题"
+    assert (expander.get("IsExpanded") or "false").lower() != "true", "EvidenceDrawer 默认必须折叠"
+    texts = [el for el in expander.iter() if el.tag.split("}")[-1] == "TextBlock"]
+    assert any(el.get(f"{X_NS}Name") == "EvidenceText" and el.get("IsTextSelectionEnabled") == "True" for el in texts), \
+        "EvidenceDrawer 的证据文本必须可选中复制"
+    src = drawer_code.read_text(encoding="utf-8", errors="ignore")
+    for token in (
+        "Show(string evidence)",
+        "_evidence = evidence ?? string.Empty;",
+        "EvidenceText.Text = _evidence;",
+        "Drawer.IsExpanded = false;",
+        "Visibility = has ? Visibility.Visible : Visibility.Collapsed;",
+        "Clipboard.SetContent(package);",
+        "UxCode_EvidenceDrawer_Copied",
+    ):
+        assert token in src, f"EvidenceDrawer 契约缺 {token!r}"
+    kept_terms = {
+        "ComboWorkbenchPage": ("selection_digest=", "combo_digest=", "package_digest="),
+        "ConsistencyPage": ("report_digest=",),
+        "DomainPackWizardPage": ("tree_digest=",),
+        "ObjectModelerPage": ("schema_digest=", "instance_digest="),
+        "QaPage": ("map_digest=", "set_digest="),
+        "RecordingPage": ("recording_digest=",),
+    }
+    for stem, tokens in kept_terms.items():
+        page_xaml = (PAGES / f"{stem}.xaml").read_text(encoding="utf-8")
+        page_code = (PAGES / f"{stem}.xaml.cs").read_text(encoding="utf-8", errors="ignore")
+        assert '<controls:EvidenceDrawer x:Name="EvidenceDrawer" />' in page_xaml, f"{stem} 未接入 EvidenceDrawer"
+        assert "EvidenceDrawer.Show(" in page_code, f"{stem} 没有把证据交给抽屉"
+        for token in tokens:
+            assert token in page_code, f"{stem} 删除了证据 {token!r}，应保留在抽屉中"

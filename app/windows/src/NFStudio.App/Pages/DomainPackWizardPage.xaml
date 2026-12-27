@@ -10,6 +10,7 @@
             <Button x:Uid="DomainPackWizardPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与本地库路径" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="向导状态文字（含 state 与步骤结果）" />
+            <controls:EvidenceDrawer x:Name="EvidenceDrawer" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 位置 修复指引" />
 
             <TextBlock x:Uid="DomainPackWizardPage_TextBlock_02" Text="① 参数表单（空白新建；编号查重通过才可生成）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
@@ -50,11 +51,11 @@
             <TextBlock x:Uid="DomainPackWizardPage_TextBlock_04" Text="③ 草案：编号分配 / 模板版本 / provenance / 文件（可改文件或标题，改后旧校验失效→stale）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="DraftIdText" TextWrapping="Wrap" AutomationProperties.Name="当前草案 id" />
             <TextBlock x:Name="StateText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.Name="当前草案状态：draft validated invalid installed stale" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="draft_digest 与 validated_digest" />
-            <TextBlock x:Name="TemplateText" TextWrapping="Wrap" AutomationProperties.Name="模板 id 版本 digest" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="草案与校验指纹摘要" />
+            <TextBlock x:Name="TemplateText" TextWrapping="Wrap" AutomationProperties.Name="模板编号、版本与指纹" />
             <TextBlock x:Name="AllocationText" TextWrapping="Wrap" AutomationProperties.Name="编号分配：模块 管线 资产键 样例" />
-            <TextBlock x:Name="ProvenanceText" TextWrapping="Wrap" AutomationProperties.Name="provenance：params_digest 模板 copied_from" />
-            <ListView x:Name="FilesList" Height="150" SelectionMode="Single" SelectionChanged="OnFileSelected" AutomationProperties.Name="草案文件清单（kind 路径 digest）" />
+            <TextBlock x:Name="ProvenanceText" TextWrapping="Wrap" AutomationProperties.Name="provenance" />
+            <ListView x:Name="FilesList" Height="150" SelectionMode="Single" SelectionChanged="OnFileSelected" AutomationProperties.Name="草案文件清单" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="DomainPackWizardPage_EditTitleBox" x:Name="EditTitleBox" Header="改标题（模板草案重新渲染）" Width="260" AutomationProperties.Name="编辑标题" />
                 <Button x:Uid="DomainPackWizardPage_EditTitleButton" x:Name="EditTitleButton" Content="保存标题修改（→ stale）" Click="OnEditTitle" AutomationProperties.Name="修改草案标题并标记旧校验失效" />
@@ -63,7 +64,7 @@
             <TextBox x:Uid="DomainPackWizardPage_FileContentBox" x:Name="FileContentBox" Header="文件新内容（可编辑）" AcceptsReturn="True" TextWrapping="Wrap" Height="150" AutomationProperties.Name="草案文件正文编辑框" />
             <Button x:Uid="DomainPackWizardPage_EditFileButton" x:Name="EditFileButton" Content="保存文件修改（旧校验失效→stale）" Click="OnEditFile" AutomationProperties.Name="保存文件内容修改并标记旧校验失效" />
 
-            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_05" Text="④ 校验：调既有域包校验器实跑（schema_lint / pipelinerun / conformance_scan / protocol_wizard / combo_workbench）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_05" Text="④ 校验：调用已有的域包校验器实际运行（结构校验、流水线运行、一致性扫描、协议向导与组合工作台）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <Button x:Uid="DomainPackWizardPage_ValidateButton" x:Name="ValidateButton" Content="实跑校验（oks 才 validated）" Click="OnValidate" AutomationProperties.Name="实跑现有校验器验证当前草案" />
             <TextBlock x:Name="CheckSummaryText" TextWrapping="Wrap" AutomationProperties.Name="校验各项结果：通过或失败" />
             <ListView x:Name="IssuesList" Height="160" SelectionMode="None" AutomationProperties.Name="校验问题清单：来源 路径 原因 修复指引" />
@@ -71,7 +72,7 @@
             <TextBlock x:Uid="DomainPackWizardPage_TextBlock_06" Text="⑤ 本地安装（仅 fresh validated + 显式确认；staging→原子改名→本地库；失败回滚、不覆盖）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <CheckBox x:Uid="DomainPackWizardPage_InstallConfirmCheck" x:Name="InstallConfirmCheck" Content="我确认把当前 validated 草案安装到本地域包库（不覆盖已有包；源 community 只读）" AutomationProperties.Name="显式确认本地安装" />
             <Button x:Uid="DomainPackWizardPage_InstallButton" x:Name="InstallButton" Content="安装到本地域包库" Click="OnInstall" AutomationProperties.Name="确认安装当前已验证草案到本地库" />
-            <TextBlock x:Name="InstalledText" TextWrapping="Wrap" AutomationProperties.Name="安装结果：本地路径 tree digest" />
+            <TextBlock x:Name="InstalledText" TextWrapping="Wrap" AutomationProperties.Name="安装结果" />
             <Button x:Uid="DomainPackWizardPage_RepoButton" x:Name="RepoButton" Content="显示本地仓库视图" Click="OnRepo" AutomationProperties.Name="显示本地仓库视图路径与工作台命令" />
             <TextBlock x:Name="RepoText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="本地仓库视图路径与用法" />
 

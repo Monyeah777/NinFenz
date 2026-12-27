@@ -49,7 +49,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private readonly List<WorkbenchAgentStep> _agentSteps = new();
     private int _agentCursor;
     private bool _agentCancelled;
-    private static string AgentRunPath => Path.Combine(HomePaths.DataHome(), "agent-runs", "last.json");
+    private static string AgentRunFolder => Path.Combine(HomePaths.DataHome(), "agent-runs");
     private readonly Stack<AdeRollbackEntry> _adeHistory = new();
     private readonly List<AdeTaskStep> _adeTaskSteps = new();
     private Window? _floatWindow;
@@ -98,7 +98,9 @@ public sealed partial class WorkbenchPage : CancellablePage
         try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         Refresh();
         RestoreSession();
-        if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
+        AgentHistory.Header = UxText.Get("UxCode_Studio_History");
+        AgentHistory.SelectionChanged += HistorySelected;
+        RefreshHistory();
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {
             BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";
@@ -522,6 +524,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             var plan = _agentPlan;
             if (plan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
             OnAgentExecute(this, new RoutedEventArgs());
+            if (_agentPlan != plan || _agentCancelled || _agentCursor != plan.StepCount) { SetStatus(AgentStatus.Text); return; }
             try
             {
                 var dir = Path.Combine(HomePaths.DataHome(), "iade", "module-runs");
@@ -1511,7 +1514,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         LoadSearchHistory();
         try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         Refresh();
-        if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
+        RefreshHistory();
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {
             BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";

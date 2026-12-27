@@ -23,6 +23,20 @@ public sealed partial class ProjectionPage : CancellablePage
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly ProjectionPageViewModel _vm = new();
 
+    private IReadOnlyList<ProjectionListItemView> _graphs = Array.Empty<ProjectionListItemView>();
+    private IReadOnlyList<ProjectionImpactAffectedView> _affected = Array.Empty<ProjectionImpactAffectedView>();
+
+    private void ClearReview()
+    {
+        ConfirmBox.IsChecked = false;
+        _vm.Clear();
+        _affected = Array.Empty<ProjectionImpactAffectedView>();
+        PlacementList.Items.Clear();
+        SourceList.Items.Clear();
+        ImpactList.Items.Clear();
+        PlacementDetailText.Text = ProjectionDigestText.Text = "";
+    }
+
     public ProjectionPage()
     {
         InitializeComponent();
@@ -30,6 +44,10 @@ public sealed partial class ProjectionPage : CancellablePage
         EmphasisBox.Items.Add("strong");
         EmphasisBox.Items.Add("em");
         EmphasisBox.SelectedIndex = 0;
+        IdBox.TextChanged += (_, _) => { if (IdBox.Text.Trim() != _vm.GraphId) ClearReview(); };
+        foreach (var box in new[] { PrefixBox, SuffixBox, LabelBox })
+            box.TextChanged += (_, _) => ConfirmBox.IsChecked = false;
+        EmphasisBox.SelectionChanged += (_, _) => ConfirmBox.IsChecked = false;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -49,6 +67,7 @@ public sealed partial class ProjectionPage : CancellablePage
                 _svc.Error ?? UxText.Get("UxCode_Projection_RetryLater"));
             return;
         }
+        ClearReview();
         ProjectionList.Items.Clear();
         var res = _svc.Projections.List();
         var list = ProjectionViewParser.Listing(res);
@@ -58,6 +77,7 @@ public sealed partial class ProjectionPage : CancellablePage
             StatusText.Text = UxText.Get("UxCode_Projection_ListLoadFailed");
             return;
         }
+        _graphs = list.Projections;
         foreach (var p in list.Projections) ProjectionList.Items.Add(ProjectionPageText.ListLine(p));
         StatusText.Text = ProjectionPageText.ListStatus(list);
     }
@@ -67,15 +87,13 @@ public sealed partial class ProjectionPage : CancellablePage
     private string IdFromSelection()
     {
         if (!string.IsNullOrWhiteSpace(IdBox.Text)) return IdBox.Text.Trim();
-        var line = (ProjectionList.SelectedItem?.ToString() ?? "").Trim();
-        if (line.Length == 0) return "";
-        return line.Split(' ')[0];
+        return "";
     }
 
     private void OnProjectionSelected(object sender, SelectionChangedEventArgs e)
     {
-        var id = IdFromSelection();
-        if (id.Length > 0) IdBox.Text = id;
+        var i = ProjectionList.SelectedIndex;
+        if (i >= 0 && i < _graphs.Count) IdBox.Text = _graphs[i].Id;
     }
 
     private void OnProjectionKeyDown(object sender, KeyRoutedEventArgs e)
@@ -92,9 +110,10 @@ public sealed partial class ProjectionPage : CancellablePage
         if (_svc.Projections is null) return;
         var id = IdFromSelection();
         if (id.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_SelectGraphIdRequired"); return; }
+        ClearReview();
         var res = _svc.Projections.Show(id);
         var sh = ProjectionViewParser.Detail(res);
-        if (sh is null)
+        if (!res.Ok || sh is null)
         {
             ErrorText.Text = Err(res);
             StatusText.Text = UxText.Get("UxCode_Projection_LoadFailed");
@@ -118,6 +137,9 @@ public sealed partial class ProjectionPage : CancellablePage
         if (_svc.Projections is null) return;
         var id = IdFromSelection();
         if (id.Length == 0) return;
+        if (id != _vm.GraphId) { LoadProjection(); return; }
+        ConfirmBox.IsChecked = false;
+        _vm.Review(null);
         var res = _svc.Projections.Impact(id);
         ImpactList.Items.Clear();
         var imp = ProjectionViewParser.Impact(res);
@@ -126,6 +148,9 @@ public sealed partial class ProjectionPage : CancellablePage
             ErrorText.Text = Err(res);
             return;
         }
+        _vm.Review(imp);
+        _affected = imp.Affected;
+        ErrorText.Text = _vm.Impact is null ? UxText.Get("UxCode_Studio_ReviewGraph") : "";
         foreach (var a in imp.Affected) ImpactList.Items.Add(ProjectionPageText.ImpactLine(a));
         StatusText.Text = ProjectionPageText.ImpactStatus(imp);
         if (imp.Issues.Count > 0) ErrorText.Text = ProjectionPageText.IssueLines(imp.Issues);
@@ -137,7 +162,9 @@ public sealed partial class ProjectionPage : CancellablePage
     {
         var line = ImpactList.SelectedItem?.ToString() ?? "";
         if (line.Length == 0) return;
-        var pid = line.Split(' ')[0];
+        var index = ImpactList.SelectedIndex;
+        if (index < 0 || index >= _affected.Count) return;
+        var pid = _affected[index].PlacementId;
         _vm.SelectPlacement(pid);
         var idx = _vm.PlacementIndex(pid);
         if (idx >= 0 && idx < PlacementList.Items.Count) PlacementList.SelectedIndex = idx;
@@ -153,6 +180,8 @@ public sealed partial class ProjectionPage : CancellablePage
 
     private void ShowSelectedPlacement()
     {
+        ConfirmBox.IsChecked = false;
+        _vm.SelectPlacement("");
         var i = PlacementList.SelectedIndex;
         if (i < 0 || i >= _vm.PlacementIds.Count) return;
         var pid = _vm.PlacementIdAt(i);
@@ -160,7 +189,12 @@ public sealed partial class ProjectionPage : CancellablePage
         if (_svc.Projections is null || _vm.GraphId.Length == 0) return;
         var res = _svc.Projections.Show(_vm.GraphId);
         var sh = ProjectionViewParser.Detail(res);
-        if (sh is null) return;
+        if (!res.Ok || sh is null || sh.ProjectionDigest != _vm.CurrentDigest)
+        {
+            ClearReview();
+            StatusText.Text = UxText.Get("UxCode_Studio_ReviewGraph");
+            return;
+        }
         foreach (var p in sh.Placements)
         {
             if (p.Id != pid) continue;
@@ -183,7 +217,15 @@ public sealed partial class ProjectionPage : CancellablePage
         if (_vm.GraphId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_LoadFirst"); return false; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Projection_ConfirmWriteRequired"); return false; }
         if (_vm.SelectedPlacement.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_SelectPlacementRequired"); return false; }
-        return true;
+        return ConsumeReview(true);
+    }
+
+    private bool ConsumeReview(bool placement)
+    {
+        ConfirmBox.IsChecked = false;
+        if (_vm.CanWrite(IdBox.Text.Trim(), placement)) return true;
+        StatusText.Text = UxText.Get("UxCode_Studio_ReviewGraph");
+        return false;
     }
 
     private void OnTweak(object sender, RoutedEventArgs e)
@@ -207,15 +249,17 @@ public sealed partial class ProjectionPage : CancellablePage
         if (_svc.Projections is null) return;
         if (_vm.GraphId.Length == 0) { StatusText.Text = UxText.Get("UxCode_Projection_LoadFirst"); return; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = UxText.Get("UxCode_Projection_ReprojectConfirmRequired"); return; }
-        var res = _svc.Projections.Reproject(_vm.GraphId, true, _vm.CurrentDigest);
+        if (!ConsumeReview(false)) return;
+        var res = _svc.Projections.Reproject(_vm.GraphId, true, _vm.CurrentDigest, expectImpactDigest: _vm.ImpactDigest);
         HandleWrite(res, UxText.Get("UxCode_Projection_Reprojected"));
     }
 
     private void HandleWrite(CoreResponse res, string okMessage)
     {
         var op = ProjectionViewParser.Write(res);
-        if (op is null)
+        if (!res.Ok || op is null)
         {
+            _vm.Review(null);
             ErrorText.Text = Err(res);
             StatusText.Text = UxText.Get("UxCode_Projection_WriteFailed");
             return;

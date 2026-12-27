@@ -53,12 +53,13 @@ public sealed class ProjectionService
     }
 
     /// <summary>写 op（confirm 必需）：只重投影 affected（fresh 字节不变；旧图快照保留；坏 source 失败零写入）。</summary>
-    public CoreResponse Reproject(string id, bool confirm, string? expectProjectionDigest = null, string? at = null, string? by = null)
+    public CoreResponse Reproject(string id, bool confirm, string? expectProjectionDigest = null, string? at = null, string? by = null, string? expectImpactDigest = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim(), ["confirm"] = confirm };
         if (!string.IsNullOrWhiteSpace(expectProjectionDigest)) req["expect_projection_digest"] = expectProjectionDigest;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by;
+        if (expectImpactDigest is not null) req["expect_impact_digest"] = expectImpactDigest;
         return _client.CallOp(CoreOps.op_projection_reproject, req);
     }
 

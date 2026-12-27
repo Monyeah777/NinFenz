@@ -408,12 +408,13 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Uid="WorkbenchPage_AgentResumeButton" x:Name="AgentResumeButton" Content="继续" Click="OnAgentResume" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button x:Uid="WorkbenchPage_AgentLoadButton" x:Name="AgentLoadButton" Content="恢复上次" Click="OnAgentLoadRun" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentLoadButton" x:Name="AgentLoadButton" Content="恢复任务" Click="OnAgentLoadRun" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentExportButton" x:Name="AgentExportButton" Content="导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_CcosTaskButton" x:Name="CcosTaskButton" Content="CCOS 派单" Click="OnCcosTask" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_CcosImportButton" x:Name="CcosImportButton" Content="导入 CCOS" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
-                        <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        <ComboBox x:Name="AgentHistory" HorizontalAlignment="Stretch" />
+                        <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                         <ListView x:Name="AgentPlanList" Height="120" AutomationProperties.Name="agent 计划列表" />
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="12,0">

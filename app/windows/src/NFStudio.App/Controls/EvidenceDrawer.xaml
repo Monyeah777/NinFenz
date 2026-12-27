@@ -1,0 +1,12 @@
+<UserControl
+    x:Class="NFStudio.App.Controls.EvidenceDrawer"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Visibility="Collapsed">
+    <Expander x:Name="Drawer" x:Uid="EvidenceDrawer_Drawer" Header="查看证据" IsExpanded="False" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="6" Padding="4">
+            <TextBlock x:Name="EvidenceText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite" />
+            <Button x:Name="CopyButton" x:Uid="EvidenceDrawer_CopyButton" Content="复制证据" Click="OnCopyClick" />
+        </StackPanel>
+    </Expander>
+</UserControl>

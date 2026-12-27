@@ -339,9 +339,10 @@ internal static class WorkbenchViewTests
         oldOne["steps"] = new JsonArray { JsonNode.Parse(writeStep.RawJson)!.DeepClone() };
         ((JsonObject)oldOne["budget"]!)["max_steps"] = 1;
         check(JsonNode.DeepEquals(one, oldOne), "single step plan parity");
-        var missing = WorkbenchJsonBoundary.SingleAgentStep(custom, 9);
-        check(((JsonArray)missing["steps"]!).Count == 2, "single step out of range keeps steps");
-        check(((JsonObject)missing["budget"]!)["max_steps"]!.GetValue<int>() == 1, "single step budget updated");
+        var rejected = false;
+        try { WorkbenchJsonBoundary.SingleAgentStep(custom, 9); }
+        catch (ArgumentOutOfRangeException) { rejected = true; }
+        check(rejected, "out-of-range cursor cannot execute the original plan");
 
         var export = WorkbenchJsonBoundary.ExportAgentPlan("# md", "C:/out");
         var exportNode = JsonNode.Parse(export.RawJson)!.AsObject();

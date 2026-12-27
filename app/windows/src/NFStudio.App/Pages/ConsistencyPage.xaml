@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="ConsistencyPage_TextBlock_01" Text="形态间一致性检查：同一事实，各形态一致" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态间一致性检查标题：声明共享数字 名称 结论单元 从长文 卡片 问答三形态逐位置比较 canonical 不一致精确定位 缺失与未知不判通过 修复用既有重投影 报告可保存可验" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ConsistencyPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与输入说明：consistency-policies 策略 consistency-reports 报告；V6-30 projections V6-31 card-decks V6-32 qa-sets 只读" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与输入说明" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ConsistencyPage_PolicyIdBox" x:Name="PolicyIdBox" Header="policy id（shared_core）" Width="240" AutomationProperties.Name="一致性策略 policy id 输入" />
                 <TextBox x:Uid="ConsistencyPage_DeckIdBox" x:Name="DeckIdBox" Header="deck id（可选，cards）" Width="240" AutomationProperties.Name="可选 card deck id 输入：缺省用 policy artifacts 或自动发现唯一 deck" />
@@ -15,17 +15,17 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ConsistencyPage_RefreshButton" x:Name="RefreshButton" Content="_刷新策略与报告（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新一致性格局：列出 consistency-policies 与 consistency-reports 只读" />
-                <Button x:Uid="ConsistencyPage_PolicyShowButton" x:Name="PolicyShowButton" Content="看_策略（只读）" Click="OnPolicyShow" AccessKey="Y" AutomationProperties.Name="查看所选一致性策略的 units forms field match normalize source_graph policy_digest 与校验 issues" />
+                <Button x:Uid="ConsistencyPage_PolicyShowButton" x:Name="PolicyShowButton" Content="看_策略（只读）" Click="OnPolicyShow" AccessKey="Y" AutomationProperties.Name="查看一致性策略（只读）" />
                 <Button x:Uid="ConsistencyPage_RunButton" x:Name="RunButton" Content="运行检查（_只读 check）" Click="OnRun" AccessKey="C" AutomationProperties.Name="运行形态间一致性检查：只读 不改任何文件 产出 nf consistency report 逐 unit 状态 expected 与三形 observations mismatch 定位 found expected 修复建议" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Uid="ConsistencyPage_SaveButton" x:Name="SaveButton" Content="_保存报告（--confirm）" Click="OnSave" AccessKey="S" AutomationProperties.Name="保存一致性报告：consistency-report-save 需要先勾选确认写入 按内容寻址不覆盖旧报告" />
-                <Button x:Uid="ConsistencyPage_VerifyButton" x:Name="VerifyButton" Content="复核所选报告（只读）" Click="OnVerify" AccessKey="V" AutomationProperties.Name="复核一致性报告：重算 report_digest id summary mismatches 并标注 current 或 stale 旧报告不冒充当前" />
+                <Button x:Uid="ConsistencyPage_VerifyButton" x:Name="VerifyButton" Content="复核所选报告（只读）" Click="OnVerify" AccessKey="V" AutomationProperties.Name="复核一致性报告" />
             </StackPanel>
-            <ListView x:Name="PolicyList" Height="100" SelectionMode="Single" SelectionChanged="OnPolicySelected" KeyDown="OnPolicyKeyDown" AutomationProperties.Name="一致性策略列表：id 版本 valid units 数 digest 标题；回车填 policy id" />
-            <TextBlock x:Name="PolicyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="所选策略详情：共享单元 id kind source_id forms field match policy_digest 与 issues" />
+            <ListView x:Name="PolicyList" Height="100" SelectionMode="Single" SelectionChanged="OnPolicySelected" KeyDown="OnPolicyKeyDown" AutomationProperties.Name="一致性策略列表" />
+            <TextBlock x:Name="PolicyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="所选策略详情" />
             <TextBlock x:Uid="ConsistencyPage_TextBlock_02" Text="本次检查结果（unit 状态只用文字标签 [consistent]/[mismatch]/[missing]/[unknown]，不只颜色；选中看三形态位置与 found/expected；mismatch 高亮带文字）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="一致性检查摘要：passed units consistent mismatch missing unknown observations matched report_digest 与 saved 状态；文字表达不只颜色" />
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="一致性检查摘要" />
             <ListView x:Name="UnitList" Height="210" SelectionMode="Single" SelectionChanged="OnUnitSelected" KeyDown="OnUnitKeyDown" AutomationProperties.Name="共享单元一致性结果列表：unit_id kind 状态标签 consistent mismatch missing unknown expected；回车看三形态观察" />
-            <TextBlock x:Name="UnitDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选单元的三形态观察：longform cards qa 每个 form path field state expected found artifact occurrence 与 digest；可跳到源卡问答路径" />
+            <TextBlock x:Name="UnitDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选单元的三形态观察" />
             <TextBlock x:Uid="ConsistencyPage_TextBlock_03" Text="不一致定位（mismatches：unit_id/form/path/expected/found；修复建议走既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject，requires_confirm=true，本页不自动改内容）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="MismatchList" Height="170" SelectionMode="Single" SelectionChanged="OnMismatchSelected" KeyDown="OnMismatchKeyDown" AutomationProperties.Name="不一致与修复列表：unit form path expected found 与修复 action 文字标记；回车看修复建议" />
             <TextBlock x:Name="RepairDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选问题的修复详情 repair：action command requires_confirm payload 与为什么不自动执行" />
@@ -34,12 +34,14 @@
                 <Button x:Uid="ConsistencyPage_ShowSavedButton" x:Name="ShowSavedButton" Content="查看所选已存报告（只读）" Click="OnShowSaved" AccessKey="W" AutomationProperties.Name="查看已保存的一致性报告：consistency-report-show 显示历史报告 valid current stale 与完整 unit 观察" />
             </StackPanel>
             <CheckBox x:Uid="ConsistencyPage_ConfirmBox" x:Name="ConfirmBox" Content="确认写入（保存报告 / 应用既有重投影修复都需要显式确认；不勾选零写入）" AutomationProperties.Name="确认写入：勾选后才允许 consistency-report-save 与既有 card-reset card-reproject projection-reset projection-reproject qa-edit qa-reproject" />
-            <TextBlock x:Uid="ConsistencyPage_TextBlock_04" Text="报告历史（consistency-reports/*.json，按 report_digest 内容寻址，旧报告不被覆盖；选中可复核或查看）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <ListView x:Name="ReportList" Height="140" SelectionMode="Single" SelectionChanged="OnReportSelected" KeyDown="OnReportKeyDown" AutomationProperties.Name="报告历史列表：report id valid passed mismatch missing unknown policy report_digest created_at；回车查看报告" />
+            <TextBlock x:Uid="ConsistencyPage_TextBlock_04" Text="报告历史（按报告内容指纹保存，旧报告不会被覆盖；选中后可复核或查看）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <ListView x:Name="ReportList" Height="140" SelectionMode="Single" SelectionChanged="OnReportSelected" KeyDown="OnReportKeyDown" AutomationProperties.Name="报告历史列表" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达 check 完成 mismatch missing unknown 不通过 报告已保存 已重投影 已复位 零写入 不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CONS 错误码 message path fix 或 report issues 的 code path message fix" />
+            <controls:EvidenceDrawer x:Name="EvidenceDrawer" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
-            <TextBlock x:Uid="ConsistencyPage_TextBlock_05" Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。check 只读；保存需勾选确认；修复只调既有 V6-30/31/32 op 且需确认；不静默改用户内容；不从 UI 直接改正文。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <controls:EvidenceDrawer x:Name="FieldGuide" GuideKey="UxCode_Studio_ConsistencyGuide" Reference="longform → cards → qa • expected / found • repair" />
+            <TextBlock x:Uid="ConsistencyPage_TextBlock_05" Text="说明：检查只读；保存前需勾选确认；修复只调用已有的投影、卡片组和问答操作且需确认；不会静默改你的内容。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

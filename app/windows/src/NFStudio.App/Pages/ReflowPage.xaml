@@ -12,7 +12,7 @@
             <TextBlock x:Uid="ReflowPage_TextBlock_02" Text="① 选源：已完成 run 的真实块化交付物（order/run/provenance/result.md）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="ReflowPage_OrderIdBox" x:Name="OrderIdBox" PlaceholderText="生产单 id（po_...）" AutomationProperties.Name="回槽源生产单 id" />
             <TextBox x:Uid="ReflowPage_RunBox" x:Name="RunBox" PlaceholderText="run：latest | run_id | run_dir（缺省 latest）" AutomationProperties.Name="回槽源运行选择" />
-            <TextBox x:Uid="ReflowPage_SdirBox" x:Name="SdirBox" PlaceholderText="可选：nf-sdir/1 文件路径（留空 → 把 result.md 正文真实块化）" AutomationProperties.Name="可选 nf-sdir 块文档路径" />
+            <TextBox x:Uid="ReflowPage_SdirBox" x:Name="SdirBox" PlaceholderText="可选：块文档文件路径（留空 → 把 result.md 正文实际切块）" AutomationProperties.Name="可选的块文档路径" />
             <Button x:Uid="ReflowPage_StartButton" x:Name="StartButton" Content="载入交付物（start）" Click="OnStart" AutomationProperties.Name="载入已完成交付物并生成回槽草案" Style="{StaticResource AccentButtonStyle}" />
             <TextBlock x:Name="SourceStatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="ReflowDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -32,7 +32,7 @@
             <CheckBox x:Uid="ReflowPage_SlotRequiredCheck" x:Name="SlotRequiredCheck" Content="槽位必填（required）" IsChecked="True" AutomationProperties.Name="槽位是否必填" />
             <TextBox x:Uid="ReflowPage_SlotExampleBox" x:Name="SlotExampleBox" PlaceholderText="可选 example（必须等于原片段）" AutomationProperties.Name="槽位样例" />
             <TextBox x:Uid="ReflowPage_SlotConstraintsBox" x:Name="SlotConstraintsBox" PlaceholderText='可选 constraints JSON，如 [{"op":"non_empty"}]' AutomationProperties.Name="槽位约束 JSON" />
-            <TextBlock x:Uid="ReflowPage_TextBlock_05" Text="asset 定义（digest/size 由原片段自动计算；license/source_label 可空但显式）" FontWeight="SemiBold"  TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReflowPage_TextBlock_05" Text="资产定义（内容指纹与大小由原片段自动计算；许可与来源标签可空但须显式）" FontWeight="SemiBold"  TextWrapping="Wrap" />
             <ComboBox x:Uid="ReflowPage_AssetKindBox" x:Name="AssetKindBox" Header="资产 kind" AutomationProperties.Name="资产类型" />
             <TextBox x:Uid="ReflowPage_AssetNameBox" x:Name="AssetNameBox" PlaceholderText="资产名（留空取片段前 24 字）" AutomationProperties.Name="资产名称" />
             <TextBox x:Uid="ReflowPage_LicenseBox" x:Name="LicenseBox" PlaceholderText="license（可空，缺省空串）" AutomationProperties.Name="资产许可" />
@@ -52,7 +52,7 @@
             <TextBlock x:Name="DecideStatusText" TextWrapping="Wrap" />
             <ListView x:Name="DecisionsList" Height="120" SelectionMode="None" AutomationProperties.Name="已记录的角色决定列表" />
 
-            <TextBlock x:Uid="ReflowPage_TextBlock_08" Text="③ 校验与样例回放（按声明 compare_rule 对原 artifact digest）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReflowPage_TextBlock_08" Text="③ 校验与样例回放（按声明的比较规则对原资产的内容指纹）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <CheckBox x:Uid="ReflowPage_FromLibraryCheck" x:Name="FromLibraryCheck" Content="用库里已保存 template.md 复核（改固定原文 → differs）" AutomationProperties.Name="用库模板复核回放" />
             <Button x:Uid="ReflowPage_CheckButton" x:Name="CheckButton" Content="校验并回放（check）" Click="OnCheck" AutomationProperties.Name="校验回槽草案并回放样例" />
             <TextBlock x:Name="CheckStatusText" TextWrapping="Wrap" />

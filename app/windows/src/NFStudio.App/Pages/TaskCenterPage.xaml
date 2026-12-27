@@ -30,8 +30,8 @@
                 <TextBox x:Uid="TaskCenterPage_IdempotencyBox" x:Name="IdempotencyBox" Width="140" PlaceholderText="幂等键（可省）" TabIndex="7" AutomationProperties.Name="提交幂等键输入框：可省；同键同请求不重复建任务" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="TaskCenterPage_ReasonBox" x:Name="ReasonBox" Width="340" PlaceholderText="写操作原因（submit/run/cancel/retry 必填非空）" TabIndex="8" AutomationProperties.Name="写操作原因输入框：必填非空，否则核心报 NF-TC-005 零写" />
-                <CheckBox x:Uid="TaskCenterPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="9" AutomationProperties.Name="确认写入复选框：未勾选核心报 NF-TC-004 零写" />
+                <TextBox x:Uid="TaskCenterPage_ReasonBox" x:Name="ReasonBox" Width="340" PlaceholderText="写操作原因（submit/run/cancel/retry 必填非空）" TabIndex="8" AutomationProperties.Name="写操作原因输入框" />
+                <CheckBox x:Uid="TaskCenterPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="9" AutomationProperties.Name="确认写入复选框" />
                 <Button x:Uid="TaskCenterPage_SubmitButton" x:Name="SubmitButton" Content="提交任务（写 op）" Click="OnSubmit" AccessKey="S" TabIndex="10" AutomationProperties.Name="提交任务：task-center-submit 写 task-center/tasks 与 events，status queued" />
                 <Button x:Uid="TaskCenterPage_ListButton" x:Name="ListButton" Content="刷新统一列表" Click="OnList" AccessKey="L" TabIndex="11" AutomationProperties.Name="刷新统一任务列表：task-center-list 读磁盘全部合法任务，可按类型状态来源过滤，坏记录进 invalid" />
                 <TextBox x:Uid="TaskCenterPage_FilterStatusBox" x:Name="FilterStatusBox" Width="110" PlaceholderText="status 过滤" TabIndex="12" AutomationProperties.Name="状态过滤输入框：可省，queued running succeeded failed cancelled" />
@@ -47,16 +47,16 @@
                 <Button x:Uid="TaskCenterPage_CancelButton" x:Name="CancelButton" Content="取消（写 op）" Click="OnCancel" AccessKey="C" TabIndex="17" AutomationProperties.Name="取消任务：task-center-cancel，queued 或 running 立即 cancelled，succeeded 或 failed 拒绝且不改结果" />
                 <TextBox x:Uid="TaskCenterPage_RetryKeyBox" x:Name="RetryKeyBox" Width="150" PlaceholderText="retry_key（可省）" TabIndex="18" AutomationProperties.Name="重试幂等键输入框：同父同键返回已有 attempt already=true" />
                 <Button x:Uid="TaskCenterPage_RetryButton" x:Name="RetryButton" Content="重试（写 op）" Click="OnRetry" AccessKey="T" TabIndex="19" AutomationProperties.Name="重试失败任务：task-center-retry 生成新 attempt，retry_of 指父任务，旧失败记录与日志保留" />
-                <Button x:Uid="TaskCenterPage_ShowButton" x:Name="ShowButton" Content="show 详情（只读）" Click="OnShow" AccessKey="W" TabIndex="20" AutomationProperties.Name="查看任务详情：task-center-show 复核 schema task_digest id，被改 fail-closed" />
-                <Button x:Uid="TaskCenterPage_LogsButton" x:Name="LogsButton" Content="logs 日志（只读）" Click="OnLogs" AccessKey="G" TabIndex="21" AutomationProperties.Name="查看任务日志：task-center-logs 显示末尾日志切片 total count truncated log_digest" />
-                <Button x:Uid="TaskCenterPage_VerifyButton" x:Name="VerifyButton" Content="verify 复核（只读）" Click="OnVerify" AccessKey="V" TabIndex="22" AutomationProperties.Name="复核任务与产物：task-center-verify 检查 task_digest 产物 sha256 事件链，ok=false 给出 issues" />
+                <Button x:Uid="TaskCenterPage_ShowButton" x:Name="ShowButton" Content="show 详情（只读）" Click="OnShow" AccessKey="W" TabIndex="20" AutomationProperties.Name="查看任务详情" />
+                <Button x:Uid="TaskCenterPage_LogsButton" x:Name="LogsButton" Content="logs 日志（只读）" Click="OnLogs" AccessKey="G" TabIndex="21" AutomationProperties.Name="查看任务日志" />
+                <Button x:Uid="TaskCenterPage_VerifyButton" x:Name="VerifyButton" Content="verify 复核（只读）" Click="OnVerify" AccessKey="V" TabIndex="22" AutomationProperties.Name="复核任务与产物" />
             </StackPanel>
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorStateAction" />
             <TextBlock x:Name="StepsText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="任务步骤与进度详情：每步 status started_at finished_at message；失败 error code message fix；进度 current total percent message" />
 
-            <TextBlock x:Uid="TaskCenterPage_TextBlock_04" Text="3) 产物（完成后显示 root 相对 path、sha256 digest、bytes、label；选中后打开或复制路径；文件缺失或摘要不符由 verify 报 NF-TC-032）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <ListBox x:Name="ArtifactsList" Height="110" TabIndex="23" SelectionChanged="OnArtifactSelected" AutomationProperties.Name="任务产物列表：每项显示 kind、path、digest、bytes、label；选中后显示完整路径" />
+            <TextBlock x:Uid="TaskCenterPage_TextBlock_04" Text="3) 产物（完成后显示相对数据根的路径、SHA-256 指纹、字节数与标签；选中后可打开或复制路径；文件缺失或摘要不符由 verify 报错）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <ListBox x:Name="ArtifactsList" Height="110" TabIndex="23" SelectionChanged="OnArtifactSelected" AutomationProperties.Name="任务产物列表" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Name="ArtifactPathText" FontFamily="Consolas" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.Name="选中产物完整路径与 sha256" />
                 <Button x:Uid="TaskCenterPage_OpenArtifactButton" x:Name="OpenArtifactButton" Content="打开选中产物" Click="OnOpenArtifact" AccessKey="O" TabIndex="24" AutomationProperties.Name="打开选中的任务产物：用默认程序打开 root 相对路径对应文件" />
@@ -66,7 +66,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="TaskCenterPage_LevelBox" x:Name="LevelBox" Width="100" PlaceholderText="level（可省）" TabIndex="25" AutomationProperties.Name="日志级别过滤输入框：可省 info warn error" />
                 <TextBox x:Uid="TaskCenterPage_LimitBox" x:Name="LimitBox" Width="90" PlaceholderText="limit（200）" TabIndex="26" AutomationProperties.Name="日志条数上限输入框：1 到 1000 默认 200" />
-                <TextBlock x:Name="LogsSummaryText" FontFamily="Consolas" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="日志摘要：task_id status total count truncated log_digest" />
+                <TextBlock x:Name="LogsSummaryText" FontFamily="Consolas" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="日志摘要" />
             </StackPanel>
             <ListBox x:Name="LogsList" Height="150" TabIndex="27" AutomationProperties.Name="任务日志列表：每项 seq at level message；失败步骤日志 error 含 code 与 fix" />
         </StackPanel>

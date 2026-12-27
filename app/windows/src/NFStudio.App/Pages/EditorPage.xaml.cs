@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using NFStudio.App.Core;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
@@ -7,6 +8,17 @@ namespace NFStudio.App.Pages;
 public sealed partial class EditorPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private readonly FindReplaceService _find = new();
+    private FindReplaceService.PreviewPlan? _preview;
+
+    private void InvalidatePreview()
+    {
+        if (_preview is null) return;
+        MatchList.ItemsSource = null;
+        _preview = null;
+        StatusText.Text = UxText.Get("UxCode_Studio_Recheck");
+    }
+
     public EditorPage()
     {
         InitializeComponent();
@@ -17,13 +29,26 @@ public sealed partial class EditorPage : CancellablePage
         TitleBox.Text = workbench.Title;
         TextBox.Text = workbench.Text;
         TitleBox.TextChanged += (_, _) => workbench.Title = TitleBox.Text;
-        TextBox.TextChanged += (_, _) => workbench.SetText(TextBox.Text);
+        TextBox.TextChanged += (_, _) => { workbench.SetText(TextBox.Text); InvalidatePreview(); };
+        FindBox.TextChanged += (_, _) => InvalidatePreview();
+        ReplaceBox.TextChanged += (_, _) => InvalidatePreview();
+        HeadingBox.SelectionChanged += (_, _) => InvalidatePreview();
+        RegexBox.Checked += (_, _) => InvalidatePreview();
+        RegexBox.Unchecked += (_, _) => InvalidatePreview();
+        FindBox.KeyDown += (_, e) =>
+        {
+            if (e.Key != Windows.System.VirtualKey.Enter) return;
+            e.Handled = true;
+            OnPreview(this, e);
+        };
+        var shortcut = new KeyboardAccelerator { Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control };
+        shortcut.Invoked += (_, e) => { FindBox.Focus(FocusState.Keyboard); FindBox.SelectAll(); e.Handled = true; };
+        KeyboardAccelerators.Add(shortcut);
     }
 
     private NFStudio.App.Core.FindOptions CurrentOptions()
     {
-        var service = new NFStudio.App.Core.FindReplaceService();
-        var options = service.ParseQuery(FindBox.Text);
+        var options = _find.ParseQuery(FindBox.Text);
         if (HeadingBox.SelectedIndex > 0) options = options with { HeadingLevel = HeadingBox.SelectedIndex };
         if (RegexBox.IsChecked == true) options = options with { UseRegex = true };
         return options;
@@ -31,24 +56,21 @@ public sealed partial class EditorPage : CancellablePage
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        var service = new NFStudio.App.Core.FindReplaceService();
-        MatchList.Items.Clear();
-        foreach (var match in service.Preview(TextBox.Text, CurrentOptions(), ReplaceBox.Text))
-            MatchList.Items.Add(match.LineIndex + ": " + match.Replaced);
-        StatusText.Text = UxText.Format("UxCode_Editor_MatchCountFormat", MatchList.Items.Count);
+        _preview = _find.Prepare(TextBox.Text, CurrentOptions(), ReplaceBox.Text);
+        MatchList.ItemsSource = _preview.Edits;
+        StatusText.Text = _preview.Error ?? UxText.Format("UxCode_Editor_MatchCountFormat", _preview.Edits.Count);
     }
 
     private void OnReplaceSelected(object sender, RoutedEventArgs e)
     {
-        if (MatchList.SelectedIndex < 0) { StatusText.Text = UxText.Get("UxCode_Editor_SelectMatchFirst"); return; }
-        var line = MatchList.SelectedIndex;
-        if (MatchList.SelectedItem?.ToString() is not { } selected) return;
-        var targetLine = int.Parse(selected.Split(':')[0]);
-        TextBox.Text = new NFStudio.App.Core.FindReplaceService().ReplaceAt(TextBox.Text, targetLine, CurrentOptions(), ReplaceBox.Text);
-        MatchList.Items.RemoveAt(line);
-        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedLineFormat", targetLine);
+        if (_preview is null || MatchList.SelectedItem is not FindReplaceService.Edit edit)
+        { StatusText.Text = UxText.Get("UxCode_Editor_SelectMatchFirst"); return; }
+        var next = _preview.Apply(TextBox.Text, CurrentOptions(), ReplaceBox.Text, edit.Index);
+        if (next == TextBox.Text) { InvalidatePreview(); return; }
+        TextBox.Text = next;
+        InvalidatePreview();
+        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedLineFormat", edit.Index + 1);
     }
-
 
     private void InsertBlock(string kind)
     {
@@ -63,13 +85,13 @@ public sealed partial class EditorPage : CancellablePage
 
     private void OnReplace(object sender, RoutedEventArgs e)
     {
-        var service = new NFStudio.App.Core.FindReplaceService();
-        var options = service.ParseQuery(FindBox.Text);
-        if (HeadingBox.SelectedIndex > 0) options = options with { HeadingLevel = HeadingBox.SelectedIndex };
-        if (RegexBox.IsChecked == true) options = options with { UseRegex = true };
-        var count = service.Matches(TextBox.Text, options).Count;
-        TextBox.Text = service.Replace(TextBox.Text, options, ReplaceBox.Text);
-        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedCountFormat", count, FindBox.Text);
+        var options = CurrentOptions();
+        var plan = _find.Prepare(TextBox.Text, options, ReplaceBox.Text);
+        if (plan.Error is not null) { StatusText.Text = plan.Error; return; }
+        var next = plan.Apply(TextBox.Text, options, ReplaceBox.Text);
+        if (next != TextBox.Text) TextBox.Text = next;
+        InvalidatePreview();
+        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedCountFormat", plan.Edits.Count(edit => edit.Before != edit.After), FindBox.Text);
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)

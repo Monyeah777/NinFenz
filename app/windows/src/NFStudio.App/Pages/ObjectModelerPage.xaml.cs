@@ -377,8 +377,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var r = res.Value;
         if (r is not null)
         {
-            StatusText.Text = UxText.Get("UxCode_ObjectModeler_RegisteredPrefix") + r.Id + "@" + r.Version + UxText.Get("UxCode_ObjectModeler_OpenParenAlready") + BoolText(r.Already) + UxText.Get("UxCode_ObjectModeler_CloseParenSepTypeDigest") +
+            var evidence = UxText.Get("UxCode_ObjectModeler_RegisteredPrefix") + r.Id + "@" + r.Version + UxText.Get("UxCode_ObjectModeler_OpenParenAlready") + BoolText(r.Already) + UxText.Get("UxCode_ObjectModeler_CloseParenSepTypeDigest") +
                 r.TypeDigest + " · schema_digest=" + r.SchemaDigest + " · path=" + r.Path;
+            EvidenceDrawer.Show(evidence);
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_RegisteredPrefix") + r.Id + "@" + r.Version + UxText.Get("UxCode_ObjectModeler_OpenParenAlready") + BoolText(r.Already) + UxText.Get("UxCode_ObjectModeler_DomainCloseParen") +
+                " · path=" + r.Path;
             ErrorText.Text = "";
             RefreshTypes();
         }
@@ -569,9 +572,12 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (r is null) { ErrorText.Text = res.Error; return; }
         ShowIssues(r.Issues);
         ErrorText.Text = r.Valid ? "" : (UxText.Get("UxCode_ObjectModeler_ValidationFailedPrefix") + r.Issues.Count + UxText.Get("UxCode_ObjectModeler_IssuesCountSuffix"));
-        StatusText.Text = "valid=" + BoolText(r.Valid) + " · type=" + r.TypeId + "@" + r.TypeVersion +
+        var evidence = "valid=" + BoolText(r.Valid) + " · type=" + r.TypeId + "@" + r.TypeVersion +
             " · defaulted=[" + string.Join(",", r.Defaulted) + "]" +
             " · schema_digest=" + ShortDigest(r.SchemaDigest) + " · instance_digest=" + ShortDigest(r.InstanceDigest);
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = "valid=" + BoolText(r.Valid) + " · type=" + r.TypeId + "@" + r.TypeVersion +
+            " · defaulted=[" + string.Join(",", r.Defaulted) + "]";
     }
 
     private void OnSaveInstance(object sender, RoutedEventArgs e)
@@ -589,8 +595,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (r is not null)
         {
             InstanceIdBox.Text = r.Id;
-            StatusText.Text = UxText.Get("UxCode_ObjectModeler_SavedPrefix") + r.Id + " · type=" + r.Type + "@" + r.Version + " · already=" + BoolText(r.Already) +
+            var evidence = UxText.Get("UxCode_ObjectModeler_SavedPrefix") + r.Id + " · type=" + r.Type + "@" + r.Version + " · already=" + BoolText(r.Already) +
                 " · instance_digest=" + r.InstanceDigest + " · defaulted=[" + string.Join(",", r.Defaulted) + "] · path=" + r.Path;
+            EvidenceDrawer.Show(evidence);
+            StatusText.Text = UxText.Get("UxCode_ObjectModeler_SavedPrefix") + r.Id + " · type=" + r.Type + "@" + r.Version + " · already=" + BoolText(r.Already) +
+                " · defaulted=[" + string.Join(",", r.Defaulted) + "] · path=" + r.Path;
             ErrorText.Text = "";
             RefreshInstances();
         }
@@ -649,8 +658,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
         StaleText.Text = stale
             ? UxText.Get("UxCode_ObjectModeler_StaleTruePrefix") + ty + "@" + ver + UxText.Get("UxCode_ObjectModeler_OldVersionStillInspectable") + r.ActiveVersion + UxText.Get("UxCode_ObjectModeler_OldInstanceNotAutoChanged")
             : UxText.Get("UxCode_ObjectModeler_StaleFalsePrefix") + ver + UxText.Get("UxCode_ObjectModeler_PeriodFullwidth");
-        StatusText.Text = UxText.Get("UxCode_ObjectModeler_ReopenedPrefix") + id + " · valid=" + BoolText(r.Valid) + " · type=" + ty + "@" + ver +
+        var evidence = UxText.Get("UxCode_ObjectModeler_ReopenedPrefix") + id + " · valid=" + BoolText(r.Valid) + " · type=" + ty + "@" + ver +
             " · instance_digest=" + ShortDigest(inst.InstanceDigest) + " · defaulted=[" + string.Join(",", r.Defaulted) + "]";
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = UxText.Get("UxCode_ObjectModeler_ReopenedPrefix") + id + " · valid=" + BoolText(r.Valid) + " · type=" + ty + "@" + ver +
+            " · defaulted=[" + string.Join(",", r.Defaulted) + "]";
         ErrorText.Text = r.Valid ? "" : UxText.Get("UxCode_ObjectModeler_RevalidationFailed");
     }
 

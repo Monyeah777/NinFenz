@@ -2,14 +2,14 @@
 <nfpages:CancellablePage xmlns:nfpages="using:NFStudio.App.Pages"
     x:Class="NFStudio.App.Pages.ComboWorkbenchPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:NFStudio.App.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_01" Text="组合工作台：跨领域自由组合" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ComboWorkbenchPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_02" Text="① 命名选择：可搜索并多选 packs / modules / assets；过滤只在本地候选目录上做，不逐键重扫求解。" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <TextBox x:Uid="ComboWorkbenchPage_NameBox" x:Name="NameBox" Header="工作台名称（只是标签，不是身份；改名不改 digest）" PlaceholderText="例如：检索 + 数据管线" AutomationProperties.Name="工作台名称" />
+            <TextBox x:Uid="ComboWorkbenchPage_NameBox" x:Name="NameBox" Header="工作台名称（只是标签，不是身份；改名不影响内容指纹）" PlaceholderText="例如：检索 + 数据管线" AutomationProperties.Name="工作台名称" />
             <TextBox x:Uid="ComboWorkbenchPage_SearchBox" x:Name="SearchBox" Header="搜索候选（包名 / 模块 id / 资产键）" PlaceholderText="输入关键字过滤下方三列" TextChanged="OnSearchChanged" AutomationProperties.Name="搜索候选包模块资产" />
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_03" Text="包（可多选）" FontWeight="SemiBold" />
             <ListView x:Name="PacksList" Height="130" SelectionMode="Multiple" SelectionChanged="OnPackSelectionChanged" AutomationProperties.Name="候选域包多选列表" />
@@ -24,10 +24,11 @@
             </StackPanel>
             <CheckBox x:Uid="ComboWorkbenchPage_ConfirmEditCheck" x:Name="ConfirmEditCheck" Content="我确认写盘：新建/保存工作台 revision 与保存相容性报告会写入数据根" AutomationProperties.Name="确认新建保存工作台与相容性报告" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+            <controls:EvidenceDrawer x:Name="EvidenceDrawer" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Name="FreshnessText" TextWrapping="Wrap" />
 
-            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_06" Text="② 结果四块（全部来自真实 pack_combo.combine 证书 / nf-combo/1；非法只看不能写）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_06" Text="② 结果四块（全部来自真实的组合结果；非法的组合只能看不能写）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="UnionText" TextWrapping="Wrap" AutomationProperties.Name="并集卡片：模块与资产数量" />
             <ListView x:Name="UnionList" Height="90" SelectionMode="None" AutomationProperties.Name="并集明细列表" />
             <TextBlock x:Name="DedupeText" TextWrapping="Wrap" AutomationProperties.Name="去重卡片：原始提及与唯一数" />
@@ -43,7 +44,7 @@
             </StackPanel>
             <ListView x:Name="WorkbenchList" Height="110" SelectionMode="Single" SelectionChanged="OnWorkbenchSelected" AutomationProperties.Name="已保存工作台列表（重开）" />
 
-            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_08" Text="④ 相容性报告（V6-15 · 物化/建单前硬/软门：只读生成、保存、重开、soft ack；交付形态覆盖用 covered/partial/uncovered 文字状态 + 来源 + 缺口）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_08" Text="④ 相容性报告（物化或建单前的硬门与软门；只读生成、可保存与重开；交付形态覆盖用 covered/partial/uncovered 文字状态，并列出缺口与来源）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="CompatSummaryText" TextWrapping="Wrap" AutomationProperties.Name="相容性报告摘要：硬冲突软告警信息计数与是否可物化建单" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="CompatIdText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -75,7 +76,7 @@
             </StackPanel>
             <ListView x:Name="CompatReportList" Height="90" SelectionMode="Single" SelectionChanged="OnCompatReportSelected" AutomationProperties.Name="已保存的旧相容性报告列表" />
 
-            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_09" Text="⑤ 物化预览 / 确认（复用 pack_combo.materialize；默认 dry-run 不写盘；不覆盖已有包；写盘前必须过 V6-15 fresh 相容性报告门）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_09" Text="⑤ 物化预览 / 确认（默认只预览不写盘；不覆盖已有包；写盘前必须有一份仍有效的相容性报告）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="ComboWorkbenchPage_PackageNameBox" x:Name="PackageNameBox" Header="组合包名（可空=派生；2-40 位中文/字母/数字/_/-）" AutomationProperties.Name="物化组合包名" />
             <CheckBox x:Uid="ComboWorkbenchPage_ConfirmWriteCheck" x:Name="ConfirmWriteCheck" Content="我确认写盘：物化生成 community/&lt;组合包&gt; 并登记（失败自动回滚）" AutomationProperties.Name="确认物化写盘" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -88,14 +89,14 @@
             <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_10" Text="⑥ 直接建生产单 draft（不自动 release / run；随后走既有 can-build / dry-run；同样必须过相容性报告门）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="ComboWorkbenchPage_OrderIdBox" x:Name="OrderIdBox" Header="生产单 id（可空自动生成 po_...）" AutomationProperties.Name="新生产单 id" />
             <TextBox x:Uid="ComboWorkbenchPage_TitleBox" x:Name="TitleBox" Header="生产单标题（可空=工作台名）" AutomationProperties.Name="新生产单标题" />
-            <TextBox x:Uid="ComboWorkbenchPage_PatchPathBox" x:Name="PatchPathBox" Header="可选：order patch JSON 文件（inputs/recipe/parameters/targets/gates；接 V6-05/02）" AutomationProperties.Name="可选生产单 patch 文件路径" />
+            <TextBox x:Uid="ComboWorkbenchPage_PatchPathBox" x:Name="PatchPathBox" Header="可选：订单修改 JSON 文件（输入、做法、参数、目标与门；遵循可满足性预检与生产单约定）" AutomationProperties.Name="可选生产单 patch 文件路径" />
             <CheckBox x:Uid="ComboWorkbenchPage_ConfirmOrderCheck" x:Name="ConfirmOrderCheck" Content="我确认建单：写入 orders/&lt;po_id&gt;.json（draft；不 release / 不 run）" AutomationProperties.Name="确认创建生产单草稿" />
             <Button x:Uid="ComboWorkbenchPage_CreateOrderButton" x:Name="CreateOrderButton" Content="直接建生产单 draft" Click="OnCreateOrder" AutomationProperties.Name="从当前合法工作台直接建生产单草稿" />
             <TextBlock x:Name="OrderStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="OrderLinkText" TextWrapping="Wrap" />
             <Button x:Uid="ComboWorkbenchPage_OpenOrderButton" x:Name="OpenOrderButton" Content="打开这张生产单" Click="OnOpenOrder" AutomationProperties.Name="打开新建的生产单详情" />
             <TextBlock x:Name="RecipeLinkText" TextWrapping="Wrap" />
-            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_11" Text="只用键盘：Tab 依次到搜索/三列多选（空格勾选）/四块文字/相容性报告（筛选按钮、findings 列表、ack 勾选与按钮、旧报告）/保存、物化、建单按钮，Enter 触发；数量与缺口均为文字+数字，不只颜色；severity 用 hard/soft/info 文字显示，不只颜色；hard 或未 ack soft 时物化/建单按钮被禁用（后端门仍独立生效）。V6-07 链接形如 nf://order/&lt;id&gt;@&lt;rev&gt;；V6-08 做法卡可用 nf-app recipe card（见 RecipeLinkText）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ComboWorkbenchPage_TextBlock_11" Text="只用键盘：按 Tab 到搜索、三列多选（空格勾选）、四块文字、相容性报告和保存/物化/建单按钮，按 Enter 触发；数量与缺口同时用文字和数字表示，不只靠颜色；严重程度以 hard/soft/info 文字显示；有硬问题或软问题未确认时，物化和建单按钮不可用（后端门仍独立生效）。订单地址形如 nf://order/&lt;id&gt;@&lt;rev&gt;；做法卡用 nf app recipe card 打开（见「做法卡链接」）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

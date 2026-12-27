@@ -6,13 +6,13 @@
         <TextBlock x:Uid="MigrationPage_TextBlock_01" Text="Migration" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <ComboBox x:Uid="MigrationPage_FromBox" x:Name="FromBox" Header="from" SelectedIndex="0">
-                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_01" Content="nf-draft/1" />
-                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_02" Content="nf-doc/1" />
+                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_01" Content="Draft document (version 1)" />
+                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_02" Content="Document (version 1)" />
             </ComboBox>
             <ComboBox x:Uid="MigrationPage_ToBox" x:Name="ToBox" Header="to" SelectedIndex="1">
-                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_03" Content="nf-draft/1" />
-                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_04" Content="nf-doc/1" />
-                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_05" Content="nf-sdir/1" />
+                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_03" Content="Draft document (version 1)" />
+                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_04" Content="Document (version 1)" />
+                <ComboBoxItem x:Uid="MigrationPage_ComboBoxItem_05" Content="Block document (version 1)" />
             </ComboBox>
             <Button x:Uid="MigrationPage_Button_01" Content="Plan" Click="OnPlan" Style="{StaticResource AccentButtonStyle}" />
         </StackPanel>

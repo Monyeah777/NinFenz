@@ -10,36 +10,127 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class WorkbenchPage
 {
+    private AgentProgress _progress = AgentProgress.Start(AgentRunFolder, "");
+    private string? _stepsContext;
+    private bool _updatingHistory;
+
+    private void HistorySelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingHistory || AgentHistory.SelectedItem is not ComboBoxItem { Tag: string path } ||
+            path == _progress.FilePath) return;
+        _agentPlan = null;
+        RefreshAgentButtons();
+        AgentPlanList.Items.Clear();
+        AgentStatus.Text = UxText.Get("UxCode_Studio_History");
+    }
+
+    private void ReflectProgress()
+    {
+        _updatingHistory = true;
+        try
+        {
+            var existing = AgentHistory.Items.OfType<ComboBoxItem>().FirstOrDefault(item =>
+                item.Tag as string == _progress.FilePath);
+            if (existing is not null) AgentHistory.Items.Remove(existing);
+            var status = _agentCursor == _agentPlan?.StepCount ? "UxCode_Studio_Done" :
+                _agentCancelled ? "UxCode_Studio_Paused" : "UxCode_Studio_Ready";
+            var item = new ComboBoxItem
+            {
+                Tag = _progress.FilePath,
+                Content = $"{DateTime.Now:MM-dd HH:mm:ss} · {AgentGoalBox.Text} · {_agentCursor}/{_agentPlan?.StepCount} · {UxText.Get(status)}"
+            };
+            AgentHistory.Items.Insert(0, item);
+            AgentHistory.SelectedIndex = 0;
+        }
+        finally { _updatingHistory = false; }
+    }
+
+    private string CurrentContext()
+    {
+        var text = string.Join(Environment.NewLine + Environment.NewLine,
+            _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "")
+                .Where(t => !string.IsNullOrWhiteSpace(t)));
+        return AgentProgress.Fingerprint(SelectedDocId, DocTitleText.Text,
+            string.IsNullOrWhiteSpace(text) ? BlockText.Text : text, AgentGoalBox.Text);
+    }
+
+    private void RefreshHistory()
+    {
+        _updatingHistory = true;
+        try
+        {
+            AgentHistory.Items.Clear();
+            foreach (var file in AgentProgress.History(AgentRunFolder))
+            {
+                var item = new ComboBoxItem { Tag = file };
+                try
+                {
+                    var saved = new AgentProgress(file);
+                    var run = saved.Load();
+                    var label = run is null ? UxText.Get("UxCode_Workbench_AgentRunCorrupt") :
+                        saved.Uncertain ? UxText.Get("UxCode_Studio_CheckWrite") :
+                        run.Cursor == run.Plan.StepCount ? UxText.Get("UxCode_Studio_Done") :
+                        run.Cancelled ? UxText.Get("UxCode_Studio_Paused") : UxText.Get("UxCode_Studio_Ready");
+                    item.Content = $"{File.GetLastWriteTime(file):MM-dd HH:mm:ss} · {saved.Goal} · {run?.Cursor}/{run?.Plan.StepCount} · {label}";
+                }
+                catch (Exception ex) { StartupDiag.WriteCrash(ex, "agent-history"); item.Content = UxText.Get("UxCode_Workbench_AgentRunCorrupt"); }
+                AgentHistory.Items.Add(item);
+                if (file == _progress.FilePath) AgentHistory.SelectedItem = item;
+            }
+            if (AgentHistory.SelectedIndex < 0 && AgentHistory.Items.Count > 0) AgentHistory.SelectedIndex = 0;
+        }
+        catch (Exception ex) { StartupDiag.WriteCrash(ex, "agent-history"); AgentStatus.Text = UxText.Get("UxCode_Studio_RunChanged"); }
+        finally { _updatingHistory = false; }
+    }
+
+    private bool CheckContext()
+    {
+        if (_progress.Context == CurrentContext()) return true;
+        _agentPlan = null;
+        RefreshAgentButtons();
+        AgentStatus.Text = UxText.Get("UxCode_Studio_ContextChanged");
+        return false;
+    }
+
+    private void RefreshAgentButtons()
+    {
+        var pending = _agentPlan is { } plan && _agentCursor < plan.StepCount && !_progress.Uncertain;
+        AgentStepButton.IsEnabled = AgentRunButton.IsEnabled = AgentCancelButton.IsEnabled = pending && !_agentCancelled;
+        AgentRetryButton.IsEnabled = AgentResumeButton.IsEnabled = pending && _agentCancelled;
+    }
+
     private void OnAgentPlan(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        _agentPlan = null;
+        RefreshAgentButtons();
         var goal = AgentGoalBox.Text.Trim();
         if (goal.Length == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentGoalRequired"); return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (text.Length == 0) text = BlockText.Text;
         var profile = AgentPolicyStore.Resolve(_policy).EffectiveProfile;
         var mode = profile == AgentProfile.Safe ? "suggest" : "co_pilot";
+        if (_stepsContext is not null && _stepsContext != CurrentContext())
+        {
+            AgentStatus.Text = UxText.Get("UxCode_Studio_ContextChanged");
+            return;
+        }
         if (_agentSteps.Count > 0)
         {
-            var custom = WorkbenchJsonBoundary.CustomAgentPlan(goal, mode, SelectedDocId ?? "", _agentSteps, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+            var custom = WorkbenchJsonBoundary.CustomAgentPlan(goal, mode, SelectedDocId ?? "", _agentSteps, "ap_" + Guid.NewGuid().ToString("N"));
             var customCheck = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(custom));
             if (!customCheck.Ok) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
             _agentPlan = custom;
             AgentPlanList.Items.Clear();
             foreach (var step in _agentSteps)
                 AgentPlanList.Items.Add((step.Id ?? "?") + " · " + (step.Tool ?? "?") + " · " + (step.Risk ?? "?"));
-            AgentRunButton.IsEnabled = true;
-            AgentStepButton.IsEnabled = true;
-            AgentCancelButton.IsEnabled = true;
-            AgentResumeButton.IsEnabled = false;
-            AgentRetryButton.IsEnabled = true;
             _agentCursor = 0;
             _agentCancelled = false;
-            SaveAgentRun();
+            if (!SaveAgentRun(replacePlan: true)) return;
             AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentPlanCheckedWriteFormat", _agentSteps.Count);
             return;
         }
-        var plan = WorkbenchJsonBoundary.BuiltinAgentPlan(goal, mode, SelectedDocId ?? "", DocTitleText.Text, text, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+        var plan = WorkbenchJsonBoundary.BuiltinAgentPlan(goal, mode, SelectedDocId ?? "", DocTitleText.Text, text, "ap_" + Guid.NewGuid().ToString("N"));
         var check = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan));
         if (!check.Ok)
         {
@@ -49,14 +140,9 @@ public sealed partial class WorkbenchPage
         _agentPlan = plan;
         AgentPlanList.Items.Clear();
         AgentPlanList.Items.Add("s001 · fulltext-search · R0 · read");
-        AgentRunButton.IsEnabled = true;
-        AgentStepButton.IsEnabled = true;
-        AgentCancelButton.IsEnabled = true;
-        AgentResumeButton.IsEnabled = false;
-        AgentRetryButton.IsEnabled = true;
         _agentCursor = 0;
         _agentCancelled = false;
-        SaveAgentRun();
+        if (!SaveAgentRun(replacePlan: true)) return;
         AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckedReadOnly");
     }
 
@@ -64,7 +150,13 @@ public sealed partial class WorkbenchPage
     {
         if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
         if (string.IsNullOrWhiteSpace(ResultBox.Text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNeedResult"); return; }
-        var outDir = Path.Combine(HomePaths.DataHome(), "agent-exports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        if (_svc.Workbench.Require().CurrentOutput is not { } current ||
+            current.Markdown.ReplaceLineEndings() != ResultBox.Text.ReplaceLineEndings())
+        {
+            AgentStatus.Text = UxText.Get("UxCode_Studio_ResultMismatch");
+            return;
+        }
+        var outDir = Path.Combine(HomePaths.DataHome(), "agent-exports", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(outDir);
         var plan = WorkbenchJsonBoundary.ExportAgentPlan(ResultBox.Text, outDir);
         var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan), AgentPolicyStore.ToGrant(_policy));
@@ -76,7 +168,7 @@ public sealed partial class WorkbenchPage
     private void OnAgentReport(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
         if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoReportText"); return; }
         var resolved = AgentPolicyStore.Resolve(_policy);
@@ -102,11 +194,19 @@ public sealed partial class WorkbenchPage
     {
         var goal = AgentGoalBox.Text.Trim();
         if (goal.Length == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentGoalRequired"); return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b.Id == SelectedBlockId ? BlockText.Text : b.Text ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
-        OnAgentClearSteps(this, new RoutedEventArgs());
-        foreach (var step in WorkbenchJsonBoundary.AutoAgentSteps(goal, SelectedDocId ?? "workbench", DocTitleText.Text, text))
-            _agentSteps.Add(step);
+        if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoReportText"); return; }
+        if (_svc.Production is not { } production) { AgentStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded"); return; }
+        try
+        {
+            var steps = WorkbenchJsonBoundary.AutoAgentSteps(goal, SelectedDocId ?? "workbench", DocTitleText.Text,
+                text, production);
+            OnAgentClearSteps(this, new RoutedEventArgs());
+            _stepsContext = CurrentContext();
+            foreach (var step in steps) _agentSteps.Add(step);
+        }
+        catch (InvalidDataException ex) { AgentStatus.Text = ex.Message; return; }
         AgentStepList.Items.Clear();
         foreach (var step in _agentSteps)
             AgentStepList.Items.Add(step.Id + " · " + step.Tool);
@@ -123,6 +223,8 @@ public sealed partial class WorkbenchPage
         catch (Exception ex) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentArgsNotJsonPrefix") + ex.Message; return; }
         var write = tool is "assemble" or "export";
         var step = WorkbenchJsonBoundary.CreateAgentStep("s" + (_agentSteps.Count + 1).ToString("000"), tool, argsJson, write);
+        _agentPlan = null;
+        RefreshAgentButtons();
         _agentSteps.Add(step);
         AgentStepList.Items.Add(step.Id + " · " + tool + " · " + (write ? "write" : "read") + " · " + (write ? "R1" : "R0"));
         AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepAddedFormat", tool);
@@ -131,6 +233,8 @@ public sealed partial class WorkbenchPage
     private void OnAgentRemoveStep(object sender, RoutedEventArgs e)
     {
         if (_agentSteps.Count == 0) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoSteps"); return; }
+        _agentPlan = null;
+        RefreshAgentButtons();
         _agentSteps.RemoveAt(_agentSteps.Count - 1);
         AgentStepList.Items.RemoveAt(AgentStepList.Items.Count - 1);
         AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepRemovedFormat", _agentSteps.Count);
@@ -138,7 +242,10 @@ public sealed partial class WorkbenchPage
 
     private void OnAgentClearSteps(object sender, RoutedEventArgs e)
     {
+        _agentPlan = null;
+        RefreshAgentButtons();
         _agentSteps.Clear();
+        _stepsContext = null;
         AgentStepList.Items.Clear();
         AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentStepsCleared");
     }
@@ -156,22 +263,42 @@ public sealed partial class WorkbenchPage
         }
         var step = plan.Steps[_agentCursor];
         if (step is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentStepMalformed"); return; }
-        var one = WorkbenchJsonBoundary.SingleAgentStep(plan, _agentCursor);
-        var response = _svc.Agent.Require().ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
-        var verdict = response.Ok ? (WorkbenchViewParser.Verdict(response) ?? "?") : "error";
-        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepProgressFormat", _agentCursor + 1, plan.StepCount, step.Tool, verdict);
-        if (!response.Ok || verdict != "pass")
+        if (!AgentProgress.Valid(plan, _agentCursor) || _progress.Uncertain)
         {
-            _agentCancelled = true;
-            AgentStepButton.IsEnabled = AgentRunButton.IsEnabled = false;
-            AgentResumeButton.IsEnabled = true;
-            AgentStatus.Text += " · " + UxText.Get("UxCode_Studio_StepPaused");
-            SaveAgentRun();
+            AgentStatus.Text = UxText.Get("UxCode_Studio_RunChanged");
             return;
         }
-        _agentCursor++;
-        SaveAgentRun();
-        if (_agentCursor >= plan.StepCount) AgentStepButton.IsEnabled = false;
+        var write = step.Tool is "assemble" or "export";
+        if (!CheckContext()) return;
+        if (!SaveAgentRun(write)) return;
+        try
+        {
+            var one = WorkbenchJsonBoundary.SingleAgentStep(plan, _agentCursor);
+            var response = _svc.Agent.Require().ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
+            var executed = WorkbenchViewParser.AgentExecute(response);
+            var ok = AgentProgress.Accepted(response, step);
+            AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentStepProgressFormat", _agentCursor + 1,
+                plan.StepCount, step.Tool, ok ? "ok" : response.Error?.Code ?? "paused");
+            if (ok) _agentCursor++;
+            else
+            {
+                _agentCancelled = true;
+                AgentStatus.Text += " · " + UxText.Get("UxCode_Studio_StepPaused");
+                if (response.Error is { } problem)
+                    AgentStatus.Text += " · " + UxText.Get("UxCode_Workbench_AgentExecuteFailedPrefix") + problem.Message;
+                else if (executed.Events.FirstOrDefault()?.Detail is { Length: > 0 } detail)
+                    AgentStatus.Text += " · " + detail;
+                if (write && executed.Events is not [{ Status: "skipped" }]) { StopUncertain(); return; }
+            }
+            if (!SaveAgentRun()) return;
+            if (ok && _agentCursor == plan.StepCount)
+                AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentExecutedFormat", "pass", _agentCursor);
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "agent-step");
+            StopUncertain();
+        }
     }
 
     private void OnAgentCancel(object sender, RoutedEventArgs e)
@@ -181,7 +308,7 @@ public sealed partial class WorkbenchPage
         AgentRunButton.IsEnabled = false;
         AgentCancelButton.IsEnabled = false;
         AgentResumeButton.IsEnabled = _agentPlan is not null;
-        SaveAgentRun();
+        if (!SaveAgentRun()) return;
         AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentCancelledKeepDone");
     }
 
@@ -189,10 +316,21 @@ public sealed partial class WorkbenchPage
     {
         try
         {
-            if (!File.Exists(AgentRunPath)) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoSavedRun"); return; }
-            var run = WorkbenchJsonBoundary.ParseAgentRun(File.ReadAllText(AgentRunPath));
+            if (AgentHistory.SelectedItem is not ComboBoxItem { Tag: string file })
+            {
+                RefreshHistory();
+                AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentNoSavedRun");
+                return;
+            }
+            OnAgentClearSteps(this, e);
+            AgentPlanList.Items.Clear();
+            _progress = new AgentProgress(file);
+            var run = _progress.Load();
+            if (_progress.Uncertain) { StopUncertain(); return; }
             if (run is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentRunCorrupt"); return; }
             var plan = run.Plan;
+            AgentGoalBox.Text = _progress.Goal;
+            if (!CheckContext()) return;
             _agentPlan = plan;
             _agentCursor = run.Cursor;
             _agentCancelled = run.Cancelled;
@@ -201,59 +339,65 @@ public sealed partial class WorkbenchPage
                 foreach (var step in plan.Steps)
                     if (step is not null)
                         AgentPlanList.Items.Add((step.Id ?? "?") + " · " + (step.Tool ?? "?"));
-            AgentRunButton.IsEnabled = true;
-            AgentStepButton.IsEnabled = plan.HasStepsArray && !_agentCancelled && _agentCursor < plan.StepCount;
-            AgentCancelButton.IsEnabled = !_agentCancelled;
-            AgentResumeButton.IsEnabled = _agentCancelled;
+            RefreshAgentButtons();
+            if (_agentCursor == plan.StepCount) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentAllStepsDone"); return; }
             AgentStatus.Text = _agentCancelled ? UxText.Format("UxCode_Workbench_AgentResumedCancelledFormat", _agentCursor) : UxText.Format("UxCode_Workbench_AgentResumedContinueFormat", _agentCursor);
         }
         catch (Exception ex) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentResumeFailedPrefix") + ex.Message; }
     }
 
-    private void SaveAgentRun()
+    private void StopUncertain()
     {
-        if (_agentPlan is null) return;
+        _agentPlan = null;
+        RefreshAgentButtons();
+        AgentStatus.Text = UxText.Get("UxCode_Studio_RunChanged");
+    }
+
+    private bool SaveAgentRun(bool pendingWrite = false, bool replacePlan = false)
+    {
+        if (_agentPlan is null) return false;
         try
         {
-            var dir = Path.GetDirectoryName(AgentRunPath).Require();
-            Directory.CreateDirectory(dir);
-            AtomicFile.WriteAllText(AgentRunPath, WorkbenchJsonBoundary.AgentRunJson(_agentPlan, _agentCursor, _agentCancelled, DateTimeOffset.UtcNow.ToString("O")));
+            if (!AgentProgress.Valid(_agentPlan, _agentCursor)) { StopUncertain(); return false; }
+            if (replacePlan) _progress = AgentProgress.Start(AgentRunFolder, CurrentContext());
+            var next = WorkbenchJsonBoundary.AgentRunJson(_agentPlan, _agentCursor, _agentCancelled, DateTimeOffset.UtcNow.ToString("O"));
+            _progress.Save(next, pendingWrite, replacePlan);
+            if (!pendingWrite) ReflectProgress();
+            RefreshAgentButtons();
+            return true;
         }
-        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "save-agent");
+            StopUncertain();
+            return false;
+        }
     }
 
     private void OnAgentResume(object sender, RoutedEventArgs e)
     {
         if (_agentPlan is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanNotGenerated"); return; }
+        if (!CheckContext()) return;
         _agentCancelled = false;
         AgentStepButton.IsEnabled = _agentPlan.HasStepsArray && _agentCursor < _agentPlan.StepCount;
         AgentRunButton.IsEnabled = true;
         AgentCancelButton.IsEnabled = true;
         AgentResumeButton.IsEnabled = false;
-        SaveAgentRun();
+        if (!SaveAgentRun()) return;
         AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentContinueNextFormat", _agentCursor + 1);
     }
 
     private void OnAgentExecute(object sender, RoutedEventArgs e)
     {
-        _agentCancelled = false;
-        if (_agentPlan is null) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanNotGenerated"); return; }
-        var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(_agentPlan), AgentPolicyStore.ToGrant(_policy));
-        if (!response.Ok)
+        if (_agentCancelled && ReferenceEquals(sender, AgentRetryButton)) OnAgentResume(sender, e);
+        if (_agentPlan is null || _agentCancelled) return;
+        var plan = _agentPlan;
+        for (var i = 0; i < 10 && _agentCursor < plan.StepCount; i++)
         {
-            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentExecuteFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
-            return;
+            var before = _agentCursor;
+            OnAgentStep(sender, e);
+            if (_agentPlan != plan || _agentCancelled || _agentCursor == before) return;
         }
-        var executed = WorkbenchViewParser.AgentExecute(response);
-        var verdict = executed.Verdict;
-        if (verdict == "pass" && _agentPlan.HasStepsArray) _agentCursor = _agentPlan.StepCount;
-        else _agentCancelled = true;
-        SaveAgentRun();
-        AgentStatus.Text = UxText.Format("UxCode_Workbench_AgentExecutedFormat", verdict, executed.EventCount ?? 0);
-        AgentPlanList.Items.Clear();
-        if (executed.EventCount is not null)
-            foreach (var ev in executed.Events)
-                AgentPlanList.Items.Add((ev.StepId ?? "?") + " · " + (ev.Status ?? "?") + " · " + (ev.Tool ?? "?"));
     }
 
     private void FillAdeNodes(WorkbenchGraphView graph)

@@ -71,7 +71,7 @@
 
             <Expander x:Uid="IadePage_Expander_01" Header="回执（本机签名）">
                 <StackPanel Spacing="8" Padding="8">
-                    <TextBox x:Uid="IadePage_SubjectBox" x:Name="SubjectBox" Header="subject_digest (64 hex)" PlaceholderText="sha256" />
+                    <TextBox x:Uid="IadePage_SubjectBox" x:Name="SubjectBox" Header="Subject content fingerprint (64 hex digits)" PlaceholderText="sha256" />
                     <TextBox x:Uid="IadePage_OperationBox" x:Name="OperationBox" Header="operation" Text="iade.document.export" />
                     <TextBox x:Uid="IadePage_ActorBox" x:Name="ActorBox" Header="actor" Text="local" />
                     <StackPanel Orientation="Horizontal" Spacing="8">

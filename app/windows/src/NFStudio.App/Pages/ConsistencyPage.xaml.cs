@@ -360,8 +360,11 @@ public sealed partial class ConsistencyPage : CancellablePage
             return;
         }
         ErrorText.Text = "";
-        StatusText.Text = UxText.Get("UxCode_Consistency_SavedPrefix") + saved.ReportId + " · " + (ConsistencyText.Truth(saved.Already) ? UxText.Get("UxCode_Consistency_AlreadyIdempotent") : "saved") +
+        var evidence = UxText.Get("UxCode_Consistency_SavedPrefix") + saved.ReportId + " · " + (ConsistencyText.Truth(saved.Already) ? UxText.Get("UxCode_Consistency_AlreadyIdempotent") : "saved") +
             " · path=" + saved.Path + " · report_digest=" + ConsistencyText.Short(saved.ReportDigest);
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = UxText.Get("UxCode_Consistency_SavedPrefix") + saved.ReportId + " · " + (ConsistencyText.Truth(saved.Already) ? UxText.Get("UxCode_Consistency_AlreadyIdempotent") : "saved") +
+            " · path=" + saved.Path;
         RefreshReports();
     }
 
@@ -435,8 +438,13 @@ public sealed partial class ConsistencyPage : CancellablePage
                 issueLines.Add("[" + issue.Code + "] " + issue.Path + " " + issue.Message + " → " + issue.Fix);
             }
         ErrorText.Text = string.Join("\n", issueLines);
-        StatusText.Text = UxText.Get("UxCode_Consistency_VerifyPrefix") + id + " · valid=" + ConsistencyText.NodeText(v.Valid) + " · report_digest=" + ConsistencyText.Short(v.ReportDigest) +
+        var evidence = UxText.Get("UxCode_Consistency_VerifyPrefix") + id + " · valid=" + ConsistencyText.NodeText(v.Valid) + " · report_digest=" + ConsistencyText.Short(v.ReportDigest) +
             " · recomputed=" + ConsistencyText.Short(v.RecomputedDigest) + " · current=" + ConsistencyText.NodeText(v.Current) + " · stale=" + ConsistencyText.NodeText(v.Stale) +
+            (ConsistencyText.Truth(v.Valid) ? UxText.Get("UxCode_Consistency_VerifyValidSuffix") : UxText.Get("UxCode_Consistency_VerifyInvalidSuffix")) +
+            (ConsistencyText.Truth(v.Stale) ? UxText.Get("UxCode_Consistency_VerifyStaleSuffix") : "");
+        EvidenceDrawer.Show(evidence);
+        StatusText.Text = UxText.Get("UxCode_Consistency_VerifyPrefix") + id + " · valid=" + ConsistencyText.NodeText(v.Valid) +
+            " · current=" + ConsistencyText.NodeText(v.Current) + " · stale=" + ConsistencyText.NodeText(v.Stale) +
             (ConsistencyText.Truth(v.Valid) ? UxText.Get("UxCode_Consistency_VerifyValidSuffix") : UxText.Get("UxCode_Consistency_VerifyInvalidSuffix")) +
             (ConsistencyText.Truth(v.Stale) ? UxText.Get("UxCode_Consistency_VerifyStaleSuffix") : "");
     }

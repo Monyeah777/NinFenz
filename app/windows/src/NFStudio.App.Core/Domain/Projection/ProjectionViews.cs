@@ -103,6 +103,9 @@ public sealed record ProjectionChangedSourceView
 
 public sealed record ProjectionImpactView
 {
+    public string GraphId { get; init; } = "";
+    public string GraphDigest { get; init; } = "";
+    public bool ConfirmedComplete { get; init; }
     public IReadOnlyList<ProjectionImpactAffectedView> Affected { get; init; } = Array.Empty<ProjectionImpactAffectedView>();
     public ProjectionImpactSummaryView Summary { get; init; } = new();
     public IReadOnlyList<ProjectionChangedSourceView> ChangedSources { get; init; } = Array.Empty<ProjectionChangedSourceView>();

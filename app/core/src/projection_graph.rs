@@ -526,7 +526,7 @@ fn eval_sources(root: &Path, graph: &Value) -> (BTreeMap<String, SourceEval>, Ve
     (map, issues)
 }
 
-struct Eval { impact: Value, expected: BTreeMap<String, (String, String)>, issues: Vec<Value> }
+struct Eval { sources: BTreeMap<String, SourceEval>, impact: Value, expected: BTreeMap<String, (String, String)>, issues: Vec<Value> }
 
 fn evaluate(root: &Path, graph: &Value) -> Result<Eval, CoreError> {
     let gid = graph["id"].as_str().unwrap_or("").to_string();
@@ -623,7 +623,7 @@ fn evaluate(root: &Path, graph: &Value) -> Result<Eval, CoreError> {
     impact["impact_digest"] = json!(d);
     let si = validate(IMPACT_SCHEMA, &impact);
     if !si.is_empty() { return Err(err("NF-PRJ-016", format!("impact 报告自检失败：{}（{}）", si[0].message, si[0].path))); }
-    Ok(Eval { impact, expected, issues })
+    Ok(Eval { sources: src_eval, impact, expected, issues })
 }
 
 // ============================================================ ops: read-only
@@ -915,7 +915,13 @@ pub fn projection_reproject_op(req: &Value) -> OpOutcome {
         let first = &ev.issues[0];
         return Err(err_at("NF-PRJ-011", first["path"].as_str().unwrap_or("$"), format!("reproject 失败：存在坏 source/无效 placement（共 {} 处），零写入：{}", ev.issues.len(), first["message"].as_str().unwrap_or(""))));
     }
-    let (src_eval, _) = eval_sources(&root, &graph);
+    // Bind the approved impact to the same source reads used for rendering.
+    if let Some(expected) = opt_str(req, "expect_impact_digest")? {
+        if ev.impact["impact_digest"].as_str() != Some(expected) {
+            return Err(err_at("NF-PRJ-007", "$.expect_impact_digest", "来源或影响范围已变化，请重新查看影响并确认。"));
+        }
+    }
+    let src_eval = &ev.sources;
     let prev_digest = graph["projection_digest"].as_str().unwrap_or("").to_string();
     let affected_ids: Vec<String> = ev.impact["affected"].as_array().map(|a| a.iter().filter_map(|x| x["placement_id"].as_str().map(str::to_string)).collect()).unwrap_or_default();
     if affected_ids.is_empty() {

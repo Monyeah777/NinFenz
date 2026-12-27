@@ -18,34 +18,35 @@
                 <Button x:Uid="RebuildPage_ListButton" x:Name="ListButton" Content="列出已保存报告（只读）" Click="OnList" AccessKey="L" TabIndex="3" AutomationProperties.Name="列出已保存重建报告：rebuild-report-list 扫描 数据根 rebuild-reports 目录 坏文件 被改 报告 列 不合法" />
             </StackPanel>
 
-            <TextBlock x:Name="VerdictText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重建验证结论：verdict 只能是 identical 相同 或 different 不同 或 blocked 阻断；summary 总数 相等 不同 缺失 多出；report_digest；isolation 原文未变 临时目录已清理" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要：report id report_digest baseline_manifest_digest rebuild_manifest_digest id 由 report_digest 派生 与 CLI 和 MCP 同摘要" />
+            <TextBlock x:Name="VerdictText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重建验证结论" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要" />
             <TextBlock x:Uid="RebuildPage_TextBlock_03" Text="entries 表（slot / file / output；[EQUAL] [DIFFERENT] [MISSING] [EXTRA] 文字标记，不只颜色；点击一行展开 first_diff 差异定位）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="EntriesList" Height="260" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnEntryClick" TabIndex="4" AutomationProperties.Name="重建验证逐项表：每行以 [EQUAL] [DIFFERENT] [MISSING] [EXTRA] 文字标记开头，显示 kind key slot path 旧摘要 字节 新摘要 字节；选中行展开 first_diff offset line 旧片段 新片段" />
             <controls:StateView x:Name="EntriesEmptyState" ActionInvoked="OnEntriesEmptyAction" />
 
             <TextBlock x:Uid="RebuildPage_TextBlock_04" Text="差异定位（点开条目或查询报告条目；first_diff：offset 首个不同字节、line 行号、old/new 差异行片段；二进制给 offset + hex）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-            <TextBlock x:Name="DiffText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="差异定位详情：显示 选中条目 的 key kind slot path 旧新 digest 字节；差异偏移 offset 行号 line 旧行片段 old 新行片段 new 编码 text 或 binary 是否截断 truncated" />
+            <TextBlock x:Name="DiffText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="差异定位详情" />
 
-            <TextBlock x:Name="BlockersText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻断原因列表：每行 显示 错误码 例如 NF-RB-030 different 或 NF-RB-006 缺运行锁 NF-RB-007 缺输入锁 NF-RB-008 坏锁 NF-RB-010 输入不符 NF-RB-011 重建源不可恢复 NF-RB-012 重建失败 NF-RB-015 原交付被改 以及 path message fix" />
+            <TextBlock x:Name="BlockersText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻断原因列表" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RebuildPage_ReportIdBox" x:Name="ReportIdBox" Width="300" PlaceholderText="rb_...（或已保存报告文件路径）" TabIndex="5" AutomationProperties.Name="报告 id 输入框：rb_ 开头的 16 位十六进制 id；显示 或 复核 已保存报告；或报告文件路径" />
                 <Button x:Uid="RebuildPage_ShowButton" x:Name="ShowButton" Content="显示报告（只读）" Click="OnShow" AccessKey="S" TabIndex="6" AutomationProperties.Name="显示已保存重建报告：rebuild-report-show 复算报告摘要 与 summary verdict 自洽 被改 拒绝" />
                 <Button x:Uid="RebuildPage_VerifyReportButton" x:Name="VerifyReportButton" Content="复核报告 + 基线证据（只读）" Click="OnVerifyReport" AccessKey="R" TabIndex="7" AutomationProperties.Name="复核重建报告：rebuild-report-verify 复算 摘要 与 自洽 并 核对 当前 数据根 中 基线 文件 的 旧侧 摘要 已变 报 过期" />
             </StackPanel>
-            <TextBlock x:Name="ReportVerifyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告复核结果：ok valid report_verdict digest_match id_match summary_ok verdict_ok entries_checked evidence_checked verify_digest 与 issues 错误码 修复" />
+            <TextBlock x:Name="ReportVerifyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告复核结果" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox x:Uid="RebuildPage_SaveConfirmCheck" x:Name="SaveConfirmCheck" Content="确认保存到数据根 rebuild-reports（写 op，需确认 + 原因）" TabIndex="8" AutomationProperties.Name="确认保存重建报告：勾选后仍需填写原因，保存到 root/rebuild-reports 报告 id 文件 旧报告 不覆盖" />
-                <TextBox x:Uid="RebuildPage_SaveReasonBox" x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="9" AutomationProperties.Name="保存原因输入框：为什么保存这份重建报告，必填，空原因会被拒绝 错误码 NF-RB-022" />
-                <Button x:Uid="RebuildPage_SaveButton" x:Name="SaveButton" Content="保存重建报告" Click="OnSave" AccessKey="W" TabIndex="10" AutomationProperties.Name="保存重建报告：rebuild-report-save 需要 勾选确认 且 原因非空 缺一 拒绝 错误码 NF-RB-021 或 NF-RB-022 旧报告 不覆盖" />
+                <TextBox x:Uid="RebuildPage_SaveReasonBox" x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="9" AutomationProperties.Name="保存原因输入框" />
+                <Button x:Uid="RebuildPage_SaveButton" x:Name="SaveButton" Content="保存重建报告" Click="OnSave" AccessKey="W" TabIndex="10" AutomationProperties.Name="保存重建报告" />
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已重建 通过 identical 不同 different 阻断 blocked 已保存 已显示 已复核 未跑" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-RB 错误码 message path fix；缺锁 坏锁 输入不符 重建失败 报告被改 原交付被改 等直接显示 不崩溃" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnErrorAction" />
-            <TextBlock x:Uid="RebuildPage_TextBlock_05" Text="说明：本页经同一 core op 与 CLI/MCP 共享 verdict / report_digest / entries / first_diff；只读验证不写原交付（临时目录结束清理）；保存需勾选确认 + 非空原因；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <controls:EvidenceDrawer x:Name="FieldGuide" GuideKey="UxCode_Studio_RebuildGuide" Reference="report_digest • NF-RB-030 • NF-RB-021 • NF-RB-022 • NF-RB-025" />
+            <TextBlock x:Uid="RebuildPage_TextBlock_05" Text="说明：本页与命令行和 MCP 共用同一个核心操作，共享结论、报告指纹、条目与首个差异；只读验证不写原交付（临时目录结束清理）；保存需勾选确认并填写非空原因。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

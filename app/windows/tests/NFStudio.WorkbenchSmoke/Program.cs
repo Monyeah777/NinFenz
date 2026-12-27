@@ -20,13 +20,20 @@ var exe = Environment.GetEnvironmentVariable("NF_WORKBENCH_EXE")
         Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", "Release", "net8.0-windows10.0.19041.0", "NFStudio.App.exe"),
         Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe")
     }.FirstOrDefault(File.Exists) ?? "";
-var dll = args.Contains("preview")
+var dll = args.Contains("preview") || args.Contains("round2")
     ? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(exe))!, "nf_app_core.dll")
     : Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
 if (!File.Exists(exe)) { Log("missing exe: " + exe); return 1; }
 if (!File.Exists(dll)) { Log("missing core dll: " + dll); return 1; }
 
 var smokeHome = Path.Combine(repo, ".nf-logs", "workbench-smoke-" + Guid.NewGuid().ToString("N"));
+if (args.Contains("projection"))
+{
+    var fixture = Environment.GetEnvironmentVariable("NF_SMOKE_PROJECTION_ID");
+    if (!Guid.TryParseExact(fixture, "N", out var id)) return 80;
+    smokeHome = Path.Combine(repo, ".nf-logs", "workbench-smoke-" + id.ToString("N"));
+    if (!Directory.Exists(Path.Combine(smokeHome, "projections"))) return 81;
+}
 Directory.CreateDirectory(smokeHome);
 var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
 psi.Environment["NF_CORE_DLL"] = dll;
@@ -85,6 +92,146 @@ void Invoke(AutomationElement? element, string label)
     Thread.Sleep(700);
 }
 string Title() => ById("WorkspaceTitle")?.Current.Name ?? "<none>";
+
+if (args.Contains("round2"))
+{
+    AutomationElement Control(string id) => WaitFor(() => ById(id), id) ?? throw new InvalidOperationException(id);
+    void Set(string id, string value)
+    {
+        ((ValuePattern)Control(id).GetCurrentPattern(ValuePattern.Pattern)).SetValue(value);
+        Thread.Sleep(260);
+    }
+    void Click(string id) => Invoke(Control(id), id);
+    string Value(string id) => ((ValuePattern)Control(id).GetCurrentPattern(ValuePattern.Pattern)).Current.Value;
+    void Navigate(string label, string english)
+    {
+        if (ByName(label) is null && ByName(english) is null) Click("NavToggleButton");
+        Invoke(WaitFor(() => ByName(label) ?? ByName(english), label), label);
+    }
+    string ReadStatus(string id = "StatusText") => ById(id)?.Current.Name ?? "(no status)";
+    try
+    {
+        if (args.Contains("projection"))
+        {
+            var graphFile = Directory.GetFiles(Path.Combine(smokeHome, "projections"), "proj_*.json").Single();
+            var graphId = Path.GetFileNameWithoutExtension(graphFile);
+            var before = File.ReadAllBytes(graphFile);
+            if (ById("ExpertWorkbenchToggle") is null) Click("NavToggleButton");
+            Click("ExpertWorkbenchToggle");
+            Click("ProjectionNav");
+            Set("IdBox", graphId);
+            Click("LoadButton");
+            TogglePattern Confirmation() => (TogglePattern)Control("ConfirmBox").GetCurrentPattern(TogglePattern.Pattern);
+            Confirmation().Toggle();
+            Set("IdBox", graphId + "_absent");
+            if (Confirmation().Current.ToggleState != ToggleState.Off) return 82;
+            Click("LoadButton");
+            Confirmation().Toggle();
+            Click("ReprojectButton");
+            if (!before.SequenceEqual(File.ReadAllBytes(graphFile))) return 83;
+            Set("IdBox", graphId);
+            Click("LoadButton");
+            Confirmation().Toggle();
+            Click("ReprojectButton");
+            if (Confirmation().Current.ToggleState != ToggleState.Off ||
+                before.SequenceEqual(File.ReadAllBytes(graphFile))) return 84;
+            Log("PASS switch invalidates confirmation, missing graph cannot write, fresh reviewed graph updated");
+            return 0;
+        }
+        if (args.Contains("agent"))
+        {
+            Invoke(WaitFor(() => ByName("打开工作台") ?? ByName("Open workbench"), "workbench"), "workbench");
+            Set("BlockText", "review this draft");
+            Set("AgentGoalBox", "review");
+            Click("AgentAutoButton");
+            Log(ReadStatus("AgentStatus"));
+            Click("AgentStepButton");
+            var firstStatus = ReadStatus("AgentStatus");
+            Log(firstStatus);
+            if (!firstStatus.Contains("1/2") || !firstStatus.Contains("ok")) return 71;
+            Click("AgentCancelButton");
+            if (args.Contains("multi"))
+            {
+                Set("AgentGoalBox", "another goal");
+                Click("AgentAutoButton");
+                if (Directory.GetFiles(Path.Combine(smokeHome, "agent-runs"), "run-*.json").Length != 2) return 74;
+                var history = Control("AgentHistory");
+                ((ExpandCollapsePattern)history.GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand();
+                Thread.Sleep(400);
+                var tasks = history.FindAll(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+                if (tasks.Count != 2) { Log("tasks=" + tasks.Count); return 75; }
+                ((SelectionItemPattern)tasks[1].GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+                Thread.Sleep(400);
+                Set("BlockText", "changed input");
+                Click("AgentLoadButton");
+                Log(ReadStatus("AgentStatus"));
+                if (Control("AgentResumeButton").Current.IsEnabled || Value("AgentGoalBox") != "review") return 76;
+                Set("BlockText", "review this draft");
+                Log("PASS two independent tasks and changed source refused");
+            }
+            Click("AgentLoadButton");
+            if (Control("AgentRunButton").Current.IsEnabled) return 72;
+            Click("AgentResumeButton");
+            Click("AgentRunButton");
+            var finalStatus = ReadStatus("AgentStatus");
+            Log(finalStatus);
+            if (!finalStatus.Contains("pass") || !finalStatus.Contains("2") || Control("AgentRunButton").Current.IsEnabled) return 73;
+            Log("PASS agent step, pause, reload, resume, completed run disabled");
+            return 0;
+        }
+        Invoke(WaitFor(() => ByName("直接编辑") ?? ByName("Edit directly"), "edit entry"), "edit");
+        Set("TextBox", "alpha 12");
+        Set("FindBox", "alpha");
+        Set("ReplaceBox", "beta");
+        Click("PreviewChanges");
+        Log(ReadStatus());
+        var list = Control("MatchList");
+        AutomationElement? Row() => list.FindFirst(TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+        if (Row() is not { } row) return 61;
+        ((SelectionItemPattern)row.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+        Set("TextBox", "changed alpha");
+        if (Row() is not null) return 62;
+        Click("ReplaceSelection");
+        if (Value("TextBox") != "changed alpha") return 63;
+        Click("ReplaceAllButton");
+        if (Value("TextBox") != "changed beta") return 64;
+        Log("PASS changed draft clears preview and prevents stale selection");
+        Click("BuildButton");
+        Navigate("交付", "Deliveries");
+        var rebuild = args.Contains("source");
+        if (rebuild)
+        {
+            var consent = (TogglePattern)Control("IncludeAssembly").GetCurrentPattern(TogglePattern.Pattern);
+            if (consent.Current.ToggleState != ToggleState.Off) return 68;
+            consent.Toggle();
+        }
+        Set("FormatsBox", rebuild ? "pdf,html,json" : "md,html,json");
+        Set("RootBox", smokeHome);
+        Click("MakePackage");
+        for (var i = 0; i < 50 && Value("ArchivePath").Length == 0; i++) Thread.Sleep(140);
+        if (!File.Exists(Value("ArchivePath"))) { Log(ReadStatus()); return 65; }
+        if (rebuild)
+        {
+            if (((TogglePattern)Control("IncludeAssembly").GetCurrentPattern(TogglePattern.Pattern)).Current.ToggleState != ToggleState.Off) return 69;
+            using var archive = System.IO.Compression.ZipFile.OpenRead(Value("ArchivePath"));
+            if (archive.GetEntry("result.md") != null || archive.GetEntry("assembly.json") == null) return 70;
+        }
+        Click("VerifyArchive");
+        Log(ReadStatus());
+        if (!ReadStatus().Contains("3")) return 66;
+        Click("ReplayArchive");
+        for (var i = 0; i < 50 && !Control("ReplayArchive").Current.IsEnabled; i++) Thread.Sleep(140);
+        var status = ReadStatus();
+        Log(status);
+        if (!status.Contains("复现成功") && !status.Contains("Reproduced")) return 67;
+        if (rebuild && !status.Contains("重新装配") && !status.Contains("Rebuilt")) return 77;
+        Log("PASS three formats, verify and replay");
+        return 0;
+    }
+    finally { if (!process.HasExited) process.CloseMainWindow(); }
+}
 
 if (args.Contains("preview"))
 {

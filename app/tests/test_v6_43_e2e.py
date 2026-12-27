@@ -1073,7 +1073,7 @@ def test_q12_cli_mcp_studio_static_and_consent(tmp_path, core):
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "[CHANGED]", "[ADDED]", "[REMOVED]", "[IDENTICAL]", "line_diff", "hunk", "source_refs", "report_digest",
                    "identical", "before", "after", "from", "to", "NF-AD-011", "NF-AD-012", "NF-AD-013", "NF-AD-005",
-                   "未跑", "屏幕阅读器"):
+                   "未跑", 'AutomationProperties.LiveSetting="Polite"', 'GuideKey="UxCode_Studio_DiffGuide"'):
         assert needle in xaml, needle
     cs = (win / "NFStudio.App/Pages/DiffPage.xaml.cs").read_text(encoding="utf-8")
     # P1-4：DiffPage 旧文案迁入 zh-CN resw（经 UxText 读取）；静态锚点合并该页引用的 zh 资源值检查。

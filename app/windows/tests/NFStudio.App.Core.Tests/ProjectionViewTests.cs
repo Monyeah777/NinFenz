@@ -410,7 +410,15 @@ internal static class ProjectionViewTests
         if (d2 is not null) vm.AcceptDetail("proj_b", d2);
         check(vm.GraphId == "proj_b" && vm.CurrentDigest == "d2" && vm.PlacementIds.Count == 1 &&
               vm.PlacementIds[0] == "pl_x", "vm replaces graph and placement ids");
-        check(vm.SelectedPlacement == "pl_c", "vm keeps selected placement across load like old page");
+        check(vm.SelectedPlacement == "" && !vm.CanWrite("proj_b", false), "switch graph drops prior review and selection");
+        var impact = new ProjectionImpactView { GraphId = "proj_b", GraphDigest = "d2", ImpactDigest = "i", ConfirmedComplete = true };
+        vm.Review(impact);
+        vm.SelectPlacement("pl_x");
+        check(vm.CanWrite("proj_b", true) && !vm.CanWrite("proj_a", false), "review belongs to displayed graph");
+        vm.Review(impact with { GraphDigest = "d1" });
+        check(!vm.CanWrite("proj_b", false), "stale impact cannot authorize write");
+        vm.Review(impact with { ConfirmedComplete = false });
+        check(!vm.CanWrite("proj_b", true), "incomplete impact cannot authorize write");
         var failed = ProjectionViewParser.Detail(Resp("[]"));
         check(failed is null && vm.GraphId == "proj_b" && vm.CurrentDigest == "d2",
             "failed parse does not change vm state");

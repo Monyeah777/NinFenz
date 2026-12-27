@@ -118,6 +118,13 @@ SKIP_PARTS = {"target", "build", ".gradle", "node_modules", "__pycache__", ".git
 def _skip(path: Path) -> bool:
     return any(part in SKIP_PARTS for part in path.parts)
 
+def _source_files(base: Path):
+    """Prune the same excluded directories before traversing build outputs."""
+    for parent, directories, files in os.walk(base):
+        directories[:] = sorted(d for d in directories if d not in SKIP_PARTS)
+        for name in sorted(files):
+            yield Path(parent) / name
+
 
 def _tracked_app_files() -> set[str] | None:
     """Tracked app/ paths (git index). Untracked build outputs are not repo content."""
@@ -134,14 +141,13 @@ def check_encoding() -> tuple:
     """app/ 已跟踪文本文件：UTF-8 无 BOM + LF（仓库 text_hygiene 口径；不扫 untracked bin/obj/dist/build-*）。"""
     bad = []
     tracked = _tracked_app_files()
-    for path in sorted(APP.rglob("*")):
+    paths = (ROOT / name for name in sorted(tracked)) if tracked is not None else _source_files(APP)
+    for path in paths:
         if not path.is_file() or path.suffix.lower() in BIN_EXT or _skip(path):
             continue
         if path.suffix.lower() not in TEXT_EXT:
             continue
         rel = _rel(path)
-        if tracked is not None and rel not in tracked:
-            continue
         raw = path.read_bytes()
         if raw.startswith(b"\xef\xbb\xbf"):
             bad.append("%s: BOM" % rel)
@@ -183,7 +189,7 @@ def check_no_machine_paths() -> tuple:
         d = ROOT / base
         if not d.is_dir():
             continue
-        for path in sorted(d.rglob("*")):
+        for path in _source_files(d):
             if not path.is_file() or path.suffix.lower() in BIN_EXT or _skip(path):
                 continue
             try:

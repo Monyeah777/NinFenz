@@ -82,7 +82,7 @@ public sealed class WorkbenchAgentReportView
     public IReadOnlyList<WorkbenchReportPlanStepView> PlanSteps { get; init; } = Array.Empty<WorkbenchReportPlanStepView>();
 }
 
-public sealed record WorkbenchAgentEventView(string? StepId, string? Status, string? Tool);
+public sealed record WorkbenchAgentEventView(string? StepId, string? Status, string? Tool, string? Detail = null);
 
 /// <summary>agent-plan-execute 的 typed 结果：Verdict 缺省 "?"，EventCount 为原始数组长度（缺失/null）。</summary>
 public sealed class WorkbenchAgentExecuteView
