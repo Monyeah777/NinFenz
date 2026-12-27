@@ -70,3 +70,15 @@
 - `NF-REG-015` 同理：Studio 页不再静态展示该码，改为断言失败状态文案 `UxCode_Regression_RunFailedStatus`；同一测试文件的 CLI/CONTRACT/error_codes 断言继续锁该码。
 - 计数更新是基于再生矩阵（lead `--write`）的事实修订，不是调松门槛；没有把 `present` 改成动态/范围来绕过。
 - Android 原生库是 gitignored 本地构建产物，`git status` 不显示；两份 .so 为新编译产物（非伪造时间戳）。
+
+## 追加：HEAD 46e7822b4 后再次真实重建（2026-12-27 22:31–22:37）
+
+- Timeline: `tree=tree-b7203ba04c2ddfe4` / `task=g-01`；HEAD `46e7822b42685b043716c3c52fc1adf4a0c5b427`（未 commit）。
+- 起因：defect hunter 改了 Rust core（`app/core/src/task_center.rs` mtime 2026-12-27T22:10:15，及 workspace_bundle/reading_set/offline_task_package/build_plan_render 等 22:09:15），旧 jniLibs .so（14:54/14:58）变旧，`test_native_lib_freshness` 再次失败。
+- 处理：继续用 NDK r27d + cargo 1.99.1，按 `app/scripts/build_core_android.sh` 同等参数（clang.exe、API26、`-Wl,-z,max-page-size=16384`）真实 `cargo build --release --target aarch64-linux-android` 与 `--target x86_64-linux-android`，成功后复制到 jniLibs；没有只有 touch 时间戳。
+- 结果：
+  - `arm64-v8a/libnf_app_core.so`：31,988,104 bytes，2026-12-27T22:34:29；ELF64 AArch64；LOAD align 0x4000；SHA-256 `4440A337B295C3D52EDF22084F98FF33F1972D638BAA2F46132BED4BF7CC7570`；构建 2m45s。
+  - `x86_64/libnf_app_core.so`：36,315,736 bytes，2026-12-27T22:36:53；ELF64 x86-64；LOAD align 0x4000；SHA-256 `DD67C774E67152961E42D5A77B8B9C8A8ECC2D365C3B99C44C38F8E5126DFD51`；构建 2m24s。
+- `cargo build --release --manifest-path app/core/Cargo.toml` → exit 0（Finished release in 0.17s，up-to-date；host release artifacts 22:13 已由同一源构建）。
+- `python -X utf8 -m pytest app/tests/test_native_lib_freshness.py -q` → **1 passed**。
+- 本次无测试源码改动（前一轮 15 个测试文件改动仍保留）；未 commit。
