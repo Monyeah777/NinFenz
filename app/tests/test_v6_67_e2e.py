@@ -20,6 +20,7 @@ from pathlib import Path
 
 import jsonschema
 import pytest
+import perf_gate
 
 REPO = Path(__file__).resolve().parents[2]
 CLI_DIR = REPO / "app" / "cli"
@@ -418,7 +419,10 @@ def test_q09_timeout_kills_process_and_records(tmp_path):
     elapsed = time.perf_counter() - t0
     err = assert_err(envl, "NF-EXTC-045", "$.timeout_ms", exit_code=1)
     assert "timeout_ms=300" in err["message"] and "kill" in err["message"]
-    assert elapsed < 3.5, "超时 kill 后应迅速返回，实际 %.2fs" % elapsed
+    timeout_check = perf_gate.measure(lambda: [elapsed], [
+        {"id": "v6_67.timeout_kill.elapsed", "budget_ms": 3500.0, "metric": "sum"},
+    ], unit="s", max_rounds=1)[0]
+    perf_gate.enforce([timeout_check])
     rec = envl["result"]
     assert_schema("nf-external-command-run", rec)
     assert rec["status"] == "timeout" and rec["timed_out"] is True and rec["ok"] is False
