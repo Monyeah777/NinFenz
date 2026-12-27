@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -39,7 +40,43 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(pg.BASELINE_PATH))
     ap.add_argument("--allow-noisy", action="store_true",
                     help="build anyway from a busy capture (evidence only; NOT a quiet reference)")
+    ap.add_argument("--refresh-calibration", action="store_true",
+                    help="only refresh the calibration block of --out from warmed steady-state snapshots (checks untouched)")
+    ap.add_argument("--calibration-snapshots", type=int, default=5,
+                    help="number of warmed snapshot_environment() samples for --refresh-calibration")
     args = ap.parse_args(argv)
+    if args.refresh_calibration:
+        out = Path(args.out)
+        doc = json.loads(out.read_text(encoding="utf-8"))
+        n = max(1, int(args.calibration_snapshots))
+        snaps = [pg.snapshot_environment(doc) for _ in range(n)]
+        cpu_vals = [float(s["python_cpu_calibration_ms"]) for s in snaps]
+        spawn_vals = [float(s["core_spawn_calibration_ms"]) for s in snaps
+                      if s.get("core_spawn_calibration_ms") is not None]
+        old = doc.get("calibration") or {}
+        doc["calibration"] = {
+            **old,
+            "method": (
+                f"{pg._CPU_CALIB_ITERS} SHA-256 of a fixed JSON blob (pure Python), warmed "
+                f"{pg._CPU_CALIB_WARMUP_S}s in-process steady state then median of {pg._CPU_CALIB_SAMPLES} "
+                f"samples per snapshot; median of {n} preflight snapshots; core_spawn = median of "
+                f"{n} snapshots of median {pg._CORE_SPAWN_RUNS} nf-app-core canonical spawns"),
+            "python_cpu_ms": round(float(statistics.median(cpu_vals)), 4),
+            "core_spawn_ms": (round(float(statistics.median(spawn_vals)), 4) if spawn_vals else old.get("core_spawn_ms")),
+            "source": (
+                f"perf_gate.snapshot_environment warmed steady state {pg._iso()}: "
+                f"python_cpu_calibration_ms={cpu_vals}; core_spawn_calibration_ms={spawn_vals}; "
+                f"warmup_s={pg._CPU_CALIB_WARMUP_S}; thresholds/budgets/checks untouched"),
+            "warmed": {"warmup_s": pg._CPU_CALIB_WARMUP_S, "snapshots": n,
+                       "python_cpu_calibration_ms": cpu_vals,
+                       "core_spawn_calibration_ms": spawn_vals},
+        }
+        doc["updated_at"] = pg._iso()
+        out.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"calibration refreshed (checks untouched): {out}")
+        print(f"  python_cpu_ms={doc['calibration']['python_cpu_ms']} core_spawn_ms={doc['calibration']['core_spawn_ms']} "
+              f"checks={len(doc.get('checks', {}))}")
+        return 0
     if args.from_references:
         refs = json.loads(Path(args.from_references).read_text(encoding="utf-8"))
         doc = pg.build_baseline_from_references(refs, args.out)

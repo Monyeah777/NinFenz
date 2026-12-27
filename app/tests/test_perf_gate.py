@@ -6,6 +6,7 @@ not depend on the host being quiet and do not run the legacy E2E perf workloads.
 from __future__ import annotations
 
 import json
+import time
 
 import pytest
 
@@ -318,3 +319,33 @@ def test_preflight_returns_snapshot_with_noisy_flag() -> None:
     for key in ("cpu_busy_pct", "python_cpu_calibration_ms", "calibration_ratio", "noisy", "noise_reasons"):
         assert key in env, key
     assert isinstance(env["noisy"], bool) and isinstance(env["noise_reasons"], list)
+
+
+def test_cpu_calibration_waits_out_boost_window_once_per_process(monkeypatch) -> None:
+    monkeypatch.setattr(pg, "_CPU_CALIB_WARMUP_S", 0.05)
+    monkeypatch.setattr(pg, "_CPU_WARM_UNTIL", None)
+    slept = pg._wait_cpu_steady_state()
+    assert slept >= 0.04
+    t0 = time.perf_counter()
+    assert pg._wait_cpu_steady_state() == 0.0
+    assert time.perf_counter() - t0 < 0.02
+
+
+def test_cpu_calibration_steady_discards_boost_fast_reading(monkeypatch) -> None:
+    seq = iter([34.0, 34.0, 34.0, 52.0, 52.0, 54.0])
+    waited = []
+    monkeypatch.setattr(pg, "_cpu_calibration_ms", lambda: next(seq))
+    monkeypatch.setattr(pg, "_wait_cpu_steady_state",
+                        lambda extra_s=None: waited.append(extra_s) or 0.0)
+    assert pg._cpu_calibration_steady_ms(ref_cpu=52.0) == 52.0
+    assert waited == [None, pg._CPU_CALIB_WARMUP_S]
+
+
+def test_cpu_calibration_steady_keeps_slow_median_without_extra_wait(monkeypatch) -> None:
+    seq = iter([52.0, 51.0, 54.0])
+    waited = []
+    monkeypatch.setattr(pg, "_cpu_calibration_ms", lambda: next(seq))
+    monkeypatch.setattr(pg, "_wait_cpu_steady_state",
+                        lambda extra_s=None: waited.append(extra_s) or 0.0)
+    assert pg._cpu_calibration_steady_ms(ref_cpu=52.0) == 52.0
+    assert waited == [None]

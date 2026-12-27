@@ -1,0 +1,16 @@
+..........................F............................................. [ 58%]
+....................................................                     [100%]
+================================== FAILURES ===================================
+___________ test_04_progress_each_step_and_cancel_running_immediate ___________
+app\tests\test_v6_58_e2e.py:279: in test_04_progress_each_step_and_cancel_running_immediate
+    mid = _wait_progress(root, tr["id"], minimum=1, timeout=20)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\tests\test_v6_58_e2e.py:94: in _wait_progress
+    last = _call("task-center-show", {"root": str(root), "id": tid})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\tests\test_v6_58_e2e.py:58: in _call
+    raise AppError(err.get("code", "NF-E-005"), message=err.get("message"), fix=err.get("fix"),
+E   nf_app.errors.AppError: $: ���񲻴��ڣ�tc_8ca0621fddd8f8fb��C:\Users\mon_7\AppData\Local\Temp\pytest-of-Monyeah777\pytest-12997\test_04_progress_each_step_and0\root\task-center/tasks\tc_8ca0621fddd8f8fb.json δ�ҵ���
+=========================== short test summary info ===========================
+FAILED app/tests/test_v6_58_e2e.py::test_04_progress_each_step_and_cancel_running_immediate
+1 failed, 123 passed in 469.20s (0:07:49)

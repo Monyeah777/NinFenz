@@ -80,6 +80,17 @@ DEFAULT_THRESHOLDS = {
 
 _CPU_CALIB_ITERS = 150000
 _CORE_SPAWN_RUNS = 3
+# On this Windows host a freshly started Python process sees a short boost window:
+# the pure-Python calibration runs at ~34ms for the first ~2.7-3.1s, then settles
+# at ~52ms (steady state).  Comparing the boosted reading with a steady-state
+# reference, or measuring right after the drop, made ordinary sustained test work
+# look like a noisy host.  Warm up past the boost window and compare steady-state
+# readings with a steady-state reference; thresholds and absolute budgets are
+# unchanged.
+_CPU_CALIB_WARMUP_S = 3.5
+_CPU_CALIB_SAMPLES = 3
+_CPU_BOOST_FLOOR_RATIO = 0.85
+_CPU_WARM_UNTIL: float | None = None
 _CALIB_BLOB = json.dumps(
     {"value": {"a": list(range(64)), "b": "x" * 200}}, sort_keys=True, separators=(",", ":"),
 ).encode("utf-8")
@@ -261,6 +272,45 @@ def _cpu_calibration_ms() -> float:
     return (time.perf_counter() - t0) * 1000.0
 
 
+def _wait_cpu_steady_state(extra_s: float | None = None) -> float:
+    """Wait out the short post-start boost window before timing CPU calibration.
+
+    The first call in a process sleeps ``_CPU_CALIB_WARMUP_S`` (lazy deadline), so
+    the calibration below is measured in the same steady clock state as the work
+    that follows the preflight.  ``extra_s`` re-arms the deadline once when a
+    later reading shows the CPU re-entered the fast boost state after an idle gap.
+    Returns the seconds slept (0 when already warm).
+    """
+    global _CPU_WARM_UNTIL
+    now = time.perf_counter()
+    if extra_s is not None:
+        _CPU_WARM_UNTIL = max(_CPU_WARM_UNTIL or 0.0, now + float(extra_s))
+    elif _CPU_WARM_UNTIL is None:
+        _CPU_WARM_UNTIL = now + _CPU_CALIB_WARMUP_S
+    remaining = (_CPU_WARM_UNTIL or 0.0) - time.perf_counter()
+    if remaining > 0:
+        time.sleep(remaining)
+        return remaining
+    return 0.0
+
+
+def _cpu_calibration_steady_ms(ref_cpu: float | None = None) -> float:
+    """Warmed, median-of-samples pure-Python CPU calibration (steady state).
+
+    If the warmed reading is still clearly faster than the steady-state reference
+    (``< _CPU_BOOST_FLOOR_RATIO * ref``), the CPU likely re-entered its short
+    boost window after an idle gap: wait that window out and measure once more.
+    """
+    _wait_cpu_steady_state()
+    vals = [_cpu_calibration_ms() for _ in range(_CPU_CALIB_SAMPLES)]
+    value = float(statistics.median(vals))
+    if ref_cpu and value < float(ref_cpu) * _CPU_BOOST_FLOOR_RATIO:
+        _wait_cpu_steady_state(_CPU_CALIB_WARMUP_S)
+        vals = [_cpu_calibration_ms() for _ in range(_CPU_CALIB_SAMPLES)]
+        value = float(statistics.median(vals))
+    return value
+
+
 def _core_spawn_calibration_ms(runs: int = _CORE_SPAWN_RUNS) -> float | None:
     """Median wall time of `nf-app-core canonical` subprocesses (the E2E fixed cost)."""
     try:
@@ -298,12 +348,12 @@ def snapshot_environment(baseline: dict | None = None) -> dict:
     doc = baseline if baseline is not None else None
     th = {**DEFAULT_THRESHOLDS, **((doc or {}).get("thresholds") or {})}
     ref = (doc or {}).get("calibration") or {}
-    busy = _cpu_busy_pct()
-    freq = _cpu_freq()
-    cpu_ms = _cpu_calibration_ms()
-    spawn_ms = _core_spawn_calibration_ms()
     ref_cpu = ref.get("python_cpu_ms")
     ref_spawn = ref.get("core_spawn_ms")
+    freq = _cpu_freq()
+    cpu_ms = _cpu_calibration_steady_ms(ref_cpu)
+    busy = _cpu_busy_pct()
+    spawn_ms = _core_spawn_calibration_ms()
     cpu_ratio = (cpu_ms / ref_cpu) if (ref_cpu and cpu_ms) else None
     spawn_ratio = (spawn_ms / ref_spawn) if (ref_spawn and spawn_ms) else None
     ratios = [r for r in (cpu_ratio, spawn_ratio) if r is not None]
