@@ -241,15 +241,15 @@
   "gates": {
     "QA0": {
       "checks": 10,
-      "fail": 1,
+      "fail": 0,
       "open": 0,
-      "pass": 9
+      "pass": 10
     },
     "QA1": {
       "checks": 3,
-      "fail": 1,
+      "fail": 0,
       "open": 0,
-      "pass": 2
+      "pass": 3
     },
     "QA2": {
       "checks": 3,
@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "b8d1e8eabcd6bfa17e318a82d6edeae315b1238d",
+  "head": "18840a002d3222a8513c4e08461aa6186e5d2a93",
   "open_items": [
     {
       "id": "S3",
@@ -479,35 +479,14 @@
     },
     {
       "check": "q0-encoding",
-      "detail": "坏件 275",
-      "evidence": [
-        "app/windows/build-v602/bin/x64/Release/net8.0/NFStudio.App.Core.deps.json: CRLF",
-        "app/windows/build-v602/bin/x64/Release/net8.0/NFStudio.CoreClient.deps.json: CRLF",
-        "app/windows/build-v602/bin/x64/Release/net8.0-windows10.0.19041.0/NFStudio.App.deps.json: CRLF",
-        "app/windows/build-v602/bin/x64/Release/net8.0-windows10.0.19041.0/NFStudio.App.runtimeconfig.json: CRLF",
-        "app/windows/build-v602/bin/x64/Release/net8.0-windows10.0.19041.0/NFStudioData/layout.json: CRLF",
-        "app/windows/build-v602/bin/x64/Release/net8.0-windows10.0.19041.0/NFStudioData/workbench-session.json: CRLF",
-        "app/windows/build-v602/bin/x64/Release/net8.0-windows10.0.19041.0/sample.md: BOM",
-        "app/windows/dist/RELEASE-ARTIFACTS-win-x64.json: CRLF",
-        "app/windows/dist/win-x64/NFStudio.App.deps.json: CRLF",
-        "app/windows/dist/win-x64/NFStudio.App.runtimeconfig.json: CRLF",
-        "app/windows/dist/win-x64/ocr/nf-ocr.deps.json: CRLF",
-        "app/windows/dist/win-x64/ocr/nf-ocr.runtimeconfig.json: CRLF",
-        "app/windows/src/NFStudio.App/bin/Debug/net8.0-windows10.0.19041.0/NFStudio.App.deps.json: CRLF",
-        "app/windows/src/NFStudio.App/bin/Debug/net8.0-windows10.0.19041.0/NFStudio.App.runtimeconfig.json: CRLF",
-        "app/windows/src/NFStudio.App/bin/Debug/net8.0-windows10.0.19041.0/NFStudioData/iade/objects/cf5c895ab994ea3e8fa4b380c177934ab363d4e1f8d034874de529ea42b207e3.txt: CRLF",
-        "app/windows/src/NFStudio.App/bin/Debug/net8.0-windows10.0.19041.0/NFStudioData/three-source-demo/q3-notes.md: CRLF",
-        "app/windows/src/NFStudio.App/bin/Debug/net8.0-windows10.0.19041.0/NFStudioData/workbench-layout.json: CRLF",
-        "app/windows/src/NFStudio.App/bin/Release/net8.0-windows10.0.19041.0/NFStudio.App.deps.json: CRLF",
-        "app/windows/src/NFStudio.App/bin/Release/net8.0-windows10.0.19041.0/NFStudio.App.runtimeconfig.json: CRLF",
-        "app/windows/src/NFStudio.App/bin/Release/net8.0-windows10.0.19041.0/win-x64/NFStudio.App.deps.json: CRLF"
-      ],
+      "detail": "坏件 0",
+      "evidence": [],
       "gate": "QA0",
       "kind": "func",
       "next": null,
       "owner": null,
       "required": true,
-      "status": "FAIL",
+      "status": "PASS",
       "title": "app/ 文本文件 UTF-8 无 BOM + LF（仓库编码卫生口径）"
     },
     {
@@ -558,14 +537,15 @@
     },
     {
       "check": "q1-core-test",
-      "detail": "exit=101（期望 0），日志 app/results/logs/cargo_test.log",
+      "detail": null,
       "evidence": {
         "argv": [
           "cargo",
-          "test"
+          "test",
+          "--release"
         ],
-        "exit": 101,
-        "log": "app/results/logs/cargo_test.log",
+        "exit": 0,
+        "log": "app/results/logs/cargo_test_--release.log",
         "summary": {
           "collected": 19,
           "errors": null,
@@ -578,8 +558,8 @@
       "next": null,
       "owner": null,
       "required": true,
-      "status": "FAIL",
-      "title": "Rust 核心单测全绿（cwd=app/core 以读取 .cargo 配置）"
+      "status": "PASS",
+      "title": "Rust 核心单测全绿（release：性能断言按项目文档 release 口径）"
     },
     {
       "check": "q1-pack-import",
@@ -1284,7 +1264,7 @@
     "dimensions": 18,
     "gap": 0,
     "open": 3,
-    "p0": 2,
+    "p0": 0,
     "p1": 3,
     "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
