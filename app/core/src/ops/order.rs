@@ -210,8 +210,7 @@ pub fn order_check(req: &Value) -> OpOutcome {
 
 /// order-list：一次读取目录（仅顶层 *.json），逐条 check_invariants + 摘要，排序 desc。
 /// 返回 {total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}。
-/// 10k 列表只付一次进程启动；不再 per-file 调 order-check。
-/// 单文件读取/解析/不变量校验/摘要互相独立，按可用并行度（上限 8）分片并行后合并；输出仍按 updated_at/id 排序，invalid 按 file 排序。
+/// 单文件读取/解析/不变量校验/摘要互相独立，按可用并行度（上限 16）分片并行后合并；输出仍按 updated_at/id 降序，invalid 按 file 排序。
 fn scan_order_file(path: &Path, fname: &str) -> Result<Value, String> {
     let bytes = fs::read(path).map_err(|e| format!("读取失败：{e}"))?;
     let doc = crate::canonical::parse_json_bytes(&bytes).map_err(|e| e.message)?;
@@ -236,11 +235,13 @@ pub fn order_list(req: &Value) -> OpOutcome {
         })?;
         let files: Vec<(String, std::path::PathBuf)> = entries
             .flatten()
-            .map(|ent| ent.path())
-            .filter(|path| path.is_file())
-            .filter_map(|path| {
-                let fname = path.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
-                if fname.ends_with(".json") { Some((fname, path)) } else { None }
+            .filter_map(|ent| {
+                let fname = ent.file_name().to_str()?.to_string();
+                if !fname.ends_with(".json") { return None; }
+                // DirEntry::file_type comes from the directory entry data on Windows;
+                // path.is_file() would add one metadata syscall per file (~60ms / 1000 files).
+                if !ent.file_type().map(|ft| ft.is_file()).unwrap_or(false) { return None; }
+                Some((fname, ent.path()))
             })
             .collect();
         let threads = std::thread::available_parallelism()
@@ -301,8 +302,6 @@ pub fn order_list(req: &Value) -> OpOutcome {
         kb.cmp(&ka)
     });
     invalid.sort_by(|a, b| a["file"].as_str().unwrap_or("").cmp(b["file"].as_str().unwrap_or("")));
-    // Build the envelope by moving the already-parsed row Values: json!({... valid ...}) would run serde_json::to_value
-    // on the whole Vec (serialize + re-parse), which was the dominant cost after the parallel scan.
     let mut out = serde_json::Map::new();
     out.insert("total".to_string(), json!(valid.len()));
     out.insert("orders".to_string(), Value::Array(valid));

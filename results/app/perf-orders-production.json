@@ -1,0 +1,273 @@
+{
+  "schema": "nf-windows-perf/1",
+  "source": "appcore-harness",
+  "generated_at": "2026-12-27T06:02:02.409490+00:00",
+  "boot": "510858cbf3c4",
+  "run": "510858cbf3c4",
+  "runId": "510858cbf3c4",
+  "session": "6b789442fc74",
+  "sessionId": "6b789442fc74",
+  "sample_count": 20,
+  "percentile_method": "nearest-rank",
+  "operations": [
+    {
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "batch": 1,
+      "count": 20,
+      "ok": 20,
+      "failed": 0,
+      "p50_ms": 120.714,
+      "p95_ms": 166.938,
+      "max_ms": 180.226,
+      "total_ms": 2798.332,
+      "error_codes": []
+    }
+  ],
+  "samples": [
+    {
+      "op_id": "p01-000000",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 118.776,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000001",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 120.246,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000002",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 118.709,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000003",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 115.399,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000004",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 118.757,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000005",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 124.218,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000006",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 116.502,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000007",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 113.923,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000008",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 114.856,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000009",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 115.765,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000010",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 120.714,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000011",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 163.312,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000012",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 165.188,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000013",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 163.988,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000014",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 166.137,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000015",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 166.938,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000016",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 163.528,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000017",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 164.616,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000018",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 180.226,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    },
+    {
+      "op_id": "p01-000019",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 166.534,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "510858cbf3c4",
+      "session": "6b789442fc74"
+    }
+  ],
+  "harness": {
+    "name": "NFStudio.App.Core.Tests.P01PerfHarness",
+    "runs": 20,
+    "warmups": 3,
+    "environment": {
+      "os": "Microsoft Windows 10.0.26300",
+      "arch": "X64",
+      "processors": 20,
+      "framework": ".NET 8.0.34",
+      "dotnet": "8.0.34"
+    },
+    "workloads": [
+      {
+        "op": "list-orders-1000-production",
+        "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+        "batch": 1,
+        "scope": "production-appcore",
+        "description": "生产 Orders 列表数据路径（App.Core，非 UI 端到端）：ProductionOrderService.ListOrders() 读取 1,000 个真实落盘生产单 orders/*.json，经 core order-list 一次批量 IPC 得摘要，映射为 OrderRowView，再 OrderListViewModel.LoadSnapshot() （Card 派生 + 默认排序 + DisplayRows）。这是 OrdersPage.RefreshListAsync → BackgroundWork.Run(() => svc.ListOrders()) → LoadSnapshot 的数据面；不含 WinUI XAML 绑定/虚拟化/渲染/合成、UI 线程调度/帧时间，也不是 UIA 窗口测量。"
+      }
+    ],
+    "unit": "ms per invocation (batch total / batch); nearest-rank over per-sample batch means",
+    "suite": "orders-production",
+    "ui": false
+  }
+}

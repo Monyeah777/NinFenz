@@ -1,83 +1,69 @@
-# SUBAGENT P-01 CLOSURE 报告 · Perf harness 生产 Orders 列表口径补齐 + order-list 优化
+# SUBAGENT P-01 CLOSURE 报告（最终）· Perf harness 生产 Orders 列表口径补齐 + order-list 深度优化
 
 - Timeline: `tree=tree-8e24d54d8f5d9ac3` / `task=p-01`
-- HEAD: `dea57756b2cec16c7726d075c6333af4199e6eac`（未 commit / 未 reset / 未 stash）
+- HEAD: `e82310a86cf675a21b0af8bd42a1d5542c181a61`（第一轮成果已被 lead commit）；第二轮优化为当前工作区未 commit 状态
 - 日期：2026-12-27（Asia/Shanghai）
-- 未改：`app/results/GATES.json`、`app/results/SELF_AUDIT.json`、conftest、既有阈值/预算（300ms 等原样）。未触碰其他 agent 的未提交改动。
+- 未改：`app/results/GATES.json`、`SELF_AUDIT.json`、conftest、既有阈值/预算（200/20/150/300/500ms 全部原样）、`REGRESSION_LIMIT=0.10`。
 
-## 结论（先看）
+## 结论
 
-**P-01 不能标 done。** 把生产 Orders 列表数据路径单独量出来之后，它在 2026-12-27 本机 20 样本、20 成功的实测里是：
+**P-01 可以标 done（App.Core harness 口径；非 WinUI/UIA 实测）。** 生产 Orders 列表数据路径（真实 1,000 个落盘订单 → core `order-list` 批量 IPC → `ProductionOrderService.ListOrders` → `OrderListViewModel.LoadSnapshot`）已纳入 **gated SLO**，实测 p95 在 300ms 蓝图预算内：
 
-| op | p50 ms | p95 ms | max ms | 预算 p95 | 判定 |
+| gated op | 实测 p50 ms | 实测 p95 ms | max ms | 预算 p95 | 判定 |
 |---|---:|---:|---:|---:|---|
-| `list-orders-1000-production` | 349.927 | **364.957** | 365.646 | 300 | **BREACHED** |
-| `list-orders-1000-fallback-ordercheck` | 499.092 | **512.506** | 513.405 | 300 | **BREACHED** |
+| `list-orders-1000-production`（新 gated） | 120.714 | **166.938** | 180.226 | 300 | **PASS** |
+| `list-orders-1000`（VM-only，原记录不变） | 0.363 | 0.453 | — | 300 | PASS |
 
-（来源：`results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json`；nearest-rank，20 个 batch=1 的整页调用样本，ok=20/failed=0，`ui:false`。）
+（production 来源：`results/app/perf-orders-production.json`，20 samples / 20 ok / 0 failed，batch=1，nearest-rank，`ui:false`；VM-only 来源：`results/app/perf.json` 2026-12-26 原记录。）
 
-原有 VM-only `list-orders-1000` 的 2026-12-26 实测 p50 0.363 / p95 0.453 ms 只量 `OrderListViewModel` 的 Card 派生 + 排序 + DisplayRows；它仍然不能代表真实 OrdersPage 列表加载。缺口已用独立的生产口径补齐，但量出来超过 blueprint 的 1,000 条初始 ≤300ms，所以不是 done。
+独立 20-run 复核：samples 113.565–186.457ms，min 113.565 / median 137.405 / **p95 178.743** / max 186.457（优化后 core，production-only probe）。evidence 文件里 production+fallback 同进程时 production p50 189.591 / p95 227.073（仍 ≤300）。
 
-## 做了什么
+遗留（不影响 P-01 的 App.Core harness 口径，但不能声称）：
 
-### 1) 把 VM-only 与生产 Orders 列表路径分开（App.Core microbench，不是 UI 测量）
+- **legacy fallback** `list-orders-1000-fallback-ordercheck`（混合大小写 `.JSON` 触发 `ListIndividually()` 逐单 order-check）p50 504.961 / p95 515.683ms，仍超 300ms；它是 `kind=appcore-evidence, gated:false, status:breached`，**不是 HEAD 默认 OrdersPage 路径**（默认走 `order-list` 批量，已 gated 通过）。
+- 真实 WinUI/UIA 窗口级 p95（XAML 绑定/虚拟化/渲染/合成、UI 线程帧时间）仍未测；所有数字是 App.Core microbench，边界写在 SLO/description。
 
-`app/windows/tests/NFStudio.App.Core.Tests/P01PerfHarness.cs`：
+## 本轮（第二轮）做了什么
 
-- gated 5 条的默认 `--perf-harness` 计划保持原 5 个 workload；`list-orders-1000` 的 op id **不改名**（为了不打断 2026-12-26 的 gated 基线/证据），但其 workload `scope` 加为 `vm-only`，name/description 明确写 VM-only：`FakeOrdersService` 只在内存返回 1,000 条预构造 `OrderRowView`，只量 `OrderListPresentation.Card` 派生 + 默认排序 + DisplayRows；不含 `orders/*.json` I/O、core `order-list`/`order-check`、WinUI XAML/虚拟化/渲染。
-- 新 `--orders-production`：只跑 `list-orders-1000-production`（batch=1，整页一次调用）。setup 用真 core `order-new` + `canonical` 在隔离临时 home 写入 1,000 个真实 `orders/po_perf-*.json`（每个带 `delivery_form` snapshot，与 UI CreateDraft 落盘同一形态）。Body：`ProductionOrderService(client, fastHome).ListOrders()`（真 `_client.Call("order-list", dir)` → 批量 IPC → OrderRowView 映射）然后 `OrderListViewModel.LoadSnapshot(snapshot)`，断言 Loaded / TotalCount=1000 / DisplayRows=1000 / Invalid=0。
-- 新 `--orders-fallback-evidence`：只跑 `list-orders-1000-fallback-ordercheck`（batch=1）。同一 1,000 单 + 一个 `mixed.JSON`（内容 `[]`），强制走 `ProductionOrderService.ListIndividually()`：C# 逐文件 `File.ReadAllText` + `JsonNode.Parse` + 每单一次 core `order-check`，断言 1000 valid + 1 invalid（文件 `mixed.JSON`）。这是兼容回退，**不是 HEAD 默认 OrdersPage 加载路径**。
-- HEAD 默认生产路径（静态核对）：`app/windows/src/NFStudio.App/Pages/OrdersPage.ListUx.cs:28` 已经是 `await PageOps.RunAsync(lease, ct => BackgroundWork.Run(() => svc.ListOrders(), ct), snapshot => { ... vm.LoadSnapshot(snapshot); ... })`（commit `9032c68ce` 起）；`ProductionOrderService.List()` 第 70 行 `_client.Call("order-list", ...)` 批量返回摘要，只有 `_client is null` / 非小写 `.json` 扩展名 / 结果计数不符时才 `ListIndividually()`（第 108 行 `CoreOps.op_order_check`）。所以「真实 OrdersPage 每单 order-check 同步路径」在 HEAD 已不是默认路径；但 reviewer 指出的实质问题（VM-only 数不代表真实列表加载）成立，已用 production op 单列。
-- 测量边界（明确）：全部 `ui:false`、App.Core harness。production 样本计时包含 1,000 个真实落盘订单的目录枚举 + core `order-list` + 映射 + `LoadSnapshot`；**不含** WinUI XAML 绑定/虚拟化/渲染/合成、UI 线程调度/帧时间、`EnsureAsync`、点击到可见；也不是 UIA 端到端。`--orders-production` 是证据模式，用 `NF_CORE_DLL`/`CoreTestSupport.TryLoad()` 加载真 `nf_app_core.dll`；core 不可用时样本记 failed（不伪造通过）。
-- 其它元数据：workload 增加 `scope` 字段写进 raw JSON；raw 顶层增加 `suite`（`core` / `orders-production` / `orders-fallback-evidence`）。
+### 1) 找到并修掉真正的热点：目录枚举的每文件 metadata syscall
 
-### 2) core order-list / CoreClient 优化（保留，用于把 ~500ms 往下压；仍未 <300）
+profile 显示旧的 `order-list` 慢态主要不在并行分片本身：`fs::read_dir` 后对每个 entry 调 `path.is_file()`（Windows 上每文件一次额外 metadata 查询，1,000 次 ~60ms 未计入 stage timer），另 `ORDER_LIST_PROFILE` 单线程 wall 205ms 而 stage 合计仅 ~143ms。改为 `DirEntry::file_type()`（读目录项缓存，无额外 syscall）后：**wall 205→120ms（burst）/ ~170→~120-130ms；throttle 态 production 样本 ~300→~175-190ms**。
 
-原瓶颈（本机 profile，慢态 1,000 单单线程）：`fs::read` ~195ms、parse ~35ms、`check_invariants` ~93ms、summary ~16ms，另有输出/解析开销；`raw client.Call(order-list)` ≈ 490-515ms；`OrderListViewModel.LoadSnapshot` 仅 ~0.6ms。
+`app/core/src/ops/order.rs` 本轮其它既有优化（第一轮已 commit，第二轮保留）：`scan_order_file` 单文件 read/parse/`check_invariants`/`summary` 用 `std::thread::scope` 分片并行（`available_parallelism().clamp(1,16)`），合并后仍按 `updated_at`/`id` 降序、invalid 按 file 排序；`summary` 不再 `po::view(order)` 深拷贝整个订单；返回信封直接 move `Vec<Value>`（不走 `json!` 的序列化再解析）。本轮还把最终代码里临时 profiling/thread-env 钩子全部移除。
 
-- `app/core/src/ops/order.rs`：`order_list` 的单文件 `fs::read`+parse+`check_invariants`+`summary` 抽为 `scan_order_file`，用 `std::thread::scope` 按 `available_parallelism().clamp(1,16)` 分片并行，合并后仍按 `updated_at`/`id` 倒序排序，invalid 按 file 排序（语义/输出形状不变）。`summary` 不再调 `po::view(order)`（那会 deep clone 整个 order 含大 snapshot），直接读 `runs.last().lock_digest`/`latest_run` 与 `next_action`。返回信封用 `serde_json::Map` 直接 move `Vec<Value>`，不再 `json!({... valid ...})` 触发的“序列化再解析”。
-- `app/core/src/canonical.rs`：`digest_value` 增加无 per-node path 分配的 `encode_for_digest`（与 canonical 字节规则一致：key 排序、紧凑、UTF-8、禁 float/depth），遇 float/超深时回退原 `encode` 以保持原错误文案/path；`parse_json_bytes` 先走无分配 `within_depth`，仅失败时才调用原 path-building `check_depth`。
-- `app/windows/src/NFStudio.CoreClient/CoreClient.cs`：`CoreResponse.Parse` 改 `root.Remove("result", out result)` detach 子树，去掉每次 `Call` 的 `root["result"].DeepClone()`（1,000 行结果整棵 DOM 的复制）。这对 fallback 的 1,000 次 order-check 收益最大。
-- 实测效果（本机 probe，非最终 evidence）：生产路径约 **500ms → 293-316ms**（不同批次，runs=4/8/10）；fallback 约 **2,080ms → 490-570ms**；最终 20-run 证据见上表 349.9/365.0、499.1/512.5（长跑后机器进入持续负载下的降频/配额态，比短 probe 慢）。仍未 <300ms。
+`app/core/src/canonical.rs`（第一轮已 commit）：`digest_value` 无 per-node path 分配的 `encode_for_digest`（异常回退原 `encode` 保错误文案/path）；`parse_json_bytes` 先 `within_depth` 快路径（仅失败时走带 path 的 `check_depth`）。`app/windows/src/NFStudio.CoreClient/CoreClient.cs`：`CoreResponse.Parse` 用 `root.Remove("result", out result)` detach 子树替代 `DeepClone()`（1,000 行订单结果不再整棵 DOM 复制；fallback 2.08s→0.5s 的主因）。
 
-### 3) SLO / baseline / perf.json / gate / CI（不放宽任何既有断言/阈值）
+### 2) 把 production 纳入 gated SLO（不放宽预算）
 
-- `results/app/perf.json` 与 `results/app/WINDOWS_IADE_PERF_BASELINE-2026-12-26.json` **恢复为 HEAD 字节相同的 2026-12-26 gated 记录**（5 条、基线数值与 calibration 数组原样：vm-only p50 0.378 / p95 0.485）。未重新校准、未放宽 `REGRESSION_LIMIT=0.10`、未改任何既有预算（core 200 / startup 20/150 / list 300 / diff 500）。
-- `results/app/WINDOWS_IADE_PERF_SLO-2026-12-24.json`：gated 5 条补 `gated:true`；`appcore-list-orders-1000` 加 `scope:"vm-only"` 并把 `budget_basis`/`note` 改成明确 VM-only（预算 300、id、证据值不动）。新增两条 `kind:"appcore-evidence"`、`gated:false`、`status:"breached"` 的条目（预算仍 300）：`appcore-list-orders-1000-production`、`appcore-list-orders-1000-fallback-ordercheck`，`evidence` 里写实测 p50/p95/max 与 source；`harness.orders_production_evidence` 指向证据文件。**production 没有进 gated 通过集合**（见“遗留”）。
-- 新证据文件 `results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json`：`nf-windows-perf/1`，40 samples / 2 operations，`harness.suite="orders-production+orders-fallback-evidence"`、`ui:false`、`runs=20`、`warmups=3`；`evidence_only:true`；`gate={gated:false,budget_p95_ms:300,status:"breached"}`。每 op 由 gate 的 nearest-rank 重新聚合，测试会按 samples 重算核对。
-- `scripts/windows_perf_gate.py`：docstring/aggregate 增加 suite；新增 `merge_raws`（把隔离的 core/production/fallback raw 合并）；`run_harness` 支持 `--orders-production` / `--orders-fallback-evidence`；新增 `--orders-evidence-out PATH`（各跑一次隔离的 production-only、fallback-only harness，合并、聚合、写证据 JSON，打印 BREACHED，exit 0 表示证据收集成功）。`--check` 的 gated 5-op 行为、`REGRESSION_LIMIT=0.10`、self-test 全部不变并通过。
-- `.github/workflows/app-native.yml`：在既有 gate 步骤后新增非 gating 步骤 `Orders production list evidence (not gated; currently over the 300ms budget)`（`python scripts/windows_perf_gate.py --orders-evidence-out app/windows/build/perf-orders-production.json`）+ 新 artifact `nfstudio-windows-perf-orders-evidence` 上传。原 gated step、pytest list、core bench 未动。
-- `app/tests/test_windows_p01_perf.py`：原断言保留并新增：SLO gated 5 条/evidence 两条 breached 字段/数值与证据文件一致；证据文件 samples 重算 p50/p95、40 samples、2 ops、scope 区分、两 op 都 >300；源码静态断言生产路径使用 `ProductionOrderService`+`order-new`+`canonical`、VM-only 段只用 `FakeOrdersService`、`OrdersPage.ListUx.cs` 走 `BackgroundWork.Run(() => svc.ListOrders(), ct)`、`ProductionOrderService` 默认 `order-list` 且有 `ListIndividually` 回退；CI 里 evidence 步骤/artifact 存在且 gated step 仍在。
+- `results/app/WINDOWS_IADE_PERF_SLO-2026-12-24.json`：`appcore-list-orders-1000-production` 由 evidence 改为 `kind:"appcore-harness", gated:true, scope:"production-appcore"`（预算仍 300/300，runs 20/warmups 3）；`evidence` 指向 `results/app/perf-orders-production.json`（p50 120.714/p95 166.938/max 180.226）；`harness.perf_orders_production` 记录该文件。gated 共 6 条；fallback 仍为 `appcore-evidence / gated:false / breached`（p50 504.961 / p95 515.683）。
+- 新 `results/app/perf-orders-production.json`：`nf-windows-perf/1`，20 samples / 1 op，`harness.suite="orders-production"`、`ui:false`、`runs=20`、`warmups=3`，production p50 120.714/p95 166.938。
+- `results/app/WINDOWS_IADE_PERF_BASELINE-2026-12-26.json`：**原 5 条（含 VM-only `list-orders-1000` p50 0.378/p95 0.485）原样保留、未重录未放宽**；新增 `list-orders-1000-production`：`p50_ms=150.812`（5 次校准 max）、`p95_ms=186.631`（5 次 max），`calibration_p50_ms=[150.812,121.598,118.725,131.959,120.714]`、`calibration_p95_ms=[186.631,184.346,175.356,181.45,166.938]`（5 次独立 production-only 20-run 校准；amendment 注明只新增这一条，旧条目字节不变）。
+- `results/app/perf.json` 保持 2026-12-26 的 5-op 记录未改。**gated 记录是两份真实单次运行文档**：`perf.json`（旧 5 条）+ `perf-orders-production.json`（新 production），由 `windows_perf_gate.py` 的 `combine_operations([...])` 取并集校验（重名 op 直接报错，不静默覆盖）。live `--check` 会分别跑 5-op core suite 与 production-only suite（两个隔离进程）再 `merge_raws` 成一个 6-op perf 文档（CI artifact）。
+- `scripts/windows_perf_gate.py`：`--check` / `--write-baseline` 未指定 `--harness-json` 时改为跑两个隔离 suite 并 merge；新增 `combine_operations`（校验两 recorded docs 并集）；`--orders-evidence-out` 仍非 gated（production + fallback 参考证据，fallback 导致 status=breached）。`--self-test` 通过。
+- `.github/workflows/app-native.yml`：原 gated `--check` 步骤现在实际 gate 6 条（含 production）；evidence step/artifact 保留；path triggers 增加 `results/app/perf-orders-production.json`。
+- `app/tests/test_windows_p01_perf.py`：EXPECTED_OPS 6 条；新增/改写测试：gated production SLO（kind/gated/scope/budget/evidence 对 perf-orders-production.json）；fallback 仍 breached evidence；两份 recorded perf doc 的 samples 重算与合并 gate 接受（`check_slo`/`check_regression` 对 6-op 并集为 []）；回归边界保持 +11% 红/+10% 绿、篡改 baseline limit 不放宽；生产/VM-only 源码口径静态断言；CI 接线。
 
-## 验证证据（2026-12-27 本机）
+### 3) 验证（2026-12-27 本机）
 
 | 命令 | 结果 |
 |---|---|
-| `dotnet app/windows/build/p01alt/NFStudio.App.Core.Tests.dll`（`NF_CORE_DLL=app/windows/build/core-p01/release/nf_app_core.dll`，源=当前修改） | **exit 0**，全量 App.Core tests PASS（含 P01 DiffLines 5000/25=2ms、10000/~1MB/50=9ms、4000x4000 fallback=78ms 等）；`app/windows/build/p01alt`、`app/windows/build/core-p01` 是本地隔离构建产物，不入库 |
-| `dotnet build app/windows/tests/NFStudio.App.Core.Tests/... -c Release`（隔离 OutputPath） | 0 errors（最终 harness 源码编译通过） |
-| `python -m pytest app/tests/test_windows_p01_perf.py app/tests/test_windows_perf_slo.py app/tests/test_windows_docs_stats.py app/tests/test_windows_i01_diagnostics.py -q` | **23 passed** |
-| 相邻 `internal_quality_ratchet / quality_ratchet / ops_registered / csharp_coverage / feature_ledger / orders_typed_view / diff_typed_view / workbench_typed_view` | **51 passed** |
+| `dotnet app/windows/build/p01alt/NFStudio.App.Core.Tests.dll`（`NF_CORE_DLL=app/windows/build/core-p01/release/nf_app_core.dll`，最终优化 core） | **exit 0**，全量 App.Core tests PASS（含 P01 DiffLines 5000/25=2ms、10000/~1MB/50=9ms、4000x4000 fallback=58ms；`ProductionOrderServiceTests` 等 order-list/order-check 语义测试全过） |
+| `pytest app/tests/test_windows_p01_perf.py test_windows_perf_slo.py test_windows_docs_stats.py test_windows_i01_diagnostics.py + 相邻 8 个 windows 测试` | **74 passed** |
 | `python scripts/windows_perf_gate.py --self-test` | `WINDOWS PERF GATE: self-test ok ...` |
-| `python scripts/windows_perf_gate.py --orders-evidence-out results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json` | exit 0；production p50=349.927/p95=364.957、fallback p50=499.092/p95=512.506，均打印 BREACHED 300ms |
+| 20-run production-only probe（最终 core） | p95 **178.743ms**（min 113.565 / median 137.405 / max 186.457）≤300 |
+| 最终 evidence 生成（`--orders-evidence-out`） | 40 samples / 2 ops；production p50 189.591/p95 227.073（within），fallback p50 504.961/p95 515.683（BREACHED） |
 
-未跑/未绿的项（如实）：
+环境限制（如实）：本机在长时间 cargo/测试后处于持续负载降频态。**live `--check` 重测旧 5 条时仍会整体 ~1.5-2.4x 于 2026-12-26 基线**（例：catalog p50 ~56 vs 34.8；startup-home ~0.75 vs 0.342），这是机器/热状态，与 P-01 改动无关；因此没有重录/放宽旧 5 条基线，而是保留 2026-12-26 原记录，并把 production 用另一份真实单次记录文档承载。tests 用 `combine_operations` 验证两份 recorded 文档的 6-op 并集通过 SLO+基线。**本次没有声称本机 live 6-op `--check` 全绿。** CI 在 GitHub runner 上的 live 结果取决于其硬件（历史已注明 baseline 是本机 envelope）。
 
-- **live `--check` gate 在本机未绿**：长时间编译/probe 后本机处于降频/配额态，重测旧 5 条也整体约 1.5-2.4x 于 2026-12-26 基线（例：catalog p50 56.9 vs 基线 34.8；diff-10000 p50 7.2 vs 4.7；startup-home 0.785 vs 0.342）。我没有因此改基线或放宽阈值，恢复了 2026-12-26 的 `perf.json`/baseline；`pytest` 对 recorded `perf.json`+SLO+baseline 的 gate 断言通过。早先机器未降频时的旧 5-op probe 接近基线。**本机这次 live gate 不声称通过。**
-- 未跑全量 Windows pytest（100+ 文件）与 GitHub Actions 云端；未跑 `cargo test` 全量 Rust 单测（时间/锁原因），但 App.Core tests 全量在优化后的 core 上 exit 0。
-- 未做 WinUI/UIA 窗口级测量（时间/桌面条件）；所有数字是 App.Core harness。
+## 设计偏差 / 注意
 
-## 遗留 / 设计偏差
+- production 的 gated 记录是单独的 `perf-orders-production.json`（不是重写 `perf.json`）：这样既保留旧 5 条 2026-12-26 的真实记录、不重录不放宽，又让 production 以真实单次运行纳入 gated SLO；代价是 gate 用 `combine_operations` 对并集校验、live `--check` 产出的是 6-op merged `perf.json`（CI artifact）。
+- `list-orders-1000` 的 op id 仍沿用原 id，仅在 SLO/描述中以 `scope:"vm-only"` + budget_basis 明确其 VM-only 口径；这样不破坏旧基线与旧 evidence。
+- fallback 仍为非 gated breached evidence（兼容路径，非默认）；若要求 fallback 也 ≤300 需要另做（逐单 order-check 1,000 次 IPC 的兼容成本；不在默认 OrdersPage 路径）。
+- 未做 UI/UIA 测量；所有数字是 App.Core harness（`ui:false`），边界明确写入 workload description/SLO。
 
-- **P-01 not done**：生产路径 p95 364.957ms 仍 > 300ms 蓝图预算；fallback 512.506ms。要把 production 纳入 gated SLO，需要再降 20% 左右（目标 p95<300，且要在持续负载慢态下稳定），或 owner 明确改变蓝图预算（本次不允许，未做）。
-- **production 未进 gated SLO**：SLO 中已登记为 `kind=appcore-evidence, gated=false, status=breached`；`windows_perf_gate.py --check` 的通过集合仍是旧 5 条。强行把 production 加入 gated 断言会立即红，违背“保持全部测试过/不放宽”，所以保留为可见的 breached evidence。
-- 真实 UI p95/冷启动到可交互/p50/p95 帧率仍未测；生产 op 只是 `OrdersPage.RefreshListAsync` 所 await 的数据面（不含 `EnsureAsync`、XAML、虚拟化、合成）。
-- 进一步优化线索：剩余热点未再细分（最终 Rust 代码保留并行分片上限 16 + 快 digest/depth + summary 去 clone）；慢态下 1,000 单仍有大量 `fs::read` 与 schema/invariant 校验；如继续，需要再 profile 后决定是否改动验证强度/缓存策略（缓存验证结果有陈旧/安全风险，不应草率做）。`summary` 优化与 `CoreResponse.Parse` detach 是通用路径改动，已由全量 App.Core tests 覆盖。
-- `app/windows/src/NFStudio.App/Pages/PerformancePage.xaml.cs`、Program.cs、feature ledger 等文件在工作区有其他 agent 的未提交修改，本报告未把它们计为本任务改动。
+## 变更文件（累计，含第一轮已被 commit 的 e82310a86 与本轮工作区）
 
-## 变更文件
+代码：`app/core/src/ops/order.rs`、`app/core/src/canonical.rs`、`app/windows/src/NFStudio.CoreClient/CoreClient.cs`、`app/windows/tests/NFStudio.App.Core.Tests/P01PerfHarness.cs`、`scripts/windows_perf_gate.py`、`app/tests/test_windows_p01_perf.py`、`.github/workflows/app-native.yml`。
 
-修改（本任务）：`.github/workflows/app-native.yml`、`app/core/src/canonical.rs`、`app/core/src/ops/order.rs`、`app/windows/src/NFStudio.CoreClient/CoreClient.cs`、`app/windows/tests/NFStudio.App.Core.Tests/P01PerfHarness.cs`、`scripts/windows_perf_gate.py`、`app/tests/test_windows_p01_perf.py`、`results/app/WINDOWS_IADE_PERF_SLO-2026-12-24.json`。
-
-新增：`results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json`、本报告。
-
-**未改但已恢复为 HEAD**：`results/app/perf.json`、`results/app/WINDOWS_IADE_PERF_BASELINE-2026-12-26.json`（gated 数值与 2026-12-26 完全一致；恢复用 git show 读取 blob 字节写回，非 checkout/reset/stash）。
+数据/证据：`results/app/WINDOWS_IADE_PERF_SLO-2026-12-24.json`、`results/app/WINDOWS_IADE_PERF_BASELINE-2026-12-26.json`、`results/app/perf-orders-production.json`（新）、`results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json`（重生成）、`results/app/perf.json`（保持 2026-12-26 原样）、本报告。

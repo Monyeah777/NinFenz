@@ -10,12 +10,13 @@ Measured surface (App.Core harness only; NOT WinUI frame/cold-start-to-interacti
   diff-10000-lines-1mb       : WorkbenchCodeOps.DiffLines() Myers, 10000 lines (~1 MB), 50 scattered edits
 
 
-Gated suite (default, 5 ops, baseline = 2026-12-26 envelope; list-orders-1000 is VM-only, clarified but not renamed).
-Evidence-only suite (--orders-evidence-out; NOT gated, the blueprint 1,000-item budget is 300ms and the recorded
-evidence currently breaches it, so it stays visible but cannot be marked done):
+Gated suite (6 ops): the 5 original App.Core ops (baseline = 2026-12-26 envelope, unchanged; list-orders-1000 is VM-only
+but not renamed) plus list-orders-1000-production, measured in its own harness process and merged into the same perf doc:
   list-orders-1000-production         : 1000 real orders/*.json -> core order-list batch IPC ->
                                         ProductionOrderService.ListOrders -> OrderListViewModel.LoadSnapshot
-  list-orders-1000-fallback-ordercheck: legacy ListIndividually per-order order-check fallback (mixed-case .JSON)
+Evidence-only suite (--orders-evidence-out; NOT gated): production (above, passing) plus the legacy
+  list-orders-1000-fallback-ordercheck: ListIndividually per-order order-check fallback (mixed-case .JSON).
+  The fallback is still above the blueprint 1,000-item 300ms budget and is recorded as breached evidence.
 
 One sample = one batch of N real invocations; duration_ms is the batch mean (per invocation).  Budgets
 and baselines are per-invocation milliseconds.  A check fails when:
@@ -155,6 +156,25 @@ def merge_raws(raws: list[dict[str, Any]]) -> dict[str, Any]:
     base["samples"] = [s for r in raws for s in r.get("samples", [])]
     base["suite"] = "+".join(str(r.get("suite") or "core") for r in raws)
     return base
+
+
+def combine_operations(perfs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Union the operations of recorded perf docs that came from separate real runs.
+
+    The 2026-12-26 recorded core snapshot and the 2026-12-27 recorded production snapshot are kept as
+    two genuine single-run documents (neither is rewritten). Gate checks operate on their union; a
+    duplicate op across docs is an error, not a silent override.
+    """
+    ops: dict[str, dict[str, Any]] = {}
+    for perf in perfs:
+        for o in perf.get("operations", []):
+            op = str(o["op"])
+            if op in ops:
+                raise ValueError("duplicate op across perf docs: " + op)
+            ops[op] = o
+    if not ops:
+        raise ValueError("no operations in perf docs")
+    return {"operations": [ops[k] for k in sorted(ops)]}
 
 
 def check_slo(perf: dict[str, Any], slo: dict[str, Any]) -> list[str]:
@@ -376,9 +396,9 @@ def main(argv: list[str] | None = None) -> int:
                 "gated": False,
                 "budget_p95_ms": 300,
                 "status": "breached" if breached else "met",
-                "note": "Not part of the gated nf-windows-perf/1 check: blueprint says 1000-item list initial <=300ms, "
-                        "but the recorded production orders data path and its legacy per-order order-check fallback are above it. "
-                        "Kept as evidence so P-01 stays visible as not-done until the core order-list path is optimized.",
+                "note": "Not part of the gated nf-windows-perf/1 check. The production order-list data path is gated via --check "
+                        "(see results/app/perf.json); this evidence file records it again next to the legacy per-order order-check "
+                        "fallback, which is still above the blueprint 1000-item 300ms budget and therefore stays breached evidence.",
             }
             _dump(Path(args.orders_evidence_out), perf)
             print("ORDERS PRODUCTION EVIDENCE (not gated; blueprint list-1000 budget 300ms):")
@@ -397,10 +417,16 @@ def main(argv: list[str] | None = None) -> int:
         runs = args.runs if args.runs is not None else int(cfg.get("runs", 20))
         warmups = args.warmups if args.warmups is not None else int(cfg.get("warmups", 3))
         if args.harness_json:
-            raws = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.harness_json]
+            loaded = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.harness_json]
+            if args.write_baseline:
+                perfs = [aggregate(r) for r in loaded]
+            else:
+                perfs = [aggregate(merge_raws(loaded))]
         else:
-            raws = [run_harness(runs, warmups)]
-        perfs = [aggregate(r) for r in raws]
+            # Isolated processes: the 5-op core suite keeps its 2026-12-26 baseline conditions, and the
+            # production Orders list suite is measured without sharing that process's heap/CPU history.
+            raws = [run_harness(runs, warmups), run_harness(runs, warmups, orders_production=True)]
+            perfs = [aggregate(merge_raws(raws))]
         perf = perfs[-1]
         if args.perf_out:
             _dump(Path(args.perf_out), perf)

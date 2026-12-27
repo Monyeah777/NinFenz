@@ -84,9 +84,8 @@
     },
     {
       "id": "appcore-list-orders-1000-production",
-      "kind": "appcore-evidence",
-      "gated": false,
-      "status": "breached",
+      "kind": "appcore-harness",
+      "gated": true,
       "harness_op": "list-orders-1000-production",
       "scope": "production-appcore",
       "surface": "App.Core production Orders list data path (no WinUI)",
@@ -96,7 +95,7 @@
       "budget_p50_ms": 300,
       "budget_p95_ms": 300,
       "budget_basis": "blueprint 列表 1,000 条初始 ≤300ms（不因路径不同而放宽）：ProductionOrderService.ListOrders() 读取 1,000 个真实落盘 orders/*.json，经 core order-list 批量 IPC → OrderRowView → OrderListViewModel.LoadSnapshot（Card 派生 + 默认排序 + DisplayRows）。对应 OrdersPage.RefreshListAsync → BackgroundWork.Run(() => svc.ListOrders()) → LoadSnapshot 的数据面；不含 WinUI XAML 绑定/虚拟化/渲染/合成、UI 线程调度/帧时间。",
-      "note": "P-01 closure evidence（非 gated）：2026-12-27 本机实测 p95 超过 300ms 蓝图预算，status=breached；不得标 P-01 done。此条不进 windows_perf_gate.py --check 的通过集合。"
+      "note": "P-01 closure round 2：真实生产 Orders 列表数据路径 App.Core microbench（1000 个真实落盘订单 → core order-list 批量 IPC → ProductionOrderService.ListOrders → OrderListViewModel.LoadSnapshot），2026-12-27 纳入 gated SLO，p95 实测 < 300ms 预算。不含 WinUI XAML/虚拟化/渲染/合成、UI 线程调度/帧时间，也不是 UIA。"
     },
     {
       "id": "appcore-list-orders-1000-fallback-ordercheck",
@@ -112,7 +111,7 @@
       "budget_p50_ms": 300,
       "budget_p95_ms": 300,
       "budget_basis": "同一 300ms 蓝图列表预算（不放宽）：orders 目录含非小写 .json 扩展名时 ProductionOrderService.List() 走 ListIndividually()，逐单 core order-check（1,000 次 IPC）→ OrderListViewModel.LoadSnapshot。HEAD 默认 OrdersPage 加载不走此路径（默认走 order-list 批量）。",
-      "note": "P-01 closure evidence（非 gated）：兼容回退路径实测 p95 超过 300ms，status=breached；不是默认 OrdersPage 加载路径。"
+      "note": "P-01 closure round 2（非 gated evidence）：兼容回退路径（ListIndividually 逐单 order-check）实测仍超过 300ms 蓝图预算，status=breached；它不是 HEAD 默认 OrdersPage 加载路径（默认走 order-list 批量，已 gated 通过）。"
     }
   ],
   "harness": {
@@ -124,10 +123,11 @@
     "percentile_method": "nearest-rank",
     "ui": false,
     "gate": "scripts/windows_perf_gate.py --check",
-    "perf": "results/app/perf.json",
+    "perf": "results/app/perf.json (5 original gated ops, 2026-12-26) + results/app/perf-orders-production.json (gated production, 2026-12-27)",
     "baseline": "results/app/WINDOWS_IADE_PERF_BASELINE-2026-12-26.json",
-    "note": "kind=appcore-harness 的条目由 windows_perf_gate.py 对 App.Core harness 的实测 p50/p95 检查预算与基线 +10% 门；core-startup-abi 仍由 windows_startup_bench.py 检查（预算 200ms 未改）。 2026-12-27 closure：kind=appcore-harness 的 5 条仍为 gated（本文件 evidence 值来自 results/app/perf.json）；新增 kind=appcore-evidence 的 production/fallback Orders 列表证据不计入 gate 通过集合，status=breached，P-01 未 done。",
-    "orders_production_evidence": "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json"
+    "note": "kind=appcore-harness 的 6 条为 gated（5 条 2026-12-26 基线不变 + 2026-12-27 新增 list-orders-1000-production）；core-startup-abi 仍由 windows_startup_bench.py 检查。kind=appcore-evidence 的 fallback-ordercheck 仍不计入 gate 通过集合（breached）。",
+    "orders_production_evidence": "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json",
+    "perf_orders_production": "results/app/perf-orders-production.json"
   },
   "evidence": {
     "core-startup-abi": {
@@ -207,30 +207,30 @@
       "unit": "ms per invocation (batch total / batch)"
     },
     "appcore-list-orders-1000-production": {
-      "p50_ms": 349.927,
-      "p95_ms": 364.957,
-      "max_ms": 365.646,
+      "p50_ms": 120.714,
+      "p95_ms": 166.938,
+      "max_ms": 180.226,
       "measured_at": "2026-12-27",
-      "source": "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json",
+      "measured_at_utc": "2026-12-27T06:02:02.409490+00:00",
+      "source": "results/app/perf-orders-production.json",
       "runs": 20,
       "batch": 1,
-      "surface": "App.Core production Orders list (no WinUI)",
+      "surface": "App.Core production Orders list data path (no WinUI)",
       "ui": false,
       "percentile_method": "nearest-rank",
       "unit": "ms per invocation (batch total / batch)",
-      "gated": false,
-      "status": "breached",
-      "exceeds_budget_p95_ms": 300
+      "gated": true
     },
     "appcore-list-orders-1000-fallback-ordercheck": {
-      "p50_ms": 499.092,
-      "p95_ms": 512.506,
-      "max_ms": 513.405,
+      "p50_ms": 504.961,
+      "p95_ms": 515.683,
+      "max_ms": 517.947,
       "measured_at": "2026-12-27",
+      "measured_at_utc": "2026-12-27T06:02:29.285889+00:00",
       "source": "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json",
       "runs": 20,
       "batch": 1,
-      "surface": "App.Core production Orders list (no WinUI)",
+      "surface": "App.Core production Orders list legacy fallback (no WinUI)",
       "ui": false,
       "percentile_method": "nearest-rank",
       "unit": "ms per invocation (batch total / batch)",

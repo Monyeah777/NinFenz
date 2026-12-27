@@ -1,6 +1,6 @@
 {
   "schema": "nf-windows-perf-baseline/1",
-  "generated_at": "2026-12-26T02:42:26.797875+00:00",
+  "generated_at": "2026-12-27T06:01:09.957Z",
   "head": "1b0a5b557256f3a2eb34da2f5aa244bfb15708f5",
   "calibration": {
     "harness_runs": 20,
@@ -99,6 +99,24 @@
         43.394,
         38.119
       ]
+    },
+    "list-orders-1000-production": {
+      "p50_ms": 150.812,
+      "p95_ms": 186.631,
+      "calibration_p50_ms": [
+        150.812,
+        121.598,
+        118.725,
+        131.959,
+        120.714
+      ],
+      "calibration_p95_ms": [
+        186.631,
+        184.346,
+        175.356,
+        181.45,
+        166.938
+      ]
     }
   },
   "environment": {
@@ -108,5 +126,6 @@
     "framework": ".NET 8.0.34",
     "dotnet": "8.0.34"
   },
-  "note": "Baseline for scripts/windows_perf_gate.py; the +10% gate limit is a script constant (REGRESSION_LIMIT=0.10), not read from this file. Re-calibrate only deliberately."
+  "note": "Baseline for scripts/windows_perf_gate.py; the +10% gate limit is a script constant (REGRESSION_LIMIT=0.10), not read from this file. Re-calibrate only deliberately.",
+  "amendment": "2026-12-27 P-01 closure round 2: added list-orders-1000-production from 5 fresh isolated production-only calibration runs (runs=20, warmups=3; merged with the 5-op core suite only for the gated perf doc). The five pre-existing entries (including list-orders-1000 VM-only) and their calibration arrays are carried over byte-for-byte unchanged: no recalibration, no loosening; REGRESSION_LIMIT stays 0.10."
 }

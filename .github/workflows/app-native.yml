@@ -12,6 +12,7 @@ on:
       - 'scripts/windows_perf_gate.py'
       - 'scripts/windows_startup_bench.py'
       - 'results/app/perf.json'
+      - 'results/app/perf-orders-production.json'
       - 'results/app/WINDOWS_IADE_PERF_*.json'
   pull_request:
     paths:
@@ -23,6 +24,7 @@ on:
       - 'scripts/windows_perf_gate.py'
       - 'scripts/windows_startup_bench.py'
       - 'results/app/perf.json'
+      - 'results/app/perf-orders-production.json'
       - 'results/app/WINDOWS_IADE_PERF_*.json'
   workflow_dispatch:
 

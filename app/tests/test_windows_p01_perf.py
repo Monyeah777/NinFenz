@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SLO = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_SLO-2026-12-24.json"
 BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_BASELINE-2026-12-26.json"
 PERF = ROOT / "results" / "app" / "perf.json"
+PROD_PERF = ROOT / "results" / "app" / "perf-orders-production.json"
 EVIDENCE = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json"
 PRODUCTION_OPS = {"list-orders-1000-production", "list-orders-1000-fallback-ordercheck"}
 GATE = ROOT / "scripts" / "windows_perf_gate.py"
@@ -25,6 +26,7 @@ EXPECTED_OPS = {
     "list-orders-1000",
     "diff-5000-lines",
     "diff-10000-lines-1mb",
+    "list-orders-1000-production",
 }
 
 
@@ -49,7 +51,7 @@ def test_slo_adds_measurable_appcore_startup_list_diff_entries() -> None:
     harness = [e for e in doc["entries"] if e.get("kind") == "appcore-harness"]
     assert {e["harness_op"] for e in harness} == EXPECTED_OPS
     assert all(e["id"].startswith("appcore-") for e in harness)
-    assert len({e["id"] for e in harness}) == len(harness) == 5
+    assert len({e["id"] for e in harness}) == len(harness) == 6
     for e in harness:
         assert e["ui"] is False and "App.Core" in e["surface"]
         assert e.get("gated") is True
@@ -59,34 +61,51 @@ def test_slo_adds_measurable_appcore_startup_list_diff_entries() -> None:
         assert e["budget_basis"] and e["note"]
         ev = doc["evidence"][e["id"]]
         assert ev["p50_ms"] > 0 and ev["p95_ms"] >= ev["p50_ms"]
-        assert ev["measured_at"] == "2026-12-26" and ev["source"] == "results/app/perf.json"
+        if e["id"] == "appcore-list-orders-1000-production":
+            assert ev["measured_at"] == "2026-12-27" and ev["source"] == "results/app/perf-orders-production.json"
+        else:
+            assert ev["measured_at"] == "2026-12-26" and ev["source"] == "results/app/perf.json"
         assert ev["ui"] is False and ev["runs"] == 20
     vm = next(e for e in harness if e["id"] == "appcore-list-orders-1000")
     assert vm["scope"] == "vm-only" and "VM-only" in vm["budget_basis"] and "FakeOrdersService" in vm["budget_basis"]
     assert "production" in vm["budget_basis"]
+    prod = next(e for e in harness if e["id"] == "appcore-list-orders-1000-production")
+    assert prod["scope"] == "production-appcore" and "ProductionOrderService" in prod["budget_basis"]
 
 
-def test_slo_records_breached_production_orders_evidence_without_gating_it() -> None:
+def test_slo_gates_production_and_records_breached_fallback_evidence() -> None:
     slo = _json(SLO)
     evdoc = _json(EVIDENCE)
+    prodperf = _json(PROD_PERF)
     entries = {e["id"]: e for e in slo["entries"]}
-    for eid, op in (("appcore-list-orders-1000-production", "list-orders-1000-production"),
-                    ("appcore-list-orders-1000-fallback-ordercheck", "list-orders-1000-fallback-ordercheck")):
-        e = entries[eid]
-        assert e["kind"] == "appcore-evidence" and e["gated"] is False
-        assert e["status"] == "breached" and e["harness_op"] == op
-        assert e["ui"] is False and e["runs"] == 20 and e["warmups"] == 3
-        assert e["budget_p95_ms"] == 300 and e["budget_p50_ms"] == 300
-        ev = slo["evidence"][eid]
-        assert ev["source"] == "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json"
-        assert ev["gated"] is False and ev["status"] == "breached" and ev["measured_at"] == "2026-12-27"
-        op_doc = next(o for o in evdoc["operations"] if o["op"] == op)
-        assert ev["p95_ms"] == op_doc["p95_ms"] and ev["p50_ms"] == op_doc["p50_ms"]
-        assert ev["p95_ms"] > 300, "recorded production/fallback evidence is still over the blueprint 300ms list budget"
-    gated = [e for e in slo["entries"] if e.get("kind") == "appcore-harness"]
-    assert len(gated) == 5 and all(e.get("gated") is True for e in gated)
-    assert entries["appcore-list-orders-1000"]["scope"] == "vm-only"
+    pe = entries["appcore-list-orders-1000-production"]
+    assert pe["kind"] == "appcore-harness" and pe["gated"] is True and pe["scope"] == "production-appcore"
+    assert pe["harness_op"] == "list-orders-1000-production"
+    assert pe["ui"] is False and pe["runs"] == 20 and pe["warmups"] == 3
+    assert pe["budget_p95_ms"] == 300 and pe["budget_p50_ms"] == 300
+    pev = slo["evidence"]["appcore-list-orders-1000-production"]
+    assert pev["source"] == "results/app/perf-orders-production.json" and pev["gated"] is True
+    assert pev["measured_at"] == "2026-12-27"
+    po = next(o for o in prodperf["operations"] if o["op"] == "list-orders-1000-production")
+    assert pev["p50_ms"] == po["p50_ms"] and pev["p95_ms"] == po["p95_ms"] and pev["max_ms"] == po["max_ms"]
+    assert pev["p95_ms"] <= 300, "gated production evidence must be within the 300ms blueprint budget"
 
+    fe = entries["appcore-list-orders-1000-fallback-ordercheck"]
+    assert fe["kind"] == "appcore-evidence" and fe["gated"] is False
+    assert fe["status"] == "breached" and fe["harness_op"] == "list-orders-1000-fallback-ordercheck"
+    assert fe["ui"] is False and fe["runs"] == 20 and fe["warmups"] == 3
+    assert fe["budget_p95_ms"] == 300 and fe["budget_p50_ms"] == 300
+    fev = slo["evidence"]["appcore-list-orders-1000-fallback-ordercheck"]
+    assert fev["source"] == "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json"
+    assert fev["gated"] is False and fev["status"] == "breached" and fev["measured_at"] == "2026-12-27"
+    fo = next(o for o in evdoc["operations"] if o["op"] == "list-orders-1000-fallback-ordercheck")
+    assert fev["p50_ms"] == fo["p50_ms"] and fev["p95_ms"] == fo["p95_ms"]
+    assert fev["p95_ms"] > 300, "legacy per-order order-check fallback is still over the blueprint list budget"
+
+    gated = [e for e in slo["entries"] if e.get("kind") == "appcore-harness"]
+    assert len(gated) == 6 and all(e.get("gated") is True for e in gated)
+    assert {e["harness_op"] for e in gated} == EXPECTED_OPS
+    assert entries["appcore-list-orders-1000"]["scope"] == "vm-only"
 
 def test_slo_budgets_stay_at_or_below_blueprint_ceilings() -> None:
     doc = _json(SLO)
@@ -100,6 +119,9 @@ def test_slo_budgets_stay_at_or_below_blueprint_ceilings() -> None:
             assert e["budget_p95_ms"] <= 1500, "blueprint cold-start-to-interactive p95 <= 1.5s"
         if e["id"] == "appcore-list-orders-1000":
             assert e["budget_p95_ms"] <= 300, "blueprint 1000-item list initial <= 300ms"
+        if e["id"] == "appcore-list-orders-1000-production":
+            assert e["budget_p95_ms"] <= 300 and e["budget_p50_ms"] <= 300, "blueprint 1000-item list initial <= 300ms (production path)"
+            assert e["scope"] == "production-appcore"
         if e["id"].startswith("appcore-diff-"):
             assert e["budget_p95_ms"] <= 500, "blueprint diff 1MB <= 500ms"
             assert e["budget_p50_ms"] <= 500
@@ -111,40 +133,49 @@ def test_slo_budgets_stay_at_or_below_blueprint_ceilings() -> None:
 
 
 def test_real_perf_json_is_measured_and_internally_consistent() -> None:
-    perf = _json(PERF)
-    assert perf["schema"] == "nf-windows-perf/1" and perf["source"] == "appcore-harness"
-    assert perf["percentile_method"] == "nearest-rank"
-    assert perf["harness"]["ui"] is False
-    assert perf["harness"]["name"] == "NFStudio.App.Core.Tests.P01PerfHarness"
-    assert perf["harness"]["runs"] == 20 and perf["harness"]["warmups"] == 3
-    assert perf["harness"]["environment"]["framework"].startswith(".NET")
-    assert {w["op"] for w in perf["harness"]["workloads"]} == EXPECTED_OPS
-    assert perf["sample_count"] == len(perf["samples"]) == 100
-    ops = {o["op"]: o for o in perf["operations"]}
+    core = _json(PERF)
+    prod = _json(PROD_PERF)
     gate = _gate()
+    for doc, count, suite in ((core, 100, None), (prod, 20, "orders-production")):
+        assert doc["schema"] == "nf-windows-perf/1" and doc["source"] == "appcore-harness"
+        assert doc["percentile_method"] == "nearest-rank"
+        assert doc["harness"]["ui"] is False
+        assert doc["harness"]["name"] == "NFStudio.App.Core.Tests.P01PerfHarness"
+        assert doc["harness"]["runs"] == 20 and doc["harness"]["warmups"] == 3
+        assert doc["harness"]["environment"]["framework"].startswith(".NET")
+        if suite is not None:
+            assert doc["harness"]["suite"] == suite
+        assert doc["sample_count"] == len(doc["samples"]) == count
+        for s in doc["samples"]:
+            assert {"op_id", "op", "name", "duration_ms", "ok", "error_code", "exit", "run", "session"} <= set(s)
+            assert s["op_id"] and s["ok"] is True and s["exit"] == 0
+            assert s["run"] == doc["runId"] and s["session"] == doc["sessionId"]
+        assert len({s["op_id"] for s in doc["samples"]}) == count
+    assert {w["op"] for w in core["harness"]["workloads"]} == EXPECTED_OPS - {"list-orders-1000-production"}
+    assert {w["op"] for w in prod["harness"]["workloads"]} == {"list-orders-1000-production"}
+    combined = gate.combine_operations([core, prod])
+    ops = {o["op"]: o for o in combined["operations"]}
     assert set(ops) == EXPECTED_OPS
     for op, o in ops.items():
-        items = [s for s in perf["samples"] if s["op"] == op]
+        src = prod if op == "list-orders-1000-production" else core
+        items = [s for s in src["samples"] if s["op"] == op]
         values = sorted(s["duration_ms"] for s in items)
         assert o["count"] == len(items) == 20 and o["ok"] == 20 and o["failed"] == 0
-        assert o["batch"] == next(w["batch"] for w in perf["harness"]["workloads"] if w["op"] == op) and o["batch"] >= 1
+        assert o["batch"] == next(w["batch"] for w in src["harness"]["workloads"] if w["op"] == op) and o["batch"] >= 1
         assert o["p50_ms"] == gate.percentile(values, 0.50)
         assert o["p95_ms"] == gate.percentile(values, 0.95)
         assert o["max_ms"] == values[-1] and o["p50_ms"] <= o["p95_ms"] <= o["max_ms"]
         assert o["error_codes"] == []
-    for s in perf["samples"]:
-        assert {"op_id", "op", "name", "duration_ms", "ok", "error_code", "exit", "run", "session"} <= set(s)
-        assert s["op_id"] and s["ok"] is True and s["exit"] == 0
-        assert s["run"] == perf["runId"] and s["session"] == perf["sessionId"]
-    assert len({s["op_id"] for s in perf["samples"]}) == 100
-    # This snapshot is a real App.Core harness measurement, never WinUI; keep that claim explicit.
-    assert "App.Core" in perf["harness"]["workloads"][0]["description"]
-    assert any("WinUI" in w["description"] for w in perf["harness"]["workloads"])
+    # These snapshots are real App.Core harness measurements, never WinUI; keep that claim explicit.
+    assert "App.Core" in core["harness"]["workloads"][0]["description"]
+    assert any("WinUI" in w["description"] for w in core["harness"]["workloads"])
+    assert any("WinUI" in w["description"] for w in prod["harness"]["workloads"])
+    assert ops["list-orders-1000-production"]["p95_ms"] <= 300
 
 
 def test_gate_accepts_recorded_perf_against_slo_and_baseline() -> None:
     gate = _gate()
-    perf, slo, baseline = _json(PERF), _json(SLO), _json(BASELINE)
+    core, prod, slo, baseline = _json(PERF), _json(PROD_PERF), _json(SLO), _json(BASELINE)
     assert gate.REGRESSION_LIMIT == 0.10
     assert baseline["schema"] == "nf-windows-perf-baseline/1"
     assert baseline["regression_limit_pct"] == 10
@@ -155,8 +186,11 @@ def test_gate_accepts_recorded_perf_against_slo_and_baseline() -> None:
         assert b["p50_ms"] == max(b["calibration_p50_ms"])
         assert b["p95_ms"] == max(b["calibration_p95_ms"])
         assert b["p50_ms"] > 0 and b["p95_ms"] >= b["p50_ms"]
-    assert gate.check_slo(perf, slo) == []
-    assert gate.check_regression(perf, baseline) == []
+    # Recorded gated evidence is two genuine single-run docs (core 2026-12-26 + production 2026-12-27);
+    # the gate checks their union. combine_operations rejects a duplicate op instead of overriding.
+    combined = gate.combine_operations([core, prod])
+    assert gate.check_slo(combined, slo) == []
+    assert gate.check_regression(combined, baseline) == []
     proc = subprocess.run([sys.executable, str(GATE), "--self-test"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "WINDOWS PERF GATE: self-test ok" in proc.stdout
@@ -186,7 +220,7 @@ def test_gate_rejects_budget_overrun_failed_samples_and_missing_operations() -> 
 
 def test_gate_rejects_more_than_ten_percent_regression_on_p50_and_p95() -> None:
     gate = _gate()
-    perf, baseline = _json(PERF), _json(BASELINE)
+    perf, baseline = gate.combine_operations([_json(PERF), _json(PROD_PERF)]), _json(BASELINE)
     for metric in ("p50_ms", "p95_ms"):
         regressed = copy.deepcopy(perf)
         for o in regressed["operations"]:
@@ -253,7 +287,7 @@ def test_diff_accuracy_and_5000_10000_line_perf_tests_are_registered_before_fail
         assert needle in tests, needle
 
 
-def test_orders_production_evidence_is_real_measured_and_over_budget() -> None:
+def test_orders_production_evidence_is_real_measured_and_fallback_still_over_budget() -> None:
     doc = _json(EVIDENCE)
     gate = _gate()
     assert doc["schema"] == "nf-windows-perf/1" and doc["source"] == "appcore-harness"
@@ -275,12 +309,15 @@ def test_orders_production_evidence_is_real_measured_and_over_budget() -> None:
         assert o["count"] == len(items) == 20 and o["ok"] == 20 and o["failed"] == 0 and o["batch"] == 1
         assert o["p50_ms"] == gate.percentile(values, 0.50)
         assert o["p95_ms"] == gate.percentile(values, 0.95)
-        assert o["p95_ms"] > 300.0, op + " must stay recorded as over the 300ms blueprint list budget"
         assert o["error_codes"] == []
+    assert ops["list-orders-1000-production"]["p95_ms"] <= 300.0
+    assert ops["list-orders-1000-fallback-ordercheck"]["p95_ms"] > 300.0
     assert ops["list-orders-1000-production"]["p95_ms"] < ops["list-orders-1000-fallback-ordercheck"]["p95_ms"]
-    # The gated 5-op snapshot must not silently include the breached evidence ops.
-    assert {o["op"] for o in _json(PERF)["operations"]} == EXPECTED_OPS
-    assert not (PRODUCTION_OPS & {o["op"] for o in _json(PERF)["operations"]})
+    # The gated union (core 5 + recorded production) is the 6-op set; fallback stays evidence-only.
+    gated_ops = {o["op"] for o in gate.combine_operations([_json(PERF), _json(PROD_PERF)])["operations"]}
+    assert gated_ops == EXPECTED_OPS
+    assert "list-orders-1000-production" in gated_ops
+    assert "list-orders-1000-fallback-ordercheck" not in gated_ops
 
 
 def test_production_orders_list_path_is_measured_separately_from_vm_only() -> None:
