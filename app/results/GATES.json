@@ -247,9 +247,9 @@
     },
     "QA1": {
       "checks": 3,
-      "fail": 1,
+      "fail": 0,
       "open": 0,
-      "pass": 2
+      "pass": 3
     },
     "QA2": {
       "checks": 3,
@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "0c1d599a9f07d5c23f6621f33b78ffffe3096136",
+  "head": "d963cf694ac6c253bdda4e7321ca9d6bdc05d74a",
   "open_items": [
     {
       "id": "S3",
@@ -537,14 +537,14 @@
     },
     {
       "check": "q1-core-test",
-      "detail": "exit=101（期望 0），日志 app/results/logs/cargo_test_--release.log",
+      "detail": null,
       "evidence": {
         "argv": [
           "cargo",
           "test",
           "--release"
         ],
-        "exit": 101,
+        "exit": 0,
         "log": "app/results/logs/cargo_test_--release.log",
         "summary": {
           "collected": 19,
@@ -558,7 +558,7 @@
       "next": null,
       "owner": null,
       "required": true,
-      "status": "FAIL",
+      "status": "PASS",
       "title": "Rust 核心单测全绿（release：性能断言按项目文档 release 口径）"
     },
     {
@@ -1264,7 +1264,7 @@
     "dimensions": 18,
     "gap": 0,
     "open": 3,
-    "p0": 1,
+    "p0": 0,
     "p1": 3,
     "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
