@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SLO = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_SLO-2026-12-24.json"
 BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_BASELINE-2026-12-26.json"
 PERF = ROOT / "results" / "app" / "perf.json"
+EVIDENCE = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json"
+PRODUCTION_OPS = {"list-orders-1000-production", "list-orders-1000-fallback-ordercheck"}
 GATE = ROOT / "scripts" / "windows_perf_gate.py"
 HARNESS = ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests" / "P01PerfHarness.cs"
 WORKFLOW = ROOT / ".github" / "workflows" / "app-native.yml"
@@ -50,6 +52,7 @@ def test_slo_adds_measurable_appcore_startup_list_diff_entries() -> None:
     assert len({e["id"] for e in harness}) == len(harness) == 5
     for e in harness:
         assert e["ui"] is False and "App.Core" in e["surface"]
+        assert e.get("gated") is True
         assert e["runs"] >= 20 and e["warmups"] >= 1
         assert e["budget_p50_ms"] > 0 and e["budget_p95_ms"] > 0
         assert e["budget_p50_ms"] <= e["budget_p95_ms"]
@@ -58,6 +61,31 @@ def test_slo_adds_measurable_appcore_startup_list_diff_entries() -> None:
         assert ev["p50_ms"] > 0 and ev["p95_ms"] >= ev["p50_ms"]
         assert ev["measured_at"] == "2026-12-26" and ev["source"] == "results/app/perf.json"
         assert ev["ui"] is False and ev["runs"] == 20
+    vm = next(e for e in harness if e["id"] == "appcore-list-orders-1000")
+    assert vm["scope"] == "vm-only" and "VM-only" in vm["budget_basis"] and "FakeOrdersService" in vm["budget_basis"]
+    assert "production" in vm["budget_basis"]
+
+
+def test_slo_records_breached_production_orders_evidence_without_gating_it() -> None:
+    slo = _json(SLO)
+    evdoc = _json(EVIDENCE)
+    entries = {e["id"]: e for e in slo["entries"]}
+    for eid, op in (("appcore-list-orders-1000-production", "list-orders-1000-production"),
+                    ("appcore-list-orders-1000-fallback-ordercheck", "list-orders-1000-fallback-ordercheck")):
+        e = entries[eid]
+        assert e["kind"] == "appcore-evidence" and e["gated"] is False
+        assert e["status"] == "breached" and e["harness_op"] == op
+        assert e["ui"] is False and e["runs"] == 20 and e["warmups"] == 3
+        assert e["budget_p95_ms"] == 300 and e["budget_p50_ms"] == 300
+        ev = slo["evidence"][eid]
+        assert ev["source"] == "results/app/WINDOWS_IADE_PERF_ORDERS_PRODUCTION-2026-12-27.json"
+        assert ev["gated"] is False and ev["status"] == "breached" and ev["measured_at"] == "2026-12-27"
+        op_doc = next(o for o in evdoc["operations"] if o["op"] == op)
+        assert ev["p95_ms"] == op_doc["p95_ms"] and ev["p50_ms"] == op_doc["p50_ms"]
+        assert ev["p95_ms"] > 300, "recorded production/fallback evidence is still over the blueprint 300ms list budget"
+    gated = [e for e in slo["entries"] if e.get("kind") == "appcore-harness"]
+    assert len(gated) == 5 and all(e.get("gated") is True for e in gated)
+    assert entries["appcore-list-orders-1000"]["scope"] == "vm-only"
 
 
 def test_slo_budgets_stay_at_or_below_blueprint_ceilings() -> None:
@@ -223,3 +251,58 @@ def test_diff_accuracy_and_5000_10000_line_perf_tests_are_registered_before_fail
     assert "DiffLines big trim exact" not in program, "dead post-gate check must not be kept as coverage"
     for needle in ("Large5000", "Large10000", "DivergentFallback", "RandomInputsMatchOracle", "Lcs(", "Encoding.UTF8.GetByteCount(a) >= 1_000_000", "5000 lines reconstructs exactly", "10000 lines/1MB reconstructs exactly", "1500ms"):
         assert needle in tests, needle
+
+
+def test_orders_production_evidence_is_real_measured_and_over_budget() -> None:
+    doc = _json(EVIDENCE)
+    gate = _gate()
+    assert doc["schema"] == "nf-windows-perf/1" and doc["source"] == "appcore-harness"
+    assert doc["evidence_only"] is True
+    assert doc["gate"]["gated"] is False and doc["gate"]["status"] == "breached"
+    assert doc["gate"]["budget_p95_ms"] == 300
+    assert doc["harness"]["ui"] is False and doc["harness"]["runs"] == 20 and doc["harness"]["warmups"] == 3
+    assert doc["harness"]["suite"] == "orders-production+orders-fallback-evidence"
+    assert {w["op"] for w in doc["harness"]["workloads"]} == PRODUCTION_OPS
+    scopes = {w["op"]: w.get("scope") for w in doc["harness"]["workloads"]}
+    assert scopes == {"list-orders-1000-production": "production-appcore",
+                      "list-orders-1000-fallback-ordercheck": "fallback-ordercheck-appcore"}
+    assert doc["sample_count"] == len(doc["samples"]) == 40
+    ops = {o["op"]: o for o in doc["operations"]}
+    assert set(ops) == PRODUCTION_OPS
+    for op, o in ops.items():
+        items = [s for s in doc["samples"] if s["op"] == op]
+        values = sorted(s["duration_ms"] for s in items)
+        assert o["count"] == len(items) == 20 and o["ok"] == 20 and o["failed"] == 0 and o["batch"] == 1
+        assert o["p50_ms"] == gate.percentile(values, 0.50)
+        assert o["p95_ms"] == gate.percentile(values, 0.95)
+        assert o["p95_ms"] > 300.0, op + " must stay recorded as over the 300ms blueprint list budget"
+        assert o["error_codes"] == []
+    assert ops["list-orders-1000-production"]["p95_ms"] < ops["list-orders-1000-fallback-ordercheck"]["p95_ms"]
+    # The gated 5-op snapshot must not silently include the breached evidence ops.
+    assert {o["op"] for o in _json(PERF)["operations"]} == EXPECTED_OPS
+    assert not (PRODUCTION_OPS & {o["op"] for o in _json(PERF)["operations"]})
+
+
+def test_production_orders_list_path_is_measured_separately_from_vm_only() -> None:
+    harness = HARNESS.read_text(encoding="utf-8")
+    assert "AddProductionListWorkloads" in harness
+    assert "ProductionOrderService(client, fastHome)" in harness
+    assert "ProductionOrderService(client, fallbackHome)" in harness
+    assert 'client.Call("order-new"' in harness and 'client.Call("canonical"' in harness
+    for needle in ('"list-orders-1000-production"', '"list-orders-1000-fallback-ordercheck"', "--orders-production", "--orders-fallback-evidence"):
+        assert needle in harness, needle
+    vm = harness[harness.index("private static P01Workload BuildListWorkload()"):harness.index("private static void AddProductionListWorkloads")]
+    assert "FakeOrdersService" in vm and "ProductionOrderService" not in vm
+    page = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "OrdersPage.ListUx.cs").read_text(encoding="utf-8")
+    assert "BackgroundWork.Run(() => svc.ListOrders(), ct)" in page
+    prod = (CORE / "ProductionOrderService.cs").read_text(encoding="utf-8")
+    assert '_client.Call("order-list"' in prod
+    # conftest rewrites CoreOps.op_* to op-name strings for legacy test modules.
+    assert "ListIndividually()" in prod and ("op_order_check" in prod or '"order-check"' in prod)
+
+
+def test_ci_runs_the_orders_production_evidence_without_gating_it() -> None:
+    wf = WORKFLOW.read_text(encoding="utf-8")
+    assert "--orders-evidence-out" in wf
+    assert "nfstudio-windows-perf-orders-evidence" in wf
+    assert "python scripts/windows_perf_gate.py --check --perf-out app/windows/build/perf.json" in wf

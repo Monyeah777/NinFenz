@@ -24,7 +24,9 @@ public sealed partial class PerformancePage : CancellablePage
         var workbench = new ProductionWorkbench(new ProductionService(_svc.Workbench.Require().Client));
         var imported = workbench.Import(file);
         var built = imported && workbench.Build();
-        var exported = built && workbench.Export(Path.Combine(dir, "out"), "md");
+        var outDir = Path.Combine(dir, "out");
+        Directory.CreateDirectory(outDir);
+        var exported = built && workbench.Export(outDir, "md");
         watch.Stop();
         StatusText.Text = $"{(imported ? "import ok" : "import fail")} · {(built ? "build ok" : "build fail")} · {(exported ? "export ok" : "export fail")} · {watch.ElapsedMilliseconds} ms";
     }

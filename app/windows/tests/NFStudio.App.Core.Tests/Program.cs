@@ -526,6 +526,9 @@ NFStudio.App.Core.Tests.A04Blocks2HelperTests.Run(Check);
 // 2026-12-26 P-01/SR-23: Myers DiffLines 精确性测试 + 5000/10000 行性能测试（注册在失败门之前）
 NFStudio.App.Core.Tests.P01DiffTests.Run(Check);
 
+// T-01 closure: baseline pages without dedicated *ViewTests get executable happy+error service behavior (no WinUI/UIA claim)
+NFStudio.App.Core.Tests.BaselinePageBehaviorTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

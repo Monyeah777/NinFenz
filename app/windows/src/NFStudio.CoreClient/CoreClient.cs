@@ -67,7 +67,11 @@ public sealed record CoreResponse(bool Ok, int Exit, JsonNode? Result, CoreError
                 error["fix"]?.GetValue<string>() ?? "",
                 error["exit"]?.GetValue<int>() ?? exit,
                 error["path"] is JsonValue pathValue && pathValue.TryGetValue<string>(out var pathText) ? pathText : null);
-        return new CoreResponse(ok, exit, root["result"]?.DeepClone(), parsedError);
+        // Detach the result subtree instead of deep-cloning the whole result DOM (order-list returns 1,000 rows).
+        // The local root is discarded immediately, so no other reference can observe the detached node.
+        JsonNode? result = null;
+        if (root.ContainsKey("result")) root.Remove("result", out result);
+        return new CoreResponse(ok, exit, result, parsedError);
     }
 }
 

@@ -1,0 +1,520 @@
+{
+  "schema": "nf-windows-perf/1",
+  "source": "appcore-harness",
+  "generated_at": "2026-12-27T05:39:18.953205+00:00",
+  "boot": "8cb3b60f4a7a",
+  "run": "8cb3b60f4a7a",
+  "runId": "8cb3b60f4a7a",
+  "session": "2e40da5b22dc",
+  "sessionId": "2e40da5b22dc",
+  "sample_count": 40,
+  "percentile_method": "nearest-rank",
+  "operations": [
+    {
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "batch": 1,
+      "count": 20,
+      "ok": 20,
+      "failed": 0,
+      "p50_ms": 499.092,
+      "p95_ms": 512.506,
+      "max_ms": 513.405,
+      "total_ms": 9452.235,
+      "error_codes": []
+    },
+    {
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "batch": 1,
+      "count": 20,
+      "ok": 20,
+      "failed": 0,
+      "p50_ms": 349.927,
+      "p95_ms": 364.957,
+      "max_ms": 365.646,
+      "total_ms": 6289.105,
+      "error_codes": []
+    }
+  ],
+  "samples": [
+    {
+      "op_id": "p01-000000",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 264.604,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000001",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 264.391,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000002",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 396.873,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000003",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 502.663,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000004",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 496.444,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000005",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 502.464,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000006",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 508.221,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000007",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 513.405,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000008",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 496.814,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000009",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 500.642,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000010",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 503.564,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000011",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 499.092,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000012",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 499.702,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000013",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 512.506,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000014",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 494.504,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000015",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 496.288,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000016",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 501.683,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000017",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 498.254,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000018",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 502.217,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000019",
+      "op": "list-orders-1000-fallback-ordercheck",
+      "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+      "duration_ms": 497.904,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000020",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 197.603,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000021",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 201.04,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000022",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 194.829,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000023",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 191.148,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000024",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 205.645,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000025",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 354.327,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000026",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 352.713,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000027",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 347.712,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000028",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 351.688,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000029",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 344.074,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000030",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 349.927,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000031",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 352.93,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000032",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 365.646,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000033",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 352.717,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000034",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 361.056,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000035",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 351.26,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000036",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 349.005,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000037",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 352.286,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000038",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 364.957,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    },
+    {
+      "op_id": "p01-000039",
+      "op": "list-orders-1000-production",
+      "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+      "duration_ms": 348.542,
+      "ok": true,
+      "error_code": "",
+      "exit": 0,
+      "run": "8cb3b60f4a7a",
+      "session": "2e40da5b22dc"
+    }
+  ],
+  "harness": {
+    "name": "NFStudio.App.Core.Tests.P01PerfHarness",
+    "runs": 20,
+    "warmups": 3,
+    "environment": {
+      "os": "Microsoft Windows 10.0.26300",
+      "arch": "X64",
+      "processors": 20,
+      "framework": ".NET 8.0.34",
+      "dotnet": "8.0.34"
+    },
+    "workloads": [
+      {
+        "op": "list-orders-1000-production",
+        "name": "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot",
+        "batch": 1,
+        "scope": "production-appcore",
+        "description": "生产 Orders 列表数据路径（App.Core，非 UI 端到端）：ProductionOrderService.ListOrders() 读取 1,000 个真实落盘生产单 orders/*.json，经 core order-list 一次批量 IPC 得摘要，映射为 OrderRowView，再 OrderListViewModel.LoadSnapshot() （Card 派生 + 默认排序 + DisplayRows）。这是 OrdersPage.RefreshListAsync → BackgroundWork.Run(() => svc.ListOrders()) → LoadSnapshot 的数据面；不含 WinUI XAML 绑定/虚拟化/渲染/合成、UI 线程调度/帧时间，也不是 UIA 窗口测量。"
+      },
+      {
+        "op": "list-orders-1000-fallback-ordercheck",
+        "name": "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot",
+        "batch": 1,
+        "scope": "fallback-ordercheck-appcore",
+        "description": "生产路径的兼容回退（Legacy）：orders 目录含非小写 .json 扩展名时 ProductionOrderService.List() 走 ListIndividually()，每个文件 File.ReadAllText + JsonNode.Parse + 一次 core order-check（1,000 次 IPC，非 order-list 批量），再由 OrderListViewModel.LoadSnapshot() 派生。HEAD 的默认 OrdersPage 加载不走此路径；它只为旧核心/混合扩展名兼容保留。不含 WinUI 渲染/合成，不是 UI 测量。异常输入文件 mixed.JSON 计入 invalid，用于确认确实进入回退。"
+      }
+    ],
+    "unit": "ms per invocation (batch total / batch); nearest-rank over per-sample batch means",
+    "suite": "orders-production+orders-fallback-evidence",
+    "ui": false
+  },
+  "evidence_only": true,
+  "gate": {
+    "gated": false,
+    "budget_p95_ms": 300,
+    "status": "breached",
+    "note": "Not part of the gated nf-windows-perf/1 check: blueprint says 1000-item list initial <=300ms, but the recorded production orders data path and its legacy per-order order-check fallback are above it. Kept as evidence so P-01 stays visible as not-done until the core order-list path is optimized."
+  }
+}

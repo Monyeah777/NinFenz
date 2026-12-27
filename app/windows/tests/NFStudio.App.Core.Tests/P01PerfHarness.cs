@@ -1,9 +1,12 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Orders;
+using CoreNative = NFStudio.CoreClient.CoreClient;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -15,7 +18,7 @@ public static class P01PerfHarness
         try
         {
             var options = P01PerfOptions.Parse(args);
-            var plan = BuildPlan(out var homeDir);
+            var plan = BuildPlan(out var homeDir, options.OrdersProduction, options.OrdersFallbackEvidence);
             try
             {
                 var samples = Measure(plan, options);
@@ -47,6 +50,7 @@ public static class P01PerfHarness
             ["session"] = Guid.NewGuid().ToString("N")[..12],
             ["runs"] = options.Runs,
             ["warmups"] = options.Warmups,
+            ["suite"] = options.OrdersProduction ? "orders-production" : options.OrdersFallbackEvidence ? "orders-fallback-evidence" : "core",
             ["environment"] = new Dictionary<string, object?>
             {
                 ["os"] = RuntimeInformation.OSDescription,
@@ -57,7 +61,7 @@ public static class P01PerfHarness
             },
             ["workloads"] = plan.Select(w => new Dictionary<string, object?>
             {
-                ["op"] = w.Op, ["name"] = w.Name, ["batch"] = w.Batch, ["description"] = w.Description
+                ["op"] = w.Op, ["name"] = w.Name, ["batch"] = w.Batch, ["scope"] = w.Scope, ["description"] = w.Description
             }).ToList(),
             ["samples"] = samples
         };
@@ -105,7 +109,7 @@ public static class P01PerfHarness
         return new P01PerfSample(w.Op, iteration, Math.Round(total / w.Batch, 3), ok, error);
     }
 
-    private static List<P01Workload> BuildPlan(out string homeDir)
+    private static List<P01Workload> BuildPlan(out string homeDir, bool ordersProduction = false, bool ordersFallback = false)
     {
         homeDir = Path.Combine(AppContext.BaseDirectory, "nf-perf-home-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(homeDir);
@@ -114,6 +118,8 @@ public static class P01PerfHarness
         if (!string.Equals(Path.GetFullPath(resolvedHome), Path.GetFullPath(homeDir), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("NFSTUDIO_HOME isolation failed: got " + resolvedHome);
         var plan = new List<P01Workload>();
+        if (ordersProduction) { AddProductionListWorkloads(plan, homeDir, includeProduction: true, includeFallback: false); return plan; } // isolated gated production suite
+        if (ordersFallback) { AddProductionListWorkloads(plan, homeDir, includeProduction: false, includeFallback: true); return plan; } // non-gated legacy fallback evidence
         plan.Add(new P01Workload("startup-appcore-home-diag", "App.Core startup: data home + diag init/mark", 100,
             "真实 App.Core 启动子集（App.PrepareStartup 前几步）：HomePaths.DataHome() 建布局 + StartupDiag.Init/Mark；"
             + "环境 NFSTUDIO_HOME 指向隔离临时目录。不含 WinUI 构造、单实例、锁与渲染。", () =>
@@ -143,14 +149,108 @@ public static class P01PerfHarness
         var rows = BuildOrderRows(1000);
         var snapshot = new OrderListSnapshot(rows, Array.Empty<OrderIssueView>());
         var now = new DateTimeOffset(2026, 12, 26, 0, 0, 0, TimeSpan.Zero);
-        return new P01Workload("list-orders-1000", "Orders list ViewModel refresh over 1000 OrderRowView rows", 200,
-            "OrderListViewModel(FakeOrdersService with 1000 rows).Refresh()：真实走 OrderListPresentation.Card 派生 + 默认排序 + DisplayRows 生成（无 XAML 绑定/虚拟化渲染）。", () =>
+        return new P01Workload("list-orders-1000", "VM-only: Orders list ViewModel refresh over 1000 pre-built OrderRowView rows", 200,
+            "VM-only（App.Core VM 计算，不是生产列表读取）：OrderListViewModel(FakeOrdersService with 1000 pre-built rows).Refresh() " +
+            "= OrderListPresentation.Card 派生 + 默认排序 + DisplayRows。FakeOrdersService 只在内存返回快照，" +
+            "不含 orders/*.json 文件 I/O、core order-list/order-check、WinUI XAML 绑定/虚拟化/渲染。", () =>
         {
             var service = new FakeOrdersService { ListResult = snapshot };
             var vm = new OrderListViewModel(service, () => now);
             vm.Refresh();
             if (vm.State != OrderUiState.Loaded || vm.TotalCount != 1000 || vm.DisplayRows.Count != 1000) throw new InvalidOperationException("orders list refresh unexpected state");
-        });
+        }, "vm-only");
+    }
+
+    /// <summary>P-01 closure: production Orders list data path (real 1000 orders on disk + real core order-list + VM) and its legacy per-order order-check fallback, measured separately from the VM-only workload.</summary>
+    private static void AddProductionListWorkloads(List<P01Workload> plan, string homeDir, bool includeProduction, bool includeFallback)
+    {
+        var fastHome = Path.Combine(homeDir, "p01-orders-production");
+        var fallbackHome = Path.Combine(homeDir, "p01-orders-fallback");
+        var now = new DateTimeOffset(2026, 12, 27, 0, 0, 0, TimeSpan.Zero);
+        CoreNative? client = null;
+        var setupError = "";
+        try
+        {
+            client = CoreTestSupport.TryLoad();
+            if (client is null)
+                throw new InvalidOperationException("nf_app_core.dll unavailable" + (CoreTestSupport.LoadError is null ? "" : ": " + CoreTestSupport.LoadError));
+            if (includeProduction)
+            {
+                SeedOrders(client, fastHome, 1000);
+                var fastProbe = new ProductionOrderService(client, fastHome).ListOrders();
+                if (fastProbe.Orders.Count != 1000 || fastProbe.Invalid.Count != 0)
+                    throw new InvalidOperationException("production seed unexpected: orders=" + fastProbe.Orders.Count + " invalid=" + fastProbe.Invalid.Count);
+            }
+            if (includeFallback)
+            {
+                SeedOrders(client, fallbackHome, 1000);
+                // A mixed-case .JSON extension is what triggers the compatibility fallback in ProductionOrderService.List().
+                File.WriteAllText(Path.Combine(fallbackHome, "orders", "mixed.JSON"), "[]", new UTF8Encoding(false));
+                var fallbackProbe = new ProductionOrderService(client, fallbackHome).ListOrders();
+                if (fallbackProbe.Orders.Count != 1000 || fallbackProbe.Invalid.Count != 1)
+                    throw new InvalidOperationException("fallback seed unexpected: orders=" + fallbackProbe.Orders.Count + " invalid=" + fallbackProbe.Invalid.Count);
+            }
+        }
+        catch (Exception ex)
+        {
+            setupError = ex.GetType().Name + ": " + ex.Message;
+        }
+
+        if (includeProduction) plan.Add(new P01Workload("list-orders-1000-production",
+            "Production Orders list: 1000 real orders/*.json + core order-list + VM LoadSnapshot", 1,
+            "生产 Orders 列表数据路径（App.Core，非 UI 端到端）：ProductionOrderService.ListOrders() 读取 1,000 个真实落盘生产单 " +
+            "orders/*.json，经 core order-list 一次批量 IPC 得摘要，映射为 OrderRowView，再 OrderListViewModel.LoadSnapshot() " +
+            "（Card 派生 + 默认排序 + DisplayRows）。这是 OrdersPage.RefreshListAsync → BackgroundWork.Run(() => svc.ListOrders()) → " +
+            "LoadSnapshot 的数据面；不含 WinUI XAML 绑定/虚拟化/渲染/合成、UI 线程调度/帧时间，也不是 UIA 窗口测量。", () =>
+        {
+            if (client is null) throw new InvalidOperationException(setupError);
+            var service = new ProductionOrderService(client, fastHome);
+            var vm = new OrderListViewModel(service, () => now);
+            vm.LoadSnapshot(service.ListOrders());
+            if (vm.State != OrderUiState.Loaded || vm.TotalCount != 1000 || vm.DisplayRows.Count != 1000 || vm.Invalid.Count != 0)
+                throw new InvalidOperationException("production orders list unexpected state");
+        }, "production-appcore"));
+
+        if (includeFallback) plan.Add(new P01Workload("list-orders-1000-fallback-ordercheck",
+            "Legacy fallback: 1000 orders via per-order core order-check + VM LoadSnapshot", 1,
+            "生产路径的兼容回退（Legacy）：orders 目录含非小写 .json 扩展名时 ProductionOrderService.List() 走 ListIndividually()，" +
+            "每个文件 File.ReadAllText + JsonNode.Parse + 一次 core order-check（1,000 次 IPC，非 order-list 批量），再由 " +
+            "OrderListViewModel.LoadSnapshot() 派生。HEAD 的默认 OrdersPage 加载不走此路径；它只为旧核心/混合扩展名兼容保留。" +
+            "不含 WinUI 渲染/合成，不是 UI 测量。异常输入文件 mixed.JSON 计入 invalid，用于确认确实进入回退。", () =>
+        {
+            if (client is null) throw new InvalidOperationException(setupError);
+            var service = new ProductionOrderService(client, fallbackHome);
+            var vm = new OrderListViewModel(service, () => now);
+            vm.LoadSnapshot(service.ListOrders());
+            if (vm.State != OrderUiState.Loaded || vm.TotalCount != 1000 || vm.DisplayRows.Count != 1000 || vm.Invalid.Count != 1
+                || !vm.Invalid.Any(i => i.File == "mixed.JSON"))
+                throw new InvalidOperationException("fallback orders list unexpected state");
+        }, "fallback-ordercheck-appcore"));
+    }
+
+    private static void SeedOrders(CoreNative client, string home, int count)
+    {
+        var dir = Path.Combine(home, "orders");
+        Directory.CreateDirectory(dir);
+        for (var i = 0; i < count; i++)
+        {
+            var id = "po_perf-" + i.ToString("D4");
+            var made = client.Call("order-new", new JsonObject
+            {
+                ["id"] = id,
+                ["title"] = "perf order " + i.ToString("D4"),
+                ["at"] = "2026-12-27T00:00:00+08:00",
+                ["actor"] = "perf-harness",
+                ["delivery_form"] = "longform"
+            });
+            if (!made.Ok || made.Result?["order"] is not JsonObject order)
+                throw new InvalidOperationException("order-new seed failed for " + id + ": " + made.Error?.Code + " " + made.Error?.Message);
+            var canonical = client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+            var text = canonical.Ok ? canonical.Result?["canonical"]?.GetValue<string>() ?? "" : "";
+            if (text.Length == 0)
+                throw new InvalidOperationException("canonical seed failed for " + id + ": " + canonical.Error?.Code + " " + canonical.Error?.Message);
+            File.WriteAllText(Path.Combine(dir, id + ".json"), text, new UTF8Encoding(false));
+        }
     }
 
     private static List<OrderRowView> BuildOrderRows(int count)
@@ -191,13 +291,15 @@ public static class P01PerfHarness
     }
 }
 
-internal sealed record P01PerfOptions(int Runs, int Warmups, string? OutPath)
+internal sealed record P01PerfOptions(int Runs, int Warmups, string? OutPath, bool OrdersProduction = false, bool OrdersFallbackEvidence = false)
 {
     public static P01PerfOptions Parse(string[] args)
     {
         var runs = 20;
         var warmups = 3;
         string? outPath = null;
+        var ordersProduction = false;
+        var ordersFallbackEvidence = false;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -205,16 +307,18 @@ internal sealed record P01PerfOptions(int Runs, int Warmups, string? OutPath)
                 case "--runs": runs = int.Parse(args[++i]); break;
                 case "--warmups": warmups = int.Parse(args[++i]); break;
                 case "--out": outPath = args[++i]; break;
+                case "--orders-production": ordersProduction = true; break;
+                case "--orders-fallback-evidence": ordersFallbackEvidence = true; break;
                 default: throw new ArgumentException("unknown argument: " + args[i]);
             }
         }
         if (runs < 1 || runs > 500) throw new ArgumentOutOfRangeException(nameof(runs), "runs must be 1..500");
         if (warmups < 0 || warmups > 50) throw new ArgumentOutOfRangeException(nameof(warmups), "warmups must be 0..50");
-        return new P01PerfOptions(runs, warmups, outPath);
+        return new P01PerfOptions(runs, warmups, outPath, ordersProduction, ordersFallbackEvidence);
     }
 }
 
-internal sealed record P01Workload(string Op, string Name, int Batch, string Description, Action Body);
+internal sealed record P01Workload(string Op, string Name, int Batch, string Description, Action Body, string Scope = "appcore");
 
 internal sealed record P01PerfSample(
     [property: JsonPropertyName("op")] string Op,

@@ -1,6 +1,6 @@
 {
   "schema": "nf-windows-feature-ledger/1",
-  "generated_at": "2026-12-24",
+  "generated_at": "2026-12-27",
   "columns": [
     "id",
     "title",
@@ -15,822 +15,829 @@
     {
       "id": "WIN-AgentPage",
       "title": "AgentPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "AgentPage：成功路径需可执行断言（real trace must identify expected step）；失败/边界路径需可执行断言（no write in safe policy）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/AgentPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/RoundTripTests.cs",
+      "notes": "done；layer=service-core；happy=real trace must identify expected step；error=no write in safe policy；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-AiActionsPage",
       "title": "AiActionsPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "AiActionsPage：成功路径需可执行断言（validate action parsed）；失败/边界路径需可执行断言（error envelope without result -> null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/AiActionsPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/AiActionsViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=validate action parsed；error=error envelope without result -> null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-AiLedgerPage",
       "title": "AiLedgerPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "AiLedgerPage：成功路径需可执行断言（trace record parsed）；失败/边界路径需可执行断言（Root rejects string result）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/AiLedgerPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/AiLedgerViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=trace record parsed；error=Root rejects string result；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-AiPage",
       "title": "AiPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "AiPage：成功路径需可执行断言（t01 ai provider returns completion from successful response）；失败/边界路径需可执行断言（t01 ai provider surfaces http failure）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/AiPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 ai provider returns completion from successful response；error=t01 ai provider surfaces http failure；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-AssemblyViewPage",
       "title": "AssemblyViewPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "AssemblyViewPage：成功路径需可执行断言（show parsed）；失败/边界路径需可执行断言（view model AcceptView rejects null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/AssemblyViewPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/AssemblyViewViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=show parsed；error=view model AcceptView rejects null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-BackupPage",
       "title": "BackupPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "BackupPage：成功路径需可执行断言（t01 backup restore roundtrip uses unique dirs）；失败/边界路径需可执行断言（t01 backup restore missing zip throws without leftover restore dir）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/BackupPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 backup restore roundtrip uses unique dirs；error=t01 backup restore missing zip throws without leftover restore dir；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-BatchPage",
       "title": "BatchPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "BatchPage：成功路径需可执行断言（t01 batch success item exported）；失败/边界路径需可执行断言（t01 batch failure item is isolated）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/BatchPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 batch success item exported；error=t01 batch failure item is isolated；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-BlocksPage",
       "title": "BlocksPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "BlocksPage：成功路径需可执行断言（t01 blocks summary counts headings lists paragraphs）；失败/边界路径需可执行断言（t01 blocks empty markdown yields zero counts）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 blocks summary counts headings lists paragraphs；error=t01 blocks empty markdown yields zero counts；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-BoardPage",
       "title": "BoardPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "BoardPage：成功路径需可执行断言（t01 board job run persists done status）；失败/边界路径需可执行断言（t01 board job cancelled path recorded）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 board job run persists done status；error=t01 board job cancelled path recorded；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-CandidatesPage",
       "title": "CandidatesPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "CandidatesPage：成功路径需可执行断言（submit parsed）；失败/边界路径需可执行断言（accept rejected root）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/CandidatesPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/CandidatesViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=submit parsed；error=accept rejected root；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-CardPage",
       "title": "CardPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "CardPage：成功路径需可执行断言（list parsed）；失败/边界路径需可执行断言（no result -> all parsers null (page Err path)）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/CardPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/CardViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=list parsed；error=no result -> all parsers null (page Err path)；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-CcosPage",
       "title": "CcosPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "CcosPage：成功路径需可执行断言（t01 ccos build task writes validated task）；失败/边界路径需可执行断言（t01 ccos malformed project is rejected）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/CcosPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 ccos build task writes validated task；error=t01 ccos malformed project is rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ComboWorkbenchPage",
       "title": "ComboWorkbenchPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ComboWorkbenchPage：成功路径需可执行断言（catalog parsed）；失败/边界路径需可执行断言（pack null name -> empty, missing assets -> null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ComboWorkbenchPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ComboWorkbenchViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=catalog parsed；error=pack null name -> empty, missing assets -> null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-CommandPalettePage",
       "title": "CommandPalettePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "CommandPalettePage：成功路径需可执行断言（my actions parsed）；失败/边界路径需可执行断言（view model AcceptCatalog rejects null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/CommandPaletteViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=my actions parsed；error=view model AcceptCatalog rejects null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ConsistencyPage",
       "title": "ConsistencyPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ConsistencyPage：成功路径需可执行断言（consistency check parsed）；失败/边界路径需可执行断言（consistency verify bad truth）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ConsistencyPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ConsistencyViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=consistency check parsed；error=consistency verify bad truth；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ConstraintPage",
       "title": "ConstraintPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ConstraintPage：成功路径需可执行断言（constraint vm pack parsed）；失败/边界路径需可执行断言（constraint list error envelope null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ConstraintPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ConstraintViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=constraint vm pack parsed；error=constraint list error envelope null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ContextPage",
       "title": "ContextPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ContextPage：成功路径需可执行断言（context vm accepts manifest）；失败/边界路径需可执行断言（context vm rejects null manifest）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ContextPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ContextViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=context vm accepts manifest；error=context vm rejects null manifest；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-DatasetPage",
       "title": "DatasetPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "DatasetPage：成功路径需可执行断言（contract list parsed one item）；失败/边界路径需可执行断言（contract draft bad line throws FormatException with old text）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/DatasetPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/DatasetViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=contract list parsed one item；error=contract draft bad line throws FormatException with old text；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-DeliveryFormPage",
       "title": "DeliveryFormPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "DeliveryFormPage：成功路径需可执行断言（deliveryform vm registry fixture parsed）；失败/边界路径需可执行断言（deliveryform vm AcceptRegistry rejects null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/DeliveryFormPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/DeliveryFormViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=deliveryform vm registry fixture parsed；error=deliveryform vm AcceptRegistry rejects null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-DeliveryPage",
       "title": "DeliveryPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "DeliveryPage：成功路径需可执行断言（real archive with three unique results）；失败/边界路径需可执行断言（partial export is not complete）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/RoundTripTests.cs",
+      "notes": "done；layer=service-core；happy=real archive with three unique results；error=partial export is not complete；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-DiffPage",
       "title": "DiffPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "DiffPage：成功路径需可执行断言（report parsed）；失败/边界路径需可执行断言（invalid skips non-object entries）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/DiffPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/DiffViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=report parsed；error=invalid skips non-object entries；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-DomainPackWizardPage",
       "title": "DomainPackWizardPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "DomainPackWizardPage：成功路径需可执行断言（wizard draft typed parsed）；失败/边界路径需可执行断言（wizard list non-object result null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/DomainPackWizardPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/DomainPackWizardViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=wizard draft typed parsed；error=wizard list non-object result null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-EditorPage",
       "title": "EditorPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "EditorPage：成功路径需可执行断言（g04.prod BuildV2 bare draft succeeds）；失败/边界路径需可执行断言（g04.prod BuildV2 whitespace text -> NF-E-003 exit 2）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/EditorPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+      "notes": "done；layer=service-core；happy=g04.prod BuildV2 bare draft succeeds；error=g04.prod BuildV2 whitespace text -> NF-E-003 exit 2；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-EnvironmentPage",
       "title": "EnvironmentPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "EnvironmentPage：成功路径需可执行断言（fingerprint parsed）；失败/边界路径需可执行断言（error response has no result）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/EnvironmentPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/EnvironmentViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=fingerprint parsed；error=error response has no result；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-EvidenceGapPage",
       "title": "EvidenceGapPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "EvidenceGapPage：成功路径需可执行断言（evidencegap vm report fixture）；失败/边界路径需可执行断言（evidencegap root error envelope null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/EvidenceGapPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/EvidenceGapViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=evidencegap vm report fixture；error=evidencegap root error envelope null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ExportPage",
       "title": "ExportPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ExportPage：成功路径需可执行断言（g04.prod Export md writes result.md + manifest）；失败/边界路径需可执行断言（g04.prod Export unsupported format rejected by wrapper）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+      "notes": "done；layer=service-core；happy=g04.prod Export md writes result.md + manifest；error=g04.prod Export unsupported format rejected by wrapper；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-FormPreviewPage",
       "title": "FormPreviewPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "FormPreviewPage：成功路径需可执行断言（cards document parsed）；失败/边界路径需可执行断言（null preview rejected）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/FormPreviewPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/FormPreviewViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=cards document parsed；error=null preview rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-FormTemplatePage",
       "title": "FormTemplatePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "FormTemplatePage：成功路径需可执行断言（template registry parsed）；失败/边界路径需可执行断言（null result rejected）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/FormTemplatePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/FormTemplateViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=template registry parsed；error=null result rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-HumanConfirmPage",
       "title": "HumanConfirmPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "HumanConfirmPage：成功路径需可执行断言（humanconfirm vm clear resets state）；失败/边界路径需可执行断言（humanconfirm vm rejects null operation）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/HumanConfirmPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/HumanConfirmViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=humanconfirm vm clear resets state；error=humanconfirm vm rejects null operation；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-IadePage",
       "title": "IadePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "IadePage：成功路径需可执行断言（iade vm accepts documents）；失败/边界路径需可执行断言（iade vm rejects null documents）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/IadePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/IadeViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=iade vm accepts documents；error=iade vm rejects null documents；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ImpactPage",
       "title": "ImpactPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ImpactPage：成功路径需可执行断言（reanalysis parsed）；失败/边界路径需可执行断言（stale truth rejects string false）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ImpactPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ImpactViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=reanalysis parsed；error=stale truth rejects string false；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ImportPage",
       "title": "ImportPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ImportPage：成功路径需可执行断言（g04.prod ImportFile real markdown）；失败/边界路径需可执行断言（g04.prod ImportFile missing file fails closed）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ImportPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+      "notes": "done；layer=service-core；happy=g04.prod ImportFile real markdown；error=g04.prod ImportFile missing file fails closed；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-IncrementalPage",
       "title": "IncrementalPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "IncrementalPage：成功路径需可执行断言（t01 incremental compare succeeds on golden graphs）；失败/边界路径需可执行断言（t01 incremental missing graph is rejected）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 incremental compare succeeds on golden graphs；error=t01 incremental missing graph is rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-InductionPage",
       "title": "InductionPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "InductionPage：成功路径需可执行断言（apply draft parsed）；失败/边界路径需可执行断言（non-object proposal -> empty object）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/InductionPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/InductionViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=apply draft parsed；error=non-object proposal -> empty object；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-InputLockPage",
       "title": "InputLockPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "InputLockPage：成功路径需可执行断言（lock parsed）；失败/边界路径需可执行断言（vm rejects null snapshot）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/InputLockPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/InputLockViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=lock parsed；error=vm rejects null snapshot；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-LengthPage",
       "title": "LengthPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "LengthPage：成功路径需可执行断言（budget parsed）；失败/边界路径需可执行断言（budget non-object -> null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/LengthPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/LengthViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=budget parsed；error=budget non-object -> null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-LibraryPage",
       "title": "LibraryPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "LibraryPage：成功路径需可执行断言（t01 library lists valid project and skips corrupt）；失败/边界路径需可执行断言（t01 library missing root is empty）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 library lists valid project and skips corrupt；error=t01 library missing root is empty；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-LocalModelPage",
       "title": "LocalModelPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "LocalModelPage：成功路径需可执行断言（localmodel check parsed）；失败/边界路径需可执行断言（localmodel root error envelope null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/LocalModelPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/LocalModelViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=localmodel check parsed；error=localmodel root error envelope null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-MappingPage",
       "title": "MappingPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "MappingPage：成功路径需可执行断言（validate issues parsed）；失败/边界路径需可执行断言（order invalid JSON throws (page catch keeps 读取生产单失败 copy)）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/MappingPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/MappingViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=validate issues parsed；error=order invalid JSON throws (page catch keeps 读取生产单失败 copy)；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-MergePage",
       "title": "MergePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "MergePage：成功路径需可执行断言（t01 merge identical input has no conflict marker）；失败/边界路径需可执行断言（t01 merge divergent lines emit conflict markers without auto resolution）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/MergePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 merge identical input has no conflict marker；error=t01 merge divergent lines emit conflict markers without auto resolution；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-MigrationPage",
       "title": "MigrationPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "MigrationPage：成功路径需可执行断言（t01 migration plan succeeds for documented schemas）；失败/边界路径需可执行断言（t01 migration unknown schema is rejected）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/MigrationPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 migration plan succeeds for documented schemas；error=t01 migration unknown schema is rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-MyActionsPage",
       "title": "MyActionsPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "MyActionsPage：成功路径需可执行断言（list items parsed/skip junk）；失败/边界路径需可执行断言（myactions root non-object null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/MyActionsPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/MyActionsViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=list items parsed/skip junk；error=myactions root non-object null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-NumberPage",
       "title": "NumberPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "NumberPage：成功路径需可执行断言（validate ok parsed）；失败/边界路径需可执行断言（unknown op old message）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/NumberPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/NumberViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=validate ok parsed；error=unknown op old message；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ObjectModelerPage",
       "title": "ObjectModelerPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ObjectModelerPage：成功路径需可执行断言（obj type row typed fields）；失败/边界路径需可执行断言（obj validate invalid shape）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ObjectModelerDomainTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=obj type row typed fields；error=obj validate invalid shape；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-OfflineTaskPackagePage",
       "title": "OfflineTaskPackagePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "OfflineTaskPackagePage：成功路径需可执行断言（offline vm accepts export）；失败/边界路径需可执行断言（offline vm rejects null result show）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/OfflineTaskPackagePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/OfflineTaskPackageViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=offline vm accepts export；error=offline vm rejects null result show；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-OrderDetailPage",
       "title": "OrderDetailPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "OrderDetailPage：成功路径需可执行断言（dryrun action reads plan box and trims）；失败/边界路径需可执行断言（detail surface on error vm is empty）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/OrderDetailPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/OrderDetailBindingTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=dryrun action reads plan box and trims；error=detail surface on error vm is empty；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-OrdersPage",
       "title": "OrdersPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "OrdersPage：成功路径需可执行断言（list vm loaded rows and invalid）；失败/边界路径需可执行断言（detail save failure keeps old rejected copy）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/OrdersPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/OrderViewModelTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=list vm loaded rows and invalid；error=detail save failure keeps old rejected copy；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-OutlinePage",
       "title": "OutlinePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "OutlinePage：成功路径需可执行断言（t01 outline add appends a new section）；失败/边界路径需可执行断言（t01 outline delete out-of-range is a no-op）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 outline add appends a new section；error=t01 outline delete out-of-range is a no-op；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PackPage",
       "title": "PackPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "PackPage：成功路径需可执行断言（t01 pack install succeeds from sample pack）；失败/边界路径需可执行断言（t01 pack install missing source rejected）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 pack install succeeds from sample pack；error=t01 pack install missing source rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PackageSourcePage",
       "title": "PackageSourcePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "PackageSourcePage：成功路径需可执行断言（source list parsed）；失败/边界路径需可执行断言（source list invalid raw count includes non-object）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/PackageSourcePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/PackageSourceViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=source list parsed；error=source list invalid raw count includes non-object；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PerformancePage",
       "title": "PerformancePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "PerformancePage：成功路径需可执行断言（t01 performance measure import build export succeeds）；失败/边界路径需可执行断言（t01 performance measure missing import fails）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 performance measure import build export succeeds；error=t01 performance measure missing import fails；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PointPage",
       "title": "PointPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "PointPage：成功路径需可执行断言（point list typed parsed）；失败/边界路径需可执行断言（point show non-object falls back）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/PointPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/PointViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=point list typed parsed；error=point show non-object falls back；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PortablePage",
       "title": "PortablePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "PortablePage：成功路径需可执行断言（portable export excludes iade keys）；失败/边界路径需可执行断言（portable merge missing-base counts conflict）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/PortablePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/Program.cs",
+      "notes": "done；layer=service-pure；happy=portable export excludes iade keys；error=portable merge missing-base counts conflict；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ProjectDetailPage",
       "title": "ProjectDetailPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ProjectDetailPage：成功路径需可执行断言（t01 project detail reads summary）；失败/边界路径需可执行断言（t01 project detail corrupt file returns null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 project detail reads summary；error=t01 project detail corrupt file returns null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ProjectionPage",
       "title": "ProjectionPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ProjectionPage：成功路径需可执行断言（listing parsed）；失败/边界路径需可执行断言（tweak request rejects null draft）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ProjectionPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectionViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=listing parsed；error=tweak request rejects null draft；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ProjectionSpecPage",
       "title": "ProjectionSpecPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ProjectionSpecPage：成功路径需可执行断言（validation parsed）；失败/边界路径需可执行断言（spec request rejects null draft）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ProjectionSpecPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectionSpecViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=validation parsed；error=spec request rejects null draft；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ProtectionLockPage",
       "title": "ProtectionLockPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ProtectionLockPage：成功路径需可执行断言（check blocked parsed）；失败/边界路径需可执行断言（vm rejects null listing）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ProtectionLockPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProtectionLockViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=check blocked parsed；error=vm rejects null listing；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ProviderPage",
       "title": "ProviderPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ProviderPage：成功路径需可执行断言（validate parsed）；失败/边界路径需可执行断言（core error envelope -> null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ProviderPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProviderViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=validate parsed；error=core error envelope -> null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-QaPage",
       "title": "QaPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "QaPage：成功路径需可执行断言（qa vm show parsed）；失败/边界路径需可执行断言（qa list error envelope null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/QaPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/QaViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=qa vm show parsed；error=qa list error envelope null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ReaderPage",
       "title": "ReaderPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ReaderPage：成功路径需可执行断言（t01 reader paginator splits long text into bounded pages）；失败/边界路径需可执行断言（t01 reader empty document yields no print pages）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 reader paginator splits long text into bounded pages；error=t01 reader empty document yields no print pages；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ReadingSetPage",
       "title": "ReadingSetPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ReadingSetPage：成功路径需可执行断言（readingset set parsed）；失败/边界路径需可执行断言（readingset vm rejects null set）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ReadingSetPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ReadingSetViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=readingset set parsed；error=readingset vm rejects null set；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-RebuildPage",
       "title": "RebuildPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "RebuildPage：成功路径需可执行断言（report parsed）；失败/边界路径需可执行断言（vm rejects null report）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/RebuildPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/RebuildViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=report parsed；error=vm rejects null report；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-RecipePage",
       "title": "RecipePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "RecipePage：成功路径需可执行断言（recipe card status/runnable）；失败/边界路径需可执行断言（recipe Root non-object null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/RecipePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/RecipeViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=recipe card status/runnable；error=recipe Root non-object null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-RecordingPage",
       "title": "RecordingPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "RecordingPage：成功路径需可执行断言（recording draft parsed）；失败/边界路径需可执行断言（recording replay mismatch row）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/RecordingPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/RecordingViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=recording draft parsed；error=recording replay mismatch row；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ReferenceImpactPage",
       "title": "ReferenceImpactPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ReferenceImpactPage：成功路径需可执行断言（report parses）；失败/边界路径需可执行断言（Truth rejects number 1）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ReferenceImpactPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ReferenceImpactViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=report parses；error=Truth rejects number 1；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ReflowPage",
       "title": "ReflowPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ReflowPage：成功路径需可执行断言（check typed parsed）；失败/边界路径需可执行断言（range missing end error old text）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ReflowPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ReflowViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=check typed parsed；error=range missing end error old text；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-RegressionPage",
       "title": "RegressionPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "RegressionPage：成功路径需可执行断言（regression report parsed）；失败/边界路径需可执行断言（regression report list invalid entries）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/RegressionPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/RegressionViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=regression report parsed；error=regression report list invalid entries；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ReviewPage",
       "title": "ReviewPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ReviewPage：成功路径需可执行断言（review approve sets reviewed）；失败/边界路径需可执行断言（review reject keeps prior status）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ReviewPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectReviewDocumentTests.cs",
+      "notes": "done；layer=service-pure；happy=review approve sets reviewed；error=review reject keeps prior status；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-SearchPage",
       "title": "SearchPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "SearchPage：成功路径需可执行断言（t01 search finds matching project）；失败/边界路径需可执行断言（t01 search blank query is empty）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/SearchPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 search finds matching project；error=t01 search blank query is empty；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-SecurityPage",
       "title": "SecurityPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "SecurityPage：成功路径需可执行断言（t01 security scan clean text is safe）；失败/边界路径需可执行断言（t01 security scan flags injection and outbound command）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/SecurityPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 security scan clean text is safe；error=t01 security scan flags injection and outbound command；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-SettingsPage",
       "title": "SettingsPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "SettingsPage：成功路径需可执行断言（appearance: set theme persists and notifies once）；失败/边界路径需可执行断言（appearance: invalid theme normalizes to system）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/AppearanceSettingsTests.cs",
+      "notes": "done；layer=service-pure；happy=appearance: set theme persists and notifies once；error=appearance: invalid theme normalizes to system；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-SharePage",
       "title": "SharePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "SharePage：成功路径需可执行断言（t01 share card renders dark svg and escapes markup）；失败/边界路径需可执行断言（t01 share card redacts email and phone）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 share card renders dark svg and escapes markup；error=t01 share card redacts email and phone；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-SlotTasksPage",
       "title": "SlotTasksPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "SlotTasksPage：成功路径需可执行断言（validate report fields）；失败/边界路径需可执行断言（create rejection report shape）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/SlotTasksPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/SlotTasksViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=validate report fields；error=create rejection report shape；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-StalePage",
       "title": "StalePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "StalePage：成功路径需可执行断言（current_error object parsed）；失败/边界路径需可执行断言（preflight rejects other schema）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/StalePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/StaleViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=current_error object parsed；error=preflight rejects other schema；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-StartPage",
       "title": "StartPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "StartPage：成功路径需可执行断言（start vm apply state identity）；失败/边界路径需可执行断言（start options failed response null）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/StartPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/StartViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=start vm apply state identity；error=start options failed response null；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-StylePage",
       "title": "StylePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "StylePage：成功路径需可执行断言（t01 style check clean text passes）；失败/边界路径需可执行断言（t01 style check banned term lowers score with issue）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/StylePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 style check clean text passes；error=t01 style check banned term lowers score with issue；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-TaskCenterPage",
       "title": "TaskCenterPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "TaskCenterPage：成功路径需可执行断言（taskcenter vm list fixture）；失败/边界路径需可执行断言（taskcenter vm rejects null task）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/TaskCenterPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/TaskCenterViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=taskcenter vm list fixture；error=taskcenter vm rejects null task；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-TranslatePage",
       "title": "TranslatePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "TranslatePage：成功路径需可执行断言（t01 translate service returns provider translation）；失败/边界路径需可执行断言（t01 translate blank text rejected before provider）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 translate service returns provider translation；error=t01 translate blank text rejected before provider；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ValidationPage",
       "title": "ValidationPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "ValidationPage：成功路径需可执行断言（t01 validation analyze clean markdown passes）；失败/边界路径需可执行断言（t01 validation analyze reports long sentence/repetition/missing heading）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-pure；happy=t01 validation analyze clean markdown passes；error=t01 validation analyze reports long sentence/repetition/missing heading；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-VariablesPage",
       "title": "VariablesPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "VariablesPage：成功路径需可执行断言（manifest parsed）；失败/边界路径需可执行断言（vm rejects null manifest）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/VariablesPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/VariablesViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=manifest parsed；error=vm rejects null manifest；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-WorkbenchPage",
       "title": "WorkbenchPage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "WorkbenchPage：成功路径需可执行断言（module parsed）；失败/边界路径需可执行断言（module invalid json throws）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/WorkbenchPage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/WorkbenchViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=module parsed；error=module invalid json throws；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-WorkspaceBundlePage",
       "title": "WorkspaceBundlePage",
-      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
-      "status": "partial",
+      "requirement": "WorkspaceBundlePage：成功路径需可执行断言（workspacebundle show parsed collections）；失败/边界路径需可执行断言（workspacebundle invalid line）。",
+      "status": "done",
       "owner": "windows-iade",
       "evidence": "app/windows/src/NFStudio.App/Pages/WorkspaceBundlePage.xaml.cs",
-      "test": "app/tests/test_windows_v6_page_behaviors.py",
-      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/WorkspaceBundleViewTests.cs",
+      "notes": "done；layer=viewmodel-domain；happy=workspacebundle show parsed collections；error=workspacebundle invalid line；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     }
-  ]
+  ],
+  "summary": {
+    "total": 82,
+    "done": 82,
+    "partial": 0,
+    "evidence": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json",
+    "audit": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-T01-CLOSURE-REPORT.md"
+  }
 }

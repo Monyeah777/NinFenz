@@ -30,7 +30,67 @@ pub fn canonical_string(v: &Value) -> Result<String, CoreError> {
 }
 
 pub fn digest_value(v: &Value) -> Result<String, CoreError> {
-    Ok(sha256_hex(&canonical_bytes(v)?))
+    // Same bytes as canonical_bytes (sorted keys, compact, UTF-8, float/depth rejected) without building a
+    // per-node path string for every key/index. order-list hashes the delivery_form snapshot per order, so
+    // this is the hot path; on float/too-deep we fall back to encode() to keep its exact error/path wording.
+    let mut s = String::new();
+    if encode_for_digest(v, &mut s, 1) {
+        Ok(sha256_hex(s.as_bytes()))
+    } else {
+        let mut slow = String::new();
+        encode(v, &mut slow, "$", 1)?;
+        Ok(sha256_hex(slow.as_bytes()))
+    }
+}
+
+/// Path-free canonical encoder used by digest_value; returns false for floats or over-deep nesting.
+fn encode_for_digest(v: &Value, out: &mut String, depth: u64) -> bool {
+    if depth > limits().json_max_depth {
+        return false;
+    }
+    match v {
+        Value::Null => out.push_str("null"),
+        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                out.push_str(&i.to_string());
+            } else if let Some(u) = n.as_u64() {
+                out.push_str(&u.to_string());
+            } else {
+                return false;
+            }
+        }
+        Value::String(s) => encode_string(s, out),
+        Value::Array(arr) => {
+            out.push('[');
+            for (i, item) in arr.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                if !encode_for_digest(item, out, depth + 1) {
+                    return false;
+                }
+            }
+            out.push(']');
+        }
+        Value::Object(map) => {
+            out.push('{');
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            for (i, k) in keys.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                encode_string(k, out);
+                out.push(':');
+                if !encode_for_digest(&map[*k], out, depth + 1) {
+                    return false;
+                }
+            }
+            out.push('}');
+        }
+    }
+    true
 }
 
 /// 带剔除路径的摘要。路径形式：顶层键名（"history"）、"$.a.b" 或 "/a/b"。
@@ -287,8 +347,23 @@ pub fn parse_json_bytes(bytes: &[u8]) -> Result<Value, CoreError> {
     })?;
     let value: Value = serde_json::from_str(text)
         .map_err(|e| CoreError::new("NF-E-003").with_message(format!("JSON 解析失败: {e}")))?;
-    check_depth(&value, "$", 1)?;
+    if !within_depth(&value, 1, limits().json_max_depth) {
+        // Re-run the path-building walk only on failure so the error carries the exact path.
+        check_depth(&value, "$", 1)?;
+    }
     Ok(value)
+}
+
+/// Depth check without per-node path formatting (the error path is built only when the limit is exceeded).
+fn within_depth(v: &Value, depth: u64, max: u64) -> bool {
+    if depth > max {
+        return false;
+    }
+    match v {
+        Value::Array(arr) => arr.iter().all(|item| within_depth(item, depth + 1, max)),
+        Value::Object(map) => map.values().all(|item| within_depth(item, depth + 1, max)),
+        _ => true,
+    }
 }
 
 pub fn check_depth(v: &Value, path: &str, depth: u64) -> Result<(), CoreError> {

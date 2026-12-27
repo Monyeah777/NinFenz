@@ -1,0 +1,2320 @@
+{
+  "schema": "nf-windows-feature-ledger-evidence/1",
+  "generated_at": "2026-12-27",
+  "ledger": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/WINDOWS_IADE_FEATURE_LEDGER-2026-12-24.json",
+  "source_head": "dea57756b",
+  "levels": {
+    "viewmodel-domain": "纯 Core typed parser/ViewModel 的可执行断言（不是 WinUI）",
+    "service-pure": "纯 C# service/domain 的可执行断言（不依赖 core 或使用临时目录）",
+    "service-core": "经真实 nf-app-core 的 Core service 可执行断言",
+    "static-only": "只有静态源码/接线门，不能算行为覆盖"
+  },
+  "entries": [
+    {
+      "id": "WIN-AgentPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/AgentPage.xaml.cs",
+        "anchors": [
+          "_svc.Agent.Require()"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RoundTripTests.cs",
+          "anchor": "real trace must identify expected step",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RoundTripTests.cs",
+          "anchor": "no write in safe policy",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-AiActionsPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/AiActionsPage.xaml.cs",
+        "anchors": [
+          "AiActionsPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AiActionsViewTests.cs",
+          "anchor": "validate action parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AiActionsViewTests.cs",
+          "anchor": "error envelope without result -> null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-AiLedgerPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/AiLedgerPage.xaml.cs",
+        "anchors": [
+          "AiLedgerPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AiLedgerViewTests.cs",
+          "anchor": "trace record parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AiLedgerViewTests.cs",
+          "anchor": "Root rejects string result",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-AiPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/AiPage.xaml.cs",
+        "anchors": [
+          "OpenAiCompatibleProvider",
+          "SecurityService",
+          "_svc.AiConfig"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 ai provider returns completion from successful response",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 ai provider surfaces http failure",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增可执行断言覆盖 AI provider 成功完成/HTTP 失败/离线 fail-closed 与 remote http 拒绝；页面 AI 生成+安全扫描路径为 service 层断言，不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-AssemblyViewPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/AssemblyViewPage.xaml.cs",
+        "anchors": [
+          "AssemblyViewPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AssemblyViewViewTests.cs",
+          "anchor": "show parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AssemblyViewViewTests.cs",
+          "anchor": "view model AcceptView rejects null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-BackupPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/BackupPage.xaml.cs",
+        "anchors": [
+          "BackupService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 backup restore roundtrip uses unique dirs",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 backup restore missing zip throws without leftover restore dir",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-BatchPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/BatchPage.xaml.cs",
+        "anchors": [
+          "BatchJobService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 batch success item exported",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 batch failure item is isolated",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-BlocksPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml.cs",
+        "anchors": [
+          "BlockStore"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 blocks summary counts headings lists paragraphs",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 blocks empty markdown yields zero counts",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "只读摘要页没有可失败动作；error 路径采用空 Markdown 边界（BlockStore 计数为 0）；页面接线为静态门。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-BoardPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+        "anchors": [
+          "BoardJobService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 board job run persists done status",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 board job cancelled path recorded",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-CandidatesPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/CandidatesPage.xaml.cs",
+        "anchors": [
+          "CandidatesPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/CandidatesViewTests.cs",
+          "anchor": "submit parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/CandidatesViewTests.cs",
+          "anchor": "accept rejected root",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-CardPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/CardPage.xaml.cs",
+        "anchors": [
+          "CardPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/CardViewTests.cs",
+          "anchor": "list parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/CardViewTests.cs",
+          "anchor": "no result -> all parsers null (page Err path)",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-CcosPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/CcosPage.xaml.cs",
+        "anchors": [
+          "_svc.Ccos"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 ccos build task writes validated task",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 ccos malformed project is rejected",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "用真实 nf-app-core 与 golden validated project 断言 CcosService.BuildTask 成功落 task；坏项目 JSON 拒绝；另断言 ReviewResult 缺 reviewer/note 被拒。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-ComboWorkbenchPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ComboWorkbenchPage.xaml.cs",
+        "anchors": [
+          "ComboWorkbenchViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ComboWorkbenchViewTests.cs",
+          "anchor": "catalog parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ComboWorkbenchViewTests.cs",
+          "anchor": "pack null name -> empty, missing assets -> null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-CommandPalettePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs",
+        "anchors": [
+          "CommandPalettePageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/CommandPaletteViewTests.cs",
+          "anchor": "my actions parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/CommandPaletteViewTests.cs",
+          "anchor": "view model AcceptCatalog rejects null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ConsistencyPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ConsistencyPage.xaml.cs",
+        "anchors": [
+          "ConsistencyPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ConsistencyViewTests.cs",
+          "anchor": "consistency check parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ConsistencyViewTests.cs",
+          "anchor": "consistency verify bad truth",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ConstraintPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ConstraintPage.xaml.cs",
+        "anchors": [
+          "ConstraintPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ConstraintViewTests.cs",
+          "anchor": "constraint vm pack parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ConstraintViewTests.cs",
+          "anchor": "constraint list error envelope null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ContextPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ContextPage.xaml.cs",
+        "anchors": [
+          "ContextPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ContextViewTests.cs",
+          "anchor": "context vm accepts manifest",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ContextViewTests.cs",
+          "anchor": "context vm rejects null manifest",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-DatasetPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/DatasetPage.xaml.cs",
+        "anchors": [
+          "DatasetPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DatasetViewTests.cs",
+          "anchor": "contract list parsed one item",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DatasetViewTests.cs",
+          "anchor": "contract draft bad line throws FormatException with old text",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-DeliveryFormPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/DeliveryFormPage.xaml.cs",
+        "anchors": [
+          "DeliveryFormPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DeliveryFormViewTests.cs",
+          "anchor": "deliveryform vm registry fixture parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DeliveryFormViewTests.cs",
+          "anchor": "deliveryform vm AcceptRegistry rejects null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-DeliveryPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml.cs",
+        "anchors": [
+          "_svc.Delivery.Require()"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RoundTripTests.cs",
+          "anchor": "real archive with three unique results",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RoundTripTests.cs",
+          "anchor": "partial export is not complete",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-DiffPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/DiffPage.xaml.cs",
+        "anchors": [
+          "DiffPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DiffViewTests.cs",
+          "anchor": "report parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DiffViewTests.cs",
+          "anchor": "invalid skips non-object entries",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-DomainPackWizardPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/DomainPackWizardPage.xaml.cs",
+        "anchors": [
+          "DomainPackWizardPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DomainPackWizardViewTests.cs",
+          "anchor": "wizard draft typed parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/DomainPackWizardViewTests.cs",
+          "anchor": "wizard list non-object result null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-EditorPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/EditorPage.xaml.cs",
+        "anchors": [
+          "workbench.Build("
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+          "anchor": "g04.prod BuildV2 bare draft succeeds",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+          "anchor": "g04.prod BuildV2 whitespace text -> NF-E-003 exit 2",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-EnvironmentPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/EnvironmentPage.xaml.cs",
+        "anchors": [
+          "EnvironmentPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/EnvironmentViewTests.cs",
+          "anchor": "fingerprint parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/EnvironmentViewTests.cs",
+          "anchor": "error response has no result",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-EvidenceGapPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/EvidenceGapPage.xaml.cs",
+        "anchors": [
+          "EvidenceGapPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/EvidenceGapViewTests.cs",
+          "anchor": "evidencegap vm report fixture",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/EvidenceGapViewTests.cs",
+          "anchor": "evidencegap root error envelope null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ExportPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs",
+        "anchors": [
+          "workbench.Export("
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+          "anchor": "g04.prod Export md writes result.md + manifest",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+          "anchor": "g04.prod Export unsupported format rejected by wrapper",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-FormPreviewPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/FormPreviewPage.xaml.cs",
+        "anchors": [
+          "FormPreviewPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/FormPreviewViewTests.cs",
+          "anchor": "cards document parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/FormPreviewViewTests.cs",
+          "anchor": "null preview rejected",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-FormTemplatePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/FormTemplatePage.xaml.cs",
+        "anchors": [
+          "FormTemplatePageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/FormTemplateViewTests.cs",
+          "anchor": "template registry parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/FormTemplateViewTests.cs",
+          "anchor": "null result rejected",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-HumanConfirmPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/HumanConfirmPage.xaml.cs",
+        "anchors": [
+          "HumanConfirmPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/HumanConfirmViewTests.cs",
+          "anchor": "humanconfirm vm clear resets state",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/HumanConfirmViewTests.cs",
+          "anchor": "humanconfirm vm rejects null operation",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-IadePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/IadePage.xaml.cs",
+        "anchors": [
+          "IadePageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/IadeViewTests.cs",
+          "anchor": "iade vm accepts documents",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/IadeViewTests.cs",
+          "anchor": "iade vm rejects null documents",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ImpactPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ImpactPage.xaml.cs",
+        "anchors": [
+          "ImpactPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ImpactViewTests.cs",
+          "anchor": "reanalysis parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ImpactViewTests.cs",
+          "anchor": "stale truth rejects string false",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ImportPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ImportPage.xaml.cs",
+        "anchors": [
+          "workbench.Import("
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+          "anchor": "g04.prod ImportFile real markdown",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProductionServiceTests.cs",
+          "anchor": "g04.prod ImportFile missing file fails closed",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-IncrementalPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml.cs",
+        "anchors": [
+          "_svc.Incremental"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 incremental compare succeeds on golden graphs",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 incremental missing graph is rejected",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "用 verified-examples 的 build-incremental 黄金 old/new graph 走真实 IncrementalService.Compare 成功；缺失图文件返回错误。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-InductionPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/InductionPage.xaml.cs",
+        "anchors": [
+          "InductionPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/InductionViewTests.cs",
+          "anchor": "apply draft parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/InductionViewTests.cs",
+          "anchor": "non-object proposal -> empty object",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-InputLockPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/InputLockPage.xaml.cs",
+        "anchors": [
+          "InputLockPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/InputLockViewTests.cs",
+          "anchor": "lock parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/InputLockViewTests.cs",
+          "anchor": "vm rejects null snapshot",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-LengthPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/LengthPage.xaml.cs",
+        "anchors": [
+          "LengthPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/LengthViewTests.cs",
+          "anchor": "budget parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/LengthViewTests.cs",
+          "anchor": "budget non-object -> null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-LibraryPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml.cs",
+        "anchors": [
+          "ProjectStore"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 library lists valid project and skips corrupt",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 library missing root is empty",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-LocalModelPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/LocalModelPage.xaml.cs",
+        "anchors": [
+          "LocalModelPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/LocalModelViewTests.cs",
+          "anchor": "localmodel check parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/LocalModelViewTests.cs",
+          "anchor": "localmodel root error envelope null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-MappingPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/MappingPage.xaml.cs",
+        "anchors": [
+          "MappingPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/MappingViewTests.cs",
+          "anchor": "validate issues parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/MappingViewTests.cs",
+          "anchor": "order invalid JSON throws (page catch keeps 读取生产单失败 copy)",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-MergePage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/MergePage.xaml.cs",
+        "anchors": [
+          "MergeService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 merge identical input has no conflict marker",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 merge divergent lines emit conflict markers without auto resolution",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-MigrationPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/MigrationPage.xaml.cs",
+        "anchors": [
+          "_svc.Migration"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 migration plan succeeds for documented schemas",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 migration unknown schema is rejected",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "用真实 core 断言 MigrationService.Plan(nf-doc/1→nf-sdir/1) 产生计划；未知 schema 被拒。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-MyActionsPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/MyActionsPage.xaml.cs",
+        "anchors": [
+          "MyActionsPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/MyActionsViewTests.cs",
+          "anchor": "list items parsed/skip junk",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/MyActionsViewTests.cs",
+          "anchor": "myactions root non-object null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-NumberPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/NumberPage.xaml.cs",
+        "anchors": [
+          "NumberPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/NumberViewTests.cs",
+          "anchor": "validate ok parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/NumberViewTests.cs",
+          "anchor": "unknown op old message",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ObjectModelerPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
+        "anchors": [
+          "ObjectModelerViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ObjectModelerDomainTests.cs",
+          "anchor": "obj type row typed fields",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ObjectModelerDomainTests.cs",
+          "anchor": "obj validate invalid shape",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-OfflineTaskPackagePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/OfflineTaskPackagePage.xaml.cs",
+        "anchors": [
+          "OfflineTaskPackagePageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/OfflineTaskPackageViewTests.cs",
+          "anchor": "offline vm accepts export",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/OfflineTaskPackageViewTests.cs",
+          "anchor": "offline vm rejects null result show",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-OrderDetailPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/OrderDetailPage.xaml.cs",
+        "anchors": [
+          "OrderDetailPanelsViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/OrderDetailBindingTests.cs",
+          "anchor": "dryrun action reads plan box and trims",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/OrderDetailBindingTests.cs",
+          "anchor": "detail surface on error vm is empty",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-OrdersPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/OrdersPage.xaml.cs",
+        "anchors": [
+          "OrderListViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/OrderViewModelTests.cs",
+          "anchor": "list vm loaded rows and invalid",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/OrderViewModelTests.cs",
+          "anchor": "detail save failure keeps old rejected copy",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-OutlinePage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml.cs",
+        "anchors": [
+          "OutlineService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 outline add appends a new section",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 outline delete out-of-range is a no-op",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-PackPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
+        "anchors": [
+          "PackInstaller"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 pack install succeeds from sample pack",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 pack install missing source rejected",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "用真实 core pack-verify 安装 sample-pack 到临时 root；缺失源目录返回错误。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-PackageSourcePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PackageSourcePage.xaml.cs",
+        "anchors": [
+          "PackageSourcePageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/PackageSourceViewTests.cs",
+          "anchor": "source list parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/PackageSourceViewTests.cs",
+          "anchor": "source list invalid raw count includes non-object",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-PerformancePage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml.cs",
+        "anchors": [
+          "ProductionWorkbench"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 performance measure import build export succeeds",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 performance measure missing import fails",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增与实际 OnMeasure 同序的 ProductionWorkbench.Import→Build→Export(md) 可执行断言；同时修复 OnMeasure 的 out 目录未创建（原先会 export fail），测试镜像创建 out。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-PointPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PointPage.xaml.cs",
+        "anchors": [
+          "PointPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/PointViewTests.cs",
+          "anchor": "point list typed parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/PointViewTests.cs",
+          "anchor": "point show non-object falls back",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-PortablePage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PortablePage.xaml.cs",
+        "anchors": [
+          "PortableService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/Program.cs",
+          "anchor": "portable export excludes iade keys",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/Program.cs",
+          "anchor": "portable merge missing-base counts conflict",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ProjectDetailPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml.cs",
+        "anchors": [
+          "ProjectStore"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 project detail reads summary",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 project detail corrupt file returns null",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ProjectionPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ProjectionPage.xaml.cs",
+        "anchors": [
+          "ProjectionPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectionViewTests.cs",
+          "anchor": "listing parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectionViewTests.cs",
+          "anchor": "tweak request rejects null draft",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ProjectionSpecPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ProjectionSpecPage.xaml.cs",
+        "anchors": [
+          "ProjectionSpecPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectionSpecViewTests.cs",
+          "anchor": "validation parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectionSpecViewTests.cs",
+          "anchor": "spec request rejects null draft",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ProtectionLockPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ProtectionLockPage.xaml.cs",
+        "anchors": [
+          "ProtectionLockPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProtectionLockViewTests.cs",
+          "anchor": "check blocked parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProtectionLockViewTests.cs",
+          "anchor": "vm rejects null listing",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ProviderPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ProviderPage.xaml.cs",
+        "anchors": [
+          "ProviderPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProviderViewTests.cs",
+          "anchor": "validate parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProviderViewTests.cs",
+          "anchor": "core error envelope -> null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-QaPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/QaPage.xaml.cs",
+        "anchors": [
+          "QaPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/QaViewTests.cs",
+          "anchor": "qa vm show parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/QaViewTests.cs",
+          "anchor": "qa list error envelope null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ReaderPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs",
+        "anchors": [
+          "PrintPaginator"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 reader paginator splits long text into bounded pages",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 reader empty document yields no print pages",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "断言与 ReaderPage.BuildPrintPages/AttachPrintTask 同源的 PrintPaginator 分页、空文档边界、空白标题回退 NF Studio；系统打印 UI/OnPrint 未实跑。"
+    },
+    {
+      "id": "WIN-ReadingSetPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ReadingSetPage.xaml.cs",
+        "anchors": [
+          "ReadingSetPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ReadingSetViewTests.cs",
+          "anchor": "readingset set parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ReadingSetViewTests.cs",
+          "anchor": "readingset vm rejects null set",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-RebuildPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/RebuildPage.xaml.cs",
+        "anchors": [
+          "RebuildPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RebuildViewTests.cs",
+          "anchor": "report parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RebuildViewTests.cs",
+          "anchor": "vm rejects null report",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-RecipePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/RecipePage.xaml.cs",
+        "anchors": [
+          "RecipeCardPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RecipeViewTests.cs",
+          "anchor": "recipe card status/runnable",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RecipeViewTests.cs",
+          "anchor": "recipe Root non-object null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-RecordingPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/RecordingPage.xaml.cs",
+        "anchors": [
+          "RecordingPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RecordingViewTests.cs",
+          "anchor": "recording draft parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RecordingViewTests.cs",
+          "anchor": "recording replay mismatch row",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ReferenceImpactPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ReferenceImpactPage.xaml.cs",
+        "anchors": [
+          "ReferenceImpactPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ReferenceImpactViewTests.cs",
+          "anchor": "report parses",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ReferenceImpactViewTests.cs",
+          "anchor": "Truth rejects number 1",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ReflowPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ReflowPage.xaml.cs",
+        "anchors": [
+          "ReflowPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ReflowViewTests.cs",
+          "anchor": "check typed parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ReflowViewTests.cs",
+          "anchor": "range missing end error old text",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-RegressionPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/RegressionPage.xaml.cs",
+        "anchors": [
+          "RegressionPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RegressionViewTests.cs",
+          "anchor": "regression report parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/RegressionViewTests.cs",
+          "anchor": "regression report list invalid entries",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-ReviewPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ReviewPage.xaml.cs",
+        "anchors": [
+          "ProjectEditor",
+          "Review("
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectReviewDocumentTests.cs",
+          "anchor": "review approve sets reviewed",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/ProjectReviewDocumentTests.cs",
+          "anchor": "review reject keeps prior status",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-SearchPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/SearchPage.xaml.cs",
+        "anchors": [
+          "SearchService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 search finds matching project",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 search blank query is empty",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-SecurityPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/SecurityPage.xaml.cs",
+        "anchors": [
+          "SecurityService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 security scan clean text is safe",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 security scan flags injection and outbound command",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-SettingsPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml.cs",
+        "anchors": [
+          "AppSettings"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AppearanceSettingsTests.cs",
+          "anchor": "appearance: set theme persists and notifies once",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AppearanceSettingsTests.cs",
+          "anchor": "appearance: invalid theme normalizes to system",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-SharePage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs",
+        "anchors": [
+          "ShareCardService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 share card renders dark svg and escapes markup",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 share card redacts email and phone",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-SlotTasksPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/SlotTasksPage.xaml.cs",
+        "anchors": [
+          "SlotTasksPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/SlotTasksViewTests.cs",
+          "anchor": "validate report fields",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/SlotTasksViewTests.cs",
+          "anchor": "create rejection report shape",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-StalePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/StalePage.xaml.cs",
+        "anchors": [
+          "StalePageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/StaleViewTests.cs",
+          "anchor": "current_error object parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/StaleViewTests.cs",
+          "anchor": "preflight rejects other schema",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-StartPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/StartPage.xaml.cs",
+        "anchors": [
+          "StartPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/StartViewTests.cs",
+          "anchor": "start vm apply state identity",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/StartViewTests.cs",
+          "anchor": "start options failed response null",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-StylePage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/StylePage.xaml.cs",
+        "anchors": [
+          "StyleProfileService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 style check clean text passes",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 style check banned term lowers score with issue",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-TaskCenterPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/TaskCenterPage.xaml.cs",
+        "anchors": [
+          "TaskCenterPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/TaskCenterViewTests.cs",
+          "anchor": "taskcenter vm list fixture",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/TaskCenterViewTests.cs",
+          "anchor": "taskcenter vm rejects null task",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-TranslatePage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml.cs",
+        "anchors": [
+          "TranslationService",
+          "TranslationMemory",
+          "BatchTranslationService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 translate service returns provider translation",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 translate blank text rejected before provider",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增可执行断言覆盖 TranslationService 成功/空输入拒绝/provider 失败、BatchTranslationService 逐节成功/空文档拒绝、TranslationMemory miss/hit 持久化、术语表 miss 报告。不是 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-ValidationPage",
+      "status": "done",
+      "layer": "service-pure",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml.cs",
+        "anchors": [
+          "TextValidationService"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 validation analyze clean markdown passes",
+          "level": "service-pure"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 validation analyze reports long sentence/repetition/missing heading",
+          "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-VariablesPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/VariablesPage.xaml.cs",
+        "anchors": [
+          "VariablesPageViewModel"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/VariablesViewTests.cs",
+          "anchor": "manifest parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/VariablesViewTests.cs",
+          "anchor": "vm rejects null manifest",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-WorkbenchPage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/WorkbenchPage.xaml.cs",
+        "anchors": [
+          "_svc.Workbench"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/WorkbenchViewTests.cs",
+          "anchor": "module parsed",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/WorkbenchViewTests.cs",
+          "anchor": "module invalid json throws",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-WorkspaceBundlePage",
+      "status": "done",
+      "layer": "viewmodel-domain",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/WorkspaceBundlePage.xaml.cs",
+        "anchors": [
+          "WorkspaceBundles"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/WorkspaceBundleViewTests.cs",
+          "anchor": "workspacebundle show parsed collections",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/WorkspaceBundleViewTests.cs",
+          "anchor": "workspacebundle invalid line",
+          "level": "viewmodel-domain"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    }
+  ],
+  "counts": {
+    "total": 82,
+    "done": 82,
+    "partial": 0
+  }
+}

@@ -149,15 +149,18 @@ pub fn order_archive(req: &Value) -> OpOutcome {
 }
 
 fn summary(order: &Value) -> Value {
-    let view = po::view(order);
+    // Equivalent to view()["latest_run" / "lock_digest" / "next_action"] without deep-cloning the whole order
+    // (the delivery_form snapshot is large; the list path only needs these three derived fields).
+    let latest = order.get("runs").and_then(Value::as_array).and_then(|a| a.last());
+    let lock_digest = latest.and_then(|r| r.get("lock_digest")).cloned().unwrap_or(Value::Null);
     json!({
         "id": order.get("id").cloned().unwrap_or(Value::Null),
         "title": order.get("title").cloned().unwrap_or(Value::Null),
         "state": order.get("state").cloned().unwrap_or(Value::Null),
         "revision": order.get("revision").cloned().unwrap_or(Value::Null),
-        "latest_run": view.get("latest_run").cloned().unwrap_or(Value::Null),
-        "lock_digest": view.get("lock_digest").cloned().unwrap_or(Value::Null),
-        "next_action": view.get("next_action").cloned().unwrap_or(Value::Null),
+        "latest_run": latest.cloned().unwrap_or(Value::Null),
+        "lock_digest": lock_digest,
+        "next_action": json!(po::next_action(order)),
         "updated_at": order.get("updated_at").cloned().unwrap_or(Value::Null),
         "tag_count": order.get("tags").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0),
     })
@@ -208,6 +211,20 @@ pub fn order_check(req: &Value) -> OpOutcome {
 /// order-list：一次读取目录（仅顶层 *.json），逐条 check_invariants + 摘要，排序 desc。
 /// 返回 {total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}。
 /// 10k 列表只付一次进程启动；不再 per-file 调 order-check。
+/// 单文件读取/解析/不变量校验/摘要互相独立，按可用并行度（上限 8）分片并行后合并；输出仍按 updated_at/id 排序，invalid 按 file 排序。
+fn scan_order_file(path: &Path, fname: &str) -> Result<Value, String> {
+    let bytes = fs::read(path).map_err(|e| format!("读取失败：{e}"))?;
+    let doc = crate::canonical::parse_json_bytes(&bytes).map_err(|e| e.message)?;
+    if !doc.is_object() { return Err("顶层不是 JSON object".to_string()); }
+    let issues = po::check_invariants(&doc);
+    if let Some(i) = issues.first() {
+        return Err(format!("{}（path={}）", i.message, i.path));
+    }
+    let mut s = summary(&doc);
+    s["file"] = json!(fname);
+    Ok(s)
+}
+
 pub fn order_list(req: &Value) -> OpOutcome {
     let dir = req_str(req, "dir")?;
     let p = Path::new(dir);
@@ -217,26 +234,58 @@ pub fn order_list(req: &Value) -> OpOutcome {
         let entries = fs::read_dir(p).map_err(|e| {
             CoreError::new("NF-E-004").with_message(format!("读 orders 目录失败：{dir}: {e}"))
         })?;
-        for ent in entries.flatten() {
-            let path = ent.path();
-            if !path.is_file() { continue; }
-            let fname = path.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
-            if !fname.ends_with(".json") { continue; }
-            let check: Result<Value, String> = (|| {
-                let bytes = fs::read(&path).map_err(|e| format!("读取失败：{e}"))?;
-                let doc = crate::canonical::parse_json_bytes(&bytes).map_err(|e| e.message)?;
-                if !doc.is_object() { return Err("顶层不是 JSON object".to_string()); }
-                let issues = po::check_invariants(&doc);
-                if let Some(i) = issues.first() {
-                    return Err(format!("{}（path={}）", i.message, i.path));
+        let files: Vec<(String, std::path::PathBuf)> = entries
+            .flatten()
+            .map(|ent| ent.path())
+            .filter(|path| path.is_file())
+            .filter_map(|path| {
+                let fname = path.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                if fname.ends_with(".json") { Some((fname, path)) } else { None }
+            })
+            .collect();
+        let threads = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1)
+            .clamp(1, 16)
+            .min(files.len().max(1));
+        if threads <= 1 {
+            for (fname, path) in &files {
+                match scan_order_file(path, fname) {
+                    Ok(s) => valid.push(s),
+                    Err(msg) => invalid.push(json!({"file": fname, "error": {"code": "NF-ORD-007", "message": msg}})),
                 }
-                let mut s = summary(&doc);
-                s["file"] = json!(fname);
-                Ok(s)
-            })();
-            match check {
-                Ok(s) => valid.push(s),
-                Err(msg) => invalid.push(json!({"file": fname, "error": {"code": "NF-ORD-007", "message": msg}})),
+            }
+        } else {
+            let chunk_size = (files.len() + threads - 1) / threads;
+            let parts: Vec<(Vec<Value>, Vec<Value>)> = std::thread::scope(|scope| {
+                let handles: Vec<_> = files
+                    .chunks(chunk_size)
+                    .map(|chunk| {
+                        scope.spawn(move || {
+                            let mut ok: Vec<Value> = Vec::new();
+                            let mut bad: Vec<Value> = Vec::new();
+                            for (fname, path) in chunk {
+                                match scan_order_file(path, fname) {
+                                    Ok(s) => ok.push(s),
+                                    Err(msg) => bad.push(json!({"file": fname, "error": {"code": "NF-ORD-007", "message": msg}})),
+                                }
+                            }
+                            (ok, bad)
+                        })
+                    })
+                    .collect();
+                let mut out: Vec<(Vec<Value>, Vec<Value>)> = Vec::new();
+                for h in handles {
+                    match h.join() {
+                        Ok(v) => out.push(v),
+                        Err(e) => std::panic::resume_unwind(e),
+                    }
+                }
+                out
+            });
+            for (ok, bad) in parts {
+                valid.extend(ok);
+                invalid.extend(bad);
             }
         }
     }
@@ -251,5 +300,12 @@ pub fn order_list(req: &Value) -> OpOutcome {
         );
         kb.cmp(&ka)
     });
-    Ok((0, json!({"total": valid.len(), "orders": valid, "invalid": invalid})))
+    invalid.sort_by(|a, b| a["file"].as_str().unwrap_or("").cmp(b["file"].as_str().unwrap_or("")));
+    // Build the envelope by moving the already-parsed row Values: json!({... valid ...}) would run serde_json::to_value
+    // on the whole Vec (serialize + re-parse), which was the dominant cost after the parallel scan.
+    let mut out = serde_json::Map::new();
+    out.insert("total".to_string(), json!(valid.len()));
+    out.insert("orders".to_string(), Value::Array(valid));
+    out.insert("invalid".to_string(), Value::Array(invalid));
+    Ok((0, Value::Object(out)))
 }

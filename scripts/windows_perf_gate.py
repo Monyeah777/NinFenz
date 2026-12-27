@@ -4,9 +4,18 @@
 Measured surface (App.Core harness only; NOT WinUI frame/cold-start-to-interactive):
   startup-appcore-home-diag  : HomePaths.DataHome() + StartupDiag.Init/Mark (isolated NFSTUDIO_HOME)
   startup-capability-catalog : CapabilityCatalog.LoadDefault() (2 MB registry read + canonical digest + parse)
-  list-orders-1000           : OrderListViewModel.Refresh() over 1000 OrderRowView rows (App.Core VM)
+  list-orders-1000           : VM-only: OrderListViewModel.Refresh() over 1000 PRE-BUILT FakeOrdersService rows
+                               excludes orders/*.json I/O, core order-list/order-check, WinUI)
   diff-5000-lines            : WorkbenchCodeOps.DiffLines() Myers, 5000 lines, 25 scattered edits
   diff-10000-lines-1mb       : WorkbenchCodeOps.DiffLines() Myers, 10000 lines (~1 MB), 50 scattered edits
+
+
+Gated suite (default, 5 ops, baseline = 2026-12-26 envelope; list-orders-1000 is VM-only, clarified but not renamed).
+Evidence-only suite (--orders-evidence-out; NOT gated, the blueprint 1,000-item budget is 300ms and the recorded
+evidence currently breaches it, so it stays visible but cannot be marked done):
+  list-orders-1000-production         : 1000 real orders/*.json -> core order-list batch IPC ->
+                                        ProductionOrderService.ListOrders -> OrderListViewModel.LoadSnapshot
+  list-orders-1000-fallback-ordercheck: legacy ListIndividually per-order order-check fallback (mixed-case .JSON)
 
 One sample = one batch of N real invocations; duration_ms is the batch mean (per invocation).  Budgets
 and baselines are per-invocation milliseconds.  A check fails when:
@@ -131,9 +140,21 @@ def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
             "environment": raw.get("environment", {}),
             "workloads": raw.get("workloads", []),
             "unit": "ms per invocation (batch total / batch); nearest-rank over per-sample batch means",
+            "suite": str(raw.get("suite") or "core"),
             "ui": False,
         },
     }
+
+
+def merge_raws(raws: list[dict[str, Any]]) -> dict[str, Any]:
+    """Combine the raw docs of isolated harness suites (core + orders-production + orders-fallback)."""
+    if not raws:
+        raise ValueError("no harness raw docs to merge")
+    base = json.loads(json.dumps(raws[0]))
+    base["workloads"] = [w for r in raws for w in r.get("workloads", [])]
+    base["samples"] = [s for r in raws for s in r.get("samples", [])]
+    base["suite"] = "+".join(str(r.get("suite") or "core") for r in raws)
+    return base
 
 
 def check_slo(perf: dict[str, Any], slo: dict[str, Any]) -> list[str]:
@@ -196,7 +217,7 @@ def check_regression(perf: dict[str, Any], baseline: dict[str, Any], limit: floa
     return issues
 
 
-def run_harness(runs: int, warmups: int, timeout: int = 900) -> dict[str, Any]:
+def run_harness(runs: int, warmups: int, timeout: int = 900, orders_production: bool = False, orders_fallback: bool = False) -> dict[str, Any]:
     dotnet = os.environ.get("NF_DOTNET") or shutil.which("dotnet")
     if not dotnet:
         raise RuntimeError("dotnet not found in PATH (set NF_DOTNET)")
@@ -206,6 +227,10 @@ def run_harness(runs: int, warmups: int, timeout: int = 900) -> dict[str, Any]:
         raw_path = Path(tmp_dir) / "raw.json"
         cmd = [dotnet, "run", "--project", str(HARNESS_PROJECT), "-c", "Release", "--", "--perf-harness",
                "--runs", str(runs), "--warmups", str(warmups), "--out", str(raw_path)]
+        if orders_production:
+            cmd.append("--orders-production")
+        if orders_fallback:
+            cmd.append("--orders-fallback-evidence")
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout)
         if proc.returncode != 0:
             raise RuntimeError("perf harness exit %d: %s" % (proc.returncode, (proc.stderr or proc.stdout)[-2000:]))
@@ -324,13 +349,48 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--self-test", action="store_true")
     ap.add_argument("--harness-json", action="append", default=None, help="use recorded raw harness JSON (repeatable)")
     ap.add_argument("--perf-out", help="write aggregated nf-windows-perf/1 perf.json from this measurement")
+    ap.add_argument("--orders-evidence-out", metavar="PATH",
+                    help="run the non-gated orders-production evidence suite (1000 real orders via core order-list + legacy fallback) and aggregate to PATH")
     ap.add_argument("--runs", type=int, default=None)
     ap.add_argument("--warmups", type=int, default=None)
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
-    if not (args.check or args.write_baseline):
-        ap.error("choose --check, --write-baseline PATH or --self-test")
+    if not (args.check or args.write_baseline or args.orders_evidence_out):
+        ap.error("choose --check, --write-baseline PATH, --orders-evidence-out PATH or --self-test")
+    if args.orders_evidence_out:
+        try:
+            slo = load_slo()
+            cfg = slo.get("harness", {})
+            runs = args.runs if args.runs is not None else int(cfg.get("runs", 20))
+            warmups = args.warmups if args.warmups is not None else int(cfg.get("warmups", 3))
+            if args.harness_json:
+                raws = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.harness_json]
+            else:
+                raws = [run_harness(runs, warmups, orders_production=True), run_harness(runs, warmups, orders_fallback=True)]
+            perf = aggregate(merge_raws(raws))
+            perf["harness"]["suite"] = "orders-production+orders-fallback-evidence"
+            perf["evidence_only"] = True
+            breached = any(float(o["p95_ms"]) > 300.0 for o in perf["operations"])
+            perf["gate"] = {
+                "gated": False,
+                "budget_p95_ms": 300,
+                "status": "breached" if breached else "met",
+                "note": "Not part of the gated nf-windows-perf/1 check: blueprint says 1000-item list initial <=300ms, "
+                        "but the recorded production orders data path and its legacy per-order order-check fallback are above it. "
+                        "Kept as evidence so P-01 stays visible as not-done until the core order-list path is optimized.",
+            }
+            _dump(Path(args.orders_evidence_out), perf)
+            print("ORDERS PRODUCTION EVIDENCE (not gated; blueprint list-1000 budget 300ms):")
+            for op in sorted(perf["operations"], key=lambda o: o["op"]):
+                status = "within" if float(op["p95_ms"]) <= 300.0 else "BREACHED"
+                print("  %-40s p50=%9.3f ms p95=%9.3f ms  %s 300ms" % (op["op"], op["p50_ms"], op["p95_ms"], status))
+            print("PERF EVIDENCE JSON: wrote %s (%d samples, %d operations)"
+                  % (args.orders_evidence_out, perf["sample_count"], len(perf["operations"])))
+            return 0
+        except Exception as exc:  # noqa: BLE001 - CLI boundary
+            print("ORDERS PRODUCTION EVIDENCE: ERROR: " + str(exc), file=sys.stderr)
+            return 2
     try:
         slo = load_slo()
         cfg = slo.get("harness", {})
