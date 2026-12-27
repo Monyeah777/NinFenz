@@ -97,7 +97,7 @@ def test_detail_confirm_can_write_params_not_only_reload() -> None:
         assert token in fake, token
     service = _read(SRC / "NFStudio.App.Core" / "ProductionOrderService.cs")
     assert "public OrderWriteResult SaveOrderParams(" in service
-    assert "SetParams(orderId, OrderParamValues.Build(inputs))" in service
+    assert "SetParams(orderId, OrderParamValues.Build(inputs), expectedRevision, expectedDigest)" in service
 
 
 def test_detail_write_confirm_tests_cover_call_no_write_failure() -> None:
