@@ -13,10 +13,13 @@
 from __future__ import annotations
 
 import copy
+import contextlib
+import contextvars
 import difflib
+import os
 import re
 from datetime import datetime, timezone
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
 from typing import Any
 
@@ -124,6 +127,87 @@ def _normalize_human(raw: Any, *, what: str = "by") -> dict:
     raise AssertionError("unreachable")
 
 
+# --------------------------------------------------------------------------- per-operation read cache
+
+class _OpCache:
+    """一次公开引擎调用内的短命读缓存。
+
+    每次公开调用都仍从磁盘重新读取/重算每个来源文件的摘要：缓存只活在该调用内部，
+    调用返回即丢弃，所以跨调用的 tamper/stale 检测完全不变。
+    同一次调用里 _build_comparison 为每个 source_ref 与随后复算记录里的 source_ref
+    会反复命中同一批文件（run.json/plan.json/inputs.json/artifact.json/result.md/recipe），
+    这里只去掉同一次调用内的重复读盘、重复解析与重复路径安全检查。
+    """
+
+    __slots__ = ("roots", "rels", "sources", "bytes", "docs", "vdigests", "texts", "bundles")
+
+    def __init__(self) -> None:
+        self.roots: dict[str, Path] = {}
+        self.rels: dict[tuple, Path] = {}
+        self.sources: dict[tuple, Path] = {}
+        self.bytes: dict[str, tuple[bytes, str]] = {}
+        self.docs: dict[str, Any] = {}
+        self.vdigests: dict[tuple[str, str], str] = {}
+        self.texts: dict[str, str] = {}
+        self.bundles: dict[str, tuple[str, dict[str, str]]] = {}
+
+
+_OP_CACHE: contextvars.ContextVar = contextvars.ContextVar("nf_recipe_standoff_op_cache", default=None)
+
+
+def _oc() -> _OpCache | None:
+    return _OP_CACHE.get()
+
+
+@contextlib.contextmanager
+def _op_scope():
+    token = _OP_CACHE.set(_OpCache())
+    try:
+        yield
+    finally:
+        _OP_CACHE.reset(token)
+
+
+def _cached_op(fn):
+    """公开引擎调用包一层 per-call 读缓存；嵌套调用复用外层作用域。"""
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if _oc() is not None:
+            return fn(*args, **kwargs)
+        with _op_scope():
+            return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def _resolve_root(root: Any) -> Path:
+    cache = _oc()
+    if cache is None:
+        return Path(root).resolve()
+    key = str(root)
+    hit = cache.roots.get(key)
+    if hit is not None:
+        return hit
+    resolved = Path(root).resolve()
+    cache.roots[key] = resolved
+    cache.roots[str(resolved)] = resolved
+    return resolved
+
+
+def _bundle_for(directory: Path):
+    cache = _oc()
+    if cache is None:
+        return _rr_call(rr._bundle_digest, directory)
+    key = os.path.normcase(os.path.abspath(str(directory)))
+    hit = cache.bundles.get(key)
+    if hit is not None:
+        return hit[0], dict(hit[1])
+    result_digest, files = _rr_call(rr._bundle_digest, directory)
+    cache.bundles[key] = (result_digest, dict(files))
+    return result_digest, files
+
+
 # --------------------------------------------------------------------------- schema helpers
 
 @lru_cache(maxsize=32)
@@ -152,11 +236,45 @@ def _ptr(parts: Any) -> str:
 
 
 def schema_errors(name: str, doc: Any) -> list[dict]:
+    # schema 校验是 (schema, 文档内容) 的纯函数：按 canonical 内容摘要复用结果。
+    # 每轮 verify/compare/show/list 都会校验同一批记录与视图；缓存只在内容逐字节相同
+    # （canonical 摘要相同）时命中，tamper 改了内容必然 miss 并重新校验。
+    key = _schema_cache_key(name, doc)
+    if key is not None:
+        hit = _SCHEMA_ERRORS_CACHE.get(key)
+        if hit is not None:
+            return [{"path": p, "message": m} for p, m in hit]
     out = []
     for err in _validator(name).iter_errors(doc):
         out.append({"path": _ptr(list(err.absolute_path)), "message": err.message})
     out.sort(key=lambda e: (e["path"], e["message"]))
+    if key is not None:
+        if len(_SCHEMA_ERRORS_CACHE) >= _SCHEMA_ERRORS_CACHE_MAX:
+            _SCHEMA_ERRORS_CACHE.pop(next(iter(_SCHEMA_ERRORS_CACHE)))
+        _SCHEMA_ERRORS_CACHE[key] = tuple((e["path"], e["message"]) for e in out)
     return out
+
+
+_SCHEMA_ERRORS_CACHE: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {}
+_SCHEMA_ERRORS_CACHE_MAX = 64
+
+
+def _schema_cache_key(name: str, doc: Any) -> tuple[str, str] | None:
+    try:
+        canon = canonical_bytes(doc)
+    except CanonicalError:
+        return None
+    # canonical_bytes 把 tuple 当数组；jsonschema 只认 list。含 tuple 的文档不走摘要缓存。
+    stack = [doc]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, tuple):
+            return None
+        if isinstance(cur, dict):
+            stack.extend(cur.values())
+        elif isinstance(cur, list):
+            stack.extend(cur)
+    return (name, sha256_hex(canon))
 
 
 def _schema_check(name: str, doc: Any, what: str) -> None:
@@ -196,6 +314,13 @@ def _read_json_file(path: Path, *, missing_code: str, bad_code: str, what: str) 
 
 
 def _check_rel(root: Path, rel: Any, allowed: tuple, what: str = "来源") -> Path:
+    cache = _oc()
+    ckey = None
+    if cache is not None and isinstance(rel, str) and isinstance(allowed, tuple):
+        ckey = (str(root), rel, allowed)
+        hit = cache.rels.get(ckey)
+        if hit is not None:
+            return hit
     if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel or "\x00" in rel:
         _err("NF-RSO-008", "%s 路径非法（须 root 相对 POSIX 路径）：%r" % (what, rel), path="$.path")
     parts = rel.split("/")
@@ -208,13 +333,24 @@ def _check_rel(root: Path, rel: Any, allowed: tuple, what: str = "来源") -> Pa
         cur = cur / p
         if cur.is_symlink():
             _err("NF-RSO-008", "%s 路径含 symlink，拒绝：%s" % (what, rel), path="$.path")
+    if ckey is not None:
+        cache.rels[ckey] = cur
     return cur
 
 
 def _source_file(root: Path, rel: Any, allowed: tuple, missing_code: str, what: str = "来源") -> Path:
+    cache = _oc()
+    ckey = None
+    if cache is not None and isinstance(rel, str) and isinstance(allowed, tuple):
+        ckey = (str(root), rel, allowed)
+        hit = cache.sources.get(ckey)
+        if hit is not None:
+            return hit
     p = _check_rel(root, rel, allowed, what)
     if not p.is_file():
         _err(missing_code, "%s 文件缺失：%s" % (what, rel), path=str(rel))
+    if ckey is not None:
+        cache.sources[ckey] = p
     return p
 
 
@@ -260,40 +396,65 @@ def _json_pointer(doc: Any, pointer: str) -> Any:
 
 # --------------------------------------------------------------------------- source refs
 
+@_cached_op
 def resolve_source_ref(root: Path, ref: Any) -> Any:
     """实际解析一个 source_ref：读 path（必须在 root/{runs,replayed-runs,recipes} 内）→ 核 file_digest
     → 按 pointer 取实际值（JSON Pointer；文本 result.md 用 "$"）→ 核 value_digest。失败抛 AppError。"""
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     if not isinstance(ref, dict):
         _err("NF-RSO-003", "source_ref 不是对象")
     rel = ref.get("path")
     if not isinstance(rel, str):
         _err("NF-RSO-003", "source_ref.path 缺失或非字符串")
     p = _source_file(root, rel, SOURCE_ROOTS, "NF-RSO-004", "source_ref 来源")
-    data = p.read_bytes()
-    sha = sha256_hex(data)
+    cache = _oc()
+    pkey = str(p)
+    cached = cache.bytes.get(pkey) if cache is not None else None
+    if cached is None:
+        data = p.read_bytes()
+        sha = sha256_hex(data)
+        if cache is not None:
+            cache.bytes[pkey] = (data, sha)
+    else:
+        data, sha = cached
     if sha != ref.get("file_digest"):
         _err("NF-RSO-004", "source_ref 来源文件已变化（stale）：%s 记录=%r 当前=%s" % (rel, ref.get("file_digest"), sha), path=rel)
     pointer = ref.get("pointer")
     if pointer == "$":
-        try:
-            value = data.decode("utf-8")
-        except UnicodeDecodeError as exc:
-            _err("NF-RSO-003", "source_ref 文本文件不是 UTF-8：%s（%s）" % (rel, exc), path=rel)
+        if cache is not None and pkey in cache.texts:
+            value = cache.texts[pkey]
+        else:
+            try:
+                value = data.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                _err("NF-RSO-003", "source_ref 文本文件不是 UTF-8：%s（%s）" % (rel, exc), path=rel)
+            if cache is not None:
+                cache.texts[pkey] = value
         vd = sha
     elif isinstance(pointer, str):
-        try:
-            doc = loads_strict(data)
-        except JsonParseError as exc:
-            _err("NF-RSO-003", "source_ref 目标不是合法严格 JSON：%s（%s）" % (rel, exc), path=rel)
+        if cache is not None and pkey in cache.docs:
+            doc = cache.docs[pkey]
+        else:
+            try:
+                doc = loads_strict(data)
+            except JsonParseError as exc:
+                _err("NF-RSO-003", "source_ref 目标不是合法严格 JSON：%s（%s）" % (rel, exc), path=rel)
+            if cache is not None:
+                cache.docs[pkey] = doc
         try:
             value = _json_pointer(doc, pointer)
         except (KeyError, IndexError, ValueError, TypeError) as exc:
             _err("NF-RSO-003", "source_ref pointer 不能解析：%s pointer=%r（%s）" % (rel, pointer, exc), path=rel)
-        try:
-            vd = digest(value)
-        except CanonicalError as exc:
-            _err("NF-RSO-003", "source_ref 解析值不可 canonical：%s %r（%s）" % (rel, pointer, exc), path=rel)
+        vdkey = (pkey, pointer)
+        if cache is not None and vdkey in cache.vdigests:
+            vd = cache.vdigests[vdkey]
+        else:
+            try:
+                vd = digest(value)
+            except CanonicalError as exc:
+                _err("NF-RSO-003", "source_ref 解析值不可 canonical：%s %r（%s）" % (rel, pointer, exc), path=rel)
+            if cache is not None:
+                cache.vdigests[vdkey] = vd
     else:
         _err("NF-RSO-003", "source_ref.pointer 缺失或类型非法：%r" % (pointer,), path=rel)
     if vd != ref.get("value_digest"):
@@ -433,9 +594,9 @@ def _resolve_run(root: Path, raw: Any) -> tuple[Path, str]:
 
 
 def _load_run(root: Path, rel: str) -> dict:
-    root = root.resolve()
+    root = _resolve_root(root)
     d = root / rel
-    bundle_digest, bundle_files = _rr_call(rr._bundle_digest, d)
+    bundle_digest, bundle_files = _bundle_for(d)
     run_path = d / "run.json"
     if not run_path.is_file():
         _err("NF-RSO-003", "run 目录缺 run.json：%s" % rel, path="$.run")
@@ -698,7 +859,7 @@ def _text_pairs(values: dict, cols: list[str]) -> list[dict]:
 
 
 def _build_comparison(root: Path, infos: list[dict]) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     cols = [i["id"] for i in infos]
     rows: list[dict] = []
 
@@ -885,7 +1046,7 @@ def _verify_selection(rec: dict) -> None:
 
 
 def _verify_core(root: Path, rec: dict) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     checks: dict[str, bool] = {}
     _schema_check("standoff", rec, "standoff 记录")
     checks["schema"] = True
@@ -916,7 +1077,7 @@ def _verify_core(root: Path, rec: dict) -> dict:
         run_dir = _check_rel(root, run_rel, RUN_ROOTS, "run")
         if not run_dir.is_dir():
             _err("NF-RSO-004", "来源 run 目录已不存在（stale）：%s" % run_rel, path=base_path + ".run.path")
-        bundle_now, _ = _rr_call(rr._bundle_digest, run_dir)
+        bundle_now, _ = _bundle_for(run_dir)
         if bundle_now != alt["run"]["digest"]:
             _err("NF-RSO-004", "来源 run 已变化（stale）：记录 digest=%s 当前=%s（%s）；请重新 create" % (alt["run"]["digest"], bundle_now, run_rel), path=base_path + ".run.digest")
         info = _load_run(root, run_rel)
@@ -1020,8 +1181,9 @@ def _create_result(rec: dict, *, already: bool, written: bool, changed: bool) ->
     }
 
 
+@_cached_op
 def create_standoff(root: Path, draft: Any, *, by: Any = None, at: Any = None) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     principal = _normalize_human(by, what="by")
     at_text = _at_at(at)
     if not isinstance(draft, dict):
@@ -1143,8 +1305,9 @@ def _verify_result(rec: dict, checks: dict) -> dict:
     return res
 
 
+@_cached_op
 def verify_standoff(root: Path, standoff_id: Any) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     rec = _load_record(root, standoff_id)
     checks = _verify_core(root, rec)
     return _verify_result(rec, checks)
@@ -1175,15 +1338,17 @@ def _compare_view(rec: dict) -> dict:
     return res
 
 
+@_cached_op
 def compare_standoff(root: Path, standoff_id: Any) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     rec = _load_record(root, standoff_id)
     _verify_core(root, rec)
     return _compare_view(rec)
 
 
+@_cached_op
 def show_standoff(root: Path, standoff_id: Any) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     rec = _load_record(root, standoff_id)
     checks = _verify_core(root, rec)
     res: dict[str, Any] = {
@@ -1198,8 +1363,9 @@ def show_standoff(root: Path, standoff_id: Any) -> dict:
     return res
 
 
+@_cached_op
 def list_standoffs(root: Path) -> dict:
-    rootp = Path(root).resolve()
+    rootp = _resolve_root(root)
     base = rootp / STANDOFFS_DIR
     records: list[dict] = []
     invalid: list[dict] = []
@@ -1270,8 +1436,9 @@ def _select_result(rec: dict, *, already: bool, written: bool, changed: bool) ->
     }
 
 
+@_cached_op
 def select_standoff(root: Path, standoff_id: Any, alt_id: Any, *, confirm: Any = False, reason: Any = None, by: Any = None, at: Any = None) -> dict:
-    root = Path(root).resolve()
+    root = _resolve_root(root)
     # 1) human gate first: missing confirm/reason/by -> exit 1, zero write
     if confirm is not True:
         _err("NF-RSO-006", "recipe-standoff select 必须显式 --confirm；未写任何文件（selection 零变更）", path="$.confirm")

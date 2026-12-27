@@ -14,6 +14,8 @@ Rules (see HUNTERS below for the authoritative list):
                        ("node already has a parent") when the caller reuses it
   unlocked-write       read-modify-write of the same file inside one method with
                        neither an in-method lock nor a CAS / expected-version check
+  rust-rename-gap      Rust atomic write deletes the target before fs::rename; on
+                       Windows readers see NotFound and a crash loses the old file
   async-void           async void UI handler whose body is not fully covered by
                        a top-level try that has a non-empty catch
   empty-catch          catch block with no statement (documented ones are S3)
@@ -480,6 +482,60 @@ def hunt_unlocked_write(root: Path) -> HuntResult:
                 "content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
                 f"{m.name}:{target}",
             ))
+    out.stats = {"files_scanned": scanned, "findings": len(out.findings)}
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# hunter 2b: Windows atomic-write hole: delete-before-rename in Rust core
+# --------------------------------------------------------------------------- #
+_RUST_REMOVE_RE = re.compile(r"remove_file\s*\(\s*([^)]+?)\s*\)")
+_RUST_RENAME_RE = re.compile(r"rename\s*\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)")
+
+
+def hunt_rust_rename_gap(root: Path) -> HuntResult:
+    """Rust core calls fs::remove_file(target) before fs::rename(tmp, target).
+
+    Rust std::fs::rename already overwrites an existing file on Windows; deleting
+    the target first opens a window where readers get NotFound and a crash in the
+    window loses the previous full copy. This is a real Windows-only atomicity bug.
+    """
+    out = HuntResult("rust-rename-gap")
+    base = root / "app" / "core" / "src"
+    files = sorted(base.rglob("*.rs")) if base.is_dir() else []
+    scanned = 0
+    for p in files:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        scanned += 1
+        occ = 0
+        for i, line in enumerate(lines):
+            code = line.split("//", 1)[0]
+            mr = _RUST_REMOVE_RE.search(code)
+            if not mr:
+                continue
+            arg = mr.group(1).strip().rstrip("?")
+            if "tmp" in arg.lower():
+                continue
+            for j in range(i + 1, min(len(lines), i + 6)):
+                mm = _RUST_RENAME_RE.search(lines[j].split("//", 1)[0])
+                if not mm:
+                    continue
+                src_arg = mm.group(1).strip()
+                dst = mm.group(2).strip().rstrip("?")
+                if "tmp" in src_arg.lower() and (dst == arg or arg in dst or dst in arg):
+                    occ += 1
+                    out.findings.append(_finding(
+                        "rust-rename-gap", "S2", _rel(root, p), i + 1, p.stem,
+                        "atomic write deletes the existing target before fs::rename(tmp, target): "
+                        "on Windows readers can get NotFound and a crash in that window loses the "
+                        "previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+                        (line.strip() + " ... " + lines[j].strip())[:300],
+                        "remove the pre-delete and call fs::rename(tmp, target) directly "
+                        "(or use a Windows replace primitive); add a concurrent-reader/crash test.",
+                        f"{p.stem}:{occ}",
+                    ))
+                    break
+                break
     out.stats = {"files_scanned": scanned, "findings": len(out.findings)}
     return out
 
@@ -1361,6 +1417,7 @@ class HunterDef:
 HUNTERS: tuple[HunterDef, ...] = (
     HunterDef("jsonnode-reuse", "JsonNode/JsonObject/JsonArray attached without DeepClone", hunt_jsonnode_reuse),
     HunterDef("unlocked-write", "read-modify-write without lock or CAS", hunt_unlocked_write),
+    HunterDef("rust-rename-gap", "Rust atomic write deletes the target before rename", hunt_rust_rename_gap),
     HunterDef("async-void", "async void handler not fully covered by try/catch", hunt_async_void),
     HunterDef("empty-catch", "empty catch block", hunt_empty_catch),
     HunterDef("absolute-timing-assert", "absolute wall-clock assert not via perf_gate", hunt_timing_asserts),
@@ -1416,6 +1473,11 @@ def build_report(root: Path, rules: Sequence[str] | None, as_of: date,
                           "count": len(mf), "stats": {k: v for k, v in mutation.items() if k not in ("mutants", "survivors")}})
     all_findings.sort(key=lambda f: (SEVERITY_RANK.get(f.severity, 9), f.rule, f.path, f.line, f.symbol))
     exemptions = load_exemptions(exemptions_path)
+    selected_rules = {res.rule for res in results}
+    if mutation is not None:
+        selected_rules.add("mutation-survivor")
+    # A filtered run (--hunter / --mutate) must not call exemptions for rules it did not run "stale".
+    exemptions = [e for e in exemptions if e.rule in selected_rules]
     active, suppressed, expired, stale = apply_exemptions(all_findings, exemptions, as_of)
     if exemptions_path is not None and (expired or stale):
         ef = exemption_findings(expired, stale, _rel(root, exemptions_path))
@@ -1572,6 +1634,22 @@ def _selftest_fixture(root: Path) -> None:
         "        AtomicFile.WriteAllText(path, a + \"x\");",
         "    }",
         "}",
+    ]) + "\n")
+    _write(root, "app/core/src/HuntRenameFixture.rs", "\n".join([
+        "fn atomic_write(path: &Path, bytes: &[u8], dir: &Path) {",
+        "    let tmp = dir.join(\".tmp-x\");",
+        "    fs::write(&tmp, bytes);",
+        "    if path.exists() {",
+        "        let _ = fs::remove_file(path);",
+        "    }",
+        "    match fs::rename(&tmp, path) { Ok(_) => Ok(()), Err(e) => Err(e) }",
+        "}",
+        "fn safe_write(path: &Path, bytes: &[u8], dir: &Path) {",
+        "    let tmp = dir.join(\".tmp-y\");",
+        "    fs::write(&tmp, bytes);",
+        "    fs::rename(&tmp, path)",
+        "}",
+        "// fs::remove_file(path); fs::rename(&tmp, path);",
     ]) + "\n")
     _write(root, "app/windows/src/NFStudio.App/AsyncFixture.cs", "\n".join([
         "public sealed class AsyncFixture",
@@ -1744,6 +1822,10 @@ def self_test() -> int:
         r = hunt_unlocked_write(root)
         names = sorted(f.symbol for f in r.findings)
         check(names == ["Bad", "ReadOnceWriteTwice"], f"unlocked-write fixture expects Bad+ReadOnceWriteTwice, got {names}")
+
+        r = hunt_rust_rename_gap(root)
+        check(len(r.findings) == 1 and r.findings[0].symbol == "HuntRenameFixture",
+              f"rust-rename-gap fixture expects 1 finding, got {[(x.path, x.symbol) for x in r.findings]}")
 
         r = hunt_async_void(root)
         names = sorted(f.symbol for f in r.findings)

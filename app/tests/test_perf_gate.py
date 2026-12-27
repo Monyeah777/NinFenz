@@ -6,7 +6,6 @@ not depend on the host being quiet and do not run the legacy E2E perf workloads.
 from __future__ import annotations
 
 import json
-import time
 
 import pytest
 
@@ -326,9 +325,12 @@ def test_cpu_calibration_waits_out_boost_window_once_per_process(monkeypatch) ->
     monkeypatch.setattr(pg, "_CPU_WARM_UNTIL", None)
     slept = pg._wait_cpu_steady_state()
     assert slept >= 0.04
-    t0 = time.perf_counter()
+    deadline = pg._CPU_WARM_UNTIL
+    sleeps = []
+    monkeypatch.setattr(pg.time, "sleep", lambda seconds: sleeps.append(seconds))
     assert pg._wait_cpu_steady_state() == 0.0
-    assert time.perf_counter() - t0 < 0.02
+    assert sleeps == [], "second warm call must not sleep"
+    assert pg._CPU_WARM_UNTIL == deadline, "second warm call must not move the deadline"
 
 
 def test_cpu_calibration_steady_discards_boost_fast_reading(monkeypatch) -> None:

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "windows_defect_hunter.py"
 AS_OF = "2026-12-27"
 RULES = (
-    "jsonnode-reuse", "unlocked-write", "async-void", "empty-catch",
+    "jsonnode-reuse", "unlocked-write", "rust-rename-gap", "async-void", "empty-catch",
     "absolute-timing-assert", "copy-anchor", "stale-evidence", "weak-assertion",
 )
 
@@ -59,8 +59,9 @@ def test_synthetic_snapshot_is_sorted_unique_and_severity_coded(tmp_path: Path) 
     report = mod.build_report(tmp_path.resolve(), None, date(2026, 12, 27), None, "S2")
     by_rule = report["summary"]["by_rule"]
     expected = {
-        "jsonnode-reuse": 3, "unlocked-write": 2, "async-void": 3, "empty-catch": 4,
-        "absolute-timing-assert": 3, "copy-anchor": 1, "stale-evidence": 2, "weak-assertion": 4,
+        "jsonnode-reuse": 3, "unlocked-write": 2, "rust-rename-gap": 1, "async-void": 3,
+        "empty-catch": 4, "absolute-timing-assert": 3, "copy-anchor": 1, "stale-evidence": 2,
+        "weak-assertion": 4,
     }
     assert by_rule == expected, by_rule
     assert report["summary"]["total_findings_raw"] == sum(expected.values())
@@ -160,6 +161,7 @@ def test_real_repo_snapshot_is_well_formed_and_hunters_are_not_vacuous() -> None
         assert f["severity"] in rank and f["fix"] and f["message"]
     stats = {row["rule"]: row["stats"] for row in data["rules"]}
     assert stats["jsonnode-reuse"]["files_scanned"] > 50
+    assert stats["rust-rename-gap"]["findings"] == 0, "F1: no Rust atomic write may delete its target before rename"
     assert stats["copy-anchor"]["files_scanned"] > 0
     assert stats["weak-assertion"]["asserts_seen"] > 1000
     assert stats["stale-evidence"]["total"] >= 1

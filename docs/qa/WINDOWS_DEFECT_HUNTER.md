@@ -34,6 +34,7 @@
 |---|---|---|---|
 | jsonnode-reuse | 方法参数是 JsonObject/JsonNode/JsonArray，被直接挂入新建请求（[...] = x、.Add(x)、new JsonArray(x)）且没有 .DeepClone() | S2 | 只认「方法参数为 JSON 节点」的实参；字面量、JsonNode.Parse、.DeepClone 都放行；字符串/注释里的假代码被屏蔽 |
 | unlocked-write | 同一方法里对同一路径 read 后 write（AtomicFile/File.WriteAllText/File.Move...），方法体内没有 lock/Monitor/FileShare.None 等锁，也没有 WriteAllTextIfUnchanged / expectedRevision / expectedDigest 等 CAS | S2（StartupDiag/HomePaths 诊断类 S3） | 读写路径表达式必须相同；不同路径、CAS、锁都放行；有互斥分支造成的已知假阳性进豁免文件并写明理由 |
+| rust-rename-gap | Rust core 的 atomic_write 先 `fs::remove_file(target)` 再 `fs::rename(tmp, target)`（7 个模块）；Windows 上读者会瞬时 NotFound，crash 在窗口内会丢旧全量 | S2 | 只认同一 `remove_file(arg)` 后 5 行内 `rename(tmp, arg/dst)` 的同样路径；直接 rename、不存在预删除、注释/临时件删除不报；已知 Rust 1.99.1 Windows `fs::rename` 本身已覆盖目标 |
 | async-void | async void 处理器没有把整个函数体放进顶层 try + 非空 catch（或 catch 后还有未保护的语句） | S2 | 有顶层 try 且有非空 catch 的全部放行；并覆盖 49/49 个既有 handler 的真实计数 |
 | empty-catch | catch 体为空或只有分号（有没有注释都算；有注释 → S3，无注释 → S2） | S2 / S3 | 注释感知；catch 里有任何语句（含 rethrow / log）就不报；字符串中的 catch { } 不算 |
 | absolute-timing-assert | Python 测试里 assert 的数值上界/下界与 time.perf_counter / monotonic / time.time / datetime.now 的污点数据相关，却没有经过 perf_gate | S2（语义等待经审核可豁免） | 只认数值字面量或由数值字面量赋值的阈值；无时间来源、功能断言不报；语义超时等待的 6 条走过期豁免并由 sweep 报告佐证 |

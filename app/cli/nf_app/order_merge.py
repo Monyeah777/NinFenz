@@ -831,33 +831,45 @@ def apply_merge(root: Path, left_order_id: Any, right_order_id: Any, choices_tex
             ensure_dir(root / "orders")
             ensure_dir(plans_root(root))
             from .commands import order_cmd as _order_cmd
-            # 新建 merged 订单走统一 order_cmd._locked（orders/<id>.lock nf-file-lock/1）并在锁内复核不存在。
+            # Keep the per-order lock across plan/receipt writes AND rollback. Releasing it
+            # before rollback lets another writer own the new order and then have it deleted.
             with _order_cmd._locked(root / "orders", oid):
                 if op.exists():
                     raise AppError("NF-OMG-008", message=f"生产单已存在: {oid}", fix="换 --order-id；已有单请用 order show", path="$.order_id")
-                write_json_atomic(op, merged, canonical=True)
-                order_written = True
-            if not ppath.exists():
-                write_json_atomic(ppath, plan, canonical=True)
-                plan_written = True
-            write_json_atomic(rpath, receipt, canonical=True)
-            receipt_written = True
+                try:
+                    write_json_atomic(op, merged, canonical=True)
+                    order_written = True
+                    if not ppath.exists():
+                        write_json_atomic(ppath, plan, canonical=True)
+                        plan_written = True
+                    write_json_atomic(rpath, receipt, canonical=True)
+                    receipt_written = True
+                except Exception:
+                    # Rollback only files that still carry our own digest: never delete
+                    # a later writer's version (also protected by the lock above).
+                    if receipt_written:
+                        try:
+                            rdoc = json.loads(rpath.read_text(encoding="utf-8"))
+                            if rdoc.get("receipt_digest") == receipt["receipt_digest"]:
+                                rpath.unlink()
+                        except (OSError, ValueError):
+                            pass
+                    if plan_written:
+                        try:
+                            pdoc = json.loads(ppath.read_text(encoding="utf-8"))
+                            if pdoc.get("plan_digest") == plan["plan_digest"]:
+                                ppath.unlink()
+                        except (OSError, ValueError):
+                            pass
+                    if order_written:
+                        try:
+                            odoc = json.loads(op.read_text(encoding="utf-8"))
+                            if digest(odoc) == merged_dig:
+                                op.unlink()
+                        except (OSError, ValueError):
+                            pass
+                    raise
         except Exception:
-            if receipt_written:
-                try:
-                    rpath.unlink()
-                except OSError:
-                    pass
-            if plan_written:
-                try:
-                    ppath.unlink()
-                except OSError:
-                    pass
-            if order_written:
-                try:
-                    op.unlink()
-                except OSError:
-                    pass
             raise
         return {
             "schema": APPLY_SCHEMA, "action": "merged",

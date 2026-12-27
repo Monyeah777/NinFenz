@@ -1,0 +1,1139 @@
+{
+  "schema": "nf-windows-defect-hunter/1",
+  "root": "D:\\NinFenz",
+  "generated_at": "2026-12-27T14:06:55Z",
+  "as_of": "2026-12-27",
+  "git_head": "19db79f2bd4984e7ea5c84554cf6740f93619290",
+  "git_dirty_entries": 10,
+  "fail_on": "S2",
+  "verdict": "fail",
+  "rules": [
+    {
+      "rule": "jsonnode-reuse",
+      "title": "JsonNode/JsonObject/JsonArray attached without DeepClone",
+      "count": 0,
+      "stats": {
+        "files_scanned": 312,
+        "findings": 0
+      }
+    },
+    {
+      "rule": "unlocked-write",
+      "title": "read-modify-write without lock or CAS",
+      "count": 6,
+      "stats": {
+        "files_scanned": 438,
+        "findings": 6
+      }
+    },
+    {
+      "rule": "rust-rename-gap",
+      "title": "Rust atomic write deletes the target before rename",
+      "count": 7,
+      "stats": {
+        "files_scanned": 173,
+        "findings": 7
+      }
+    },
+    {
+      "rule": "async-void",
+      "title": "async void handler not fully covered by try/catch",
+      "count": 6,
+      "stats": {
+        "async_void_total": 49,
+        "findings": 6
+      }
+    },
+    {
+      "rule": "empty-catch",
+      "title": "empty catch block",
+      "count": 9,
+      "stats": {
+        "empty_catch_total": 9,
+        "findings": 9
+      }
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "title": "absolute wall-clock assert not via perf_gate",
+      "count": 7,
+      "stats": {
+        "files_scanned": 160,
+        "asserts_seen": 2426,
+        "findings": 7
+      }
+    },
+    {
+      "rule": "copy-anchor",
+      "title": "tests bound to display copy instead of resource key",
+      "count": 35,
+      "stats": {
+        "files_scanned": 248,
+        "anchor_literals_matched": 869,
+        "findings": 35
+      }
+    },
+    {
+      "rule": "stale-evidence",
+      "title": "risk ledger evidence is stale/expired (recomputed)",
+      "count": 0,
+      "stats": {
+        "ledger_present": true,
+        "total": 36,
+        "as_of": "2026-12-27",
+        "max_age_days": 90,
+        "by_state": {
+          "current": 36
+        },
+        "stale_ids": [],
+        "expired_ids": [],
+        "current_ids": [
+          "SR-01",
+          "SR-02",
+          "SR-03",
+          "SR-04",
+          "SR-05",
+          "SR-06",
+          "SR-07",
+          "SR-08",
+          "SR-09",
+          "SR-10",
+          "SR-11",
+          "SR-12",
+          "SR-13",
+          "SR-14",
+          "SR-15",
+          "SR-16",
+          "SR-17",
+          "SR-18",
+          "SR-19",
+          "SR-20",
+          "SR-21",
+          "SR-22",
+          "SR-23",
+          "SR-24",
+          "SR-25",
+          "Q-01",
+          "Q-02",
+          "Q-03",
+          "Q-04",
+          "Q-05",
+          "Q-06",
+          "Q-07",
+          "Q-08",
+          "Q-09",
+          "Q-10",
+          "Q-11"
+        ],
+        "wrongly_current_ids": []
+      }
+    },
+    {
+      "rule": "weak-assertion",
+      "title": "assertion trivially defeated by mutation",
+      "count": 15,
+      "stats": {
+        "files_scanned": 404,
+        "asserts_seen": 51072,
+        "findings": 15
+      }
+    }
+  ],
+  "summary": {
+    "total_findings_raw": 85,
+    "active": 78,
+    "suppressed_by_exemption": 7,
+    "exemptions_expired": 0,
+    "exemptions_stale": 0,
+    "by_severity": {
+      "S1": 0,
+      "S2": 31,
+      "S3": 47
+    },
+    "by_rule": {
+      "absolute-timing-assert": 1,
+      "async-void": 6,
+      "copy-anchor": 35,
+      "empty-catch": 9,
+      "rust-rename-gap": 7,
+      "unlocked-write": 5,
+      "weak-assertion": 15
+    }
+  },
+  "findings": [
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_perf_gate.py",
+      "line": 331,
+      "symbol": "test_cpu_calibration_waits_out_boost_window_once_per_process",
+      "message": "wall-clock bound asserted directly (time.perf_counter() - t0 < 0.02); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert time.perf_counter() - t0 < 0.02",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "8345f8566c9f4839780f"
+    },
+    {
+      "rule": "async-void",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App/Pages/BatchPage.xaml.cs",
+      "line": 48,
+      "symbol": "OnRun",
+      "message": "async void handler OnRun() is not fully guarded: no top-level try/catch around the awaited operations. An exception after an await is raised on the UI SynchronizationContext and crashes the process.",
+      "evidence": "private async void OnRun(object sender, RoutedEventArgs e)",
+      "fix": "keep the XAML handler thin and wrap the whole body in try { await ... } catch (Exception ex) { App.ReportUiException(ex, nameof(...)); } (or return Task and observe it).",
+      "fingerprint": "8f561f4fdab6160de2ba"
+    },
+    {
+      "rule": "async-void",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+      "line": 58,
+      "symbol": "OnQueue",
+      "message": "async void handler OnQueue() is not fully guarded: no top-level try/catch around the awaited operations. An exception after an await is raised on the UI SynchronizationContext and crashes the process.",
+      "evidence": "private async void OnQueue(object sender, RoutedEventArgs e)",
+      "fix": "keep the XAML handler thin and wrap the whole body in try { await ... } catch (Exception ex) { App.ReportUiException(ex, nameof(...)); } (or return Task and observe it).",
+      "fingerprint": "b1d73e526c11bff15718"
+    },
+    {
+      "rule": "async-void",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+      "line": 84,
+      "symbol": "OnRetry",
+      "message": "async void handler OnRetry() is not fully guarded: no top-level try/catch around the awaited operations. An exception after an await is raised on the UI SynchronizationContext and crashes the process.",
+      "evidence": "private async void OnRetry(object sender, RoutedEventArgs e)",
+      "fix": "keep the XAML handler thin and wrap the whole body in try { await ... } catch (Exception ex) { App.ReportUiException(ex, nameof(...)); } (or return Task and observe it).",
+      "fingerprint": "41219dc9dde323b3b907"
+    },
+    {
+      "rule": "async-void",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+      "line": 105,
+      "symbol": "OnReplay",
+      "message": "async void handler OnReplay() is not fully guarded: no top-level try/catch around the awaited operations. An exception after an await is raised on the UI SynchronizationContext and crashes the process.",
+      "evidence": "private async void OnReplay(object sender, RoutedEventArgs e)",
+      "fix": "keep the XAML handler thin and wrap the whole body in try { await ... } catch (Exception ex) { App.ReportUiException(ex, nameof(...)); } (or return Task and observe it).",
+      "fingerprint": "ea38d2da1e31ba7148c5"
+    },
+    {
+      "rule": "async-void",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App/Pages/TaskCenterPage.xaml.cs",
+      "line": 190,
+      "symbol": "OnRun",
+      "message": "async void handler OnRun() is not fully guarded: no top-level try/catch around the awaited operations. An exception after an await is raised on the UI SynchronizationContext and crashes the process.",
+      "evidence": "private async void OnRun(object sender, RoutedEventArgs e)",
+      "fix": "keep the XAML handler thin and wrap the whole body in try { await ... } catch (Exception ex) { App.ReportUiException(ex, nameof(...)); } (or return Task and observe it).",
+      "fingerprint": "f7d8b8760665d7e04815"
+    },
+    {
+      "rule": "async-void",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App/Pages/WorkbenchPage.Assemble.cs",
+      "line": 216,
+      "symbol": "OnResumeCheckpoint",
+      "message": "async void handler OnResumeCheckpoint() is not fully guarded: no top-level try/catch around the awaited operations. An exception after an await is raised on the UI SynchronizationContext and crashes the process.",
+      "evidence": "private async void OnResumeCheckpoint(object sender, RoutedEventArgs e)",
+      "fix": "keep the XAML handler thin and wrap the whole body in try { await ... } catch (Exception ex) { App.ReportUiException(ex, nameof(...)); } (or return Task and observe it).",
+      "fingerprint": "afb712aa1e6294f19d44"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/build_plan_render.rs",
+      "line": 268,
+      "symbol": "build_plan_render",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "std::fs::remove_file(path).map_err(|e| fsutil::io_error(\"替换旧产物失败\", path, e))?; ... std::fs::rename(&tmp, path).map_err(|e| fsutil::io_error(\"提交产物失败\", path, e))?;",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "cc2244629f673c62c2dc"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/my_action.rs",
+      "line": 122,
+      "symbol": "my_action",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "let _ = fs::remove_file(path); ... match fs::rename(&tmp, path) {",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "3a5f8dbe73b923d5a14d"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/offline_task_package.rs",
+      "line": 182,
+      "symbol": "offline_task_package",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "let _ = fs::remove_file(path); ... match fs::rename(&tmp, path) {",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "9547c85a1f37a81057d7"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/protection_lock.rs",
+      "line": 77,
+      "symbol": "protection_lock",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "let _ = fs::remove_file(path); ... match fs::rename(&tmp, path) {",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "98320fcfc54c083cfbd9"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/reading_set.rs",
+      "line": 191,
+      "symbol": "reading_set",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "let _ = fs::remove_file(path); ... match fs::rename(&tmp, path) {",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "37df1141d5f10ad5578b"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/task_center.rs",
+      "line": 238,
+      "symbol": "task_center",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "let _ = fs::remove_file(path); ... match fs::rename(&tmp, path) {",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "8a81a260459cbc68dcee"
+    },
+    {
+      "rule": "rust-rename-gap",
+      "severity": "S2",
+      "path": "app/core/src/workspace_bundle.rs",
+      "line": 142,
+      "symbol": "workspace_bundle",
+      "message": "atomic write deletes the existing target before fs::rename(tmp, target): on Windows readers can get NotFound and a crash in that window loses the previous complete file. Rust std::fs::rename already replaces a file on Windows.",
+      "evidence": "let _ = fs::remove_file(path); ... match fs::rename(&tmp, path) {",
+      "fix": "remove the pre-delete and call fs::rename(tmp, target) directly (or use a Windows replace primitive); add a concurrent-reader/crash test.",
+      "fingerprint": "f05782a0d4348bec4f4f"
+    },
+    {
+      "rule": "unlocked-write",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App.Core/CcosService.cs",
+      "line": 68,
+      "symbol": "ReviewResult",
+      "message": "ReviewResult() reads and rewrites the same shared file 'resultPath' with no in-method lock and no CAS/expected-version check; two writers can lose one update.",
+      "evidence": "File.Move(temp, resultPath, true);",
+      "fix": "take the per-file lock used by the other writers and/or compare-and-swap the content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+      "fingerprint": "fd3b77c229b4a7f76e9a"
+    },
+    {
+      "rule": "unlocked-write",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App.Core/Domain/Workbench/AdeArtifactApplier.cs",
+      "line": 31,
+      "symbol": "Apply",
+      "message": "Apply() reads and rewrites the same shared file 'path' with no in-method lock and no CAS/expected-version check; two writers can lose one update.",
+      "evidence": "AtomicFile.WriteAllText(path, text);",
+      "fix": "take the per-file lock used by the other writers and/or compare-and-swap the content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+      "fingerprint": "9dbebe85a6f8f9eeab37"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_e2e_first_loop.py",
+      "line": 110,
+      "symbol": "test_step_import_and_map",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'map_out.read_bytes() == import_out.read_bytes() or True' is always true and does not pin the checked behaviour.",
+      "evidence": "map_out.read_bytes() == import_out.read_bytes() or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "a5ffaa8baf09c494848d"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v6_45_e2e.py",
+      "line": 1082,
+      "symbol": "test_q13_studio_static_accessibility_and_wiring",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): ''slot-tasks' not in svc or True' is always true and does not pin the checked behaviour.",
+      "evidence": "'slot-tasks' not in svc or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "d46a8650d42b67d8f39f"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v6_61_e2e.py",
+      "line": 806,
+      "symbol": "test_12_mcp_capability_tools_consent_and_grant_metadata",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): ''consent' not in json.dumps(tools[op].get('description', '')).lower() or True' is always true and does not pin the checked behaviour.",
+      "evidence": "'consent' not in json.dumps(tools[op].get('description', '')).lower() or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "6c3d535ca96e90c2c15b"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v6_61_e2e.py",
+      "line": 809,
+      "symbol": "test_12_mcp_capability_tools_consent_and_grant_metadata",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): ''edit' in json.dumps(tools[op], ensure_ascii=False).lower() or True' is always true and does not pin the checked behaviour.",
+      "evidence": "'edit' in json.dumps(tools[op], ensure_ascii=False).lower() or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "50c44ee965e399bd3a61"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v6_66_e2e.py",
+      "line": 240,
+      "symbol": "test_q03_read_allowed_paths_and_matched_rule_audit",
+      "message": "assertion can be defeated by mutation (self-comparison): 'recs[0]['decision_digest'] == recs[0]['decision_digest']' is always true and does not pin the checked behaviour.",
+      "evidence": "recs[0]['decision_digest'] == recs[0]['decision_digest']",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "addecd938b87136f84f8"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v6_66_e2e.py",
+      "line": 639,
+      "symbol": "test_q12_consent_save_idempotent_store_and_readonly",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'not (root / 'evil.json').exists() and (not (tmp_path / 'evil.json').exists()) or True' is always true and does not pin the checked behaviour.",
+      "evidence": "not (root / 'evil.json').exists() and (not (tmp_path / 'evil.json').exists()) or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "88a1cdf1473f4c82921a"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_03_e2e.py",
+      "line": 746,
+      "symbol": "test_q10_list_invalid_and_batch_tamper_fail_closed",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): '_ok(_cli(root, 'show', '--id', 'ob_b-0001'))['batch_digest'] == ob.batch_digest(good) or True' is always true and does not pin the checked behaviour.",
+      "evidence": "_ok(_cli(root, 'show', '--id', 'ob_b-0001'))['batch_digest'] == ob.batch_digest(good) or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "669131a9869efcbb315a"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_10_e2e.py",
+      "line": 306,
+      "symbol": "test_q02_full_lifecycle_chronological_merge_deterministic_and_readonly",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'of.read_bytes() == json.dumps(order, ensure_ascii=False, sort_keys=True, indent=2).encode() + b'\\n' or True' is always true and does not pin the checked behaviour.",
+      "evidence": "of.read_bytes() == json.dumps(order, ensure_ascii=False, sort_keys=True, indent=2).encode() + b'\\n' or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "caca4362689c32fef41a"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_10_e2e.py",
+      "line": 825,
+      "symbol": "test_q14_docs_plan_perf_and_existing_cli_regression",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): ''## 10.' in cli_text or True' is always true and does not pin the checked behaviour.",
+      "evidence": "'## 10.' in cli_text or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "d461751f98c66435773a"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_22_e2e.py",
+      "line": 439,
+      "symbol": "test_q06_export_dir_pack_manifest_files_sha_readme_verify_readonly",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'res['human_log_digest'] == rec['human_log_digest'] == res['verify']['verify_digest'] or True' is always true and does not pin the checked behaviour.",
+      "evidence": "res['human_log_digest'] == rec['human_log_digest'] == res['verify']['verify_digest'] or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "04570f1c7bf62f46a4dd"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_24_e2e.py",
+      "line": 211,
+      "symbol": "test_q01_schema_fixture_help_error_codes_and_docs",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'list(_walk_closed(schema)) == [] or True' is always true and does not pin the checked behaviour.",
+      "evidence": "list(_walk_closed(schema)) == [] or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "319351d25901743f3f41"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_34_e2e.py",
+      "line": 343,
+      "symbol": "test_q03_targets_custom_and_lengths_respected",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'by['full']['text'].startswith(by['long']['text']) is False or True' is always true and does not pin the checked behaviour.",
+      "evidence": "by['full']['text'].startswith(by['long']['text']) is False or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "fe69fb892b1d6c4b57ed"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_36_e2e.py",
+      "line": 716,
+      "symbol": "test_09_item_change_makes_map_stale_rebuild_creates_current_map_and_old_becomes_superseded",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'g['state'] == 'stale' and g['broken_links'] == [] and (g['graph_digest'] == EXAMPLES['graph_digest']) or True' is always true and does not pin the checked behaviour.",
+      "evidence": "g['state'] == 'stale' and g['broken_links'] == [] and (g['graph_digest'] == EXAMPLES['graph_digest']) or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "1e1aed92e12f73a50b11"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_47_e2e.py",
+      "line": 1155,
+      "symbol": "test_t13_text_hygiene_docs109_plan10_no_temp_leaks",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): ''undefined' not in text_all.lower().replace('undefined.json', '') or True' is always true and does not pin the checked behaviour.",
+      "evidence": "'undefined' not in text_all.lower().replace('undefined.json', '') or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "f3d0bdad67d9db89de3e"
+    },
+    {
+      "rule": "weak-assertion",
+      "severity": "S2",
+      "path": "app/tests/test_v7_63_e2e.py",
+      "line": 624,
+      "symbol": "test_t06_after_accept_edits_rollback_and_reaccept_rejected_zero_write",
+      "message": "assertion can be defeated by mutation (absorbing-or-true): 'env['result'] is None or env['result'].get('status') == 'invalid' or True' is always true and does not pin the checked behaviour.",
+      "evidence": "env['result'] is None or env['result'].get('status') == 'invalid' or True",
+      "fix": "remove the absorbing constant/tautology and restore the real comparison; add a negative case (or run the mutation probe on this helper) that must fail.",
+      "fingerprint": "0016c86c82d6cfd7f6c9"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_17_contract.py",
+      "line": 238,
+      "symbol": "copy_anchor",
+      "message": "4 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '不只靠颜色'; '修复指引'; '旧校验失效'; '本地仓库视图'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "45018c6762b26e9ab3b7"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_18_contract.py",
+      "line": 262,
+      "symbol": "copy_anchor",
+      "message": "1 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '不只靠颜色'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "2220b480a6728ca40edd"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_19_contract.py",
+      "line": 245,
+      "symbol": "copy_anchor",
+      "message": "2 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '只读'; '引用影响面'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "80e2094e22b927bc8240"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_20_contract.py",
+      "line": 314,
+      "symbol": "copy_anchor",
+      "message": "1 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '旧单旧锁不变'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "5310907e21376bc7c59b"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_21_contract.py",
+      "line": 319,
+      "symbol": "copy_anchor",
+      "message": "2 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '（需确认）'; '必填'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "6d2b2aacde18df29414b"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_32_e2e.py",
+      "line": 786,
+      "symbol": "copy_anchor",
+      "message": "2 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '已确认'; '[CONFIRMED→降级'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "bcfbe3a9e94d8f40d311"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_45_e2e.py",
+      "line": 1094,
+      "symbol": "copy_anchor",
+      "message": "3 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '候选输出'; '[ACCEPTED 已接受]'; '[REJECTED 已拒绝]'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "3a40b07857aa257ac23c"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_46_e2e.py",
+      "line": 940,
+      "symbol": "copy_anchor",
+      "message": "4 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '已拒绝'; '整批丢弃'; '[ACCEPTED 已接受]'; '[REJECTED 已拒绝]'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "916bffb9c0e55a4d6b23"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_v6_48_e2e.py",
+      "line": 888,
+      "symbol": "copy_anchor",
+      "message": "2 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '上下文装配单'; 'NF-CTX-040 被改 / 041 结构 / 042 JSON 坏 / 043 不自洽 / 004 缺失'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "4d36293aaccc054384b3"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_aiactions_typed_view.py",
+      "line": 165,
+      "symbol": "copy_anchor",
+      "message": "38 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '已应用：target 已写，journal 已追加 apply 事件；result_digest='; '已撤销：target 恢复 preview.before_digest，journal 追加 undo 事件；status='; '已重做：target 回到 preview.after_digest，journal 追加 redo 事件；redo_count='; '整会话已撤销到 seq='",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "08b7e1d3955a221a1455"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_candidates_typed_view.py",
+      "line": 131,
+      "symbol": "copy_anchor",
+      "message": "45 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '[ACCEPTED 已接受]'; '[REJECTED 已拒绝]'; '候选区服务未就绪：'; '数据根：'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "b1274b0be0e603c5417e"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_combo_workbench_typed_view.py",
+      "line": 216,
+      "symbol": "copy_anchor",
+      "message": "106 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '数据根：'; ' · 工作台存 combos/workbenches/<cwb_id>.json（旧 revision 存 revisions/）；物化写 community; '组合工作台服务未就绪：'; '候选目录载入失败：'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "769b1104a9b065f746df"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_commandpalette_typed_view.py",
+      "line": 219,
+      "symbol": "copy_anchor",
+      "message": "15 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. ' 个能力 · '; '能力目录不可用（digest/文件校验失败）：'; '未加载任何能力；不会展示可能过期的菜单。'; '只读/无桶'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "37320a626843f682439b"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_consistency_typed_view.py",
+      "line": 115,
+      "symbol": "copy_anchor",
+      "message": "35 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '自动重跑只读 check 复核'; '数据根：'; '一致性策略数：'; '读取一致性策略列表失败'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "8676e834a86ce4875636"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_dataset_typed_view.py",
+      "line": 141,
+      "symbol": "copy_anchor",
+      "message": "2 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '不只颜色'; '(未就绪)'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "b65b3f4104de8a0fe24c"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_deliveryform_typed_view.py",
+      "line": 229,
+      "symbol": "copy_anchor",
+      "message": "26 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. ' · 来源='; ' → 修复：'; '注册表已加载：forms='; '（只读；选择 delivery_form 后填写交付单元再点「校验交付」）'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "5927e3eeb68e964bb2c0"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_diff_typed_view.py",
+      "line": 123,
+      "symbol": "copy_anchor",
+      "message": "40 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'diff 服务未就绪：'; '比较失败：请查看上方错误说明后重试'; '数据根：'; ' · diff build/show/verify/list/source 只读不写数据根、不改交付指针；只有显式保存才写 assembly-diffs/；只",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "c79e40836a8e425e704f"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_domainpack_wizard_typed_view.py",
+      "line": 191,
+      "symbol": "copy_anchor",
+      "message": "34 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '数据根：'; '草案存 domain_packs/drafts/<dpd_id>.json'; '本地仓库视图 domain_packs/local_repo'; 'community/* 源包只读'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "a8877117fd7683bcf6ef"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_evidencegap_typed_view.py",
+      "line": 276,
+      "symbol": "copy_anchor",
+      "message": "33 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'V6-55 证据缺口提示 Studio 页（静态面）：经 EvidenceGapService 调同一核心 op：'; 'gaps 列表（reason/line/span/text/fix）与一键跳转目标（fix_target：record_path/target_path/li; '数据根：'; ' · audit/show/list 只读零写；link 是写 op（fs_write + capability edit + consent；还需 conf",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "18cbfda95e09d73a9f25"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_formtemplate_typed_view.py",
+      "line": 160,
+      "symbol": "copy_anchor",
+      "message": "12 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '缺模板：形态 '; '缺样例：形态 '; '缺样例：模板 '; '已加载：templates='",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "7299582ad7db3af75346"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_humanconfirm_typed_view.py",
+      "line": 323,
+      "symbol": "copy_anchor",
+      "message": "34 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'V6-56 人工确认点（恒真）Studio 页（静态面）：经 HumanConfirmationService 调用同一 Rust 核心 op——'; '数据根：'; ' · show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op（fs_write + capabil; ' · 具名人类 principal{id,kind:human,name,role?}；机器/模型身份、空 reason、无 digest 拒；批量必须逐项列",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "ed07ba91b796cb5840bd"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_iade_typed_view.py",
+      "line": 333,
+      "symbol": "copy_anchor",
+      "message": "57 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'core 未加载'; '已导入：'; '导入文件夹：新增 {0}，跳过 {1}，失败 {2}'; '# IADE 示例\\n\\nQ3 revenue was 100, growth 10%.\\n\\nQ1 and Q2 are out of scope.'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "d068066b8b563c1a7c68"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_impact_typed_view.py",
+      "line": 208,
+      "symbol": "copy_anchor",
+      "message": "47 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '影响面报告 '; 'rebuild_plan（只受影响项）：\\n'; 'rebuild_plan：（空：无受影响可重建项）'; '已预演：'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "90fcb53d0f05fb11e6fb"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_mapping_typed_view.py",
+      "line": 278,
+      "symbol": "copy_anchor",
+      "message": "17 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '数据根：'; '输入映射服务未就绪：'; '就绪：刷新列表 → 选预设「查看详情」→ 贴入源数据「预览」看映射表/digest/错列提示 → 勾确认「应用并导入」→ 订单档案归档/复核。'; '请先选预设或填 mapping id'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "085152df9d5cb69392d1"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_number_typed_view.py",
+      "line": 158,
+      "symbol": "copy_anchor",
+      "message": "2 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '不只颜色'; '(未就绪)'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "ee3a91683ccda5aa302d"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_offlinetaskpackage_typed_view.py",
+      "line": 324,
+      "symbol": "copy_anchor",
+      "message": "33 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'V6-53 CCOS 离线任务包 Studio 页（静态面）'; ' · inspect/verify/list/run-result/result-* 只读零写；export/import-result/confirm 是写; ' · import 后 status=pending_confirmation（不是 confirmed）；confirm 必须由人显式给 by（机器/模型/; '数据根：'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "a95a4a84b4ac0de598a9"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_packagesource_typed_view.py",
+      "line": 173,
+      "symbol": "copy_anchor",
+      "message": "29 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '依赖者：无'; '依赖者（未删/未回滚）：'; '未找到包（'; 'signature=unknown（未找到）'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "4a3dbe17f03410b01c5a"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_point_typed_view.py",
+      "line": 173,
+      "symbol": "copy_anchor",
+      "message": "8 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '要点库为空'; '先在要点库中选择一个要点。'; '新建要点是写入'; '绑定三形态 view 是写入'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "94096a89a3a2d521c8be"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_projectionspec_typed_view.py",
+      "line": 180,
+      "symbol": "copy_anchor",
+      "message": "34 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '声明不是 JSON 对象'; '声明 JSON 解析失败：'; 'sources 需是数组或 {sources:[...]} 或 {kind,ref}'; 'sources JSON 解析失败：'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "5f69a54ab7d18b09ff3f"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_protectionlock_typed_view.py",
+      "line": 185,
+      "symbol": "copy_anchor",
+      "message": "22 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '保护锁 total='; ' · STALE(锁外已改)'; ' · 已释放 by '; ' 原因:'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "c1761348a101e7cc215e"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_qa_typed_view.py",
+      "line": 269,
+      "symbol": "copy_anchor",
+      "message": "32 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'V6-32 长文→问答 Studio 页'; '数据根：'; '来源：<root>/projections（V6-30 只读）+ <root>/point-units（V6-26 只读）；规则：<root>/qa-rule; '问答服务未就绪：'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "3b5620cdfa259d48b578"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_readingset_typed_view.py",
+      "line": 317,
+      "symbol": "copy_anchor",
+      "message": "32 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'V6-54 最小读集路由 Studio 页（静态面）：经 ReadingSetService 调同一核心 op：'; '数据根：'; ' · build/show/verify/list/gate/cites 只读零写；save/attach 是写 op（fs_write + capabili; ' · gate 缺挂接读集 / 缺文件 / digest stale → allowed=false blocked + missing/fix（不放行，CL",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "10b21c678ed513dbafbe"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_regression_typed_view.py",
+      "line": 247,
+      "symbol": "copy_anchor",
+      "message": "36 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '数据根：'; 'regression run 只读不写数据根（输入文件须在 base_dir 内；临时导出在系统临时目录并清理）；只有保存 suite/报告才写 regres; '[NF-REG-001] 需要 suite_id（rs_...）或 suite.json 路径；先 nf regression suite list 查看'; '运行失败（见错误码与修复）'",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "1829de0008a874e7ed3b"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_start_typed_view.py",
+      "line": 113,
+      "symbol": "copy_anchor",
+      "message": "43 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. '需勾选确认：写操作未发送（零写）。请先勾选「我确认写入」。'; '按形态起步'; '数据根：'; 'state 存 <root>/start-states/<id>.json；订单写 <root>/orders/；形态/模板/样例来自同一核心注册表（含已装域",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "c88402c8f13359c2f630"
+    },
+    {
+      "rule": "copy-anchor",
+      "severity": "S3",
+      "path": "app/tests/test_windows_taskcenter_typed_view.py",
+      "line": 296,
+      "symbol": "copy_anchor",
+      "message": "36 literal display-copy anchor(s) are asserted through a copy fallback (CJK string equals or contains a resw value); editing the wording breaks these tests although the UI contract is intact.",
+      "evidence": "e.g. 'V6-58 统一任务中心 Studio 页（静态面）：经 TaskCenterService 调同一核心 op：'; '数据根：'; ' · show/list/logs/verify 只读零写；submit/run/cancel/retry 写 op（fs_write + capabilit; ' · 所有面同一 <root>/task-center/ 存储，同一 id/task_digest；进度每步落盘；取消立即生效；失败给 error+fix；r",
+      "fix": "assert the stable resource key (e.g. 'UxCode_...' in ux_keys(source)) and the behaviour, not the wording; see app/tests/windows_ux_contract.py ux_copy/ux_keys.",
+      "fingerprint": "a64bafe46d2dd1085158"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/AppSettings.cs",
+      "line": 215,
+      "symbol": "Save",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "dfb340edac5bcb6ed355"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/AssetLibrary.cs",
+      "line": 31,
+      "symbol": "List",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "ac086b4baf0fecae9c42"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/ComboWorkbenchService.cs",
+      "line": 94,
+      "symbol": "Run",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "try { node = stdout.Length > 0 ? JsonNode.Parse(stdout) : null; } catch { /* 下方统一报错 */ }",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "8d26d594b5ecfe8c1d4a"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/DomainPackWizardService.cs",
+      "line": 90,
+      "symbol": "Run",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "try { node = stdout.Length > 0 ? JsonNode.Parse(stdout) : null; } catch { /* 下方统一报错 */ }",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "76955e4577de3965e550"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/PackStore.cs",
+      "line": 36,
+      "symbol": "List",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "5373d167919b2bd0a47f"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+      "line": 92,
+      "symbol": "List",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "942aba7619d511c5d435"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/RecipeStore.cs",
+      "line": 34,
+      "symbol": "List",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "fd0f4d2213fe9db8bc26"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/WorkbenchSessionStore.cs",
+      "line": 156,
+      "symbol": "RecordConflict",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "4198ff8d80b826136174"
+    },
+    {
+      "rule": "empty-catch",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App/Pages/WorkbenchPage.xaml.cs",
+      "line": 150,
+      "symbol": "SaveSession",
+      "message": "empty catch block silently swallows the exception (comment-only: documented fallback, review whether it must be silent); a mutated/failing branch still passes.",
+      "evidence": "catch",
+      "fix": "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; if a fallback is intentional, keep the comment and add a test for the fallback.",
+      "fingerprint": "f54c618ecb984eb80fd8"
+    },
+    {
+      "rule": "unlocked-write",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/HomePaths.cs",
+      "line": 235,
+      "symbol": "HeartbeatLock",
+      "message": "HeartbeatLock() reads and rewrites the same shared file 'path' with no in-method lock and no CAS/expected-version check; two writers can lose one update.",
+      "evidence": "AtomicFile.WriteAllText(path, JsonSerializer.Serialize(lockDoc));",
+      "fix": "take the per-file lock used by the other writers and/or compare-and-swap the content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+      "fingerprint": "c4dee40150cdf293a8ce"
+    },
+    {
+      "rule": "unlocked-write",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/StartupDiag.cs",
+      "line": 301,
+      "symbol": "BeginBoot",
+      "message": "BeginBoot() reads and rewrites the same shared file 'path' with no in-method lock and no CAS/expected-version check; two writers can lose one update.",
+      "evidence": "AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));",
+      "fix": "take the per-file lock used by the other writers and/or compare-and-swap the content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+      "fingerprint": "fd5bf30f0686116bc085"
+    },
+    {
+      "rule": "unlocked-write",
+      "severity": "S3",
+      "path": "app/windows/src/NFStudio.App.Core/StartupDiag.cs",
+      "line": 321,
+      "symbol": "CompleteBoot",
+      "message": "CompleteBoot() reads and rewrites the same shared file 'path' with no in-method lock and no CAS/expected-version check; two writers can lose one update.",
+      "evidence": "AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));",
+      "fix": "take the per-file lock used by the other writers and/or compare-and-swap the content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+      "fingerprint": "16920a436dfd9a929dae"
+    }
+  ],
+  "suppressed": [
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_integrity_lock.py",
+      "line": 100,
+      "symbol": "test_timeout_while_held_and_message_has_owner",
+      "message": "wall-clock bound asserted directly (0.15 <= elapsed < 3.0); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert 0.15 <= elapsed < 3.0, elapsed",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "a0a256f8d39d879924eb",
+      "exemption": {
+        "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+        "owner": "windows-qa",
+        "expires": "2027-06-30"
+      }
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_plugin_sandbox.py",
+      "line": 409,
+      "symbol": "test_infinite_loop_times_out_and_kills_process_tree",
+      "message": "wall-clock bound asserted directly (elapsed < 15); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert rec['duration_ms'] >= 250 and elapsed < 15",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "43caff5c05b16ab2350a",
+      "exemption": {
+        "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+        "owner": "windows-qa",
+        "expires": "2027-06-30"
+      }
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_v6_51_e2e.py",
+      "line": 377,
+      "symbol": "test_03_check_command_success_missing_timeout_nonzero_empty",
+      "message": "wall-clock bound asserted directly (dt < 4.0); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert dt < 4.0, f'timeout 未及时终止：{dt:.2f}s'",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "640f3f4fd7e8305c43b1",
+      "exemption": {
+        "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+        "owner": "windows-qa",
+        "expires": "2027-06-30"
+      }
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_v6_51_e2e.py",
+      "line": 564,
+      "symbol": "test_07_execution_failures_timeout_nonzero_badjson_and_mismatch_zero_write",
+      "message": "wall-clock bound asserted directly (time.perf_counter() - t0 < 4.0); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert time.perf_counter() - t0 < 4.0",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "301ab72aa99cf2a57948",
+      "exemption": {
+        "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+        "owner": "windows-qa",
+        "expires": "2027-06-30"
+      }
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_v7_network_http_e2e.py",
+      "line": 401,
+      "symbol": "test_extension_http_failure_reasons_4xx_5xx_timeout_truncated_oversize_redirect",
+      "message": "wall-clock bound asserted directly (elapsed < 5.0); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert elapsed < 5.0, elapsed",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "809610ed2e750513192d",
+      "exemption": {
+        "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+        "owner": "windows-qa",
+        "expires": "2027-06-30"
+      }
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "severity": "S2",
+      "path": "app/tests/test_v7_network_http_e2e.py",
+      "line": 831,
+      "symbol": "test_provider_http_errors_4xx5xx_timeout_truncated_oversize_missing_key_no_secret",
+      "message": "wall-clock bound asserted directly (time.monotonic() - started < 1.5); bypasses perf_gate's environment preflight / baseline attribution and false-reds on noisy Windows hosts.",
+      "evidence": "assert time.monotonic() - started < 1.5",
+      "fix": "route the measured samples through perf_gate.check_samples(check_id, budget_ms=..., metric=..., samples_ms=..., environment=perf_gate.preflight()) and call perf_gate.enforce(perf_results); keep functional asserts outside the gate.",
+      "fingerprint": "c91a39a32e42bd71ede2",
+      "exemption": {
+        "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+        "owner": "windows-qa",
+        "expires": "2027-06-30"
+      }
+    },
+    {
+      "rule": "unlocked-write",
+      "severity": "S2",
+      "path": "app/windows/src/NFStudio.App.Core/IadeSigningService.cs",
+      "line": 188,
+      "symbol": "EnsureLocked",
+      "message": "EnsureLocked() reads and rewrites the same shared file '_privateFile' with no in-method lock and no CAS/expected-version check; two writers can lose one update.",
+      "evidence": "File.Move(privateTmp, _privateFile, false);",
+      "fix": "take the per-file lock used by the other writers and/or compare-and-swap the content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+      "fingerprint": "00b61b80583f66b72031",
+      "exemption": {
+        "reason": "false positive: EnsureLocked reads existing key files and returns; it only writes in the key-generation branch when both files are absent, and File.Move(..., false) is first-writer-wins. Re-review if the branching changes.",
+        "owner": "appcore",
+        "expires": "2027-06-30"
+      }
+    }
+  ],
+  "expired_exemptions": [],
+  "stale_exemptions": []
+}

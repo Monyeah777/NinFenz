@@ -234,9 +234,6 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), CoreError> {
         let _ = fs::remove_file(&tmp);
         return Err(err("NF-TC-006", format!("写临时文件失败（{}）：{e}", tmp.display())));
     }
-    if path.exists() {
-        let _ = fs::remove_file(path);
-    }
     match fs::rename(&tmp, path) {
         Ok(_) => Ok(()),
         Err(e) => {
@@ -276,12 +273,56 @@ fn acquire_state_lock(root: &Path, id: &str) -> Result<FileLock, CoreError> {
     }
 }
 
+fn process_alive(pid: u32) -> bool {
+    #[cfg(windows)]
+    {
+        use std::ffi::c_void;
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn OpenProcess(desired_access: u32, inherit_handle: i32, process_id: u32) -> *mut c_void;
+            fn GetExitCodeProcess(process: *mut c_void, exit_code: *mut u32) -> i32;
+            fn CloseHandle(handle: *mut c_void) -> i32;
+        }
+        const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+        const STILL_ACTIVE: u32 = 259;
+        unsafe {
+            let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if handle.is_null() { return false; }
+            let mut code: u32 = 0;
+            let ok = GetExitCodeProcess(handle, &mut code);
+            CloseHandle(handle);
+            ok != 0 && code == STILL_ACTIVE
+        }
+    }
+    #[cfg(unix)]
+    {
+        std::process::Command::new("kill")
+            .args(["-0", &pid.to_string()])
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(true)
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        let _ = pid;
+        true
+    }
+}
+
 fn acquire_run_lock(root: &Path, id: &str, resume: bool) -> Result<FileLock, CoreError> {
     let dir = root.join(CONTROL_DIR);
     fs::create_dir_all(&dir).map_err(|e| err("NF-TC-006", format!("创建 control 目录失败：{e}")))?;
     let path = dir.join(format!("{id}.run.lock"));
     if path.exists() {
         if resume {
+            // --resume may only take over a crashed runner's lock: a still-live owner
+            // keeps its lock (otherwise two runners could execute the same task).
+            let owner = fs::read_to_string(&path).ok().and_then(|s| s.trim().parse::<u32>().ok());
+            if owner.map(process_alive).unwrap_or(true) {
+                let pid_text = owner.map(|p| p.to_string()).unwrap_or_else(|| "?".to_string());
+                return Err(err("NF-TC-007", format!("任务 {id} 的 runner 仍在运行（pid {pid_text}）；--resume 只能接管已退出的 runner"))
+                    .with_fix("等当前 nf task-center run 结束；只有确认进程已退出（崩溃遗留锁）才用 --resume 接管"));
+            }
             fs::remove_file(&path).map_err(|e| err("NF-TC-006", format!("清理陈旧 run lock 失败：{e}")))?;
         } else {
             return Err(err("NF-TC-007", format!("任务 {id} 已有 runner 持有 run lock；拒绝并发执行"))

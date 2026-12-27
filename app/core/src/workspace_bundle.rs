@@ -135,21 +135,11 @@ fn atomic_write(path: &Path, bytes: &[u8], code: &str) -> Result<(), CoreError> 
         let _ = fs::remove_file(&tmp);
         return Err(err(code, format!("写临时文件失败（{}）：{e}", tmp.display())));
     }
-    match fs::rename(&tmp, path) {
-        Ok(_) => Ok(()),
-        Err(first) => {
-            if path.exists() {
-                let _ = fs::remove_file(path);
-                match fs::rename(&tmp, path) {
-                    Ok(_) => Ok(()),
-                    Err(e) => { let _ = fs::remove_file(&tmp); Err(err(code, format!("落盘失败（{}）：{e}", path.display()))) }
-                }
-            } else {
-                let _ = fs::remove_file(&tmp);
-                Err(err(code, format!("落盘失败（{}）：{first}", path.display())))
-            }
-        }
+    if let Err(e) = fs::rename(&tmp, path) {
+        let _ = fs::remove_file(&tmp);
+        return Err(err("code", format!("落盘失败（{}）：{e}", path.display())));
     }
+    Ok(())
 }
 
 fn display_path(root: &Path, out: &Path) -> String {

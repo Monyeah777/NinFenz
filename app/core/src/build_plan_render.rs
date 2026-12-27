@@ -264,9 +264,6 @@ pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), CoreError> {
         sha256_hex(bytes)
     ));
     std::fs::write(&tmp, bytes).map_err(|e| fsutil::io_error("写临时产物失败", &tmp, e))?;
-    if path.exists() {
-        std::fs::remove_file(path).map_err(|e| fsutil::io_error("替换旧产物失败", path, e))?;
-    }
     std::fs::rename(&tmp, path).map_err(|e| fsutil::io_error("提交产物失败", path, e))?;
     Ok(())
 }

@@ -73,9 +73,6 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), CoreError> {
         let _ = fs::remove_file(&tmp);
         return Err(err("NF-PL-006", format!("写保护锁临时文件失败（{}）：{e}", tmp.display())));
     }
-    if path.exists() {
-        let _ = fs::remove_file(path);
-    }
     match fs::rename(&tmp, path) {
         Ok(_) => Ok(()),
         Err(e) => {

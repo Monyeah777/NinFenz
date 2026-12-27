@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -502,6 +503,12 @@ def test_09_restart_recovery_and_crash_resume_no_loss_no_duplicate(tmp_path: Pat
     finally:
         proc.kill()
         proc.communicate()
+    # core.call runs nf-app-core in a child process: the run lock's owner PID is that
+    # child, not this Python CLI wrapper. A real crash simulation must kill the lock owner.
+    lock = root / "task-center" / "control" / f"{tc['id']}.run.lock"
+    assert lock.exists(), "崩溃后应遗留 run lock 供 --resume 演示"
+    os.kill(int(lock.read_text(encoding="utf-8").strip()), signal.SIGTERM)
+    time.sleep(0.2)
     crashed = _call("task-center-show", {"root": str(root), "id": tc["id"]})
     assert crashed["status"] == "running", crashed["status"]
     assert crashed["progress"]["current"] >= 1
@@ -510,7 +517,16 @@ def test_09_restart_recovery_and_crash_resume_no_loss_no_duplicate(tmp_path: Pat
     rr = run_cli("task-center", "--root", str(root), "run", "--id", tc["id"], "--confirm", "--reason", "takeover", "--json")
     env = rr.envelope()
     assert env["exit"] == 1 and env["error"]["code"] == "NF-TC-007"
-    ok = _run(root, tc["id"], resume=True)
+    ok = None
+    for _ in range(100):
+        try:
+            ok = _run(root, tc["id"], resume=True)
+            break
+        except AppError as exc:
+            if exc.code != "NF-TC-007":
+                raise
+            time.sleep(0.05)
+    assert ok is not None, "crashed runner PID stayed alive; resume stayed rejected"
     task = ok["task"]
     assert task["status"] == "succeeded" and task["progress"]["current"] == 4
     assert len(task["artifacts"]) == 1 and task["artifacts"][0]["digest"] == _sha_file(root / task["artifacts"][0]["path"])
@@ -713,3 +729,28 @@ def test_14_regression_surface_matrix_existing_generators_and_plan_sec10():
     p = subprocess.run([sys.executable, "-X", "utf8", "-m", "nf_app", "task-center", "--help"], cwd=str(REPO), env=_cli_env(),
                        capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0 and "task-center" in p.stdout and "submit" in p.stdout and "verify" in p.stdout
+
+
+# ---------------------------------------------------------------- 15
+def test_15_live_runner_resume_is_rejected_by_liveness(tmp_path: Path):
+    root = tmp_path / "root"
+    root.mkdir()
+    tr = _submit(root, kind="import", title="live resume", content=json.dumps([{"i": i} for i in range(8)]), pace_ms=1200)["task"]
+    proc = _spawn(["task-center", "--root", str(root), "run", "--id", tr["id"], "--confirm", "--reason", "live runner", "--json"])
+    try:
+        mid = _wait_progress(root, tr["id"], minimum=1, timeout=20)
+        assert mid["status"] == "running"
+        lock = root / "task-center" / "control" / f"{tr['id']}.run.lock"
+        assert lock.exists() and lock.read_text(encoding="utf-8").strip().isdigit()
+        r = run_cli("task-center", "--root", str(root), "run", "--id", tr["id"], "--resume", "--confirm", "--reason", "takeover", "--json")
+        env = r.envelope()
+        assert env["exit"] == 1 and env["error"]["code"] == "NF-TC-007", env
+        shown = _call("task-center-show", {"root": str(root), "id": tr["id"]})
+        assert shown["status"] == "running"
+        assert lock.exists(), "rejected --resume must not delete the live runner's lock"
+    finally:
+        out, err = proc.communicate(timeout=40)
+    assert proc.returncode == 0, (proc.returncode, out[-500:], err[-500:])
+    final = _call("task-center-show", {"root": str(root), "id": tr["id"]})
+    assert final["status"] == "succeeded"
+    assert not (root / "task-center" / "control" / f"{tr['id']}.run.lock").exists()
