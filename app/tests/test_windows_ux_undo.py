@@ -106,7 +106,7 @@ def test_action_history_partial_calls_core_undo_redo_with_confirm_and_guards_tex
         "_svc.AiActions.Redo(cand.ActionId, cand.SessionId, true)",
         "ActionUndoCopy.Undone(cand)",
         "ActionUndoCopy.Failed(res.Error?.Code ?? \"\", res.Error?.Message ?? \"\")",
-        "ContentFrame.Navigate(typeof(MyActionsPage), ServiceGraph.Current)",
+        "ContentFrame.Navigate(typeof(MyActionsPage), _svc)",
         "private void RenderShellSaveState()",
         "var show = state.HasStatus;",
         "if (ShellActivity.Save.State.HasStatus) ShellActivity.ResetSave();",

@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
+from windows_ux_contract import ux_copy
 
 SCHEMA = REPO / "app" / "schema"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -228,9 +229,7 @@ def test_studio_reference_impact_ui_static_accessibility_and_links():
     cs = (app / "NFStudio.App" / "Pages" / "ReferenceImpactPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "ReferenceImpactService.cs").read_text(encoding="utf-8")
     # UX P0-1/P1-4：旧中文/协议锚点已迁入 zh-CN resw；OnBack 收口到共享 partial。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     page_back = (app / "NFStudio.App" / "Pages" / "PageBack.g.cs").read_text(encoding="utf-8")
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")

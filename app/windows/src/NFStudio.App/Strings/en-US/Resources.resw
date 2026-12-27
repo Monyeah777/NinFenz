@@ -4799,4 +4799,565 @@ Term variants: {0}</value></data>
   <data name="UxCode_Studio_ConsistencyGuide" xml:space="preserve"><value>Compare expected and observed values across long form, cards and Q&amp;A. Correct the source before projecting again.</value></data>
   <data name="UxCode_Studio_InputLockGuide" xml:space="preserve"><value>Compare added, removed, changed and equal slots. Review fingerprints, byte counts and whether content was checked.</value></data>
   <data name="UxCode_Studio_DiffGuide" xml:space="preserve"><value>Inspect changed, added, removed and identical entries, then hunks and sources. Choose a side and confirm it. Regenerate stale reports.</value></data>
+  <data name="UxCode_OrderChain_StageInput" xml:space="preserve"><value>Input</value></data>
+  <data name="UxCode_OrderChain_StageRecipe" xml:space="preserve"><value>Recipe</value></data>
+  <data name="UxCode_OrderChain_StageRun" xml:space="preserve"><value>Run</value></data>
+  <data name="UxCode_OrderChain_StageOutput" xml:space="preserve"><value>Output</value></data>
+  <data name="UxCode_OrderChain_StageDelivery" xml:space="preserve"><value>Delivery</value></data>
+  <data name="UxCode_OrderChain_NoInputBound" xml:space="preserve"><value>No inputs bound yet</value></data>
+  <data name="UxCode_OrderChain_InputBoundPrefix" xml:space="preserve"><value>Bound </value></data>
+  <data name="UxCode_OrderChain_RecipeLocked" xml:space="preserve"><value>Recipe locked</value></data>
+  <data name="UxCode_OrderChain_NoRecipeBound" xml:space="preserve"><value>No recipe bound yet</value></data>
+  <data name="UxCode_OrderChain_LastFailedPrefix" xml:space="preserve"><value>Last failure: </value></data>
+  <data name="UxCode_OrderChain_NextStepSuffix" xml:space="preserve"><value> · Next: </value></data>
+  <data name="UxCode_OrderChain_Done" xml:space="preserve"><value>Completed</value></data>
+  <data name="UxCode_OrderChain_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="UxCode_OrderChain_Attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="UxCode_OrderChain_NotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="UxCode_OrderChain_StepPrefix" xml:space="preserve"><value>Step </value></data>
+  <data name="UxCode_OrderChain_StepOf" xml:space="preserve"><value> of </value></data>
+  <data name="UxCode_OrderChain_StepSuffix" xml:space="preserve"><value> — </value></data>
+  <data name="UxCode_OrderChain_ContinuePrefix" xml:space="preserve"><value>Continue: </value></data>
+  <data name="UxCode_OrderChain_Retry" xml:space="preserve"><value>Please try again</value></data>
+  <data name="UxCode_OrderChain_SepComma" xml:space="preserve"><value>, </value></data>
+  <data name="UxCode_OrderList_Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="UxCode_OrderList_NextPrefix" xml:space="preserve"><value>Next: </value></data>
+  <data name="UxCode_OrderList_ArchivedRevisionPrefix" xml:space="preserve"><value>Archived · r</value></data>
+  <data name="UxCode_OrderList_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="UxCode_OrderList_ViewEvidence" xml:space="preserve"><value>View evidence</value></data>
+  <data name="UxCode_OrderList_ViewReason" xml:space="preserve"><value>View reason →</value></data>
+  <data name="UxCode_OrderList_ContinueArrow" xml:space="preserve"><value>Continue →</value></data>
+  <data name="UxCode_OrderList_AutomationUpdatedSep" xml:space="preserve"><value>, updated </value></data>
+  <data name="UxCode_OrderList_ActionBindInputs" xml:space="preserve"><value>Bind inputs</value></data>
+  <data name="UxCode_OrderList_ActionFillInputs" xml:space="preserve"><value>Fill in inputs</value></data>
+  <data name="UxCode_OrderList_ActionBindRecipe" xml:space="preserve"><value>Bind recipe</value></data>
+  <data name="UxCode_OrderList_ActionAddTarget" xml:space="preserve"><value>Add target</value></data>
+  <data name="UxCode_OrderList_ActionRelease" xml:space="preserve"><value>Release</value></data>
+  <data name="UxCode_OrderList_ActionRun" xml:space="preserve"><value>Run</value></data>
+  <data name="UxCode_OrderList_ActionInspectRuns" xml:space="preserve"><value>Inspect runs</value></data>
+  <data name="UxCode_OrderList_ActionArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="UxCode_OrderList_ActionNone" xml:space="preserve"><value>No next action</value></data>
+  <data name="UxCode_OrderList_ActionInspectOrder" xml:space="preserve"><value>Inspect production order</value></data>
+  <data name="UxCode_OrderList_TimeJustNow" xml:space="preserve"><value>Just now</value></data>
+  <data name="UxCode_OrderList_TimeMinutesAgoSuffix" xml:space="preserve"><value> min ago</value></data>
+  <data name="UxCode_OrderList_TimeHoursAgoSuffix" xml:space="preserve"><value> h ago</value></data>
+  <data name="UxCode_OrderList_TimeYesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="UxCode_OrderList_SepComma" xml:space="preserve"><value>, </value></data>
+  <data name="UxCode_OrderDetailView_001" xml:space="preserve"><value>Draft</value></data>
+  <data name="UxCode_OrderDetailView_002" xml:space="preserve"><value>Released</value></data>
+  <data name="UxCode_OrderDetailView_003" xml:space="preserve"><value>Closed</value></data>
+  <data name="UxCode_OrderDetailView_004" xml:space="preserve"><value>Archived</value></data>
+  <data name="UxCode_OrderDetailView_005" xml:space="preserve"><value>Status: </value></data>
+  <data name="UxCode_OrderDetailView_006" xml:space="preserve"><value> (</value></data>
+  <data name="UxCode_OrderDetailView_007" xml:space="preserve"><value>) · revision </value></data>
+  <data name="UxCode_OrderDetailView_008" xml:space="preserve"><value> · Updated </value></data>
+  <data name="UxCode_OrderDetailView_009" xml:space="preserve"><value> · Created </value></data>
+  <data name="UxCode_OrderDetailView_010" xml:space="preserve"><value>Next: </value></data>
+  <data name="UxCode_OrderDetailView_011" xml:space="preserve"><value>last_error: none</value></data>
+  <data name="UxCode_OrderDetailView_012" xml:space="preserve"><value>Object address: nf://order/</value></data>
+  <data name="UxCode_OrderDetailView_013" xml:space="preserve"><value>Not bound (null) — a draft needs a recipe lock before release</value></data>
+  <data name="UxCode_OrderDetailView_014" xml:space="preserve"><value>(empty)</value></data>
+  <data name="UxCode_OrderDetailView_015" xml:space="preserve"><value>(no inputs yet)</value></data>
+  <data name="UxCode_OrderDetailView_016" xml:space="preserve"><value>(no targets yet)</value></data>
+  <data name="UxCode_OrderDetailView_017" xml:space="preserve"><value>(no gates)</value></data>
+  <data name="UxCode_OrderDetailView_018" xml:space="preserve"><value>(no runs yet)</value></data>
+  <data name="UxCode_OrderDetailView_019" xml:space="preserve"><value>Drafting</value></data>
+  <data name="UxCode_OrderDetailView_020" xml:space="preserve"><value>Release</value></data>
+  <data name="UxCode_OrderDetailView_021" xml:space="preserve"><value>Not released yet</value></data>
+  <data name="UxCode_OrderDetailView_022" xml:space="preserve"><value>Close</value></data>
+  <data name="UxCode_OrderDetailView_023" xml:space="preserve"><value>In the closed/archived stage</value></data>
+  <data name="UxCode_OrderDetailView_024" xml:space="preserve"><value>Not closed</value></data>
+  <data name="UxCode_OrderDetailView_025" xml:space="preserve"><value>Archive</value></data>
+  <data name="UxCode_OrderDetailView_026" xml:space="preserve"><value>Archived orders cannot transition again</value></data>
+  <data name="UxCode_OrderDetailView_027" xml:space="preserve"><value>Not archived</value></data>
+  <data name="UxCode_OrderListVm_001" xml:space="preserve"><value>Updated: newest first</value></data>
+  <data name="UxCode_OrderListVm_002" xml:space="preserve"><value>Updated: oldest first</value></data>
+  <data name="UxCode_OrderListVm_003" xml:space="preserve"><value>Title: A→Z</value></data>
+  <data name="UxCode_OrderListVm_004" xml:space="preserve"><value>Title: Z→A</value></data>
+  <data name="UxCode_OrderListVm_005" xml:space="preserve"><value>Search title / object address</value></data>
+  <data name="UxCode_OrderListVm_006" xml:space="preserve"><value>Status</value></data>
+  <data name="UxCode_OrderListVm_007" xml:space="preserve"><value>Sort</value></data>
+  <data name="UxCode_OrderListVm_008" xml:space="preserve"><value>+</value></data>
+  <data name="UxCode_OrderListVm_009" xml:space="preserve"><value>No production orders yet</value></data>
+  <data name="UxCode_OrderListVm_010" xml:space="preserve"><value>No production orders match</value></data>
+  <data name="UxCode_OrderListVm_011" xml:space="preserve"><value>Enter a title, choose a delivery form, then select New production order. An empty draft starts in draft.</value></data>
+  <data name="UxCode_OrderListVm_012" xml:space="preserve"><value>Try another keyword, or clear the filters to see all </value></data>
+  <data name="UxCode_OrderListVm_013" xml:space="preserve"><value> production orders.</value></data>
+  <data name="UxCode_OrderListVm_014" xml:space="preserve"><value>New production order</value></data>
+  <data name="UxCode_OrderListVm_015" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="UxCode_OrderListVm_016" xml:space="preserve"><value>0 total</value></data>
+  <data name="UxCode_OrderListVm_017" xml:space="preserve"><value>Showing </value></data>
+  <data name="UxCode_OrderListVm_018" xml:space="preserve"><value> / </value></data>
+  <data name="UxCode_OrderListVm_019" xml:space="preserve"><value> items</value></data>
+  <data name="UxCode_OrderListVm_020" xml:space="preserve"><value>Total: </value></data>
+  <data name="UxCode_OrderListVm_021" xml:space="preserve"><value>Invalid files: </value></data>
+  <data name="UxCode_OrderListVm_022" xml:space="preserve"><value>; </value></data>
+  <data name="UxCode_OrderListVm_023" xml:space="preserve"><value> invalid file(s)</value></data>
+  <data name="UxCode_OrderListVm_024" xml:space="preserve"><value>No production orders yet. Enter a title and select New production order; an empty draft starts in draft.</value></data>
+  <data name="UxCode_OrderListVm_025" xml:space="preserve"><value> production orders</value></data>
+  <data name="UxCode_OrderListVm_026" xml:space="preserve"><value>Load failed: </value></data>
+  <data name="UxCode_OrderListVm_027" xml:space="preserve"><value>Creating a production order requires a delivery form (delivery_form); check the Delivery Forms page for registered forms, then choose one here.</value></data>
+  <data name="UxCode_OrderListVm_028" xml:space="preserve"><value>No pending creation request to confirm</value></data>
+  <data name="UxCode_OrderListVm_029" xml:space="preserve"><value>Create failed: </value></data>
+  <data name="UxCode_OrderListVm_030" xml:space="preserve"><value>Unknown error</value></data>
+  <data name="UxCode_OrderPanels_001" xml:space="preserve"><value>Collapse satisfiability precheck (V6-05)</value></data>
+  <data name="UxCode_OrderPanels_002" xml:space="preserve"><value>Expand satisfiability precheck (V6-05)</value></data>
+  <data name="UxCode_OrderPanels_003" xml:space="preserve"><value>Slot plan.slots[</value></data>
+  <data name="UxCode_OrderPanels_004" xml:space="preserve"><value>Step plan.steps[</value></data>
+  <data name="UxCode_OrderPanels_005" xml:space="preserve"><value>Asset plan.assets[</value></data>
+  <data name="UxCode_OrderPanels_006" xml:space="preserve"><value>Module plan.modules[</value></data>
+  <data name="UxCode_OrderPanels_007" xml:space="preserve"><value>Gate order.gates[</value></data>
+  <data name="UxCode_OrderPanels_008" xml:space="preserve"><value>Input order.inputs[</value></data>
+  <data name="UxCode_OrderPanels_009" xml:space="preserve"><value>Related field </value></data>
+  <data name="UxCode_OrderPanels_010" xml:space="preserve"><value>Go to: </value></data>
+  <data name="UxCode_OrderPanels_011" xml:space="preserve"><value> (Enter to jump)</value></data>
+  <data name="UxCode_OrderPanels_012" xml:space="preserve"><value>Go to: slot plan.slots[</value></data>
+  <data name="UxCode_OrderPanels_013" xml:space="preserve"><value>] · located in the dry-run slot list (</value></data>
+  <data name="UxCode_OrderPanels_014" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_OrderPanels_015" xml:space="preserve"><value>Go to: step plan.steps[</value></data>
+  <data name="UxCode_OrderPanels_016" xml:space="preserve"><value>] · located in the dry-run step list</value></data>
+  <data name="UxCode_OrderPanels_017" xml:space="preserve"><value> (locate by path; if the dry-run list is not loaded, choose Dry run first)</value></data>
+  <data name="UxCode_OrderPanels_018" xml:space="preserve"><value>Dry run unavailable: core is not ready yet</value></data>
+  <data name="UxCode_OrderPanels_019" xml:space="preserve"><value>Dry run unavailable: no production order path</value></data>
+  <data name="UxCode_OrderPanels_020" xml:space="preserve"><value>Dry run not executed: enter a nf-assembly-plan/2 JSON path first (page state unchanged)</value></data>
+  <data name="UxCode_OrderPanels_021" xml:space="preserve"><value>Dry run rejected: </value></data>
+  <data name="UxCode_OrderPanels_022" xml:space="preserve"><value>Unknown error</value></data>
+  <data name="UxCode_OrderPanels_023" xml:space="preserve"><value> · fix: </value></data>
+  <data name="UxCode_OrderPanels_024" xml:space="preserve"><value>Dry-run result missing (result is not an object)</value></data>
+  <data name="UxCode_OrderPanels_025" xml:space="preserve"><value>Precheck unavailable: core is not ready yet</value></data>
+  <data name="UxCode_OrderPanels_026" xml:space="preserve"><value>Precheck unavailable: no production order path</value></data>
+  <data name="UxCode_OrderPanels_027" xml:space="preserve"><value>Precheck not executed: enter a nf-assembly-plan/2 JSON path above first (page state unchanged)</value></data>
+  <data name="UxCode_OrderPanels_028" xml:space="preserve"><value>Precheck rejected: </value></data>
+  <data name="UxCode_OrderPanels_029" xml:space="preserve"><value>Precheck result missing (result is not an object)</value></data>
+  <data name="UxCode_OrderPanels_030" xml:space="preserve"><value>Explanation unavailable: core is not ready yet</value></data>
+  <data name="UxCode_OrderPanels_031" xml:space="preserve"><value>Explanation unavailable: no production order path</value></data>
+  <data name="UxCode_OrderPanels_032" xml:space="preserve"><value>Explanation unavailable: </value></data>
+  <data name="UxCode_OrderPanels_033" xml:space="preserve"><value>Explanation result missing</value></data>
+  <data name="UxCode_OrderPanels_034" xml:space="preserve"><value>Source card unavailable: </value></data>
+  <data name="UxCode_OrderPanels_035" xml:space="preserve"><value>Jump to source object → </value></data>
+  <data name="UxCode_OrderPanels_036" xml:space="preserve"><value>Parameter table unavailable: </value></data>
+  <data name="UxCode_OrderPanels_037" xml:space="preserve"><value>Core is not ready yet</value></data>
+  <data name="UxCode_OrderPanels_038" xml:space="preserve"><value>Try again later</value></data>
+  <data name="UxCode_OrderPanels_039" xml:space="preserve"><value>Export failed: </value></data>
+  <data name="UxCode_OrderPanels_040" xml:space="preserve"><value>Verification failed: </value></data>
+  <data name="UxCode_OrderPanels_041" xml:space="preserve"><value>Rebuild failed: </value></data>
+  <data name="UxCode_OrderPanels_042" xml:space="preserve"><value>Failed to read run lock: </value></data>
+  <data name="UxCode_OrderPanels_043" xml:space="preserve"><value>Failed to read upgrade hints: </value></data>
+  <data name="UxCode_OrderPanels_044" xml:space="preserve"><value>Failed to verify run lock: </value></data>
+  <data name="UxCode_OrderPanels_045" xml:space="preserve"><value>Lock change rejected/failed: </value></data>
+  <data name="UxCode_StaleText_001" xml:space="preserve"><value>?UNKNOWN</value></data>
+  <data name="UxCode_StaleText_002" xml:space="preserve"><value>|</value></data>
+  <data name="UxCode_StaleText_003" xml:space="preserve"><value>Blocked [</value></data>
+  <data name="UxCode_StaleText_004" xml:space="preserve"><value> → Fix: nf stale recompute --confirm (recompute only affected items); ignore only records an ack and does not clear the block</value></data>
+  <data name="UxCode_StaleText_005" xml:space="preserve"><value>No affected items.</value></data>
+  <data name="UxCode_StaleText_006" xml:space="preserve"><value>No old drafts to mark: current outputs match the active dataset digests.</value></data>
+  <data name="UxCode_StaleText_007" xml:space="preserve"><value>Old draft (based on old data, not new numbers): id=</value></data>
+  <data name="UxCode_StaleText_008" xml:space="preserve"><value> · old value=</value></data>
+  <data name="UxCode_StaleText_009" xml:space="preserve"><value> · old display=</value></data>
+  <data name="UxCode_StaleText_010" xml:space="preserve"><value> · old value_digest=</value></data>
+  <data name="UxCode_StaleText_011" xml:space="preserve"><value> · its recorded dataset_digest=</value></data>
+  <data name="UxCode_StaleText_012" xml:space="preserve"><value> · current active dataset_digest=</value></data>
+  <data name="UxCode_StaleText_013" xml:space="preserve"><value> · reason=</value></data>
+  <data name="UxCode_StaleText_014" xml:space="preserve"><value>. This content is not new data; recompute the affected parts before delivery.</value></data>
+  <data name="UxCode_StaleText_015" xml:space="preserve"><value>Recompute will fail on the current dataset: </value></data>
+  <data name="UxCode_StaleText_016" xml:space="preserve"><value> · fix: </value></data>
+  <data name="UxCode_StaleText_017" xml:space="preserve"><value>Check complete (read-only): state=</value></data>
+  <data name="UxCode_StaleText_018" xml:space="preserve"><value>; old drafts can be viewed but are marked stale; preflight will block unresolved items before delivery.</value></data>
+  <data name="UxCode_StaleText_019" xml:space="preserve"><value>Pre-delivery preflight: can_deliver=</value></data>
+  <data name="UxCode_StaleText_020" xml:space="preserve"><value> → fix: </value></data>
+  <data name="UxCode_StaleText_021" xml:space="preserve"><value>Preflight passed: no stale or unknown items; the new draft can be delivered.</value></data>
+  <data name="UxCode_StaleText_022" xml:space="preserve"><value>Preflight failed: do not deliver as new data; recompute the affected parts first (ignore only records an ack and does not clear the block).</value></data>
+  <data name="UxCode_StaleText_023" xml:space="preserve"><value>Saved reports · </value></data>
+  <data name="UxCode_StaleText_024" xml:space="preserve"><value>Saved reports: </value></data>
+  <data name="UxCode_StaleText_025" xml:space="preserve"><value> entries (stored immutably by report_digest; old reports can be reviewed).</value></data>
+  <data name="UxCode_StaleText_026" xml:space="preserve"><value>Recompute complete (before=</value></data>
+  <data name="UxCode_StaleText_027" xml:space="preserve"><value>)</value></data>
+  <data name="UxCode_StaleText_028" xml:space="preserve"><value>Only stale affected items were recomputed; fresh node bytes are unchanged; old values, traces and reports are preserved.</value></data>
+  <data name="UxCode_StaleText_029" xml:space="preserve"><value>Recompute failed (fully rolled back, no partial writes): still stale/blocked.</value></data>
+  <data name="UxCode_StaleText_030" xml:space="preserve"><value>Recompute failed: old values and reports are preserved and the item is not fresh; fix by code/path/fix and try again.</value></data>
+  <data name="UxCode_StaleText_031" xml:space="preserve"><value>Recorded ignore ack (already=</value></data>
+  <data name="UxCode_StaleText_032" xml:space="preserve"><value>, by=</value></data>
+  <data name="UxCode_StaleText_033" xml:space="preserve"><value>) · acks=</value></data>
+  <data name="UxCode_StaleText_034" xml:space="preserve"><value>Recorded: skip recompute for now; content stays stale and can_deliver remains false (ignore does not clear the delivery block).</value></data>
+  <data name="UxCode_StaleText_035" xml:space="preserve"><value>Viewing an old draft: content is based on old data (not new numbers) and is explicitly marked stale; recompute affected parts in one step.</value></data>
+  <data name="UxCode_StaleText_036" xml:space="preserve"><value>Select a stale item in the list first, then view the old draft.</value></data>
+  <data name="UxCode_StaleText_037" xml:space="preserve"><value>Recompute writes nodes and outputs; first tick “I confirm this write (confirmation required)”. Nothing is written by default.</value></data>
+  <data name="UxCode_StaleText_038" xml:space="preserve"><value>ignore is a write (records an ack): tick to confirm first (confirmation required).</value></data>
+  <data name="UxCode_StaleText_039" xml:space="preserve"><value>ignore requires the recorder by (who) — silent ignore is not accepted.</value></data>
+  <data name="UxCode_ReflowService_001" xml:space="preserve"><value>canonical did not return canonical</value></data>
+  <data name="UxCode_ReflowService_002" xml:space="preserve"><value>Check the core version</value></data>
+  <data name="UxCode_ReflowService_003" xml:space="preserve"><value>documents already has a block document with the same id but different content: </value></data>
+  <data name="UxCode_ReflowService_004" xml:space="preserve"><value>Use another data root or fix the conflicting document</value></data>
+  <data name="UxCode_ReflowService_005" xml:space="preserve"><value>Missing order id</value></data>
+  <data name="UxCode_ReflowService_006" xml:space="preserve"><value>Select a released order that has a completed run first</value></data>
+  <data name="UxCode_ReflowService_007" xml:space="preserve"><value>Production order not found: </value></data>
+  <data name="UxCode_ReflowService_008" xml:space="preserve"><value>Check the data root and order id</value></data>
+  <data name="UxCode_ReflowService_009" xml:space="preserve"><value>reflow-start did not return an id</value></data>
+  <data name="UxCode_ReflowService_010" xml:space="preserve"><value>The order has no completed run: there is no delivered source to reflow back into slots</value></data>
+  <data name="UxCode_ReflowService_011" xml:space="preserve"><value>First run order release + order run --spec ... --inputs ... (only with spec/inputs does it produce result.md + provenance); samples without provenance are V6-12 (not implemented)</value></data>
+  <data name="UxCode_ReflowService_012" xml:space="preserve"><value>Cannot find run= in the order: </value></data>
+  <data name="UxCode_ReflowService_013" xml:space="preserve"><value>Use latest, or run order show to see runs[].run_id</value></data>
+  <data name="UxCode_ReflowService_014" xml:space="preserve"><value>run_dir is not a safe relative path: </value></data>
+  <data name="UxCode_ReflowService_015" xml:space="preserve"><value>Check the order's runs[].run_dir</value></data>
+  <data name="UxCode_ReflowService_016" xml:space="preserve"><value>run.json does not exist: </value></data>
+  <data name="UxCode_ReflowService_017" xml:space="preserve"><value>Make sure the run directory is under the data root</value></data>
+  <data name="UxCode_ReflowService_018" xml:space="preserve"><value>This run has no provenance.json (only a step artifact digest; a digest shell cannot be reflowed as body text)</value></data>
+  <data name="UxCode_ReflowService_019" xml:space="preserve"><value>Use order run --spec &lt;spec&gt; --inputs &lt;inputs&gt; to actually produce result.md + provenance.json; samples without provenance are V6-12 (not implemented)</value></data>
+  <data name="UxCode_ReflowService_020" xml:space="preserve"><value>provenance.artifact is not a safe relative path: </value></data>
+  <data name="UxCode_ReflowService_021" xml:space="preserve"><value>Check provenance.artifact</value></data>
+  <data name="UxCode_ReflowService_022" xml:space="preserve"><value>Deliverable </value></data>
+  <data name="UxCode_ReflowService_023" xml:space="preserve"><value> is not in the run directory (only a step digest; body text is not fabricated)</value></data>
+  <data name="UxCode_ReflowService_024" xml:space="preserve"><value>First run a real run with --spec/--inputs to produce the artifact and provenance</value></data>
+  <data name="UxCode_ReflowService_025" xml:space="preserve"><value>Deliverable is not UTF-8 text: </value></data>
+  <data name="UxCode_ReflowService_026" xml:space="preserve"><value>v1 only reflows deliverable text that can be split into blocks</value></data>
+  <data name="UxCode_ReflowService_027" xml:space="preserve"><value>Deliverable is empty; there is nothing to reflow</value></data>
+  <data name="UxCode_ReflowService_028" xml:space="preserve"><value>Actually produce the deliverable first</value></data>
+  <data name="UxCode_ReflowService_029" xml:space="preserve"><value>--sdir file does not exist or is not a JSON object: </value></data>
+  <data name="UxCode_ReflowService_030" xml:space="preserve"><value>Check the path</value></data>
+  <data name="UxCode_ReflowService_031" xml:space="preserve"><value>Unsupported block document schema=</value></data>
+  <data name="UxCode_ReflowService_032" xml:space="preserve"><value>Only nf-sdir/1 is accepted; for IADE use the CLI's --iade-home/--document</value></data>
+  <data name="UxCode_ReflowService_033" xml:space="preserve"><value>sdir-import did not return nf-sdir/1</value></data>
+  <data name="UxCode_ReflowService_034" xml:space="preserve"><value>No saved template in the library: </value></data>
+  <data name="UxCode_ReflowService_035" xml:space="preserve"><value>Apply first, then verify with the library template</value></data>
+  <data name="UxCode_ProdOrder_001" xml:space="preserve"><value>top level is not a JSON object</value></data>
+  <data name="UxCode_ProdOrder_002" xml:space="preserve"><value>order-check failed</value></data>
+  <data name="UxCode_ProdOrder_003" xml:space="preserve"><value>order-check returned no summary</value></data>
+  <data name="UxCode_ProdOrder_004" xml:space="preserve"><value>Production order not found: </value></data>
+  <data name="UxCode_ProdOrder_005" xml:space="preserve"><value>Check the path or refresh the list</value></data>
+  <data name="UxCode_ProdOrder_006" xml:space="preserve"><value>Production order file is corrupt: </value></data>
+  <data name="UxCode_ProdOrder_007" xml:space="preserve"><value>Restore from backup</value></data>
+  <data name="UxCode_ProdOrder_008" xml:space="preserve"><value>Production order invariants are invalid: </value></data>
+  <data name="UxCode_ProdOrder_009" xml:space="preserve"><value>Fix by path or restore from backup</value></data>
+  <data name="UxCode_ProdOrder_010" xml:space="preserve"><value>order field is missing</value></data>
+  <data name="UxCode_ProdOrder_011" xml:space="preserve"><value>Check the core version</value></data>
+  <data name="UxCode_ProdOrder_012" xml:space="preserve"><value>At </value></data>
+  <data name="UxCode_ProdOrder_013" xml:space="preserve"><value> fix the production order</value></data>
+  <data name="UxCode_ProdOrder_014" xml:space="preserve"><value>Title cannot be empty</value></data>
+  <data name="UxCode_ProdOrder_015" xml:space="preserve"><value>Enter a production order title</value></data>
+  <data name="UxCode_ProdOrder_016" xml:space="preserve"><value>Failed to create the orders directory: </value></data>
+  <data name="UxCode_ProdOrder_017" xml:space="preserve"><value>Check data root permissions</value></data>
+  <data name="UxCode_ProdOrder_018" xml:space="preserve"><value>Could not generate a unique production order id</value></data>
+  <data name="UxCode_ProdOrder_019" xml:space="preserve"><value>Try again later</value></data>
+  <data name="UxCode_ProdOrder_020" xml:space="preserve"><value>Creating a production order requires a registered delivery form (delivery_form is required)</value></data>
+  <data name="UxCode_ProdOrder_021" xml:space="preserve"><value>Pick a form from form-list and retry; legacy orders are only allowed when the core explicitly sets legacy=true</value></data>
+  <data name="UxCode_ProdOrder_022" xml:space="preserve"><value>order-new did not return order</value></data>
+  <data name="UxCode_ProdOrder_023" xml:space="preserve"><value>canonical did not return canonical</value></data>
+  <data name="UxCode_ProdOrder_024" xml:space="preserve"><value>Failed to write the production order: </value></data>
+  <data name="UxCode_ProdOrder_025" xml:space="preserve"><value>Plan file not found: </value></data>
+  <data name="UxCode_ProdOrder_026" xml:space="preserve"><value>Enter the path of a nf-assembly-plan/2 JSON file</value></data>
+  <data name="UxCode_ProdOrder_027" xml:space="preserve"><value>production order</value></data>
+  <data name="UxCode_ProdOrder_028" xml:space="preserve"><value>plan</value></data>
+  <data name="UxCode_ProdOrder_029" xml:space="preserve"><value>Dry-run input is not valid JSON: </value></data>
+  <data name="UxCode_ProdOrder_030" xml:space="preserve"><value>Fix the nf-assembly-plan/2 or production order file at path</value></data>
+  <data name="UxCode_ProdOrder_031" xml:space="preserve"><value>The production order has no run to explain yet</value></data>
+  <data name="UxCode_ProdOrder_032" xml:space="preserve"><value>First run order run --spec --inputs to generate a run with provenance</value></data>
+  <data name="UxCode_ProdOrder_033" xml:space="preserve"><value>This run has no provenance: </value></data>
+  <data name="UxCode_ProdOrder_034" xml:space="preserve"><value>Include --spec/--inputs when running order run to generate provenance</value></data>
+  <data name="UxCode_ProdOrder_035" xml:space="preserve"><value>provenance top level is not an object</value></data>
+  <data name="UxCode_ProdOrder_036" xml:space="preserve"><value>run.json top level is not an object</value></data>
+  <data name="UxCode_ProdOrder_037" xml:space="preserve"><value>Failed to read provenance: </value></data>
+  <data name="UxCode_ProdOrder_038" xml:space="preserve"><value>Regenerate provenance</value></data>
+  <data name="UxCode_ProdOrder_039" xml:space="preserve"><value>Satisfiability precheck input is not valid JSON: </value></data>
+  <data name="UxCode_ProdOrder_040" xml:space="preserve"><value>inventory snapshot not found: </value></data>
+  <data name="UxCode_ProdOrder_041" xml:space="preserve"><value>Enter the path of a nf-can-build-inventory/1 JSON file, or leave it empty</value></data>
+  <data name="UxCode_ProdOrder_042" xml:space="preserve"><value>inventory top level is not a JSON object</value></data>
+  <data name="UxCode_ProdOrder_043" xml:space="preserve"><value>inventory snapshot is not valid JSON: </value></data>
+  <data name="UxCode_ProdOrder_044" xml:space="preserve"><value>Fix the snapshot to match nf-can-build-inventory/1</value></data>
+  <data name="UxCode_ProdOrder_045" xml:space="preserve"><value>Sample file not found: </value></data>
+  <data name="UxCode_ProdOrder_046" xml:space="preserve"><value>Enter the path of the target sample markdown</value></data>
+  <data name="UxCode_ProdOrder_047" xml:space="preserve"><value>spec file not found: </value></data>
+  <data name="UxCode_ProdOrder_048" xml:space="preserve"><value>Enter the path of a nf-md-spec/1 JSON file</value></data>
+  <data name="UxCode_ProdOrder_049" xml:space="preserve"><value>spec is not valid JSON: </value></data>
+  <data name="UxCode_ProdOrder_050" xml:space="preserve"><value>Fix spec to match nf-md-spec/1</value></data>
+  <data name="UxCode_ProdOrder_051" xml:space="preserve"><value>Candidate path file not found: </value></data>
+  <data name="UxCode_ProdOrder_052" xml:space="preserve"><value>Enter the path of a JSON array of candidate paths</value></data>
+  <data name="UxCode_ProdOrder_053" xml:space="preserve"><value>Candidate paths are not valid JSON: </value></data>
+  <data name="UxCode_ProdOrder_054" xml:space="preserve"><value>Fix the candidate path array</value></data>
+  <data name="UxCode_ProdOrder_055" xml:space="preserve"><value>order-from-proposal did not return order</value></data>
+  <data name="UxCode_ProdOrder_056" xml:space="preserve"><value>Recipe file is corrupt; cannot confirm the parameter schema: </value></data>
+  <data name="UxCode_ProdOrder_057" xml:space="preserve"><value>Fix or re-import the corrupt recipe file</value></data>
+  <data name="UxCode_ProdOrder_058" xml:space="preserve"><value>Production order id is invalid</value></data>
+  <data name="UxCode_ProdOrder_059" xml:space="preserve"><value>Open the detail from the production order list</value></data>
+  <data name="UxCode_ProdOrder_060" xml:space="preserve"><value>Production order not found</value></data>
+  <data name="UxCode_ProdOrder_061" xml:space="preserve"><value>Run order list first</value></data>
+  <data name="UxCode_ProdOrder_062" xml:space="preserve"><value>Production order file is corrupt: </value></data>
+  <data name="UxCode_ProdOrder_063" xml:space="preserve"><value>Production order file top level is not an object</value></data>
+  <data name="UxCode_ProdOrder_064" xml:space="preserve"><value> does not allow editing parameters directly; after release, revise first</value></data>
+  <data name="UxCode_ProdOrder_065" xml:space="preserve"><value>Revise first, then set params</value></data>
+  <data name="UxCode_ProdOrder_066" xml:space="preserve"><value>Recipe file is corrupt; refusing to skip parameter validation: </value></data>
+  <data name="UxCode_ProdOrder_067" xml:space="preserve"><value>The production order was modified by another window or process; parameters were not written</value></data>
+  <data name="UxCode_ProdOrder_068" xml:space="preserve"><value>Reload the production order before editing again</value></data>
+  <data name="UxCode_ProdOrder_069" xml:space="preserve"><value>Repro bundle directory is empty</value></data>
+  <data name="UxCode_ProdOrder_070" xml:space="preserve"><value>Enter a BagIt repro bundle directory (containing bagit.txt and data/)</value></data>
+  <data name="UxCode_ProdOrder_071" xml:space="preserve"><value>Export requires a production order id and an output directory</value></data>
+  <data name="UxCode_ProdOrder_072" xml:space="preserve"><value>Enter an output directory and retry</value></data>
+  <data name="UxCode_ProdOrder_073" xml:space="preserve"><value>Rebuild requires a repro bundle directory and a fresh root</value></data>
+  <data name="UxCode_ProdOrder_074" xml:space="preserve"><value>Enter a repro bundle directory and a fresh root, then retry</value></data>
+  <data name="UxCode_ProdOrder_075" xml:space="preserve"><value>Unknown error</value></data>
+  <data name="UxCode_ProdOrder_076" xml:space="preserve"><value> top level is not a JSON object</value></data>
+  <data name="UxCode_ProdOrder_077" xml:space="preserve"><value> parse failed: </value></data>
+  <data name="UxCode_ProdOrder_078" xml:space="preserve"><value>Refresh the production order list</value></data>
+  <data name="UxCode_ProdOrder_079" xml:space="preserve"><value>Lock-change head.json is corrupt; refusing to fall back to an old run lock: </value></data>
+  <data name="UxCode_ProdOrder_080" xml:space="preserve"><value>Restore from backup or change the lock again</value></data>
+  <data name="UxCode_ProdOrder_081" xml:space="preserve"><value>Lock-change target lock file is corrupt: </value></data>
+  <data name="UxCode_ProdOrder_082" xml:space="preserve"><value>Run lock lock.json is corrupt; refusing to fall back to an older run: </value></data>
+  <data name="UxCode_ProdOrder_083" xml:space="preserve"><value>Restore the run lock from backup</value></data>
+  <data name="UxCode_ProdOrder_084" xml:space="preserve"><value>The production order has no run lock yet (no run/lock.json and no lock-change record)</value></data>
+  <data name="UxCode_ProdOrder_085" xml:space="preserve"><value>Run order run first to generate a lock; an old run without a lock is not treated as locked</value></data>
+  <data name="UxCode_ProdOrder_086" xml:space="preserve"><value>No catalog: cannot compare available upgrades (catalog.json is missing)</value></data>
+  <data name="UxCode_ProdOrder_087" xml:space="preserve"><value>Place a nf-run-lock-catalog/1 catalog.json in the data root</value></data>
+  <data name="UxCode_ProdOrder_088" xml:space="preserve"><value>Lock change rejected: explicit confirmation is missing (a lock change requires human confirmation of the old→new diff)</value></data>
+  <data name="UxCode_ProdOrder_089" xml:space="preserve"><value>Review the upgrades/diff, then tick confirmation and enter a reason</value></data>
+  <data name="UxCode_ProdOrder_090" xml:space="preserve"><value>Lock change rejected: the reason cannot be empty</value></data>
+  <data name="UxCode_ProdOrder_091" xml:space="preserve"><value>Enter a reason equivalent to --reason (written to the change record)</value></data>
+  <data name="UxCode_ProdOrder_092" xml:space="preserve"><value>No catalog: cannot build the target lock for the upgrade</value></data>
+  <data name="UxCode_ProdOrder_093" xml:space="preserve"><value>run-lock-apply-upgrades did not return a lock object</value></data>
+  <data name="UxCode_ProdOrder_094" xml:space="preserve"><value>Upgrade or rebuild nf-app-core</value></data>
+  <data name="UxCode_ProdOrder_095" xml:space="preserve"><value>Lock change rejected: explicit confirmation is missing</value></data>
+  <data name="UxCode_ProdOrder_096" xml:space="preserve"><value>Review the old→new diff first, then tick confirmation</value></data>
+  <data name="UxCode_ProdOrder_097" xml:space="preserve"><value>Enter a reason and retry</value></data>
+  <data name="UxCode_ProdOrder_098" xml:space="preserve"><value>Lock-change target file not found: </value></data>
+  <data name="UxCode_ProdOrder_099" xml:space="preserve"><value>Provide the path of a nf-run-lock/1 JSON file</value></data>
+  <data name="UxCode_ProdOrder_100" xml:space="preserve"><value>Lock-change target is corrupt: </value></data>
+  <data name="UxCode_ProdOrder_101" xml:space="preserve"><value>Fix the target lock to match nf-run-lock/1</value></data>
+  <data name="UxCode_ProdOrder_102" xml:space="preserve"><value>Lock-change target is not a valid JSON object</value></data>
+  <data name="home.title" xml:space="preserve"><value>Home</value></data>
+  <data name="home.subtitle" xml:space="preserve"><value>Start here: create a new production order, continue one, or import existing material.</value></data>
+  <data name="home.hero_title" xml:space="preserve"><value>What do you want to do?</value></data>
+  <data name="home.action_new" xml:space="preserve"><value>New production order</value></data>
+  <data name="home.action_new_detail" xml:space="preserve"><value>Pick a delivery form, then enter a title.</value></data>
+  <data name="home.action_continue" xml:space="preserve"><value>Continue last</value></data>
+  <data name="home.action_continue_empty" xml:space="preserve"><value>Continue last (nothing yet)</value></data>
+  <data name="home.action_continue_detail" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="home.action_import" xml:space="preserve"><value>Import existing material</value></data>
+  <data name="home.action_import_detail" xml:space="preserve"><value>Type or choose a local file.</value></data>
+  <data name="home.import_focus_status" xml:space="preserve"><value>Fill in or choose a file below, then select Import.</value></data>
+  <data name="home.recent_title" xml:space="preserve"><value>Recently used</value></data>
+  <data name="home.recent_empty" xml:space="preserve"><value>No recent pages yet.</value></data>
+  <data name="home.queue_title" xml:space="preserve"><value>Waiting for you</value></data>
+  <data name="home.queue_hint" xml:space="preserve"><value>Orders that are blocked or need your input; the top 3 first.</value></data>
+  <data name="home.queue_loading" xml:space="preserve"><value>Reading your production orders…</value></data>
+  <data name="home.queue_unavailable" xml:space="preserve"><value>Core is not ready yet; production orders cannot be read.</value></data>
+  <data name="home.queue_empty" xml:space="preserve"><value>No production orders need your attention right now.</value></data>
+  <data name="home.queue_more" xml:space="preserve"><value>{0} more waiting — see all →</value></data>
+  <data name="home.queue_all" xml:space="preserve"><value>See all production orders →</value></data>
+  <data name="home.queue_count" xml:space="preserve"><value>{0} waiting · showing {1}</value></data>
+  <data name="home.queue_error" xml:space="preserve"><value>Could not read production orders: {0}</value></data>
+  <data name="home.queue_item_automation" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="home.tour_eyebrow" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="home.tour_welcome" xml:space="preserve"><value>Welcome to NF Studio</value></data>
+  <data name="home.tour_intro" xml:space="preserve"><value>Understand a production order in 3 steps. One idea at a time; skip whenever you like.</value></data>
+  <data name="home.tour_step1_title" xml:space="preserve"><value>One production order holds one delivery</value></data>
+  <data name="home.tour_step2_title" xml:space="preserve"><value>Five stages show the next step</value></data>
+  <data name="home.tour_step3_title" xml:space="preserve"><value>Every result comes with evidence</value></data>
+  <data name="home.tour_step1_body" xml:space="preserve"><value>A production order keeps a delivery in one place: give it inputs, pick a recipe, and it remembers where you are and what is missing. Take the built-in sample “Batch processing cost brief” for a look — read-only, never written to your data.</value></data>
+  <data name="home.tour_step2_body" xml:space="preserve"><value>Input → Recipe → Run → Output → Delivery. Move through the five stages in order; the current one tells you what is missing and what comes next.</value></data>
+  <data name="home.tour_step3_body" xml:space="preserve"><value>A result is more than a sentence: which inputs were used, who confirmed it and whether it can be rolled back are kept as evidence. Folded away until you need to check.</value></data>
+  <data name="home.tour_step1_note" xml:space="preserve"><value>Sample order: Batch processing cost brief · longform · built-in read-only sample</value></data>
+  <data name="home.tour_step2_note" xml:space="preserve"><value>Input → Recipe → Run → Output → Delivery</value></data>
+  <data name="home.tour_step3_note" xml:space="preserve"><value>Evidence: input sources · confirmer · revision and rollback</value></data>
+  <data name="home.tour_next" xml:space="preserve"><value>Next</value></data>
+  <data name="home.tour_finish" xml:space="preserve"><value>Finish tour</value></data>
+  <data name="home.tour_skip" xml:space="preserve"><value>Skip tour</value></data>
+  <data name="home.tour_back" xml:space="preserve"><value>Back</value></data>
+  <data name="home.tour_finished" xml:space="preserve"><value>Tour complete. Replay it whenever you like.</value></data>
+  <data name="home.tour_skipped" xml:space="preserve"><value>Tour skipped. Replay it whenever you like.</value></data>
+  <data name="home.tour_replay" xml:space="preserve"><value>Replay the 3-step tour</value></data>
+  <data name="home.sample_title" xml:space="preserve"><value>Trial sample</value></data>
+  <data name="home.sample_hint" xml:space="preserve"><value>Creates a clearly labelled sample document in a separate sample area outside your data root for trying import. It is not your real data and can be cleared at any time.</value></data>
+  <data name="home.sample_create" xml:space="preserve"><value>Create trial sample</value></data>
+  <data name="home.sample_clear" xml:space="preserve"><value>Clear trial sample</value></data>
+  <data name="home.sample_ready" xml:space="preserve"><value>Trial sample created in the separate sample area (not real data): {0}</value></data>
+  <data name="home.sample_cleared" xml:space="preserve"><value>Trial sample cleared. Your production orders are untouched.</value></data>
+  <data name="home.sample_none" xml:space="preserve"><value>No trial sample right now.</value></data>
+  <data name="home.sample_path" xml:space="preserve"><value>Sample location: {0}</value></data>
+  <data name="home.sample_failed" xml:space="preserve"><value>Trial sample operation failed: {0}</value></data>
+  <data name="home.sample_unavailable" xml:space="preserve"><value>The sample area is not writable, so the trial sample cannot be created. Check your temporary folder permissions.</value></data>
+  <data name="home.import_title" xml:space="preserve"><value>Import existing material</value></data>
+  <data name="home.import_hint" xml:space="preserve"><value>Add local Markdown, text, JSON, YAML or CSV to the current workspace to start an import.</value></data>
+  <data name="home.browse" xml:space="preserve"><value>Choose file…</value></data>
+  <data name="home.sample_button" xml:space="preserve"><value>Create trial sample and import</value></data>
+  <data name="home.import_action" xml:space="preserve"><value>Import</value></data>
+  <data name="home.path_header" xml:space="preserve"><value>Local file path</value></data>
+  <data name="home.path_placeholder" xml:space="preserve"><value>D:\docs\input.md</value></data>
+  <data name="home.sample_marker" xml:space="preserve"><value>NF Studio trial sample (not real data)
+
+This folder was created by Home → Create trial sample. It is outside your data root and is not a production order.
+Use Clear trial sample on Home to remove it.
+</value></data>
+  <data name="home.sample_markdown" xml:space="preserve"><value># Trial sample: a smallest delivery
+
+This is a trial sample generated by NF Studio. It is not your real data and can be cleared from Home at any time.
+
+## What to deliver
+Explain in 300 words or fewer why we switched to batch processing, and how much cost went down.
+
+## Inputs
+- One goal sentence
+- Two facts
+
+## Recipe
+Give the conclusion first, then two supporting points.
+</value></data>
+  <data name="help.title" xml:space="preserve"><value>Help &amp; quick start</value></data>
+  <data name="help.intro" xml:space="preserve"><value>Get the basics in three minutes; press F1 to come back here any time.</value></data>
+  <data name="help.quick_heading" xml:space="preserve"><value>Quick start</value></data>
+  <data name="help.shortcuts_heading" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="help.changelog_heading" xml:space="preserve"><value>What's new</value></data>
+  <data name="help.changelog_source" xml:space="preserve"><value>Below is the latest section of the CHANGELOG.md shipped with the app; open the full changelog from the link below.</value></data>
+  <data name="help.changelog_missing" xml:space="preserve"><value>This build does not include CHANGELOG.md; you can still open the full changelog in the repository from the link below.</value></data>
+  <data name="help.changelog_link" xml:space="preserve"><value>Open the full changelog</value></data>
+  <data name="help.changelog_opened" xml:space="preserve"><value>Asked the system to open the full changelog.</value></data>
+  <data name="help.changelog_link_failed" xml:space="preserve"><value>Could not open the changelog: the system did not accept the link.</value></data>
+  <data name="help.tour_replay" xml:space="preserve"><value>Replay the 3-step tour</value></data>
+  <data name="help.tour_hint" xml:space="preserve"><value>First time here, or want to see it again?</value></data>
+  <data name="help.close" xml:space="preserve"><value>Close</value></data>
+  <data name="help.shell_link" xml:space="preserve"><value>Help</value></data>
+  <data name="help.shell_link_tip" xml:space="preserve"><value>Open Help &amp; quick start (F1)</value></data>
+  <data name="help.inline_title" xml:space="preserve"><value>Quick help</value></data>
+  <data name="help.inline_intro" xml:space="preserve"><value>First time here? These three lines are enough.</value></data>
+  <data name="help.inline_footer" xml:space="preserve"><value>Press F1 or choose Help in the top bar to replay the 3-step tour and see what's new.</value></data>
+  <data name="help.topic1_title" xml:space="preserve"><value>Start from Home</value></data>
+  <data name="help.topic1_body" xml:space="preserve"><value>Home has three ways in: New production order, Continue last and Import existing material. “Waiting for you” lists only orders that need your action right now, at most 3 first.</value></data>
+  <data name="help.topic2_title" xml:space="preserve"><value>One order, five stages</value></data>
+  <data name="help.topic2_body" xml:space="preserve"><value>Input → Recipe → Run → Output → Delivery. Every production order follows the five stages; the current one says what is missing and where to go next.</value></data>
+  <data name="help.topic3_title" xml:space="preserve"><value>Results come with evidence</value></data>
+  <data name="help.topic3_body" xml:space="preserve"><value>Expand the evidence to see input sources, who confirmed it and the revision and rollback. A result without evidence is never shown as confirmed.</value></data>
+  <data name="help.topic4_title" xml:space="preserve"><value>Made a mistake?</value></data>
+  <data name="help.topic4_body" xml:space="preserve"><value>Actions that change data show a preview or ask for confirmation first. Check the undo hint in the top bar and press Ctrl+Z; inside a text box Ctrl+Z still undoes typing.</value></data>
+  <data name="help.key_search" xml:space="preserve"><value>Open global search</value></data>
+  <data name="help.key_nav" xml:space="preserve"><value>Collapse or expand navigation</value></data>
+  <data name="help.key_undo" xml:space="preserve"><value>Undo an undoable action (text undo inside text boxes)</value></data>
+  <data name="help.key_redo" xml:space="preserve"><value>Redo the action you just undid</value></data>
+  <data name="help.key_help" xml:space="preserve"><value>Open Help &amp; quick start</value></data>
+  <data name="help.key_esc" xml:space="preserve"><value>Close Help, search or Expert Workbench</value></data>
+  <data name="help.tip1" xml:space="preserve"><value>Create a production order or import existing material; when unsure, start with the trial sample on Home (outside your data root and easy to clear).</value></data>
+  <data name="help.tip2" xml:space="preserve"><value>Five stages: Input → Recipe → Run → Output → Delivery. Whatever a step is missing, the page tells you directly.</value></data>
+  <data name="help.tip3" xml:space="preserve"><value>Press F1 to open Help: replay the 3-step tour and see what's new.</value></data>
+  <data name="UxCode_Nav_Title_home" xml:space="preserve"><value>Home</value></data>
+  <data name="UxCode_Nav_Area_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="UxCode_Nav_Keywords_home" xml:space="preserve"><value>import orders new Home Start</value></data>
+  <data name="UxCode_Nav_Title_orders" xml:space="preserve"><value>Orders</value></data>
+  <data name="UxCode_Nav_Area_Delivery" xml:space="preserve"><value>Delivery</value></data>
+  <data name="UxCode_Nav_Keywords_orders" xml:space="preserve"><value>orders production order Delivery</value></data>
+  <data name="UxCode_Nav_Title_library" xml:space="preserve"><value>Library</value></data>
+  <data name="UxCode_Nav_Area_Library" xml:space="preserve"><value>Library</value></data>
+  <data name="UxCode_Nav_Keywords_library" xml:space="preserve"><value>library docs recipes packs</value></data>
+  <data name="UxCode_Nav_Title_workbench" xml:space="preserve"><value>Workbench</value></data>
+  <data name="UxCode_Nav_Area_Creation" xml:space="preserve"><value>Creation</value></data>
+  <data name="UxCode_Nav_Keywords_workbench" xml:space="preserve"><value>workbench iade editor Creation</value></data>
+  <data name="UxCode_Nav_Title_deliveries" xml:space="preserve"><value>Deliveries</value></data>
+  <data name="UxCode_Nav_Keywords_deliveries" xml:space="preserve"><value>delivery deliveries export</value></data>
+  <data name="UxCode_Nav_Title_assets" xml:space="preserve"><value>Assets</value></data>
+  <data name="UxCode_Nav_Area_Assets" xml:space="preserve"><value>Assets</value></data>
+  <data name="UxCode_Nav_Keywords_assets" xml:space="preserve"><value>assets dataset model projection</value></data>
+  <data name="UxCode_Nav_Title_settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="UxCode_Nav_Area_System" xml:space="preserve"><value>System</value></data>
+  <data name="UxCode_Nav_Keywords_settings" xml:space="preserve"><value>settings preferences System</value></data>
+  <data name="UxCode_Nav_Title_expertworkbench" xml:space="preserve"><value>Expert Workbench</value></data>
+  <data name="UxCode_Nav_Area_Expert" xml:space="preserve"><value>Expert</value></data>
+  <data name="UxCode_Nav_Keywords_expertworkbench" xml:space="preserve"><value>expert workbench tools v6</value></data>
+  <data name="UxCode_Nav_Area_Basics" xml:space="preserve"><value>Basics</value></data>
+  <data name="UxCode_Nav_Title_expertAssemblyViewPage" xml:space="preserve"><value>Assembly View</value></data>
+  <data name="UxCode_Nav_Area_ProductionChain" xml:space="preserve"><value>Production Chain</value></data>
+  <data name="UxCode_Nav_Keywords_expertAssemblyViewPage" xml:space="preserve"><value>Assembly View Production Chain</value></data>
+  <data name="UxCode_Nav_Title_expertComboWorkbenchPage" xml:space="preserve"><value>Combo Workbench</value></data>
+  <data name="UxCode_Nav_Keywords_expertComboWorkbenchPage" xml:space="preserve"><value>Combo Workbench Production Chain</value></data>
+  <data name="UxCode_Nav_Title_expertDomainPackWizardPage" xml:space="preserve"><value>Domain Pack Wizard</value></data>
+  <data name="UxCode_Nav_Keywords_expertDomainPackWizardPage" xml:space="preserve"><value>Domain Pack Wizard Production Chain</value></data>
+  <data name="UxCode_Nav_Title_expertReferenceImpactPage" xml:space="preserve"><value>Who Uses It</value></data>
+  <data name="UxCode_Nav_Keywords_expertReferenceImpactPage" xml:space="preserve"><value>Who Uses It Production Chain</value></data>
+  <data name="UxCode_Nav_Title_expertPackageSourcePage" xml:space="preserve"><value>Offline Package Sources</value></data>
+  <data name="UxCode_Nav_Area_Forms" xml:space="preserve"><value>Forms</value></data>
+  <data name="UxCode_Nav_Keywords_expertPackageSourcePage" xml:space="preserve"><value>zip Offline Package Sources Forms</value></data>
+  <data name="UxCode_Nav_Title_expertObjectModelerPage" xml:space="preserve"><value>Object Type Modeler</value></data>
+  <data name="UxCode_Nav_Keywords_expertObjectModelerPage" xml:space="preserve"><value>V6-21 Object Type Modeler Forms</value></data>
+  <data name="UxCode_Nav_Title_expertDatasetPage" xml:space="preserve"><value>Data Slots</value></data>
+  <data name="UxCode_Nav_Keywords_expertDatasetPage" xml:space="preserve"><value>digest V6-22 Data Slots Forms</value></data>
+  <data name="UxCode_Nav_Title_expertMappingPage" xml:space="preserve"><value>Input Mapping</value></data>
+  <data name="UxCode_Nav_Keywords_expertMappingPage" xml:space="preserve"><value>digest V6-28 Input Mapping Forms</value></data>
+  <data name="UxCode_Nav_Title_expertDeliveryFormPage" xml:space="preserve"><value>Delivery Forms</value></data>
+  <data name="UxCode_Nav_Keywords_expertDeliveryFormPage" xml:space="preserve"><value>V6-29 delivery_form / issues path unit fix Delivery Forms</value></data>
+  <data name="UxCode_Nav_Title_expertProjectionPage" xml:space="preserve"><value>Multi-form Projection</value></data>
+  <data name="UxCode_Nav_Keywords_expertProjectionPage" xml:space="preserve"><value>V6-30 sources point_unit computed_number quantity longform cards qa placements source affected Multi-form Projection Forms</value></data>
+  <data name="UxCode_Nav_Title_expertCardPage" xml:space="preserve"><value>Card Deck</value></data>
+  <data name="UxCode_Nav_Keywords_expertCardPage" xml:space="preserve"><value>V6-31 Card Deck Forms</value></data>
+  <data name="UxCode_Nav_Title_expertQaPage" xml:space="preserve"><value>Q&amp;A</value></data>
+  <data name="UxCode_Nav_Area_Validation" xml:space="preserve"><value>Validation</value></data>
+  <data name="UxCode_Nav_Keywords_expertQaPage" xml:space="preserve"><value>V6-32 Q A Validation</value></data>
+  <data name="UxCode_Nav_Title_expertConsistencyPage" xml:space="preserve"><value>Form Consistency</value></data>
+  <data name="UxCode_Nav_Keywords_expertConsistencyPage" xml:space="preserve"><value>V6-33 canonical mismatch form path found expected Consistency Validation</value></data>
+  <data name="UxCode_Nav_Title_expertFormTemplatePage" xml:space="preserve"><value>Form Templates &amp; Samples</value></data>
+  <data name="UxCode_Nav_Keywords_expertFormTemplatePage" xml:space="preserve"><value>V6-34 longform cards qa Form Templates Samples Validation</value></data>
+  <data name="UxCode_Nav_Title_expertStartPage" xml:space="preserve"><value>Start by Form</value></data>
+  <data name="UxCode_Nav_Keywords_expertStartPage" xml:space="preserve"><value>V6-36 V6-29 1/3 2/3 3/3 same Start by Form Validation</value></data>
+  <data name="UxCode_Nav_Title_expertFormPreviewPage" xml:space="preserve"><value>Form Preview</value></data>
+  <data name="UxCode_Nav_Keywords_expertFormPreviewPage" xml:space="preserve"><value>V6-37 parity aligned mismatch click Form Preview Validation</value></data>
+  <data name="UxCode_Nav_Title_expertInputLockPage" xml:space="preserve"><value>Input Fingerprint Lock</value></data>
+  <data name="UxCode_Nav_Keywords_expertInputLockPage" xml:space="preserve"><value>V6-38 digest diff verify Input Fingerprint Lock Validation</value></data>
+  <data name="UxCode_Nav_Title_expertImpactPage" xml:space="preserve"><value>Input→Output Impact</value></data>
+  <data name="UxCode_Nav_Keywords_expertImpactPage" xml:space="preserve"><value>V6-40 Input Output Impact Validation</value></data>
+  <data name="UxCode_Nav_Title_expertRebuildPage" xml:space="preserve"><value>Rebuild Verification</value></data>
+  <data name="UxCode_Nav_Keywords_expertRebuildPage" xml:space="preserve"><value>V6-39 first_diff Rebuild Verification Validation</value></data>
+  <data name="UxCode_Nav_Title_expertEnvironmentPage" xml:space="preserve"><value>Environment Fingerprint</value></data>
+  <data name="UxCode_Nav_Keywords_expertEnvironmentPage" xml:space="preserve"><value>V6-41 Environment Fingerprint Validation</value></data>
+  <data name="UxCode_Nav_Title_expertSlotTasksPage" xml:space="preserve"><value>Slot Task Contract</value></data>
+  <data name="UxCode_Nav_Area_AiTasks" xml:space="preserve"><value>AI Tasks</value></data>
+  <data name="UxCode_Nav_Keywords_expertSlotTasksPage" xml:space="preserve"><value>V6-45 AI placement JSON Slot Task Contract Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertCandidatesPage" xml:space="preserve"><value>Candidates</value></data>
+  <data name="UxCode_Nav_Keywords_expertCandidatesPage" xml:space="preserve"><value>V6-46 Agent Candidates AI Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertAiActionsPage" xml:space="preserve"><value>AI Actions (Typed)</value></data>
+  <data name="UxCode_Nav_Keywords_expertAiActionsPage" xml:space="preserve"><value>AI V6-47 op slot-edit block-rewrite suggestion-insert query validate journal Actions Typed Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertLocalModelPage" xml:space="preserve"><value>Local Model</value></data>
+  <data name="UxCode_Nav_Keywords_expertLocalModelPage" xml:space="preserve"><value>V6-51 nf-local-provider 1 command stdio JSON localhost ollama_http endpoint URL V6-45 V6-48 context_text context_digest schema Local Model AI Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertAiLedgerPage" xml:space="preserve"><value>AI Run Ledger</value></data>
+  <data name="UxCode_Nav_Keywords_expertAiLedgerPage" xml:space="preserve"><value>AI V6-52 append-only provenance provider model prompt_version context digest token cost output accepted_by subject kind id path digest_before digest_after task candidate action acceptance JSON CSV manifest Run Ledger Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertOfflineTaskPackagePage" xml:space="preserve"><value>Offline Task Package</value></data>
+  <data name="UxCode_Nav_Keywords_expertOfflineTaskPackagePage" xml:space="preserve"><value>CCOS V6-53 manifest sha256 zip result package task context output digest Offline AI Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertReadingSetPage" xml:space="preserve"><value>Minimal Reading Set</value></data>
+  <data name="UxCode_Nav_Keywords_expertReadingSetPage" xml:space="preserve"><value>V6-54 needs why digest items optional skipped token gate stale allowed false blocked missing fix citations cited unused save attach confirm reason Minimal Reading Set AI Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertEvidenceGapPage" xml:space="preserve"><value>Evidence Gaps</value></data>
+  <data name="UxCode_Nav_Keywords_expertEvidenceGapPage" xml:space="preserve"><value>V6-55 needs_evidence invalid_evidence claim-ledger claim-evidence supported line span reason fix evidence-gap-link verified claim evidence confirm accept target accepted confirmed Gaps AI Tasks</value></data>
+  <data name="UxCode_Nav_Title_expertTaskCenterPage" xml:space="preserve"><value>Task Center</value></data>
+  <data name="UxCode_Nav_Area_ConfirmRules" xml:space="preserve"><value>Confirmation &amp; Rules</value></data>
+  <data name="UxCode_Nav_Keywords_expertTaskCenterPage" xml:space="preserve"><value>V6-58 CCOS AI path sha256 tamper Task Center Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertMyActionsPage" xml:space="preserve"><value>My Actions</value></data>
+  <data name="UxCode_Nav_Keywords_expertMyActionsPage" xml:space="preserve"><value>V6-60 op args confirm reason blocked step code message fix My Actions Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertProtectionLockPage" xml:space="preserve"><value>Protection Locks</value></data>
+  <data name="UxCode_Nav_Keywords_expertProtectionLockPage" xml:space="preserve"><value>V6-61 JSON Pointer stale guard AI id fix WinUI Protection Locks Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertWorkspaceBundlePage" xml:space="preserve"><value>Workspace Bundle</value></data>
+  <data name="UxCode_Nav_Keywords_expertWorkspaceBundlePage" xml:space="preserve"><value>V6-59 zip ready Workspace Bundle Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertHumanConfirmPage" xml:space="preserve"><value>Human Confirm</value></data>
+  <data name="UxCode_Nav_Keywords_expertHumanConfirmPage" xml:space="preserve"><value>V6-56 AI-origin subject digest reason decision blocked accepted true AI ai_origin false show list verify tamper fail Human Confirm Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertContextPage" xml:space="preserve"><value>Context Manifest</value></data>
+  <data name="UxCode_Nav_Keywords_expertContextPage" xml:space="preserve"><value>V6-48 AI token token_budget tokens_used token_estimate included truncated dropped context_text context_digest call_id Context Manifest Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertConstraintPage" xml:space="preserve"><value>Constraint Pack</value></data>
+  <data name="UxCode_Nav_Keywords_expertConstraintPage" xml:space="preserve"><value>V6-49 kind level enabled params message fix pack_digest rule_id path offset line column match context task candidate accept assemble Constraint Pack Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertProviderPage" xml:space="preserve"><value>Provider Cards</value></data>
+  <data name="UxCode_Nav_Keywords_expertProviderPage" xml:space="preserve"><value>V6-50 provider kind local online capabilities context_limit tokens cost privacy_level offline availability limits stats provider_digest needs route-plan eligible met missing need value required actual message score why chosen fallback blocked plan_digest route-verify stale attach-needs recipe Cards Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertVariablesPage" xml:space="preserve"><value>Variables</value></data>
+  <data name="UxCode_Nav_Keywords_expertVariablesPage" xml:space="preserve"><value>V6-44 draw Variables Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertRegressionPage" xml:space="preserve"><value>Regression Suite</value></data>
+  <data name="UxCode_Nav_Keywords_expertRegressionPage" xml:space="preserve"><value>V6-42 path first_diff stale Regression Suite Confirmation Rules</value></data>
+  <data name="UxCode_Nav_Title_expertDiffPage" xml:space="preserve"><value>Artifact Diff</value></data>
+  <data name="UxCode_Nav_Area_CompareNumbers" xml:space="preserve"><value>Comparison &amp; Numbers</value></data>
+  <data name="UxCode_Nav_Keywords_expertDiffPage" xml:space="preserve"><value>diff V6-43 section card qa id changed Myers hunks before after source_refs added removed identical changes digest Artifact Comparison Numbers</value></data>
+  <data name="UxCode_Nav_Title_expertProjectionSpecPage" xml:space="preserve"><value>Projection Spec</value></data>
+  <data name="UxCode_Nav_Keywords_expertProjectionSpecPage" xml:space="preserve"><value>V6-35 Projection Spec Comparison Numbers</value></data>
+  <data name="UxCode_Nav_Title_expertNumberPage" xml:space="preserve"><value>Computable Numbers</value></data>
+  <data name="UxCode_Nav_Keywords_expertNumberPage" xml:space="preserve"><value>AST recomputable V6-23 Computable Numbers Comparison</value></data>
+  <data name="UxCode_Nav_Title_expertStalePage" xml:space="preserve"><value>Stale Marker</value></data>
+  <data name="UxCode_Nav_Keywords_expertStalePage" xml:space="preserve"><value>stale V6-24 Marker Comparison Numbers</value></data>
+  <data name="UxCode_Nav_Title_expertPointPage" xml:space="preserve"><value>Point Units</value></data>
+  <data name="UxCode_Nav_Keywords_expertPointPage" xml:space="preserve"><value>V6-26 Point Units Comparison Numbers</value></data>
+  <data name="UxCode_Nav_Title_expertLengthPage" xml:space="preserve"><value>Length Budget</value></data>
+  <data name="UxCode_Nav_Keywords_expertLengthPage" xml:space="preserve"><value>min max V6-25 Length Budget Comparison Numbers</value></data>
+  <data name="UxCode_Nav_Title_expertWorkbenchPage" xml:space="preserve"><value>Workbench</value></data>
+  <data name="UxCode_Nav_Area_WorkbenchSystem" xml:space="preserve"><value>Workbench &amp; System</value></data>
+  <data name="UxCode_Nav_Extra_OrderDetail" xml:space="preserve"><value>Order Detail</value></data>
+  <data name="UxCode_Nav_Extra_ProjectDetail" xml:space="preserve"><value>Project Detail</value></data>
+  <data name="UxCode_Nav_Extra_Induction" xml:space="preserve"><value>Induction</value></data>
+  <data name="UxCode_Nav_Extra_Recording" xml:space="preserve"><value>Recording</value></data>
+  <data name="UxCode_Nav_Extra_Reflow" xml:space="preserve"><value>Reflow</value></data>
+  <data name="UxCode_Nav_Extra_Review" xml:space="preserve"><value>Review</value></data>
 </root>

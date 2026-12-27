@@ -5,7 +5,7 @@ namespace NFStudio.App.Core.Domain.Stale;
 public static class StaleText
 {
     public static string Icon(string state) =>
-        state == "stale" ? "⚠ STALE" : (state == "unknown" ? "？UNKNOWN" : "✓ FRESH");
+        state == "stale" ? "⚠ STALE" : (state == "unknown" ? CoreUxText.Get("UxCode_StaleText_001") : "✓ FRESH");
 
     /// <summary>旧 Line(it)：状态图标 · kind · id · path=... · reason=...</summary>
     public static string ItemLine(StaleItemView it) =>
@@ -19,17 +19,17 @@ public static class StaleText
         + " · report_digest=" + r.ReportDigest + " · id=" + r.Id;
 
     /// <summary>旧 StaleList.Items.Add(idx + "｜" + Line(o))（全角 ｜ 是 SelectedItem 的解析锚点）。</summary>
-    public static string ListItem(int index, StaleItemView it) => index + "｜" + ItemLine(it);
+    public static string ListItem(int index, StaleItemView it) => index + CoreUxText.Get("UxCode_StaleText_002") + ItemLine(it);
 
     /// <summary>旧 FillReport 里由 stale_items/unknown_items 生成的阻断行。</summary>
     public static string ItemBlocker(StaleItemView it) =>
-        "阻断 [" + (it.State == "stale" ? "data_stale" : "data_stale_unknown") + "] "
+        CoreUxText.Get("UxCode_StaleText_003") + (it.State == "stale" ? "data_stale" : "data_stale_unknown") + "] "
         + it.Kind + " " + it.Id + " · path=" + it.Path + " · reason=" + it.Reason
-        + " → 修复：nf stale recompute --confirm（只重算受影响项）；ignore 只记录 ack，不解除阻断";
+        + CoreUxText.Get("UxCode_StaleText_004");
 
-    public static string AllFreshDetail() => "无受影响项。";
+    public static string AllFreshDetail() => CoreUxText.Get("UxCode_StaleText_005");
     public static string AllFreshDigest(StaleReportView r) => "report_digest=" + r.ReportDigest;
-    public static string AllFreshOldDraft() => "没有旧稿需要标注：当前产物与活动数据集摘要一致。";
+    public static string AllFreshOldDraft() => CoreUxText.Get("UxCode_StaleText_006");
 
     /// <summary>旧 ShowDetail 的 DetailText。</summary>
     public static string Detail(StaleItemView it) =>
@@ -48,77 +48,77 @@ public static class StaleText
 
     /// <summary>旧 ShowDetail 的 OldDraftText：明确「旧稿（基于旧数据，不是新数）」。</summary>
     public static string OldDraft(StaleItemView it) =>
-        "旧稿（基于旧数据，不是新数）：id=" + it.Id + " · 旧值=" + it.RecordedValue
-        + " · 旧显示=" + it.RecordedDisplay + " · 旧 value_digest=" + it.ValueDigest
-        + " · 它记录的 dataset_digest=" + it.RecordedDatasetDigest
-        + " · 当前活动 dataset_digest=" + it.CurrentDatasetDigest
-        + " · 原因=" + it.Reason + "。该内容不是新数；交付前请重算受影响部分。";
+        CoreUxText.Get("UxCode_StaleText_007") + it.Id + CoreUxText.Get("UxCode_StaleText_008") + it.RecordedValue
+        + CoreUxText.Get("UxCode_StaleText_009") + it.RecordedDisplay + CoreUxText.Get("UxCode_StaleText_010") + it.ValueDigest
+        + CoreUxText.Get("UxCode_StaleText_011") + it.RecordedDatasetDigest
+        + CoreUxText.Get("UxCode_StaleText_012") + it.CurrentDatasetDigest
+        + CoreUxText.Get("UxCode_StaleText_013") + it.Reason + CoreUxText.Get("UxCode_StaleText_014");
 
     /// <summary>旧 ShowDetail 的 current_error 文案。</summary>
     public static string CurrentError(StaleErrorView ce) =>
-        "当前数据集上重算会失败：" + ce.Code + " · " + ce.Message + " · 修复：" + ce.Fix;
+        CoreUxText.Get("UxCode_StaleText_015") + ce.Code + " · " + ce.Message + CoreUxText.Get("UxCode_StaleText_016") + ce.Fix;
 
     public static string CheckStatus(StaleReportView r) =>
-        "检查完成（只读）：state=" + r.State + "；旧稿可看但已标 stale，交付前预检会阻断未处理项。";
+        CoreUxText.Get("UxCode_StaleText_017") + r.State + CoreUxText.Get("UxCode_StaleText_018");
 
     /// <summary>旧 OnPreflight 的 PreflightText。</summary>
     public static string PreflightLine(StalePreflightView pf) =>
-        "交付前预检：can_deliver=" + pf.CanDeliver + " · state=" + pf.State
+        CoreUxText.Get("UxCode_StaleText_019") + pf.CanDeliver + " · state=" + pf.State
         + " · stale=" + pf.Summary.Stale + " unknown=" + pf.Summary.Unknown
         + " · blockers=" + pf.BlockerCount + " · report_digest=" + pf.ReportDigest;
 
     /// <summary>旧 OnPreflight 的 blockers[] 行。</summary>
     public static string BlockerLine(StaleBlockerView b) =>
-        "阻断 [" + b.Code + "] " + b.Kind + " " + b.Id
-        + " · path=" + b.Path + " · " + b.Message + " → 修复：" + b.Fix;
+        CoreUxText.Get("UxCode_StaleText_003") + b.Code + "] " + b.Kind + " " + b.Id
+        + " · path=" + b.Path + " · " + b.Message + CoreUxText.Get("UxCode_StaleText_020") + b.Fix;
 
     public static string PreflightStatus(bool canDeliver) => canDeliver
-        ? "预检通过：无 stale、无 unknown，可按新稿交付。"
-        : "预检未通过：不得当新数交付；先重算受影响部分（ignore 只记录 ack，不解除阻断）。";
+        ? CoreUxText.Get("UxCode_StaleText_021")
+        : CoreUxText.Get("UxCode_StaleText_022");
 
     /// <summary>旧 OnShowReports 的已保存报告行。</summary>
     public static string ReportRow(StaleReportRowView row) =>
-        "已保存报告 · " + row.Id + " · state=" + row.State + " · path=" + row.Path + " · report_digest=" + row.ReportDigest;
+        CoreUxText.Get("UxCode_StaleText_023") + row.Id + " · state=" + row.State + " · path=" + row.Path + " · report_digest=" + row.ReportDigest;
 
     public static string ReportsStatus(int count) =>
-        "已保存报告 " + count + " 份（按 report_digest 不可变保存，可回看旧报告）。";
+        CoreUxText.Get("UxCode_StaleText_024") + count + CoreUxText.Get("UxCode_StaleText_025");
 
     /// <summary>旧 OnRecompute 成功分支的 ResultText。</summary>
     public static string RecomputeResult(StaleRecomputeView op) =>
-        "重算完成（before=" + op.ReportBeforeDigest + " → after=" + op.ReportAfterDigest + "）"
+        CoreUxText.Get("UxCode_StaleText_026") + op.ReportBeforeDigest + " → after=" + op.ReportAfterDigest + CoreUxText.Get("UxCode_StaleText_027")
         + " · changed=" + op.ChangedCount + " · path=" + op.Path;
 
     public static string RecomputeDoneStatus() =>
-        "只重算了 stale 受影响项；fresh 节点字节不变；旧值/旧 trace/旧 report 保留。";
+        CoreUxText.Get("UxCode_StaleText_028");
 
     /// <summary>旧 OnRecompute 失败分支的 failed[] 行。</summary>
     public static string FailureLine(StaleFailureView f) =>
-        "[" + f.Code + "] " + f.Path + " · " + f.Message + " → 修复：" + f.Fix;
+        "[" + f.Code + "] " + f.Path + " · " + f.Message + CoreUxText.Get("UxCode_StaleText_020") + f.Fix;
 
-    public static string RecomputeFailedResult() => "重算失败（整次回滚，无半写）：仍保持 stale/blocked。";
+    public static string RecomputeFailedResult() => CoreUxText.Get("UxCode_StaleText_029");
 
     public static string RecomputeFailedStatus() =>
-        "重算失败：旧值与旧报告保留，未变 fresh；按 code/path/fix 修复后重试。";
+        CoreUxText.Get("UxCode_StaleText_030");
 
     /// <summary>旧 OnIgnore 成功分支的 ResultText。</summary>
     public static string IgnoreResult(StaleIgnoreView op) =>
-        "已记录 ignore ack（already=" + op.Already + "，by=" + op.By + "）· acks=" + op.AcksCount;
+        CoreUxText.Get("UxCode_StaleText_031") + op.Already + CoreUxText.Get("UxCode_StaleText_032") + op.By + CoreUxText.Get("UxCode_StaleText_033") + op.AcksCount;
 
     public static string IgnoreStatus() =>
-        "已记录暂不重算：内容仍 stale，can_deliver 仍为 false（ignore 不解除交付阻断）。";
+        CoreUxText.Get("UxCode_StaleText_034");
 
     public static string ViewOldStatus() =>
-        "正在查看旧稿：内容基于旧数据（不是新数），已显式标 stale；可一键重算受影响部分。";
+        CoreUxText.Get("UxCode_StaleText_035");
 
-    public static string ViewOldNoSelection() => "先在列表中选择一个 stale 项，再查看旧稿。";
+    public static string ViewOldNoSelection() => CoreUxText.Get("UxCode_StaleText_036");
 
     public static string RecomputeUnconfirmed() =>
-        "重算会写入节点与输出；请先勾选「我确认本次写入（需确认）」。缺省不写入。";
+        CoreUxText.Get("UxCode_StaleText_037");
 
     public static string IgnoreUnconfirmed() =>
-        "ignore 是写入（记录 ack）：请先勾选确认（需确认）。";
+        CoreUxText.Get("UxCode_StaleText_038");
 
     public static string IgnoreMissingBy() =>
-        "ignore 必须填写记录人 by（谁）——不接受静默忽略。";
+        CoreUxText.Get("UxCode_StaleText_039");
 }
 

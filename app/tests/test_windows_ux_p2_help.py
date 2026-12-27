@@ -28,6 +28,11 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _resw(lang: str) -> dict[str, str]:
+    root = ET.parse(APP / "Strings" / lang / "Resources.resw").getroot()
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in root.findall("data")}
+
+
 def _root() -> ET.Element:
     return ET.fromstring(_read(APP / "MainWindow.xaml"))
 
@@ -90,7 +95,7 @@ def test_help_overlay_is_wired_into_focus_and_esc_teardown() -> None:
 def test_replay_reuses_existing_three_step_onboarding_from_home() -> None:
     cs = _read(APP / "MainWindow.Help.cs")
     assert "HomeTourReplay.Request();" in cs
-    assert "ContentFrame.Navigate(typeof(Pages.ImportPage), ServiceGraph.Current);" in cs
+    assert "ContentFrame.Navigate(typeof(Pages.ImportPage), _svc);" in cs
     home = _read(PAGES / "ImportPage.Home.cs")
     for token in ("HomeTourReplay.Consume()", "_tourReplay = true;", "_tour.Restart();", "RenderTour();",
                   "HomeOnboardingProgress _tour = new();", "AppSettings.HomeOnboardingDone",
@@ -132,7 +137,9 @@ def test_home_inline_quick_help_is_visible_and_copy_is_single_source() -> None:
     assert not bad, f"English help copy still has CJK: {bad[:5]}"
     for key in ("help.topic1_title", "help.topic2_body", "help.key_help", "help.tip1"):
         assert key in offered
-    assert "重看 3 步导览" in center and "更新日志" in center
+    zh_help = _resw("zh-CN")
+    assert "重看 3 步导览" in zh_help["help.tour_replay"] and "更新日志" in zh_help["help.changelog_heading"]
+    assert "重看 3 步导览" in zh_help["home.tour_replay"]
 
 
 def test_changelog_is_shipped_parsed_read_only_and_linked() -> None:

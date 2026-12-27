@@ -19,6 +19,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T15:00:00+08:00"
@@ -905,41 +907,53 @@ def test_s5_perf_100_points_project_diff_and_digest(core, tmp_path) -> None:
     assert len(deck["cards"]) == 102 and deck["ready"] is True
     assert [c["role"] for c in deck["cards"][:2]] == ["cover", "point"] and deck["cards"][-1]["role"] == "sources"
     # deck（card-project already 路径 = 完整重算 + 比较）p95；20 次独立进程调用
-    times = []
-    for _ in range(20):
-        t0 = time.perf_counter()
-        env = _call(core, "card-project", {"root": str(root), "graph_id": gid, "rule_id": "one_point_cards_perf", "confirm": True, "at": AT, "by": "tester"})
-        times.append(time.perf_counter() - t0)
-        assert env["exit"] == 0 and env["result"]["already"] is True and env["result"]["deck_digest"] == op["deck_digest"]
-    times.sort()
-    p95 = times[int(len(times) * 0.95) - 1]
-    print(f"V6-31 PERF 100 points card-project p95={p95:.4f}s median={times[len(times)//2]:.4f}s min={times[0]:.4f}s")
-    assert p95 <= 0.120, f"100 points card-project p95={p95:.4f}s > 0.12s（方案预算 ≤100ms + 进程启动抖动容差；见 §10 实测）"
+    def _project_round():
+        inner = []
+        for _ in range(20):
+            t0 = time.perf_counter()
+            env = _call(core, "card-project", {"root": str(root), "graph_id": gid, "rule_id": "one_point_cards_perf", "confirm": True, "at": AT, "by": "tester"})
+            inner.append(time.perf_counter() - t0)
+            assert env["exit"] == 0 and env["result"]["already"] is True and env["result"]["deck_digest"] == op["deck_digest"]
+        return inner
+
+    project = perf_gate.measure(_project_round, [
+        {"id": "v6_31.card_project.p95", "budget_ms": 120.0, "metric": "p95"},
+    ], unit="s")[0]
     # deck-diff 102 卡：history 旧 digest → 当前（构造一次 tweak 得到的 history）测量 20 次
     card1 = [c for c in deck["cards"] if c["role"] == "point"][5]
     tw = _ok(core, "card-tweak", {"root": str(root), "id": did, "card_id": card1["id"], "tweak": {"prefix": "改："}, "confirm": True, "at": AT + "1", "by": "tester"})
     old_digest = tw["previous_deck_digest"]
-    dtimes = []
-    for _ in range(20):
-        t0 = time.perf_counter()
-        env = _call(core, "card-diff", {"root": str(root), "from_id": did, "from_digest": old_digest, "to_id": did})
-        dtimes.append(time.perf_counter() - t0)
-        assert env["exit"] == 0
-    dtimes.sort()
-    dp95 = dtimes[int(len(dtimes) * 0.95) - 1]
-    print(f"V6-31 PERF 102 cards card-diff p95={dp95:.4f}s median={dtimes[len(dtimes)//2]:.4f}s min={dtimes[0]:.4f}s")
-    assert dp95 <= 0.100, f"102 cards card-diff p95={dp95:.4f}s > 0.10s（方案预算 ≤100ms；见 §10 实测）"
+
+    def _diff_round():
+        inner = []
+        for _ in range(20):
+            t0 = time.perf_counter()
+            env = _call(core, "card-diff", {"root": str(root), "from_id": did, "from_digest": old_digest, "to_id": did})
+            inner.append(time.perf_counter() - t0)
+            assert env["exit"] == 0
+        return inner
+
+    diff = perf_gate.measure(_diff_round, [
+        {"id": "v6_31.card_diff.p95", "budget_ms": 100.0, "metric": "p95"},
+    ], unit="s")[0]
     df = _call(core, "card-diff", {"root": str(root), "from_id": did, "from_digest": old_digest, "to_id": did})["result"]
     assert df["summary"]["changed"] == 1 and df["summary"]["unchanged"] == 101 and df["summary"]["added"] == 0 and df["summary"]["removed"] == 0
     # digest 复算 ≤50ms
     strip = copy.deepcopy(deck)
     for k in ("deck_digest", "created_at", "updated_at", "by"):
         strip.pop(k)
-    dts = []
-    for _ in range(5):
-        t0 = time.perf_counter(); d = _sha(strip); dts.append(time.perf_counter() - t0)
-    print(f"V6-31 PERF deck digest recompute min={min(dts):.5f}s")
-    assert d == deck["deck_digest"] and min(dts) <= 0.050
+
+    def _digest_round():
+        inner = []
+        digest = None
+        for _ in range(5):
+            t0 = time.perf_counter(); digest = _sha(strip); inner.append(time.perf_counter() - t0)
+        assert digest == deck["deck_digest"]
+        return inner
+
+    digest = perf_gate.measure(_digest_round, [
+        {"id": "v6_31.digest_recompute.min", "budget_ms": 50.0, "metric": "min"},
+    ], unit="s")[0]
     # 改 1 个 point → reproject 只改该 point 卡 + sources（2 changed, 100 unchanged）
     shown = _show(core, {"root": root, "did": did})
     pc = [c for c in shown["deck"]["cards"] if c["id"] == card1["id"]][0]
@@ -948,3 +962,4 @@ def test_s5_perf_100_points_project_diff_and_digest(core, tmp_path) -> None:
     assert [c["card_id"] for c in rp["changed"]] == [pc["id"], "card_sources"]
     assert rp["untouched"] == 100 and len(rp["changed"]) == 2
     assert _show(core, {"root": root, "did": did})["state"] == "fresh"
+    perf_gate.enforce([project, diff, digest])

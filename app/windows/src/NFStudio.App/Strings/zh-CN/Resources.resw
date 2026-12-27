@@ -4799,4 +4799,565 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Studio_ConsistencyGuide" xml:space="preserve"><value>核对长文、卡片和问答中的期望值与实际值。修复来源后重新投影。</value></data>
   <data name="UxCode_Studio_InputLockGuide" xml:space="preserve"><value>按槽位区分新增、移除、变化和相同。比较前后指纹和字节数，确认是否核对了内容。</value></data>
   <data name="UxCode_Studio_DiffGuide" xml:space="preserve"><value>先核对变化、新增、移除和相同的条目，再查看差异片段与来源。接受前明确选择一侧并确认，过期报告需要重新生成。</value></data>
+  <data name="UxCode_OrderChain_StageInput" xml:space="preserve"><value>输入</value></data>
+  <data name="UxCode_OrderChain_StageRecipe" xml:space="preserve"><value>做法</value></data>
+  <data name="UxCode_OrderChain_StageRun" xml:space="preserve"><value>运行</value></data>
+  <data name="UxCode_OrderChain_StageOutput" xml:space="preserve"><value>产物</value></data>
+  <data name="UxCode_OrderChain_StageDelivery" xml:space="preserve"><value>交付</value></data>
+  <data name="UxCode_OrderChain_NoInputBound" xml:space="preserve"><value>尚未绑定输入</value></data>
+  <data name="UxCode_OrderChain_InputBoundPrefix" xml:space="preserve"><value>已绑定 </value></data>
+  <data name="UxCode_OrderChain_RecipeLocked" xml:space="preserve"><value>已锁定做法</value></data>
+  <data name="UxCode_OrderChain_NoRecipeBound" xml:space="preserve"><value>尚未绑定做法</value></data>
+  <data name="UxCode_OrderChain_LastFailedPrefix" xml:space="preserve"><value>上次失败：</value></data>
+  <data name="UxCode_OrderChain_NextStepSuffix" xml:space="preserve"><value> · 下一步：</value></data>
+  <data name="UxCode_OrderChain_Done" xml:space="preserve"><value>已完成</value></data>
+  <data name="UxCode_OrderChain_Current" xml:space="preserve"><value>当前</value></data>
+  <data name="UxCode_OrderChain_Attention" xml:space="preserve"><value>需处理</value></data>
+  <data name="UxCode_OrderChain_NotStarted" xml:space="preserve"><value>未开始</value></data>
+  <data name="UxCode_OrderChain_StepPrefix" xml:space="preserve"><value>第 </value></data>
+  <data name="UxCode_OrderChain_StepOf" xml:space="preserve"><value> 步，共 </value></data>
+  <data name="UxCode_OrderChain_StepSuffix" xml:space="preserve"><value> 步：</value></data>
+  <data name="UxCode_OrderChain_ContinuePrefix" xml:space="preserve"><value>继续：</value></data>
+  <data name="UxCode_OrderChain_Retry" xml:space="preserve"><value>请重试</value></data>
+  <data name="UxCode_OrderChain_SepComma" xml:space="preserve"><value>，</value></data>
+  <data name="UxCode_OrderList_Archived" xml:space="preserve"><value>已归档</value></data>
+  <data name="UxCode_OrderList_NextPrefix" xml:space="preserve"><value>下一步：</value></data>
+  <data name="UxCode_OrderList_ArchivedRevisionPrefix" xml:space="preserve"><value>已归档 · r</value></data>
+  <data name="UxCode_OrderList_Open" xml:space="preserve"><value>打开</value></data>
+  <data name="UxCode_OrderList_ViewEvidence" xml:space="preserve"><value>查看证据</value></data>
+  <data name="UxCode_OrderList_ViewReason" xml:space="preserve"><value>查看原因 →</value></data>
+  <data name="UxCode_OrderList_ContinueArrow" xml:space="preserve"><value>继续 →</value></data>
+  <data name="UxCode_OrderList_AutomationUpdatedSep" xml:space="preserve"><value>，更新 </value></data>
+  <data name="UxCode_OrderList_ActionBindInputs" xml:space="preserve"><value>绑定输入</value></data>
+  <data name="UxCode_OrderList_ActionFillInputs" xml:space="preserve"><value>补全输入</value></data>
+  <data name="UxCode_OrderList_ActionBindRecipe" xml:space="preserve"><value>绑定做法</value></data>
+  <data name="UxCode_OrderList_ActionAddTarget" xml:space="preserve"><value>添加目标</value></data>
+  <data name="UxCode_OrderList_ActionRelease" xml:space="preserve"><value>释放</value></data>
+  <data name="UxCode_OrderList_ActionRun" xml:space="preserve"><value>运行</value></data>
+  <data name="UxCode_OrderList_ActionInspectRuns" xml:space="preserve"><value>检查运行</value></data>
+  <data name="UxCode_OrderList_ActionArchive" xml:space="preserve"><value>归档</value></data>
+  <data name="UxCode_OrderList_ActionNone" xml:space="preserve"><value>无后续动作</value></data>
+  <data name="UxCode_OrderList_ActionInspectOrder" xml:space="preserve"><value>检查生产单</value></data>
+  <data name="UxCode_OrderList_TimeJustNow" xml:space="preserve"><value>刚刚</value></data>
+  <data name="UxCode_OrderList_TimeMinutesAgoSuffix" xml:space="preserve"><value> 分钟前</value></data>
+  <data name="UxCode_OrderList_TimeHoursAgoSuffix" xml:space="preserve"><value> 小时前</value></data>
+  <data name="UxCode_OrderList_TimeYesterday" xml:space="preserve"><value>昨天</value></data>
+  <data name="UxCode_OrderList_SepComma" xml:space="preserve"><value>，</value></data>
+  <data name="UxCode_OrderDetailView_001" xml:space="preserve"><value>草稿</value></data>
+  <data name="UxCode_OrderDetailView_002" xml:space="preserve"><value>已释放</value></data>
+  <data name="UxCode_OrderDetailView_003" xml:space="preserve"><value>已关闭</value></data>
+  <data name="UxCode_OrderDetailView_004" xml:space="preserve"><value>已归档</value></data>
+  <data name="UxCode_OrderDetailView_005" xml:space="preserve"><value>状态：</value></data>
+  <data name="UxCode_OrderDetailView_006" xml:space="preserve"><value>（</value></data>
+  <data name="UxCode_OrderDetailView_007" xml:space="preserve"><value>）· revision </value></data>
+  <data name="UxCode_OrderDetailView_008" xml:space="preserve"><value> · 更新 </value></data>
+  <data name="UxCode_OrderDetailView_009" xml:space="preserve"><value> · 创建 </value></data>
+  <data name="UxCode_OrderDetailView_010" xml:space="preserve"><value>下一步：</value></data>
+  <data name="UxCode_OrderDetailView_011" xml:space="preserve"><value>last_error: 无</value></data>
+  <data name="UxCode_OrderDetailView_012" xml:space="preserve"><value>对象地址: nf://order/</value></data>
+  <data name="UxCode_OrderDetailView_013" xml:space="preserve"><value>未绑定（null）——draft 需 recipe 锁才能 release</value></data>
+  <data name="UxCode_OrderDetailView_014" xml:space="preserve"><value>（空）</value></data>
+  <data name="UxCode_OrderDetailView_015" xml:space="preserve"><value>（还没有输入）</value></data>
+  <data name="UxCode_OrderDetailView_016" xml:space="preserve"><value>（还没有目标）</value></data>
+  <data name="UxCode_OrderDetailView_017" xml:space="preserve"><value>（没有 gate）</value></data>
+  <data name="UxCode_OrderDetailView_018" xml:space="preserve"><value>（还没有 run）</value></data>
+  <data name="UxCode_OrderDetailView_019" xml:space="preserve"><value>起草</value></data>
+  <data name="UxCode_OrderDetailView_020" xml:space="preserve"><value>释放</value></data>
+  <data name="UxCode_OrderDetailView_021" xml:space="preserve"><value>尚未释放</value></data>
+  <data name="UxCode_OrderDetailView_022" xml:space="preserve"><value>关闭</value></data>
+  <data name="UxCode_OrderDetailView_023" xml:space="preserve"><value>已进入关闭/归档阶段</value></data>
+  <data name="UxCode_OrderDetailView_024" xml:space="preserve"><value>未关闭</value></data>
+  <data name="UxCode_OrderDetailView_025" xml:space="preserve"><value>归档</value></data>
+  <data name="UxCode_OrderDetailView_026" xml:space="preserve"><value>归档后不可再迁移</value></data>
+  <data name="UxCode_OrderDetailView_027" xml:space="preserve"><value>未归档</value></data>
+  <data name="UxCode_OrderListVm_001" xml:space="preserve"><value>更新时间：新→旧</value></data>
+  <data name="UxCode_OrderListVm_002" xml:space="preserve"><value>更新时间：旧→新</value></data>
+  <data name="UxCode_OrderListVm_003" xml:space="preserve"><value>标题：A→Z</value></data>
+  <data name="UxCode_OrderListVm_004" xml:space="preserve"><value>标题：Z→A</value></data>
+  <data name="UxCode_OrderListVm_005" xml:space="preserve"><value>搜索标题 / 对象地址</value></data>
+  <data name="UxCode_OrderListVm_006" xml:space="preserve"><value>状态</value></data>
+  <data name="UxCode_OrderListVm_007" xml:space="preserve"><value>排序</value></data>
+  <data name="UxCode_OrderListVm_008" xml:space="preserve"><value>＋</value></data>
+  <data name="UxCode_OrderListVm_009" xml:space="preserve"><value>还没有生产单</value></data>
+  <data name="UxCode_OrderListVm_010" xml:space="preserve"><value>没有符合条件的生产单</value></data>
+  <data name="UxCode_OrderListVm_011" xml:space="preserve"><value>填写标题、选择交付形态，然后点「新建生产单」。空草稿会先进入 draft。</value></data>
+  <data name="UxCode_OrderListVm_012" xml:space="preserve"><value>换个关键词，或清除筛选查看全部 </value></data>
+  <data name="UxCode_OrderListVm_013" xml:space="preserve"><value> 张生产单。</value></data>
+  <data name="UxCode_OrderListVm_014" xml:space="preserve"><value>新建生产单</value></data>
+  <data name="UxCode_OrderListVm_015" xml:space="preserve"><value>清除筛选</value></data>
+  <data name="UxCode_OrderListVm_016" xml:space="preserve"><value>共 0 条</value></data>
+  <data name="UxCode_OrderListVm_017" xml:space="preserve"><value>显示 </value></data>
+  <data name="UxCode_OrderListVm_018" xml:space="preserve"><value> / 共 </value></data>
+  <data name="UxCode_OrderListVm_019" xml:space="preserve"><value> 条</value></data>
+  <data name="UxCode_OrderListVm_020" xml:space="preserve"><value>共 </value></data>
+  <data name="UxCode_OrderListVm_021" xml:space="preserve"><value>无效文件：</value></data>
+  <data name="UxCode_OrderListVm_022" xml:space="preserve"><value>；</value></data>
+  <data name="UxCode_OrderListVm_023" xml:space="preserve"><value> 个文件无效</value></data>
+  <data name="UxCode_OrderListVm_024" xml:space="preserve"><value>还没有生产单。输入标题后点「新建生产单」；空草稿会先进入 draft。</value></data>
+  <data name="UxCode_OrderListVm_025" xml:space="preserve"><value> 张生产单</value></data>
+  <data name="UxCode_OrderListVm_026" xml:space="preserve"><value>加载失败：</value></data>
+  <data name="UxCode_OrderListVm_027" xml:space="preserve"><value>新建生产单必须选择交付形态（delivery_form）；先在「交付形态」页查看已注册形态，再在此选择。</value></data>
+  <data name="UxCode_OrderListVm_028" xml:space="preserve"><value>没有待确认的新建请求</value></data>
+  <data name="UxCode_OrderListVm_029" xml:space="preserve"><value>新建失败：</value></data>
+  <data name="UxCode_OrderListVm_030" xml:space="preserve"><value>未知错误</value></data>
+  <data name="UxCode_OrderPanels_001" xml:space="preserve"><value>收起可满足性预检（V6-05）</value></data>
+  <data name="UxCode_OrderPanels_002" xml:space="preserve"><value>展开可满足性预检（V6-05）</value></data>
+  <data name="UxCode_OrderPanels_003" xml:space="preserve"><value>槽位 plan.slots[</value></data>
+  <data name="UxCode_OrderPanels_004" xml:space="preserve"><value>步骤 plan.steps[</value></data>
+  <data name="UxCode_OrderPanels_005" xml:space="preserve"><value>资产 plan.assets[</value></data>
+  <data name="UxCode_OrderPanels_006" xml:space="preserve"><value>模块 plan.modules[</value></data>
+  <data name="UxCode_OrderPanels_007" xml:space="preserve"><value>门 order.gates[</value></data>
+  <data name="UxCode_OrderPanels_008" xml:space="preserve"><value>输入 order.inputs[</value></data>
+  <data name="UxCode_OrderPanels_009" xml:space="preserve"><value>相关字段 </value></data>
+  <data name="UxCode_OrderPanels_010" xml:space="preserve"><value>跳到：</value></data>
+  <data name="UxCode_OrderPanels_011" xml:space="preserve"><value>（Enter 定位）</value></data>
+  <data name="UxCode_OrderPanels_012" xml:space="preserve"><value>跳到：槽位 plan.slots[</value></data>
+  <data name="UxCode_OrderPanels_013" xml:space="preserve"><value>] · 已在干跑槽列表定位（</value></data>
+  <data name="UxCode_OrderPanels_014" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_OrderPanels_015" xml:space="preserve"><value>跳到：步骤 plan.steps[</value></data>
+  <data name="UxCode_OrderPanels_016" xml:space="preserve"><value>] · 已在干跑步骤列表定位</value></data>
+  <data name="UxCode_OrderPanels_017" xml:space="preserve"><value>（按 path 定位；干跑列表未加载时先点「干跑」）</value></data>
+  <data name="UxCode_OrderPanels_018" xml:space="preserve"><value>干跑不可用：核心尚未就绪</value></data>
+  <data name="UxCode_OrderPanels_019" xml:space="preserve"><value>干跑不可用：没有生产单路径</value></data>
+  <data name="UxCode_OrderPanels_020" xml:space="preserve"><value>干跑未执行：先填 nf-assembly-plan/2 JSON 路径（原页面状态未变）</value></data>
+  <data name="UxCode_OrderPanels_021" xml:space="preserve"><value>干跑被拒：</value></data>
+  <data name="UxCode_OrderPanels_022" xml:space="preserve"><value>未知错误</value></data>
+  <data name="UxCode_OrderPanels_023" xml:space="preserve"><value> · 修复：</value></data>
+  <data name="UxCode_OrderPanels_024" xml:space="preserve"><value>干跑结果缺失（result 不是对象）</value></data>
+  <data name="UxCode_OrderPanels_025" xml:space="preserve"><value>预检不可用：核心尚未就绪</value></data>
+  <data name="UxCode_OrderPanels_026" xml:space="preserve"><value>预检不可用：没有生产单路径</value></data>
+  <data name="UxCode_OrderPanels_027" xml:space="preserve"><value>预检未执行：先在上方填 nf-assembly-plan/2 JSON 路径（原页面状态未变）</value></data>
+  <data name="UxCode_OrderPanels_028" xml:space="preserve"><value>预检被拒：</value></data>
+  <data name="UxCode_OrderPanels_029" xml:space="preserve"><value>预检结果缺失（result 不是对象）</value></data>
+  <data name="UxCode_OrderPanels_030" xml:space="preserve"><value>解释不可用：核心尚未就绪</value></data>
+  <data name="UxCode_OrderPanels_031" xml:space="preserve"><value>解释不可用：没有生产单路径</value></data>
+  <data name="UxCode_OrderPanels_032" xml:space="preserve"><value>解释不可用：</value></data>
+  <data name="UxCode_OrderPanels_033" xml:space="preserve"><value>解释结果缺失</value></data>
+  <data name="UxCode_OrderPanels_034" xml:space="preserve"><value>来源卡不可用：</value></data>
+  <data name="UxCode_OrderPanels_035" xml:space="preserve"><value>跳到源对象 → </value></data>
+  <data name="UxCode_OrderPanels_036" xml:space="preserve"><value>参数表不可用：</value></data>
+  <data name="UxCode_OrderPanels_037" xml:space="preserve"><value>核心尚未就绪</value></data>
+  <data name="UxCode_OrderPanels_038" xml:space="preserve"><value>稍后重试</value></data>
+  <data name="UxCode_OrderPanels_039" xml:space="preserve"><value>导出失败：</value></data>
+  <data name="UxCode_OrderPanels_040" xml:space="preserve"><value>校验失败：</value></data>
+  <data name="UxCode_OrderPanels_041" xml:space="preserve"><value>重建失败：</value></data>
+  <data name="UxCode_OrderPanels_042" xml:space="preserve"><value>读取运行锁失败：</value></data>
+  <data name="UxCode_OrderPanels_043" xml:space="preserve"><value>读取升级提示失败：</value></data>
+  <data name="UxCode_OrderPanels_044" xml:space="preserve"><value>校验运行锁失败：</value></data>
+  <data name="UxCode_OrderPanels_045" xml:space="preserve"><value>换锁被拒绝/失败：</value></data>
+  <data name="UxCode_StaleText_001" xml:space="preserve"><value>？UNKNOWN</value></data>
+  <data name="UxCode_StaleText_002" xml:space="preserve"><value>｜</value></data>
+  <data name="UxCode_StaleText_003" xml:space="preserve"><value>阻断 [</value></data>
+  <data name="UxCode_StaleText_004" xml:space="preserve"><value> → 修复：nf stale recompute --confirm（只重算受影响项）；ignore 只记录 ack，不解除阻断</value></data>
+  <data name="UxCode_StaleText_005" xml:space="preserve"><value>无受影响项。</value></data>
+  <data name="UxCode_StaleText_006" xml:space="preserve"><value>没有旧稿需要标注：当前产物与活动数据集摘要一致。</value></data>
+  <data name="UxCode_StaleText_007" xml:space="preserve"><value>旧稿（基于旧数据，不是新数）：id=</value></data>
+  <data name="UxCode_StaleText_008" xml:space="preserve"><value> · 旧值=</value></data>
+  <data name="UxCode_StaleText_009" xml:space="preserve"><value> · 旧显示=</value></data>
+  <data name="UxCode_StaleText_010" xml:space="preserve"><value> · 旧 value_digest=</value></data>
+  <data name="UxCode_StaleText_011" xml:space="preserve"><value> · 它记录的 dataset_digest=</value></data>
+  <data name="UxCode_StaleText_012" xml:space="preserve"><value> · 当前活动 dataset_digest=</value></data>
+  <data name="UxCode_StaleText_013" xml:space="preserve"><value> · 原因=</value></data>
+  <data name="UxCode_StaleText_014" xml:space="preserve"><value>。该内容不是新数；交付前请重算受影响部分。</value></data>
+  <data name="UxCode_StaleText_015" xml:space="preserve"><value>当前数据集上重算会失败：</value></data>
+  <data name="UxCode_StaleText_016" xml:space="preserve"><value> · 修复：</value></data>
+  <data name="UxCode_StaleText_017" xml:space="preserve"><value>检查完成（只读）：state=</value></data>
+  <data name="UxCode_StaleText_018" xml:space="preserve"><value>；旧稿可看但已标 stale，交付前预检会阻断未处理项。</value></data>
+  <data name="UxCode_StaleText_019" xml:space="preserve"><value>交付前预检：can_deliver=</value></data>
+  <data name="UxCode_StaleText_020" xml:space="preserve"><value> → 修复：</value></data>
+  <data name="UxCode_StaleText_021" xml:space="preserve"><value>预检通过：无 stale、无 unknown，可按新稿交付。</value></data>
+  <data name="UxCode_StaleText_022" xml:space="preserve"><value>预检未通过：不得当新数交付；先重算受影响部分（ignore 只记录 ack，不解除阻断）。</value></data>
+  <data name="UxCode_StaleText_023" xml:space="preserve"><value>已保存报告 · </value></data>
+  <data name="UxCode_StaleText_024" xml:space="preserve"><value>已保存报告 </value></data>
+  <data name="UxCode_StaleText_025" xml:space="preserve"><value> 份（按 report_digest 不可变保存，可回看旧报告）。</value></data>
+  <data name="UxCode_StaleText_026" xml:space="preserve"><value>重算完成（before=</value></data>
+  <data name="UxCode_StaleText_027" xml:space="preserve"><value>）</value></data>
+  <data name="UxCode_StaleText_028" xml:space="preserve"><value>只重算了 stale 受影响项；fresh 节点字节不变；旧值/旧 trace/旧 report 保留。</value></data>
+  <data name="UxCode_StaleText_029" xml:space="preserve"><value>重算失败（整次回滚，无半写）：仍保持 stale/blocked。</value></data>
+  <data name="UxCode_StaleText_030" xml:space="preserve"><value>重算失败：旧值与旧报告保留，未变 fresh；按 code/path/fix 修复后重试。</value></data>
+  <data name="UxCode_StaleText_031" xml:space="preserve"><value>已记录 ignore ack（already=</value></data>
+  <data name="UxCode_StaleText_032" xml:space="preserve"><value>，by=</value></data>
+  <data name="UxCode_StaleText_033" xml:space="preserve"><value>）· acks=</value></data>
+  <data name="UxCode_StaleText_034" xml:space="preserve"><value>已记录暂不重算：内容仍 stale，can_deliver 仍为 false（ignore 不解除交付阻断）。</value></data>
+  <data name="UxCode_StaleText_035" xml:space="preserve"><value>正在查看旧稿：内容基于旧数据（不是新数），已显式标 stale；可一键重算受影响部分。</value></data>
+  <data name="UxCode_StaleText_036" xml:space="preserve"><value>先在列表中选择一个 stale 项，再查看旧稿。</value></data>
+  <data name="UxCode_StaleText_037" xml:space="preserve"><value>重算会写入节点与输出；请先勾选「我确认本次写入（需确认）」。缺省不写入。</value></data>
+  <data name="UxCode_StaleText_038" xml:space="preserve"><value>ignore 是写入（记录 ack）：请先勾选确认（需确认）。</value></data>
+  <data name="UxCode_StaleText_039" xml:space="preserve"><value>ignore 必须填写记录人 by（谁）——不接受静默忽略。</value></data>
+  <data name="UxCode_ReflowService_001" xml:space="preserve"><value>canonical 未返回 canonical</value></data>
+  <data name="UxCode_ReflowService_002" xml:space="preserve"><value>检查核心版本</value></data>
+  <data name="UxCode_ReflowService_003" xml:space="preserve"><value>documents 已有同 id 但内容不同的块文档：</value></data>
+  <data name="UxCode_ReflowService_004" xml:space="preserve"><value>换一个数据根或修正冲突文档</value></data>
+  <data name="UxCode_ReflowService_005" xml:space="preserve"><value>缺少 order id</value></data>
+  <data name="UxCode_ReflowService_006" xml:space="preserve"><value>先选择一个已释放并有 completed run 的订单</value></data>
+  <data name="UxCode_ReflowService_007" xml:space="preserve"><value>生产单不存在：</value></data>
+  <data name="UxCode_ReflowService_008" xml:space="preserve"><value>检查数据根与 order id</value></data>
+  <data name="UxCode_ReflowService_009" xml:space="preserve"><value>reflow-start 未返回 id</value></data>
+  <data name="UxCode_ReflowService_010" xml:space="preserve"><value>订单没有任何 completed run：没有可回槽的已交付源</value></data>
+  <data name="UxCode_ReflowService_011" xml:space="preserve"><value>先 order release + order run --spec ... --inputs ...（带 spec/inputs 才产 result.md + provenance）；无出处样张属 V6-12（未做）</value></data>
+  <data name="UxCode_ReflowService_012" xml:space="preserve"><value>订单里找不到 run=</value></data>
+  <data name="UxCode_ReflowService_013" xml:space="preserve"><value>用 latest 或 order show 看 runs[].run_id</value></data>
+  <data name="UxCode_ReflowService_014" xml:space="preserve"><value>run_dir 不是安全相对路径：</value></data>
+  <data name="UxCode_ReflowService_015" xml:space="preserve"><value>检查订单 runs[].run_dir</value></data>
+  <data name="UxCode_ReflowService_016" xml:space="preserve"><value>run.json 不存在：</value></data>
+  <data name="UxCode_ReflowService_017" xml:space="preserve"><value>确认 run 目录与数据根一致</value></data>
+  <data name="UxCode_ReflowService_018" xml:space="preserve"><value>该 run 没有 provenance.json（只有 step artifact 摘要，不能把摘要壳当正文回槽）</value></data>
+  <data name="UxCode_ReflowService_019" xml:space="preserve"><value>用 order run --spec &lt;spec&gt; --inputs &lt;inputs&gt; 真实产出 result.md + provenance.json；无出处样张属 V6-12（未做）</value></data>
+  <data name="UxCode_ReflowService_020" xml:space="preserve"><value>provenance.artifact 不是安全相对路径：</value></data>
+  <data name="UxCode_ReflowService_021" xml:space="preserve"><value>检查 provenance.artifact</value></data>
+  <data name="UxCode_ReflowService_022" xml:space="preserve"><value>交付物 </value></data>
+  <data name="UxCode_ReflowService_023" xml:space="preserve"><value> 不在 run 目录（只有 step 摘要，不编正文）</value></data>
+  <data name="UxCode_ReflowService_024" xml:space="preserve"><value>先带 --spec/--inputs 真实 run 产生产物与 provenance</value></data>
+  <data name="UxCode_ReflowService_025" xml:space="preserve"><value>交付物不是 UTF-8 文本：</value></data>
+  <data name="UxCode_ReflowService_026" xml:space="preserve"><value>v1 只收回槽可块化文本交付物</value></data>
+  <data name="UxCode_ReflowService_027" xml:space="preserve"><value>交付物为空，没有可回槽内容</value></data>
+  <data name="UxCode_ReflowService_028" xml:space="preserve"><value>先真实产生产物</value></data>
+  <data name="UxCode_ReflowService_029" xml:space="preserve"><value>--sdir 文件不存在或不是 JSON 对象：</value></data>
+  <data name="UxCode_ReflowService_030" xml:space="preserve"><value>检查路径</value></data>
+  <data name="UxCode_ReflowService_031" xml:space="preserve"><value>不支持的块文档 schema=</value></data>
+  <data name="UxCode_ReflowService_032" xml:space="preserve"><value>只收 nf-sdir/1；IADE 用 CLI 的 --iade-home/--document</value></data>
+  <data name="UxCode_ReflowService_033" xml:space="preserve"><value>sdir-import 未返回 nf-sdir/1</value></data>
+  <data name="UxCode_ReflowService_034" xml:space="preserve"><value>库里没有已保存模板：</value></data>
+  <data name="UxCode_ReflowService_035" xml:space="preserve"><value>先 apply，再用库模板复核</value></data>
+  <data name="UxCode_ProdOrder_001" xml:space="preserve"><value>顶层不是 JSON object</value></data>
+  <data name="UxCode_ProdOrder_002" xml:space="preserve"><value>order-check 失败</value></data>
+  <data name="UxCode_ProdOrder_003" xml:space="preserve"><value>order-check 没有 summary</value></data>
+  <data name="UxCode_ProdOrder_004" xml:space="preserve"><value>生产单不存在：</value></data>
+  <data name="UxCode_ProdOrder_005" xml:space="preserve"><value>检查路径/刷新列表</value></data>
+  <data name="UxCode_ProdOrder_006" xml:space="preserve"><value>生产单文件损坏：</value></data>
+  <data name="UxCode_ProdOrder_007" xml:space="preserve"><value>从备份恢复</value></data>
+  <data name="UxCode_ProdOrder_008" xml:space="preserve"><value>生产单不变量不合法：</value></data>
+  <data name="UxCode_ProdOrder_009" xml:space="preserve"><value>按 path 修复或从备份恢复</value></data>
+  <data name="UxCode_ProdOrder_010" xml:space="preserve"><value>order 字段缺失</value></data>
+  <data name="UxCode_ProdOrder_011" xml:space="preserve"><value>检查核心版本</value></data>
+  <data name="UxCode_ProdOrder_012" xml:space="preserve"><value>按 </value></data>
+  <data name="UxCode_ProdOrder_013" xml:space="preserve"><value> 修复生产单</value></data>
+  <data name="UxCode_ProdOrder_014" xml:space="preserve"><value>标题不能为空</value></data>
+  <data name="UxCode_ProdOrder_015" xml:space="preserve"><value>填写生产单标题</value></data>
+  <data name="UxCode_ProdOrder_016" xml:space="preserve"><value>创建 orders 目录失败：</value></data>
+  <data name="UxCode_ProdOrder_017" xml:space="preserve"><value>检查数据根权限</value></data>
+  <data name="UxCode_ProdOrder_018" xml:space="preserve"><value>无法生成唯一生产单 id</value></data>
+  <data name="UxCode_ProdOrder_019" xml:space="preserve"><value>稍后重试</value></data>
+  <data name="UxCode_ProdOrder_020" xml:space="preserve"><value>新建生产单必须选择已注册交付形态（delivery_form 必选）</value></data>
+  <data name="UxCode_ProdOrder_021" xml:space="preserve"><value>从 form-list 选一个形态后重试；旧式单仅核心显式 legacy=true 允许</value></data>
+  <data name="UxCode_ProdOrder_022" xml:space="preserve"><value>order-new 未返回 order</value></data>
+  <data name="UxCode_ProdOrder_023" xml:space="preserve"><value>canonical 未返回 canonical</value></data>
+  <data name="UxCode_ProdOrder_024" xml:space="preserve"><value>写生产单失败：</value></data>
+  <data name="UxCode_ProdOrder_025" xml:space="preserve"><value>计划文件不存在：</value></data>
+  <data name="UxCode_ProdOrder_026" xml:space="preserve"><value>填写 nf-assembly-plan/2 JSON 的路径</value></data>
+  <data name="UxCode_ProdOrder_027" xml:space="preserve"><value>生产单</value></data>
+  <data name="UxCode_ProdOrder_028" xml:space="preserve"><value>计划</value></data>
+  <data name="UxCode_ProdOrder_029" xml:space="preserve"><value>干跑输入不是合法 JSON：</value></data>
+  <data name="UxCode_ProdOrder_030" xml:space="preserve"><value>按 path 修 nf-assembly-plan/2 或生产单文件</value></data>
+  <data name="UxCode_ProdOrder_031" xml:space="preserve"><value>生产单还没有 run 可解释</value></data>
+  <data name="UxCode_ProdOrder_032" xml:space="preserve"><value>先 order run --spec --inputs 生成带 provenance 的 run</value></data>
+  <data name="UxCode_ProdOrder_033" xml:space="preserve"><value>该 run 没有 provenance：</value></data>
+  <data name="UxCode_ProdOrder_034" xml:space="preserve"><value>order run 时带 --spec/--inputs 生成 provenance</value></data>
+  <data name="UxCode_ProdOrder_035" xml:space="preserve"><value>provenance 顶层不是 object</value></data>
+  <data name="UxCode_ProdOrder_036" xml:space="preserve"><value>run.json 顶层不是 object</value></data>
+  <data name="UxCode_ProdOrder_037" xml:space="preserve"><value>provenance 读取失败：</value></data>
+  <data name="UxCode_ProdOrder_038" xml:space="preserve"><value>重新生成 provenance</value></data>
+  <data name="UxCode_ProdOrder_039" xml:space="preserve"><value>可满足性预检输入不是合法 JSON：</value></data>
+  <data name="UxCode_ProdOrder_040" xml:space="preserve"><value>inventory 快照不存在：</value></data>
+  <data name="UxCode_ProdOrder_041" xml:space="preserve"><value>填写 nf-can-build-inventory/1 JSON 的路径或留空</value></data>
+  <data name="UxCode_ProdOrder_042" xml:space="preserve"><value>inventory 顶层不是 JSON object</value></data>
+  <data name="UxCode_ProdOrder_043" xml:space="preserve"><value>inventory 快照不是合法 JSON：</value></data>
+  <data name="UxCode_ProdOrder_044" xml:space="preserve"><value>按 nf-can-build-inventory/1 修快照</value></data>
+  <data name="UxCode_ProdOrder_045" xml:space="preserve"><value>样张文件不存在：</value></data>
+  <data name="UxCode_ProdOrder_046" xml:space="preserve"><value>填写目标样张 markdown 的路径</value></data>
+  <data name="UxCode_ProdOrder_047" xml:space="preserve"><value>spec 文件不存在：</value></data>
+  <data name="UxCode_ProdOrder_048" xml:space="preserve"><value>填写 nf-md-spec/1 JSON 的路径</value></data>
+  <data name="UxCode_ProdOrder_049" xml:space="preserve"><value>spec 不是合法 JSON：</value></data>
+  <data name="UxCode_ProdOrder_050" xml:space="preserve"><value>按 nf-md-spec/1 修 spec</value></data>
+  <data name="UxCode_ProdOrder_051" xml:space="preserve"><value>候选路径文件不存在：</value></data>
+  <data name="UxCode_ProdOrder_052" xml:space="preserve"><value>填写候选路径 JSON 数组的路径</value></data>
+  <data name="UxCode_ProdOrder_053" xml:space="preserve"><value>候选路径不是合法 JSON：</value></data>
+  <data name="UxCode_ProdOrder_054" xml:space="preserve"><value>按候选路径数组修</value></data>
+  <data name="UxCode_ProdOrder_055" xml:space="preserve"><value>order-from-proposal 未返回 order</value></data>
+  <data name="UxCode_ProdOrder_056" xml:space="preserve"><value>配方文件损坏，无法确认参数 schema：</value></data>
+  <data name="UxCode_ProdOrder_057" xml:space="preserve"><value>修复或重新导入损坏的配方文件</value></data>
+  <data name="UxCode_ProdOrder_058" xml:space="preserve"><value>生产单 id 不合法</value></data>
+  <data name="UxCode_ProdOrder_059" xml:space="preserve"><value>从生产单列表进入详情</value></data>
+  <data name="UxCode_ProdOrder_060" xml:space="preserve"><value>生产单不存在</value></data>
+  <data name="UxCode_ProdOrder_061" xml:space="preserve"><value>先 order list</value></data>
+  <data name="UxCode_ProdOrder_062" xml:space="preserve"><value>生产单文件损坏: </value></data>
+  <data name="UxCode_ProdOrder_063" xml:space="preserve"><value>生产单文件顶层不是对象</value></data>
+  <data name="UxCode_ProdOrder_064" xml:space="preserve"><value> 不允许直接改参数；released 后先 revise</value></data>
+  <data name="UxCode_ProdOrder_065" xml:space="preserve"><value>先 revise 再 params set</value></data>
+  <data name="UxCode_ProdOrder_066" xml:space="preserve"><value>配方文件损坏，拒绝跳过参数校验：</value></data>
+  <data name="UxCode_ProdOrder_067" xml:space="preserve"><value>生产单已被其他窗口或进程修改；本次参数未写入</value></data>
+  <data name="UxCode_ProdOrder_068" xml:space="preserve"><value>重新加载生产单后再改</value></data>
+  <data name="UxCode_ProdOrder_069" xml:space="preserve"><value>复现包目录为空</value></data>
+  <data name="UxCode_ProdOrder_070" xml:space="preserve"><value>填写 BagIt 复现包目录（含 bagit.txt 与 data/）</value></data>
+  <data name="UxCode_ProdOrder_071" xml:space="preserve"><value>导出需要生产单 id 与输出目录</value></data>
+  <data name="UxCode_ProdOrder_072" xml:space="preserve"><value>填写输出目录后重试</value></data>
+  <data name="UxCode_ProdOrder_073" xml:space="preserve"><value>重建需要复现包目录与全新 root</value></data>
+  <data name="UxCode_ProdOrder_074" xml:space="preserve"><value>填写复现包目录与全新 root 后重试</value></data>
+  <data name="UxCode_ProdOrder_075" xml:space="preserve"><value>未知错误</value></data>
+  <data name="UxCode_ProdOrder_076" xml:space="preserve"><value> 顶层不是 JSON object</value></data>
+  <data name="UxCode_ProdOrder_077" xml:space="preserve"><value> 解析失败: </value></data>
+  <data name="UxCode_ProdOrder_078" xml:space="preserve"><value>刷新生产单列表</value></data>
+  <data name="UxCode_ProdOrder_079" xml:space="preserve"><value>换锁 head.json 损坏，拒绝回退旧 run 锁：</value></data>
+  <data name="UxCode_ProdOrder_080" xml:space="preserve"><value>从备份恢复或重新换锁</value></data>
+  <data name="UxCode_ProdOrder_081" xml:space="preserve"><value>换锁目标锁文件损坏：</value></data>
+  <data name="UxCode_ProdOrder_082" xml:space="preserve"><value>运行锁 lock.json 损坏，拒绝回退更旧 run：</value></data>
+  <data name="UxCode_ProdOrder_083" xml:space="preserve"><value>从备份恢复运行锁</value></data>
+  <data name="UxCode_ProdOrder_084" xml:space="preserve"><value>生产单尚未生成运行锁（没有 run/lock.json，也没有换锁记录）</value></data>
+  <data name="UxCode_ProdOrder_085" xml:space="preserve"><value>先执行 order run 生成锁；旧 run 无锁不冒充有锁</value></data>
+  <data name="UxCode_ProdOrder_086" xml:space="preserve"><value>没有 catalog：无法比较可用升级（catalog.json 不存在）</value></data>
+  <data name="UxCode_ProdOrder_087" xml:space="preserve"><value>在 data root 放 nf-run-lock-catalog/1 的 catalog.json</value></data>
+  <data name="UxCode_ProdOrder_088" xml:space="preserve"><value>换锁被拒绝：缺少显式确认（换锁必须人工确认 old→new diff）</value></data>
+  <data name="UxCode_ProdOrder_089" xml:space="preserve"><value>先看升级/差异，再勾选确认并填写原因</value></data>
+  <data name="UxCode_ProdOrder_090" xml:space="preserve"><value>换锁被拒绝：换锁原因不能为空</value></data>
+  <data name="UxCode_ProdOrder_091" xml:space="preserve"><value>填写 --reason 等价的原因（写入 change 记录）</value></data>
+  <data name="UxCode_ProdOrder_092" xml:space="preserve"><value>没有 catalog：无法生成升级目标锁</value></data>
+  <data name="UxCode_ProdOrder_093" xml:space="preserve"><value>run-lock-apply-upgrades 未返回对象锁</value></data>
+  <data name="UxCode_ProdOrder_094" xml:space="preserve"><value>升级/重建 nf-app-core</value></data>
+  <data name="UxCode_ProdOrder_095" xml:space="preserve"><value>换锁被拒绝：缺少显式确认</value></data>
+  <data name="UxCode_ProdOrder_096" xml:space="preserve"><value>先核对 old→new diff 再勾选确认</value></data>
+  <data name="UxCode_ProdOrder_097" xml:space="preserve"><value>填写原因并重试</value></data>
+  <data name="UxCode_ProdOrder_098" xml:space="preserve"><value>换锁目标文件不存在：</value></data>
+  <data name="UxCode_ProdOrder_099" xml:space="preserve"><value>给出 nf-run-lock/1 JSON 路径</value></data>
+  <data name="UxCode_ProdOrder_100" xml:space="preserve"><value>换锁目标损坏：</value></data>
+  <data name="UxCode_ProdOrder_101" xml:space="preserve"><value>按 nf-run-lock/1 修正目标锁</value></data>
+  <data name="UxCode_ProdOrder_102" xml:space="preserve"><value>换锁目标不是合法 JSON object</value></data>
+  <data name="home.title" xml:space="preserve"><value>主页</value></data>
+  <data name="home.subtitle" xml:space="preserve"><value>从这里开始：新建或继续一张生产单，或者导入已有资料。</value></data>
+  <data name="home.hero_title" xml:space="preserve"><value>你要做什么？</value></data>
+  <data name="home.action_new" xml:space="preserve"><value>新建生产单</value></data>
+  <data name="home.action_new_detail" xml:space="preserve"><value>选一种交付形态，再填标题。</value></data>
+  <data name="home.action_continue" xml:space="preserve"><value>继续上次</value></data>
+  <data name="home.action_continue_empty" xml:space="preserve"><value>继续上次（暂无记录）</value></data>
+  <data name="home.action_continue_detail" xml:space="preserve"><value>回到 {0}</value></data>
+  <data name="home.action_import" xml:space="preserve"><value>导入已有资料</value></data>
+  <data name="home.action_import_detail" xml:space="preserve"><value>填写或选择本地文件。</value></data>
+  <data name="home.import_focus_status" xml:space="preserve"><value>在下方填写或选择文件，再点「导入」。</value></data>
+  <data name="home.recent_title" xml:space="preserve"><value>最近使用</value></data>
+  <data name="home.recent_empty" xml:space="preserve"><value>还没有最近使用记录。</value></data>
+  <data name="home.queue_title" xml:space="preserve"><value>待我处理</value></data>
+  <data name="home.queue_hint" xml:space="preserve"><value>阻断或等你补输入的生产单，先看最靠前的 3 张。</value></data>
+  <data name="home.queue_loading" xml:space="preserve"><value>正在读取你的生产单…</value></data>
+  <data name="home.queue_unavailable" xml:space="preserve"><value>核心尚未就绪，暂时读不到生产单。</value></data>
+  <data name="home.queue_empty" xml:space="preserve"><value>现在没有待处理的生产单。</value></data>
+  <data name="home.queue_more" xml:space="preserve"><value>还有 {0} 条待处理，查看全部 →</value></data>
+  <data name="home.queue_all" xml:space="preserve"><value>查看全部生产单 →</value></data>
+  <data name="home.queue_count" xml:space="preserve"><value>待处理 {0} 张 · 显示 {1} 张</value></data>
+  <data name="home.queue_error" xml:space="preserve"><value>读取生产单失败：{0}</value></data>
+  <data name="home.queue_item_automation" xml:space="preserve"><value>{0}，{1}，{2}</value></data>
+  <data name="home.tour_eyebrow" xml:space="preserve"><value>第 {0} 步，共 {1} 步</value></data>
+  <data name="home.tour_welcome" xml:space="preserve"><value>欢迎使用 NF Studio</value></data>
+  <data name="home.tour_intro" xml:space="preserve"><value>3 步看懂一张生产单。一次只讲一件事，随时可以跳过。</value></data>
+  <data name="home.tour_step1_title" xml:space="preserve"><value>一张生产单，收好一次交付</value></data>
+  <data name="home.tour_step2_title" xml:space="preserve"><value>五段链，一眼看到下一步</value></data>
+  <data name="home.tour_step3_title" xml:space="preserve"><value>每个结果，都有证据可查</value></data>
+  <data name="home.tour_step1_body" xml:space="preserve"><value>生产单把这次要交付的东西收在一处：你给它输入，选好做法，它记得做到哪、还缺什么。先用内置样例「批处理成本结论」看一遍——只读预览，不写进你的数据。</value></data>
+  <data name="home.tour_step2_body" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付。五段依次往前走；当前段会告诉你缺什么、下一步是什么。</value></data>
+  <data name="home.tour_step3_body" xml:space="preserve"><value>结果不是一句话：用了哪些输入、谁确认过、能不能回滚，都记在证据里。平时收起不挡路，需要时可展开核对。</value></data>
+  <data name="home.tour_step1_note" xml:space="preserve"><value>样例单：批处理成本结论 · 长文 · 内置只读样例</value></data>
+  <data name="home.tour_step2_note" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付</value></data>
+  <data name="home.tour_step3_note" xml:space="preserve"><value>证据：输入来源 · 确认人 · 版本与回滚</value></data>
+  <data name="home.tour_next" xml:space="preserve"><value>下一步</value></data>
+  <data name="home.tour_finish" xml:space="preserve"><value>完成导览</value></data>
+  <data name="home.tour_skip" xml:space="preserve"><value>跳过导览</value></data>
+  <data name="home.tour_back" xml:space="preserve"><value>上一步</value></data>
+  <data name="home.tour_finished" xml:space="preserve"><value>导览已完成。需要时可以重看。</value></data>
+  <data name="home.tour_skipped" xml:space="preserve"><value>已跳过导览。需要时可以重看。</value></data>
+  <data name="home.tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
+  <data name="home.sample_title" xml:space="preserve"><value>试用样例</value></data>
+  <data name="home.sample_hint" xml:space="preserve"><value>在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。</value></data>
+  <data name="home.sample_create" xml:space="preserve"><value>生成试用样例</value></data>
+  <data name="home.sample_clear" xml:space="preserve"><value>清除试用样例</value></data>
+  <data name="home.sample_ready" xml:space="preserve"><value>试用样例已放在独立样例区（非真实数据）：{0}</value></data>
+  <data name="home.sample_cleared" xml:space="preserve"><value>已清除试用样例。你的生产单没有改动。</value></data>
+  <data name="home.sample_none" xml:space="preserve"><value>当前没有试用样例。</value></data>
+  <data name="home.sample_path" xml:space="preserve"><value>样例位置：{0}</value></data>
+  <data name="home.sample_failed" xml:space="preserve"><value>试用样例操作失败：{0}</value></data>
+  <data name="home.sample_unavailable" xml:space="preserve"><value>样例区不可写，无法生成试用样例。请检查系统临时目录权限。</value></data>
+  <data name="home.import_title" xml:space="preserve"><value>导入已有资料</value></data>
+  <data name="home.import_hint" xml:space="preserve"><value>把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。</value></data>
+  <data name="home.browse" xml:space="preserve"><value>选择文件…</value></data>
+  <data name="home.sample_button" xml:space="preserve"><value>生成试用样例并导入</value></data>
+  <data name="home.import_action" xml:space="preserve"><value>导入</value></data>
+  <data name="home.path_header" xml:space="preserve"><value>本地文件路径</value></data>
+  <data name="home.path_placeholder" xml:space="preserve"><value>D:\docs\input.md</value></data>
+  <data name="home.sample_marker" xml:space="preserve"><value>NF Studio 试用样例（不是真实数据）
+
+此目录由主页「生成试用样例」创建，不属于你的数据根，也不是生产单。
+可以在主页「清除试用样例」一键删除。
+</value></data>
+  <data name="home.sample_markdown" xml:space="preserve"><value># 试用样例：一次最小交付
+
+这是 NF Studio 生成的试用样例，不是你的真实数据；可随时在主页清除。
+
+## 这次要交付什么
+用 300 字以内讲清：我们为什么改用批处理，成本降了多少。
+
+## 输入
+- 一句话目标
+- 两条事实
+
+## 做法
+先给结论，再给两条依据。
+</value></data>
+  <data name="help.title" xml:space="preserve"><value>帮助与快速说明</value></data>
+  <data name="help.intro" xml:space="preserve"><value>三分钟看懂怎么用；按 F1 随时回到这里。</value></data>
+  <data name="help.quick_heading" xml:space="preserve"><value>快速上手</value></data>
+  <data name="help.shortcuts_heading" xml:space="preserve"><value>键盘快捷键</value></data>
+  <data name="help.changelog_heading" xml:space="preserve"><value>更新日志</value></data>
+  <data name="help.changelog_source" xml:space="preserve"><value>下面是随应用提供的 CHANGELOG.md 的最新一段；完整更新日志见下方链接。</value></data>
+  <data name="help.changelog_missing" xml:space="preserve"><value>这次构建没有随附 CHANGELOG.md；仍可以用下方链接打开仓库里的完整更新日志。</value></data>
+  <data name="help.changelog_link" xml:space="preserve"><value>打开完整更新日志</value></data>
+  <data name="help.changelog_opened" xml:space="preserve"><value>已请求打开完整更新日志。</value></data>
+  <data name="help.changelog_link_failed" xml:space="preserve"><value>没有打开更新日志：系统没有接受这个链接。</value></data>
+  <data name="help.tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
+  <data name="help.tour_hint" xml:space="preserve"><value>第一次用，或者想再看一遍？</value></data>
+  <data name="help.close" xml:space="preserve"><value>关闭</value></data>
+  <data name="help.shell_link" xml:space="preserve"><value>帮助</value></data>
+  <data name="help.shell_link_tip" xml:space="preserve"><value>打开帮助与快速说明（F1）</value></data>
+  <data name="help.inline_title" xml:space="preserve"><value>快速说明</value></data>
+  <data name="help.inline_intro" xml:space="preserve"><value>第一次用？记住这三句就够了。</value></data>
+  <data name="help.inline_footer" xml:space="preserve"><value>按 F1 或点顶部工具条的「帮助」，可以重看 3 步导览、查看更新日志。</value></data>
+  <data name="help.topic1_title" xml:space="preserve"><value>从主页开始</value></data>
+  <data name="help.topic1_body" xml:space="preserve"><value>主页有三个入口：新建生产单、继续上次、导入已有资料。下面的「待我处理」只列出现在需要你动手的单，最多先显示 3 张。</value></data>
+  <data name="help.topic2_title" xml:space="preserve"><value>一张单，五段链</value></data>
+  <data name="help.topic2_body" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付。每张生产单沿这五段走；当前段会说明缺什么、下一步去哪里。</value></data>
+  <data name="help.topic3_title" xml:space="preserve"><value>结果和证据在一起</value></data>
+  <data name="help.topic3_body" xml:space="preserve"><value>展开证据可以看到输入来源、确认人和版本与回滚。没有证据的结论不会被说成已确认。</value></data>
+  <data name="help.topic4_title" xml:space="preserve"><value>改错了怎么办</value></data>
+  <data name="help.topic4_body" xml:space="preserve"><value>会改数据的动作先给预览或确认。看顶部工具条的可撤销提示，再按 Ctrl+Z 撤销；文本框里的 Ctrl+Z 仍是文本撤销。</value></data>
+  <data name="help.key_search" xml:space="preserve"><value>打开全局搜索</value></data>
+  <data name="help.key_nav" xml:space="preserve"><value>收起或展开导航</value></data>
+  <data name="help.key_undo" xml:space="preserve"><value>撤销可撤销的动作（文本框内为文本撤销）</value></data>
+  <data name="help.key_redo" xml:space="preserve"><value>重做刚撤销的动作</value></data>
+  <data name="help.key_help" xml:space="preserve"><value>打开帮助与快速说明</value></data>
+  <data name="help.key_esc" xml:space="preserve"><value>关闭帮助、搜索或专家工作台</value></data>
+  <data name="help.tip1" xml:space="preserve"><value>新建生产单，或者直接导入已有资料；不确定时先用主页的试用样例（不在数据根里，可清除）。</value></data>
+  <data name="help.tip2" xml:space="preserve"><value>五段链：输入 → 做法 → 运行 → 产物 → 交付。每一步缺什么，页面会直接告诉你。</value></data>
+  <data name="help.tip3" xml:space="preserve"><value>按 F1 打开帮助：可以重看 3 步导览，也能查看更新日志。</value></data>
+  <data name="UxCode_Nav_Title_home" xml:space="preserve"><value>主页</value></data>
+  <data name="UxCode_Nav_Area_Start" xml:space="preserve"><value>开始</value></data>
+  <data name="UxCode_Nav_Keywords_home" xml:space="preserve"><value>新建生产单 导入 继续上次 最近 import orders new</value></data>
+  <data name="UxCode_Nav_Title_orders" xml:space="preserve"><value>生产单</value></data>
+  <data name="UxCode_Nav_Area_Delivery" xml:space="preserve"><value>交付</value></data>
+  <data name="UxCode_Nav_Keywords_orders" xml:space="preserve"><value>orders production order 列表 新建 生产单</value></data>
+  <data name="UxCode_Nav_Title_library" xml:space="preserve"><value>资料</value></data>
+  <data name="UxCode_Nav_Area_Library" xml:space="preserve"><value>资料</value></data>
+  <data name="UxCode_Nav_Keywords_library" xml:space="preserve"><value>library docs recipes packs 文档 样例 做法 包</value></data>
+  <data name="UxCode_Nav_Title_workbench" xml:space="preserve"><value>工作台</value></data>
+  <data name="UxCode_Nav_Area_Creation" xml:space="preserve"><value>创作</value></data>
+  <data name="UxCode_Nav_Keywords_workbench" xml:space="preserve"><value>workbench iade editor 写作 编辑 装配</value></data>
+  <data name="UxCode_Nav_Title_deliveries" xml:space="preserve"><value>交付</value></data>
+  <data name="UxCode_Nav_Keywords_deliveries" xml:space="preserve"><value>delivery deliveries export 导出 回执 交付</value></data>
+  <data name="UxCode_Nav_Title_assets" xml:space="preserve"><value>资产</value></data>
+  <data name="UxCode_Nav_Area_Assets" xml:space="preserve"><value>资产</value></data>
+  <data name="UxCode_Nav_Keywords_assets" xml:space="preserve"><value>assets dataset model projection 数据集 模型 投影</value></data>
+  <data name="UxCode_Nav_Title_settings" xml:space="preserve"><value>设置</value></data>
+  <data name="UxCode_Nav_Area_System" xml:space="preserve"><value>系统</value></data>
+  <data name="UxCode_Nav_Keywords_settings" xml:space="preserve"><value>settings preferences 偏好 审计 模式</value></data>
+  <data name="UxCode_Nav_Title_expertworkbench" xml:space="preserve"><value>专家工作台</value></data>
+  <data name="UxCode_Nav_Area_Expert" xml:space="preserve"><value>专家</value></data>
+  <data name="UxCode_Nav_Keywords_expertworkbench" xml:space="preserve"><value>expert workbench tools v6 全部工具 专家 审计</value></data>
+  <data name="UxCode_Nav_Area_Basics" xml:space="preserve"><value>基础</value></data>
+  <data name="UxCode_Nav_Title_expertAssemblyViewPage" xml:space="preserve"><value>装配视图</value></data>
+  <data name="UxCode_Nav_Area_ProductionChain" xml:space="preserve"><value>生产链</value></data>
+  <data name="UxCode_Nav_Keywords_expertAssemblyViewPage" xml:space="preserve"><value>打开装配视图（生产单五段链：输入槽 → 做法 → 运行 → 产物 → 交付）</value></data>
+  <data name="UxCode_Nav_Title_expertComboWorkbenchPage" xml:space="preserve"><value>组合工作台</value></data>
+  <data name="UxCode_Nav_Keywords_expertComboWorkbenchPage" xml:space="preserve"><value>打开组合工作台（跨域自由组合）</value></data>
+  <data name="UxCode_Nav_Title_expertDomainPackWizardPage" xml:space="preserve"><value>域包向导</value></data>
+  <data name="UxCode_Nav_Keywords_expertDomainPackWizardPage" xml:space="preserve"><value>打开域包制作向导（参数化模板草案 校验 本地安装 复制现有包）</value></data>
+  <data name="UxCode_Nav_Title_expertReferenceImpactPage" xml:space="preserve"><value>谁在用</value></data>
+  <data name="UxCode_Nav_Keywords_expertReferenceImpactPage" xml:space="preserve"><value>打开引用影响面（谁在用）：查任一做法资产被哪些对象引用并可跳转</value></data>
+  <data name="UxCode_Nav_Title_expertPackageSourcePage" xml:space="preserve"><value>离线包源</value></data>
+  <data name="UxCode_Nav_Area_Forms" xml:space="preserve"><value>形态</value></data>
+  <data name="UxCode_Nav_Keywords_expertPackageSourcePage" xml:space="preserve"><value>打开离线包源：本地文件夹 zip 已装区的看包 验签 安装 升级 卸载（全程离线）</value></data>
+  <data name="UxCode_Nav_Title_expertObjectModelerPage" xml:space="preserve"><value>对象类型建模器</value></data>
+  <data name="UxCode_Nav_Keywords_expertObjectModelerPage" xml:space="preserve"><value>打开对象类型可视化建模器：字段建模 自动表单 校验 保存 搜索 导出（V6-21）</value></data>
+  <data name="UxCode_Nav_Title_expertDatasetPage" xml:space="preserve"><value>数据槽位</value></data>
+  <data name="UxCode_Nav_Keywords_expertDatasetPage" xml:space="preserve"><value>打开数据槽位工作台：数据集导入 列契约 绑定 校验 换数据 重装配 清单 digest（V6-22）</value></data>
+  <data name="UxCode_Nav_Title_expertMappingPage" xml:space="preserve"><value>输入映射表</value></data>
+  <data name="UxCode_Nav_Keywords_expertMappingPage" xml:space="preserve"><value>打开数据输入映射表：选预设 源列到字段映射 错列提示 默认映射 订单档案 digest（V6-28）</value></data>
+  <data name="UxCode_Nav_Title_expertDeliveryFormPage" xml:space="preserve"><value>交付形态</value></data>
+  <data name="UxCode_Nav_Keywords_expertDeliveryFormPage" xml:space="preserve"><value>打开发付形态注册表（V6-29）：形态列表来自注册表 内置三形态与域包数据新形态 订单必选 delivery_form 缺/错单元校验 issues 带 path unit fix</value></data>
+  <data name="UxCode_Nav_Title_expertProjectionPage" xml:space="preserve"><value>同源投影</value></data>
+  <data name="UxCode_Nav_Keywords_expertProjectionPage" xml:space="preserve"><value>打开同源多形投影（V6-30）：来源图 sources point_unit computed_number quantity 到 longform cards qa placements 改 source 后看影响面 只重投影 affected 本地微调保留来源链</value></data>
+  <data name="UxCode_Nav_Title_expertCardPage" xml:space="preserve"><value>图文卡片</value></data>
+  <data name="UxCode_Nav_Keywords_expertCardPage" xml:space="preserve"><value>打开长文到图文卡片（V6-31）：按声明规则生成封面 一卡一点正文 来源脚注 每卡为什么在这可解释 逐张微调保留来源链 改源后重投影并看差异</value></data>
+  <data name="UxCode_Nav_Title_expertQaPage" xml:space="preserve"><value>长文问答</value></data>
+  <data name="UxCode_Nav_Area_Validation" xml:space="preserve"><value>验证</value></data>
+  <data name="UxCode_Nav_Keywords_expertQaPage" xml:space="preserve"><value>打开长文到问答（V6-32）：规则化候选问答 每条答案带来源块 问答与来源互跳 无来源或坏来源不给已确认 可改可删留痕 改源后重投影</value></data>
+  <data name="UxCode_Nav_Title_expertConsistencyPage" xml:space="preserve"><value>形态一致性</value></data>
+  <data name="UxCode_Nav_Keywords_expertConsistencyPage" xml:space="preserve"><value>打开形态间一致性检查（V6-33）：声明共享数字 名称 结论单元 从长文 卡片 问答收集观察 与 canonical 比较 mismatch 定位 form path found expected 修复走既有重投影 报告可保存可复核</value></data>
+  <data name="UxCode_Nav_Title_expertFormTemplatePage" xml:space="preserve"><value>形态模板与样例</value></data>
+  <data name="UxCode_Nav_Keywords_expertFormTemplatePage" xml:space="preserve"><value>打开形态模板与样例库（V6-34）：longform cards qa 各有模板和完整样例 可打开 可装配 可导出 以此形态开一单 模板只读 域包可带模板 校验问题带修复指引</value></data>
+  <data name="UxCode_Nav_Title_expertStartPage" xml:space="preserve"><value>按形态起步</value></data>
+  <data name="UxCode_Nav_Keywords_expertStartPage" xml:space="preserve"><value>打开按形态起步（V6-36）：首问这次要产出什么形态 来自 V6-29 注册表 含域包自定义形态 选后给模板 样例 空白 三步 1/3 2/3 3/3 到真实订单 可恢复 已创建显示 same 订单</value></data>
+  <data name="UxCode_Nav_Title_expertFormPreviewPage" xml:space="preserve"><value>形态专用预览</value></data>
+  <data name="UxCode_Nav_Keywords_expertFormPreviewPage" xml:space="preserve"><value>打开形态专用预览（V6-37）：长文分块 卡片分页 问答列表 每形态专用视图 与真实导出可见文本一致 parity aligned 或 mismatch 来源锚点回源 click 只读</value></data>
+  <data name="UxCode_Nav_Title_expertInputLockPage" xml:space="preserve"><value>输入指纹锁</value></data>
+  <data name="UxCode_Nav_Keywords_expertInputLockPage" xml:space="preserve"><value>打开输入指纹锁（V6-38）：按槽位内容寻址的输入指纹清单 缺 digest 直接失败 不自动填 两次运行按槽位 diff 显示旧新 digest 与字节 verify 复算 文件被改或缺失即失败</value></data>
+  <data name="UxCode_Nav_Title_expertImpactPage" xml:space="preserve"><value>输入→产物影响面</value></data>
+  <data name="UxCode_Nav_Keywords_expertImpactPage" xml:space="preserve"><value>打开输入到产物影响面（V6-40）：先看后改 只读预演 跨形态 受影响清单 槽位 段 卡片 问答 预览 输出 旧新摘要 原因 重建计划 确认后 只重建受影响项 投影 卡片 问答 重投影 未受影响不重写 失败回滚 报告存证 复核 过期 不假绿</value></data>
+  <data name="UxCode_Nav_Title_expertRebuildPage" xml:space="preserve"><value>重建验证</value></data>
+  <data name="UxCode_Nav_Keywords_expertRebuildPage" xml:space="preserve"><value>打开重建验证（V6-39）：对已交付生产单一键隔离重建 逐槽位 文件 输出 比较 旧新 摘要 与 字节 差异 定位 first_diff 偏移 行 旧新文本 缺锁 坏锁 输入不符 重建失败 阻断 不假通过 不改原交付 旧报告不覆盖</value></data>
+  <data name="UxCode_Nav_Title_expertEnvironmentPage" xml:space="preserve"><value>环境指纹</value></data>
+  <data name="UxCode_Nav_Keywords_expertEnvironmentPage" xml:space="preserve"><value>打开环境指纹（V6-41）：运行与重建时采集 操作系统 家族 版本 架构 核心版本 语言 地区 时区 字体清单 覆盖 捕获时间 环境摘要；字段级 旧值 新值 差异；可调 语言 时区 重跑 并 归类 环境差异 内容差异 仅环境不同 未归类 阻断；不导出 环境变量 密钥；保存快照 需确认 与 原因</value></data>
+  <data name="UxCode_Nav_Title_expertSlotTasksPage" xml:space="preserve"><value>槽位任务合同</value></data>
+  <data name="UxCode_Nav_Area_AiTasks" xml:space="preserve"><value>AI 任务</value></data>
+  <data name="UxCode_Nav_Keywords_expertSlotTasksPage" xml:space="preserve"><value>打开槽位任务合同（V6-45）：一个 AI 任务 等于 给某个已声明槽位 填一份可验收输出 槽位 表单 单元 路径 模板 必须真实解析 模板单元 或 真实 placement 输入 上下文 引用 带 摘要 输出模式 封闭 JSON 模式 子集 约束 长度 禁用词 必需词 引用 验收 非空 字段 包含 相等 引用可追 全部通过 才 已接受 否则 拒绝 并 给 位置 与 修复 不能入稿 任务不含 模型 供应商 换模型 不改任务 没有槽位 的任务 不存在 入稿 是 接受记录 需要 确认 与 原因 任务卡 候选 结果 拒绝 键盘 读屏</value></data>
+  <data name="UxCode_Nav_Title_expertCandidatesPage" xml:space="preserve"><value>候选区与真源隔离</value></data>
+  <data name="UxCode_Nav_Keywords_expertCandidatesPage" xml:space="preserve"><value>打开候选区与真源隔离（V6-46）：Agent 输出 先落 候选区 不写目标 不写正文 保留 目标 基线 摘要 来源 模型 供应商 上下文 摘要 输入引用 对照 目标 差异 行级 差异 接受 拒绝 再改 整批 丢弃 已接受 保留 需 确认 原因 基线 仍 匹配 输出 校验 通过 才 应用 正文 被改 过期 不通过 摘要 一致 键盘 读屏</value></data>
+  <data name="UxCode_Nav_Title_expertAiActionsPage" xml:space="preserve"><value>AI 动作 = 类型化操作</value></data>
+  <data name="UxCode_Nav_Keywords_expertAiActionsPage" xml:space="preserve"><value>打开 AI 动作类型化操作（V6-47）：仅调用已注册类型化 op slot-edit block-rewrite suggestion-insert query validate；无直接追加文本后门；先预览 不写目标；应用 需确认 校验 前摘要；可撤销 重做；整会话 撤销 到 初始或指定 序号；journal 只追加 可回放 篡改 拒绝</value></data>
+  <data name="UxCode_Nav_Title_expertLocalModelPage" xml:space="preserve"><value>本地模型接入</value></data>
+  <data name="UxCode_Nav_Keywords_expertLocalModelPage" xml:space="preserve"><value>打开本地模型接入（V6-51）：nf-local-provider 1 配置 command stdio JSON 或仅 localhost 的 ollama_http endpoint；拒绝远端 URL 与密钥字段；连通检查 缺命令 超时 非零 无服务 不可用 给原因与修复；取 V6-45 槽位任务与 V6-48 上下文清单 精确 context_text context_digest；输出 schema 验收 约束包 校验 成功才写运行记录；失败零写 不入稿；断网可运行 无外发 不存密钥 不回退云服务</value></data>
+  <data name="UxCode_Nav_Title_expertAiLedgerPage" xml:space="preserve"><value>AI 运行史料</value></data>
+  <data name="UxCode_Nav_Keywords_expertAiLedgerPage" xml:space="preserve"><value>打开 AI 运行史料（V6-52）：对象中心 append-only provenance 账本；每段 AI 生成或改动挂 provider model prompt_version context digest token cost output digest accepted_by；subject kind id path digest_before digest_after；可按对象 路径 摘要 筛选；追踪一跳回查 task context provider candidate action acceptance；JSON CSV 导出带 manifest digest；复核被改拒绝；不改原对象</value></data>
+  <data name="UxCode_Nav_Title_expertOfflineTaskPackagePage" xml:space="preserve"><value>离线任务包</value></data>
+  <data name="UxCode_Nav_Keywords_expertOfflineTaskPackagePage" xml:space="preserve"><value>打开 CCOS 离线任务包（V6-53）：导出含任务 画像 上下文 输入文件 manifest sha256 的确定性 zip；另一机或外部跑后导回 result 校验 package task context output digest；错包 篡改 错摘要拒收零写；人的确认独立显式 机器不能自确认 确认永久保留</value></data>
+  <data name="UxCode_Nav_Title_expertReadingSetPage" xml:space="preserve"><value>最小读集路由</value></data>
+  <data name="UxCode_Nav_Keywords_expertReadingSetPage" xml:space="preserve"><value>打开最小读集路由（V6-54）：按任务或槽位 needs 生成最小必备文档与资产读集 非全仓；逐项 why 可解释 同输入同策略同 digest；显示 items optional skipped token；gate 缺 坏 stale 或未挂接读集 allowed=false blocked 带 missing fix 不放行；citations 只可引用读集项并列出 cited unused；save attach 需 confirm reason；读集不可变 换读集需重建并重新挂接</value></data>
+  <data name="UxCode_Nav_Title_expertEvidenceGapPage" xml:space="preserve"><value>证据缺口提示</value></data>
+  <data name="UxCode_Nav_Keywords_expertEvidenceGapPage" xml:space="preserve"><value>打开证据缺口提示（V6-55）：候选接受前逐句和数字查来源 无来源为待证 needs_evidence 不当事实 不入已确认；引用未知或证据不符为 invalid_evidence；仅 claim-ledger 与 claim-evidence 实链有效才 supported；缺口列表显示 line span reason fix 可一键跳转补来源；evidence-gap-link 只绑真实 verified claim 与 evidence 需 confirm reason；有缺口 accept 阻断 target 不变；全部 supported 后才可 accepted confirmed</value></data>
+  <data name="UxCode_Nav_Title_expertTaskCenterPage" xml:space="preserve"><value>统一任务中心</value></data>
+  <data name="UxCode_Nav_Area_ConfirmRules" xml:space="preserve"><value>确认与规则</value></data>
+  <data name="UxCode_Nav_Keywords_expertTaskCenterPage" xml:space="preserve"><value>打开统一任务中心（V6-58）：导入 装配 导出 CCOS AI 所有受控长任务一个持久化列表；进度每步落盘 取消立即生效 失败给原因与修复 重试保留旧失败历史 完成后产物可跳 path 与 sha256 重启恢复 tamper 拒绝</value></data>
+  <data name="UxCode_Nav_Title_expertMyActionsPage" xml:space="preserve"><value>我的动作</value></data>
+  <data name="UxCode_Nav_Keywords_expertMyActionsPage" xml:space="preserve"><value>打开我的动作（V6-60）：把已注册 op 组合成命名参数化动作 保存 列出 展示 改版 运行；每步可见可改 op args 是否写；只读步骤直接 写步骤需显式批准与会话授权且有效参数显式 confirm reason 缺则在该步 blocked 不继续；失败定位 step op code message fix 与已完成步 摘要；不写脚本 同层执行</value></data>
+  <data name="UxCode_Nav_Title_expertProtectionLockPage" xml:space="preserve"><value>保护锁（锁定槽位）</value></data>
+  <data name="UxCode_Nav_Keywords_expertProtectionLockPage" xml:space="preserve"><value>打开锁定槽位保护对象（V6-61）：锁定整文件 JSON Pointer 字段 行区间 集合槽位；记录摘要 原因 具名人类锁定人；列表显示原因 释放留痕 stale；公共 guard 在候选接受 AI 动作 重装配写入前拦截 阻塞零写并给锁 id 原因 路径 fix；释放需具名 原因 确认；WinUI 构建与读屏器未实机跑</value></data>
+  <data name="UxCode_Nav_Title_expertWorkspaceBundlePage" xml:space="preserve"><value>工作区可携带包</value></data>
+  <data name="UxCode_Nav_Keywords_expertWorkspaceBundlePage" xml:space="preserve"><value>打开工作区可携带包（V6-59）：单项目 zip 导出 导入 校验 缺件列表 续跑重建；不带无关项目数据；缺件不称 ready</value></data>
+  <data name="UxCode_Nav_Title_expertHumanConfirmPage" xml:space="preserve"><value>人工确认点（恒真）</value></data>
+  <data name="UxCode_Nav_Keywords_expertHumanConfirmPage" xml:space="preserve"><value>打开人工确认点（V6-56）：AI-origin 内容进入正文 交付 标已审前必须有具名人类对匹配 subject digest 的确认；接受人是身份不是点击量；机器或模型身份 空 reason 无 digest 拒；批量逐项显式列全 digest 缺项整批拒绝 不得一键或计数默默通过；恒真门无确认 decision=blocked 不可导出 交付 标已审 accepted=true 不能绕过；非AI 显式 ai_origin=false 免确认给理由；确认可追到人 show list verify；确认只增不改不删 被改 tamper fail</value></data>
+  <data name="UxCode_Nav_Title_expertContextPage" xml:space="preserve"><value>上下文装配单</value></data>
+  <data name="UxCode_Nav_Keywords_expertContextPage" xml:space="preserve"><value>打开上下文装配单（V6-48）：AI 当时看到什么 清单；纳入 文档 块 约束 证据；token 预算 token_budget tokens_used；固定估算 token_estimate；裁剪决定 included truncated dropped；context_text context_digest；按 call_id 保存 回看 核验；被改 拒绝</value></data>
+  <data name="UxCode_Nav_Title_expertConstraintPage" xml:space="preserve"><value>约束包</value></data>
+  <data name="UxCode_Nav_Keywords_expertConstraintPage" xml:space="preserve"><value>打开约束包（V6-49）：可复用版本化规则集合 必需词 禁止词 必含字段 字数 语气 引用要求；规则 kind level enabled params message fix；pack_digest；检测违规定位 rule_id path offset line column match context；启用禁用开关；挂接 task 钉住版本摘要 生成新 task 版本；candidate accept 拒违规；context assemble 注入规则文本</value></data>
+  <data name="UxCode_Nav_Title_expertProviderPage" xml:space="preserve"><value>供应商能力卡 / 模型无关路由</value></data>
+  <data name="UxCode_Nav_Keywords_expertProviderPage" xml:space="preserve"><value>打开供应商能力卡与模型无关路由（V6-50）：provider 能力卡 kind local online capabilities context_limit tokens cost privacy_level offline availability limits stats provider_digest；needs 模型无关 不写 provider 名；route-plan 候选永远列本地与在线 含不合格 给 eligible met missing 缺项 need value required actual message score why chosen；无合格 chosen 为空 不静默 fallback；无效卡 blocked 不选；换 provider 不改任务与做法；同 needs 同能力卡目录 plan_digest 相同；route-verify 判 stale 与重算；attach-needs 挂任务新版本或 recipe；不联网 不调用模型</value></data>
+  <data name="UxCode_Nav_Title_expertVariablesPage" xml:space="preserve"><value>可变项声明</value></data>
+  <data name="UxCode_Nav_Keywords_expertVariablesPage" xml:space="preserve"><value>打开可变项声明（V6-44）：显式声明 日期 时间 随机 机器 环境变量；当前值 时区 冻结 来源 种子；冻结当前值 同配置 幂等；显式刷新 随机种子 draw 加一 日期时间按新时钟；值 与 摘要 进 运行锁 与 重建 判定 稳定 或 变量漂移；用户能看见 哪里用了 今天 槽位 路径 产物；冻结 刷新 需 确认 与 原因</value></data>
+  <data name="UxCode_Nav_Title_expertRegressionPage" xml:space="preserve"><value>样例回归集</value></data>
+  <data name="UxCode_Nav_Keywords_expertRegressionPage" xml:space="preserve"><value>打开样例回归集（V6-42）：包或做法绑定样例回归套件 每个样例有输入 指纹 与期望 摘要 断言 真实运行 既有 验证 导出 重建 操作 逐例 通过 失败 定位 path 期望 实际 first_diff 只重跑 受影响样例 无套件 零样例 不可执行 不算 可交付 报告可保存复核 stale 不假绿</value></data>
+  <data name="UxCode_Nav_Title_expertDiffPage" xml:space="preserve"><value>产物 diff / 两次装配对照</value></data>
+  <data name="UxCode_Nav_Area_CompareNumbers" xml:space="preserve"><value>对照与数字</value></data>
+  <data name="UxCode_Nav_Keywords_expertDiffPage" xml:space="preserve"><value>打开产物 diff 两次装配对照（V6-43）：同一生产单两次运行 或 两套做法 两个产物 按 section 块 card qa id 对齐；changed 给 行级 Myers 加减 hunks 与 before after 文本 与 source_refs 回源；added removed 明确；identical 只在 零 changes 且 内容 digest 相同；接受某次结果 为交付版 须显式选侧 加 确认 不默认选边 不自动选新</value></data>
+  <data name="UxCode_Nav_Title_expertProjectionSpecPage" xml:space="preserve"><value>形态投影声明</value></data>
+  <data name="UxCode_Nav_Keywords_expertProjectionSpecPage" xml:space="preserve"><value>打开形态投影声明（V6-35）：声明是可编辑纯数据 校验 只读预览 确认后应用 仅改声明即可换投影 支持域包新注册形态 模板只允许白名单占位符 不做脚本或表达式求值</value></data>
+  <data name="UxCode_Nav_Title_expertNumberPage" xml:space="preserve"><value>可复算数字</value></data>
+  <data name="UxCode_Nav_Keywords_expertNumberPage" xml:space="preserve"><value>打开可复算数字：受限公式 AST 求值 recomputable 标记 回溯 三格式一致（V6-23）</value></data>
+  <data name="UxCode_Nav_Title_expertStalePage" xml:space="preserve"><value>数据陈旧标记</value></data>
+  <data name="UxCode_Nav_Keywords_expertStalePage" xml:space="preserve"><value>打开数据陈旧标记：旧稿可看但标 stale 预检阻断 一键只重算受影响项（V6-24）</value></data>
+  <data name="UxCode_Nav_Title_expertPointPage" xml:space="preserve"><value>要点单元</value></data>
+  <data name="UxCode_Nav_Keywords_expertPointPage" xml:space="preserve"><value>打开要点单元：一个要点一份真相 三形态只引用同一点 改一次同步 来源可追 被谁引用可看（V6-26）</value></data>
+  <data name="UxCode_Nav_Title_expertLengthPage" xml:space="preserve"><value>长度预算</value></data>
+  <data name="UxCode_Nav_Keywords_expertLengthPage" xml:space="preserve"><value>打开长度预算槽位：模板可配 min max 实时用量 超限定位到槽位与差多少 预检拦截（V6-25）</value></data>
+  <data name="UxCode_Nav_Title_expertWorkbenchPage" xml:space="preserve"><value>工作台</value></data>
+  <data name="UxCode_Nav_Area_WorkbenchSystem" xml:space="preserve"><value>工作台与系统</value></data>
+  <data name="UxCode_Nav_Extra_OrderDetail" xml:space="preserve"><value>生产单详情</value></data>
+  <data name="UxCode_Nav_Extra_ProjectDetail" xml:space="preserve"><value>项目详情</value></data>
+  <data name="UxCode_Nav_Extra_Induction" xml:space="preserve"><value>导入引导</value></data>
+  <data name="UxCode_Nav_Extra_Recording" xml:space="preserve"><value>录制</value></data>
+  <data name="UxCode_Nav_Extra_Reflow" xml:space="preserve"><value>重排</value></data>
+  <data name="UxCode_Nav_Extra_Review" xml:space="preserve"><value>评审</value></data>
 </root>

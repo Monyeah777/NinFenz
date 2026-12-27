@@ -28,6 +28,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+from windows_ux_contract import ux_copy
 
 SCHEMA_DIR = REPO / "app" / "schema"
 AT = "2026-12-18T00:30:00+08:00"
@@ -828,10 +829,8 @@ def test_q13_studio_static_accessibility_and_wiring():
     xaml = (win / "NFStudio.App" / "Pages" / "VariablesPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App" / "Pages" / "VariablesPage.xaml.cs").read_text(encoding="utf-8")
     # P1-4/UX P0-1：variables_digest/读屏声明等锚点在 zh-CN resw 动态文案与页面注释里；从页面/领域 Text 的 UxText key 读回。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
     vars_text = (win / "NFStudio.App.Core" / "Domain" / "Variables" / "VariablesText.cs").read_text(encoding="utf-8")
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs + "\n" + vars_text))
+    copy = ux_copy(cs, vars_text)
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "variables_digest", "runtime-variables", "used_by", "[RESOLVED]", "[UNRESOLVED]", "[UNVERIFIED]",
                    "NF-VAR-020", "NF-VAR-021", "NF-VAR-022", "variable_drift", "确认", "未跑", "屏幕阅读器", "今天"):

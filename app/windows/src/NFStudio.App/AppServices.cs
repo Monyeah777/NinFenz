@@ -12,8 +12,11 @@ public static class AppServices
     private static readonly object Gate = new();
     private static readonly object EnsureTaskGate = new();
     private static Task<bool>? _ensureTask;
+    private static Task<bool>? _activeLoad;
     private static CancellationTokenSource? _ensureCts;
     private static int _faultFailOnceUsed;
+    private static int _ensureAttempts;
+    internal static int EnsureAttemptsForTest => Volatile.Read(ref _ensureAttempts);
 
     public static ProductionWorkbench? Workbench => ServiceGraph.Current.Workbench;
     public static ProductionService? Production => ServiceGraph.Current.Production;
@@ -82,54 +85,113 @@ public static class AppServices
     public static string? ErrorStage => ServiceGraph.Current.ErrorStage;
 
     /// <summary>线程安全 gate：首次初始化只发生一次；并发调用排队等同一初始化完成；失败释放锁可重试。</summary>
-    public static bool Ensure() => Ensure(null);
+    /// <summary>SR-20：同步 Ensure 绝不在调用线程等 Gate，也不在后台加载已被接管后再抢跑一次同步加载。</summary>
+    public static bool Ensure()
+    {
+        if (Workbench is not null) return true;
+        lock (EnsureTaskGate)
+        {
+            if (_ensureTask is not null)
+            {
+                // 启动/重试的 EnsureAsync 已接管加载：只回报状态（加载中给可读文案），把等待留给异步任务。
+                if (!_ensureTask.IsCompleted) PublishLoading();
+                return false;
+            }
+        }
+        if (!Monitor.TryEnter(Gate)) { PublishLoading(); return false; }
+        try { return EnsureLocked(null); }
+        finally { Monitor.Exit(Gate); }
+    }
 
-    private static bool Ensure(CancellationTokenSource? source)
+    private static bool Ensure(CancellationTokenSource source)
+    {
+        if (Workbench is not null) return true;
+        lock (Gate) return EnsureLocked(source);
+    }
+
+    private static bool EnsureLocked(CancellationTokenSource? source)
     {
         var token = source?.Token ?? default;
         if (Workbench is not null) return true;
-        lock (Gate)
+        if (token.IsCancellationRequested) return false;
+        // 故障注入（测试专用）：慢核心用来验 BeginStartupAsync 的 15s 超时。
+        if (int.TryParse(Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_SLOW_CORE_MS"), out var slowMs) && slowMs > 0)
         {
-            if (Workbench is not null) return true;
+            if (token.WaitHandle.WaitOne(slowMs)) return false;
             if (token.IsCancellationRequested) return false;
-            // 故障注入（测试专用）：慢核心用来验 BeginStartupAsync 的 15s 超时。
-            if (int.TryParse(Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_SLOW_CORE_MS"), out var slowMs) && slowMs > 0)
-            {
-                if (token.WaitHandle.WaitOne(slowMs)) return false;
-                if (token.IsCancellationRequested) return false;
-            }
-            if (Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_FAIL_ONCE") == "1" && Interlocked.Exchange(ref _faultFailOnceUsed, 1) == 0)
-            {
-                ServiceGraph.Publish(new ServiceCatalog { Error = "fault injected: NFSTUDIO_FAULT_FAIL_ONCE", ErrorStage = "fault_injected" });
-                return false;
-            }
-            return EnsureCore(source);
         }
+        // 故障注入（测试专用）：模拟无法取消的 native 加载（等锁线程/收尾重叠回归）。
+        if (int.TryParse(Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_BLOCKING_CORE_MS"), out var blockingMs) && blockingMs > 0)
+            new ManualResetEventSlim(false).Wait(blockingMs);
+        if (Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_FAIL_ONCE") == "1" && Interlocked.Exchange(ref _faultFailOnceUsed, 1) == 0)
+        {
+            ServiceGraph.Publish(new ServiceCatalog { Error = "fault injected: NFSTUDIO_FAULT_FAIL_ONCE", ErrorStage = "fault_injected" });
+            return false;
+        }
+        return EnsureCore(source);
     }
 
-    /// <summary>SR-20：启动/重试共享同一个在飞加载任务；超时可通过 CancelEnsure 协作取消（阶段边界检查 token，不发布已取消的加载）。</summary>
+    /// <summary>没有在飞任务时，用可读的加载文案占位（失败快照会在加载结束/失败时整体替换）。</summary>
+    private static void PublishLoading()
+    {
+        if (ServiceGraph.Snapshot().Workbench is not null) return;
+        ServiceGraph.Publish(new ServiceCatalog { Error = CoreUxText.Get("UxCode_PageState_LoadingMessage"), ErrorStage = "loading" });
+    }
+
+    /// <summary>SR-20：启动/重试共享同一个在飞加载任务；超时取消后在飞任务收尾前不新起等锁线程，重试排在旧加载之后。</summary>
     public static Task<bool> EnsureAsync(CancellationToken cancellationToken = default)
     {
         if (Workbench is not null) return Task.FromResult(true);
         lock (EnsureTaskGate)
         {
-            if (_ensureTask is null || _ensureTask.IsCompleted && (!_ensureTask.IsCompletedSuccessfully || !_ensureTask.Result))
-            {
-                _ensureCts?.Dispose();
-                _ensureCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                _ensureTask = BackgroundWork.Run(() => Ensure(_ensureCts));
-            }
-            return _ensureTask;
+            if (_ensureTask is { IsCompleted: false } && _ensureCts is { IsCancellationRequested: false })
+                return _ensureTask;
+            var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            if (_activeLoad is { IsCompleted: false })
+                return ChainAttemptLocked(cts);
+            return StartAttemptLocked(cts);
         }
     }
 
-    /// <summary>SR-20：启动超时 → 取消在飞加载；之后重试会发起新的 EnsureAsync 而不是复用已取消任务。</summary>
+    private static Task<bool> StartAttemptLocked(CancellationTokenSource cts)
+    {
+        _ensureCts = cts;
+        Interlocked.Increment(ref _ensureAttempts);
+        var load = BackgroundWork.Run(() => Ensure(cts));
+        _activeLoad = load;
+        _ensureTask = load;
+        return load;
+    }
+
+    /// <summary>旧加载（已被取消但仍在 native 调用中）收尾后才启动新加载；用 Task 续体等待，不占线程等 Gate。</summary>
+    private static Task<bool> ChainAttemptLocked(CancellationTokenSource cts)
+    {
+        var drain = _activeLoad ?? throw new InvalidOperationException("no active ensure load");
+        _ensureCts = cts;
+        var next = drain.ContinueWith(_ =>
+        {
+            lock (EnsureTaskGate)
+            {
+                if (cts.IsCancellationRequested) return Task.FromResult(false);
+                if (Workbench is not null) return Task.FromResult(true);
+                if (_activeLoad is { IsCompleted: false }) return _activeLoad;
+                Interlocked.Increment(ref _ensureAttempts);
+                var load = BackgroundWork.Run(() => Ensure(cts));
+                _activeLoad = load;
+                _ensureTask = load;
+                return load;
+            }
+        }, TaskContinuationOptions.ExecuteSynchronously).Unwrap();
+        _ensureTask = next;
+        return next;
+    }
+
+    /// <summary>SR-20：启动超时 → 取消在飞加载。不清掉在飞任务：重试会排到它收尾之后，不再堆积等锁线程。</summary>
     public static void CancelEnsure()
     {
         lock (EnsureTaskGate)
         {
             _ensureCts?.Cancel();
-            _ensureTask = null;
         }
     }
 

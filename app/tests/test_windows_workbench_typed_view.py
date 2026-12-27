@@ -207,7 +207,8 @@ def test_workbench_pages_use_typed_domain_for_every_path() -> None:
         "ParseModuleRunBlocksBefore", "ParseSearchHistory", "PlanSchema", "PlanView", "ProvenanceFor",
         "ProvenanceIndented", "SerializeSearchHistory", "SingleAgentStep",
     ):
-        haystack = combined if boundary in ("AdePatchCompact", "AdePatchJson") else text
+        # SR-24：ModuleRunJson / SerializeSearchHistory 的调用随 WorkbenchPersistence 下沉到 Domain/Workbench（同一 typed 边界）。
+        haystack = combined if boundary in ("AdePatchCompact", "AdePatchJson", "ModuleRunJson", "SerializeSearchHistory") else text
         if boundary == "ParseAgentRun":
             assert "_progress.Load()" in text and "AgentProgress.Accepted(" in text
             haystack = _read(DOMAIN / "AgentProgress.cs")

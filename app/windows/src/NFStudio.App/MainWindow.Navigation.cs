@@ -117,7 +117,7 @@ public sealed partial class MainWindow
         if (string.IsNullOrWhiteSpace(pageKey)) return;
         var pageType = typeof(MainWindow).Assembly.GetType("NFStudio.App.Pages." + pageKey, throwOnError: false);
         if (pageType is null || !typeof(Page).IsAssignableFrom(pageType)) return;
-        ContentFrame.Navigate(pageType, ServiceGraph.Current);
+        ContentFrame.Navigate(pageType, _svc);
     }
 
     private void ActivateDestination(NavItem item)

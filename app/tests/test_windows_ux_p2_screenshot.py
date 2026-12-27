@@ -32,6 +32,11 @@ def _read(path: Path) -> str:
         return handle.read()
 
 
+def _resw(lang: str) -> dict[str, str]:
+    root = ET.parse(APP / "Strings" / lang / "Resources.resw").getroot()
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in root.findall("data")}
+
+
 def _by_name(root: ET.Element, name: str) -> ET.Element:
     for el in root.iter():
         if el.get(X + "Name") == name:
@@ -187,9 +192,12 @@ def test_orders_page_hidden_subtrees_cover_its_internal_terms() -> None:
 def test_orders_typed_view_model_gains_share_safe_derivation() -> None:
     pres = _read(CORE / "Domain" / "Orders" / "OrderListPresentation.cs")
     assert "bool shareSafe = false" in pres
-    assert 'shareSafe ? "打开" : "查看证据"' in pres
+    assert 'shareSafe ? CoreUxText.Get("UxCode_OrderList_Open") : CoreUxText.Get("UxCode_OrderList_ViewEvidence")' in pres
     assert 'shareSafe ? "" : "nf://order/"' in pres
-    assert 'row.State == OrderState.Archived ? "已归档"' in pres
+    assert 'row.State == OrderState.Archived ? CoreUxText.Get("UxCode_OrderList_Archived")' in pres
+    zh = _resw("zh-CN")
+    assert zh.get("UxCode_OrderList_Open") == "打开" and zh.get("UxCode_OrderList_ViewEvidence") == "查看证据"
+    assert zh.get("UxCode_OrderList_Archived") == "已归档"
     vm = _read(CORE / "Domain" / "Orders" / "OrderListViewModel.cs")
     assert "public bool ShareSafe { get; private set; }" in vm
     assert "public void SetShareSafe(bool value)" in vm

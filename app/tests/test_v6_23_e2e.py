@@ -21,6 +21,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_core_raw, run_cli_inprocess as run_cli
 from conftest import preload_cli_inprocess
 preload_cli_inprocess()
@@ -1138,38 +1140,61 @@ def test_s5_perf_10k_and_reassemble_100_nodes(core, tmp_path) -> None:
         "yoy": {"op": "yoy", "metric": {"op": "sum", "column": "amount"}, "time_column": "month", "grain": "year", "offset": 1,
                 "precision": {"decimals": 1, "scale": "percent", "rounding": "half_up", "grouping": False}},
     }
-    times: dict[str, list[float]] = {}
-    for name, f in forms.items():
-        ts = []
-        for _ in range(3):
-            t0 = time.perf_counter()
-            r = _core_ok(core, "number-eval", {"root": str(root), "slot": "big", "formula": f, "name": "n_" + name})
-            ts.append(time.perf_counter() - t0)
-        assert r["node"]["recomputable"] is True
-        times[name] = ts
-    for name in ("sum", "count", "avg"):
-        assert max(times[name]) <= 0.1, (name, times[name])
-    for name in ("ratio", "yoy"):
-        assert max(times[name]) <= 0.2, (name, times[name])
+    perf_results = []
+    last_out = {}
+    for name, formula in forms.items():
+        def _eval_round(formula=formula, name=name):
+            inner = []
+            for _ in range(3):
+                t0 = time.perf_counter()
+                out = _core_ok(core, "number-eval", {"root": str(root), "slot": "big", "formula": formula, "name": "n_" + name})
+                inner.append(time.perf_counter() - t0)
+            assert out["node"]["recomputable"] is True
+            last_out["r"] = out
+            return inner
+        budget = 0.1 if name in ("sum", "count", "avg") else 0.2
+        perf_results += perf_gate.measure(_eval_round, [
+            {"id": f"v6_23.number_eval.{name}.max", "budget_ms": budget * 1000.0, "metric": "max"},
+        ], unit="s")
     # digest 复算预算（进程内 Python hashlib 同口径，仅作为 value/formula digest 成本观察）
-    tr = r["trace"]
+    tr = last_out["r"]["trace"]
     body = {k: v for k, v in tr.items() if k != "trace_digest"}
-    t0 = time.perf_counter()
-    for _ in range(50):
-        _sha(body)
-    assert (time.perf_counter() - t0) / 50 <= 0.02
+
+    def _digest_round():
+        inner = []
+        for _ in range(50):
+            t0 = time.perf_counter()
+            _sha(body)
+            inner.append(time.perf_counter() - t0)
+        return inner
+
+    perf_results += perf_gate.measure(_digest_round, [
+        {"id": "v6_23.digest_sha.avg", "budget_ms": 20.0, "metric": "mean"},
+    ], unit="s")
 
     # 100 个数字：保存（写 op 有 verify 成本）后 reassemble 重算 <= 1s
     for i in range(100):
         f = {"op": "sum", "column": "amount", "where": {"region": f"r{i % 50}"}, "precision": p}
         _save(core, root, f, f"n{i}", slot="big")
-    t0 = time.perf_counter()
-    rr = _core_ok(core, "dataset-reassemble", {"root": str(root), "slot": "big"})
-    t_re = time.perf_counter() - t0
+    reassembled = {}
+
+    def _reassemble_round():
+        t0 = time.perf_counter()
+        out = _core_ok(core, "dataset-reassemble", {"root": str(root), "slot": "big"})
+        elapsed = time.perf_counter() - t0
+        reassembled["r"] = out
+        return [elapsed]
+
+    perf_results += perf_gate.measure(_reassemble_round, [
+        {"id": "v6_23.reassemble_100.sum", "budget_ms": 1000.0, "metric": "sum"},
+    ], unit="s", max_rounds=1)
+    rr = reassembled["r"]
     _validate("nf-dataset-reassemble", rr)
     assert rr["ok"] is True and len(rr["computed"]) == 100
-    assert all(c["ok"] for c in rr["computed"]) and t_re <= 1.0, t_re
-    print("PERF V6-23: " + " ".join(f"{k}={max(v):.3f}s" for k, v in times.items()) + f" reassemble100={t_re:.3f}s")
+    assert all(c["ok"] for c in rr["computed"])
+    for res in perf_results:
+        print(f"PERF V6-23: {res.check_id} {res.metric}={res.measured_ms:.3f}ms budget={res.budget_ms:.0f}ms baseline={res.baseline_ms}ms ratio={res.ratio}")
+    perf_gate.enforce(perf_results)
 
 
 def test_s5_error_and_tamper_matrix_no_fake_zero(core, tmp_path) -> None:

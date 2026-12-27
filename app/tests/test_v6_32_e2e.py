@@ -22,6 +22,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-18T10:00:00+08:00"
@@ -1040,16 +1042,18 @@ def test_s5_perf_100_points_and_1000_item_map(core, tmp_path) -> None:
     g100 = _ok(core, "projection-create", {"root": str(root), "graph": draft100, "confirm": True, "at": AT, "by": "tester"})
     op100 = _ok(core, "qa-generate", {"root": str(root), "graph_id": g100["graph_id"], "confirm": True, "at": AT, "by": "tester"})
     assert len(op100["set"]["items"]) == 100 and op100["set"]["ready"] is True
-    times = []
-    for _ in range(20):
-        t0 = time.perf_counter()
-        env = _call(core, "qa-generate", {"root": str(root), "graph_id": g100["graph_id"], "confirm": True, "at": AT, "by": "tester"})
-        times.append(time.perf_counter() - t0)
-        assert env["exit"] == 0 and env["result"]["already"] is True and env["result"]["set_digest"] == op100["set_digest"]
-    times.sort()
-    p95 = times[int(len(times) * 0.95) - 1]
-    print("V6-32 PERF 100 candidates qa-generate(already) p95=%.4fs median=%.4fs min=%.4fs" % (p95, times[len(times) // 2], times[0]))
-    assert p95 <= 0.120, "100 source→QA candidates p95=%.4fs > 0.12s（方案预算 ≤100ms + 进程启动抖动容差；见 §10 实测）" % p95
+    def _generate_round():
+        inner = []
+        for _ in range(20):
+            t0 = time.perf_counter()
+            env = _call(core, "qa-generate", {"root": str(root), "graph_id": g100["graph_id"], "confirm": True, "at": AT, "by": "tester"})
+            inner.append(time.perf_counter() - t0)
+            assert env["exit"] == 0 and env["result"]["already"] is True and env["result"]["set_digest"] == op100["set_digest"]
+        return inner
+
+    generate = perf_gate.measure(_generate_round, [
+        {"id": "v6_32.qa_generate.p95", "budget_ms": 120.0, "metric": "p95"},
+    ], unit="s")[0]
     # 200 source × 5 模板 = 1000 items（max_items=1000）
     rule = {"schema": "nf-qa-rule/1", "id": "qa_perf5", "title": "性能 5 模板", "version": "1.0.0", "target_form": "qa", "source_kind": "point_unit",
             "one_per_source": False, "question": {"template": "问A「{title}」？", "from": "point.title", "variants": ["问B「{title}」？", "问C「{title}」？", "问D「{title}」？", "问E「{title}」？"]},
@@ -1063,25 +1067,33 @@ def test_s5_perf_100_points_and_1000_item_map(core, tmp_path) -> None:
     op1000 = _ok(core, "qa-generate", {"root": str(root), "graph_id": g1000["graph_id"], "rule_id": "qa_perf5", "confirm": True, "at": AT, "by": "tester"})
     assert len(op1000["set"]["items"]) == 1000 and op1000["set"]["ready"] is True
     sid = op1000["set_id"]
-    mtimes = []
-    for _ in range(10):
-        t0 = time.perf_counter()
-        env = _call(core, "qa-source-map", {"root": str(root), "id": sid})
-        mtimes.append(time.perf_counter() - t0)
-        assert env["exit"] == 0 and env["result"]["item_count"] == 1000 and env["result"]["link_count"] == 1000 and env["result"]["source_count"] == 200
-    mtimes.sort()
-    mp95 = mtimes[int(len(mtimes) * 0.95) - 1]
-    print("V6-32 PERF 1000 items qa-source-map p95=%.4fs median=%.4fs min=%.4fs（方案 ≤50ms 未达，见 §10 偏差）" % (mp95, mtimes[len(mtimes) // 2], mtimes[0]))
-    assert mp95 <= 1.5, "1000-item qa-source-map p95=%.4fs > 1.5s regression guard（50ms 预算未达已在 §10 记录）" % mp95
+    def _map_round():
+        inner = []
+        for _ in range(10):
+            t0 = time.perf_counter()
+            env = _call(core, "qa-source-map", {"root": str(root), "id": sid})
+            inner.append(time.perf_counter() - t0)
+            assert env["exit"] == 0 and env["result"]["item_count"] == 1000 and env["result"]["link_count"] == 1000 and env["result"]["source_count"] == 200
+        return inner
+
+    source_map = perf_gate.measure(_map_round, [
+        {"id": "v6_32.qa_source_map.p95", "budget_ms": 1500.0, "metric": "p95"},
+    ], unit="s")[0]
     # digest 复算 ≤50ms（Python canonical：set_digest 去掉 set_digest/created_at/updated_at/by）
     strip = copy.deepcopy(op1000["set"])
     for k in ("set_digest", "created_at", "updated_at", "by"):
         strip.pop(k)
-    dts = []
-    for _ in range(5):
-        t0 = time.perf_counter(); d = _sha(strip); dts.append(time.perf_counter() - t0)
-    print("V6-32 PERF 1000-item set_digest recompute min=%.5fs" % min(dts))
-    assert d == op1000["set_digest"] and min(dts) <= 0.050
+    def _digest_round():
+        inner = []
+        digest = None
+        for _ in range(5):
+            t0 = time.perf_counter(); digest = _sha(strip); inner.append(time.perf_counter() - t0)
+        assert digest == op1000["set_digest"]
+        return inner
+
+    digest = perf_gate.measure(_digest_round, [
+        {"id": "v6_32.digest_recompute.min", "budget_ms": 50.0, "metric": "min"},
+    ], unit="s")[0]
     # 改 1 个 point → outdated；reproject 只改该 source 的 5 条（source-major：每 source 5 模板），其余 995 unchanged
     pe = _ok(core, "point-edit", {"root": str(root), "id": pts[5], "if_match_digest": op1000["set"]["items"][25]["source_refs"][0]["digest"], "statement": "性能用例改版后的事实。", "confirm": True, "at": AT2, "by": "tester"})
     sh = _ok(core, "qa-show", {"root": str(root), "id": sid})
@@ -1090,6 +1102,7 @@ def test_s5_perf_100_points_and_1000_item_map(core, tmp_path) -> None:
     assert len(rp["changed"]) == 5 and rp["untouched"] == 995 and rp["added"] == [] and rp["removed"] == []
     assert all(c["after"]["source_refs"][0]["digest"] == pe["point"]["point_digest"] for c in rp["changed"])
     assert _ok(core, "qa-show", {"root": str(root), "id": sid})["state"] == "fresh"
+    perf_gate.enforce([generate, source_map, digest])
 
 
 

@@ -15,7 +15,7 @@ public sealed class OrderListViewModel
     private readonly IOrdersService _orders;
     private readonly Func<DateTimeOffset> _clock;
     private static readonly OrderListStatus[] FilterStates = Enum.GetValues<OrderListStatus>();
-    private static readonly string[] Sorts = { "更新时间：新→旧", "更新时间：旧→新", "标题：A→Z", "标题：Z→A" };
+    private static readonly string[] Sorts = { CoreUxText.Get("UxCode_OrderListVm_001"), CoreUxText.Get("UxCode_OrderListVm_002"), CoreUxText.Get("UxCode_OrderListVm_003"), CoreUxText.Get("UxCode_OrderListVm_004") };
 
     public OrderListViewModel(IOrdersService orders) : this(orders, null) { }
 
@@ -41,9 +41,9 @@ public sealed class OrderListViewModel
     public IReadOnlyList<string> FilterOptions =>
         FilterStates.Select(OrderListPresentation.Label).Prepend(CoreUxText.Get("UxCode_Studio_All")).ToArray();
     public IReadOnlyList<string> SortOptions => Sorts;
-    public string SearchPlaceholder => "搜索标题 / 对象地址";
-    public string FilterHeader => "状态";
-    public string SortHeader => "排序";
+    public string SearchPlaceholder => CoreUxText.Get("UxCode_OrderListVm_005");
+    public string FilterHeader => CoreUxText.Get("UxCode_OrderListVm_006");
+    public string SortHeader => CoreUxText.Get("UxCode_OrderListVm_007");
     public string SearchText { get; private set; } = "";
     public int FilterIndex { get; private set; }
     public int SortIndex { get; private set; }
@@ -54,15 +54,15 @@ public sealed class OrderListViewModel
     public bool HasActiveQuery => SearchText.Length > 0 || FilterIndex > 0;
     public bool ShowEmptyState => State == OrderUiState.Loaded && ErrorMessage is null && DisplayRows.Count == 0;
     public OrderListEmptyAction EmptyAction => Rows.Count == 0 ? OrderListEmptyAction.NewOrder : OrderListEmptyAction.ClearFilters;
-    public string EmptyStateGlyph => Rows.Count == 0 ? "＋" : "⌕";
-    public string EmptyStateTitle => Rows.Count == 0 ? "还没有生产单" : "没有符合条件的生产单";
+    public string EmptyStateGlyph => Rows.Count == 0 ? CoreUxText.Get("UxCode_OrderListVm_008") : "⌕";
+    public string EmptyStateTitle => Rows.Count == 0 ? CoreUxText.Get("UxCode_OrderListVm_009") : CoreUxText.Get("UxCode_OrderListVm_010");
     public string EmptyStateExplain => Rows.Count == 0
-        ? "填写标题、选择交付形态，然后点「新建生产单」。空草稿会先进入 draft。"
-        : "换个关键词，或清除筛选查看全部 " + Rows.Count + " 张生产单。";
-    public string EmptyStateCtaText => Rows.Count == 0 ? "新建生产单" : "清除筛选";
+        ? CoreUxText.Get("UxCode_OrderListVm_011")
+        : CoreUxText.Get("UxCode_OrderListVm_012") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_013");
+    public string EmptyStateCtaText => Rows.Count == 0 ? CoreUxText.Get("UxCode_OrderListVm_014") : CoreUxText.Get("UxCode_OrderListVm_015");
     public string ListSummaryText => Rows.Count == 0
-        ? "共 0 条"
-        : (HasActiveQuery ? "显示 " + DisplayRows.Count + " / 共 " + Rows.Count + " 条" : "共 " + Rows.Count + " 条");
+        ? CoreUxText.Get("UxCode_OrderListVm_016")
+        : (HasActiveQuery ? CoreUxText.Get("UxCode_OrderListVm_017") + DisplayRows.Count + CoreUxText.Get("UxCode_OrderListVm_018") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_019") : CoreUxText.Get("UxCode_OrderListVm_020") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_019"));
 
     /// <summary>搜索标题 / id / nf://order/ 对象地址 / 文件路径；空串恢复全部。</summary>
     public void SetSearch(string? text)
@@ -107,11 +107,11 @@ public sealed class OrderListViewModel
         PendingCreate = null;
         Rows = snapshot.Orders ?? Array.Empty<OrderRowView>();
         Invalid = snapshot.Invalid ?? Array.Empty<OrderIssueView>();
-        InvalidText = Invalid.Count > 0 ? "无效文件：" + string.Join(" | ", Invalid.Select(item => item.File + ": " + item.Message)) : "";
-        var invalidPart = Invalid.Count > 0 ? "；" + Invalid.Count + " 个文件无效" : "";
+        InvalidText = Invalid.Count > 0 ? CoreUxText.Get("UxCode_OrderListVm_021") + string.Join(" | ", Invalid.Select(item => item.File + ": " + item.Message)) : "";
+        var invalidPart = Invalid.Count > 0 ? CoreUxText.Get("UxCode_OrderListVm_022") + Invalid.Count + CoreUxText.Get("UxCode_OrderListVm_023") : "";
         StatusText = Rows.Count == 0
-            ? "还没有生产单。输入标题后点「新建生产单」；空草稿会先进入 draft。" + invalidPart
-            : "共 " + Rows.Count + " 张生产单" + invalidPart;
+            ? CoreUxText.Get("UxCode_OrderListVm_024") + invalidPart
+            : CoreUxText.Get("UxCode_OrderListVm_020") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_025") + invalidPart;
         State = OrderUiState.Loaded;
         ApplyView();
     }
@@ -133,7 +133,7 @@ public sealed class OrderListViewModel
             DisplayRows = Array.Empty<OrderListRow>();
             Invalid = Array.Empty<OrderIssueView>();
             InvalidText = "";
-            Fail("加载失败：" + ex.Message);
+            Fail(CoreUxText.Get("UxCode_OrderListVm_026") + ex.Message);
         }
     }
 
@@ -145,7 +145,7 @@ public sealed class OrderListViewModel
         var formId = (deliveryFormId ?? "").Trim();
         if (formId.Length == 0)
         {
-            Fail("新建生产单必须选择交付形态（delivery_form）；先在「交付形态」页查看已注册形态，再在此选择。");
+            Fail(CoreUxText.Get("UxCode_OrderListVm_027"));
             return false;
         }
         PendingCreate = new OrderDraftRequest(title ?? "", formId);
@@ -159,7 +159,7 @@ public sealed class OrderListViewModel
     {
         if (State != OrderUiState.Confirm || PendingCreate is null)
         {
-            Fail("没有待确认的新建请求");
+            Fail(CoreUxText.Get("UxCode_OrderListVm_028"));
             return null;
         }
         var request = PendingCreate;
@@ -169,7 +169,7 @@ public sealed class OrderListViewModel
             if (!result.Ok)
             {
                 PendingCreate = null;
-                Fail("新建失败：" + (result.Error?.Message ?? "未知错误"));
+                Fail(CoreUxText.Get("UxCode_OrderListVm_029") + (result.Error?.Message ?? CoreUxText.Get("UxCode_OrderListVm_030")));
                 return result;
             }
             PendingCreate = null;
@@ -180,7 +180,7 @@ public sealed class OrderListViewModel
         catch (Exception ex)
         {
             PendingCreate = null;
-            Fail("新建失败：" + ex.Message);
+            Fail(CoreUxText.Get("UxCode_OrderListVm_029") + ex.Message);
             return new OrderCreateResult(false, "", new OrderFailure("NF-E-005", ex.Message, ""));
         }
     }

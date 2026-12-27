@@ -279,6 +279,9 @@ finally { try { Directory.Delete(szdir, true); } catch { } try { File.Delete(szd
 // 2026-12-23 安全整改续回归（新文件 SecurityRegressions.cs）
 NFStudio.App.Core.Tests.SecurityRegressions.Run(Check);
 NFStudio.App.Core.Tests.ProcessRunnerTests.Run(Check);
+NFStudio.App.Core.Tests.PackInstallerTests.Run(Check);
+NFStudio.App.Core.Tests.EnsureConcurrencyTests.Run(Check);
+NFStudio.App.Core.Tests.WorkbenchPersistenceTests.Run(Check);
 
 // 2026-12-24 A-08：FailureKind / Retryable 单测
 {
@@ -528,6 +531,17 @@ NFStudio.App.Core.Tests.P01DiffTests.Run(Check);
 
 // T-01 closure: baseline pages without dedicated *ViewTests get executable happy+error service behavior (no WinUI/UIA claim)
 NFStudio.App.Core.Tests.BaselinePageBehaviorTests.Run(Check);
+
+// test-depth: highest-value 0%-coverage services get real Core behavior tests (native core + temp home; success/failure/boundary)
+NFStudio.App.Core.Tests.FindReplaceServiceTests.Run(Check);
+NFStudio.App.Core.Tests.RecordingServiceTests.Run(Check);
+NFStudio.App.Core.Tests.DatasetServiceTests.Run(Check);
+NFStudio.App.Core.Tests.NumberServiceTests.Run(Check);
+NFStudio.App.Core.Tests.ConstraintServiceTests.Run(Check);
+NFStudio.App.Core.Tests.HumanConfirmationServiceTests.Run(Check);
+
+// 2026-12-27 transaction-boundary: 两个 WorkbenchSessionStore 实例共享 Home → 后写者 stale 冲突零覆盖并记冲突
+NFStudio.App.Core.Tests.TransactionBoundaryTests.Run(Check);
 
 if (failures.Count > 0)
 {

@@ -1,0 +1,29 @@
+name: evidence-freshness
+# Lightweight (no deps, seconds) evidence-freshness gate for the APP GATES/SELF_AUDIT snapshot.
+# It checks app/results/EVIDENCE_FRESHNESS.json against the gate-input tree digest of HEAD.
+# A tracked file cannot contain the SHA of the commit that contains it, so literal
+# GATES.head == HEAD is not a valid CI predicate; see scripts/windows_evidence_guard.py.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evidence-freshness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: windows-evidence-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - name: Evidence binding check
+        run: python3 scripts/windows_evidence_guard.py --check --json

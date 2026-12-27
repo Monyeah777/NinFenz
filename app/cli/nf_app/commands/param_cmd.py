@@ -152,39 +152,46 @@ def cmd_params_set(args) -> Outcome:
     from . import order_cmd
 
     root = order_cmd._root(args)
-    doc, _ = order_cmd._load_order(order_cmd._order_path(root, args.order_id))
-    if doc.get("state") != "draft":
-        raise AppError("NF-ORD-002", message=f"state={doc.get('state')} 不允许改参数；released 后先 revise 产生新 revision",
-                       fix="先 order revise，再 params set", path="$.state")
-    cur = doc.get("parameters") or {}
-    new = dict(cur) if isinstance(cur, dict) else {}
-    f = getattr(args, "file", None)
-    if f:
-        try:
-            data = json.loads(Path(f).read_text(encoding="utf-8"))
-        except Exception as exc:  # noqa: BLE001
-            raise AppError("NF-E-002", message=f"参数文件不是合法 JSON: {exc}", fix="传 JSON object 文件", path=f) from exc
-        if not isinstance(data, dict):
-            raise AppError("NF-PARAM-009", message="参数文件顶层必须是 JSON object", fix="传 {\"name\": value}")
-        new = dict(data)
-    for pair in getattr(args, "set_pairs", None) or []:
-        k, sep, v = pair.partition("=")
-        if not sep or not k:
-            raise AppError("NF-E-003", message=f"--set 需要 KEY=VALUE：{pair}", fix="例：--set max_words=1500（VALUE 先按 JSON 解析，否则字符串）")
-        new[k] = _parse_value(v)
-    recipe = _find_recipe(root, doc.get("recipe"))
-    schema = _schema_of(recipe)
-    patch: dict[str, Any] = {"parameters": new}
-    if schema is not None:
-        chk = core.call_ok("param-validate", {"schema": schema, "values": new})
-        if not chk.get("ok"):
-            _raise_first(chk, doc)
-        patch["parameter_schema_digest"] = chk.get("schema_digest")
-    extra: dict[str, Any] = {"patch": patch, "at": getattr(args, "at", None) or now_iso(),
-                             "actor": getattr(args, "actor", "user") or "user"}
-    if getattr(args, "expected_revision", None) is not None:
-        extra["expected_revision"] = args.expected_revision
-    res = order_cmd._mutate(root, args.order_id, "order-edit", extra)
+
+    def _prepare(doc: dict) -> dict[str, Any]:
+        # 全部读取/计算都在 _mutate 的订单锁内、基于锁内刚读到的最新 doc：
+        # 不能先锁外读 parameters 再拼「完整 parameters 补丁」，否则并发 params set 会丢更新。
+        if doc.get("state") != "draft":
+            raise AppError("NF-ORD-002", message=f"state={doc.get('state')} 不允许改参数；released 后先 revise 产生新 revision",
+                           fix="先 order revise，再 params set", path="$.state")
+        cur = doc.get("parameters") or {}
+        new = dict(cur) if isinstance(cur, dict) else {}
+        f = getattr(args, "file", None)
+        if f:
+            try:
+                data = json.loads(Path(f).read_text(encoding="utf-8"))
+            except Exception as exc:  # noqa: BLE001
+                raise AppError("NF-E-002", message=f"参数文件不是合法 JSON: {exc}", fix="传 JSON object 文件", path=f) from exc
+            if not isinstance(data, dict):
+                raise AppError("NF-PARAM-009", message="参数文件顶层必须是 JSON object", fix="传 {\"name\": value}")
+            new = dict(data)
+        for pair in getattr(args, "set_pairs", None) or []:
+            k, sep, v = pair.partition("=")
+            if not sep or not k:
+                raise AppError("NF-E-003", message=f"--set 需要 KEY=VALUE：{pair}", fix="例：--set max_words=1500（VALUE 先按 JSON 解析，否则字符串）")
+            new[k] = _parse_value(v)
+        recipe = _find_recipe(root, doc.get("recipe"))
+        schema = _schema_of(recipe)
+        patch: dict[str, Any] = {"parameters": new}
+        if schema is not None:
+            chk = core.call_ok("param-validate", {"schema": schema, "values": new})
+            if not chk.get("ok"):
+                _raise_first(chk, doc)
+            patch["parameter_schema_digest"] = chk.get("schema_digest")
+        extra: dict[str, Any] = {"patch": patch, "at": getattr(args, "at", None) or now_iso(),
+                                 "actor": getattr(args, "actor", "user") or "user"}
+        if getattr(args, "expected_revision", None) is not None:
+            extra["expected_revision"] = args.expected_revision
+        if getattr(args, "expected_digest", None) is not None:
+            extra["expected_digest"] = args.expected_digest
+        return extra
+
+    res = order_cmd._mutate(root, args.order_id, "order-edit", {}, prepare=_prepare)
     return Outcome(result=res, human=order_cmd._human(res))
 
 

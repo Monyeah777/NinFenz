@@ -414,3 +414,81 @@ public static class WorkbenchJsonBoundary
         return JsonSerializer.Serialize(doc.RootElement, Indented);
     }
 }
+
+// ---------- SR-24 显式结果持久化 ----------
+
+/// <summary>SR-24：Workbench 本地持久化写盘统一返回显式结果。失败由调用方按错误展示，
+/// 不再“记一条 crash 后继续报成功”（模块运行快照 / 上次资产 manifest / 搜索历史）。</summary>
+public static class WorkbenchPersistence
+{
+    public static bool TrySaveModuleRun(string dataHome, string module, string? documentId, string at,
+        WorkbenchAgentPlan plan, IReadOnlyList<WorkbenchBlockView> blocksBefore, out string error)
+    {
+        error = "";
+        try
+        {
+            var dir = Path.Combine(dataHome, "iade", "module-runs");
+            Directory.CreateDirectory(dir);
+            var safe = new string(module.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.').ToArray());
+            if (safe.Length == 0) safe = "module";
+            var snapshotText = WorkbenchJsonBoundary.ModuleRunJson(module, documentId, at, plan, blocksBefore);
+            AtomicFile.WriteAllText(Path.Combine(dir, safe + ".json"), snapshotText);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "workbench_module_run_save");
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    public static bool TryWriteLastAsset(string dataHome, string manifest, out string error)
+    {
+        error = "";
+        try
+        {
+            AtomicFile.WriteAllText(Path.Combine(dataHome, "last-asset.txt"), manifest);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "workbench_last_asset_save");
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    public static bool TryWriteSearchHistory(string dataHome, IReadOnlyList<string> queries, out string error)
+    {
+        error = "";
+        try
+        {
+            AtomicFile.WriteAllText(Path.Combine(dataHome, "search-history.json"), WorkbenchJsonBoundary.SerializeSearchHistory(queries));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "workbench_search_history_save");
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    public static bool TryDeleteSearchHistory(string dataHome, out string error)
+    {
+        error = "";
+        try
+        {
+            var path = Path.Combine(dataHome, "search-history.json");
+            if (File.Exists(path)) File.Delete(path);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "workbench_search_history_delete");
+            error = ex.Message;
+            return false;
+        }
+    }
+}

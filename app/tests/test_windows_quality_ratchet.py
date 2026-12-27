@@ -38,11 +38,138 @@ def test_no_bare_File_WriteAllText() -> None:
     assert bad == 0, f"共享状态写又绕过 AtomicFile：{bad}"
 
 
+def _match_brace(text: str, open_idx: int) -> int:
+    """Index of the matching close brace, skipping comments and string/char literals."""
+    depth = 0
+    i = open_idx
+    n = len(text)
+    state = 0  # 0 code, 1 line comment, 2 block comment, 3 string, 4 char
+    while i < n:
+        c = text[i]
+        if state == 0:
+            if c == "/" and i + 1 < n and text[i + 1] == "/":
+                state = 1; i += 2; continue
+            if c == "/" and i + 1 < n and text[i + 1] == "*":
+                state = 2; i += 2; continue
+            if c == '"':
+                state = 3; i += 1; continue
+            if c == "'":
+                state = 4; i += 1; continue
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    return i
+        elif state == 1:
+            if c == "\n": state = 0
+        elif state == 2:
+            if c == "*" and i + 1 < n and text[i + 1] == "/":
+                state = 0; i += 2; continue
+        elif state == 3:
+            if c == "\\": i += 2; continue
+            if c == '"': state = 0
+        else:
+            if c == "\\": i += 2; continue
+            if c == "'": state = 0
+        i += 1
+    return -1
+
+
+def _reporting_try_ranges(body: str) -> list[tuple[int, int]]:
+    """Spans of try blocks whose catch chain calls App.ReportUiException."""
+    out: list[tuple[int, int]] = []
+    for tm in re.finditer(r"\btry\b", body):
+        b = tm.end()
+        while b < len(body) and body[b].isspace():
+            b += 1
+        if b >= len(body) or body[b] != "{":
+            continue
+        end = _match_brace(body, b)
+        if end < 0:
+            continue
+        k = end + 1
+        while k < len(body) and body[k].isspace():
+            k += 1
+        reports = False
+        while body.startswith("catch", k):
+            p = body.find("{", k)
+            q = body.find("(", k)
+            if q >= 0 and q < p:
+                depth = 0
+                j = q
+                while j < len(body):
+                    if body[j] == "(":
+                        depth += 1
+                    elif body[j] == ")":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    j += 1
+                p = body.find("{", j)
+            if p < 0:
+                break
+            ce = _match_brace(body, p)
+            if ce < 0:
+                break
+            if "ReportUiException" in body[k:ce + 1]:
+                reports = True
+            k = ce + 1
+            while k < len(body) and body[k].isspace():
+                k += 1
+        if reports:
+            out.append((b, end))
+    return out
+
+
+def _unguarded_awaits(body: str) -> list[int]:
+    ranges = _reporting_try_ranges(body)
+    return [m.start() for m in re.finditer(r"\bawait\b", body)
+            if not any(a <= m.start() <= b for a, b in ranges)]
+
+
 def test_async_void_handlers_are_guarded() -> None:
-    texts = list(_texts().values())
-    handlers = sum(len(re.findall(r"async\s+void\s+\w+\s*\(", t)) for t in texts)
-    guarded = sum(t.count("ReportUiException(") for t in texts)
-    assert guarded >= handlers, f"async void={handlers} guarded={guarded}：所有 async void 都应被 ReportUiException 兜底"
+    """每条 async void 的 await 都必须位于 catch 调 ReportUiException 的 try 内（按方法体扫描，不再全局计数）。"""
+    bad: list[str] = []
+    for p, t in _texts().items():
+        for m in re.finditer(r"\basync\s+void\s+(\w+)\s*\(", t):
+            i = m.end() - 1
+            par = 0
+            while i < len(t):
+                if t[i] == "(":
+                    par += 1
+                elif t[i] == ")":
+                    par -= 1
+                    if par == 0:
+                        break
+                i += 1
+            b = t.find("{", i)
+            semi = t.find(";", i)
+            if b < 0 or (semi >= 0 and semi < b):
+                bad.append(f"{p.name}:{t.count(chr(10), 0, m.start()) + 1} {m.group(1)} has no body")
+                continue
+            e = _match_brace(t, b)
+            body = t[b:e + 1] if e >= 0 else ""
+            if _unguarded_awaits(body):
+                bad.append(f"{p.name}:{t.count(chr(10), 0, m.start()) + 1} {m.group(1)}")
+    assert not bad, "async void 的 await 不在带 ReportUiException 的 try 内: " + ", ".join(bad)
+
+
+def test_async_void_lambdas_are_guarded() -> None:
+    """async 匿名处理器（编译器生成 async void）同样必须有 ReportUiException 兜底。"""
+    bad: list[str] = []
+    for p, t in _texts().items():
+        for m in re.finditer(r"async\s*\([^)]*\)\s*=>\s*", t):
+            j = m.end()
+            if j < len(t) and t[j] == "{":
+                e = _match_brace(t, j)
+                body = t[j:e + 1] if e >= 0 else ""
+            else:
+                e = t.find(";", j)
+                body = t[j:e + 1] if e >= 0 else ""
+            if _unguarded_awaits(body):
+                bad.append(f"{p.name}:{t.count(chr(10), 0, m.start()) + 1}")
+    assert not bad, "async lambda 的 await 不在带 ReportUiException 的 try 内: " + ", ".join(bad)
 
 
 def test_empty_catch_ratchet() -> None:

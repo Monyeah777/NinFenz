@@ -1,5 +1,208 @@
 {
-  "schema": "nf-windows-i18n-lint-baseline/1",
+  "schema": "nf-windows-i18n-lint-baseline/2",
   "xaml_untagged": [],
-  "cjk_code_literals": 0
+  "cjk_code_literals": 0,
+  "source": {
+    "files_scanned": 605,
+    "cjk_literals": 462,
+    "cjk_chars": 2899,
+    "residual_files": {
+      "NFStudio.App.Core/ActionUndo.cs": {
+        "literals": 29,
+        "chars": 160
+      },
+      "NFStudio.App.Core/AgentPlanFactory.cs": {
+        "literals": 2,
+        "chars": 4
+      },
+      "NFStudio.App.Core/AgentPolicy.cs": {
+        "literals": 1,
+        "chars": 10
+      },
+      "NFStudio.App.Core/AgentService.cs": {
+        "literals": 6,
+        "chars": 24
+      },
+      "NFStudio.App.Core/AiProvider.cs": {
+        "literals": 5,
+        "chars": 51
+      },
+      "NFStudio.App.Core/AiRouter.cs": {
+        "literals": 2,
+        "chars": 21
+      },
+      "NFStudio.App.Core/BatchTranslationService.cs": {
+        "literals": 3,
+        "chars": 24
+      },
+      "NFStudio.App.Core/CapabilityCatalog.cs": {
+        "literals": 17,
+        "chars": 62
+      },
+      "NFStudio.App.Core/ComboWorkbenchService.cs": {
+        "literals": 17,
+        "chars": 173
+      },
+      "NFStudio.App.Core/CommandPlanCompiler.cs": {
+        "literals": 1,
+        "chars": 7
+      },
+      "NFStudio.App.Core/CommandSupport.cs": {
+        "literals": 7,
+        "chars": 14
+      },
+      "NFStudio.App.Core/DeliveryService.cs": {
+        "literals": 2,
+        "chars": 7
+      },
+      "NFStudio.App.Core/Domain/Orders/FakeOrdersService.cs": {
+        "literals": 2,
+        "chars": 10
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderDetailPageText.cs": {
+        "literals": 15,
+        "chars": 87
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderDetailViewModel.cs": {
+        "literals": 9,
+        "chars": 41
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderId.cs": {
+        "literals": 1,
+        "chars": 6
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderPanelParser.cs": {
+        "literals": 71,
+        "chars": 410
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderParser.cs": {
+        "literals": 20,
+        "chars": 98
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderServiceContracts.cs": {
+        "literals": 3,
+        "chars": 18
+      },
+      "NFStudio.App.Core/Domain/Orders/OrdersGoalViewModel.cs": {
+        "literals": 38,
+        "chars": 244
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderState.cs": {
+        "literals": 1,
+        "chars": 7
+      },
+      "NFStudio.App.Core/Domain/Orders/OrderTransitions.cs": {
+        "literals": 2,
+        "chars": 10
+      },
+      "NFStudio.App.Core/DomainPackWizardService.cs": {
+        "literals": 10,
+        "chars": 124
+      },
+      "NFStudio.App.Core/Glossary.cs": {
+        "literals": 1,
+        "chars": 7
+      },
+      "NFStudio.App.Core/Home/HomeSampleArea.cs": {
+        "literals": 1,
+        "chars": 14
+      },
+      "NFStudio.App.Core/HomePaths.cs": {
+        "literals": 5,
+        "chars": 53
+      },
+      "NFStudio.App.Core/IadeReceiptService.cs": {
+        "literals": 14,
+        "chars": 67
+      },
+      "NFStudio.App.Core/IadeSigningService.cs": {
+        "literals": 6,
+        "chars": 149
+      },
+      "NFStudio.App.Core/IadeWorkspaceService.cs": {
+        "literals": 2,
+        "chars": 18
+      },
+      "NFStudio.App.Core/IncrementalService.cs": {
+        "literals": 2,
+        "chars": 7
+      },
+      "NFStudio.App.Core/InductionService.cs": {
+        "literals": 20,
+        "chars": 152
+      },
+      "NFStudio.App.Core/Localization.cs": {
+        "literals": 45,
+        "chars": 241
+      },
+      "NFStudio.App.Core/MigrationService.cs": {
+        "literals": 2,
+        "chars": 8
+      },
+      "NFStudio.App.Core/NullGuardExtensions.cs": {
+        "literals": 1,
+        "chars": 2
+      },
+      "NFStudio.App.Core/ProcessRunner.cs": {
+        "literals": 1,
+        "chars": 7
+      },
+      "NFStudio.App.Core/ProductionService.cs": {
+        "literals": 13,
+        "chars": 66
+      },
+      "NFStudio.App.Core/ProductionWorkbench.cs": {
+        "literals": 3,
+        "chars": 15
+      },
+      "NFStudio.App.Core/ProjectEditor.cs": {
+        "literals": 13,
+        "chars": 61
+      },
+      "NFStudio.App.Core/ProjectValidator.cs": {
+        "literals": 4,
+        "chars": 16
+      },
+      "NFStudio.App.Core/RecipeCardService.cs": {
+        "literals": 10,
+        "chars": 41
+      },
+      "NFStudio.App.Core/RecipeUpgradeService.cs": {
+        "literals": 13,
+        "chars": 68
+      },
+      "NFStudio.App.Core/RecordingService.cs": {
+        "literals": 10,
+        "chars": 92
+      },
+      "NFStudio.App.Core/SecurityService.cs": {
+        "literals": 5,
+        "chars": 25
+      },
+      "NFStudio.App.Core/StyleFingerprintService.cs": {
+        "literals": 2,
+        "chars": 10
+      },
+      "NFStudio.App.Core/StyleProfileService.cs": {
+        "literals": 3,
+        "chars": 41
+      },
+      "NFStudio.App.Core/TextValidationService.cs": {
+        "literals": 8,
+        "chars": 34
+      },
+      "NFStudio.App.Core/TranslationService.cs": {
+        "literals": 3,
+        "chars": 38
+      },
+      "NFStudio.App.Core/WorkbenchCodeOps.cs": {
+        "literals": 4,
+        "chars": 13
+      },
+      "NFStudio.CoreClient/CoreClient.cs": {
+        "literals": 7,
+        "chars": 42
+      }
+    }
+  }
 }

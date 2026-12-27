@@ -525,17 +525,11 @@ public sealed partial class WorkbenchPage : CancellablePage
             if (plan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
             OnAgentExecute(this, new RoutedEventArgs());
             if (_agentPlan != plan || _agentCancelled || _agentCursor != plan.StepCount) { SetStatus(AgentStatus.Text); return; }
-            try
+            if (!WorkbenchPersistence.TrySaveModuleRun(HomePaths.DataHome(), module, SelectedDocId, DateTimeOffset.UtcNow.ToString("O"), plan, before, out var snapshotError))
             {
-                var dir = Path.Combine(HomePaths.DataHome(), "iade", "module-runs");
-                Directory.CreateDirectory(dir);
-                var safe = new string(module.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.').ToArray());
-                if (safe.Length == 0) safe = "module";
-                var snapshotText = WorkbenchJsonBoundary.ModuleRunJson(
-                    module, SelectedDocId, DateTimeOffset.UtcNow.ToString("O"), plan, before);
-                AtomicFile.WriteAllText(Path.Combine(dir, safe + ".json"), snapshotText);
+                SetStatus(UxText.Get("UxCode_Workbench_ModuleSaveFailed") + snapshotError);
+                return;
             }
-            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             SetStatus(UxText.Get("UxCode_Workbench_PlacedPrefix") + module + UxText.Get("UxCode_Workbench_AgentLaneSuffix"));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnAgentDrop"); }
@@ -543,7 +537,8 @@ public sealed partial class WorkbenchPage : CancellablePage
 
     private async void OnDocTitleTapped(object sender, TappedRoutedEventArgs e)
     {
-        await RenameSelectedDocumentAsync();
+        try { await RenameSelectedDocumentAsync(); }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDocTitleTapped"); }
     }
 
     private void OnRenameAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -717,7 +712,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (query.Length == 0) return;
         _lastSearch = query;
         _searchOffset = 0;
-        RememberSearch(query);
+        if (!RememberSearch(query)) return;
         LoadSearchPage();
     }
 
@@ -752,7 +747,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (SearchHistoryBox.SelectedItem is not string query) { SetStatus(UxText.Get("UxCode_Workbench_SelectSearchHistory")); return; }
         _searchHistory.Remove(query);
         RefreshSearchHistory();
-        PersistSearchHistory();
+        if (!PersistSearchHistory()) return;
         SetStatus(UxText.Get("UxCode_Workbench_HistoryDeleted") + query);
     }
 
@@ -760,7 +755,11 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         _searchHistory.Clear();
         RefreshSearchHistory();
-        try { if (File.Exists(SearchHistoryPath)) File.Delete(SearchHistoryPath); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        if (!WorkbenchPersistence.TryDeleteSearchHistory(HomePaths.DataHome(), out var clearError))
+        {
+            SetStatus(UxText.Format("UxCode_ReferenceImpact_SaveFailedFormat", clearError));
+            return;
+        }
         SetStatus(UxText.Get("UxCode_Workbench_SearchHistoryCleared"));
     }
 
@@ -779,27 +778,27 @@ public sealed partial class WorkbenchPage : CancellablePage
             _searchHistory.AddRange(WorkbenchJsonBoundary.ParseSearchHistory(File.ReadAllText(SearchHistoryPath)));
             RefreshSearchHistory();
         }
-        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "workbench_search_history_load");
+            SetStatus(UxText.Format("UxCode_ReferenceImpact_SaveFailedFormat", ex.Message));
+        }
     }
 
-    private void RememberSearch(string query)
+    private bool RememberSearch(string query)
     {
         _searchHistory.RemoveAll(q => q == query);
         _searchHistory.Insert(0, query);
         if (_searchHistory.Count > 20) _searchHistory.RemoveRange(20, _searchHistory.Count - 20);
         RefreshSearchHistory();
-        PersistSearchHistory();
+        return PersistSearchHistory();
     }
 
-    private void PersistSearchHistory()
+    private bool PersistSearchHistory()
     {
-        try
-        {
-            var dir = Path.GetDirectoryName(SearchHistoryPath).Require();
-            Directory.CreateDirectory(dir);
-            AtomicFile.WriteAllText(SearchHistoryPath, WorkbenchJsonBoundary.SerializeSearchHistory(_searchHistory));
-        }
-        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        if (WorkbenchPersistence.TryWriteSearchHistory(HomePaths.DataHome(), _searchHistory, out var error)) return true;
+        SetStatus(UxText.Format("UxCode_ReferenceImpact_SaveFailedFormat", error));
+        return false;
     }
 
     private void RefreshSearchHistory()
@@ -927,7 +926,11 @@ public sealed partial class WorkbenchPage : CancellablePage
         var asset = WorkbenchViewParser.Asset(response);
         var manifest = asset.Path ?? asset.ManifestPath ?? outDir;
         _lastAssetManifest = manifest;
-        try { Directory.CreateDirectory(Path.GetDirectoryName(LastAssetPath).Require()); AtomicFile.WriteAllText(LastAssetPath, manifest); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        if (!WorkbenchPersistence.TryWriteLastAsset(HomePaths.DataHome(), manifest, out var lastAssetError))
+        {
+            SetStatus(UxText.Get("UxCode_Workbench_AssetExportFailed") + lastAssetError);
+            return;
+        }
         _artifacts.RemoveAll(a => a.Id == "asset-export");
         if (File.Exists(manifest))
         {

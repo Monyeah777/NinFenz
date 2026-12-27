@@ -28,6 +28,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+from windows_ux_contract import ux_copy, ux_keys
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -871,14 +872,14 @@ def test_q12_studio_static_accessibility_keyboard_and_unrun_declaration():
     xaml = (win / "NFStudio.App" / "Pages" / "ContextPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App" / "Pages" / "ContextPage.xaml.cs").read_text(encoding="utf-8")
     # P1-4/UX P0-1：旧中文/证据锚点迁入 zh-CN resw；OnBack 收口到共享 partial。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     page_back = (win / "NFStudio.App" / "Pages" / "PageBack.g.cs").read_text(encoding="utf-8")
     assert xaml.count("AutomationProperties.Name=") >= 20, xaml.count("AutomationProperties.Name=")
     assert "AutomationProperties.LiveSetting" in xaml
     assert xaml.count("AccessKey=") >= 12 and xaml.count("TabIndex=") >= 20
-    for k in ("上下文装配单", "AI 当时看到什么", "document", "block", "constraint", "evidence", "token_budget", "tokens_used", "token_estimate",
+    # 显示文案按资源键锁定：copy 可在 resw 中改写，页面必须仍引用这条 key。
+    assert "UxCode_Context_ShowOkFormat" in ux_keys(cs), "UxCode_Context_ShowOkFormat"
+    for k in ("上下文装配单", "document", "block", "constraint", "evidence", "token_budget", "tokens_used", "token_estimate",
               "nf-char-ceil-div4", "priority-v1", "included", "truncated", "dropped", "before_tokens", "after_tokens",
               "reason", "context_text", "context_digest", "digest", "text_digest", "skipped", "budget_truncated",
               "budget_exhausted", "within_budget", "NF-CTX-001", "NF-CTX-005",

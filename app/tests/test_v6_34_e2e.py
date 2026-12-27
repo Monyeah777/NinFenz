@@ -15,6 +15,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T16:30:00+08:00"
@@ -804,8 +806,6 @@ def test_q14_studio_static_surface():
 # ---------------------------------------------------------------- performance budgets
 
 def test_performance_list100_and_start(core, tmp_path):
-    def p95(xs):
-        xs = sorted(xs); return xs[max(0, int(len(xs) * 0.95) - 1)]
     root = tmp_path / "root"
     tdir = root / "domain_packs" / "installed" / "perf_pack" / "templates"
     base = _fixture("tmpl_longform_start")
@@ -815,16 +815,31 @@ def test_performance_list100_and_start(core, tmp_path):
         _write(tdir / f"tmpl_perf_{i:03d}.json", t)
     tl = _ok(core, "form-template-list", {"root": str(root)})
     assert tl["counts"]["templates"] == 103 and tl["counts"]["invalid"] == 0
-    times = []
-    for _ in range(20):
-        t0 = time.perf_counter(); _ok(core, "form-template-list", {"root": str(root)}); times.append((time.perf_counter() - t0) * 1000)
-    assert p95(times) <= 100, f"form-template-list 100 templates p95={p95(times):.1f}ms"
-    starts = []
-    for i in range(8):
-        r = tmp_path / f"r{i}"
-        t0 = time.perf_counter()
-        out = _ok(core, "form-template-start", {"root": str(r), "template_id": "tmpl_cards_start", "confirm": True, "at": AT})
-        starts.append((time.perf_counter() - t0) * 1000)
-        assert out["created"] is True
-    assert p95(starts) <= 300, f"form-template-start p95={p95(starts):.1f}ms"
-    print(f"[perf v6-34] list103 p95={p95(times):.1f}ms start p95={p95(starts):.1f}ms")
+
+    def _list_round():
+        inner = []
+        for _ in range(20):
+            t0 = time.perf_counter(); _ok(core, "form-template-list", {"root": str(root)}); inner.append((time.perf_counter() - t0) * 1000)
+        return inner
+
+    listing = perf_gate.measure(_list_round, [
+        {"id": "v6_34.template_list.p95", "budget_ms": 100.0, "metric": "p95"},
+    ])[0]
+    state = {"n": 0}
+
+    def _start_round():
+        inner = []
+        for _ in range(8):
+            state["n"] += 1
+            r = tmp_path / f"r{state['n']}"
+            t0 = time.perf_counter()
+            out = _ok(core, "form-template-start", {"root": str(r), "template_id": "tmpl_cards_start", "confirm": True, "at": AT})
+            inner.append((time.perf_counter() - t0) * 1000)
+            assert out["created"] is True
+        return inner
+
+    starts = perf_gate.measure(_start_round, [
+        {"id": "v6_34.template_start.p95", "budget_ms": 300.0, "metric": "p95"},
+    ])[0]
+    print(f"[perf v6-34] list103 {listing.metric}={listing.measured_ms:.1f}ms start {starts.metric}={starts.measured_ms:.1f}ms")
+    perf_gate.enforce([listing, starts])

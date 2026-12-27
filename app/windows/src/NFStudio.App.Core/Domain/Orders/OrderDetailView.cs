@@ -56,29 +56,29 @@ public sealed record OrderDetailView(
     /// <summary>状态中文标签（旧页面 StateLabel 文案不变）。</summary>
     public string StateLabel => State switch
     {
-        OrderState.Draft => "草稿",
-        OrderState.Released => "已释放",
-        OrderState.Closed => "已关闭",
-        OrderState.Archived => "已归档",
+        OrderState.Draft => CoreUxText.Get("UxCode_OrderDetailView_001"),
+        OrderState.Released => CoreUxText.Get("UxCode_OrderDetailView_002"),
+        OrderState.Closed => CoreUxText.Get("UxCode_OrderDetailView_003"),
+        OrderState.Archived => CoreUxText.Get("UxCode_OrderDetailView_004"),
         _ => StateWire,
     };
 
-    public string StatusLine => "状态：" + StateLabel + "（" + StateWire + "）· revision " + Revision;
+    public string StatusLine => CoreUxText.Get("UxCode_OrderDetailView_005") + StateLabel + CoreUxText.Get("UxCode_OrderDetailView_006") + StateWire + CoreUxText.Get("UxCode_OrderDetailView_007") + Revision;
 
-    public string MetaLine => "id: " + Id + " · 更新 " + UpdatedAt + " · 创建 " + CreatedAt;
+    public string MetaLine => "id: " + Id + CoreUxText.Get("UxCode_OrderDetailView_008") + UpdatedAt + CoreUxText.Get("UxCode_OrderDetailView_009") + CreatedAt;
 
-    public string NextActionLine => "下一步：" + NextAction + " · latest_run: " + OrderText.Short(LatestRunText);
+    public string NextActionLine => CoreUxText.Get("UxCode_OrderDetailView_010") + NextAction + " · latest_run: " + OrderText.Short(LatestRunText);
 
     public string LastErrorLine => LastError is null
-        ? "last_error: 无"
+        ? CoreUxText.Get("UxCode_OrderDetailView_011")
         : "last_error: " + LastError.Code + " · " + LastError.Message + " · fix: " + LastError.Fix + " · at " + LastError.At;
 
     public string DigestLine => "release_digest: " + OrderText.Short(ReleaseDigest) + " · canonical_digest: " + OrderText.Short(CanonicalDigest);
 
-    public string AddressLine => "对象地址: nf://order/" + Id;
+    public string AddressLine => CoreUxText.Get("UxCode_OrderDetailView_012") + Id;
 
     public string RecipeLine => Recipe is null
-        ? "未绑定（null）——draft 需 recipe 锁才能 release"
+        ? CoreUxText.Get("UxCode_OrderDetailView_013")
         : "id=" + Recipe.Id + " · version=" + Recipe.Version + " · digest=" + OrderText.Short(Recipe.Digest);
 
     public IReadOnlyList<string> InputItems()
@@ -86,10 +86,10 @@ public sealed record OrderDetailView(
         var items = new List<string>();
         foreach (var input in Inputs)
         {
-            var uri = input.Uri is { Length: > 0 } value ? value : "（空）";
+            var uri = input.Uri is { Length: > 0 } value ? value : CoreUxText.Get("UxCode_OrderDetailView_014");
             items.Add(input.Slot + " · " + input.Kind + " · " + uri + " · digest=" + OrderText.Short(input.Digest));
         }
-        if (Inputs.Count == 0) items.Add("（还没有输入）");
+        if (Inputs.Count == 0) items.Add(CoreUxText.Get("UxCode_OrderDetailView_015"));
         return items;
     }
 
@@ -98,7 +98,7 @@ public sealed record OrderDetailView(
         var items = new List<string>();
         foreach (var target in Targets)
             items.Add(target.Form + " → " + target.Format + " · " + target.Profile + " · " + (target.Required ? "required" : "optional"));
-        if (Targets.Count == 0) items.Add("（还没有目标）");
+        if (Targets.Count == 0) items.Add(CoreUxText.Get("UxCode_OrderDetailView_016"));
         return items;
     }
 
@@ -106,7 +106,7 @@ public sealed record OrderDetailView(
     {
         var items = new List<string>();
         foreach (var gate in Gates) items.Add(gate.Id + " · " + gate.Mode);
-        if (Gates.Count == 0) items.Add("（没有 gate）");
+        if (Gates.Count == 0) items.Add(CoreUxText.Get("UxCode_OrderDetailView_017"));
         return items;
     }
 
@@ -115,7 +115,7 @@ public sealed record OrderDetailView(
         var items = new List<string>();
         foreach (var run in Runs)
             items.Add(run.RunDir + " · run_id " + run.RunId + " · revision " + run.Revision);
-        if (Runs.Count == 0) items.Add("（还没有 run）");
+        if (Runs.Count == 0) items.Add(CoreUxText.Get("UxCode_OrderDetailView_018"));
         return items;
     }
 
@@ -148,10 +148,10 @@ public sealed record OrderDetailView(
         var archivedStatus = state == OrderState.Archived ? OrderStepState.Current : OrderStepState.Pending;
         return new[]
         {
-            new OrderStepView("draft", "起草", draftStatus, "revision " + revision),
-            new OrderStepView("released", "释放", releasedStatus, releaseDigest is { Length: > 0 } digest ? "release_digest " + ShortDigest(digest) : "尚未释放"),
-            new OrderStepView("closed", "关闭", closedStatus, state is OrderState.Closed or OrderState.Archived ? "已进入关闭/归档阶段" : "未关闭"),
-            new OrderStepView("archived", "归档", archivedStatus, state == OrderState.Archived ? "归档后不可再迁移" : "未归档"),
+            new OrderStepView("draft", CoreUxText.Get("UxCode_OrderDetailView_019"), draftStatus, "revision " + revision),
+            new OrderStepView("released", CoreUxText.Get("UxCode_OrderDetailView_020"), releasedStatus, releaseDigest is { Length: > 0 } digest ? "release_digest " + ShortDigest(digest) : CoreUxText.Get("UxCode_OrderDetailView_021")),
+            new OrderStepView("closed", CoreUxText.Get("UxCode_OrderDetailView_022"), closedStatus, state is OrderState.Closed or OrderState.Archived ? CoreUxText.Get("UxCode_OrderDetailView_023") : CoreUxText.Get("UxCode_OrderDetailView_024")),
+            new OrderStepView("archived", CoreUxText.Get("UxCode_OrderDetailView_025"), archivedStatus, state == OrderState.Archived ? CoreUxText.Get("UxCode_OrderDetailView_026") : CoreUxText.Get("UxCode_OrderDetailView_027")),
         };
     }
 
@@ -163,7 +163,7 @@ public sealed record OrderDetailView(
         foreach (var run in runs)
             items.Add(new OrderEvidenceView("run", "run " + run.RunId, "r" + run.Revision + " · " + run.RunDir));
         foreach (var input in inputs)
-            items.Add(new OrderEvidenceView("input", input.Slot, (input.Uri is { Length: > 0 } ? input.Uri : "（空）") + " · digest=" + (input.Digest is { Length: > 0 } ? input.Digest : "—")));
+            items.Add(new OrderEvidenceView("input", input.Slot, (input.Uri is { Length: > 0 } ? input.Uri : CoreUxText.Get("UxCode_OrderDetailView_014")) + " · digest=" + (input.Digest is { Length: > 0 } ? input.Digest : "—")));
         if (view.ReleaseDigest is { Length: > 0 } digest)
             items.Add(new OrderEvidenceView("release", "release_digest", digest));
         if (view.LastError is { } error)

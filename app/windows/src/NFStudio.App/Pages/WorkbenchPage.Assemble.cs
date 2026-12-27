@@ -243,7 +243,7 @@ public sealed partial class WorkbenchPage
                 ? UxText.Format("UxCode_Workbench_AssembleCheckpointResumedFormat", WorkbenchViewParser.Status(response) ?? "?", directory)
                 : UxText.Format("UxCode_Workbench_AssembleResumeFailedFormat", response.Error?.Message, response.Error?.Code);
         }
-        catch (Exception ex) { AssembleStatus.Text = UxText.Get("UxCode_Studio_GateChanged") + " · " + ex.Message; }
+        catch (Exception ex) { AssembleStatus.Text = UxText.Get("UxCode_Studio_GateChanged") + " · " + ex.Message; App.ReportUiException(ex, "OnResumeCheckpoint"); }
         finally { _resuming = false; }
     }
 

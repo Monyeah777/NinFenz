@@ -75,13 +75,16 @@ python scripts/windows_csharp_coverage.py --check --scope appcore `
   --results-dir .nf-logs/appcore-coverage --summary-json .nf-logs/appcore-coverage/summary.json
 ```
 
-Result: **line 76.69% (19,448 / 25,360), branch 59.70% (8,102 / 13,572)** across 415 files
-and 1,333 classes of `NFStudio.App.Core`. Line≥60% is met; branch≥70% is **not** met
-(gap 10.30pp, 1,399 branches; the 80% goal needs 840 more lines and 2,756 more branches).
-Recorded in `results/app/WINDOWS_IADE_APPCORE_COVERAGE_BASELINE-2026-12-26.json`
-(declared line floor 60, branch ratchet 59.7) and evidence in
-`results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26/`. CI job:
-`coverage.yml` → `windows-appcore-coverage`.
+Latest result (Round74, 2026-12-27, dirty worktree at HEAD 52382eb2f with parallel agents' edits):
+**line 87.76% (23,279 / 26,525), branch 75.32% (11,018 / 14,628)** across 434 files and
+1,396 classes of `NFStudio.App.Core`. Line≥60% met and ≥80% goal met; branch≥70% met;
+branch≥80% goal NOT met (gap 685 branches). Recorded in
+`results/app/WINDOWS_IADE_APPCORE_COVERAGE_BASELINE-2026-12-26.json` (declared line floor
+60, branch floor 70.0; effective ratchet floors now follow the measured 87.76 / 75.32)
+and evidence in `results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/`.
+Earlier rounds: Round72 76.69% / 59.70%; Round73 83.33% / 70.20% (evidence in
+`...-2026-12-26/` and `...-2026-12-26-R3/`). CI job: `coverage.yml` →
+`windows-appcore-coverage`.
 
 DSH-sandbox-only details: set `TEMP`/`TMP` to a workspace directory before the collect
 (the tool cannot create its session directory in the normal user TEMP here) and write the

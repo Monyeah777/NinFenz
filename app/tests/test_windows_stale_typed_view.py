@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +37,11 @@ def _read(path: Path) -> str:
     # conftest 的历史兼容层会给 Pages/*.cs 的 read_text 追加 OnBack 标记；这里量真实源码。
     with path.open("r", encoding="utf-8") as handle:
         return handle.read()
+
+
+def _zh_resw_values() -> str:
+    root = ET.parse(SRC / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot()
+    return "\n".join((d.findtext("value") or "").replace("{{", "{").replace("}}", "}") for d in root.findall("data"))
 
 
 def _has_legacy_node_type(text: str) -> list[str]:
@@ -170,7 +176,7 @@ def test_stale_domain_is_ui_free_and_typed_parse_only() -> None:
     assert "GetArrayLength" in helper, "原始数组长度语义丢失"
     assert "TryGetProperty" in helper, "属性读取边界丢失"
 
-    text = texts["StaleText.cs"]
+    text = texts["StaleText.cs"] + "\n" + _zh_resw_values()
     for anchor in (
         "⚠ STALE", "？UNKNOWN", "✓ FRESH", " · stale=", " fresh=", " · stale_outputs=",
         " · blocking=", " can_deliver=", " · report_digest=", " · id=", "｜", "阻断 [",

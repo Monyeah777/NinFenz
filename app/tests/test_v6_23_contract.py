@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
+from windows_ux_contract import ux_copy
 
 SCHEMA = REPO / "app" / "schema"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -280,9 +281,7 @@ def test_studio_number_ui_static_accessibility_and_links():
     cs = (app / "NFStudio.App" / "Pages" / "NumberPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "NumberService.cs").read_text(encoding="utf-8")
     # UX P0-1/P1-4：trace_digest 等证据锚点保留在 zh-CN resw 的动态文案里，从页面引用 key 读回。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
     main = (app / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     maincs = (app / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")

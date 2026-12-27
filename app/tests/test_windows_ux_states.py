@@ -173,20 +173,24 @@ def test_order_detail_has_five_segment_chain_stepper() -> None:
     for token in (
         "public static class OrderChainPresentation",
         "public const int StepCount = 5;",
-        "var titles = new[] { \"输入\", \"做法\", \"运行\", \"产物\", \"交付\" };",
+        "var titles = new[] { CoreUxText.Get(\"UxCode_OrderChain_StageInput\"), CoreUxText.Get(\"UxCode_OrderChain_StageRecipe\"), CoreUxText.Get(\"UxCode_OrderChain_StageRun\"), CoreUxText.Get(\"UxCode_OrderChain_StageOutput\"), CoreUxText.Get(\"UxCode_OrderChain_StageDelivery\") };",
         "enum OrderChainStepState",
         "Done,",
         "Current,",
         "Attention,",
         "Pending,",
-        "已绑定 ",
-        "尚未绑定输入",
-        "上次失败：",
-        "已完成",
-        "需处理",
-        "未开始",
     ):
         assert token in chain_cs, token
+    chain_zh = _resw("zh-CN")
+    for key, anchor in (
+        ("UxCode_OrderChain_InputBoundPrefix", "已绑定 "),
+        ("UxCode_OrderChain_NoInputBound", "尚未绑定输入"),
+        ("UxCode_OrderChain_LastFailedPrefix", "上次失败："),
+        ("UxCode_OrderChain_Done", "已完成"),
+        ("UxCode_OrderChain_Attention", "需处理"),
+        ("UxCode_OrderChain_NotStarted", "未开始"),
+    ):
+        assert chain_zh.get(key) == anchor, f"OrderChainPresentation 旧文案在 zh-CN resw 缺失：{key} {anchor}"
     states = _read(PAGES / "OrderDetailPage.States.cs")
     assert "OrderChain.SetSteps(vm.View is null ? Array.Empty<OrderChainStepView>() : OrderChainPresentation.Build(vm.View));" in states
     panels = _read(PAGES / "OrderDetailPage.Panels.cs")

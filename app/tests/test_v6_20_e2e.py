@@ -23,6 +23,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 from nf_app.canonical import canonical_bytes, digest
 from package_fixture import (
@@ -1138,31 +1140,70 @@ def test_s5_perf_budgets_100_packages(tmp_path, core) -> None:
         r = _core_ok(core, op, req)
         return (time.perf_counter() - t0) * 1000.0, r
 
-    list_times = [timed("package-source-list", {"source": str(src), "trust_path": str(tp)})[0] for _ in range(7)]
-    verify_times = [timed("package-verify", {"source": str(src), "id": "perf-pack-000", "trust_path": str(tp), "at": AT1})[0] for _ in range(7)]
+    perf = []
+
+    def _list_round():
+        return [timed("package-source-list", {"source": str(src), "trust_path": str(tp)})[0] for _ in range(7)]
+
+    def _verify_round():
+        return [timed("package-verify", {"source": str(src), "id": "perf-pack-000", "trust_path": str(tp), "at": AT1})[0] for _ in range(7)]
+
+    perf += perf_gate.measure(_list_round, [
+        {"id": "v6_20.package_source_list.p95", "budget_ms": 200.0, "metric": "p95"},
+    ])
+    perf += perf_gate.measure(_verify_round, [
+        {"id": "v6_20.package_verify.p95", "budget_ms": 100.0, "metric": "p95"},
+    ])
+
+    install_counter = {"n": 0}
+
+    def _install_round():
+        install_counter["n"] += 1
+        round_root = tmp_path / f"root_install_{install_counter['n']}"
+        round_root.mkdir()
+        ts = []
+        for k in range(3):
+            t, res = timed("package-install", {"root": str(round_root), "source": str(src), "id": "perf-pack-000",
+                                               "trust_path": str(tp), "confirm": True, "at": "2026-12-17T0%d:00:00+08:00" % k})
+            ts.append(t)
+            assert res["already"] is False
+            timed("package-uninstall", {"root": str(round_root), "id": "perf-pack-000", "confirm": True,
+                                        "at": "2026-12-17T0%d:30:00+08:00" % k})
+        return ts
+
+    perf += perf_gate.measure(_install_round, [
+        {"id": "v6_20.package_install.p95", "budget_ms": 300.0, "metric": "p95"},
+    ])
+
+    uninstall_counter = {"n": 0}
+
+    def _uninstall_round():
+        uninstall_counter["n"] += 1
+        round_root = tmp_path / f"root_uninstall_{uninstall_counter['n']}"
+        round_root.mkdir()
+        ts = []
+        for k in range(3):
+            _install(core, round_root, src, tp, "perf-pack-000", at="2026-12-17T0%d:00:00+08:00" % k)
+            t, res2 = timed("package-uninstall", {"root": str(round_root), "id": "perf-pack-000", "confirm": True,
+                                                  "at": "2026-12-17T0%d:30:00+08:00" % k})
+            ts.append(t)
+        return ts
+
+    perf += perf_gate.measure(_uninstall_round, [
+        {"id": "v6_20.package_uninstall.p95", "budget_ms": 300.0, "metric": "p95"},
+    ])
+
     root = tmp_path / "root"; root.mkdir()
-    install_times = []
-    uninstall_times = []
-    for k in range(3):
-        t, res = timed("package-install", {"root": str(root), "source": str(src), "id": "perf-pack-000",
-                                           "trust_path": str(tp), "confirm": True, "at": "2026-12-17T0%d:00:00+08:00" % k})
-        install_times.append(t)
-        assert res["already"] is False
-        ut, res2 = timed("package-uninstall", {"root": str(root), "id": "perf-pack-000", "confirm": True,
-                                               "at": "2026-12-17T0%d:30:00+08:00" % k})
-        uninstall_times.append(ut)
     _install(core, root, src, tp, "perf-pack-000", at=AT4)
-    installed_verify_times = [timed("package-verify", {"root": str(root), "id": "perf-pack-000",
-                                                       "trust_path": str(tp), "at": AT4})[0] for _ in range(7)]
-    p_list, p_ver, p_inst, p_uninst, p_iv = (_p95(list_times), _p95(verify_times), _p95(install_times),
-                                             _p95(uninstall_times), _p95(installed_verify_times))
-    print("V6-20 PERF ms: list100_p95=%.1f verify_p95=%.1f install_p95=%.1f uninstall_p95=%.1f installed_verify_p95=%.1f"
-          % (p_list, p_ver, p_inst, p_uninst, p_iv))
-    assert p_list <= 200.0, (p_list, list_times)
-    assert p_ver <= 100.0, (p_ver, verify_times)
-    assert p_inst <= 300.0, (p_inst, install_times)
-    assert p_uninst <= 300.0, (p_uninst, uninstall_times)
-    assert p_iv <= 200.0, (p_iv, installed_verify_times)
+
+    def _installed_verify_round():
+        return [timed("package-verify", {"root": str(root), "id": "perf-pack-000",
+                                          "trust_path": str(tp), "at": AT4})[0] for _ in range(7)]
+
+    perf += perf_gate.measure(_installed_verify_round, [
+        {"id": "v6_20.installed_verify.p95", "budget_ms": 200.0, "metric": "p95"},
+    ])
+    perf_gate.enforce(perf)
 
 
 def test_s5_concurrent_lock_no_half_state(tmp_path, core) -> None:

@@ -2316,5 +2316,24 @@
     "total": 82,
     "done": 82,
     "partial": 0
+  },
+  "evidence_strength": {
+    "summary": "Core executable behavior assertions (ViewModels/domain/pure services/real nf-app-core) + page wiring static anchors. NOT WinUI click/E2E, NOT UIA, NOT screen-reader or real-window smoke.",
+    "behavior_levels": [
+      "viewmodel-domain",
+      "service-pure",
+      "service-core"
+    ],
+    "page_wiring": "static-only",
+    "winui_click_e2e": false,
+    "uia": false,
+    "real_window_smoke": false,
+    "counts_by_layer": {
+      "service-core": 12,
+      "service-pure": 17,
+      "viewmodel-domain": 53
+    },
+    "repeatable_gate": "python -X utf8 -m pytest app/tests/test_windows_feature_ledger.py -q",
+    "residual": "Every page is done at Core behavior + static wiring strength only; WinUI UIA / real-window smoke has no evidence in this ledger."
   }
 }

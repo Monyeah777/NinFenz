@@ -8,7 +8,11 @@ namespace NFStudio.App;
 
 public sealed partial class MainWindow : Window
 {
-    private static ServiceGraph _svc => ServiceGraph.Current;
+    private readonly ProcessScope _processScope = new("window-" + Guid.NewGuid().ToString("N"));
+    private readonly ServiceGraph _svc;
+
+    /// <summary>A-06：本窗口拥有的子进程范围；窗口关闭只杀这里的进程。</summary>
+    internal ProcessScope OwnedProcesses => _processScope;
 
     private string _mode = "Expert";
     private readonly Action _onSettingsChanged;
@@ -23,6 +27,7 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        _svc = ServiceGraph.ForWindow(_processScope);
         var sw = System.Diagnostics.Stopwatch.StartNew();
         StartupDiag.Mark("window_ctor_begin");
         InitializeComponent();
@@ -90,7 +95,7 @@ public sealed partial class MainWindow : Window
             var startupTask = BeginStartupAsync();
             ApplyChrome();
             StartupDiag.Mark("window_chrome_applied", new() { ["ms"] = sw.ElapsedMilliseconds });
-            ContentFrame.Navigate(typeof(ImportPage), ServiceGraph.Current);
+            ContentFrame.Navigate(typeof(ImportPage), _svc);
             StartupDiag.Mark("first_page_navigated", new() { ["ms"] = sw.ElapsedMilliseconds });
             await startupTask;
         }
@@ -225,11 +230,15 @@ public sealed partial class MainWindow : Window
             var retry = new Button { Content = UxText.Get("UxCode_MainWindow_Retry") };
             retry.Click += async (_, _) =>
             {
-                StartupBanner.ActionButton = null;
-                StartupBanner.IsOpen = false;
-                StartupDiag.Mark("startup_retry");
-                _startupStarted = false;
-                await BeginStartupAsync();
+                try
+                {
+                    StartupBanner.ActionButton = null;
+                    StartupBanner.IsOpen = false;
+                    StartupDiag.Mark("startup_retry");
+                    _startupStarted = false;
+                    await BeginStartupAsync();
+                }
+                catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRetryClick"); }
             };
             StartupBanner.ActionButton = retry;
         }
@@ -240,12 +249,16 @@ public sealed partial class MainWindow : Window
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
             timer.Tick += async (_, _) =>
             {
-                timer.Stop();
-                StartupBanner.ActionButton = null;
-                StartupBanner.IsOpen = false;
-                StartupDiag.Mark("startup_retry");
-                _startupStarted = false;
-                await BeginStartupAsync();
+                try
+                {
+                    timer.Stop();
+                    StartupBanner.ActionButton = null;
+                    StartupBanner.IsOpen = false;
+                    StartupDiag.Mark("startup_retry");
+                    _startupStarted = false;
+                    await BeginStartupAsync();
+                }
+                catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRetryTimer"); }
             };
             timer.Start();
         }
@@ -278,78 +291,78 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnSearch(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SearchPage), ServiceGraph.Current);
-    private void OnCommands(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CommandPalettePage), ServiceGraph.Current);
+    private void OnSearch(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SearchPage), _svc);
+    private void OnCommands(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CommandPalettePage), _svc);
     private void OnCommandAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         ToggleGlobalSearch();
         args.Handled = true;
     }
-    private void OnLibrary(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LibraryPage), ServiceGraph.Current);
-    private void OnOrders(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OrdersPage), ServiceGraph.Current);
-    private void OnAssemblyView(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AssemblyViewPage), ServiceGraph.Current);
+    private void OnLibrary(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LibraryPage), _svc);
+    private void OnOrders(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OrdersPage), _svc);
+    private void OnAssemblyView(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AssemblyViewPage), _svc);
     private void OnNewWindow(object sender, RoutedEventArgs e) => App.OpenWindow();
 
-    private void OnImport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImportPage), ServiceGraph.Current);
-    private void OnEditor(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EditorPage), ServiceGraph.Current);
-    private void OnReader(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReaderPage), ServiceGraph.Current);
-    private void OnOutline(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OutlinePage), ServiceGraph.Current);
-    private void OnBlocks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BlocksPage), ServiceGraph.Current);
-    private void OnExport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ExportPage), ServiceGraph.Current);
-    private void OnBatch(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BatchPage), ServiceGraph.Current);
-    private void OnRecipes(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RecipePage), ServiceGraph.Current);
-    private void OnPacks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackPage), ServiceGraph.Current);
-    private void OnCombo(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ComboWorkbenchPage), ServiceGraph.Current);
-    private void OnDomainPack(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DomainPackWizardPage), ServiceGraph.Current);
+    private void OnImport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImportPage), _svc);
+    private void OnEditor(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EditorPage), _svc);
+    private void OnReader(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReaderPage), _svc);
+    private void OnOutline(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OutlinePage), _svc);
+    private void OnBlocks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BlocksPage), _svc);
+    private void OnExport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ExportPage), _svc);
+    private void OnBatch(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BatchPage), _svc);
+    private void OnRecipes(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RecipePage), _svc);
+    private void OnPacks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackPage), _svc);
+    private void OnCombo(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ComboWorkbenchPage), _svc);
+    private void OnDomainPack(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DomainPackWizardPage), _svc);
 
-    private void OnRefs(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReferenceImpactPage), ServiceGraph.Current);
-    private void OnPackages(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackageSourcePage), ServiceGraph.Current);
+    private void OnRefs(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReferenceImpactPage), _svc);
+    private void OnPackages(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackageSourcePage), _svc);
 
-    private void OnModeler(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ObjectModelerPage), ServiceGraph.Current);
-    private void OnDataset(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DatasetPage), ServiceGraph.Current);
-    private void OnNumber(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(NumberPage), ServiceGraph.Current);
-    private void OnMapping(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MappingPage), ServiceGraph.Current);
-    private void OnDeliveryForm(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DeliveryFormPage), ServiceGraph.Current);
-    private void OnProjection(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionPage), ServiceGraph.Current);
-    private void OnCard(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CardPage), ServiceGraph.Current);
-    private void OnQa(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(QaPage), ServiceGraph.Current);
-    private void OnConsistency(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ConsistencyPage), ServiceGraph.Current);
-    private void OnFormTemplates(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(FormTemplatePage), ServiceGraph.Current);
-    private void OnStart(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StartPage), ServiceGraph.Current);
-    private void OnFormPreview(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(FormPreviewPage), ServiceGraph.Current);
-    private void OnInputLock(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(InputLockPage), ServiceGraph.Current);
-    private void OnRebuild(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RebuildPage), ServiceGraph.Current);
-    private void OnImpact(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImpactPage), ServiceGraph.Current);
-    private void OnEnvironment(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EnvironmentPage), ServiceGraph.Current);
-    private void OnProvider(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProviderPage), ServiceGraph.Current);
-    private void OnLocalModel(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LocalModelPage), ServiceGraph.Current);
-    private void OnAiLedger(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiLedgerPage), ServiceGraph.Current);
-    private void OnOfflineTaskPackage(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OfflineTaskPackagePage), ServiceGraph.Current);
-    private void OnReadingSet(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReadingSetPage), ServiceGraph.Current);
-    private void OnEvidenceGap(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EvidenceGapPage), ServiceGraph.Current);
-    private void OnTaskCenter(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(TaskCenterPage), ServiceGraph.Current);
-    private void OnMyActions(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MyActionsPage), ServiceGraph.Current);
-    private void OnProtectionLock(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProtectionLockPage), ServiceGraph.Current);
-    private void OnWorkspaceBundle(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(WorkspaceBundlePage), ServiceGraph.Current);
-    private void OnHumanConfirm(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(HumanConfirmPage), ServiceGraph.Current);
-    private void OnVariables(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(VariablesPage), ServiceGraph.Current);
-    private void OnSlotTasks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SlotTasksPage), ServiceGraph.Current);
-    private void OnCandidates(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CandidatesPage), ServiceGraph.Current);
-    private void OnAiActions(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiActionsPage), ServiceGraph.Current);
-    private void OnContext(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ContextPage), ServiceGraph.Current);
-    private void OnConstraint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ConstraintPage), ServiceGraph.Current);
-    private void OnRegression(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RegressionPage), ServiceGraph.Current);
-    private void OnDiff(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DiffPage), ServiceGraph.Current);
-    private void OnProjectionSpec(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionSpecPage), ServiceGraph.Current);
-    private void OnStale(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StalePage), ServiceGraph.Current);
-    private void OnPoint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PointPage), ServiceGraph.Current);
-    private void OnLength(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LengthPage), ServiceGraph.Current);
-    private void OnWorkbench(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(WorkbenchPage), ServiceGraph.Current);
-    private void OnIade(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IadePage), ServiceGraph.Current);
-    private void OnValidate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ValidationPage), ServiceGraph.Current);
-    private void OnSecurity(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SecurityPage), ServiceGraph.Current);
-    private void OnMerge(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MergePage), ServiceGraph.Current);
-    private void OnIncremental(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IncrementalPage), ServiceGraph.Current);
+    private void OnModeler(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ObjectModelerPage), _svc);
+    private void OnDataset(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DatasetPage), _svc);
+    private void OnNumber(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(NumberPage), _svc);
+    private void OnMapping(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MappingPage), _svc);
+    private void OnDeliveryForm(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DeliveryFormPage), _svc);
+    private void OnProjection(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionPage), _svc);
+    private void OnCard(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CardPage), _svc);
+    private void OnQa(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(QaPage), _svc);
+    private void OnConsistency(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ConsistencyPage), _svc);
+    private void OnFormTemplates(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(FormTemplatePage), _svc);
+    private void OnStart(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StartPage), _svc);
+    private void OnFormPreview(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(FormPreviewPage), _svc);
+    private void OnInputLock(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(InputLockPage), _svc);
+    private void OnRebuild(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RebuildPage), _svc);
+    private void OnImpact(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImpactPage), _svc);
+    private void OnEnvironment(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EnvironmentPage), _svc);
+    private void OnProvider(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProviderPage), _svc);
+    private void OnLocalModel(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LocalModelPage), _svc);
+    private void OnAiLedger(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiLedgerPage), _svc);
+    private void OnOfflineTaskPackage(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OfflineTaskPackagePage), _svc);
+    private void OnReadingSet(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReadingSetPage), _svc);
+    private void OnEvidenceGap(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EvidenceGapPage), _svc);
+    private void OnTaskCenter(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(TaskCenterPage), _svc);
+    private void OnMyActions(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MyActionsPage), _svc);
+    private void OnProtectionLock(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProtectionLockPage), _svc);
+    private void OnWorkspaceBundle(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(WorkspaceBundlePage), _svc);
+    private void OnHumanConfirm(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(HumanConfirmPage), _svc);
+    private void OnVariables(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(VariablesPage), _svc);
+    private void OnSlotTasks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SlotTasksPage), _svc);
+    private void OnCandidates(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CandidatesPage), _svc);
+    private void OnAiActions(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiActionsPage), _svc);
+    private void OnContext(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ContextPage), _svc);
+    private void OnConstraint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ConstraintPage), _svc);
+    private void OnRegression(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RegressionPage), _svc);
+    private void OnDiff(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DiffPage), _svc);
+    private void OnProjectionSpec(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionSpecPage), _svc);
+    private void OnStale(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StalePage), _svc);
+    private void OnPoint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PointPage), _svc);
+    private void OnLength(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LengthPage), _svc);
+    private void OnWorkbench(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(WorkbenchPage), _svc);
+    private void OnIade(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IadePage), _svc);
+    private void OnValidate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ValidationPage), _svc);
+    private void OnSecurity(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SecurityPage), _svc);
+    private void OnMerge(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MergePage), _svc);
+    private void OnIncremental(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IncrementalPage), _svc);
 
     private void OnModeChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -409,17 +422,17 @@ public sealed partial class MainWindow : Window
         ModeText.Text = text;
     }
 
-    private void OnAi(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiPage), ServiceGraph.Current);
-    private void OnTranslate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(TranslatePage), ServiceGraph.Current);
-    private void OnAgent(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AgentPage), ServiceGraph.Current);
-    private void OnCcos(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CcosPage), ServiceGraph.Current);
-    private void OnBoard(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BoardPage), ServiceGraph.Current);
-    private void OnPerf(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PerformancePage), ServiceGraph.Current);
-    private void OnStyle(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StylePage), ServiceGraph.Current);
-    private void OnShare(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SharePage), ServiceGraph.Current);
-    private void OnPortable(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PortablePage), ServiceGraph.Current);
-    private void OnMigration(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MigrationPage), ServiceGraph.Current);
-    private void OnDelivery(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DeliveryPage), ServiceGraph.Current);
-    private void OnBackup(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BackupPage), ServiceGraph.Current);
-    private void OnSettings(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SettingsPage), ServiceGraph.Current);
+    private void OnAi(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiPage), _svc);
+    private void OnTranslate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(TranslatePage), _svc);
+    private void OnAgent(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AgentPage), _svc);
+    private void OnCcos(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CcosPage), _svc);
+    private void OnBoard(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BoardPage), _svc);
+    private void OnPerf(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PerformancePage), _svc);
+    private void OnStyle(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StylePage), _svc);
+    private void OnShare(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SharePage), _svc);
+    private void OnPortable(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PortablePage), _svc);
+    private void OnMigration(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MigrationPage), _svc);
+    private void OnDelivery(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DeliveryPage), _svc);
+    private void OnBackup(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BackupPage), _svc);
+    private void OnSettings(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SettingsPage), _svc);
 }

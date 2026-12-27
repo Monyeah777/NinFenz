@@ -44,11 +44,11 @@ public static class OrderChainPresentation
             false,
             false, // Only a matching receipt can establish delivery.
         };
-        var titles = new[] { "输入", "做法", "运行", "产物", "交付" };
+        var titles = new[] { CoreUxText.Get("UxCode_OrderChain_StageInput"), CoreUxText.Get("UxCode_OrderChain_StageRecipe"), CoreUxText.Get("UxCode_OrderChain_StageRun"), CoreUxText.Get("UxCode_OrderChain_StageOutput"), CoreUxText.Get("UxCode_OrderChain_StageDelivery") };
         var summaries = new[]
         {
-            view.Inputs.Count == 0 ? "尚未绑定输入" : "已绑定 " + view.Inputs.Count(input => !string.IsNullOrWhiteSpace(input.Digest)) + "/" + view.Inputs.Count,
-            done[Recipe] ? "已锁定做法" : "尚未绑定做法",
+            view.Inputs.Count == 0 ? CoreUxText.Get("UxCode_OrderChain_NoInputBound") : CoreUxText.Get("UxCode_OrderChain_InputBoundPrefix") + view.Inputs.Count(input => !string.IsNullOrWhiteSpace(input.Digest)) + "/" + view.Inputs.Count,
+            done[Recipe] ? CoreUxText.Get("UxCode_OrderChain_RecipeLocked") : CoreUxText.Get("UxCode_OrderChain_NoRecipeBound"),
             view.Runs.Count > 0 ? CoreUxText.Get("UxCode_Studio_HasRuns") : CoreUxText.Get("UxCode_Studio_NotRun"),
             view.Runs.Count > 0 ? CoreUxText.Get("UxCode_Studio_OutputUnknown") : CoreUxText.Get("UxCode_Studio_NoOutput"),
             CoreUxText.Get("UxCode_Studio_DeliveryUnknown"),
@@ -70,24 +70,24 @@ public static class OrderChainPresentation
             : index == Deliver || (view.Runs.Count > 0 && index is Run or Output) ? OrderChainStepState.Unknown
             : done ? OrderChainStepState.Done
             : OrderChainStepState.Pending;
-        if (error is not null) summary = "上次失败：" + ErrorFix(error);
-        else if (isCurrent && !done) summary = summary + " · 下一步：" + nextLabel;
+        if (error is not null) summary = CoreUxText.Get("UxCode_OrderChain_LastFailedPrefix") + ErrorFix(error);
+        else if (isCurrent && !done) summary = summary + CoreUxText.Get("UxCode_OrderChain_NextStepSuffix") + nextLabel;
         var (glyph, label) = state switch
         {
-            OrderChainStepState.Done => ("✔", "已完成"),
+            OrderChainStepState.Done => ("✔", CoreUxText.Get("UxCode_OrderChain_Done")),
             OrderChainStepState.Unknown => ("–", CoreUxText.Get("UxCode_Studio_Unknown")),
-            OrderChainStepState.Current => ("▶", "当前"),
-            OrderChainStepState.Attention => ("⚠", "需处理"),
-            _ => ("○", "未开始"),
+            OrderChainStepState.Current => ("▶", CoreUxText.Get("UxCode_OrderChain_Current")),
+            OrderChainStepState.Attention => ("⚠", CoreUxText.Get("UxCode_OrderChain_Attention")),
+            _ => ("○", CoreUxText.Get("UxCode_OrderChain_NotStarted")),
         };
         return new OrderChainStepView(Key(index), index, title, state, glyph, label, summary,
-            "第 " + (index + 1) + " 步，共 " + StepCount + " 步：" + title + "，" + label + "，" + summary);
+            CoreUxText.Get("UxCode_OrderChain_StepPrefix") + (index + 1) + CoreUxText.Get("UxCode_OrderChain_StepOf") + StepCount + CoreUxText.Get("UxCode_OrderChain_StepSuffix") + title + CoreUxText.Get("UxCode_OrderChain_SepComma") + label + CoreUxText.Get("UxCode_OrderChain_SepComma") + summary);
     }
 
     public static bool HasNextStep(OrderDetailView view) => view.State is OrderState.Draft or OrderState.Released && view.NextAction is not ("" or "none");
 
     public static string PrimaryActionText(OrderDetailView view) =>
-        "继续：" + OrderListPresentation.NextActionLabel(view.NextAction);
+        CoreUxText.Get("UxCode_OrderChain_ContinuePrefix") + OrderListPresentation.NextActionLabel(view.NextAction);
 
     public static OrderChainStepView? FindCurrent(OrderDetailView view) =>
         Build(view).FirstOrDefault(step => step.State is OrderChainStepState.Current or OrderChainStepState.Attention);
@@ -113,7 +113,7 @@ public static class OrderChainPresentation
 
     private static string ErrorFix(OrderErrorView error) =>
         string.IsNullOrWhiteSpace(error.Fix)
-            ? (string.IsNullOrWhiteSpace(error.Message) ? "请重试" : error.Message)
+            ? (string.IsNullOrWhiteSpace(error.Message) ? CoreUxText.Get("UxCode_OrderChain_Retry") : error.Message)
             : error.Fix;
 
     private static string Key(int index) => index switch

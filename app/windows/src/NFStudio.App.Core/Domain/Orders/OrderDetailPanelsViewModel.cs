@@ -30,7 +30,7 @@ public sealed class OrderDetailPanelsViewModel
 
     /// <summary>V6-05：可满足性预检面板展开状态（页面只绑定可见性与按钮文案）。</summary>
     public bool CanBuildVisible { get; private set; }
-    public string CanBuildToggleText => CanBuildVisible ? "收起可满足性预检（V6-05）" : "展开可满足性预检（V6-05）";
+    public string CanBuildToggleText => CanBuildVisible ? CoreUxText.Get("UxCode_OrderPanels_001") : CoreUxText.Get("UxCode_OrderPanels_002");
     public bool ToggleCanBuild() { CanBuildVisible = !CanBuildVisible; return CanBuildVisible; }
 
     /// <summary>V6-02：运行干跑；仅当结果被替换/清空（内容代次变化）时返回 true 让页面重绑其它控件。</summary>
@@ -74,13 +74,13 @@ public sealed class OrderDetailPanelsViewModel
 
     private static string JumpLabel(string p)
     {
-        if (p.StartsWith("$.plan.slots[")) return "槽位 plan.slots[" + PtrIndex(p, "$.plan.slots[".Length) + "]";
-        if (p.StartsWith("$.plan.steps[")) return "步骤 plan.steps[" + PtrIndex(p, "$.plan.steps[".Length) + "]";
-        if (p.StartsWith("$.plan.assets[")) return "资产 plan.assets[" + PtrIndex(p, "$.plan.assets[".Length) + "]";
-        if (p.StartsWith("$.plan.modules[")) return "模块 plan.modules[" + PtrIndex(p, "$.plan.modules[".Length) + "]";
-        if (p.StartsWith("$.order.gates[")) return "门 order.gates[" + PtrIndex(p, "$.order.gates[".Length) + "]";
-        if (p.StartsWith("$.order.inputs[")) return "输入 order.inputs[" + PtrIndex(p, "$.order.inputs[".Length) + "]";
-        return "相关字段 " + p;
+        if (p.StartsWith("$.plan.slots[")) return CoreUxText.Get("UxCode_OrderPanels_003") + PtrIndex(p, "$.plan.slots[".Length) + "]";
+        if (p.StartsWith("$.plan.steps[")) return CoreUxText.Get("UxCode_OrderPanels_004") + PtrIndex(p, "$.plan.steps[".Length) + "]";
+        if (p.StartsWith("$.plan.assets[")) return CoreUxText.Get("UxCode_OrderPanels_005") + PtrIndex(p, "$.plan.assets[".Length) + "]";
+        if (p.StartsWith("$.plan.modules[")) return CoreUxText.Get("UxCode_OrderPanels_006") + PtrIndex(p, "$.plan.modules[".Length) + "]";
+        if (p.StartsWith("$.order.gates[")) return CoreUxText.Get("UxCode_OrderPanels_007") + PtrIndex(p, "$.order.gates[".Length) + "]";
+        if (p.StartsWith("$.order.inputs[")) return CoreUxText.Get("UxCode_OrderPanels_008") + PtrIndex(p, "$.order.inputs[".Length) + "]";
+        return CoreUxText.Get("UxCode_OrderPanels_009") + p;
     }
 
     /// <summary>V6-05：按选中 blocker 生成详情/定位文案；jump=true 时给出要选中的干跑槽位。</summary>
@@ -90,15 +90,15 @@ public sealed class OrderDetailPanelsViewModel
         var detail = vm.BlockerDetailAt(index);
         var p = vm.BlockerPathAt(index);
         if (p is null) return new OrderBlockerJump(false, -1, detail, "");
-        if (!jump) return new OrderBlockerJump(false, -1, detail, "跳到：" + JumpLabel(p) + "（Enter 定位）");
+        if (!jump) return new OrderBlockerJump(false, -1, detail, CoreUxText.Get("UxCode_OrderPanels_010") + JumpLabel(p) + CoreUxText.Get("UxCode_OrderPanels_011"));
         // 跳到相关槽：干跑列表已有结果时直接选中对应项；资产/模块/门按 pointer 文案定位。
         var idx = -1;
         if (p.StartsWith("$.plan.slots[")) idx = PtrIndex(p, "$.plan.slots[".Length);
         if (p.StartsWith("$.plan.slots[") && idx >= 0 && idx < DryRun.Slots.Count)
-            return new OrderBlockerJump(true, idx, detail, "跳到：槽位 plan.slots[" + idx + "] · 已在干跑槽列表定位（" + DryRun.Slots[idx] + "）");
+            return new OrderBlockerJump(true, idx, detail, CoreUxText.Get("UxCode_OrderPanels_012") + idx + CoreUxText.Get("UxCode_OrderPanels_013") + DryRun.Slots[idx] + CoreUxText.Get("UxCode_OrderPanels_014"));
         if (p.StartsWith("$.plan.steps[") && idx >= 0 && idx < DryRun.Steps.Count)
-            return new OrderBlockerJump(false, -1, detail, "跳到：步骤 plan.steps[" + idx + "] · 已在干跑步骤列表定位");
-        return new OrderBlockerJump(false, -1, detail, "跳到：" + JumpLabel(p) + "（按 path 定位；干跑列表未加载时先点「干跑」）");
+            return new OrderBlockerJump(false, -1, detail, CoreUxText.Get("UxCode_OrderPanels_015") + idx + CoreUxText.Get("UxCode_OrderPanels_016"));
+        return new OrderBlockerJump(false, -1, detail, CoreUxText.Get("UxCode_OrderPanels_010") + JumpLabel(p) + CoreUxText.Get("UxCode_OrderPanels_017"));
     }
 }
 
@@ -137,23 +137,23 @@ public sealed class OrderDryRunViewModel
 
     public void Run(string orderPath, string planPathInput)
     {
-        if (_orders is null) { StatusText = "干跑不可用：核心尚未就绪"; return; }
-        if (string.IsNullOrWhiteSpace(orderPath)) { StatusText = "干跑不可用：没有生产单路径"; return; }
+        if (_orders is null) { StatusText = CoreUxText.Get("UxCode_OrderPanels_018"); return; }
+        if (string.IsNullOrWhiteSpace(orderPath)) { StatusText = CoreUxText.Get("UxCode_OrderPanels_019"); return; }
         var planPath = (planPathInput ?? "").Trim();
         if (planPath.Length == 0)
         {
-            StatusText = "干跑未执行：先填 nf-assembly-plan/2 JSON 路径（原页面状态未变）";
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_020");
             return;
         }
         var res = _orders.DryRun(orderPath, planPath);
         if (!res.Ok)
         {
             Clear();
-            StatusText = "干跑被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_021") + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? CoreUxText.Get("UxCode_OrderPanels_022")) + CoreUxText.Get("UxCode_OrderPanels_023") + (res.Error?.Fix ?? "");
             return;
         }
         var view = OrderPanelParser.ReadDryRun(res.Result);
-        if (view is null) { StatusText = "干跑结果缺失（result 不是对象）"; return; }
+        if (view is null) { StatusText = CoreUxText.Get("UxCode_OrderPanels_024"); return; }
         StatusText = view.StatusText;
         DigestText = view.DigestText;
         SummaryText = view.SummaryText;
@@ -204,12 +204,12 @@ public sealed class OrderCanBuildViewModel
 
     public void Run(string orderPath, string planPathInput, string inventoryPathInput)
     {
-        if (_orders is null) { VerdictText = "预检不可用：核心尚未就绪"; return; }
-        if (string.IsNullOrWhiteSpace(orderPath)) { VerdictText = "预检不可用：没有生产单路径"; return; }
+        if (_orders is null) { VerdictText = CoreUxText.Get("UxCode_OrderPanels_025"); return; }
+        if (string.IsNullOrWhiteSpace(orderPath)) { VerdictText = CoreUxText.Get("UxCode_OrderPanels_026"); return; }
         var planPath = (planPathInput ?? "").Trim();
         if (planPath.Length == 0)
         {
-            VerdictText = "预检未执行：先在上方填 nf-assembly-plan/2 JSON 路径（原页面状态未变）";
+            VerdictText = CoreUxText.Get("UxCode_OrderPanels_027");
             return;
         }
         var invPath = (inventoryPathInput ?? "").Trim();
@@ -217,11 +217,11 @@ public sealed class OrderCanBuildViewModel
         if (!res.Ok)
         {
             Clear();
-            VerdictText = "预检被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
+            VerdictText = CoreUxText.Get("UxCode_OrderPanels_028") + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? CoreUxText.Get("UxCode_OrderPanels_022")) + CoreUxText.Get("UxCode_OrderPanels_023") + (res.Error?.Fix ?? "");
             return;
         }
         var view = OrderPanelParser.ReadCanBuild(res.Result);
-        if (view is null) { VerdictText = "预检结果缺失（result 不是对象）"; return; }
+        if (view is null) { VerdictText = CoreUxText.Get("UxCode_OrderPanels_029"); return; }
         VerdictText = view.VerdictText;
         DigestText = view.DigestText;
         SummaryText = view.SummaryText;
@@ -256,17 +256,17 @@ public sealed class OrderExplainViewModel
 
     public void Load(string orderPath)
     {
-        if (_orders is null) { StatusText = "解释不可用：核心尚未就绪"; return; }
-        if (string.IsNullOrWhiteSpace(orderPath)) { StatusText = "解释不可用：没有生产单路径"; return; }
+        if (_orders is null) { StatusText = CoreUxText.Get("UxCode_OrderPanels_030"); return; }
+        if (string.IsNullOrWhiteSpace(orderPath)) { StatusText = CoreUxText.Get("UxCode_OrderPanels_031"); return; }
         var res = _orders.Explain(orderPath);
         if (!res.Ok)
         {
-            StatusText = "解释不可用：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_032") + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? CoreUxText.Get("UxCode_OrderPanels_022"));
             ClearContent();
             return;
         }
         var view = OrderPanelParser.ReadExplainList(res.Result);
-        if (view is null) { StatusText = "解释结果缺失"; return; }
+        if (view is null) { StatusText = CoreUxText.Get("UxCode_OrderPanels_033"); return; }
         StatusText = view.StatusText;
         FragmentIds = view.FragmentIds;
         FragmentItems = view.FragmentItems;
@@ -307,7 +307,7 @@ public sealed class OrderExplainViewModel
         var res = _orders.Explain(orderPath, FragmentIds[index]);
         if (!res.Ok)
         {
-            CardText = "来源卡不可用：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "");
+            CardText = CoreUxText.Get("UxCode_OrderPanels_034") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "");
             return OrderCardApply.TextOnly;
         }
         var view = OrderPanelParser.ReadExplainCard(res.Result);
@@ -323,7 +323,7 @@ public sealed class OrderExplainViewModel
     }
 
     public string? LinkJumpTextAt(int index) => index >= 0 && index < LinkKinds.Count
-        ? "跳到源对象 → " + LinkKinds[index] + " · " + LinkDocs[index] + ":" + LinkRefs[index] + " · id=" + LinkIds[index]
+        ? CoreUxText.Get("UxCode_OrderPanels_035") + LinkKinds[index] + " · " + LinkDocs[index] + ":" + LinkRefs[index] + " · id=" + LinkIds[index]
         : null;
 
     public void ResetJump() => JumpText = "";
@@ -343,16 +343,16 @@ public sealed class OrderParamPanelViewModel
         if (_orders is null) return new OrderParamFormView(orderId, false, false, "", Array.Empty<OrderParamFieldView>());
         var res = _orders.ParamsViewAt(orderPath);
         if (!res.Ok)
-            return new OrderParamFormView(orderId, false, false, "参数表不可用：" + (res.Error?.Message ?? ""), Array.Empty<OrderParamFieldView>());
+            return new OrderParamFormView(orderId, false, false, CoreUxText.Get("UxCode_OrderPanels_036") + (res.Error?.Message ?? ""), Array.Empty<OrderParamFieldView>());
         return OrderPanelParser.ReadParamForm(orderId, res.Result);
     }
 
     public bool Save(string orderId, IReadOnlyList<OrderParamInput> inputs)
     {
-        if (_orders is null) { StatusText = "核心尚未就绪"; return false; }
+        if (_orders is null) { StatusText = CoreUxText.Get("UxCode_OrderPanels_037"); return false; }
         OrderWriteResult res;
         try { res = _orders.SaveOrderParams(orderId, inputs); }
-        catch (Exception ex) { StatusText = OrderPageText.ParamSaveRejected("NF-E-005", ex.Message, "稍后重试"); return false; }
+        catch (Exception ex) { StatusText = OrderPageText.ParamSaveRejected("NF-E-005", ex.Message, CoreUxText.Get("UxCode_OrderPanels_038")); return false; }
         if (!res.Ok)
         {
             StatusText = OrderPageText.ParamSaveRejected(res.Error?.Code, res.Error?.Message, res.Error?.Fix);
@@ -404,7 +404,7 @@ public sealed class OrderReproViewModel
         var res = _orders.ExportReproBundle(orderId, outDir);
         if (!res.Ok)
         {
-            StatusText = "导出失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_039") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return false;
         }
         Apply(OrderPanelParser.ReadRepro(res.Result, OrderReproMode.Export));
@@ -418,7 +418,7 @@ public sealed class OrderReproViewModel
         var res = _orders.VerifyReproBundle(dir);
         if (!res.Ok)
         {
-            StatusText = "校验失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_040") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return;
         }
         Apply(OrderPanelParser.ReadRepro(res.Result, OrderReproMode.Verify));
@@ -431,7 +431,7 @@ public sealed class OrderReproViewModel
         var res = _orders.RebuildReproBundle(dir, outRoot, confirm);
         if (!res.Ok)
         {
-            StatusText = "重建失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_041") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return;
         }
         Apply(OrderPanelParser.ReadRepro(res.Result, OrderReproMode.Rebuild));
@@ -476,7 +476,7 @@ public sealed class OrderLockViewModel
         var res = _orders.LockShow(orderId);
         if (!res.Ok)
         {
-            StatusText = "读取运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_042") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return;
         }
         Apply(OrderPanelParser.ReadLockShow(res.Result));
@@ -489,7 +489,7 @@ public sealed class OrderLockViewModel
         var res = _orders.LockUpgrades(orderId);
         if (!res.Ok)
         {
-            StatusText = "读取升级提示失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_043") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return;
         }
         Apply(OrderPanelParser.ReadLockUpgrades(res.Result));
@@ -502,7 +502,7 @@ public sealed class OrderLockViewModel
         var res = _orders.LockVerify(orderId);
         if (!res.Ok)
         {
-            StatusText = "校验运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_044") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return;
         }
         Apply(OrderPanelParser.ReadLockVerify(res.Result));
@@ -515,7 +515,7 @@ public sealed class OrderLockViewModel
         var res = _orders.LockChangeLatest(orderId, reason, "ui", confirm);
         if (!res.Ok)
         {
-            StatusText = "换锁被拒绝/失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+            StatusText = CoreUxText.Get("UxCode_OrderPanels_045") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
             return;
         }
         Apply(OrderPanelParser.ReadLockChange(res.Result));

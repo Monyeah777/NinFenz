@@ -352,6 +352,8 @@ public partial class App : Application
         window.Closed += (_, _) =>
         {
             Windows.Remove(window);
+            // A-06：先只杀这个窗口拥有的子进程树；其它窗口的在飞任务不受影响。
+            if (window is MainWindow closedMain) closedMain.OwnedProcesses.Close();
             if (Windows.Count == 0) NFStudio.App.Core.ProcessRegistry.KillAll();
             try { _windowRegistry.Remove(window.AppWindow.Id.Value); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             if (ReferenceEquals(window, _primaryWindow)) _primaryWindow = null;

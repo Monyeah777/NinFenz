@@ -13,6 +13,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli, run_core_raw
 from nf_app.canonical import digest as dg
 from repro_fixture import AT, TEXTS, export_bundle, graph_doc, plan_doc, recipe_doc, sha, spec_doc
@@ -647,22 +649,51 @@ def test_perf_100_deps_lock_budget(tmp_path: Path, core):
     ] + [{"kind": "module", "id": "m0", "version": "1.1.0", "digest": sha(b"m0-new")}]}
     req = {"order": order, "plan": plan, "used": ["assemble-run"], "at": AT}
 
-    def timed(op, r):
-        ts = []
+    perf_results = []
+    last = {}
+
+    def _build_round():
+        inner = []
         for _ in range(5):
             t0 = time.perf_counter()
-            out = _core_ok(core, op, r)
-            ts.append((time.perf_counter() - t0) * 1000)
-        ts.sort()
-        return ts[len(ts) // 2], out
+            out = _core_ok(core, "run-lock-build", req)
+            inner.append((time.perf_counter() - t0) * 1000)
+        last["lock"] = out
+        return inner
 
-    build_ms, lock = timed("run-lock-build", req)
+    perf_results += perf_gate.measure(_build_round, [
+        {"id": "run_lock_cli.run_lock_build.p50", "budget_ms": 100.0, "metric": "p50"},
+    ])
+    lock = last["lock"]
     assert len(lock["packages"]) == 100
-    verify_ms, vrep = timed("run-lock-verify", {"lock": lock, "catalog": catalog})
-    assert vrep["ok"] is True and vrep["packages_checked"] == 100
-    up_ms, urep = timed("run-lock-upgrades", {"lock": lock, "catalog": catalog})
-    assert len(urep["available_upgrades"]) == 1
-    print(f"V6-16 perf median ms: build={build_ms:.1f} verify={verify_ms:.1f} upgrades={up_ms:.1f}")
-    assert build_ms <= 100, f"lock build p50 {build_ms:.1f}ms 超 100ms 预算"
-    assert verify_ms <= 100, f"lock verify p50 {verify_ms:.1f}ms 超 100ms 预算"
-    assert up_ms <= 100, f"upgrades compare p50 {up_ms:.1f}ms 超 100ms 预算"
+
+    def _verify_round():
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            out = _core_ok(core, "run-lock-verify", {"lock": lock, "catalog": catalog})
+            inner.append((time.perf_counter() - t0) * 1000)
+        last["vrep"] = out
+        return inner
+
+    perf_results += perf_gate.measure(_verify_round, [
+        {"id": "run_lock_cli.run_lock_verify.p50", "budget_ms": 100.0, "metric": "p50"},
+    ])
+    assert last["vrep"]["ok"] is True and last["vrep"]["packages_checked"] == 100
+
+    def _upgrades_round():
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            out = _core_ok(core, "run-lock-upgrades", {"lock": lock, "catalog": catalog})
+            inner.append((time.perf_counter() - t0) * 1000)
+        last["urep"] = out
+        return inner
+
+    perf_results += perf_gate.measure(_upgrades_round, [
+        {"id": "run_lock_cli.run_lock_upgrades.p50", "budget_ms": 100.0, "metric": "p50"},
+    ])
+    assert len(last["urep"]["available_upgrades"]) == 1
+    for res in perf_results:
+        print(f"V6-16 perf {res.check_id} median={res.measured_ms:.1f}ms budget={res.budget_ms:.0f}ms baseline={res.baseline_ms}ms ratio={res.ratio}")
+    perf_gate.enforce(perf_results)

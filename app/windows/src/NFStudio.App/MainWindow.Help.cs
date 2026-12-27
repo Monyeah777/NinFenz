@@ -55,7 +55,7 @@ public sealed partial class MainWindow
     {
         HomeTourReplay.Request();
         CloseOverlays();
-        ContentFrame.Navigate(typeof(Pages.ImportPage), ServiceGraph.Current);
+        ContentFrame.Navigate(typeof(Pages.ImportPage), _svc);
     }
 
     private async void OnHelpChangelogClick(object sender, RoutedEventArgs e)

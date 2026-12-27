@@ -24,6 +24,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+from windows_ux_contract import ux_copy
 
 SCHEMA_DIR = REPO / "app" / "schema"
 AT = "2026-12-17T23:20:00+08:00"
@@ -751,10 +752,8 @@ def test_q10_three_surfaces_same_digest_and_studio_static(core):
     xaml = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml.cs").read_text(encoding="utf-8")
     # P1-4/UX P0-1：环境证据文案在 Domain/Environment 的 CoreUxText key 指向 zh-CN resw；读屏长文移除后锚点读真实资源。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
     env_text = (win / "NFStudio.App.Core" / "Domain" / "Environment" / "EnvironmentText.cs").read_text(encoding="utf-8")
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs + "\n" + env_text))
+    copy = ux_copy(cs, env_text)
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "environment_digest", "environment-snapshots", "[DIFF]", "[EQUAL]", "[ADDED]", "[REMOVED]",
                    "[CHANGED]", "environment_difference", "content_difference", "environment_only", "unclassified", "blocked",

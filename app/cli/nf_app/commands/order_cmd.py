@@ -21,6 +21,7 @@ from urllib.parse import unquote
 from .. import core
 from ..canonical import canonical_bytes
 from ..errors import AppError
+from ..file_lock import FileLock, LockError, LockTimeout, _pid_alive
 from ..io_utils import ensure_dir, read_json, write_bytes_atomic, write_json_atomic
 from .common import Outcome, now_iso
 
@@ -82,32 +83,53 @@ def _new_order_id(root: Path) -> str:
 
 @contextmanager
 def _locked(orders_dir: Path, order_id: str) -> Iterator[Path]:
-    """独占锁：O_CREAT|O_EXCL 建 <id>.lock；拿不到就说明有另一个写者。"""
+    """跨进程独占锁（复用 file_lock 的 nf-file-lock/1）：owner token + 死 PID 即时回收。
+
+    崩溃（硬杀/断电）会留下锁文件；这里按「同机 pid 不存活或 lease 过期」安全回收，
+    而活着的写者仍报 NF-ORD-008。释放只删 lock_id 属于自己的锁，避免误删新持有者。
+    lease 取 24h：order run 可能执行很久；活进程不按时间被抢锁，死进程仍按 PID 立即回收。
+    """
     ensure_dir(orders_dir)
     lock_path = orders_dir / f"{order_id}.lock"
+    # 兼容旧版锁内容 {"pid": N, "at": "..."}（无 format）。FileLock 不识别旧格式，
+    # 会在 5s 宽限期后当成损坏锁回收——旧进程可能仍在长 run 里，必须先按 pid 判活。
+    if lock_path.is_file():
+        try:
+            legacy = json.loads(lock_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            legacy = None
+        if (isinstance(legacy, dict) and legacy.get("format") is None
+                and isinstance(legacy.get("pid"), int) and not isinstance(legacy.get("pid"), bool)):
+            if _pid_alive(int(legacy["pid"])):
+                raise AppError(
+                    "NF-ORD-008",
+                    message=f"生产单 {order_id} 正被另一个写入者锁住: {lock_path}",
+                    fix="等另一个写入者完成；确认持有进程已退出后再重试（活锁不会被自动回收）",
+                    path=str(lock_path),
+                )
+            try:
+                lock_path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as exc:
+                raise AppError("NF-E-004", message=f"回收陈旧生产单锁失败: {lock_path}: {exc}",
+                               fix="检查数据根权限；确认没有活写者后再处理该锁文件") from exc
+    lock = FileLock(lock_path, timeout=0.0, lease=24 * 3600.0)
     try:
-        fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError as exc:
+        lock.acquire()
+    except LockTimeout as exc:
         raise AppError(
             "NF-ORD-008",
             message=f"生产单 {order_id} 正被另一个写入者锁住: {lock_path}",
-            fix="等另一个写入者完成；若确认是残留锁，删除该 .lock 后重试",
+            fix="等另一个写入者完成；崩溃进程留下的锁会按 PID 存活自动回收，不要手工删除活锁",
             path=str(lock_path),
         ) from exc
-    except OSError as exc:
+    except (LockError, OSError) as exc:
         raise AppError("NF-E-004", message=f"创建生产单锁失败: {lock_path}: {exc}", fix="检查数据根权限") from exc
-    try:
-        payload = json.dumps({"pid": os.getpid(), "at": now_iso()}, ensure_ascii=False).encode("utf-8")
-        os.write(fd, payload)
-    finally:
-        os.close(fd)
     try:
         yield lock_path
     finally:
-        try:
-            lock_path.unlink()
-        except FileNotFoundError:
-            pass
+        lock.release()
 
 
 def _read_patch(path_text: str) -> dict[str, Any]:
@@ -243,8 +265,29 @@ def _outcome(res: dict) -> Outcome:
     return Outcome(result=res, human=_human(res))
 
 
-def _mutate(root: Path, order_id: str, op: str, extra: dict[str, Any]) -> dict:
-    """锁内完成：读 → 核心 op → 原子写。expected_revision 不一致时由核心报 NF-ORD-004。"""
+def _guard_expected_digest(check: dict, extra: dict[str, Any]) -> None:
+    """`--if-match-digest`：以 order-check 的 canonical_digest 做内容 CAS（零写冲突）。
+
+    revision 只在 revise 时递增；同 revision 的 edit/params set 必须用内容摘要当写版本，
+    否则「读时旧摘要 + 写时已变」会静默丢更新。"""
+    expected = extra.pop("expected_digest", None)
+    if expected is None:
+        return
+    actual = check.get("canonical_digest")
+    if expected != actual:
+        raise AppError(
+            "NF-ORD-004",
+            message=f"expected canonical_digest={expected}，实际 canonical_digest={actual}（订单内容已被其它写入者改动）",
+            fix="重新 order show 读最新 canonical_digest 后再改；旧快照不得静默覆盖新内容",
+            path="$.canonical_digest",
+        )
+
+
+def _mutate(root: Path, order_id: str, op: str, extra: dict[str, Any], prepare: Any = None) -> dict:
+    """锁内完成：读 → （可选 prepare 基于锁内最新 doc 生成 extra）→ 核心 op → 原子写。
+
+    读-改-写的补丁必须在锁内基于最新 doc 生成（prepare），否则并发写会丢更新；
+    expected_revision 只随 revise 递增，不能替代锁内重读。"""
     path = _order_path(root, order_id)
     orders_dir = _orders_dir(root)
     if not path.is_file():
@@ -254,6 +297,11 @@ def _mutate(root: Path, order_id: str, op: str, extra: dict[str, Any]) -> dict:
         # V7-07 冻结 guard：active 冻结时任何会改订单的写入门都 fail-closed 并给派生替代动作。
         from .. import order_freeze as _freeze
         _freeze.guard_order_write(root, order_id, doc, None, op=op)
+        if prepare is not None:
+            # 生成的补丁必须基于锁内刚读到的最新 doc；调用方不得在锁外读-算-写。
+            extra = prepare(doc)
+        extra = dict(extra)
+        _guard_expected_digest(_check, extra)
         from . import param_cmd
         if op == "order-release":
             param_cmd.require_order_params(root, doc)
@@ -473,6 +521,8 @@ def cmd_edit(args) -> Outcome:
     extra: dict[str, Any] = {"patch": patch, "at": _at(args), "actor": _actor(args)}
     if getattr(args, "expected_revision", None) is not None:
         extra["expected_revision"] = args.expected_revision
+    if getattr(args, "expected_digest", None) is not None:
+        extra["expected_digest"] = args.expected_digest
     return _outcome(_mutate(root, args.order_id, "order-edit", extra))
 
 
@@ -481,6 +531,8 @@ def _transition(args, op: str, extra: dict[str, Any] | None = None) -> Outcome:
     req = {"at": _at(args), "actor": _actor(args), **(extra or {})}
     if getattr(args, "expected_revision", None) is not None:
         req["expected_revision"] = args.expected_revision
+    if getattr(args, "expected_digest", None) is not None:
+        req["expected_digest"] = args.expected_digest
     return _outcome(_mutate(root, args.order_id, op, req))
 
 
@@ -844,6 +896,34 @@ def _run_failure_note(run_dir: Path, run_id: str) -> str:
     return f"若 run 状态已创建而引用未入单：{run_dir}（run_id={run_id}）"
 
 
+_RUN_ATTEMPT_SCHEMA = "nf-order-run-attempt/1"
+
+
+def _attempt_file(root: Path, order_id: str, run_name: str) -> Path:
+    """run 尝试 journal：放在 runs/<id>/.attempts/，不污染 run_dir（rebuild 清单只扫 run_dir）。"""
+    return root / "runs" / order_id / ".attempts" / f"{run_name}.json"
+
+
+def _new_attempt(order_id: str, revision: int, run_dir_rel: str, at: str, actor: str) -> dict[str, Any]:
+    return {
+        "schema": _RUN_ATTEMPT_SCHEMA, "order_id": order_id, "revision": revision,
+        "run_dir": run_dir_rel, "state": "prepared", "started_at": at, "updated_at": at,
+        "actor": actor,
+    }
+
+
+def _write_attempt(root: Path, order_id: str, run_name: str, attempt: dict[str, Any]) -> None:
+    write_json_atomic(_attempt_file(root, order_id, run_name), attempt, canonical=True)
+
+
+def _best_effort_attempt(root: Path, order_id: str, run_name: str, attempt: dict[str, Any]) -> None:
+    """journal 是恢复辅助；记账失败不得把已成功的 order 写入报成失败（order.runs 仍是提交真相）。"""
+    try:
+        _write_attempt(root, order_id, run_name, attempt)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def cmd_run(args) -> Outcome:
     """released 生产单 → 复用 assemble-run 跑一次；成功才把 run_ref 追加进 order。"""
     root = _root(args)
@@ -851,6 +931,7 @@ def cmd_run(args) -> Outcome:
     expected = getattr(args, "expected_revision", None)
     with _locked(_orders_dir(root), args.order_id):
         doc, check = _load_order(path)
+        _guard_expected_digest(check, {"expected_digest": getattr(args, "expected_digest", None)})
         from .. import order_freeze as _freeze
         _freeze.guard_order_write(root, args.order_id, doc, None, op="order-run")
         state = check.get("state")
@@ -971,6 +1052,12 @@ def cmd_run(args) -> Outcome:
             runtime_variables=rv_manifest,
         )
         run_dir = _next_run_dir(root, args.order_id, rev)
+        run_name = run_dir.name
+        run_rel = run_dir.relative_to(root).as_posix()
+        ensure_dir(run_dir)
+        # 预先记录执行意图：崩溃后只对 state=ready/recorded 的尝试补登记；prepared/failed 留待核。
+        attempt = _new_attempt(args.order_id, rev, run_rel, _at(args), _actor(args))
+        _write_attempt(root, args.order_id, run_name, attempt)
         # V6-39 重建源快照（最小接线）：把 run 前 order、--spec/--inputs 原样存进 run 目录，
         # 供 rebuild-verify 在隔离临时目录按同一输入真重建（不改既有锁/run 语义；旧 run 无快照由 rebuild-verify 如实 blocked）。
         rebuild_src = run_dir / "rebuild-source"
@@ -1015,6 +1102,10 @@ def cmd_run(args) -> Outcome:
         except AppError as exc:
             # #2 last_error：失败的原因写回单，让详情能看到；不把失败当成 run 引用，也不改 state。
             now = _at(args)
+            _best_effort_attempt(root, args.order_id, run_name, {
+                **attempt, "state": "failed", "updated_at": now,
+                "error": {"code": exc.code, "message": exc.message, "fix": exc.fix or ""},
+            })
             failed = dict(doc)
             failed["last_error"] = {"code": exc.code, "message": exc.message, "fix": exc.fix or "", "at": now}
             failed["updated_at"] = now
@@ -1034,6 +1125,13 @@ def cmd_run(args) -> Outcome:
             write_json_atomic(run_dir / "result.meta.json", rendered["meta"], canonical=True)
             write_json_atomic(run_dir / "provenance.json", rendered["provenance"], canonical=True)
         rel = run_dir.relative_to(root).as_posix()
+        # 执行成功且全部产物已落盘，才把尝试标为 ready：这是 recovery 可安全补登记的唯一凭据。
+        attempt = {**attempt, "state": "ready", "updated_at": _at(args),
+                   "run_id": run_state.get("run_id"), "plan_digest": run_state.get("plan_digest"),
+                   "lock_digest": run_state.get("lock_digest")}
+        if input_lock_doc is not None:
+            attempt["input_lock_digest"] = input_lock_doc.get("lock_digest")
+        _best_effort_attempt(root, args.order_id, run_name, attempt)
         run_ref = {"run_id": run_state.get("run_id"), "revision": rev, "run_dir": rel,
                    "lock_digest": lock_doc.get("lock_digest")}
         if input_lock_doc is not None:
@@ -1045,11 +1143,13 @@ def cmd_run(args) -> Outcome:
         try:
             updated = core.call_ok("order-record-run", rec)
             write_json_atomic(path, updated["order"], canonical=True)
+            _best_effort_attempt(root, args.order_id, run_name,
+                                 {**attempt, "state": "recorded", "updated_at": _at(args)})
         except Exception as exc:
             raise AppError(
                 "NF-ORD-001",
                 message=f"run 已完成/已落盘，但写入生产单引用失败：{exc}。{_run_failure_note(run_dir, str(run_state.get('run_id')))}。",
-                fix="保留该 run 目录；修复后重试 order-record-run 或从备份恢复生产单",
+                fix="保留该 run 目录；修复后跑 order recover-runs（ready 尝试幂等补登记一次）或从备份恢复生产单",
             ) from exc
         result = dict(updated)
         result["path"] = str(path)
@@ -1060,10 +1160,13 @@ def cmd_run(args) -> Outcome:
 
 
 def cmd_recover_runs(args) -> Outcome:
-    """崩溃恢复：扫 runs/<id>/*/run.json 中带本单 order_ref 但未入 order.runs 的 run，逐条补齐。
+    """崩溃恢复：只把「执行+产物已就绪（journal state=ready/recorded）」的 run 登记回 released 订单。
 
-    只在 released 且 order_ref.revision == 当前 revision 时入单；重复/别的单/revision 不符进 skipped。
-    幂等：已登记 run_dir / run_id 不再加。
+    - 登记身份 = run_dir（attempt 目录）。run_id 由 plan_digest 派生，同一计划重跑会重复；
+      不能因为 order.runs 已有同 run_id 就跳过新的 run_dir（否则崩溃重跑永远补不回）。
+    - 无 journal 的旧 run 目录沿用旧语义（按 run.json 补登）。
+    - journal=prepared/failed/损坏 → 进 uncertain，绝不自动写 order（留待人工核对）。
+    - 已登记 run_dir 跳过；order 只写一次；重复调用零副作用（幂等）。
     """
     root = _root(args)
     oid = args.order_id
@@ -1072,20 +1175,64 @@ def cmd_recover_runs(args) -> Outcome:
     actor = _actor(args)
     with _locked(_orders_dir(root), oid):
         doc, check = _load_order(path)
+        _guard_expected_digest(check, {"expected_digest": getattr(args, "expected_digest", None)})
         from .. import order_freeze as _freeze
         _freeze.guard_order_write(root, oid, doc, None, op="order-recover-runs")
         if doc.get("state") != "released":
             raise AppError("NF-ORD-002", message=f"state={doc.get('state')} 不允许 recovery；只对 released 的当前 revision 对账",
                            fix="先 release 当前 revision 再恢复未入单的 run", path="$.state")
         rev = int(doc.get("revision", 1))
+        expected = getattr(args, "expected_revision", None)
+        if expected is not None and expected != rev:
+            raise AppError("NF-ORD-004", message=f"expected revision={expected}，实际 revision={rev}", path="$.revision")
         cur = doc
         known_dirs = {str(r.get("run_dir")) for r in (doc.get("runs") or []) if isinstance(r, dict)}
-        known_ids = {str(r.get("run_id")) for r in (doc.get("runs") or []) if isinstance(r, dict)}
         recovered: list[dict] = []
         skipped: list[dict] = []
+        uncertain: list[dict] = []
+        recovered_names: list[str] = []
         base = root / "runs" / oid
         if base.is_dir():
-            for rj in sorted(base.glob("*/run.json")):
+            markers: dict[str, Path] = {}
+            att_dir = base / ".attempts"
+            if att_dir.is_dir():
+                for ap in sorted(att_dir.glob("*.json")):
+                    markers[ap.stem] = ap
+            dir_names = {d.name for d in base.iterdir() if d.is_dir() and not d.name.startswith(".")}
+            for name in sorted(dir_names | set(markers)):
+                rundir = base / name
+                rel = rundir.relative_to(root).as_posix()
+                if rel in known_dirs:
+                    continue
+                rj = rundir / "run.json"
+                attempt: dict[str, Any] | None = None
+                ap = markers.get(name)
+                if ap is not None:
+                    try:
+                        loaded = read_json(ap)
+                    except AppError as exc:
+                        uncertain.append({"run_dir": rel, "state": "unknown", "reason": "invalid attempt journal: " + exc.message})
+                        continue
+                    if not isinstance(loaded, dict) or loaded.get("schema") != _RUN_ATTEMPT_SCHEMA:
+                        uncertain.append({"run_dir": rel, "state": "unknown", "reason": "invalid attempt journal schema"})
+                        continue
+                    attempt = loaded
+                    if attempt.get("order_id") != oid:
+                        skipped.append({"run_json": str(rj), "reason": "attempt journal belongs to another order"})
+                        continue
+                    if attempt.get("revision") != rev:
+                        skipped.append({"run_json": str(rj), "reason": f"attempt revision={attempt.get('revision')} != current {rev}"})
+                        continue
+                    state = attempt.get("state")
+                    if state not in ("ready", "recorded"):
+                        uncertain.append({"run_dir": rel, "state": state,
+                                          "reason": "run attempt is not committed to registration"})
+                        continue
+                if not rj.is_file():
+                    if attempt is None:
+                        continue  # 只有空 run 目录（无 journal、无 run.json）：没有可核对的东西
+                    uncertain.append({"run_dir": rel, "state": attempt.get("state"), "reason": "run.json is missing"})
+                    continue
                 try:
                     rs = read_json(rj)
                 except AppError as exc:
@@ -1098,15 +1245,18 @@ def cmd_recover_runs(args) -> Outcome:
                 if not isinstance(oref, dict) or oref.get("order_id") != oid:
                     skipped.append({"run_json": str(rj), "reason": "foreign/missing order_ref"})
                     continue
-                rel = rj.parent.relative_to(root).as_posix()
-                if rel in known_dirs:
-                    continue
-                rid = rs.get("run_id")
-                if rid in known_ids:
-                    skipped.append({"run_json": str(rj), "reason": "duplicate run_id already in order.runs"})
-                    continue
                 if oref.get("revision") != rev:
                     skipped.append({"run_json": str(rj), "reason": f"order_ref revision={oref.get('revision')} != current {rev}"})
+                    continue
+                if attempt is not None and attempt.get("run_dir") not in (None, rel):
+                    uncertain.append({"run_dir": rel, "state": attempt.get("state"), "reason": "attempt journal run_dir mismatch"})
+                    continue
+                rid = rs.get("run_id")
+                if not isinstance(rid, str) or not rid:
+                    skipped.append({"run_json": str(rj), "reason": "missing run_id"})
+                    continue
+                if attempt is None and "status" in rs and rs.get("status") not in ("completed", "stopped", "awaiting_gate"):
+                    uncertain.append({"run_dir": rel, "state": "unknown", "reason": f"run status={rs.get('status')}"})
                     continue
                 ref = {"run_id": rid, "revision": rev, "run_dir": rel}
                 if isinstance(rs.get("lock_digest"), str) and rs.get("lock_digest"):
@@ -1122,14 +1272,25 @@ def cmd_recover_runs(args) -> Outcome:
                     continue
                 cur = out["order"]
                 known_dirs.add(rel)
-                known_ids.add(str(rid))
                 recovered.append(ref)
+                recovered_names.append(name)
         if recovered:
             write_json_atomic(path, cur, canonical=True)
             doc, check = cur, _check_order(cur)
+            for name in recovered_names:
+                ap = _attempt_file(root, oid, name)
+                if not ap.is_file():
+                    continue
+                try:
+                    obj = read_json(ap)
+                except AppError:
+                    continue
+                if isinstance(obj, dict) and obj.get("schema") == _RUN_ATTEMPT_SCHEMA:
+                    _best_effort_attempt(root, oid, name, {**obj, "state": "recorded", "updated_at": at})
         res = _result(doc, check, path)
         res["recovered"] = recovered
         res["skipped"] = skipped
+        res["uncertain"] = uncertain
         return _outcome(res)
 
 
@@ -1139,6 +1300,7 @@ def cmd_resume(args) -> Outcome:
     path = _order_path(root, args.order_id)
     with _locked(_orders_dir(root), args.order_id):
         doc, check = _load_order(path)
+        _guard_expected_digest(check, {"expected_digest": getattr(args, "expected_digest", None)})
         state = check.get("state")
         if state != "released":
             raise AppError("NF-ORD-002", message=f"state={state} 不允许 resume；先 release", fix="先 release 当前 revision，再续 run", path="$.state")

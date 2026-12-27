@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA = REPO / "app" / "schema"
@@ -1049,16 +1051,23 @@ def test_s5_perf_1000_items_and_100_stale_recompute(core, tmp_path) -> None:
         n["value_digest"] = "d" * 64
         n["history"] = []
         (nodes_dir / f"{nid}.json").write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
-    times = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        rep = _core_ok(core, "stale-check", {"root": str(root)})
-        times.append(time.perf_counter() - t0)
-    p95 = sorted(times)[-1]
+    check_last = {}
+
+    def _check_round():
+        inner = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            out = _core_ok(core, "stale-check", {"root": str(root)})
+            inner.append(time.perf_counter() - t0)
+            check_last["rep"] = out
+        return inner
+
+    perf_results = perf_gate.measure(_check_round, [
+        {"id": "v6_24.stale_check.max", "budget_ms": 200.0, "metric": "max"},
+    ], unit="s")
+    rep = check_last["rep"]
     assert len(rep["items"]) == 1001
     assert rep["summary"]["stale"] == 0 and rep["summary"]["fresh"] == 1001
-    print("PERF V6-24: stale-check 1001 items p95=%.3fs" % p95)
-    assert p95 <= 0.2, ("stale 检测 1000 项 p95 超预算", p95, times)
 
     # 100 个 stale 节点一键重算 ≤ 2s：把这 1000 个里前 100 个改回 v1 dataset_digest（模拟未重算旧节点）
     # 模板原节点（v2 fresh）不在 stale 集合里；节点 formula 相同且 name 唯一 → 用 Python 计算 id 同上。
@@ -1073,14 +1082,23 @@ def test_s5_perf_1000_items_and_100_stale_recompute(core, tmp_path) -> None:
         n["rows_digest"] = imp1["rows_digest"]
         p.write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
         old_nodes.append(nid)
-    stale_rep = _check(core, root)
-    assert stale_rep["summary"]["stale"] == 100 and stale_rep["summary"]["fresh"] == 901
-    t0 = time.perf_counter()
-    op = _core_ok(core, "stale-recompute", {"root": str(root), "confirm": True, "at": AT3, "by": "tester"})
-    elapsed = time.perf_counter() - t0
+    recomputed = {}
+
+    def _recompute_round():
+        t0 = time.perf_counter()
+        out = _core_ok(core, "stale-recompute", {"root": str(root), "confirm": True, "at": AT3, "by": "tester"})
+        elapsed_inner = time.perf_counter() - t0
+        recomputed["op"] = out
+        return [elapsed_inner]
+
+    perf_results += perf_gate.measure(_recompute_round, [
+        {"id": "v6_24.stale_recompute.sum", "budget_ms": 2000.0, "metric": "sum"},
+    ], unit="s", max_rounds=1)
+    op = recomputed["op"]
     assert op["ok"] is True and len(op["changed"]) == 100
     assert {c["id"] for c in op["changed"]} == set(old_nodes)
     after = _check(core, root)
     assert after["summary"]["stale"] == 0 and after["summary"]["fresh"] == 1001
-    print("PERF V6-24: recompute 100 stale nodes=%.3fs" % elapsed)
-    assert elapsed <= 2.0, ("100 个 stale 一键重算超预算", elapsed)
+    for res in perf_results:
+        print(f"PERF V6-24: {res.check_id} {res.metric}={res.measured_ms:.3f}ms budget={res.budget_ms:.0f}ms baseline={res.baseline_ms}ms ratio={res.ratio}")
+    perf_gate.enforce(perf_results)

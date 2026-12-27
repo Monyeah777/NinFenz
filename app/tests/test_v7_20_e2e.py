@@ -21,6 +21,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
+import perf_gate
+
 from conftest import REPO, SCHEMA_DIR, run_cli_inprocess as run_cli
 
 sys.path.insert(0, str(REPO / "app" / "cli"))
@@ -1103,27 +1105,40 @@ def test_q14_cli_human_determinism_performance_and_regression(tmp_path):
     # 引擎 15 轮只读（verify+compare+show+list）< 15s
     root = roots[0]
     rid = a["cr"]["id"]
-    t0 = time.perf_counter()
-    for _ in range(15):
-        assert rs.verify_standoff(root, rid)["verified"] is True
-        assert rs.compare_standoff(root, rid)["row_count"] == 35
-        assert rs.show_standoff(root, rid)["id"] == rid
-        assert rs.list_standoffs(root)["count"] == 1
-    engine_elapsed = time.perf_counter() - t0
-    assert engine_elapsed < 15.0, engine_elapsed
+
+    def _engine_round():
+        t0 = time.perf_counter()
+        for _ in range(15):
+            assert rs.verify_standoff(root, rid)["verified"] is True
+            assert rs.compare_standoff(root, rid)["row_count"] == 35
+            assert rs.show_standoff(root, rid)["id"] == rid
+            assert rs.list_standoffs(root)["count"] == 1
+        return [time.perf_counter() - t0]
+
+    perf_results = perf_gate.measure(_engine_round, [
+        {"id": "v7_20.engine_15_rounds.sum", "budget_ms": 15000.0, "metric": "sum"},
+    ], unit="s")
     # CLI 主流程（create→compare→verify→select→show→list）< 30s
-    root = _fresh(tmp_path, "perf")
-    t0 = time.perf_counter()
-    cr = _create(root, DRAFT_TWO, at=T0)
-    _ok(_cli(root, "compare", cr["id"]))
-    _ok(_cli(root, "verify", cr["id"]))
-    _select(root, cr["id"], "alt_b", at=T1)
-    _ok(_cli(root, "show", cr["id"]))
-    _ok(_cli(root, "list"))
-    cli_elapsed = time.perf_counter() - t0
-    assert cli_elapsed < 30.0, cli_elapsed
+    cli_state = {"n": 0}
+
+    def _cli_round():
+        cli_state["n"] += 1
+        cli_root = _fresh(tmp_path, f"perf{cli_state['n']}")
+        t0 = time.perf_counter()
+        cr = _create(cli_root, DRAFT_TWO, at=T0)
+        _ok(_cli(cli_root, "compare", cr["id"]))
+        _ok(_cli(cli_root, "verify", cr["id"]))
+        _select(cli_root, cr["id"], "alt_b", at=T1)
+        _ok(_cli(cli_root, "show", cr["id"]))
+        _ok(_cli(cli_root, "list"))
+        return [time.perf_counter() - t0]
+
+    perf_results += perf_gate.measure(_cli_round, [
+        {"id": "v7_20.cli_main_flow.sum", "budget_ms": 30000.0, "metric": "sum"},
+    ], unit="s")
     # 回归：V7-14/V7-17/V7-19 CLI 与 schema 计数
     for legacy in ("debug-session", "slot-candidates", "recipe-change-impact", "run-replay"):
         r = run_cli(legacy, "--help")
         assert r.returncode == 0 and legacy in r.stdout, legacy
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
+    perf_gate.enforce(perf_results)

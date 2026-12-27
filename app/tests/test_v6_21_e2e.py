@@ -17,6 +17,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 
 SCHEMA = REPO / "app" / "schema"
@@ -1192,8 +1194,19 @@ def test_s5_performance_budgets_50_fields_1000_search(tmp_path, core) -> None:
     chk = _core_ok(core, "object-type-validate", {"type": typ})
     assert chk["valid"] is True and len(chk["compiled"]["properties"]) == 50
     core_base, _ = _p50_ms(lambda: _core(core, "canonical", {"value": {"a": 1}}), 5)
-    p50_compile, p95_compile = _p50_ms(lambda: _core_ok(core, "object-type-validate", {"type": typ}), 7)
-    assert p50_compile <= 50.0, ("50 字段类型编译预算 50ms", p50_compile)
+    perf_results = []
+
+    def _timed_round(fn, n=7):
+        ts = []
+        for _ in range(n):
+            t0 = time.perf_counter()
+            fn()
+            ts.append((time.perf_counter() - t0) * 1000.0)
+        return ts
+
+    perf_results += perf_gate.measure(
+        lambda: _timed_round(lambda: _core_ok(core, "object-type-validate", {"type": typ}), 7),
+        [{"id": "v6_21.compile_50_fields.p50", "budget_ms": 50.0, "metric": "p50"}])
 
     # 50 字段合法实例：默认值 + 3 个必填 string
     inst_fields = {f["name"]: f["default"] for f in fields if "default" in f and not f.get("required")}
@@ -1202,14 +1215,16 @@ def test_s5_performance_budgets_50_fields_1000_search(tmp_path, core) -> None:
             inst_fields[f["name"]] = "x"
     v = _core_ok(core, "object-instance-validate", {"type": typ, "fields": inst_fields})
     assert v["valid"] is True, v["issues"]
-    p50_validate, p95_validate = _p50_ms(lambda: _core_ok(core, "object-instance-validate",
-                                                          {"type": typ, "fields": inst_fields}), 7)
-    assert p50_validate <= 20.0, ("实例校验预算 20ms（端到端含 core 进程启动；同机 baseline %.2fms）" % core_base, p50_validate)
+    perf_results += perf_gate.measure(
+        lambda: _timed_round(lambda: _core_ok(core, "object-instance-validate",
+                                              {"type": typ, "fields": inst_fields}), 7),
+        [{"id": "v6_21.validate_instance.p50", "budget_ms": 20.0, "metric": "p50"}])
 
     # 自动表单生成（type show 带 form）≤ 100ms
     _register(core, root, typ)
-    p50_form, p95_form = _p50_ms(lambda: _core_ok(core, "object-type-show", {"root": str(root), "id": "bench_type"}), 7)
-    assert p50_form <= 100.0, ("自动表单生成预算 100ms", p50_form)
+    perf_results += perf_gate.measure(
+        lambda: _timed_round(lambda: _core_ok(core, "object-type-show", {"root": str(root), "id": "bench_type"}), 7),
+        [{"id": "v6_21.form_show.p50", "budget_ms": 100.0, "metric": "p50"}])
 
     # 1000 实例搜索 ≤ 200ms（持久搜索索引：写 op 维护；索引缺失时回退逐文件扫描仍正确）
     si = {"schema": "nf-object-type/1", "id": "search_item", "title": "搜索项", "version": "1.0.0", "fields": [
@@ -1236,14 +1251,15 @@ def test_s5_performance_budgets_50_fields_1000_search(tmp_path, core) -> None:
     assert (root / "object-search-index.json").is_file()
     s0 = _core_ok(core, "object-instance-search", {"root": str(root), "query": "alpha"})
     assert s0["total"] == 1000 and s0["count"] == 100 and len(s0["hits"]) == 100
-    p50_search, p95_search = _p50_ms(lambda: _core_ok(core, "object-instance-search", {"root": str(root), "query": "alpha"}), 7)
-    assert p50_search <= 200.0, ("1000 实例搜索预算 200ms", p50_search)
-    p50_none, _ = _p50_ms(lambda: _core_ok(core, "object-instance-search", {"root": str(root), "query": "zzz-no-such"}), 5)
+    perf_results += perf_gate.measure(
+        lambda: _timed_round(lambda: _core_ok(core, "object-instance-search", {"root": str(root), "query": "alpha"}), 7),
+        [{"id": "v6_21.search_1000.p50", "budget_ms": 200.0, "metric": "p50"}])
     assert _core_ok(core, "object-instance-search", {"root": str(root), "query": "zzz-no-such"})["total"] == 0
     # 删除一个实例 → 索引同步（仍 999 命中）
     _core_ok(core, "object-instance-delete", {"root": str(root), "id": "obj_item_0000", "confirm": True})
     assert _core_ok(core, "object-instance-search", {"root": str(root), "query": "alpha"})["total"] == 999
-    print("V6-21 perf(ms, e2e incl. core spawn): baseline=%s compile50 p50=%s p95=%s validate p50=%s p95=%s "
-          "form p50=%s p95=%s search1000 p50=%s p95=%s nomatch p50=%s" % (
-              core_base, p50_compile, p95_compile, p50_validate, p95_validate, p50_form, p95_form,
-              p50_search, p95_search, p50_none))
+    print("V6-21 perf canonical baseline(ms)=%s" % core_base)
+    for r in perf_results:
+        print("V6-21 perf %s %s=%.2fms budget=%.1fms baseline=%sms ratio=%s" % (
+            r.check_id, r.metric, r.measured_ms, r.budget_ms, r.baseline_ms, r.ratio))
+    perf_gate.enforce(perf_results)

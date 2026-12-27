@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
+from windows_ux_contract import ux_copy, ux_keys
 
 SCHEMA = REPO / "app" / "schema"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -279,9 +280,7 @@ def test_studio_modeler_ui_static_accessibility_and_links():
     cs = (app / "NFStudio.App" / "Pages" / "ObjectModelerPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "ObjectTypeService.cs").read_text(encoding="utf-8")
     # UX P0-1/P1-4：旧中文/证据锚点迁入 zh-CN resw；OnBack 收口到共享 partial；op 走 CoreOps 生成常量。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     page_back = (app / "NFStudio.App" / "Pages" / "PageBack.g.cs").read_text(encoding="utf-8")
     coreops = (app / "NFStudio.App.Core" / "CoreOps.g.cs").read_text(encoding="utf-8")
     apps = "\n".join((app / "NFStudio.App" / n).read_text(encoding="utf-8") for n in ("AppServices.cs", "ServiceGraphBuilder.cs", "ServiceCatalog.cs"))
@@ -311,13 +310,15 @@ def test_studio_modeler_ui_static_accessibility_and_links():
                    "TextBox", "CheckBox", "ComboBox", "NumberBox", "AutomationProperties.SetName",
                    "object-type-list", "object-type-register", "object-instance-validate", "object-instance-save",
                    "object-instance-export", "object-instance-search", "object-instance-revalidate", "object-export-verify",
-                   "stale", "defaulted", "schema_valid", "可独立过该版本 schema"):
+                   "stale", "defaulted", "schema_valid"):
         if needle.startswith("object-"):
             cname = "op_" + needle.replace("-", "_")
             assert (needle in svc or needle in cs or
                     (("CoreOps." + cname) in svc and ('public const string ' + cname + ' = "' + needle + '";') in coreops)), needle
         else:
             assert needle in cs or needle in page_back or needle in copy, needle
+    # 显示文案按资源键锁定：copy 可在 resw 中改写，页面必须仍引用这条 key。
+    assert "UxCode_ObjectModeler_ExportIsCompleteSchema" in ux_keys(cs), "UxCode_ObjectModeler_ExportIsCompleteSchema"
     for name in ("TypeList", "TypeShow", "TypeValidate", "TypeRegister", "InstanceList", "InstanceShow",
                  "InstanceValidate", "InstanceSave", "InstanceSearch", "InstanceRevalidate", "InstanceExport",
                  "InstanceDelete", "ExportVerify"):

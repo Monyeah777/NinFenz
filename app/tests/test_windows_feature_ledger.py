@@ -55,3 +55,20 @@ def test_feature_ledger_gate_rejects_bad_evidence_and_bad_status() -> None:
     assert r.returncode == 0, (r.stdout or "") + (r.stderr or "")
     report = json.loads(r.stdout)
     assert report["selftest"] is True and report["problems"] == [], report["problems"]
+
+
+def test_feature_ledger_states_evidence_strength_is_core_and_static_not_winui_uia() -> None:
+    """T-01 ledger must state its evidence strength: Core behavior + static wiring, NOT WinUI/UIA."""
+    from collections import Counter
+
+    ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
+    evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+    strength = ledger["evidence_strength"]
+    assert strength == evidence["evidence_strength"]
+    assert strength["uia"] is False and strength["winui_click_e2e"] is False and strength["real_window_smoke"] is False
+    assert "not winui" in strength["summary"].lower() and "not uia" in strength["summary"].lower()
+    assert strength["page_wiring"] == "static-only"
+    layers = dict(sorted(Counter(e.get("layer") for e in evidence["entries"]).items()))
+    assert strength["counts_by_layer"] == layers
+    assert "evidence_strength" in ledger["summary"]
+    assert all("非 WinUI 点击/UIA" in e["notes"] for e in ledger["entries"])

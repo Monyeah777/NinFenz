@@ -54,7 +54,7 @@ public sealed class ProductionOrderService : IOrdersService
 
     private static JsonObject ReadObject(string path, string kind) =>
         JsonNode.Parse(File.ReadAllText(path)) as JsonObject
-        ?? throw new InvalidOperationException(kind + "顶层不是 JSON object");
+        ?? throw new InvalidOperationException(kind + CoreUxText.Get("UxCode_ProdOrder_001"));
 
     private static string LatestRunId(JsonObject summary) => summary["latest_run"] is JsonObject run
         ? Str(run["run_id"]) : Str(summary["latest_run"]);
@@ -108,7 +108,7 @@ public sealed class ProductionOrderService : IOrdersService
                 var check = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
                 if (!check.Ok)
                 {
-                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), check.Error?.Message ?? "order-check 失败"));
+                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), check.Error?.Message ?? CoreUxText.Get("UxCode_ProdOrder_002")));
                     continue;
                 }
                 if (check.Result?["valid"]?.GetValue<bool>() != true)
@@ -120,7 +120,7 @@ public sealed class ProductionOrderService : IOrdersService
                 var summary = check.Result?["summary"] as JsonObject;
                 if (summary is null)
                 {
-                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), "order-check 没有 summary"));
+                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), CoreUxText.Get("UxCode_ProdOrder_003")));
                     continue;
                 }
                 items.Add(new ProductionOrderSummary(
@@ -156,7 +156,7 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse Read(string path)
     {
         if (!File.Exists(path))
-            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + path, "检查路径/刷新列表", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_004") + path, CoreUxText.Get("UxCode_ProdOrder_005"), 2));
         JsonObject doc;
         try
         {
@@ -164,14 +164,14 @@ public sealed class ProductionOrderService : IOrdersService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单文件损坏：" + ex.Message, "从备份恢复", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_006") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_007"), 1));
         }
         var check = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
         if (!check.Ok) return check;
         if (check.Result?["valid"]?.GetValue<bool>() != true)
         {
             var issue = (check.Result?["issues"] as JsonArray)?.FirstOrDefault();
-            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单不变量不合法：" + Str(issue?["message"]), "按 path 修复或从备份恢复", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_008") + Str(issue?["message"]), CoreUxText.Get("UxCode_ProdOrder_009"), 1));
         }
         var detail = check.Result.DeepClone().AsObject();
         detail["order"] = doc.DeepClone();
@@ -184,7 +184,7 @@ public sealed class ProductionOrderService : IOrdersService
         var res = Read(path);
         if (!res.Ok) return OrderDetailResult.Fail(ToOrderFailure(res.Error));
         if (res.Result?["order"] is not JsonObject doc)
-            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", "order 字段缺失", "检查核心版本"));
+            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_010"), CoreUxText.Get("UxCode_ProdOrder_011")));
         try
         {
             var view = OrderParser.Parse(doc);
@@ -194,7 +194,7 @@ public sealed class ProductionOrderService : IOrdersService
         }
         catch (OrderParseException ex)
         {
-            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", ex.Message, "按 " + ex.Path + " 修复生产单"));
+            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", ex.Message, CoreUxText.Get("UxCode_ProdOrder_012") + ex.Path + CoreUxText.Get("UxCode_ProdOrder_013")));
         }
     }
 
@@ -210,11 +210,11 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse CreateDraft(string title, string? deliveryFormId = null)
     {
         if (string.IsNullOrWhiteSpace(title))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "标题不能为空", "填写生产单标题", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_014"), CoreUxText.Get("UxCode_ProdOrder_015"), 2));
         try { Directory.CreateDirectory(_root); }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "创建 orders 目录失败：" + ex.Message, "检查数据根权限", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_016") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_017"), 2));
         }
         string id = "";
         for (var attempt = 0; attempt < 8; attempt++)
@@ -225,21 +225,21 @@ public sealed class ProductionOrderService : IOrdersService
             if (!File.Exists(Path.Combine(_root, id + ".json"))) break;
         }
         if (id.Length == 0 || File.Exists(Path.Combine(_root, id + ".json")))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_018"), CoreUxText.Get("UxCode_ProdOrder_019"), 2));
         var at = DateTimeOffset.UtcNow.ToString("O");
         if (string.IsNullOrWhiteSpace(deliveryFormId))
-            return new CoreResponse(false, 3, null, new CoreError("NF-DF-007", "新建生产单必须选择已注册交付形态（delivery_form 必选）", "从 form-list 选一个形态后重试；旧式单仅核心显式 legacy=true 允许", 3));
+            return new CoreResponse(false, 3, null, new CoreError("NF-DF-007", CoreUxText.Get("UxCode_ProdOrder_020"), CoreUxText.Get("UxCode_ProdOrder_021"), 3));
         var made = _client.Call(CoreOps.op_order_new, new JsonObject { ["id"] = id, ["title"] = title, ["at"] = at, ["actor"] = "user", ["delivery_form"] = deliveryFormId.Trim() });
         if (!made.Ok) return made;
         var madeResult = made.Result.Require();
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_022"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         var canonical = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         if (!canonical.Ok) return canonical;
         var text = Str(canonical.Result?["canonical"]);
         if (text.Length == 0)
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_023"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         var path = Path.Combine(_root, id + ".json");
         var temp = Path.Combine(_root, ".nf-order-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
@@ -250,7 +250,7 @@ public sealed class ProductionOrderService : IOrdersService
         catch (Exception ex)
         {
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_024") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_017"), 2));
         }
         var result = madeResult.DeepClone().AsObject();
         result["path"] = path;
@@ -271,18 +271,18 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse DryRun(string orderPath, string planPath)
     {
         if (!File.Exists(orderPath))
-            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_004") + orderPath, CoreUxText.Get("UxCode_ProdOrder_005"), 2));
         if (string.IsNullOrWhiteSpace(planPath) || !File.Exists(planPath))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "计划文件不存在：" + planPath, "填写 nf-assembly-plan/2 JSON 的路径", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_025") + planPath, CoreUxText.Get("UxCode_ProdOrder_026"), 2));
         JsonObject orderDoc, planDoc;
         try
         {
-            orderDoc = ReadObject(orderPath, "生产单");
-            planDoc = ReadObject(planPath, "计划");
+            orderDoc = ReadObject(orderPath, CoreUxText.Get("UxCode_ProdOrder_027"));
+            planDoc = ReadObject(planPath, CoreUxText.Get("UxCode_ProdOrder_028"));
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 1, null, new CoreError("NF-DRY-006", "干跑输入不是合法 JSON：" + ex.Message, "按 path 修 nf-assembly-plan/2 或生产单文件", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-DRY-006", CoreUxText.Get("UxCode_ProdOrder_029") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_030"), 1));
         }
         return _client.Call(CoreOps.op_assemble_dry_run, new JsonObject
         {
@@ -296,19 +296,19 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse Explain(string orderPath, string? fragmentId = null)
     {
         if (!File.Exists(orderPath))
-            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_004") + orderPath, CoreUxText.Get("UxCode_ProdOrder_005"), 2));
         JsonObject doc;
         try
         {
-            doc = ReadObject(orderPath, "生产单");
+            doc = ReadObject(orderPath, CoreUxText.Get("UxCode_ProdOrder_027"));
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单文件损坏：" + ex.Message, "从备份恢复", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_006") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_007"), 1));
         }
         var runs = doc["runs"] as JsonArray;
         if (runs is null || runs.Count == 0)
-            return new CoreResponse(false, 2, null, new CoreError("NF-EXPL-008", "生产单还没有 run 可解释", "先 order run --spec --inputs 生成带 provenance 的 run", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-EXPL-008", CoreUxText.Get("UxCode_ProdOrder_031"), CoreUxText.Get("UxCode_ProdOrder_032"), 2));
         var rref = runs[^1] as JsonObject;
         var ordersDir = Path.GetDirectoryName(orderPath) ?? "";
         var root = Path.GetDirectoryName(ordersDir) ?? ordersDir;
@@ -316,11 +316,11 @@ public sealed class ProductionOrderService : IOrdersService
         var runDir = Path.Combine(root, rel);
         var provPath = Path.Combine(runDir, "provenance.json");
         if (!File.Exists(provPath))
-            return new CoreResponse(false, 2, null, new CoreError("NF-EXPL-007", "该 run 没有 provenance：" + provPath, "order run 时带 --spec/--inputs 生成 provenance", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-EXPL-007", CoreUxText.Get("UxCode_ProdOrder_033") + provPath, CoreUxText.Get("UxCode_ProdOrder_034"), 2));
         try
         {
-            var prov = JsonNode.Parse(File.ReadAllText(provPath)) as JsonObject ?? throw new InvalidOperationException("provenance 顶层不是 object");
-            var runState = JsonNode.Parse(File.ReadAllText(Path.Combine(runDir, "run.json"))) as JsonObject ?? throw new InvalidOperationException("run.json 顶层不是 object");
+            var prov = JsonNode.Parse(File.ReadAllText(provPath)) as JsonObject ?? throw new InvalidOperationException(CoreUxText.Get("UxCode_ProdOrder_035"));
+            var runState = JsonNode.Parse(File.ReadAllText(Path.Combine(runDir, "run.json"))) as JsonObject ?? throw new InvalidOperationException(CoreUxText.Get("UxCode_ProdOrder_036"));
             var payload = new JsonObject { ["provenance"] = prov.DeepClone(), ["order"] = doc.DeepClone(), ["run"] = runState.DeepClone() };
             var planPath = Path.Combine(runDir, "plan.json");
             if (File.Exists(planPath)) payload["plan"] = JsonNode.Parse(File.ReadAllText(planPath))?.DeepClone();
@@ -332,7 +332,7 @@ public sealed class ProductionOrderService : IOrdersService
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 1, null, new CoreError("NF-EXPL-005", "provenance 读取失败：" + ex.Message, "重新生成 provenance", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-EXPL-005", CoreUxText.Get("UxCode_ProdOrder_037") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_038"), 1));
         }
     }
 
@@ -341,18 +341,18 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse CanBuild(string orderPath, string planPath, string inventoryPath = "")
     {
         if (!File.Exists(orderPath))
-            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_004") + orderPath, CoreUxText.Get("UxCode_ProdOrder_005"), 2));
         if (string.IsNullOrWhiteSpace(planPath) || !File.Exists(planPath))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "计划文件不存在：" + planPath, "填写 nf-assembly-plan/2 JSON 的路径", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_025") + planPath, CoreUxText.Get("UxCode_ProdOrder_026"), 2));
         JsonObject orderDoc, planDoc;
         try
         {
-            orderDoc = ReadObject(orderPath, "生产单");
-            planDoc = ReadObject(planPath, "计划");
+            orderDoc = ReadObject(orderPath, CoreUxText.Get("UxCode_ProdOrder_027"));
+            planDoc = ReadObject(planPath, CoreUxText.Get("UxCode_ProdOrder_028"));
         }
         catch (Exception ex)
         {
-            return new CoreResponse(false, 1, null, new CoreError("NF-CAN-002", "可满足性预检输入不是合法 JSON：" + ex.Message, "按 path 修 nf-assembly-plan/2 或生产单文件", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-CAN-002", CoreUxText.Get("UxCode_ProdOrder_039") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_030"), 1));
         }
         var req = new JsonObject
         {
@@ -370,16 +370,16 @@ public sealed class ProductionOrderService : IOrdersService
         if (!string.IsNullOrWhiteSpace(invPath))
         {
             if (!File.Exists(invPath))
-                return new CoreResponse(false, 2, null, new CoreError("NF-CAN-007", "inventory 快照不存在：" + invPath, "填写 nf-can-build-inventory/1 JSON 的路径或留空", 2));
+                return new CoreResponse(false, 2, null, new CoreError("NF-CAN-007", CoreUxText.Get("UxCode_ProdOrder_040") + invPath, CoreUxText.Get("UxCode_ProdOrder_041"), 2));
             try
             {
                 var invDoc = JsonNode.Parse(File.ReadAllText(invPath)) as JsonObject
-                    ?? throw new InvalidOperationException("inventory 顶层不是 JSON object");
+                    ?? throw new InvalidOperationException(CoreUxText.Get("UxCode_ProdOrder_042"));
                 req["inventory"] = invDoc.DeepClone();
             }
             catch (Exception ex)
             {
-                return new CoreResponse(false, 1, null, new CoreError("NF-CAN-001", "inventory 快照不是合法 JSON：" + ex.Message, "按 nf-can-build-inventory/1 修快照", 1));
+                return new CoreResponse(false, 1, null, new CoreError("NF-CAN-001", CoreUxText.Get("UxCode_ProdOrder_043") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_044"), 1));
             }
         }
         return _client.Call(CoreOps.op_order_can_build, req);
@@ -392,23 +392,23 @@ public sealed class ProductionOrderService : IOrdersService
         if (!string.IsNullOrWhiteSpace(samplePath))
         {
             if (!File.Exists(samplePath))
-                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "样张文件不存在：" + samplePath, "填写目标样张 markdown 的路径", 2));
+                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_045") + samplePath, CoreUxText.Get("UxCode_ProdOrder_046"), 2));
             req["sample"] = File.ReadAllText(samplePath);
             req["sample_name"] = Path.GetFileName(samplePath);
         }
         if (!string.IsNullOrWhiteSpace(specPath))
         {
             if (!File.Exists(specPath))
-                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "spec 文件不存在：" + specPath, "填写 nf-md-spec/1 JSON 的路径", 2));
+                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_047") + specPath, CoreUxText.Get("UxCode_ProdOrder_048"), 2));
             try { req["spec"] = JsonNode.Parse(File.ReadAllText(specPath))?.DeepClone(); }
-            catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", "spec 不是合法 JSON：" + ex.Message, "按 nf-md-spec/1 修 spec", 1)); }
+            catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", CoreUxText.Get("UxCode_ProdOrder_049") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_050"), 1)); }
         }
         if (!string.IsNullOrWhiteSpace(candidatesPath))
         {
             if (!File.Exists(candidatesPath))
-                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "候选路径文件不存在：" + candidatesPath, "填写候选路径 JSON 数组的路径", 2));
+                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_051") + candidatesPath, CoreUxText.Get("UxCode_ProdOrder_052"), 2));
             try { req["candidates"] = JsonNode.Parse(File.ReadAllText(candidatesPath))?.DeepClone(); }
-            catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", "候选路径不是合法 JSON：" + ex.Message, "按候选路径数组修", 1)); }
+            catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", CoreUxText.Get("UxCode_ProdOrder_053") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_054"), 1)); }
         }
         return _client.Call(CoreOps.op_order_from_goal, req);
     }
@@ -435,7 +435,7 @@ public sealed class ProductionOrderService : IOrdersService
             if (!File.Exists(Path.Combine(_root, id + ".json"))) break;
         }
         if (id.Length == 0 || File.Exists(Path.Combine(_root, id + ".json")))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_018"), CoreUxText.Get("UxCode_ProdOrder_019"), 2));
         var req = new JsonObject
         {
             ["proposal"] = proposal.DeepClone(),
@@ -448,12 +448,12 @@ public sealed class ProductionOrderService : IOrdersService
         var madeResult = made.Result.Require();
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
-            return new CoreResponse(false, 4, null, new CoreError("NF-GOAL-007", "order-from-proposal 未返回 order", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-GOAL-007", CoreUxText.Get("UxCode_ProdOrder_055"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         var canonical = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         if (!canonical.Ok) return canonical;
         var text = Str(canonical.Result?["canonical"]);
         if (text.Length == 0)
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_023"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         var path = Path.Combine(_root, id + ".json");
         var temp = Path.Combine(_root, ".nf-goal-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
@@ -465,7 +465,7 @@ public sealed class ProductionOrderService : IOrdersService
         catch (Exception ex)
         {
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", CoreUxText.Get("UxCode_ProdOrder_024") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_017"), 2));
         }
         var result = madeResult.DeepClone().AsObject();
         result["path"] = path;
@@ -649,7 +649,7 @@ public sealed class ProductionOrderService : IOrdersService
         var read = Read(orderPath);
         if (!read.Ok) return read;
         if (read.Result?["order"] is not JsonObject doc)
-            return LockError("NF-ORD-007", "order 字段缺失", "检查核心版本", 1);
+            return LockError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_010"), CoreUxText.Get("UxCode_ProdOrder_011"), 1);
         return ParamsView(doc);
     }
 
@@ -658,7 +658,7 @@ public sealed class ProductionOrderService : IOrdersService
     {
         var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]), out var recipeError);
         if (recipeError is not null)
-            return LockError("NF-ORD-009", "配方文件损坏，无法确认参数 schema：" + recipeError, "修复或重新导入损坏的配方文件", 2);
+            return LockError("NF-ORD-009", CoreUxText.Get("UxCode_ProdOrder_056") + recipeError, CoreUxText.Get("UxCode_ProdOrder_057"), 2);
         if (recipe is null || recipe["parameter_schema"] is not JsonObject schema)
             return new CoreResponse(true, 0, new JsonObject { ["has_schema"] = false }, null);
         var chk = _client.Call(CoreOps.op_param_validate, new JsonObject
@@ -680,21 +680,21 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse SetParams(string orderId, JsonObject values)
     {
         if (!SafeOrderId(orderId)) // SetParams id guard（SR-08：禁止 .. 穿越）
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_058"), CoreUxText.Get("UxCode_ProdOrder_059"), 2));
         var path = Path.Combine(_root, orderId + ".json");
         if (!File.Exists(path))
-            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", "生产单不存在", "先 order list", 1));
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_060"), CoreUxText.Get("UxCode_ProdOrder_061"), 1));
         JsonObject? doc;
         string raw;
         try { raw = File.ReadAllText(path); doc = JsonNode.Parse(raw) as JsonObject; }
-        catch (Exception ex) { return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", "生产单文件损坏: " + ex.Message, "从备份恢复", 2)); }
+        catch (Exception ex) { return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_062") + ex.Message, CoreUxText.Get("UxCode_ProdOrder_007"), 2)); }
         if (doc is null)
-            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", "生产单文件顶层不是对象", "从备份恢复", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_063"), CoreUxText.Get("UxCode_ProdOrder_007"), 2));
         if (Str(doc["state"]) != "draft")
-            return new CoreResponse(false, 3, null, new CoreError("NF-ORD-002", "state=" + Str(doc["state"]) + " 不允许直接改参数；released 后先 revise", "先 revise 再 params set", 3));
+            return new CoreResponse(false, 3, null, new CoreError("NF-ORD-002", "state=" + Str(doc["state"]) + CoreUxText.Get("UxCode_ProdOrder_064"), CoreUxText.Get("UxCode_ProdOrder_065"), 3));
         var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]), out var recipeError);
         if (recipeError is not null)
-            return LockError("NF-ORD-009", "配方文件损坏，拒绝跳过参数校验：" + recipeError, "修复或重新导入损坏的配方文件", 2);
+            return LockError("NF-ORD-009", CoreUxText.Get("UxCode_ProdOrder_066") + recipeError, CoreUxText.Get("UxCode_ProdOrder_057"), 2);
         var schema = recipe?["parameter_schema"] as JsonObject;
         var patch = new JsonObject { ["parameters"] = values.DeepClone() };
         if (schema is not null)
@@ -720,10 +720,10 @@ public sealed class ProductionOrderService : IOrdersService
         if (!canon.Ok) return canon;
         var text = Str(canon.Result?["canonical"]);
         if (text.Length == 0)
-            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_023"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         // SR-22：写前复核文件仍是我们读到的版本，避免并发读改写互相覆盖（冲突则零写并报错）。
         if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, text))
-            return LockError("NF-ORD-008", "生产单已被其他窗口或进程修改；本次参数未写入", "重新加载生产单后再改", 2);
+            return LockError("NF-ORD-008", CoreUxText.Get("UxCode_ProdOrder_067"), CoreUxText.Get("UxCode_ProdOrder_068"), 2);
         return edit;
     }
 
@@ -741,7 +741,7 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse VerifyReproBundle(string bundleDir)
     {
         if (string.IsNullOrWhiteSpace(bundleDir))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "复现包目录为空", "填写 BagIt 复现包目录（含 bagit.txt 与 data/）", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_069"), CoreUxText.Get("UxCode_ProdOrder_070"), 2));
         return _client.Call(CoreOps.op_repro_verify, new JsonObject { ["dir"] = bundleDir.Trim() });
     }
 
@@ -749,7 +749,7 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse ExportReproBundle(string orderId, string outDir)
     {
         if (string.IsNullOrWhiteSpace(orderId) || string.IsNullOrWhiteSpace(outDir))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "导出需要生产单 id 与输出目录", "填写输出目录后重试", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_071"), CoreUxText.Get("UxCode_ProdOrder_072"), 2));
         var home = Path.GetDirectoryName(_root) ?? _root;
         return _client.Call(CoreOps.op_repro_export, new JsonObject
         {
@@ -762,7 +762,7 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse RebuildReproBundle(string bundleDir, string outRoot, bool confirmGates)
     {
         if (string.IsNullOrWhiteSpace(bundleDir) || string.IsNullOrWhiteSpace(outRoot))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "重建需要复现包目录与全新 root", "填写复现包目录与全新 root 后重试", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_073"), CoreUxText.Get("UxCode_ProdOrder_074"), 2));
         return _client.Call(CoreOps.op_repro_rebuild, new JsonObject
         {
             ["bundle_dir"] = bundleDir.Trim(), ["out"] = outRoot.Trim(), ["confirm_gates"] = confirmGates,
@@ -778,7 +778,7 @@ public sealed class ProductionOrderService : IOrdersService
 
     private static OrderFailure ToOrderFailure(CoreError? error) =>
         error is null
-            ? new OrderFailure("NF-E-005", "未知错误", "")
+            ? new OrderFailure("NF-E-005", CoreUxText.Get("UxCode_ProdOrder_075"), "")
             : new OrderFailure(error.Code, error.Message, error.Fix);
 
     /// <summary>SR-24：损坏与不存在分开——返回 null 时 error 非空表示文件存在但解析失败/顶层非对象。</summary>
@@ -789,13 +789,13 @@ public sealed class ProductionOrderService : IOrdersService
         try
         {
             var parsed = JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
-            if (parsed is null) error = path + " 顶层不是 JSON object";
+            if (parsed is null) error = path + CoreUxText.Get("UxCode_ProdOrder_076");
             return parsed;
         }
         catch (Exception ex)
         {
             StartupDiag.WriteCrash(ex, "order_read");
-            error = path + " 解析失败: " + ex.Message;
+            error = path + CoreUxText.Get("UxCode_ProdOrder_077") + ex.Message;
             return null;
         }
     }
@@ -815,26 +815,26 @@ public sealed class ProductionOrderService : IOrdersService
     private CurrentLockState ResolveCurrentLock(string orderId)
     {
         if (!SafeOrderId(orderId))
-            return new CurrentLockState(null, "", "", null, LockError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
+            return new CurrentLockState(null, "", "", null, LockError("NF-E-003", CoreUxText.Get("UxCode_ProdOrder_058"), CoreUxText.Get("UxCode_ProdOrder_059"), 2));
         var orderPath = Path.Combine(_root, orderId.Trim() + ".json");
         var order = ReadJsonObject(orderPath, out var orderError);
         if (orderError is not null)
-            return new CurrentLockState(null, "", "", null, LockError("NF-ORD-007", "生产单文件损坏：" + orderError, "从备份恢复", 2));
+            return new CurrentLockState(null, "", "", null, LockError("NF-ORD-007", CoreUxText.Get("UxCode_ProdOrder_006") + orderError, CoreUxText.Get("UxCode_ProdOrder_007"), 2));
         if (order is null)
-            return new CurrentLockState(null, "", "", null, LockError("NF-ORD-006", "生产单不存在：" + orderPath, "刷新生产单列表", 2));
+            return new CurrentLockState(null, "", "", null, LockError("NF-ORD-006", CoreUxText.Get("UxCode_ProdOrder_004") + orderPath, CoreUxText.Get("UxCode_ProdOrder_078"), 2));
         // 当前锁 = 与当前 order 摘要匹配的显式换锁 head 优先，否则最近一次带 lock.json 的 run（旧锁不重解析最新）
         var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         var cd = Str(canon.Result?["digest"]);
         var head = ReadJsonObject(Path.Combine(DataRoot, "locks", orderId.Trim(), "head.json"), out var headError);
         if (headError is not null)
-            return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", "换锁 head.json 损坏，拒绝回退旧 run 锁：" + headError, "从备份恢复或重新换锁", 2));
+            return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", CoreUxText.Get("UxCode_ProdOrder_079") + headError, CoreUxText.Get("UxCode_ProdOrder_080"), 2));
         if (head is not null && Str(head["order_canonical_digest"]) == cd && cd.Length > 0)
         {
             var rel = Str(head["lock_path"]);
             var lp = Path.Combine(DataRoot, rel.Replace('/', Path.DirectorySeparatorChar));
             var hlock = ReadJsonObject(lp, out var hlockError);
             if (hlockError is not null)
-                return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", "换锁目标锁文件损坏：" + hlockError, "从备份恢复或重新换锁", 2));
+                return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", CoreUxText.Get("UxCode_ProdOrder_081") + hlockError, CoreUxText.Get("UxCode_ProdOrder_080"), 2));
             if (hlock is not null) return new CurrentLockState(hlock, lp, "changed", order, null);
         }
         var runs = order["runs"] as JsonArray;
@@ -845,10 +845,10 @@ public sealed class ProductionOrderService : IOrdersService
             var lp = Path.Combine(DataRoot, (rd + "/lock.json").Replace('/', Path.DirectorySeparatorChar));
             var rlock = ReadJsonObject(lp, out var rlockError);
             if (rlockError is not null)
-                return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", "运行锁 lock.json 损坏，拒绝回退更旧 run：" + rlockError, "从备份恢复运行锁", 2));
+                return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", CoreUxText.Get("UxCode_ProdOrder_082") + rlockError, CoreUxText.Get("UxCode_ProdOrder_083"), 2));
             if (rlock is not null) return new CurrentLockState(rlock, lp, "run", order, null);
         }
-        return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-025", "生产单尚未生成运行锁（没有 run/lock.json，也没有换锁记录）", "先执行 order run 生成锁；旧 run 无锁不冒充有锁", 1));
+        return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-025", CoreUxText.Get("UxCode_ProdOrder_084"), CoreUxText.Get("UxCode_ProdOrder_085"), 1));
     }
 
     /// <summary>V6-16：显示当前运行锁（lock_digest/packages/能力快照）+ 只读可用升级（advisory；不改旧锁）。</summary>
@@ -893,7 +893,7 @@ public sealed class ProductionOrderService : IOrdersService
         if (!cur.Ok) return cur.Error;
         var cat = ReadCatalog();
         if (cat is null)
-            return LockError("NF-LOCK-014", "没有 catalog：无法比较可用升级（catalog.json 不存在）", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
+            return LockError("NF-LOCK-014", CoreUxText.Get("UxCode_ProdOrder_086"), CoreUxText.Get("UxCode_ProdOrder_087"), 1);
         return _client.Call(CoreOps.op_run_lock_upgrades, new JsonObject { ["lock"] = cur.Lock.DeepClone(), ["catalog"] = cat.DeepClone() });
     }
 
@@ -901,14 +901,14 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse LockChangeLatest(string orderId, string reason, string by, bool confirm, string expectedDigest = "")
     {
         if (!confirm)
-            return LockError("NF-LOCK-020", "换锁被拒绝：缺少显式确认（换锁必须人工确认 old→new diff）", "先看升级/差异，再勾选确认并填写原因", 3);
+            return LockError("NF-LOCK-020", CoreUxText.Get("UxCode_ProdOrder_088"), CoreUxText.Get("UxCode_ProdOrder_089"), 3);
         if (string.IsNullOrWhiteSpace(reason))
-            return LockError("NF-LOCK-021", "换锁被拒绝：换锁原因不能为空", "填写 --reason 等价的原因（写入 change 记录）", 3);
+            return LockError("NF-LOCK-021", CoreUxText.Get("UxCode_ProdOrder_090"), CoreUxText.Get("UxCode_ProdOrder_091"), 3);
         var cur = ResolveCurrentLock(orderId);
         if (!cur.Ok) return cur.Error;
         var cat = ReadCatalog();
         if (cat is null)
-            return LockError("NF-LOCK-014", "没有 catalog：无法生成升级目标锁", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
+            return LockError("NF-LOCK-014", CoreUxText.Get("UxCode_ProdOrder_092"), CoreUxText.Get("UxCode_ProdOrder_087"), 1);
         var at = DateTimeOffset.UtcNow.ToString("O");
         var apply = _client.Call(CoreOps.op_run_lock_apply_upgrades, new JsonObject
         {
@@ -917,7 +917,7 @@ public sealed class ProductionOrderService : IOrdersService
         if (!apply.Ok) return apply;
         var newLock = apply.Result?["lock"]?.DeepClone();
         if (newLock is null)
-            return LockError("NF-LOCK-022", "run-lock-apply-upgrades 未返回对象锁", "升级/重建 nf-app-core", 1);
+            return LockError("NF-LOCK-022", CoreUxText.Get("UxCode_ProdOrder_093"), CoreUxText.Get("UxCode_ProdOrder_094"), 1);
         var req = new JsonObject
         {
             ["root"] = DataRoot, ["order_id"] = orderId.Trim(), ["new_lock"] = newLock,
@@ -931,16 +931,16 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse LockChangeToLock(string orderId, string lockPath, string reason, string by, bool confirm, string expectedDigest = "")
     {
         if (!confirm)
-            return LockError("NF-LOCK-020", "换锁被拒绝：缺少显式确认", "先核对 old→new diff 再勾选确认", 3);
+            return LockError("NF-LOCK-020", CoreUxText.Get("UxCode_ProdOrder_095"), CoreUxText.Get("UxCode_ProdOrder_096"), 3);
         if (string.IsNullOrWhiteSpace(reason))
-            return LockError("NF-LOCK-021", "换锁被拒绝：换锁原因不能为空", "填写原因并重试", 3);
+            return LockError("NF-LOCK-021", CoreUxText.Get("UxCode_ProdOrder_090"), CoreUxText.Get("UxCode_ProdOrder_097"), 3);
         if (string.IsNullOrWhiteSpace(lockPath) || !File.Exists(lockPath))
-            return LockError("NF-LOCK-022", "换锁目标文件不存在：" + lockPath, "给出 nf-run-lock/1 JSON 路径", 1);
+            return LockError("NF-LOCK-022", CoreUxText.Get("UxCode_ProdOrder_098") + lockPath, CoreUxText.Get("UxCode_ProdOrder_099"), 1);
         var newLock = ReadJsonObject(lockPath, out var lockError);
         if (lockError is not null)
-            return LockError("NF-LOCK-022", "换锁目标损坏：" + lockError, "按 nf-run-lock/1 修正目标锁", 1);
+            return LockError("NF-LOCK-022", CoreUxText.Get("UxCode_ProdOrder_100") + lockError, CoreUxText.Get("UxCode_ProdOrder_101"), 1);
         if (newLock is null)
-            return LockError("NF-LOCK-022", "换锁目标不是合法 JSON object", "按 nf-run-lock/1 修正目标锁", 1);
+            return LockError("NF-LOCK-022", CoreUxText.Get("UxCode_ProdOrder_102"), CoreUxText.Get("UxCode_ProdOrder_101"), 1);
         var req = new JsonObject
         {
             ["root"] = DataRoot, ["order_id"] = orderId.Trim(), ["new_lock"] = newLock.DeepClone(),

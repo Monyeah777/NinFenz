@@ -14,11 +14,13 @@ namespace NFStudio.App.Core;
 public sealed class DomainPackWizardService
 {
     private readonly string _home;
+    private readonly ProcessScope? _owner;
     public string Root => _home;
 
-    public DomainPackWizardService(string? home = null)
+    public DomainPackWizardService(string? home = null, ProcessScope? owner = null)
     {
         _home = home ?? HomePaths.DataHome();
+        _owner = owner;
     }
 
     private static CoreResponse Err(string code, string message, string fix, int exit = 1) =>
@@ -79,7 +81,7 @@ public sealed class DomainPackWizardService
         psi.ArgumentList.Add("--json");
         try
         {
-            var run = ProcessRunner.Run(psi, cancellationToken, TimeSpan.FromSeconds(180));
+            var run = ProcessRunner.Run(psi, cancellationToken, TimeSpan.FromSeconds(180), _owner);
             if (run.TimedOut)
                 return Err("NF-E-005", "域包向导 CLI 超时（180s）", "缩小草案规模或检查本机 Python/磁盘", 4);
             var stdout = run.StdOut.Trim();

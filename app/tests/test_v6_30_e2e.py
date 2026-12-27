@@ -18,6 +18,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T13:00:00+08:00"
@@ -764,23 +766,38 @@ def test_s5_perf_100_sources_500_placements_impact_p95_reproject_and_digest(core
     # 改 pt_a（20 sources × 5 placements = 100 affected）；pt_b 的 400 placements 应 fresh
     cur = [s for s in _show(core, {"root": root, "gid": gid})["sources"] if s["id"] == "src_000"][0]
     _ok(core, "point-edit", {"root": str(root), "id": pt_a["id"], "if_match_digest": cur["current_digest"], "statement": "性能用例改版后的事实。", "confirm": True, "at": AT2, "by": "tester"})
-    times = []
-    last = None
-    for _ in range(20):
+    last = {}
+
+    def _impact_round():
+        ts = []
+        for _ in range(20):
+            t0 = time.perf_counter()
+            env_inner = _call(core, "projection-impact", {"root": str(root), "id": gid})
+            ts.append(time.perf_counter() - t0)
+            assert env_inner["exit"] == 0
+            last["result"] = env_inner["result"]
+        return ts
+
+    impact = perf_gate.measure(_impact_round, [
+        {"id": "v6_30.projection_impact.p95", "budget_ms": 200.0, "metric": "p95"},
+    ], unit="s")[0]
+    assert last["result"]["summary"]["affected"] == 100 and last["result"]["summary"]["fresh"] == 400 and last["result"]["summary"]["total"] == 500
+
+    reprojected = []
+
+    def _reproject_round():
         t0 = time.perf_counter()
-        env = _call(core, "projection-impact", {"root": str(root), "id": gid})
-        times.append(time.perf_counter() - t0)
-        assert env["exit"] == 0
-        last = env["result"]
-    times.sort()
-    p95 = times[int(len(times) * 0.95) - 1]
-    assert last["summary"]["affected"] == 100 and last["summary"]["fresh"] == 400 and last["summary"]["total"] == 500
-    assert p95 <= 0.200, f"impact 100 sources/500 placements p95={p95:.4f}s > 0.2s"
-    t0 = time.perf_counter()
-    rp = _ok(core, "projection-reproject", {"root": str(root), "id": gid, "confirm": True, "at": AT3, "by": "tester"})
-    rp_elapsed = time.perf_counter() - t0
+        out = _ok(core, "projection-reproject", {"root": str(root), "id": gid, "confirm": True, "at": AT3, "by": "tester"})
+        elapsed = time.perf_counter() - t0
+        reprojected.append(out)
+        return [elapsed]
+
+    # one-shot mutating op: no automatic retry (a second call would be on an already-fresh graph)
+    reproject = perf_gate.measure(_reproject_round, [
+        {"id": "v6_30.projection_reproject.sum", "budget_ms": 500.0, "metric": "sum"},
+    ], unit="s", max_rounds=1)[0]
+    rp = reprojected[0]
     assert len(rp["changed"]) == 100 and rp["untouched"] == 400
-    assert rp_elapsed <= 0.500, f"reproject 100 affected {rp_elapsed:.4f}s > 0.5s"
     sh = _show(core, {"root": root, "gid": gid})
     assert sh["state"] == "fresh" and sh["fresh"] == 500 and sh["affected"] == 0
     g = sh["graph"]
@@ -788,10 +805,18 @@ def test_s5_perf_100_sources_500_placements_impact_p95_reproject_and_digest(core
     strip = copy.deepcopy(g)
     for k in ("projection_digest", "created_at", "updated_at", "by"):
         strip.pop(k)
-    dts = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        d = _sha(strip)
-        dts.append(time.perf_counter() - t0)
-    assert d == g["projection_digest"]
-    assert min(dts) <= 0.050, f"digest 复算 {min(dts):.4f}s > 0.05s"
+
+    def _digest_round():
+        dts = []
+        digest = None
+        for _ in range(5):
+            t0 = time.perf_counter()
+            digest = _sha(strip)
+            dts.append(time.perf_counter() - t0)
+        assert digest == g["projection_digest"]
+        return dts
+
+    digest = perf_gate.measure(_digest_round, [
+        {"id": "v6_30.digest_recompute.min", "budget_ms": 50.0, "metric": "min"},
+    ], unit="s")[0]
+    perf_gate.enforce([impact, reproject, digest])

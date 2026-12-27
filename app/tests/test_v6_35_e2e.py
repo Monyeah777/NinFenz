@@ -14,6 +14,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T19:00:00+08:00"
@@ -770,10 +772,6 @@ def test_q14_studio_static_surface():
 # ------------------------------------------------------------------ S5 performance / bad inputs
 
 def test_s5_performance_list_and_preview_apply(core, tmp_path):
-    def p95(xs):
-        xs = sorted(xs)
-        return xs[max(0, int(len(xs) * 0.95) - 1)]
-
     root = tmp_path / "root"
     sdir = root / "projection-specs"
     sdir.mkdir(parents=True)
@@ -783,10 +781,16 @@ def test_s5_performance_list_and_preview_apply(core, tmp_path):
         _write(sdir / f"spec_perf_{i:03d}.json", s)
     l0 = _ok(core, "projection-spec-list", {"root": str(root)})
     assert l0["count"] == 102 and l0["invalid_count"] == 0
-    times = []
-    for _ in range(20):
-        t0 = time.perf_counter(); _ok(core, "projection-spec-list", {"root": str(root)}); times.append((time.perf_counter() - t0) * 1000)
-    assert p95(times) <= 150, f"list 102 specs p95={p95(times):.1f}ms"
+
+    def _list_round():
+        inner = []
+        for _ in range(20):
+            t0 = time.perf_counter(); _ok(core, "projection-spec-list", {"root": str(root)}); inner.append((time.perf_counter() - t0) * 1000)
+        return inner
+
+    listing = perf_gate.measure(_list_round, [
+        {"id": "v6_35.spec_list.p95", "budget_ms": 150.0, "metric": "p95"},
+    ])[0]
     # 40 rules from 1 point source → 40 placements; preview p95 + real apply equals preview
     ctx = _setup(core, tmp_path / "perfroot")
     rules = [{"id": f"r_{i:02d}", "source_kind": "point_unit", "form_id": "longform", "unit_id": "body",
@@ -800,13 +804,20 @@ def test_s5_performance_list_and_preview_apply(core, tmp_path):
     pt_src = [ctx["sources"][0]]
     p_big = _preview(core, ctx, big, pt_src)
     assert p_big["valid"] is True and p_big["placement_count"] == 40
-    times2 = []
-    for _ in range(20):
-        t0 = time.perf_counter(); _preview(core, ctx, big, pt_src); times2.append((time.perf_counter() - t0) * 1000)
-    assert p95(times2) <= 200, f"preview 40 placements p95={p95(times2):.1f}ms"
+
+    def _preview_round():
+        inner = []
+        for _ in range(20):
+            t0 = time.perf_counter(); _preview(core, ctx, big, pt_src); inner.append((time.perf_counter() - t0) * 1000)
+        return inner
+
+    preview = perf_gate.measure(_preview_round, [
+        {"id": "v6_35.preview_40.p95", "budget_ms": 200.0, "metric": "p95"},
+    ])[0]
     t0 = time.perf_counter()
     ap = _apply(core, ctx, big, pt_src)
     apply_ms = (time.perf_counter() - t0) * 1000
     assert ap["placement_count"] == 40 and ap["projection_digest"] == p_big["graph_digest"]
     assert ap["graph"]["placements"] == p_big["placements"]
-    print(f"[perf v6-35] list102 p95={p95(times):.1f}ms preview40 p95={p95(times2):.1f}ms apply40={apply_ms:.1f}ms")
+    print(f"[perf v6-35] list102 p95={listing.measured_ms:.1f}ms preview40 p95={preview.measured_ms:.1f}ms apply40={apply_ms:.1f}ms")
+    perf_gate.enforce([listing, preview])

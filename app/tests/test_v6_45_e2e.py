@@ -25,6 +25,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+from windows_ux_contract import ux_copy, ux_keys
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FIX = REPO / "app" / "fixtures"
@@ -1081,13 +1082,14 @@ def test_q13_studio_static_accessibility_and_wiring():
     xaml = (win / "NFStudio.App" / "Pages" / "SlotTasksPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App" / "Pages" / "SlotTasksPage.xaml.cs").read_text(encoding="utf-8")
     # P1-4/UX P0-1：NF-STASK 码与 [ACCEPTED]/[REJECTED] 等文案移到 zh-CN resw；锚点从页面引用 key 读回真实文案。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     assert xaml.count("AutomationProperties.Name=") >= 12
     assert "AutomationProperties.LiveSetting" in xaml
     assert xaml.count("AccessKey=") >= 6 and xaml.count("TabIndex=") >= 8
-    for k in ("任务卡", "候选输出", "已接受", "已拒绝", "issues", "path", "fix", "model", "NF-STASK-030", "NF-STASK-032"):
+    # 显示文案按资源键锁定：copy 可在 resw 中改写，页面/领域必须仍引用这些 key。
+    for key in ("UxCode_SlotTasks_TaskCardNotGenerated", "UxCode_SlotTasks_SubmissionAcceptedTag", "UxCode_SlotTasks_SubmissionRejectedTag"):
+        assert key in ux_keys(cs), key
+    for k in ("候选输出", "issues", "path", "fix", "model", "NF-STASK-030", "NF-STASK-032"):
         assert k in xaml or k in cs or k in copy, k
     for k in ("OnPageKeyDown", "VirtualKey.Escape", "VirtualKey.Enter", "AutomationProperties", "ShowIssues", "ShowTask", "ShowSubmission",
               "[NF-STASK-030]", "[NF-STASK-031]", "[NF-STASK-032]", "[NF-STASK-033]", "[ACCEPTED 已接受]", "[REJECTED 已拒绝]",

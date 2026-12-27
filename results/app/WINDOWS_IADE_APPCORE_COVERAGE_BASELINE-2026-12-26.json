@@ -1,13 +1,13 @@
 {
   "schema": "nf-windows-csharp-coverage-baseline/1",
-  "generated_at": "2026-12-25T18:14:16.346Z",
+  "generated_at": "2026-12-27T08:02:49.000Z",
   "measured_at": "2026-12-25T18:14:16.346Z",
-  "head": "2356d95de62a9f7669f43984dc8a17e10289fa89",
+  "head": "52382eb2f10946bf3767a32895e6640c653f12be",
   "scope": {
     "id": "appcore",
     "project": "app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj",
     "test_runner": "existing console exe (dotnet run -c Release --no-build); not xunit/vstest",
-    "measured_module": "NFStudio.App.Core.dll (415 source files, 1333 classes; 25360 coverable lines, 13572 branches)",
+    "measured_module": "NFStudio.App.Core.dll (434 source files, 1396 classes; 26525 coverable lines, 14628 branches)",
     "collector": "dotnet-coverage 18.12.0 (dynamic instrumentation via Microsoft Instrumentation Engine; Cobertura output)",
     "collection_command": "dotnet-coverage collect \"dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --no-build\" -f cobertura -o <coverage.cobertura.xml> -if <absolute path>/NFStudio.App.Core.dll",
     "include_filter": "absolute path of app/windows/tests/NFStudio.App.Core.Tests/bin/Release/net8.0/NFStudio.App.Core.dll (a bare file name is treated as excluded: zero data)",
@@ -24,47 +24,42 @@
     "branch_target_met": true,
     "goal_met": false
   },
-  "threshold_basis": "Round73 after real service branch tests: line 83.33% (21133/25360) >=60 target & >=80 goal; branch 70.20% (9528/13572) >=70 target; 80 goal still not met (needs 10858 branch => gap 1330). min_line_rate_percent stays 60; min_branch_rate_percent raised 65.7→70.0. No threshold loosened, no product logic changed.",
+  "threshold_basis": "Round74 after six real-Core behavior suites for previously 0%-line services (RecordingService, DatasetService, HumanConfirmationService, ConstraintService, NumberService, FindReplaceService): line 87.76% (23279/26525) >=60 target and >=80 goal; branch 75.32% (11018/14628) >=70 target; 80 branch goal not met (needs 11703 = 80% floor -> gap 685). min_line_rate_percent stays 60; min_branch_rate_percent stays 70.0. No threshold loosened. Effective ratchet floors rise automatically from measured values 83.33->87.76 / 70.20->75.32. No product logic changed by this task.",
   "measured": {
     "status": "measured",
-    "measured_at": "2026-12-25T18:14:16.346Z",
-    "line_rate_percent": 83.33,
-    "lines_covered": 21133,
-    "lines_valid": 25360,
-    "branch_rate_percent": 70.2,
-    "branches_covered": 9528,
-    "branches_valid": 13572,
+    "measured_at": "2026-12-27T08:02:49.000Z",
+    "line_rate_percent": 87.76,
+    "lines_covered": 23279,
+    "lines_valid": 26525,
+    "branch_rate_percent": 75.32,
+    "branches_covered": 11018,
+    "branches_valid": 14628,
     "tests": {
       "runner": "NFStudio.App.Core.Tests.dll (net8.0, console exe)",
-      "result": "PASS (exit 0)",
-      "plain_run_duration_seconds": 3.06,
-      "coverage_run_duration_seconds": 3.6,
-      "note": "the console runner prints only PASS/FAIL, it does not report a test count; App.Core.Tests has 72 .cs files with ~5891 static check(...) call sites (source count, not runtime count)"
+      "result": "MEASURED WITH 3 UNRELATED FAILING CHECKS (exit 1)",
+      "plain_run_duration_seconds": null,
+      "coverage_run_duration_seconds": null,
+      "note": "Six new test-depth suites all passed (no depth.* failure label in the runner output). Runner exit was 1 only for 3 peer-owned TransactionBoundaryTests labels: txn: old reader is stale after another writer's save; txn: conflict keeps the committed session; txn: busy guard wrote nothing. Measurements cover the whole executed suite; rerun after the peer fix should not change these counters materially. Runner prints only PASS/FAIL, no test count; source count only."
     },
     "per_file_summary": {
-      "files": 415,
-      "classes": 1333,
-      "note": "Detailed measurements from Round72 coverage.cobertura.xml/summary.json; zero-hit counts not recomputed in this summary."
+      "files": 434,
+      "classes": 1396,
+      "note": "Round74 counters parsed from the raw Cobertura XML by filename."
     },
     "largest_branch_gaps": [
       {
         "file": "ProductionOrderService.cs",
-        "branches_covered": 389,
-        "branches_valid": 514
+        "branches_covered": 411,
+        "branches_valid": 554
       },
       {
-        "file": "OrderDetailPanelsViewModel.cs",
-        "branches_covered": 171,
-        "branches_valid": 236
-      },
-      {
-        "file": "OrderPanelParser.cs",
-        "branches_covered": 289,
-        "branches_valid": 378
+        "file": "StartupDiag.cs",
+        "branches_covered": 16,
+        "branches_valid": 118
       },
       {
         "file": "HomePaths.cs",
-        "branches_covered": 40,
+        "branches_covered": 39,
         "branches_valid": 122
       },
       {
@@ -73,38 +68,53 @@
         "branches_valid": 256
       },
       {
-        "file": "ProjectStore.cs",
-        "branches_covered": 2,
-        "branches_valid": 74
-      },
-      {
-        "file": "DatasetService.cs",
-        "branches_covered": 0,
-        "branches_valid": 70
-      },
-      {
         "file": "AiActionsService.cs",
-        "branches_covered": 0,
+        "branches_covered": 1,
         "branches_valid": 68
       },
       {
-        "file": "ConstraintService.cs",
-        "branches_covered": 0,
-        "branches_valid": 68
+        "file": "CardService.cs",
+        "branches_covered": 1,
+        "branches_valid": 60
       },
       {
-        "file": "RecordingService.cs",
-        "branches_covered": 0,
-        "branches_valid": 66
+        "file": "OrderDetailPanelsViewModel.cs",
+        "branches_covered": 172,
+        "branches_valid": 228
+      },
+      {
+        "file": "DomainPackWizardService.cs",
+        "branches_covered": 2,
+        "branches_valid": 56
+      },
+      {
+        "file": "DeliveryService.Verification.cs",
+        "branches_covered": 84,
+        "branches_valid": 138
+      },
+      {
+        "file": "CandidatesService.cs",
+        "branches_covered": 1,
+        "branches_valid": 54
+      },
+      {
+        "file": "TaskCenterService.cs",
+        "branches_covered": 1,
+        "branches_valid": 48
+      },
+      {
+        "file": "PointService.cs",
+        "branches_covered": 1,
+        "branches_valid": 48
       }
     ],
     "toolchain": "Windows 11; .NET SDK 9.0.321; dotnet-coverage 18.12.0; App.Core.Tests targets net8.0 and ran on the installed .NET 8 runtime",
     "evidence": [
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3/coverage.cobertura.xml",
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3/summary.json",
-      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-26-R3/README.md"
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/coverage.cobertura.xml",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/summary.json",
+      "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/README.md"
     ],
-    "cobertura_sha256": "83B978F4DAF2477C96E05DC75C149F6E408D3FDC248B3F305B84FD4937E2CCC7",
+    "cobertura_sha256": "567389E93827C246653855F2EA534D1BC5E3C09E7155B6EF247105C01C91AF11",
     "local_workarounds": [
       "TEMP/TMP redirected into the workspace (.nf-logs/appcore-cov-tmp) because the normal user TEMP is not writable in this sandbox; dotnet-coverage could not create its session directory there.",
       "dotnet-coverage could not write its -o file directly inside results/ in this sandbox (Access denied); it wrote .nf-logs/appcore-probe2.xml and the file was copied byte-for-byte to the evidence path. CI writes to RUNNER_TEMP.",
@@ -121,6 +131,79 @@
       "delta_line_pp": 2.52,
       "delta_branch_pp": 4.46,
       "delta_branches": 606
+    },
+    "round74_tests": {
+      "note": "test-depth: added real Core behavior tests for six previously 0%-line services (success + failure + boundary; real temp home; native nf_app_core for five, pure C# for FindReplace).",
+      "assertion_sites": 246,
+      "test_files": [
+        "app/windows/tests/NFStudio.App.Core.Tests/RecordingServiceTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/DatasetServiceTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/HumanConfirmationServiceTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/ConstraintServiceTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/NumberServiceTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/FindReplaceServiceTests.cs"
+      ],
+      "services": [
+        {
+          "file": "RecordingService.cs",
+          "line_before": "0/92",
+          "line_after": "89/92",
+          "line_rate_percent": 96.74,
+          "branch_before": "0/66",
+          "branch_after": "54/66",
+          "branch_rate_percent": 81.82
+        },
+        {
+          "file": "DatasetService.cs",
+          "line_before": "0/85",
+          "line_after": "85/85",
+          "line_rate_percent": 100.0,
+          "branch_before": "0/70",
+          "branch_after": "49/70",
+          "branch_rate_percent": 70.0
+        },
+        {
+          "file": "HumanConfirmationService.cs",
+          "line_before": "0/74",
+          "line_after": "74/74",
+          "line_rate_percent": 100.0,
+          "branch_before": "0/44",
+          "branch_after": "30/44",
+          "branch_rate_percent": 68.18
+        },
+        {
+          "file": "ConstraintService.cs",
+          "line_before": "0/70",
+          "line_after": "70/70",
+          "line_rate_percent": 100.0,
+          "branch_before": "0/68",
+          "branch_after": "58/68",
+          "branch_rate_percent": 85.29
+        },
+        {
+          "file": "NumberService.cs",
+          "line_before": "0/66",
+          "line_after": "66/66",
+          "line_rate_percent": 100.0,
+          "branch_before": "0/46",
+          "branch_after": "39/46",
+          "branch_rate_percent": 84.78
+        },
+        {
+          "file": "FindReplaceService.cs",
+          "line_before": "0/59",
+          "line_after": "47/47",
+          "line_rate_percent": 100.0,
+          "branch_before": "0/52",
+          "branch_after": "57/58",
+          "branch_rate_percent": 98.28
+        }
+      ],
+      "delta_lines_covered": 431,
+      "delta_branches_covered": 287,
+      "coverage_run": "dotnet-coverage 18.12.0 collect -> results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/coverage.cobertura.xml",
+      "attribution": "The six files contribute at most +431 covered lines / +287 covered branches over their previous zero state. Other overall movement vs Round73 comes from parallel agents' changes on the same tree (new files/classes and new tests)."
     }
-  }
+  },
+  "measured_worktree": "dirty: measured on HEAD 52382eb2f with parallel agents i18n/perf/error-concurrency changes present (434 files / 1396 classes; Round73 XML had 415 / 1333). Overall delta vs Round73 is not attributable solely to test-depth."
 }

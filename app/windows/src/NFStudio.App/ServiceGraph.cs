@@ -8,6 +8,12 @@ namespace NFStudio.App;
 public sealed class ServiceGraph
 {
     private static ServiceCatalog _catalog = new();
+    private readonly ProcessScope? _processScope;
+    private ComboWorkbenchService? _scopedCombo;
+    private DomainPackWizardService? _scopedDomainPack;
+
+    private ServiceGraph() { }
+    private ServiceGraph(ProcessScope scope) { _processScope = scope; }
 
     /// <summary>原子发布：先构造完整 ServiceCatalog，再一次性换引用（Volatile.Write）。</summary>
     internal static void Publish(ServiceCatalog next) => Volatile.Write(ref _catalog, next);
@@ -15,6 +21,10 @@ public sealed class ServiceGraph
     internal static ServiceCatalog Snapshot() => Volatile.Read(ref _catalog);
     /// <summary>进程唯一快照（组合根）。页面只认它，不再认 AppServices。</summary>
     public static ServiceGraph Current { get; } = new();
+
+    /// <summary>A-06：每个窗口一张轻量图（共享同一 catalog；只把会起子进程的两个服务绑定到本窗口 ProcessScope）。</summary>
+    public static ServiceGraph ForWindow(ProcessScope scope) => new(scope);
+    public ProcessScope? ProcessScope => _processScope;
 
     public ProductionWorkbench? Workbench => Volatile.Read(ref _catalog).Workbench;
     public ProductionService? Production => Volatile.Read(ref _catalog).Production;
@@ -33,8 +43,24 @@ public sealed class ServiceGraph
     public ReflowService? Reflows => Volatile.Read(ref _catalog).Reflows;
     public InductionService? Inductions => Volatile.Read(ref _catalog).Inductions;
     public RecordingService? Recordings => Volatile.Read(ref _catalog).Recordings;
-    public ComboWorkbenchService? ComboWorkbenches => Volatile.Read(ref _catalog).ComboWorkbenches;
-    public DomainPackWizardService? DomainPackWizards => Volatile.Read(ref _catalog).DomainPackWizards;
+    public ComboWorkbenchService? ComboWorkbenches
+    {
+        get
+        {
+            var shared = Volatile.Read(ref _catalog).ComboWorkbenches;
+            if (_processScope is null || shared is null) return shared;
+            return _scopedCombo ??= new ComboWorkbenchService(shared.Root, _processScope);
+        }
+    }
+    public DomainPackWizardService? DomainPackWizards
+    {
+        get
+        {
+            var shared = Volatile.Read(ref _catalog).DomainPackWizards;
+            if (_processScope is null || shared is null) return shared;
+            return _scopedDomainPack ??= new DomainPackWizardService(shared.Root, _processScope);
+        }
+    }
     public ReferenceImpactService? ReferenceImpacts => Volatile.Read(ref _catalog).ReferenceImpacts;
     public PackageSourceService? PackageSources => Volatile.Read(ref _catalog).PackageSources;
     public ObjectTypeService? ObjectTypes => Volatile.Read(ref _catalog).ObjectTypes;

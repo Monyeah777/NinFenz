@@ -164,6 +164,15 @@ def validate(ledger: dict, evidence: dict, root: Path = ROOT) -> list[str]:
         issues.append("ledger summary out of sync")
     if not any(e.get("status") == "done" for e in entries):
         issues.append("no page is done; gate would be vacuous")
+    # Evidence strength must be declared explicitly: this ledger is Core behavior + static wiring, not WinUI/UIA.
+    strength = ledger.get("evidence_strength")
+    if not isinstance(strength, dict) or not str(strength.get("summary") or "").strip():
+        issues.append("ledger missing evidence_strength summary")
+    elif (strength.get("uia") is not False or strength.get("winui_click_e2e") is not False
+          or strength.get("real_window_smoke") is not False):
+        issues.append("ledger evidence_strength must state uia/winui_click_e2e/real_window_smoke=false")
+    if evidence.get("evidence_strength") != strength:
+        issues.append("evidence.evidence_strength must equal ledger.evidence_strength")
     return issues
 
 
@@ -194,6 +203,10 @@ def self_test() -> tuple[bool, list[str]]:
     p = next(e for e in m8["entries"] if e["id"] == done_id); p["status"] = "partial"; p["gaps"] = []
     next(e for e in m8l["entries"] if e["id"] == done_id)["status"] = "partial"
     if not validate(m8l, m8): problems.append("mutant partial without gap passed")
+    m9l = copy.deepcopy(ledger); m9l.pop("evidence_strength", None)
+    if not validate(m9l, evidence): problems.append("mutant missing evidence_strength passed")
+    m10l = copy.deepcopy(ledger); m10l["evidence_strength"]["uia"] = True
+    if not validate(m10l, evidence): problems.append("mutant uia=true without UIA evidence passed")
     return (not problems), problems
 
 

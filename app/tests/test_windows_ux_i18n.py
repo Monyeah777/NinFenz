@@ -87,6 +87,10 @@ def _code_refs() -> set[str]:
             if any(part in ("bin", "obj") for part in p.parts):
                 continue
             refs.update(RES_REF.findall(p.read_text(encoding="utf-8", errors="ignore")))
+    # AppNavigation keeps resource keys as data (NavItem resolves Title/Area/Keywords
+    # lazily through CoreUxText.Get), so its key literals are references too.
+    nav = (CORE / "AppNavigation.cs").read_text(encoding="utf-8")
+    refs.update(re.findall(r'"(UxCode_Nav_[A-Za-z0-9_]+)"', nav))
     # EvidenceDrawer resolves GuideKey through UxText when the control is loaded.
     for path in PAGES.glob("*.xaml"):
         for element in ET.parse(path).getroot().iter():

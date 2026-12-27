@@ -87,7 +87,7 @@ public sealed partial class MainWindow
     private void OnShellHistoryRefreshClick(object sender, RoutedEventArgs e) => RefreshActionHistory(clearNotice: true);
 
     private void OnShellHistoryClick(object sender, RoutedEventArgs e)
-        => ContentFrame.Navigate(typeof(MyActionsPage), ServiceGraph.Current);
+        => ContentFrame.Navigate(typeof(MyActionsPage), _svc);
 
     private void OnUndoClick(object sender, RoutedEventArgs e) => RunUndo();
     private void OnRedoClick(object sender, RoutedEventArgs e) => RunRedo();

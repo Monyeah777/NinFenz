@@ -206,7 +206,7 @@ public sealed partial class TaskCenterPage : CancellablePage
                 ct => NFStudio.App.Core.BackgroundWork.Run(() => svc.Run(id, resume, confirm, reason), ct),
                 result => { if (TaskIdBox.Text.Trim() == id) RenderRun(result); });
         }
-        catch (Exception ex) { if (PageOps.IsCurrent(lease)) ErrorText.Text = ex.Message; }
+        catch (Exception ex) { if (PageOps.IsCurrent(lease)) ErrorText.Text = ex.Message; App.ReportUiException(ex, "OnRun"); }
         finally { RunButton.IsEnabled = true; }
     }
 

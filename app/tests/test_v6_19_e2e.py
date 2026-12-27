@@ -20,6 +20,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli, run_core_raw
 from nf_app.canonical import digest, canonical_bytes
 
@@ -766,20 +768,22 @@ def test_s5_perf_1000_objects_5000_edges_p95_and_stable_order(tmp_path, core) ->
     ids = [a["id"] for a in rep["affected"]]
     assert ids == sorted(ids), "结果稳定排序（kind,id,revision）"
     assert all(a["locations_count"] == 5 for a in rep["affected"])
-    def p95(xs):
-        xs = sorted(xs)
-        idx = max(0, min(len(xs) - 1, int(0.95 * len(xs) + 0.999) - 1))
-        return xs[idx]
-    _core_ok(core, "reference-impact", {"root": str(root), "target": {"kind": "module", "id": MOD}})
-    _core_ok(core, "reference-impact", {"root": str(root), "target": {"kind": "module", "id": MOD}})
-    samples = []
-    for _ in range(12):
-        t0 = time.perf_counter()
+    for _ in range(2):
         _core_ok(core, "reference-impact", {"root": str(root), "target": {"kind": "module", "id": MOD}})
-        samples.append((time.perf_counter() - t0) * 1000.0)
-    print("V6-19 PERF ms: 1000obj_5000edges_p95=%.1f min=%.1f max=%.1f" % (p95(samples), min(samples), max(samples)))
-    assert p95(samples) <= 300.0, ("p95", p95(samples))
-    assert max(samples) <= 900.0, ("max outlier", max(samples))
+
+    def _impact_round():
+        inner = []
+        for _ in range(12):
+            t0 = time.perf_counter()
+            _core_ok(core, "reference-impact", {"root": str(root), "target": {"kind": "module", "id": MOD}})
+            inner.append((time.perf_counter() - t0) * 1000.0)
+        return inner
+
+    impact = perf_gate.measure(_impact_round, [
+        {"id": "v6_19.reference_impact.p95", "budget_ms": 300.0, "metric": "p95"},
+        {"id": "v6_19.reference_impact.max", "budget_ms": 900.0, "metric": "max"},
+    ])
+    perf_gate.enforce(impact)
 
 
 def test_s5_legacy_reuse_impact_preserved(tmp_path, core) -> None:

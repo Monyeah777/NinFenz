@@ -9,6 +9,7 @@ Locks the Home area that lives inside ImportPage (no new Page -> 82-page baselin
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,11 @@ INNER_TERM = re.compile(r"V6-\d+|nf-[a-z0-9-]+|digest|schema|next[-_]action[-_]i
 
 def _read(p: Path) -> str:
     return p.read_text(encoding="utf-8")
+
+
+def _resw(lang: str) -> dict[str, str]:
+    root = ET.parse(APP / "Strings" / lang / "Resources.resw").getroot()
+    return {d.attrib["name"]: (d.findtext("value") or "") for d in root.findall("data")}
 
 
 def test_home_area_lives_in_importpage_without_new_page_or_control_baseline() -> None:
@@ -39,7 +45,8 @@ def test_home_area_lives_in_importpage_without_new_page_or_control_baseline() ->
         assert token in home_cs, token
     # The home entry still lands on ImportPage (shell contract), not a new Page/route.
     nav = _read(CORE / "AppNavigation.cs")
-    assert 'new("home", "主页", "Home"' in nav and '"ImportPage"' in nav.split('new("home"', 1)[1].split(")", 1)[0]
+    assert 'new("home", "UxCode_Nav_Title_home", "Home"' in nav and '"ImportPage"' in nav.split('new("home"', 1)[1].split(")", 1)[0]
+    assert _resw("zh-CN").get("UxCode_Nav_Title_home") == "主页"
     assert "typeof(ImportPage)" in _read(APP / "MainWindow.xaml.cs")
 
 
@@ -97,7 +104,9 @@ def test_trial_sample_is_sandboxed_labelled_and_clearable() -> None:
     assert "Path.Combine(AppContext.BaseDirectory, \"sample.md\")" not in code
     # Labelling is in the sample itself and its marker.
     copy = _read(HOME_CORE / "HomeCopy.cs")
-    assert "不是真实数据" in copy and "试用样例" in copy
+    zh_home = "\n".join(_resw("zh-CN").values())
+    assert "不是真实数据" in zh_home and "试用样例" in zh_home
+    assert "CoreUxText.Get(key)" in copy
     assert "SampleHint()" in home_cs and "SamplePath(" in home_cs
 
 

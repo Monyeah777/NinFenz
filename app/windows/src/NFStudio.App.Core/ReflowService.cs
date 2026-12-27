@@ -55,7 +55,7 @@ public sealed class ReflowService
         var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
-        if (text.Length == 0) return Err("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
+        if (text.Length == 0) return Err("NF-E-002", CoreUxText.Get("UxCode_ReflowService_001"), CoreUxText.Get("UxCode_ReflowService_002"), 4);
         Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
@@ -69,7 +69,7 @@ public sealed class ReflowService
         {
             var cur = ReadObj(path);
             if (cur is not null && DigestOf(cur) != DigestOf(document))
-                return Err("NF-RFL-003", "documents 已有同 id 但内容不同的块文档：" + path, "换一个数据根或修正冲突文档");
+                return Err("NF-RFL-003", CoreUxText.Get("UxCode_ReflowService_003") + path, CoreUxText.Get("UxCode_ReflowService_004"));
             return new CoreResponse(true, 0, document, null);
         }
         return WriteCanonical(path, document);
@@ -93,9 +93,9 @@ public sealed class ReflowService
     /// <summary>从订单最新 completed run 的真实交付物起步（缺省把 result.md 正文 sdir-import 成块源）。</summary>
     public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)
     {
-        if (orderId.Length == 0) return Err("NF-RFL-011", "缺少 order id", "先选择一个已释放并有 completed run 的订单");
+        if (orderId.Length == 0) return Err("NF-RFL-011", CoreUxText.Get("UxCode_ReflowService_005"), CoreUxText.Get("UxCode_ReflowService_006"));
         var order = ReadObj(Path.Combine(_home, "orders", orderId + ".json"));
-        if (order is null) return Err("NF-RFL-011", "生产单不存在：" + orderId, "检查数据根与 order id");
+        if (order is null) return Err("NF-RFL-011", CoreUxText.Get("UxCode_ReflowService_007") + orderId, CoreUxText.Get("UxCode_ReflowService_008"));
         var pickErr = PickRun(order, runArg, out var runRef);
         if (pickErr is not null) return pickErr;
         var loadErr = LoadRunArtifact(runRef, out var run, out var prov, out var aname, out var text);
@@ -111,7 +111,7 @@ public sealed class ReflowService
         if (!made.Ok) return made;
         var madeResult = made.Result.Require();
         var id = S(made.Result?["id"]);
-        if (id.Length == 0) return Err("NF-RFL-012", "reflow-start 未返回 id", "检查核心版本");
+        if (id.Length == 0) return Err("NF-RFL-012", CoreUxText.Get("UxCode_ReflowService_009"), CoreUxText.Get("UxCode_ReflowService_002"));
         var path = ReflowPath(id);
         if (File.Exists(path)) return ShowDraft(id);  // 同源重开草案，不覆盖已有决定
         var w = WriteCanonical(path, madeResult);
@@ -126,8 +126,8 @@ public sealed class ReflowService
         runRef = new JObj();
         var runs = order["runs"] as JsonArray;
         if (runs is null || runs.Count == 0)
-            return Err("NF-RFL-001", "订单没有任何 completed run：没有可回槽的已交付源",
-                "先 order release + order run --spec ... --inputs ...（带 spec/inputs 才产 result.md + provenance）；无出处样张属 V6-12（未做）");
+            return Err("NF-RFL-001", CoreUxText.Get("UxCode_ReflowService_010"),
+                CoreUxText.Get("UxCode_ReflowService_011"));
         JObj? picked = null;
         foreach (var n in runs)
         {
@@ -135,7 +135,7 @@ public sealed class ReflowService
             if (string.IsNullOrEmpty(runArg) || runArg == "latest") { picked = r; continue; }
             if (runArg == S(r["run_id"]) || runArg == S(r["run_dir"]) || runArg == S(r["run_dir"]).Split('/').Last()) picked = r;
         }
-        if (picked is null) return Err("NF-RFL-001", "订单里找不到 run=" + runArg, "用 latest 或 order show 看 runs[].run_id");
+        if (picked is null) return Err("NF-RFL-001", CoreUxText.Get("UxCode_ReflowService_012") + runArg, CoreUxText.Get("UxCode_ReflowService_013"));
         runRef = picked;
         return null;
     }
@@ -145,23 +145,23 @@ public sealed class ReflowService
     {
         run = new JObj(); prov = new JObj(); aname = ""; text = "";
         var rd = S(runRef["run_dir"]);
-        if (!SafeRel(rd)) return Err("NF-RFL-003", "run_dir 不是安全相对路径：" + rd, "检查订单 runs[].run_dir");
+        if (!SafeRel(rd)) return Err("NF-RFL-003", CoreUxText.Get("UxCode_ReflowService_014") + rd, CoreUxText.Get("UxCode_ReflowService_015"));
         var runDir = Path.Combine(_home, rd.Replace('/', Path.DirectorySeparatorChar));
         var loadedRun = ReadObj(Path.Combine(runDir, "run.json"));
-        if (loadedRun is null) return Err("NF-RFL-001", "run.json 不存在：" + runDir, "确认 run 目录与数据根一致");
+        if (loadedRun is null) return Err("NF-RFL-001", CoreUxText.Get("UxCode_ReflowService_016") + runDir, CoreUxText.Get("UxCode_ReflowService_017"));
         run = loadedRun;
         var loadedProv = ReadObj(Path.Combine(runDir, "provenance.json"));
         if (loadedProv is null)
-            return Err("NF-RFL-002", "该 run 没有 provenance.json（只有 step artifact 摘要，不能把摘要壳当正文回槽）",
-                "用 order run --spec <spec> --inputs <inputs> 真实产出 result.md + provenance.json；无出处样张属 V6-12（未做）");
+            return Err("NF-RFL-002", CoreUxText.Get("UxCode_ReflowService_018"),
+                CoreUxText.Get("UxCode_ReflowService_019"));
         prov = loadedProv;
         aname = S(prov["artifact"]);
-        if (!SafeRel(aname)) return Err("NF-RFL-003", "provenance.artifact 不是安全相对路径：" + aname, "检查 provenance.artifact");
+        if (!SafeRel(aname)) return Err("NF-RFL-003", CoreUxText.Get("UxCode_ReflowService_020") + aname, CoreUxText.Get("UxCode_ReflowService_021"));
         var apath = Path.Combine(runDir, aname.Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(apath)) return Err("NF-RFL-002", "交付物 " + aname + " 不在 run 目录（只有 step 摘要，不编正文）", "先带 --spec/--inputs 真实 run 产生产物与 provenance");
+        if (!File.Exists(apath)) return Err("NF-RFL-002", CoreUxText.Get("UxCode_ReflowService_022") + aname + CoreUxText.Get("UxCode_ReflowService_023"), CoreUxText.Get("UxCode_ReflowService_024"));
         try { text = File.ReadAllText(apath, new UTF8Encoding(false, true)); }
-        catch (Exception ex) { return Err("NF-RFL-002", "交付物不是 UTF-8 文本：" + ex.Message, "v1 只收回槽可块化文本交付物"); }
-        if (text.Length == 0) return Err("NF-RFL-002", "交付物为空，没有可回槽内容", "先真实产生产物");
+        catch (Exception ex) { return Err("NF-RFL-002", CoreUxText.Get("UxCode_ReflowService_025") + ex.Message, CoreUxText.Get("UxCode_ReflowService_026")); }
+        if (text.Length == 0) return Err("NF-RFL-002", CoreUxText.Get("UxCode_ReflowService_027"), CoreUxText.Get("UxCode_ReflowService_028"));
         return null;
     }
 
@@ -171,8 +171,8 @@ public sealed class ReflowService
         if (!string.IsNullOrWhiteSpace(sdirPath))
         {
             var parsed = ReadObj(sdirPath!);
-            if (parsed is null) return Err("NF-RFL-011", "--sdir 文件不存在或不是 JSON 对象：" + sdirPath, "检查路径");
-            if (S(parsed["schema"]) != "nf-sdir/1") return Err("NF-RFL-002", "不支持的块文档 schema=" + S(parsed["schema"]), "只收 nf-sdir/1；IADE 用 CLI 的 --iade-home/--document");
+            if (parsed is null) return Err("NF-RFL-011", CoreUxText.Get("UxCode_ReflowService_029") + sdirPath, CoreUxText.Get("UxCode_ReflowService_030"));
+            if (S(parsed["schema"]) != "nf-sdir/1") return Err("NF-RFL-002", CoreUxText.Get("UxCode_ReflowService_031") + S(parsed["schema"]), CoreUxText.Get("UxCode_ReflowService_032"));
             doc = parsed;
             return null;
         }
@@ -183,7 +183,7 @@ public sealed class ReflowService
             ["source"] = new JObj { ["name"] = aname, ["mime"] = "text/markdown" },
         });
         if (!sdirRes.Ok) return sdirRes;
-        if (sdirRes.Result is not JObj sd) return Err("NF-RFL-002", "sdir-import 未返回 nf-sdir/1", "检查核心版本");
+        if (sdirRes.Result is not JObj sd) return Err("NF-RFL-002", CoreUxText.Get("UxCode_ReflowService_033"), CoreUxText.Get("UxCode_ReflowService_002"));
         doc = (JObj)sd.DeepClone();
         return null;
     }
@@ -283,7 +283,7 @@ public sealed class ReflowService
         {
             var tid = S(draft["target"]?["template"]?["id"]);
             var tp = Path.Combine(_home, "templates", tid, "template.md");
-            if (!File.Exists(tp)) return Err("NF-RFL-011", "库里没有已保存模板：" + tp, "先 apply，再用库模板复核");
+            if (!File.Exists(tp)) return Err("NF-RFL-011", CoreUxText.Get("UxCode_ReflowService_034") + tp, CoreUxText.Get("UxCode_ReflowService_035"));
             req["template_text"] = File.ReadAllText(tp, new UTF8Encoding(false));
         }
         var env = _client.Call(CoreOps.op_reflow_check, req);

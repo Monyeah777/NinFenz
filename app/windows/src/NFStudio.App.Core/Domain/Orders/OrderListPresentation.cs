@@ -53,16 +53,16 @@ public static class OrderListPresentation
         var updatedAt = ParseUpdatedAt(row.UpdatedAt);
         var updated = RelativeTime(updatedAt, row.UpdatedAt, now);
         var subtitle = shareSafe
-            ? (row.State == OrderState.Archived ? "已归档" : "下一步：" + NextActionLabel(row.NextAction))
-            : (row.State == OrderState.Archived ? "已归档 · r" + row.Revision : "下一步：" + NextActionLabel(row.NextAction) + " · r" + row.Revision);
+            ? (row.State == OrderState.Archived ? CoreUxText.Get("UxCode_OrderList_Archived") : CoreUxText.Get("UxCode_OrderList_NextPrefix") + NextActionLabel(row.NextAction))
+            : (row.State == OrderState.Archived ? CoreUxText.Get("UxCode_OrderList_ArchivedRevisionPrefix") + row.Revision : CoreUxText.Get("UxCode_OrderList_NextPrefix") + NextActionLabel(row.NextAction) + " · r" + row.Revision);
         var action = status switch
         {
-            OrderListStatus.Closed or OrderListStatus.Archived => shareSafe ? "打开" : "查看证据",
-            OrderListStatus.Blocked => "查看原因 →",
-            _ => "继续 →",
+            OrderListStatus.Closed or OrderListStatus.Archived => shareSafe ? CoreUxText.Get("UxCode_OrderList_Open") : CoreUxText.Get("UxCode_OrderList_ViewEvidence"),
+            OrderListStatus.Blocked => CoreUxText.Get("UxCode_OrderList_ViewReason"),
+            _ => CoreUxText.Get("UxCode_OrderList_ContinueArrow"),
         };
         var address = shareSafe ? "" : "nf://order/" + row.Id.Value;
-        var automation = label + "，" + row.Title + "，" + subtitle + "，更新 " + updated + "，" + action;
+        var automation = label + CoreUxText.Get("UxCode_OrderList_SepComma") + row.Title + CoreUxText.Get("UxCode_OrderList_SepComma") + subtitle + CoreUxText.Get("UxCode_OrderList_AutomationUpdatedSep") + updated + CoreUxText.Get("UxCode_OrderList_SepComma") + action;
         return new OrderListRow(row, status, label, glyph, row.Title, subtitle, updated, action, address, automation, updatedAt);
     }
 
@@ -93,16 +93,16 @@ public static class OrderListPresentation
 
     internal static string NextActionLabel(string nextAction) => nextAction switch
     {
-        "bind_inputs" => "绑定输入",
-        "fill_inputs" => "补全输入",
-        "bind_recipe" => "绑定做法",
-        "add_target" => "添加目标",
-        "release" => "释放",
-        "run" => "运行",
-        "inspect_runs" => "检查运行",
-        "archive" => "归档",
-        "none" => "无后续动作",
-        _ => "检查生产单",
+        "bind_inputs" => CoreUxText.Get("UxCode_OrderList_ActionBindInputs"),
+        "fill_inputs" => CoreUxText.Get("UxCode_OrderList_ActionFillInputs"),
+        "bind_recipe" => CoreUxText.Get("UxCode_OrderList_ActionBindRecipe"),
+        "add_target" => CoreUxText.Get("UxCode_OrderList_ActionAddTarget"),
+        "release" => CoreUxText.Get("UxCode_OrderList_ActionRelease"),
+        "run" => CoreUxText.Get("UxCode_OrderList_ActionRun"),
+        "inspect_runs" => CoreUxText.Get("UxCode_OrderList_ActionInspectRuns"),
+        "archive" => CoreUxText.Get("UxCode_OrderList_ActionArchive"),
+        "none" => CoreUxText.Get("UxCode_OrderList_ActionNone"),
+        _ => CoreUxText.Get("UxCode_OrderList_ActionInspectOrder"),
     };
 
     private static DateTimeOffset ParseUpdatedAt(string? text)
@@ -117,10 +117,10 @@ public static class OrderListPresentation
         if (parsed == DateTimeOffset.MinValue) return string.IsNullOrEmpty(raw) ? "—" : raw;
         var diff = now.ToUniversalTime() - parsed.ToUniversalTime();
         if (diff < TimeSpan.Zero) return parsed.ToLocalTime().ToString("MM-dd", CultureInfo.InvariantCulture);
-        if (diff.TotalMinutes < 1) return "刚刚";
-        if (diff.TotalHours < 1) return ((int)diff.TotalMinutes) + " 分钟前";
-        if (diff.TotalHours < 24) return ((int)diff.TotalHours) + " 小时前";
-        if (diff.TotalHours < 48) return "昨天";
+        if (diff.TotalMinutes < 1) return CoreUxText.Get("UxCode_OrderList_TimeJustNow");
+        if (diff.TotalHours < 1) return ((int)diff.TotalMinutes) + CoreUxText.Get("UxCode_OrderList_TimeMinutesAgoSuffix");
+        if (diff.TotalHours < 24) return ((int)diff.TotalHours) + CoreUxText.Get("UxCode_OrderList_TimeHoursAgoSuffix");
+        if (diff.TotalHours < 48) return CoreUxText.Get("UxCode_OrderList_TimeYesterday");
         return parsed.ToLocalTime().ToString("MM-dd", CultureInfo.InvariantCulture);
     }
 }

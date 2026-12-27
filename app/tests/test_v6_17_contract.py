@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from conftest import REPO
+from windows_ux_contract import ux_copy
 
 
 def _family_src(stem: str) -> str:
@@ -220,9 +221,7 @@ def test_studio_wizard_static_accessibility_and_no_fake_green():
     cs = (app / "NFStudio.App" / "Pages" / "DomainPackWizardPage.xaml.cs").read_text(encoding="utf-8")
     svc = (app / "NFStudio.App.Core" / "DomainPackWizardService.cs").read_text(encoding="utf-8")
     # UX P0-1/P1-4：旧中文/协议锚点已迁入 zh-CN resw，经页面引用的 UxText key 读回真实文案。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(app / "NFStudio.App" / "Strings" / "zh-CN" / "Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     for needle in ("DomainBox", "CategoryBox", "PackIdBox", "TitleBox", "ModulePrefixBox", "CheckButton",
                    "NewButton", "SourcePackBox", "CopyButton", "FilesList", "EditFileButton", "EditTitleButton",
                    "ValidateButton", "IssuesList", "CheckSummaryText", "InstallConfirmCheck", "InstallButton",

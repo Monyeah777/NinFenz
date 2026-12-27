@@ -14,6 +14,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import perf_gate
+
 from conftest import REPO, run_cli_inprocess as run_cli
 
 AT = "2026-12-17T19:40:00+08:00"
@@ -861,11 +863,19 @@ def test_performance_budgets_100_forms(core, tmp_path):
     _catalog_put(root, "big_pack", "1.0.0", "b" * 64, title="100 forms perf pack")
     # 预热 + 100 forms options 列表预算 ≤100ms
     _ok(core, "start-options", {"root": str(root)})
-    times = []
-    for _ in range(10):
-        t0 = time.perf_counter(); res = _ok(core, "start-options", {"root": str(root)}); times.append((time.perf_counter() - t0) * 1000)
-    assert len(res["options"]) == 100
-    assert _p95(times) <= 100.0, f"start-options 100 forms p95={_p95(times):.1f}ms (times={[round(x,1) for x in times]})"
+    options_last = {}
+
+    def _options_round():
+        inner = []
+        for _ in range(10):
+            t0 = time.perf_counter(); res = _ok(core, "start-options", {"root": str(root)}); inner.append((time.perf_counter() - t0) * 1000)
+        options_last["res"] = res
+        return inner
+
+    perf_results = perf_gate.measure(_options_round, [
+        {"id": "v6_36.start_options.p95", "budget_ms": 100.0, "metric": "p95"},
+    ])
+    assert len(options_last["res"]["options"]) == 100
     # new/choose/start 单次 ≤300ms（sample 真实建单+can-build）
     root2 = tmp_path / "root2"
     def one():
@@ -873,12 +883,24 @@ def test_performance_budgets_100_forms(core, tmp_path):
         _ok(core, "start-choose", {"root": str(root2), "id": ns["state"]["id"], "form_id": "longform", "confirm": True})
         return _ok(core, "start-start", {"root": str(root2), "id": ns["state"]["id"], "kind": "sample", "sample_id": "sample_longform_cost_brief", "confirm": True})
     one()
-    tn, tc, ts = [], [], []
-    for _ in range(6):
-        t0 = time.perf_counter(); ns = _ok(core, "start-new", {"root": str(root2), "confirm": True}); tn.append((time.perf_counter() - t0) * 1000)
-        t0 = time.perf_counter(); _ok(core, "start-choose", {"root": str(root2), "id": ns["state"]["id"], "form_id": "longform", "confirm": True}); tc.append((time.perf_counter() - t0) * 1000)
-        t0 = time.perf_counter(); r = _ok(core, "start-start", {"root": str(root2), "id": ns["state"]["id"], "kind": "sample", "sample_id": "sample_longform_cost_brief", "confirm": True}); ts.append((time.perf_counter() - t0) * 1000)
-        assert r["can_build"]["verdict"] == "can_build"
-    assert _p95(tn) <= 300.0, f"start-new p95={_p95(tn):.1f}ms"
-    assert _p95(tc) <= 300.0, f"start-choose p95={_p95(tc):.1f}ms"
-    assert _p95(ts) <= 300.0, f"start-start p95={_p95(ts):.1f}ms"
+
+    def _start_sequence(which):
+        picked = []
+        for _ in range(6):
+            t0 = time.perf_counter(); ns = _ok(core, "start-new", {"root": str(root2), "confirm": True}); new_ms = (time.perf_counter() - t0) * 1000
+            t0 = time.perf_counter(); _ok(core, "start-choose", {"root": str(root2), "id": ns["state"]["id"], "form_id": "longform", "confirm": True}); choose_ms = (time.perf_counter() - t0) * 1000
+            t0 = time.perf_counter(); r = _ok(core, "start-start", {"root": str(root2), "id": ns["state"]["id"], "kind": "sample", "sample_id": "sample_longform_cost_brief", "confirm": True}); start_ms = (time.perf_counter() - t0) * 1000
+            assert r["can_build"]["verdict"] == "can_build"
+            if which == "new":
+                picked.append(new_ms)
+            elif which == "choose":
+                picked.append(choose_ms)
+            else:
+                picked.append(start_ms)
+        return picked
+
+    for which in ("new", "choose", "start"):
+        perf_results += perf_gate.measure(lambda which=which: _start_sequence(which), [
+            {"id": f"v6_36.start_{which}.p95", "budget_ms": 300.0, "metric": "p95"},
+        ])
+    perf_gate.enforce(perf_results)

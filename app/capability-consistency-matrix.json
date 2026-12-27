@@ -1,5 +1,5 @@
 {
-  "digest": "2b1bc9d002b64b6f1b9172678b9eda11d1e27a95093236e9462bc814d086e476",
+  "digest": "f0d726e08e4a24b9413ab30ec69fc5d28c830931d5301a950ad4d40d74707ba5",
   "generated_by": "scripts/nf_surface_matrix.py --write",
   "ops": [
     {
@@ -28987,7 +28987,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_pack_verify at line 38",
+            "ref": "CoreOps.op_pack_verify at line 54",
             "source": "app/windows/src/NFStudio.App.Core/PackInstaller.cs"
           },
           "status": "present"

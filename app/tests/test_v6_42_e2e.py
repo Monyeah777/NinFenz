@@ -25,6 +25,7 @@ import jsonschema
 import pytest
 
 from conftest import REPO, run_cli_inprocess as run_cli
+from windows_ux_contract import ux_copy
 
 SCHEMA_DIR = REPO / "app" / "schema"
 REG_FIX = REPO / "app" / "fixtures" / "regression" / "suites"
@@ -938,9 +939,7 @@ def test_q11_cli_registry_consent_and_studio_static(core):
     xaml = (win / "NFStudio.App/Pages/RegressionPage.xaml").read_text(encoding="utf-8")
     cs = (win / "NFStudio.App/Pages/RegressionPage.xaml.cs").read_text(encoding="utf-8")
     # P1-4/UX P0-1：[SKIP]/report_digest/读屏声明迁入 resw 动态文案或页面注释；锚点读真实资源。
-    zh = {d.attrib["name"]: (d.findtext("value") or "") for d in ET.parse(win / "NFStudio.App/Strings/zh-CN/Resources.resw").getroot().findall("data")}
-    ux_ref = re.compile(r'(?:UxText|CoreUxText)\.(?:Get|Format)\("([^"]+)"')
-    copy = "\n".join(zh.get(k, "") for k in ux_ref.findall(cs))
+    copy = ux_copy(cs)
     for needle in ("AutomationProperties.Name", "AutomationProperties.LiveSetting", "AccessKey", "TabIndex", "Foreground",
                    "[PASS]", "[FAIL]", "[SKIP]", "first_diff", "path", "expected", "actual", "report_digest",
                    "selection", "--changed", "deliverable", "reason", "fix", "NF-REG-015", "未跑", "屏幕阅读器", "受影响"):
