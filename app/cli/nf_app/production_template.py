@@ -254,27 +254,10 @@ def _write_lock(root: Path, template_id: str) -> Iterator[Path]:
 
 @contextmanager
 def _lock_order_file(root: Path, order_id: str) -> Iterator[Path]:
-    orders = Path(root) / "orders"
-    ensure_dir(orders)
-    lock = orders / f"{order_id}.lock"
-    try:
-        fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError as exc:
-        raise AppError("NF-ORD-008", message=f"生产单 {order_id} 正被另一个写入者锁住: {lock}",
-                       fix="等另一个写入者完成；确认是残留锁后再删该 .lock", path=str(lock)) from exc
-    except OSError as exc:
-        raise AppError("NF-E-004", message=f"创建生产单锁失败: {lock}: {exc}", fix="检查数据根权限") from exc
-    try:
-        os.write(fd, json.dumps({"pid": os.getpid(), "at": now_iso()}).encode("utf-8"))
-    finally:
-        os.close(fd)
-    try:
+    """新建订单文件走 order_cmd._locked 的统一 nf-file-lock/1（owner token + 死 PID 回收）。"""
+    from .commands import order_cmd
+    with order_cmd._locked(Path(root) / "orders", order_id) as lock:
         yield lock
-    finally:
-        try:
-            lock.unlink()
-        except FileNotFoundError:
-            pass
 
 
 # --------------------------------------------------------------------------- load / lock receipts

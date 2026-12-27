@@ -75,19 +75,20 @@ python scripts/windows_csharp_coverage.py --check --scope appcore `
   --results-dir .nf-logs/appcore-coverage --summary-json .nf-logs/appcore-coverage/summary.json
 ```
 
-Latest result (Round75 branch-80, 2026-12-27, dirty worktree at HEAD adcf6ec06 with parallel agents' edits):
-**line 91.98% (24,517 / 26,656), branch 82.03% (12,105 / 14,756)** across 434 files and
+Latest result (Round76 coverage-gaps, 2026-12-27, dirty worktree at HEAD f18eda133 with parallel agents' edits):
+**line 92.32% (24,618 / 26,666), branch 83.46% (12,336 / 14,780)** across 434 files and
 1,400 classes of `NFStudio.App.Core`. Line≥60% met and ≥80% goal met; branch≥70% met and
-branch≥80% goal met (the Round74 685-branch gap is closed). Recorded in
+branch≥80% goal met. Recorded in
 `results/app/WINDOWS_IADE_APPCORE_COVERAGE_BASELINE-2026-12-26.json` (declared line floor
-60, branch floor 70.0; effective ratchet floors now follow the measured 91.98 / 82.03)
+60, branch floor 70.0; effective ratchet floors now follow the measured 92.32 / 83.46)
 and evidence in `results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/`.
-Round75 added managed-`CoreClient.CreateForTest` contract suites for 22 thin Studio control-plane
-wrappers (+1,004 covered lines / +907 covered branches in those 22 files) and fixed
-`ProtectionLockService.Create` blank-digest JsonNode parent reuse. Whole-suite counters also include
-parallel agents' source/test edits (several denominators changed); see the evidence README for the
-honest attribution and per-file table.
-Earlier rounds: Round74 87.76% / 75.32%; Round72 76.69% / 59.70%; Round73 83.33% / 70.20%
+Round76 added behavior/error/boundary suites for ProductionOrderService, OrderFileLock,
+HomePaths, DatasetText and DeliveryService.Verification (+99 covered lines / +203 covered
+branches in the four targeted files; whole-suite +101/+231 also includes parallel edits;
+denominators +10 valid lines / +24 valid branches from peer source edits). No production
+source was changed by coverage-gaps and thresholds were not lowered. See the evidence README
+for the per-file table and honest attribution.
+Earlier rounds: Round75 91.98% / 82.03%; Round74 87.76% / 75.32%; Round72 76.69% / 59.70%; Round73 83.33% / 70.20%
 (evidence in `...-2026-12-27/`, `...-2026-12-26/` and `...-2026-12-26-R3/`). CI job:
 `coverage.yml` → `windows-appcore-coverage`.
 

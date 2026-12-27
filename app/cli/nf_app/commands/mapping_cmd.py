@@ -241,7 +241,12 @@ def cmd_archive(args) -> Outcome:
     root = _root(args)
     path, _doc = _load_order(root, args.order_id)
     with order_cmd._locked(order_cmd._orders_dir(root), args.order_id):
-        doc, _check = order_cmd._load_order(path)
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        # V6-28 归档是真实订单写入口：锁内重读，可选内容 CAS（--if-match-digest）与 order edit 同一判据；
+        # 不传该参数时保持既有行为（锁内读-改-写，兼容旧调用）。
+        expected_digest = getattr(args, "expected_digest", None)
+        if expected_digest is not None:
+            order_cmd._guard_expected_digest(order_cmd._check_order(doc), {"expected_digest": expected_digest})
         req: dict[str, Any] = {"root": str(root), "order": doc, "mapping_id": args.mapping,
                                "confirm": bool(getattr(args, "confirm", False))}
         if getattr(args, "mapping_version", None) is not None:

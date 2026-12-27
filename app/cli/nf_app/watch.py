@@ -1201,8 +1201,14 @@ def scan_watch(root: Path, watch_id: str, *, confirm: bool = False, by: str = "u
         # 2) child drafts (orders/<new id>.json)
         if child_writes:
             ensure_dir(root / "orders")
+        from .commands import order_cmd as _order_cmd
         for cid, child in child_writes:
-            write_json_atomic(root / "orders" / f"{cid}.json", child, canonical=True)
+            # 新建子单走统一 order_cmd._locked（orders/<id>.lock nf-file-lock/1）并在锁内复核不存在。
+            with _order_cmd._locked(root / "orders", cid):
+                child_path = root / "orders" / f"{cid}.json"
+                if child_path.exists():
+                    raise AppError("NF-WCH-004", message="生成唯一子单 id 失败: 订单已存在: " + cid, fix="稍后重试 scan", path="$.triggered")
+                write_json_atomic(child_path, child, canonical=True)
         # 3) events
         if event_plans:
             ensure_dir(events_root(root))

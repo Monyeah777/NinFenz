@@ -547,6 +547,37 @@ def test_order_archive_snapshot_immutability_and_legacy(core, tmp_path):
     print("ok")
 
 
+def test_mapping_archive_optional_digest_cas(core, tmp_path):
+    """V6-28 归档写入口接统一订单锁内的内容 CAS（--if-match-digest；不传保持旧行为）。"""
+    root = tmp_path / "data"
+    _setup(core, root)
+    a1 = _apply(core, root, CSV1, "sales")
+    env = _cli("order", "new", "--legacy", "--root", str(root), "--id", "po_v628-cas", "--title", "V6-28 映射 CAS",
+               "--at", "2026-12-17T04:20:00Z", "--actor", "tester")
+    assert env["ok"] is True, env
+    order_path = root / "orders" / "po_v628-cas.json"
+    digest0 = _cli_ok("order", "show", "po_v628-cas", "--root", str(root))["canonical_digest"]
+    args = ("mapping", "archive", "po_v628-cas", "--root", str(root), "--mapping", "map_sales_zh",
+            "--mapping-version", "1", "--slot", "sales", "--dataset-id", a1["id"], "--confirm",
+            "--at", "2026-12-17T04:21:00Z", "--by", "tester")
+    before = order_path.read_bytes()
+    stale_env = _cli(*args, "--if-match-digest", "0" * 64)
+    assert stale_env["ok"] is False and stale_env["exit"] == 3 and stale_env["error"]["code"] == "NF-ORD-004", stale_env
+    assert order_path.read_bytes() == before
+    ok_env = _cli_ok(*args, "--if-match-digest", digest0)
+    assert ok_env["already"] is False and ok_env["archive"]["mapping_id"] == "map_sales_zh"
+    after_bytes = order_path.read_bytes()
+    assert after_bytes != before
+    # 旧摘要重放（模拟归档前读到的快照）：再次被拒、零写、赢家内容保留
+    replay = _cli(*args, "--if-match-digest", digest0)
+    assert replay["ok"] is False and replay["error"]["code"] == "NF-ORD-004", replay
+    assert order_path.read_bytes() == after_bytes
+    # 默认兼容：不传 --if-match-digest 仍是锁内读-改-写，幂等重归档 already=true
+    again = _cli_ok(*args)
+    assert again["already"] is True
+    assert order_path.read_bytes() == after_bytes
+
+
 # ---------------------------------------------------------------- 13 三面 / consent / 路径
 
 

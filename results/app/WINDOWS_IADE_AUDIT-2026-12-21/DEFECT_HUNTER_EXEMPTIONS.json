@@ -1,0 +1,70 @@
+{
+  "schema": "nf-windows-defect-hunter-exemptions/1",
+  "created_at": "2026-12-27",
+  "policy": "One reviewed entry per fingerprint. Every entry needs reason, owner and expires (YYYY-MM-DD). Expired entries reactivate the finding and are reported as stale-exemption S2; entries that no longer match any finding are reported as stale-exemption S3. Never add entries just to make the hunter green: fix, or state why this is not a defect.",
+  "entries": [
+    {
+      "rule": "absolute-timing-assert",
+      "fingerprint": "a0a256f8d39d879924eb",
+      "path": "app/tests/test_integrity_lock.py",
+      "symbol": "test_timeout_while_held_and_message_has_owner",
+      "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+      "owner": "windows-qa",
+      "expires": "2027-06-30"
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "fingerprint": "43caff5c05b16ab2350a",
+      "path": "app/tests/test_plugin_sandbox.py",
+      "symbol": "test_infinite_loop_times_out_and_kills_process_tree",
+      "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+      "owner": "windows-qa",
+      "expires": "2027-06-30"
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "fingerprint": "640f3f4fd7e8305c43b1",
+      "path": "app/tests/test_v6_51_e2e.py",
+      "symbol": "test_03_check_command_success_missing_timeout_nonzero_empty",
+      "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+      "owner": "windows-qa",
+      "expires": "2027-06-30"
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "fingerprint": "301ab72aa99cf2a57948",
+      "path": "app/tests/test_v6_51_e2e.py",
+      "symbol": "test_07_execution_failures_timeout_nonzero_badjson_and_mismatch_zero_write",
+      "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+      "owner": "windows-qa",
+      "expires": "2027-06-30"
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "fingerprint": "809610ed2e750513192d",
+      "path": "app/tests/test_v7_network_http_e2e.py",
+      "symbol": "test_extension_http_failure_reasons_4xx_5xx_timeout_truncated_oversize_redirect",
+      "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+      "owner": "windows-qa",
+      "expires": "2027-06-30"
+    },
+    {
+      "rule": "absolute-timing-assert",
+      "fingerprint": "c91a39a32e42bd71ede2",
+      "path": "app/tests/test_v7_network_http_e2e.py",
+      "symbol": "test_provider_http_errors_4xx5xx_timeout_truncated_oversize_missing_key_no_secret",
+      "reason": "semantic timeout-wait bound, not a latency budget: sweep of 2026-12-27 classified this as a residual semantic wait (SUBAGENT-PERF-ASSERT-SWEEP-REPORT.md / residual_timing_asserts_final.json); re-review with the perf gate owner.",
+      "owner": "windows-qa",
+      "expires": "2027-06-30"
+    },
+    {
+      "rule": "unlocked-write",
+      "fingerprint": "00b61b80583f66b72031",
+      "path": "app/windows/src/NFStudio.App.Core/IadeSigningService.cs",
+      "symbol": "EnsureLocked",
+      "reason": "false positive: EnsureLocked reads existing key files and returns; it only writes in the key-generation branch when both files are absent, and File.Move(..., false) is first-writer-wins. Re-review if the branching changes.",
+      "owner": "appcore",
+      "expires": "2027-06-30"
+    }
+  ]
+}

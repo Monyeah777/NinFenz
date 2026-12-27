@@ -32,7 +32,7 @@ public sealed class MyActionsService
         var req = new JsonObject
         {
             ["root"] = _home,
-            ["action"] = action,
+            ["action"] = action?.DeepClone(),
             ["confirm"] = confirm,
             ["reason"] = reason ?? "",
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
@@ -46,7 +46,7 @@ public sealed class MyActionsService
         var req = new JsonObject
         {
             ["root"] = _home,
-            ["action"] = action,
+            ["action"] = action?.DeepClone(),
             ["confirm"] = confirm,
             ["reason"] = reason ?? "",
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
@@ -68,7 +68,7 @@ public sealed class MyActionsService
         if (!string.IsNullOrWhiteSpace(name)) req["name"] = name.Trim();
         if (!string.IsNullOrWhiteSpace(id)) req["id"] = id.Trim();
         if (version.HasValue && version.Value > 0) req["version"] = version.Value;
-        if (parameters is not null) req["params"] = parameters;
+        if (parameters is not null) req["params"] = parameters.DeepClone();
         return _client.Call(CoreOps.op_my_action_show, req);
     }
 
@@ -83,7 +83,7 @@ public sealed class MyActionsService
         if (!string.IsNullOrWhiteSpace(name)) req["name"] = name.Trim();
         if (!string.IsNullOrWhiteSpace(id)) req["id"] = id.Trim();
         if (version.HasValue && version.Value > 0) req["version"] = version.Value;
-        if (parameters is not null) req["params"] = parameters;
+        if (parameters is not null) req["params"] = parameters.DeepClone();
         var approve = new JsonArray();
         foreach (var s in approveSteps ?? Array.Empty<string>())
         {

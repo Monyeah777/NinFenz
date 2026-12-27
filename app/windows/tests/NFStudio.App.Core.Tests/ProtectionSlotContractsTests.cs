@@ -105,6 +105,23 @@ internal static class ProtectionSlotContractsTests
                 var failed = svc.Release("l1", "bob", null, null, "r", true);
                 check(!failed.Ok && failed.Exit == 1 && failed.Error?.Code == "NF-PROBE-001", p + "release error envelope propagates");
                 probe.Fail = false;
+
+                // regression: the same caller-held target/changes node reused across readonly calls must not throw.
+                var reusedTarget = new JsonObject { ["path"] = "doc.md" };
+                var reusedChanges = new JsonArray { new JsonObject { ["path"] = "doc.md" } };
+                r = svc.Digest(reusedTarget);
+                check(r.Ok && probe.Last.Op == "protection-lock-digest" && probe.Last.In["target"]?["path"]?.GetValue<string>() == "doc.md", p + "reused target digest #1");
+                r = svc.Digest(reusedTarget);
+                check(r.Ok && probe.Last.In["target"]?["path"]?.GetValue<string>() == "doc.md", p + "reused target digest #2");
+                r = svc.CheckChange(reusedChanges);
+                check(r.Ok && probe.Last.Op == "protection-lock-check-change" && probe.Last.In["changes"] is JsonArray { Count: 1 }, p + "reused changes check #1");
+                r = svc.CheckChange(reusedChanges);
+                check(r.Ok && probe.Last.In["changes"] is JsonArray { Count: 1 }, p + "reused changes check #2");
+                r = svc.Create(reusedTarget, "dg", "bob", null, null, "r", true);
+                check(r.Ok && probe.Last.Op == "protection-lock-create" && probe.Last.In["target"]?["path"]?.GetValue<string>() == "doc.md", p + "reused target create");
+                check(reusedTarget.Parent is null && reusedTarget["path"]?.GetValue<string>() == "doc.md"
+                    && reusedChanges.Parent is null && reusedChanges.Count == 1
+                    && reusedChanges[0]?["path"]?.GetValue<string>() == "doc.md", p + "caller nodes keep no parent after reuse");
             }
             finally { CoreTestSupport.TryDelete(home); }
         }

@@ -830,8 +830,13 @@ def apply_merge(root: Path, left_order_id: Any, right_order_id: Any, choices_tex
                                    fix="不要手改 order-merges/plans/；从可信备份恢复后重试", path=str(ppath))
             ensure_dir(root / "orders")
             ensure_dir(plans_root(root))
-            write_json_atomic(op, merged, canonical=True)
-            order_written = True
+            from .commands import order_cmd as _order_cmd
+            # 新建 merged 订单走统一 order_cmd._locked（orders/<id>.lock nf-file-lock/1）并在锁内复核不存在。
+            with _order_cmd._locked(root / "orders", oid):
+                if op.exists():
+                    raise AppError("NF-OMG-008", message=f"生产单已存在: {oid}", fix="换 --order-id；已有单请用 order show", path="$.order_id")
+                write_json_atomic(op, merged, canonical=True)
+                order_written = True
             if not ppath.exists():
                 write_json_atomic(ppath, plan, canonical=True)
                 plan_written = True

@@ -185,6 +185,29 @@ internal static class PlanningControlPlaneContractsTests
                 var failed = svc.Save(NewAction(), true, "r");
                 check(!failed.Ok && failed.Exit == 1 && failed.Error?.Code == "NF-PROBE-001", p + "error envelope propagates");
                 probe.Fail = false;
+
+                // regression: a caller-held JsonObject/JsonObject param reused across consecutive calls.
+                // Before the DeepClone fix the first call parented it into req and the next call threw
+                // InvalidOperationException("The node already has a parent.").
+                var reuseAction = new JsonObject { ["name"] = "reuse" };
+                var reuseParams = new JsonObject { ["x"] = 1 };
+                r = svc.Save(reuseAction, false, "r1");
+                check(r.Ok && probe.Last.Op == "my-action-save" && probe.Last.In["action"]?["name"]?.GetValue<string>() == "reuse", p + "reused action save #1");
+                r = svc.Save(reuseAction, false, "r2");
+                check(r.Ok && probe.Last.In["action"]?["name"]?.GetValue<string>() == "reuse", p + "reused action save #2");
+                r = svc.Update("n1", "i1", reuseAction, 2, true, "r3");
+                check(r.Ok && probe.Last.Op == "my-action-update" && probe.Last.In["action"]?["name"]?.GetValue<string>() == "reuse", p + "reused action update");
+                r = svc.Show("n1", null, null, reuseParams);
+                check(r.Ok && probe.Last.Op == "my-action-show" && probe.Last.In["params"]?["x"]?.GetValue<int>() == 1, p + "reused params show #1");
+                r = svc.Show("n1", null, null, reuseParams);
+                check(r.Ok && probe.Last.In["params"]?["x"]?.GetValue<int>() == 1, p + "reused params show #2");
+                r = svc.Run("n1", null, null, reuseParams, new[] { "step1" }, "me");
+                check(r.Ok && probe.Last.Op == "my-action-run" && probe.Last.In["params"]?["x"]?.GetValue<int>() == 1
+                    && probe.Last.In["approve_steps"] is JsonArray { Count: 1 }, p + "reused params run #1");
+                r = svc.Run("n1", null, null, reuseParams, new[] { "step1" }, "me");
+                check(r.Ok && probe.Last.In["params"]?["x"]?.GetValue<int>() == 1, p + "reused params run #2");
+                check(reuseAction.Parent is null && reuseAction["name"]?.GetValue<string>() == "reuse"
+                    && reuseParams.Parent is null && reuseParams["x"]?.GetValue<int>() == 1, p + "caller nodes keep no parent after reuse");
             }
             finally { CoreTestSupport.TryDelete(home); }
         }

@@ -1678,6 +1678,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="store_true", help="显式确认写生产单（缺省拒绝）")
     p.add_argument("--at")
     p.add_argument("--by")
+    p.add_argument("--if-match-digest", dest="expected_digest", help="若当前 canonical_digest 不符则 NF-ORD-004（内容 CAS，零写）")
     p.add_argument("order_id", metavar="po_...")
 
     p = leaf(mpsub, "order-view", "看生产单归档的映射快照并复核 digest（只读；旧无映射单 legacy=true）", mapping_cmd.cmd_order_view)

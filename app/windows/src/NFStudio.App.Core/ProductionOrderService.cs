@@ -243,10 +243,16 @@ public sealed class ProductionOrderService : IOrdersService
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_023"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         var path = Path.Combine(_root, id + ".json");
         var temp = Path.Combine(_root, ".nf-order-" + Guid.NewGuid().ToString("N") + ".tmp");
+        // 新建也是订单文件写入口：与 SetParams/order_cmd._locked 同一 orders/<id>.lock 统一锁；锁内复核不存在，绝不覆盖。
+        using var orderLock = OrderFileLock.TryAcquire(_root, id, out var busyDetail);
+        if (orderLock is null)
+            return LockError("NF-ORD-008", CoreUxText.Format("UxCode_ProdOrder_LockBusyMessage", id, busyDetail), CoreUxText.Get("UxCode_ProdOrder_LockBusyFix"), 2);
+        if (File.Exists(path))
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-009", CoreUxText.Get("UxCode_ProdOrder_018") + ": " + id, CoreUxText.Get("UxCode_ProdOrder_019"), 2));
         try
         {
             AtomicFile.WriteAllText(temp, text, new UTF8Encoding(false));
-            File.Move(temp, path, true);
+            File.Move(temp, path, false);
         }
         catch (Exception ex)
         {
@@ -457,11 +463,17 @@ public sealed class ProductionOrderService : IOrdersService
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", CoreUxText.Get("UxCode_ProdOrder_023"), CoreUxText.Get("UxCode_ProdOrder_011"), 4));
         var path = Path.Combine(_root, id + ".json");
         var temp = Path.Combine(_root, ".nf-goal-" + Guid.NewGuid().ToString("N") + ".tmp");
+        // 新建也是订单文件写入口：与 SetParams/order_cmd._locked 同一 orders/<id>.lock 统一锁；锁内复核不存在，绝不覆盖。
+        using var orderLock = OrderFileLock.TryAcquire(_root, id, out var busyDetail);
+        if (orderLock is null)
+            return LockError("NF-ORD-008", CoreUxText.Format("UxCode_ProdOrder_LockBusyMessage", id, busyDetail), CoreUxText.Get("UxCode_ProdOrder_LockBusyFix"), 2);
+        if (File.Exists(path))
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-009", CoreUxText.Get("UxCode_ProdOrder_018") + ": " + id, CoreUxText.Get("UxCode_ProdOrder_019"), 2));
         try
         {
             Directory.CreateDirectory(_root);
             AtomicFile.WriteAllText(temp, text, new UTF8Encoding(false));
-            File.Move(temp, path, true);
+            File.Move(temp, path, false);
         }
         catch (Exception ex)
         {

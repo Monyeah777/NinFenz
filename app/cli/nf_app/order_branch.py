@@ -878,34 +878,39 @@ def create_branch(root: Path, from_order: str, overrides: Any = None, *, order_i
         ensure_dir(sets_root(root))
         bp = branch_path(root, bid)
         sp = set_path(root, main_id)
-        try:
-            # 新 order 先写；随后支线记录；台账（追加 branch_ids）最后。任何失败撤回本次写入（父单从未被触碰）。
-            write_json_atomic(op, child, canonical=True)
-            order_created = True
-            write_json_atomic(bp, branch, canonical=True)
-            branch_created = True
-            write_json_atomic(sp, new_set, canonical=True)
-            set_created = True
-        except Exception:
-            if set_created:
-                try:
-                    if old_set_bytes is not None:
-                        write_bytes_atomic(sp, old_set_bytes)
-                    else:
-                        sp.unlink()
-                except OSError:
-                    pass
-            if branch_created:
-                try:
-                    bp.unlink()
-                except OSError:
-                    pass
-            if order_created:
-                try:
-                    op.unlink()
-                except OSError:
-                    pass
-            raise
+        from .commands import order_cmd as _order_cmd
+        # 新建订单也走统一 order_cmd._locked（orders/<id>.lock nf-file-lock/1）并在锁内复核不存在。
+        with _order_cmd._locked(root / "orders", oid):
+            if op.exists():
+                raise AppError("NF-OBR-007", message=f"生产单已存在: {oid}", fix="换 --order-id；已有单请 order show/edit", path="$.order_id")
+            try:
+                # 新 order 先写；随后支线记录；台账（追加 branch_ids）最后。任何失败撤回本次写入（父单从未被触碰）。
+                write_json_atomic(op, child, canonical=True)
+                order_created = True
+                write_json_atomic(bp, branch, canonical=True)
+                branch_created = True
+                write_json_atomic(sp, new_set, canonical=True)
+                set_created = True
+            except Exception:
+                if set_created:
+                    try:
+                        if old_set_bytes is not None:
+                            write_bytes_atomic(sp, old_set_bytes)
+                        else:
+                            sp.unlink()
+                    except OSError:
+                        pass
+                if branch_created:
+                    try:
+                        bp.unlink()
+                    except OSError:
+                        pass
+                if order_created:
+                    try:
+                        op.unlink()
+                    except OSError:
+                        pass
+                raise
         effective_set = new_set
         inherited_fields = [f for f in REUSABLE_FIELDS if f in parent_doc and f not in override_fields]
         return {

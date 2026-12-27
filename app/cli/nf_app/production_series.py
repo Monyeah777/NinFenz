@@ -619,7 +619,8 @@ def next_order(root: Path, from_order: str, overrides: Any = None, *, order_id: 
         if issues:
             raise _series_error(issues)
         op = root / "orders" / f"{oid}.json"
-        with _write_lock(root / "orders" / f"{oid}.lock"):
+        from .commands import order_cmd as _order_cmd
+        with _order_cmd._locked(root / "orders", oid):
             if op.exists():
                 raise AppError("NF-PSR-007", message=f"生产单已存在: {oid}", fix="换 --order-id；已有单请 order show/edit", path="$.order_id")
             write_json_atomic(op, child, canonical=True)

@@ -34,10 +34,14 @@ internal static class HumanConfirmationServiceTests
             check(empty.Ok && empty.Result?["count"]?.GetValue<int>() == 0 && empty.Result?["ok"]?.GetValue<bool>() == true, "depth.humanconfirm List empty home works [" + empty.Error?.Code + "]");
 
             var subjX = Subject("cd_x", D1);
+            // Regression: a single caller-held JsonArray reused across Gate/GateApply/Batch calls.
+            // The services used to attach it directly into each request JsonObject (second call threw
+            // "The node already has a parent."); they must DeepClone and leave the caller's node parentless.
+            var gateSubjects = Subjects(subjX);
             // 恒真门：AI 类 subject 未确认 → blocked（accepted=true 不存在绕过入口，服务只发 subject 摘要）。
-            var gateBlocked = svc.Gate("export", Subjects(subjX));
+            var gateBlocked = svc.Gate("export", gateSubjects);
             check(gateBlocked.Ok && gateBlocked.Result?["decision"]?.GetValue<string>() == "blocked" && gateBlocked.Result?["allowed"]?.GetValue<bool>() == false && gateBlocked.Result?["missing"] is JsonArray { Count: 1 }, "depth.humanconfirm Gate blocks unconfirmed AI subject [" + gateBlocked.Error?.Code + "]");
-            var gateBlank = svc.Gate("   ", Subjects(subjX));
+            var gateBlank = svc.Gate("   ", gateSubjects);
             check(Fail(gateBlank) && gateBlank.Error!.Code == "NF-HC-001", "depth.humanconfirm Gate blank action rejected NF-HC-001 [" + gateBlank.Error?.Code + "]");
 
             // 单条确认失败矩阵：机器身份 / 空 reason / 未 confirm / 缺 digest / 缺 name。
@@ -83,8 +87,9 @@ internal static class HumanConfirmationServiceTests
             check(byNobody.Ok && byNobody.Result?["count"]?.GetValue<int>() == 0, "depth.humanconfirm List unknown subject returns 0 [" + byNobody.Error?.Code + "]");
 
             // 恒真门在确认后 allow；GateApply 门禁：无 confirm/空 reason 拒；confirmed 才写回执。
-            var gateAllow = svc.Gate("export", Subjects(subjX));
+            var gateAllow = svc.Gate("export", gateSubjects);
             check(gateAllow.Ok && gateAllow.Result?["decision"]?.GetValue<string>() == "allow" && gateAllow.Result?["allowed"]?.GetValue<bool>() == true, "depth.humanconfirm Gate allows after human confirmation [" + gateAllow.Error?.Code + "]");
+            check(gateSubjects.Parent is null && gateSubjects.Count == 1 && gateSubjects[0]?["id"]?.GetValue<string>() == "cd_x", "depth.humanconfirm Gate reuses the same caller JsonArray without reparenting it");
             var applyNoConfirm = svc.GateApply("export", Subjects(Subject("cd_unconfirmed", D3)), "try export", false);
             check(Fail(applyNoConfirm) && applyNoConfirm.Error!.Code == "NF-HC-003", "depth.humanconfirm GateApply without confirm rejected NF-HC-003 [" + applyNoConfirm.Error?.Code + "]");
             var applyBlankReason = svc.GateApply("export", Subjects(subjX), "   ", true);
@@ -92,15 +97,21 @@ internal static class HumanConfirmationServiceTests
             var applyBlocked = svc.GateApply("deliver", Subjects(Subject("cd_unconfirmed", D3)), "deliver it", true, "human:alice", "2026-12-27T05:10:00+08:00");
             check(Fail(applyBlocked) && applyBlocked.Error!.Code == "NF-HC-030", "depth.humanconfirm GateApply unconfirmed subject blocked NF-HC-030 [" + applyBlocked.Error?.Code + "]");
             check(!Directory.Exists(Path.Combine(home, "human-gate-actions")), "depth.humanconfirm blocked GateApply writes no receipt");
-            var applyAllow = svc.GateApply("export", Subjects(subjX), "human confirmed export", true, "   ", "2026-12-27T05:11:00+08:00");
+            var exportGateSubjects = Subjects(subjX);
+            var applyAllow = svc.GateApply("export", exportGateSubjects, "human confirmed export", true, "   ", "2026-12-27T05:11:00+08:00");
             check(applyAllow.Ok && applyAllow.Result?["action"]?.GetValue<string>() == "export" && applyAllow.Result?["by"]?.GetValue<string>() == "studio" && applyAllow.Result?["already"]?.GetValue<bool>() == false, "depth.humanconfirm GateApply allowed writes receipt and blank by defaults studio [" + applyAllow.Error?.Code + "]");
-            var applyAgain = svc.GateApply("export", Subjects(subjX), "human confirmed export", true, "studio", "2026-12-27T05:11:00+08:00");
+            var applyAgain = svc.GateApply("export", exportGateSubjects, "human confirmed export", true, "studio", "2026-12-27T05:11:00+08:00");
             check(applyAgain.Ok && applyAgain.Result?["already"]?.GetValue<bool>() == true, "depth.humanconfirm GateApply same receipt is idempotent [" + applyAgain.Error?.Code + "]");
+            check(exportGateSubjects.Parent is null && exportGateSubjects[0]?["id"]?.GetValue<string>() == "cd_x", "depth.humanconfirm GateApply reuses the same caller JsonArray without reparenting it");
 
             // Batch：显式逐项 digest（乱序一一对应）成功；缺 digest / 空 reason 拒；null 输入 fail-closed。
             var batchSubjects = Subjects(Subject("cd_b1", D1), Subject("cd_b2", D2));
-            var batch = svc.Batch(batchSubjects, Digests(D2, D1), "human:bob", "Bob", "  approver  ", "all explicitly reviewed", true, "2026-12-27T06:00:00+08:00");
+            var batchDigests = Digests(D2, D1);
+            var batch = svc.Batch(batchSubjects, batchDigests, "human:bob", "Bob", "  approver  ", "all explicitly reviewed", true, "2026-12-27T06:00:00+08:00");
             check(batch.Ok && batch.Result?["count"]?.GetValue<int>() == 2 && batch.Result?["batch_id"]?.GetValue<string>()?.StartsWith("hcb_", StringComparison.Ordinal) == true, "depth.humanconfirm Batch explicit digests creates 2 confirmations + batch [" + batch.Error?.Code + "]");
+            var batchReuse = svc.Batch(batchSubjects, batchDigests, "human:bob", "Bob", "  approver  ", "all explicitly reviewed", true, "2026-12-27T06:00:00+08:00");
+            check(batchReuse.Ok && batchReuse.Result?["already"]?.GetValue<bool>() == true, "depth.humanconfirm Batch reuses the same caller subjects/digests arrays on a repeat call [" + batchReuse.Error?.Code + "]");
+            check(batchSubjects.Parent is null && batchSubjects.Count == 2 && batchDigests.Parent is null && batchDigests.Count == 2, "depth.humanconfirm Batch leaves caller arrays parentless");
             var batchMissing = svc.Batch(Subjects(Subject("cd_b1", D1), Subject("cd_b2", D2)), Digests(D1), "human:bob", "Bob", "approver", "missing one", true, "2026-12-27T06:01:00+08:00");
             check(Fail(batchMissing) && batchMissing.Error!.Code == "NF-HC-020", "depth.humanconfirm Batch missing one digest rejected NF-HC-020 [" + batchMissing.Error?.Code + "]");
             var batchBlankReason = svc.Batch(Subjects(Subject("cd_b3", D3)), Digests(D3), "human:bob", "Bob", "approver", "   ", true);

@@ -75,8 +75,8 @@ public sealed class HumanConfirmationService
         var req = new JsonObject
         {
             ["root"] = _home,
-            ["subjects"] = subjects,
-            ["subject_digests"] = subjectDigests,
+            ["subjects"] = subjects?.DeepClone(),
+            ["subject_digests"] = subjectDigests?.DeepClone(),
             ["principal"] = Principal(principalId, principalName, role),
             ["reason"] = reason ?? "",
             ["confirm"] = confirm,
@@ -90,7 +90,7 @@ public sealed class HumanConfirmationService
     {
         ["root"] = _home,
         ["action"] = (action ?? "").Trim(),
-        ["subjects"] = subjects,
+        ["subjects"] = subjects?.DeepClone(),
     });
 
     /// <summary>写 op：受门保护的 export/deliver/mark-reviewed；blocked→NF-HC-030 零写；allow→写 nf-human-gate-action/1。</summary>
@@ -100,7 +100,7 @@ public sealed class HumanConfirmationService
         {
             ["root"] = _home,
             ["action"] = (action ?? "").Trim(),
-            ["subjects"] = subjects,
+            ["subjects"] = subjects?.DeepClone(),
             ["reason"] = reason ?? "",
             ["confirm"] = confirm,
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),

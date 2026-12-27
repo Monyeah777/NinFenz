@@ -51,6 +51,12 @@ internal static class ProductionOrderServiceTests
 
     public static void Run(Action<bool, string> check)
     {
+        // coverage-gaps: fake-core protocol failures, lock guard/stale formats and HomePaths retention boundaries.
+        ProductionOrderServiceContractTests.Run(check);
+        OrderFileLockBoundaryTests.Run(check);
+        HomePathsLifecycleTests.Run(check);
+        DatasetTextBoundaryTests.Run(check);
+        DeliveryVerificationBoundaryTests.Run(check);
         var client = CoreTestSupport.TryLoad();
         RunWithoutCore(check);
         if (client is null)

@@ -1,13 +1,13 @@
 {
   "schema": "nf-windows-csharp-coverage-baseline/1",
-  "generated_at": "2026-12-27T11:09:23.956Z",
-  "measured_at": "2026-12-27T11:08:22.000Z",
-  "head": "adcf6ec06e1794fe018cfe2e9315355735502fdd",
+  "generated_at": "2026-12-27T12:48:25.520Z",
+  "measured_at": "2026-12-27T12:47:36Z",
+  "head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b",
   "scope": {
     "id": "appcore",
     "project": "app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj",
     "test_runner": "existing console exe (dotnet run -c Release --no-build); not xunit/vstest",
-    "measured_module": "NFStudio.App.Core.dll (434 source files, 1396 classes; 26525 coverable lines, 14628 branches)",
+    "measured_module": "NFStudio.App.Core.dll (434 source files, 1400 classes; 26666 coverable lines, 14780 branches)",
     "collector": "dotnet-coverage 18.12.0 (dynamic instrumentation via Microsoft Instrumentation Engine; Cobertura output)",
     "collection_command": "dotnet-coverage collect \"dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --no-build\" -f cobertura -o <coverage.cobertura.xml> -if <absolute path>/NFStudio.App.Core.dll",
     "include_filter": "absolute path of app/windows/tests/NFStudio.App.Core.Tests/bin/Release/net8.0/NFStudio.App.Core.dll (a bare file name is treated as excluded: zero data)",
@@ -24,43 +24,33 @@
     "branch_target_met": true,
     "goal_met": true
   },
-  "threshold_basis": "Round75 branch-80 on HEAD adcf6ec06 with parallel agents' edits: managed-CoreClient contract suites for 22 previously ~1%-branch thin Studio control-plane bridges (wire op ids, trimmed/omitted optional args, confirm/reason gates, success+failure envelopes, invalid-JSON boundaries) plus the ProtectionLockService.Create blank-digest JsonNode parent fix. line 91.98% (24517/26656) >=60 target and >=80 goal; branch 82.03% (12105/14756) >=70 target and >=80 goal. min_line_rate_percent stays 60; min_branch_rate_percent stays 70.0 (thresholds not lowered). Effective ratchet floors rise automatically 87.76->91.98 / 75.32->82.03. The 22 wrapper files alone contribute +1004 covered lines / +907 covered branches; whole-suite deltas also include parallel agents' edits.",
+  "threshold_basis": "Round76 coverage-gaps on HEAD f18eda133 with parallel agents' edits: real behavior/error/boundary suites for ProductionOrderService (managed CoreClient.CreateForTest order-list protocol drift/fallback, core failure propagation, SetParams lock-in content CAS, lock-change request fields), OrderFileLock guard stale/busy and lock-format ownership, HomePaths EnsureLayout/instance-lock/retention maintenance, DatasetText null/non-array/non-string display boundaries, and DeliveryService.Verify/Replay manifest/entry/schema2 boundaries. line 92.32% (24618/26666) >=60 target and >=80 goal; branch 83.46% (12336/14780) >=70 target and >=80 goal. min_line_rate_percent stays 60; min_branch_rate_percent stays 70.0 (thresholds NOT lowered; effective ratchet floors rise 91.98->92.32 / 82.03->83.46). Four targeted files contribute +99 covered lines / +203 covered branches; the remaining overall movement (+2 lines / +28 branches) comes from parallel agents' edits/tests; the denominator changes (+10 valid lines / +24 valid branches) are peer source edits (ProductionOrderService +10 lines / +8 branches).",
   "measured": {
     "status": "measured",
-    "measured_at": "2026-12-27T11:08:22.000Z",
-    "line_rate_percent": 91.98,
-    "lines_covered": 24517,
-    "lines_valid": 26656,
-    "branch_rate_percent": 82.03,
-    "branches_covered": 12105,
-    "branches_valid": 14756,
+    "measured_at": "2026-12-27T12:47:36Z",
+    "line_rate_percent": 92.32,
+    "lines_covered": 24618,
+    "lines_valid": 26666,
+    "branch_rate_percent": 83.46,
+    "branches_covered": 12336,
+    "branches_valid": 14780,
     "tests": {
       "runner": "NFStudio.App.Core.Tests.dll (net8.0, console exe)",
       "result": "PASS (exit 0)",
-      "plain_run_duration_seconds": 81.7,
-      "coverage_run_duration_seconds": 86,
-      "note": "branch-80 contract suites plus the rest of the App.Core suite passed; the dotnet-coverage run also exited 0 and printed PASS (no failing check labels). Runner prints only PASS/FAIL, no test count."
+      "plain_run_duration_seconds": 82.5,
+      "coverage_run_duration_seconds": 84.8,
+      "note": "coverage-gaps boundary suites plus the rest of the App.Core suite passed; the dotnet-coverage run also exited 0 and printed PASS (no failing check labels). Runner prints only PASS/FAIL, no test count."
     },
     "per_file_summary": {
       "files": 434,
       "classes": 1400,
-      "note": "Round75 branch-80 counters parsed from the raw Cobertura XML by filename (1400 classes vs 1396 in Round74; a few denominators changed from parallel source edits)."
+      "note": "Round76 coverage-gaps counters parsed from the raw Cobertura XML by filename (same 434 files / 1,400 classes as Round75); denominators +10 valid lines / +24 valid branches came from parallel source edits, not from this task."
     },
     "largest_branch_gaps": [
       {
         "file": "ProductionOrderService.cs",
-        "branches_covered": 480,
-        "branches_valid": 672
-      },
-      {
-        "file": "HomePaths.cs",
-        "branches_covered": 39,
-        "branches_valid": 122
-      },
-      {
-        "file": "DatasetText.cs",
-        "branches_covered": 184,
-        "branches_valid": 256
+        "branches_covered": 559,
+        "branches_valid": 680
       },
       {
         "file": "OrderDetailPanelsViewModel.cs",
@@ -68,14 +58,14 @@
         "branches_valid": 228
       },
       {
-        "file": "DeliveryService.Verification.cs",
-        "branches_covered": 84,
-        "branches_valid": 138
-      },
-      {
         "file": "DomainPackWizardService.cs",
         "branches_covered": 2,
         "branches_valid": 56
+      },
+      {
+        "file": "HomePaths.cs",
+        "branches_covered": 73,
+        "branches_valid": 122
       },
       {
         "file": "OrdersGoalViewModel.cs",
@@ -106,6 +96,16 @@
         "file": "NumberFormula.cs",
         "branches_covered": 78,
         "branches_valid": 116
+      },
+      {
+        "file": "IadeReceiptService.cs",
+        "branches_covered": 38,
+        "branches_valid": 72
+      },
+      {
+        "file": "StartupDiag.cs",
+        "branches_covered": 86,
+        "branches_valid": 118
       }
     ],
     "toolchain": "Windows 11; .NET SDK 9.0.321; dotnet-coverage 18.12.0; App.Core.Tests targets net8.0 and ran on the installed .NET 8 runtime",
@@ -114,10 +114,10 @@
       "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/summary.json",
       "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/README.md"
     ],
-    "cobertura_sha256": "DCF285723A8F1E329B45D2A1FB46A8586B6B2D32BA6DE0CABFE6214A60539C7B",
+    "cobertura_sha256": "C5A446D996F6F29591DB6766722E4445371B9E2BDF3AFB78374326D712A0E42B",
     "local_workarounds": [
-      "TEMP/TMP redirected into .nf-logs/branch80/covtmp before dotnet-coverage collect because the normal user TEMP is not usable in this sandbox.",
-      "dotnet-coverage wrote .nf-logs/branch80/coverage.cobertura.xml; the file was copied byte-for-byte to the evidence path and SHA256 verified. CI writes to RUNNER_TEMP.",
+      "TEMP/TMP redirected into .nf-logs/coverage-gaps/covtmp before dotnet-coverage collect because the normal user TEMP is not usable in this sandbox.",
+      "dotnet-coverage wrote .nf-logs/coverage-gaps/coverage.cobertura.xml; the file was copied byte-for-byte to the evidence path and SHA256 verified. CI writes to RUNNER_TEMP.",
       "dotnet-coverage 18.12.0 is installed under the gitignored .nf-cache/dotnet-tools via dotnet tool install --version 18.12.0 --tool-path .nf-cache/dotnet-tools; the CI workflow pins the same version."
     ],
     "round72_tests": {
@@ -427,7 +427,67 @@
       "defect_fix": "app/windows/src/NFStudio.App.Core/ProtectionLockService.cs: Create() now clones target for the Digest probe and for the pending create request, so digest-blank calls no longer throw InvalidOperationException(node already has a parent); caller target stays reusable.",
       "coverage_run": "dotnet-coverage 18.12.0 collect -> results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/coverage.cobertura.xml",
       "attribution": "The 22 wrapper files contribute +1004 covered lines / +907 covered branches (Round74 XML -> Round75 XML per-file counters). Whole-suite movement also includes parallel agents' source/test edits on the same dirty worktree (e.g. StartupDiag, ProductionOrderService, WorkbenchCodeOps, WorkbenchSessionStore, AccessibilityZoomLayout); valid line/branch denominators changed for several files."
+    },
+    "round76_tests": {
+      "task": "coverage-gaps",
+      "tree": "tree-b7203ba04c2ddfe4",
+      "note": "coverage-gaps: real behavior/error/boundary suites for four largest branch gaps. ProductionOrderService uses the product's managed CoreClient.CreateForTest seam (same Call/CoreResponse.Parse) for order-list envelope drift + per-file fallback, core failure propagation and SetParams content CAS; real temp-home tests cover OrderFileLock guard/stale formats, HomePaths layout/instance lock/retention maintenance, DatasetText display degradation and DeliveryService zip verification/schema2 rejection. No production source change and no real defect found in this scope; thresholds not lowered, no exclusions.",
+      "assertion_sites": 220,
+      "test_files": [
+        "app/windows/tests/NFStudio.App.Core.Tests/ProductionOrderServiceContractTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/OrderFileLockBoundaryTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/HomePathsLifecycleTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/DatasetTextBoundaryTests.cs",
+        "app/windows/tests/NFStudio.App.Core.Tests/DeliveryVerificationBoundaryTests.cs"
+      ],
+      "wiring": "ProductionOrderServiceTests.Run (already registered in Program.cs); no Program.cs edit",
+      "services": [
+        {
+          "file": "ProductionOrderService.cs",
+          "line_before": "694/767",
+          "line_after": "745/777",
+          "line_rate_percent": 95.88,
+          "branch_before": "480/672",
+          "branch_after": "559/680",
+          "branch_rate_percent": 82.21
+        },
+        {
+          "file": "HomePaths.cs",
+          "line_before": "84/171",
+          "line_after": "114/171",
+          "line_rate_percent": 66.67,
+          "branch_before": "39/122",
+          "branch_after": "73/122",
+          "branch_rate_percent": 59.84
+        },
+        {
+          "file": "DatasetText.cs",
+          "line_before": "169/183",
+          "line_after": "183/183",
+          "line_rate_percent": 100.0,
+          "branch_before": "184/256",
+          "branch_after": "242/256",
+          "branch_rate_percent": 94.53
+        },
+        {
+          "file": "DeliveryService.Verification.cs",
+          "line_before": "78/83",
+          "line_after": "82/83",
+          "line_rate_percent": 98.8,
+          "branch_before": "84/138",
+          "branch_after": "116/138",
+          "branch_rate_percent": 84.06
+        }
+      ],
+      "delta_lines_covered_target_files": 99,
+      "delta_branches_covered_target_files": 203,
+      "delta_lines_covered_total": 101,
+      "delta_branches_covered_total": 231,
+      "delta_valid_lines_total": 10,
+      "delta_valid_branches_total": 24,
+      "coverage_run": "dotnet-coverage 18.12.0 collect (instrumented App.Core.Tests) -> results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/coverage.cobertura.xml",
+      "attribution": "The four targeted files alone contribute +99 covered lines / +203 covered branches (per-file Round75 XML -> Round76 XML delta). Whole-suite movement is +101 lines / +231 branches because parallel agents' edits/tests also landed on the same dirty worktree; denominators moved by +10 valid lines / +24 valid branches from peer source edits (ProductionOrderService +10 lines / +8 branches). Totals are therefore NOT attributable to coverage-gaps alone."
     }
   },
-  "measured_worktree": "dirty: measured on HEAD adcf6ec06 with parallel agents' source/test edits present (434 files / 1400 classes; Round74 XML had 434 / 1396). Some denominators changed (ProductionOrderService branches 554->672, WorkbenchSessionStore 28->44, ActionUndo 130->124, Localization 18->12). Overall delta is not attributable solely to branch-80; the 22 wrapper files alone contribute +1004 covered lines / +907 covered branches."
+  "measured_worktree": "dirty: measured on HEAD f18eda133 with parallel agents' source/test edits present (434 files / 1400 classes; Round75 XML had 434 / 1400). Denominators changed only by +10 valid lines / +24 valid branches (peer source edits; ProductionOrderService +10/+8). The four targeted files alone contributed +99 covered lines / +203 covered branches; whole-suite +101/+231 is not attributable solely to coverage-gaps."
 }

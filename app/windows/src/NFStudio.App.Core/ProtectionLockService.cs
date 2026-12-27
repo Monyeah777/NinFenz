@@ -37,11 +37,11 @@ public sealed class ProtectionLockService
 
     /// <summary>只读：按 target 复算当前受保护区域摘要 → nf-protection-lock-digest/1。</summary>
     public CoreResponse Digest(JsonObject target) =>
-        _client.Call(CoreOps.op_protection_lock_digest, new JsonObject { ["root"] = _home, ["target"] = target });
+        _client.Call(CoreOps.op_protection_lock_digest, new JsonObject { ["root"] = _home, ["target"] = target?.DeepClone() });
 
     /// <summary>只读公共 guard：before/after 字节比对全部 active 锁 → 命中 → NF-PL-030/020/021 blocked + lock id/reason/path/fix → nf-protection-guard/1。</summary>
     public CoreResponse CheckChange(JsonArray changes) =>
-        _client.Call(CoreOps.op_protection_lock_check_change, new JsonObject { ["root"] = _home, ["changes"] = changes });
+        _client.Call(CoreOps.op_protection_lock_check_change, new JsonObject { ["root"] = _home, ["changes"] = changes?.DeepClone() });
 
     /// <summary>写 op（fs_write + edit + consent + confirm + non-empty reason + named human by）：创建 active 保护锁 → nf-protection-lock-operation/1。</summary>
     public CoreResponse Create(JsonObject target, string? digest, string by, string? byName, string role, string reason, bool confirm, string? at = null)

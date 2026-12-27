@@ -1,15 +1,16 @@
 {
   "schema": "nf-windows-risk-ledger/1",
-  "generated_at": "2026-12-27T07:28:34Z",
-  "head": "52382eb2f10946bf3767a32895e6640c653f12be",
+  "generated_at": "2026-12-27T12:55:00Z",
+  "head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b",
   "audit_commit": "5ab6cba2a2640f789790c5ab494d921d9f77eee9",
   "source": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/DEBT_LEDGER-2026-12-21.md (Q) + findings-security-reliability.md (SR) + REMEDIATION-2026-12-21.md + SUBAGENT-SECURITY-REPORT.md",
   "status_definition": {
     "fixed": "acceptance met and evidence includes an existing test path (ratchet/test/smoke assertion)",
     "accepted": "partial fix landed with evidence; residual risk explicitly accepted with deadline",
-    "open": "not addressed; owner assigned"
+    "open": "not addressed; owner assigned",
+    "deferred": "acknowledged residual explicitly deferred to a later sweep; owner retained, defer_reason + review_after required; not accepted as an exemption"
   },
-  "notes": "commit = audit baseline commit (5ab6cba…, GATES.head at audit time), not the fix commit. generated_at/head record when this ledger metadata was regenerated (2026-12-27 at HEAD 52382eb2f); head no longer claims every item was re-verified there. Per-item evidence_freshness is authoritative for evidence age/state: only SR-23 is current; the other 35 items are stale until re-reviewed. fixed/accepted/open remain governance dispositions, not freshness.",
+  "notes": "2026-12-27 full re-review: all 36 items evidence_freshness=current, reviewed_at=2026-12-27, reviewed_head=f18eda1336b6ccf02ea9ac491db324bf6ba4662b. fixed/accepted/open/deferred remain governance dispositions, not PASS; see evidence_freshness.reason/next per item and SUBAGENT-RISK-REVIEW-REPORT.md.",
   "items": [
     {
       "id": "SR-01",
@@ -37,13 +38,15 @@
       "title": "Portable Export/Backup 把 Ed25519 私钥与整份数据根打进 zip，并在同级留明文 temp",
       "fix_note": "Export 排除 iade/keys、backups；Import/Merge temp finally 清理；BackupService.Create 排除 iade/keys。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：PortableService.Export 排除 iade/keys 与 backups 且 temp 在 finally 清理；BackupService.Create 跳过 iade/keys；Program.cs 安全回归锚点仍在。",
+        "next": "无新增动作；由 App.Core.Tests 安全回归与发布前全量门持续守卫。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -68,13 +71,15 @@
       "title": "Portable Merge base 缺失无备份覆盖本地文件（可换签名私钥）",
       "fix_note": "Merge 对本地已改或 base 缺失先备份到 backups/portable/<stamp>/ 再覆盖并计冲突；Import(overwrite) 同样先备份。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：PortableService Merge/Import 先 BackupLocal 再覆盖、base 缺失计冲突；Program.cs 对应回归仍在。",
+        "next": "无新增动作；回归测试守卫。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -103,13 +108,15 @@
       "title": "C# zip 解包绕过 zipsec：无上限、可预测恢复目录、半解压无回滚",
       "fix_note": "SafeZip.ExtractTo（maxEntries/maxBytes/目录边界/重名/压缩比/失败回滚）替换手写循环；BackupService.Restore 唯一目录+异常清理。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：SafeZip.ExtractTo 保留 entry/byte/压缩比/重名/路径边界与失败回滚；BackupService.Restore 唯一目录；SecurityRegressions.ZipRollbackAndBackupRestore 仍在。",
+        "next": "无新增动作；由安全回归持续守卫。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -138,13 +145,15 @@
       "title": "IadeSigningService.Ensure 在公钥缺失/钥匙损坏时静默重生成覆盖私钥",
       "fix_note": "Ensure fail-closed（抛 InvalidOperationException），仅两份都不存在时首次生成；公私钥不匹配拒绝加载且不覆盖私钥。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：IadeSigningService.EnsureLocked 仅公私钥都不存在时生成，缺失/不匹配抛 InvalidOperationException 且不改私钥；SecurityRegressions.ReceiptAndSigning 仍断言。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -162,21 +171,35 @@
         {
           "path": "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
           "check": "key_fingerprint + AtomicFile + ReadOnly"
+        },
+        {
+          "path": "app/core/src/iade.rs",
+          "check": "receipt_verify_public_key: embedded public_key + key_fingerprint check, legacy fallback to local key"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/SecurityRegressions.cs",
+          "check": "receipt verifies with embedded key without local keys / old receipt verifies after key rotation / tampered key fingerprint rejected"
+        },
+        {
+          "path": "app/tests/test_windows_e2e_journeys.py",
+          "check": "core iade-receipt-verify accepts embedded public_key / pinned key_fingerprint / rejects tampered"
         }
       ],
-      "deadline": "2027-03-31",
-      "accept_reason": "部分修复已落地（key_fingerprint / 只读 / 原子写）并带回归；跨机自包含验签仍需改核心 iade.rs 验签协议（回执内嵌公钥），属协议变更需独立评审，暂接受残余风险。",
+      "deadline": null,
+      "accept_reason": null,
       "title": "回执验签只认当前本机私钥派生公钥；回执非只读；C# 创建非原子",
-      "residual": "核心 iade.rs 验签仍只用当前本机私钥、回执不自带可验证公钥；C# Verify 仍用本机公钥。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
-      }
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：回执已内嵌 public_key(Ed25519 SPKI DER)+key_fingerprint；核心 iade.rs receipt_verify_public_key 与 C# Verify 优先用回执公钥并校指纹（旧回执才回退本机公钥）；SecurityRegressions 新增换机/换钥/篡改指纹断言，e2e journeys 覆盖内嵌公钥。",
+        "next": "无新增动作；旧回执无 public_key 时回退本机公钥属向后兼容。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
+      },
+      "fix_note": "回执内嵌 public_key（Ed25519 SPKI DER）与 key_fingerprint；核心 iade.rs::receipt_verify_public_key 与 C# Verify 优先用回执公钥并校指纹，仅旧回执回退本机公钥；Create 仍 AtomicFile + ReadOnly。SecurityRegressions 覆盖换机/换钥仍可验、篡改指纹拒绝，e2e journeys 覆盖内嵌公钥。"
     },
     {
       "id": "SR-06",
@@ -200,13 +223,15 @@
       "title": "Studio FFI 直调无 capability/consent 层；多处 service 把 confirm 写死 true",
       "residual": "FFI 无 capability/consent 层；其余 iade-* 写 op（Annotate/UpdateBlock/Delete*/Import*/CreateReceipt 等）无 C# 确认闸。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：ComboWorkbench/DomainPack/IadeRestore 已显式 confirmed 且缺确认返回 NF-E-CONSENT（ConsentGates 回归）；但无统一 FFI capability/consent 层，InductionService.Apply/ReflowService.Apply 仍默认 confirm=true，其余 iade-* 写 op 无统一 C# 闸。",
+        "next": "2027-03-31 前引入统一 capability/consent 层并把默认 confirm=true 写入口改显式确认（逐项盘点 iade-* 写 op）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -231,13 +256,15 @@
       "title": "Workbench ADE 路径包含性用无分隔符 StartsWith(root)，可写到同前缀兄弟目录",
       "fix_note": "新增 DataRootPath.IsInside（目录分隔符边界）替换 3 处 StartsWith。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：DataRootPath.IsInside 用规范化路径 + 目录分隔符边界，单测覆盖同前缀兄弟与 traversal；Workbench ADE 仍走该守卫。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -266,13 +293,15 @@
       "title": "订单 id 未校验即拼路径：SetParams、MappingPage.ReadOrder/OnArchive 可 .. 穿越",
       "fix_note": "SetParams 加 id 校验（po_ 前缀、无 /\\\\）；MappingPage 加 id.IndexOfAny 守卫。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：SetParams 保留 po_ 前缀/禁分隔符 id 守卫并经 OrderFileLock 锁内重读；MappingPage 保留 IndexOfAny 守卫；test_sr08_order_id_guards 与 test_windows_setparams_session_conflict 通过。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -297,13 +326,15 @@
       "title": "AiProvider BaseUrl 只判非空：允许 http 明文发送 Bearer API Key",
       "fix_note": "IsAllowedBaseUrl：只允许 https 或 loopback http，拒 userinfo/query/fragment/file。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：AiProvider.IsAllowedBaseUrl 只允许 https 或 loopback http，拒 userinfo/query/fragment/file；Program.cs 的 SR-09 断言仍在。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -328,13 +359,15 @@
       "title": "SecurityService Allow/Redact/Scan 是演示页本地函数，Allow 无执行面调用、Scan 未接入口",
       "residual": "Allow 仍仅 SecurityPage 展示；Scan 仍未接入口。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：RedactText 仍覆盖 JSON 键/Bearer/sk-/URL 凭据/PEM 并有 RedactionAndLogs 回归；Allow 仍仅 SecurityPage 展示，Scan 仍只由 SecurityPage 调用，无执行面入口。",
+        "next": "2027-03-31 前把 Allow/Scan 接入真实执行面（AI/工具调用/导入）或删除演示壳。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -363,13 +396,15 @@
       "title": "Ed25519 私钥 Windows ACL：核心路径继承；C# Harden 只在 C# 路径、写后才收紧、吞异常",
       "fix_note": "HardenKeyDirectory/HardenFile、GeneratePublicKey 配对校验、先收紧再原子改名；AppServices 启动接线。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：IadeSigningService 保留 HardenKeyDirectory/HardenFile、先收紧后原子改名与配对校验，AppServices 启动接线；SecurityRegressions 配对不匹配/私钥不变断言仍在。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -377,22 +412,38 @@
       "severity": "S3",
       "found_at": "2026-12-21",
       "commit": "5ab6cba2a2640f789790c5ab494d921d9f77eee9",
-      "status": "open",
+      "status": "fixed",
       "owner": "lead",
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
+          "check": "SR-12 staged snapshot pack-verify + atomic Directory.Move + reparse-point reject + id guard"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/PackInstallerTests.cs",
+          "check": "source mutated after verify does not affect install; verify failure cleanup; traversal; junction; concurrent single winner"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-ERROR-CONCURRENCY-REPORT.md",
+          "check": "2026-12-27 SR-12 implementation and verification record"
+        }
+      ],
       "deadline": null,
       "accept_reason": null,
       "title": "PackInstaller verify 与复制源之间 TOCTOU；id 穿越假设已否定",
-      "note": "未动：verify→copy 之间未重核 tree；id 穿越假设不成立（核心已校验）。owner=lead，待排期。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
-      }
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：PackInstaller.Install 先复制私有 staging，再对 staging 调 pack-verify、校 staged id 并 Directory.Move 原子落位；本地 id 正则/拒 reparse point/失败清理。新增 PackInstallerTests.cs 覆盖源 verify 期间被改、verify 失败、穿越、junction、并发单赢家；SUBAGENT-ERROR-CONCURRENCY-REPORT 记录实现与验证。",
+        "next": "无新增动作；同用户可写 root 的 staging 篡改属同权限信任域，OS ACL 隔离未做（残余备注）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
+      },
+      "fix_note": "PackInstaller.Install：本地 id 正则 → 复制私有 staging → 对 staging 调 core pack-verify → 校 staged id → Directory.Move 原子落位（不覆盖）；拒绝 reparse point、失败清理 staging、并发仅一个赢家。",
+      "residual": "同用户可写 root 的恶意进程若扫描并精准篡改 staging，仍是同权限信任域问题；OS ACL 级隔离未做。"
     },
     {
       "id": "SR-13",
@@ -420,13 +471,15 @@
       "title": "崩溃日志/错误日志无脱敏、部分无轮转；AI 错误正文可能进日志",
       "fix_note": "SafeLog 先脱敏再写、超限轮转 .1；StartupDiag/App/WorkbenchPage/AiProvider 接入。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：SafeLog 仍先 SecurityService.RedactText 再写，超 DefaultMaxBytes=2MB 轮转 .1；SecurityRegressions.RedactionAndLogs 旧/新文件脱敏断言仍在。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -449,15 +502,17 @@
       "deadline": null,
       "accept_reason": null,
       "title": "43 个 async void 里 33 个整段无 try/catch",
-      "fix_note": "43 个 async void 事件处理器体套 try/catch → App.ReportUiException；ratchet 断言 guarded >= handlers。",
+      "fix_note": "内部质量棘轮 async_void=0（非事件 async void 为 0）；49 个 async void 均为事件入口且 await 位于 catch 链含 App.ReportUiException 的 try 内；MainWindow retry/timer lambda 也补 try/catch。quality ratchet 结构 gate 反例自测。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：内部棘轮 async_void=0（非事件 async void 为 0）；49 个 async void 均为事件入口，quality ratchet 按方法体断言每个 await 在 catch 链含 ReportUiException 的 try 内，MainWindow retry lambda 也有 try/catch。",
+        "next": "无新增动作；结构 gate 持续守卫。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -484,16 +539,18 @@
       "deadline": null,
       "accept_reason": null,
       "title": "ComboWorkbench / DomainPack 页面在 OnNavigatedTo/按钮同步跑 Python CLI，WaitForExit(180000) 冻结 UI",
-      "fix_note": "LoadCatalogAsync / LoadDraftsAsync（async Task + Task.Run/后台化）；OnNavigatedTo 不再同步阻塞。",
-      "residual": "仅后台化两页；UiSmoke 在真实桌面复跑是证据，静态门不覆盖时序。",
+      "fix_note": "LoadCatalogAsync / LoadDraftsAsync（async Task + PageOps.RunAsync/BackgroundWork 后台化）；OnNavigatedTo 不再同步阻塞。",
+      "residual": "仅后台化两页；真窗 UIA smoke 是 1 条主旅程，不覆盖这两页时序。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：ComboWorkbenchPage.OnNavigatedTo 只 _ = LoadCatalogAsync()，DomainPackWizardPage 只 _ = LoadDraftsAsync()，内部经 PageOps.RunAsync/BackgroundWork.Run 后台执行；不再同步 WaitForExit 180000。",
+        "next": "无新增动作；时序仍需真窗/UIA 复跑（当前真窗 UIA 仅 1 条主旅程）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -518,13 +575,15 @@
       "title": "Python CLI 桥接：ComboWorkbenchService 忽略进程退出码，任意带 schema 的 stdout JSON 都当成功",
       "fix_note": "ComboWorkbenchService.Run 加退出码门（非 0 即使带 schema 也报错并带 stderr/stdout 摘要）。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：ComboWorkbenchService.Run 先判 run.ExitCode!=0 即返回错误（带 stdout/stderr 摘要与退出码），再解析 schema；SecurityRegressions.ConsentGates 走该服务入口。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -557,13 +616,15 @@
       "title": "大量 UI 线程同步重活：整根 Export/Backup zip、Restore 解压、Batch 重放、IadePage.Refresh 等",
       "residual": "IadePage.Refresh、OrderDetail/Dataset/Mapping/Board/Settings 等同步 UI 重活仍在。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：Portable/Backup/Batch 仍用 BackgroundWork；IadePage.Refresh() 仍是同步 List/Stats 实现（IadePage.xaml.cs:98），OrderDetail/Dataset/Mapping/Board/Settings 等同步重活未清。",
+        "next": "2027-03-31 前逐页盘点并后台化/取消化 IadePage.Refresh 等剩余同步重活。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -592,13 +653,15 @@
       "title": "单实例/数据根锁 fail-open 且非原子；PID 复用静默 exit 2；--new-instance 走不通",
       "fix_note": "CreateNew 原子锁 / LockHeldByOtherProcess + process_started_at / fail-closed；App 启动预检与 --new-instance 提示。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：HomePaths 锁仍 CreateNew 原子获取、记录 process_started_at、LockHeldByOtherProcess 失败 fail-closed；App 启动预检/--new-instance 提示与 RootLock 回归仍在。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -627,13 +690,15 @@
       "title": "HomePaths.DataHome 静默第二数据根；迁移/维护边界；备份 30d 清理删用户唯一备份",
       "fix_note": "FallbackNotice 进启动横幅；迁移排除+原子复制；restore-* 清理；维护不再删用户备份 zip。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：HomePaths 保留 FallbackNotice/迁移原子复制/维护边界与 restore-* 清理，维护不删用户备份 zip；SecurityRegressions.MaintenancePreservesUserBackups 仍在。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -641,7 +706,7 @@
       "severity": "S2",
       "found_at": "2026-12-21",
       "commit": "5ab6cba2a2640f789790c5ab494d921d9f77eee9",
-      "status": "accepted",
+      "status": "fixed",
       "owner": "lead",
       "evidence": [
         {
@@ -655,21 +720,36 @@
         {
           "path": "app/windows/src/NFStudio.App/ServiceGraph.cs",
           "check": "Ensure hook"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/EnsureConcurrencyTests.cs",
+          "check": "SR-20: sync Ensure <500ms while Gate held, loading state, retry coalesced, exactly one new attempt after drain, real missing error"
+        },
+        {
+          "path": "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
+          "check": "HandleStartupTimeout calls CancelEnsure and exposes retry"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-ERROR-CONCURRENCY-REPORT.md",
+          "check": "2026-12-27 SR-20 implementation and verification record"
         }
       ],
-      "deadline": "2027-03-31",
-      "accept_reason": "EnsureAsync 合并 in-flight 任务（AppServices/MainWindow/ServiceGraph）；但 15s 超时不取消在飞加载、页面同步 Ensure 仍可能等 Gate，暂接受残余风险。",
+      "deadline": null,
+      "accept_reason": null,
       "title": "15s 启动超时不取消加载；超时后同步 Ensure 冻结 UI；重试可堆积等锁线程",
-      "residual": "15s 超时不取消在飞加载；页面同步 Ensure 仍可能等 Gate。",
+      "residual": "CoreClient.Load 原生同步调用不可中途抢占，取消只在阶段边界生效；后台加载未完成前同步 Ensure 返回 false+loading，页面不会自动重试刷新（需用户操作）。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
-      }
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：AppServices.Ensure 不再等 Gate（Monitor.TryEnter(0) 失败→PublishLoading 返回 false）；EnsureAsync 单飞、超时 CancelEnsure 取消在飞加载且 AbandonCancelled 不发布取消结果，重试 ChainAttemptLocked 排在旧加载收尾后；MainWindow.HandleStartupTimeout 调 CancelEnsure 并给重试；EnsureConcurrencyTests 断言 <500ms/attempt 合并不堆积/真实 missing 失败。",
+        "next": "无新增动作；CoreClient.Load 原生调用仍不可中途抢占（残余备注）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
+      },
+      "fix_note": "AppServices.Ensure 不再等 Gate（Monitor.TryEnter(0) 失败→PublishLoading 返回 false）；EnsureAsync 单飞、CancelEnsure 取消在飞加载、取消结果 AbandonCancelled 不发布、重试 ChainAttemptLocked 排在旧加载收尾后；MainWindow.HandleStartupTimeout 调 CancelEnsure 并给重试；EnsureConcurrencyTests 断言 <500ms/attempt 合并不堆积/真实 missing 失败。"
     },
     {
       "id": "SR-21",
@@ -697,13 +777,15 @@
       "title": "批处理取消被报成 done；坏 jobs.json → List 空 → Upsert 清空全部 job；manifest 异常丢整批结果",
       "fix_note": "取消补齐 pending 结果并写 cancelled manifest；坏 jobs.json 隔离为 jobs.corrupt-* 后再 Upsert；manifest 记录 cancelled。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：BatchJobService 取消为未处理项补 cancelled 结果/事件/台账状态；JobStore 坏 jobs.json 先隔离 jobs.corrupt-* 再 Upsert；SecurityRegressions.JobsAndBatchCancel 仍在。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -725,21 +807,44 @@
         {
           "path": "app/windows/tests/NFStudio.App.Core.Tests/SecurityRegressions.cs",
           "check": "ContentCas / Reflow regression"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/SetParamsCasTests.cs",
+          "check": "SetParams lock + revision/digest CAS rejects stale writer zero-write, dead-PID reclaim, SaveOrderParams/OrderDetail VM pass version+digest"
+        },
+        {
+          "path": "app/windows/src/NFStudio.App.Core/ProductionOrderService.cs",
+          "check": "OrderFileLock + read-time revision/canonical_digest CAS + AtomicFile.WriteAllTextIfUnchanged"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/TransactionBoundaryTests.cs",
+          "check": "WorkbenchSessionStore CAS conflict zero-write / guard busy fail-closed / conflict log"
+        },
+        {
+          "path": "app/tests/test_order_transaction_boundary.py",
+          "check": "real core+CLI: order --if-match-digest CAS stale reject zero-write, concurrent param set no lost update, run attempt recovery"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/ADR-0007-order-transaction-boundary.md",
+          "check": "transaction boundary ADR: lock ownership, revision vs digest CAS, run attempt state machine, workbench-session CAS"
         }
       ],
       "deadline": "2027-03-31",
       "accept_reason": "AtomicFile.WriteAllBytes 与唯一临时名落地，固定 .tmp 名清零，SetParams/MappingPage/IadeReceipt 原子写；读改写无版本/CAS 仍未做，暂接受残余风险。",
       "title": "多处非原子覆盖写 / 固定 .tmp 名 / 读改写无版本比较",
-      "residual": "读改写无版本/CAS；无专门新增测试（由回归间接覆盖）。",
+      "residual": "非订单 store（RecipeCard/AgentPolicy/TranslationMemory 等）仍 last-write-wins 无 CAS；Python 订单 --if-match-digest 为可选参数，调用方不传时退回 revision 语义。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
-      }
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：SetParams/ProductionOrderService 订单写入走 OrderFileLock+锁内重读+revision+canonical_digest CAS+AtomicFile.WriteAllTextIfUnchanged（SetParamsCasTests）；MappingPage 保留 WriteAllTextIfUnchanged；IadeReceiptService/AppSettings/WorkbenchSessionStore 等改用 AtomicFile 唯一临时名；Python order edit/params set 等 9 个 leaf 加 --if-match-digest（ADR-0007、test_order_transaction_boundary、TransactionBoundaryTests）。",
+        "next": "无新增动作；其它非订单 store（RecipeCard/AgentPolicy/TranslationMemory 等）仍 last-write-wins，后续按需 CAS（残余备注）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
+      },
+      "fix_note": "订单/会话写路径原子化+CAS：ProductionOrderService.SetParams 走 OrderFileLock + 锁内重读 + revision + canonical_digest CAS + AtomicFile.WriteAllTextIfUnchanged；MappingPage 保留 WriteAllTextIfUnchanged；IadeReceiptService/AppSettings/WorkbenchSessionStore/WorkbenchLayoutStore/HomePaths 等用 AtomicFile 唯一临时名；Python order edit/params set 等 9 个 leaf 有 --if-match-digest；ADR-0007 记录不变量→测试映射。"
     },
     {
       "id": "SR-23",
@@ -782,7 +887,9 @@
         "age_days": 0,
         "max_age_days": 90,
         "expires_at": "2027-03-27",
-        "reason": "2026-12-27 复核：DiffLines 已由 MyersLineDiff.Compute 的 O(ND) 前向搜索+trace 回溯替代整表 LCS DP；MaxTraceEdits=3000 超限时整段删+插有界回退（O(n+m) 时间，不再分配整表 O(n*m) 内存）。证据见同项 evidence 与 SUBAGENT-P01-REPORT.md §4/§验证证据。"
+        "reason": "当前 HEAD 复核：DiffLines 仍为 MyersLineDiff.Compute O(ND)+trace、MaxTraceEdits 有界回退；P01DiffTests 与 test_windows_p01_perf 断言/实测仍通过（App.Core.Tests 本轮 exit 0，diff 2-10ms/40ms fallback）。",
+        "next": "无新增动作。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -800,20 +907,30 @@
         {
           "path": "app/windows/src/NFStudio.App.Core/StartupDiag.cs",
           "check": "WriteCrash trace on swallowed catches"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/WorkbenchPersistenceTests.cs",
+          "check": "Workbench persistence Try* returns false+error on write failure; success writes real file"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_QUALITY_BASELINE-2026-12-23.json",
+          "check": "internal quality ratchet baseline: empty_catch=0, async_void(non-event)=0"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "empty catch 大幅收敛并有留痕（StartupDiag/HomePaths/JobStore），ratchet 钉住不反弹；但 WriteCrash 后继续的半吞失败仍在（ProductionOrderService/Workbench 等），暂接受残余风险。",
+      "accept_reason": "empty catch 已归零（内部质量棘轮 baseline=0，当前 0）；Workbench 持久化（模块快照/last-asset/搜索历史）写失败显式错误并带 WorkbenchPersistenceTests；但仍有 74 个 catch 块记 WriteCrash 后继续的半吞失败（含清理/启动/读取 best-effort），宽口径未清零。",
       "title": "62 处裸 catch 吞真失败（坏订单/坏 run/坏 recipe/快照写失败仍称可回滚等）",
-      "residual": "WriteCrash 后继续的半吞失败仍在；empty_catch 计数 6（基线允许 6，未清零）。",
+      "residual": "74 个 catch{WriteCrash} 后继续点仍在（含清理/启动/读取路径）；empty_catch 计数 0。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：空 catch 计数已归零（内部质量棘轮 baseline=0，当前 0）；Workbench 持久化写失败改显式错误（WorkbenchPersistenceTests/WorkbenchPersistence）；但仓内仍有 74 个 catch 块记 WriteCrash 后继续（含清理/启动/读取 best-effort），半吞失败宽口径未清零。",
+        "next": "2027-03-31 前分类 74 处 WriteCrash 后继续点，把 ProductionOrderService/HomePaths/StartupDiag 等真实失败改显式错误。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -821,22 +938,35 @@
       "severity": "S3",
       "found_at": "2026-12-21",
       "commit": "5ab6cba2a2640f789790c5ab494d921d9f77eee9",
-      "status": "open",
+      "status": "deferred",
       "owner": "lead",
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/findings-security-reliability.md",
+          "check": "SR-25 original review: no provable O(n^2); residual O(n) full synchronous core/render"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-PERF-BASELINE-REPORT.md",
+          "check": "2026-12-27 perf closure covers Orders/VM path and perf gate, not Dataset/ObjectModeler/OrderDetail rendering"
+        }
+      ],
       "deadline": null,
       "accept_reason": null,
       "title": "Dataset/ObjectModeler/OrderDetail 性能核查：未发现可证 O(n²)，问题是 O(n) 全量同步 core/渲染",
-      "note": "未动（S3 性能核查）；owner=lead。",
+      "note": "2026-12-27 复核未改动这三页；转 deferred（owner=lead），非 fixed/accepted。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
-      }
+        "expires_at": "2027-03-27",
+        "reason": "2026-12-27 仅复核未改动：原始结论仍成立——未发现可证 O(n²)，问题是 O(n) 全量同步 core/渲染（Dataset/ObjectModeler/OrderDetail 每次选择/按钮全量读或重建控件）；本轮 perf 收口集中在 Orders 1000/perf gate/Myers，未对这三页实测或改异步化。",
+        "next": "延后到下一次性能专项（review_after=2027-03-31）：先实测 display_rows 上限与同步刷新耗时，再决定虚拟化/异步化。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
+      },
+      "defer_reason": "S3 性能核查：原始结论未发现可证 O(n²)，残余是 Dataset/ObjectModeler/OrderDetail 的 O(n) 全量同步 core/渲染；本轮 perf 收口集中在 Orders 1000/perf gate/Myers，未对这三页实测或改异步化，延后到下一次性能专项。",
+      "review_after": "2027-03-31"
     },
     {
       "id": "Q-01",
@@ -866,16 +996,18 @@
       "deadline": null,
       "accept_reason": null,
       "title": "页面模板复制：S()/Err()/OnBack/Call(op) 重复，改一条文案要改 47 个文件",
-      "fix_note": "PageUi.cs：S/Err 各 1 份；PageBack.g.cs → PageUi.Back；CoreClientExtensions.CallOp 取代 38 份 Call 包装；24 文件 Truth 替换；ratchet 断言钉住。",
+      "fix_note": "PageUi.cs：S/Err 各 1 份；PageBack.g.cs → PageUi.Back；CoreClientExtensions.CallOp 取代 38 份 Call 包装；24 文件 Truth 替换；quality ratchet 4 项计数断言钉住。",
       "residual": "OnPageKeyDown 26 份重复未收敛；错误格式无独立行为单测（定义计数由 ratchet 钉住）。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：PageUi S/Err 各 1 份、PageBack→PageUi.Back、CoreClientExtensions.CallOp、Truth 替换与 4 项 ratchet 断言仍在；OnPageKeyDown 26 份重复未收敛（残余备注）。",
+        "next": "无新增动作；后续页面重构可收敛 OnPageKeyDown 重复（残余备注）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -893,20 +1025,30 @@
         {
           "path": "app/tests/test_windows_internal_quality_ratchet.py",
           "check": "windows_internal_quality_ratchet --check (max_lines 143 <= baseline)"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/Program.cs",
+          "check": "Q-02 pure logic behavior checks: AgentPlanFactory / WorkbenchPlanText / AdeGraphView.ScopeClosure"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_QUALITY_BASELINE-2026-12-23.json",
+          "check": "internal quality ratchet: max member block 58 (ge_60=0, ge_100=0)"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "partial 拆分（4 个 partial）+ AgentPlanFactory/WorkbenchPlanText/AdeGraphView 纯逻辑抽取并带 App.Core.Tests 断言；但最大成员块仍 143 行（目标 ≤60），WorkbenchPage 仍以编排为主且大部分逻辑未抽出，暂接受残余。",
+      "accept_reason": "内部棘轮 max_lines=58、ge_60=0、ge_100=0（方法块已 ≤60，较旧残余 143 行已收敛）；AgentPlanFactory/WorkbenchPlanText/AdeGraphView 纯逻辑由 Program.cs 行为断言 + ratchet 守卫；但 WorkbenchPage 仍为 1548 行主文件 + 4 个 partial（约 2.9k 行），未达到只剩编排。",
       "title": "WorkbenchPage God class：2,764 行/138 方法，装配/证据/ADE/Agent 混在 UI 类",
-      "residual": "最大成员块 143 行；仍有大量 UI 混编逻辑。",
+      "residual": "WorkbenchPage 主文件 1548 行 + Agent/Ade/Assemble/Code partial 仍含大量 UI 编排；未全部拆成可单测对象。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：内部棘轮 max_lines=58、ge_60=0、ge_100=0；AgentPlanFactory/WorkbenchPlanText/AdeGraphView 由 Program.cs 行为断言覆盖；WorkbenchPage 仍为 1548 行主文件+4 个 partial（共约 2.9k 行），未达只剩编排。",
+        "next": "2027-03-31 前继续把 WorkbenchPage 编排中的剩余 UI/状态逻辑抽为可单测纯对象并降主文件行数上限。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -928,20 +1070,34 @@
         {
           "path": "app/tests/test_windows_internal_quality_ratchet.py",
           "check": "empty_catch/task_run ratchet <= baseline"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/WorkbenchPersistenceTests.cs",
+          "check": "persistence write failures return explicit error (no false success status)"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/EnsureConcurrencyTests.cs",
+          "check": "startup timeout cancel/retry does not pile threads and reports real failure"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_QUALITY_BASELINE-2026-12-23.json",
+          "check": "internal quality ratchet baseline: empty_catch=0, async_void(non-event)=0"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "空 catch 62→6 并有留痕；43 个 async void 全部 ReportUiException 兜底；provenance 假成功已修；但 async void 仍有 44、空 catch 未归零、Result/错误出口未统一、迟到失败仍不显示，暂接受残余。",
+      "accept_reason": "empty_catch=0；49 个 async void 全为事件入口且 await 在含 ReportUiException 的 try 内（结构 gate）；provenance/manifest/搜索历史写失败改显式错误（WorkbenchPersistenceTests）；超时取消+重试不堆积并显示真实 missing 错误（EnsureConcurrencyTests/SR-20）；但错误出口仍未统一为 Result/单出口，超时后失败不自动刷新（需手动重试），74 个 WriteCrash 后继续点仍在。",
       "title": "错误处理：空 catch 75、async void 43/33 无 try、provenance 写失败仍报成功、超时迟到失败不显示",
-      "residual": "async void 44；empty_catch 6；错误出口未统一；超时后迟到失败仍不显示。",
+      "residual": "错误出口未统一；超时后失败不自动刷新（需手动重试）；74 个 WriteCrash 后继续点仍在；async_void 49 均为白名单事件入口。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：empty_catch=0；49 个 async void 全为事件入口且 await 在含 ReportUiException 的 try 内；provenance/manifest/搜索历史写失败改显式错误（WorkbenchPersistenceTests）；超时取消+重试改为不堆积且定时显示真实 missing 错误（EnsureConcurrencyTests/SR-20）；但错误出口仍未统一为 Result/单出口，超时后失败不会自动刷新（需手动重试），74 个 WriteCrash 后继续点仍在。",
+        "next": "2027-03-31 前统一错误出口模型，补超时后自动重试/失败刷新，分类处理 74 个半吞点。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -972,16 +1128,18 @@
       "deadline": null,
       "accept_reason": null,
       "title": "AppServices 62 个服务静态 locator：65 静态属性/1182 引用/205 处 !",
-      "fix_note": "ServiceGraph 快照 + 实例注入（82 页 _svc 实例字段 + 导航参数注入）+ ServiceCatalog 原子发布；AppServices 变只读转发门面（≤80 引用，全在组合根）。",
-      "residual": "null_forgiving 仍 356；页面默认值仍取 ServiceGraph.Current（测试可注入未建）。",
+      "fix_note": "ServiceGraph 快照 + 实例注入（82 页 _svc 实例字段 + 导航参数注入）+ ServiceCatalog 原子发布；AppServices 变只读转发门面（≤5 引用，全在组合根）；null_forgiving 0。",
+      "residual": "null_forgiving 已清零（0）；AppServices. 引用仅组合根 5 处；页面默认值仍取 ServiceGraph.Current（97 处，导航可注入实例），测试可注入的默认构造未建。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：ServiceGraph 快照/导航注入/ServiceCatalog 原子发布仍由 4 项 ratchet 断言守卫；null_forgiving 已清零（0）；AppServices 引用仅组合根 5 处；页面仍默认取 ServiceGraph.Current（97 处）但可由导航注入测试实例。",
+        "next": "无新增动作；页面默认值可后续去掉 ServiceGraph.Current 回退（残余备注）。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1002,17 +1160,19 @@
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "== \"True\" 清零（Truth）；CoreOps.g.cs 431 常量替换 471 处字面量（ops 注册测试同步）；request_fields 2 漂移已改 spec 并重生成；运行期 request_fields 按 schema 校验未建，暂接受残余。",
+      "accept_reason": "== \"True\" 清零（Truth）、CoreOps.g.cs 431 常量替换 471 处字面量并带 ops 注册测试、request_fields 2 处漂移已改 spec 重生成；但 Windows C# 全仓无 request_fields 运行期 schema 校验消费者，documented:false 未清。",
       "title": "字符串契约：S(bool)==\"True\" 判定反转、471 个 Call 字面量、request_fields 2 处漂移、84/431 documented:false",
       "residual": "运行期 request_fields schema 校验未建；documented:false 未清。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：== \"True\" 清零（Truth）、CoreOps 常量替换与 ops 注册测试、request_fields 2 处漂移修复仍在；Windows C# 全仓无 request_fields 运行期 schema 校验消费者，documented:false 未清。",
+        "next": "2027-03-31 前在 C# 调用边界加 request_fields 运行期/测试期 schema 校验并清 documented:false 账。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1030,20 +1190,34 @@
         {
           "path": "app/tests/test_windows_quality_ratchet.py",
           "check": "test_sr08_order_id_guards"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/SetParamsCasTests.cs",
+          "check": "SetParams lock + revision/digest CAS zero-write on stale writer"
+        },
+        {
+          "path": "app/windows/tests/NFStudio.App.Core.Tests/TransactionBoundaryTests.cs",
+          "check": "WorkbenchSessionStore CAS conflict zero-write / conflict log"
+        },
+        {
+          "path": "app/tests/test_order_transaction_boundary.py",
+          "check": "order edit/params set --if-match-digest stale reject zero-write; concurrent param set no lost update"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "AtomicFile 替换 50 处裸写 + 唯一临时名；recording-replay 写回需 confirm（未确认 NF-E-003 零写入）；SR-08 id 守卫已加；写操作 confirm/reason 未处处强制、读改写无版本，暂接受残余。",
+      "accept_reason": "裸 File.WriteAllText 写盘清零（AtomicFile，ratchet）；SetParams 锁/CAS、MappingPage CAS、Python order --if-match-digest、WorkbenchSession 冲突 CAS 已落地（SetParamsCasTests/TransactionBoundaryTests/test_order_transaction_boundary）；recording-replay confirm 门仍在；但写操作 confirm/reason 未处处强制（Induction/Reflow 默认 true），其它 store 仍 last-write-wins。",
       "title": "写盘不统一：7 页裸 File.WriteAllText；recording-replay 只读 op 被改写成写；orderId 可 .. 穿越",
-      "residual": "写操作 confirm/reason 未处处强制；读改写无版本/CAS。",
+      "residual": "写操作 confirm/reason 未处处强制（InductionService/ReflowService 默认 confirm=true）；非订单 store 仍 last-write-wins/CAS 未覆盖。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：裸 File.WriteAllText 写盘已清零（AtomicFile，ratchet）；SetParams 锁/CAS、MappingPage CAS、Python order --if-match-digest、WorkbenchSession 冲突 CAS 已落地（SetParamsCasTests/TransactionBoundaryTests/test_order_transaction_boundary）；但写操作 confirm/reason 未处处强制（Induction/Reflow 默认 true），其它 store 仍 last-write-wins。",
+        "next": "2027-03-31 前统一写入口 confirm/reason 强制与 CAS 策略，补齐剩余页面/服务。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1064,17 +1238,19 @@
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "AssemblyViewNav 入口、SlotTasks 3 按钮、Editor 5 按钮接上；AppServices.Iade 死属性删；82 页 typeof 引用静态门；但零引用扫描门禁/analyzer 未建，暂接受残余。",
+      "accept_reason": "AssemblyViewNav 入口、SlotTasks 3 按钮、Editor 5 按钮接上，AppServices.Iade 死属性删，82 页 typeof/v6 pages 静态门在；但仍无 analyzer/零引用扫描门禁，残余死代码未系统清理。",
       "title": "死代码/未接线：AssemblyViewPage 零引用、SlotTasks/Editor handler 无按钮、AppServices.Iade 等零参考",
       "residual": "无 analyzer/引用扫描零引用门禁；残余死代码未系统清理。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：AssemblyViewNav 入口、SlotTasks 3 按钮、Editor 5 按钮、AppServices.Iade 删除与 82 页 typeof/v6_pages 静态门仍在；仍未建 analyzer/零引用扫描门，残余死代码未系统清理。",
+        "next": "2027-03-31 前接 analyzer 或引用扫描门禁并清理残余死代码。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1096,20 +1272,42 @@
         {
           "path": "app/windows/src/NFStudio.App/MainWindow.xaml",
           "check": "Sidebar ScrollViewer + x:Uid ModeBox"
+        },
+        {
+          "path": "scripts/windows_ui_uia_smoke.ps1",
+          "check": "canonical real WinUI window + UIA smoke (63 checks, HWND/UIAutomationClient/SendKeys/artifact hash)"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/logs/winui-uia-smoke.json",
+          "check": "2026-12-27 real-window UIA run: result PASS, 63/63 checks, 0 failed"
+        },
+        {
+          "path": "app/tests/test_windows_ux_a11y_global.py",
+          "check": "global a11y gates: accessible names, TabIndex, zoom 200%, contrast"
+        },
+        {
+          "path": "app/tests/test_windows_i18n_lint.py",
+          "check": "i18n lint: source CJK 0, allowlist counter gate"
+        },
+        {
+          "path": "app/tests/test_windows_ux_contract.py",
+          "check": "resw zh/en key parity 5268/5268 and referenced-key contract"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "侧栏 ScrollViewer；ApplyMode 77 按钮全覆盖；AccessKey 去重；151 Gray/46 critical/8 caution 改 ThemeResource；i18n 基建 + 2 个 resw key + 45 导航英文词典；x:Uid/.resw 未铺量、UIA 82 页未做，暂接受残余。",
+      "accept_reason": "i18n 已铺开：i18n_lint source CJK=0/605 文件（allowlist 24 条纯数据字面量）、resw 双语 5268 key 一致（ux_contract）、page_x_uid=1893；a11y 全局静态门覆盖 H1/对比度/200% 缩放/可见名/键盘等价；真窗 UIA smoke 63/63 PASS（1 条主旅程）JSON/日志/哈希保留；但 82 页逐页 UIA 未做，真窗脚本需交互桌面未入 CI。",
       "title": "可用性/可访问性：76 按钮无 ScrollViewer、ApplyMode 只裁 22/76、AccessKey 10 冲突、151 Gray 写死、i18n 全 0",
-      "residual": "x:Uid/.resw 仅 2 个 key；i18n 未铺量；UIA 82 页未做。",
+      "residual": "真窗 UIA 只覆盖 1 条主旅程，82 页逐页 UIA 未做；需交互桌面，未入 CI；i18n allowlist 24 条纯数据仍留源码。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：i18n 已铺开——i18n_lint source CJK=0/605 文件、allowlist 24 条数据字面量、resw 双语 5268 key 一致（ux_contract）、page_x_uid=1893；a11y 全局静态门覆盖 H1/对比度/200% 缩放/可见名/键盘等价；真窗 UIA smoke 63/63 PASS（1 条主旅程）JSON/日志/哈希保留；但 82 页逐页 UIA 未做，真窗脚本需交互桌面未入 CI。",
+        "next": "2027-03-31 前扩展真窗 UIA 到关键页面族（或接入有桌面的 runner），持续补 i18n/a11y 覆盖。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1130,17 +1328,19 @@
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "TreatWarningsAsErrors=true + Nullable enable（App/Core csproj）并清 15 条 warning；但 analyzer 基线、XAML 长行/格式化门禁未建，暂接受残余。",
+      "accept_reason": "App/Core csproj 仍 Nullable enable + TreatWarningsAsErrors=true；未新增 analyzer 基线/Directory.Build.props，XAML 长行/格式化门禁未建，warning=0 仍依赖本机 MSBuild 实测而非 CI 独立门。",
       "title": "无 Analyzer/TreatWarningsAsErrors；CS0108/0649/0219/8602；XAML 长行 929 字符",
       "residual": "analyzer 基线/长行 XAML 格式化门禁未建；warning=0 依赖本机 MSBuild 实测，无 CI 门。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：App/Core csproj 仍 Nullable enable + TreatWarningsAsErrors=true；未新增 analyzer 基线/Directory.Build.props，XAML 长行/格式化门禁未建，warning=0 仍依赖本机 MSBuild。",
+        "next": "2027-03-31 前加 analyzer 基线与 XAML 格式化/长行 ratchet 并在 CI 钉住。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1170,20 +1370,38 @@
         {
           "path": ".github/workflows/coverage.yml",
           "check": "windows-dotnet-coverage job"
+        },
+        {
+          "path": ".github/workflows/app-native.yml",
+          "check": "CI: CoreClient/App.Core.Smoke/App.Core.Tests/perf SLO/startup bench/WinUI MSBuild+MSIX + Windows pytest"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_APPCORE_COVERAGE_MEASURED-2026-12-27/summary.json",
+          "check": "App.Core measured line 91.98% / branch 82.03% (Round75)"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-WINUI-UIA-REPORT.md",
+          "check": "2026-12-27 real WinUI UIA smoke PASS 63/63 checks (real HWND/process/UIA/SendKeys)"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_QUALITY_BASELINE-2026-12-23.json",
+          "check": "internal quality ratchet all 20 metrics <= baseline"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "MSBuild 门 + XAML 合法性 + 质量/内部质量棘轮 + v6/i18n/ops/doc 静态门 + App.Core.Tests/Smoke NF_CORE_DLL 入 CI；新增 G-04 coverage job；但 8 工程未全跑（IadeSmoke/WorkbenchSmoke/UiSmoke 未入 CI）、verify.sh 未含 windows、V6 49 页行为断言未做，暂接受残余。",
+      "accept_reason": "app-native CI 现跑 CoreClient.Tests/AiSmoke/App.Core.Smoke/App.Core.Tests、100+ Windows pytest、6-op perf/SLO 回归门与 startup bench、WinUI MSBuild+MSIX；coverage.yml 新增 appcore coverage job（line 91.98%/branch 82.03% 实测 baseline）；真窗 UIA 63/63 本地通过并留证据。仍未接 IadeSmoke/WorkbenchSmoke/UiSmoke 入 CI、UIA 无桌面 CI、verify.sh 无 app/windows、V6 49 页行为断言未做。",
       "title": "没有质量闸：HEAD 编译不过；CI 只跑 4/8 工程；Smoke 假绿；UiSmoke 27 旧 nav；verify.sh 0 处 app/windows",
-      "residual": "UiSmoke/IadeSmoke/WorkbenchSmoke 未入 CI；verify.sh 未纳入 Windows；V6 行为断言未做。",
+      "residual": "IadeSmoke/WorkbenchSmoke/UiSmoke 未入 CI；UIA 需桌面无 CI；verify.sh 未含 Windows；V6 逐页行为断言未做。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：app-native CI 现跑 CoreClient.Tests/AiSmoke/App.Core.Smoke/App.Core.Tests、100+ Windows pytest、6-op perf/SLO 回归门与 startup bench、WinUI MSBuild+MSIX；新增 AppCore coverage job（line 91.98%/branch 82.03% 实测 baseline）；真窗 UIA 63/63 本地通过并留证据。仍未接 IadeSmoke/WorkbenchSmoke/UiSmoke 入 CI、UIA 无桌面 CI、verify.sh 无 app/windows、V6 49 页行为断言未做。",
+        "next": "2027-03-31 前补齐 CI 工程/verify.sh 接线，评估 self-hosted desktop runner 跑 UIA，补 V6 行为断言。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     },
     {
@@ -1205,26 +1423,34 @@
         {
           "path": "results/app/WINDOWS_IADE_DOCS_STATS-2026-12-23.json",
           "check": "generated snapshot"
+        },
+        {
+          "path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-WINUI-UIA-REPORT.md",
+          "check": "2026-12-27 UI stats basis (page buttons/x:Uid) alongside docs_stats check"
         }
       ],
       "deadline": "2027-03-31",
-      "accept_reason": "新增 G-07 scripts/windows_docs_stats.py（--check 从代码/baseline 生成页数/导航/按钮/测试数）+ 测试；README 页数 82/命令名已修；架构文档剩余旧段未全清，暂接受残余。",
+      "accept_reason": "windows_docs_stats --check ok（issues=[]；pages=82/buttons=77/page_x_uid=1893/test_projects=8 与代码一致）；test_windows_doc_numbers 2 passed；但 README 静态门命令仍漏列大量静态测试文件（advisory），架构文档旧数字段未全清。",
       "title": "量数与文档：91→431、172→173、2,211→2,764、UiSmoke 52→83、旧基线残留；已修 P1 仍挂旧账",
-      "residual": "架构文档剩余旧数字段未全清；README 静态门命令漏列 doc_numbers/ops_registered（advisory）。",
+      "residual": "README 静态门命令漏列大量静态测试（advisory）；架构文档剩余旧数字段未全清。",
       "evidence_freshness": {
-        "state": "stale",
-        "verified_at": "2026-12-23",
-        "reviewed_at": null,
-        "age_days": 4,
+        "state": "current",
+        "verified_at": "2026-12-27",
+        "reviewed_at": "2026-12-27",
+        "age_days": 0,
         "max_age_days": 90,
-        "expires_at": "2027-03-23",
-        "reason": "未在 2026-12-27 本轮复核（上次证据快照 2026-12-23 / head 2fb58146c…）；按新策略标 stale，不当作 current 证据。"
+        "expires_at": "2027-03-27",
+        "reason": "当前 HEAD 复核：windows_docs_stats --check ok（issues=[]；pages=82/buttons=77/page_x_uid=1893/test_projects=8 与代码一致）；test_windows_doc_numbers 2 passed；仍有 advisory：README 静态门命令漏列大量静态测试文件，架构文档旧数字段未全清。",
+        "next": "2027-03-31 前让 README 静态门命令自动取自 docs_stats/baseline，清架构文档旧数字段。",
+        "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
       }
     }
   ],
   "regenerated_from": {
     "generated_at": "2026-12-23T09:49:46.283Z",
-    "head": "2fb58146c955163e99d7c6ed5d8b9d69cf560967"
+    "head": "2fb58146c955163e99d7c6ed5d8b9d69cf560967",
+    "reviewed_at": "2026-12-27",
+    "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b"
   },
   "evidence_policy": {
     "schema": "nf-windows-risk-evidence-policy/1",
@@ -1237,6 +1463,48 @@
       "expired": "verified_at + max_age_days < check date; --check exits 1",
       "obsolete": "finding superseded; retained for history"
     },
-    "review_scope": "2026-12-27 sweep: only SR-23 was re-reviewed against HEAD 52382eb2f; all other items are marked stale pending re-review"
+    "review_scope": "2026-12-27 full sweep: all 36 items re-reviewed against current source/tests/ADR/results at HEAD f18eda1336b6ccf02ea9ac491db324bf6ba4662b; stale=0, strict-freshness passes at as_of 2026-12-27"
+  },
+  "review": {
+    "reviewed_at": "2026-12-27",
+    "reviewed_head": "f18eda1336b6ccf02ea9ac491db324bf6ba4662b",
+    "scope": "all 36 items re-reviewed against current source/tests/ADR/results; previous 35 stale resolved",
+    "prior_stale_ids": [
+      "SR-01",
+      "SR-02",
+      "SR-03",
+      "SR-04",
+      "SR-05",
+      "SR-06",
+      "SR-07",
+      "SR-08",
+      "SR-09",
+      "SR-10",
+      "SR-11",
+      "SR-12",
+      "SR-13",
+      "SR-14",
+      "SR-15",
+      "SR-16",
+      "SR-17",
+      "SR-18",
+      "SR-19",
+      "SR-20",
+      "SR-21",
+      "SR-22",
+      "SR-24",
+      "SR-25",
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04",
+      "Q-05",
+      "Q-06",
+      "Q-07",
+      "Q-08",
+      "Q-09",
+      "Q-10",
+      "Q-11"
+    ]
   }
 }

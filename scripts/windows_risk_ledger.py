@@ -4,12 +4,15 @@
 Checks results/app/WINDOWS_IADE_AUDIT-2026-12-21/risk.json:
   * required fields on every item; id/severity/status valid and unique
   * status=open        => owner present
+  * status=deferred    => owner + defer_reason + review_after present
   * status=fixed       => evidence present, every evidence path exists, and at least
                           one test path (contains "test") is cited
   * status=accepted    => accept_reason + deadline present
   * every SR id in findings-security-reliability.md and every Q id in DEBT_LEDGER is present
   * evidence_policy + per-item evidence_freshness (verified_at, reviewed_at, age_days,
-    max_age_days, expires_at, state) are present and internally consistent
+    max_age_days, expires_at, state, reason, next) are present and internally consistent
+  * a current item must carry reviewed_at; a stale item must not.  --strict-freshness
+    requires every item to be current (or obsolete) at --as-of.
 
 Freshness semantics (2026-12-27 policy):
   current   re-reviewed under this policy and within max_age_days
@@ -42,7 +45,7 @@ FINDINGS = AUDIT / "findings-security-reliability.md"
 SCHEMA = "nf-windows-risk-ledger/1"
 FRESHNESS_SCHEMA = "nf-windows-risk-evidence-policy/1"
 SEVERITIES = ("S0", "S1", "S2", "S3")
-STATUSES = ("fixed", "accepted", "open")
+STATUSES = ("fixed", "accepted", "open", "deferred")
 FRESHNESS_STATES = ("current", "stale", "expired", "obsolete")
 DEFAULT_MAX_AGE_DAYS = 90
 REQUIRED = ("id", "severity", "found_at", "commit", "status", "owner", "evidence", "deadline", "accept_reason")
@@ -144,6 +147,13 @@ def validate(doc: dict, root: Path = ROOT, source_ids: dict | None = None, as_of
         if status == "open":
             if not str(item.get("owner") or "").strip():
                 issues.append(f"{iid}: open without owner")
+        elif status == "deferred":
+            if not str(item.get("owner") or "").strip():
+                issues.append(f"{iid}: deferred without owner")
+            if not str(item.get("defer_reason") or "").strip():
+                issues.append(f"{iid}: deferred without defer_reason")
+            if _parse_date(item.get("review_after")) is None:
+                issues.append(f"{iid}: deferred without valid review_after")
         elif status == "fixed":
             if not paths:
                 issues.append(f"{iid}: fixed without evidence")
@@ -173,6 +183,10 @@ def validate(doc: dict, root: Path = ROOT, source_ids: dict | None = None, as_of
             issues.append(f"{iid}: current without reviewed_at")
         if state == "stale" and reviewed is not None:
             issues.append(f"{iid}: stale must not carry reviewed_at")
+        if not str(f.get("reason") or "").strip():
+            issues.append(f"{iid}: evidence_freshness.reason missing")
+        if not str(f.get("next") or "").strip():
+            issues.append(f"{iid}: evidence_freshness.next missing")
         if f.get("max_age_days") != max_age:
             issues.append(f"{iid}: evidence_freshness.max_age_days {f.get('max_age_days')!r} != policy {max_age}")
         if verified is not None:
@@ -260,7 +274,7 @@ def self_test() -> int:
         return {"state": state, "verified_at": verified, "reviewed_at": reviewed,
                 "age_days": age, "max_age_days": max_age,
                 "expires_at": (v + timedelta(days=max_age)).isoformat(),
-                "reason": "self-test fixture"}
+                "reason": "self-test fixture", "next": "self-test next"}
 
     good = {"schema": SCHEMA, "evidence_policy": {"schema": FRESHNESS_SCHEMA, "as_of": "2026-12-27", "max_age_days": max_age},
             "items": [
@@ -302,7 +316,18 @@ def self_test() -> int:
     assert any("current without reviewed_at" in i for i in validate(bad)), "current needs review date"
     bad = copy.deepcopy(good); bad["items"][0]["evidence_freshness"]["expires_at"] = "2030-01-01"
     assert any("expires_at" in i for i in validate(bad)), "expires_at must derive from verified_at"
-    print("WINDOWS RISK LEDGER: self-test ok (fixed/no-evidence, open/no-owner, accepted/no-reason, missing path, duplicate, completeness, freshness current/stale/expired)")
+    bad = copy.deepcopy(good); bad["items"][0]["evidence_freshness"]["next"] = ""
+    assert any("next missing" in i for i in validate(bad)), "every item needs a next step"
+    deferred = copy.deepcopy(good["items"][2]); deferred.update({"id": "Q-98", "status": "deferred", "deadline": None,
+        "accept_reason": None, "defer_reason": "later sweep", "review_after": "2027-03-31"})
+    good_deferred = {"schema": SCHEMA, "evidence_policy": good["evidence_policy"], "items": [good["items"][0], deferred]}
+    assert validate(good_deferred) == [], validate(good_deferred)
+    assert summarize(good_deferred, policy_as_of)["by_status"].get("deferred") == 1
+    bad = copy.deepcopy(good_deferred); del bad["items"][1]["defer_reason"]
+    assert any("deferred without defer_reason" in i for i in validate(bad)), "deferred needs defer_reason"
+    bad = copy.deepcopy(good_deferred); bad["items"][1]["review_after"] = None
+    assert any("deferred without valid review_after" in i for i in validate(bad)), "deferred needs review_after"
+    print("WINDOWS RISK LEDGER: self-test ok (fixed/no-evidence, open/no-owner, accepted/no-reason, deferred/reason+review_after, missing path, duplicate, completeness, freshness current/stale/expired, reason+next)")
     return 0
 
 
