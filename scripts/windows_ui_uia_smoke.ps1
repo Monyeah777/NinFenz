@@ -540,6 +540,32 @@ try {
     $adeNodeCount = 0
     for ($ni = 0; $ni -lt 30; $ni++) { if ($null -ne (ById ('AdeCanvasNode_' + $ni))) { $adeNodeCount++ } }
     Add-Check 'a11y.ade_canvas_node_count' ($adeNodeCount -ge 1) ('AdeCanvasNode_N count=' + $adeNodeCount)
+    $toggleBefore = ''
+    if ($null -ne $adeSnap) { try { $toggleBefore = $adeSnap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() } catch { } }
+    Add-Check 'ade.snap_toggle_default_on' ($toggleBefore -eq 'On') ('ToggleState=' + $toggleBefore)
+    if ($null -ne $adeSnap) { try { $adeSnap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { } }
+    $toggleOff = Wait-Until { $c = ById 'AdeSnapToggle'; if ($null -eq $c) { return $false }; return $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() -eq 'Off' } 5
+    Add-Check 'ade.snap_toggle_off' $toggleOff ('AdeSnapToggle Off=' + [bool]$toggleOff)
+    $settingsPath = Join-Path $script:dataRootFull 'settings.json'
+    $offPersisted = Wait-Until { if (-not (Test-Path -LiteralPath $settingsPath)) { return $false }; return ([IO.File]::ReadAllText($settingsPath) -match '"WorkbenchSnapGuides"\s*:\s*false') } 5
+    Add-Check 'ade.snap_toggle_off_persisted' $offPersisted 'settings.json WorkbenchSnapGuides=false'
+    $adeSnapAgain = ById 'AdeSnapToggle'
+    if ($null -ne $adeSnapAgain) { try { $adeSnapAgain.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { } }
+    $toggleOn = Wait-Until { $c = ById 'AdeSnapToggle'; if ($null -eq $c) { return $false }; return $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() -eq 'On' } 5
+    Add-Check 'ade.snap_toggle_restored_on' $toggleOn ('AdeSnapToggle On=' + [bool]$toggleOn)
+    $onPersisted = Wait-Until { if (-not (Test-Path -LiteralPath $settingsPath)) { return $false }; return ([IO.File]::ReadAllText($settingsPath) -match '"WorkbenchSnapGuides"\s*:\s*true') } 5
+    Add-Check 'ade.snap_toggle_on_persisted' $onPersisted 'settings.json WorkbenchSnapGuides=true'
+    $adeNodeFocus = Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 10
+    Add-Check 'focus.ade_canvas_node' $adeNodeFocus ('Focused=' + (Focused-Info).automationId)
+    Start-Sleep -Milliseconds 300
+    $nodeBeforeMove = Get-ElInfo (ById 'AdeCanvasNode_0')
+    Send-Keys '{RIGHT}'
+    $nodePositionsPath = Join-Path $script:dataRootFull 'workbench-node-canvas.json'
+    $nodeMoveSaved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath).Length -gt 10) } 5)
+    $nodePositionJson = if ($nodeMoveSaved) { [IO.File]::ReadAllText($nodePositionsPath) } else { '' }
+    $nodeMoved = $nodeMoveSaved -and ($nodePositionJson -match '"x"\s*:\s*28\b') -and ($nodePositionJson -match '"y"\s*:\s*8\b')
+    Add-Check 'ade.canvas_node_arrow_key_moves' $nodeMoved ('focused=' + (Focused-Info).automationId + '; persisted x=28, y=8 (auto x=8 + arrow 20)')
+    Add-Check 'ade.canvas_node_move_persisted' $nodeMoveSaved 'workbench-node-canvas.json written after arrow move'
 
     foreach ($bf in $blockFiles) { Add-Artifact 'iade-blocks-json' $bf.FullName }
     $script:evidence['a11y']['workbench'] = [ordered]@{ DocList = $dlInfo; BlockList = $blInfo; BlockText = $btInfo }
