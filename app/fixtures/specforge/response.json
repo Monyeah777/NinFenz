@@ -1,0 +1,142 @@
+{
+  "goal": {
+    "title": "Station handover brief",
+    "evidence": [
+      {
+        "source_id": "scope",
+        "paragraph": 2,
+        "quote": "Prepare a station handover brief for the next shift."
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "N02",
+      "module_ref": "mod-slice",
+      "inputs": [],
+      "outputs": [
+        "SLT-01"
+      ],
+      "evidence": [
+        {
+          "source_id": "assembly",
+          "paragraph": 2,
+          "quote": "The status module shall extract the current station status."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "module_ref": "mod-brief",
+      "inputs": [
+        "SLT-01"
+      ],
+      "outputs": [
+        "SLT-02"
+      ],
+      "evidence": [
+        {
+          "source_id": "assembly",
+          "paragraph": 3,
+          "quote": "The brief module shall use the status to place the inspection note next."
+        }
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "id": "SLT-01",
+      "name": "Status",
+      "acceptance": [
+        "A-01"
+      ],
+      "evidence": [
+        {
+          "source_id": "scope",
+          "paragraph": 3,
+          "quote": "The brief shall include Status and Inspection sections."
+        }
+      ]
+    },
+    {
+      "id": "SLT-02",
+      "name": "Inspection",
+      "acceptance": [
+        "A-02"
+      ],
+      "evidence": [
+        {
+          "source_id": "scope",
+          "paragraph": 3,
+          "quote": "The brief shall include Status and Inspection sections."
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "slot": "SLT-01",
+      "evidence": [
+        {
+          "source_id": "observations",
+          "paragraph": 2,
+          "quote": "Station A is operating in standby mode."
+        }
+      ]
+    },
+    {
+      "slot": "SLT-02",
+      "evidence": [
+        {
+          "source_id": "observations",
+          "paragraph": 3,
+          "quote": "The next inspection is scheduled for 18:00 UTC."
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "N04",
+      "prompt": "Has a supervisor reviewed Status and Inspection?",
+      "inputs": [
+        "SLT-01",
+        "SLT-02"
+      ],
+      "evidence": [
+        {
+          "source_id": "review",
+          "paragraph": 2,
+          "quote": "A supervisor must review both Status and Inspection before release."
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A-01",
+      "description": "Status must identify the station and its operating mode.",
+      "evidence": [
+        {
+          "source_id": "checks",
+          "paragraph": 2,
+          "quote": "Status must identify the station and its operating mode."
+        }
+      ]
+    },
+    {
+      "id": "A-02",
+      "description": "Inspection must state the next inspection time in UTC.",
+      "evidence": [
+        {
+          "source_id": "checks",
+          "paragraph": 3,
+          "quote": "Inspection must state the next inspection time in UTC."
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "unsupported": [],
+  "open_questions": []
+}

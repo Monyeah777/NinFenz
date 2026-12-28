@@ -1,0 +1,7 @@
+{
+  "assembly": "app/fixtures/specforge/assembly.txt",
+  "checks": "app/fixtures/specforge/checks.txt",
+  "observations": "app/fixtures/specforge/observations.txt",
+  "review": "app/fixtures/specforge/review.txt",
+  "scope": "app/fixtures/specforge/scope.txt"
+}

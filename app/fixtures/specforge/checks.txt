@@ -1,0 +1,5 @@
+Acceptance criteria
+
+Status must identify the station and its operating mode.
+
+Inspection must state the next inspection time in UTC.

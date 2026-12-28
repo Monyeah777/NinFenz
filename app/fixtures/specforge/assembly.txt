@@ -1,0 +1,5 @@
+Assembly rules
+
+The status module shall extract the current station status.
+
+The brief module shall use the status to place the inspection note next.

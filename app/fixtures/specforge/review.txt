@@ -1,0 +1,3 @@
+Shift change procedure
+
+A supervisor must review both Status and Inspection before release.
