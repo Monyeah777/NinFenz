@@ -1,0 +1,23 @@
+"""P11: AgentPage errors lead with the human message and fix, error code last; no message gets a localized fallback."""
+from __future__ import annotations
+
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+UX = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "UxText.cs"
+AGENT = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "AgentPage.xaml.cs"
+RES = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Strings"
+
+
+def test_agent_error_status_is_reason_first_with_code_last() -> None:
+    ux = UX.read_text(encoding="utf-8")
+    assert "public static string ErrorStatus(string? code, string? message, string? fix = null)" in ux
+    assert 'Get("UxCode_UiError_MissingMessage")' in ux
+    assert "text += \" · \" + code.Trim();" in ux
+    agent = AGENT.read_text(encoding="utf-8")
+    assert "UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)" in agent
+    assert 'response.Error?.Code + ": "' not in agent
+    for lang in ("zh-CN", "en-US"):
+        root = ET.parse(RES / lang / "Resources.resw").getroot()
+        assert any(d.attrib["name"] == "UxCode_UiError_MissingMessage" for d in root.findall("data"))

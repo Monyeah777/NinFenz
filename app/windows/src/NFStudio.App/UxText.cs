@@ -24,6 +24,15 @@ public static class UxText
     public static string Format(string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, Get(key), args);
 
+    /// <summary>P11: page error statuses lead with the human reason and fix; the error code is a trailing aid.</summary>
+    public static string ErrorStatus(string? code, string? message, string? fix = null)
+    {
+        var text = string.IsNullOrWhiteSpace(message) ? UxText.Get("UxCode_UiError_MissingMessage") : message.Trim();
+        if (!string.IsNullOrWhiteSpace(fix)) text += " · " + fix.Trim();
+        if (!string.IsNullOrWhiteSpace(code)) text += " · " + code.Trim();
+        return text;
+    }
+
     private static string? Lookup(string key)
     {
         try

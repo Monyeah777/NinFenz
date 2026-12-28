@@ -17,7 +17,7 @@ public sealed partial class AgentPage : CancellablePage
         var response = _svc.Agent.Require().ExecutePlan(PathBox.Text.Trim());
         StatusText.Text = response.Ok
             ? UxText.Get("UxCode_Agent_ReadOnlyExecuted")
-            : (response.Error?.Code + ": " + response.Error?.Message);
+            : UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix);
         if (response.Ok && response.Result is not null)
             StatusText.Text += "\n" + NFStudio.App.Core.ResultJsonText.Compact(response.Result);
     }
@@ -26,6 +26,6 @@ public sealed partial class AgentPage : CancellablePage
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var response = _svc.Agent.Require().CheckPlan(PathBox.Text.Trim());
-        StatusText.Text = response.Ok ? UxText.Get("UxCode_Agent_PlanValidated") : (response.Error?.Code + ": " + response.Error?.Message);
+        StatusText.Text = response.Ok ? UxText.Get("UxCode_Agent_PlanValidated") : UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix);
     }
 }
