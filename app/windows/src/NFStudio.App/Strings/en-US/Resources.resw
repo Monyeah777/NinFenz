@@ -4887,7 +4887,7 @@ Term variants: {0}</value></data>
   <data name="UxCode_OrderListVm_007" xml:space="preserve"><value>Sort</value></data>
   <data name="UxCode_OrderListVm_008" xml:space="preserve"><value>+</value></data>
   <data name="UxCode_OrderListVm_009" xml:space="preserve"><value>No production orders yet</value></data>
-  <data name="UxCode_OrderListVm_010" xml:space="preserve"><value>No production orders match</value></data>
+  <data name="UxCode_OrderListVm_010" xml:space="preserve"><value>No orders match these filters</value></data>
   <data name="UxCode_OrderListVm_011" xml:space="preserve"><value>Enter a title, choose a delivery form, then select New production order. An empty draft starts in draft.</value></data>
   <data name="UxCode_OrderListVm_012" xml:space="preserve"><value>Try another keyword, or clear the filters to see all </value></data>
   <data name="UxCode_OrderListVm_013" xml:space="preserve"><value> production orders.</value></data>

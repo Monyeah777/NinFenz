@@ -141,7 +141,7 @@ internal static class OrderViewModelTests
         vm.SetSearch("nf://order/po_gamma-0003");
         check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_gamma-0003", "list ux search by object address");
         vm.SetSearch("  no-such-order  ");
-        check(vm.DisplayRows.Count == 0 && vm.ShowEmptyState && vm.HasActiveQuery && vm.EmptyStateTitle == "没有符合条件的生产单" && vm.EmptyStateCtaText == "清除筛选" && vm.EmptyAction == OrderListEmptyAction.ClearFilters && vm.ListSummaryText == "显示 0 / 共 7 条 · 搜索：no-such-order", "list ux no-match empty state");
+        check(vm.DisplayRows.Count == 0 && vm.ShowEmptyState && vm.HasActiveQuery && vm.EmptyStateTitle == "没有符合这些条件的生产单" && vm.EmptyStateCtaText == "清除筛选" && vm.EmptyAction == OrderListEmptyAction.ClearFilters && vm.ListSummaryText == "显示 0 / 共 7 条 · 搜索：no-such-order", "list ux no-match empty state");
         vm.ClearFilters();
         check(vm.DisplayRows.Count == 7 && vm.SearchText == "" && vm.FilterIndex == 0 && !vm.ShowEmptyState && !vm.HasActiveQuery, "list ux clear filters restores all");
 
