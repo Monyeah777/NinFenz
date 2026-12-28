@@ -60,6 +60,7 @@ internal sealed class ServiceGraphBuilder
         _next.Recordings = new RecordingService(_client, home);
         _next.ComboWorkbenches = new ComboWorkbenchService(home);
         _next.DomainPackWizards = new DomainPackWizardService(home);
+        _next.ProductionTemplates = new ProductionTemplateService(home);
         _next.ReferenceImpacts = new ReferenceImpactService(_client, home);
         _next.PackageSources = new PackageSourceService(_client, home);
     }

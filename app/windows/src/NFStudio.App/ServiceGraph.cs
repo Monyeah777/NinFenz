@@ -11,6 +11,7 @@ public sealed class ServiceGraph
     private readonly ProcessScope? _processScope;
     private ComboWorkbenchService? _scopedCombo;
     private DomainPackWizardService? _scopedDomainPack;
+    private ProductionTemplateService? _scopedProductionTemplates;
 
     private ServiceGraph() { }
     private ServiceGraph(ProcessScope scope) { _processScope = scope; }
@@ -43,6 +44,15 @@ public sealed class ServiceGraph
     public ReflowService? Reflows => Volatile.Read(ref _catalog).Reflows;
     public InductionService? Inductions => Volatile.Read(ref _catalog).Inductions;
     public RecordingService? Recordings => Volatile.Read(ref _catalog).Recordings;
+    public ProductionTemplateService? ProductionTemplates
+    {
+        get
+        {
+            var shared = Volatile.Read(ref _catalog).ProductionTemplates;
+            if (_processScope is null || shared is null) return shared;
+            return _scopedProductionTemplates ??= new ProductionTemplateService(shared.Root, _processScope);
+        }
+    }
     public ComboWorkbenchService? ComboWorkbenches
     {
         get

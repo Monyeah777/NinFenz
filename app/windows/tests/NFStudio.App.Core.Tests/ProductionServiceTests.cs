@@ -186,6 +186,11 @@ internal static class ProductionServiceTests
             check(!resumeMissing.Ok && resumeMissing.Error is not null, "g04.prod ResumeAssemble missing/empty run fails with core error [" + resumeMissing.Error?.Code + "]");
             var rollbackMissing = svc.RollbackAssemble(missingRun);
             check(!rollbackMissing.Ok && rollbackMissing.Error is not null, "g04.prod RollbackAssemble missing run fails with core error [" + rollbackMissing.Error?.Code + "]");
+            var templates = new ProductionTemplateService(home);
+            var templateList = templates.ListTemplates();
+            check(templateList.Ok && templateList.Result?["schema"]?.GetValue<string>() == "nf-production-template-list/1" && templateList.Result?["templates"] is JsonArray, "g04.prod ProductionTemplateService list real CLI returns nf-production-template-list/1 [" + templateList.Error?.Code + " " + templateList.Error?.Message + "]");
+            var missingTemplate = templates.ShowTemplate("pt_missing");
+            check(!missingTemplate.Ok && missingTemplate.Error is not null, "g04.prod ProductionTemplateService show missing template fails closed [" + missingTemplate.Error?.Code + "]");
         }
         finally { CoreTestSupport.TryDelete(home); }
     }

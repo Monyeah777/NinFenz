@@ -36,6 +36,7 @@ public static class AppServices
     public static InductionService? Inductions => ServiceGraph.Current.Inductions;
     public static RecordingService? Recordings => ServiceGraph.Current.Recordings;
     public static ComboWorkbenchService? ComboWorkbenches => ServiceGraph.Current.ComboWorkbenches;
+    public static ProductionTemplateService? ProductionTemplates => ServiceGraph.Current.ProductionTemplates;
     public static DomainPackWizardService? DomainPackWizards => ServiceGraph.Current.DomainPackWizards;
     public static ReferenceImpactService? ReferenceImpacts => ServiceGraph.Current.ReferenceImpacts;
     public static PackageSourceService? PackageSources => ServiceGraph.Current.PackageSources;

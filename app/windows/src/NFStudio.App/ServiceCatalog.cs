@@ -23,6 +23,7 @@ internal sealed class ServiceCatalog
     public InductionService? Inductions { get; set; }
     public RecordingService? Recordings { get; set; }
     public ComboWorkbenchService? ComboWorkbenches { get; set; }
+    public ProductionTemplateService? ProductionTemplates { get; set; }
     public DomainPackWizardService? DomainPackWizards { get; set; }
     public ReferenceImpactService? ReferenceImpacts { get; set; }
     public PackageSourceService? PackageSources { get; set; }
