@@ -5885,4 +5885,5 @@ candidates: </value></data>
   <data name="UxCode_Workbench_SessionConflictReloaded" xml:space="preserve"><value>Reloaded the workbench session saved by the other window</value></data>
   <data name="UxCode_Workbench_SessionConflictLocalKept" xml:space="preserve"><value>Kept the local workbench session and overwrote the file as you chose</value></data>
   <data name="UxCode_Workbench_SessionConflictRetry" xml:space="preserve"><value>While keeping local, another window wrote again. Please choose again.</value></data>
+  <data name="UxCode_Workbench_NodeCanvasKeyboardHint" xml:space="preserve"><value>Arrow keys move this node (20px each); you can also drag with a pointer.</value></data>
 </root>

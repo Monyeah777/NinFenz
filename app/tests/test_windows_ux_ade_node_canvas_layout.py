@@ -17,7 +17,7 @@ def test_ade_depth_auto_layout_canvas_is_wired() -> None:
     assert "var x = AdeLayoutPad + depth * (AdeCardWidth + AdeColumnGap);" in src
     assert "Canvas.SetLeft(button, x);" in src and "Canvas.SetTop(button, y);" in src
     assert "AdeGraphList.SelectedIndex = index;" in src
-    assert 'ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\\n" + node.Ref);' in src
-    assert "AutomationProperties.SetHelpText(button, node.Ref);" in src
+    assert 'ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\\n" + node.Ref + "\\n" + moveHint);' in src
+    assert "AutomationProperties.SetHelpText(button, node.Ref + \" · \" + moveHint);" in src
     agent = AGENT.read_text(encoding="utf-8")
     assert "RenderAdeCanvas();" in agent
