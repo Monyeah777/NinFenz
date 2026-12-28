@@ -482,3 +482,29 @@ fn stale_recompute_reuses_unchanged_prefix_artifacts() {
     assert_eq!(s01_mtime, std::fs::metadata(dir.join("S01/artifact.json")).unwrap().modified().unwrap(), "unchanged prefix artifact must not be rewritten");
     assert_ne!(before.get("S02/artifact.json"), after.get("S02/artifact.json"), "stale suffix artifact must be regenerated");
 }
+
+#[test]
+fn stale_recompute_skips_unrelated_later_branch() {
+    let dir = tmpdir("run_stale_independent");
+    let mut plan_all = plan(false);
+    plan_all["steps"].as_array_mut().unwrap().push(json!({
+        "id": "S03", "node": "N05", "stage": "N01", "executor": "operation",
+        "weight": 10, "inputs": ["other"], "outputs": ["spare"],
+        "effects": [{"kind": "none"}]
+    }));
+    run_ok("assemble-run", &json!({"plan": plan_all, "mode": "all", "run_dir": run_dir_str(&dir)}));
+    let before = artifacts(&dir);
+    let s03_mtime = std::fs::metadata(dir.join("S03/artifact.json")).unwrap().modified().unwrap();
+    let mut changed = plan_all.clone();
+    changed["steps"][0]["inputs"] = json!(["text-v2"]);
+    let env = dispatch("assemble-resume", &json!({"run_dir": run_dir_str(&dir), "plan": changed}));
+    assert_eq!(env.error.as_ref().unwrap()["code"], "NF-ASM-011");
+    let msg = env.error.unwrap()["message"].as_str().unwrap().to_string();
+    assert!(msg.contains("S01") && msg.contains("S02"), "{msg}");
+    assert!(!msg.contains("S03"), "independent branch must not be stale: {msg}");
+    let done = run_ok("assemble-resume", &json!({"run_dir": run_dir_str(&dir), "plan": changed, "recompute": true}));
+    assert_eq!(done["status"], "completed");
+    let after = artifacts(&dir);
+    assert_eq!(before.get("S03/artifact.json"), after.get("S03/artifact.json"), "independent later artifact bytes");
+    assert_eq!(s03_mtime, std::fs::metadata(dir.join("S03/artifact.json")).unwrap().modified().unwrap(), "independent later artifact must not be rewritten");
+}

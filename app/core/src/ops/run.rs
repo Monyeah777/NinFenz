@@ -8,8 +8,8 @@
 //!   不再返回看起来已完成的 nf-run/1；本文件只保留真实执行路径；
 //! - gate 步不执行，`status=awaiting_gate`；`assemble-resume` 必须显式 `confirm_gate=true`
 //!   （`NF-ASM-009`），端壳不得自动置真；
-//! - 计划变更后 resume：首个 `inputs_digest` 变化的步及其下游标 stale 并报 `NF-ASM-011`；
-//!   `recompute=true` 才重算；
+//! - 计划变更后 resume：`inputs_digest` 变化的步及其 outputs→inputs 可达下游标 stale 并报 `NF-ASM-011`；
+//!   无法判定依赖时退回保守后缀；`recompute=true` 才重算且跳过仍完成的独立步；
 //! - 回滚：按步逆序删除产物、重写状态，目录逐字节回到该检查点（journal 由状态派生，
 //!   所以回滚后 journal 也一致，不做「先写完再删」的假回滚）。
 //!
@@ -20,6 +20,7 @@ use super::*;
 use crate::canonical::digest_value;
 use crate::fsutil;
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -456,6 +457,7 @@ fn advance(
         .unwrap_or("")
         .to_string();
     for idx in start..plan_steps.len() {
+        if state_steps(state).get(idx).and_then(|r| r.get("status")).and_then(|v| v.as_str()) == Some("done") { continue; }
         let step = plan_steps[idx].clone();
         if is_gate(&step) {
             state["status"] = Value::String("awaiting_gate".into());
@@ -748,30 +750,52 @@ pub fn assemble_inspect(req: &Value) -> OpOutcome {
 }
 
 fn stale_steps(recorded: &[Value], plan_steps: &[Value]) -> Vec<String> {
-    let mut stale = Vec::new();
+    let old_suffix = |from: usize| -> Vec<String> {
+        let mut out = Vec::new();
+        for rec in recorded.iter().skip(from) {
+            if let Some(id) = rec.get("id").and_then(|v| v.as_str()) { out.push(id.to_string()); }
+        }
+        for step in plan_steps.iter().skip(recorded.len()) { out.push(step_id(step)); }
+        out
+    };
+    let deps_known = recorded.len() == plan_steps.len()
+        && plan_steps.iter().all(|s| s.get("inputs").and_then(Value::as_array).is_some()
+            && s.get("outputs").and_then(Value::as_array).is_some());
+    let mut stale_flags = vec![false; plan_steps.len()];
+    let mut any = false;
     for (i, rec) in recorded.iter().enumerate() {
-        let want = plan_steps
-            .get(i)
-            .map(step_inputs_digest)
-            .unwrap_or_default();
-        let got = rec
-            .get("inputs_digest")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let same_id = plan_steps
-            .get(i)
-            .map(|p| step_id(p) == rec.get("id").and_then(|v| v.as_str()).unwrap_or(""))
-            .unwrap_or(false);
+        let want = plan_steps.get(i).map(step_inputs_digest).unwrap_or_default();
+        let got = rec.get("inputs_digest").and_then(|v| v.as_str()).unwrap_or("");
+        let same_id = plan_steps.get(i).map(|p| step_id(p) == rec.get("id").and_then(|v| v.as_str()).unwrap_or("")).unwrap_or(false);
         if !same_id || want != got {
-            stale.extend(
-                recorded[i..]
-                    .iter()
-                    .filter_map(|s| s.get("id").and_then(|v| v.as_str()).map(|x| x.to_string())),
-            );
-            break;
+            if !deps_known { return old_suffix(i); }
+            stale_flags[i] = true;
+            any = true;
         }
     }
-    stale
+    if !any { return Vec::new(); }
+    let mut frontier: BTreeSet<String> = BTreeSet::new();
+    for (i, step) in plan_steps.iter().enumerate() {
+        if !stale_flags[i] { continue; }
+        for out in step.get("outputs").and_then(Value::as_array).into_iter().flatten() {
+            if let Some(name) = out.as_str() { frontier.insert(name.to_string()); }
+        }
+    }
+    loop {
+        let mut grew = false;
+        for (i, step) in plan_steps.iter().enumerate() {
+            if stale_flags[i] { continue; }
+            let dependent = step.get("inputs").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).any(|name| frontier.contains(name))).unwrap_or(false);
+            if !dependent { continue; }
+            stale_flags[i] = true;
+            grew = true;
+            for out in step.get("outputs").and_then(Value::as_array).into_iter().flatten() {
+                if let Some(name) = out.as_str() { frontier.insert(name.to_string()); }
+            }
+        }
+        if !grew { break; }
+    }
+    plan_steps.iter().enumerate().filter(|(i, _)| stale_flags[*i]).map(|(_, s)| step_id(s)).collect()
 }
 
 pub fn assemble_resume(req: &Value) -> OpOutcome {
@@ -798,25 +822,20 @@ pub fn assemble_resume(req: &Value) -> OpOutcome {
                 ))
                 .with_exit(1));
         }
-        // 重算：删掉过期步产物并从首个过期步重跑
+        // 重算：删掉过期步产物，只重置过期步；advance 跳过仍完成的独立步
         for id in &stale {
             let _ = fs::remove_dir_all(run_dir.join(id));
         }
-        let first = stale[0].clone();
         let mut rows = state_steps(&state);
-        let mut idx = 0usize;
-        for (i, r) in rows.iter_mut().enumerate() {
-            if r.get("id").and_then(|v| v.as_str()) == Some(first.as_str()) {
-                idx = i;
-                break;
-            }
-        }
-        for r in rows.iter_mut().skip(idx) {
+        for r in rows.iter_mut() {
+            let id = r.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            if !stale.iter().any(|s| s == id) { continue; }
             r["status"] = Value::String("pending".into());
             r["artifact"] = Value::Null;
             r["artifact_digest"] = Value::Null;
         }
         set_steps(&mut state, rows);
+        let idx = steps.iter().position(|s| stale.contains(&step_id(s))).unwrap_or(0);
         if !run_dir.join("plan.json").is_file() {
             write_json(&run_dir.join("plan.json"), &plan)?;
         }
