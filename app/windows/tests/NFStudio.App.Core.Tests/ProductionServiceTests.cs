@@ -189,6 +189,10 @@ internal static class ProductionServiceTests
             var templates = new ProductionTemplateService(home);
             var templateList = templates.ListTemplates();
             check(templateList.Ok && templateList.Result?["schema"]?.GetValue<string>() == "nf-production-template-list/1" && templateList.Result?["templates"] is JsonArray, "g04.prod ProductionTemplateService list real CLI returns nf-production-template-list/1 [" + templateList.Error?.Code + " " + templateList.Error?.Message + "]");
+            var missingSave = templates.SaveTemplate("po_missing", "UIA模板");
+            check(!missingSave.Ok && missingSave.Error?.Code == "NF-PTM-003", "g04.prod ProductionTemplateService save missing source fails closed [" + missingSave.Error?.Code + "]");
+            var missingInstantiate = templates.InstantiateTemplate("pt_missing", "{}");
+            check(!missingInstantiate.Ok && missingInstantiate.Error is not null, "g04.prod ProductionTemplateService instantiate missing template fails closed [" + missingInstantiate.Error?.Code + "]");
             var missingTemplate = templates.ShowTemplate("pt_missing");
             check(!missingTemplate.Ok && missingTemplate.Error is not null, "g04.prod ProductionTemplateService show missing template fails closed [" + missingTemplate.Error?.Code + "]");
         }

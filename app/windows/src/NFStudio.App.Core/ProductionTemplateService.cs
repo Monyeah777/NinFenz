@@ -84,6 +84,30 @@ public sealed class ProductionTemplateService
         return Run(args.ToArray());
     }
 
+    /// <summary>显式保存：只转成 CLI --confirm 调用；成功与否由 CLI 的 nf-production-template/1 结果决定。</summary>
+    public CoreResponse SaveTemplate(string fromOrderId, string name, string? templateId = null, string? by = null)
+    {
+        if (string.IsNullOrWhiteSpace(fromOrderId) || string.IsNullOrWhiteSpace(name))
+            return Err("NF-PTM-006", "production-template save requires source order id and name", "Fill in the source order and template name, then retry.", 4);
+        var args = new List<string> { "save", "--from-order", fromOrderId, "--name", name };
+        if (!string.IsNullOrWhiteSpace(templateId)) { args.Add("--id"); args.Add(templateId!); }
+        if (!string.IsNullOrWhiteSpace(by)) { args.Add("--by"); args.Add(by!); }
+        args.Add("--confirm");
+        return Run(args.ToArray());
+    }
+
+    /// <summary>显式实例化：新 inputs 以 JSON object 字符串传入，按模板 id/version 生成全新 order draft。</summary>
+    public CoreResponse InstantiateTemplate(string templateId, string inputsJson, string? title = null, string? by = null)
+    {
+        if (string.IsNullOrWhiteSpace(templateId) || string.IsNullOrWhiteSpace(inputsJson))
+            return Err("NF-PTM-010", "production-template instantiate requires template id and inputs JSON", "Choose a template and fill its required inputs, then retry.", 4);
+        var args = new List<string> { "instantiate", "--id", templateId, "--inputs", inputsJson };
+        if (!string.IsNullOrWhiteSpace(title)) { args.Add("--title"); args.Add(title!); }
+        if (!string.IsNullOrWhiteSpace(by)) { args.Add("--by"); args.Add(by!); }
+        args.Add("--confirm");
+        return Run(args.ToArray());
+    }
+
     public CoreResponse ShowTemplate(string id, int? version = null)
     {
         if (string.IsNullOrWhiteSpace(id)) return Err("NF-PTM-EXIT", "production-template show requires an id", "Choose a template id from the list.", 4);
