@@ -165,6 +165,16 @@ internal static class ProductionServiceTests
             check(Envelope(resume), "g04.prod ResumeAssemble(true) returns core envelope");
             var resumeNo = svc.ResumeAssemble(runDir, false);
             check(Envelope(resumeNo), "g04.prod ResumeAssemble(false) returns core envelope");
+            var changedPlan = realPlan.DeepClone().AsObject();
+            var changedStep = changedPlan["steps"] is JsonArray stepRows && stepRows.Count > 0 ? stepRows[0]?.AsObject() : null;
+            check(changedStep is not null, "g04.prod plan has step for stale recompute probe");
+            if (changedStep is not null) changedStep["inputs_digest"] = JsonValue.Create(new string('f', 64));
+            var staleResume = svc.ResumeAssemble(runDir, false, plan: changedPlan);
+            check(!staleResume.Ok && staleResume.Error?.Code == "NF-ASM-011", "g04.prod ResumeAssemble(changed plan) reports NF-ASM-011 [" + staleResume.Error?.Code + "]");
+            var recomputed = svc.ResumeAssemble(runDir, false, recompute: true, plan: changedPlan);
+            var recomputedStatus = recomputed.Result?["status"]?.GetValue<string>() ?? "<none>";
+            check(recomputed.Ok && (recomputedStatus == "completed" || recomputedStatus == "awaiting_gate"), "g04.prod ResumeAssemble(recompute:true, changed plan) advances/recompletes [" + recomputedStatus + " " + recomputed.Error?.Code + " " + recomputed.Error?.Message + "]");
+            check(recomputedStatus == "awaiting_gate" || recomputedStatus == "completed", "g04.prod changed-plan recompute enters expected state [" + recomputedStatus + "]");
             var rollback = svc.RollbackAssemble(runDir);
             check(Envelope(rollback), "g04.prod RollbackAssemble returns core envelope");
             var dryDir = Path.Combine(home, "run-dry");
