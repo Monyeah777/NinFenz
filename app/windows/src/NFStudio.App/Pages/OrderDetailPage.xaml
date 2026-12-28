@@ -29,7 +29,7 @@
             <TextBlock x:Uid="OrderDetailPage_TextBlock_02" Text="装配参数（自动表单来自做法卡的参数结构）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <StackPanel x:Name="ParamFormPanel" Spacing="6" />
             <Button x:Uid="OrderDetailPage_ParamSaveButton" x:Name="ParamSaveButton" Content="保存参数" Click="OnParamSave" IsEnabled="False" AutomationProperties.Name="保存装配参数" />
-            <TextBlock x:Name="ParamStatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="ParamStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Uid="OrderDetailPage_TextBlock_03" Text="干跑（只读预演：不建 run、不写产物、不改单）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2"  TextWrapping="Wrap" />
             <TextBox x:Uid="OrderDetailPage_DryRunPlanPathBox" x:Name="DryRunPlanPathBox" PlaceholderText="装配计划 JSON 路径" AutomationProperties.Name="装配计划 JSON 路径" KeyDown="OnDryRunPlanKeyDown" />
             <Button x:Uid="OrderDetailPage_DryRunButton" x:Name="DryRunButton" Content="干跑" Click="OnDryRun" AutomationProperties.Name="干跑（只读预演）" />
