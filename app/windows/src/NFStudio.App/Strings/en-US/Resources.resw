@@ -4347,6 +4347,7 @@ Instruction: {2}</value></data>
   <data name="UxCode_MainWindow_ShellSearchFooter" xml:space="preserve"><value>Up/Down select · Enter open · Esc close</value></data>
   <data name="UxCode_MainWindow_ShellRecentEmpty" xml:space="preserve"><value>No recent pages yet</value></data>
   <data name="UxCode_MainWindow_ShellSearchMetaFormat" xml:space="preserve"><value>Results: {0}</value></data>
+  <data name="UxCode_MainWindow_ShellSearchNoHits" xml:space="preserve"><value>No matching pages or actions. Try a shorter keyword.</value></data>
   <data name="UxCode_Share_AssembleBeforeSave" xml:space="preserve"><value>Assemble first, then save.</value></data>
   <data name="UxCode_Share_SavedFormat" xml:space="preserve"><value>Saved {0}</value></data>
   <data name="UxCode_Share_SaveFailedFormat" xml:space="preserve"><value>Save failed: {0}</value></data>

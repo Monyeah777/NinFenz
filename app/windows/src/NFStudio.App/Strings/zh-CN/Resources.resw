@@ -4347,6 +4347,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_MainWindow_ShellSearchFooter" xml:space="preserve"><value>↑↓ 选择 · Enter 打开 · Esc 关闭</value></data>
   <data name="UxCode_MainWindow_ShellRecentEmpty" xml:space="preserve"><value>还没有最近访问</value></data>
   <data name="UxCode_MainWindow_ShellSearchMetaFormat" xml:space="preserve"><value>{0} 条结果</value></data>
+  <data name="UxCode_MainWindow_ShellSearchNoHits" xml:space="preserve"><value>没有找到匹配页面或动作。试试更短的关键词。</value></data>
   <data name="UxCode_Share_AssembleBeforeSave" xml:space="preserve"><value>先装配，再保存。</value></data>
   <data name="UxCode_Share_SavedFormat" xml:space="preserve"><value>已保存 {0}</value></data>
   <data name="UxCode_Share_SaveFailedFormat" xml:space="preserve"><value>保存失败：{0}</value></data>

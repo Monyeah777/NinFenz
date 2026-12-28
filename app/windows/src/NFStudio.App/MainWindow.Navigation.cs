@@ -347,7 +347,9 @@ public sealed partial class MainWindow
             GlobalSearchList.Items.Add(row);
         }
         ApplyFontScaleToTree(GlobalSearchList);
-        GlobalSearchMeta.Text = UxText.Format("UxCode_MainWindow_ShellSearchMetaFormat", hits.Count);
+        GlobalSearchMeta.Text = hits.Count == 0 && query.Trim().Length > 0
+            ? UxText.Get("UxCode_MainWindow_ShellSearchNoHits")
+            : UxText.Format("UxCode_MainWindow_ShellSearchMetaFormat", hits.Count);
         if (hits.Count > 0) GlobalSearchList.SelectedIndex = 0;
     }
 }
