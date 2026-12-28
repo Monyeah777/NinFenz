@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
+using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Workbench;
 
 namespace NFStudio.App.Pages;
@@ -15,7 +16,8 @@ public sealed partial class WorkbenchPage
     private const double AdeColumnGap = 36;
     private const double AdeRowGap = 10;
     private const double AdeLayoutPad = 8;
-    private readonly Dictionary<string, Windows.Foundation.Point> _adeManualPositions = new();
+    private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();
+    private readonly NodeCanvasPositionStore _adePositionStore = new();
     private Button? _adeDragButton;
     private uint _adeDragPointerId;
     private Windows.Foundation.Point _adeDragStart;
@@ -86,7 +88,8 @@ public sealed partial class WorkbenchPage
         var y = Math.Max(0, Canvas.GetTop(button) + dy);
         Canvas.SetLeft(button, x);
         Canvas.SetTop(button, y);
-        _adeManualPositions[_adeView[index].NodeId] = new Windows.Foundation.Point(x, y);
+        _adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint(x, y);
+        SaveAdeCanvasPositions();
         e.Handled = true;
     }
 
@@ -123,7 +126,10 @@ public sealed partial class WorkbenchPage
         var button = _adeDragButton;
         button.ReleasePointerCapture(e.Pointer);
         if (_adeDragMoved && button.Tag is int index && index >= 0 && index < _adeView.Count)
-            _adeManualPositions[_adeView[index].NodeId] = new Windows.Foundation.Point(Canvas.GetLeft(button), Canvas.GetTop(button));
+        {
+            _adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint(Canvas.GetLeft(button), Canvas.GetTop(button));
+            SaveAdeCanvasPositions();
+        }
         e.Handled = _adeDragMoved;
         _adeDragButton = null;
         _adeDragPointerId = 0;
@@ -133,5 +139,11 @@ public sealed partial class WorkbenchPage
     private void OnAdeCanvasNodePointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
         if (ReferenceEquals(sender, _adeDragButton)) { _adeDragButton = null; _adeDragPointerId = 0; _adeDragMoved = false; }
+    }
+
+    private void SaveAdeCanvasPositions()
+    {
+        if (string.IsNullOrWhiteSpace(_adeGraphDigest)) return;
+        _adePositionStore.Save(_adeGraphDigest, _adeManualPositions);
     }
 }

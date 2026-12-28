@@ -9,11 +9,11 @@ PAGE = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchP
 
 def test_canvas_nodes_support_pointer_manual_position() -> None:
     src = PAGE.read_text(encoding="utf-8")
-    assert "private readonly Dictionary<string, Windows.Foundation.Point> _adeManualPositions = new();" in src
+    assert "private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();" in src
     for hook in ("PointerPressed += OnAdeCanvasNodePointerPressed;", "PointerMoved += OnAdeCanvasNodePointerMoved;", "PointerReleased += OnAdeCanvasNodePointerReleased;", "PointerCaptureLost += OnAdeCanvasNodePointerCaptureLost;"):
         assert hook in src
     assert "_adeManualPositions.TryGetValue(node.NodeId, out var manual)" in src
-    assert "_adeManualPositions[_adeView[index].NodeId] = new Windows.Foundation.Point" in src
+    assert "_adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint" in src
     assert "button.ReleasePointerCapture(e.Pointer);" in src
     assert "button.KeyDown += OnAdeCanvasNodeKeyDown;" in src
     assert "e.Key == VirtualKey.Left" in src and "e.Key == VirtualKey.Down" in src

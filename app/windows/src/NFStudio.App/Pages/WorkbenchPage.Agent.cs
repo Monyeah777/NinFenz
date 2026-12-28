@@ -430,6 +430,8 @@ public sealed partial class WorkbenchPage
         _adeScope = null;
         AdeGraphList.Items.Clear();
         _adeGraphDigest = graph.Digest;
+        _adeManualPositions.Clear();
+        foreach (var pair in _adePositionStore.Load(_adeGraphDigest)) _adeManualPositions[pair.Key] = pair.Value;
         if (!graph.HasNodesArray) return;
         var projection = AdeGraphProjector.Project(graph);
         _adeNodes.AddRange(projection.Nodes);

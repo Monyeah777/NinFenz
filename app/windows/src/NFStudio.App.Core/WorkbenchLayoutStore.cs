@@ -131,3 +131,69 @@ public sealed class WorkbenchLayoutStore
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) }
     };
 }
+
+/// <summary>P17: a manually placed node position (view state only, never business content).</summary>
+public readonly record struct NodeCanvasPoint(double X, double Y);
+
+/// <summary>P17: manual ADE node positions, keyed by graph digest so an edited graph does not inherit stale geometry.</summary>
+public sealed class NodeCanvasPositionStore
+{
+    private sealed class Document
+    {
+        public string Schema { get; set; } = "nf-workbench-node-canvas/1";
+        public Dictionary<string, Dictionary<string, NodeCanvasPoint>> ByDigest { get; set; } = new();
+    }
+
+    private readonly string _path;
+
+    public NodeCanvasPositionStore(string? home = null)
+    {
+        var root = home ?? HomePaths.DataHome();
+        Directory.CreateDirectory(root);
+        _path = System.IO.Path.Combine(root, "workbench-node-canvas.json");
+    }
+
+    public string Path => _path;
+
+    public IReadOnlyDictionary<string, NodeCanvasPoint> Load(string? digest)
+    {
+        if (string.IsNullOrWhiteSpace(digest)) return new Dictionary<string, NodeCanvasPoint>();
+        var doc = Read();
+        if (!doc.ByDigest.TryGetValue(digest, out var positions)) return new Dictionary<string, NodeCanvasPoint>();
+        var clean = new Dictionary<string, NodeCanvasPoint>();
+        foreach (var pair in positions) clean[pair.Key] = Normalize(pair.Value);
+        return clean;
+    }
+
+    public void Save(string? digest, IReadOnlyDictionary<string, NodeCanvasPoint> positions)
+    {
+        if (string.IsNullOrWhiteSpace(digest) || positions.Count == 0) return;
+        try
+        {
+            var doc = Read();
+            doc.ByDigest[digest] = positions.ToDictionary(p => p.Key, p => Normalize(p.Value));
+            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(doc, JsonOptions));
+        }
+        catch { /* layout is view state: a write failure must not break editing */ }
+    }
+
+    private Document Read()
+    {
+        try
+        {
+            if (!File.Exists(_path)) return new Document();
+            var doc = JsonSerializer.Deserialize<Document>(File.ReadAllText(_path), JsonOptions);
+            return doc is { Schema: "nf-workbench-node-canvas/1" } && doc.ByDigest is not null ? doc : new Document();
+        }
+        catch { return new Document(); }
+    }
+
+    private static NodeCanvasPoint Normalize(NodeCanvasPoint point) =>
+        new(Math.Clamp(point.X, 0, 4000), Math.Clamp(point.Y, 0, 20000));
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+    };
+}
