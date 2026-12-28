@@ -3296,7 +3296,7 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Impact_SaveReasonRequiredError" xml:space="preserve"><value>[NF-CI-016] 保存影响报告被拒绝：原因为空；修复：填写保存原因</value></data>
   <data name="UxCode_Impact_NotSavedNoReasonStatus" xml:space="preserve"><value>未保存：缺原因</value></data>
   <data name="UxCode_Impact_NotSavedCoreRejectedStatus" xml:space="preserve"><value>未保存：核心拒绝（报告被改/同 id 异内容等，旧报告不覆盖）</value></data>
-  <data name="UxCode_Impact_NoAffected" xml:space="preserve"><value>（affected 为空：explicit none——只代表已扫描并对上的引用为空，不代表未来新增引用也安全；见 warnings）</value></data>
+  <data name="UxCode_Impact_NoAffected" xml:space="preserve"><value>没有发现受影响的引用——这只代表已扫描并对上的引用为空，不代表未来新增引用安全。请同时查看 warnings 和覆盖率是否完整（complete）。</value></data>
   <data name="UxCode_Impact_RebuildPlanEmpty" xml:space="preserve"><value>rebuild_plan：（空：无受影响可重建项）</value></data>
   <data name="UxCode_Impact_SummaryFormat" xml:space="preserve"><value>影响面报告 {0} · mode={1} · report_digest={2} · complete={3} · affected={4} evaluated={5} leaf_affected={6} unaffected={7} · by_kind={8} · by_form={9}</value></data>
   <data name="UxCode_Impact_RebuildPlanHeaderFormat" xml:space="preserve"><value>rebuild_plan（只受影响项）：

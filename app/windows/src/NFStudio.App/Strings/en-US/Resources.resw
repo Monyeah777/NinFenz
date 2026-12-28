@@ -3296,7 +3296,7 @@ Sensitive redaction register (raw values never enter recording/errors/recipe): <
   <data name="UxCode_Impact_SaveReasonRequiredError" xml:space="preserve"><value>[NF-CI-016] Saving the impact report was rejected: reason is empty; fix: enter a save reason</value></data>
   <data name="UxCode_Impact_NotSavedNoReasonStatus" xml:space="preserve"><value>Not saved: reason missing</value></data>
   <data name="UxCode_Impact_NotSavedCoreRejectedStatus" xml:space="preserve"><value>Not saved: core rejected (report modified / same id with different content, etc.; old reports are never overwritten)</value></data>
-  <data name="UxCode_Impact_NoAffected" xml:space="preserve"><value>(affected is empty: explicit none — this only means the references scanned and matched are empty; it does not mean future references are safe; see warnings)</value></data>
+  <data name="UxCode_Impact_NoAffected" xml:space="preserve"><value>No affected references were found — this only means the references scanned and matched are empty; it does not make future references safe. Also check warnings and whether coverage is complete.</value></data>
   <data name="UxCode_Impact_RebuildPlanEmpty" xml:space="preserve"><value>rebuild_plan: (empty: no affected items to rebuild)</value></data>
   <data name="UxCode_Impact_SummaryFormat" xml:space="preserve"><value>Impact report {0} · mode={1} · report_digest={2} · complete={3} · affected={4} evaluated={5} leaf_affected={6} unaffected={7} · by_kind={8} · by_form={9}</value></data>
   <data name="UxCode_Impact_RebuildPlanHeaderFormat" xml:space="preserve"><value>rebuild_plan (affected items only):

@@ -379,7 +379,7 @@ internal static class ImpactViewTests
         }
         var noAffectedCopy = ImpactText.NoAffected;
         Eq(check, noAffectedCopy,
-            "（affected 为空：explicit none——只代表已扫描并对上的引用为空，不代表未来新增引用也安全；见 warnings）",
+            "没有发现受影响的引用——这只代表已扫描并对上的引用为空，不代表未来新增引用安全。请同时查看 warnings 和覆盖率是否完整（complete）。",
             "explicit-none copy preserved");
 
         var odd = ImpactParser.Report(Resp("{\"schema\":\"nf-change-impact/1\",\"summary\":{\"by_kind\":[1,2]},\"unaffected\":[1],\"affected\":[{}],\"rebuild_plan\":{\"x\":1},\"warnings\":\"x\"}"));

@@ -203,7 +203,7 @@ def test_impact_domain_is_ui_free_and_boundary_parse_is_typed() -> None:
         "保存回执 ", " · saved=", " already=", "已保存：",
         "[SLOT]", "[SEGMENT]", "[CARD]", "[QA]", "[PREVIEW]", "[CONSISTENCY]", "[OUTPUT]", "[SOURCE]",
         "[POINT]", "[COMPUTED]", "[DATASET]", "[ORDER]", "ToUpperInvariant", "unknown",
-        "（affected 为空：explicit none——只代表已扫描并对上的引用为空，不代表未来新增引用也安全；见 warnings）",
+        "没有发现受影响的引用——这只代表已扫描并对上的引用为空，不代表未来新增引用安全。请同时查看 warnings 和覆盖率是否完整（complete）。",
     ):
         assert anchor in text or anchor in copy, f"ImpactText 缺旧文案锚点 {anchor}"
 
