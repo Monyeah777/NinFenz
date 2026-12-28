@@ -4398,7 +4398,7 @@ Instruction: {2}</value></data>
   <data name="UxCode_PageUi_CoreCallFailed" xml:space="preserve"><value>Core call failed</value></data>
   <data name="UxCode_PageUi_CheckInput" xml:space="preserve"><value>Check the input</value></data>
   <data name="UxCode_PageUi_ListSeparator" xml:space="preserve"><value>; </value></data>
-  <data name="UxCode_Orders_StaleResultHint" xml:space="preserve"><value>Refresh failed; showing the previous result.</value></data>
+  <data name="UxCode_Orders_StaleResultHint" xml:space="preserve"><value>Refresh failed; showing the previous result. Select Refresh above to try again.</value></data>
   <data name="UxCode_Orders_StaleResultAtFormat" xml:space="preserve"><value>Last successful load: {0}.</value></data>
   <data name="UxCode_Orders_CoreNotReadyFormat" xml:space="preserve"><value>Core is not ready: {0}</value></data>
   <data name="UxCode_Orders_GoalCollapse" xml:space="preserve"><value>Collapse "From goal" (V6-06)</value></data>
