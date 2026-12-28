@@ -5913,4 +5913,9 @@ candidates: </value></data>
   <data name="WorkbenchPage_Button_20.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
   <data name="WorkbenchPage_Button_22.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
   <data name="WorkbenchPage_Button_24.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
+  <data name="WorkbenchPage_Button_07.AutomationProperties.Name" xml:space="preserve"><value>Pop out the left panel</value></data>
+  <data name="WorkbenchPage_Button_13.AutomationProperties.Name" xml:space="preserve"><value>Pop out the center panel</value></data>
+  <data name="WorkbenchPage_Button_31.AutomationProperties.Name" xml:space="preserve"><value>Pop out the right panel</value></data>
+  <data name="WorkbenchPage_Button_08.AutomationProperties.Name" xml:space="preserve"><value>Collapse the left panel</value></data>
+  <data name="WorkbenchPage_Button_32.AutomationProperties.Name" xml:space="preserve"><value>Collapse the right panel</value></data>
 </root>

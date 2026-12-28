@@ -515,6 +515,16 @@ try {
     Add-Check 'a11y.workbench_edit_structure_button_name' ($null -ne $editStructureButton) ('found=' + ($null -ne $editStructureButton))
     $editFormalButton = FindButton '编辑当前正式模块'
     Add-Check 'a11y.workbench_edit_formal_button_name' ($null -ne $editFormalButton) ('found=' + ($null -ne $editFormalButton))
+    $floatLeftButton = FindButton '浮出左侧面板'
+    Add-Check 'a11y.workbench_float_left_button_name' ($null -ne $floatLeftButton) ('found=' + ($null -ne $floatLeftButton))
+    $floatCenterButton = FindButton '浮出中间面板'
+    Add-Check 'a11y.workbench_float_center_button_name' ($null -ne $floatCenterButton) ('found=' + ($null -ne $floatCenterButton))
+    $floatRightButton = FindButton '浮出右侧面板'
+    Add-Check 'a11y.workbench_float_right_button_name' ($null -ne $floatRightButton) ('found=' + ($null -ne $floatRightButton))
+    $collapseLeftButton = FindButton '收起左侧面板'
+    Add-Check 'a11y.workbench_collapse_left_button_name' ($null -ne $collapseLeftButton) ('found=' + ($null -ne $collapseLeftButton))
+    $collapseRightButton = FindButton '收起右侧面板'
+    Add-Check 'a11y.workbench_collapse_right_button_name' ($null -ne $collapseRightButton) ('found=' + ($null -ne $collapseRightButton))
     [void](Select-FirstListItem $dl)
     Start-Sleep -Milliseconds 900
     $bl = WaitId 'BlockList' 15
