@@ -38,9 +38,10 @@ public sealed partial class ImportPage
         if (HomeTourReplay.Consume()) { _tourReplay = true; _tour.Restart(); }
         RenderTour();
         HomeRoot.Children.Add(BuildHeroCard());
-        HomeRoot.Children.Add(BuildHelpCard());
+        // Frequent/relevant object work comes before low-frequency help and the trial sample.
         HomeRoot.Children.Add(BuildQueueCard());
         HomeRoot.Children.Add(BuildRecentCard());
+        HomeRoot.Children.Add(BuildHelpCard());
         HomeRoot.Children.Add(BuildSampleCard());
     }
 
