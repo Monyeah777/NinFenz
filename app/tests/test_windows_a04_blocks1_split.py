@@ -92,7 +92,8 @@ def test_a04_blocks1_pages_delegate_to_core_helpers() -> None:
     agent = _read(PAGES / "WorkbenchPage.Agent.cs")
     for needle in (
         "AdeGraphProjector.Project(graph)",
-        "_adeNodes.AddRange(projection.Nodes)",
+        "var byId = projection.Nodes.DistinctBy(n => n.NodeId).ToDictionary(n => n.NodeId);",
+        "_adeNodes.Add(node);",
         "_adeChildren[pair.Key] = pair.Value",
         "ApplyAdeFilter();",
     ):
