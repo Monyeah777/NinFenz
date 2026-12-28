@@ -5130,66 +5130,131 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_ProdOrder_101" xml:space="preserve"><value>按 nf-run-lock/1 修正目标锁</value></data>
   <data name="UxCode_ProdOrder_102" xml:space="preserve"><value>换锁目标不是合法 JSON object</value></data>
   <data name="home.title" xml:space="preserve"><value>主页</value></data>
+  <data name="UxAlias_home_title" xml:space="preserve"><value>主页</value></data>
   <data name="home.subtitle" xml:space="preserve"><value>从这里开始：新建或继续一张生产单，或者导入已有资料。</value></data>
+  <data name="UxAlias_home_subtitle" xml:space="preserve"><value>从这里开始：新建或继续一张生产单，或者导入已有资料。</value></data>
   <data name="home.hero_title" xml:space="preserve"><value>你要做什么？</value></data>
+  <data name="UxAlias_home_hero_title" xml:space="preserve"><value>你要做什么？</value></data>
   <data name="home.action_new" xml:space="preserve"><value>新建生产单</value></data>
+  <data name="UxAlias_home_action_new" xml:space="preserve"><value>新建生产单</value></data>
   <data name="home.action_new_detail" xml:space="preserve"><value>选一种交付形态，再填标题。</value></data>
+  <data name="UxAlias_home_action_new_detail" xml:space="preserve"><value>选一种交付形态，再填标题。</value></data>
   <data name="home.action_continue" xml:space="preserve"><value>继续上次</value></data>
+  <data name="UxAlias_home_action_continue" xml:space="preserve"><value>继续上次</value></data>
   <data name="home.action_continue_empty" xml:space="preserve"><value>继续上次（暂无记录）</value></data>
+  <data name="UxAlias_home_action_continue_empty" xml:space="preserve"><value>继续上次（暂无记录）</value></data>
   <data name="home.action_continue_detail" xml:space="preserve"><value>回到 {0}</value></data>
+  <data name="UxAlias_home_action_continue_detail" xml:space="preserve"><value>回到 {0}</value></data>
   <data name="home.action_import" xml:space="preserve"><value>导入已有资料</value></data>
+  <data name="UxAlias_home_action_import" xml:space="preserve"><value>导入已有资料</value></data>
   <data name="home.action_import_detail" xml:space="preserve"><value>填写或选择本地文件。</value></data>
+  <data name="UxAlias_home_action_import_detail" xml:space="preserve"><value>填写或选择本地文件。</value></data>
   <data name="home.import_focus_status" xml:space="preserve"><value>在下方填写或选择文件，再点「导入」。</value></data>
+  <data name="UxAlias_home_import_focus_status" xml:space="preserve"><value>在下方填写或选择文件，再点「导入」。</value></data>
   <data name="home.recent_title" xml:space="preserve"><value>最近使用</value></data>
+  <data name="UxAlias_home_recent_title" xml:space="preserve"><value>最近使用</value></data>
   <data name="home.recent_empty" xml:space="preserve"><value>还没有最近使用记录。</value></data>
+  <data name="UxAlias_home_recent_empty" xml:space="preserve"><value>还没有最近使用记录。</value></data>
   <data name="home.queue_title" xml:space="preserve"><value>待我处理</value></data>
+  <data name="UxAlias_home_queue_title" xml:space="preserve"><value>待我处理</value></data>
   <data name="home.queue_hint" xml:space="preserve"><value>阻断或等你补输入的生产单，先看最靠前的 3 张。</value></data>
+  <data name="UxAlias_home_queue_hint" xml:space="preserve"><value>阻断或等你补输入的生产单，先看最靠前的 3 张。</value></data>
   <data name="home.queue_loading" xml:space="preserve"><value>正在读取你的生产单…</value></data>
+  <data name="UxAlias_home_queue_loading" xml:space="preserve"><value>正在读取你的生产单…</value></data>
   <data name="home.queue_unavailable" xml:space="preserve"><value>核心尚未就绪，暂时读不到生产单。</value></data>
+  <data name="UxAlias_home_queue_unavailable" xml:space="preserve"><value>核心尚未就绪，暂时读不到生产单。</value></data>
   <data name="home.queue_empty" xml:space="preserve"><value>现在没有待处理的生产单。</value></data>
+  <data name="UxAlias_home_queue_empty" xml:space="preserve"><value>现在没有待处理的生产单。</value></data>
   <data name="home.queue_more" xml:space="preserve"><value>还有 {0} 条待处理，查看全部 →</value></data>
+  <data name="UxAlias_home_queue_more" xml:space="preserve"><value>还有 {0} 条待处理，查看全部 →</value></data>
   <data name="home.queue_all" xml:space="preserve"><value>查看全部生产单 →</value></data>
+  <data name="UxAlias_home_queue_all" xml:space="preserve"><value>查看全部生产单 →</value></data>
   <data name="home.queue_count" xml:space="preserve"><value>待处理 {0} 张 · 显示 {1} 张</value></data>
+  <data name="UxAlias_home_queue_count" xml:space="preserve"><value>待处理 {0} 张 · 显示 {1} 张</value></data>
   <data name="home.queue_error" xml:space="preserve"><value>读取生产单失败：{0}</value></data>
+  <data name="UxAlias_home_queue_error" xml:space="preserve"><value>读取生产单失败：{0}</value></data>
   <data name="home.queue_item_automation" xml:space="preserve"><value>{0}，{1}，{2}</value></data>
+  <data name="UxAlias_home_queue_item_automation" xml:space="preserve"><value>{0}，{1}，{2}</value></data>
   <data name="home.tour_eyebrow" xml:space="preserve"><value>第 {0} 步，共 {1} 步</value></data>
+  <data name="UxAlias_home_tour_eyebrow" xml:space="preserve"><value>第 {0} 步，共 {1} 步</value></data>
   <data name="home.tour_welcome" xml:space="preserve"><value>欢迎使用 NF Studio</value></data>
+  <data name="UxAlias_home_tour_welcome" xml:space="preserve"><value>欢迎使用 NF Studio</value></data>
   <data name="home.tour_intro" xml:space="preserve"><value>3 步看懂一张生产单。一次只讲一件事，随时可以跳过。</value></data>
+  <data name="UxAlias_home_tour_intro" xml:space="preserve"><value>3 步看懂一张生产单。一次只讲一件事，随时可以跳过。</value></data>
   <data name="home.tour_step1_title" xml:space="preserve"><value>一张生产单，收好一次交付</value></data>
+  <data name="UxAlias_home_tour_step1_title" xml:space="preserve"><value>一张生产单，收好一次交付</value></data>
   <data name="home.tour_step2_title" xml:space="preserve"><value>五段链，一眼看到下一步</value></data>
+  <data name="UxAlias_home_tour_step2_title" xml:space="preserve"><value>五段链，一眼看到下一步</value></data>
   <data name="home.tour_step3_title" xml:space="preserve"><value>每个结果，都有证据可查</value></data>
+  <data name="UxAlias_home_tour_step3_title" xml:space="preserve"><value>每个结果，都有证据可查</value></data>
   <data name="home.tour_step1_body" xml:space="preserve"><value>生产单把这次要交付的东西收在一处：你给它输入，选好做法，它记得做到哪、还缺什么。先用内置样例「批处理成本结论」看一遍——只读预览，不写进你的数据。</value></data>
+  <data name="UxAlias_home_tour_step1_body" xml:space="preserve"><value>生产单把这次要交付的东西收在一处：你给它输入，选好做法，它记得做到哪、还缺什么。先用内置样例「批处理成本结论」看一遍——只读预览，不写进你的数据。</value></data>
   <data name="home.tour_step2_body" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付。五段依次往前走；当前段会告诉你缺什么、下一步是什么。</value></data>
+  <data name="UxAlias_home_tour_step2_body" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付。五段依次往前走；当前段会告诉你缺什么、下一步是什么。</value></data>
   <data name="home.tour_step3_body" xml:space="preserve"><value>结果不是一句话：用了哪些输入、谁确认过、能不能回滚，都记在证据里。平时收起不挡路，需要时可展开核对。</value></data>
+  <data name="UxAlias_home_tour_step3_body" xml:space="preserve"><value>结果不是一句话：用了哪些输入、谁确认过、能不能回滚，都记在证据里。平时收起不挡路，需要时可展开核对。</value></data>
   <data name="home.tour_step1_note" xml:space="preserve"><value>样例单：批处理成本结论 · 长文 · 内置只读样例</value></data>
+  <data name="UxAlias_home_tour_step1_note" xml:space="preserve"><value>样例单：批处理成本结论 · 长文 · 内置只读样例</value></data>
   <data name="home.tour_step2_note" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付</value></data>
+  <data name="UxAlias_home_tour_step2_note" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付</value></data>
   <data name="home.tour_step3_note" xml:space="preserve"><value>证据：输入来源 · 确认人 · 版本与回滚</value></data>
+  <data name="UxAlias_home_tour_step3_note" xml:space="preserve"><value>证据：输入来源 · 确认人 · 版本与回滚</value></data>
   <data name="home.tour_next" xml:space="preserve"><value>下一步</value></data>
+  <data name="UxAlias_home_tour_next" xml:space="preserve"><value>下一步</value></data>
   <data name="home.tour_finish" xml:space="preserve"><value>完成导览</value></data>
+  <data name="UxAlias_home_tour_finish" xml:space="preserve"><value>完成导览</value></data>
   <data name="home.tour_skip" xml:space="preserve"><value>跳过导览</value></data>
+  <data name="UxAlias_home_tour_skip" xml:space="preserve"><value>跳过导览</value></data>
   <data name="home.tour_back" xml:space="preserve"><value>上一步</value></data>
+  <data name="UxAlias_home_tour_back" xml:space="preserve"><value>上一步</value></data>
   <data name="home.tour_finished" xml:space="preserve"><value>导览已完成。需要时可以重看。</value></data>
+  <data name="UxAlias_home_tour_finished" xml:space="preserve"><value>导览已完成。需要时可以重看。</value></data>
   <data name="home.tour_skipped" xml:space="preserve"><value>已跳过导览。需要时可以重看。</value></data>
+  <data name="UxAlias_home_tour_skipped" xml:space="preserve"><value>已跳过导览。需要时可以重看。</value></data>
   <data name="home.tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
+  <data name="UxAlias_home_tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
   <data name="home.more_help_sample" xml:space="preserve"><value>更多帮助与试用样例</value></data>
+  <data name="UxAlias_home_more_help_sample" xml:space="preserve"><value>更多帮助与试用样例</value></data>
   <data name="home.sample_title" xml:space="preserve"><value>试用样例</value></data>
+  <data name="UxAlias_home_sample_title" xml:space="preserve"><value>试用样例</value></data>
   <data name="home.sample_hint" xml:space="preserve"><value>在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。</value></data>
+  <data name="UxAlias_home_sample_hint" xml:space="preserve"><value>在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。</value></data>
   <data name="home.sample_create" xml:space="preserve"><value>生成试用样例</value></data>
+  <data name="UxAlias_home_sample_create" xml:space="preserve"><value>生成试用样例</value></data>
   <data name="home.sample_clear" xml:space="preserve"><value>清除试用样例</value></data>
+  <data name="UxAlias_home_sample_clear" xml:space="preserve"><value>清除试用样例</value></data>
   <data name="home.sample_ready" xml:space="preserve"><value>试用样例已放在独立样例区（非真实数据）：{0}</value></data>
+  <data name="UxAlias_home_sample_ready" xml:space="preserve"><value>试用样例已放在独立样例区（非真实数据）：{0}</value></data>
   <data name="home.sample_cleared" xml:space="preserve"><value>已清除试用样例。你的生产单没有改动。</value></data>
+  <data name="UxAlias_home_sample_cleared" xml:space="preserve"><value>已清除试用样例。你的生产单没有改动。</value></data>
   <data name="home.sample_none" xml:space="preserve"><value>当前没有试用样例。</value></data>
+  <data name="UxAlias_home_sample_none" xml:space="preserve"><value>当前没有试用样例。</value></data>
   <data name="home.sample_path" xml:space="preserve"><value>样例位置：{0}</value></data>
+  <data name="UxAlias_home_sample_path" xml:space="preserve"><value>样例位置：{0}</value></data>
   <data name="home.sample_failed" xml:space="preserve"><value>试用样例操作失败：{0}</value></data>
+  <data name="UxAlias_home_sample_failed" xml:space="preserve"><value>试用样例操作失败：{0}</value></data>
   <data name="home.sample_unavailable" xml:space="preserve"><value>样例区不可写，无法生成试用样例。请检查系统临时目录权限。</value></data>
+  <data name="UxAlias_home_sample_unavailable" xml:space="preserve"><value>样例区不可写，无法生成试用样例。请检查系统临时目录权限。</value></data>
   <data name="home.import_title" xml:space="preserve"><value>导入已有资料</value></data>
+  <data name="UxAlias_home_import_title" xml:space="preserve"><value>导入已有资料</value></data>
   <data name="home.import_hint" xml:space="preserve"><value>把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。</value></data>
+  <data name="UxAlias_home_import_hint" xml:space="preserve"><value>把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。</value></data>
   <data name="home.browse" xml:space="preserve"><value>选择文件…</value></data>
+  <data name="UxAlias_home_browse" xml:space="preserve"><value>选择文件…</value></data>
   <data name="home.sample_button" xml:space="preserve"><value>生成试用样例并导入</value></data>
+  <data name="UxAlias_home_sample_button" xml:space="preserve"><value>生成试用样例并导入</value></data>
   <data name="home.import_action" xml:space="preserve"><value>导入</value></data>
+  <data name="UxAlias_home_import_action" xml:space="preserve"><value>导入</value></data>
   <data name="home.path_header" xml:space="preserve"><value>本地文件路径</value></data>
+  <data name="UxAlias_home_path_header" xml:space="preserve"><value>本地文件路径</value></data>
   <data name="home.path_placeholder" xml:space="preserve"><value>D:\docs\input.md</value></data>
+  <data name="UxAlias_home_path_placeholder" xml:space="preserve"><value>D:\docs\input.md</value></data>
   <data name="home.sample_marker" xml:space="preserve"><value>NF Studio 试用样例（不是真实数据）
+
+此目录由主页「生成试用样例」创建，不属于你的数据根，也不是生产单。
+可以在主页「清除试用样例」一键删除。
+</value></data>
+  <data name="UxAlias_home_sample_marker" xml:space="preserve"><value>NF Studio 试用样例（不是真实数据）
 
 此目录由主页「生成试用样例」创建，不属于你的数据根，也不是生产单。
 可以在主页「清除试用样例」一键删除。
@@ -5208,42 +5273,91 @@ statement（唯一 canonical 文本）: {10}</value></data>
 ## 做法
 先给结论，再给两条依据。
 </value></data>
+  <data name="UxAlias_home_sample_markdown" xml:space="preserve"><value># 试用样例：一次最小交付
+
+这是 NF Studio 生成的试用样例，不是你的真实数据；可随时在主页清除。
+
+## 这次要交付什么
+用 300 字以内讲清：我们为什么改用批处理，成本降了多少。
+
+## 输入
+- 一句话目标
+- 两条事实
+
+## 做法
+先给结论，再给两条依据。
+</value></data>
   <data name="help.title" xml:space="preserve"><value>帮助与快速说明</value></data>
+  <data name="UxAlias_help_title" xml:space="preserve"><value>帮助与快速说明</value></data>
   <data name="help.intro" xml:space="preserve"><value>三分钟看懂怎么用；按 F1 随时回到这里。</value></data>
+  <data name="UxAlias_help_intro" xml:space="preserve"><value>三分钟看懂怎么用；按 F1 随时回到这里。</value></data>
   <data name="help.quick_heading" xml:space="preserve"><value>快速上手</value></data>
+  <data name="UxAlias_help_quick_heading" xml:space="preserve"><value>快速上手</value></data>
   <data name="help.shortcuts_heading" xml:space="preserve"><value>键盘快捷键</value></data>
+  <data name="UxAlias_help_shortcuts_heading" xml:space="preserve"><value>键盘快捷键</value></data>
   <data name="help.changelog_heading" xml:space="preserve"><value>更新日志</value></data>
+  <data name="UxAlias_help_changelog_heading" xml:space="preserve"><value>更新日志</value></data>
   <data name="help.changelog_source" xml:space="preserve"><value>下面是随应用提供的 CHANGELOG.md 的最新一段；完整更新日志见下方链接。</value></data>
+  <data name="UxAlias_help_changelog_source" xml:space="preserve"><value>下面是随应用提供的 CHANGELOG.md 的最新一段；完整更新日志见下方链接。</value></data>
   <data name="help.changelog_missing" xml:space="preserve"><value>这次构建没有随附 CHANGELOG.md；仍可以用下方链接打开仓库里的完整更新日志。</value></data>
+  <data name="UxAlias_help_changelog_missing" xml:space="preserve"><value>这次构建没有随附 CHANGELOG.md；仍可以用下方链接打开仓库里的完整更新日志。</value></data>
   <data name="help.changelog_link" xml:space="preserve"><value>打开完整更新日志</value></data>
+  <data name="UxAlias_help_changelog_link" xml:space="preserve"><value>打开完整更新日志</value></data>
   <data name="help.changelog_opened" xml:space="preserve"><value>已请求打开完整更新日志。</value></data>
+  <data name="UxAlias_help_changelog_opened" xml:space="preserve"><value>已请求打开完整更新日志。</value></data>
   <data name="help.changelog_link_failed" xml:space="preserve"><value>没有打开更新日志：系统没有接受这个链接。</value></data>
+  <data name="UxAlias_help_changelog_link_failed" xml:space="preserve"><value>没有打开更新日志：系统没有接受这个链接。</value></data>
   <data name="help.tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
+  <data name="UxAlias_help_tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
   <data name="help.tour_hint" xml:space="preserve"><value>第一次用，或者想再看一遍？</value></data>
+  <data name="UxAlias_help_tour_hint" xml:space="preserve"><value>第一次用，或者想再看一遍？</value></data>
   <data name="help.close" xml:space="preserve"><value>关闭</value></data>
+  <data name="UxAlias_help_close" xml:space="preserve"><value>关闭</value></data>
   <data name="help.shell_link" xml:space="preserve"><value>帮助</value></data>
+  <data name="UxAlias_help_shell_link" xml:space="preserve"><value>帮助</value></data>
   <data name="help.shell_link_tip" xml:space="preserve"><value>打开帮助与快速说明（F1）</value></data>
+  <data name="UxAlias_help_shell_link_tip" xml:space="preserve"><value>打开帮助与快速说明（F1）</value></data>
   <data name="UxCode_HelpLinkTip" xml:space="preserve"><value>打开帮助与快速说明（F1）</value></data>
   <data name="help.inline_title" xml:space="preserve"><value>快速说明</value></data>
+  <data name="UxAlias_help_inline_title" xml:space="preserve"><value>快速说明</value></data>
   <data name="help.inline_intro" xml:space="preserve"><value>第一次用？记住这三句就够了。</value></data>
+  <data name="UxAlias_help_inline_intro" xml:space="preserve"><value>第一次用？记住这三句就够了。</value></data>
   <data name="help.inline_footer" xml:space="preserve"><value>按 F1 或点顶部工具条的「帮助」，可以重看 3 步导览、查看更新日志。</value></data>
+  <data name="UxAlias_help_inline_footer" xml:space="preserve"><value>按 F1 或点顶部工具条的「帮助」，可以重看 3 步导览、查看更新日志。</value></data>
   <data name="help.topic1_title" xml:space="preserve"><value>从主页开始</value></data>
+  <data name="UxAlias_help_topic1_title" xml:space="preserve"><value>从主页开始</value></data>
   <data name="help.topic1_body" xml:space="preserve"><value>主页有三个入口：新建生产单、继续上次、导入已有资料。下面的「待我处理」只列出现在需要你动手的单，最多先显示 3 张。</value></data>
+  <data name="UxAlias_help_topic1_body" xml:space="preserve"><value>主页有三个入口：新建生产单、继续上次、导入已有资料。下面的「待我处理」只列出现在需要你动手的单，最多先显示 3 张。</value></data>
   <data name="help.topic2_title" xml:space="preserve"><value>一张单，五段链</value></data>
+  <data name="UxAlias_help_topic2_title" xml:space="preserve"><value>一张单，五段链</value></data>
   <data name="help.topic2_body" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付。每张生产单沿这五段走；当前段会说明缺什么、下一步去哪里。</value></data>
+  <data name="UxAlias_help_topic2_body" xml:space="preserve"><value>输入 → 做法 → 运行 → 产物 → 交付。每张生产单沿这五段走；当前段会说明缺什么、下一步去哪里。</value></data>
   <data name="help.topic3_title" xml:space="preserve"><value>结果和证据在一起</value></data>
+  <data name="UxAlias_help_topic3_title" xml:space="preserve"><value>结果和证据在一起</value></data>
   <data name="help.topic3_body" xml:space="preserve"><value>展开证据可以看到输入来源、确认人和版本与回滚。没有证据的结论不会被说成已确认。</value></data>
+  <data name="UxAlias_help_topic3_body" xml:space="preserve"><value>展开证据可以看到输入来源、确认人和版本与回滚。没有证据的结论不会被说成已确认。</value></data>
   <data name="help.topic4_title" xml:space="preserve"><value>改错了怎么办</value></data>
+  <data name="UxAlias_help_topic4_title" xml:space="preserve"><value>改错了怎么办</value></data>
   <data name="help.topic4_body" xml:space="preserve"><value>会改数据的动作先给预览或确认。看顶部工具条的可撤销提示，再按 Ctrl+Z 撤销；文本框里的 Ctrl+Z 仍是文本撤销。</value></data>
+  <data name="UxAlias_help_topic4_body" xml:space="preserve"><value>会改数据的动作先给预览或确认。看顶部工具条的可撤销提示，再按 Ctrl+Z 撤销；文本框里的 Ctrl+Z 仍是文本撤销。</value></data>
   <data name="help.key_search" xml:space="preserve"><value>打开全局搜索</value></data>
+  <data name="UxAlias_help_key_search" xml:space="preserve"><value>打开全局搜索</value></data>
   <data name="help.key_nav" xml:space="preserve"><value>收起或展开导航</value></data>
+  <data name="UxAlias_help_key_nav" xml:space="preserve"><value>收起或展开导航</value></data>
   <data name="help.key_undo" xml:space="preserve"><value>撤销可撤销的动作（文本框内为文本撤销）</value></data>
+  <data name="UxAlias_help_key_undo" xml:space="preserve"><value>撤销可撤销的动作（文本框内为文本撤销）</value></data>
   <data name="help.key_redo" xml:space="preserve"><value>重做刚撤销的动作</value></data>
+  <data name="UxAlias_help_key_redo" xml:space="preserve"><value>重做刚撤销的动作</value></data>
   <data name="help.key_help" xml:space="preserve"><value>打开帮助与快速说明</value></data>
+  <data name="UxAlias_help_key_help" xml:space="preserve"><value>打开帮助与快速说明</value></data>
   <data name="help.key_esc" xml:space="preserve"><value>关闭帮助、搜索或专家工作台</value></data>
+  <data name="UxAlias_help_key_esc" xml:space="preserve"><value>关闭帮助、搜索或专家工作台</value></data>
   <data name="help.tip1" xml:space="preserve"><value>新建生产单，或者直接导入已有资料；不确定时先用主页的试用样例（不在数据根里，可清除）。</value></data>
+  <data name="UxAlias_help_tip1" xml:space="preserve"><value>新建生产单，或者直接导入已有资料；不确定时先用主页的试用样例（不在数据根里，可清除）。</value></data>
   <data name="help.tip2" xml:space="preserve"><value>五段链：输入 → 做法 → 运行 → 产物 → 交付。每一步缺什么，页面会直接告诉你。</value></data>
+  <data name="UxAlias_help_tip2" xml:space="preserve"><value>五段链：输入 → 做法 → 运行 → 产物 → 交付。每一步缺什么，页面会直接告诉你。</value></data>
   <data name="help.tip3" xml:space="preserve"><value>按 F1 打开帮助：可以重看 3 步导览，也能查看更新日志。</value></data>
+  <data name="UxAlias_help_tip3" xml:space="preserve"><value>按 F1 打开帮助：可以重看 3 步导览，也能查看更新日志。</value></data>
   <data name="UxCode_Nav_Title_home" xml:space="preserve"><value>主页</value></data>
   <data name="UxCode_Nav_Area_Start" xml:space="preserve"><value>开始</value></data>
   <data name="UxCode_Nav_Keywords_home" xml:space="preserve"><value>新建生产单 导入 继续上次 最近 import orders new</value></data>

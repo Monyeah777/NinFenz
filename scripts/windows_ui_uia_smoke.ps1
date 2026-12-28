@@ -281,7 +281,12 @@ try {
     $seedText = '# UIA Doc' + $nl + $nl + 'First paragraph for Ctrl+S test.' + $nl + $nl + 'Second paragraph.' + $nl
     $iade = Invoke-Core 'iade-import-text' @{ home = $script:dataRootFull; name = 'uia-doc.md'; text = $seedText; created_at = '2026-12-26T10:02:00+08:00' }
     $blockId = [string]$iade.blocks[0].id
-    [IO.File]::WriteAllText((Join-Path $script:dataRootFull 'settings.json'), '{"HomeOnboardingDone":true}', (New-Object Text.UTF8Encoding($false)))
+    $seedOrdersDir = Join-Path $script:dataRootFull 'orders'
+    New-Item -ItemType Directory -Path $seedOrdersDir -Force | Out-Null
+    $seedOrderPath = Join-Path $seedOrdersDir 'basic.json'
+    Copy-Item -LiteralPath (Join-Path $Repo 'app\fixtures\schema\valid\nf-production-order\with-combo-workbench.json') -Destination $seedOrderPath
+    $seedSettings = @{ HomeOnboardingDone = $true; RecentPages = @('OrderDetailPage'); RecentOrderPath = $seedOrderPath } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText((Join-Path $script:dataRootFull 'settings.json'), $seedSettings, (New-Object Text.UTF8Encoding($false)))
     $script:evidence['seed'] = [ordered]@{
         action_id = [string]$preview.action_id
         action_kind = [string]$applied.kind
@@ -422,6 +427,14 @@ try {
     $shiftRedone = Wait-Until { (NameOf 'ActionStatusText') -like '已重做*' } 20
     Add-Check 'shortcut.ctrl_shift_z_redoes' ($null -ne $shiftRedone -and ((Get-DocText) -like '*New slot one (uia)*')) ('ActionStatusText=' + (NameOf 'ActionStatusText'))
     $script:evidence['shortcuts']['final'] = [ordered]@{ status = (NameOf 'ActionStatusText'); ctrlShiftZ = ($null -ne $shiftRedone) }
+
+    $script:phase = 'home-recent-order'
+    $homeContinue = ById 'HomeContinueButton'
+    $homeContinueInfo = Get-ElInfo $homeContinue
+    Add-Check 'home.continue_recent_order_names_title' ($null -ne $homeContinue -and $homeContinueInfo.name -like '*来源链示例*') ('name=' + $homeContinueInfo.name)
+    if ($null -ne $homeContinue) { Invoke-El $homeContinue 'Home Continue' }
+    $homeContinueLoaded = Wait-Until { $ctx = NameOf 'ShellContextText'; $title = NameOf 'TitleText'; return (($ctx -eq '生产单详情' -or $ctx -like 'Order Detail*') -and $title -like '*来源链示例*') } 20
+    Add-Check 'home.continue_recent_order_loaded_same_order' ($null -ne $homeContinueLoaded) ('ShellContextText=' + (NameOf 'ShellContextText') + '; TitleText=' + (NameOf 'TitleText'))
 
     $script:phase = 'journey-myactions'
     $expertOpened = OpenExpert

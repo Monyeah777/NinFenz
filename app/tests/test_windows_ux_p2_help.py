@@ -167,7 +167,7 @@ def test_changelog_is_shipped_parsed_read_only_and_linked() -> None:
     for token in ("HelpCenter.ChangelogHeading()", "HelpCenter.ChangelogLinkText()",
                   "HelpCenter.ChangelogSource()", "HelpCenter.ChangelogLinkFailed()", "TryOpenWithShell(path)"):
         assert token in cs, token
-    assert "help_changelog" not in _read(APP / "Strings" / "zh-CN" / "Resources.resw"), \
+    assert 'name="help_changelog' not in _read(APP / "Strings" / "zh-CN" / "Resources.resw"), \
         "no page-namespace resw keys were added"
 
 

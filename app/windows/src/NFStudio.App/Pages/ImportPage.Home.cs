@@ -116,7 +116,7 @@ public sealed partial class ImportPage
         var recentKey = AppSettings.RecentPages.FirstOrDefault(k => !string.Equals(k, nameof(ImportPage), StringComparison.Ordinal));
         if (recentKey is null)
         {
-            var empty = new Button { Content = HomeCopy.ActionContinueEmpty(), IsEnabled = false };
+            var empty = new Button { Name = "HomeContinueButton", Content = HomeCopy.ActionContinueEmpty(), IsEnabled = false };
             AutomationProperties.SetName(empty, HomeCopy.ActionContinueEmpty());
             return empty;
         }
@@ -124,7 +124,7 @@ public sealed partial class ImportPage
         if (string.Equals(recentKey, nameof(OrderDetailPage), StringComparison.Ordinal))
             title = RecentOrderTitleOr(title);
         var label = HomeCopy.ActionContinueDetail(title);
-        var button = new Button { Content = label };
+        var button = new Button { Name = "HomeContinueButton", Content = label };
         ToolTipService.SetToolTip(button, label);
         AutomationProperties.SetName(button, label);
         button.Click += (_, _) => NavigateToPageKey(recentKey);

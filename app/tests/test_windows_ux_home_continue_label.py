@@ -11,7 +11,7 @@ def test_home_continue_button_shows_the_destination_page_title() -> None:
     src = HOME.read_text(encoding="utf-8")
     block = src.split("private Button BuildContinueButton()", 1)[1].split("private Border BuildRecentCard()", 1)[0]
     assert "var label = HomeCopy.ActionContinueDetail(title);" in block
-    assert "new Button { Content = label }" in block
+    assert 'new Button { Name = "HomeContinueButton", Content = label }' in block
     assert "new Button { Content = HomeCopy.ActionContinue() }" not in block
     assert "AutomationProperties.SetName(button, label);" in block
     assert "title = RecentOrderTitleOr(title);" in block
