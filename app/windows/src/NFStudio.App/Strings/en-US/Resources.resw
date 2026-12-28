@@ -5991,4 +5991,5 @@ candidates: </value></data>
   <data name="WorkbenchPage_Button_21.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
   <data name="WorkbenchPage_Button_23.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
   <data name="WorkbenchPage_Button_25.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
+  <data name="UxCode_Workbench_NodeOpenHelp" xml:space="preserve"><value>Open the node workspace with its list, canvas, and details</value></data>
 </root>

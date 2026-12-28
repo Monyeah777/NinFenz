@@ -592,6 +592,7 @@ try {
     $nodeOpenButton = WaitId 'NodeOpen' 10
     $nodeOpenInfo = Get-ElInfo $nodeOpenButton
     Add-Check 'a11y.node_open_named' ($null -ne $nodeOpenInfo -and $nodeOpenInfo.name -eq '自由节点') ('name=' + $(if ($null -eq $nodeOpenInfo) { '' } else { $nodeOpenInfo.name }))
+    Add-Check 'a11y.node_open_help' ($null -ne $nodeOpenInfo -and $nodeOpenInfo.helpText -like '*列表、画布和详情*') ('help=' + $(if ($null -eq $nodeOpenInfo) { '' } else { $nodeOpenInfo.helpText }))
     if ($null -ne $nodeOpenButton) { Invoke-El $nodeOpenButton 'NodeOpen' }
     $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
     $nodeReturnInfo = Get-ElInfo (WaitId 'NodeReturn' 5)

@@ -113,6 +113,7 @@ public sealed partial class WorkbenchPage
     private void InitializeNodeWorkspace()
     {
         NodeOpen.Content = UxText.Get("UxCode_Workbench_NodeOpen");
+        AutomationProperties.SetHelpText(NodeOpen, UxText.Get("UxCode_Workbench_NodeOpenHelp"));
         NodeReturn.Content = UxText.Get("UxCode_Workbench_NodeReturn");
         NodeShowList.Content = UxText.Get("UxCode_Workbench_NodeShowList");
         NodeShowMap.Content = UxText.Get("UxCode_Workbench_NodeShowMap");
