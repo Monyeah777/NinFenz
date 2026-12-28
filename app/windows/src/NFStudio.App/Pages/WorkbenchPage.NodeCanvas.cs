@@ -147,7 +147,9 @@ public sealed partial class WorkbenchPage
 
     private void OnAdeSnapToggled(object sender, RoutedEventArgs e)
     {
-        _adeSnapEnabled = AdeSnapToggle.IsChecked == true;
+        if (sender is not CheckBox box) return;
+        _adeSnapEnabled = box.IsChecked == true;
+        AppSettings.SetWorkbenchSnapGuides(_adeSnapEnabled);
         if (!_adeSnapEnabled) HideAdeGuides();
     }
 

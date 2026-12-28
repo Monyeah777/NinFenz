@@ -13,6 +13,7 @@ public static class AppSettings
     private static bool _showAuditSurface;
     private static bool _homeOnboardingDone;
     private static bool _screenshotMode;
+    private static bool _workbenchSnapGuides = true;
     private static string _theme = AppearanceOptions.ThemeSystem;
     private static string _density = AppearanceOptions.DensityComfortable;
     private static int _fontScalePercent = AppearanceOptions.DefaultFontScalePercent;
@@ -42,6 +43,21 @@ public static class AppSettings
     public static bool ScreenshotMode
     {
         get { EnsureLoaded(); return _screenshotMode; }
+    }
+
+    /// <summary>Workbench ADE node snap guides: persisted preference, default true when settings are missing.</summary>
+    public static bool WorkbenchSnapGuides
+    {
+        get { EnsureLoaded(); return _workbenchSnapGuides; }
+    }
+
+    public static void SetWorkbenchSnapGuides(bool value)
+    {
+        EnsureLoaded();
+        if (_workbenchSnapGuides == value) return;
+        _workbenchSnapGuides = value;
+        Save();
+        Changed?.Invoke();
     }
 
     /// <summary>开/关截图模式：只写偏好并通知界面重排；不写任何核心对象。</summary>
@@ -218,6 +234,8 @@ public static class AppSettings
                 _showAuditSurface = doc.ShowAuditSurface;
                 _homeOnboardingDone = doc.HomeOnboardingDone;
                 _screenshotMode = doc.ScreenshotMode;
+
+                _workbenchSnapGuides = doc.WorkbenchSnapGuides ?? true;
                 _theme = AppearanceOptions.NormalizeTheme(doc.Theme);
                 _density = AppearanceOptions.NormalizeDensity(doc.Density);
                 _fontScalePercent = AppearanceOptions.NormalizeFontScalePercent(doc.FontScalePercent ?? AppearanceOptions.DefaultFontScalePercent);
@@ -247,7 +265,7 @@ public static class AppSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath).Require());
-            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, RecentOrderPath = _recentOrderPath, RecentOrderTitle = _recentOrderTitle, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
+            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, RecentOrderPath = _recentOrderPath, RecentOrderTitle = _recentOrderTitle, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, WorkbenchSnapGuides = _workbenchSnapGuides, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
                 new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -264,6 +282,7 @@ public static class AppSettings
         public string? RecentOrderTitle { get; set; }
         public bool HomeOnboardingDone { get; set; }
         public bool ScreenshotMode { get; set; }
+        public bool? WorkbenchSnapGuides { get; set; }
         public string? Theme { get; set; }
         public string? Density { get; set; }
         public int? FontScalePercent { get; set; }

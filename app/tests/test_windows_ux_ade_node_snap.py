@@ -27,3 +27,13 @@ def test_snap_can_be_disabled_or_temporarily_bypassed_with_shift() -> None:
     xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml").read_text(encoding="utf-8")
     assert 'x:Name="AdeSnapToggle"' in xaml
     assert 'Checked="OnAdeSnapToggled" Unchecked="OnAdeSnapToggled"' in xaml
+
+
+def test_snap_toggle_preference_is_persisted_and_defaults_on() -> None:
+    settings = (ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "AppSettings.cs").read_text(encoding="utf-8")
+    assert "public static bool WorkbenchSnapGuides" in settings
+    assert "public static void SetWorkbenchSnapGuides(bool value)" in settings
+    assert "doc.WorkbenchSnapGuides ?? true" in settings
+    src = PAGE.read_text(encoding="utf-8")
+    assert "AppSettings.SetWorkbenchSnapGuides(_adeSnapEnabled);" in src
+    assert "if (sender is not CheckBox box) return;" in src
