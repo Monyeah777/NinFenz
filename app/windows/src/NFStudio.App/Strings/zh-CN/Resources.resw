@@ -2720,7 +2720,7 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Candidates_BeforeBaselineHeader" xml:space="preserve"><value>  --- before（target baseline 快照）</value></data>
   <data name="UxCode_Candidates_AfterCandidateHeader" xml:space="preserve"><value>  --- after（候选 output.text）</value></data>
   <data name="UxCode_Candidates_NoValidText" xml:space="preserve"><value>(无有效 text)</value></data>
-  <data name="UxCode_Candidates_StaleVerdict" xml:space="preserve"><value>候选已过期（target 已变，不再等于 baseline）：accept 会被 NF-CAND-020 拒绝；请在新 baseline 上重新提交</value></data>
+  <data name="UxCode_Candidates_StaleVerdict" xml:space="preserve"><value>候选已过期：目标已更新。请重新比较后再应用。</value></data>
   <data name="UxCode_Candidates_FreshVerdict" xml:space="preserve"><value>候选与当前 target 的基線一致：可对照后显式接受/拒绝/再改/整批丢弃</value></data>
   <data name="UxCode_Candidates_VerifyOkPrefix" xml:space="preserve"><value>核验 ok=</value></data>
   <data name="UxCode_Candidates_VerifyPassed" xml:space="preserve"><value>核验通过：批次/候选摘要、接受记录绑定、diff 重算一致</value></data>

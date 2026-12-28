@@ -172,7 +172,7 @@ def test_candidates_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         " · 尚未接受（无接受记录）", "候选视图复核通过", "候选视图复核不过：见 issues", "批次 ",
         " · status=", "批次视图（只读）", " 对目标 ", " 的对照：status=",
         "  --- before（target baseline 快照）", "  --- after（候选 output.text）", "(无有效 text)",
-        "diff_digest=", "候选已过期（target 已变，不再等于 baseline）：accept 会被 NF-CAND-020 拒绝；请在新 baseline 上重新提交",
+        "diff_digest=", "候选已过期：目标已更新。请重新比较后再应用。",
         "候选与当前 target 的基線一致：可对照后显式接受/拒绝/再改/整批丢弃", "核验 ok=", " · checked=",
         " · verify_digest=", "  batch ", " digest_match=", " target==baseline:", " target==applied:",
         " acceptance_ok=", "核验通过：批次/候选摘要、接受记录绑定、diff 重算一致", "核验不过：",

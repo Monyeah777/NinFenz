@@ -2720,7 +2720,7 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Candidates_BeforeBaselineHeader" xml:space="preserve"><value>  --- before (target baseline snapshot)</value></data>
   <data name="UxCode_Candidates_AfterCandidateHeader" xml:space="preserve"><value>  --- after (candidate output.text)</value></data>
   <data name="UxCode_Candidates_NoValidText" xml:space="preserve"><value>(no valid text)</value></data>
-  <data name="UxCode_Candidates_StaleVerdict" xml:space="preserve"><value>Candidate is stale (target changed and no longer equals baseline): accept will be rejected with NF-CAND-020; resubmit on the new baseline</value></data>
+  <data name="UxCode_Candidates_StaleVerdict" xml:space="preserve"><value>Candidate is stale: the target has changed. Compare again before applying.</value></data>
   <data name="UxCode_Candidates_FreshVerdict" xml:space="preserve"><value>Candidate matches the current target baseline: compare, then explicitly accept/reject/revise/discard the whole batch</value></data>
   <data name="UxCode_Candidates_VerifyOkPrefix" xml:space="preserve"><value>Verify ok=</value></data>
   <data name="UxCode_Candidates_VerifyPassed" xml:space="preserve"><value>Verification passed: batch/candidate digests, acceptance record binding and diff recomputation all match</value></data>
