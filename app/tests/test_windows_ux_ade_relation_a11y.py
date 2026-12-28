@@ -16,7 +16,9 @@ def test_ade_list_items_name_their_directed_relationships() -> None:
     for key in ("UxCode_Workbench_AdeRelContains", "UxCode_Workbench_AdeRelAnnotates", "UxCode_Workbench_AdeRelDerivedFrom", "UxCode_Workbench_AdeRelOutFormat", "UxCode_Workbench_AdeRelInFormat"):
         assert key in canvas
     assert "AdeGraphList.Items.Add(" in AGENT.read_text(encoding="utf-8")
-    assert "AdeRelationSummary(node.NodeId));" in AGENT.read_text(encoding="utf-8")
+    agent = AGENT.read_text(encoding="utf-8")
+    assert "UxText.Format(\"UxCode_Workbench_AdeDepthFormat\", depthLevel)" in agent
+    assert "AdeRelationSummary(node.NodeId));" in agent
     for lang in ("zh-CN", "en-US"):
         root = ET.parse(RES / lang / "Resources.resw").getroot()
         names = {d.attrib["name"] for d in root.findall("data")}

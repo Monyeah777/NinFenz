@@ -461,7 +461,8 @@ public sealed partial class WorkbenchPage
                 : string.Equals(node.Type, filter, StringComparison.OrdinalIgnoreCase);
             if (!match) continue;
             _adeView.Add(node);
-            AdeGraphList.Items.Add(new string(' ', Math.Min(node.Depth, 6) * 2) + node.Type + " · " + node.Label + AdeRelationSummary(node.NodeId));
+            var depthLevel = Math.Min(node.Depth, 6) + 1;
+            AdeGraphList.Items.Add(new string(' ', Math.Min(node.Depth, 6) * 2) + node.Type + " · " + node.Label + " · " + UxText.Format("UxCode_Workbench_AdeDepthFormat", depthLevel) + AdeRelationSummary(node.NodeId));
         }
         var firstBlock = _adeView.FindIndex(n => n.Type == "block");
         if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
