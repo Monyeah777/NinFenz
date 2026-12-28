@@ -1797,6 +1797,7 @@
   <data name="VariablesPage_TextBlock_01.Text" xml:space="preserve"><value>可变项：声明、冻结、刷新</value></data>
   <data name="WorkbenchPage_TextBlock_13.Text" xml:space="preserve"><value>默认关闭；W4 接入 claim 回指。</value></data>
   <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>将证据纳入装配</value></data>
+  <data name="WorkbenchPage_EvidenceViewToggle.Header" xml:space="preserve"><value>显示证据预览</value></data>
   <data name="WorkbenchPage_TextBlock_12.Text" xml:space="preserve"><value>证据</value></data>
   <data name="WorkbenchPage_AttachArtifactButton.Content" xml:space="preserve"><value>挂 artifact</value></data>
   <data name="WorkbenchPage_AdeAddStepButton.Content" xml:space="preserve"><value>加任务步骤</value></data>

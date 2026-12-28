@@ -1101,7 +1101,7 @@ public sealed partial class WorkbenchPage : CancellablePage
                 _module = WorkbenchJsonBoundary.ParseModule(SampleModuleJson) ?? WorkbenchModule.Empty;
             var response = _svc.IadeWorkspace.Require().WorkbenchGraph(
                 new[] { WorkbenchJsonBoundary.ModuleObject(_module) },
-                EvidenceToggle.IsOn,
+                EvidenceViewToggle.IsOn,
                 WorkbenchJsonBoundary.ArtifactObjects(_artifacts));
             if (!response.Ok)
             {
@@ -1296,11 +1296,18 @@ public sealed partial class WorkbenchPage : CancellablePage
 
     private void OnEvidenceToggled(object sender, RoutedEventArgs e)
     {
+        // This switch changes what the next assembly includes; it does not control viewing.
         if (_initialized) _svc.Workbench?.InvalidateOutput();
         var on = EvidenceToggle.IsOn;
+        SetStatus(on ? UxText.Get("UxCode_Workbench_EvidenceOn") : UxText.Get("UxCode_Workbench_EvidenceOff"));
+    }
+
+    private void OnEvidenceViewToggled(object sender, RoutedEventArgs e)
+    {
+        // View-only: never invalidates the assembly output.
+        var on = EvidenceViewToggle.IsOn;
         if (!on) ClaimPreview.Visibility = Visibility.Collapsed; else RenderClaimPreview();
         RefreshFormalModule();
-        SetStatus(on ? UxText.Get("UxCode_Workbench_EvidenceOn") : UxText.Get("UxCode_Workbench_EvidenceOff"));
     }
 
     private void OnClaimCreate(object sender, RoutedEventArgs e)

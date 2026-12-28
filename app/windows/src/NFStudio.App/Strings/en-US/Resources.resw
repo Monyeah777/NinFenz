@@ -1797,6 +1797,7 @@
   <data name="VariablesPage_TextBlock_01.Text" xml:space="preserve"><value>Variables: declare, freeze, refresh</value></data>
   <data name="WorkbenchPage_TextBlock_13.Text" xml:space="preserve"><value>Disabled by default; W4 accesses claim back-reference.</value></data>
   <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>Include evidence in assembly</value></data>
+  <data name="WorkbenchPage_EvidenceViewToggle.Header" xml:space="preserve"><value>Show evidence preview</value></data>
   <data name="WorkbenchPage_TextBlock_12.Text" xml:space="preserve"><value>Evidence</value></data>
   <data name="WorkbenchPage_AttachArtifactButton.Content" xml:space="preserve"><value>Attach artifact</value></data>
   <data name="WorkbenchPage_AdeAddStepButton.Content" xml:space="preserve"><value>Add task step</value></data>
