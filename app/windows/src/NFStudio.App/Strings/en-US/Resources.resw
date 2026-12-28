@@ -5908,4 +5908,9 @@ candidates: </value></data>
   <data name="UxCode_Workbench_ClearSearchName" xml:space="preserve"><value>Clear the current search and results</value></data>
   <data name="UxCode_Workbench_ClearHistoryName" xml:space="preserve"><value>Clear all search history</value></data>
   <data name="UxCode_Workbench_DeleteHistoryName" xml:space="preserve"><value>Delete the selected search history entry</value></data>
+  <data name="WorkbenchPage_Button_14.AutomationProperties.Name" xml:space="preserve"><value>Edit the current structure module</value></data>
+  <data name="WorkbenchPage_Button_17.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
+  <data name="WorkbenchPage_Button_20.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
+  <data name="WorkbenchPage_Button_22.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
+  <data name="WorkbenchPage_Button_24.AutomationProperties.Name" xml:space="preserve"><value>Edit the current formal module</value></data>
 </root>

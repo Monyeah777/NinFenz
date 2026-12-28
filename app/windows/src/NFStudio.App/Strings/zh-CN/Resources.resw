@@ -5908,4 +5908,9 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_ClearSearchName" xml:space="preserve"><value>清空当前搜索词和结果</value></data>
   <data name="UxCode_Workbench_ClearHistoryName" xml:space="preserve"><value>清空全部搜索历史</value></data>
   <data name="UxCode_Workbench_DeleteHistoryName" xml:space="preserve"><value>删除选中的一条搜索历史</value></data>
+  <data name="WorkbenchPage_Button_14.AutomationProperties.Name" xml:space="preserve"><value>编辑当前结构模块</value></data>
+  <data name="WorkbenchPage_Button_17.AutomationProperties.Name" xml:space="preserve"><value>编辑当前正式模块</value></data>
+  <data name="WorkbenchPage_Button_20.AutomationProperties.Name" xml:space="preserve"><value>编辑当前正式模块</value></data>
+  <data name="WorkbenchPage_Button_22.AutomationProperties.Name" xml:space="preserve"><value>编辑当前正式模块</value></data>
+  <data name="WorkbenchPage_Button_24.AutomationProperties.Name" xml:space="preserve"><value>编辑当前正式模块</value></data>
 </root>

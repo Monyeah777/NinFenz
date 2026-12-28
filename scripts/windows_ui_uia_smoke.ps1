@@ -511,6 +511,10 @@ try {
     Add-Check 'a11y.workbench_clear_history_name' ($null -ne $clearHistoryInfo -and $clearHistoryInfo.name -eq '清空全部搜索历史') ('name=' + $(if ($null -eq $clearHistoryInfo) { '' } else { $clearHistoryInfo.name }))
     $deleteHistoryInfo = Get-ElInfo (ById 'DeleteHistoryButton')
     Add-Check 'a11y.workbench_delete_history_name' ($null -ne $deleteHistoryInfo -and $deleteHistoryInfo.name -eq '删除选中的一条搜索历史') ('name=' + $(if ($null -eq $deleteHistoryInfo) { '' } else { $deleteHistoryInfo.name }))
+    $editStructureButton = FindButton '编辑当前结构模块'
+    Add-Check 'a11y.workbench_edit_structure_button_name' ($null -ne $editStructureButton) ('found=' + ($null -ne $editStructureButton))
+    $editFormalButton = FindButton '编辑当前正式模块'
+    Add-Check 'a11y.workbench_edit_formal_button_name' ($null -ne $editFormalButton) ('found=' + ($null -ne $editFormalButton))
     [void](Select-FirstListItem $dl)
     Start-Sleep -Milliseconds 900
     $bl = WaitId 'BlockList' 15
