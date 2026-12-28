@@ -350,7 +350,7 @@ try {
     Add-Check 'a11y.undo_name_has_shortcut' ($null -ne $undoInfo -and $undoInfo.name -like '*Ctrl+Z*') ('name=' + $undoInfo.name + '; controlType=' + $undoInfo.controlType)
     Add-Check 'a11y.redo_name_has_shortcut' ($null -ne $redoInfo -and $redoInfo.name -like '*Ctrl+Y*') ('name=' + $redoInfo.name + '; controlType=' + $redoInfo.controlType)
     Add-Check 'a11y.nav_toggle_name_has_shortcut' ($null -ne $navInfo -and $navInfo.name -like '*Ctrl+B*') ('name=' + $navInfo.name + '; controlType=' + $navInfo.controlType)
-    Add-Check 'a11y.help_link_has_name' ($null -ne $helpInfo -and $helpInfo.name.Length -gt 0) ('name=' + $helpInfo.name + '; controlType=' + $helpInfo.controlType)
+    Add-Check 'a11y.help_link_has_name' ($null -ne $helpInfo -and $helpInfo.name.Length -gt 0 -and $helpInfo.name -notmatch '^(help|home|UxCode)\.') ('name=' + $helpInfo.name + '; controlType=' + $helpInfo.controlType)
     if ($null -ne $helpInfo -and $helpInfo.name -match '^help\.') {
         [void]$script:observations.Add('HelpLink accessible name is the raw resource key "' + $helpInfo.name + '" (not localized user text) at startup; recorded by UIA, not counted as a journey check failure.')
     }

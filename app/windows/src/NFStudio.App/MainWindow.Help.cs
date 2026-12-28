@@ -112,8 +112,11 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(HelpChangelogLink, HelpCenter.ChangelogLinkText());
         HelpStatusText.Text = HelpCenter.TourHint();
         HelpLink.Content = HelpCenter.ShellLinkText();
-        AutomationProperties.SetName(HelpLink, HelpCenter.ShellLinkTip());
-        ToolTipService.SetToolTip(HelpLink, HelpCenter.ShellLinkTip());
+        // UxCode_* is resolvable by ResourceLoader; the dotted help.shell_link_tip key was
+        // observed in UIA as a raw key at startup (Windows App SDK dotted-key issue).
+        var helpLinkTip = UxText.Get("UxCode_HelpLinkTip");
+        AutomationProperties.SetName(HelpLink, helpLinkTip);
+        ToolTipService.SetToolTip(HelpLink, helpLinkTip);
     }
 
     private static StackPanel BuildHelpTopicsSection()

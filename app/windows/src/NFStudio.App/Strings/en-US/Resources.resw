@@ -5214,6 +5214,7 @@ Give the conclusion first, then two supporting points.
   <data name="help.close" xml:space="preserve"><value>Close</value></data>
   <data name="help.shell_link" xml:space="preserve"><value>Help</value></data>
   <data name="help.shell_link_tip" xml:space="preserve"><value>Open Help &amp; quick start (F1)</value></data>
+  <data name="UxCode_HelpLinkTip" xml:space="preserve"><value>Open Help &amp; quick start (F1)</value></data>
   <data name="help.inline_title" xml:space="preserve"><value>Quick help</value></data>
   <data name="help.inline_intro" xml:space="preserve"><value>First time here? These three lines are enough.</value></data>
   <data name="help.inline_footer" xml:space="preserve"><value>Press F1 or choose Help in the top bar to replay the 3-step tour and see what's new.</value></data>
