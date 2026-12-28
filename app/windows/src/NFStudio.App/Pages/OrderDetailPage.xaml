@@ -15,7 +15,7 @@
                     <Button x:Name="ContinueButton" Click="OnContinue" Style="{StaticResource AccentButtonStyle}" />
                     <HyperlinkButton x:Uid="OrderDetailPage_RefreshButton" x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单详情" />
                 </StackPanel>
-                <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+                <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock x:Name="MetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="NextActionText" TextWrapping="Wrap" />
