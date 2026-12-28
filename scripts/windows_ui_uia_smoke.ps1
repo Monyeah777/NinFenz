@@ -636,6 +636,8 @@ try {
     $adeSelectionFollowed = [bool](Wait-Until { $only = 0; $different = $false; foreach ($adeNodeEl in @(Get-AdeNodes)) { try { if ([string]$adeNodeEl.Current.ItemStatus -eq '已选中') { $only++; if ([string]$adeNodeEl.Current.AutomationId -ne $adeSelectedBeforeId) { $different = $true } } } catch { } }; return ($only -eq 1 -and $different) } 5)
     Add-Check 'a11y.ade_canvas_selected_status_follows_list_selection' $adeSelectionFollowed ('targetIndex=' + $adeTargetIndex + '; selected=' + [bool]$adeSelectionFollowed)
     Show-NodePane 'NodeShowInfo'
+    $nodeShowInfoNamed = [bool](Wait-Until { (NameOf 'NodeShowInfo') -eq '详情' } 5)
+    Add-Check 'a11y.node_show_info_named' $nodeShowInfoNamed ('name=' + (NameOf 'NodeShowInfo'))
     $adeDetailShown = [bool](Wait-Until { return ((NameOf 'NodeIdentity') -match '层级') -and (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))) } 5)
     Add-Check 'a11y.ade_selected_detail_depth_relation' $adeDetailShown ('NodeIdentity=' + (NameOf 'NodeIdentity') + '; relationButtons=' + (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))))
     Show-NodePane 'NodeShowMap'
