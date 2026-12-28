@@ -604,6 +604,8 @@ try {
     $adeNodeCount = @(Get-AdeNodes).Count
     Add-Check 'a11y.ade_canvas_node_count' ($adeNodeCount -ge 1) ('AdeCanvasNode_N count=' + $adeNodeCount)
     Show-NodePane 'NodeShowList'
+    $nodeShowListInfo = Get-ElInfo (WaitId 'NodeShowList' 5)
+    Add-Check 'a11y.node_show_list_named' ($null -ne $nodeShowListInfo -and $nodeShowListInfo.name -eq '列表') ('name=' + $(if ($null -eq $nodeShowListInfo) { '' } else { $nodeShowListInfo.name }))
     $adeListEl = WaitId 'AdeGraphList' 10
     $adeListItems = $null
     if ($null -ne $adeListEl) { $adeListItems = $adeListEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
