@@ -139,7 +139,7 @@ public sealed partial class WorkbenchPage
             {
                 var line = new Line
                 {
-                    Stroke = new SolidColorBrush(Microsoft.UI.Colors.SlateGray),
+                    Stroke = AdeEdgeBrush(),
                     StrokeThickness = 1.25,
                     Opacity = 1, // WCAG 1.4.11: 0.6 made the edge/arrow contrast fall below 3:1 on light surfaces
                     IsHitTestVisible = false,
@@ -153,6 +153,16 @@ public sealed partial class WorkbenchPage
                 _adeEdgeLines.Add(line);
             }
         }
+    }
+
+    /// <summary>WCAG 1.4.11: WbControlOutline is theme-specific and >=3:1 on all Workbench surfaces; fallback is opaque slate.</summary>
+    private Brush AdeEdgeBrush()
+    {
+        var themeKey = _layout.DarkTheme ? "Dark" : "Light";
+        if (Resources.ThemeDictionaries.TryGetValue(themeKey, out var entry) && entry is ResourceDictionary dict
+            && dict.TryGetValue("WbControlOutline", out var value) && value is Brush brush)
+            return brush;
+        return new SolidColorBrush(Microsoft.UI.Colors.SlateGray);
     }
 
     private static double EdgeBorderDistance(double ux, double uy, double width, double height)

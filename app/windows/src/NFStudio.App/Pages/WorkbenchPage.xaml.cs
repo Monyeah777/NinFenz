@@ -179,6 +179,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         LeftLane.Visibility = _layout.LeftCollapsed ? Visibility.Collapsed : Visibility.Visible;
         RightLane.Visibility = _layout.RightCollapsed ? Visibility.Collapsed : Visibility.Visible;
         RequestedTheme = _layout.DarkTheme ? ElementTheme.Dark : ElementTheme.Light;
+        RenderAdeEdgeLines();
         ThemeButton.Content = _layout.DarkTheme ? UxText.Get("UxCode_Workbench_ThemeDark") : UxText.Get("UxCode_Workbench_ThemeLight");
         CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
         ApplyCardDensity();
