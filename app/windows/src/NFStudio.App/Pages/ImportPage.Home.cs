@@ -160,6 +160,8 @@ public sealed partial class ImportPage
             foreach (var key in keys)
             {
                 var title = AppNavigation.TitleForPageKey(key);
+                if (string.Equals(key, nameof(OrderDetailPage), StringComparison.Ordinal))
+                    title = RecentOrderTitleOr(title);
                 var link = new HyperlinkButton { Content = title };
                 AutomationProperties.SetName(link, title);
                 link.Click += (_, _) => NavigateToPageKey(key);

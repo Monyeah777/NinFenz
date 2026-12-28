@@ -17,6 +17,13 @@ def test_home_continue_button_shows_the_destination_page_title() -> None:
     assert "title = RecentOrderTitleOr(title);" in block
 
 
+def test_recent_link_also_resolves_actual_recent_order_title() -> None:
+    src = HOME.read_text(encoding="utf-8")
+    block = src.split("private Border BuildRecentCard()", 1)[1].split("private Border BuildSampleCard()", 1)[0]
+    assert "if (string.Equals(key, nameof(OrderDetailPage), StringComparison.Ordinal))" in block
+    assert "title = RecentOrderTitleOr(title);" in block
+
+
 def test_continue_resolves_actual_recent_order_title() -> None:
     src = HOME.read_text(encoding="utf-8")
     helper = src.split("private string RecentOrderTitleOr(string fallback)", 1)[1].split("private Border BuildRecentCard()", 1)[0]
