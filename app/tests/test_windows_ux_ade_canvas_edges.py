@@ -12,7 +12,9 @@ def test_ade_canvas_draws_dependency_edge_lines() -> None:
     assert "private readonly List<Line> _adeEdgeLines = new();" in src
     assert "private readonly Dictionary<string, Button> _adeButtonById = new();" in src
     assert "private void RenderAdeEdgeLines()" in src
-    assert "line.X1 = Canvas.GetLeft(from) + from.Width / 2;" in src
+    assert "var sx = Canvas.GetLeft(from) + from.Width / 2;" in src
+    assert "private static double EdgeBorderDistance(double ux, double uy, double width, double height)" in src
+    assert "(x2, y2, baseX + sideX, baseY + sideY)," in src
     assert "Canvas.SetZIndex(line, -1);" in src
     assert "IsHitTestVisible = false," in src
     assert src.count("RenderAdeEdgeLines();") >= 3

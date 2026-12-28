@@ -94,7 +94,7 @@ public sealed partial class WorkbenchPage
         AdeGraphCanvas.Children.Add(_adeGuideHorizontal);
     }
 
-    /// <summary>P15/P18: visible dependency edges behind the cards; every edge also has text in the ADE list.</summary>
+    /// <summary>P15/P18: directed edges stop at card borders and show a small arrowhead; the ADE list names every edge.</summary>
     private void RenderAdeEdgeLines()
     {
         foreach (var old in _adeEdgeLines) AdeGraphCanvas.Children.Remove(old);
@@ -102,21 +102,54 @@ public sealed partial class WorkbenchPage
         foreach (var edge in _adeEdges)
         {
             if (!_adeButtonById.TryGetValue(edge.From, out var from) || !_adeButtonById.TryGetValue(edge.To, out var to)) continue;
-            var line = new Line
+            var sx = Canvas.GetLeft(from) + from.Width / 2;
+            var sy = Canvas.GetTop(from) + from.Height / 2;
+            var tx = Canvas.GetLeft(to) + to.Width / 2;
+            var ty = Canvas.GetTop(to) + to.Height / 2;
+            var dx = tx - sx;
+            var dy = ty - sy;
+            var dist = Math.Sqrt(dx * dx + dy * dy);
+            if (dist < 1) continue;
+            var ux = dx / dist;
+            var uy = dy / dist;
+            var x1 = sx + ux * EdgeBorderDistance(ux, uy, from.Width, from.Height);
+            var y1 = sy + uy * EdgeBorderDistance(ux, uy, from.Width, from.Height);
+            var x2 = tx - ux * EdgeBorderDistance(ux, uy, to.Width, to.Height);
+            var y2 = ty - uy * EdgeBorderDistance(ux, uy, to.Width, to.Height);
+            var baseX = x2 - ux * 8;
+            var baseY = y2 - uy * 8;
+            var sideX = -uy * 4;
+            var sideY = ux * 4;
+            foreach (var seg in new[]
             {
-                Stroke = new SolidColorBrush(Microsoft.UI.Colors.SlateGray),
-                StrokeThickness = 1.25,
-                Opacity = 0.6,
-                IsHitTestVisible = false,
-            };
-            line.X1 = Canvas.GetLeft(from) + from.Width / 2;
-            line.Y1 = Canvas.GetTop(from) + from.Height / 2;
-            line.X2 = Canvas.GetLeft(to) + to.Width / 2;
-            line.Y2 = Canvas.GetTop(to) + to.Height / 2;
-            Canvas.SetZIndex(line, -1);
-            AdeGraphCanvas.Children.Add(line);
-            _adeEdgeLines.Add(line);
+                (x1, y1, x2, y2),
+                (x2, y2, baseX + sideX, baseY + sideY),
+                (x2, y2, baseX - sideX, baseY - sideY),
+            })
+            {
+                var line = new Line
+                {
+                    Stroke = new SolidColorBrush(Microsoft.UI.Colors.SlateGray),
+                    StrokeThickness = 1.25,
+                    Opacity = 0.6,
+                    IsHitTestVisible = false,
+                };
+                line.X1 = seg.Item1;
+                line.Y1 = seg.Item2;
+                line.X2 = seg.Item3;
+                line.Y2 = seg.Item4;
+                Canvas.SetZIndex(line, -1);
+                AdeGraphCanvas.Children.Add(line);
+                _adeEdgeLines.Add(line);
+            }
         }
+    }
+
+    private static double EdgeBorderDistance(double ux, double uy, double width, double height)
+    {
+        var tx = Math.Abs(ux) > 0.0001 ? width / 2 / Math.Abs(ux) : double.PositiveInfinity;
+        var ty = Math.Abs(uy) > 0.0001 ? height / 2 / Math.Abs(uy) : double.PositiveInfinity;
+        return Math.Min(tx, ty);
     }
 
     private double SnapAdeCanvasAxis(Button moving, double proposed, bool horizontal, out double guide)
