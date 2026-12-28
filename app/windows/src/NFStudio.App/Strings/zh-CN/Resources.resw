@@ -5887,4 +5887,10 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_SessionConflictRetry" xml:space="preserve"><value>保留本地时另一窗口又写入；请重新选择</value></data>
   <data name="UxCode_Workbench_NodeCanvasKeyboardHint" xml:space="preserve"><value>方向键移动节点（每次 20px）；也可用指针拖动。</value></data>
   <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>吸附参考线（按住 Shift 临时绕过）</value></data>
+  <data name="UxCode_Workbench_AdeRelContains" xml:space="preserve"><value>包含</value></data>
+  <data name="UxCode_Workbench_AdeRelAnnotates" xml:space="preserve"><value>标注</value></data>
+  <data name="UxCode_Workbench_AdeRelDerivedFrom" xml:space="preserve"><value>派生自</value></data>
+  <data name="UxCode_Workbench_AdeRelPrefix" xml:space="preserve"><value>关系：</value></data>
+  <data name="UxCode_Workbench_AdeRelOutFormat" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="UxCode_Workbench_AdeRelInFormat" xml:space="preserve"><value>{0} ← {1}</value></data>
 </root>

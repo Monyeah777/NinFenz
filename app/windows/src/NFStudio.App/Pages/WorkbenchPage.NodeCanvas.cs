@@ -20,6 +20,7 @@ public sealed partial class WorkbenchPage
     private const double AdeLayoutPad = 8;
     private const double AdeSnapThreshold = 6;
     private bool _adeSnapEnabled = true;
+    private List<WorkbenchGraphEdgeView> _adeEdges = new();
     private Rectangle? _adeGuideVertical;
     private Rectangle? _adeGuideHorizontal;
     private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();
@@ -211,6 +212,31 @@ public sealed partial class WorkbenchPage
     private void OnAdeCanvasNodePointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
         if (ReferenceEquals(sender, _adeDragButton)) { HideAdeGuides(); _adeDragButton = null; _adeDragPointerId = 0; _adeDragMoved = false; }
+    }
+
+    /// <summary>P18: screen-reader text for an edge kind; unknown kinds stay visible rather than silently dropped.</summary>
+    private static string AdeRelationText(string kind) => kind switch
+    {
+        "contains" => UxText.Get("UxCode_Workbench_AdeRelContains"),
+        "annotates" => UxText.Get("UxCode_Workbench_AdeRelAnnotates"),
+        "derived_from" => UxText.Get("UxCode_Workbench_AdeRelDerivedFrom"),
+        _ => kind,
+    };
+
+    private string AdeRelationSummary(string nodeId)
+    {
+        var labelById = new Dictionary<string, string>();
+        foreach (var node in _adeNodes) labelById[node.NodeId] = node.Label;
+        var parts = new List<string>();
+        foreach (var edge in _adeEdges)
+        {
+            var kind = AdeRelationText(edge.Kind);
+            if (edge.From == nodeId)
+                parts.Add(UxText.Format("UxCode_Workbench_AdeRelOutFormat", kind, labelById.GetValueOrDefault(edge.To) ?? edge.To));
+            else if (edge.To == nodeId)
+                parts.Add(UxText.Format("UxCode_Workbench_AdeRelInFormat", labelById.GetValueOrDefault(edge.From) ?? edge.From, kind));
+        }
+        return parts.Count == 0 ? "" : " — " + UxText.Get("UxCode_Workbench_AdeRelPrefix") + string.Join("; ", parts);
     }
 
     private void ResetAdeCanvasLayout()

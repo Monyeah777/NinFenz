@@ -430,6 +430,7 @@ public sealed partial class WorkbenchPage
         _adeScope = null;
         AdeGraphList.Items.Clear();
         _adeGraphDigest = graph.Digest;
+        _adeEdges = graph.Edges.ToList();
         _adeManualPositions.Clear();
         foreach (var pair in _adePositionStore.Load(_adeGraphDigest)) _adeManualPositions[pair.Key] = pair.Value;
         if (!graph.HasNodesArray) return;
@@ -460,7 +461,7 @@ public sealed partial class WorkbenchPage
                 : string.Equals(node.Type, filter, StringComparison.OrdinalIgnoreCase);
             if (!match) continue;
             _adeView.Add(node);
-            AdeGraphList.Items.Add(new string(' ', Math.Min(node.Depth, 6) * 2) + node.Type + " · " + node.Label);
+            AdeGraphList.Items.Add(new string(' ', Math.Min(node.Depth, 6) * 2) + node.Type + " · " + node.Label + AdeRelationSummary(node.NodeId));
         }
         var firstBlock = _adeView.FindIndex(n => n.Type == "block");
         if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
