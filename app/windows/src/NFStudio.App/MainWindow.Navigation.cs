@@ -119,6 +119,15 @@ public sealed partial class MainWindow
     private void NavigateToPage(string pageKey)
     {
         if (string.IsNullOrWhiteSpace(pageKey)) return;
+        if (string.Equals(pageKey, nameof(Pages.OrderDetailPage), StringComparison.Ordinal))
+        {
+            // P5: shell Recent links must not reopen OrderDetailPage with an empty path.
+            if (AppSettings.RecentOrderPath is { Length: > 0 } recentOrderPath)
+                ContentFrame.Navigate(typeof(Pages.OrderDetailPage), recentOrderPath);
+            else
+                ContentFrame.Navigate(typeof(Pages.OrdersPage), _svc);
+            return;
+        }
         var pageType = typeof(MainWindow).Assembly.GetType("NFStudio.App.Pages." + pageKey, throwOnError: false);
         if (pageType is null || !typeof(Page).IsAssignableFrom(pageType)) return;
         ContentFrame.Navigate(pageType, _svc);

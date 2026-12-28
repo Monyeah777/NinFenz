@@ -20,6 +20,10 @@ def test_home_recent_order_restores_the_concrete_order_path() -> None:
     assert 'e.SourcePageType.Name, "OrderDetailPage", StringComparison.Ordinal' in nav
     assert 'e.Parameter is string orderPath' in nav
     assert "AppSettings.RecordRecentOrderPath(orderPath);" in nav
+    shell_nav = nav.split("private void NavigateToPage(string pageKey)", 1)[1].split("private void ActivateDestination", 1)[0]
+    assert "AppSettings.RecentOrderPath is { Length: > 0 } recentOrderPath" in shell_nav
+    assert "ContentFrame.Navigate(typeof(Pages.OrderDetailPage), recentOrderPath);" in shell_nav
+    assert "ContentFrame.Navigate(typeof(Pages.OrdersPage), _svc);" in shell_nav
     home = HOME.read_text(encoding="utf-8")
     assert "string.Equals(pageKey, nameof(OrderDetailPage), StringComparison.Ordinal)" in home
     block = home.split("private void NavigateToPageKey(string pageKey)", 1)[1].split("private static TextBlock Heading", 1)[0]
