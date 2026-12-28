@@ -828,6 +828,12 @@ try {
     if ($null -eq $ob) { throw 'orders nav button missing' }
     Invoke-El $ob 'nav orders'
     Start-Sleep -Milliseconds 700
+    $templateListButton = WaitId 'TemplateListButton' 15
+    $templateListInfo = Get-ElInfo $templateListButton
+    Add-Check 'a11y.orders_template_list_button_name' ($null -ne $templateListInfo -and $templateListInfo.name -eq '查看生产模板') ('name=' + $(if ($null -eq $templateListInfo) { '' } else { $templateListInfo.name }))
+    if ($null -ne $templateListButton) { Invoke-El $templateListButton 'TemplateListButton' }
+    $templateListShown = [bool](Wait-Until { (NameOf 'StatusText') -like '*还没有保存的生产模板*' } 30)
+    Add-Check 'orders.template_list_empty_status' $templateListShown ('StatusText=' + (NameOf 'StatusText'))
     $toggle = WaitId 'FromGoalToggleButton' 30
     if ($null -eq $toggle) { throw 'FromGoalToggleButton missing' }
     Invoke-El $toggle 'open goal panel'

@@ -20,6 +20,7 @@
                 <ComboBox x:Uid="OrdersPage_DeliveryFormBox" x:Name="DeliveryFormBox" Header="交付形态（必选）" Width="160" AutomationProperties.Name="新生产单交付形态，必选，来自交付形态注册表" />
                 <Button x:Uid="OrdersPage_NewOrderButton" x:Name="NewOrderButton" Content="新建生产单" Click="OnNewOrder" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="新建生产单" />
                 <Button x:Uid="OrdersPage_RefreshButton" x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单" />
+                <Button x:Name="TemplateListButton" Click="OnTemplateList" AutomationProperties.Name="查看生产模板" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="InvalidText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />

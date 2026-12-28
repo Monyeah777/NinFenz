@@ -5899,6 +5899,7 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeInherit" xml:space="preserve"><value>Reuse {0} positions</value></data>
   <data name="UxCode_Workbench_NodeEdit" xml:space="preserve"><value>Edit draft</value></data>
   <data name="UxCode_Workbench_NodeChanges" xml:space="preserve"><value>Compare</value></data>
+  <data name="UxCode_Workbench_NodeSourceDiff" xml:space="preserve"><value>Latest saved content compared with this draft</value></data>
   <data name="UxCode_Workbench_NodeReload" xml:space="preserve"><value>Reload</value></data>
   <data name="UxCode_Workbench_NodeEndTask" xml:space="preserve"><value>End task</value></data>
   <data name="UxCode_Workbench_NodePreview" xml:space="preserve"><value>Node content</value></data>
@@ -5907,7 +5908,7 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeNoGraph" xml:space="preserve"><value>Open a document or attach a file to see nodes.</value></data>
   <data name="UxCode_Workbench_NodeCount" xml:space="preserve"><value>Showing {0} of {1} · {2}</value></data>
   <data name="UxCode_Workbench_NodeWhole" xml:space="preserve"><value>All nodes</value></data>
-  <data name="UxCode_Workbench_NodeLinks" xml:space="preserve"><value>Links {0} · Hidden {1}</value></data>
+  <data name="UxCode_Workbench_NodeLinks" xml:space="preserve"><value>Direct links · {0}</value></data>
   <data name="UxCode_Workbench_NodeHidden" xml:space="preserve"><value>Reveal</value></data>
   <data name="UxCode_Workbench_NodeRead" xml:space="preserve"><value>Read only</value></data>
   <data name="UxCode_Workbench_NodeDraft" xml:space="preserve"><value>Local draft · kept on this page</value></data>
@@ -5919,7 +5920,18 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>Body unchanged. Compare and apply node drafts through a task.</value></data>
   <data name="UxCode_Workbench_NodeWrong" xml:space="preserve"><value>Selection differs from the task. Return to the target or explicitly add a step.</value></data>
   <data name="UxCode_Workbench_NodePending" xml:space="preserve"><value>End the current task first. Drafts will be kept.</value></data>
-  <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>Task · {0}  /  {1} pending</value></data>
+  <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>Apply to {0}</value></data>
+  <data name="UxCode_Workbench_NodeStepChanged" xml:space="preserve"><value>Draft changed. Update this step or remove it from the task.</value></data>
+  <data name="UxCode_Workbench_NodeEmptySteps" xml:space="preserve"><value>No steps left. Add a step before applying.</value></data>
+  <data name="UxCode_Workbench_NodeUpdateStep" xml:space="preserve"><value>Update step</value></data>
+  <data name="UxCode_Workbench_NodeStepCount" xml:space="preserve"><value>Only the {0} listed steps will be applied</value></data>
+  <data name="UxCode_Workbench_NodeRemoveStep" xml:space="preserve"><value>Remove step and keep draft</value></data>
+  <data name="UxCode_Workbench_NodeStepRemoved" xml:space="preserve"><value>Removed {0}. The draft stays on this page.</value></data>
+  <data name="UxCode_Workbench_NodeGoTarget" xml:space="preserve"><value>Return to task target</value></data>
+  <data name="UxCode_Workbench_NodeNotQueued" xml:space="preserve"><value>This draft is excluded from this review.</value></data>
+  <data name="UxCode_Workbench_NodeRestoreTarget" xml:space="preserve"><value>Restore the following content to {0} / {1}.</value></data>
+  <data name="UxCode_Workbench_NodeRestoreReview" xml:space="preserve"><value>Review rollback target</value></data>
+  <data name="UxCode_Workbench_NodeRestoreConfirm" xml:space="preserve"><value>Restore this version</value></data>
   <data name="UxCode_Workbench_NodeNoChange" xml:space="preserve"><value>Edit a node draft and review changes first.</value></data>
   <data name="UxCode_Workbench_NodeBusy" xml:space="preserve"><value>This block has unsaved body edits. Resolve them first.</value></data>
   <data name="UxCode_Workbench_NodeDiscard" xml:space="preserve"><value>Discard this node draft and reload?</value></data>
@@ -5935,7 +5947,7 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeReview" xml:space="preserve"><value>Apply these changes?</value></data>
   <data name="UxCode_Workbench_NodeApply" xml:space="preserve"><value>Apply</value></data>
   <data name="UxCode_Workbench_NodeReviewHint" xml:space="preserve"><value>Each change is independent. Failures remain queued. Roll back successes one at a time.</value></data>
-  <data name="UxCode_Workbench_NodeQueued" xml:space="preserve"><value>Already queued. Adding again updates this step.</value></data>
+  <data name="UxCode_Workbench_NodeQueued" xml:space="preserve"><value>This version is in the queue.</value></data>
   <data name="UxCode_Workbench_NodeReselect" xml:space="preserve"><value>Select a node</value></data>
   <data name="UxCode_Workbench_NodeZoom" xml:space="preserve"><value>Select an item or use arrow keys to browse.</value></data>
   <data name="UxCode_Workbench_NodeWorkspace" xml:space="preserve"><value>Workspace</value></data>
@@ -5952,9 +5964,41 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeLocation" xml:space="preserve"><value>Body · Block {0}</value></data>
   <data name="UxCode_Workbench_NodeMoved" xml:space="preserve"><value>{0} · Position {1}, {2}</value></data>
   <data name="UxCode_Workbench_NodePreviewLimit" xml:space="preserve"><value>Document excerpt · up to 12 blocks</value></data>
+  <data name="UxCode_Workbench_NodeJump" xml:space="preserve"><value>Vertical map</value></data>
+  <data name="UxCode_Workbench_NodeJumpHelp" xml:space="preserve"><value>Click to jump or use the arrow keys to scroll. The frame shows the visible area.</value></data>
+  <data name="UxCode_Workbench_NodeJumpAt" xml:space="preserve"><value>Scrolled to {0}%</value></data>
+  <data name="UxCode_Workbench_NodeFitWidth" xml:space="preserve"><value>Fit width</value></data>
+  <data name="UxCode_Workbench_NodeMapLabel" xml:space="preserve"><value>Map</value></data>
+  <data name="UxCode_Workbench_NodeMapReturn" xml:space="preserve"><value>Restore view</value></data>
+  <data name="UxCode_Workbench_NodeDraftSaved" xml:space="preserve"><value>Draft kept on this page</value></data>
+  <data name="UxCode_Workbench_NodeFocus" xml:space="preserve"><value>Focus links</value></data>
+  <data name="UxCode_Workbench_NodeUnfocus" xml:space="preserve"><value>Exit focus</value></data>
+  <data name="UxCode_Workbench_NodeFocusHelp" xml:space="preserve"><value>Isolate this node and its direct links. Exit to restore filters, zoom and position.</value></data>
+  <data name="UxCode_Workbench_NodeLocate" xml:space="preserve"><value>Locate</value></data>
+  <data name="UxCode_Workbench_NodeFocusScope" xml:space="preserve"><value>Focus · {0}</value></data>
+  <data name="UxCode_Workbench_NodeFocusNotice" xml:space="preserve"><value>Direct links for {0} · {1} objects</value></data>
+  <data name="UxCode_Workbench_NodeCardCount" xml:space="preserve"><value>{0} links</value></data>
+  <data name="UxCode_Workbench_NodeLinkSearch" xml:space="preserve"><value>Filter connections</value></data>
+  <data name="UxCode_Workbench_NodeLinkMore" xml:space="preserve"><value>Show {0} more</value></data>
+  <data name="UxCode_Workbench_NodeLinkCount" xml:space="preserve"><value>Links · {0} visible, {1} filtered</value></data>
+  <data name="UxCode_Workbench_NodeCardIndex" xml:space="preserve"><value>Block {0}</value></data>
+  <data name="UxCode_Workbench_NodeNodePosition" xml:space="preserve"><value>Item {0} of {1}</value></data>
+  <data name="UxCode_Workbench_NodeNodeState" xml:space="preserve"><value>Node {0} of {1} · {2} · {3}</value></data>
+  <data name="UxCode_Workbench_NodeDirectHint" xml:space="preserve"><value>Connected</value></data>
+  <data name="UxCode_Workbench_NodeReadMode" xml:space="preserve"><value>Inspect</value></data>
+  <data name="UxCode_Workbench_NodeDraftMark" xml:space="preserve"><value>Draft</value></data>
+  <data name="UxCode_Workbench_NodeFindHint" xml:space="preserve"><value>Ctrl+F search · F3 next · F2 move · Esc cancel</value></data>
+  <data name="UxCode_Workbench_NodeScale" xml:space="preserve"><value>Canvas zoom</value></data>
+  <data name="UxCode_Workbench_NodeFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="UxCode_Workbench_NodeStats" xml:space="preserve"><value>{0} nodes · {1} connections</value></data>
+  <data name="UxCode_Workbench_NodeNoLinks" xml:space="preserve"><value>No direct connections</value></data>
+  <data name="UxCode_Workbench_NodeIncoming" xml:space="preserve"><value>From {0} · {1}</value></data>
+  <data name="UxCode_Workbench_NodeOutgoing" xml:space="preserve"><value>{0} · To {1}</value></data>
+  <data name="UxCode_Workbench_NodeNothing" xml:space="preserve"><value>Select a card to inspect its contents and connections.</value></data>
+  <data name="UxCode_Workbench_NodeBackScope" xml:space="preserve"><value>Previous view</value></data>
   <data name="UxCode_Workbench_NodePlain" xml:space="preserve"><value>Read-only object</value></data>
   <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>Create a task to apply a draft</value></data>
-  <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>Snap guides (hold Shift to bypass temporarily)</value></data>
+  <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>Snap to guides</value></data>
   <data name="UxCode_Workbench_AdeRelContains" xml:space="preserve"><value>contains</value></data>
   <data name="UxCode_Workbench_AdeRelAnnotates" xml:space="preserve"><value>annotates</value></data>
   <data name="UxCode_Workbench_AdeRelDerivedFrom" xml:space="preserve"><value>derived from</value></data>
@@ -6000,4 +6044,8 @@ candidates: </value></data>
   <data name="UxCode_Workbench_StaleRecomputeTitle" xml:space="preserve"><value>The plan changed; some steps are stale</value></data>
   <data name="UxCode_Workbench_StaleRecomputeBody" xml:space="preserve"><value>Recompute regenerates the stale steps and their downstream steps. Other steps keep their existing results. Recompute now?</value></data>
   <data name="UxCode_Workbench_StaleRecomputeAction" xml:space="preserve"><value>Recompute stale steps</value></data>
+  <data name="UxCode_Orders_TemplateListButton" xml:space="preserve"><value>View production templates</value></data>
+  <data name="UxCode_Orders_TemplateListEmpty" xml:space="preserve"><value>No saved production templates.</value></data>
+  <data name="UxCode_Orders_TemplateListStatusFormat" xml:space="preserve"><value>Saved production templates ({0}): {1}</value></data>
+  <data name="UxCode_Orders_TemplateBridgeUnavailable" xml:space="preserve"><value>Production templates are unavailable.</value></data>
 </root>

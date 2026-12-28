@@ -5899,6 +5899,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeInherit" xml:space="preserve"><value>沿用上版 {0} 项</value></data>
   <data name="UxCode_Workbench_NodeEdit" xml:space="preserve"><value>编辑副本</value></data>
   <data name="UxCode_Workbench_NodeChanges" xml:space="preserve"><value>对比</value></data>
+  <data name="UxCode_Workbench_NodeSourceDiff" xml:space="preserve"><value>最新原文与当前草稿的差异</value></data>
   <data name="UxCode_Workbench_NodeReload" xml:space="preserve"><value>重新读取</value></data>
   <data name="UxCode_Workbench_NodeEndTask" xml:space="preserve"><value>结束任务</value></data>
   <data name="UxCode_Workbench_NodePreview" xml:space="preserve"><value>节点内容</value></data>
@@ -5907,7 +5908,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeNoGraph" xml:space="preserve"><value>还没有节点。打开文档或添加附件。</value></data>
   <data name="UxCode_Workbench_NodeCount" xml:space="preserve"><value>显示 {0} / {1} · {2}</value></data>
   <data name="UxCode_Workbench_NodeWhole" xml:space="preserve"><value>全图</value></data>
-  <data name="UxCode_Workbench_NodeLinks" xml:space="preserve"><value>关系 {0} · 当前隐藏 {1}</value></data>
+  <data name="UxCode_Workbench_NodeLinks" xml:space="preserve"><value>直接关系 · {0} 条</value></data>
   <data name="UxCode_Workbench_NodeHidden" xml:space="preserve"><value>显示</value></data>
   <data name="UxCode_Workbench_NodeRead" xml:space="preserve"><value>只读查阅</value></data>
   <data name="UxCode_Workbench_NodeDraft" xml:space="preserve"><value>独立草稿 · 仅在本页保留</value></data>
@@ -5919,7 +5920,18 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>正文未改动。节点草稿通过任务应用，请先对比改动。</value></data>
   <data name="UxCode_Workbench_NodeWrong" xml:space="preserve"><value>当前查阅对象与任务目标不同。请返回任务对象或明确添加步骤。</value></data>
   <data name="UxCode_Workbench_NodePending" xml:space="preserve"><value>先结束当前任务。节点草稿将保留。</value></data>
-  <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>任务目标 · {0}  /  待应用 {1} 项</value></data>
+  <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>将应用到 {0}</value></data>
+  <data name="UxCode_Workbench_NodeStepChanged" xml:space="preserve"><value>草稿已变更。请更新这一步，或将它移出任务。</value></data>
+  <data name="UxCode_Workbench_NodeEmptySteps" xml:space="preserve"><value>步骤已清空。加入步骤后才能应用。</value></data>
+  <data name="UxCode_Workbench_NodeUpdateStep" xml:space="preserve"><value>更新步骤</value></data>
+  <data name="UxCode_Workbench_NodeStepCount" xml:space="preserve"><value>仅应用列表中的 {0} 个步骤</value></data>
+  <data name="UxCode_Workbench_NodeRemoveStep" xml:space="preserve"><value>移出步骤，保留草稿</value></data>
+  <data name="UxCode_Workbench_NodeStepRemoved" xml:space="preserve"><value>已移出 {0}，草稿仍在本页。</value></data>
+  <data name="UxCode_Workbench_NodeGoTarget" xml:space="preserve"><value>返回任务对象</value></data>
+  <data name="UxCode_Workbench_NodeNotQueued" xml:space="preserve"><value>当前草稿不在本次应用范围内。</value></data>
+  <data name="UxCode_Workbench_NodeRestoreTarget" xml:space="preserve"><value>将恢复 {0} / {1} 的以下内容。</value></data>
+  <data name="UxCode_Workbench_NodeRestoreReview" xml:space="preserve"><value>确认回滚目标</value></data>
+  <data name="UxCode_Workbench_NodeRestoreConfirm" xml:space="preserve"><value>恢复此版本</value></data>
   <data name="UxCode_Workbench_NodeNoChange" xml:space="preserve"><value>请先编辑节点副本并检查改动。</value></data>
   <data name="UxCode_Workbench_NodeBusy" xml:space="preserve"><value>此段有未保存的正文，请先处理正文草稿。</value></data>
   <data name="UxCode_Workbench_NodeDiscard" xml:space="preserve"><value>放弃此节点的草稿并重新读取？</value></data>
@@ -5935,7 +5947,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeReview" xml:space="preserve"><value>应用以下改动？</value></data>
   <data name="UxCode_Workbench_NodeApply" xml:space="preserve"><value>确认应用</value></data>
   <data name="UxCode_Workbench_NodeReviewHint" xml:space="preserve"><value>每一项分别写入。失败项保留，成功项可逐次回滚。</value></data>
-  <data name="UxCode_Workbench_NodeQueued" xml:space="preserve"><value>此节点已在队列中。再次添加会更新该步骤。</value></data>
+  <data name="UxCode_Workbench_NodeQueued" xml:space="preserve"><value>这版草稿已加入步骤。</value></data>
   <data name="UxCode_Workbench_NodeReselect" xml:space="preserve"><value>请先选择节点</value></data>
   <data name="UxCode_Workbench_NodeZoom" xml:space="preserve"><value>在列表选择对象，或用方向键浏览节点。</value></data>
   <data name="UxCode_Workbench_NodeWorkspace" xml:space="preserve"><value>工作区</value></data>
@@ -5952,9 +5964,41 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeLocation" xml:space="preserve"><value>正文 · 第 {0} 段</value></data>
   <data name="UxCode_Workbench_NodeMoved" xml:space="preserve"><value>{0} · 位置 {1}, {2}</value></data>
   <data name="UxCode_Workbench_NodePreviewLimit" xml:space="preserve"><value>文档摘录 · 前 12 段以内</value></data>
+  <data name="UxCode_Workbench_NodeJump" xml:space="preserve"><value>纵向导航</value></data>
+  <data name="UxCode_Workbench_NodeJumpHelp" xml:space="preserve"><value>点击缩略图定位，或用上下方向键滚动。高亮框表示当前视口。</value></data>
+  <data name="UxCode_Workbench_NodeJumpAt" xml:space="preserve"><value>浏览到 {0}%</value></data>
+  <data name="UxCode_Workbench_NodeFitWidth" xml:space="preserve"><value>适应宽度</value></data>
+  <data name="UxCode_Workbench_NodeMapLabel" xml:space="preserve"><value>概览</value></data>
+  <data name="UxCode_Workbench_NodeMapReturn" xml:space="preserve"><value>还原视图</value></data>
+  <data name="UxCode_Workbench_NodeDraftSaved" xml:space="preserve"><value>草稿保留在本页</value></data>
+  <data name="UxCode_Workbench_NodeFocus" xml:space="preserve"><value>聚焦关联</value></data>
+  <data name="UxCode_Workbench_NodeUnfocus" xml:space="preserve"><value>退出聚焦</value></data>
+  <data name="UxCode_Workbench_NodeFocusHelp" xml:space="preserve"><value>只看此节点和直接相连的对象。退出后恢复筛选、缩放和视口。</value></data>
+  <data name="UxCode_Workbench_NodeLocate" xml:space="preserve"><value>定位所选</value></data>
+  <data name="UxCode_Workbench_NodeFocusScope" xml:space="preserve"><value>聚焦 · {0}</value></data>
+  <data name="UxCode_Workbench_NodeFocusNotice" xml:space="preserve"><value>正在查看“{0}”的直接关系 · 共 {1} 个对象</value></data>
+  <data name="UxCode_Workbench_NodeCardCount" xml:space="preserve"><value>{0} 条关系</value></data>
+  <data name="UxCode_Workbench_NodeLinkSearch" xml:space="preserve"><value>在关联对象中查找</value></data>
+  <data name="UxCode_Workbench_NodeLinkMore" xml:space="preserve"><value>再显示 {0} 条</value></data>
+  <data name="UxCode_Workbench_NodeLinkCount" xml:space="preserve"><value>关系 · {0} 条可见，另有 {1} 条被筛选</value></data>
+  <data name="UxCode_Workbench_NodeCardIndex" xml:space="preserve"><value>正文块 {0}</value></data>
+  <data name="UxCode_Workbench_NodeNodePosition" xml:space="preserve"><value>第 {0} 项，共 {1} 项</value></data>
+  <data name="UxCode_Workbench_NodeNodeState" xml:space="preserve"><value>节点 {0} / {1} · {2} · {3}</value></data>
+  <data name="UxCode_Workbench_NodeDirectHint" xml:space="preserve"><value>关联对象</value></data>
+  <data name="UxCode_Workbench_NodeReadMode" xml:space="preserve"><value>查阅</value></data>
+  <data name="UxCode_Workbench_NodeDraftMark" xml:space="preserve"><value>草稿</value></data>
+  <data name="UxCode_Workbench_NodeFindHint" xml:space="preserve"><value>Ctrl+F 搜索 · F3 下一项 · F2 移动 · Esc 取消</value></data>
+  <data name="UxCode_Workbench_NodeScale" xml:space="preserve"><value>画布缩放</value></data>
+  <data name="UxCode_Workbench_NodeFit" xml:space="preserve"><value>适应窗口</value></data>
+  <data name="UxCode_Workbench_NodeStats" xml:space="preserve"><value>{0} 个节点 · {1} 条连线</value></data>
+  <data name="UxCode_Workbench_NodeNoLinks" xml:space="preserve"><value>暂无直接关系</value></data>
+  <data name="UxCode_Workbench_NodeIncoming" xml:space="preserve"><value>来自 {0} · {1}</value></data>
+  <data name="UxCode_Workbench_NodeOutgoing" xml:space="preserve"><value>{0} · 指向 {1}</value></data>
+  <data name="UxCode_Workbench_NodeNothing" xml:space="preserve"><value>选中卡片后，可在这里查阅内容和关系。</value></data>
+  <data name="UxCode_Workbench_NodeBackScope" xml:space="preserve"><value>返回上一步</value></data>
   <data name="UxCode_Workbench_NodePlain" xml:space="preserve"><value>此类型仅供查阅</value></data>
   <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>新建任务后可应用节点草稿</value></data>
-  <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>吸附参考线（按住 Shift 临时绕过）</value></data>
+  <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>吸附参考线</value></data>
   <data name="UxCode_Workbench_AdeRelContains" xml:space="preserve"><value>包含</value></data>
   <data name="UxCode_Workbench_AdeRelAnnotates" xml:space="preserve"><value>标注</value></data>
   <data name="UxCode_Workbench_AdeRelDerivedFrom" xml:space="preserve"><value>派生自</value></data>
@@ -6000,4 +6044,8 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_StaleRecomputeTitle" xml:space="preserve"><value>计划已变更，部分步骤已过期</value></data>
   <data name="UxCode_Workbench_StaleRecomputeBody" xml:space="preserve"><value>重算会重新生成这些过期步骤及其下游；其余步骤沿用现有结果。是否重算？</value></data>
   <data name="UxCode_Workbench_StaleRecomputeAction" xml:space="preserve"><value>重算过期步骤</value></data>
+  <data name="UxCode_Orders_TemplateListButton" xml:space="preserve"><value>查看生产模板</value></data>
+  <data name="UxCode_Orders_TemplateListEmpty" xml:space="preserve"><value>还没有保存的生产模板。</value></data>
+  <data name="UxCode_Orders_TemplateListStatusFormat" xml:space="preserve"><value>已保存的生产模板（{0}）：{1}</value></data>
+  <data name="UxCode_Orders_TemplateBridgeUnavailable" xml:space="preserve"><value>生产模板功能不可用。</value></data>
 </root>

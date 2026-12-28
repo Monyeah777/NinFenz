@@ -11,7 +11,7 @@ public sealed partial class OrdersPage : CancellablePage
     private OrdersAddressViewModel? _addressVm;
     public OrdersPage()
     {
-        InitializeComponent();
+        InitializeComponent(); InitializeTemplateListButton();
         LoadDeliveryForms();
         Loaded += OnRefresh; AttachScreenshotMode();
     }
