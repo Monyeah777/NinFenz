@@ -1886,27 +1886,27 @@
   <data name="WorkbenchPage_FormatCodeButton.Content" xml:space="preserve"><value>格式化 JSON</value></data>
   <data name="WorkbenchPage_CheckCodeButton.Content" xml:space="preserve"><value>检查</value></data>
   <data name="WorkbenchPage_TextBlock_07.Text" xml:space="preserve"><value>块正文</value></data>
-  <data name="WorkbenchPage_Button_25.Content" xml:space="preserve"><value>拖给 agent</value></data>
+  <data name="WorkbenchPage_Button_25.Content" xml:space="preserve"><value>交给 agent…</value></data>
   <data name="WorkbenchPage_Button_24.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WorkbenchPage_FormalStackMeta.Text" xml:space="preserve"><value>formal · mod-brief</value></data>
   <data name="WorkbenchPage_FormalStackTitle.Text" xml:space="preserve"><value>简报体</value></data>
-  <data name="WorkbenchPage_Button_23.Content" xml:space="preserve"><value>拖给 agent</value></data>
+  <data name="WorkbenchPage_Button_23.Content" xml:space="preserve"><value>交给 agent…</value></data>
   <data name="WorkbenchPage_Button_22.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WorkbenchPage_FormalBracketMeta.Text" xml:space="preserve"><value>formal · mod-brief</value></data>
   <data name="WorkbenchPage_FormalBracketTitle.Text" xml:space="preserve"><value>简报体</value></data>
-  <data name="WorkbenchPage_Button_21.Content" xml:space="preserve"><value>拖给 agent</value></data>
+  <data name="WorkbenchPage_Button_21.Content" xml:space="preserve"><value>交给 agent…</value></data>
   <data name="WorkbenchPage_Button_20.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WorkbenchPage_Button_19.Content" xml:space="preserve"><value>载入</value></data>
   <data name="WorkbenchPage_FormalCardMeta.Text" xml:space="preserve"><value>formal · mod-brief</value></data>
   <data name="WorkbenchPage_FormalCardTitle.Text" xml:space="preserve"><value>简报体</value></data>
   <data name="WorkbenchPage_FormalCardStatus.Text" xml:space="preserve"><value>candidate</value></data>
   <data name="WorkbenchPage_TextBlock_06.Text" xml:space="preserve"><value>模块卡片</value></data>
-  <data name="WorkbenchPage_Button_18.Content" xml:space="preserve"><value>拖给 agent</value></data>
+  <data name="WorkbenchPage_Button_18.Content" xml:space="preserve"><value>交给 agent…</value></data>
   <data name="WorkbenchPage_Button_17.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WorkbenchPage_Button_16.Content" xml:space="preserve"><value>载入模块</value></data>
   <data name="WorkbenchPage_FormalModuleMeta.Text" xml:space="preserve"><value>formal · mod-brief · 等待文档</value></data>
   <data name="WorkbenchPage_FormalModuleTitle.Text" xml:space="preserve"><value>简报体</value></data>
-  <data name="WorkbenchPage_Button_15.Content" xml:space="preserve"><value>拖给 agent</value></data>
+  <data name="WorkbenchPage_Button_15.Content" xml:space="preserve"><value>交给 agent…</value></data>
   <data name="WorkbenchPage_Button_14.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WorkbenchPage_ModuleMeta.Text" xml:space="preserve"><value>document · 0 块</value></data>
   <data name="WorkbenchPage_ModuleTitle.Text" xml:space="preserve"><value>文档结构模块</value></data>
@@ -2104,12 +2104,12 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Workbench_ModuleIdInvalid" xml:space="preserve"><value>模块 id 为空或含非法字符</value></data>
   <data name="UxCode_Workbench_FormalModuleSaved" xml:space="preserve"><value>已保存正式模块：</value></data>
   <data name="UxCode_Workbench_ModuleSaveFailed" xml:space="preserve"><value>模块保存失败：</value></data>
-  <data name="UxCode_Workbench_FormalModuleSelected" xml:space="preserve"><value>已选择正式模块 简报体；W5 接入计划/执行，当前不伪造运行。</value></data>
+  <data name="UxCode_Workbench_FormalModuleSelected" xml:space="preserve"><value>已选择正式模块：接着会显示「交给 Agent」的确认，确认前不会执行。</value></data>
   <data name="UxCode_Workbench_EditStructureModuleHint" xml:space="preserve"><value>编辑文档结构模块的标题块（【模块A】/ # 标题 会重新识别为模块）；保存即写回块。</value></data>
   <data name="UxCode_Workbench_EditStructureModule" xml:space="preserve"><value>编辑文档结构模块</value></data>
   <data name="UxCode_Workbench_ModuleTitleBlockSaved" xml:space="preserve"><value>模块标题块已保存</value></data>
   <data name="UxCode_Workbench_StructureModuleHint" xml:space="preserve"><value>文档结构模块：先在 ADE 图选择一个 module 节点再编辑标题/块。</value></data>
-  <data name="UxCode_Workbench_StructureModuleSelected" xml:space="preserve"><value>已选择文档结构模块；W5 接入计划/执行，当前不伪造运行。</value></data>
+  <data name="UxCode_Workbench_StructureModuleSelected" xml:space="preserve"><value>已选择文档结构模块：接着会显示「交给 Agent」的确认，确认前不会执行。</value></data>
   <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>已纳入证据：下一次装配会使用当前证据</value></data>
   <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>未纳入证据：下一次装配不使用证据</value></data>
   <data name="UxCode_Workbench_ClaimTextEmpty" xml:space="preserve"><value>claim 文本为空</value></data>

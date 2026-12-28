@@ -501,33 +501,47 @@ public sealed partial class WorkbenchPage : CancellablePage
                     module = await e.DataView.GetTextAsync();
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            AgentGoalBox.Text = UxText.Get("UxCode_Workbench_HandleModulePrefix") + module + UxText.Get("UxCode_Workbench_AgentGoalSuffix");
-            var dialog = new ContentDialog
-            {
-                Title = UxText.Get("UxCode_Workbench_HandModuleToAgent"),
-                Content = UxText.Get("UxCode_Workbench_AgentDialogBody"),
-                PrimaryButtonText = UxText.Get("UxCode_Workbench_GenerateReport"),
-                CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"),
-                DefaultButton = ContentDialogButton.Close, // pressing Enter must not start the agent automatically
-                XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
-            };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-            // W5：模块 → Agent 计划 → 按当前策略执行；执行前抓模块快照供「回滚模块运行」。
-            var before = _blocks.ToList();
-            OnAgentPlan(this, new RoutedEventArgs());
-            var plan = _agentPlan;
-            if (plan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
-            OnAgentExecute(this, new RoutedEventArgs());
-            if (_agentPlan != plan || _agentCancelled || _agentCursor != plan.StepCount) { SetStatus(AgentStatus.Text); return; }
-            if (!WorkbenchPersistence.TrySaveModuleRun(HomePaths.DataHome(), module, SelectedDocId, DateTimeOffset.UtcNow.ToString("O"), plan, before, out var snapshotError))
-            {
-                SetStatus(UxText.Get("UxCode_Workbench_ModuleSaveFailed") + snapshotError);
-                return;
-            }
-            SetStatus(UxText.Get("UxCode_Workbench_PlacedPrefix") + module + UxText.Get("UxCode_Workbench_AgentLaneSuffix"));
+            await HandModuleToAgentAsync(module);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnAgentDrop"); }
     }
+
+    /// <summary>A3: whichever module the graph selection means, click and drag use the same handoff.</summary>
+    private string CurrentAgentModuleId()
+    {
+        var node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count) ? _adeView[AdeGraphList.SelectedIndex] : null;
+        return node is { Type: "module" } && node.Ref.Length > 0 ? node.Ref : (_module.Id ?? "mod-brief");
+    }
+
+    /// <summary>A3: non-drag path sharing the drag outcome—confirmation, plan, execution and snapshot.</summary>
+    private async Task HandModuleToAgentAsync(string module)
+    {
+        AgentGoalBox.Text = UxText.Get("UxCode_Workbench_HandleModulePrefix") + module + UxText.Get("UxCode_Workbench_AgentGoalSuffix");
+        var dialog = new ContentDialog
+        {
+            Title = UxText.Get("UxCode_Workbench_HandModuleToAgent"),
+            Content = UxText.Get("UxCode_Workbench_AgentDialogBody"),
+            PrimaryButtonText = UxText.Get("UxCode_Workbench_GenerateReport"),
+            CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"),
+            DefaultButton = ContentDialogButton.Close, // pressing Enter must not start the agent automatically
+            XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        // W5：模块 → Agent 计划 → 按当前策略执行；执行前抓模块快照供「回滚模块运行」。
+        var before = _blocks.ToList();
+        OnAgentPlan(this, new RoutedEventArgs());
+        var plan = _agentPlan;
+        if (plan is null) { SetStatus(UxText.Get("UxCode_Workbench_ModulePrefix") + module + UxText.Get("UxCode_Workbench_PlanNotGeneratedSuffix")); return; }
+        OnAgentExecute(this, new RoutedEventArgs());
+        if (_agentPlan != plan || _agentCancelled || _agentCursor != plan.StepCount) { SetStatus(AgentStatus.Text); return; }
+        if (!WorkbenchPersistence.TrySaveModuleRun(HomePaths.DataHome(), module, SelectedDocId, DateTimeOffset.UtcNow.ToString("O"), plan, before, out var snapshotError))
+        {
+            SetStatus(UxText.Get("UxCode_Workbench_ModuleSaveFailed") + snapshotError);
+            return;
+        }
+        SetStatus(UxText.Get("UxCode_Workbench_PlacedPrefix") + module + UxText.Get("UxCode_Workbench_AgentLaneSuffix"));
+    }
+
 
     private async void OnDocTitleTapped(object sender, TappedRoutedEventArgs e)
     {
@@ -1251,9 +1265,14 @@ public sealed partial class WorkbenchPage : CancellablePage
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnEditFormalModule"); }
     }
 
-    private void OnDragFormalToAgent(object sender, RoutedEventArgs e)
+    private async void OnDragFormalToAgent(object sender, RoutedEventArgs e)
     {
-        RightStatus.Text = UxText.Get("UxCode_Workbench_FormalModuleSelected");
+        try
+        {
+            SetStatus(UxText.Get("UxCode_Workbench_FormalModuleSelected"));
+            await HandModuleToAgentAsync(CurrentAgentModuleId());
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDragFormalToAgent"); }
     }
 
     private async void OnEditModule(object sender, RoutedEventArgs e)
@@ -1289,9 +1308,14 @@ public sealed partial class WorkbenchPage : CancellablePage
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnEditModule"); }
     }
 
-    private void OnDragToAgent(object sender, RoutedEventArgs e)
+    private async void OnDragToAgent(object sender, RoutedEventArgs e)
     {
-        RightStatus.Text = UxText.Get("UxCode_Workbench_StructureModuleSelected");
+        try
+        {
+            SetStatus(UxText.Get("UxCode_Workbench_StructureModuleSelected"));
+            await HandModuleToAgentAsync(CurrentAgentModuleId());
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDragToAgent"); }
     }
 
     private void OnEvidenceToggled(object sender, RoutedEventArgs e)

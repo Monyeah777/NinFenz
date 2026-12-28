@@ -230,7 +230,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                                         <Button x:Uid="WorkbenchPage_Button_14" Content="编辑" Click="OnEditModule" Style="{StaticResource WbTopButton}" />
-                                        <Button x:Uid="WorkbenchPage_Button_15" Content="拖给 agent" Click="OnDragToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_15" Content="交给 agent…" Click="OnDragToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -245,7 +245,7 @@
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                                         <Button x:Uid="WorkbenchPage_Button_16" Content="载入模块" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
                                         <Button x:Uid="WorkbenchPage_Button_17" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                        <Button x:Uid="WorkbenchPage_Button_18" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_18" Content="交给 agent…" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -261,7 +261,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Button x:Uid="WorkbenchPage_Button_19" Content="载入" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
                                         <Button x:Uid="WorkbenchPage_Button_20" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                        <Button x:Uid="WorkbenchPage_Button_21" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_21" Content="交给 agent…" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -274,7 +274,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                         <Button x:Uid="WorkbenchPage_Button_22" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                        <Button x:Uid="WorkbenchPage_Button_23" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_23" Content="交给 agent…" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -285,7 +285,7 @@
                                         <TextBlock x:Uid="WorkbenchPage_FormalStackMeta" x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}"  TextWrapping="Wrap" />
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <Button x:Uid="WorkbenchPage_Button_24" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                            <Button x:Uid="WorkbenchPage_Button_25" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                            <Button x:Uid="WorkbenchPage_Button_25" Content="交给 agent…" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
