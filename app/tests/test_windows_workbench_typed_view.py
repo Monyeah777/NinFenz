@@ -35,6 +35,7 @@ PAGE_FILES = (
     "WorkbenchPage.Agent.cs",
     "WorkbenchPage.Assemble.cs",
     "WorkbenchPage.Code.cs",
+    "WorkbenchPage.NodeCanvas.cs",
 )
 DOMAIN_FILES = (
     "WorkbenchViews.cs",
