@@ -5997,4 +5997,7 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeShowInfoHelp" xml:space="preserve"><value>Show details, relationships, preview, and editable actions for the selected node</value></data>
   <data name="UxCode_Workbench_NodeMoveHelp" xml:space="preserve"><value>Move the selected node: press F2, nudge with arrow keys, Enter to place, Esc to cancel.</value></data>
   <data name="UxCode_Workbench_NodeArrangeHelp" xml:space="preserve"><value>Reset every manual position in this map to auto layout (undoable).</value></data>
+  <data name="UxCode_Workbench_StaleRecomputeTitle" xml:space="preserve"><value>The plan changed; some steps are stale</value></data>
+  <data name="UxCode_Workbench_StaleRecomputeBody" xml:space="preserve"><value>Recompute regenerates the stale steps and their downstream steps. Other steps keep their existing results. Recompute now?</value></data>
+  <data name="UxCode_Workbench_StaleRecomputeAction" xml:space="preserve"><value>Recompute stale steps</value></data>
 </root>

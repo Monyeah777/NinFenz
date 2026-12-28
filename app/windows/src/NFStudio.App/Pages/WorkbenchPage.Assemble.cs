@@ -257,7 +257,24 @@ public sealed partial class WorkbenchPage
         _resuming = true;
         try
         {
+            var recompute = false;
             var response = _svc.Production.Require().ResumeAssemble(directory, confirmGate: false);
+            if (!response.Ok && response.Error?.Code == "NF-ASM-011")
+            {
+                var staleDialog = new ContentDialog
+                {
+                    XamlRoot = XamlRoot,
+                    Title = UxText.Get("UxCode_Workbench_StaleRecomputeTitle"),
+                    Content = UxText.Get("UxCode_Workbench_StaleRecomputeBody"),
+                    PrimaryButtonText = UxText.Get("UxCode_Workbench_StaleRecomputeAction"),
+                    CloseButtonText = UxText.Get("UxCode_Studio_KeepPaused"),
+                    DefaultButton = ContentDialogButton.Close
+                };
+                var staleLease = PageOps.Begin();
+                if (await staleDialog.ShowAsync() != ContentDialogResult.Primary || !PageOps.IsCurrent(staleLease)) return;
+                recompute = true;
+                response = _svc.Production.Require().ResumeAssemble(directory, confirmGate: false, recompute: true);
+            }
             if (!response.Ok && response.Error?.Code == "NF-ASM-009")
             {
                 var review = CheckpointReview.Read(directory);
@@ -274,7 +291,7 @@ public sealed partial class WorkbenchPage
                 };
                 if (await dialog.ShowAsync() != ContentDialogResult.Primary || !PageOps.IsCurrent(lease)) return;
                 if (!review.IsCurrent(_lastRunDir)) { AssembleStatus.Text = UxText.Get("UxCode_Studio_GateChanged"); return; }
-                response = _svc.Production.Require().ResumeAssemble(directory, confirmGate: true);
+                response = _svc.Production.Require().ResumeAssemble(directory, confirmGate: true, recompute: recompute);
             }
             AssembleStatus.Text = response.Ok
                 ? UxText.Format("UxCode_Workbench_AssembleCheckpointResumedFormat", WorkbenchViewParser.Status(response) ?? "?", directory)
