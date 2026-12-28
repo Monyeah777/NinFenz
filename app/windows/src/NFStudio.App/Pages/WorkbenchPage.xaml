@@ -451,7 +451,7 @@
                                 <Button x:Uid="WorkbenchPage_AttachArtifactButton" x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="AdeTaskList" Height="70" AutomationProperties.Name="ADE 任务列表" />
-                            <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                             <TextBlock x:Name="AdeDiffText" Style="{StaticResource WbMeta}" TextWrapping="Wrap" MaxHeight="120" />
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_12" Text="证据" Style="{StaticResource WbLaneHeader}" />
                             <ToggleSwitch x:Uid="WorkbenchPage_EvidenceToggle" x:Name="EvidenceToggle" Header="将证据纳入装配" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />

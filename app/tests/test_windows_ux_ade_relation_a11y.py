@@ -30,3 +30,9 @@ def test_canvas_buttons_also_include_relation_text_for_screen_readers() -> None:
     assert "var canvasHelp = node.Ref + relation + \" · \" + moveHint;" in canvas
     xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml").read_text(encoding="utf-8")
     assert 'AutomationProperties.Name="ADE 自动布局节点画布"' in xaml
+
+
+def test_ade_filter_status_is_a_polite_live_region() -> None:
+    xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml").read_text(encoding="utf-8")
+    line = next(l for l in xaml.splitlines() if 'x:Name="AdeStatus"' in l)
+    assert 'AutomationProperties.LiveSetting="Polite"' in line
