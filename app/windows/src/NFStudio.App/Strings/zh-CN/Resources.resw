@@ -5874,6 +5874,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_ProdOrder_RevisionMismatchMessage" xml:space="preserve"><value>expected revision={0}，实际 revision={1}（订单已被其它写入者改动，本次参数未写入）</value></data>
   <data name="UxCode_ProdOrder_CasMismatchMessage" xml:space="preserve"><value>expected canonical_digest={0}，实际 canonical_digest={1}（订单内容已被其它写入者改动，本次参数未写入）</value></data>
   <data name="UxCode_ProdOrder_CasMismatchFix" xml:space="preserve"><value>重新加载生产单后再改；旧快照不得静默覆盖新内容</value></data>
+  <data name="UxCode_Workbench_SessionRestoredHint" xml:space="preserve"><value>已恢复上次工作台会话（选中文档 / 检查点目录 / 回滚栈）；这不等于正文已保存。</value></data>
   <data name="UxCode_Workbench_SessionConflictTitle" xml:space="preserve"><value>另一窗口已修改工作台会话</value></data>
   <data name="UxCode_Workbench_SessionConflictContent" xml:space="preserve"><value>另一窗口或进程已修改或正在写入共享的工作台会话（选中文档、检查点目录、回滚栈）。重新载入会采用对方的版本并丢弃本地待保存的会话变更；保留本地会用本地版本覆盖对方。关闭则先不处理，本地不会覆盖磁盘。</value></data>
   <data name="UxCode_Workbench_SessionConflictReload" xml:space="preserve"><value>放弃本地会话并重新载入</value></data>

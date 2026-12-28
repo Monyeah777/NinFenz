@@ -235,6 +235,11 @@ public sealed partial class WorkbenchPage
             AdeStatus.Text = UxText.Format("UxCode_Workbench_RollbackRestored", _adeHistory.Count);
         if (!string.IsNullOrWhiteSpace(session.DocumentId))
             SelectDocById(session.DocumentId);
+        var hadSession = !string.IsNullOrWhiteSpace(session.DocumentId)
+            || !string.IsNullOrWhiteSpace(session.LastRunDir)
+            || _adeHistory.Count > 0;
+        if (hadSession)
+            SetStatus(UxText.Get("UxCode_Workbench_SessionRestoredHint"));
     }
 
     /// <summary>会话被另一窗口改动时显式询问：重新载入采用对方版本 / 保留本地才覆盖；关闭则继续待决不写。</summary>
