@@ -12,8 +12,17 @@ public sealed partial class WorkbenchPage
 {
     private bool _assembleBusy;
 
-    private async void OnAssemble(object sender, RoutedEventArgs e) => await RunAssembleWithFeedbackAsync(false);
-    private async void OnAssembleAll(object sender, RoutedEventArgs e) => await RunAssembleWithFeedbackAsync(true);
+    private async void OnAssemble(object sender, RoutedEventArgs e)
+    {
+        try { await RunAssembleWithFeedbackAsync(false); }
+        catch (Exception ex) { App.ReportUiException(ex, "OnAssemble"); }
+    }
+
+    private async void OnAssembleAll(object sender, RoutedEventArgs e)
+    {
+        try { await RunAssembleWithFeedbackAsync(true); }
+        catch (Exception ex) { App.ReportUiException(ex, "OnAssembleAll"); }
+    }
 
     /// <summary>H4: show the pending state and disable both assemble actions while the synchronous build runs.</summary>
     private async Task RunAssembleWithFeedbackAsync(bool allSources)

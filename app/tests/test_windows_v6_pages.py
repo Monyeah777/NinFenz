@@ -47,7 +47,7 @@ def test_every_v6_page_click_handler_resolves() -> None:
     bad = []
     for name in v6_pages():
         x = (PAGES / f"{name}.xaml").read_text(encoding="utf-8", errors="ignore")
-        body = (PAGES / f"{name}.xaml.cs").read_text(encoding="utf-8", errors="ignore") + "\n" + back
+        body = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in PAGES.glob(f"{name}*.cs")) + "\n" + back
         for m in re.finditer(r'Click="([A-Za-z0-9_]+)"', x):
             if not re.search(r"\b" + re.escape(m.group(1)) + r"\s*\(", body):
                 bad.append(name + ":" + m.group(1))

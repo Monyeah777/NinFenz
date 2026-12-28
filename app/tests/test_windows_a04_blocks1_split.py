@@ -43,7 +43,7 @@ def _find(blocks: list[dict], file_suffix: str, signature_part: str) -> dict:
 def test_a04_blocks1_assigned_blocks_are_at_most_60() -> None:
     blocks = _blocks()
     for suffix, signature in (
-        ("WorkbenchPage.Assemble.cs", "private void RunAssemble(bool allSources)"),
+        ("WorkbenchPage.Assemble.cs", "private bool RunAssemble(bool allSources)"),
         ("WorkbenchPage.Agent.cs", "private void FillAdeNodes(WorkbenchGraphView graph)"),
         ("ReaderPage.xaml.cs", "private async void OnPrint(object sender, RoutedEventArgs e)"),
     ):
