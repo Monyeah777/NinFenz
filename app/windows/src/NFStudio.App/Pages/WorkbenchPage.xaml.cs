@@ -181,6 +181,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         RequestedTheme = _layout.DarkTheme ? ElementTheme.Dark : ElementTheme.Light;
         RenderAdeEdgeLines();
         ThemeButton.Content = _layout.DarkTheme ? UxText.Get("UxCode_Workbench_ThemeDark") : UxText.Get("UxCode_Workbench_ThemeLight");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ThemeButton, UxText.Format("UxCode_Workbench_ThemeToggleName", _layout.DarkTheme ? UxText.Get("UxCode_Workbench_ThemeDark") : UxText.Get("UxCode_Workbench_ThemeLight")));
         CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
         ApplyCardDensity();
         WorkspaceTitle.Text = _layout.Preset switch
