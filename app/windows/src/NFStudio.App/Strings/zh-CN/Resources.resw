@@ -3520,6 +3520,7 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Environment_SavedFormat" xml:space="preserve"><value>已保存：{0}（already={1}，environment_digest={2}）</value></data>
   <data name="UxCode_Environment_ShowStatus" xml:space="preserve"><value>已显示环境快照（摘要/id 复算自洽）</value></data>
   <data name="UxCode_Environment_ListStatus" xml:space="preserve"><value>已列出环境快照与运行环境</value></data>
+  <data name="UxCode_Workbench_Assembling" xml:space="preserve"><value>正在装配并检查…</value></data>
   <data name="UxCode_Workbench_AssembleNoText" xml:space="preserve"><value>没有可装配正文</value></data>
   <data name="UxCode_Workbench_AssembleFailed" xml:space="preserve"><value>装配失败</value></data>
   <data name="UxCode_Workbench_AssembleProvenanceWriteFailedFormat" xml:space="preserve"><value> · provenance 写盘失败，未保存到 workbench-provenance.json：{0}</value></data>

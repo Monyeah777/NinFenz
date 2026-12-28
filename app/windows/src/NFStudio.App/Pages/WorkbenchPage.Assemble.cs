@@ -10,12 +10,39 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class WorkbenchPage
 {
-    private void OnAssemble(object sender, RoutedEventArgs e) => RunAssemble(false);
-    private void OnAssembleAll(object sender, RoutedEventArgs e) => RunAssemble(true);
+    private bool _assembleBusy;
 
-    private void RunAssemble(bool allSources)
+    private async void OnAssemble(object sender, RoutedEventArgs e) => await RunAssembleWithFeedbackAsync(false);
+    private async void OnAssembleAll(object sender, RoutedEventArgs e) => await RunAssembleWithFeedbackAsync(true);
+
+    /// <summary>H4: show the pending state and disable both assemble actions while the synchronous build runs.</summary>
+    private async Task RunAssembleWithFeedbackAsync(bool allSources)
     {
-        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
+        if (_assembleBusy) return;
+        _assembleBusy = true;
+        var wasAssembleEnabled = AssembleButton.IsEnabled;
+        var wasAllEnabled = AssembleAllButton.IsEnabled;
+        AssembleButton.IsEnabled = false;
+        AssembleAllButton.IsEnabled = false;
+        var pending = UxText.Get("UxCode_Workbench_Assembling");
+        AssembleStatus.Text = pending;
+        try
+        {
+            await Task.Yield(); // let the pending text render before the synchronous build
+            if (!RunAssemble(allSources) && AssembleStatus.Text == pending)
+                AssembleStatus.Text = _svc.Error ?? UxText.Get("UxCode_Workbench_AssembleFailed");
+        }
+        finally
+        {
+            _assembleBusy = false;
+            AssembleButton.IsEnabled = wasAssembleEnabled;
+            AssembleAllButton.IsEnabled = wasAllEnabled;
+        }
+    }
+
+    private bool RunAssemble(bool allSources)
+    {
+        if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return false; }
         var workbench = _svc.Workbench.Require();
         workbench.InvalidateOutput();
         ResultBox.Text = "";
@@ -31,20 +58,21 @@ public sealed partial class WorkbenchPage
         catch (InvalidDataException error)
         {
             AssembleStatus.Text = error.Message;
-            return;
+            return false;
         }
-        if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleNoText"); return; }
+        if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleNoText"); return false; }
         var title = WorkbenchAssembleFlow.ResolveTitle(allSources, DocTitleText.Text);
         workbench.Title = title;
         workbench.SetText(text);
         if (!workbench.Build(WorkbenchJsonBoundary.ClaimObjects(claims), WorkbenchJsonBoundary.AssembleInputsObject(_assembleInputs)))
         {
             AssembleStatus.Text = workbench.Error ?? UxText.Get("UxCode_Workbench_AssembleFailed");
-            return;
+            return false;
         }
         ShowAssemblePlan(workbench);
         AssembleStatus.Text = WorkbenchAssembleFlow.DescribeAssembled(workbench.Markdown.Length, workbench.LastUncited.Count);
         PersistAssembleProvenance(workbench);
+        return true;
     }
 
     /// <summary>A-04：RunAssemble 的 claim 读取（EvidenceToggle 关时为空）。</summary>

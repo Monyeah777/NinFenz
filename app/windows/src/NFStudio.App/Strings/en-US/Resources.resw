@@ -3520,6 +3520,7 @@ Reason: </value></data>
   <data name="UxCode_Environment_SavedFormat" xml:space="preserve"><value>Saved: {0} (already={1}, environment_digest={2})</value></data>
   <data name="UxCode_Environment_ShowStatus" xml:space="preserve"><value>Environment snapshot shown (summary/id recomputation is consistent)</value></data>
   <data name="UxCode_Environment_ListStatus" xml:space="preserve"><value>Listed environment snapshots and run environments</value></data>
+  <data name="UxCode_Workbench_Assembling" xml:space="preserve"><value>Assembling and checking…</value></data>
   <data name="UxCode_Workbench_AssembleNoText" xml:space="preserve"><value>No text to assemble</value></data>
   <data name="UxCode_Workbench_AssembleFailed" xml:space="preserve"><value>Assembly failed</value></data>
   <data name="UxCode_Workbench_AssembleProvenanceWriteFailedFormat" xml:space="preserve"><value> · provenance write failed; not saved to workbench-provenance.json: {0}</value></data>

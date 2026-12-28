@@ -342,7 +342,7 @@
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_21" Content="pdf" />
                                 </ComboBox>
                                 <Button x:Uid="WorkbenchPage_ExportButton" x:Name="ExportButton" Content="导出" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
-                                <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
                             <TextBox x:Uid="WorkbenchPage_ResultBox" x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" AutomationProperties.Name="装配结果文本（只读）" />
                             <TextBlock x:Name="CenterStatusBottom" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
