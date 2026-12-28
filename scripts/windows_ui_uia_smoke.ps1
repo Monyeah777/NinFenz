@@ -565,6 +565,8 @@ try {
     if ($adeTargetExists) { try { $adeListItems[$adeTargetIndex].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() } catch { } }
     $adeSelectionFollowed = [bool](Wait-Until { $only = 0; $targetOk = $false; for ($ni = 0; $ni -lt 30; $ni++) { $sel = ById ('AdeCanvasNode_' + $ni); if ($null -ne $sel -and [string]$sel.Current.ItemStatus -eq '已选中') { $only++; if ($ni -eq $adeTargetIndex) { $targetOk = $true } } }; return ($only -eq 1 -and $targetOk) } 5)
     Add-Check 'a11y.ade_canvas_selected_status_follows_list_selection' $adeSelectionFollowed ('targetIndex=' + $adeTargetIndex + '; selected=' + [bool]$adeSelectionFollowed)
+    $adeDetailShown = [bool](Wait-Until { $st = NameOf 'AdeStatus'; return ($st -match '层级') -and ($st -match '关系：') } 5)
+    Add-Check 'a11y.ade_selected_detail_depth_relation' $adeDetailShown ('AdeStatus=' + (NameOf 'AdeStatus'))
     $toggleBefore = ''
     if ($null -ne $adeSnap) { try { $toggleBefore = $adeSnap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() } catch { } }
     Add-Check 'ade.snap_toggle_default_on' ($toggleBefore -eq 'On') ('ToggleState=' + $toggleBefore)

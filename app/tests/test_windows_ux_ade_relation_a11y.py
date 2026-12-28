@@ -46,3 +46,9 @@ def test_ade_canvas_node_selected_state_is_exposed() -> None:
     assert "AutomationProperties.SetItemStatus(pair.Value, pair.Key == selectedId ? selectedText : \"\");" in canvas
     assert 'UxText.Get("UxCode_Workbench_AdeNodeSelectedStatus")' in canvas
     assert "UpdateAdeCanvasSelection();" in AGENT.read_text(encoding="utf-8")
+
+
+def test_selected_ade_node_detail_includes_depth_and_relations() -> None:
+    agent = AGENT.read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Workbench_AdeDepthFormat", Math.Min(node.Depth, 6) + 1)' in agent
+    assert 'node.Digest[..Math.Min(12, node.Digest.Length)] + " · " + depthText + AdeRelationSummary(node.NodeId)' in agent

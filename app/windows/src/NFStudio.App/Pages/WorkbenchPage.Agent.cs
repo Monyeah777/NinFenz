@@ -548,7 +548,8 @@ public sealed partial class WorkbenchPage
     {
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) return;
         var node = _adeView[AdeGraphList.SelectedIndex];
-        AdeStatus.Text = node.Type + " · " + node.Ref + " · " + node.Digest[..Math.Min(12, node.Digest.Length)];
+        var depthText = UxText.Format("UxCode_Workbench_AdeDepthFormat", Math.Min(node.Depth, 6) + 1);
+        AdeStatus.Text = node.Type + " · " + node.Ref + " · " + node.Digest[..Math.Min(12, node.Digest.Length)] + " · " + depthText + AdeRelationSummary(node.NodeId);
         if (node.Type is "artifact" or "code" or "dataset" or "table")
         {
             try
