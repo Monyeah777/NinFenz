@@ -18,7 +18,7 @@ PAGES = APP / "Pages"
 PAGE_XAML_TOTAL = 82
 PAGE_XUID_TOTAL = 1896
 PAGE_TEXT_PROP_TOTAL = 1942
-PAGE_LOCALIZED_A11Y_TOTAL = 10
+PAGE_LOCALIZED_A11Y_TOTAL = 15
 PAGE_DYNAMIC_BINDING_TOTAL = 2
 TEXT_PROPS = ("Text", "Content", "Header", "PlaceholderText", "ToolTipService.ToolTip")
 
@@ -230,7 +230,7 @@ def test_pages_zh_matches_xaml_verbatim_and_en_is_translated() -> None:
                 assert zh.get(key) and en.get(key), f"本地化可访问属性缺一种语言：{key}"
                 assert zh[key] != en[key], f"可访问属性译文与中文相同：{key}"
     assert not mismatches, f"zh-CN 与 XAML 字面量不一致（前 5 个）：{mismatches[:5]}"
-    assert len(expected) == PAGE_TEXT_PROP_TOTAL + PAGE_LOCALIZED_A11Y_TOTAL == 1952
+    assert len(expected) == PAGE_TEXT_PROP_TOTAL + PAGE_LOCALIZED_A11Y_TOTAL == 1957
     assert cjk_keys == 1520, f"中文静态文本属性计数变了：{cjk_keys}"
     stems = {p.stem for p in _pages()}
     old_nav = {"ModeBox.Header", "StatusHeader.Text"}

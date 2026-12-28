@@ -5918,4 +5918,9 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="WorkbenchPage_Button_31.AutomationProperties.Name" xml:space="preserve"><value>浮出右侧面板</value></data>
   <data name="WorkbenchPage_Button_08.AutomationProperties.Name" xml:space="preserve"><value>收起左侧面板</value></data>
   <data name="WorkbenchPage_Button_32.AutomationProperties.Name" xml:space="preserve"><value>收起右侧面板</value></data>
+  <data name="WorkbenchPage_Button_15.AutomationProperties.Name" xml:space="preserve"><value>把当前结构模块交给 Agent</value></data>
+  <data name="WorkbenchPage_Button_18.AutomationProperties.Name" xml:space="preserve"><value>把当前正式模块交给 Agent</value></data>
+  <data name="WorkbenchPage_Button_21.AutomationProperties.Name" xml:space="preserve"><value>把当前正式模块交给 Agent</value></data>
+  <data name="WorkbenchPage_Button_23.AutomationProperties.Name" xml:space="preserve"><value>把当前正式模块交给 Agent</value></data>
+  <data name="WorkbenchPage_Button_25.AutomationProperties.Name" xml:space="preserve"><value>把当前正式模块交给 Agent</value></data>
 </root>

@@ -5918,4 +5918,9 @@ candidates: </value></data>
   <data name="WorkbenchPage_Button_31.AutomationProperties.Name" xml:space="preserve"><value>Pop out the right panel</value></data>
   <data name="WorkbenchPage_Button_08.AutomationProperties.Name" xml:space="preserve"><value>Collapse the left panel</value></data>
   <data name="WorkbenchPage_Button_32.AutomationProperties.Name" xml:space="preserve"><value>Collapse the right panel</value></data>
+  <data name="WorkbenchPage_Button_15.AutomationProperties.Name" xml:space="preserve"><value>Hand the current structure module to the Agent</value></data>
+  <data name="WorkbenchPage_Button_18.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
+  <data name="WorkbenchPage_Button_21.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
+  <data name="WorkbenchPage_Button_23.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
+  <data name="WorkbenchPage_Button_25.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
 </root>

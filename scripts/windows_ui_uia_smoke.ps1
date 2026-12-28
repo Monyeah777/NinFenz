@@ -515,6 +515,10 @@ try {
     Add-Check 'a11y.workbench_edit_structure_button_name' ($null -ne $editStructureButton) ('found=' + ($null -ne $editStructureButton))
     $editFormalButton = FindButton '编辑当前正式模块'
     Add-Check 'a11y.workbench_edit_formal_button_name' ($null -ne $editFormalButton) ('found=' + ($null -ne $editFormalButton))
+    $handoffStructureButton = FindButton '把当前结构模块交给 Agent'
+    Add-Check 'a11y.workbench_handoff_structure_button_name' ($null -ne $handoffStructureButton) ('found=' + ($null -ne $handoffStructureButton))
+    $handoffFormalButton = FindButton '把当前正式模块交给 Agent'
+    Add-Check 'a11y.workbench_handoff_formal_button_name' ($null -ne $handoffFormalButton) ('found=' + ($null -ne $handoffFormalButton))
     $floatLeftButton = FindButton '浮出左侧面板'
     Add-Check 'a11y.workbench_float_left_button_name' ($null -ne $floatLeftButton) ('found=' + ($null -ne $floatLeftButton))
     $floatCenterButton = FindButton '浮出中间面板'
