@@ -204,7 +204,7 @@ def test_order_detail_primary_cta_and_existing_anchors_survive() -> None:
     accents = [b for b in buttons if "AccentButtonStyle" in (b.get("Style") or "")]
     assert len(accents) == 1, "OrderDetail 主 CTA 必须唯一"
     assert accents[0].get(X + "Name") == "ContinueButton" and accents[0].get("Click") == "OnContinue"
-    # 旧的 17 个按钮仍在（Refresh 改为同功能 HyperlinkButton，以保持 page_buttons 685 不涨）
+    # 旧的 17 个按钮仍在（Refresh 改为同功能 HyperlinkButton，避免 page_buttons 因 Refresh 膨胀）
     assert len(buttons) == 17, f"OrderDetail Button 数变了：{len(buttons)}"
     names = {el.get(X + "Name") for el in root.iter() if el.get(X + "Name")}
     for anchor in (
