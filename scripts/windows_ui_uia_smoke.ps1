@@ -548,6 +548,14 @@ try {
     $adeNodeCount = 0
     for ($ni = 0; $ni -lt 30; $ni++) { if ($null -ne (ById ('AdeCanvasNode_' + $ni))) { $adeNodeCount++ } }
     Add-Check 'a11y.ade_canvas_node_count' ($adeNodeCount -ge 1) ('AdeCanvasNode_N count=' + $adeNodeCount)
+    $adeListEl = WaitId 'AdeGraphList' 10
+    $adeListItem = $null
+    if ($null -ne $adeListEl) { $adeListItem = $adeListEl.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
+    $adeListItemName = if ($null -eq $adeListItem) { '' } else { [string]$adeListItem.Current.Name }
+    Add-Check 'a11y.ade_list_item_depth_relation_text' ($adeListItemName -match '层级' -and $adeListItemName -match '关系：') ('name=' + $adeListItemName)
+    $adeSelectedCount = 0
+    for ($ni = 0; $ni -lt 30; $ni++) { $sel = ById ('AdeCanvasNode_' + $ni); if ($null -ne $sel -and [string]$sel.Current.ItemStatus -eq '已选中') { $adeSelectedCount++ } }
+    Add-Check 'a11y.ade_canvas_selected_status' ($adeSelectedCount -eq 1) ('selected AdeCanvasNode_N count=' + $adeSelectedCount)
     $toggleBefore = ''
     if ($null -ne $adeSnap) { try { $toggleBefore = $adeSnap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() } catch { } }
     Add-Check 'ade.snap_toggle_default_on' ($toggleBefore -eq 'On') ('ToggleState=' + $toggleBefore)
