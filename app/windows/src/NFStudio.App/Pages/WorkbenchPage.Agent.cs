@@ -433,6 +433,7 @@ public sealed partial class WorkbenchPage
         _adeEdges = graph.Edges.ToList();
         _adeManualPositions.Clear();
         _adeViewUndoStack.Clear();
+        _adeViewRedoStack.Clear();
         foreach (var pair in _adePositionStore.Load(_adeGraphDigest)) _adeManualPositions[pair.Key] = pair.Value;
         UpdateAdeUndoButton();
         if (!graph.HasNodesArray) return;

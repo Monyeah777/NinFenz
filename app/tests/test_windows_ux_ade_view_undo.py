@@ -38,3 +38,13 @@ def test_view_undo_removing_last_manual_position_removes_the_persisted_digest() 
     core = (ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "WorkbenchLayoutStore.cs").read_text(encoding="utf-8")
     assert "if (positions.Count == 0) doc.ByDigest.Remove(digest);" in core
     assert "else doc.ByDigest[digest] = positions.ToDictionary" in core
+
+
+def test_view_redo_is_separate_and_survives_only_until_new_move() -> None:
+    src = CANVAS.read_text(encoding="utf-8")
+    assert "private readonly Stack<(string NodeId, NodeCanvasPoint? After)> _adeViewRedoStack = new();" in src
+    assert "private void OnAdeRedoViewMove(object sender, RoutedEventArgs e)" in src
+    assert "_adeViewRedoStack.Push((nodeId, CurrentAdeViewPosition(nodeId)));" in src
+    assert "_adeViewRedoStack.Clear();" in src
+    assert "AdeRedoMoveButton" in XAML.read_text(encoding="utf-8")
+    assert "AdeRedoMoveButton.Content = redoMoveText;" in CS.read_text(encoding="utf-8")

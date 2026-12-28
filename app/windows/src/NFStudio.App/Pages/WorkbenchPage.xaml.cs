@@ -81,6 +81,12 @@ public sealed partial class WorkbenchPage : CancellablePage
         var undoMoveHelp = UxText.Get("UxCode_Workbench_AdeUndoMoveHelp");
         ToolTipService.SetToolTip(AdeUndoMoveButton, undoMoveHelp);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AdeUndoMoveButton, undoMoveHelp);
+        var redoMoveText = UxText.Get("UxCode_Workbench_AdeRedoMove");
+        AdeRedoMoveButton.Content = redoMoveText;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(AdeRedoMoveButton, redoMoveText);
+        var redoMoveHelp = UxText.Get("UxCode_Workbench_AdeRedoMoveHelp");
+        ToolTipService.SetToolTip(AdeRedoMoveButton, redoMoveHelp);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AdeRedoMoveButton, redoMoveHelp);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

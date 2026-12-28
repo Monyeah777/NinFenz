@@ -611,7 +611,7 @@ try {
     [void](Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 10)
     Send-Keys '{RIGHT}'
     $reMoved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
-    Add-Check 'ade.view_undo_removed_move_then_move_again' $reMoved 'x=28 persisted again before testing reset'
+    Add-Check 'ade.view_undo_removed_move_then_move_again' $reMoved ('x=28 persisted again before testing reset; focused=' + (Focused-Info).automationId)
     Send-Keys '{RIGHT}'
     $secondMoveSaved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*48\b') } 5)
     Add-Check 'ade.view_undo_second_move_saved' $secondMoveSaved 'x=48 persisted after second arrow move'
@@ -621,10 +621,16 @@ try {
     if ($null -ne (ById 'AdeUndoMoveButton')) { Invoke-El (ById 'AdeUndoMoveButton') '撤销移动' }
     $undoToAuto = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $uj2 = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($uj2.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)
     Add-Check 'ade.view_undo_second_step_returns_to_auto' $undoToAuto 'second undo removes the remaining manual digest'
-    [void](Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 10)
-    Send-Keys '{RIGHT}'
-    $reMovedForReset = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
-    Add-Check 'ade.view_undo_setup_removed_move_for_reset' $reMovedForReset 'x=28 persisted again before reset test'
+    $redoButton = WaitId 'AdeRedoMoveButton' 5
+    $redoAfterUndoInfo = Get-ElInfo $redoButton
+    Add-Check 'ade.view_redo_button_enabled_after_undo' ($null -ne $redoAfterUndoInfo -and $redoAfterUndoInfo.isEnabled) ('enabled=' + $(if ($null -eq $redoAfterUndoInfo) { '' } else { $redoAfterUndoInfo.isEnabled }))
+    if ($null -ne $redoButton) { Invoke-El $redoButton '重做移动' }
+    $redoTo28 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
+    Add-Check 'ade.view_redo_restores_first_undone_move' $redoTo28 'redone move restored x=28'
+    if ($null -ne (ById 'AdeRedoMoveButton')) { Invoke-El (ById 'AdeRedoMoveButton') '重做移动' }
+    $redoTo48 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*48\b') } 5)
+    Add-Check 'ade.view_redo_restores_second_undone_move' $redoTo48 'second redo restored x=48'
+    Add-Check 'ade.view_redo_setup_manual_for_reset' $redoTo48 'manual x=48 is persisted before reset test'
     $resetDefaultButton = FindButton '恢复默认'
     if ($null -ne $resetDefaultButton) { Invoke-El $resetDefaultButton '恢复默认' }
     $resetCleared = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $rj = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($rj.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)
