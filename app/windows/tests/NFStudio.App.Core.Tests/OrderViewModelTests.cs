@@ -135,13 +135,13 @@ internal static class OrderViewModelTests
         check(alpha.AddressText == "nf://order/po_alpha-0001" && alpha.StatusGlyph.Length > 0, "list ux address meta and glyph");
 
         vm.SetSearch("说明书");
-        check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_alpha-0001" && vm.ListSummaryText == "显示 1 / 共 7 条" && vm.HasActiveQuery, "list ux search by title");
+        check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_alpha-0001" && vm.ListSummaryText == "显示 1 / 共 7 条 · 搜索：说明书" && vm.HasActiveQuery, "list ux search by title");
         vm.SetSearch("po_beta");
         check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_beta-0002", "list ux search by id");
         vm.SetSearch("nf://order/po_gamma-0003");
         check(vm.DisplayRows.Count == 1 && vm.DisplayRows[0].Id == "po_gamma-0003", "list ux search by object address");
         vm.SetSearch("  no-such-order  ");
-        check(vm.DisplayRows.Count == 0 && vm.ShowEmptyState && vm.HasActiveQuery && vm.EmptyStateTitle == "没有符合条件的生产单" && vm.EmptyStateCtaText == "清除筛选" && vm.EmptyAction == OrderListEmptyAction.ClearFilters && vm.ListSummaryText == "显示 0 / 共 7 条", "list ux no-match empty state");
+        check(vm.DisplayRows.Count == 0 && vm.ShowEmptyState && vm.HasActiveQuery && vm.EmptyStateTitle == "没有符合条件的生产单" && vm.EmptyStateCtaText == "清除筛选" && vm.EmptyAction == OrderListEmptyAction.ClearFilters && vm.ListSummaryText == "显示 0 / 共 7 条 · 搜索：no-such-order", "list ux no-match empty state");
         vm.ClearFilters();
         check(vm.DisplayRows.Count == 7 && vm.SearchText == "" && vm.FilterIndex == 0 && !vm.ShowEmptyState && !vm.HasActiveQuery, "list ux clear filters restores all");
 
@@ -264,7 +264,7 @@ internal static class OrderViewModelTests
         var failed = vm.ConfirmSaveParams();
         check(failed is not null && !failed.Ok && fake.SaveParamsCalls == 2, "detail confirm save returns failed result");
         check(vm.State == OrderUiState.Error && vm.View is null && vm.ErrorCode == "NF-E-003" && vm.Pending == OrderDetailPending.None && vm.PendingSave is null, "detail save failure becomes error and clears pending");
-        check(vm.ErrorMessage == "保存被拒：NF-E-003 · 模拟写入被拒 · 改参数后重试", "detail save failure keeps old rejected copy");
+        check(vm.ErrorMessage == "无法保存参数：模拟写入被拒 · 改参数后重试 · NF-E-003", "detail save failure keeps old rejected copy");
         check(fake.DetailCalls == beforeReloadGuard + 1, "detail save failure does not reload");
 
         fake.SaveParamsResult = new OrderWriteResult(true, null);
