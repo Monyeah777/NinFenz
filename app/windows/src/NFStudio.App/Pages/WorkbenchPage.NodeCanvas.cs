@@ -86,13 +86,18 @@ public sealed partial class WorkbenchPage
         AdeGraphCanvas.Width = maxRight + AdeLayoutPad;
         AdeGraphCanvas.Height = maxBottom + AdeLayoutPad;
         RenderAdeEdgeLines();
+        CreateAdeGuides();
+        UpdateAdeCanvasSelection();
+    }
+
+    private void CreateAdeGuides()
+    {
         _adeGuideVertical = new Rectangle { Width = 1, Height = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed, Fill = new SolidColorBrush(Microsoft.UI.Colors.Orange) };
         _adeGuideHorizontal = new Rectangle { Width = 1, Height = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed, Fill = new SolidColorBrush(Microsoft.UI.Colors.Orange) };
         Canvas.SetZIndex(_adeGuideVertical, 10);
         Canvas.SetZIndex(_adeGuideHorizontal, 10);
         AdeGraphCanvas.Children.Add(_adeGuideVertical);
         AdeGraphCanvas.Children.Add(_adeGuideHorizontal);
-        UpdateAdeCanvasSelection();
     }
 
     private void UpdateAdeCanvasSelection()
@@ -130,29 +135,30 @@ public sealed partial class WorkbenchPage
             var baseY = y2 - uy * 8;
             var sideX = -uy * 4;
             var sideY = ux * 4;
-            foreach (var seg in new[]
-            {
-                (x1, y1, x2, y2),
-                (x2, y2, baseX + sideX, baseY + sideY),
-                (x2, y2, baseX - sideX, baseY - sideY),
-            })
-            {
-                var line = new Line
-                {
-                    Stroke = AdeEdgeBrush(),
-                    StrokeThickness = 1.25,
-                    Opacity = 1, // WCAG 1.4.11: 0.6 made the edge/arrow contrast fall below 3:1 on light surfaces
-                    IsHitTestVisible = false,
-                };
-                line.X1 = seg.Item1;
-                line.Y1 = seg.Item2;
-                line.X2 = seg.Item3;
-                line.Y2 = seg.Item4;
-                Canvas.SetZIndex(line, -1);
-                AdeGraphCanvas.Children.Add(line);
-                _adeEdgeLines.Add(line);
-            }
+            AddAdeEdgeSegment(x1, y1, x2, y2);
+            AddAdeEdgeSegment(x2, y2, baseX + sideX, baseY + sideY);
+            AddAdeEdgeSegment(x2, y2, baseX - sideX, baseY - sideY);
         }
+    }
+
+
+    // Extracted to keep the member block under the internal quality ratchet.
+    private void AddAdeEdgeSegment(double x1, double y1, double x2, double y2)
+    {
+        var line = new Line
+        {
+            Stroke = AdeEdgeBrush(),
+            StrokeThickness = 1.25,
+            Opacity = 1, // WCAG 1.4.11: 0.6 made the edge/arrow contrast fall below 3:1 on light surfaces
+            IsHitTestVisible = false,
+        };
+        line.X1 = x1;
+        line.Y1 = y1;
+        line.X2 = x2;
+        line.Y2 = y2;
+        Canvas.SetZIndex(line, -1);
+        AdeGraphCanvas.Children.Add(line);
+        _adeEdgeLines.Add(line);
     }
 
     /// <summary>WCAG 1.4.11: WbControlOutline is theme-specific and >=3:1 on all Workbench surfaces; fallback is opaque slate.</summary>
