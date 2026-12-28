@@ -591,6 +591,15 @@ try {
     $nodeMoved = $nodeMoveSaved -and ($nodePositionJson -match '"x"\s*:\s*28\b') -and ($nodePositionJson -match '"y"\s*:\s*8\b')
     Add-Check 'ade.canvas_node_arrow_key_moves' $nodeMoved ('focused=' + (Focused-Info).automationId + '; persisted x=28, y=8 (auto x=8 + arrow 20)')
     Add-Check 'ade.canvas_node_move_persisted' $nodeMoveSaved 'workbench-node-canvas.json written after arrow move'
+    $posBeforeContentUndo = [IO.File]::ReadAllText($nodePositionsPath)
+    Send-Keys '^z'
+    $contentUndone = [bool](Wait-Until { (NameOf 'ActionStatusText') -like '已撤销*' } 5)
+    $posAfterContentUndo = [IO.File]::ReadAllText($nodePositionsPath)
+    Add-Check 'p19.shell_content_undo_does_not_move_manual_node' ($contentUndone -and $posAfterContentUndo -eq $posBeforeContentUndo) ('contentUndone=' + $contentUndone + '; nodePositionUnchanged=' + ($posAfterContentUndo -eq $posBeforeContentUndo))
+    Send-Keys '^y'
+    $contentRedone = [bool](Wait-Until { (NameOf 'ActionStatusText') -like '已重做*' } 5)
+    $posAfterContentRedo = [IO.File]::ReadAllText($nodePositionsPath)
+    Add-Check 'p19.shell_content_redo_does_not_move_manual_node' ($contentRedone -and $posAfterContentRedo -eq $posBeforeContentUndo) ('contentRedone=' + $contentRedone + '; nodePositionUnchanged=' + ($posAfterContentRedo -eq $posBeforeContentUndo))
     $undoMoveButton = WaitId 'AdeUndoMoveButton' 5
     $undoBeforeInfo = Get-ElInfo $undoMoveButton
     Add-Check 'ade.view_undo_button_enabled_after_move' ($null -ne $undoBeforeInfo -and $undoBeforeInfo.isEnabled) ('enabled=' + $(if ($null -eq $undoBeforeInfo) { '' } else { $undoBeforeInfo.isEnabled }))
