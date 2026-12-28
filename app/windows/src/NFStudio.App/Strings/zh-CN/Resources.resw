@@ -4849,6 +4849,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_OrderList_TimeHoursAgoSuffix" xml:space="preserve"><value> 小时前</value></data>
   <data name="UxCode_OrderList_TimeYesterday" xml:space="preserve"><value>昨天</value></data>
   <data name="UxCode_OrderList_SepComma" xml:space="preserve"><value>，</value></data>
+  <data name="UxCode_OrderParam_TextFieldHint" xml:space="preserve"><value>普通文本直接输入；数字、true/false 按 JSON 写法；留空表示空字符串。</value></data>
   <data name="UxCode_OrderDetailView_001" xml:space="preserve"><value>草稿</value></data>
   <data name="UxCode_OrderDetailView_002" xml:space="preserve"><value>已释放</value></data>
   <data name="UxCode_OrderDetailView_003" xml:space="preserve"><value>已关闭</value></data>

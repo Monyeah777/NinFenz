@@ -4849,6 +4849,7 @@ Term variants: {0}</value></data>
   <data name="UxCode_OrderList_TimeHoursAgoSuffix" xml:space="preserve"><value> h ago</value></data>
   <data name="UxCode_OrderList_TimeYesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="UxCode_OrderList_SepComma" xml:space="preserve"><value>, </value></data>
+  <data name="UxCode_OrderParam_TextFieldHint" xml:space="preserve"><value>Type plain text directly; use JSON syntax for numbers and true/false; an empty field means an empty string.</value></data>
   <data name="UxCode_OrderDetailView_001" xml:space="preserve"><value>Draft</value></data>
   <data name="UxCode_OrderDetailView_002" xml:space="preserve"><value>Released</value></data>
   <data name="UxCode_OrderDetailView_003" xml:space="preserve"><value>Closed</value></data>
