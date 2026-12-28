@@ -4343,7 +4343,7 @@ Instruction: {2}</value></data>
   <data name="UxCode_MainWindow_ShellSearchPlaceholder" xml:space="preserve"><value>Search pages, tools, actions or recent… (Enter opens, Esc closes)</value></data>
   <data name="UxCode_MainWindow_ShellSearchFooter" xml:space="preserve"><value>Up/Down select · Enter open · Esc close</value></data>
   <data name="UxCode_MainWindow_ShellRecentEmpty" xml:space="preserve"><value>No recent pages yet</value></data>
-  <data name="UxCode_MainWindow_ShellSearchMetaFormat" xml:space="preserve"><value>{0} results</value></data>
+  <data name="UxCode_MainWindow_ShellSearchMetaFormat" xml:space="preserve"><value>Results: {0}</value></data>
   <data name="UxCode_Share_AssembleBeforeSave" xml:space="preserve"><value>Assemble first, then save.</value></data>
   <data name="UxCode_Share_SavedFormat" xml:space="preserve"><value>Saved {0}</value></data>
   <data name="UxCode_Share_SaveFailedFormat" xml:space="preserve"><value>Save failed: {0}</value></data>
@@ -4444,7 +4444,7 @@ Term variants: {0}</value></data>
   <data name="UxCode_Export_OutputDirUnavailableFormat" xml:space="preserve"><value>Output directory is unavailable: {0}</value></data>
   <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>Export failed</value></data>
   <data name="UxCode_Export_ExportedFormatsFormat" xml:space="preserve"><value>Exported {0}/7 formats to {1}{2}</value></data>
-  <data name="UxCode_Search_ResultCountFormat" xml:space="preserve"><value>{0} results (local)</value></data>
+  <data name="UxCode_Search_ResultCountFormat" xml:space="preserve"><value>Local results: {0}</value></data>
   <data name="UxCode_Search_SubmitButton" xml:space="preserve"><value>Search</value></data>
   <data name="UxCode_Security_NoInjectionFound" xml:space="preserve"><value>No injection patterns found</value></data>
   <data name="UxCode_Blocks_SummaryFormat" xml:space="preserve"><value>Headings {0} · Lists {1} · Paragraphs {2}</value></data>
