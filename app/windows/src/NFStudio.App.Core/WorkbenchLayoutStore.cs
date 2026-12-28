@@ -167,11 +167,12 @@ public sealed class NodeCanvasPositionStore
 
     public void Save(string? digest, IReadOnlyDictionary<string, NodeCanvasPoint> positions)
     {
-        if (string.IsNullOrWhiteSpace(digest) || positions.Count == 0) return;
+        if (string.IsNullOrWhiteSpace(digest)) return;
         try
         {
             var doc = Read();
-            doc.ByDigest[digest] = positions.ToDictionary(p => p.Key, p => Normalize(p.Value));
+            if (positions.Count == 0) doc.ByDigest.Remove(digest);
+            else doc.ByDigest[digest] = positions.ToDictionary(p => p.Key, p => Normalize(p.Value));
             AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(doc, JsonOptions));
         }
         catch { /* layout is view state: a write failure must not break editing */ }

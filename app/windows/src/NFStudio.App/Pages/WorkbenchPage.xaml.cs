@@ -75,6 +75,12 @@ public sealed partial class WorkbenchPage : CancellablePage
     public WorkbenchPage()
     {
         InitializeComponent();
+        var undoMoveText = UxText.Get("UxCode_Workbench_AdeUndoMove");
+        AdeUndoMoveButton.Content = undoMoveText;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(AdeUndoMoveButton, undoMoveText);
+        var undoMoveHelp = UxText.Get("UxCode_Workbench_AdeUndoMoveHelp");
+        ToolTipService.SetToolTip(AdeUndoMoveButton, undoMoveHelp);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AdeUndoMoveButton, undoMoveHelp);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

@@ -33,6 +33,7 @@ public sealed partial class WorkbenchPage
     private double _adeDragStartLeft;
     private double _adeDragStartTop;
     private bool _adeDragMoved;
+    private readonly Stack<(string NodeId, NodeCanvasPoint? Before)> _adeViewUndoStack = new();
 
     private void RenderAdeCanvas()
     {
@@ -234,6 +235,7 @@ public sealed partial class WorkbenchPage
         var y = Math.Max(0, Canvas.GetTop(button) + dy);
         Canvas.SetLeft(button, x);
         Canvas.SetTop(button, y);
+        PushAdeViewUndo(_adeView[index].NodeId);
         _adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint(x, y);
         SaveAdeCanvasPositions();
         RenderAdeEdgeLines();
@@ -294,6 +296,7 @@ public sealed partial class WorkbenchPage
         button.ReleasePointerCapture(e.Pointer);
         if (_adeDragMoved && button.Tag is int index && index >= 0 && index < _adeView.Count)
         {
+            PushAdeViewUndo(_adeView[index].NodeId);
             _adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint(Canvas.GetLeft(button), Canvas.GetTop(button));
             SaveAdeCanvasPositions();
         }
@@ -337,8 +340,34 @@ public sealed partial class WorkbenchPage
     private void ResetAdeCanvasLayout()
     {
         _adeManualPositions.Clear();
+        _adeViewUndoStack.Clear();
         _adePositionStore.ClearAll();
         RenderAdeCanvas();
+        UpdateAdeUndoButton();
+    }
+
+    private void PushAdeViewUndo(string nodeId)
+    {
+        var before = _adeManualPositions.TryGetValue(nodeId, out var old) ? old : (NodeCanvasPoint?)null;
+        _adeViewUndoStack.Push((nodeId, before));
+        UpdateAdeUndoButton();
+    }
+
+    /// <summary>P19: per-move view undo, separate from content Ctrl+Z.</summary>
+    private void OnAdeUndoViewMove(object sender, RoutedEventArgs e)
+    {
+        if (_adeViewUndoStack.Count == 0) return;
+        var (nodeId, before) = _adeViewUndoStack.Pop();
+        if (before.HasValue) _adeManualPositions[nodeId] = before.Value;
+        else _adeManualPositions.Remove(nodeId);
+        SaveAdeCanvasPositions();
+        RenderAdeCanvas();
+        UpdateAdeUndoButton();
+    }
+
+    private void UpdateAdeUndoButton()
+    {
+        if (AdeUndoMoveButton is not null) AdeUndoMoveButton.IsEnabled = _adeViewUndoStack.Count > 0;
     }
 
     private void SaveAdeCanvasPositions()

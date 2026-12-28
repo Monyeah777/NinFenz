@@ -117,6 +117,7 @@
                     <Button x:Uid="WorkbenchPage_AdeRollbackButton" x:Name="AdeRollbackButton" AccessKey="Z" Content="ADE 回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_ShortcutsButton" x:Name="ShortcutsButton" Content="快捷键" Click="OnShortcuts" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_ThemeButton" x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
+            <Button x:Name="AdeUndoMoveButton" Click="OnAdeUndoViewMove" Style="{StaticResource WbTopButton}" IsEnabled="False" />
                     <Button x:Uid="WorkbenchPage_Button_06" Content="命令" Click="OnCommand" Style="{StaticResource WbTopButton}" />
                 </StackPanel>
             </Grid>

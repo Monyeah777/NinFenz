@@ -5899,4 +5899,6 @@ candidates: </value></data>
   <data name="UxCode_Iade_DeleteAnnotationTitle" xml:space="preserve"><value>Delete this annotation?</value></data>
   <data name="UxCode_Iade_DeleteAnnotationContent" xml:space="preserve"><value>This permanently removes the selected annotation and cannot be undone. Annotation: {0}</value></data>
   <data name="UxCode_Workbench_ThemeToggleName" xml:space="preserve"><value>Switch workbench theme (current: {0})</value></data>
+  <data name="UxCode_Workbench_AdeUndoMove" xml:space="preserve"><value>Undo move</value></data>
+  <data name="UxCode_Workbench_AdeUndoMoveHelp" xml:space="preserve"><value>Undo the last node move (view only; content history is unaffected)</value></data>
 </root>

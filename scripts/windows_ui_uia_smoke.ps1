@@ -591,6 +591,18 @@ try {
     $nodeMoved = $nodeMoveSaved -and ($nodePositionJson -match '"x"\s*:\s*28\b') -and ($nodePositionJson -match '"y"\s*:\s*8\b')
     Add-Check 'ade.canvas_node_arrow_key_moves' $nodeMoved ('focused=' + (Focused-Info).automationId + '; persisted x=28, y=8 (auto x=8 + arrow 20)')
     Add-Check 'ade.canvas_node_move_persisted' $nodeMoveSaved 'workbench-node-canvas.json written after arrow move'
+    $undoMoveButton = WaitId 'AdeUndoMoveButton' 5
+    $undoBeforeInfo = Get-ElInfo $undoMoveButton
+    Add-Check 'ade.view_undo_button_enabled_after_move' ($null -ne $undoBeforeInfo -and $undoBeforeInfo.isEnabled) ('enabled=' + $(if ($null -eq $undoBeforeInfo) { '' } else { $undoBeforeInfo.isEnabled }))
+    if ($null -ne $undoMoveButton) { Invoke-El $undoMoveButton '撤销移动' }
+    $undoCleared = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $uj = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($uj.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)
+    Add-Check 'ade.view_undo_reverts_move' $undoCleared 'workbench-node-canvas.json digest cleared after 撤销移动'
+    $undoAfterInfo = Get-ElInfo (ById 'AdeUndoMoveButton')
+    Add-Check 'ade.view_undo_button_disabled_when_empty' ($null -ne $undoAfterInfo -and -not $undoAfterInfo.isEnabled) ('enabled=' + $(if ($null -eq $undoAfterInfo) { '' } else { $undoAfterInfo.isEnabled }))
+    [void](Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 10)
+    Send-Keys '{RIGHT}'
+    $reMoved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
+    Add-Check 'ade.view_undo_removed_move_then_move_again' $reMoved 'x=28 persisted again before testing reset'
     $resetDefaultButton = FindButton '恢复默认'
     if ($null -ne $resetDefaultButton) { Invoke-El $resetDefaultButton '恢复默认' }
     $resetCleared = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $rj = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($rj.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)

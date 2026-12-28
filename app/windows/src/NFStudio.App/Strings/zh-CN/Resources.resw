@@ -5899,4 +5899,6 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Iade_DeleteAnnotationTitle" xml:space="preserve"><value>删除这条标注？</value></data>
   <data name="UxCode_Iade_DeleteAnnotationContent" xml:space="preserve"><value>将永久移除当前选中的标注，且不能撤销。标注：{0}</value></data>
   <data name="UxCode_Workbench_ThemeToggleName" xml:space="preserve"><value>切换工作台主题（当前：{0}）</value></data>
+  <data name="UxCode_Workbench_AdeUndoMove" xml:space="preserve"><value>撤销移动</value></data>
+  <data name="UxCode_Workbench_AdeUndoMoveHelp" xml:space="preserve"><value>撤销上一次节点移动（只改视图，不影响内容历史）</value></data>
 </root>
