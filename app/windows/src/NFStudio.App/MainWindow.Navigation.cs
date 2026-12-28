@@ -131,6 +131,7 @@ public sealed partial class MainWindow
 
     private void CloseOverlays()
     {
+        RememberOverlayRevealForResume();
         FinishOverlayReveal();
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
@@ -142,6 +143,7 @@ public sealed partial class MainWindow
     private void CloseOverlays(bool restoreFocus)
     {
         var wasOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible || HelpOverlay.Visibility == Visibility.Visible;
+        RememberOverlayRevealForResume();
         FinishOverlayReveal();
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;

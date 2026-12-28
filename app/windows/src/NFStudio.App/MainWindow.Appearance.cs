@@ -25,6 +25,8 @@ public sealed partial class MainWindow
     private DispatcherQueueTimer? _fontScaleSettleTimer;
     private Storyboard? _overlayReveal;
     private FrameworkElement? _overlayRevealTarget;
+    private FrameworkElement? _overlayResumeTarget;
+    private double _overlayResumeOpacity;
     private int _appliedFontScalePercent = -1;
     private bool _appearanceReady;
     private bool _reduceMotion;
@@ -111,6 +113,8 @@ public sealed partial class MainWindow
         _reduceMotion = AppearanceOptions.EffectiveReducedMotion(AppSettings.Motion, SystemAnimationsEnabled());
         if (!_reduceMotion) return;
         FinishOverlayReveal();
+        _overlayResumeTarget = null;
+        _overlayResumeOpacity = 0;
         ExpertWorkbenchPanel.Opacity = 1;
         CommandSearchOverlay.Opacity = 1;
         HelpOverlay.Opacity = 1;
@@ -122,15 +126,25 @@ public sealed partial class MainWindow
         if (!AppearanceOptions.ShouldAnimate(AppearanceOptions.OverlayRevealDurationMs, _reduceMotion))
         {
             FinishOverlayReveal();
+            _overlayResumeTarget = null;
+            _overlayResumeOpacity = 0;
             overlay.Opacity = 1;
             return;
         }
+        // If the same overlay was closed mid-fade, resume from the opacity the user last saw.
+        var from = ReferenceEquals(_overlayResumeTarget, overlay)
+            ? Math.Clamp(_overlayResumeOpacity, 0, 1)
+            : 0;
+        _overlayResumeTarget = null;
+        _overlayResumeOpacity = 0;
         FinishOverlayReveal(); // cancel any stale hidden reveal before starting another
-        overlay.Opacity = 0;
+        if (from >= 1) { overlay.Opacity = 1; return; }
+        overlay.Opacity = from;
         var duration = TimeSpan.FromMilliseconds(
             AppearanceOptions.MotionDurationMs(AppearanceOptions.OverlayRevealDurationMs, _reduceMotion));
         var animation = new DoubleAnimation
         {
+            From = from,
             To = 1,
             Duration = new Duration(duration),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
@@ -141,7 +155,22 @@ public sealed partial class MainWindow
         storyboard.Children.Add(animation);
         _overlayReveal = storyboard;
         _overlayRevealTarget = overlay;
+        storyboard.Completed += (_, _) =>
+        {
+            if (!ReferenceEquals(_overlayReveal, storyboard)) return;
+            _overlayReveal = null;
+            _overlayRevealTarget = null;
+            overlay.Opacity = 1;
+        };
         storyboard.Begin();
+    }
+
+    /// <summary>Remember a mid-fade visibility so an immediate re-open can continue from the current opacity.</summary>
+    private void RememberOverlayRevealForResume()
+    {
+        if (_overlayReveal is null || _overlayRevealTarget is null) return;
+        _overlayResumeTarget = _overlayRevealTarget;
+        _overlayResumeOpacity = Math.Clamp(_overlayRevealTarget.Opacity, 0, 1);
     }
 
     /// <summary>F4: stopping a reveal must land on the final opaque state and drop its target, not leave a hidden animation running.</summary>
