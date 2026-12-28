@@ -26,7 +26,14 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Namespace Native.WinUiUiaConflict -Name User32 -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+[DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+[DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
 [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
@@ -79,6 +86,36 @@ function Wait-Until([scriptblock]$probe, [int]$seconds = 20) {
         Start-Sleep -Milliseconds 250
     }
 }
+function ToFront {
+    try {
+        $fg = [Native.WinUiUiaConflict.User32]::GetForegroundWindow()
+        if ($fg -eq $script:hwnd) { return }
+        [uint32]$ft = 0
+        [Native.WinUiUiaConflict.User32]::GetWindowThreadProcessId($fg, [ref]$ft) | Out-Null
+        $me = [Native.WinUiUiaConflict.User32]::GetCurrentThreadId()
+        [Native.WinUiUiaConflict.User32]::AttachThreadInput($ft, $me, $true) | Out-Null
+        try {
+            [Native.WinUiUiaConflict.User32]::ShowWindow($script:hwnd, 9) | Out-Null
+            [Native.WinUiUiaConflict.User32]::BringWindowToTop($script:hwnd) | Out-Null
+            [Native.WinUiUiaConflict.User32]::SetForegroundWindow($script:hwnd) | Out-Null
+        } finally {
+            [Native.WinUiUiaConflict.User32]::AttachThreadInput($ft, $me, $false) | Out-Null
+        }
+    } catch { }
+    Start-Sleep -Milliseconds 200
+}
+function Send-Shortcut([string]$keys) {
+    ToFront
+    Start-Sleep -Milliseconds 150
+    [System.Windows.Forms.SendKeys]::SendWait($keys)
+}
+function Is-GlobalSearchOpen {
+    $e = ById 'GlobalSearchBox'
+    if ($null -eq $e) { return $false }
+    $info = Get-ElInfo $e
+    return ($null -ne $info -and -not $info.isOffscreen -and $info.bounds.width -gt 0 -and $info.bounds.height -gt 0)
+}
+
 function Get-ElInfo($el) {
     if ($null -eq $el) { return $null }
     try {
@@ -366,6 +403,13 @@ try {
     $btnKeep = ById 'SecondaryButton'
     if ($null -eq $btnKeep) { $btnKeep = Find-ElementByName '保留本地会话并覆盖磁盘' 'ControlType.Button' }
     Add-Check 'conflict.dialog_buttons_present' ($null -ne $btnReload -and $null -ne $btnKeep) ('primaryId=PrimaryButton found=' + ($null -ne $btnReload) + '; primaryName=' + (Get-ElInfo $btnReload).name + '; secondaryName=' + (Get-ElInfo $btnKeep).name)
+    $searchClosedBefore = -not (Is-GlobalSearchOpen)
+    Add-Check 'conflict.global_search_closed_before_shortcut' $searchClosedBefore ('searchVisible=' + (-not $searchClosedBefore))
+    Send-Shortcut '^k'
+    Start-Sleep -Milliseconds 500
+    $searchStillClosed = -not (Is-GlobalSearchOpen)
+    $dialogStillVisible = $null -ne (Find-ElementByName $titleZh)
+    Add-Check 'conflict.ctrl_k_blocked_by_modal_dialog' ($searchStillClosed -and $dialogStillVisible) ('searchClosed=' + $searchStillClosed + '; dialogStillVisible=' + $dialogStillVisible)
     Write-Log ('dialog buttons: ' + (($allBtnInfos | ForEach-Object { $_.automationId + '=' + $_.name }) -join ' | '))
     Add-Check 'conflict.disk_not_overwritten_before_choice' ((Read-SessionDocId) -eq $docB.id) ('disk still document_id=' + (Read-SessionDocId) + ' (doc B), not local doc C')
     $lines1 = @(Get-ConflictLines)
