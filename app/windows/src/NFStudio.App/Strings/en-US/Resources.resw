@@ -4817,7 +4817,7 @@ Term variants: {0}</value></data>
   <data name="UxCode_OrderChain_LastFailedPrefix" xml:space="preserve"><value>Last failure: </value></data>
   <data name="UxCode_OrderChain_NextStepSuffix" xml:space="preserve"><value> · Next: </value></data>
   <data name="UxCode_OrderChain_Done" xml:space="preserve"><value>Completed</value></data>
-  <data name="UxCode_OrderChain_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="UxCode_OrderChain_Current" xml:space="preserve"><value>Next step</value></data>
   <data name="UxCode_OrderChain_Attention" xml:space="preserve"><value>Needs attention</value></data>
   <data name="UxCode_OrderChain_NotStarted" xml:space="preserve"><value>Not started</value></data>
   <data name="UxCode_OrderChain_StepPrefix" xml:space="preserve"><value>Step </value></data>

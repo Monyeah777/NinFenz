@@ -4817,7 +4817,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_OrderChain_LastFailedPrefix" xml:space="preserve"><value>上次失败：</value></data>
   <data name="UxCode_OrderChain_NextStepSuffix" xml:space="preserve"><value> · 下一步：</value></data>
   <data name="UxCode_OrderChain_Done" xml:space="preserve"><value>已完成</value></data>
-  <data name="UxCode_OrderChain_Current" xml:space="preserve"><value>当前</value></data>
+  <data name="UxCode_OrderChain_Current" xml:space="preserve"><value>下一步</value></data>
   <data name="UxCode_OrderChain_Attention" xml:space="preserve"><value>需处理</value></data>
   <data name="UxCode_OrderChain_NotStarted" xml:space="preserve"><value>未开始</value></data>
   <data name="UxCode_OrderChain_StepPrefix" xml:space="preserve"><value>第 </value></data>
