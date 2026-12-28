@@ -569,6 +569,7 @@ public sealed partial class WorkbenchPage
         {
             SetCodeMode(false, "");
         }
+        UpdateAdeCanvasSelection();
     }
 
 }

@@ -38,3 +38,11 @@ def test_ade_filter_status_is_a_polite_live_region() -> None:
     xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml").read_text(encoding="utf-8")
     line = next(l for l in xaml.splitlines() if 'x:Name="AdeStatus"' in l)
     assert 'AutomationProperties.LiveSetting="Polite"' in line
+
+
+def test_ade_canvas_node_selected_state_is_exposed() -> None:
+    canvas = CANVAS.read_text(encoding="utf-8")
+    assert "private void UpdateAdeCanvasSelection()" in canvas
+    assert "AutomationProperties.SetItemStatus(pair.Value, pair.Key == selectedId ? selectedText : \"\");" in canvas
+    assert 'UxText.Get("UxCode_Workbench_AdeNodeSelectedStatus")' in canvas
+    assert "UpdateAdeCanvasSelection();" in AGENT.read_text(encoding="utf-8")

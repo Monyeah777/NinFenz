@@ -92,6 +92,16 @@ public sealed partial class WorkbenchPage
         Canvas.SetZIndex(_adeGuideHorizontal, 10);
         AdeGraphCanvas.Children.Add(_adeGuideVertical);
         AdeGraphCanvas.Children.Add(_adeGuideHorizontal);
+        UpdateAdeCanvasSelection();
+    }
+
+    private void UpdateAdeCanvasSelection()
+    {
+        var selectedId = AdeGraphList is not null && AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count
+            ? _adeView[AdeGraphList.SelectedIndex].NodeId : null;
+        var selectedText = UxText.Get("UxCode_Workbench_AdeNodeSelectedStatus");
+        foreach (var pair in _adeButtonById)
+            AutomationProperties.SetItemStatus(pair.Value, pair.Key == selectedId ? selectedText : "");
     }
 
     /// <summary>P15/P18: directed edges stop at card borders and show a small arrowhead; the ADE list names every edge.</summary>

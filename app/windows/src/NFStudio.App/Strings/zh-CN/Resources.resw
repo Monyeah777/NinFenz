@@ -5894,4 +5894,5 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_AdeRelOutFormat" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="UxCode_Workbench_AdeRelInFormat" xml:space="preserve"><value>{0} ← {1}</value></data>
   <data name="UxCode_Workbench_AdeDepthFormat" xml:space="preserve"><value>层级 {0}</value></data>
+  <data name="UxCode_Workbench_AdeNodeSelectedStatus" xml:space="preserve"><value>已选中</value></data>
 </root>
