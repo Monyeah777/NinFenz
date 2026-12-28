@@ -454,3 +454,31 @@ fn plan_shape_violations_are_nf_asm_008() {
         "NF-ASM-008",
     );
 }
+
+#[test]
+fn stale_recompute_reuses_unchanged_prefix_artifacts() {
+    let dir = tmpdir("run_stale_partial");
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "all", "run_dir": run_dir_str(&dir)}),
+    );
+    let before = artifacts(&dir);
+    let s01_mtime = std::fs::metadata(dir.join("S01/artifact.json")).unwrap().modified().unwrap();
+    let mut changed = plan(false);
+    changed["steps"][1]["inputs"] = json!(["outline-v2"]);
+    let stale_env = dispatch(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&dir), "plan": changed}),
+    );
+    assert_eq!(stale_env.error.as_ref().unwrap()["code"], "NF-ASM-011");
+    let msg = stale_env.error.unwrap()["message"].as_str().unwrap().to_string();
+    assert!(msg.contains("S02") && !msg.contains("S01"), "{msg}");
+    run_ok(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&dir), "plan": changed, "recompute": true}),
+    );
+    let after = artifacts(&dir);
+    assert_eq!(before.get("S01/artifact.json"), after.get("S01/artifact.json"), "unchanged prefix artifact bytes");
+    assert_eq!(s01_mtime, std::fs::metadata(dir.join("S01/artifact.json")).unwrap().modified().unwrap(), "unchanged prefix artifact must not be rewritten");
+    assert_ne!(before.get("S02/artifact.json"), after.get("S02/artifact.json"), "stale suffix artifact must be regenerated");
+}
