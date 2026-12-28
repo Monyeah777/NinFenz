@@ -308,7 +308,7 @@
                                 <RichEditBox x:Name="CodeRich" Grid.Column="1" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" MaxHeight="260" FontFamily="Cascadia Mono, Consolas" FontSize="13" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnCodeRichChanged" AutomationProperties.Name="代码块编辑框" />
                             </Grid>
                             <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
-                            <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="13" MaxHeight="160" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
+                            <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="14" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Uid="WorkbenchPage_Button_26" Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_Button_27" Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
