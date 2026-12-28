@@ -102,7 +102,7 @@ public sealed partial class CommandPalettePage : CancellablePage
         {
             var plan = CommandPalettePlanJson.Parse(PlanBox.Text);
             var response = plan is null ? null : _svc.Agent.Require().CheckPlanObject(CommandPalettePlanJson.PlanObject(plan));
-            StatusText.Text = response?.Ok == true ? UxText.Get("UxCode_CommandPalette_PlanValidated") : (response?.Error?.Code + ": " + response?.Error?.Message);
+            StatusText.Text = response?.Ok == true ? UxText.Get("UxCode_CommandPalette_PlanValidated") : (UxText.ErrorStatus(response?.Error?.Code, response?.Error?.Message, response?.Error?.Fix));
         }
         catch (Exception ex) { StatusText.Text = UxText.Get("UxCode_CommandPalette_PlanParseFailedPrefix") + ex.Message; }
     }

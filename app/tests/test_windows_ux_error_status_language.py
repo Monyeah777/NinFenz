@@ -21,3 +21,15 @@ def test_agent_error_status_is_reason_first_with_code_last() -> None:
     for lang in ("zh-CN", "en-US"):
         root = ET.parse(RES / lang / "Resources.resw").getroot()
         assert any(d.attrib["name"] == "UxCode_UiError_MissingMessage" for d in root.findall("data"))
+
+
+def test_no_simple_code_first_page_error_concat_remains() -> None:
+    pages = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages"
+    offenders = []
+    for path in sorted(pages.glob("*.cs")):
+        text = path.read_text(encoding="utf-8")
+        if ".Error?.Code + \": \" +" in text and ".Error?.Message" in text:
+            offenders.append(path.name)
+    assert offenders == []
+    assert "UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)" in (pages / "AgentPage.xaml.cs").read_text(encoding="utf-8")
+    assert "UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)" in (pages / "IadePage.xaml.cs").read_text(encoding="utf-8")

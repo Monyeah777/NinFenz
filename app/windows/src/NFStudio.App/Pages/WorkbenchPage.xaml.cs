@@ -652,7 +652,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = _svc.IadeWorkspace.Require().ImportFile(file.Path);
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         Refresh();
         SelectDocById(WorkbenchViewParser.DocumentId(response) ?? "");
         SetStatus(UxText.Get("UxCode_Workbench_Imported") + file.Name);
@@ -669,7 +669,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             var folder = await picker.PickSingleFolderAsync();
             if (folder is null) return;
             var response = _svc.IadeWorkspace.Require().ImportFolder(folder.Path, recursive: false);
-            if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var folderResult = WorkbenchViewParser.ImportFolder(response);
             Refresh();
             SetStatus(UxText.Format("UxCode_Workbench_ImportFolderSummary", folderResult.Imported, folderResult.Skipped, folderResult.ErrorCount));
@@ -683,7 +683,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().ImportText(
             "iade-workbench-sample.md",
             UxText.Get("UxCode_Workbench_SampleDocument"));
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         Refresh();
         SelectDocById(WorkbenchViewParser.DocumentId(response) ?? "");
         SetStatus(UxText.Get("UxCode_Workbench_SampleImported"));
@@ -836,7 +836,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().Search(_lastSearch, SearchPageSize, _searchOffset, field, sort);
         HitsList.Items.Clear();
         _hits.Clear();
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var n = 0;
         var page = WorkbenchViewParser.Search(response);
         foreach (var hit in page.Hits)
@@ -920,7 +920,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             sb.AppendLine();
         }
         var response = _svc.IadeWorkspace.Require().ImportText("iade-paging-sample.md", sb.ToString());
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         Refresh();
         SelectDocById(WorkbenchViewParser.DocumentId(response) ?? "");
         SetStatus(UxText.Get("UxCode_Workbench_PagingSampleImported"));
@@ -1041,7 +1041,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().List();
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         _documents.Clear();
         DocList.Items.Clear();
         foreach (var doc in WorkbenchViewParser.Documents(response))
@@ -1071,7 +1071,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var id = SelectedDocId;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().Open(id);
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var opened = WorkbenchViewParser.Open(response) ?? WorkbenchDocumentOpenView.Empty;
         _openedDocumentRevision = AgentProgress.DocumentRevision(opened);
         _blocks.Clear();
@@ -1160,7 +1160,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (doc is null || block is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentAndBlock")); return; }
         ShellActivity.ReportSaving();
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
-        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_BlockSaved") : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_BlockSaved") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok)
         {
             ShellActivity.ReportSaved(block);
@@ -1179,7 +1179,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var block = SelectedBlockId;
         if (doc is null || block is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) { SetStatus(UxText.Get("UxCode_Workbench_SelectBlockAndAnnotation")); return; }
         var response = _svc.IadeWorkspace.Require().Annotate(doc, block, AnnotationBox.Text.Trim());
-        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_AnnotationSaved") : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_AnnotationSaved") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok)
         {
             AnnotationBox.Text = "";
@@ -1358,7 +1358,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().ClaimCreate(doc, block, text, evidence);
         SetStatus(response.Ok
             ? (selected.Length > 0 ? UxText.Format("UxCode_Workbench_ClaimCreatedSelected", selected.Length) : UxText.Get("UxCode_Workbench_ClaimCreated"))
-            : (response.Error?.Code + ": " + response.Error?.Message));
+            : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -1419,7 +1419,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var id = _claims[ClaimList.SelectedIndex].Id;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().ClaimUpdate(id, status);
-        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ClaimUpdated") + status : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ClaimUpdated") + status : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok) OnDocSelected(this, null!);
     }
 

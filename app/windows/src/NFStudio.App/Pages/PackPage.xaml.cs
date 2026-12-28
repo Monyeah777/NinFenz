@@ -31,7 +31,7 @@ public sealed partial class PackPage : CancellablePage
             try
             {
                 var response = _svc.PackInstaller.Require().Install(folder.Path, _store.Root);
-                StatusText.Text = response.Ok ? UxText.Get("UxCode_Pack_Installed") : (response.Error?.Code + ": " + response.Error?.Message);
+                StatusText.Text = response.Ok ? UxText.Get("UxCode_Pack_Installed") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix));
                 Refresh();
             }
             catch (Exception ex)

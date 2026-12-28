@@ -55,6 +55,6 @@ public sealed partial class ValidationPage : CancellablePage
         var response = _svc.Validator.Require().Validate(PathBox.Text.Trim());
         StatusText.Text = response.Ok
             ? UxText.Get("UxCode_Validation_Passed")
-            : (response.Error?.Code + ": " + response.Error?.Message);
+            : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix));
     }
 }

@@ -41,7 +41,7 @@ public sealed partial class IadePage : CancellablePage
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = _svc.IadeWorkspace.Require().ImportFile(file.Path);
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         Refresh();
         SelectDocById(IadeViewParser.Import(response)?.DocumentId ?? "");
         SetStatus(UxText.Get("UxCode_Iade_ImportedPrefix") + file.Name); // 放在刷新/选中之后：这两步都会覆盖状态栏
@@ -58,7 +58,7 @@ public sealed partial class IadePage : CancellablePage
             var folder = await picker.PickSingleFolderAsync();
             if (folder is null) return;
             var response = _svc.IadeWorkspace.Require().ImportFolder(folder.Path, RecursiveFolder.IsChecked == true);
-            if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var importedView = IadeViewParser.FolderImport(response);
             var imported = importedView?.Imported ?? 0;
             var skipped = importedView?.Skipped ?? 0;
@@ -74,7 +74,7 @@ public sealed partial class IadePage : CancellablePage
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Iade_CoreNotLoaded")); return; }
         var text = UxText.Get("UxCode_Iade_SampleDocument");
         var response = _svc.IadeWorkspace.Require().ImportText("iade-sample.md", text);
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         Refresh();
         SelectDocById(IadeViewParser.Import(response)?.DocumentId ?? "");
         SetStatus(UxText.Get("UxCode_Iade_SampleImportedStatus"));
@@ -86,7 +86,7 @@ public sealed partial class IadePage : CancellablePage
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Iade_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().Repair();
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var repaired = IadeViewParser.Repair(response);
         var rebuilt = repaired?.RebuiltBlocks ?? 0;
         var missing = repaired?.MissingObjects ?? 0;
@@ -99,7 +99,7 @@ public sealed partial class IadePage : CancellablePage
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Iade_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().List();
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var listing = IadeViewParser.Documents(response) ?? new IadeDocumentListView();
         _vm.AcceptDocuments(listing.Documents);
         DocList.Items.Clear();
@@ -138,7 +138,7 @@ public sealed partial class IadePage : CancellablePage
         var id = SelectedDocId;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().Open(id);
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var open = IadeViewParser.Open(response) ?? new IadeOpenView();
         _vm.AcceptOpen(open);
         BlockList.Items.Clear();
@@ -171,7 +171,7 @@ public sealed partial class IadePage : CancellablePage
         var block = SelectedBlockId;
         if (doc is null || block is null) return;
         var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
-        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_BlockSaved") : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_BlockSaved") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -181,7 +181,7 @@ public sealed partial class IadePage : CancellablePage
         var block = SelectedBlockId;
         if (doc is null || block is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) return;
         var response = _svc.IadeWorkspace.Require().Annotate(doc, block, AnnotationBox.Text.Trim());
-        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationSaved") : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationSaved") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok)
         {
             AnnotationBox.Text = "";
@@ -206,7 +206,7 @@ public sealed partial class IadePage : CancellablePage
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var response = _svc.IadeWorkspace.Require().DeleteDocument(doc);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_DocumentDeleted") : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_DocumentDeleted") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
             if (response.Ok) Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDeleteDocument"); }
@@ -224,7 +224,7 @@ public sealed partial class IadePage : CancellablePage
         var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().ReviewAnnotation(id, decision);
-        SetStatus(response.Ok ? (decision == "accept" ? UxText.Get("UxCode_Iade_CandidateAccepted") : UxText.Get("UxCode_Iade_CandidateRejected")) : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? (decision == "accept" ? UxText.Get("UxCode_Iade_CandidateAccepted") : UxText.Get("UxCode_Iade_CandidateRejected")) : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -238,7 +238,7 @@ public sealed partial class IadePage : CancellablePage
         var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
         if (id is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) return;
         var response = _svc.IadeWorkspace.Require().UpdateAnnotation(id, AnnotationBox.Text.Trim());
-        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationUpdated") : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationUpdated") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -248,7 +248,7 @@ public sealed partial class IadePage : CancellablePage
         var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
         if (id is null) return;
         var response = _svc.IadeWorkspace.Require().DeleteAnnotation(id);
-        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationDeleted") : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationDeleted") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -273,7 +273,7 @@ public sealed partial class IadePage : CancellablePage
         var response = _svc.IadeWorkspace.Require().Search(_lastSearch, SearchPageSize, _searchOffset);
         HitsList.Items.Clear();
         _vm.ClearHits();
-        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var search = IadeViewParser.Search(response);
         var hits = search?.Hits ?? Array.Empty<IadeHitView>();
         _vm.AcceptHits(hits);
@@ -300,7 +300,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().Backup(file.Path);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_BackupWrittenPrefix") + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_BackupWrittenPrefix") + file.Path : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnBackup"); }
     }
@@ -326,7 +326,7 @@ public sealed partial class IadePage : CancellablePage
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var response = _svc.IadeWorkspace.Require().Restore(file.Path, true);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_RestoredPrefix") + file.Name : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_RestoredPrefix") + file.Name : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
             if (response.Ok) Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRestoreBackup"); }
@@ -343,7 +343,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
-            if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var ccos = IadeViewParser.CcosImport(response);
             var imported = ccos?.Imported ?? 0;
             var candidates = ccos?.Candidates ?? 0;
@@ -366,7 +366,7 @@ public sealed partial class IadePage : CancellablePage
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().VerifyCatalog(file.Path);
             var catalog = IadeViewParser.CatalogVerify(response);
-            SetStatus(response.Ok ? (UxText.Get("UxCode_Iade_CatalogVerifyPassedPrefix") + (catalog?.Assets ?? 0) + UxText.Get("UxCode_Iade_CatalogVerifyAssetsSuffix")) : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? (UxText.Get("UxCode_Iade_CatalogVerifyPassedPrefix") + (catalog?.Assets ?? 0) + UxText.Get("UxCode_Iade_CatalogVerifyAssetsSuffix")) : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnVerifyCatalog"); }
     }
@@ -382,7 +382,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ExportCatalog(file.Path);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_CatalogExportedPrefix") + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_CatalogExportedPrefix") + file.Path : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnExportCatalog"); }
     }
@@ -401,7 +401,7 @@ public sealed partial class IadePage : CancellablePage
             if (folder is null) return;
             var block = SelectedBlockId;
             var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, folder.Path, block is null ? null : new[] { block });
-            if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var path = IadeViewParser.Path(response)?.Path ?? "";
             SetStatus(UxText.Get("UxCode_Iade_CcosTaskExportedPrefix") + path);
         }
@@ -422,7 +422,7 @@ public sealed partial class IadePage : CancellablePage
             if (folder is null) return;
             var block = SelectedBlockId;
             var response = _svc.IadeWorkspace.Require().CreateAsset(doc, folder.Path, block is null ? null : new[] { block });
-            if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var path = IadeViewParser.Path(response)?.Path ?? "";
             SetStatus(UxText.Get("UxCode_Iade_AssetExportedPrefix") + path);
         }
@@ -440,7 +440,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().VerifyAsset(file.Path);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AssetVerifyPassed") : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AssetVerifyPassed") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnVerifyAsset"); }
     }
@@ -456,7 +456,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ExportAnnotations(file.Path, SelectedDocId);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationsExportedPrefix") + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationsExportedPrefix") + file.Path : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnExportAnnotations"); }
     }
@@ -472,7 +472,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ExportSync(file.Path);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_SyncPackageWrittenPrefix") + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_SyncPackageWrittenPrefix") + file.Path : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnExportSync"); }
     }
@@ -488,7 +488,7 @@ public sealed partial class IadePage : CancellablePage
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
             var response = _svc.IadeWorkspace.Require().ImportSync(file.Path);
-            if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();
             var conflictCount = sync.ConflictCount;
             if (conflictCount > 0)
@@ -506,7 +506,7 @@ public sealed partial class IadePage : CancellablePage
                 if (await dialog.ShowAsync() == ContentDialogResult.Primary)
                 {
                     var overwrite = _svc.IadeWorkspace.Require().ImportSync(file.Path, "overwrite");
-                    if (!overwrite.Ok) { SetStatus(overwrite.Error?.Code + ": " + overwrite.Error?.Message); return; }
+                    if (!overwrite.Ok) { SetStatus(UxText.ErrorStatus(overwrite.Error?.Code, overwrite.Error?.Message, overwrite.Error?.Fix)); return; }
                     response = overwrite;
                     sync = IadeViewParser.SyncImport(response) ?? new IadeSyncView();
                 }
@@ -546,7 +546,7 @@ public sealed partial class IadePage : CancellablePage
                 var receipt = IadeReceiptPayload.Parse(await File.ReadAllTextAsync(file.Path));
                 if (receipt is null) { ReceiptStatusText.Text = UxText.Get("UxCode_Iade_ReceiptNotJson"); return; }
                 var response = _svc.IadeWorkspace.Require().VerifyReceipt(receipt);
-                ReceiptStatusText.Text = response.Ok ? UxText.Get("UxCode_Iade_ReceiptVerified") : (response.Error?.Code + ": " + response.Error?.Message);
+                ReceiptStatusText.Text = response.Ok ? UxText.Get("UxCode_Iade_ReceiptVerified") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix));
             }
             catch (Exception ex)
             {
@@ -560,7 +560,7 @@ public sealed partial class IadePage : CancellablePage
     {
         if (!_svc.Ensure()) { ReceiptStatusText.Text = _svc.Error; return; }
         var response = _svc.IadeWorkspace.Require().CreateReceipt(SubjectBox.Text.Trim(), OperationBox.Text.Trim(), ActorBox.Text.Trim());
-        ReceiptStatusText.Text = response.Ok ? UxText.Get("UxCode_Iade_ReceiptCreated") : (response.Error?.Code + ": " + response.Error?.Message);
+        ReceiptStatusText.Text = response.Ok ? UxText.Get("UxCode_Iade_ReceiptCreated") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix));
     }
 
     private void OnOpenWorkbench(object sender, RoutedEventArgs e) => Frame?.Navigate(typeof(WorkbenchPage), ServiceGraph.Current);
@@ -579,7 +579,7 @@ public sealed partial class IadePage : CancellablePage
             var name = box.Text.Trim();
             if (name.Length == 0) { SetStatus(UxText.Get("UxCode_Iade_DocumentNameEmpty")); return; }
             var response = _svc.IadeWorkspace.Require().RenameDocument(id, name);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_DocumentRenamedPrefix") + name : (response.Error?.Code + ": " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_DocumentRenamedPrefix") + name : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
             if (response.Ok) Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRenameDocument"); }

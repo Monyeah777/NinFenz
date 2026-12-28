@@ -15,7 +15,7 @@ public sealed partial class MigrationPage : CancellablePage
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var response = _svc.Migration.Require().Plan(From(), To());
-        if (!response.Ok) { StatusText.Text = response.Error?.Code + ": " + response.Error?.Message; return; }
+        if (!response.Ok) { StatusText.Text = UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix); return; }
         PlanBox.Text = NFStudio.App.Core.ResultJsonText.Compact(response.Result);
         StatusText.Text = UxText.Get("UxCode_Migration_PlanGenerated");
     }

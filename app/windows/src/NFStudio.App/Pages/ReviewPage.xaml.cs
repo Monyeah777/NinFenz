@@ -35,6 +35,6 @@ public sealed partial class ReviewPage : CancellablePage
             return;
         }
         var response = _svc.ProjectEditor.Require().Review(_path, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
-        StatusText.Text = response.Ok ? (approve ? UxText.Get("UxCode_Review_Approved") : UxText.Get("UxCode_Review_Rejected")) : (response.Error?.Code + ": " + response.Error?.Message);
+        StatusText.Text = response.Ok ? (approve ? UxText.Get("UxCode_Review_Approved") : UxText.Get("UxCode_Review_Rejected")) : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix));
     }
 }
