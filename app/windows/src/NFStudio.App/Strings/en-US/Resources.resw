@@ -1796,7 +1796,7 @@
   <data name="VariablesPage_BackButton.Content" xml:space="preserve"><value>← Back</value></data>
   <data name="VariablesPage_TextBlock_01.Text" xml:space="preserve"><value>Variables: declare, freeze, refresh</value></data>
   <data name="WorkbenchPage_TextBlock_13.Text" xml:space="preserve"><value>Disabled by default; W4 accesses claim back-reference.</value></data>
-  <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>Show Evidence Layer</value></data>
+  <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>Include evidence in assembly</value></data>
   <data name="WorkbenchPage_TextBlock_12.Text" xml:space="preserve"><value>Evidence</value></data>
   <data name="WorkbenchPage_AttachArtifactButton.Content" xml:space="preserve"><value>Attach artifact</value></data>
   <data name="WorkbenchPage_AdeAddStepButton.Content" xml:space="preserve"><value>Add task step</value></data>
@@ -2108,8 +2108,8 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Workbench_ModuleTitleBlockSaved" xml:space="preserve"><value>Module title block saved</value></data>
   <data name="UxCode_Workbench_StructureModuleHint" xml:space="preserve"><value>Document structure module: select a module node in the ADE graph before editing its title/block.</value></data>
   <data name="UxCode_Workbench_StructureModuleSelected" xml:space="preserve"><value>Document structure module selected; W5 connects plan/execute, no run is faked for now.</value></data>
-  <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>Evidence layer: on (W4 connects claim back-references)</value></data>
-  <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>Evidence layer: off</value></data>
+  <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>Evidence included: the next assembly will use current evidence</value></data>
+  <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>Evidence not included: the next assembly will not use evidence</value></data>
   <data name="UxCode_Workbench_ClaimTextEmpty" xml:space="preserve"><value>Claim text is empty</value></data>
   <data name="UxCode_Workbench_ClaimCreated" xml:space="preserve"><value>Claim created</value></data>
   <data name="UxCode_Workbench_SelectClaimFirst" xml:space="preserve"><value>Select a claim first</value></data>

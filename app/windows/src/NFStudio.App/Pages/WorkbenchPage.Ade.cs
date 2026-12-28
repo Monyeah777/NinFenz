@@ -253,7 +253,8 @@ public sealed partial class WorkbenchPage
                     PrimaryButtonText = UxText.Get("UxCode_Workbench_SessionConflictReload"),
                     SecondaryButtonText = UxText.Get("UxCode_Workbench_SessionConflictKeepLocal"),
                     CloseButtonText = UxText.Get("UxCode_Workbench_SessionConflictCancel"),
-                    DefaultButton = ContentDialogButton.Primary,
+                    // Enter must not silently discard local session changes.
+                    DefaultButton = ContentDialogButton.Close,
                     XamlRoot = XamlRoot,
                 };
                 var choice = await dialog.ShowAsync();

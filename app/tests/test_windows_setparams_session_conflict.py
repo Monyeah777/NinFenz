@@ -71,6 +71,8 @@ def test_workbench_page_shows_explicit_conflict_choices() -> None:
     assert "SessionFlow.TrySave(session)" in page, "SaveSession 必须消费 Save 的 bool"
     assert "ShowSessionConflictAsync" in page and "ShowSessionConflictAsync" in ade
     assert "ContentDialog" in ade and "ShowAsync()" in ade, "冲突必须显式对话框提示"
+    assert "DefaultButton = ContentDialogButton.Close" in ade, "Enter/默认按钮不能直接选重新载入（会丢弃本地会话）"
+    assert "DefaultButton = ContentDialogButton.Primary" not in ade, "旧的默认重新载入必须撤销"
     assert "SessionFlow.KeepLocal()" in ade, "必须提供保留本地（显式覆盖）分支"
     assert "RestoreSession()" in ade, "必须提供重新载入分支"
     assert "UxCode_Workbench_SessionConflictTitle" in ade

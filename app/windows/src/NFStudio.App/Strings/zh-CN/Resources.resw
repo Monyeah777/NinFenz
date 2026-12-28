@@ -1796,7 +1796,7 @@
   <data name="VariablesPage_BackButton.Content" xml:space="preserve"><value>← 返回</value></data>
   <data name="VariablesPage_TextBlock_01.Text" xml:space="preserve"><value>可变项：声明、冻结、刷新</value></data>
   <data name="WorkbenchPage_TextBlock_13.Text" xml:space="preserve"><value>默认关闭；W4 接入 claim 回指。</value></data>
-  <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>显示证据层</value></data>
+  <data name="WorkbenchPage_EvidenceToggle.Header" xml:space="preserve"><value>将证据纳入装配</value></data>
   <data name="WorkbenchPage_TextBlock_12.Text" xml:space="preserve"><value>证据</value></data>
   <data name="WorkbenchPage_AttachArtifactButton.Content" xml:space="preserve"><value>挂 artifact</value></data>
   <data name="WorkbenchPage_AdeAddStepButton.Content" xml:space="preserve"><value>加任务步骤</value></data>
@@ -2108,8 +2108,8 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Workbench_ModuleTitleBlockSaved" xml:space="preserve"><value>模块标题块已保存</value></data>
   <data name="UxCode_Workbench_StructureModuleHint" xml:space="preserve"><value>文档结构模块：先在 ADE 图选择一个 module 节点再编辑标题/块。</value></data>
   <data name="UxCode_Workbench_StructureModuleSelected" xml:space="preserve"><value>已选择文档结构模块；W5 接入计划/执行，当前不伪造运行。</value></data>
-  <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>证据层：开（W4 接入 claim 回指）</value></data>
-  <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>证据层：关</value></data>
+  <data name="UxCode_Workbench_EvidenceOn" xml:space="preserve"><value>已纳入证据：下一次装配会使用当前证据</value></data>
+  <data name="UxCode_Workbench_EvidenceOff" xml:space="preserve"><value>未纳入证据：下一次装配不使用证据</value></data>
   <data name="UxCode_Workbench_ClaimTextEmpty" xml:space="preserve"><value>claim 文本为空</value></data>
   <data name="UxCode_Workbench_ClaimCreated" xml:space="preserve"><value>claim 已创建</value></data>
   <data name="UxCode_Workbench_SelectClaimFirst" xml:space="preserve"><value>先选择 claim</value></data>
