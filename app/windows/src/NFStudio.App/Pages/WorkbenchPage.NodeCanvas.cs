@@ -37,8 +37,9 @@ public sealed partial class WorkbenchPage
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Tag = _adeView.IndexOf(node),
             };
-            ToolTipService.SetToolTip(button, node.Ref);
+            ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\n" + node.Ref);
             AutomationProperties.SetName(button, node.Type + " · " + node.Label);
+            AutomationProperties.SetHelpText(button, node.Ref);
             button.Click += OnAdeCanvasNodeClick;
             var x = AdeLayoutPad + depth * (AdeCardWidth + AdeColumnGap);
             var y = AdeLayoutPad + row * (AdeCardHeight + AdeRowGap);
