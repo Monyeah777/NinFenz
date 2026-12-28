@@ -48,3 +48,9 @@ def test_view_redo_is_separate_and_survives_only_until_new_move() -> None:
     assert "_adeViewRedoStack.Clear();" in src
     assert "AdeRedoMoveButton" in XAML.read_text(encoding="utf-8")
     assert "AdeRedoMoveButton.Content = redoMoveText;" in CS.read_text(encoding="utf-8")
+
+
+def test_view_undo_redo_announce_their_result() -> None:
+    src = CANVAS.read_text(encoding="utf-8")
+    assert 'SetStatus(UxText.Get("UxCode_Workbench_AdeViewUndoDone"));' in src
+    assert 'SetStatus(UxText.Get("UxCode_Workbench_AdeViewRedoDone"));' in src

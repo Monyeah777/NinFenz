@@ -370,6 +370,7 @@ public sealed partial class WorkbenchPage
         SaveAdeCanvasPositions();
         RenderAdeCanvas();
         UpdateAdeUndoButton();
+        SetStatus(UxText.Get("UxCode_Workbench_AdeViewUndoDone"));
     }
 
     /// <summary>P19: redo is also a pure view action; it never re-enters content history.</summary>
@@ -383,6 +384,7 @@ public sealed partial class WorkbenchPage
         SaveAdeCanvasPositions();
         RenderAdeCanvas();
         UpdateAdeUndoButton();
+        SetStatus(UxText.Get("UxCode_Workbench_AdeViewRedoDone"));
     }
 
     private void UpdateAdeUndoButton()

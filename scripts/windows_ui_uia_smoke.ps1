@@ -610,6 +610,8 @@ try {
     Add-Check 'ade.view_undo_reverts_move' $undoCleared 'workbench-node-canvas.json digest cleared after 撤销移动'
     $undoAfterInfo = Get-ElInfo (ById 'AdeUndoMoveButton')
     Add-Check 'ade.view_undo_button_disabled_when_empty' ($null -ne $undoAfterInfo -and -not $undoAfterInfo.isEnabled) ('enabled=' + $(if ($null -eq $undoAfterInfo) { '' } else { $undoAfterInfo.isEnabled }))
+    $undoStatusShown = [bool](Wait-Until { (NameOf 'LeftStatus') -like '已撤销节点移动*' } 5)
+    Add-Check 'ade.view_undo_status_message' $undoStatusShown ('LeftStatus=' + (NameOf 'LeftStatus'))
     $refocusAfterUndo = $false
     for ($rf = 0; $rf -lt 10 -and -not $refocusAfterUndo; $rf++) { $refocusAfterUndo = Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 3; if (-not $refocusAfterUndo) { Start-Sleep -Milliseconds 250 } }
     Add-Check 'focus.ade_canvas_node_after_view_undo' $refocusAfterUndo ('focused=' + (Focused-Info).automationId)
@@ -631,6 +633,8 @@ try {
     if ($null -ne $redoButton) { Invoke-El $redoButton '重做移动' }
     $redoTo28 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
     Add-Check 'ade.view_redo_restores_first_undone_move' $redoTo28 'redone move restored x=28'
+    $redoStatusShown = [bool](Wait-Until { (NameOf 'LeftStatus') -like '已重做节点移动*' } 5)
+    Add-Check 'ade.view_redo_status_message' $redoStatusShown ('LeftStatus=' + (NameOf 'LeftStatus'))
     if ($null -ne (ById 'AdeRedoMoveButton')) { Invoke-El (ById 'AdeRedoMoveButton') '重做移动' }
     $redoTo48 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*48\b') } 5)
     Add-Check 'ade.view_redo_restores_second_undone_move' $redoTo48 'second redo restored x=48'

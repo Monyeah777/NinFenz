@@ -5903,4 +5903,6 @@ candidates: </value></data>
   <data name="UxCode_Workbench_AdeUndoMoveHelp" xml:space="preserve"><value>Undo the last node move (view only; content history is unaffected)</value></data>
   <data name="UxCode_Workbench_AdeRedoMove" xml:space="preserve"><value>Redo move</value></data>
   <data name="UxCode_Workbench_AdeRedoMoveHelp" xml:space="preserve"><value>Redo the last undone node move (view only; content history is unaffected)</value></data>
+  <data name="UxCode_Workbench_AdeViewUndoDone" xml:space="preserve"><value>Node move undone (view only)</value></data>
+  <data name="UxCode_Workbench_AdeViewRedoDone" xml:space="preserve"><value>Node move redone (view only)</value></data>
 </root>
