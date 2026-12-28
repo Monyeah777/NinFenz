@@ -5917,7 +5917,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeClean" xml:space="preserve"><value>已保存</value></data>
   <data name="UxCode_Workbench_NodeConflict" xml:space="preserve"><value>对象或原文已变化。已停止写入，草稿保留。</value></data>
   <data name="UxCode_Workbench_NodeBlocked" xml:space="preserve"><value>依赖项尚未成功，请在它完成后重试。</value></data>
-  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>正文未改动。节点草稿通过任务应用，请先对比改动。</value></data>
+  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>正文未改动。提交节点草稿请点“检查并应用”。</value></data>
   <data name="UxCode_Workbench_NodeWrong" xml:space="preserve"><value>当前查阅对象与任务目标不同。请返回任务对象或明确添加步骤。</value></data>
   <data name="UxCode_Workbench_NodePending" xml:space="preserve"><value>先结束当前任务。节点草稿将保留。</value></data>
   <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>将应用到 {0}</value></data>
@@ -5997,7 +5997,12 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeNothing" xml:space="preserve"><value>选中卡片后，可在这里查阅内容和关系。</value></data>
   <data name="UxCode_Workbench_NodeBackScope" xml:space="preserve"><value>返回上一步</value></data>
   <data name="UxCode_Workbench_NodePlain" xml:space="preserve"><value>此类型仅供查阅</value></data>
-  <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>新建任务后可应用节点草稿</value></data>
+  <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>修改后可直接检查并应用。要处理多个节点，请先建任务。</value></data>
+  <data name="UxCode_Workbench_NodeDraftJump" xml:space="preserve"><value>其他草稿 ({0})</value></data>
+  <data name="UxCode_Workbench_NodeUndoReload" xml:space="preserve"><value>找回上次放弃的草稿</value></data>
+  <data name="UxCode_Workbench_NodeDiscardHint" xml:space="preserve"><value>本页仅保留最近一次放弃的草稿。重新编辑该节点后无法找回。</value></data>
+  <data name="UxCode_Workbench_NodeRecovered" xml:space="preserve"><value>已找回 {0} 的草稿，尚未写入。</value></data>
+  <data name="UxCode_Workbench_NodeReviewOne" xml:space="preserve"><value>只写入下方对象。其他草稿保持不变。</value></data>
   <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>吸附参考线</value></data>
   <data name="UxCode_Workbench_AdeRelContains" xml:space="preserve"><value>包含</value></data>
   <data name="UxCode_Workbench_AdeRelAnnotates" xml:space="preserve"><value>标注</value></data>
@@ -6048,4 +6053,12 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_TemplateListEmpty" xml:space="preserve"><value>还没有保存的生产模板。</value></data>
   <data name="UxCode_Orders_TemplateListStatusFormat" xml:space="preserve"><value>已保存的生产模板（{0}）：{1}</value></data>
   <data name="UxCode_Orders_TemplateBridgeUnavailable" xml:space="preserve"><value>生产模板功能不可用。</value></data>
+  <data name="UxCode_Orders_TemplateSaveButton" xml:space="preserve"><value>另存为模板</value></data>
+  <data name="UxCode_Orders_TemplateSaveDialogTitle" xml:space="preserve"><value>把选中的生产单另存为模板</value></data>
+  <data name="UxCode_Orders_TemplateNamePlaceholder" xml:space="preserve"><value>模板名称</value></data>
+  <data name="UxCode_Orders_TemplateSavePrimary" xml:space="preserve"><value>保存模板</value></data>
+  <data name="UxCode_Orders_TemplateSaveCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="UxCode_Orders_TemplateSaveSelect" xml:space="preserve"><value>先在列表中选择一个生产单。</value></data>
+  <data name="UxCode_Orders_TemplateNameRequired" xml:space="preserve"><value>请填写模板名称。</value></data>
+  <data name="UxCode_Orders_TemplateSavedFormat" xml:space="preserve"><value>已保存模板：{0}</value></data>
 </root>

@@ -5917,7 +5917,7 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeClean" xml:space="preserve"><value>Saved</value></data>
   <data name="UxCode_Workbench_NodeConflict" xml:space="preserve"><value>Target or original changed. Write stopped. Draft kept.</value></data>
   <data name="UxCode_Workbench_NodeBlocked" xml:space="preserve"><value>An input is pending. Retry when it succeeds.</value></data>
-  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>Body unchanged. Compare and apply node drafts through a task.</value></data>
+  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>Body unchanged. Choose Review and apply to submit a node draft.</value></data>
   <data name="UxCode_Workbench_NodeWrong" xml:space="preserve"><value>Selection differs from the task. Return to the target or explicitly add a step.</value></data>
   <data name="UxCode_Workbench_NodePending" xml:space="preserve"><value>End the current task first. Drafts will be kept.</value></data>
   <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>Apply to {0}</value></data>
@@ -5997,7 +5997,12 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeNothing" xml:space="preserve"><value>Select a card to inspect its contents and connections.</value></data>
   <data name="UxCode_Workbench_NodeBackScope" xml:space="preserve"><value>Previous view</value></data>
   <data name="UxCode_Workbench_NodePlain" xml:space="preserve"><value>Read-only object</value></data>
-  <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>Create a task to apply a draft</value></data>
+  <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>Review and apply a single edit directly. Create a task to work on multiple nodes.</value></data>
+  <data name="UxCode_Workbench_NodeDraftJump" xml:space="preserve"><value>Other drafts ({0})</value></data>
+  <data name="UxCode_Workbench_NodeUndoReload" xml:space="preserve"><value>Recover last discarded draft</value></data>
+  <data name="UxCode_Workbench_NodeDiscardHint" xml:space="preserve"><value>Only the last discarded draft is recoverable on this page, until you edit that node again.</value></data>
+  <data name="UxCode_Workbench_NodeRecovered" xml:space="preserve"><value>Recovered the draft for {0}. No changes have been applied.</value></data>
+  <data name="UxCode_Workbench_NodeReviewOne" xml:space="preserve"><value>Only the item below will change. Other drafts stay untouched.</value></data>
   <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>Snap to guides</value></data>
   <data name="UxCode_Workbench_AdeRelContains" xml:space="preserve"><value>contains</value></data>
   <data name="UxCode_Workbench_AdeRelAnnotates" xml:space="preserve"><value>annotates</value></data>
@@ -6048,4 +6053,12 @@ candidates: </value></data>
   <data name="UxCode_Orders_TemplateListEmpty" xml:space="preserve"><value>No saved production templates.</value></data>
   <data name="UxCode_Orders_TemplateListStatusFormat" xml:space="preserve"><value>Saved production templates ({0}): {1}</value></data>
   <data name="UxCode_Orders_TemplateBridgeUnavailable" xml:space="preserve"><value>Production templates are unavailable.</value></data>
+  <data name="UxCode_Orders_TemplateSaveButton" xml:space="preserve"><value>Save as template</value></data>
+  <data name="UxCode_Orders_TemplateSaveDialogTitle" xml:space="preserve"><value>Save the selected order as a template</value></data>
+  <data name="UxCode_Orders_TemplateNamePlaceholder" xml:space="preserve"><value>Template name</value></data>
+  <data name="UxCode_Orders_TemplateSavePrimary" xml:space="preserve"><value>Save template</value></data>
+  <data name="UxCode_Orders_TemplateSaveCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="UxCode_Orders_TemplateSaveSelect" xml:space="preserve"><value>Select an order in the list first.</value></data>
+  <data name="UxCode_Orders_TemplateNameRequired" xml:space="preserve"><value>Enter a template name.</value></data>
+  <data name="UxCode_Orders_TemplateSavedFormat" xml:space="preserve"><value>Template saved: {0}</value></data>
 </root>
