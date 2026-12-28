@@ -138,6 +138,33 @@ function WaitId([string]$id, [int]$seconds = 30) {
         Start-Sleep -Milliseconds 250
     }
 }
+function Get-AdeNodes {
+    $found = New-Object System.Collections.ArrayList
+    if ($null -eq $script:root) { return @() }
+    try {
+        $all = $script:root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+        foreach ($e in $all) {
+            try { if ([string]$e.Current.AutomationId -like 'AdeCanvasNode_*') { [void]$found.Add($e) } } catch { }
+        }
+    } catch { }
+    return $found.ToArray()
+}
+function Wait-AdeNodes([int]$seconds = 15) {
+    $deadline = (Get-Date).AddSeconds($seconds)
+    while ($true) {
+        $n = @(Get-AdeNodes)
+        if ($n.Count -gt 0) { return $n }
+        if ((Get-Date) -ge $deadline) { return @() }
+        Start-Sleep -Milliseconds 250
+    }
+}
+function Show-NodePane([string]$id) {
+    $radio = WaitId $id 3
+    if ($null -ne $radio) {
+        try { $radio.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() } catch { }
+        Start-Sleep -Milliseconds 350
+    }
+}
 function NameOf([string]$id) {
     $e = ById $id
     if ($null -eq $e) { return '' }
@@ -554,7 +581,6 @@ try {
     if ($blockFiles.Count -ge 1) { $blockTextOnDisk = [IO.File]::ReadAllText($blockFiles[0].FullName) }
     Add-Check 'workbench.block_updated_on_disk' ($blockTextOnDisk -like '*Updated by real Ctrl+S UIA*') ('blockFile=' + $blockFiles[0].Name)
     Add-Check 'workbench.status_line_visible' ((NameOf 'LeftStatus').Length -gt 0) ('LeftStatus=' + (NameOf 'LeftStatus'))
-    $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
     $themeButtonInfo = Get-ElInfo (ById 'ThemeButton')
     Add-Check 'a11y.workbench_theme_button_name' ($null -ne $themeButtonInfo -and $themeButtonInfo.name -like '切换工作台主题（当前：*') ('name=' + $(if ($null -eq $themeButtonInfo) { '' } else { $themeButtonInfo.name }))
     Invoke-El (ById 'ThemeButton') 'ThemeButton'
@@ -563,23 +589,39 @@ try {
     Invoke-El (ById 'ThemeButton') 'ThemeButton'
     $themeLight = [bool](Wait-Until { return (NameOf 'ThemeButton') -like '*当前：浅色*' } 5)
     Add-Check 'workbench.theme_toggle_restores_light' $themeLight ('name=' + (NameOf 'ThemeButton'))
+    $nodeSideOpen = WaitId 'NodeSideOpen' 10
+    if ($null -ne $nodeSideOpen) { Invoke-El $nodeSideOpen 'NodeSideOpen' }
+    $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
     Add-Check 'a11y.ade_canvas_named' ($null -ne $adeCanvasInfo -and $adeCanvasInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeCanvasInfo) { '' } else { $adeCanvasInfo.name }))
     $adeSnap = WaitId 'AdeSnapToggle' 10
     $adeSnapInfo = Get-ElInfo $adeSnap
     Add-Check 'a11y.ade_snap_toggle_named' ($null -ne $adeSnapInfo -and $adeSnapInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeSnapInfo) { '' } else { $adeSnapInfo.name }))
-    $adeNode0Info = Get-ElInfo (WaitId 'AdeCanvasNode_0' 15)
+    $adeNodesNow = @(Wait-AdeNodes 15)
+    $adeNode0 = if ($adeNodesNow.Count -gt 0) { $adeNodesNow[0] } else { $null }
+    $adeNode0Id = if ($null -ne $adeNode0) { [string]$adeNode0.Current.AutomationId } else { '' }
+    $adeNode0Info = Get-ElInfo $adeNode0
     Add-Check 'a11y.ade_canvas_node_help' ($null -ne $adeNode0Info -and $adeNode0Info.name.Length -gt 0 -and $adeNode0Info.helpText.Length -gt 0) ('name=' + $(if ($null -eq $adeNode0Info) { '' } else { $adeNode0Info.name }) + '; help=' + $(if ($null -eq $adeNode0Info) { '' } else { $adeNode0Info.helpText }))
-    $adeNodeCount = 0
-    for ($ni = 0; $ni -lt 30; $ni++) { if ($null -ne (ById ('AdeCanvasNode_' + $ni))) { $adeNodeCount++ } }
+    $adeNodeCount = @(Get-AdeNodes).Count
     Add-Check 'a11y.ade_canvas_node_count' ($adeNodeCount -ge 1) ('AdeCanvasNode_N count=' + $adeNodeCount)
+    Show-NodePane 'NodeShowList'
     $adeListEl = WaitId 'AdeGraphList' 10
+    $adeListItems = $null
+    if ($null -ne $adeListEl) { $adeListItems = $adeListEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
     $adeListItem = $null
-    if ($null -ne $adeListEl) { $adeListItem = $adeListEl.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
+    if ($null -ne $adeListItems -and $adeListItems.Count -gt 0) { $adeListItem = $adeListItems[0] }
     $adeListItemName = if ($null -eq $adeListItem) { '' } else { [string]$adeListItem.Current.Name }
-    Add-Check 'a11y.ade_list_item_depth_relation_text' ($adeListItemName -match '层级' -and $adeListItemName -match '关系：') ('name=' + $adeListItemName)
+    $adeListItemHelp = if ($null -eq $adeListItem) { '' } else { try { [string]$adeListItem.Current.HelpText } catch { '' } }
+    Add-Check 'a11y.ade_list_item_depth_relation_text' ($adeListItemName -match '层级' -and $adeListItemHelp -match '关系：') ('name=' + $adeListItemName + '; help=' + $adeListItemHelp)
+    if ($null -ne $adeListItems -and $adeListItems.Count -gt 0) { try { $adeListItems[0].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() } catch { } }
+    Start-Sleep -Milliseconds 300
+    Show-NodePane 'NodeShowMap'
     $adeSelectedCount = 0
-    for ($ni = 0; $ni -lt 30; $ni++) { $sel = ById ('AdeCanvasNode_' + $ni); if ($null -ne $sel -and [string]$sel.Current.ItemStatus -eq '已选中') { $adeSelectedCount++ } }
+    foreach ($adeNodeEl in @(Get-AdeNodes)) { try { if ([string]$adeNodeEl.Current.ItemStatus -eq '已选中') { $adeSelectedCount++ } } catch { } }
     Add-Check 'a11y.ade_canvas_selected_status' ($adeSelectedCount -eq 1) ('selected AdeCanvasNode_N count=' + $adeSelectedCount)
+    $adeSelectedBeforeId = ''
+    foreach ($adeNodeEl in @(Get-AdeNodes)) { try { if ([string]$adeNodeEl.Current.ItemStatus -eq '已选中') { $adeSelectedBeforeId = [string]$adeNodeEl.Current.AutomationId } } catch { } }
+    Show-NodePane 'NodeShowList'
+    $adeListEl = WaitId 'AdeGraphList' 10
     $adeListItems = $null
     if ($null -ne $adeListEl) { $adeListItems = $adeListEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
     $adeSelIndex = 0
@@ -587,10 +629,16 @@ try {
     $adeTargetIndex = if ($adeSelIndex -eq 0) { 1 } else { 0 }
     $adeTargetExists = $null -ne $adeListItems -and $adeListItems.Count -gt $adeTargetIndex
     if ($adeTargetExists) { try { $adeListItems[$adeTargetIndex].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() } catch { } }
-    $adeSelectionFollowed = [bool](Wait-Until { $only = 0; $targetOk = $false; for ($ni = 0; $ni -lt 30; $ni++) { $sel = ById ('AdeCanvasNode_' + $ni); if ($null -ne $sel -and [string]$sel.Current.ItemStatus -eq '已选中') { $only++; if ($ni -eq $adeTargetIndex) { $targetOk = $true } } }; return ($only -eq 1 -and $targetOk) } 5)
+    Start-Sleep -Milliseconds 300
+    Show-NodePane 'NodeShowMap'
+    $adeSelectionFollowed = [bool](Wait-Until { $only = 0; $different = $false; foreach ($adeNodeEl in @(Get-AdeNodes)) { try { if ([string]$adeNodeEl.Current.ItemStatus -eq '已选中') { $only++; if ([string]$adeNodeEl.Current.AutomationId -ne $adeSelectedBeforeId) { $different = $true } } } catch { } }; return ($only -eq 1 -and $different) } 5)
     Add-Check 'a11y.ade_canvas_selected_status_follows_list_selection' $adeSelectionFollowed ('targetIndex=' + $adeTargetIndex + '; selected=' + [bool]$adeSelectionFollowed)
-    $adeDetailShown = [bool](Wait-Until { $st = NameOf 'AdeStatus'; return ($st -match '层级') -and ($st -match '关系：') } 5)
-    Add-Check 'a11y.ade_selected_detail_depth_relation' $adeDetailShown ('AdeStatus=' + (NameOf 'AdeStatus'))
+    Show-NodePane 'NodeShowInfo'
+    $adeDetailShown = [bool](Wait-Until { return ((NameOf 'NodeIdentity') -match '层级') -and (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))) } 5)
+    Add-Check 'a11y.ade_selected_detail_depth_relation' $adeDetailShown ('NodeIdentity=' + (NameOf 'NodeIdentity') + '; relationButtons=' + (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))))
+    Show-NodePane 'NodeShowMap'
+    Start-Sleep -Milliseconds 250
+    $adeSnap = WaitId 'AdeSnapToggle' 5
     $toggleBefore = ''
     if ($null -ne $adeSnap) { try { $toggleBefore = $adeSnap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() } catch { } }
     Add-Check 'ade.snap_toggle_default_on' ($toggleBefore -eq 'On') ('ToggleState=' + $toggleBefore)
@@ -606,11 +654,15 @@ try {
     Add-Check 'ade.snap_toggle_restored_on' $toggleOn ('AdeSnapToggle On=' + [bool]$toggleOn)
     $onPersisted = Wait-Until { if (-not (Test-Path -LiteralPath $settingsPath)) { return $false }; return ([IO.File]::ReadAllText($settingsPath) -match '"WorkbenchSnapGuides"\s*:\s*true') } 5
     Add-Check 'ade.snap_toggle_on_persisted' $onPersisted 'settings.json WorkbenchSnapGuides=true'
-    $adeNodeFocus = Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 10
+    $adeNodeFocus = Focus-El (ById $adeNode0Id) $adeNode0Id 10
     Add-Check 'focus.ade_canvas_node' $adeNodeFocus ('Focused=' + (Focused-Info).automationId)
     Start-Sleep -Milliseconds 300
-    $nodeBeforeMove = Get-ElInfo (ById 'AdeCanvasNode_0')
+    $nodeBeforeMove = Get-ElInfo (ById $adeNode0Id)
+    Send-Keys '{F2}'
+    Start-Sleep -Milliseconds 250
     Send-Keys '{RIGHT}'
+    Start-Sleep -Milliseconds 250
+    Send-Keys '{ENTER}'
     $nodePositionsPath = Join-Path $script:dataRootFull 'workbench-node-canvas.json'
     $nodeMoveSaved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath).Length -gt 10) } 5)
     $nodePositionJson = if ($nodeMoveSaved) { [IO.File]::ReadAllText($nodePositionsPath) } else { '' }
@@ -634,15 +686,23 @@ try {
     Add-Check 'ade.view_undo_reverts_move' $undoCleared 'workbench-node-canvas.json digest cleared after 撤销移动'
     $undoAfterInfo = Get-ElInfo (ById 'AdeUndoMoveButton')
     Add-Check 'ade.view_undo_button_disabled_when_empty' ($null -ne $undoAfterInfo -and -not $undoAfterInfo.isEnabled) ('enabled=' + $(if ($null -eq $undoAfterInfo) { '' } else { $undoAfterInfo.isEnabled }))
-    $undoStatusShown = [bool](Wait-Until { (NameOf 'LeftStatus') -like '已撤销节点移动*' } 5)
-    Add-Check 'ade.view_undo_status_message' $undoStatusShown ('LeftStatus=' + (NameOf 'LeftStatus'))
+    $undoStatusShown = [bool](Wait-Until { (NameOf 'AdeStatus') -like '已撤销节点移动*' } 5)
+    Add-Check 'ade.view_undo_status_message' $undoStatusShown ('AdeStatus=' + (NameOf 'AdeStatus'))
     $refocusAfterUndo = $false
-    for ($rf = 0; $rf -lt 10 -and -not $refocusAfterUndo; $rf++) { $refocusAfterUndo = Focus-El (ById 'AdeCanvasNode_0') 'AdeCanvasNode_0' 3; if (-not $refocusAfterUndo) { Start-Sleep -Milliseconds 250 } }
+    for ($rf = 0; $rf -lt 10 -and -not $refocusAfterUndo; $rf++) { $refocusAfterUndo = Focus-El (ById $adeNode0Id) $adeNode0Id 3; if (-not $refocusAfterUndo) { Start-Sleep -Milliseconds 250 } }
     Add-Check 'focus.ade_canvas_node_after_view_undo' $refocusAfterUndo ('focused=' + (Focused-Info).automationId)
+    Send-Keys '{F2}'
+    Start-Sleep -Milliseconds 250
     Send-Keys '{RIGHT}'
+    Start-Sleep -Milliseconds 250
+    Send-Keys '{ENTER}'
     $reMoved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
     Add-Check 'ade.view_undo_removed_move_then_move_again' $reMoved ('x=28 persisted again before testing reset; focused=' + (Focused-Info).automationId)
+    Send-Keys '{F2}'
+    Start-Sleep -Milliseconds 250
     Send-Keys '{RIGHT}'
+    Start-Sleep -Milliseconds 250
+    Send-Keys '{ENTER}'
     $secondMoveSaved = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*48\b') } 5)
     Add-Check 'ade.view_undo_second_move_saved' $secondMoveSaved 'x=48 persisted after second arrow move'
     if ($null -ne (ById 'AdeUndoMoveButton')) { Invoke-El (ById 'AdeUndoMoveButton') '撤销移动' }
@@ -657,13 +717,13 @@ try {
     if ($null -ne $redoButton) { Invoke-El $redoButton '重做移动' }
     $redoTo28 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
     Add-Check 'ade.view_redo_restores_first_undone_move' $redoTo28 'redone move restored x=28'
-    $redoStatusShown = [bool](Wait-Until { (NameOf 'LeftStatus') -like '已重做节点移动*' } 5)
-    Add-Check 'ade.view_redo_status_message' $redoStatusShown ('LeftStatus=' + (NameOf 'LeftStatus'))
+    $redoStatusShown = [bool](Wait-Until { (NameOf 'AdeStatus') -like '已重做节点移动*' } 5)
+    Add-Check 'ade.view_redo_status_message' $redoStatusShown ('AdeStatus=' + (NameOf 'AdeStatus'))
     if ($null -ne (ById 'AdeRedoMoveButton')) { Invoke-El (ById 'AdeRedoMoveButton') '重做移动' }
     $redoTo48 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*48\b') } 5)
     Add-Check 'ade.view_redo_restores_second_undone_move' $redoTo48 'second redo restored x=48'
     Add-Check 'ade.view_redo_setup_manual_for_reset' $redoTo48 'manual x=48 is persisted before reset test'
-    $resetDefaultButton = FindButton '恢复默认'
+    $resetDefaultButton = FindButton '整理本图'
     if ($null -ne $resetDefaultButton) { Invoke-El $resetDefaultButton '恢复默认' }
     $resetCleared = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $rj = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($rj.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)
     Add-Check 'ade.reset_default_clears_manual_positions' ($null -ne $resetDefaultButton -and $resetCleared) ('resetVisible=' + ($null -ne $resetDefaultButton) + '; cleared=' + $resetCleared)
