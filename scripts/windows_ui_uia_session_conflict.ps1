@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 # NF Studio WorkbenchSession conflict dialog - real-window UIA smoke (Windows PowerShell 5.1).
 #
 # Drives the real Release x64 NFStudio.App.exe window through UIAutomationClient:
@@ -362,9 +362,9 @@ try {
     Add-Check 'conflict.dialog_title_appears' ($null -ne $dlgTitleEl) ('found element name=' + $titleZh)
     $allBtnInfos = @(Get-AllButtonInfos)
     $btnReload = ById 'PrimaryButton'
-    if ($null -eq $btnReload) { $btnReload = Find-ElementByName '重新载入' 'ControlType.Button' }
+    if ($null -eq $btnReload) { $btnReload = Find-ElementByName '放弃本地会话并重新载入' 'ControlType.Button' }
     $btnKeep = ById 'SecondaryButton'
-    if ($null -eq $btnKeep) { $btnKeep = Find-ElementByName '保留本地' 'ControlType.Button' }
+    if ($null -eq $btnKeep) { $btnKeep = Find-ElementByName '保留本地会话并覆盖磁盘' 'ControlType.Button' }
     Add-Check 'conflict.dialog_buttons_present' ($null -ne $btnReload -and $null -ne $btnKeep) ('primaryId=PrimaryButton found=' + ($null -ne $btnReload) + '; primaryName=' + (Get-ElInfo $btnReload).name + '; secondaryName=' + (Get-ElInfo $btnKeep).name)
     Write-Log ('dialog buttons: ' + (($allBtnInfos | ForEach-Object { $_.automationId + '=' + $_.name }) -join ' | '))
     Add-Check 'conflict.disk_not_overwritten_before_choice' ((Read-SessionDocId) -eq $docB.id) ('disk still document_id=' + (Read-SessionDocId) + ' (doc B), not local doc C')
@@ -397,9 +397,9 @@ try {
     Add-Check 'conflict.second_dialog_title_appears' ($null -ne $dlgTitleEl2) ('found element name=' + $titleZh)
     $allBtnInfos2 = @(Get-AllButtonInfos)
     $btnReload2 = ById 'PrimaryButton'
-    if ($null -eq $btnReload2) { $btnReload2 = Find-ElementByName '重新载入' 'ControlType.Button' }
+    if ($null -eq $btnReload2) { $btnReload2 = Find-ElementByName '放弃本地会话并重新载入' 'ControlType.Button' }
     $btnKeep2 = ById 'SecondaryButton'
-    if ($null -eq $btnKeep2) { $btnKeep2 = Find-ElementByName '保留本地' 'ControlType.Button' }
+    if ($null -eq $btnKeep2) { $btnKeep2 = Find-ElementByName '保留本地会话并覆盖磁盘' 'ControlType.Button' }
     Add-Check 'conflict.second_dialog_buttons_present' ($null -ne $btnReload2 -and $null -ne $btnKeep2) ('primaryId=PrimaryButton found=' + ($null -ne $btnReload2) + '; primaryName=' + (Get-ElInfo $btnReload2).name + '; secondaryName=' + (Get-ElInfo $btnKeep2).name)
     Write-Log ('dialog buttons (2): ' + (($allBtnInfos2 | ForEach-Object { $_.automationId + '=' + $_.name }) -join ' | '))
     Add-Check 'conflict.second_disk_not_overwritten_before_choice' ((Read-SessionDocId) -eq $docA.id) ('disk still document_id=' + (Read-SessionDocId) + ' (doc A), not local doc C')
