@@ -685,6 +685,7 @@ try {
     $undoMoveButton = WaitId 'AdeUndoMoveButton' 5
     $undoBeforeInfo = Get-ElInfo $undoMoveButton
     Add-Check 'ade.view_undo_button_enabled_after_move' ($null -ne $undoBeforeInfo -and $undoBeforeInfo.isEnabled) ('enabled=' + $(if ($null -eq $undoBeforeInfo) { '' } else { $undoBeforeInfo.isEnabled }))
+    Add-Check 'a11y.ade_view_undo_named' ($null -ne $undoBeforeInfo -and $undoBeforeInfo.name -eq '撤销移动') ('name=' + $(if ($null -eq $undoBeforeInfo) { '' } else { $undoBeforeInfo.name }))
     if ($null -ne $undoMoveButton) { Invoke-El $undoMoveButton '撤销移动' }
     $undoCleared = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $uj = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($uj.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)
     Add-Check 'ade.view_undo_reverts_move' $undoCleared 'workbench-node-canvas.json digest cleared after 撤销移动'
@@ -718,6 +719,7 @@ try {
     $redoButton = WaitId 'AdeRedoMoveButton' 5
     $redoAfterUndoInfo = Get-ElInfo $redoButton
     Add-Check 'ade.view_redo_button_enabled_after_undo' ($null -ne $redoAfterUndoInfo -and $redoAfterUndoInfo.isEnabled) ('enabled=' + $(if ($null -eq $redoAfterUndoInfo) { '' } else { $redoAfterUndoInfo.isEnabled }))
+    Add-Check 'a11y.ade_view_redo_named' ($null -ne $redoAfterUndoInfo -and $redoAfterUndoInfo.name -eq '重做移动') ('name=' + $(if ($null -eq $redoAfterUndoInfo) { '' } else { $redoAfterUndoInfo.name }))
     if ($null -ne $redoButton) { Invoke-El $redoButton '重做移动' }
     $redoTo28 = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $false }; return ([IO.File]::ReadAllText($nodePositionsPath) -match '"x"\s*:\s*28\b') } 5)
     Add-Check 'ade.view_redo_restores_first_undone_move' $redoTo28 'redone move restored x=28'
