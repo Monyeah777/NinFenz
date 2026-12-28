@@ -29,6 +29,7 @@
                     <SolidColorBrush x:Key="WbText" Color="#14181A" />
                     <SolidColorBrush x:Key="WbSecondary" Color="#46524F" />
                     <SolidColorBrush x:Key="WbOutlineVariant" Color="#C9D4D1" />
+                    <SolidColorBrush x:Key="WbControlOutline" Color="#788682" />
                     <SolidColorBrush x:Key="WbInk" Color="#14181A" />
                     <SolidColorBrush x:Key="WbInkText" Color="#FFFFFF" />
                 </ResourceDictionary>
@@ -39,6 +40,7 @@
                     <SolidColorBrush x:Key="WbText" Color="#E3E9E7" />
                     <SolidColorBrush x:Key="WbSecondary" Color="#A9B6B3" />
                     <SolidColorBrush x:Key="WbOutlineVariant" Color="#3A4744" />
+                    <SolidColorBrush x:Key="WbControlOutline" Color="#8A9E99" />
                     <SolidColorBrush x:Key="WbInk" Color="#E3E9E7" />
                     <SolidColorBrush x:Key="WbInkText" Color="#0F1413" />
                 </ResourceDictionary>
@@ -49,7 +51,7 @@
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="Background" Value="{ThemeResource WbSurfaceCard}" />
                 <Setter Property="Foreground" Value="{ThemeResource WbText}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource WbOutlineVariant}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource WbControlOutline}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
             <Style x:Key="WbPrimaryButton" TargetType="Button">
