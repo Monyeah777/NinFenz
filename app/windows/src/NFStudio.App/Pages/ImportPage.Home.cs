@@ -16,7 +16,6 @@ public sealed partial class ImportPage
     private readonly HomeOnboardingProgress _tour = new();
     private bool _homeBuilt;
     private bool _tourReplay;
-    private string _tourMessage = "";
     private StackPanel? _tourHost;
     private StackPanel? _queueItemsHost;
     private TextBlock? _queueMeta;
@@ -261,15 +260,9 @@ public sealed partial class ImportPage
         if (_tourHost is null) return;
         _tourHost.Children.Clear();
         var show = _tourReplay || !AppSettings.HomeOnboardingDone;
-        if (!show)
-        {
-            if (_tourMessage.Length > 0) _tourHost.Children.Add(Hint(_tourMessage));
-            var replay = new HyperlinkButton { Content = HomeCopy.TourReplay() };
-            AutomationProperties.SetName(replay, HomeCopy.TourReplay());
-            replay.Click += (_, _) => { _tourMessage = ""; _tourReplay = true; _tour.Restart(); RenderTour(); };
-            _tourHost.Children.Add(replay);
-            return;
-        }
+        // The tour lives in Help once first-run is done/skipped: no permanent
+        // replay link or leave-behind message on the main screen.
+        if (!show) return;
         var step = _tour.Current;
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(Hint(step.Eyebrow + "  ·  " + HomeCopy.TourWelcome()));
@@ -305,7 +298,6 @@ public sealed partial class ImportPage
     {
         _tourReplay = false;
         if (skipped) _tour.Skip(); else _tour.Complete();
-        _tourMessage = skipped ? HomeCopy.TourSkipped() : HomeCopy.TourFinished();
         AppSettings.CompleteHomeOnboarding();
         RenderTour();
     }
