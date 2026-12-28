@@ -33,3 +33,14 @@ def test_no_simple_code_first_page_error_concat_remains() -> None:
     assert offenders == []
     assert "UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)" in (pages / "AgentPage.xaml.cs").read_text(encoding="utf-8")
     assert "UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)" in (pages / "IadePage.xaml.cs").read_text(encoding="utf-8")
+
+
+def test_shared_pageui_error_format_is_reason_first() -> None:
+    page_ui = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "PageUi.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_PageUi_ErrorFormat", message, fix, code)' in page_ui
+    import xml.etree.ElementTree as ET
+    res = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Strings"
+    for lang, expected in (("zh-CN", "{0} · 修复：{1} · 错误代码：{2}"), ("en-US", "{0} · Fix: {1} · Code: {2}")):
+        root = ET.parse(res / lang / "Resources.resw").getroot()
+        value = next(d.findtext("value") for d in root.findall("data") if d.attrib["name"] == "UxCode_PageUi_ErrorFormat")
+        assert value == expected

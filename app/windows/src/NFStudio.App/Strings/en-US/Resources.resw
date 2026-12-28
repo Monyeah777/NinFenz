@@ -4395,7 +4395,7 @@ Instruction: {2}</value></data>
   <data name="UxCode_Studio_ExportLink" xml:space="preserve"><value>Preview and export</value></data>
   <data name="UxCode_PageUi_TryAgainLater" xml:space="preserve"><value>Please try again later</value></data>
   <data name="UxCode_PageUi_ProjectReadFailed" xml:space="preserve"><value>Could not read the project</value></data>
-  <data name="UxCode_PageUi_ErrorFormat" xml:space="preserve"><value>[{0}] {1} · Fix: {2}</value></data>
+  <data name="UxCode_PageUi_ErrorFormat" xml:space="preserve"><value>{0} · Fix: {1} · Code: {2}</value></data>
   <data name="UxCode_PageUi_CoreCallFailed" xml:space="preserve"><value>Core call failed</value></data>
   <data name="UxCode_PageUi_CheckInput" xml:space="preserve"><value>Check the input</value></data>
   <data name="UxCode_PageUi_ListSeparator" xml:space="preserve"><value>; </value></data>

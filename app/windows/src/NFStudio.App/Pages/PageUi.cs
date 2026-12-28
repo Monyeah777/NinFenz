@@ -14,7 +14,7 @@ internal static class PageUi
         var code = r.Error?.Code ?? "NF-E";
         var message = r.Error?.Message ?? UxText.Get("UxCode_PageUi_CoreCallFailed");
         var fix = r.Error?.Fix ?? UxText.Get("UxCode_PageUi_CheckInput");
-        return UxText.Format("UxCode_PageUi_ErrorFormat", code, message, fix) +
+        return UxText.Format("UxCode_PageUi_ErrorFormat", message, fix, code) +
             (string.IsNullOrWhiteSpace(path) ? "" : " · path=" + path);
     }
 
