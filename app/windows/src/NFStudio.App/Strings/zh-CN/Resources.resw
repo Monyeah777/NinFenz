@@ -2292,8 +2292,8 @@ V6-14 gaps：</value></data>
   <data name="UxCode_Settings_MotionLabel" xml:space="preserve"><value>动效</value></data>
   <data name="UxCode_Settings_MotionSystem" xml:space="preserve"><value>跟随系统</value></data>
   <data name="UxCode_Settings_MotionReduce" xml:space="preserve"><value>减少动效</value></data>
-  <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>允许动效</value></data>
-  <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>跟随系统时读取 Windows 的「显示动画」开关；减少动效会让覆盖层直接出现，而不播放淡入。</value></data>
+  <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>允许动效（覆盖系统）</value></data>
+  <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>跟随系统时读取 Windows 的「显示动画」开关；减少动效会让覆盖层直接出现，而不播放淡入。选择“允许动效”会覆盖系统的减少动效设置。</value></data>
   <data name="UxCode_DomainPackWizard_DataRootPrefix" xml:space="preserve"><value>数据根：</value></data>
   <data name="UxCode_DomainPackWizard_NotReadyParen" xml:space="preserve"><value>(未就绪)</value></data>
   <data name="UxCode_DomainPackWizard_RootStorageHint" xml:space="preserve"><value> · 草案存 domain_packs/drafts/&lt;dpd_id&gt;.json；本地库 domain_packs/installed/&lt;pack_id&gt;/；</value></data>

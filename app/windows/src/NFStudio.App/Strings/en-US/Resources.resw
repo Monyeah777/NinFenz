@@ -2292,8 +2292,8 @@ V6-14 gaps: </value></data>
   <data name="UxCode_Settings_MotionLabel" xml:space="preserve"><value>Motion</value></data>
   <data name="UxCode_Settings_MotionSystem" xml:space="preserve"><value>Follow Windows</value></data>
   <data name="UxCode_Settings_MotionReduce" xml:space="preserve"><value>Reduce motion</value></data>
-  <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>Allow motion</value></data>
-  <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>Follow Windows reads the system "Show animations" switch; Reduce motion shows overlays immediately without a fade.</value></data>
+  <data name="UxCode_Settings_MotionFull" xml:space="preserve"><value>Allow motion (overrides Windows)</value></data>
+  <data name="UxCode_Settings_MotionHint" xml:space="preserve"><value>Follow Windows reads the system "Show animations" switch; Reduce motion shows overlays immediately without a fade. Choosing Allow motion overrides the Windows reduced-motion setting.</value></data>
   <data name="UxCode_DomainPackWizard_DataRootPrefix" xml:space="preserve"><value>Data root: </value></data>
   <data name="UxCode_DomainPackWizard_NotReadyParen" xml:space="preserve"><value>(not ready)</value></data>
   <data name="UxCode_DomainPackWizard_RootStorageHint" xml:space="preserve"><value> · Drafts are stored in domain_packs/drafts/&lt;dpd_id&gt;.json; local library domain_packs/installed/&lt;pack_id&gt;/; </value></data>
