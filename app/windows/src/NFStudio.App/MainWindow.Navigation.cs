@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Sharing;
 using Windows.System;
 
 namespace NFStudio.App;
@@ -318,7 +319,10 @@ public sealed partial class MainWindow
 
     private void RefreshGlobalSearch(string query)
     {
-        var hits = AppNavigation.Search(query, _navItems, AppSettings.RecentPages, 12);
+        var take = AppSettings.ScreenshotMode ? _navItems.Count + AppSettings.RecentPages.Count : 12;
+        var hits = AppNavigation.Search(query, _navItems, AppSettings.RecentPages, take);
+        if (AppSettings.ScreenshotMode)
+            hits = hits.Where(h => ScreenshotPolicy.IsShareSafe(h.Item.PageKey)).Take(12).ToList();
         _paletteRows.Clear();
         GlobalSearchList.Items.Clear();
         foreach (var hit in hits)
