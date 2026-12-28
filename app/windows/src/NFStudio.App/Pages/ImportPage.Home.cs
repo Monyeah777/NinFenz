@@ -135,6 +135,7 @@ public sealed partial class ImportPage
     private string RecentOrderTitleOr(string fallback)
     {
         if (AppSettings.RecentOrderPath is not { Length: > 0 } path || _svc.Orders is not { } orders) return fallback;
+        if (AppSettings.RecentOrderTitle is { Length: > 0 } cachedTitle) return cachedTitle;
         try
         {
             var row = orders.ListOrders().Orders.FirstOrDefault(o => string.Equals(o.Path, path, StringComparison.Ordinal));

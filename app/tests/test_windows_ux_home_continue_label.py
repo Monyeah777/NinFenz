@@ -28,6 +28,7 @@ def test_continue_resolves_actual_recent_order_title() -> None:
     src = HOME.read_text(encoding="utf-8")
     helper = src.split("private string RecentOrderTitleOr(string fallback)", 1)[1].split("private Border BuildRecentCard()", 1)[0]
     assert "AppSettings.RecentOrderPath is not { Length: > 0 } path" in helper
+    assert "AppSettings.RecentOrderTitle is { Length: > 0 } cachedTitle" in helper
     assert "orders.ListOrders().Orders.FirstOrDefault" in helper
     assert "string.Equals(o.Path, path, StringComparison.Ordinal)" in helper
     assert "AppSettings.RecordRecentOrderTitle(row.Title);" in helper
