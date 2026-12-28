@@ -147,8 +147,13 @@ public sealed partial class MainWindow
         CloseNavDrawer();
         var opener = _overlayOpener;
         _overlayOpener = null;
-        if (wasOpen && restoreFocus && opener is { IsLoaded: true, Visibility: Visibility.Visible })
-            opener.Focus(FocusState.Programmatic);
+        if (wasOpen && restoreFocus)
+        {
+            if (opener is { IsLoaded: true, Visibility: Visibility.Visible })
+                opener.Focus(FocusState.Programmatic);
+            else if (FocusManager.FindFirstFocusableElement(ContentFrame) is Control fallback)
+                fallback.Focus(FocusState.Programmatic); // opener disappeared; do not strand keyboard focus
+        }
     }
 
     /// <summary>打开覆盖层前记住焦点来源；从一个覆盖层切到另一个时保留最初来源。</summary>
