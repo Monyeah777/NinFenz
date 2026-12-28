@@ -592,6 +592,12 @@ try {
     $nodeSideOpen = WaitId 'NodeSideOpen' 10
     if ($null -ne $nodeSideOpen) { Invoke-El $nodeSideOpen 'NodeSideOpen' }
     $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
+    $nodeReturnInfo = Get-ElInfo (WaitId 'NodeReturn' 5)
+    Add-Check 'a11y.node_return_named' ($null -ne $nodeReturnInfo -and $nodeReturnInfo.name -eq '返回正文') ('name=' + $(if ($null -eq $nodeReturnInfo) { '' } else { $nodeReturnInfo.name }))
+    $nodeMoveInfo = Get-ElInfo (WaitId 'NodeMove' 5)
+    Add-Check 'a11y.node_move_named' ($null -ne $nodeMoveInfo -and $nodeMoveInfo.name -eq '移动此卡') ('name=' + $(if ($null -eq $nodeMoveInfo) { '' } else { $nodeMoveInfo.name }))
+    $nodeArrangeInfo = Get-ElInfo (WaitId 'NodeArrange' 5)
+    Add-Check 'a11y.node_arrange_named' ($null -ne $nodeArrangeInfo -and $nodeArrangeInfo.name -eq '整理本图') ('name=' + $(if ($null -eq $nodeArrangeInfo) { '' } else { $nodeArrangeInfo.name }))
     Add-Check 'a11y.ade_canvas_named' ($null -ne $adeCanvasInfo -and $adeCanvasInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeCanvasInfo) { '' } else { $adeCanvasInfo.name }))
     $adeSnap = WaitId 'AdeSnapToggle' 10
     $adeSnapInfo = Get-ElInfo $adeSnap
