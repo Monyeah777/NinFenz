@@ -44,6 +44,7 @@ public sealed partial class ImportPage
         // Progressive disclosure: low-frequency help and trial sample start collapsed.
         var more = new Expander
         {
+            Name = "HomeMoreExpander",
             Header = HomeCopy.MoreHelpAndSample(),
             IsExpanded = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,

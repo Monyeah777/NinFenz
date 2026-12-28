@@ -354,6 +354,18 @@ try {
     if ($null -ne $helpInfo -and $helpInfo.name -match '^help\.') {
         [void]$script:observations.Add('HelpLink accessible name is the raw resource key "' + $helpInfo.name + '" (not localized user text) at startup; recorded by UIA, not counted as a journey check failure.')
     }
+    $moreEl = ById 'HomeMoreExpander'
+    $moreState = ''
+    if ($null -ne $moreEl) { try { $moreState = $moreEl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState.ToString() } catch { } }
+    Add-Check 'home.more_help_sample_collapsed_initially' ($null -ne $moreEl -and $moreState -eq 'Collapsed') ('state=' + $moreState + '; controlType=' + (Get-ElInfo $moreEl).controlType)
+    if ($null -ne $moreEl -and $moreState -eq 'Collapsed') {
+        $moreEl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $expanded = Wait-Until { $e = ById 'HomeMoreExpander'; if ($null -eq $e) { return $false }; return $e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState.ToString() -eq 'Expanded' } 5
+        Add-Check 'home.more_help_sample_expands' ($null -ne $expanded) ('expanded=' + [bool]$expanded)
+        $moreEl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+        $collapsedAgain = Wait-Until { $e = ById 'HomeMoreExpander'; if ($null -eq $e) { return $false }; return $e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState.ToString() -eq 'Collapsed' } 5
+        Add-Check 'home.more_help_sample_collapses_again' ($null -ne $collapsedAgain) ('collapsed=' + [bool]$collapsedAgain)
+    }
     $initialFocus = Focused-Info
     $script:evidence['a11y'] = [ordered]@{}
     $script:evidence['a11y']['initial'] = [ordered]@{

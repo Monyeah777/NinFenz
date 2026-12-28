@@ -17,6 +17,7 @@ def test_home_primary_object_work_is_before_collapsed_help_and_sample() -> None:
     )]
     assert order == sorted(order)
     assert "var more = new Expander" in src
+    assert 'Name = "HomeMoreExpander"' in src
     assert "IsExpanded = false" in src
     body_order = [src.index(s) for s in (
         "moreBody.Children.Add(BuildHelpCard());",
