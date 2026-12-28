@@ -508,7 +508,7 @@ public sealed partial class WorkbenchPage : CancellablePage
                 Content = UxText.Get("UxCode_Workbench_AgentDialogBody"),
                 PrimaryButtonText = UxText.Get("UxCode_Workbench_GenerateReport"),
                 CloseButtonText = UxText.Get("UxCode_Workbench_Cancel"),
-                DefaultButton = ContentDialogButton.Primary,
+                DefaultButton = ContentDialogButton.Close, // pressing Enter must not start the agent automatically
                 XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
