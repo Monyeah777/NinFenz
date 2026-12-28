@@ -21,6 +21,8 @@ public sealed partial class WorkbenchPage
     private const double AdeSnapThreshold = 6;
     private bool _adeSnapEnabled = true;
     private List<WorkbenchGraphEdgeView> _adeEdges = new();
+    private readonly List<Line> _adeEdgeLines = new();
+    private readonly Dictionary<string, Button> _adeButtonById = new();
     private Rectangle? _adeGuideVertical;
     private Rectangle? _adeGuideHorizontal;
     private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();
@@ -36,6 +38,8 @@ public sealed partial class WorkbenchPage
     {
         if (AdeGraphCanvas is null) return;
         AdeGraphCanvas.Children.Clear();
+        _adeEdgeLines.Clear();
+        _adeButtonById.Clear();
         _adeGuideVertical = null;
         _adeGuideHorizontal = null;
         if (_adeView.Count == 0) { AdeGraphCanvas.Width = 0; AdeGraphCanvas.Height = 0; return; }
@@ -75,17 +79,44 @@ public sealed partial class WorkbenchPage
             Canvas.SetLeft(button, x);
             Canvas.SetTop(button, y);
             AdeGraphCanvas.Children.Add(button);
+            _adeButtonById[node.NodeId] = button;
             maxRight = Math.Max(maxRight, x + AdeCardWidth);
             maxBottom = Math.Max(maxBottom, y + AdeCardHeight);
         }
         AdeGraphCanvas.Width = maxRight + AdeLayoutPad;
         AdeGraphCanvas.Height = maxBottom + AdeLayoutPad;
+        RenderAdeEdgeLines();
         _adeGuideVertical = new Rectangle { Width = 1, Height = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed, Fill = new SolidColorBrush(Microsoft.UI.Colors.Orange) };
         _adeGuideHorizontal = new Rectangle { Width = 1, Height = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed, Fill = new SolidColorBrush(Microsoft.UI.Colors.Orange) };
         Canvas.SetZIndex(_adeGuideVertical, 10);
         Canvas.SetZIndex(_adeGuideHorizontal, 10);
         AdeGraphCanvas.Children.Add(_adeGuideVertical);
         AdeGraphCanvas.Children.Add(_adeGuideHorizontal);
+    }
+
+    /// <summary>P15/P18: visible dependency edges behind the cards; every edge also has text in the ADE list.</summary>
+    private void RenderAdeEdgeLines()
+    {
+        foreach (var old in _adeEdgeLines) AdeGraphCanvas.Children.Remove(old);
+        _adeEdgeLines.Clear();
+        foreach (var edge in _adeEdges)
+        {
+            if (!_adeButtonById.TryGetValue(edge.From, out var from) || !_adeButtonById.TryGetValue(edge.To, out var to)) continue;
+            var line = new Line
+            {
+                Stroke = new SolidColorBrush(Microsoft.UI.Colors.SlateGray),
+                StrokeThickness = 1.25,
+                Opacity = 0.6,
+                IsHitTestVisible = false,
+            };
+            line.X1 = Canvas.GetLeft(from) + from.Width / 2;
+            line.Y1 = Canvas.GetTop(from) + from.Height / 2;
+            line.X2 = Canvas.GetLeft(to) + to.Width / 2;
+            line.Y2 = Canvas.GetTop(to) + to.Height / 2;
+            Canvas.SetZIndex(line, -1);
+            AdeGraphCanvas.Children.Add(line);
+            _adeEdgeLines.Add(line);
+        }
     }
 
     private double SnapAdeCanvasAxis(Button moving, double proposed, bool horizontal, out double guide)
@@ -145,6 +176,7 @@ public sealed partial class WorkbenchPage
         Canvas.SetTop(button, y);
         _adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint(x, y);
         SaveAdeCanvasPositions();
+        RenderAdeEdgeLines();
         e.Handled = true;
     }
 
@@ -189,6 +221,7 @@ public sealed partial class WorkbenchPage
         }
         Canvas.SetLeft(_adeDragButton, nx);
         Canvas.SetTop(_adeDragButton, ny);
+        RenderAdeEdgeLines();
         ShowAdeGuide(_adeGuideVertical, guideX, AdeGraphCanvas.Width, AdeGraphCanvas.Height, true);
         ShowAdeGuide(_adeGuideHorizontal, guideY, AdeGraphCanvas.Width, AdeGraphCanvas.Height, false);
         e.Handled = true;

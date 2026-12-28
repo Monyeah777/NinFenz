@@ -1,0 +1,18 @@
+"""P15: ADE node canvas draws its real graph edges behind cards and keeps them updated on move."""
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.NodeCanvas.cs"
+
+
+def test_ade_canvas_draws_dependency_edge_lines() -> None:
+    src = PAGE.read_text(encoding="utf-8")
+    assert "private readonly List<Line> _adeEdgeLines = new();" in src
+    assert "private readonly Dictionary<string, Button> _adeButtonById = new();" in src
+    assert "private void RenderAdeEdgeLines()" in src
+    assert "line.X1 = Canvas.GetLeft(from) + from.Width / 2;" in src
+    assert "Canvas.SetZIndex(line, -1);" in src
+    assert "IsHitTestVisible = false," in src
+    assert src.count("RenderAdeEdgeLines();") >= 3
