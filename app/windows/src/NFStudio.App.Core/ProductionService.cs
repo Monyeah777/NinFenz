@@ -61,13 +61,17 @@ public sealed class ProductionService
         });
     }
 
-    public CoreResponse ResumeAssemble(string runDir, bool confirmGate, bool recompute = false)
-        => _client.Call(CoreOps.op_assemble_resume, new JsonObject
+    public CoreResponse ResumeAssemble(string runDir, bool confirmGate, bool recompute = false, JsonObject? plan = null)
+    {
+        var args = new JsonObject
         {
             ["run_dir"] = Path.GetFullPath(runDir),
             ["confirm_gate"] = confirmGate,
             ["recompute"] = recompute
-        });
+        };
+        if (plan is not null) args["plan"] = plan.DeepClone();
+        return _client.Call(CoreOps.op_assemble_resume, args);
+    }
 
     public CoreResponse RollbackAssemble(string runDir)
         => _client.Call(CoreOps.op_assemble_rollback, new JsonObject
