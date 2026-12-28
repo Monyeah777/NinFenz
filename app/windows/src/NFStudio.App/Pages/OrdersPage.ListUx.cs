@@ -9,6 +9,7 @@ public sealed partial class OrdersPage
 {
     private bool _listSyncing;
     private long _readVersion;
+    private DateTimeOffset? _listLoadedAt;
 
     private async Task RefreshListAsync()
     {
@@ -37,6 +38,7 @@ public sealed partial class OrdersPage
                 }
                 vm.LoadSnapshot(snapshot);
                 _listVm = vm;
+                _listLoadedAt = DateTimeOffset.Now;
                 ApplyList();
             });
     }

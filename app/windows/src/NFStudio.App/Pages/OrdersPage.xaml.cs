@@ -20,7 +20,10 @@ public sealed partial class OrdersPage : CancellablePage
         try { await RefreshListAsync(); }
         catch (Exception ex)
         {
-            ShowStatus(ex.Message + (_listVm is null ? "" : "\n" + UxText.Get("UxCode_Orders_StaleResultHint")));
+            var stale = _listVm is null ? "" : "\n" + UxText.Get("UxCode_Orders_StaleResultHint");
+            if (_listVm is not null && _listLoadedAt is { } at)
+                stale += " " + UxText.Format("UxCode_Orders_StaleResultAtFormat", at.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
+            ShowStatus(ex.Message + stale);
             App.ReportUiException(ex, "Orders.Refresh");
         }
     }

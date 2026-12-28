@@ -4399,6 +4399,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_PageUi_CheckInput" xml:space="preserve"><value>检查输入</value></data>
   <data name="UxCode_PageUi_ListSeparator" xml:space="preserve"><value>；</value></data>
   <data name="UxCode_Orders_StaleResultHint" xml:space="preserve"><value>刷新失败，当前仍显示上次结果。</value></data>
+  <data name="UxCode_Orders_StaleResultAtFormat" xml:space="preserve"><value>上次成功：{0}。</value></data>
   <data name="UxCode_Orders_CoreNotReadyFormat" xml:space="preserve"><value>核心尚未就绪：{0}</value></data>
   <data name="UxCode_Orders_GoalCollapse" xml:space="preserve"><value>收起「从目标倒推」(V6-06)</value></data>
   <data name="UxCode_Orders_GoalExpand" xml:space="preserve"><value>展开「从目标倒推」(V6-06)</value></data>
