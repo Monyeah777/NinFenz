@@ -440,7 +440,11 @@ public sealed partial class WorkbenchPage
         ApplyAdeFilter();
     }
 
-    private void OnGranularityChanged(object sender, SelectionChangedEventArgs e) => ApplyAdeFilter(announce: true);
+    private void OnGranularityChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initialized && GranularityBox is not null) AppSettings.SetWorkbenchAdeGranularity(GranularityBox.SelectedIndex);
+        ApplyAdeFilter(announce: true);
+    }
 
     /// <summary>统一视图的粒度过滤：同一份图按对象类型收窄；计数写在状态栏。</summary>
     private void ApplyAdeFilter(bool announce = false)

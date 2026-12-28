@@ -85,6 +85,9 @@ public sealed partial class WorkbenchPage : CancellablePage
             return;
         }
         _initialized = true;
+        _adeSnapEnabled = AppSettings.WorkbenchSnapGuides;
+        AdeSnapToggle.IsChecked = _adeSnapEnabled;
+        GranularityBox.SelectedIndex = Math.Clamp(AppSettings.WorkbenchAdeGranularity, 0, GranularityBox.Items.Count - 1);
         LayoutScopeBox.SelectedIndex = 0;
         _layout = _layoutStore.LoadScope("global");
         CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
