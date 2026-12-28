@@ -531,6 +531,8 @@ try {
     Add-Check 'workbench.block_updated_on_disk' ($blockTextOnDisk -like '*Updated by real Ctrl+S UIA*') ('blockFile=' + $blockFiles[0].Name)
     Add-Check 'workbench.status_line_visible' ((NameOf 'LeftStatus').Length -gt 0) ('LeftStatus=' + (NameOf 'LeftStatus'))
     $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
+    $themeButtonInfo = Get-ElInfo (ById 'ThemeButton')
+    Add-Check 'a11y.workbench_theme_button_name' ($null -ne $themeButtonInfo -and $themeButtonInfo.name -like '切换工作台主题（当前：*') ('name=' + $(if ($null -eq $themeButtonInfo) { '' } else { $themeButtonInfo.name }))
     Add-Check 'a11y.ade_canvas_named' ($null -ne $adeCanvasInfo -and $adeCanvasInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeCanvasInfo) { '' } else { $adeCanvasInfo.name }))
     $adeSnap = WaitId 'AdeSnapToggle' 10
     $adeSnapInfo = Get-ElInfo $adeSnap
