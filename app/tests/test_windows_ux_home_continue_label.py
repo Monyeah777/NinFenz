@@ -30,4 +30,5 @@ def test_continue_resolves_actual_recent_order_title() -> None:
     assert "AppSettings.RecentOrderPath is not { Length: > 0 } path" in helper
     assert "orders.ListOrders().Orders.FirstOrDefault" in helper
     assert "string.Equals(o.Path, path, StringComparison.Ordinal)" in helper
-    assert "return string.IsNullOrWhiteSpace(row?.Title) ? fallback : row.Title;" in helper
+    assert "AppSettings.RecordRecentOrderTitle(row.Title);" in helper
+    assert "if (string.IsNullOrWhiteSpace(row?.Title)) return fallback;" in helper

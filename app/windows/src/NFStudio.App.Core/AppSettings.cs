@@ -19,6 +19,7 @@ public static class AppSettings
     private static string _motion = AppearanceOptions.MotionSystem;
     private static List<string> _recentPages = new();
     private static string? _recentOrderPath;
+    private static string? _recentOrderTitle;
     private static string? _path;
 
     /// <summary>设置变化时触发（界面据此重排导航）。</summary>
@@ -144,6 +145,7 @@ public static class AppSettings
         _motion = AppearanceOptions.MotionSystem;
         _recentPages = new List<string>();
         _recentOrderPath = null;
+        _recentOrderTitle = null;
     }
 
     /// <summary>P0-2 最近访问的页面类型名（最新在前，最多 AppNavigation.MaxRecent 条；随 settings.json 持久化）。</summary>
@@ -170,12 +172,27 @@ public static class AppSettings
         get { EnsureLoaded(); return _recentOrderPath; }
     }
 
+    public static string? RecentOrderTitle
+    {
+        get { EnsureLoaded(); return _recentOrderTitle; }
+    }
+
     public static void RecordRecentOrderPath(string? orderPath)
     {
         if (string.IsNullOrWhiteSpace(orderPath)) return;
         EnsureLoaded();
         if (string.Equals(_recentOrderPath, orderPath, StringComparison.Ordinal)) return;
         _recentOrderPath = orderPath;
+        _recentOrderTitle = null;
+        Save();
+    }
+
+    public static void RecordRecentOrderTitle(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return;
+        EnsureLoaded();
+        if (string.Equals(_recentOrderTitle, title, StringComparison.Ordinal)) return;
+        _recentOrderTitle = title;
         Save();
     }
 
@@ -208,6 +225,7 @@ public static class AppSettings
                 if (doc.RecentPages is not null)
                     _recentPages = doc.RecentPages.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(AppNavigation.MaxRecent).ToList();
                 _recentOrderPath = string.IsNullOrWhiteSpace(doc.RecentOrderPath) ? null : doc.RecentOrderPath;
+                _recentOrderTitle = string.IsNullOrWhiteSpace(doc.RecentOrderTitle) ? null : doc.RecentOrderTitle;
             }
         }
         catch
@@ -220,6 +238,7 @@ public static class AppSettings
             _fontScalePercent = AppearanceOptions.DefaultFontScalePercent;
             _motion = AppearanceOptions.MotionSystem;
             _recentOrderPath = null;
+            _recentOrderTitle = null;
         }
     }
 
@@ -228,7 +247,7 @@ public static class AppSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath).Require());
-            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, RecentOrderPath = _recentOrderPath, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
+            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, RecentOrderPath = _recentOrderPath, RecentOrderTitle = _recentOrderTitle, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
                 new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -242,6 +261,7 @@ public static class AppSettings
         public bool ShowAuditSurface { get; set; }
         public List<string>? RecentPages { get; set; }
         public string? RecentOrderPath { get; set; }
+        public string? RecentOrderTitle { get; set; }
         public bool HomeOnboardingDone { get; set; }
         public bool ScreenshotMode { get; set; }
         public string? Theme { get; set; }

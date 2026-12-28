@@ -138,7 +138,9 @@ public sealed partial class ImportPage
         try
         {
             var row = orders.ListOrders().Orders.FirstOrDefault(o => string.Equals(o.Path, path, StringComparison.Ordinal));
-            return string.IsNullOrWhiteSpace(row?.Title) ? fallback : row.Title;
+            if (string.IsNullOrWhiteSpace(row?.Title)) return fallback;
+            AppSettings.RecordRecentOrderTitle(row.Title);
+            return row.Title;
         }
         catch { return fallback; }
     }

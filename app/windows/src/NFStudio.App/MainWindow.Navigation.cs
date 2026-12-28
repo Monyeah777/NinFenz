@@ -103,6 +103,9 @@ public sealed partial class MainWindow
         foreach (var pageKey in recent.Take(6))
         {
             var title = AppNavigation.TitleForPageKey(pageKey);
+            if (string.Equals(pageKey, nameof(Pages.OrderDetailPage), StringComparison.Ordinal)
+                && AppSettings.RecentOrderTitle is { Length: > 0 } recentOrderTitle)
+                title = recentOrderTitle;
             var link = new HyperlinkButton
             {
                 Content = title,
