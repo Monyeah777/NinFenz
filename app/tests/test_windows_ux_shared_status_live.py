@@ -20,3 +20,9 @@ def test_shared_status_texts_are_polite_live_regions() -> None:
     for line in wb.splitlines():
         if 'x:Name="LeftStatus"' in line or 'x:Name="RightStatus"' in line:
             assert 'LiveSetting' not in line
+
+
+def test_workbench_plan_status_is_also_a_polite_live_region() -> None:
+    wb = (PAGES / "WorkbenchPage.xaml").read_text(encoding="utf-8")
+    plan = next(l for l in wb.splitlines() if 'x:Name="PlanStatus"' in l)
+    assert 'AutomationProperties.LiveSetting="Polite"' in plan

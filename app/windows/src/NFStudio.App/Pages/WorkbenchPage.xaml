@@ -423,7 +423,7 @@
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_10" Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="PlanList" Height="160" AutomationProperties.Name="计划列表" />
-                            <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_11" Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
                             <ComboBox x:Uid="WorkbenchPage_GranularityBox" x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度" AutomationProperties.Name="ADE 图粒度选择">
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_36" Content="全部" />
