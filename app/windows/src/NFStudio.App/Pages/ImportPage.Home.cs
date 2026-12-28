@@ -121,12 +121,26 @@ public sealed partial class ImportPage
             return empty;
         }
         var title = AppNavigation.TitleForPageKey(recentKey);
+        if (string.Equals(recentKey, nameof(OrderDetailPage), StringComparison.Ordinal))
+            title = RecentOrderTitleOr(title);
         var label = HomeCopy.ActionContinueDetail(title);
         var button = new Button { Content = label };
         ToolTipService.SetToolTip(button, label);
         AutomationProperties.SetName(button, label);
         button.Click += (_, _) => NavigateToPageKey(recentKey);
         return button;
+    }
+
+    /// <summary>B2: name the actual recent order on Home Continue, not just the generic page title.</summary>
+    private string RecentOrderTitleOr(string fallback)
+    {
+        if (AppSettings.RecentOrderPath is not { Length: > 0 } path || _svc.Orders is not { } orders) return fallback;
+        try
+        {
+            var row = orders.ListOrders().Orders.FirstOrDefault(o => string.Equals(o.Path, path, StringComparison.Ordinal));
+            return string.IsNullOrWhiteSpace(row?.Title) ? fallback : row.Title;
+        }
+        catch { return fallback; }
     }
 
     private Border BuildRecentCard()

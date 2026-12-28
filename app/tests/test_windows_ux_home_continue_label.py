@@ -14,3 +14,13 @@ def test_home_continue_button_shows_the_destination_page_title() -> None:
     assert "new Button { Content = label }" in block
     assert "new Button { Content = HomeCopy.ActionContinue() }" not in block
     assert "AutomationProperties.SetName(button, label);" in block
+    assert "title = RecentOrderTitleOr(title);" in block
+
+
+def test_continue_resolves_actual_recent_order_title() -> None:
+    src = HOME.read_text(encoding="utf-8")
+    helper = src.split("private string RecentOrderTitleOr(string fallback)", 1)[1].split("private Border BuildRecentCard()", 1)[0]
+    assert "AppSettings.RecentOrderPath is not { Length: > 0 } path" in helper
+    assert "orders.ListOrders().Orders.FirstOrDefault" in helper
+    assert "string.Equals(o.Path, path, StringComparison.Ordinal)" in helper
+    assert "return string.IsNullOrWhiteSpace(row?.Title) ? fallback : row.Title;" in helper
