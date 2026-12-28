@@ -406,9 +406,15 @@ public partial class App : Application
         try
         {
             var aw = window.AppWindow;
-            var area = DisplayArea.GetFromWindowId(aw.Id, DisplayAreaFallback.Primary);
-            var wa = area.WorkArea;
             var saved = LoadPlacement();
+            // Restore onto the monitor where the saved window was, not whichever display
+            // the freshly created window currently sits on. GetFromPoint also handles a
+            // disconnected monitor by returning the nearest available display area.
+            var area = saved is null
+                ? DisplayArea.GetFromWindowId(aw.Id, DisplayAreaFallback.Primary)
+                : DisplayArea.GetFromPoint(new global::Windows.Graphics.PointInt32(
+                    saved.X + saved.Width / 2, saved.Y + saved.Height / 2), DisplayAreaFallback.Nearest);
+            var wa = area.WorkArea;
             var b = saved is null ? WindowPlacement.Default(wa.X, wa.Y, wa.Width, wa.Height)
                 : WindowPlacement.Clamp(saved, wa.X, wa.Y, wa.Width, wa.Height);
             aw.MoveAndResize(new global::Windows.Graphics.RectInt32(b.X, b.Y, b.Width, b.Height));
