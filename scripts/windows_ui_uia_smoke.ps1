@@ -533,6 +533,12 @@ try {
     $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
     $themeButtonInfo = Get-ElInfo (ById 'ThemeButton')
     Add-Check 'a11y.workbench_theme_button_name' ($null -ne $themeButtonInfo -and $themeButtonInfo.name -like '切换工作台主题（当前：*') ('name=' + $(if ($null -eq $themeButtonInfo) { '' } else { $themeButtonInfo.name }))
+    Invoke-El (ById 'ThemeButton') 'ThemeButton'
+    $themeDark = [bool](Wait-Until { return (NameOf 'ThemeButton') -like '*当前：深色*' } 5)
+    Add-Check 'workbench.theme_toggle_updates_name_dark' $themeDark ('name=' + (NameOf 'ThemeButton'))
+    Invoke-El (ById 'ThemeButton') 'ThemeButton'
+    $themeLight = [bool](Wait-Until { return (NameOf 'ThemeButton') -like '*当前：浅色*' } 5)
+    Add-Check 'workbench.theme_toggle_restores_light' $themeLight ('name=' + (NameOf 'ThemeButton'))
     Add-Check 'a11y.ade_canvas_named' ($null -ne $adeCanvasInfo -and $adeCanvasInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeCanvasInfo) { '' } else { $adeCanvasInfo.name }))
     $adeSnap = WaitId 'AdeSnapToggle' 10
     $adeSnapInfo = Get-ElInfo $adeSnap
