@@ -50,7 +50,7 @@
                 <Button x:Uid="CandidatesPage_ReviseButton" x:Name="ReviseButton" Content="再改 / 要求修改" Click="OnRevise" AccessKey="W" TabIndex="20" AutomationProperties.Name="再改候选：调用 candidate-revise 带 新输出 则 修订号 加一 并 保留 历史；不带 则 标记 需再改；需要 非空 原因；已接受 或 已丢弃 终态 不能 再改" />
             </StackPanel>
 
-            <TextBlock x:Name="VerdictText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="结果行：显示 提交 候选 已写入 候选区 目标 未改动 接受 已应用 目标 已更新 已接受 保留 拒绝 再改 丢弃 结果 与 错误 原因" />
+            <TextBlock x:Name="VerdictText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="结果行：显示 提交 候选 已写入 候选区 目标 未改动 接受 已应用 目标 已更新 已接受 保留 拒绝 再改 丢弃 结果 与 错误 原因" />
             <ListView x:Name="IssuesList" Height="150" SelectionMode="Single" TabIndex="21" AutomationProperties.Name="问题清单：逐条 显示 错误码 位置 消息 与 修复 建议；校验 不通过 或 被改 或 过期 的 问题" />
             <controls:StateView x:Name="IssuesEmptyState" ActionInvoked="OnIssuesEmptyAction" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心 错误码 消息 与 修复 指引；缺少 目标 或 目标 被改 或 缺少 确认 或 原因 为空 或 候选 被改" />
