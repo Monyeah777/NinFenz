@@ -104,7 +104,10 @@ internal static class UiFormBinder
                 var tb = new TextBox { Text = field.Text };
                 ctl = tb;
             }
-            AutomationProperties.SetName(ctl, field.Name);
+            // Label in Name: the accessible name must contain the visible label.
+            // field.Name remains the stable automation id/store key, not the spoken label.
+            AutomationProperties.SetName(ctl, string.IsNullOrWhiteSpace(field.Label) ? field.Name : field.Label);
+            AutomationProperties.SetLabeledBy(ctl, label);
             AutomationProperties.SetAutomationId(ctl, "ParamField_" + field.Name);
             store[field.Name] = ctl;
             panel.Children.Add(label);
