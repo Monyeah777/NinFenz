@@ -104,6 +104,7 @@ internal static class UiFormBinder
                 var textHint = UxText.Get("UxCode_OrderParam_TextFieldHint");
                 var tb = new TextBox { Text = field.Text, PlaceholderText = textHint };
                 AutomationProperties.SetHelpText(tb, textHint);
+                ToolTipService.SetToolTip(tb, textHint);
                 ctl = tb;
             }
             // Label in Name: the accessible name must contain the visible label.

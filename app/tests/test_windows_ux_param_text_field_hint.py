@@ -14,6 +14,7 @@ def test_parameter_text_fields_explain_input_semantics() -> None:
     assert 'UxText.Get("UxCode_OrderParam_TextFieldHint")' in src
     assert "PlaceholderText = textHint" in src
     assert "AutomationProperties.SetHelpText(tb, textHint);" in src
+    assert "ToolTipService.SetToolTip(tb, textHint);" in src
     for lang in ("zh-CN", "en-US"):
         root = ET.parse(RES / lang / "Resources.resw").getroot()
         names = {d.attrib["name"] for d in root.findall("data")}
