@@ -72,7 +72,7 @@
                 <ComboBox x:Name="StatusFilterBox" Grid.Row="1" Width="170" SelectionChanged="OnFilterChanged" AutomationProperties.Name="按状态筛选生产单" />
                 <ComboBox x:Name="SortBox" Grid.Row="1" Grid.Column="1" Width="190" SelectionChanged="OnSortChanged" AutomationProperties.Name="生产单排序方式" />
                 <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock x:Name="ListSummaryText" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="ListSummaryText" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
                     <Button x:Uid="OrdersPage_ClearFiltersButton" x:Name="ClearFiltersButton" Content="清除筛选" Click="OnClearFilters" Visibility="Collapsed" />
                 </StackPanel>
             </Grid>
