@@ -5878,8 +5878,8 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_SessionRestoredHint" xml:space="preserve"><value>已恢复上次工作台会话（选中文档 / 检查点目录 / 回滚栈）；这不等于正文已保存。</value></data>
   <data name="UxCode_Workbench_SessionConflictTitle" xml:space="preserve"><value>另一窗口已修改工作台会话</value></data>
   <data name="UxCode_Workbench_SessionConflictContent" xml:space="preserve"><value>另一窗口或进程已修改或正在写入共享的工作台会话（选中文档、检查点目录、回滚栈）。重新载入会采用对方的版本并丢弃本地待保存的会话变更；保留本地会用本地版本覆盖对方。关闭则先不处理，本地不会覆盖磁盘。</value></data>
-  <data name="UxCode_Workbench_SessionConflictReload" xml:space="preserve"><value>放弃本地会话并重新载入</value></data>
-  <data name="UxCode_Workbench_SessionConflictKeepLocal" xml:space="preserve"><value>保留本地会话并覆盖磁盘</value></data>
+  <data name="UxCode_Workbench_SessionConflictReload" xml:space="preserve"><value>放弃本地会话更改并重新载入</value></data>
+  <data name="UxCode_Workbench_SessionConflictKeepLocal" xml:space="preserve"><value>用本地会话覆盖已保存的会话</value></data>
   <data name="UxCode_Workbench_SessionConflictCancel" xml:space="preserve"><value>取消</value></data>
   <data name="UxCode_Workbench_SessionConflictPending" xml:space="preserve"><value>工作台会话保存冲突：另一窗口已修改；请选择重新载入或保留本地（本地尚未写入）</value></data>
   <data name="UxCode_Workbench_SessionConflictReloaded" xml:space="preserve"><value>已重新载入另一窗口保存的工作台会话</value></data>

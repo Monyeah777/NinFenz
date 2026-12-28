@@ -5,8 +5,8 @@
 #   Home -> Workbench (3 seeded IADE docs; the auto-selected doc persists workbench-session.json)
 #   -> an external writer changes workbench-session.json (preset conflict, same CAS path a 2nd window would hit)
 #   -> the user selects a different doc -> stale-writer conflict -> ContentDialog appears
-#   -> click [放弃本地会话并重新载入] -> UI selects the other writer's doc, disk stays the other version
-#   -> external write again -> select doc -> dialog -> click [保留本地会话并覆盖磁盘] -> disk is overwritten with the local version.
+#   -> click [放弃本地会话更改并重新载入] -> UI selects the other writer's doc, disk stays the other version
+#   -> external write again -> select doc -> dialog -> click [用本地会话覆盖已保存的会话] -> disk is overwritten with the local version.
 # No mocking: real process, real HWND, real ContentDialog elements, real file bytes.
 # Writes winui-uia-session-conflict.json + .log + .summary.md in -OutDir.
 # Exit codes: 0 all checks passed; 1 check/exception failure; 2 missing prerequisite/environment.
@@ -399,9 +399,9 @@ try {
     Add-Check 'conflict.dialog_title_appears' ($null -ne $dlgTitleEl) ('found element name=' + $titleZh)
     $allBtnInfos = @(Get-AllButtonInfos)
     $btnReload = ById 'PrimaryButton'
-    if ($null -eq $btnReload) { $btnReload = Find-ElementByName '放弃本地会话并重新载入' 'ControlType.Button' }
+    if ($null -eq $btnReload) { $btnReload = Find-ElementByName '放弃本地会话更改并重新载入' 'ControlType.Button' }
     $btnKeep = ById 'SecondaryButton'
-    if ($null -eq $btnKeep) { $btnKeep = Find-ElementByName '保留本地会话并覆盖磁盘' 'ControlType.Button' }
+    if ($null -eq $btnKeep) { $btnKeep = Find-ElementByName '用本地会话覆盖已保存的会话' 'ControlType.Button' }
     Add-Check 'conflict.dialog_buttons_present' ($null -ne $btnReload -and $null -ne $btnKeep) ('primaryId=PrimaryButton found=' + ($null -ne $btnReload) + '; primaryName=' + (Get-ElInfo $btnReload).name + '; secondaryName=' + (Get-ElInfo $btnKeep).name)
     $searchClosedBefore = -not (Is-GlobalSearchOpen)
     Add-Check 'conflict.global_search_closed_before_shortcut' $searchClosedBefore ('searchVisible=' + (-not $searchClosedBefore))
@@ -441,9 +441,9 @@ try {
     Add-Check 'conflict.second_dialog_title_appears' ($null -ne $dlgTitleEl2) ('found element name=' + $titleZh)
     $allBtnInfos2 = @(Get-AllButtonInfos)
     $btnReload2 = ById 'PrimaryButton'
-    if ($null -eq $btnReload2) { $btnReload2 = Find-ElementByName '放弃本地会话并重新载入' 'ControlType.Button' }
+    if ($null -eq $btnReload2) { $btnReload2 = Find-ElementByName '放弃本地会话更改并重新载入' 'ControlType.Button' }
     $btnKeep2 = ById 'SecondaryButton'
-    if ($null -eq $btnKeep2) { $btnKeep2 = Find-ElementByName '保留本地会话并覆盖磁盘' 'ControlType.Button' }
+    if ($null -eq $btnKeep2) { $btnKeep2 = Find-ElementByName '用本地会话覆盖已保存的会话' 'ControlType.Button' }
     Add-Check 'conflict.second_dialog_buttons_present' ($null -ne $btnReload2 -and $null -ne $btnKeep2) ('primaryId=PrimaryButton found=' + ($null -ne $btnReload2) + '; primaryName=' + (Get-ElInfo $btnReload2).name + '; secondaryName=' + (Get-ElInfo $btnKeep2).name)
     Write-Log ('dialog buttons (2): ' + (($allBtnInfos2 | ForEach-Object { $_.automationId + '=' + $_.name }) -join ' | '))
     Add-Check 'conflict.second_disk_not_overwritten_before_choice' ((Read-SessionDocId) -eq $docA.id) ('disk still document_id=' + (Read-SessionDocId) + ' (doc A), not local doc C')

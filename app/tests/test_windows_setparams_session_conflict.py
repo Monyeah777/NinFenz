@@ -105,5 +105,5 @@ def test_conflict_and_cas_resources_bilingual_with_explicit_copy() -> None:
         assert sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", zh[key])) == sorted(re.findall(r"\{(\d+)(?::[^}]*)?\}", en[key])), key
     assert "另一窗口已修改" in zh["UxCode_Workbench_SessionConflictTitle"]
     assert "重新载入" in zh["UxCode_Workbench_SessionConflictReload"] and "放弃本地会话" in zh["UxCode_Workbench_SessionConflictReload"]
-    assert "保留本地" in zh["UxCode_Workbench_SessionConflictKeepLocal"] and "覆盖磁盘" in zh["UxCode_Workbench_SessionConflictKeepLocal"]
+    assert "覆盖已保存的会话" in zh["UxCode_Workbench_SessionConflictKeepLocal"]
     assert "Cancel" == en["UxCode_Workbench_SessionConflictCancel"]
