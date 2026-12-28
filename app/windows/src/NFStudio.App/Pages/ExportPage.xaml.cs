@@ -59,7 +59,9 @@ public sealed partial class ExportPage : CancellablePage
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         var results = new NFStudio.App.Core.ExportVerifier().Verify(OutDirBox.Text.Trim(), new[] { "md", "docx", "zip", "json", "html", "epub", "pdf" });
-        StatusText.Text = string.Join("\n", results.Select(r => Path.GetFileName(r.Path) + ": " + (r.Exists ? r.Sha256[..12] : UxText.Get("UxCode_Export_Missing"))));
+        var lines = results.Select(r => Path.GetFileName(r.Path) + ": " + (r.Exists ? r.Sha256[..12] : UxText.Get("UxCode_Export_Missing"))).ToList();
+        if (results.Any(r => !r.Exists)) lines.Add(UxText.Get("UxCode_Export_MissingHint"));
+        StatusText.Text = string.Join("\n", lines);
     }
 
     private bool CheckOutput()

@@ -4443,6 +4443,7 @@ Term variants: {0}</value></data>
   <data name="UxCode_Export_SectionCountFormat" xml:space="preserve"><value>{0} sections</value></data>
   <data name="UxCode_Export_NoHistory" xml:space="preserve"><value>No export history</value></data>
   <data name="UxCode_Export_Missing" xml:space="preserve"><value>missing</value></data>
+  <data name="UxCode_Export_MissingHint" xml:space="preserve"><value>Missing files may have been moved or deleted: change the output folder above and Verify again; nothing is re-exported automatically.</value></data>
   <data name="UxCode_Export_OutputDirRequired" xml:space="preserve"><value>Enter an output directory first.</value></data>
   <data name="UxCode_Export_OutputDirUnavailableFormat" xml:space="preserve"><value>Output directory is unavailable: {0}</value></data>
   <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>Export failed</value></data>

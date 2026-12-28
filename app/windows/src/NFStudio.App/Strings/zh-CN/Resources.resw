@@ -4443,6 +4443,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Export_SectionCountFormat" xml:space="preserve"><value>{0} 个章节</value></data>
   <data name="UxCode_Export_NoHistory" xml:space="preserve"><value>没有导出历史</value></data>
   <data name="UxCode_Export_Missing" xml:space="preserve"><value>缺失</value></data>
+  <data name="UxCode_Export_MissingHint" xml:space="preserve"><value>缺失文件可能被移动或删除：请改上面的输出目录后重新“核验”；不会自动重新导出。</value></data>
   <data name="UxCode_Export_OutputDirRequired" xml:space="preserve"><value>先填输出目录。</value></data>
   <data name="UxCode_Export_OutputDirUnavailableFormat" xml:space="preserve"><value>输出目录不可用：{0}</value></data>
   <data name="UxCode_Export_FailedFallback" xml:space="preserve"><value>导出失败</value></data>
