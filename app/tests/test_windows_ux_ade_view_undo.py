@@ -25,7 +25,7 @@ def test_ade_move_undo_is_a_separate_view_stack() -> None:
     # must not couple view undo to content/shell undo
     assert "ActionUndo" not in src and "UndoLink" not in src
     assert "AdeUndoMoveButton" in XAML.read_text(encoding="utf-8")
-    assert "AdeUndoMoveButton.Content = undoMoveText;" in CS.read_text(encoding="utf-8")
+    assert "AdeUndoMoveButton.Content = undoMoveText;" in CANVAS.read_text(encoding="utf-8")
     assert "_adeViewUndoStack.Clear();" in AGENT.read_text(encoding="utf-8")
     for lang in ("zh-CN", "en-US"):
         root = ET.parse(RES / lang / "Resources.resw").getroot()
@@ -47,7 +47,7 @@ def test_view_redo_is_separate_and_survives_only_until_new_move() -> None:
     assert "_adeViewRedoStack.Push((nodeId, CurrentAdeViewPosition(nodeId)));" in src
     assert "_adeViewRedoStack.Clear();" in src
     assert "AdeRedoMoveButton" in XAML.read_text(encoding="utf-8")
-    assert "AdeRedoMoveButton.Content = redoMoveText;" in CS.read_text(encoding="utf-8")
+    assert "AdeRedoMoveButton.Content = redoMoveText;" in CANVAS.read_text(encoding="utf-8")
 
 
 def test_view_undo_redo_announce_their_result() -> None:

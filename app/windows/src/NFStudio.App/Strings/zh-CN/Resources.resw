@@ -5905,4 +5905,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_AdeRedoMoveHelp" xml:space="preserve"><value>重做上一次已撤销的节点移动（只改视图，不影响内容历史）</value></data>
   <data name="UxCode_Workbench_AdeViewUndoDone" xml:space="preserve"><value>已撤销节点移动（仅视图）</value></data>
   <data name="UxCode_Workbench_AdeViewRedoDone" xml:space="preserve"><value>已重做节点移动（仅视图）</value></data>
+  <data name="UxCode_Workbench_ClearSearchName" xml:space="preserve"><value>清空当前搜索词和结果</value></data>
+  <data name="UxCode_Workbench_ClearHistoryName" xml:space="preserve"><value>清空全部搜索历史</value></data>
+  <data name="UxCode_Workbench_DeleteHistoryName" xml:space="preserve"><value>删除选中的一条搜索历史</value></data>
 </root>

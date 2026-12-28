@@ -387,6 +387,25 @@ public sealed partial class WorkbenchPage
         SetStatus(UxText.Get("UxCode_Workbench_AdeViewRedoDone"));
     }
 
+    private void InitializeWorkbenchAuxiliaryButtonLabels()
+    {
+            var undoMoveText = UxText.Get("UxCode_Workbench_AdeUndoMove");
+            AdeUndoMoveButton.Content = undoMoveText;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(AdeUndoMoveButton, undoMoveText);
+            var undoMoveHelp = UxText.Get("UxCode_Workbench_AdeUndoMoveHelp");
+            ToolTipService.SetToolTip(AdeUndoMoveButton, undoMoveHelp);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AdeUndoMoveButton, undoMoveHelp);
+            var redoMoveText = UxText.Get("UxCode_Workbench_AdeRedoMove");
+            AdeRedoMoveButton.Content = redoMoveText;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(AdeRedoMoveButton, redoMoveText);
+            var redoMoveHelp = UxText.Get("UxCode_Workbench_AdeRedoMoveHelp");
+            ToolTipService.SetToolTip(AdeRedoMoveButton, redoMoveHelp);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AdeRedoMoveButton, redoMoveHelp);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ClearSearchButton, UxText.Get("UxCode_Workbench_ClearSearchName"));
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ClearHistoryButton, UxText.Get("UxCode_Workbench_ClearHistoryName"));
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(DeleteHistoryButton, UxText.Get("UxCode_Workbench_DeleteHistoryName"));
+    }
+
     private void UpdateAdeUndoButton()
     {
         if (AdeUndoMoveButton is not null) AdeUndoMoveButton.IsEnabled = _adeViewUndoStack.Count > 0;

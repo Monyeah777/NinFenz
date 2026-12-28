@@ -505,6 +505,12 @@ try {
     $saveCleared = Wait-Until { $n = NameOf 'ShellSaveText'; return ($n -eq '') } 10
     Add-Check 'nav.stale_shell_save_cleared' ($null -ne $saveCleared) ('ShellSaveText=' + (NameOf 'ShellSaveText'))
     Add-Check 'a11y.workbench_list_names' ($null -ne $dlInfo -and $dlInfo.name.Length -gt 0) ('DocList name=' + $dlInfo.name)
+    $clearSearchInfo = Get-ElInfo (ById 'ClearSearchButton')
+    Add-Check 'a11y.workbench_clear_search_name' ($null -ne $clearSearchInfo -and $clearSearchInfo.name -eq '清空当前搜索词和结果') ('name=' + $(if ($null -eq $clearSearchInfo) { '' } else { $clearSearchInfo.name }))
+    $clearHistoryInfo = Get-ElInfo (ById 'ClearHistoryButton')
+    Add-Check 'a11y.workbench_clear_history_name' ($null -ne $clearHistoryInfo -and $clearHistoryInfo.name -eq '清空全部搜索历史') ('name=' + $(if ($null -eq $clearHistoryInfo) { '' } else { $clearHistoryInfo.name }))
+    $deleteHistoryInfo = Get-ElInfo (ById 'DeleteHistoryButton')
+    Add-Check 'a11y.workbench_delete_history_name' ($null -ne $deleteHistoryInfo -and $deleteHistoryInfo.name -eq '删除选中的一条搜索历史') ('name=' + $(if ($null -eq $deleteHistoryInfo) { '' } else { $deleteHistoryInfo.name }))
     [void](Select-FirstListItem $dl)
     Start-Sleep -Milliseconds 900
     $bl = WaitId 'BlockList' 15
