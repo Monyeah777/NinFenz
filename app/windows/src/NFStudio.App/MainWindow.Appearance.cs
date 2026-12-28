@@ -24,6 +24,7 @@ public sealed partial class MainWindow
     private readonly ConditionalWeakTable<DependencyObject, FontScaleBaseline> _fontScaleBases = new();
     private DispatcherQueueTimer? _fontScaleSettleTimer;
     private Storyboard? _overlayReveal;
+    private FrameworkElement? _overlayRevealTarget;
     private int _appliedFontScalePercent = -1;
     private bool _appearanceReady;
     private bool _reduceMotion;
@@ -109,8 +110,7 @@ public sealed partial class MainWindow
     {
         _reduceMotion = AppearanceOptions.EffectiveReducedMotion(AppSettings.Motion, SystemAnimationsEnabled());
         if (!_reduceMotion) return;
-        _overlayReveal?.Stop();
-        _overlayReveal = null;
+        FinishOverlayReveal();
         ExpertWorkbenchPanel.Opacity = 1;
         CommandSearchOverlay.Opacity = 1;
         HelpOverlay.Opacity = 1;
@@ -121,10 +121,11 @@ public sealed partial class MainWindow
     {
         if (!AppearanceOptions.ShouldAnimate(AppearanceOptions.OverlayRevealDurationMs, _reduceMotion))
         {
+            FinishOverlayReveal();
             overlay.Opacity = 1;
             return;
         }
-        _overlayReveal?.Stop();
+        FinishOverlayReveal(); // cancel any stale hidden reveal before starting another
         overlay.Opacity = 0;
         var duration = TimeSpan.FromMilliseconds(
             AppearanceOptions.MotionDurationMs(AppearanceOptions.OverlayRevealDurationMs, _reduceMotion));
@@ -139,7 +140,17 @@ public sealed partial class MainWindow
         var storyboard = new Storyboard();
         storyboard.Children.Add(animation);
         _overlayReveal = storyboard;
+        _overlayRevealTarget = overlay;
         storyboard.Begin();
+    }
+
+    /// <summary>F4: stopping a reveal must land on the final opaque state and drop its target, not leave a hidden animation running.</summary>
+    private void FinishOverlayReveal()
+    {
+        _overlayReveal?.Stop();
+        _overlayReveal = null;
+        if (_overlayRevealTarget is not null) _overlayRevealTarget.Opacity = 1;
+        _overlayRevealTarget = null;
     }
 
     /// <summary>页面导航 / 打开帮助后调用：立即扫一次，再在低优先级与短暂静置后补扫异步加入的内容。</summary>
