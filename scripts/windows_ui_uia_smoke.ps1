@@ -745,6 +745,10 @@ try {
     foreach ($bf in $blockFiles) { Add-Artifact 'iade-blocks-json' $bf.FullName }
     $script:evidence['a11y']['workbench'] = [ordered]@{ DocList = $dlInfo; BlockList = $blInfo; BlockText = $btInfo }
 
+    $nodeReturn = WaitId 'NodeReturn' 10
+    if ($null -ne $nodeReturn) { Invoke-El $nodeReturn 'NodeReturn' }
+    $nodeReturned = [bool](Wait-Until { return ($null -ne (ById 'BlockList')) -and ($null -ne (ById 'NodeOpen')) -and ($null -eq (ById 'NodeReturn')) } 8)
+    Add-Check 'nav.node_workspace_return_to_body' $nodeReturned ('BlockList=' + ($null -ne (ById 'BlockList')) + '; NodeOpen=' + ($null -ne (ById 'NodeOpen')) + '; NodeReturnGone=' + ($null -eq (ById 'NodeReturn')) + '; focused=' + (Focused-Info).automationId)
     $script:phase = 'journey-editor-share'
     $expert2 = OpenExpert
     Add-Check 'nav.expert_workbench_reopens_for_editor' $expert2 'expert overlay reopened'
