@@ -73,6 +73,9 @@ public sealed partial class MainWindow
         if (e.SourcePageType is not null)
         {
             AppSettings.RecordRecentPage(e.SourcePageType.Name);
+            if (string.Equals(e.SourcePageType.Name, "OrderDetailPage", StringComparison.Ordinal)
+                && e.Parameter is string orderPath && orderPath.Length > 0)
+                AppSettings.RecordRecentOrderPath(orderPath);
             RenderRecent();
             UpdateShellContext(e.SourcePageType.Name);
             OnShellPageChanged(e.SourcePageType.Name);

@@ -375,6 +375,15 @@ public sealed partial class ImportPage
     private void NavigateToPageKey(string pageKey)
     {
         if (string.IsNullOrWhiteSpace(pageKey)) return;
+        if (string.Equals(pageKey, nameof(OrderDetailPage), StringComparison.Ordinal))
+        {
+            // P5: a page key is not enough for a parameterized detail page; reuse the concrete order path.
+            if (AppSettings.RecentOrderPath is { Length: > 0 } recentOrderPath)
+                Frame.Navigate(typeof(OrderDetailPage), recentOrderPath);
+            else
+                Frame.Navigate(typeof(OrdersPage), ServiceGraph.Current);
+            return;
+        }
         var pageType = typeof(ImportPage).Assembly.GetType("NFStudio.App.Pages." + pageKey, throwOnError: false);
         if (pageType is not null && typeof(Page).IsAssignableFrom(pageType)) Frame.Navigate(pageType, ServiceGraph.Current);
     }
