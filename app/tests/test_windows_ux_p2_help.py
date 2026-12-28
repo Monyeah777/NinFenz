@@ -111,9 +111,10 @@ def test_replay_reuses_existing_three_step_onboarding_from_home() -> None:
     assert (TESTS / "HelpUxTests.cs").is_file()
 
 
-def test_home_inline_quick_help_is_visible_and_copy_is_single_source() -> None:
+def test_home_quick_help_is_discoverable_under_expander_and_copy_is_single_source() -> None:
     home = _read(PAGES / "ImportPage.Home.cs")
-    assert "HomeRoot.Children.Add(BuildHelpCard());" in home
+    assert "moreBody.Children.Add(BuildHelpCard());" in home
+    assert "Header = HomeCopy.MoreHelpAndSample()," in home
     assert "private Border BuildHelpCard()" in home
     for token in ("HelpCenter.InlineTitle()", "HelpCenter.InlineIntro()", "HelpCenter.InlineTips()",
                   "HelpCenter.InlineFooter()", "BuildHelpCard"):

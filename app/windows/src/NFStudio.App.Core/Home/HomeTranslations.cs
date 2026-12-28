@@ -61,6 +61,7 @@ internal static class HomeTranslations
 
     private static readonly Dictionary<string, string> Sample = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["home.more_help_sample"] = "More help and trial sample",
         ["home.sample_title"] = "Trial sample",
         ["home.sample_hint"] = "Creates a clearly labelled sample document in a separate sample area outside your data root for trying import. It is not your real data and can be cleared at any time.",
         ["home.sample_create"] = "Create trial sample",

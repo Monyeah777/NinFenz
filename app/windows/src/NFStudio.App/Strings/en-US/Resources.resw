@@ -5171,6 +5171,7 @@ Term variants: {0}</value></data>
   <data name="home.tour_finished" xml:space="preserve"><value>Tour complete. Replay it whenever you like.</value></data>
   <data name="home.tour_skipped" xml:space="preserve"><value>Tour skipped. Replay it whenever you like.</value></data>
   <data name="home.tour_replay" xml:space="preserve"><value>Replay the 3-step tour</value></data>
+  <data name="home.more_help_sample" xml:space="preserve"><value>More help and trial sample</value></data>
   <data name="home.sample_title" xml:space="preserve"><value>Trial sample</value></data>
   <data name="home.sample_hint" xml:space="preserve"><value>Creates a clearly labelled sample document in a separate sample area outside your data root for trying import. It is not your real data and can be cleared at any time.</value></data>
   <data name="home.sample_create" xml:space="preserve"><value>Create trial sample</value></data>

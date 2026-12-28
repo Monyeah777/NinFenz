@@ -5171,6 +5171,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="home.tour_finished" xml:space="preserve"><value>导览已完成。需要时可以重看。</value></data>
   <data name="home.tour_skipped" xml:space="preserve"><value>已跳过导览。需要时可以重看。</value></data>
   <data name="home.tour_replay" xml:space="preserve"><value>重看 3 步导览</value></data>
+  <data name="home.more_help_sample" xml:space="preserve"><value>更多帮助与试用样例</value></data>
   <data name="home.sample_title" xml:space="preserve"><value>试用样例</value></data>
   <data name="home.sample_hint" xml:space="preserve"><value>在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。</value></data>
   <data name="home.sample_create" xml:space="preserve"><value>生成试用样例</value></data>

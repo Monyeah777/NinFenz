@@ -73,6 +73,8 @@ public static class HomeCopy
     public static string TourSkipped() => T("home.tour_skipped");
     public static string TourReplay() => T("home.tour_replay");
 
+    public static string MoreHelpAndSample() => T("home.more_help_sample");
+
     public static string SampleTitle() => T("home.sample_title");
     public static string SampleHint() => T("home.sample_hint");
     public static string SampleCreate() => T("home.sample_create");

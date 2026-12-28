@@ -41,8 +41,19 @@ public sealed partial class ImportPage
         // Frequent/relevant object work comes before low-frequency help and the trial sample.
         HomeRoot.Children.Add(BuildQueueCard());
         HomeRoot.Children.Add(BuildRecentCard());
-        HomeRoot.Children.Add(BuildHelpCard());
-        HomeRoot.Children.Add(BuildSampleCard());
+        // Progressive disclosure: low-frequency help and trial sample start collapsed.
+        var more = new Expander
+        {
+            Header = HomeCopy.MoreHelpAndSample(),
+            IsExpanded = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+        var moreBody = new StackPanel { Spacing = 8 };
+        moreBody.Children.Add(BuildHelpCard());
+        moreBody.Children.Add(BuildSampleCard());
+        more.Content = moreBody;
+        HomeRoot.Children.Add(more);
     }
 
     private void ApplyImportCopy()
