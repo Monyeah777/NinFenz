@@ -1186,6 +1186,7 @@
   <data name="OrdersPage_AddressOpenButton.Content" xml:space="preserve"><value>按地址打开</value></data>
   <data name="OrdersPage_AddressBox.PlaceholderText" xml:space="preserve"><value>粘贴 nf:// 对象地址（如 nf://order/po_...）</value></data>
   <data name="OrdersPage_RefreshButton.Content" xml:space="preserve"><value>刷新</value></data>
+  <data name="OrdersPage_ClearFiltersButton.Content" xml:space="preserve"><value>清除筛选</value></data>
   <data name="OrdersPage_NewOrderButton.Content" xml:space="preserve"><value>新建生产单</value></data>
   <data name="OrdersPage_DeliveryFormBox.Header" xml:space="preserve"><value>交付形态（必选）</value></data>
   <data name="OrdersPage_NewTitleBox.PlaceholderText" xml:space="preserve"><value>生产单标题（例如 产品 X 标准说明书）</value></data>

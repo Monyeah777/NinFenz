@@ -71,7 +71,10 @@
                 <TextBox x:Name="SearchBox" Grid.ColumnSpan="3" TextChanged="OnSearchChanged" AutomationProperties.Name="搜索生产单，按标题或对象地址" />
                 <ComboBox x:Name="StatusFilterBox" Grid.Row="1" Width="170" SelectionChanged="OnFilterChanged" AutomationProperties.Name="按状态筛选生产单" />
                 <ComboBox x:Name="SortBox" Grid.Row="1" Grid.Column="1" Width="190" SelectionChanged="OnSortChanged" AutomationProperties.Name="生产单排序方式" />
-                <TextBlock x:Name="ListSummaryText" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock x:Name="ListSummaryText" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <Button x:Uid="OrdersPage_ClearFiltersButton" x:Name="ClearFiltersButton" Content="清除筛选" Click="OnClearFilters" Visibility="Collapsed" />
+                </StackPanel>
             </Grid>
         </StackPanel>
         <ListView x:Name="OrderList" Grid.Row="1" IsItemClickEnabled="True" ItemClick="OnOrderClick" SelectionMode="Single" KeyDown="OnOrderKeyDown" ContainerContentChanging="OnOrderCardChanging" AutomationProperties.Name="生产单列表">

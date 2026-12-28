@@ -56,6 +56,7 @@ public sealed partial class OrdersPage
                 SortBox.Header = null;
                 SortBox.ItemsSource = null;
                 ListSummaryText.Text = "";
+                ClearFiltersButton.Visibility = Visibility.Collapsed;
                 EmptyStatePanel.Visibility = Visibility.Collapsed;
                 return;
             }
@@ -69,6 +70,7 @@ public sealed partial class OrdersPage
             SortBox.ItemsSource = vm.SortOptions;
             SortBox.SelectedIndex = vm.SortIndex;
             ListSummaryText.Text = vm.ListSummaryText;
+            ClearFiltersButton.Visibility = vm.HasActiveQuery ? Visibility.Visible : Visibility.Collapsed;
             EmptyStatePanel.Visibility = vm.ShowEmptyState ? Visibility.Visible : Visibility.Collapsed;
             EmptyStateGlyph.Text = vm.EmptyStateGlyph;
             EmptyStateTitle.Text = vm.EmptyStateTitle;
@@ -100,6 +102,14 @@ public sealed partial class OrdersPage
     {
         if (_listSyncing || _listVm is null) return;
         _listVm.SetSort(SortBox.SelectedIndex);
+        ApplyList();
+    }
+
+    private void OnClearFilters(object sender, RoutedEventArgs e)
+    {
+        var vm = _listVm;
+        if (vm is null) return;
+        vm.ClearFilters();
         ApplyList();
     }
 

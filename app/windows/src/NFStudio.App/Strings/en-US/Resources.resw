@@ -1186,6 +1186,7 @@
   <data name="OrdersPage_AddressOpenButton.Content" xml:space="preserve"><value>Open by Address</value></data>
   <data name="OrdersPage_AddressBox.PlaceholderText" xml:space="preserve"><value>Paste the nf:// object address (e.g., nf://order/po_...)</value></data>
   <data name="OrdersPage_RefreshButton.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="OrdersPage_ClearFiltersButton.Content" xml:space="preserve"><value>Clear filters</value></data>
   <data name="OrdersPage_NewOrderButton.Content" xml:space="preserve"><value>Create New Production Order</value></data>
   <data name="OrdersPage_DeliveryFormBox.Header" xml:space="preserve"><value>Delivery Format (Required)</value></data>
   <data name="OrdersPage_NewTitleBox.PlaceholderText" xml:space="preserve"><value>Production order title (e.g., Product X Standard Instructions)</value></data>
