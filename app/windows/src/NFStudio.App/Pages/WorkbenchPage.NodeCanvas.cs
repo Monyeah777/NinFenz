@@ -19,6 +19,7 @@ public sealed partial class WorkbenchPage
     private const double AdeRowGap = 10;
     private const double AdeLayoutPad = 8;
     private const double AdeSnapThreshold = 6;
+    private bool _adeSnapEnabled = true;
     private Rectangle? _adeGuideVertical;
     private Rectangle? _adeGuideHorizontal;
     private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();
@@ -144,6 +145,12 @@ public sealed partial class WorkbenchPage
         e.Handled = true;
     }
 
+    private void OnAdeSnapToggled(object sender, RoutedEventArgs e)
+    {
+        _adeSnapEnabled = AdeSnapToggle.IsChecked == true;
+        if (!_adeSnapEnabled) HideAdeGuides();
+    }
+
     private void OnAdeCanvasNodePointerPressed(object sender, PointerRoutedEventArgs e)
     {
         if (sender is not Button { Tag: int } button || _adeDragButton is not null) return;
@@ -166,8 +173,15 @@ public sealed partial class WorkbenchPage
         var dy = pos.Y - _adeDragStart.Y;
         if (Math.Abs(dx) > 2 || Math.Abs(dy) > 2) _adeDragMoved = true;
         if (!_adeDragMoved) return;
-        var nx = SnapAdeCanvasAxis(_adeDragButton, Math.Max(0, _adeDragStartLeft + dx), true, out var guideX);
-        var ny = SnapAdeCanvasAxis(_adeDragButton, Math.Max(0, _adeDragStartTop + dy), false, out var guideY);
+        var nx = Math.Max(0, _adeDragStartLeft + dx);
+        var ny = Math.Max(0, _adeDragStartTop + dy);
+        var guideX = double.NaN;
+        var guideY = double.NaN;
+        if (_adeSnapEnabled && !e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift))
+        {
+            nx = SnapAdeCanvasAxis(_adeDragButton, nx, true, out guideX);
+            ny = SnapAdeCanvasAxis(_adeDragButton, ny, false, out guideY);
+        }
         Canvas.SetLeft(_adeDragButton, nx);
         Canvas.SetTop(_adeDragButton, ny);
         ShowAdeGuide(_adeGuideVertical, guideX, AdeGraphCanvas.Width, AdeGraphCanvas.Height, true);

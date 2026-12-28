@@ -17,3 +17,13 @@ def test_ade_node_drag_snaps_with_temporary_guides() -> None:
     assert "ShowAdeGuide(_adeGuideVertical, guideX" in src
     assert "HideAdeGuides();" in src
     assert "IsHitTestVisible = false" in src
+
+
+def test_snap_can_be_disabled_or_temporarily_bypassed_with_shift() -> None:
+    src = PAGE.read_text(encoding="utf-8")
+    assert "private bool _adeSnapEnabled = true;" in src
+    assert "e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift)" in src
+    assert "private void OnAdeSnapToggled(object sender, RoutedEventArgs e)" in src
+    xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml").read_text(encoding="utf-8")
+    assert 'x:Name="AdeSnapToggle"' in xaml
+    assert 'Checked="OnAdeSnapToggled" Unchecked="OnAdeSnapToggled"' in xaml
