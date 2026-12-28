@@ -655,6 +655,8 @@ try {
     Add-Check 'a11y.node_show_info_help' ($nodeShowInfoHelp -like '*详情*关系*预览*') ('help=' + $nodeShowInfoHelp)
     $adeDetailShown = [bool](Wait-Until { return ((NameOf 'NodeIdentity') -match '层级') -and (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))) } 5)
     Add-Check 'a11y.ade_selected_detail_depth_relation' $adeDetailShown ('NodeIdentity=' + (NameOf 'NodeIdentity') + '; relationButtons=' + (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))))
+    # In split layout the Map radio is collapsed: select List first so the map shares the screen and focus isn't left on NodePreview.
+    Show-NodePane 'NodeShowList'
     Show-NodePane 'NodeShowMap'
     Start-Sleep -Milliseconds 250
     $adeSnap = WaitId 'AdeSnapToggle' 5
