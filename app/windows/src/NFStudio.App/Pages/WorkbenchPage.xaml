@@ -76,25 +76,27 @@
 
     <Grid Background="{ThemeResource WbSurface}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Height="40" x:Name="EditorToolbar" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="0,0,0,1">
             <Grid Padding="12,0" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Uid="WorkbenchPage_WorkspaceTitle" x:Name="WorkspaceTitle" Text="IADE · 工作台" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Button Grid.Column="1" x:Name="NodeOpen" Click="OnToggleNodes" Style="{StaticResource WbPrimaryButton}" />
+                <ScrollViewer Grid.Column="2" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <Button x:Uid="WorkbenchPage_Button_01" Content="Simple" Click="OnSimple" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_Button_02" Content="Studio" Click="OnStudio" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_Button_03" Content="ADE" Click="OnAde" Style="{StaticResource WbTopButton}" />
                     <Border Width="1" Height="20" Background="{ThemeResource WbOutlineVariant}" Margin="6,0" />
                     <Button x:Uid="WorkbenchPage_Button_04" Content="保存布局" Click="OnSaveLayout" Style="{StaticResource WbTopButton}" />
-                    <Button x:Uid="WorkbenchPage_Button_05" Content="恢复默认" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_Button_05" Content="恢复分栏" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
                     <ComboBox x:Uid="WorkbenchPage_LayoutScopeBox" x:Name="LayoutScopeBox" Width="84" SelectedIndex="0" SelectionChanged="OnLayoutScopeChanged" ToolTipService.ToolTip="布局作用域" AutomationProperties.Name="布局作用域选择：全局、项目或任务">
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_01" Content="全局" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_02" Content="项目" />
@@ -110,17 +112,11 @@
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_08" Content="括号带" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_09" Content="层叠块" />
                     </ComboBox>
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button x:Uid="WorkbenchPage_AdeTaskButton" x:Name="AdeTaskButton" AccessKey="T" Content="ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
-                    <Button x:Uid="WorkbenchPage_AdeApplyButton" x:Name="AdeApplyButton" AccessKey="A" Content="ADE 应用" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
-                    <Button x:Uid="WorkbenchPage_AdeRollbackButton" x:Name="AdeRollbackButton" AccessKey="Z" Content="ADE 回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_ShortcutsButton" x:Name="ShortcutsButton" Content="快捷键" Click="OnShortcuts" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_ThemeButton" x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
-            <Button x:Name="AdeUndoMoveButton" Click="OnAdeUndoViewMove" Style="{StaticResource WbTopButton}" IsEnabled="False" />
-            <Button x:Name="AdeRedoMoveButton" Click="OnAdeRedoViewMove" Style="{StaticResource WbTopButton}" IsEnabled="False" />
                     <Button x:Uid="WorkbenchPage_Button_06" Content="命令" Click="OnCommand" Style="{StaticResource WbTopButton}" />
                 </StackPanel>
+                </ScrollViewer>
             </Grid>
         </Border>
 
@@ -426,8 +422,56 @@
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_10" Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="PlanList" Height="160" AutomationProperties.Name="计划列表" />
                             <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock x:Uid="WorkbenchPage_TextBlock_11" Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
-                            <ComboBox x:Uid="WorkbenchPage_GranularityBox" x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度" AutomationProperties.Name="ADE 图粒度选择">
+                            <HyperlinkButton x:Name="NodeSideOpen" Click="OnToggleNodes" />
+                            <Button x:Uid="WorkbenchPage_AttachArtifactButton" x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_35" Content="回滚模块运行" Click="OnRollbackModuleRun" Style="{StaticResource WbTopButton}" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_12" Text="证据" Style="{StaticResource WbLaneHeader}" />
+                            <ToggleSwitch x:Uid="WorkbenchPage_EvidenceToggle" x:Name="EvidenceToggle" Header="将证据纳入装配" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
+                            <ToggleSwitch x:Uid="WorkbenchPage_EvidenceViewToggle" x:Name="EvidenceViewToggle" Header="显示证据预览" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceViewToggled" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_13" Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="3" Padding="12,8" Spacing="4">
+                        <TextBlock x:Name="RightStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid x:Name="NodeWorkspace" Grid.Row="1" Visibility="Collapsed" SizeChanged="OnNodeWidthChanged" Background="{ThemeResource WbSurface}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Padding="12,8" ColumnSpacing="12" Background="{ThemeResource WbSurfaceCard}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <HyperlinkButton x:Name="NodeReturn" Click="OnToggleNodes" />
+                <TextBlock x:Name="NodeAnchor" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource WbMeta}" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                    <RadioButton GroupName="NodePane" MinWidth="0" x:Name="NodeShowList" Click="OnNodePane" />
+                    <RadioButton GroupName="NodePane" MinWidth="0" x:Name="NodeShowMap" Click="OnNodePane" />
+                    <RadioButton GroupName="NodePane" MinWidth="0" x:Name="NodeShowInfo" Click="OnNodePane" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" ColumnSpacing="1" Background="{ThemeResource WbOutlineVariant}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="NodeListColumn" Width="240" />
+                    <ColumnDefinition x:Name="NodeMapColumn" Width="*" />
+                    <ColumnDefinition x:Name="NodeInfoColumn" Width="344" />
+                </Grid.ColumnDefinitions>
+                <Grid x:Name="NodeListPane" Padding="12" RowSpacing="8" Background="{ThemeResource WbSurfaceCard}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="WorkbenchPage_TextBlock_11" Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
+                        <TextBox x:Name="NodeSearch" TextChanged="OnNodeSearch" />
+                        <ComboBox x:Uid="WorkbenchPage_GranularityBox" x:Name="GranularityBox" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度" AutomationProperties.Name="ADE 图粒度选择">
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_36" Content="全部" />
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_37" Content="workspace" />
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_38" Content="artifact" />
@@ -440,31 +484,84 @@
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_45" Content="code" />
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_46" Content="dataset" />
                             </ComboBox>
-                            <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" AutomationProperties.Name="ADE 依赖图节点列表" />
-                            <Canvas x:Name="AdeGraphCanvas" MinHeight="24" HorizontalAlignment="Stretch" AutomationProperties.Name="ADE 自动布局节点画布" />
-                            <CheckBox x:Uid="WorkbenchPage_AdeSnapToggle" x:Name="AdeSnapToggle" Content="吸附参考线（按住 Shift 临时绕过）" IsChecked="True" Checked="OnAdeSnapToggled" Unchecked="OnAdeSnapToggled" />
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Uid="WorkbenchPage_Button_33" Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />
-                                <Button x:Uid="WorkbenchPage_Button_34" Content="返回全图" Click="OnAdeBack" Style="{StaticResource WbTopButton}" />
-                                <Button x:Uid="WorkbenchPage_Button_35" Content="回滚模块运行" Click="OnRollbackModuleRun" Style="{StaticResource WbTopButton}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Uid="WorkbenchPage_AdeAddStepButton" x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
-                                <Button x:Uid="WorkbenchPage_AttachArtifactButton" x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
-                            </StackPanel>
-                            <ListView x:Name="AdeTaskList" Height="70" AutomationProperties.Name="ADE 任务列表" />
-                            <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock x:Name="AdeDiffText" Style="{StaticResource WbMeta}" TextWrapping="Wrap" MaxHeight="120" />
-                            <TextBlock x:Uid="WorkbenchPage_TextBlock_12" Text="证据" Style="{StaticResource WbLaneHeader}" />
-                            <ToggleSwitch x:Uid="WorkbenchPage_EvidenceToggle" x:Name="EvidenceToggle" Header="将证据纳入装配" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
-                            <ToggleSwitch x:Uid="WorkbenchPage_EvidenceViewToggle" x:Name="EvidenceViewToggle" Header="显示证据预览" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceViewToggled" />
-                            <TextBlock x:Uid="WorkbenchPage_TextBlock_13" Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="NodeCount" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <HyperlinkButton x:Name="NodeClear" Click="OnNodeClear" />
+                            <HyperlinkButton x:Name="NodePrevious" Click="OnNodePrevious" />
                         </StackPanel>
+                    </StackPanel>
+                    <ListView x:Name="AdeGraphList" Grid.Row="1" SelectionChanged="OnAdeNodeSelected" AutomationProperties.Name="ADE 依赖图节点列表" />
+                </Grid>
+                <Grid x:Name="NodeMapPane" Grid.Column="1" Background="{ThemeResource WbSurface}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <CommandBar Background="Transparent" DefaultLabelPosition="Right" HorizontalContentAlignment="Left">
+                        <AppBarButton x:Name="NodeMove" Click="OnMoveNode">
+                            <AppBarButton.Icon><FontIcon Glyph="&#xE7C2;" /></AppBarButton.Icon>
+                        </AppBarButton>
+                        <AppBarButton x:Name="AdeUndoMoveButton" Icon="Undo" Click="OnAdeUndoViewMove" IsEnabled="False" />
+                        <AppBarButton x:Name="AdeRedoMoveButton" Icon="Redo" Click="OnAdeRedoViewMove" IsEnabled="False" />
+                        <AppBarButton x:Name="NodeArrange" Icon="ViewAll" Click="OnArrangeNodes" />
+                        <AppBarButton x:Name="NodeInherit" Icon="Import" Click="OnInheritNodes" />
+                    </CommandBar>
+                    <ScrollViewer x:Name="NodeViewport" Grid.Row="1" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <Canvas x:Name="AdeGraphCanvas" MinHeight="24" Background="Transparent" Tapped="OnMapTapped" HorizontalAlignment="Stretch" AutomationProperties.Name="ADE 自动布局节点画布" />
                     </ScrollViewer>
-                    <StackPanel Grid.Row="3" Padding="12,8" Spacing="4">
-                        <TextBlock x:Name="RightStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                    <StackPanel x:Name="NodeEmpty" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Padding="16">
+                        <TextBlock x:Name="NodeEmptyText" TextWrapping="Wrap" Style="{StaticResource WbLaneHeader}" />
+                        <HyperlinkButton x:Name="NodeEmptyAction" Click="OnNodeClear" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Padding="12,6" Spacing="4">
+                        <CheckBox x:Uid="WorkbenchPage_AdeSnapToggle" x:Name="AdeSnapToggle" Content="吸附参考线（按住 Shift 临时绕过）" IsChecked="True" Checked="OnAdeSnapToggled" Unchecked="OnAdeSnapToggled" />
+                        <TextBlock x:Name="NodeMoveHint" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
+                <ScrollViewer x:Name="NodeInfoPane" Grid.Column="2" Background="{ThemeResource WbSurfaceCard}" Padding="16" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="NodeTitle" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock x:Name="NodeIdentity" Style="{StaticResource WbMeta}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        <TextBlock x:Name="NodeMode" Style="{StaticResource WbLaneHeader}" TextWrapping="Wrap" />
+                        <TextBox x:Name="NodePreview" IsReadOnly="True" MinHeight="72" MaxHeight="240" AcceptsReturn="True" TextWrapping="Wrap" TextChanged="OnNodeTextChanged" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Button x:Name="NodeEdit" Click="OnNodeEdit" Style="{StaticResource WbTopButton}" />
+                            <HyperlinkButton x:Name="NodeChanges" Click="OnNodeChanges" />
+                            <HyperlinkButton x:Name="NodeReload" Click="OnNodeReload" />
+                        </StackPanel>
+                        <TextBlock x:Name="NodeTaskTarget" TextWrapping="Wrap" Style="{StaticResource WbLaneHeader}" />
+                        <Grid x:Name="NodeTaskActions" ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" x:Uid="WorkbenchPage_AdeTaskButton" x:Name="AdeTaskButton" AccessKey="T" Content="建任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
+                            <Button Grid.Column="1" x:Uid="WorkbenchPage_AdeAddStepButton" x:Name="AdeAddStepButton" Content="加入步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
+                            <Button Grid.Column="2" x:Uid="WorkbenchPage_AdeApplyButton" x:Name="AdeApplyButton" AccessKey="A" Content="检查并应用" Click="OnAdeApply" Style="{StaticResource WbPrimaryButton}" />
+                        </Grid>
+                        <ListView x:Name="AdeTaskList" MaxHeight="156" SelectionChanged="OnStepSelected" AutomationProperties.Name="ADE 任务列表" />
+                        <StackPanel x:Name="NodeTaskRecovery" Orientation="Horizontal" Spacing="6">
+                            <HyperlinkButton x:Name="NodeEndTask" Click="OnEndTask" />
+                            <Button x:Uid="WorkbenchPage_AdeRollbackButton" x:Name="AdeRollbackButton" AccessKey="Z" Content="回滚上一次" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                        <ScrollViewer MaxHeight="200">
+                            <TextBlock x:Name="AdeDiffText" Style="{StaticResource WbMeta}" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontFamily="Consolas" />
+                        </ScrollViewer>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{ThemeResource WbOutlineVariant}" Padding="0,12,0,0">
+                            <TextBlock x:Name="NodeLinksTitle" Style="{StaticResource WbLaneHeader}" TextWrapping="Wrap" />
+                        </Border>
+                        <StackPanel x:Name="NodeLinks" Spacing="4" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Uid="WorkbenchPage_Button_33" Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_34" Content="返回全图" Click="OnAdeBack" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+            <Border Grid.Row="2" Padding="14,9" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="0,1,0,0">
+                <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
             </Border>
         </Grid>
     </Grid>

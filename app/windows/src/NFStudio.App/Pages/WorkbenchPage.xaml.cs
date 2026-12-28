@@ -54,7 +54,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     private bool _agentCancelled;
     private static string AgentRunFolder => Path.Combine(HomePaths.DataHome(), "agent-runs");
     private readonly Stack<AdeRollbackEntry> _adeHistory = new();
-    private readonly List<AdeTaskStep> _adeTaskSteps = new();
+    private readonly List<AdeNodeDraft> _adeTaskSteps = new();
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
     private double _floatDockWidth;
@@ -63,12 +63,14 @@ public sealed partial class WorkbenchPage : CancellablePage
     private double _floatLeftWidth;
     private bool _floatLeftHidden;
     private Window? _floatCenterWindow;
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatCenterTimer;
     private bool _floatCenterHidden;
     private string? _lastRunDir;
     private bool _initialized;
 
-    private sealed record AdeTaskStep(string NodeId, string Type, string Ref, string Text, string? DocId);
+    private sealed record BlockDraft(string Document, string Block, string Before, string Text);
+    private readonly Dictionary<(string Doc, string Block), BlockDraft> _bodyDrafts = new();
+    private BlockDraft? _body;
+    private string? _openedDocId;
 
     private static readonly string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"" + UxText.Get("UxCode_Workbench_BriefTitle") + "\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
 
@@ -76,6 +78,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         InitializeComponent();
         InitializeWorkbenchAuxiliaryButtonLabels();
+        InitializeNodeWorkspace();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -181,6 +184,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         RightLane.Visibility = _layout.RightCollapsed ? Visibility.Collapsed : Visibility.Visible;
         RequestedTheme = _layout.DarkTheme ? ElementTheme.Dark : ElementTheme.Light;
         RenderAdeEdgeLines();
+        UpdateAdeCanvasSelection();
         ThemeButton.Content = _layout.DarkTheme ? UxText.Get("UxCode_Workbench_ThemeDark") : UxText.Get("UxCode_Workbench_ThemeLight");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ThemeButton, UxText.Format("UxCode_Workbench_ThemeToggleName", _layout.DarkTheme ? UxText.Get("UxCode_Workbench_ThemeDark") : UxText.Get("UxCode_Workbench_ThemeLight")));
         CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
@@ -244,7 +248,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         _layout = WorkbenchLayoutStore.Default();
         ApplyLayout();
         SaveLayout();
-        ResetAdeCanvasLayout();
+        // Pane presets leave all graph layouts and their move histories intact.
         SetStatus(UxText.Get("UxCode_Workbench_StudioLayoutRestored"));
     }
 
@@ -337,49 +341,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         FormalStackTitle.FontSize = compact ? 12 : 15;
     }
 
-    private void OnFloatCenter(object sender, RoutedEventArgs e)
-    {
-        if (_floatCenterWindow is not null) { _floatCenterWindow.Activate(); return; }
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
-        var editor = new TextBox
-        {
-            Text = BlockText.Text,
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
-            MinHeight = 320
-        };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(editor, UxText.Get("UxCode_Workbench_FloatCanvasTitle"));
-        var sync = new Button { Content = UxText.Get("UxCode_Workbench_SyncBackToEditor") };
-        sync.Click += (_, _) =>
-        {
-            BlockText.Text = editor.Text;
-            SetStatus(UxText.Get("UxCode_Workbench_FloatEditorSynced"));
-        };
-        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Workbench_FloatCanvasTitle"), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(status);
-        panel.Children.Add(editor);
-        panel.Children.Add(sync);
-        var window = new Window { Title = UxText.Get("UxCode_Workbench_FloatCanvasWindowTitle"), Content = new ScrollViewer { Content = panel } };
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(700);
-        timer.Tick += (_, _) =>
-        {
-            status.Text = DocTitleText.Text + UxText.Get("UxCode_Workbench_CanvasCurrentBlock") + (SelectedBlockId ?? UxText.Get("UxCode_Workbench_NotSelected"))
-                + Environment.NewLine + (string.IsNullOrWhiteSpace(ResultBox.Text) ? UxText.Get("UxCode_Workbench_NoAssemblyResult") : UxText.Get("UxCode_Workbench_HasAssemblyResult"));
-        };
-        CenterLane.Visibility = Visibility.Collapsed;
-        LaneGrid.ColumnDefinitions[2].Width = new GridLength(0);
-        _floatCenterHidden = true;
-        window.Closed += (_, _) =>
-        {
-            timer.Stop(); _floatCenterTimer = null; _floatCenterWindow = null;
-            if (_floatCenterHidden) { CenterLane.Visibility = Visibility.Visible; LaneGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star); _floatCenterHidden = false; }
-        };
-        _floatCenterWindow = window; _floatCenterTimer = timer;
-        timer.Start(); window.Activate();
-        SetStatus(UxText.Get("UxCode_Workbench_FloatCanvasStatus"));
-    }
+
 
     private void OnFloatLeft(object sender, RoutedEventArgs e)
     {
@@ -559,6 +521,11 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnRenameAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        if (NodeWorkspace.Visibility == Visibility.Visible)
+        {
+            if (!_placing) OnMoveNode(this, new RoutedEventArgs());
+            return;
+        }
         _ = RenameSelectedDocumentAsync();
     }
 
@@ -589,6 +556,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = UxText.Get("UxCode_Workbench_SelectAdeNodeFirst"); return; }
         var node = _adeView[AdeGraphList.SelectedIndex];
         if (!_adeChildren.ContainsKey(node.NodeId)) { AdeStatus.Text = node.Type + UxText.Get("UxCode_Workbench_NodeNoChildren"); return; }
+        RememberNodeView();
         _adeScope = node.NodeId;
         ApplyAdeFilter(announce: true);
         AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeEntered", node.Type, node.Label, _adeView.Count);
@@ -1044,6 +1012,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().List();
         if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
+        var previousDoc = SelectedDocId;
         _documents.Clear();
         DocList.Items.Clear();
         foreach (var doc in WorkbenchViewParser.Documents(response))
@@ -1051,6 +1020,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             _documents.Add(doc);
             DocList.Items.Add((doc.Name ?? "document") + " · " + (doc.Id ?? ""));
         }
+        if (previousDoc is not null) SelectDocById(previousDoc);
         if (DocList.Items.Count > 0 && DocList.SelectedIndex < 0) DocList.SelectedIndex = 0;
         var stats = _svc.IadeWorkspace.Require().Stats();
         if (stats.Ok)
@@ -1075,6 +1045,8 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().Open(id);
         if (!response.Ok) { SetStatus(UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var opened = WorkbenchViewParser.Open(response) ?? WorkbenchDocumentOpenView.Empty;
+        var previousBlock = _openedDocId == id ? SelectedBlockId : null;
+        _openedDocId = id;
         _openedDocumentRevision = AgentProgress.DocumentRevision(opened);
         _blocks.Clear();
         BlockList.Items.Clear();
@@ -1107,7 +1079,9 @@ public sealed partial class WorkbenchPage : CancellablePage
         DocTitleText.Text = opened.DocumentName ?? id;
         ModuleTitle.Text = UxText.Get("UxCode_Workbench_StructureModuleTitle");
         ModuleMeta.Text = UxText.Format("UxCode_Workbench_ModuleMeta", _blocks.Count, _annotations.Count);
-        if (BlockList.Items.Count > 0) BlockList.SelectedIndex = 0;
+        var index = _blocks.FindIndex(b => b.Id == previousBlock);
+        if (BlockList.Items.Count > 0) BlockList.SelectedIndex = Math.Max(0, index);
+        else { _body = null; BlockText.Text = ""; BlockMetaText.Text = ""; }
         RefreshFormalModule();
         SetStatus(UxText.Format("UxCode_Workbench_DocumentOpened", _blocks.Count, _annotations.Count));
         SaveSession();
@@ -1151,8 +1125,13 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnBlockSelected(object sender, SelectionChangedEventArgs e)
     {
         if (BlockList.SelectedIndex < 0 || BlockList.SelectedIndex >= _blocks.Count) return;
-        BlockText.Text = _blocks[BlockList.SelectedIndex].Text ?? "";
-        BlockMetaText.Text = SelectedBlockId ?? "";
+        if (_openedDocId is not { } doc || SelectedBlockId is not { } block) return;
+        var text = _blocks[BlockList.SelectedIndex].Text ?? "";
+        var draft = _bodyDrafts.GetValueOrDefault((doc, block)) ?? new BlockDraft(doc, block, text, text);
+        _body = null;
+        BlockText.Text = draft.Text;
+        _body = draft;
+        UpdateBodyAnchor();
     }
 
     private void OnSaveBlock(object sender, RoutedEventArgs e)
@@ -1160,11 +1139,18 @@ public sealed partial class WorkbenchPage : CancellablePage
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null) { SetStatus(UxText.Get("UxCode_Workbench_SelectDocumentAndBlock")); return; }
+        if (_body is not { } draft || draft.Document != doc || draft.Block != block || ReadBlock(doc, block) != draft.Before)
+        {
+            SetStatus(UxText.Get("UxCode_Workbench_NodeConflict"));
+            return;
+        }
         ShellActivity.ReportSaving();
-        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
+        var text = AdeNodeDraft.EditedText(draft.Before, BlockText.Text);
+        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, text);
         SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_BlockSaved") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
         if (response.Ok)
         {
+            _bodyDrafts.Remove((doc, block));
             ShellActivity.ReportSaved(block);
             _svc.Workbench?.InvalidateOutput();
             OnDocSelected(this, null!);
@@ -1484,18 +1470,21 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnFocusSearchAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        if (NodeWorkspace.Visibility == Visibility.Visible) { OnNodePane(NodeShowList, new RoutedEventArgs()); return; }
         SearchBox.Focus(FocusState.Programmatic);
     }
 
     private void OnNextHitAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        if (NodeWorkspace.Visibility == Visibility.Visible) { SelectNextNode(1); return; }
         OnNextHit(this, new RoutedEventArgs());
     }
 
     private void OnPrevHitAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        if (NodeWorkspace.Visibility == Visibility.Visible) { SelectNextNode(-1); return; }
         OnPrevHit(this, new RoutedEventArgs());
     }
 
@@ -1520,6 +1509,8 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnEscapeAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        if (CancelAdeMove()) return;
+        if (NodeWorkspace.Visibility == Visibility.Visible) { CloseNodeWorkspace(); return; }
         _floatWindow?.Close();
         _floatLeftWindow?.Close();
         _floatCenterWindow?.Close();
@@ -1529,6 +1520,11 @@ public sealed partial class WorkbenchPage : CancellablePage
     private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        if (NodeWorkspace.Visibility == Visibility.Visible)
+        {
+            AdeStatus.Text = UxText.Get("UxCode_Workbench_NodeSaveHint");
+            return;
+        }
         OnSaveBlock(this, new RoutedEventArgs());
     }
 

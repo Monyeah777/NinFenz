@@ -131,7 +131,9 @@ def test_a04_core_types_exist_and_pages_delegate_substantively() -> None:
     for needle in (
         "AdeApplyCoordinator.TryApply(request, new AdeServiceGateway(_svc))",
         "private void ShowAdeApplyOutcome(AdeApplyOutcome outcome)",
-        "AdeArtifactApplier.Apply(HomePaths.DataHome(), step.Type, step.Ref, step.Text)",
+        "AdeStepRunner.Run(_adeTaskSteps, _adeEdges, step =>",
+        "var outcome = ApplyDraft(step);",
+        "ExpectedText = step.Before",
         "private sealed class AdeServiceGateway : IAdeApplyGateway",
     ):
         assert needle in ade_page, f"WorkbenchPage.Ade.cs 未实质委派到 Core：{needle}"

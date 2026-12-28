@@ -50,5 +50,8 @@ def test_ade_canvas_node_selected_state_is_exposed() -> None:
 
 def test_selected_ade_node_detail_includes_depth_and_relations() -> None:
     agent = AGENT.read_text(encoding="utf-8")
-    assert 'UxText.Format("UxCode_Workbench_AdeDepthFormat", Math.Min(node.Depth, 6) + 1)' in agent
-    assert 'node.Digest[..Math.Min(12, node.Digest.Length)] + " · " + depthText + AdeRelationSummary(node.NodeId)' in agent
+    inspector = AGENT.with_name("WorkbenchPage.NodeInspector.cs").read_text(encoding="utf-8")
+    assert "ShowNodeSelection();" in agent
+    assert 'UxText.Format("UxCode_Workbench_AdeDepthFormat", node.Depth + 1)' in inspector
+    assert 'node.Digest[..Math.Min(12, node.Digest.Length)]' in inspector
+    assert 'ShowNodeLinks(node);' in inspector

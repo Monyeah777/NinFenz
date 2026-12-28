@@ -43,6 +43,8 @@ public sealed class AdeApplyRequest
     public string NodeType { get; init; } = "";
     public string NodeRef { get; init; } = "";
     public string NodeDigest { get; init; } = "";
+    public string? ExpectedText { get; init; }
+    public string? ExpectedKind { get; init; }
     public string Text { get; init; } = "";
     public string? DocumentId { get; init; }
     public IReadOnlyList<WorkbenchBlockView> Blocks { get; init; } = Array.Empty<WorkbenchBlockView>();
@@ -98,7 +100,7 @@ public static class AdeApplyCoordinator
 
     private static AdeApplyOutcome ApplyArtifact(AdeApplyRequest request)
     {
-        var applied = AdeArtifactApplier.Apply(request.DataHome, request.NodeType, request.NodeRef, request.Text);
+        var applied = AdeArtifactApplier.Apply(request.DataHome, request.NodeType, request.NodeRef, request.Text, request.ExpectedText);
         if (!applied.Ok) return AdeApplyOutcome.Reject(applied.Message);
         var entry = new AdeRollbackEntry("artifact", applied.Before, null, null, applied.Path, applied.Diff).Bind(request.DocumentId, request.Text);
         var message = CoreUxText.Format("UxCode_Workbench_DomainAdeArtifactPatchAppliedFormat", request.NodeType, applied.Path, request.RollbackCount);
@@ -110,6 +112,7 @@ public static class AdeApplyCoordinator
         var target = gateway.Claims().FirstOrDefault(c => c.Id == request.NodeRef);
         var oldText = target?.Text;
         if (oldText is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeClaimNotFound"));
+        if (request.ExpectedText is { } before && oldText != before) return Conflict();
         var response = gateway.ClaimUpdate(request.NodeRef, request.Text);
         if (!response.Ok) return AdeApplyOutcome.Reject(ErrorMessage(CoreUxText.Get("UxCode_Workbench_DomainAdeClaimApplyFailedPrefix"), response));
         var diff = WorkbenchCodeOps.DiffLines(oldText, request.Text);
@@ -122,6 +125,7 @@ public static class AdeApplyCoordinator
     {
         if (request.DocumentId is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeSelectDocumentFirst"));
         var target = gateway.Annotations(request.DocumentId).FirstOrDefault(a => a.Id == request.NodeRef);
+        if (request.ExpectedText is { } before && (target?.Text != before || target.Kind != request.ExpectedKind)) return Conflict();
         var oldText = target?.Text ?? "";
         var kind = target?.Kind ?? "evidence";
         var response = gateway.UpdateAnnotation(request.NodeRef, request.Text, kind);
@@ -132,12 +136,15 @@ public static class AdeApplyCoordinator
         return AdeApplyOutcome.Applied(entry, message, refreshDocument: true, saveSession: false);
     }
 
+    private static AdeApplyOutcome Conflict() => AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_NodeConflict"));
+
     private static AdeApplyOutcome ApplyBlock(AdeApplyRequest request, IAdeApplyGateway gateway)
     {
         var documentId = request.DocumentId;
         if (documentId is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeSelectDocumentFirst"));
         var beforeText = request.Blocks.FirstOrDefault(b => b.Id == request.NodeRef)?.Text;
         if (beforeText is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeBlockNotFound"));
+        if (request.ExpectedText is { } expected && beforeText != expected) return Conflict();
         var taskId = request.TaskId;
         if (taskId is null) return AdeApplyOutcome.Reject(CoreUxText.Get("UxCode_Workbench_DomainAdeTaskIdRequired"));
         // Ticks 的十六进制当前只有 15 位，原页面的 [..16] 会抛 ArgumentOutOfRangeException；补零到固定 16 位再取。

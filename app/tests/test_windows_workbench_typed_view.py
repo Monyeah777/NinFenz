@@ -36,6 +36,10 @@ PAGE_FILES = (
     "WorkbenchPage.Assemble.cs",
     "WorkbenchPage.Code.cs",
     "WorkbenchPage.NodeCanvas.cs",
+    "WorkbenchPage.NodeMoves.cs",
+    "WorkbenchPage.Nodes.cs",
+    "WorkbenchPage.NodeReview.cs",
+    "WorkbenchPage.NodeInspector.cs",
 )
 DOMAIN_FILES = (
     "WorkbenchViews.cs",
@@ -400,8 +404,8 @@ def test_workbench_xaml_controls_events_and_old_copy_anchors_unchanged() -> None
     # P1-4：页面与 Domain 的中文 UI 文案迁入 zh-CN resw（经 UxText/CoreUxText 读取）；旧文案锚点合并真实资源值检查。
     combined = text + "\n" + _domain_text() + "\n" + _zh_copy(text, _domain_text())
     for anchor in (
-        "先选 ADE 节点", "先生成 ADE 任务", "ADE 任务 ", "待应用", "已加入任务步骤", "ADE 任务已 stale",
-        "多步任务已应用", "回滚栈", "找不到 claim", "claim patch 已应用", "annotation patch 已应用",
+        "先选 ADE 节点", "先生成 ADE 任务", "ADE 任务 ", "待应用", "已加入任务步骤", "图或文档已变化",
+        "已应用 {0}/{1}", "待处理 {2}", "找不到 claim", "claim patch 已应用", "annotation patch 已应用",
         "patch 已应用", "已回滚", "没有可回滚的 patch", "挂 artifact 失败", "先选文档",
         "计划校验失败", "计划已校验", "先生成计划", "所有步骤已执行", "步骤格式错误", "Agent 已取消",
         "Agent 运行文件损坏", "已恢复：游标", "已继续；下一步", "执行失败", "自动编排", "参数不是 JSON",

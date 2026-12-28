@@ -26,4 +26,8 @@ def test_ade_canvas_draws_dependency_edge_lines() -> None:
     cs = CS.read_text(encoding="utf-8")
     assert "RenderAdeEdgeLines();" in cs
     assert "Opacity = 0.6," not in src
-    assert src.count("RenderAdeEdgeLines();") >= 3
+    moves = PAGE.with_name("WorkbenchPage.NodeMoves.cs").read_text(encoding="utf-8")
+    preview = moves.split("private void PreviewMove", 1)[1].split("private void EndMove", 1)[0]
+    assert "RenderAdeEdgeLines();" not in preview
+    assert "foreach (var edge in edges) DrawEdge(edge);" in preview
+    assert "lines[index] ?? new Line" in src

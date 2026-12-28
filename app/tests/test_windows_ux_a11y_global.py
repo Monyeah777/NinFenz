@@ -589,8 +589,11 @@ def test_pointer_only_handlers_on_non_controls_all_have_keyboard_equivalents() -
             for attr in POINTER_ATTRS:
                 if el.get(attr):
                     hits.append((path.name, tag, el.get(X + "Name") or "?", attr, el.get(attr)))
-    # 只有两处自绘手势：窄窗抽屉遮罩（Esc/点按钮关闭）与 Workbench 标题（F2 加速键重命名）。
-    assert len(hits) == 2, f"出现新的非控件指针手势，需补键盘路径或显式归类：{hits}"
+    assert len(hits) == 3, f"出现新的非控件指针手势，需补键盘路径或显式归类：{hits}"
+    assert ("WorkbenchPage.xaml", "Canvas", "AdeGraphCanvas", "Tapped", "OnMapTapped") in hits
+    canvas = (PAGES / "WorkbenchPage.NodeCanvas.cs").read_text(encoding="utf-8")
+    assert "VirtualKey.F2" in canvas and "VirtualKey.Enter" in canvas and "VirtualKey.Escape" in canvas
+    assert "CommitMove();" in canvas and "CancelAdeMove();" in canvas
     assert any(h[0] == "MainWindow.xaml" and h[2] == "NavDrawerScrim" for h in hits)
     assert any(h[0] == "WorkbenchPage.xaml" and h[2] == "DocTitleText" for h in hits)
     # 遮罩：RootGrid KeyDown + Esc 助手把抽屉关掉

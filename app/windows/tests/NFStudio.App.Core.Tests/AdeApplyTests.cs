@@ -16,6 +16,8 @@ internal static class AdeApplyTests
             PathPolicyChecks(check, root);
             ArtifactApplierChecks(check, root);
             CoordinatorChecks(check, root);
+            NodeDraftChecks(check, root);
+            NodeBatchChecks(check, root);
         }
         catch (Exception ex)
         {
@@ -225,6 +227,70 @@ internal static class AdeApplyTests
         Text = request.Text, DocumentId = request.DocumentId, Blocks = request.Blocks, TaskId = request.TaskId,
         GraphDigest = request.GraphDigest, DataHome = dataHome, RollbackCount = request.RollbackCount, PatchId = patchId,
     };
+
+    private static void NodeDraftChecks(Action<bool, string> check, string root)
+    {
+        var node = new AdeGraphNode("a", "block", "Same", "b1", "revision", 0);
+        var draft = new AdeNodeDraft(node, "document", "graph", "before", "draft");
+        check(draft.Matches(node, "document", "graph"), "same target and revision");
+        check(!draft.Matches(node with { NodeId = "b" }, "document", "graph")
+            && !draft.Matches(node with { Ref = "b2" }, "document", "graph")
+            && !draft.Matches(node with { Digest = "other" }, "document", "graph")
+            && !draft.Matches(node, "other", "graph") && !draft.Matches(node, "document", "other"),
+            "same label cannot redirect a draft");
+        check(AdeNodeDraft.EditedText("a\nb", "a\rb") == "a\nb", "TextBox CR is not a content change");
+        var gw = new FakeGateway();
+        var changed = new AdeApplyRequest { NodeType = "block", DocumentId = "document", NodeRef = "b1", ExpectedText = draft.Before,
+            Blocks = new[] { new WorkbenchBlockView("b1", "external edit", "paragraph") }, TaskId = "task", DataHome = root };
+        check(!AdeApplyCoordinator.TryApply(changed, gw).Ok && gw.BlockUpdateCalls == 0, "stale block refused before write");
+        var missing = new AdeApplyRequest { NodeType = "annotation", DocumentId = "document", NodeRef = "missing", ExpectedText = "" };
+        check(!AdeApplyCoordinator.TryApply(missing, gw).Ok && gw.AnnotationUpdateCalls == 0, "vanished annotation refused");
+        var file = Path.Combine(root, "changed.txt");
+        File.WriteAllText(file, "another window");
+        check(!AdeArtifactApplier.Apply(root, "code", file, "mine", "before").Ok &&
+            File.ReadAllText(file) == "another window", "changed attachment not overwritten");
+        var binary = Path.Combine(root, "binary.dat");
+        File.WriteAllBytes(binary, new byte[] { 0, 3 });
+        check(AdeNodeDraft.ReadText(root, binary) == null, "binary preview blocked");
+        var big = Path.Combine(root, "large.txt");
+        File.WriteAllText(big, new string('a', 262145));
+        check(AdeNodeDraft.ReadText(root, big) == null, "large preview blocked");
+        var store = new NodeCanvasPositionStore(root);
+        var manual = new Dictionary<string, NodeCanvasPoint> { ["a"] = new(-2, 45000) };
+        check(store.Save("A", manual) && store.Save("B", manual) && store.Save("A", new Dictionary<string, NodeCanvasPoint>()),
+            "scoped layout reset succeeds");
+        check(store.Load("A").Count == 0 && store.Load("B")["a"] == new NodeCanvasPoint(0, 20000), "B survives reset A");
+        var invalid = new NodeCanvasPositionStore(Path.Combine(root, "future"));
+        File.WriteAllText(invalid.Path, "{}broken");
+        check(!invalid.Save("A", manual) && File.ReadAllText(invalid.Path) == "{}broken", "failed save preserves unreadable layout");
+    }
+
+    private static void NodeBatchChecks(Action<bool, string> check, string root)
+    {
+        var steps = new[] { "first", "missing", "third", "child" }.Select(id =>
+            new AdeNodeDraft(new AdeGraphNode(id, "artifact", "same", Path.Combine(root, id + ".txt"), "rev", 0),
+                "doc", "graph", "before", "new-" + id)).ToList();
+        var edges = new[] { new WorkbenchGraphEdgeView("child", "missing", "derived_from") };
+        foreach (var step in steps.Where(s => s.Node.NodeId != "missing")) File.WriteAllText(step.Node.Ref, step.Before);
+        var attempted = new List<string>();
+        AdeApplyOutcome Apply(AdeNodeDraft draft)
+        {
+            attempted.Add(draft.Node.NodeId);
+            return AdeApplyCoordinator.TryApply(new AdeApplyRequest { DataHome = root, NodeType = draft.Node.Type,
+                NodeRef = draft.Node.Ref, Text = draft.Text, ExpectedText = draft.Before }, new FakeGateway());
+        }
+        var results = AdeStepRunner.Run(steps, edges, Apply);
+        var retry = results.Where(r => !r.Outcome.Ok).Select(r => r.Draft).ToArray();
+        check(attempted.SequenceEqual(new[] { "first", "missing", "third" }) && results.Count(r => r.Outcome.Rollback != null) == 2,
+            "partial batch continues independent steps and blocks dependent child");
+        check(retry.SequenceEqual(new[] { steps[1], steps[3] }) && retry[0].Text == "new-missing", "only failed drafts retained");
+        File.WriteAllText(steps[1].Node.Ref, steps[1].Before);
+        attempted.Clear();
+        check(AdeStepRunner.Run(retry, edges, Apply).All(r => r.Outcome.Ok) &&
+            attempted.SequenceEqual(new[] { "missing", "child" }), "retry never repeats successful writes");
+        var error = AdeStepRunner.Run(steps, edges, _ => throw new IOException("read failed"));
+        check(error.Count == steps.Count && error.All(r => !r.Outcome.Ok), "IO exception keeps every pending item");
+    }
 
     private sealed class FakeGateway : IAdeApplyGateway
     {

@@ -26,4 +26,5 @@ def test_ade_depth_auto_layout_canvas_is_wired() -> None:
 
 def test_canvas_node_buttons_have_stable_automation_ids_for_uia() -> None:
     src = PAGE.read_text(encoding="utf-8")
-    assert 'AutomationProperties.SetAutomationId(button, "AdeCanvasNode_" + _adeView.IndexOf(node));' in src
+    assert 'AutomationProperties.SetAutomationId(button, "AdeCanvasNode_" + node.NodeId);' in src
+    assert "_adeView.IndexOf(" not in src

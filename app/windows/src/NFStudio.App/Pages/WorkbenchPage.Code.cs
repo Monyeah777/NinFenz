@@ -144,7 +144,16 @@ public sealed partial class WorkbenchPage
     private static Windows.UI.Color ToColor(string hex) =>
         Windows.UI.Color.FromArgb(255, Convert.ToByte(hex[1..3], 16), Convert.ToByte(hex[3..5], 16), Convert.ToByte(hex[5..7], 16));
 
-    private void OnBlockTextChanged(object sender, TextChangedEventArgs e) { UpdateLineNumbers(); UpdateCodePreview(); }
+    private void OnBlockTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_body is { } draft)
+        {
+            _body = draft with { Text = AdeNodeDraft.EditedText(draft.Before, BlockText.Text) };
+            UpdateBodyAnchor();
+        }
+        UpdateLineNumbers();
+        UpdateCodePreview();
+    }
 
     private void UpdateLineNumbers()
     {

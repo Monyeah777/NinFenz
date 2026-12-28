@@ -10,12 +10,20 @@ PAGE = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchP
 def test_canvas_nodes_support_pointer_manual_position() -> None:
     src = PAGE.read_text(encoding="utf-8")
     assert "private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();" in src
-    for hook in ("PointerPressed += OnAdeCanvasNodePointerPressed;", "PointerMoved += OnAdeCanvasNodePointerMoved;", "PointerReleased += OnAdeCanvasNodePointerReleased;", "PointerCaptureLost += OnAdeCanvasNodePointerCaptureLost;"):
-        assert hook in src
+    for event in ("PointerPressed", "PointerMoved", "PointerReleased"):
+        assert f"AddHandler({event}Event, new PointerEventHandler(OnAdeCanvasNode{event}), true)" in src
+    assert "button.PointerCaptureLost += OnAdeCanvasNodePointerCaptureLost;" in src
+    assert "button.PointerCanceled += OnAdeCanvasNodePointerCaptureLost;" in src
     assert "_adeManualPositions.TryGetValue(node.NodeId, out var manual)" in src
-    assert "_adeManualPositions[_adeView[index].NodeId] = new NodeCanvasPoint" in src
+    moves = PAGE.with_name("WorkbenchPage.NodeMoves.cs").read_text(encoding="utf-8")
+    assert "_adeManualPositions[id] = point;" in moves
+    assert "PreviewMove(button, _adeDragStartLeft, _adeDragStartTop);" in moves
+    assert "NodeCanvasPositionStore.Normalize(new(x, y))" in moves
+    released = src.split("private void OnAdeCanvasNodePointerReleased", 1)[1]
+    assert released.index("CommitMove();") < released.index("button.ReleasePointerCapture")
     assert "button.ReleasePointerCapture(e.Pointer);" in src
-    assert "button.KeyDown += OnAdeCanvasNodeKeyDown;" in src
+    assert "button.PreviewKeyDown += OnAdeCanvasNodeKeyDown;" in src
+    assert "BrowseNearby(button, dx, dy)" in src and "VirtualKey.F2" in src
     assert "e.Key == VirtualKey.Left" in src and "e.Key == VirtualKey.Down" in src
     assert 'UxText.Get("UxCode_Workbench_NodeCanvasKeyboardHint")' in src
     assert "AutomationProperties.SetHelpText(button, canvasHelp);" in src

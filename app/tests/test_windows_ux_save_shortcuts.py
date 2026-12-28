@@ -57,7 +57,10 @@ def test_ctrl_s_calls_real_save_services_not_a_fake_status() -> None:
     assert "AtomicFile.WriteAllText(path, markdown);" in sh
     assert "var markdown = _svc.Workbench.Require().Markdown;" in sh
     wb = _read(PAGES / "WorkbenchPage.xaml.cs")
-    assert "_svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);" in wb
+    assert "ReadBlock(doc, block) != draft.Before" in wb
+    assert "var text = AdeNodeDraft.EditedText(draft.Before, BlockText.Text);" in wb
+    assert "_svc.IadeWorkspace.Require().UpdateBlock(doc, block, text);" in wb
+    assert "NodeWorkspace.Visibility == Visibility.Visible" in wb
     od = _read(PAGES / "OrdersPage.xaml.cs")
     assert "GoalVm().SaveStatement(FromGoalRequirementsList.SelectedIndex, FromGoalEditStatementBox.Text ?? \"\");" in od
     vm = _read(ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "Domain" / "Orders" / "OrdersGoalViewModel.cs")

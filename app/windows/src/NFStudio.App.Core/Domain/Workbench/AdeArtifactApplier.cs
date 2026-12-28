@@ -17,6 +17,9 @@ public sealed class AdeArtifactApplyResult
 public static class AdeArtifactApplier
 {
     public static AdeArtifactApplyResult Apply(string dataHome, string nodeType, string reference, string text)
+        => Apply(dataHome, nodeType, reference, text, null);
+
+    public static AdeArtifactApplyResult Apply(string dataHome, string nodeType, string reference, string text, string? expected)
     {
         var path = AdePathPolicy.ResolveWritableRef(dataHome, reference);
         if (path is null)
@@ -27,14 +30,17 @@ public static class AdeArtifactApplier
                 Message = CoreUxText.Format("UxCode_Workbench_DomainAdeArtifactPathInvalidFormat", nodeType),
             };
         }
-        var before = File.ReadAllText(path);
+        var before = expected is null ? File.ReadAllText(path) : AdeNodeDraft.ReadText(dataHome, path);
+        if (before is null || (expected is not null && before != expected))
+            return new AdeArtifactApplyResult { Message = CoreUxText.Get("UxCode_Workbench_NodeConflict") };
+        var diff = WorkbenchCodeOps.DiffLines(before, text);
         AtomicFile.WriteAllText(path, text);
         return new AdeArtifactApplyResult
         {
             Ok = true,
             Path = path,
             Before = before,
-            Diff = WorkbenchCodeOps.DiffLines(before, text),
+            Diff = diff,
         };
     }
 }

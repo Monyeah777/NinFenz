@@ -165,17 +165,20 @@ public sealed class NodeCanvasPositionStore
         return clean;
     }
 
-    public void Save(string? digest, IReadOnlyDictionary<string, NodeCanvasPoint> positions)
+    public bool Save(string? digest, IReadOnlyDictionary<string, NodeCanvasPoint> positions)
     {
-        if (string.IsNullOrWhiteSpace(digest)) return;
+        if (string.IsNullOrWhiteSpace(digest)) return false;
         try
         {
-            var doc = Read();
+            // Never replace unreadable data (or a newer schema) with an empty document.
+            var doc = File.Exists(_path) ? JsonSerializer.Deserialize<Document>(File.ReadAllText(_path), JsonOptions) : new Document();
+            if (doc is not { Schema: "nf-workbench-node-canvas/1", ByDigest: not null }) return false;
             if (positions.Count == 0) doc.ByDigest.Remove(digest);
             else doc.ByDigest[digest] = positions.ToDictionary(p => p.Key, p => Normalize(p.Value));
             AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(doc, JsonOptions));
+            return true;
         }
-        catch { /* layout is view state: a write failure must not break editing */ }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException) { return false; }
     }
 
     public void ClearAll()
@@ -195,7 +198,7 @@ public sealed class NodeCanvasPositionStore
         catch { return new Document(); }
     }
 
-    private static NodeCanvasPoint Normalize(NodeCanvasPoint point) =>
+    public static NodeCanvasPoint Normalize(NodeCanvasPoint point) =>
         new(Math.Clamp(point.X, 0, 4000), Math.Clamp(point.Y, 0, 20000));
 
     private static readonly JsonSerializerOptions JsonOptions = new()

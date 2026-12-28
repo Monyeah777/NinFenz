@@ -1801,7 +1801,7 @@
   <data name="WorkbenchPage_EvidenceViewToggle.Header" xml:space="preserve"><value>Show evidence preview</value></data>
   <data name="WorkbenchPage_TextBlock_12.Text" xml:space="preserve"><value>Evidence</value></data>
   <data name="WorkbenchPage_AttachArtifactButton.Content" xml:space="preserve"><value>Attach artifact</value></data>
-  <data name="WorkbenchPage_AdeAddStepButton.Content" xml:space="preserve"><value>Add task step</value></data>
+  <data name="WorkbenchPage_AdeAddStepButton.Content" xml:space="preserve"><value>Add step</value></data>
   <data name="WorkbenchPage_Button_35.Content" xml:space="preserve"><value>Rollback module operation</value></data>
   <data name="WorkbenchPage_Button_34.Content" xml:space="preserve"><value>Return to Full Map</value></data>
   <data name="WorkbenchPage_Button_33.Content" xml:space="preserve"><value>Enter Node</value></data>
@@ -1946,9 +1946,9 @@
   <data name="WorkbenchPage_Button_06.Content" xml:space="preserve"><value>Command</value></data>
   <data name="WorkbenchPage_ThemeButton.Content" xml:space="preserve"><value>Light color</value></data>
   <data name="WorkbenchPage_ShortcutsButton.Content" xml:space="preserve"><value>Shortcut Key</value></data>
-  <data name="WorkbenchPage_AdeRollbackButton.Content" xml:space="preserve"><value>ADE Rollback</value></data>
-  <data name="WorkbenchPage_AdeApplyButton.Content" xml:space="preserve"><value>ADE Application</value></data>
-  <data name="WorkbenchPage_AdeTaskButton.Content" xml:space="preserve"><value>ADE Task</value></data>
+  <data name="WorkbenchPage_AdeRollbackButton.Content" xml:space="preserve"><value>Roll back</value></data>
+  <data name="WorkbenchPage_AdeApplyButton.Content" xml:space="preserve"><value>Review</value></data>
+  <data name="WorkbenchPage_AdeTaskButton.Content" xml:space="preserve"><value>New task</value></data>
   <data name="WorkbenchPage_ComboBoxItem_09.Content" xml:space="preserve"><value>Cascading Blocks</value></data>
   <data name="WorkbenchPage_ComboBoxItem_08.Content" xml:space="preserve"><value>Bracket Bar</value></data>
   <data name="WorkbenchPage_ComboBoxItem_07.Content" xml:space="preserve"><value>Card</value></data>
@@ -1961,7 +1961,7 @@
   <data name="WorkbenchPage_ComboBoxItem_02.Content" xml:space="preserve"><value>Project</value></data>
   <data name="WorkbenchPage_ComboBoxItem_01.Content" xml:space="preserve"><value>Global</value></data>
   <data name="WorkbenchPage_LayoutScopeBox.ToolTipService.ToolTip" xml:space="preserve"><value>Layout Scope</value></data>
-  <data name="WorkbenchPage_Button_05.Content" xml:space="preserve"><value>Restore Default</value></data>
+  <data name="WorkbenchPage_Button_05.Content" xml:space="preserve"><value>Reset panes</value></data>
   <data name="WorkbenchPage_Button_04.Content" xml:space="preserve"><value>Save Layout</value></data>
   <data name="WorkbenchPage_Button_03.Content" xml:space="preserve"><value>ADE</value></data>
   <data name="WorkbenchPage_Button_02.Content" xml:space="preserve"><value>Studio</value></data>
@@ -4146,8 +4146,8 @@ Current recomputation: affected_objects={0} · report_digest={1}</value></data>
   <data name="UxCode_Workbench_AdeTaskCreatedFormat" xml:space="preserve"><value>ADE task {0} · {1} · pending apply · {2}</value></data>
   <data name="UxCode_Workbench_AdeTaskNotGenerated" xml:space="preserve"><value>Generate an ADE task first</value></data>
   <data name="UxCode_Workbench_AdeTaskStepAddedFormat" xml:space="preserve"><value>Added task step {0}; applying the task executes steps in order</value></data>
-  <data name="UxCode_Workbench_AdeTaskStale" xml:space="preserve"><value>ADE task is stale (graph revision changed); regenerate the task</value></data>
-  <data name="UxCode_Workbench_AdeMultiStepAppliedFormat" xml:space="preserve"><value>Multi-step task applied {0}/{1} · rollback stack {2}</value></data>
+  <data name="UxCode_Workbench_AdeTaskStale" xml:space="preserve"><value>Graph or document changed. End the task and review drafts.</value></data>
+  <data name="UxCode_Workbench_AdeMultiStepAppliedFormat" xml:space="preserve"><value>Applied {0}/{1} · Pending {2}</value></data>
   <data name="UxCode_Workbench_AdeNothingToRollback" xml:space="preserve"><value>No patch to roll back</value></data>
   <data name="UxCode_Workbench_AdeArtifactRolledBackFormat" xml:space="preserve"><value>Rolled back artifact: {0} · {1} remaining</value></data>
   <data name="UxCode_Workbench_AdeRolledBackFormat" xml:space="preserve"><value>Rolled back {0} · {1} remaining</value></data>
@@ -5885,7 +5885,75 @@ candidates: </value></data>
   <data name="UxCode_Workbench_SessionConflictReloaded" xml:space="preserve"><value>Reloaded the workbench session saved by the other window</value></data>
   <data name="UxCode_Workbench_SessionConflictLocalKept" xml:space="preserve"><value>Kept the local workbench session and overwrote the file as you chose</value></data>
   <data name="UxCode_Workbench_SessionConflictRetry" xml:space="preserve"><value>While keeping local, another window wrote again. Please choose again.</value></data>
-  <data name="UxCode_Workbench_NodeCanvasKeyboardHint" xml:space="preserve"><value>Arrow keys move this node (20px each); you can also drag with a pointer.</value></data>
+  <data name="UxCode_Workbench_NodeCanvasKeyboardHint" xml:space="preserve"><value>Browse with arrows. F2 moves, Enter places, Esc cancels. Hold Shift to skip snapping.</value></data>
+  <data name="UxCode_Workbench_NodeOpen" xml:space="preserve"><value>Nodes</value></data>
+  <data name="UxCode_Workbench_NodeReturn" xml:space="preserve"><value>Back to text</value></data>
+  <data name="UxCode_Workbench_NodeShowList" xml:space="preserve"><value>List</value></data>
+  <data name="UxCode_Workbench_NodeShowMap" xml:space="preserve"><value>Map</value></data>
+  <data name="UxCode_Workbench_NodeShowInfo" xml:space="preserve"><value>Details</value></data>
+  <data name="UxCode_Workbench_NodeClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="UxCode_Workbench_NodePrevious" xml:space="preserve"><value>Back</value></data>
+  <data name="UxCode_Workbench_NodeMove" xml:space="preserve"><value>Move</value></data>
+  <data name="UxCode_Workbench_NodePlace" xml:space="preserve"><value>Place</value></data>
+  <data name="UxCode_Workbench_NodeArrange" xml:space="preserve"><value>Auto layout</value></data>
+  <data name="UxCode_Workbench_NodeInherit" xml:space="preserve"><value>Reuse {0} positions</value></data>
+  <data name="UxCode_Workbench_NodeEdit" xml:space="preserve"><value>Edit draft</value></data>
+  <data name="UxCode_Workbench_NodeChanges" xml:space="preserve"><value>Compare</value></data>
+  <data name="UxCode_Workbench_NodeReload" xml:space="preserve"><value>Reload</value></data>
+  <data name="UxCode_Workbench_NodeEndTask" xml:space="preserve"><value>End task</value></data>
+  <data name="UxCode_Workbench_NodePreview" xml:space="preserve"><value>Node content</value></data>
+  <data name="UxCode_Workbench_NodeSearch" xml:space="preserve"><value>Find name, type or reference</value></data>
+  <data name="UxCode_Workbench_NodeEmpty" xml:space="preserve"><value>No matching nodes</value></data>
+  <data name="UxCode_Workbench_NodeNoGraph" xml:space="preserve"><value>Open a document or attach a file to see nodes.</value></data>
+  <data name="UxCode_Workbench_NodeCount" xml:space="preserve"><value>Showing {0} of {1} · {2}</value></data>
+  <data name="UxCode_Workbench_NodeWhole" xml:space="preserve"><value>All nodes</value></data>
+  <data name="UxCode_Workbench_NodeLinks" xml:space="preserve"><value>Links {0} · Hidden {1}</value></data>
+  <data name="UxCode_Workbench_NodeHidden" xml:space="preserve"><value>Reveal</value></data>
+  <data name="UxCode_Workbench_NodeRead" xml:space="preserve"><value>Read only</value></data>
+  <data name="UxCode_Workbench_NodeDraft" xml:space="preserve"><value>Local draft · kept on this page</value></data>
+  <data name="UxCode_Workbench_NodeUnavailable" xml:space="preserve"><value>Unavailable. Check the target or use a UTF-8 file up to 256 KiB inside the data folder.</value></data>
+  <data name="UxCode_Workbench_NodeDirty" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="UxCode_Workbench_NodeClean" xml:space="preserve"><value>Saved</value></data>
+  <data name="UxCode_Workbench_NodeConflict" xml:space="preserve"><value>Target or original changed. Write stopped. Draft kept.</value></data>
+  <data name="UxCode_Workbench_NodeBlocked" xml:space="preserve"><value>An input is pending. Retry when it succeeds.</value></data>
+  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>Body unchanged. Compare and apply node drafts through a task.</value></data>
+  <data name="UxCode_Workbench_NodeWrong" xml:space="preserve"><value>Selection differs from the task. Return to the target or explicitly add a step.</value></data>
+  <data name="UxCode_Workbench_NodePending" xml:space="preserve"><value>End the current task first. Drafts will be kept.</value></data>
+  <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>Task · {0}  /  {1} pending</value></data>
+  <data name="UxCode_Workbench_NodeNoChange" xml:space="preserve"><value>Edit a node draft and review changes first.</value></data>
+  <data name="UxCode_Workbench_NodeBusy" xml:space="preserve"><value>This block has unsaved body edits. Resolve them first.</value></data>
+  <data name="UxCode_Workbench_NodeDiscard" xml:space="preserve"><value>Discard this node draft and reload?</value></data>
+  <data name="UxCode_Workbench_NodeUnsynced" xml:space="preserve"><value>Close the floating editor and discard unsynced changes?</value></data>
+  <data name="UxCode_Workbench_NodeConfirm" xml:space="preserve"><value>Discard</value></data>
+  <data name="UxCode_Workbench_NodeLayoutFailed" xml:space="preserve"><value>Layout could not be saved. Kept in this window.</value></data>
+  <data name="UxCode_Workbench_NodeMoving" xml:space="preserve"><value>Arrows adjust. Enter places. Esc cancels. Or tap an empty spot.</value></data>
+  <data name="UxCode_Workbench_NodeArranged" xml:space="preserve"><value>This graph was arranged. Undo is available.</value></data>
+  <data name="UxCode_Workbench_NodeRestored" xml:space="preserve"><value>Previous positions restored. Undo is available.</value></data>
+  <data name="UxCode_Workbench_NodeDone" xml:space="preserve"><value>Applied</value></data>
+  <data name="UxCode_Workbench_NodeFailed" xml:space="preserve"><value>Pending</value></data>
+  <data name="UxCode_Workbench_NodeRetry" xml:space="preserve"><value>Retry pending</value></data>
+  <data name="UxCode_Workbench_NodeReview" xml:space="preserve"><value>Apply these changes?</value></data>
+  <data name="UxCode_Workbench_NodeApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="UxCode_Workbench_NodeReviewHint" xml:space="preserve"><value>Each change is independent. Failures remain queued. Roll back successes one at a time.</value></data>
+  <data name="UxCode_Workbench_NodeQueued" xml:space="preserve"><value>Already queued. Adding again updates this step.</value></data>
+  <data name="UxCode_Workbench_NodeReselect" xml:space="preserve"><value>Select a node</value></data>
+  <data name="UxCode_Workbench_NodeZoom" xml:space="preserve"><value>Select an item or use arrow keys to browse.</value></data>
+  <data name="UxCode_Workbench_NodeWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="UxCode_Workbench_NodeDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="UxCode_Workbench_NodeArtifact" xml:space="preserve"><value>File</value></data>
+  <data name="UxCode_Workbench_NodeBlock" xml:space="preserve"><value>Block</value></data>
+  <data name="UxCode_Workbench_NodeModule" xml:space="preserve"><value>Module</value></data>
+  <data name="UxCode_Workbench_NodeCode" xml:space="preserve"><value>Code</value></data>
+  <data name="UxCode_Workbench_NodeData" xml:space="preserve"><value>Dataset</value></data>
+  <data name="UxCode_Workbench_NodeTable" xml:space="preserve"><value>Table</value></data>
+  <data name="UxCode_Workbench_NodeClaim" xml:space="preserve"><value>Claim</value></data>
+  <data name="UxCode_Workbench_NodeNote" xml:space="preserve"><value>Annotation</value></data>
+  <data name="UxCode_Workbench_NodeAsset" xml:space="preserve"><value>Asset</value></data>
+  <data name="UxCode_Workbench_NodeLocation" xml:space="preserve"><value>Body · Block {0}</value></data>
+  <data name="UxCode_Workbench_NodeMoved" xml:space="preserve"><value>{0} · Position {1}, {2}</value></data>
+  <data name="UxCode_Workbench_NodePreviewLimit" xml:space="preserve"><value>Document excerpt · up to 12 blocks</value></data>
+  <data name="UxCode_Workbench_NodePlain" xml:space="preserve"><value>Read-only object</value></data>
+  <data name="UxCode_Workbench_NodeUpdated" xml:space="preserve"><value>Create a task to apply a draft</value></data>
   <data name="WorkbenchPage_AdeSnapToggle.Content" xml:space="preserve"><value>Snap guides (hold Shift to bypass temporarily)</value></data>
   <data name="UxCode_Workbench_AdeRelContains" xml:space="preserve"><value>contains</value></data>
   <data name="UxCode_Workbench_AdeRelAnnotates" xml:space="preserve"><value>annotates</value></data>

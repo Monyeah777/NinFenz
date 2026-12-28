@@ -423,28 +423,34 @@ public sealed partial class WorkbenchPage
 
     private void FillAdeNodes(WorkbenchGraphView graph)
     {
-        AdeGraphCanvas?.Children.Clear();
-        if (AdeGraphCanvas is not null) { AdeGraphCanvas.Width = 0; AdeGraphCanvas.Height = 0; }
+        CancelAdeMove();
+        var changed = _adeGraphDigest != graph.Digest || _graphDocument != _openedDocId;
+        if (changed)
+        {
+            RememberPreviousLayout(_openedDocId == _graphDocument);
+            _adeScope = null;
+            _nodeBack.Clear();
+            _adeManualPositions.Clear();
+            _adeViewUndoStack.Clear();
+            _adeViewRedoStack.Clear();
+            _adeGraphDigest = graph.Digest;
+            _graphDocument = _openedDocId;
+            foreach (var pair in _adePositionStore.Load(_adeGraphDigest)) _adeManualPositions[pair.Key] = pair.Value;
+            UpdateAdeUndoButton();
+        }
         _adeNodes.Clear();
         _adeChildren.Clear();
-        _adeScope = null;
-        AdeGraphList.Items.Clear();
-        _adeGraphDigest = graph.Digest;
         _adeEdges = graph.Edges.ToList();
-        _adeManualPositions.Clear();
-        _adeViewUndoStack.Clear();
-        _adeViewRedoStack.Clear();
-        foreach (var pair in _adePositionStore.Load(_adeGraphDigest)) _adeManualPositions[pair.Key] = pair.Value;
-        UpdateAdeUndoButton();
-        if (!graph.HasNodesArray) return;
         var projection = AdeGraphProjector.Project(graph);
         _adeNodes.AddRange(projection.Nodes);
         foreach (var pair in projection.Children) _adeChildren[pair.Key] = pair.Value;
+        IndexNodeRelations();
         ApplyAdeFilter();
     }
 
     private void OnGranularityChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_nodeFiltering) return;
         if (_initialized && GranularityBox is not null) AppSettings.SetWorkbenchAdeGranularity(GranularityBox.SelectedIndex);
         ApplyAdeFilter(announce: true);
     }
@@ -453,7 +459,10 @@ public sealed partial class WorkbenchPage
     private void ApplyAdeFilter(bool announce = false)
     {
         // XAML 解析期 GranularityBox.SelectedIndex 会先于 AdeGraphList 触发一次。
-        if (AdeGraphList is null || GranularityBox is null) return;
+        if (AdeGraphList is null || GranularityBox is null || NodeLinks is null) return;
+        CancelAdeMove();
+        var search = NodeSearch.Text.Trim();
+        _nodeFiltering = true;
         _adeView.Clear();
         AdeGraphList.Items.Clear();
         var filter = (GranularityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? UxText.Get("UxCode_Workbench_AgentFilterAll");
@@ -463,18 +472,22 @@ public sealed partial class WorkbenchPage
         foreach (var node in _adeNodes)
         {
             if (allowed is not null && !allowed.Contains(node.NodeId)) continue;
-            var match = filter == UxText.Get("UxCode_Workbench_AgentFilterAll") ? true
+            if (search.Length != 0 && !new[] { node.Label, node.Ref, node.Type, node.NodeId, NodeTypeLabel(node) }.Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase))) continue;
+            var match = GranularityBox.SelectedIndex <= 0 ? true
                 : filter == "evidence" ? node.Type is "annotation" or "claim"
                 : string.Equals(node.Type, filter, StringComparison.OrdinalIgnoreCase);
             if (!match) continue;
             _adeView.Add(node);
-            var depthLevel = Math.Min(node.Depth, 6) + 1;
-            AdeGraphList.Items.Add(new string(' ', Math.Min(node.Depth, 6) * 2) + node.Type + " · " + node.Label + " · " + UxText.Format("UxCode_Workbench_AdeDepthFormat", depthLevel) + AdeRelationSummary(node.NodeId));
+            var depthLevel = node.Depth + 1;
+            var item = new ListViewItem { Content = node.Label + Environment.NewLine + NodeTypeLabel(node) + " · " + UxText.Format("UxCode_Workbench_AdeDepthFormat", depthLevel) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(item, node.Ref + AdeRelationSummary(node.NodeId));
+            AdeGraphList.Items.Add(item);
         }
-        var firstBlock = _adeView.FindIndex(n => n.Type == "block");
-        if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
-        else if (_adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
+        AdeGraphList.SelectedIndex = _adeView.FindIndex(n => n.NodeId == _selectedNodeId);
+        _nodeFiltering = false;
         RenderAdeCanvas();
+        ShowNodeSelection();
+        UpdateNodeCounts();
         if (announce) AdeStatus.Text = UxText.Format("UxCode_Workbench_AgentAdeFilterSummaryFormat", _adeView.Count, _adeNodes.Count, filter);
     }
 
@@ -493,7 +506,9 @@ public sealed partial class WorkbenchPage
                 var dir = Path.Combine(HomePaths.DataHome(), "artifacts");
                 Directory.CreateDirectory(dir);
                 var target = Path.Combine(dir, Path.GetFileName(file.Path));
-                File.Copy(file.Path, target, overwrite: true);
+                if (File.Exists(target))
+                    target = Path.Combine(dir, Guid.NewGuid().ToString("N") + "-" + Path.GetFileName(file.Path));
+                File.Copy(file.Path, target, overwrite: false);
                 var extArtifact = Path.GetExtension(target).ToLowerInvariant();
                 var type = extArtifact is ".py" or ".js" or ".ts" or ".cs" or ".rs" ? "code"
                     : extArtifact is ".csv" or ".json" ? "dataset" : "artifact";
@@ -546,34 +561,12 @@ public sealed partial class WorkbenchPage
 
     private void OnAdeNodeSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) return;
-        var node = _adeView[AdeGraphList.SelectedIndex];
-        var depthText = UxText.Format("UxCode_Workbench_AdeDepthFormat", Math.Min(node.Depth, 6) + 1);
-        AdeStatus.Text = node.Type + " · " + node.Ref + " · " + node.Digest[..Math.Min(12, node.Digest.Length)] + " · " + depthText + AdeRelationSummary(node.NodeId);
-        if (node.Type is "artifact" or "code" or "dataset" or "table")
-        {
-            try
-            {
-                var path = Path.GetFullPath(node.Ref);
-                var root = Path.GetFullPath(HomePaths.DataHome());
-                if (NFStudio.App.Core.DataRootPath.IsInside(root, path) && File.Exists(path))
-                {
-                    BlockText.Text = File.ReadAllText(path);
-                    BlockMetaText.Text = node.Type + ": " + path;
-                    SetCodeMode(node.Type == "code" || node.Ref.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || node.Ref.EndsWith(".py", StringComparison.OrdinalIgnoreCase) || node.Ref.EndsWith(".cs", StringComparison.OrdinalIgnoreCase), node.Ref);
-                    AdeStatus.Text += UxText.Get("UxCode_Workbench_AgentLoadedIntoEditor");
-                }
-            }
-            catch (Exception ex)
-            {
-                AdeStatus.Text += UxText.Get("UxCode_Workbench_AgentLoadIntoEditorFailedPrefix") + ex.Message;
-            }
-        }
-        else
-        {
-            SetCodeMode(false, "");
-        }
+        if (_nodeFiltering) return;
+        CancelAdeMove();
+        _selectedNodeId = SelectedNode?.NodeId;
         UpdateAdeCanvasSelection();
+        ShowNodeSelection();
+        RevealSelection();
     }
 
 }

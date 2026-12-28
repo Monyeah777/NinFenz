@@ -13,6 +13,7 @@ if (!File.Exists(exe)) { Console.WriteLine("missing exe: " + exe); return 1; }
 var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
 psi.Environment["NF_CORE_DLL"] = Environment.GetEnvironmentVariable("NF_CORE_DLL")
     ?? Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
+if (args.Contains("--nodes")) return NodeWorkbenchSmoke.Run(psi);
 using var process = Process.Start(psi) ?? throw new InvalidOperationException("start failed");
 IntPtr hwnd = IntPtr.Zero;
 for (var i = 0; i < 30 && hwnd == IntPtr.Zero; i++)
