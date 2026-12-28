@@ -14,6 +14,13 @@ public static class OrderPageText
     public static string CopyAddressText(string? addressLine) => (addressLine ?? "").Replace(CoreUxText.Get("UxCode_CoreA_OrderDetailText_011"), "").Trim();
     public static string ParamSaved => CoreUxText.Get("UxCode_CoreA_OrderDetailText_012");
     public static string NoPendingParamSave => CoreUxText.Get("UxCode_CoreA_OrderDetailText_013");
-    public static string ParamSaveRejected(string? code, string? message, string? fix) => CoreUxText.Get("UxCode_CoreA_OrderDetailText_014") + (code ?? "") + " · " + (message ?? "") + " · " + (fix ?? "");
+    public static string ParamSaveRejected(string? code, string? message, string? fix)
+    {
+        // P11: lead with the human reason and next step; the error code is supplementary.
+        var reason = string.IsNullOrWhiteSpace(message) ? CoreUxText.Get("UxCode_OrderPanels_038") : message;
+        var nextStep = string.IsNullOrWhiteSpace(fix) ? "" : " · " + fix;
+        var codeSuffix = string.IsNullOrWhiteSpace(code) ? "" : " · " + code;
+        return CoreUxText.Get("UxCode_CoreA_OrderDetailText_014") + reason + nextStep + codeSuffix;
+    }
     public static string SaveConfirmRejected(string? message, string? fix) => CoreUxText.Get("UxCode_CoreA_OrderDetailText_014") + (message ?? "") + " · " + (fix ?? "");
 }

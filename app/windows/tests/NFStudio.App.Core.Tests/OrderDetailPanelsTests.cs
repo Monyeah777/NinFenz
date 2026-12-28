@@ -285,15 +285,15 @@ internal static class OrderDetailPanelsTests
         check(reloaded.Fields.First(f => f.Name == "tone").SelectedOption == "活泼", "param reload reads saved value");
 
         check(!vm.Save("po_demo-a", new[] { new OrderParamInput("flag", OrderParamInputKind.Boolean, "", true) }), "param save boolean unknown field rejected");
-        check(vm.StatusText.StartsWith("保存被拒：", StringComparison.Ordinal), "param save boolean rejection status");
+        check(vm.StatusText.StartsWith("无法保存参数：", StringComparison.Ordinal), "param save boolean rejection status");
         check(!vm.Save("po_demo-a", new[] { OrderParamInput.ForJson("depth", "{not-json") }), "param save malformed json text rejected");
-        check(vm.StatusText.StartsWith("保存被拒：", StringComparison.Ordinal), "param save malformed json status");
+        check(vm.StatusText.StartsWith("无法保存参数：", StringComparison.Ordinal), "param save malformed json status");
         check(!vm.Save("po_demo-a", new[] { OrderParamInput.ForJson("depth", "{\"a\":1}") }), "param save non-scalar json rejected");
         check(!vm.Save("po_demo-a", new[] { OrderParamInput.ForJson("depth", null) }), "param save null json text rejected");
         check(!vm.Save("bad id", new[] { OrderParamInput.ForEnum("tone", "冷静") }), "param save invalid order id rejected");
-        check(vm.StatusText.StartsWith("保存被拒：NF-E-003 · 生产单 id 不合法", StringComparison.Ordinal), "param save invalid order id status");
+        check(vm.StatusText.StartsWith("无法保存参数：生产单 id 不合法", StringComparison.Ordinal), "param save invalid order id status");
         check(!vm.Save("po_demo-a", new[] { OrderParamInput.ForEnum("tone", "不存在") }), "param save enum out of options rejected");
-        check(vm.StatusText.StartsWith("保存被拒：", StringComparison.Ordinal), "param save enum rejection status");
+        check(vm.StatusText.StartsWith("无法保存参数：", StringComparison.Ordinal), "param save enum rejection status");
     }
 
     private static void ReproFlow(Action<bool, string> check, OrderCoreSession core)

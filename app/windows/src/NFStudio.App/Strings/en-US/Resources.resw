@@ -5807,7 +5807,7 @@ candidates: </value></data>
   <data name="UxCode_CoreA_OrderDetailText_011" xml:space="preserve"><value>Object address: </value></data>
   <data name="UxCode_CoreA_OrderDetailText_012" xml:space="preserve"><value>Saved parameters (draft)</value></data>
   <data name="UxCode_CoreA_OrderDetailText_013" xml:space="preserve"><value>No pending parameter save request</value></data>
-  <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>Save rejected: </value></data>
+  <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>Could not save parameters: </value></data>
   <data name="UxCode_CoreA_IadeReceipt_001" xml:space="preserve"><value>Invalid subject_digest</value></data>
   <data name="UxCode_CoreA_IadeReceipt_002" xml:space="preserve"><value>Use sha256</value></data>
   <data name="UxCode_CoreA_IadeReceipt_003" xml:space="preserve"><value>operation/actor cannot be empty</value></data>

@@ -5807,7 +5807,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_CoreA_OrderDetailText_011" xml:space="preserve"><value>对象地址: </value></data>
   <data name="UxCode_CoreA_OrderDetailText_012" xml:space="preserve"><value>已保存 parameters（draft）</value></data>
   <data name="UxCode_CoreA_OrderDetailText_013" xml:space="preserve"><value>没有待确认的参数保存请求</value></data>
-  <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>保存被拒：</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>无法保存参数：</value></data>
   <data name="UxCode_CoreA_IadeReceipt_001" xml:space="preserve"><value>subject_digest 非法</value></data>
   <data name="UxCode_CoreA_IadeReceipt_002" xml:space="preserve"><value>使用 sha256</value></data>
   <data name="UxCode_CoreA_IadeReceipt_003" xml:space="preserve"><value>operation/actor 不能为空</value></data>
