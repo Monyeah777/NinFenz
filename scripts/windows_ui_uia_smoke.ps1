@@ -556,6 +556,15 @@ try {
     $adeSelectedCount = 0
     for ($ni = 0; $ni -lt 30; $ni++) { $sel = ById ('AdeCanvasNode_' + $ni); if ($null -ne $sel -and [string]$sel.Current.ItemStatus -eq '已选中') { $adeSelectedCount++ } }
     Add-Check 'a11y.ade_canvas_selected_status' ($adeSelectedCount -eq 1) ('selected AdeCanvasNode_N count=' + $adeSelectedCount)
+    $adeListItems = $null
+    if ($null -ne $adeListEl) { $adeListItems = $adeListEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
+    $adeSelIndex = 0
+    if ($null -ne $adeListItems) { for ($ai = 0; $ai -lt $adeListItems.Count; $ai++) { try { if ($adeListItems[$ai].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { $adeSelIndex = $ai; break } } catch { } } }
+    $adeTargetIndex = if ($adeSelIndex -eq 0) { 1 } else { 0 }
+    $adeTargetExists = $null -ne $adeListItems -and $adeListItems.Count -gt $adeTargetIndex
+    if ($adeTargetExists) { try { $adeListItems[$adeTargetIndex].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() } catch { } }
+    $adeSelectionFollowed = [bool](Wait-Until { $only = 0; $targetOk = $false; for ($ni = 0; $ni -lt 30; $ni++) { $sel = ById ('AdeCanvasNode_' + $ni); if ($null -ne $sel -and [string]$sel.Current.ItemStatus -eq '已选中') { $only++; if ($ni -eq $adeTargetIndex) { $targetOk = $true } } }; return ($only -eq 1 -and $targetOk) } 5)
+    Add-Check 'a11y.ade_canvas_selected_status_follows_list_selection' $adeSelectionFollowed ('targetIndex=' + $adeTargetIndex + '; selected=' + [bool]$adeSelectionFollowed)
     $toggleBefore = ''
     if ($null -ne $adeSnap) { try { $toggleBefore = $adeSnap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState.ToString() } catch { } }
     Add-Check 'ade.snap_toggle_default_on' ($toggleBefore -eq 'On') ('ToggleState=' + $toggleBefore)
