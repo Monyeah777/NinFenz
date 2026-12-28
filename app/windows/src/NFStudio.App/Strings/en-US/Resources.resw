@@ -4334,7 +4334,7 @@ Instruction: {2}</value></data>
   <data name="UxCode_Ai_AppliedToBody" xml:space="preserve"><value>Appended to the body; return to Editor to keep editing.</value></data>
   <data name="UxCode_MainWindow_PaletteRecentPrefix" xml:space="preserve"><value>Recent · </value></data>
   <data name="UxCode_MainWindow_ShellRecent" xml:space="preserve"><value>Recent</value></data>
-  <data name="UxCode_MainWindow_ShellSearchHint" xml:space="preserve"><value>⌘K Search</value></data>
+  <data name="UxCode_MainWindow_ShellSearchHint" xml:space="preserve"><value>Ctrl+K Search</value></data>
   <data name="UxCode_MainWindow_ShellExpertWorkbench" xml:space="preserve"><value>Expert Workbench</value></data>
   <data name="UxCode_MainWindow_ShellExpertHint" xml:space="preserve"><value>All V6 tools and audit pages; filter by name.</value></data>
   <data name="UxCode_MainWindow_ShellExpertFilter" xml:space="preserve"><value>Filter tools…</value></data>

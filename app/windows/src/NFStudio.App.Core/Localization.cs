@@ -21,7 +21,7 @@ public static class Localization
         ["main.mode_abi_suffix"] = "; core ABI ",
         ["shell.recent"] = "Recent",
         ["shell.recent_empty"] = "No recent pages yet",
-        ["shell.search_hint"] = "⌘K Search",
+        ["shell.search_hint"] = "Ctrl+K Search",
         ["shell.expert_workbench"] = "Expert Workbench",
         ["shell.expert_hint"] = "All V6 tools and audit pages; filter by name.",
         ["shell.expert_filter"] = "Filter tools…",

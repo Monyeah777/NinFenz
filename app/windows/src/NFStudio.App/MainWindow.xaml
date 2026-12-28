@@ -45,7 +45,7 @@
                 </ComboBox>
                 <TextBlock x:Name="ModeText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 <TextBlock x:Name="ScreenshotModeBadge" Foreground="#FFFFD166" FontSize="12" Text="截图模式 · 已隐藏证据与内部编号" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-                <HyperlinkButton x:Name="GlobalSearchHint" Content="⌘K 搜索" HorizontalAlignment="Left" Click="OnGlobalSearchClick" AutomationProperties.Name="打开全局搜索（Ctrl+K）：搜页面、工具、动作与最近访问" />
+                <HyperlinkButton x:Name="GlobalSearchHint" Content="Ctrl+K 搜索" HorizontalAlignment="Left" Click="OnGlobalSearchClick" AutomationProperties.Name="打开全局搜索（Ctrl+K）：搜页面、工具、动作与最近访问" />
             </StackPanel>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel x:Name="NavScrollPanel" Padding="16,0,16,16" Spacing="8">

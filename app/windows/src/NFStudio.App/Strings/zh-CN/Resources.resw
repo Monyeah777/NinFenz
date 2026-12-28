@@ -4334,7 +4334,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Ai_AppliedToBody" xml:space="preserve"><value>已追加到正文；可回 Editor 继续编辑。</value></data>
   <data name="UxCode_MainWindow_PaletteRecentPrefix" xml:space="preserve"><value>最近 · </value></data>
   <data name="UxCode_MainWindow_ShellRecent" xml:space="preserve"><value>最近</value></data>
-  <data name="UxCode_MainWindow_ShellSearchHint" xml:space="preserve"><value>⌘K 搜索</value></data>
+  <data name="UxCode_MainWindow_ShellSearchHint" xml:space="preserve"><value>Ctrl+K 搜索</value></data>
   <data name="UxCode_MainWindow_ShellExpertWorkbench" xml:space="preserve"><value>专家工作台</value></data>
   <data name="UxCode_MainWindow_ShellExpertHint" xml:space="preserve"><value>全部 V6 工具与审计页；按名称筛选。</value></data>
   <data name="UxCode_MainWindow_ShellExpertFilter" xml:space="preserve"><value>筛选工具…</value></data>

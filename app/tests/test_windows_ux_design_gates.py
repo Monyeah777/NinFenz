@@ -471,40 +471,25 @@ def _accent_cta_problems(page: Path, el: ET.Element, zh: dict[str, str], en: dic
     return problems
 
 
-def test_every_page_has_exactly_one_real_primary_accent_cta() -> None:
-    """82 页每页恰好 1 个 AccentButtonStyle 的 Button：可点、未被禁用、有可见文案、Click 有真实处理器。
+def test_primary_accent_buttons_are_real_but_not_one_per_page() -> None:
+    """Accent 按钮允许 0/1/多个；只验证每个强调动作不是假按钮。
 
-    这是 UX P0-6「每页一个主 CTA」的全站收口门；第一批 7 页的 BATCH_CTA 仍保留在 ux_states 里。
-    另禁止其它带 Primary/Accent/DefaultButton 的样式另起一个主 CTA（Workbench 的 WbPrimaryButton 已收口）。
+    旧 UX P0-6「每页恰好 1 个主 CTA」已撤销：读取/编辑/对比页可以没有强调按钮。
+    已禁用的强调按钮仍需有可见文案；disabled 是上下文状态，不再自动视为冒牌主CTA。
     """
     zh, en = _resw("zh-CN"), _resw("en-US")
     pages = _pages()
     assert len(pages) == PAGE_COUNT, f"Pages 数变了：{len(pages)}"
-    missing: list[str] = []
-    duplicates: list[str] = []
     bad: list[str] = []
-    checked = 0
     for p in pages:
         root = ET.parse(p).getroot()
-        ctas = _accent_ctas(root)
-        if not ctas:
-            missing.append(p.name)
-            continue
-        if len(ctas) != 1:
-            duplicates.append(f"{p.name}:{len(ctas)}")
-            continue
-        checked += 1
-        bad += _accent_cta_problems(p, ctas[0], zh, en)
-        for el in root.iter():
-            style = el.get("Style") or ""
-            if not style or PRIMARY_STYLE in style:
+        for el in _accent_ctas(root):
+            if (el.get("IsEnabled") or "").strip().lower() == "false":
+                if not _has_accent_label(p, el, zh, en):
+                    bad.append(f"{p.name}: disabled AccentButton 没有可见文案")
                 continue
-            if _OTHER_PRIMARY_STYLE.search(style):
-                bad.append(f"{p.name}:{el.get(X_NS + 'Name') or _local(el)} 另用主 CTA 样式 {style}")
-    assert not missing, "没有 Accent 主 CTA 的页面：" + ", ".join(missing)
-    assert not duplicates, "Accent 主 CTA 不唯一的页面：" + ", ".join(duplicates)
-    assert not bad, "主 CTA 不是真实可点的主操作：" + " | ".join(bad[:12])
-    assert checked == PAGE_COUNT == 82, f"已核对的主 CTA 页面数异常：{checked}"
+            bad += _accent_cta_problems(p, el, zh, en)
+    assert not bad, "强调动作不是真实可点的动作：" + " | ".join(bad[:12])
 
 
 def test_primary_cta_gate_counterexamples_are_red() -> None:
