@@ -106,7 +106,8 @@ public sealed partial class MainWindow
         => ExpertWorkbenchPanel.Visibility == Visibility.Visible
            || CommandSearchOverlay.Visibility == Visibility.Visible
            || HelpOverlay.Visibility == Visibility.Visible
-           || IsTextInputFocused();
+           || IsTextInputFocused()
+           || IsFocusOutsideRootForShortcut();
 
     private void OnUndoAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {

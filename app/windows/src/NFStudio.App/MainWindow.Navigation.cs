@@ -186,6 +186,15 @@ public sealed partial class MainWindow
         e.Handled = true;
     }
 
+    /// <summary>Modal dialogs live in a Popup outside RootGrid; shell shortcuts must not act underneath them.</summary>
+    private bool IsFocusOutsideRootForShortcut()
+    {
+        var xamlRoot = RootGrid.XamlRoot;
+        if (xamlRoot is null) return false;
+        return FocusManager.GetFocusedElement(xamlRoot) is DependencyObject focused
+            && !IsWithinScope(RootGrid, focused);
+    }
+
     private static bool IsWithinScope(DependencyObject scope, object? element)
     {
         var node = element as DependencyObject;

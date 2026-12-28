@@ -24,6 +24,7 @@ public sealed partial class MainWindow
 
     private void OnHelpAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (IsFocusOutsideRootForShortcut()) return;
         OpenHelp();
         args.Handled = true;
     }

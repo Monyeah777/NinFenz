@@ -62,6 +62,7 @@ public sealed partial class MainWindow
 
     private void OnNavToggleAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (IsFocusOutsideRootForShortcut()) return;
         ToggleNavigationPane();
         args.Handled = true;
     }

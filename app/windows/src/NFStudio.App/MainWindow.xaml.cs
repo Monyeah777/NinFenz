@@ -286,6 +286,7 @@ public sealed partial class MainWindow : Window
     private void OnCommands(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CommandPalettePage), _svc);
     private void OnCommandAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (IsFocusOutsideRootForShortcut()) return;
         ToggleGlobalSearch();
         args.Handled = true;
     }
