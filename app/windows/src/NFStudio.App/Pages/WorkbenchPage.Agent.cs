@@ -423,6 +423,8 @@ public sealed partial class WorkbenchPage
 
     private void FillAdeNodes(WorkbenchGraphView graph)
     {
+        AdeGraphCanvas?.Children.Clear();
+        if (AdeGraphCanvas is not null) { AdeGraphCanvas.Width = 0; AdeGraphCanvas.Height = 0; }
         _adeNodes.Clear();
         _adeChildren.Clear();
         _adeScope = null;
@@ -461,6 +463,7 @@ public sealed partial class WorkbenchPage
         var firstBlock = _adeView.FindIndex(n => n.Type == "block");
         if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
         else if (_adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
+        RenderAdeCanvas();
         if (announce) AdeStatus.Text = UxText.Format("UxCode_Workbench_AgentAdeFilterSummaryFormat", _adeView.Count, _adeNodes.Count, filter);
     }
 
