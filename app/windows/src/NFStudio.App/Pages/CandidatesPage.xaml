@@ -24,7 +24,7 @@
 
             <TextBlock x:Uid="CandidatesPage_TextBlock_03" Text="2) 只读查看：候选清单 / 候选视图 / 对照 diff / 完整性核验" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="CandidatesPage_CandidateIdBox" x:Name="CandidateIdBox" Width="250" PlaceholderText="cd_&lt;16hex&gt; 或 cb_&lt;16hex&gt;" TabIndex="9" KeyDown="OnCandidateIdKeyDown" AutomationProperties.Name="候选或批次编号输入框：cd 开头 候选 编号 或 cb 开头 批次 编号；用于 显示 对照 拒绝 再改 整批 丢弃 接受" />
+                <TextBox x:Uid="CandidatesPage_CandidateIdBox" x:Name="CandidateIdBox" Width="250" PlaceholderText="cd_&lt;16hex&gt; 或 cb_&lt;16hex&gt;" TabIndex="9" KeyDown="OnCandidateIdKeyDown" TextCompositionStarted="OnCandidateIdCompositionStarted" TextCompositionEnded="OnCandidateIdCompositionEnded" AutomationProperties.Name="候选或批次编号输入框：cd 开头 候选 编号 或 cb 开头 批次 编号；用于 显示 对照 拒绝 再改 整批 丢弃 接受" />
                 <Button x:Uid="CandidatesPage_ListButton" x:Name="ListButton" Content="列出候选区（只读）" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="列出候选区：调用 candidate-list 显示 全部 候选 状态 修订 来源 模型 批次；有 被改 或 损坏 文件 标记 无效 不 静默 跳过" />
                 <Button x:Uid="CandidatesPage_ShowButton" x:Name="ShowButton" Content="显示候选（只读）" Click="OnShow" AccessKey="V" TabIndex="11" AutomationProperties.Name="显示候选：调用 candidate-show 显示 候选 状态 修订 校验 历史 接受记录 来源 模型 上下文；或 显示整批" />
                 <Button x:Uid="CandidatesPage_DiffButton" x:Name="DiffButton" Content="对照目标 diff（只读）" Click="OnDiff" AccessKey="D" TabIndex="12" AutomationProperties.Name="对照目标差异：调用 candidate-diff 显示 目标 基线 全文 与 候选 文本 全文 及 行级 加减 差异 统计 是否 过期" />
@@ -39,7 +39,7 @@
 
             <TextBlock x:Uid="CandidatesPage_TextBlock_04" Text="3) 显式决策：接受 / 拒绝 / 再改 / 整批丢弃" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="CandidatesPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="原因（接受/拒绝/再改/丢弃必填）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="决策原因输入框" />
+                <TextBox x:Uid="CandidatesPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="原因（接受/拒绝/再改/丢弃必填）" TabIndex="14" KeyDown="OnReasonKeyDown" TextCompositionStarted="OnReasonCompositionStarted" TextCompositionEnded="OnReasonCompositionEnded" AutomationProperties.Name="决策原因输入框" />
                 <CheckBox x:Uid="CandidatesPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认接受（显式勾选）" TabIndex="15" AutomationProperties.Name="显式确认接受复选框" />
                 <Button x:Uid="CandidatesPage_AcceptButton" x:Name="AcceptButton" Content="接受并应用到目标" Click="OnAccept" AccessKey="A" TabIndex="16" AutomationProperties.Name="接受候选" />
                 <Button x:Uid="CandidatesPage_RejectButton" x:Name="RejectButton" Content="拒绝（不进源）" Click="OnReject" AccessKey="J" TabIndex="17" AutomationProperties.Name="拒绝候选：调用 candidate-reject 把 候选 标 已拒绝；不写目标 不进正文；需要 非空 原因" />

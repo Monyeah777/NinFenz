@@ -24,6 +24,8 @@ public sealed partial class CandidatesPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private CandidatesPageViewModel? _vm;
+    private bool _candidateIdComposing;
+    private bool _reasonComposing;
 
     public CandidatesPage()
     {
@@ -44,14 +46,20 @@ public sealed partial class CandidatesPage : CancellablePage
         if (e.Key == VirtualKey.Escape && Frame.CanGoBack) { Frame.GoBack(); e.Handled = true; }
     }
 
+    // Enter that selects an IME candidate belongs to the text composition, not to submit.
+    private void OnCandidateIdCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args) => _candidateIdComposing = true;
+    private void OnCandidateIdCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args) => _candidateIdComposing = false;
+    private void OnReasonCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args) => _reasonComposing = true;
+    private void OnReasonCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args) => _reasonComposing = false;
+
     private void OnCandidateIdKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter) { OnShow(sender, e); e.Handled = true; }
+        if (e.Key == VirtualKey.Enter && !_candidateIdComposing) { OnShow(sender, e); e.Handled = true; }
     }
 
     private void OnReasonKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key != VirtualKey.Enter) return;
+        if (e.Key != VirtualKey.Enter || _reasonComposing) return;
         var id = (CandidateIdBox.Text ?? "").Trim();
         if (id.StartsWith("cb_")) OnDiscard(sender, e);
         else if (ConfirmCheckBox.IsChecked == true) OnAccept(sender, e);
