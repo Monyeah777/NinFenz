@@ -197,7 +197,7 @@ public sealed partial class WorkbenchPage
             if (slot.Length == 0) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleSlotIdRequired"); return; }
             var chosen = assets[index];
             var verified = _svc.IadeWorkspace.Require().VerifyAsset(chosen.ManifestPath);
-            if (!verified.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleAssetVerifyFailedFormat", verified.Error?.Code, verified.Error?.Message); return; }
+            if (!verified.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleAssetVerifyFailedFormat", verified.Error?.Message ?? UxText.Get("UxCode_Workbench_AssembleSeeResultIssues"), verified.Error?.Code); return; }
             var content = NFStudio.App.Core.AssetLibrary.ReadContent(chosen);
             if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = UxText.Get("UxCode_Workbench_AssembleAssetContentEmpty"); return; }
             _svc.Workbench.Require().InvalidateOutput();
@@ -223,7 +223,7 @@ public sealed partial class WorkbenchPage
         else
         {
             AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleL1FailedFormat",
-                response.Error?.Code ?? "N/A", response.Error?.Message ?? UxText.Get("UxCode_Workbench_AssembleSeeResultIssues"));
+                response.Error?.Message ?? UxText.Get("UxCode_Workbench_AssembleSeeResultIssues"), response.Error?.Code ?? "N/A");
         }
     }
 
@@ -240,7 +240,7 @@ public sealed partial class WorkbenchPage
         }
         var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N"));
         var response = _svc.Production.Require().RunAssemble(plan, runDir);
-        if (!response.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleCheckpointFailedFormat", response.Error?.Code, response.Error?.Message); return; }
+        if (!response.Ok) { AssembleStatus.Text = UxText.Format("UxCode_Workbench_AssembleCheckpointFailedFormat", response.Error?.Message ?? "", response.Error?.Code); return; }
         _lastRunDir = runDir;
         SaveSession();
         var checkpoint = WorkbenchViewParser.Checkpoint(response);

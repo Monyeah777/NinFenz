@@ -56,3 +56,10 @@ def test_prefixed_code_first_error_messages_are_gone() -> None:
     assert "UxText.ErrorStatus(check.Error?.Code, check.Error?.Message, check.Error?.Fix)" in agent
     recipe = (pages / "RecipePage.xaml.cs").read_text(encoding="utf-8")
     assert "UxText.ErrorStatus(res.Error?.Code, res.Error?.Message, res.Error?.Fix)" in recipe
+
+
+def test_workbench_assemble_errors_place_message_before_code() -> None:
+    assemble = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.Assemble.cs").read_text(encoding="utf-8")
+    assert 'UxText.Format("UxCode_Workbench_AssembleAssetVerifyFailedFormat", verified.Error?.Message ?? UxText.Get("UxCode_Workbench_AssembleSeeResultIssues"), verified.Error?.Code)' in assemble
+    assert "response.Error?.Message ?? UxText.Get(\"UxCode_Workbench_AssembleSeeResultIssues\"), response.Error?.Code ?? \"N/A\")" in assemble
+    assert 'UxText.Format("UxCode_Workbench_AssembleCheckpointFailedFormat", response.Error?.Message ?? "", response.Error?.Code)' in assemble
