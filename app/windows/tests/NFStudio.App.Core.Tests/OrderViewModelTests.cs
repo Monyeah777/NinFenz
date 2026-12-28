@@ -248,7 +248,7 @@ internal static class OrderViewModelTests
         check(fake.SaveParamRequests.Count == 1 && fake.SaveParamRequests[0].OrderId == "po_test-0001" && fake.SaveParamRequests[0].Inputs.Count == 2, "detail confirm save passes order id and inputs");
         check(fake.SaveParamRequests[0].Inputs[0].Name == "tone" && fake.SaveParamRequests[0].Inputs[0].Text == "活泼" && fake.SaveParamRequests[0].Inputs[1].Name == "depth" && fake.SaveParamRequests[0].Inputs[1].Text == "3", "detail confirm save keeps typed input values");
         check(vm.State == OrderUiState.Loaded && fake.DetailCalls == 2 && vm.View is not null && vm.Pending == OrderDetailPending.None && vm.PendingSave is null, "detail confirm save reloads to loaded");
-        check(vm.WriteStatusText == "已保存 parameters（draft）", "detail confirm save keeps old success copy");
+        check(vm.WriteStatusText == "已保存参数（草稿）", "detail confirm save keeps old success copy");
 
         check(vm.RequestSaveParams("po_test-0001", inputs), "detail save request before reload guard");
         var beforeReloadGuard = fake.DetailCalls;

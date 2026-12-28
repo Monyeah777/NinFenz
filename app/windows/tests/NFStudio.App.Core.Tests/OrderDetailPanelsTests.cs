@@ -278,7 +278,7 @@ internal static class OrderDetailPanelsTests
         check(depth.Kind == OrderParamFieldKind.Text && depth.Text == "2", "param text field bound");
 
         check(vm.Save("po_demo-a", new[] { OrderParamInput.ForEnum("tone", "活泼"), OrderParamInput.ForJson("depth", "3") }), "param save enum + json succeeds");
-        check(vm.StatusText == "已保存 parameters（draft）", "param save success status");
+        check(vm.StatusText == "已保存参数（草稿）", "param save success status");
         var saved = JsonNode.Parse(File.ReadAllText(demoPath))!.AsObject();
         check(saved["parameters"]?["tone"]?.GetValue<string>() == "活泼" && saved["parameters"]?["depth"]?.GetValue<int>() == 3, "param save writes typed values");
         var reloaded = vm.Load("po_demo-a", demoPath);

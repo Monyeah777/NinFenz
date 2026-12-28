@@ -5805,7 +5805,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_CoreA_OrderDetailText_009" xml:space="preserve"><value>已复制: </value></data>
   <data name="UxCode_CoreA_OrderDetailText_010" xml:space="preserve"><value>复制失败: </value></data>
   <data name="UxCode_CoreA_OrderDetailText_011" xml:space="preserve"><value>对象地址: </value></data>
-  <data name="UxCode_CoreA_OrderDetailText_012" xml:space="preserve"><value>已保存 parameters（draft）</value></data>
+  <data name="UxCode_CoreA_OrderDetailText_012" xml:space="preserve"><value>已保存参数（草稿）</value></data>
   <data name="UxCode_CoreA_OrderDetailText_013" xml:space="preserve"><value>没有待确认的参数保存请求</value></data>
   <data name="UxCode_CoreA_OrderDetailText_014" xml:space="preserve"><value>无法保存参数：</value></data>
   <data name="UxCode_CoreA_IadeReceipt_001" xml:space="preserve"><value>subject_digest 非法</value></data>
