@@ -2,6 +2,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.System;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Workbench;
@@ -16,6 +18,9 @@ public sealed partial class WorkbenchPage
     private const double AdeColumnGap = 36;
     private const double AdeRowGap = 10;
     private const double AdeLayoutPad = 8;
+    private const double AdeSnapThreshold = 6;
+    private Rectangle? _adeGuideVertical;
+    private Rectangle? _adeGuideHorizontal;
     private readonly Dictionary<string, NodeCanvasPoint> _adeManualPositions = new();
     private readonly NodeCanvasPositionStore _adePositionStore = new();
     private Button? _adeDragButton;
@@ -29,6 +34,8 @@ public sealed partial class WorkbenchPage
     {
         if (AdeGraphCanvas is null) return;
         AdeGraphCanvas.Children.Clear();
+        _adeGuideVertical = null;
+        _adeGuideHorizontal = null;
         if (_adeView.Count == 0) { AdeGraphCanvas.Width = 0; AdeGraphCanvas.Height = 0; return; }
         var maxRight = 0.0;
         var maxBottom = 0.0;
@@ -69,6 +76,50 @@ public sealed partial class WorkbenchPage
         }
         AdeGraphCanvas.Width = maxRight + AdeLayoutPad;
         AdeGraphCanvas.Height = maxBottom + AdeLayoutPad;
+        _adeGuideVertical = new Rectangle { Width = 1, Height = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed, Fill = new SolidColorBrush(Microsoft.UI.Colors.Orange) };
+        _adeGuideHorizontal = new Rectangle { Width = 1, Height = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed, Fill = new SolidColorBrush(Microsoft.UI.Colors.Orange) };
+        Canvas.SetZIndex(_adeGuideVertical, 10);
+        Canvas.SetZIndex(_adeGuideHorizontal, 10);
+        AdeGraphCanvas.Children.Add(_adeGuideVertical);
+        AdeGraphCanvas.Children.Add(_adeGuideHorizontal);
+    }
+
+    private double SnapAdeCanvasAxis(Button moving, double proposed, bool horizontal, out double guide)
+    {
+        guide = double.NaN;
+        var size = horizontal ? moving.Width : moving.Height;
+        var mine = new[] { proposed, proposed + size / 2, proposed + size };
+        var best = AdeSnapThreshold + 1;
+        var bestOffset = 0.0;
+        foreach (var child in AdeGraphCanvas.Children)
+        {
+            if (child is not Button other || ReferenceEquals(other, moving)) continue;
+            var at = horizontal ? Canvas.GetLeft(other) : Canvas.GetTop(other);
+            var otherSize = horizontal ? other.Width : other.Height;
+            var theirs = new[] { at, at + otherSize / 2, at + otherSize };
+            foreach (var mineAt in mine)
+            foreach (var theirAt in theirs)
+            {
+                var delta = Math.Abs(mineAt - theirAt);
+                if (delta <= AdeSnapThreshold && delta < best) { best = delta; bestOffset = theirAt - mineAt; guide = theirAt; }
+            }
+        }
+        return double.IsNaN(guide) ? proposed : proposed + bestOffset;
+    }
+
+    private static void ShowAdeGuide(Rectangle? guide, double coordinate, double canvasWidth, double canvasHeight, bool vertical)
+    {
+        if (guide is null) return;
+        if (double.IsNaN(coordinate)) { guide.Visibility = Visibility.Collapsed; return; }
+        guide.Visibility = Visibility.Visible;
+        if (vertical) { guide.Width = 1; guide.Height = canvasHeight; Canvas.SetLeft(guide, coordinate); Canvas.SetTop(guide, 0); }
+        else { guide.Width = canvasWidth; guide.Height = 1; Canvas.SetLeft(guide, 0); Canvas.SetTop(guide, coordinate); }
+    }
+
+    private void HideAdeGuides()
+    {
+        if (_adeGuideVertical is not null) _adeGuideVertical.Visibility = Visibility.Collapsed;
+        if (_adeGuideHorizontal is not null) _adeGuideHorizontal.Visibility = Visibility.Collapsed;
     }
 
     private void OnAdeCanvasNodeClick(object sender, RoutedEventArgs e)
@@ -115,8 +166,12 @@ public sealed partial class WorkbenchPage
         var dy = pos.Y - _adeDragStart.Y;
         if (Math.Abs(dx) > 2 || Math.Abs(dy) > 2) _adeDragMoved = true;
         if (!_adeDragMoved) return;
-        Canvas.SetLeft(_adeDragButton, Math.Max(0, _adeDragStartLeft + dx));
-        Canvas.SetTop(_adeDragButton, Math.Max(0, _adeDragStartTop + dy));
+        var nx = SnapAdeCanvasAxis(_adeDragButton, Math.Max(0, _adeDragStartLeft + dx), true, out var guideX);
+        var ny = SnapAdeCanvasAxis(_adeDragButton, Math.Max(0, _adeDragStartTop + dy), false, out var guideY);
+        Canvas.SetLeft(_adeDragButton, nx);
+        Canvas.SetTop(_adeDragButton, ny);
+        ShowAdeGuide(_adeGuideVertical, guideX, AdeGraphCanvas.Width, AdeGraphCanvas.Height, true);
+        ShowAdeGuide(_adeGuideHorizontal, guideY, AdeGraphCanvas.Width, AdeGraphCanvas.Height, false);
         e.Handled = true;
     }
 
@@ -131,6 +186,7 @@ public sealed partial class WorkbenchPage
             SaveAdeCanvasPositions();
         }
         e.Handled = _adeDragMoved;
+        HideAdeGuides();
         _adeDragButton = null;
         _adeDragPointerId = 0;
         _adeDragMoved = false;
@@ -138,7 +194,7 @@ public sealed partial class WorkbenchPage
 
     private void OnAdeCanvasNodePointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
-        if (ReferenceEquals(sender, _adeDragButton)) { _adeDragButton = null; _adeDragPointerId = 0; _adeDragMoved = false; }
+        if (ReferenceEquals(sender, _adeDragButton)) { HideAdeGuides(); _adeDragButton = null; _adeDragPointerId = 0; _adeDragMoved = false; }
     }
 
     private void ResetAdeCanvasLayout()
