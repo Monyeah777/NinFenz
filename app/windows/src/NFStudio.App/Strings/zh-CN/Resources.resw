@@ -5995,4 +5995,6 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeShowListHelp" xml:space="preserve"><value>显示节点列表，用于搜索、筛选和选择节点</value></data>
   <data name="UxCode_Workbench_NodeShowMapHelp" xml:space="preserve"><value>显示自由节点画布，可用方向键浏览、F2 移动</value></data>
   <data name="UxCode_Workbench_NodeShowInfoHelp" xml:space="preserve"><value>显示所选节点的详情、关系、预览和可编辑操作</value></data>
+  <data name="UxCode_Workbench_NodeMoveHelp" xml:space="preserve"><value>移动所选节点：按 F2 后可用方向键微调，Enter 放置，Esc 取消。</value></data>
+  <data name="UxCode_Workbench_NodeArrangeHelp" xml:space="preserve"><value>把本图所有手动位置恢复为自动布局（可撤销）。</value></data>
 </root>

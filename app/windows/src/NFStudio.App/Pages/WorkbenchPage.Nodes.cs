@@ -125,8 +125,14 @@ public sealed partial class WorkbenchPage
         NodePrevious.Content = UxText.Get("UxCode_Workbench_NodePrevious");
         NodeMove.Label = UxText.Get("UxCode_Workbench_NodeMove");
         AutomationProperties.SetName(NodeMove, NodeMove.Label);
+        var nodeMoveHelp = UxText.Get("UxCode_Workbench_NodeMoveHelp");
+        AutomationProperties.SetHelpText(NodeMove, nodeMoveHelp);
+        ToolTipService.SetToolTip(NodeMove, nodeMoveHelp);
         NodeArrange.Label = UxText.Get("UxCode_Workbench_NodeArrange");
         AutomationProperties.SetName(NodeArrange, NodeArrange.Label);
+        var nodeArrangeHelp = UxText.Get("UxCode_Workbench_NodeArrangeHelp");
+        AutomationProperties.SetHelpText(NodeArrange, nodeArrangeHelp);
+        ToolTipService.SetToolTip(NodeArrange, nodeArrangeHelp);
         NodeEdit.Content = UxText.Get("UxCode_Workbench_NodeEdit");
         NodeChanges.Content = UxText.Get("UxCode_Workbench_NodeChanges");
         NodeReload.Content = UxText.Get("UxCode_Workbench_NodeReload");

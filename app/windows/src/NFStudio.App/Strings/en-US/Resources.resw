@@ -5995,4 +5995,6 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeShowListHelp" xml:space="preserve"><value>Show the node list for searching, filtering, and selecting nodes</value></data>
   <data name="UxCode_Workbench_NodeShowMapHelp" xml:space="preserve"><value>Show the free-node canvas; browse with arrows and press F2 to move</value></data>
   <data name="UxCode_Workbench_NodeShowInfoHelp" xml:space="preserve"><value>Show details, relationships, preview, and editable actions for the selected node</value></data>
+  <data name="UxCode_Workbench_NodeMoveHelp" xml:space="preserve"><value>Move the selected node: press F2, nudge with arrow keys, Enter to place, Esc to cancel.</value></data>
+  <data name="UxCode_Workbench_NodeArrangeHelp" xml:space="preserve"><value>Reset every manual position in this map to auto layout (undoable).</value></data>
 </root>
