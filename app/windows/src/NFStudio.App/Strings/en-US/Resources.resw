@@ -2015,7 +2015,7 @@
   <data name="UxCode_Workbench_LayoutScopePrefix" xml:space="preserve"><value>Layout scope: </value></data>
   <data name="UxCode_Workbench_Global" xml:space="preserve"><value>Global</value></data>
   <data name="UxCode_Workbench_LayoutSaved" xml:space="preserve"><value>Layout saved.</value></data>
-  <data name="UxCode_Workbench_StudioLayoutRestored" xml:space="preserve"><value>Studio default layout restored.</value></data>
+  <data name="UxCode_Workbench_StudioLayoutRestored" xml:space="preserve"><value>Studio default layout restored (including automatic node layout).</value></data>
   <data name="UxCode_Workbench_ModuleFormPrefix" xml:space="preserve"><value>Module form: </value></data>
   <data name="UxCode_Workbench_CardDensityPrefix" xml:space="preserve"><value>Card density: </value></data>
   <data name="UxCode_Workbench_DensityComfortable" xml:space="preserve"><value>Comfortable</value></data>

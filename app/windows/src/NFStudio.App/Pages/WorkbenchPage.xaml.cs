@@ -238,6 +238,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         _layout = WorkbenchLayoutStore.Default();
         ApplyLayout();
         SaveLayout();
+        ResetAdeCanvasLayout();
         SetStatus(UxText.Get("UxCode_Workbench_StudioLayoutRestored"));
     }
 

@@ -2015,7 +2015,7 @@
   <data name="UxCode_Workbench_LayoutScopePrefix" xml:space="preserve"><value>布局作用域：</value></data>
   <data name="UxCode_Workbench_Global" xml:space="preserve"><value>全局</value></data>
   <data name="UxCode_Workbench_LayoutSaved" xml:space="preserve"><value>布局已保存。</value></data>
-  <data name="UxCode_Workbench_StudioLayoutRestored" xml:space="preserve"><value>已恢复 Studio 默认布局。</value></data>
+  <data name="UxCode_Workbench_StudioLayoutRestored" xml:space="preserve"><value>已恢复 Studio 默认布局（含节点自动布局）。</value></data>
   <data name="UxCode_Workbench_ModuleFormPrefix" xml:space="preserve"><value>模块形态：</value></data>
   <data name="UxCode_Workbench_CardDensityPrefix" xml:space="preserve"><value>卡片密度：</value></data>
   <data name="UxCode_Workbench_DensityComfortable" xml:space="preserve"><value>舒适</value></data>

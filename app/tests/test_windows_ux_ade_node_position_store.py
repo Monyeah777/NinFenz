@@ -19,3 +19,13 @@ def test_ade_manual_node_positions_persist_by_graph_digest() -> None:
     assert "SaveAdeCanvasPositions();" in page
     agent = AGENT.read_text(encoding="utf-8")
     assert "_adePositionStore.Load(_adeGraphDigest)" in agent
+
+
+def test_reset_default_layout_clears_manual_node_positions() -> None:
+    xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml.cs").read_text(encoding="utf-8")
+    block = xaml.split("private void OnResetLayout", 1)[1].split("private void OnCollapseLeft", 1)[0]
+    assert "ResetAdeCanvasLayout();" in block
+    page = PAGE.read_text(encoding="utf-8")
+    assert "private void ResetAdeCanvasLayout()" in page and "_adePositionStore.ClearAll();" in page
+    core = CORE.read_text(encoding="utf-8")
+    assert "public void ClearAll()" in core

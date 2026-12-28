@@ -177,6 +177,12 @@ public sealed class NodeCanvasPositionStore
         catch { /* layout is view state: a write failure must not break editing */ }
     }
 
+    public void ClearAll()
+    {
+        try { AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(new Document(), JsonOptions)); }
+        catch { /* layout is view state: a write failure must not break editing */ }
+    }
+
     private Document Read()
     {
         try

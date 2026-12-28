@@ -141,6 +141,13 @@ public sealed partial class WorkbenchPage
         if (ReferenceEquals(sender, _adeDragButton)) { _adeDragButton = null; _adeDragPointerId = 0; _adeDragMoved = false; }
     }
 
+    private void ResetAdeCanvasLayout()
+    {
+        _adeManualPositions.Clear();
+        _adePositionStore.ClearAll();
+        RenderAdeCanvas();
+    }
+
     private void SaveAdeCanvasPositions()
     {
         if (string.IsNullOrWhiteSpace(_adeGraphDigest)) return;
