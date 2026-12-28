@@ -591,6 +591,10 @@ try {
     $nodeMoved = $nodeMoveSaved -and ($nodePositionJson -match '"x"\s*:\s*28\b') -and ($nodePositionJson -match '"y"\s*:\s*8\b')
     Add-Check 'ade.canvas_node_arrow_key_moves' $nodeMoved ('focused=' + (Focused-Info).automationId + '; persisted x=28, y=8 (auto x=8 + arrow 20)')
     Add-Check 'ade.canvas_node_move_persisted' $nodeMoveSaved 'workbench-node-canvas.json written after arrow move'
+    $resetDefaultButton = FindButton '恢复默认'
+    if ($null -ne $resetDefaultButton) { Invoke-El $resetDefaultButton '恢复默认' }
+    $resetCleared = [bool](Wait-Until { if (-not (Test-Path -LiteralPath $nodePositionsPath)) { return $true }; try { $rj = Get-Content -LiteralPath $nodePositionsPath -Raw | ConvertFrom-Json; return (@($rj.by_digest.PSObject.Properties).Count -eq 0) } catch { return $false } } 5)
+    Add-Check 'ade.reset_default_clears_manual_positions' ($null -ne $resetDefaultButton -and $resetCleared) ('resetVisible=' + ($null -ne $resetDefaultButton) + '; cleared=' + $resetCleared)
 
     foreach ($bf in $blockFiles) { Add-Artifact 'iade-blocks-json' $bf.FullName }
     $script:evidence['a11y']['workbench'] = [ordered]@{ DocList = $dlInfo; BlockList = $blInfo; BlockText = $btInfo }
