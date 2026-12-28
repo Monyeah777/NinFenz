@@ -93,7 +93,7 @@
                 </ComboBox>
                 <TextBox x:Uid="DatasetPage_BindingRowsValueBox" x:Name="BindingRowsValueBox" Header="行选择参数（主键：[[...]]；范围：起止；下标：0,2；内容指纹：逗号分隔；条件：JSON [{column,op,value}]）" Width="560" AutomationProperties.Name="行选择参数" />
             </StackPanel>
-            <TextBox x:Uid="DatasetPage_BindingTemplateBox" x:Name="BindingTemplateBox" Header="text 模板（只用 {列名} 占位符，不做表达式/脚本）" Width="620" HorizontalAlignment="Left" AutomationProperties.Name="正文模板：只用花括号列名占位符 不执行表达式" />
+            <TextBox x:Uid="DatasetPage_BindingTemplateBox" x:Name="BindingTemplateBox" Header="text 模板（只用 {列名} 占位符，不做表达式/脚本）" MaxWidth="620" HorizontalAlignment="Stretch" AutomationProperties.Name="正文模板：只用花括号列名占位符 不执行表达式" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="DatasetPage_BindingXBox" x:Name="BindingXBox" Header="chart roles.x（列名）" Width="170" />
                 <TextBox x:Uid="DatasetPage_BindingYBox" x:Name="BindingYBox" Header="chart roles.y（逗号分隔数值列）" Width="240" AutomationProperties.Name="图表 y 轴数值列：逗号分隔 必须为 integer 或 number 列" />
