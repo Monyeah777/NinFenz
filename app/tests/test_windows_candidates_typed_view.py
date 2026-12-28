@@ -185,7 +185,7 @@ def test_candidates_page_keeps_xaml_handlers_controls_and_old_copy() -> None:
         "[REJECTED 已拒绝] 候选输出校验未通过：标 rejected、不能入稿、target 未改动（零写目标）",
         "accept rejected: status=", " · applied=", "[NF-CAND-031] 拒绝被拒绝：原因不能为空；零写",
         "reject: candidate_id=",
-        "[REJECTED 已拒绝] 候选被拒绝：不进源、不改 target；已 rejected 重放幂等 already=true",
+        "[REJECTED 已拒绝] 已拒绝这条候选：正文和目标保持不变。这是一次性决定，不会成为以后候选的规则。",
         "[NF-CAND-031] 再改被拒绝：原因不能为空；零写", "revise: candidate_id=", " · revision=",
         " · history_count=", "已标记 needs_revision：须再给新输出 revise 回 pending 后才能接受",
         "已再改：旧版本归档 history，revision+1，status=pending（可重新对照/接受；target 仍未改动）",

@@ -2733,7 +2733,7 @@ Q1 and Q2 are out of scope.</value></data>
   <data name="UxCode_Candidates_AcceptedSuffix" xml:space="preserve"><value>; replaying the same candidate is idempotent already=true</value></data>
   <data name="UxCode_Candidates_RejectedInvalidOutput" xml:space="preserve"><value>[REJECTED] Candidate output validation failed: marked rejected, cannot enter the document, target unchanged (zero writes to target)</value></data>
   <data name="UxCode_Candidates_RejectNeedsReason" xml:space="preserve"><value>[NF-CAND-031] Reject rejected: reason cannot be empty; zero writes</value></data>
-  <data name="UxCode_Candidates_RejectedVerdict" xml:space="preserve"><value>[REJECTED] Candidate rejected: not added to source, target unchanged; replaying an already rejected candidate is idempotent already=true</value></data>
+  <data name="UxCode_Candidates_RejectedVerdict" xml:space="preserve"><value>[REJECTED] This candidate was rejected: the text and target are unchanged. This is a one-off decision and does not become a rule for future candidates.</value></data>
   <data name="UxCode_Candidates_ReviseNeedsReason" xml:space="preserve"><value>[NF-CAND-031] Revise rejected: reason cannot be empty; zero writes</value></data>
   <data name="UxCode_Candidates_NeedsRevisionVerdict" xml:space="preserve"><value>Marked needs_revision: revise again with new output back to pending before accepting</value></data>
   <data name="UxCode_Candidates_RevisedVerdict" xml:space="preserve"><value>Revised: old version archived in history, revision+1, status=pending (can compare/accept again; target still unchanged)</value></data>
