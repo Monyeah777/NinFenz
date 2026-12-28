@@ -589,8 +589,10 @@ try {
     Invoke-El (ById 'ThemeButton') 'ThemeButton'
     $themeLight = [bool](Wait-Until { return (NameOf 'ThemeButton') -like '*当前：浅色*' } 5)
     Add-Check 'workbench.theme_toggle_restores_light' $themeLight ('name=' + (NameOf 'ThemeButton'))
-    $nodeSideOpen = WaitId 'NodeSideOpen' 10
-    if ($null -ne $nodeSideOpen) { Invoke-El $nodeSideOpen 'NodeSideOpen' }
+    $nodeOpenButton = WaitId 'NodeOpen' 10
+    $nodeOpenInfo = Get-ElInfo $nodeOpenButton
+    Add-Check 'a11y.node_open_named' ($null -ne $nodeOpenInfo -and $nodeOpenInfo.name -eq '自由节点') ('name=' + $(if ($null -eq $nodeOpenInfo) { '' } else { $nodeOpenInfo.name }))
+    if ($null -ne $nodeOpenButton) { Invoke-El $nodeOpenButton 'NodeOpen' }
     $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
     $nodeReturnInfo = Get-ElInfo (WaitId 'NodeReturn' 5)
     Add-Check 'a11y.node_return_named' ($null -ne $nodeReturnInfo -and $nodeReturnInfo.name -eq '返回正文') ('name=' + $(if ($null -eq $nodeReturnInfo) { '' } else { $nodeReturnInfo.name }))
