@@ -121,5 +121,5 @@ def test_home_queue_reuses_order_list_presentation_and_never_writes() -> None:
     assert "Frame.Navigate(typeof(OrderDetailPage), path)" in home_cs
     assert "Frame.Navigate(typeof(OrdersPage), ServiceGraph.Current)" in home_cs
     # The three Home actions required by the UX review exist.
-    for token in ("ActionNew()", "ActionContinue()", "ActionImport()", "BuildRecentCard()"):
+    for token in ("ActionNew()", "ActionContinueDetail(title)", "ActionImport()", "BuildRecentCard()"):
         assert token in home_cs, token

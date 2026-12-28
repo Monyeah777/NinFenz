@@ -108,9 +108,10 @@ public sealed partial class ImportPage
             return empty;
         }
         var title = AppNavigation.TitleForPageKey(recentKey);
-        var button = new Button { Content = HomeCopy.ActionContinue() };
-        ToolTipService.SetToolTip(button, HomeCopy.ActionContinueDetail(title));
-        AutomationProperties.SetName(button, HomeCopy.ActionContinueDetail(title));
+        var label = HomeCopy.ActionContinueDetail(title);
+        var button = new Button { Content = label };
+        ToolTipService.SetToolTip(button, label);
+        AutomationProperties.SetName(button, label);
         button.Click += (_, _) => NavigateToPageKey(recentKey);
         return button;
     }
