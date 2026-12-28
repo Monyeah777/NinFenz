@@ -404,7 +404,8 @@ try {
     $r3 = ById 'RedoLink'
     Add-Check 'shortcut.after_redo_button_state' ($u3.Current.IsEnabled -and -not $r3.Current.IsEnabled) ('undo=' + $u3.Current.IsEnabled + '; redo=' + $r3.Current.IsEnabled)
     Send-Keys '^z'
-    [void](Wait-Until { (NameOf 'ActionStatusText') -like '已撤销*' } 20)
+    [void](Wait-Until { (NameOf 'ActionStatusText') -like '已撤销*' -and (ById 'RedoLink').Current.IsEnabled } 20)
+    Start-Sleep -Milliseconds 120
     Send-Keys '^+z'
     $shiftRedone = Wait-Until { (NameOf 'ActionStatusText') -like '已重做*' } 20
     Add-Check 'shortcut.ctrl_shift_z_redoes' ($null -ne $shiftRedone -and ((Get-DocText) -like '*New slot one (uia)*')) ('ActionStatusText=' + (NameOf 'ActionStatusText'))
