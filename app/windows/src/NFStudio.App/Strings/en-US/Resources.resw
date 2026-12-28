@@ -5992,4 +5992,7 @@ candidates: </value></data>
   <data name="WorkbenchPage_Button_23.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
   <data name="WorkbenchPage_Button_25.AutomationProperties.Name" xml:space="preserve"><value>Hand the current formal module to the Agent</value></data>
   <data name="UxCode_Workbench_NodeOpenHelp" xml:space="preserve"><value>Open the node workspace with its list, canvas, and details</value></data>
+  <data name="UxCode_Workbench_NodeShowListHelp" xml:space="preserve"><value>Show the node list for searching, filtering, and selecting nodes</value></data>
+  <data name="UxCode_Workbench_NodeShowMapHelp" xml:space="preserve"><value>Show the free-node canvas; browse with arrows and press F2 to move</value></data>
+  <data name="UxCode_Workbench_NodeShowInfoHelp" xml:space="preserve"><value>Show details, relationships, preview, and editable actions for the selected node</value></data>
 </root>

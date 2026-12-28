@@ -615,6 +615,7 @@ try {
     Show-NodePane 'NodeShowList'
     $nodeShowListInfo = Get-ElInfo (WaitId 'NodeShowList' 5)
     Add-Check 'a11y.node_show_list_named' ($null -ne $nodeShowListInfo -and $nodeShowListInfo.name -eq '列表') ('name=' + $(if ($null -eq $nodeShowListInfo) { '' } else { $nodeShowListInfo.name }))
+    Add-Check 'a11y.node_show_list_help' ($null -ne $nodeShowListInfo -and $nodeShowListInfo.helpText -like '*搜索*筛选*选择节点*') ('help=' + $(if ($null -eq $nodeShowListInfo) { '' } else { $nodeShowListInfo.helpText }))
     $adeListEl = WaitId 'AdeGraphList' 10
     $adeListItems = $null
     if ($null -ne $adeListEl) { $adeListItems = $adeListEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) }
@@ -647,6 +648,9 @@ try {
     Show-NodePane 'NodeShowInfo'
     $nodeShowInfoNamed = [bool](Wait-Until { (NameOf 'NodeShowInfo') -eq '详情' } 5)
     Add-Check 'a11y.node_show_info_named' $nodeShowInfoNamed ('name=' + (NameOf 'NodeShowInfo'))
+    $nodeShowInfoHelpInfo = Get-ElInfo (ById 'NodeShowInfo')
+    $nodeShowInfoHelp = if ($null -eq $nodeShowInfoHelpInfo) { '' } else { $nodeShowInfoHelpInfo.helpText }
+    Add-Check 'a11y.node_show_info_help' ($nodeShowInfoHelp -like '*详情*关系*预览*') ('help=' + $nodeShowInfoHelp)
     $adeDetailShown = [bool](Wait-Until { return ((NameOf 'NodeIdentity') -match '层级') -and (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))) } 5)
     Add-Check 'a11y.ade_selected_detail_depth_relation' $adeDetailShown ('NodeIdentity=' + (NameOf 'NodeIdentity') + '; relationButtons=' + (($null -ne (FindButton '*→*')) -or ($null -ne (FindButton '*←*'))))
     Show-NodePane 'NodeShowMap'
