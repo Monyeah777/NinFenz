@@ -530,6 +530,17 @@ try {
     if ($blockFiles.Count -ge 1) { $blockTextOnDisk = [IO.File]::ReadAllText($blockFiles[0].FullName) }
     Add-Check 'workbench.block_updated_on_disk' ($blockTextOnDisk -like '*Updated by real Ctrl+S UIA*') ('blockFile=' + $blockFiles[0].Name)
     Add-Check 'workbench.status_line_visible' ((NameOf 'LeftStatus').Length -gt 0) ('LeftStatus=' + (NameOf 'LeftStatus'))
+    $adeCanvasInfo = Get-ElInfo (WaitId 'AdeGraphCanvas' 10)
+    Add-Check 'a11y.ade_canvas_named' ($null -ne $adeCanvasInfo -and $adeCanvasInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeCanvasInfo) { '' } else { $adeCanvasInfo.name }))
+    $adeSnap = WaitId 'AdeSnapToggle' 10
+    $adeSnapInfo = Get-ElInfo $adeSnap
+    Add-Check 'a11y.ade_snap_toggle_named' ($null -ne $adeSnapInfo -and $adeSnapInfo.name.Length -gt 0) ('name=' + $(if ($null -eq $adeSnapInfo) { '' } else { $adeSnapInfo.name }))
+    $adeNode0Info = Get-ElInfo (WaitId 'AdeCanvasNode_0' 15)
+    Add-Check 'a11y.ade_canvas_node_help' ($null -ne $adeNode0Info -and $adeNode0Info.name.Length -gt 0 -and $adeNode0Info.helpText.Length -gt 0) ('name=' + $(if ($null -eq $adeNode0Info) { '' } else { $adeNode0Info.name }) + '; help=' + $(if ($null -eq $adeNode0Info) { '' } else { $adeNode0Info.helpText }))
+    $adeNodeCount = 0
+    for ($ni = 0; $ni -lt 30; $ni++) { if ($null -ne (ById ('AdeCanvasNode_' + $ni))) { $adeNodeCount++ } }
+    Add-Check 'a11y.ade_canvas_node_count' ($adeNodeCount -ge 1) ('AdeCanvasNode_N count=' + $adeNodeCount)
+
     foreach ($bf in $blockFiles) { Add-Artifact 'iade-blocks-json' $bf.FullName }
     $script:evidence['a11y']['workbench'] = [ordered]@{ DocList = $dlInfo; BlockList = $blInfo; BlockText = $btInfo }
 

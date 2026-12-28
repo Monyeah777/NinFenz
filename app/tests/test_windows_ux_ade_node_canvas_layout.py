@@ -22,3 +22,8 @@ def test_ade_depth_auto_layout_canvas_is_wired() -> None:
     assert "AutomationProperties.SetHelpText(button, canvasHelp);" in src
     agent = AGENT.read_text(encoding="utf-8")
     assert "RenderAdeCanvas();" in agent
+
+
+def test_canvas_node_buttons_have_stable_automation_ids_for_uia() -> None:
+    src = PAGE.read_text(encoding="utf-8")
+    assert 'AutomationProperties.SetAutomationId(button, "AdeCanvasNode_" + _adeView.IndexOf(node));' in src

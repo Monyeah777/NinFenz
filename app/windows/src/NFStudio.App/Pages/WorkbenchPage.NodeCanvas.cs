@@ -66,6 +66,7 @@ public sealed partial class WorkbenchPage
             var canvasHelp = node.Ref + relation + " · " + moveHint;
             ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\n" + canvasHelp);
             AutomationProperties.SetName(button, node.Type + " · " + node.Label);
+            AutomationProperties.SetAutomationId(button, "AdeCanvasNode_" + _adeView.IndexOf(node));
             AutomationProperties.SetHelpText(button, canvasHelp);
             button.Click += OnAdeCanvasNodeClick;
             button.KeyDown += OnAdeCanvasNodeKeyDown;
