@@ -141,7 +141,7 @@ public sealed partial class WorkbenchPage
                 {
                     Stroke = new SolidColorBrush(Microsoft.UI.Colors.SlateGray),
                     StrokeThickness = 1.25,
-                    Opacity = 0.6,
+                    Opacity = 1, // WCAG 1.4.11: 0.6 made the edge/arrow contrast fall below 3:1 on light surfaces
                     IsHitTestVisible = false,
                 };
                 line.X1 = seg.Item1;

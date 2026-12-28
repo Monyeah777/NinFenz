@@ -17,4 +17,6 @@ def test_ade_canvas_draws_dependency_edge_lines() -> None:
     assert "(x2, y2, baseX + sideX, baseY + sideY)," in src
     assert "Canvas.SetZIndex(line, -1);" in src
     assert "IsHitTestVisible = false," in src
+    assert "Opacity = 1, // WCAG 1.4.11" in src
+    assert "Opacity = 0.6," not in src
     assert src.count("RenderAdeEdgeLines();") >= 3
