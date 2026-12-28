@@ -60,9 +60,32 @@ public sealed class OrderListViewModel
         ? CoreUxText.Get("UxCode_OrderListVm_011")
         : CoreUxText.Get("UxCode_OrderListVm_012") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_013");
     public string EmptyStateCtaText => Rows.Count == 0 ? CoreUxText.Get("UxCode_OrderListVm_014") : CoreUxText.Get("UxCode_OrderListVm_015");
-    public string ListSummaryText => Rows.Count == 0
-        ? CoreUxText.Get("UxCode_OrderListVm_016")
-        : (HasActiveQuery ? CoreUxText.Get("UxCode_OrderListVm_017") + DisplayRows.Count + CoreUxText.Get("UxCode_OrderListVm_018") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_019") : CoreUxText.Get("UxCode_OrderListVm_020") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_019"));
+    /// <summary>C3: name the conditions producing the visible count; counts alone hide why the list is partial.</summary>
+    public string ActiveFilterSummary
+    {
+        get
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            if (SearchText.Length > 0)
+                parts.Add(CoreUxText.Get("UxCode_OrderListVm_ActiveFilterSearch") + SearchText);
+            if (FilterIndex > 0 && FilterIndex < FilterOptions.Count)
+                parts.Add(CoreUxText.Get("UxCode_OrderListVm_ActiveFilterStatus") + FilterOptions[FilterIndex]);
+            return string.Join(" · ", parts);
+        }
+    }
+
+    public string ListSummaryText
+    {
+        get
+        {
+            if (Rows.Count == 0) return CoreUxText.Get("UxCode_OrderListVm_016");
+            var summary = HasActiveQuery
+                ? CoreUxText.Get("UxCode_OrderListVm_017") + DisplayRows.Count + CoreUxText.Get("UxCode_OrderListVm_018") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_019")
+                : CoreUxText.Get("UxCode_OrderListVm_020") + Rows.Count + CoreUxText.Get("UxCode_OrderListVm_019");
+            var active = ActiveFilterSummary;
+            return active.Length > 0 ? summary + " · " + active : summary;
+        }
+    }
 
     /// <summary>搜索标题 / id / nf://order/ 对象地址 / 文件路径；空串恢复全部。</summary>
     public void SetSearch(string? text)

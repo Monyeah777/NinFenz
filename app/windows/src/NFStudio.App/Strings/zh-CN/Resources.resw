@@ -4892,6 +4892,8 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_OrderListVm_018" xml:space="preserve"><value> / 共 </value></data>
   <data name="UxCode_OrderListVm_019" xml:space="preserve"><value> 条</value></data>
   <data name="UxCode_OrderListVm_020" xml:space="preserve"><value>共 </value></data>
+  <data name="UxCode_OrderListVm_ActiveFilterSearch" xml:space="preserve"><value>搜索：</value></data>
+  <data name="UxCode_OrderListVm_ActiveFilterStatus" xml:space="preserve"><value>状态：</value></data>
   <data name="UxCode_OrderListVm_021" xml:space="preserve"><value>无效文件：</value></data>
   <data name="UxCode_OrderListVm_022" xml:space="preserve"><value>；</value></data>
   <data name="UxCode_OrderListVm_023" xml:space="preserve"><value> 个文件无效</value></data>

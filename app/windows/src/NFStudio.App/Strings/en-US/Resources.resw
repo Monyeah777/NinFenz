@@ -4892,6 +4892,8 @@ Term variants: {0}</value></data>
   <data name="UxCode_OrderListVm_018" xml:space="preserve"><value> / </value></data>
   <data name="UxCode_OrderListVm_019" xml:space="preserve"><value> items</value></data>
   <data name="UxCode_OrderListVm_020" xml:space="preserve"><value>Total: </value></data>
+  <data name="UxCode_OrderListVm_ActiveFilterSearch" xml:space="preserve"><value>Search: </value></data>
+  <data name="UxCode_OrderListVm_ActiveFilterStatus" xml:space="preserve"><value>Status: </value></data>
   <data name="UxCode_OrderListVm_021" xml:space="preserve"><value>Invalid files: </value></data>
   <data name="UxCode_OrderListVm_022" xml:space="preserve"><value>; </value></data>
   <data name="UxCode_OrderListVm_023" xml:space="preserve"><value> invalid file(s)</value></data>
