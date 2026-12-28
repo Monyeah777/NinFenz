@@ -5896,4 +5896,6 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_AdeDepthFormat" xml:space="preserve"><value>层级 {0}</value></data>
   <data name="UxCode_Workbench_AdeNodeSelectedStatus" xml:space="preserve"><value>已选中</value></data>
   <data name="UxCode_UiError_MissingMessage" xml:space="preserve"><value>未提供错误说明</value></data>
+  <data name="UxCode_Iade_DeleteAnnotationTitle" xml:space="preserve"><value>删除这条标注？</value></data>
+  <data name="UxCode_Iade_DeleteAnnotationContent" xml:space="preserve"><value>将永久移除当前选中的标注，且不能撤销。标注：{0}</value></data>
 </root>

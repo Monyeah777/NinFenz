@@ -242,14 +242,31 @@ public sealed partial class IadePage : CancellablePage
         if (response.Ok) OnDocSelected(this, null!);
     }
 
-    private void OnDeleteAnnotation(object sender, RoutedEventArgs e)
+    private async void OnDeleteAnnotation(object sender, RoutedEventArgs e)
     {
-        if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _vm.Annotations.Count) return;
-        var id = _vm.Annotations[AnnotationList.SelectedIndex].Id;
-        if (id is null) return;
-        var response = _svc.IadeWorkspace.Require().DeleteAnnotation(id);
-        SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationDeleted") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
-        if (response.Ok) OnDocSelected(this, null!);
+        try
+        {
+            if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _vm.Annotations.Count) return;
+            var selected = _vm.Annotations[AnnotationList.SelectedIndex];
+            var id = selected.Id;
+            if (id is null) return;
+            var preview = (selected.Text ?? "").Trim();
+            if (preview.Length > 80) preview = preview[..80] + "…";
+            var dialog = new ContentDialog
+            {
+                Title = UxText.Get("UxCode_Iade_DeleteAnnotationTitle"),
+                Content = UxText.Format("UxCode_Iade_DeleteAnnotationContent", preview),
+                PrimaryButtonText = UxText.Get("UxCode_Iade_DeleteButton"),
+                CloseButtonText = UxText.Get("UxCode_Iade_CancelButton"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            var response = _svc.IadeWorkspace.Require().DeleteAnnotation(id);
+            SetStatus(response.Ok ? UxText.Get("UxCode_Iade_AnnotationDeleted") : (UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
+            if (response.Ok) OnDocSelected(this, null!);
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDeleteAnnotation"); }
     }
 
     private void OnSearch(object sender, RoutedEventArgs e)
