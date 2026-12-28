@@ -18,7 +18,11 @@ public sealed partial class OrdersPage : CancellablePage
     private async void OnRefresh(object sender, RoutedEventArgs e)
     {
         try { await RefreshListAsync(); }
-        catch (Exception ex) { ShowStatus(ex.Message); App.ReportUiException(ex, "Orders.Refresh"); }
+        catch (Exception ex)
+        {
+            ShowStatus(ex.Message + (_listVm is null ? "" : "\n" + UxText.Get("UxCode_Orders_StaleResultHint")));
+            App.ReportUiException(ex, "Orders.Refresh");
+        }
     }
     private void OnEmptyStateCta(object sender, RoutedEventArgs e) => HandleEmptyStateCta();
     private void OnOrderKeyDown(object sender, KeyRoutedEventArgs e)
