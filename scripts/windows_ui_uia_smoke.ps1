@@ -359,6 +359,13 @@ try {
     if ($null -ne $helpInfo -and $helpInfo.name -match '^help\.') {
         [void]$script:observations.Add('HelpLink accessible name is the raw resource key "' + $helpInfo.name + '" (not localized user text) at startup; recorded by UIA, not counted as a journey check failure.')
     }
+    $rawKeyNames = @()
+    try {
+        $allElements = $script:root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+        foreach ($ae in $allElements) { try { $nm = [string]$ae.Current.Name; if ($nm -match '^(home|help|UxCode)[._]') { $rawKeyNames += $nm } } catch { } }
+    } catch { }
+    $rawKeyNames = @($rawKeyNames | Select-Object -Unique)
+    Add-Check 'a11y.no_raw_home_help_resource_names' ($rawKeyNames.Count -eq 0) ('raw=' + ($rawKeyNames -join ' | '))
     $moreEl = ById 'HomeMoreExpander'
     $moreState = ''
     if ($null -ne $moreEl) { try { $moreState = $moreEl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState.ToString() } catch { } }
