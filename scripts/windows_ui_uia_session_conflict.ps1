@@ -1,12 +1,12 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 # NF Studio WorkbenchSession conflict dialog - real-window UIA smoke (Windows PowerShell 5.1).
 #
 # Drives the real Release x64 NFStudio.App.exe window through UIAutomationClient:
 #   Home -> Workbench (3 seeded IADE docs; the auto-selected doc persists workbench-session.json)
 #   -> an external writer changes workbench-session.json (preset conflict, same CAS path a 2nd window would hit)
 #   -> the user selects a different doc -> stale-writer conflict -> ContentDialog appears
-#   -> click [重新载入] -> UI selects the other writer's doc, disk stays the other version
-#   -> external write again -> select doc -> dialog -> click [保留本地] -> disk is overwritten with the local version.
+#   -> click [放弃本地会话并重新载入] -> UI selects the other writer's doc, disk stays the other version
+#   -> external write again -> select doc -> dialog -> click [保留本地会话并覆盖磁盘] -> disk is overwritten with the local version.
 # No mocking: real process, real HWND, real ContentDialog elements, real file bytes.
 # Writes winui-uia-session-conflict.json + .log + .summary.md in -OutDir.
 # Exit codes: 0 all checks passed; 1 check/exception failure; 2 missing prerequisite/environment.
