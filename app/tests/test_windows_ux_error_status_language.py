@@ -44,3 +44,15 @@ def test_shared_pageui_error_format_is_reason_first() -> None:
         root = ET.parse(res / lang / "Resources.resw").getroot()
         value = next(d.findtext("value") for d in root.findall("data") if d.attrib["name"] == "UxCode_PageUi_ErrorFormat")
         assert value == expected
+
+
+def test_prefixed_code_first_error_messages_are_gone() -> None:
+    import re
+    pages = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages"
+    pat = re.compile(r"Error\?\.Code\s*\+\s*\" \"\s*\+.*Error\?\.Message")
+    offenders = [p.name for p in pages.glob("*.cs") if pat.search(p.read_text(encoding="utf-8"))]
+    assert offenders == []
+    agent = (pages / "WorkbenchPage.Agent.cs").read_text(encoding="utf-8")
+    assert "UxText.ErrorStatus(check.Error?.Code, check.Error?.Message, check.Error?.Fix)" in agent
+    recipe = (pages / "RecipePage.xaml.cs").read_text(encoding="utf-8")
+    assert "UxText.ErrorStatus(res.Error?.Code, res.Error?.Message, res.Error?.Fix)" in recipe

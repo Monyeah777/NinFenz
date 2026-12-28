@@ -576,7 +576,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             var name = box.Text.Trim();
             if (name.Length == 0) { SetStatus(UxText.Get("UxCode_Workbench_DocumentNameRequired")); return; }
             var response = _svc.IadeWorkspace.Require().RenameDocument(SelectedDocId, name);
-            SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_DocumentRenamed") + name : (UxText.Get("UxCode_Workbench_RenameFailed") + response.Error?.Code + " " + response.Error?.Message));
+            SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_DocumentRenamed") + name : (UxText.Get("UxCode_Workbench_RenameFailed") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
             if (response.Ok) Refresh();
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDocTitleTapped"); }
@@ -695,7 +695,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? UxText.Get("UxCode_Workbench_CoreNotLoaded")); return; }
         var response = _svc.IadeWorkspace.Require().Repair();
-        if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_RepairFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_RepairFailed") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var repair = WorkbenchViewParser.Repair(response);
         Refresh();
         SetStatus(UxText.Format("UxCode_Workbench_RepairSummary", repair.RebuiltBlocks, repair.MissingObjects, repair.OrphanAnnotations));
@@ -935,7 +935,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         Directory.CreateDirectory(outDir);
         var block = SelectedBlockId;
         var response = _svc.IadeWorkspace.Require().CreateAsset(doc, outDir, block is null ? null : new[] { block });
-        if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_AssetExportFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
+        if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_AssetExportFailed") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
         var asset = WorkbenchViewParser.Asset(response);
         var manifest = asset.Path ?? asset.ManifestPath ?? outDir;
         _lastAssetManifest = manifest;
@@ -964,7 +964,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         var response = _svc.IadeWorkspace.Require().VerifyAsset(_lastAssetManifest);
         SetStatus(response.Ok
             ? UxText.Get("UxCode_Workbench_AssetVerified") + (WorkbenchViewParser.Asset(response).Id ?? _lastAssetManifest)
-            : UxText.Get("UxCode_Workbench_AssetVerifyFailed") + response.Error?.Code + " " + response.Error?.Message);
+            : UxText.Get("UxCode_Workbench_AssetVerifyFailed") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix));
     }
 
     private void OnThreeSourceDemo(object sender, RoutedEventArgs e)
@@ -986,7 +986,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         foreach (var path in new[] { pdf, md, html })
         {
             var response = _svc.IadeWorkspace.Require().ImportFile(path);
-            if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_ThreeSourceImportFailed") + response.Error?.Code + " " + response.Error?.Message); return; }
+            if (!response.Ok) { SetStatus(UxText.Get("UxCode_Workbench_ThreeSourceImportFailed") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)); return; }
             var docId = WorkbenchViewParser.DocumentId(response);
             if (string.IsNullOrWhiteSpace(docId)) continue;
             imported.Add(docId);
@@ -1303,7 +1303,7 @@ public sealed partial class WorkbenchPage : CancellablePage
                 };
                 if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
                 var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, node.Ref, box.Text);
-                SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ModuleTitleBlockSaved") : (UxText.Get("UxCode_Workbench_ModuleSaveFailed") + response.Error?.Code + " " + response.Error?.Message));
+                SetStatus(response.Ok ? UxText.Get("UxCode_Workbench_ModuleTitleBlockSaved") : (UxText.Get("UxCode_Workbench_ModuleSaveFailed") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix)));
                 if (response.Ok) OnDocSelected(this, null!);
                 return;
             }

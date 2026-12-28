@@ -72,7 +72,7 @@ public sealed partial class RecipePage : CancellablePage
         var res = call.Response;
         if (!res.Ok)
         {
-            RecipeCardStatusText.Text = UxText.Get("UxCode_Recipe_CardReadFailedPrefix") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · " + (res.Error?.Fix ?? "");
+            RecipeCardStatusText.Text = UxText.Get("UxCode_Recipe_CardReadFailedPrefix") + UxText.ErrorStatus(res.Error?.Code, res.Error?.Message, res.Error?.Fix);
             RecipeStartButton.IsEnabled = false;
             return;
         }
@@ -120,7 +120,7 @@ public sealed partial class RecipePage : CancellablePage
         var res = call.Response;
         if (!res.Ok)
         {
-            RecipeStartStatusText.Text = UxText.Get("UxCode_Recipe_CreateDraftFailedPrefix") + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · " + (res.Error?.Fix ?? "");
+            RecipeStartStatusText.Text = UxText.Get("UxCode_Recipe_CreateDraftFailedPrefix") + UxText.ErrorStatus(res.Error?.Code, res.Error?.Message, res.Error?.Fix);
             return;
         }
         var path = call.Value.Path;
@@ -138,7 +138,7 @@ public sealed partial class RecipePage : CancellablePage
     private string _selectedMigrationId = "";
 
     private static string ErrText(CoreResponse res) =>
-        (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? "");
+        UxText.ErrorStatus(res.Error?.Code ?? "NF-E-005", res.Error?.Message, res.Error?.Fix);
 
     private static string ShortDigest(string v) => v.Length > 16 ? v[..16] + "…" : v;
 

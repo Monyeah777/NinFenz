@@ -139,7 +139,7 @@ public sealed partial class WorkbenchPage
         {
             var custom = WorkbenchJsonBoundary.CustomAgentPlan(goal, mode, SelectedDocId ?? "", _agentSteps, "ap_" + Guid.NewGuid().ToString("N"));
             var customCheck = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(custom));
-            if (!customCheck.Ok) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
+            if (!customCheck.Ok) { AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + UxText.ErrorStatus(customCheck.Error?.Code, customCheck.Error?.Message, customCheck.Error?.Fix); return; }
             _agentPlan = custom;
             AgentPlanList.Items.Clear();
             foreach (var step in _agentSteps)
@@ -154,7 +154,7 @@ public sealed partial class WorkbenchPage
         var check = _svc.Agent.Require().CheckPlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan));
         if (!check.Ok)
         {
-            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + check.Error?.Code + " " + check.Error?.Message;
+            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentPlanCheckFailedPrefix") + UxText.ErrorStatus(check.Error?.Code, check.Error?.Message, check.Error?.Fix);
             return;
         }
         _agentPlan = plan;
@@ -182,7 +182,7 @@ public sealed partial class WorkbenchPage
         var response = _svc.Agent.Require().ExecutePlanObject(WorkbenchJsonBoundary.AgentPlanObject(plan), AgentPolicyStore.ToGrant(_policy));
         AgentStatus.Text = response.Ok
             ? UxText.Get("UxCode_Workbench_AgentExportPrefix") + (WorkbenchViewParser.Verdict(response) ?? "?") + " · " + outDir
-            : UxText.Get("UxCode_Workbench_AgentExportFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
+            : UxText.Get("UxCode_Workbench_AgentExportFailedPrefix") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix);
     }
 
     private void OnAgentReport(object sender, RoutedEventArgs e)
@@ -197,7 +197,7 @@ public sealed partial class WorkbenchPage
         var response = _svc.Production.Require().AgentReport(title, text, AgentPolicyStore.ToJson(_policy), WorkbenchJsonBoundary.ModuleObject(_module), outDir);
         if (!response.Ok)
         {
-            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentReportFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
+            AgentStatus.Text = UxText.Get("UxCode_Workbench_AgentReportFailedPrefix") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix);
             return;
         }
         var report = WorkbenchViewParser.AgentReport(response);
@@ -520,7 +520,7 @@ public sealed partial class WorkbenchPage
         var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, outDir, block is null ? null : new[] { block });
         AgentStatus.Text = response.Ok
             ? UxText.Get("UxCode_Workbench_AgentCcosTaskPrefix") + (WorkbenchViewParser.Path(response) ?? outDir)
-            : UxText.Get("UxCode_Workbench_AgentCcosDispatchFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
+            : UxText.Get("UxCode_Workbench_AgentCcosDispatchFailedPrefix") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix);
     }
 
     private async void OnCcosImport(object sender, RoutedEventArgs e)
@@ -535,7 +535,7 @@ public sealed partial class WorkbenchPage
             var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
             AgentStatus.Text = response.Ok
                 ? UxText.Format("UxCode_Workbench_AgentCcosImportedFormat", WorkbenchViewParser.ImportedCount(response) ?? 0)
-                : UxText.Get("UxCode_Workbench_AgentCcosImportFailedPrefix") + response.Error?.Code + " " + response.Error?.Message;
+                : UxText.Get("UxCode_Workbench_AgentCcosImportFailedPrefix") + UxText.ErrorStatus(response.Error?.Code, response.Error?.Message, response.Error?.Fix);
             if (response.Ok) OnDocSelected(this, null!);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnCcosImport"); }

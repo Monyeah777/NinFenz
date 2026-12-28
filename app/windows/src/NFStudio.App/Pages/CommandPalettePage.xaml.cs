@@ -113,7 +113,7 @@ public sealed partial class CommandPalettePage : CancellablePage
         MyActionsList.Items.Clear();
         if (!_svc.Ensure()) { MyActionsMetaText.Text = UxText.Get("UxCode_CommandPalette_MyActionsUnavailablePrefix") + _svc.Error; return; }
         var r = _svc.MyActions.Require().List();
-        if (!r.Ok) { MyActionsMetaText.Text = UxText.Get("UxCode_CommandPalette_MyActionsUnavailablePrefix") + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
+        if (!r.Ok) { MyActionsMetaText.Text = UxText.Get("UxCode_CommandPalette_MyActionsUnavailablePrefix") + UxText.ErrorStatus(r.Error?.Code ?? "NF-E", r.Error?.Message, r.Error?.Fix); return; }
         var view = CommandPaletteViewParser.MyActions(r) ?? new CommandPaletteMyActionsView();
         foreach (var a in view.Actions)
         {
