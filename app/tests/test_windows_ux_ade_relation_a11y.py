@@ -22,3 +22,11 @@ def test_ade_list_items_name_their_directed_relationships() -> None:
         names = {d.attrib["name"] for d in root.findall("data")}
         assert "UxCode_Workbench_AdeRelDerivedFrom" in names
         assert "UxCode_Workbench_AdeRelPrefix" in names
+
+
+def test_canvas_buttons_also_include_relation_text_for_screen_readers() -> None:
+    canvas = CANVAS.read_text(encoding="utf-8")
+    assert "var relation = AdeRelationSummary(node.NodeId);" in canvas
+    assert "var canvasHelp = node.Ref + relation + \" · \" + moveHint;" in canvas
+    xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "WorkbenchPage.xaml").read_text(encoding="utf-8")
+    assert 'AutomationProperties.Name="ADE 自动布局节点画布"' in xaml

@@ -58,9 +58,11 @@ public sealed partial class WorkbenchPage
                 Tag = _adeView.IndexOf(node),
             };
             var moveHint = UxText.Get("UxCode_Workbench_NodeCanvasKeyboardHint");
-            ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\n" + node.Ref + "\n" + moveHint);
+            var relation = AdeRelationSummary(node.NodeId);
+            var canvasHelp = node.Ref + relation + " · " + moveHint;
+            ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\n" + canvasHelp);
             AutomationProperties.SetName(button, node.Type + " · " + node.Label);
-            AutomationProperties.SetHelpText(button, node.Ref + " · " + moveHint);
+            AutomationProperties.SetHelpText(button, canvasHelp);
             button.Click += OnAdeCanvasNodeClick;
             button.KeyDown += OnAdeCanvasNodeKeyDown;
             button.PointerPressed += OnAdeCanvasNodePointerPressed;

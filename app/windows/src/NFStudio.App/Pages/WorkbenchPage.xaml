@@ -439,7 +439,7 @@
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_46" Content="dataset" />
                             </ComboBox>
                             <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" AutomationProperties.Name="ADE 依赖图节点列表" />
-                            <Canvas x:Name="AdeGraphCanvas" MinHeight="24" HorizontalAlignment="Stretch" />
+                            <Canvas x:Name="AdeGraphCanvas" MinHeight="24" HorizontalAlignment="Stretch" AutomationProperties.Name="ADE 自动布局节点画布" />
                             <CheckBox x:Uid="WorkbenchPage_AdeSnapToggle" x:Name="AdeSnapToggle" Content="吸附参考线（按住 Shift 临时绕过）" IsChecked="True" Checked="OnAdeSnapToggled" Unchecked="OnAdeSnapToggled" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Uid="WorkbenchPage_Button_33" Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />

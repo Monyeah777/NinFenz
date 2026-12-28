@@ -18,4 +18,4 @@ def test_canvas_nodes_support_pointer_manual_position() -> None:
     assert "button.KeyDown += OnAdeCanvasNodeKeyDown;" in src
     assert "e.Key == VirtualKey.Left" in src and "e.Key == VirtualKey.Down" in src
     assert 'UxText.Get("UxCode_Workbench_NodeCanvasKeyboardHint")' in src
-    assert "AutomationProperties.SetHelpText(button, node.Ref + \" · \" + moveHint);" in src
+    assert "AutomationProperties.SetHelpText(button, canvasHelp);" in src
