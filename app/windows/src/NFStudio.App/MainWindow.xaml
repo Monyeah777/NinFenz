@@ -209,7 +209,7 @@
             <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,64,0,0" Width="720" MaxHeight="640" Padding="16" CornerRadius="8" Background="#FF1F242B" BorderBrush="#FF3A4552" BorderThickness="1">
                 <StackPanel Spacing="8">
                     <TextBlock x:Name="GlobalSearchTitle" Text="全局搜索" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <AutoSuggestBox x:Name="GlobalSearchBox" PlaceholderText="搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）" QuerySubmitted="OnGlobalSearchQuerySubmitted" TextChanged="OnGlobalSearchTextChanged" AutomationProperties.Name="全局搜索：搜索页面、工具、动作或最近访问" />
+                    <AutoSuggestBox x:Name="GlobalSearchBox" PlaceholderText="搜索页面、工具、动作或最近访问…（Enter 打开，Esc 关闭）" QuerySubmitted="OnGlobalSearchQuerySubmitted" TextChanged="OnGlobalSearchTextChanged" KeyDown="OnGlobalSearchBoxKeyDown" AutomationProperties.Name="全局搜索：搜索页面、工具、动作或最近访问" />
                     <TextBlock x:Name="GlobalSearchMeta" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
                     <ListView x:Name="GlobalSearchList" Height="400" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnGlobalSearchItemClick" AutomationProperties.Name="全局搜索结果" />
                     <TextBlock x:Name="GlobalSearchFooter" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="↑↓ 选择 · Enter 打开 · Esc 关闭"  TextWrapping="Wrap" />

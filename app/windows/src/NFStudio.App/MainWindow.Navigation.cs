@@ -267,7 +267,23 @@ public sealed partial class MainWindow
     private void OnGlobalSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
         if (_paletteRows.Count == 0) RefreshGlobalSearch(args.QueryText ?? "");
-        if (_paletteRows.Count > 0) ActivateDestination(_paletteRows[0].Hit.Item);
+        if (GlobalSearchList.SelectedItem is PaletteRow row) ActivateDestination(row.Hit.Item);
+    }
+
+    /// <summary>↑/↓ moves the result highlight instead of always opening the first hit on Enter.</summary>
+    private void OnGlobalSearchBoxKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Down && e.Key != VirtualKey.Up) return;
+        if (_paletteRows.Count == 0) { e.Handled = true; return; }
+        var next = GlobalSearchList.SelectedIndex + (e.Key == VirtualKey.Down ? 1 : -1);
+        if (next < 0) next = 0;
+        if (next >= _paletteRows.Count) next = _paletteRows.Count - 1;
+        if (next != GlobalSearchList.SelectedIndex)
+        {
+            GlobalSearchList.SelectedIndex = next;
+            GlobalSearchList.ScrollIntoView(GlobalSearchList.SelectedItem);
+        }
+        e.Handled = true;
     }
 
     private void OnGlobalSearchItemClick(object sender, ItemClickEventArgs e)
