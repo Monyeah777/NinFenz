@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 869,
+  "count": 871,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -39,8 +39,10 @@
     "assembly-report-omit",
     "assembly-report-show",
     "assembly-report-verify",
+    "asset-ledger-deprecate",
     "asset-ledger-import",
     "asset-ledger-list",
+    "asset-ledger-promote",
     "asset-ledger-propose",
     "asset-ledger-reenter",
     "asset-ledger-review",
@@ -396,7 +398,7 @@
   ],
   "side_effects": {
     "none": 633,
-    "fs_write": 236,
+    "fs_write": 238,
     "unknown": 0
   },
   "ops": [
@@ -1651,6 +1653,26 @@
       ]
     },
     {
+      "name": "asset-ledger-deprecate",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "id",
+        "note",
+        "reviewer",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "asset-ledger-import",
       "documented": false,
       "request_fields": [
@@ -1680,6 +1702,26 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "asset-ledger-promote",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "id",
+        "note",
+        "reviewer",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -16554,7 +16596,7 @@
       ]
     }
   ],
-  "registry_digest": "a876fb9b41dfd4b121cb4a8c4e03e8f916827fe76d1088eda402c0f6638fcbef",
-  "registry_version": "cap-reg-2026-12-29.38",
-  "digest": "b311d8adbdcd2e82ae836a02e83c56dc477f9812a08dc86037de96a5377e45d1"
+  "registry_digest": "b309f502ecdba61f25510b96884bb69948f4e41c38275578636efd83ca3cea6c",
+  "registry_version": "cap-reg-2026-12-29.39",
+  "digest": "062d5aa7c67714176883f36c82b256e1d15beff35ff9102371d8fb3784eb6289"
 }

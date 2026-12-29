@@ -50,9 +50,9 @@ def test_dev_run_exposes_template_port_requirements_and_plan():
 def test_mcp_generated_tool_list_exposes_port_and_template_ops():
     mcp = json.loads((ROOT / "app/mcp-capability-tools.json").read_text(encoding="utf-8"))
     by = {t["name"]: t for t in mcp["tools"]}
-    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-propose","asset-ledger-review"):
+    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate"):
         assert name in by
-    for name in ("asset-ledger-propose","asset-ledger-review"):
+    for name in ("asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate"):
         assert by[name]["annotations"].get("readOnlyHint") is False
     for name in ("port-route","port-plan","template-port-plan"):
         assert by[name]["annotations"].get("readOnlyHint") is True
@@ -173,3 +173,38 @@ def test_port_plan_stale_detects_template_and_order_provider_change():
     od = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":op["result"],"order":order,"providers":[prov("b")]}),"--json").envelope()
     assert od["ok"] is True and od["result"]["stale"] is True
     assert od["result"]["plan_schema"] == "nf-order-route-plan/1" and "slot:brief" in od["result"]["stale_branches"]
+
+
+def test_ledger_promote_and_deprecate_lifecycle_via_cli(tmp_path):
+    env_grant = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path))}
+    root = str(tmp_path / "root")
+    asset = {"schema":"nf-asset/2","id":"a_cli-lifecycle","kind":"text","name":"CLI lifecycle","digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    r = run_cli("dev","run","--op","asset-ledger-propose","--input",json.dumps({"root":root,"asset":asset}),"--approve","--json",env=env_grant)
+    assert r.envelope()["ok"] is True
+    rv = run_cli("dev","run","--op","asset-ledger-review","--input",json.dumps({"root":root,"id":"a_cli-lifecycle","decision":"accept","reviewer":"tester","at":"2026-01-02T00:00:00Z","note":"ok"}),"--approve","--json",env=env_grant)
+    assert rv.envelope()["ok"] is True
+    route_req = {"root":root,"requirements":[{"contract":"nf.asset.text@1"}]}
+    routed = run_cli("dev","run","--op","port-route","--input",json.dumps(route_req),"--json").envelope()
+    assert routed["ok"] is True and routed["result"]["routable"] is True
+    assert routed["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:a_cli-lifecycle"
+    # 没有 --approve 的晋升不能改分区
+    denied = run_cli("dev","run","--op","asset-ledger-promote","--input",json.dumps({"root":root,"id":"a_cli-lifecycle","reviewer":"curator","at":"2026-01-03T00:00:00Z","note":"stable"}),"--json",env=env_grant)
+    denv = denied.envelope(); assert denv["ok"] is False and denv["error"]["code"] == "NF-E-003"
+    assert (tmp_path / "root" / "asset-ledger" / "accepted" / "a_cli-lifecycle.json").is_file()
+    assert not (tmp_path / "root" / "asset-ledger" / "canonical").exists()
+    promoted = run_cli("dev","run","--op","asset-ledger-promote","--input",json.dumps({"root":root,"id":"a_cli-lifecycle","reviewer":"curator","at":"2026-01-03T00:00:00Z","note":"stable"}),"--approve","--json",env=env_grant)
+    penv = promoted.envelope(); assert penv["ok"] is True
+    assert penv["result"]["status"] == "canonical"
+    assert (tmp_path / "root" / "asset-ledger" / "canonical" / "a_cli-lifecycle.json").is_file()
+    assert not (tmp_path / "root" / "asset-ledger" / "accepted" / "a_cli-lifecycle.json").exists()
+    routed2 = run_cli("dev","run","--op","port-route","--input",json.dumps(route_req),"--json").envelope()
+    assert routed2["ok"] is True and routed2["result"]["routable"] is True
+    assert routed2["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:a_cli-lifecycle"
+    dep = run_cli("dev","run","--op","asset-ledger-deprecate","--input",json.dumps({"root":root,"id":"a_cli-lifecycle","reviewer":"curator","at":"2026-01-04T00:00:00Z","note":"superseded"}),"--approve","--json",env=env_grant)
+    denv2 = dep.envelope(); assert denv2["ok"] is True and denv2["result"]["status"] == "deprecated"
+    assert (tmp_path / "root" / "asset-ledger" / "deprecated" / "a_cli-lifecycle.json").is_file()
+    assert not (tmp_path / "root" / "asset-ledger" / "canonical" / "a_cli-lifecycle.json").exists()
+    routed3 = run_cli("dev","run","--op","port-route","--input",json.dumps(route_req),"--json").envelope()
+    assert routed3["ok"] is True and routed3["result"]["routable"] is False

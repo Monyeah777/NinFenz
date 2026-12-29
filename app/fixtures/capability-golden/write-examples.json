@@ -2935,6 +2935,357 @@
         }
       }
     ],
+    "asset-ledger-deprecate": [
+      {
+        "input": {
+          "at": "2026-01-04T00:00:00Z",
+          "id": "a_golden-promote",
+          "note": "golden capture",
+          "reviewer": "human:golden",
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-deprecate-capture",
+        "output": {
+          "id": "a_golden-promote",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-promote",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden promote",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "review": {
+              "decision": "accept",
+              "note": "golden capture",
+              "reviewed_at": "2026-01-04T00:00:00Z",
+              "reviewed_by": "human:golden"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "deprecated",
+            "updated_at": "2026-01-04T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "deprecated"
+        }
+      }
+    ],
+    "asset-ledger-import": [
+      {
+        "input": {
+          "at": "2026-01-02T00:00:00Z",
+          "root": "$TMP/root",
+          "source": "iade",
+          "source_root": "$TMP/no-such-iade-assets"
+        },
+        "name": "asset-ledger-import-empty-source-capture",
+        "output": {
+          "imported": [],
+          "invalid": [],
+          "schema": "nf-asset-ledger-import/1",
+          "skipped": []
+        }
+      }
+    ],
+    "asset-ledger-promote": [
+      {
+        "input": {
+          "at": "2026-01-03T00:00:00Z",
+          "id": "a_golden-promote",
+          "note": "golden capture",
+          "reviewer": "human:golden",
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-promote-capture",
+        "output": {
+          "id": "a_golden-promote",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-promote",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden promote",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "review": {
+              "decision": "accept",
+              "note": "golden capture",
+              "reviewed_at": "2026-01-03T00:00:00Z",
+              "reviewed_by": "human:golden"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "canonical",
+            "updated_at": "2026-01-03T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "canonical"
+        }
+      }
+    ],
+    "asset-ledger-propose": [
+      {
+        "input": {
+          "asset": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-example",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden example",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "candidate"
+          },
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-propose-capture",
+        "output": {
+          "id": "a_golden-example",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-example",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden example",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "candidate"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "candidate"
+        }
+      }
+    ],
+    "asset-ledger-reenter": [
+      {
+        "input": {
+          "at": "2026-01-02T00:00:00Z",
+          "content_len": 3,
+          "contract": "nf.asset.text@1",
+          "provenance": {
+            "activities": [
+              {
+                "class": "Activity",
+                "executor": "module",
+                "generated": [
+                  "frag_0000000000000001"
+                ],
+                "id": "act:S01",
+                "inputs_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "module": null,
+                "step": "S01",
+                "used": [
+                  "entity:order"
+                ]
+              }
+            ],
+            "agents": [],
+            "artifact": "result.md",
+            "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "edges": [
+              {
+                "from": "frag_0000000000000001",
+                "rel": "wasGeneratedBy",
+                "to": "act:S01"
+              },
+              {
+                "from": "act:S01",
+                "rel": "used",
+                "role": "order",
+                "to": "entity:order"
+              }
+            ],
+            "entities": [
+              {
+                "class": "Plan",
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "id": "entity:order",
+                "kind": "order",
+                "ref": "order"
+              }
+            ],
+            "fragments": [
+              {
+                "artifact": "result.md",
+                "end": 3,
+                "fragment_id": "frag_0000000000000001",
+                "generated_by": "act:S01",
+                "prefix": "",
+                "quote": "abc",
+                "start": 0,
+                "suffix": "",
+                "text_digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+              }
+            ],
+            "gaps": [],
+            "order_ref": {
+              "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "order_id": "po_fixture-0001",
+              "revision": 1
+            },
+            "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "run_id": "0123456789abcdef",
+            "schema": "nf-provenance/1"
+          },
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-reenter-provenance-capture",
+        "output": {
+          "id": "a_art-6a7dc771f406",
+          "record": {
+            "created_at": "2026-01-02T00:00:00Z",
+            "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "id": "a_art-6a7dc771f406",
+            "interfaces": {
+              "provides": [
+                {
+                  "cardinality": "one",
+                  "contract": "nf.asset.text@1",
+                  "port": "out",
+                  "required": true
+                }
+              ],
+              "requires": []
+            },
+            "kind": "structured",
+            "name": "result.md",
+            "provenance": {
+              "captured_at": "2026-01-02T00:00:00Z",
+              "derived_from": {
+                "artifact": "result.md",
+                "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "order_ref": {
+                  "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "order_id": "po_fixture-0001",
+                  "revision": 1
+                },
+                "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "provenance_schema": "nf-provenance/1",
+                "run_id": "0123456789abcdef"
+              },
+              "extractor": "artifact-reentry-v1",
+              "source_anchor": "run:0123456789abcdef:result.md",
+              "source_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 3,
+            "source": {
+              "kind": "capture",
+              "ref": "run:0123456789abcdef:result.md"
+            },
+            "status": "candidate",
+            "tags": [
+              "reentry"
+            ],
+            "updated_at": "2026-01-02T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "candidate"
+        }
+      }
+    ],
+    "asset-ledger-review": [
+      {
+        "input": {
+          "at": "2026-01-02T00:00:00Z",
+          "decision": "reject",
+          "id": "a_golden-example",
+          "note": "golden capture",
+          "reviewer": "human:golden",
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-review-capture",
+        "output": {
+          "id": "a_golden-example",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-example",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden example",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "review": {
+              "decision": "reject",
+              "note": "golden capture",
+              "reviewed_at": "2026-01-02T00:00:00Z",
+              "reviewed_by": "human:golden"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "rejected",
+            "updated_at": "2026-01-02T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "rejected"
+        }
+      }
+    ],
     "audit-append": [
       {
         "input": {
@@ -43573,263 +43924,6 @@
           "schema": "nf-workspace-layout-operation/1",
           "state_digest": "3217cfe94551bed7acda8b1dc122643931e4611fe2a6272f06d7fac5119b715e",
           "written": true
-        }
-      }
-    ],
-    "asset-ledger-propose": [
-      {
-        "name": "asset-ledger-propose-capture",
-        "input": {
-          "root": "$TMP/root",
-          "asset": {
-            "schema": "nf-asset/2",
-            "id": "a_golden-example",
-            "kind": "text",
-            "name": "Golden example",
-            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "size": 1,
-            "revision": 1,
-            "status": "candidate",
-            "interfaces": {
-              "provides": [
-                {
-                  "port": "legacy",
-                  "contract": "nf.asset.legacy.text@1"
-                }
-              ],
-              "requires": []
-            },
-            "provenance": {
-              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-              "captured_at": "2026-01-01T00:00:00Z"
-            }
-          }
-        },
-        "output": {
-          "id": "a_golden-example",
-          "record": {
-            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "id": "a_golden-example",
-            "interfaces": {
-              "provides": [
-                {
-                  "contract": "nf.asset.legacy.text@1",
-                  "port": "legacy"
-                }
-              ],
-              "requires": []
-            },
-            "kind": "text",
-            "name": "Golden example",
-            "provenance": {
-              "captured_at": "2026-01-01T00:00:00Z",
-              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            },
-            "revision": 1,
-            "schema": "nf-asset/2",
-            "size": 1,
-            "status": "candidate"
-          },
-          "schema": "nf-asset-ledger-entry/1",
-          "status": "candidate"
-        }
-      }
-    ],
-    "asset-ledger-review": [
-      {
-        "name": "asset-ledger-review-capture",
-        "input": {
-          "root": "$TMP/root",
-          "id": "a_golden-example",
-          "decision": "reject",
-          "reviewer": "human:golden",
-          "at": "2026-01-02T00:00:00Z",
-          "note": "golden capture"
-        },
-        "output": {
-          "id": "a_golden-example",
-          "record": {
-            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "id": "a_golden-example",
-            "interfaces": {
-              "provides": [
-                {
-                  "contract": "nf.asset.legacy.text@1",
-                  "port": "legacy"
-                }
-              ],
-              "requires": []
-            },
-            "kind": "text",
-            "name": "Golden example",
-            "provenance": {
-              "captured_at": "2026-01-01T00:00:00Z",
-              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            },
-            "review": {
-              "decision": "reject",
-              "note": "golden capture",
-              "reviewed_at": "2026-01-02T00:00:00Z",
-              "reviewed_by": "human:golden"
-            },
-            "revision": 1,
-            "schema": "nf-asset/2",
-            "size": 1,
-            "status": "rejected",
-            "updated_at": "2026-01-02T00:00:00Z"
-          },
-          "schema": "nf-asset-ledger-entry/1",
-          "status": "rejected"
-        }
-      }
-    ],
-    "asset-ledger-import": [
-      {
-        "name": "asset-ledger-import-empty-source-capture",
-        "input": {
-          "root": "$TMP/root",
-          "source": "iade",
-          "source_root": "$TMP/no-such-iade-assets",
-          "at": "2026-01-02T00:00:00Z"
-        },
-        "output": {
-          "imported": [],
-          "invalid": [],
-          "schema": "nf-asset-ledger-import/1",
-          "skipped": []
-        }
-      }
-    ],
-    "asset-ledger-reenter": [
-      {
-        "name": "asset-ledger-reenter-provenance-capture",
-        "input": {
-          "root": "$TMP/root",
-          "provenance": {
-            "schema": "nf-provenance/1",
-            "order_ref": {
-              "order_id": "po_fixture-0001",
-              "revision": 1,
-              "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            },
-            "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-            "run_id": "0123456789abcdef",
-            "artifact": "result.md",
-            "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-            "fragments": [
-              {
-                "fragment_id": "frag_0000000000000001",
-                "artifact": "result.md",
-                "start": 0,
-                "end": 3,
-                "text_digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
-                "quote": "abc",
-                "prefix": "",
-                "suffix": "",
-                "generated_by": "act:S01"
-              }
-            ],
-            "entities": [
-              {
-                "id": "entity:order",
-                "class": "Plan",
-                "kind": "order",
-                "ref": "order",
-                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-              }
-            ],
-            "activities": [
-              {
-                "id": "act:S01",
-                "class": "Activity",
-                "step": "S01",
-                "executor": "module",
-                "module": null,
-                "inputs_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-                "used": [
-                  "entity:order"
-                ],
-                "generated": [
-                  "frag_0000000000000001"
-                ]
-              }
-            ],
-            "agents": [],
-            "edges": [
-              {
-                "rel": "wasGeneratedBy",
-                "from": "frag_0000000000000001",
-                "to": "act:S01"
-              },
-              {
-                "rel": "used",
-                "from": "act:S01",
-                "to": "entity:order",
-                "role": "order"
-              }
-            ],
-            "gaps": [],
-            "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
-          },
-          "content_len": 3,
-          "contract": "nf.asset.text@1",
-          "at": "2026-01-02T00:00:00Z"
-        },
-        "output": {
-          "id": "a_art-6a7dc771f406",
-          "record": {
-            "created_at": "2026-01-02T00:00:00Z",
-            "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-            "id": "a_art-6a7dc771f406",
-            "interfaces": {
-              "provides": [
-                {
-                  "cardinality": "one",
-                  "contract": "nf.asset.text@1",
-                  "port": "out",
-                  "required": true
-                }
-              ],
-              "requires": []
-            },
-            "kind": "structured",
-            "name": "result.md",
-            "provenance": {
-              "captured_at": "2026-01-02T00:00:00Z",
-              "derived_from": {
-                "artifact": "result.md",
-                "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-                "order_ref": {
-                  "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                  "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-                  "order_id": "po_fixture-0001",
-                  "revision": 1
-                },
-                "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-                "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-                "provenance_schema": "nf-provenance/1",
-                "run_id": "0123456789abcdef"
-              },
-              "extractor": "artifact-reentry-v1",
-              "source_anchor": "run:0123456789abcdef:result.md",
-              "source_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
-            },
-            "revision": 1,
-            "schema": "nf-asset/2",
-            "size": 3,
-            "source": {
-              "kind": "capture",
-              "ref": "run:0123456789abcdef:result.md"
-            },
-            "status": "candidate",
-            "tags": [
-              "reentry"
-            ],
-            "updated_at": "2026-01-02T00:00:00Z"
-          },
-          "schema": "nf-asset-ledger-entry/1",
-          "status": "candidate"
         }
       }
     ]

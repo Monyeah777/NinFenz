@@ -208,7 +208,7 @@ def test_q01_schema_fixtures_registry_docs_and_error_codes():
     assert p.returncode == 0, p.stdout + p.stderr
     reg = _load(REPO / "app" / "capability-registry.json")
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 869
+    assert len(reg["entries"]) == 871
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op

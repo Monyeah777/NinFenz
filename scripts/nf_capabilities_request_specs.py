@@ -762,3 +762,7 @@ EXTRA_REQUEST_SPECS["order-port-plan"] = {"required":["order"],"properties":{"or
 EXTRA_REQUEST_SPECS["order-batch-port-plan"] = {"required":["batch"],"properties":{"batch":{"type":"object"},"orders":{"type":"array","items":{"type":"object"}},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["port-plan-stale"] = {"required":["previous"],"properties":{"previous":{"type":"object"},"template":{"type":"object"},"order":{"type":"object"},"batch":{"type":"object"},"orders":{"type":"array","items":{"type":"object"}},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["asset-ledger-promote"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
+
+EXTRA_REQUEST_SPECS["asset-ledger-deprecate"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}

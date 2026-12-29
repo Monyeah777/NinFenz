@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 905
+    "pro": 907
   },
   "daily": [
     {
@@ -1508,6 +1508,22 @@
     {
       "default": "ask",
       "effect": "write",
+      "name": "asset-ledger-deprecate",
+      "ops": [
+        "asset-ledger-deprecate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-deprecate"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
       "name": "asset-ledger-import",
       "ops": [
         "asset-ledger-import"
@@ -1536,6 +1552,22 @@
         "export"
       ],
       "title": "asset-ledger-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "asset-ledger-promote",
+      "ops": [
+        "asset-ledger-promote"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-promote"
     },
     {
       "default": "ask",
