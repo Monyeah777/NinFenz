@@ -184,17 +184,17 @@ public sealed partial class OrdersPage
         catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchPlan"); }
     }
 
-    private async Task ShowBatchPlanDialogAsync()
+    private async Task ShowBatchPlanDialogAsync(string templateId = "", string source = "", string mapping = "", string versionText = "")
     {
         var bridge = _svc.OrderBatches;
         if (bridge is null) { ShowStatus(UxText.Get("UxCode_Orders_BatchBridgeUnavailable")); return; }
-        var templateBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"), PlaceholderText = "pt_..." };
+        var templateBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"), PlaceholderText = "pt_...", Text = templateId };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(templateBox, UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"));
-        var sourceBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanSourceHeader"), PlaceholderText = "inputs.csv / sources.json" };
+        var sourceBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanSourceHeader"), PlaceholderText = "inputs.csv / sources.json", Text = source };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchPlanSourceHeader")); sourceBox.AllowDrop = true; sourceBox.DragOver += OnBatchSourceDragOver; sourceBox.Drop += OnBatchSourceDrop;
-        var mappingBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanMappingHeader"), PlaceholderText = "[{\"column\":\"title\",\"slot\":\"SLOT-01\"}]", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 72 };
+        var mappingBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanMappingHeader"), PlaceholderText = "[{\"column\":\"title\",\"slot\":\"SLOT-01\"}]", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 72, Text = mapping };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(mappingBox, UxText.Get("UxCode_Orders_BatchPlanMappingHeader"));
-        var versionBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanVersionHeader"), PlaceholderText = UxText.Get("UxCode_Orders_BatchPlanVersionHeader") };
+        var versionBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanVersionHeader"), PlaceholderText = UxText.Get("UxCode_Orders_BatchPlanVersionHeader"), Text = versionText };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(versionBox, UxText.Get("UxCode_Orders_BatchPlanVersionHeader"));
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Orders_BatchPlanHelp"), TextWrapping = TextWrapping.Wrap });
@@ -202,12 +202,12 @@ public sealed partial class OrdersPage
         panel.Children.Add(templateBox); panel.Children.Add(sourceRow); panel.Children.Add(mappingBox); panel.Children.Add(versionBox);
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = UxText.Get("UxCode_Orders_BatchPlanDialogTitle"), Content = panel, PrimaryButtonText = UxText.Get("UxCode_Orders_BatchPlanPrimary"), CloseButtonText = UxText.Get("UxCode_Orders_TemplateSaveCancel"), DefaultButton = ContentDialogButton.Close };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-        var templateId = templateBox.Text.Trim(); var source = sourceBox.Text.Trim(); var mapping = mappingBox.Text.Trim(); var versionText = versionBox.Text.Trim();
-        if (templateId.Length == 0 || source.Length == 0 || mapping.Length == 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchPlanRequired")); return; }
+        templateId = templateBox.Text.Trim(); source = sourceBox.Text.Trim(); mapping = mappingBox.Text.Trim(); versionText = versionBox.Text.Trim();
+        if (templateId.Length == 0 || source.Length == 0 || mapping.Length == 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchPlanRequired")); await ShowBatchPlanDialogAsync(templateId, source, mapping, versionText); return; }
         int? version = null;
         if (versionText.Length > 0)
         {
-            if (!int.TryParse(versionText, out var parsedVersion) || parsedVersion <= 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchPlanVersionInvalid")); return; }
+            if (!int.TryParse(versionText, out var parsedVersion) || parsedVersion <= 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchPlanVersionInvalid")); await ShowBatchPlanDialogAsync(templateId, source, mapping, versionText); return; }
             version = parsedVersion;
         }
         ShowStatus(UxText.Get("UxCode_Orders_BatchPlanPending"));
@@ -221,6 +221,7 @@ public sealed partial class OrdersPage
         }
         var failure = UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? "");
         ShowStatus(plan is { } badPlan ? UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", badPlan.Total, badPlan.ValidRows, badPlan.InvalidRows) + BatchPlanIssueText(badPlan) + " " + failure : failure);
+        await ShowBatchPlanDialogAsync(templateId, source, mapping, versionText);
     }
 
     private async void OnBatchRun(object sender, RoutedEventArgs e)

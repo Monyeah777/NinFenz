@@ -98,3 +98,11 @@ def test_batch_long_reads_announce_busy_state() -> None:
         assert src.index(f"UxCode_Orders_{key}") < src.index("await Task.Yield();", src.index(f"UxCode_Orders_{key}"))
     assert "await RunConfirmedBatchAsync(bridge, templateId, source, mapping, version);" in src
 
+
+
+def test_batch_preflight_prefilled_reopens_on_invalid_plan() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private async Task ShowBatchPlanDialogAsync(string templateId = \"\", string source = \"\", string mapping = \"\", string versionText = \"\")" in src
+    assert "Text = templateId" in src and "Text = source" in src and "Text = mapping" in src and "Text = versionText" in src
+    assert src.count("await ShowBatchPlanDialogAsync(templateId, source, mapping, versionText);") == 3
+    assert "templateId = templateBox.Text.Trim(); source = sourceBox.Text.Trim(); mapping = mappingBox.Text.Trim(); versionText = versionBox.Text.Trim();" in src
