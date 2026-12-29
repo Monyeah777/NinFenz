@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "0c250abda37f734ffcd207120134e552b9b5cd20f5dbc92fb5e247a17fa27115",
+  "catalog_digest": "63bdb20c6903ec8d3c3d65dc7002dedc1a9649b5cd71013d17a7e8c562702d8a",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -14,7 +14,7 @@
       "required": true
     },
     {
-      "detail": "871 capabilities ↔ 871 providers",
+      "detail": "873 capabilities ↔ 873 providers",
       "id": "all-capabilities-have-provider",
       "ok": true,
       "required": true
@@ -26,7 +26,7 @@
       "required": true
     },
     {
-      "detail": "1742 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
+      "detail": "1746 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
       "id": "contract-counts-match-registry",
       "ok": true,
       "required": true
@@ -176,6 +176,18 @@
       "required": true
     },
     {
+      "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-mark-stale",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-refresh",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "order run exposes explicit --reenter-asset and creates a candidate after a recorded run",
       "id": "post-run-reentry-opt-in-wired",
       "ok": true,
@@ -188,16 +200,16 @@
       "required": false
     },
     {
-      "detail": "semantic coverage 17/871",
+      "detail": "semantic coverage 17/873",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
     }
   ],
   "counts": {
-    "contracts": 1769,
-    "providers": 871,
-    "registry_entries": 871,
+    "contracts": 1773,
+    "providers": 873,
+    "registry_entries": 873,
     "semantic_contracts": 17
   },
   "limitations": [
@@ -205,8 +217,8 @@
     "no automatic execution of routed steps; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
     "Studio UI acceptance proof is absent in this report"
   ],
-  "registry_digest": "b309f502ecdba61f25510b96884bb69948f4e41c38275578636efd83ca3cea6c",
-  "report_digest": "2480723077b6f4f9875160df9170fb8502ed8329b9af4d5275342a1954c72f3a",
+  "registry_digest": "ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45",
+  "report_digest": "2f33b0629c2799a5df1db5596d14e59929c0fd6691209e19b7a3a134cf7c18ae",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -214,6 +226,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 30
+    "required_passed": 32
   }
 }

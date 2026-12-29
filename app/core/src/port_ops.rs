@@ -144,6 +144,30 @@ pub fn asset_ledger_deprecate(req: &Value) -> OpOutcome {
     Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":rec.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":rec})))
 }
 
+/// Write: accepted|canonical -> stale. Asset stays in its partition but stops routing.
+pub fn asset_ledger_mark_stale(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let id = req.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("id is required"))?;
+    let reviewer = req.get("reviewer").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("reviewer is required"))?;
+    let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
+    let reason = req.get("reason").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("reason is required"))?;
+    let ledger = AssetLedger::new(Path::new(root));
+    let rec = ledger.mark_stale(id, reviewer, at, reason)?;
+    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":rec.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":rec})))
+}
+
+/// Write: stale -> fresh. Restores route eligibility for accepted/canonical assets.
+pub fn asset_ledger_refresh(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let id = req.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("id is required"))?;
+    let reviewer = req.get("reviewer").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("reviewer is required"))?;
+    let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
+    let note = req.get("note").and_then(Value::as_str).unwrap_or("");
+    let ledger = AssetLedger::new(Path::new(root));
+    let rec = ledger.refresh(id, reviewer, at, note)?;
+    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":rec.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":rec})))
+}
+
 /// Read-only: list asset-ledger records by status.
 pub fn asset_ledger_list(req: &Value) -> OpOutcome {
     let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;

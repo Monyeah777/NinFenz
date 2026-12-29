@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "0c250abda37f734ffcd207120134e552b9b5cd20f5dbc92fb5e247a17fa27115",
+  "catalog_digest": "63bdb20c6903ec8d3c3d65dc7002dedc1a9649b5cd71013d17a7e8c562702d8a",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3432,6 +3432,55 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op asset-ledger-mark-stale; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-mark-stale.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-mark-stale in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id",
+          "reviewer",
+          "at",
+          "reason"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-mark-stale; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-mark-stale.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-mark-stale out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op asset-ledger-promote; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.asset-ledger-promote.in@1",
       "implements": [],
@@ -3560,6 +3609,54 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "asset-ledger-reenter out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-refresh; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-refresh.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-refresh in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id",
+          "reviewer",
+          "at"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-refresh; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-refresh.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-refresh out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -39586,11 +39683,11 @@
     }
   ],
   "counts": {
-    "contracts": 1769,
-    "entries": 871,
+    "contracts": 1773,
+    "entries": 873,
     "missing": 0,
-    "opaque": 1752,
-    "providers": 871,
+    "opaque": 1756,
+    "providers": 873,
     "semantic": 17
   },
   "providers": [
@@ -41837,6 +41934,38 @@
     {
       "adapter": {
         "capability": "edit",
+        "registry_name": "asset-ledger-mark-stale",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "asset-ledger-mark-stale（）",
+      "digest": "00eec3585e90450b3bc550241b3f787a531da1b36a851b51ca912f0cbad41473",
+      "id": "core_op:asset-ledger-mark-stale",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-mark-stale.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-mark-stale.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "edit",
         "registry_name": "asset-ledger-promote",
         "status": "active"
       },
@@ -41922,6 +42051,38 @@
         {
           "cardinality": "one",
           "contract": "nf.op.asset-ledger-reenter.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "edit",
+        "registry_name": "asset-ledger-refresh",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "asset-ledger-refresh（）",
+      "digest": "ee74539265092066da9c1c1e7957a67c479c5f12540b61a5d479ba214a0a6730",
+      "id": "core_op:asset-ledger-refresh",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-refresh.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-refresh.in@1",
           "port": "in",
           "required": true
         }
@@ -67467,8 +67628,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "b309f502ecdba61f25510b96884bb69948f4e41c38275578636efd83ca3cea6c",
-  "registry_version": "cap-reg-2026-12-29.39",
+  "registry_digest": "ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45",
+  "registry_version": "cap-reg-2026-12-29.40",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

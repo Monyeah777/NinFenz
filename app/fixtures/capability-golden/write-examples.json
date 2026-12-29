@@ -2999,6 +2999,59 @@
         }
       }
     ],
+    "asset-ledger-mark-stale": [
+      {
+        "input": {
+          "at": "2026-01-05T00:00:00Z",
+          "id": "a_golden-fresh",
+          "reason": "source changed",
+          "reviewer": "human:golden",
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-mark-stale-capture",
+        "output": {
+          "id": "a_golden-fresh",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "freshness": {
+              "checked_at": "2026-01-05T00:00:00Z",
+              "checked_by": "human:golden",
+              "reason": "source changed",
+              "state": "stale"
+            },
+            "id": "a_golden-fresh",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden freshness",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "review": {
+              "decision": "accept",
+              "note": "golden capture",
+              "reviewed_at": "2026-01-02T00:00:00Z",
+              "reviewed_by": "human:golden"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "accepted",
+            "updated_at": "2026-01-05T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "accepted"
+        }
+      }
+    ],
     "asset-ledger-promote": [
       {
         "input": {
@@ -3235,6 +3288,59 @@
           },
           "schema": "nf-asset-ledger-entry/1",
           "status": "candidate"
+        }
+      }
+    ],
+    "asset-ledger-refresh": [
+      {
+        "input": {
+          "at": "2026-01-06T00:00:00Z",
+          "id": "a_golden-fresh",
+          "note": "source reconciled",
+          "reviewer": "human:golden",
+          "root": "$TMP/root"
+        },
+        "name": "asset-ledger-refresh-capture",
+        "output": {
+          "id": "a_golden-fresh",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "freshness": {
+              "checked_at": "2026-01-06T00:00:00Z",
+              "checked_by": "human:golden",
+              "reason": "source reconciled",
+              "state": "fresh"
+            },
+            "id": "a_golden-fresh",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden freshness",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "review": {
+              "decision": "accept",
+              "note": "golden capture",
+              "reviewed_at": "2026-01-02T00:00:00Z",
+              "reviewed_by": "human:golden"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "accepted",
+            "updated_at": "2026-01-06T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "accepted"
         }
       }
     ],

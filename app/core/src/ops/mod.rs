@@ -477,6 +477,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "asset-ledger-review" => crate::port_ops::asset_ledger_review(req),
         "asset-ledger-promote" => crate::port_ops::asset_ledger_promote(req),
         "asset-ledger-deprecate" => crate::port_ops::asset_ledger_deprecate(req),
+        "asset-ledger-mark-stale" => crate::port_ops::asset_ledger_mark_stale(req),
+        "asset-ledger-refresh" => crate::port_ops::asset_ledger_refresh(req),
         "route-save" => crate::provider_capability::route_save_op(req),
         "route-show" => crate::provider_capability::route_show_op(req),
         "route-list" => crate::provider_capability::route_list_op(req),

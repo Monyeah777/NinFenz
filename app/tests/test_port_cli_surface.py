@@ -50,9 +50,9 @@ def test_dev_run_exposes_template_port_requirements_and_plan():
 def test_mcp_generated_tool_list_exposes_port_and_template_ops():
     mcp = json.loads((ROOT / "app/mcp-capability-tools.json").read_text(encoding="utf-8"))
     by = {t["name"]: t for t in mcp["tools"]}
-    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate"):
+    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert name in by
-    for name in ("asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate"):
+    for name in ("asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert by[name]["annotations"].get("readOnlyHint") is False
     for name in ("port-route","port-plan","template-port-plan"):
         assert by[name]["annotations"].get("readOnlyHint") is True
@@ -208,3 +208,30 @@ def test_ledger_promote_and_deprecate_lifecycle_via_cli(tmp_path):
     assert not (tmp_path / "root" / "asset-ledger" / "canonical" / "a_cli-lifecycle.json").exists()
     routed3 = run_cli("dev","run","--op","port-route","--input",json.dumps(route_req),"--json").envelope()
     assert routed3["ok"] is True and routed3["result"]["routable"] is False
+
+
+def test_ledger_mark_stale_and_refresh_via_cli(tmp_path):
+    env_grant = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path))}
+    root = str(tmp_path / "root")
+    asset = {"schema":"nf-asset/2","id":"a_cli-fresh","kind":"text","name":"CLI freshness","digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    assert run_cli("dev","run","--op","asset-ledger-propose","--input",json.dumps({"root":root,"asset":asset}),"--approve","--json",env=env_grant).envelope()["ok"] is True
+    assert run_cli("dev","run","--op","asset-ledger-review","--input",json.dumps({"root":root,"id":"a_cli-fresh","decision":"accept","reviewer":"tester","at":"2026-01-02T00:00:00Z","note":"ok"}),"--approve","--json",env=env_grant).envelope()["ok"] is True
+    route_req = json.dumps({"root":root,"requirements":[{"contract":"nf.asset.text@1"}]})
+    assert run_cli("dev","run","--op","port-route","--input",route_req,"--json").envelope()["result"]["routable"] is True
+    stale_req = json.dumps({"root":root,"id":"a_cli-fresh","reviewer":"curator","at":"2026-01-05T00:00:00Z","reason":"source changed"})
+    denied = run_cli("dev","run","--op","asset-ledger-mark-stale","--input",stale_req,"--json",env=env_grant).envelope()
+    assert denied["ok"] is False and denied["error"]["code"] == "NF-E-003"
+    assert run_cli("dev","run","--op","port-route","--input",route_req,"--json").envelope()["result"]["routable"] is True
+    stale = run_cli("dev","run","--op","asset-ledger-mark-stale","--input",stale_req,"--approve","--json",env=env_grant).envelope()
+    assert stale["ok"] is True and stale["result"]["status"] == "accepted"
+    assert stale["result"]["record"]["freshness"]["state"] == "stale"
+    assert run_cli("dev","run","--op","port-route","--input",route_req,"--json").envelope()["result"]["routable"] is False
+    refresh_req = json.dumps({"root":root,"id":"a_cli-fresh","reviewer":"curator","at":"2026-01-06T00:00:00Z","note":"source reconciled"})
+    refreshed = run_cli("dev","run","--op","asset-ledger-refresh","--input",refresh_req,"--approve","--json",env=env_grant).envelope()
+    assert refreshed["ok"] is True and refreshed["result"]["record"]["freshness"]["state"] == "fresh"
+    again = run_cli("dev","run","--op","port-route","--input",route_req,"--json").envelope()
+    assert again["ok"] is True and again["result"]["routable"] is True
+    twice = run_cli("dev","run","--op","asset-ledger-refresh","--input",refresh_req,"--approve","--json",env=env_grant).envelope()
+    assert twice["ok"] is False

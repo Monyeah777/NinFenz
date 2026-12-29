@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 907
+    "pro": 909
   },
   "daily": [
     {
@@ -1556,6 +1556,22 @@
     {
       "default": "ask",
       "effect": "write",
+      "name": "asset-ledger-mark-stale",
+      "ops": [
+        "asset-ledger-mark-stale"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-mark-stale"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
       "name": "asset-ledger-promote",
       "ops": [
         "asset-ledger-promote"
@@ -1600,6 +1616,22 @@
         "export"
       ],
       "title": "asset-ledger-reenter"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "asset-ledger-refresh",
+      "ops": [
+        "asset-ledger-refresh"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-refresh"
     },
     {
       "default": "ask",

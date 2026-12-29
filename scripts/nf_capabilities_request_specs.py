@@ -766,3 +766,6 @@ EXTRA_REQUEST_SPECS["port-plan-stale"] = {"required":["previous"],"properties":{
 EXTRA_REQUEST_SPECS["asset-ledger-promote"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-deprecate"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
+
+EXTRA_REQUEST_SPECS["asset-ledger-mark-stale"] = {"required":["root","id","reviewer","at","reason"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"reason":{"type":"string"}}}
+EXTRA_REQUEST_SPECS["asset-ledger-refresh"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
