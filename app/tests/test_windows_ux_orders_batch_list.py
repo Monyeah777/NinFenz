@@ -10,6 +10,9 @@ XAML = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "OrdersPage
 def test_order_batch_readonly_bridge_and_button() -> None:
     service = SERVICE.read_text(encoding="utf-8")
     assert 'public CoreResponse ListBatches() => Run("list");' in service
+    assert 'public CoreResponse ShowBatch(string id)' in service
+    assert 'Run("show", "--id", id)' in service
+    assert 'NF-OBD-005' in (ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests" / "ProductionServiceTests.cs").read_text(encoding="utf-8")
     assert "OrderBatchService.ReadSummaries" in (TEMPLATES.read_text(encoding="utf-8"))
     assert "bridge.ListBatches()" in TEMPLATES.read_text(encoding="utf-8")
     assert "OnBatchList" in XAML.read_text(encoding="utf-8")

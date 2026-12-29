@@ -76,6 +76,13 @@ public sealed class OrderBatchService
 
     public CoreResponse ListBatches() => Run("list");
 
+    /// <summary>Read-only order-batch show; no run/retry without CLI --confirm.</summary>
+    public CoreResponse ShowBatch(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return Err("NF-OBD-009", "order-batch show requires an id", "Choose a batch id from the list.", 4);
+        return Run("show", "--id", id);
+    }
+
     /// <summary>A02: parse batch summary rows in Core so the App never handles JSON DOM.</summary>
     public static List<OrderBatchSummary> ReadSummaries(CoreResponse response)
     {
