@@ -425,6 +425,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--require-input-lock", "--input-lock", dest="require_input_lock", action="store_true", help="V6-38：旧式 legacy 单也强制输入指纹锁（缺 digest/内容不符/文件缺失 → NF-FPR-* 失败，不建 run）；带 delivery_form 的新单默认强制")
     p.add_argument("--spec", help="(V6-03) nf-md-spec/1 JSON：带它则构建时生成 markdown + provenance")
     p.add_argument("--inputs", help="(V6-03) {slot: text} JSON（配合 --spec）")
+    p.add_argument("--reenter-asset", dest="reenter_asset", metavar="CONTRACT", help="显式 opt-in：run 成功并登记后，把本次 provenance 回灌为候选资产（只写 candidate，不自动 accept）")
     p.add_argument("--if-match-digest", dest="expected_digest", help="若当前 canonical_digest 不符则 NF-ORD-004（内容 CAS，零写）")
     p.add_argument("--if-match-revision", type=int, dest="expected_revision")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")

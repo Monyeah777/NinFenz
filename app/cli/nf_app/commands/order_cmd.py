@@ -27,6 +27,7 @@ from .common import Outcome, now_iso
 
 _ID_RE = re.compile(r"^po_[a-z0-9][a-z0-9-]{1,62}$")
 _STATES = ("draft", "released", "closed", "archived")
+_CONTRACT_RE = re.compile(r"^nf\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$")
 
 
 def _root(args) -> Path:
@@ -968,6 +969,14 @@ def cmd_run(args) -> Outcome:
                 raise AppError("NF-E-003", message="--inputs 顶层必须是 JSON object（{slot: text}）", fix="传 {\"SLT-01\": \"...\"}")
         elif inputs_path:
             raise AppError("NF-E-003", message="--inputs 需要同时给 --spec", fix="加 --spec 指向 nf-md-spec/1 JSON")
+        reenter_contract = getattr(args, "reenter_asset", None)
+        if reenter_contract is not None:
+            if not isinstance(reenter_contract, str) or not _CONTRACT_RE.fullmatch(reenter_contract):
+                raise AppError("NF-E-003", message=f"--reenter-asset 需要显式合法 contract id: {reenter_contract!r}",
+                               fix="例如 --reenter-asset nf.asset.text@1", path="$.reenter_asset")
+            if spec_doc is None:
+                raise AppError("NF-E-003", message="--reenter-asset 需要同时给 --spec 与 --inputs（本次 run 没有 provenance 可回灌）",
+                               fix="补 --spec/--inputs，或去掉 --reenter-asset", path="$.reenter_asset")
         rendered = None
         if spec_doc is not None:
             rendered = core.call_ok("assemble", {
@@ -1156,6 +1165,17 @@ def cmd_run(args) -> Outcome:
         result["run"] = run_state
         result["run_ref"] = run_ref
         result["run_dir"] = str(run_dir)
+        if reenter_contract is not None:
+            content_len = len(str(rendered.get("markdown", "")).encode("utf-8"))
+            try:
+                reentry = core.call_ok("asset-ledger-reenter", {
+                    "root": str(root), "provenance": rendered["provenance"],
+                    "content_len": content_len, "contract": reenter_contract, "at": _at(args)})
+            except AppError as exc:
+                raise AppError(exc.code, message=f"run 已完成并登记，但把 provenance 回灌为候选资产失败：{exc.message}",
+                               fix="保留该 run；修复后用 nf dev run --op asset-ledger-reenter 显式重试（同内容幂等）或换 contract",
+                               path=exc.path) from exc
+            result["reentry"] = reentry
         return _outcome(result)
 
 

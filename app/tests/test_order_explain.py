@@ -87,14 +87,14 @@ def _make_order(home: Path, tmp_path: Path, order_id="po_expl-0001") -> None:
     assert env["ok"], env
 
 
-def _run_with_spec(home: Path, tmp_path: Path, plan: dict | None = None, order_id="po_expl-0001"):
+def _run_with_spec(home: Path, tmp_path: Path, plan: dict | None = None, order_id="po_expl-0001", extra=()):
     plan = plan or _plan()
     _w(tmp_path / "plan.json", plan)
     _w(tmp_path / "spec.json", _spec())
     _w(tmp_path / "inputs.json", TEXTS)
     return run_cli("order", "run", order_id, "--root", str(home), "--plan", str(tmp_path / "plan.json"),
                    "--spec", str(tmp_path / "spec.json"), "--inputs", str(tmp_path / "inputs.json"),
-                   "--at", AT, "--json")
+                   *extra, "--at", AT, "--json")
 
 
 def test_order_run_with_spec_writes_provenance_and_explain_returns_source_card(tmp_path: Path):
@@ -235,3 +235,43 @@ def test_run_without_spec_has_no_provenance_and_explain_says_so(tmp_path: Path):
     assert env["ok"], env
     e = run_cli("order", "explain", "po_expl-0001", "--root", str(home), "--list", "--json")
     assert e.returncode != 0 and e.json()["error"]["code"] == "NF-EXPL-007", e.json()
+
+
+def test_order_run_reenter_asset_opt_in_creates_candidate_only(tmp_path: Path):
+    home = tmp_path / "home"
+    _make_order(home, tmp_path)
+    env = _run_with_spec(home, tmp_path, extra=("--reenter-asset", "nf.asset.text@1")).envelope()
+    assert env["ok"], env
+    reentry = env["result"]["reentry"]
+    assert reentry["schema"] == "nf-asset-ledger-entry/1"
+    assert reentry["status"] == "candidate"
+    aid = reentry["id"]
+    assert aid.startswith("a_art-")
+    rec = reentry["record"]
+    assert rec["status"] == "candidate"
+    assert rec["interfaces"]["provides"][0]["contract"] == "nf.asset.text@1"
+    assert rec["provenance"]["derived_from"]["run_id"] == env["result"]["run"]["run_id"]
+    assert rec["size"] == len((Path(env["result"]["run_dir"]) / "result.md").read_bytes())
+    assert (home / "asset-ledger" / "candidate" / f"{aid}.json").is_file()
+    assert not (home / "asset-ledger" / "accepted").exists()
+    # 仍只是 candidate：路由 requirement 不能被它满足
+    prov_route = run_cli("dev", "run", "--op", "port-route", "--input",
+                         json.dumps({"root": str(home), "requirements": [{"contract": "nf.asset.text@1"}]}),
+                         "--json").envelope()
+    assert prov_route["ok"], prov_route
+    assert prov_route["result"]["routable"] is False
+
+
+def test_order_run_reenter_asset_requires_spec_before_any_write(tmp_path: Path):
+    home = tmp_path / "home"
+    _make_order(home, tmp_path)
+    _w(tmp_path / "plan.json", _plan())
+    env = run_cli("order", "run", "po_expl-0001", "--root", str(home), "--plan", str(tmp_path / "plan.json"),
+                  "--reenter-asset", "nf.asset.text@1", "--at", AT, "--json").envelope()
+    assert env["ok"] is False and env["error"]["code"] == "NF-E-003"
+    assert "--spec" in env["error"]["message"]
+    assert not (home / "runs").exists()
+    bad = _run_with_spec(home, tmp_path, extra=("--reenter-asset", "not-a-contract")).envelope()
+    assert bad["ok"] is False and bad["error"]["code"] == "NF-E-003"
+    assert not (home / "runs").exists()
+    assert not (home / "asset-ledger").exists()
