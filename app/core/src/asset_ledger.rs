@@ -242,6 +242,34 @@ pub fn import_reflow_export(ledger: &AssetLedger, export_root: &std::path::Path,
     json!({"schema":"nf-asset-ledger-import/1","source":"reflow","imported":imported,"skipped":skipped,"invalid":invalid})
 }
 
+/// Build a *candidate* nf-asset/2 record from an actual nf-provenance/1 artifact
+/// record. Stable id includes artifact digest, plan digest and run id; provenance
+/// keeps order/run/plan/artifact references so a reviewer can trace it back.
+pub fn candidate_from_provenance(prov: &Value, content_len: u64, contract: &str, at: &str) -> Result<Value, CoreError> {
+    let issues = validate("nf-provenance", prov);
+    if !issues.is_empty() { return Err(bad("input is not a valid nf-provenance/1 document")); }
+    let artifact_digest = prov.get("artifact_digest").and_then(Value::as_str).unwrap_or("");
+    let plan_digest = prov.get("plan_digest").and_then(Value::as_str).unwrap_or("");
+    let run_id = prov.get("run_id").and_then(Value::as_str).unwrap_or("");
+    let artifact = prov.get("artifact").and_then(Value::as_str).unwrap_or("artifact");
+    let h = crate::canonical::sha256_hex(format!("nf-asset:artifact:{artifact_digest}:{plan_digest}:{run_id}:{artifact}").as_bytes());
+    let id = format!("a_art-{}", &h[..12]);
+    let candidate = json!({
+        "schema":ASSET_V2_SCHEMA, "id":id, "kind":"structured", "name":artifact,
+        "digest":artifact_digest, "size":content_len, "revision":1, "status":"candidate",
+        "tags":["reentry"],
+        "source":{"kind":"capture","ref":format!("run:{run_id}:{artifact}")},
+        "interfaces":{"provides":[{"port":"out","contract":contract,"required":true,"cardinality":"one"}],"requires":[]},
+        "provenance":{"source_digest":artifact_digest,"source_anchor":format!("run:{run_id}:{artifact}"),
+            "extractor":"artifact-reentry-v1","captured_at":at,
+            "derived_from":{"provenance_schema":"nf-provenance/1","provenance_digest":prov.get("provenance_digest").cloned().unwrap_or(Value::Null),"order_ref":prov.get("order_ref").cloned().unwrap_or(Value::Null),"run_id":run_id,"plan_digest":plan_digest,"artifact":artifact,"artifact_digest":artifact_digest}},
+        "created_at":at,"updated_at":at
+    });
+    let out_issues = validate_asset(&candidate);
+    if !out_issues.is_empty() { return Err(bad(format!("artifact reentry candidate invalid: {} {}", out_issues[0].path, out_issues[0].message))); }
+    Ok(candidate)
+}
+
 /// Canonical disk ledger for nf-asset/2. This is the only writer of the
 /// new asset record family; legacy stores are adapters feeding candidates.
 pub struct AssetLedger { root: std::path::PathBuf }
@@ -510,5 +538,36 @@ mod reflow_import_tests {
         let bad = import_reflow_export(&ledger, &r, "2026-01-02T00:00:00Z");
         assert_eq!(bad["invalid"].as_array().unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(r);
+    }
+}
+
+#[cfg(test)]
+mod reentry_tests {
+    use super::*;
+    use crate::port_contract::ContractCatalog;
+    use crate::port_router::route_port_requirements;
+
+    #[test]
+    fn provenance_artifact_becomes_routeable_candidate_only_after_review() {
+        let prov: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-provenance/minimal.json")).unwrap();
+        let c1 = candidate_from_provenance(&prov, 3, "nf.asset.text@1", "2026-01-02T00:00:00Z").unwrap();
+        let c2 = candidate_from_provenance(&prov, 3, "nf.asset.text@1", "2026-01-02T00:00:00Z").unwrap();
+        assert_eq!(c1, c2);
+        assert_eq!(c1["status"], "candidate");
+        assert_eq!(c1["interfaces"]["provides"][0]["contract"], "nf.asset.text@1");
+        assert_eq!(c1["provenance"]["derived_from"]["run_id"], "0123456789abcdef");
+        assert_eq!(c1["provenance"]["derived_from"]["plan_digest"], prov["plan_digest"]);
+        assert!(validate_asset(&c1).is_empty());
+        assert!(provider_descriptor(&c1).is_none());
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("asset-reentry-test-{}", std::process::id()));
+        let ledger = AssetLedger::new(&root); let _ = std::fs::remove_dir_all(&root);
+        ledger.save_candidate(&c1).unwrap();
+        let accepted = ledger.accept_candidate(c1["id"].as_str().unwrap(), "user", "2026-01-03T00:00:00Z", "ok").unwrap();
+        let provider = provider_descriptor(&accepted).unwrap();
+        let cat = ContractCatalog::from_docs(&[json!({"schema":"nf-port-contract/1","id":"nf.asset.text@1","title":"text","description":"d","value_schema":{"type":"object"},"implements":[]})]).unwrap();
+        let plan = route_port_requirements(&cat, &[provider], &[json!({"contract":"nf.asset.text@1"})]).unwrap();
+        assert_eq!(plan["routable"], true);
+        assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], format!("asset:{}", c1["id"].as_str().unwrap()));
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
