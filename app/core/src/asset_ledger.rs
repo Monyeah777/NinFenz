@@ -100,6 +100,38 @@ pub fn review_asset(doc: &Value, decision: &str, reviewer: &str, at: &str, note:
     Ok(out)
 }
 
+/// accepted -> canonical. Only an explicit promotion makes an asset canonical.
+pub fn promote_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+    if !validate_asset(doc).is_empty() { return Err(bad("invalid nf-asset/2 before promotion")); }
+    if doc.get("status").and_then(Value::as_str) != Some("accepted") {
+        return Err(bad("only accepted assets can be promoted to canonical"));
+    }
+    if reviewer.trim().is_empty() || at.trim().is_empty() { return Err(bad("reviewer and promoted_at are required")); }
+    let mut out = doc.clone();
+    out["status"] = json!("canonical");
+    out["review"] = json!({"decision": "accept", "reviewed_by": reviewer, "reviewed_at": at, "note": if note.is_empty() { "promoted to canonical" } else { note }});
+    out["updated_at"] = json!(at);
+    let issues = validate_asset(&out);
+    if !issues.is_empty() { return Err(bad(format!("promotion result violates nf-asset/2: {} {}", issues[0].path, issues[0].message))); }
+    Ok(out)
+}
+
+/// accepted|canonical -> deprecated. Deprecated assets are never route eligible.
+pub fn deprecate_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+    if !validate_asset(doc).is_empty() { return Err(bad("invalid nf-asset/2 before deprecation")); }
+    if !matches!(doc.get("status").and_then(Value::as_str), Some("accepted") | Some("canonical")) {
+        return Err(bad("only accepted or canonical assets can be deprecated"));
+    }
+    if reviewer.trim().is_empty() || at.trim().is_empty() { return Err(bad("reviewer and deprecated_at are required")); }
+    let mut out = doc.clone();
+    out["status"] = json!("deprecated");
+    out["review"] = json!({"decision": "accept", "reviewed_by": reviewer, "reviewed_at": at, "note": if note.is_empty() { "deprecated" } else { note }});
+    out["updated_at"] = json!(at);
+    let issues = validate_asset(&out);
+    if !issues.is_empty() { return Err(bad(format!("deprecation result violates nf-asset/2: {} {}", issues[0].path, issues[0].message))); }
+    Ok(out)
+}
+
 /// Legacy nf-asset/1 -> one candidate nf-asset/2. Never promoted automatically.
 /// Legacy had no semantic contract; the only interface is an explicit opaque one.
 pub fn legacy_v1_to_candidate(doc: &Value, at: &str) -> Result<Value, CoreError> {
@@ -338,6 +370,36 @@ impl AssetLedger {
     pub fn reject_candidate(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
         self.move_reviewed(id, "reject", reviewer, at, note)
     }
+
+    fn move_status(&self, from_status: &str, id: &str, to_status: &str, next: &Value) -> Result<Value, CoreError> {
+        let from = self.checked_path(from_status, id)?;
+        if !from.is_file() { return Err(bad(format!("{from_status} asset not found: {id}"))); }
+        let to = self.checked_path(to_status, id)?;
+        if to.exists() { return Err(bad(format!("{to_status} asset already exists: {id}"))); }
+        atomic_write_json(&to, next)?;
+        std::fs::remove_file(&from).map_err(|e| io_err("remove source asset", &from, e))?;
+        Ok(next.clone())
+    }
+
+    pub fn promote_accepted(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        let from = self.checked_path("accepted", id)?;
+        if !from.is_file() { return Err(bad(format!("accepted asset not found: {id}"))); }
+        let doc = load_json(&from)?;
+        let next = promote_asset(&doc, reviewer, at, note)?;
+        self.move_status("accepted", id, "canonical", &next)
+    }
+
+    pub fn deprecate(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        for from_status in ["accepted", "canonical"] {
+            let from = self.checked_path(from_status, id)?;
+            if from.is_file() {
+                let doc = load_json(&from)?;
+                let next = deprecate_asset(&doc, reviewer, at, note)?;
+                return self.move_status(from_status, id, "deprecated", &next);
+            }
+        }
+        Err(bad(format!("accepted or canonical asset not found: {id}")))
+    }
 }
 
 fn is_safe_asset_id(id: &str) -> bool {
@@ -458,6 +520,39 @@ mod store_tests {
         assert!(root.join("asset-ledger/accepted/a_test-1.json").is_file());
         assert!(!root.join("asset-ledger/candidate/a_test-1.json").exists());
         assert!(is_route_eligible(&ledger.load("a_test-1").unwrap()));
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn accepted_asset_can_be_promoted_then_deprecated_with_explicit_reviewer() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        let canonical = ledger.promote_accepted("a_test-1", "curator", "2026-01-03T00:00:00Z", "stable").unwrap();
+        assert_eq!(canonical["status"], "canonical");
+        assert_eq!(canonical["review"]["reviewed_by"], "curator");
+        assert!(root.join("asset-ledger/canonical/a_test-1.json").is_file());
+        assert!(!root.join("asset-ledger/accepted/a_test-1.json").exists());
+        assert!(is_route_eligible(&ledger.load("a_test-1").unwrap()));
+        assert!(ledger.promote_accepted("a_test-1", "curator", "2026-01-04T00:00:00Z", "again").is_err());
+        let deprecated = ledger.deprecate("a_test-1", "curator", "2026-01-05T00:00:00Z", "superseded").unwrap();
+        assert_eq!(deprecated["status"], "deprecated");
+        assert!(root.join("asset-ledger/deprecated/a_test-1.json").is_file());
+        assert!(!root.join("asset-ledger/canonical/a_test-1.json").exists());
+        assert!(!is_route_eligible(&ledger.load("a_test-1").unwrap()));
+        assert!(provider_descriptor(&ledger.load("a_test-1").unwrap()).is_none());
+        assert!(ledger.deprecate("a_test-1", "curator", "2026-01-06T00:00:00Z", "again").is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn deprecation_works_from_accepted_and_rejects_blank_reviewer() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        let accepted = ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        assert!(deprecate_asset(&accepted, "", "2026-01-03T00:00:00Z", "").is_err());
+        let deprecated = ledger.deprecate("a_test-1", "curator", "2026-01-03T00:00:00Z", "").unwrap();
+        assert_eq!(deprecated["status"], "deprecated");
+        assert_eq!(deprecated["review"]["decision"], "accept");
+        assert!(!is_route_eligible(&deprecated));
         let _ = std::fs::remove_dir_all(root);
     }
     #[test]
