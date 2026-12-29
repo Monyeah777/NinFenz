@@ -209,6 +209,39 @@ pub fn import_iade_home(ledger: &AssetLedger, home: &std::path::Path, at: &str) 
     json!({"schema":"nf-asset-ledger-import/1","imported":imported,"skipped":skipped,"invalid":invalid})
 }
 
+/// File-level migration for reflow export bundles: <export_root>/assets/<id>.json
+/// plus <export_root>/assets/content/<digest>. Content hash/size must match the
+/// legacy record before a candidate is admitted.
+pub fn import_reflow_export(ledger: &AssetLedger, export_root: &std::path::Path, at: &str) -> Value {
+    let dir = export_root.join("assets");
+    let mut imported: Vec<String> = Vec::new();
+    let mut skipped: Vec<String> = Vec::new();
+    let mut invalid: Vec<Value> = Vec::new();
+    if !dir.is_dir() { return json!({"schema":"nf-asset-ledger-import/1","source":"reflow","imported":imported,"skipped":skipped,"invalid":invalid}); }
+    let mut paths: Vec<_> = std::fs::read_dir(&dir).ok().into_iter().flatten().filter_map(Result::ok)
+        .map(|e| e.path()).filter(|p| p.is_file() && p.extension().and_then(|s| s.to_str()) == Some("json")).collect();
+    paths.sort();
+    for jp in paths {
+        let bytes = match std::fs::read(&jp) { Ok(b) => b, Err(e) => { invalid.push(json!({"path":jp.to_string_lossy(),"message":e.to_string()})); continue; } };
+        let doc = match crate::canonical::parse_json_bytes(&bytes) { Ok(v) => v, Err(e) => { invalid.push(json!({"path":jp.to_string_lossy(),"message":e.message})); continue; } };
+        if let Some(first) = validate("nf-asset", &doc).first() { invalid.push(json!({"path":jp.to_string_lossy(),"message":format!("{}: {}", first.path, first.message)})); continue; }
+        let digest = doc.get("digest").and_then(Value::as_str).unwrap_or("");
+        let cp = dir.join("content").join(digest);
+        let content = match std::fs::read(&cp) { Ok(b) => b, Err(e) => { invalid.push(json!({"path":jp.to_string_lossy(),"message":format!("missing content: {e}")})); continue; } };
+        if crate::canonical::sha256_hex(&content) != digest { invalid.push(json!({"path":jp.to_string_lossy(),"message":"content digest mismatch"})); continue; }
+        if content.len() as u64 != doc.get("size").and_then(Value::as_u64).unwrap_or(u64::MAX) { invalid.push(json!({"path":jp.to_string_lossy(),"message":"content size mismatch"})); continue; }
+        match legacy_v1_to_candidate(&doc, at) {
+            Ok(candidate) => {
+                let id = candidate.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if ledger.load(&id).is_ok() { skipped.push(id); continue; }
+                match ledger.save_candidate(&candidate) { Ok(()) => imported.push(id), Err(e) => invalid.push(json!({"path":jp.to_string_lossy(),"message":e.message})) }
+            }
+            Err(e) => invalid.push(json!({"path":jp.to_string_lossy(),"message":e.message})),
+        }
+    }
+    json!({"schema":"nf-asset-ledger-import/1","source":"reflow","imported":imported,"skipped":skipped,"invalid":invalid})
+}
+
 /// Canonical disk ledger for nf-asset/2. This is the only writer of the
 /// new asset record family; legacy stores are adapters feeding candidates.
 pub struct AssetLedger { root: std::path::PathBuf }
@@ -450,5 +483,32 @@ mod import_tests {
         assert_eq!(second["skipped"].as_array().unwrap().len(), 1);
         assert_eq!(second["imported"].as_array().unwrap().len(), 0);
         let _ = std::fs::remove_dir_all(home);
+    }
+}
+
+#[cfg(test)]
+mod reflow_import_tests {
+    use super::*;
+    use serde_json::json;
+    fn root() -> std::path::PathBuf { std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("asset-ledger-reflow-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos())) }
+    #[test]
+    fn reflow_export_verifies_content_and_imports_candidate_once() {
+        let r = root(); let ad = r.join("assets"); let cd = ad.join("content"); std::fs::create_dir_all(&cd).unwrap();
+        let content = "asset body bytes";
+        let digest = crate::canonical::sha256_hex(content.as_bytes());
+        let doc = json!({"schema":"nf-asset/1","id":"a_rfl-0123456789ab","kind":"text","name":"Asset","digest":digest,"size":content.len(),"created_at":"2026-01-01T00:00:00Z"});
+        std::fs::write(ad.join("a_rfl-0123456789ab.json"), serde_json::to_vec(&doc).unwrap()).unwrap();
+        std::fs::write(cd.join(&digest), content).unwrap();
+        let ledger = AssetLedger::new(&r);
+        let first = import_reflow_export(&ledger, &r, "2026-01-02T00:00:00Z");
+        assert_eq!(first["imported"].as_array().unwrap().len(), 1);
+        assert_eq!(first["invalid"].as_array().unwrap().len(), 0);
+        assert_eq!(ledger.load("a_rfl-0123456789ab").unwrap()["status"], "candidate");
+        let second = import_reflow_export(&ledger, &r, "2026-01-02T00:00:00Z");
+        assert_eq!(second["skipped"].as_array().unwrap().len(), 1);
+        std::fs::write(cd.join(&digest), "tampered").unwrap();
+        let bad = import_reflow_export(&ledger, &r, "2026-01-02T00:00:00Z");
+        assert_eq!(bad["invalid"].as_array().unwrap().len(), 1);
+        let _ = std::fs::remove_dir_all(r);
     }
 }
