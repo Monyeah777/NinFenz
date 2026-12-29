@@ -80,3 +80,12 @@ def test_orders_batch_detail_dialog_is_readonly_and_shows_failed_rows() -> None:
     assert "UxCode_Orders_BatchShowFailedRowFormat" in src
     assert "UxCode_Orders_BatchShowMoreFormat" in src
     assert 'x:Name="BatchShowButton"' in XAML.read_text(encoding="utf-8")
+
+
+def test_batch_plan_invalid_rows_show_first_issue() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private static string BatchPlanIssueText(OrderBatchPlanSummary plan)" in src
+    assert "plan.Issues.Take(3)" in src
+    assert "UxCode_Orders_BatchPlanIssueFormat" in src
+    assert "UxCode_Orders_BatchPlanMoreIssuesFormat" in src
+    assert "BatchPlanIssueText(badPlan)" in src and "BatchPlanIssueText(plan)" in src

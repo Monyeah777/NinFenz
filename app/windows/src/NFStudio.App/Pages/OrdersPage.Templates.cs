@@ -198,11 +198,11 @@ public sealed partial class OrdersPage
         var plan = OrderBatchService.ReadPlan(response);
         if (response.Ok)
         {
-            ShowStatus(plan is { } okPlan ? UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", okPlan.Total, okPlan.ValidRows, okPlan.InvalidRows) : UxText.Get("UxCode_Orders_BatchPlanCompleted"));
+            ShowStatus(plan is { } okPlan ? UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", okPlan.Total, okPlan.ValidRows, okPlan.InvalidRows) + BatchPlanIssueText(okPlan) : UxText.Get("UxCode_Orders_BatchPlanCompleted"));
             return;
         }
         var failure = UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? "");
-        ShowStatus(plan is { } badPlan ? UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", badPlan.Total, badPlan.ValidRows, badPlan.InvalidRows) + " " + failure : failure);
+        ShowStatus(plan is { } badPlan ? UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", badPlan.Total, badPlan.ValidRows, badPlan.InvalidRows) + BatchPlanIssueText(badPlan) + " " + failure : failure);
     }
 
     private async void OnBatchRun(object sender, RoutedEventArgs e)
@@ -240,13 +240,21 @@ public sealed partial class OrdersPage
         RunConfirmedBatch(bridge, templateId, source, mapping, version);
     }
 
+    private static string BatchPlanIssueText(OrderBatchPlanSummary plan)
+    {
+        if (plan.Issues.Count == 0) return "";
+        var text = " " + UxText.Get("UxCode_Orders_BatchPlanIssuesPrefix") + string.Join("；", plan.Issues.Take(3).Select(i => UxText.Format("UxCode_Orders_BatchPlanIssueFormat", i.Row, i.Code, i.Message)));
+        if (plan.Issues.Count > 3) text += " " + UxText.Format("UxCode_Orders_BatchPlanMoreIssuesFormat", plan.Issues.Count - 3);
+        return text;
+    }
+
     private void RunConfirmedBatch(OrderBatchService bridge, string templateId, string source, string mapping, int? version)
     {
         var planResponse = bridge.PlanBatch(templateId, source, mapping, version);
         var plan = OrderBatchService.ReadPlan(planResponse);
         if (plan is null || !plan.Valid)
         {
-            if (plan is not null) ShowStatus(UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", plan.Total, plan.ValidRows, plan.InvalidRows));
+            if (plan is not null) ShowStatus(UxText.Format("UxCode_Orders_BatchPlanSummaryFormat", plan.Total, plan.ValidRows, plan.InvalidRows) + BatchPlanIssueText(plan));
             if (plan is null || planResponse.Error is not null) ShowStatus(UxText.ErrorStatus(planResponse.Error?.Code ?? "", planResponse.Error?.Message ?? "", planResponse.Error?.Fix ?? ""));
             return;
         }

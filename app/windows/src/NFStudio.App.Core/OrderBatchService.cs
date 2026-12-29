@@ -7,7 +7,9 @@ namespace NFStudio.App.Core;
 
 public sealed record OrderBatchSummary(string Id, int Total, int Succeeded, int Failed, int Queued, string CreatedAt);
 
-public sealed record OrderBatchPlanSummary(bool Valid, int Total, int ValidRows, int InvalidRows);
+public sealed record OrderBatchPlanIssue(int Row, string Code, string Message);
+
+public sealed record OrderBatchPlanSummary(bool Valid, int Total, int ValidRows, int InvalidRows, IReadOnlyList<OrderBatchPlanIssue> Issues);
 
 public sealed record OrderBatchRunSummary(string BatchId, int Total, int Succeeded, int Failed, int Queued);
 
@@ -112,7 +114,19 @@ public sealed class OrderBatchService
             if (sum.TryGetProperty("total", out var x) && x.TryGetInt32(out var n)) total = n;
             if (sum.TryGetProperty("valid", out x) && x.TryGetInt32(out n)) validRows = n;
             if (sum.TryGetProperty("invalid", out x) && x.TryGetInt32(out n)) invalidRows = n;
-            return new OrderBatchPlanSummary(valid, total, validRows, invalidRows);
+            var issues = new List<OrderBatchPlanIssue>();
+            if (doc.RootElement.TryGetProperty("rows", out var rowItems) && rowItems.ValueKind == JsonValueKind.Array)
+                foreach (var rowItem in rowItems.EnumerateArray())
+                {
+                    var rn = rowItem.TryGetProperty("row", out var rr) && rr.TryGetInt32(out var ri) ? ri : 0;
+                    if (!rowItem.TryGetProperty("issues", out var issueItems) || issueItems.ValueKind != JsonValueKind.Array) continue;
+                    foreach (var issue in issueItems.EnumerateArray())
+                    {
+                        if (!issue.TryGetProperty("code", out var c) || !issue.TryGetProperty("message", out var m)) continue;
+                        if (rn > 0) issues.Add(new OrderBatchPlanIssue(rn, c.GetString() ?? "", m.GetString() ?? ""));
+                    }
+                }
+            return new OrderBatchPlanSummary(valid, total, validRows, invalidRows, issues);
         }
         catch { return null; }
     }
