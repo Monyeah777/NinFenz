@@ -56,3 +56,23 @@ def test_mcp_generated_tool_list_exposes_port_and_template_ops():
         assert by[name]["annotations"].get("readOnlyHint") is False
     for name in ("port-route","port-plan","template-port-plan"):
         assert by[name]["annotations"].get("readOnlyHint") is True
+
+
+def _write_grant(tmp_path):
+    g = tmp_path / "grant.json"
+    g.write_text(json.dumps({"schema":"nf-capability-grant/1","session":"port-cli-test","actor":{"kind":"human","id":"tester"},"granted":["edit"],"denied":[]}), encoding="utf-8")
+    return g
+
+
+def test_granted_propose_review_routes_accepted_asset(tmp_path):
+    grant_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path))}
+    root = str(tmp_path / "root")
+    asset = {"schema":"nf-asset/2","id":"a_cli-approved","kind":"text","name":"CLI approved","digest":"c"*64,"size":1,"revision":1,"status":"candidate","interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},"provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    p = run_cli("dev","run","--op","asset-ledger-propose","--input",json.dumps({"root":root,"asset":asset}),"--approve","--json",env=grant_env)
+    env = p.envelope(); assert env["ok"] is True and env["result"]["status"] == "candidate"
+    r = run_cli("dev","run","--op","asset-ledger-review","--input",json.dumps({"root":root,"id":"a_cli-approved","decision":"accept","reviewer":"tester","at":"2026-01-02T00:00:00Z","note":"cli"}),"--approve","--json",env=grant_env)
+    env2 = r.envelope(); assert env2["ok"] is True and env2["result"]["status"] == "accepted"
+    q = run_cli("dev","run","--op","port-route","--input",json.dumps({"root":root,"requirements":[{"contract":"nf.asset.legacy.text@1"}]}),"--json")
+    env3 = q.envelope(); assert env3["ok"] is True
+    assert env3["result"]["routable"] is True
+    assert env3["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:a_cli-approved"
