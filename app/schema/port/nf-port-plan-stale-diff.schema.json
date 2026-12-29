@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/port/nf-port-plan-stale-diff.schema.json",
+  "title": "NF Port Plan Stale Diff（nf-port-plan-stale-diff/1）",
+  "description": "路由计划失效差分：比较同身份的两份closure/template/order/batch路由计划，列出步骤与可达性变化；仅provider池无关变化不算stale。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plan_schema",
+    "stale",
+    "previous_plan_digest",
+    "current_plan_digest",
+    "reasons",
+    "stale_branches",
+    "changed_providers",
+    "previous_routable",
+    "current_routable"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-port-plan-stale-diff/1"
+    },
+    "plan_schema": {
+      "enum": [
+        "nf-port-closure-plan/1",
+        "nf-template-route-plan/1",
+        "nf-order-route-plan/1",
+        "nf-order-batch-route-plan/1"
+      ]
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "previous_plan_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "current_plan_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stale_branches": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changed_providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "branch",
+          "step",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "branch": {
+            "type": "string"
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "previous_routable": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "current_routable": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  }
+}
