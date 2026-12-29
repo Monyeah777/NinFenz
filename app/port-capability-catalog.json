@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "53fd9c3fd1439f09a9cb409123a06efb6f716aad08658f9d1f517d5b91e0b279",
+  "catalog_digest": "408b3450a1352ba66c0ab12d12a9a1e4eef2c0b158b09705495d5e5cbf023708",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -22146,6 +22146,60 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op order-port-plan; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.order-port-plan.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "order-port-plan in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "allow_degraded": {
+            "type": "boolean"
+          },
+          "allow_write": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "object"
+          },
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op order-port-plan; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.order-port-plan.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "order-port-plan out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op order-proposal-check; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.order-proposal-check.in@1",
       "implements": [],
@@ -39307,11 +39361,11 @@
     }
   ],
   "counts": {
-    "contracts": 1759,
-    "entries": 866,
+    "contracts": 1761,
+    "entries": 867,
     "missing": 0,
-    "opaque": 1742,
-    "providers": 866,
+    "opaque": 1744,
+    "providers": 867,
     "semantic": 17
   },
   "providers": [
@@ -54998,6 +55052,38 @@
     {
       "adapter": {
         "capability": null,
+        "registry_name": "order-port-plan",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "order-port-plan（）",
+      "digest": "9053f0644cb0a5b95dc5a8afad3461b19a0c6a885e4d9005c2e17524cd54e034",
+      "id": "core_op:order-port-plan",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.order-port-plan.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.order-port-plan.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
         "registry_name": "order-proposal-check",
         "status": "active"
       },
@@ -67028,8 +67114,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "a88db3cb77102a5500fba55ae2555769e44c19e97a222d6ae44c5928ea45000e",
-  "registry_version": "cap-reg-2026-12-29.35",
+  "registry_digest": "2c8f5b7644a9b72a8671961622b4134ec33564baf2f9a95bb504c681af7cd41c",
+  "registry_version": "cap-reg-2026-12-29.36",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

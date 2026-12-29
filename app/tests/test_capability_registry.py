@@ -160,7 +160,7 @@ def test_registry_input_schemas_are_typed_and_closed_on_documented_ops():
         for field in inp.get("required") or []:
             assert field in inp["properties"], (e["name"], field)
     assert total >= 400 and typed >= total - 3, (typed, total)
-    assert core_handler == 380, "CLI.md 未登记的 op 必须由 core handler 字段补录（+V6-28 8: 5 读 + 3 写；+V6-27 6: 5 读 + 1 写；+V6-26 8: 4 读 + 4 写；+V6-25 5: 3 读 + 2 写；+V6-24 5: 3 读 + 2 写；+V6-23 7: 5 读 + 2 写；+V6-22 23: 17 读 + 6 写；+V6-21 13: 9 读 + 4 写）"
+    assert core_handler == 381, "CLI.md 未登记的 op 必须由 core handler 字段补录（+V6-28 8: 5 读 + 3 写；+V6-27 6: 5 读 + 1 写；+V6-26 8: 4 读 + 4 写；+V6-25 5: 3 读 + 2 写；+V6-24 5: 3 读 + 2 写；+V6-23 7: 5 读 + 2 写；+V6-22 23: 17 读 + 6 写；+V6-21 13: 9 读 + 4 写）"
     by = {e["name"]: e for e in reg["entries"]}
     assert by["capability-get"]["input_schema"]["required"] == ["name"]
     assert by["iade-search"]["input_schema"]["properties"]["field"]["enum"] == [

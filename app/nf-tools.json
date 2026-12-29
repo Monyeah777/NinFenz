@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 866,
+  "count": 867,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -246,6 +246,7 @@
     "order-freeze-list",
     "order-handoff-verify",
     "order-merge-list",
+    "order-port-plan",
     "order-timeline-show",
     "order-timeline-verify",
     "outline-list",
@@ -392,7 +393,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 630,
+    "none": 631,
     "fs_write": 236,
     "unknown": 0
   },
@@ -9485,6 +9486,27 @@
       ]
     },
     {
+      "name": "order-port-plan",
+      "documented": false,
+      "request_fields": [
+        "allow_degraded",
+        "allow_write",
+        "order",
+        "providers",
+        "root",
+        "seeds"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "order-proposal-check",
       "documented": true,
       "request_fields": [
@@ -16483,7 +16505,7 @@
       ]
     }
   ],
-  "registry_digest": "a88db3cb77102a5500fba55ae2555769e44c19e97a222d6ae44c5928ea45000e",
-  "registry_version": "cap-reg-2026-12-29.35",
-  "digest": "8253e826da8748b2ef1237ff9528906e2e8856f032301868f6842f9b5444f816"
+  "registry_digest": "2c8f5b7644a9b72a8671961622b4134ec33564baf2f9a95bb504c681af7cd41c",
+  "registry_version": "cap-reg-2026-12-29.36",
+  "digest": "a8b95f003ab2f6f36e79c883181f16d7bbe16ae34e13668b395abf06af7c083d"
 }

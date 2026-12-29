@@ -115,3 +115,14 @@ def test_real_assemble_provenance_reenter_review_route(core, tmp_path):
     env4 = rt.envelope(); assert env4["ok"] is True
     assert env4["result"]["routable"] is True
     assert env4["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:" + aid
+
+
+def test_order_port_plan_through_dev_run():
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.text@1"
+    provider = {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a"*64,"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],"availability":"available","side_effect":"read","consent_required":False}
+    r = run_cli("dev","run","--op","order-port-plan","--input",json.dumps({"order":order,"providers":[provider]}),"--json")
+    env = r.envelope(); assert env["ok"] is True
+    plan = env["result"]
+    assert plan["routable"] is True and plan["legacy"] is False
+    assert plan["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
