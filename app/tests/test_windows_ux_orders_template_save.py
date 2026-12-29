@@ -17,3 +17,14 @@ def test_orders_save_template_dialog_is_safe_and_confirmed() -> None:
     assert "AutomationProperties.SetName(nameBox" in src
     assert "App.ReportUiException(ex, \"Orders.SaveTemplate\")" in src
     assert 'x:Name="SaveTemplateButton"' in XAML.read_text(encoding="utf-8")
+
+
+def test_orders_instantiate_template_dialog_is_confirmed() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private async Task ShowInstantiateDialogAsync" in src
+    assert "DefaultButton = ContentDialogButton.Close" in src
+    assert "if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;" in src
+    assert "if (string.IsNullOrWhiteSpace(inputs.Text))" in src
+    assert "bridge.InstantiateTemplate(choices[chooser.SelectedIndex].Id, inputs.Text)" in src
+    assert 'SetName(inputs, UxText.Get("UxCode_Orders_TemplateInputsHeader"))' in src
+    assert "App.ReportUiException(ex, \"Orders.InstantiateTemplate\")" in src

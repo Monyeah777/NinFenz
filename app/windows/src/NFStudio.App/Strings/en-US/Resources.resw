@@ -6061,4 +6061,15 @@ candidates: </value></data>
   <data name="UxCode_Orders_TemplateSaveSelect" xml:space="preserve"><value>Select an order in the list first.</value></data>
   <data name="UxCode_Orders_TemplateNameRequired" xml:space="preserve"><value>Enter a template name.</value></data>
   <data name="UxCode_Orders_TemplateSavedFormat" xml:space="preserve"><value>Template saved: {0}</value></data>
+  <data name="UxCode_Orders_TemplateInstantiateButton" xml:space="preserve"><value>New from template</value></data>
+  <data name="UxCode_Orders_TemplateInstantiateDialogTitle" xml:space="preserve"><value>Create an order from a production template</value></data>
+  <data name="UxCode_Orders_TemplateChooseHeader" xml:space="preserve"><value>Choose template</value></data>
+  <data name="UxCode_Orders_TemplateInputsHeader" xml:space="preserve"><value>New inputs (JSON object: slot → text)</value></data>
+  <data name="UxCode_Orders_TemplateInputsPlaceholder" xml:space="preserve"><value>{"SLOT-01":"new content"}</value></data>
+  <data name="UxCode_Orders_TemplateInputsHelp" xml:space="preserve"><value>Choose a template and enter new inputs. This creates a brand-new order draft and leaves the original successful sample untouched.</value></data>
+  <data name="UxCode_Orders_TemplateInstantiatePrimary" xml:space="preserve"><value>Create order draft</value></data>
+  <data name="UxCode_Orders_TemplateInstantiateEmpty" xml:space="preserve"><value>No production templates are available yet.</value></data>
+  <data name="UxCode_Orders_TemplateInputsRequired" xml:space="preserve"><value>Enter the new inputs as JSON.</value></data>
+  <data name="UxCode_Orders_TemplateInstantiatedFormat" xml:space="preserve"><value>Order draft created from template: {0}</value></data>
+  <data name="UxCode_Orders_TemplateInstantiated" xml:space="preserve"><value>Order draft created from template.</value></data>
 </root>

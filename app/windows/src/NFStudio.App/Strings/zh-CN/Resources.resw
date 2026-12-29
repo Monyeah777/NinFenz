@@ -6061,4 +6061,15 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_TemplateSaveSelect" xml:space="preserve"><value>先在列表中选择一个生产单。</value></data>
   <data name="UxCode_Orders_TemplateNameRequired" xml:space="preserve"><value>请填写模板名称。</value></data>
   <data name="UxCode_Orders_TemplateSavedFormat" xml:space="preserve"><value>已保存模板：{0}</value></data>
+  <data name="UxCode_Orders_TemplateInstantiateButton" xml:space="preserve"><value>从模板新建</value></data>
+  <data name="UxCode_Orders_TemplateInstantiateDialogTitle" xml:space="preserve"><value>从生产模板新建订单</value></data>
+  <data name="UxCode_Orders_TemplateChooseHeader" xml:space="preserve"><value>选择模板</value></data>
+  <data name="UxCode_Orders_TemplateInputsHeader" xml:space="preserve"><value>新输入（JSON 对象：槽位→文本）</value></data>
+  <data name="UxCode_Orders_TemplateInputsPlaceholder" xml:space="preserve"><value>{"SLOT-01":"新内容"}</value></data>
+  <data name="UxCode_Orders_TemplateInputsHelp" xml:space="preserve"><value>选择模板并填写新输入。将生成一个全新的生产单草稿，不会修改原成功样例。</value></data>
+  <data name="UxCode_Orders_TemplateInstantiatePrimary" xml:space="preserve"><value>生成订单草稿</value></data>
+  <data name="UxCode_Orders_TemplateInstantiateEmpty" xml:space="preserve"><value>还没有可用的生产模板。</value></data>
+  <data name="UxCode_Orders_TemplateInputsRequired" xml:space="preserve"><value>请输入新输入的 JSON。</value></data>
+  <data name="UxCode_Orders_TemplateInstantiatedFormat" xml:space="preserve"><value>已由模板创建生产单草稿：{0}</value></data>
+  <data name="UxCode_Orders_TemplateInstantiated" xml:space="preserve"><value>已由模板创建生产单草稿。</value></data>
 </root>

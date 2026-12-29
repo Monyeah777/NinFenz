@@ -834,6 +834,12 @@ try {
     $saveTemplateButton = WaitId 'SaveTemplateButton' 10
     $saveTemplateInfo = Get-ElInfo $saveTemplateButton
     Add-Check 'orders.save_template_button_name' ($null -ne $saveTemplateInfo -and $saveTemplateInfo.name -eq '另存为模板') ('name=' + $(if ($null -eq $saveTemplateInfo) { '' } else { $saveTemplateInfo.name }))
+    $instantiateTemplateButton = WaitId 'TemplateInstantiateButton' 10
+    $instantiateTemplateInfo = Get-ElInfo $instantiateTemplateButton
+    Add-Check 'a11y.orders_template_instantiate_button_name' ($null -ne $instantiateTemplateInfo -and $instantiateTemplateInfo.name -eq '从模板新建') ('name=' + $(if ($null -eq $instantiateTemplateInfo) { '' } else { $instantiateTemplateInfo.name }))
+    if ($null -ne $instantiateTemplateButton) { Invoke-El $instantiateTemplateButton 'TemplateInstantiateButton' }
+    $instantiateEmptyShown = [bool](Wait-Until { (NameOf 'StatusText') -like '*还没有可用的生产模板*' } 20)
+    Add-Check 'orders.template_instantiate_empty_status' $instantiateEmptyShown ('StatusText=' + (NameOf 'StatusText'))
     if ($null -ne $templateListButton) { Invoke-El $templateListButton 'TemplateListButton' }
     $templateListShown = [bool](Wait-Until { (NameOf 'StatusText') -like '*还没有保存的生产模板*' } 30)
     Add-Check 'orders.template_list_empty_status' $templateListShown ('StatusText=' + (NameOf 'StatusText'))

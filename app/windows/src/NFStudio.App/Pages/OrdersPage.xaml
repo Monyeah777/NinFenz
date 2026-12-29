@@ -22,6 +22,7 @@
                 <Button x:Uid="OrdersPage_RefreshButton" x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单" />
                 <Button x:Name="TemplateListButton" Click="OnTemplateList" AutomationProperties.Name="查看生产模板" />
                 <Button x:Name="SaveTemplateButton" Click="OnSaveTemplate" AutomationProperties.Name="将选中的生产单另存为模板" />
+                <Button x:Name="TemplateInstantiateButton" Click="OnInstantiateTemplate" AutomationProperties.Name="从生产模板新建订单" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="InvalidText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
