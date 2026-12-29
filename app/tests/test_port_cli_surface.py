@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
 from conftest import run_cli
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_dev_run_exposes_port_route_and_port_plan():
@@ -26,3 +30,29 @@ def test_ledger_write_requires_explicit_approval_and_creates_nothing(tmp_path):
     env = r.json(); assert env["ok"] is False and env["error"]["code"] == "NF-E-003"
     assert any(w in env["error"]["message"] for w in ("approve", "同意", "审批"))
     assert not (tmp_path / "root" / "asset-ledger").exists()
+
+
+def test_dev_run_exposes_template_port_requirements_and_plan():
+    t = json.loads((ROOT / "app/fixtures/production-template/valid/nf-production-template.json").read_text(encoding="utf-8"))
+    t["slots"][0]["contract"] = "nf.asset.text@1"
+    r = run_cli("dev","run","--op","template-port-requirements","--input",json.dumps({"template":t}),"--json")
+    env = r.envelope(); assert env["ok"] is True
+    assert env["result"]["requirements"][0]["slot"] == "brief"
+    assert env["result"]["requirements"][0]["contract"] == "nf.asset.text@1"
+    provider = {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a"*64,"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],"availability":"available","side_effect":"read","consent_required":False}
+    r2 = run_cli("dev","run","--op","template-port-plan","--input",json.dumps({"template":t,"providers":[provider]}),"--json")
+    env2 = r2.envelope(); assert env2["ok"] is True
+    plan = env2["result"]
+    assert plan["routable"] is True
+    assert plan["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
+
+
+def test_mcp_generated_tool_list_exposes_port_and_template_ops():
+    mcp = json.loads((ROOT / "app/mcp-capability-tools.json").read_text(encoding="utf-8"))
+    by = {t["name"]: t for t in mcp["tools"]}
+    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-propose","asset-ledger-review"):
+        assert name in by
+    for name in ("asset-ledger-propose","asset-ledger-review"):
+        assert by[name]["annotations"].get("readOnlyHint") is False
+    for name in ("port-route","port-plan","template-port-plan"):
+        assert by[name]["annotations"].get("readOnlyHint") is True
