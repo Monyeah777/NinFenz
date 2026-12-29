@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 891
+    "pro": 895
   },
   "daily": [
     {
@@ -1504,6 +1504,22 @@
         "export"
       ],
       "title": "assembly-view-submit-task"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "asset-ledger-list",
+      "ops": [
+        "asset-ledger-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-list"
     },
     {
       "default": "ask",
@@ -9338,6 +9354,54 @@
         "export"
       ],
       "title": "point-view-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "port-graph-check",
+      "ops": [
+        "port-graph-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-graph-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "port-route",
+      "ops": [
+        "port-route"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-route"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "port-stale-diff",
+      "ops": [
+        "port-stale-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-stale-diff"
     },
     {
       "default": "allow",

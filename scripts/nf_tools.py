@@ -263,5 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     print(render(build(ROOT)), end="")
     return 0
 
+READ_OPS = frozenset(set(READ_OPS) | {"port-route", "port-graph-check", "port-stale-diff", "asset-ledger-list"})
+
 if __name__ == "__main__":
     raise SystemExit(main())

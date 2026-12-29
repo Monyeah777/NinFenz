@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "c99413cb8fc3692df3d82a2012275d390bc59ec4168d5a37e2aa977a0b9b5bb4",
+  "catalog_digest": "7b89ab559e5fcc81f50d0e375e3c4c1d58965d6409cd097f4eec449ca8f764a4",
   "contracts": [
     {
       "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
@@ -3100,6 +3100,48 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-assembly-view-operation/1`（action:submit-task,task_id,task,task_digest,link_id,link_digest,link_path,link；真写 V6-58 task-center 任务并写 assembly-view/links/<task_id>.json 回链）",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-list.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-list in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "root": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "accepted",
+              "canonical",
+              "deprecated",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-list.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-list out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
         "type": "object"
       }
     },
@@ -24324,6 +24366,131 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op port-graph-check; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-graph-check.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-graph-check in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "graph": {
+            "type": "object"
+          },
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-graph-check; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-graph-check.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-graph-check out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-route; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-route.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-route in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "requirements": {
+            "items": {
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirements"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-route; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-route.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-route out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-stale-diff; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-stale-diff.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-stale-diff in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "current": {
+            "type": "object"
+          },
+          "previous": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "previous",
+          "current"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-stale-diff; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-stale-diff.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-stale-diff out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op portable-exit; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.portable-exit.in@1",
       "implements": [],
@@ -38619,11 +38786,11 @@
     }
   ],
   "counts": {
-    "contracts": 1720,
-    "entries": 855,
+    "contracts": 1728,
+    "entries": 859,
     "missing": 0,
-    "opaque": 1720,
-    "providers": 855,
+    "opaque": 1728,
+    "providers": 859,
     "semantic": 0
   },
   "providers": [
@@ -40769,6 +40936,38 @@
       ],
       "schema": "nf-port-provider/1",
       "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
+        "registry_name": "asset-ledger-list",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "asset-ledger-list（）",
+      "digest": "73128cd8225c05664e2527106ebf5bc79c6476bde477c090dd30d1759a79e21d",
+      "id": "core_op:asset-ledger-list",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-list.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-list.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
       "version": "1"
     },
     {
@@ -56038,6 +56237,102 @@
     {
       "adapter": {
         "capability": null,
+        "registry_name": "port-graph-check",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "port-graph-check（）",
+      "digest": "9a932ec73083f4ba1bac92ca5ea60bccf80e688da48e4a08e8983d38fe08f50e",
+      "id": "core_op:port-graph-check",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-graph-check.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-graph-check.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
+        "registry_name": "port-route",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "port-route（）",
+      "digest": "881d5b623df32a0a27a062cd34597036e20f32fc8af61ca53f793d90f25e6117",
+      "id": "core_op:port-route",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-route.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-route.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
+        "registry_name": "port-stale-diff",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "port-stale-diff（）",
+      "digest": "903fffbc48e3c8f037769338b6c4988751f3a069fbc06301db1b8defe3a661af",
+      "id": "core_op:port-stale-diff",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-stale-diff.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-stale-diff.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
         "registry_name": "portable-exit",
         "status": "active"
       },
@@ -65988,8 +66283,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "05eae08c3b6c1b29cc864d707e670444853959f853227822097b39f367c53a32",
-  "registry_version": "cap-reg-2026-12-21.28",
+  "registry_digest": "cd314d8ff6c5155f0e5d0daa5cc866c1f47080986c0bdc98c796723c33b25cbf",
+  "registry_version": "cap-reg-2026-12-29.29",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

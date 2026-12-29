@@ -738,3 +738,8 @@ for _v7_name, (_v7_args, _v7_types, _v7_conf) in _V7_MULTI_AUTO_SPECS.items():
 EXTRA_REQUEST_SPECS["clarification-box-ask"] = {"required": ["root", "task", "kind", "prompt"],
     "properties": {"root": {"type": "string", "minLength": 1}, "task": {"type": "string", "minLength": 1},
                    "kind": {"type": "string", "enum": ["choice", "fill"]}, "prompt": {"type": "string", "minLength": 1}}}
+
+EXTRA_REQUEST_SPECS["port-route"] = {"required":["requirements"],"properties":{"requirements":{"type":"array","minItems":1,"items":{"type":"object"}},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["port-graph-check"] = {"required":["graph"],"properties":{"graph":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["port-stale-diff"] = {"required":["previous","current"],"properties":{"previous":{"type":"object"},"current":{"type":"object"}}}
+EXTRA_REQUEST_SPECS["asset-ledger-list"] = {"required":["root"],"properties":{"root":{"type":"string"},"status":{"enum":["candidate","accepted","canonical","deprecated","rejected"]}}}

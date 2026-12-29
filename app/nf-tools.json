@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 855,
+  "count": 859,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -39,6 +39,7 @@
     "assembly-report-omit",
     "assembly-report-show",
     "assembly-report-verify",
+    "asset-ledger-list",
     "build-journal",
     "build-receipt-generate",
     "build-receipt-list",
@@ -267,6 +268,9 @@
     "point-usage",
     "point-view-create",
     "point-view-show",
+    "port-graph-check",
+    "port-route",
+    "port-stale-diff",
     "preservation-archive-list",
     "preservation-archive-open",
     "preservation-archive-show",
@@ -381,7 +385,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 623,
+    "none": 627,
     "fs_write": 232,
     "unknown": 0
   },
@@ -1630,6 +1634,23 @@
       "result": "`nf-assembly-view-operation/1`（action:submit-task,task_id,task,task_digest,link_id,link_digest,link_path,link；真写 V6-58 task-center 任务并写 assembly-view/links/<task_id>.json 回链）",
       "exit": "写 op（fs_write+edit+consent；缺 confirm→NF-AV-020、空 reason→NF-AV-021 exit 3 零写）：调 task_center_submit_op 真落任务；未知节点 NF-AV-004、stale NF-AV-010；链接冲突 NF-AV-022 不覆盖",
       "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "asset-ledger-list",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "status"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
       "ends": [
         "cli",
         "android",
@@ -10482,6 +10503,59 @@
       ]
     },
     {
+      "name": "port-graph-check",
+      "documented": false,
+      "request_fields": [
+        "graph",
+        "providers",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "port-route",
+      "documented": false,
+      "request_fields": [
+        "providers",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "port-stale-diff",
+      "documented": false,
+      "request_fields": [
+        "current",
+        "previous"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "portable-exit",
       "documented": true,
       "request_fields": [
@@ -16267,7 +16341,7 @@
       ]
     }
   ],
-  "registry_digest": "05eae08c3b6c1b29cc864d707e670444853959f853227822097b39f367c53a32",
-  "registry_version": "cap-reg-2026-12-21.28",
-  "digest": "b7c81f8a6faad8336f53cb83a4843852745c6a432e0fa577c830579412bdbdd3"
+  "registry_digest": "cd314d8ff6c5155f0e5d0daa5cc866c1f47080986c0bdc98c796723c33b25cbf",
+  "registry_version": "cap-reg-2026-12-29.29",
+  "digest": "22def6a5ac1fc45c0fb014d13b04c15d4b2016fa0b387030243f7c98bcddc3ee"
 }
