@@ -16,3 +16,15 @@ def test_batch_source_picker_is_csv_json_only_and_accessible() -> None:
     assert "App.ReportUiException(ex, \"Orders.BatchSourceBrowse\")" in src
     assert src.count("sourceRow.Children.Add(MakeBatchSourceButton(sourceBox))") == 3
     assert 'AutomationProperties.SetName(button, UxText.Get("UxCode_Orders_BatchBrowseButton"))' in src
+
+
+def test_batch_source_fields_accept_csv_json_drops() -> None:
+    src = SRC.read_text(encoding="utf-8")
+    assert src.count("sourceBox.AllowDrop = true; sourceBox.DragOver += OnBatchSourceDragOver; sourceBox.Drop += OnBatchSourceDrop;") == 3
+    assert "private void OnBatchSourceDragOver" in src
+    assert "private async void OnBatchSourceDrop" in src
+    assert "GetStorageItemsAsync()" in src
+    assert 'f.FileType.Equals(".csv", StringComparison.OrdinalIgnoreCase)' in src
+    assert 'f.FileType.Equals(".json", StringComparison.OrdinalIgnoreCase)' in src
+    assert "if (file is null)" in src and "UxCode_Orders_BatchDropUnsupported" in src
+    assert "App.ReportUiException(ex, \"Orders.BatchSourceDrop\")" in src

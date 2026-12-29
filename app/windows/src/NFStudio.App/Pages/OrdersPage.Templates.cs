@@ -104,6 +104,24 @@ public sealed partial class OrdersPage
         ShowStatus(orderId.Length > 0 ? UxText.Format("UxCode_Orders_TemplateInstantiatedFormat", orderId) : UxText.Get("UxCode_Orders_TemplateInstantiated"));
     }
 
+    private void OnBatchSourceDragOver(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
+    }
+
+    private async void OnBatchSourceDrop(object sender, DragEventArgs e)
+    {
+        try
+        {
+            if (sender is not TextBox box || !e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems)) return;
+            var items = await e.DataView.GetStorageItemsAsync();
+            var file = items.OfType<Windows.Storage.StorageFile>().FirstOrDefault(f => f.FileType.Equals(".csv", StringComparison.OrdinalIgnoreCase) || f.FileType.Equals(".json", StringComparison.OrdinalIgnoreCase));
+            if (file is null) { ShowStatus(UxText.Get("UxCode_Orders_BatchDropUnsupported")); return; }
+            box.Text = file.Path;
+        }
+        catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchSourceDrop"); }
+    }
+
     private Button MakeBatchSourceButton(TextBox target)
     {
         var button = new Button { Content = UxText.Get("UxCode_Orders_BatchBrowseButton"), Tag = target };
@@ -156,7 +174,7 @@ public sealed partial class OrdersPage
         var templateBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"), PlaceholderText = "pt_..." };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(templateBox, UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"));
         var sourceBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanSourceHeader"), PlaceholderText = "inputs.csv / sources.json" };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchPlanSourceHeader"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchPlanSourceHeader")); sourceBox.AllowDrop = true; sourceBox.DragOver += OnBatchSourceDragOver; sourceBox.Drop += OnBatchSourceDrop;
         var mappingBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanMappingHeader"), PlaceholderText = "[{\"column\":\"title\",\"slot\":\"SLOT-01\"}]", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 72 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(mappingBox, UxText.Get("UxCode_Orders_BatchPlanMappingHeader"));
         var versionBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanVersionHeader"), PlaceholderText = UxText.Get("UxCode_Orders_BatchPlanVersionHeader") };
@@ -199,7 +217,7 @@ public sealed partial class OrdersPage
         var templateBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"), PlaceholderText = "pt_..." };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(templateBox, UxText.Get("UxCode_Orders_BatchPlanTemplateHeader"));
         var sourceBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanSourceHeader"), PlaceholderText = "inputs.csv / sources.json" };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchPlanSourceHeader"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchPlanSourceHeader")); sourceBox.AllowDrop = true; sourceBox.DragOver += OnBatchSourceDragOver; sourceBox.Drop += OnBatchSourceDrop;
         var mappingBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanMappingHeader"), PlaceholderText = "[{\"column\":\"title\",\"slot\":\"SLOT-01\"}]", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 72 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(mappingBox, UxText.Get("UxCode_Orders_BatchPlanMappingHeader"));
         var versionBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchPlanVersionHeader"), PlaceholderText = UxText.Get("UxCode_Orders_BatchPlanVersionHeader") };
@@ -252,7 +270,7 @@ public sealed partial class OrdersPage
         var rowBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchRetryRowHeader"), PlaceholderText = "1" };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(rowBox, UxText.Get("UxCode_Orders_BatchRetryRowHeader"));
         var sourceBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchRetrySourceHeader"), PlaceholderText = "inputs.csv / sources.json" };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchRetrySourceHeader"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchRetrySourceHeader")); sourceBox.AllowDrop = true; sourceBox.DragOver += OnBatchSourceDragOver; sourceBox.Drop += OnBatchSourceDrop;
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Orders_BatchRetryHelp"), TextWrapping = TextWrapping.Wrap });
         var sourceRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; sourceRow.Children.Add(sourceBox); sourceRow.Children.Add(MakeBatchSourceButton(sourceBox));
