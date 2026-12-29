@@ -1070,3 +1070,31 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == n + 1
     assert not list(root.rglob("*.lock"))
     perf_gate.enforce(perf_results)
+
+
+def test_q04b_batch_orders_inherit_slot_contract(tmp_path):
+    root = tmp_path / "root"
+    _make_template(root, tmp_path)
+    tpl_file = root / "production-templates" / TID / "v1.json"
+    doc = json.loads(tpl_file.read_text(encoding="utf-8"))
+    for slot in doc["slots"]:
+        if slot["name"] in ("brief", "notes"):
+            slot["contract"] = "nf.asset.text@1"
+    doc["template_digest"] = pt.template_digest(doc)
+    tpl_file.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    csv_path = _write_csv(tmp_path / "rows.csv", _good_rows(2))
+    res = _ok(_run_cli(root, csv_path, "ob_contract-0001"))
+    assert res["summary"]["succeeded"] == 2
+    for row in res["batch"]["rows"]:
+        order = json.loads(Path(row["order_path"]).read_text(encoding="utf-8"))
+        inp = {x["slot"]: x for x in order["inputs"]}
+        assert inp["brief"]["contract"] == "nf.asset.text@1"
+        assert inp["notes"]["contract"] == "nf.asset.text@1"
+        provider = {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a"*64,
+                    "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                    "availability":"available","side_effect":"read","consent_required":False}
+        routed = run_cli("dev","run","--op","order-port-plan","--input",json.dumps({"order":order,"providers":[provider]}),"--json")
+        env = routed.envelope(); assert env["ok"] is True
+        plan = env["result"]
+        assert plan["legacy"] is False and plan["routable"] is True
+        assert {p["slot"] for p in plan["plans"]} == {"brief", "notes"}
