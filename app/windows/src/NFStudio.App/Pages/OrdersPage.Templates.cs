@@ -118,6 +118,7 @@ public sealed partial class OrdersPage
             var file = items.OfType<Windows.Storage.StorageFile>().FirstOrDefault(f => f.FileType.Equals(".csv", StringComparison.OrdinalIgnoreCase) || f.FileType.Equals(".json", StringComparison.OrdinalIgnoreCase));
             if (file is null) { ShowStatus(UxText.Get("UxCode_Orders_BatchDropUnsupported")); return; }
             box.Text = file.Path;
+            ShowStatus(UxText.Format("UxCode_Orders_BatchSourceChosenFormat", Path.GetFileName(file.Path)));
         }
         catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchSourceDrop"); }
     }
@@ -140,7 +141,7 @@ public sealed partial class OrdersPage
             picker.FileTypeFilter.Add(".json");
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
-            if (file is not null) box.Text = file.Path;
+            if (file is not null) { box.Text = file.Path; ShowStatus(UxText.Format("UxCode_Orders_BatchSourceChosenFormat", Path.GetFileName(file.Path))); }
         }
         catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchSourceBrowse"); }
     }

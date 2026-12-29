@@ -6222,4 +6222,5 @@ candidates: </value></data>
   <data name="UxCode_Orders_BatchShowMoreFormat" xml:space="preserve"><value>{0} more failed rows.</value></data>
   <data name="UxCode_Orders_BatchBrowseButton" xml:space="preserve"><value>Choose file…</value></data>
   <data name="UxCode_Orders_BatchDropUnsupported" xml:space="preserve"><value>Drop a .csv or .json source table file.</value></data>
+  <data name="UxCode_Orders_BatchSourceChosenFormat" xml:space="preserve"><value>Source table selected: {0}</value></data>
 </root>

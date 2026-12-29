@@ -6222,4 +6222,5 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_BatchShowMoreFormat" xml:space="preserve"><value>另有 {0} 个失败行。</value></data>
   <data name="UxCode_Orders_BatchBrowseButton" xml:space="preserve"><value>选择文件…</value></data>
   <data name="UxCode_Orders_BatchDropUnsupported" xml:space="preserve"><value>请拖入一个 .csv 或 .json 源表文件。</value></data>
+  <data name="UxCode_Orders_BatchSourceChosenFormat" xml:space="preserve"><value>已选择源表：{0}</value></data>
 </root>
