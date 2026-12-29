@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 861,
+  "count": 862,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -271,6 +271,7 @@
     "point-view-create",
     "point-view-show",
     "port-graph-check",
+    "port-plan",
     "port-route",
     "port-stale-diff",
     "preservation-archive-list",
@@ -387,7 +388,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 627,
+    "none": 628,
     "fs_write": 234,
     "unknown": 0
   },
@@ -10561,6 +10562,27 @@
       ]
     },
     {
+      "name": "port-plan",
+      "documented": false,
+      "request_fields": [
+        "allow_degraded",
+        "allow_write",
+        "goal",
+        "providers",
+        "root",
+        "seeds"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "port-route",
       "documented": false,
       "request_fields": [
@@ -16381,7 +16403,7 @@
       ]
     }
   ],
-  "registry_digest": "1847b17863a9910c2acd953c7bc96bb4414cda1cb68980178cb0eb93ab949751",
-  "registry_version": "cap-reg-2026-12-29.30",
-  "digest": "412b8554cd4662aeca922689ef3234ea7b8e10fbbd64b032232d5d85fdb88686"
+  "registry_digest": "adb45237b3d490ac226d392201455f72f17720f186ba1fcd2690eed2c1fdb70f",
+  "registry_version": "cap-reg-2026-12-29.31",
+  "digest": "ebbaac0da36948cbfc8d58806e480d41222ca7a6f250816748b1ee8497546b3f"
 }

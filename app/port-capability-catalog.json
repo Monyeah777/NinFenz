@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "bfab0b6bc90c72e79990c02f2bb8ed5ac68f6fda9e887a30580dec00497d6f9d",
+  "catalog_digest": "7556e12262627cadee4fd7eb36e1c0ee4452e71ceb21fe9dbb7225dfc91fcd3c",
   "contracts": [
     {
       "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
@@ -24500,6 +24500,60 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op port-plan; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-plan.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-plan in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "allow_degraded": {
+            "type": "boolean"
+          },
+          "allow_write": {
+            "type": "boolean"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-plan; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-plan.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-plan out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op port-route; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.port-route.in@1",
       "implements": [],
@@ -38878,11 +38932,11 @@
     }
   ],
   "counts": {
-    "contracts": 1732,
-    "entries": 861,
+    "contracts": 1734,
+    "entries": 862,
     "missing": 0,
-    "opaque": 1732,
-    "providers": 861,
+    "opaque": 1734,
+    "providers": 862,
     "semantic": 0
   },
   "providers": [
@@ -56425,6 +56479,38 @@
     {
       "adapter": {
         "capability": null,
+        "registry_name": "port-plan",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "port-plan（）",
+      "digest": "a105ded430511917103d525e0d35efd84f9b6c91aec9de03dd86f1ccf1ca1c8f",
+      "id": "core_op:port-plan",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-plan.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-plan.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
         "registry_name": "port-route",
         "status": "active"
       },
@@ -66439,8 +66525,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "1847b17863a9910c2acd953c7bc96bb4414cda1cb68980178cb0eb93ab949751",
-  "registry_version": "cap-reg-2026-12-29.30",
+  "registry_digest": "adb45237b3d490ac226d392201455f72f17720f186ba1fcd2690eed2c1fdb70f",
+  "registry_version": "cap-reg-2026-12-29.31",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

@@ -746,3 +746,5 @@ EXTRA_REQUEST_SPECS["asset-ledger-list"] = {"required":["root"],"properties":{"r
 
 EXTRA_REQUEST_SPECS["asset-ledger-propose"] = {"required":["root","asset"],"properties":{"root":{"type":"string"},"asset":{"type":"object"}}}
 EXTRA_REQUEST_SPECS["asset-ledger-review"] = {"required":["root","id","decision","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"decision":{"enum":["accept","reject"]},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
+
+EXTRA_REQUEST_SPECS["port-plan"] = {"required":["goal"],"properties":{"goal":{"type":"string"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}

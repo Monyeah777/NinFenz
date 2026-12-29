@@ -25,6 +25,16 @@ pub fn port_route(req: &Value) -> OpOutcome {
     Ok((0, rt.route(requirements)?))
 }
 
+/// Read-only: multi-step forward-chaining closure planning for one goal contract.
+pub fn port_plan(req: &Value) -> OpOutcome {
+    let goal = req.get("goal").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("goal contract is required"))?;
+    let seeds: Vec<String> = match req.get("seeds") { None => Vec::new(), Some(Value::Array(a)) if a.iter().all(Value::is_string) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(), _ => return Err(err("seeds must be an array of contract ids")) };
+    let allow_write = req.get("allow_write").and_then(Value::as_bool).unwrap_or(false);
+    let allow_degraded = req.get("allow_degraded").and_then(Value::as_bool).unwrap_or(false);
+    let rt = runtime_for(req)?;
+    Ok((0, crate::port_router::plan_port_closure(rt.catalog(), rt.providers(), goal, &seeds, allow_write, allow_degraded)?))
+}
+
 /// Read-only: validate typed overlays and bind explicit provider_refs in a graph.
 pub fn port_graph_check(req: &Value) -> OpOutcome {
     let graph = req.get("graph").ok_or_else(|| err("graph is required"))?;
@@ -105,6 +115,15 @@ mod tests {
         let _ = std::fs::remove_dir_all(root);
     }
     fn is_route_eligible_hint(doc: &Value) -> bool { doc.get("status").and_then(Value::as_str).map(|s| s == "accepted").unwrap_or(false) }
+    #[test]
+    fn port_plan_operator_builds_a_seeded_two_step_closure_over_bundled_catalog() {
+        let bridge = json!({"schema":"nf-port-provider/1","id":"plugin:closure-bridge@1","kind":"plugin","version":"1","digest":"c".repeat(64),"requires":[{"port":"in","contract":"nf.op.assemble.out@1","required":true}],"provides":[{"port":"out","contract":"nf.asset.legacy.text@1"}],"availability":"available","side_effect":"read","consent_required":false});
+        let out = port_plan(&json!({"goal":"nf.asset.legacy.text@1","seeds":["nf.op.assemble.in@1"],"allow_write":true,"providers":[bridge]})).unwrap().1;
+        assert_eq!(out["reachable"], true);
+        let ids: Vec<&str> = out["steps"].as_array().unwrap().iter().filter_map(|s| s["provider_id"].as_str()).collect();
+        assert_eq!(ids, vec!["core_op:assemble", "plugin:closure-bridge@1"]);
+        assert!(crate::schema::validate("nf-port-closure-plan", &out).is_empty());
+    }
 }
 
 /// Write: admit a caller-supplied nf-asset/2 candidate. Never accepts it.
