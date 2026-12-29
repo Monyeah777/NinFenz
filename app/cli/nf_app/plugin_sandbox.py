@@ -26,7 +26,7 @@ workspace，在独立子进程里真实执行：`python -I -S -B -X utf8 runtime
 
 独立入口（未接入 nf 子命令注册表）：
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox run --plugin DIR --request JSON|@FILE|- \
-        [--consent] [--root DIR] [--out DIR] [--timeout-ms N] [--json]
+        [--consent] [--root DIR] [--out DIR] [--bundle-manifest FILE --contract ID] [--timeout-ms N] [--json]
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox verify-audit [--root DIR] [--json]
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox verify-record --record FILE [--json]
 """
@@ -50,6 +50,7 @@ from pathlib import Path
 from typing import Any
 
 from .canonical import CanonicalError, canonical_bytes, digest, sha256_hex
+from .plugin_port_provider import contract_gate
 
 ENGINE = "nf-plugin-sandbox/1"
 MANIFEST_SCHEMA = "nf-plugin-sandbox-manifest/1"
@@ -998,6 +999,8 @@ def _build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--plugin", required=True, help="插件目录（含 manifest.json 与 entry .py）")
     rp.add_argument("--request", required=True, help="请求 JSON：内联 JSON、@FILE 或 -（stdin）")
     rp.add_argument("--consent", action="store_true", help="显式同意执行用户提供的插件代码")
+    rp.add_argument("--bundle-manifest", default=None, help="可选：nf-plugin-bundle/1 manifest 路径；配合 --contract 做端口契约预检（声明不匹配则拒绝执行）")
+    rp.add_argument("--contract", default=None, help="可选：要求 bundle.ports.provides 明确声明的合同 id")
     rp.add_argument("--root", default=None, help="审计根（默认 cwd；日志 <root>/plugin-sandbox/audit.jsonl）")
     rp.add_argument("--out", dest="collect_to", default=None, help="成功时把 output/ 文件复制到该目录")
     rp.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
@@ -1026,6 +1029,22 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 sys.stderr.write("plugin-sandbox: 请求 JSON 非法: %s\n" % exc)
             return 2
+        if args.bundle_manifest or args.contract:
+            def _port_error(code: str, message: str) -> int:
+                if args.json:
+                    sys.stdout.write(_canonical_line({"ok": False, "error": {"code": code, "message": message}}) + "\n")
+                else:
+                    sys.stderr.write("plugin-sandbox: 端口契约预检失败 [%s]: %s\n" % (code, message))
+                return 2
+            if not (args.bundle_manifest and args.contract):
+                return _port_error("port_arguments_incomplete", "--bundle-manifest 与 --contract 必须同时提供")
+            try:
+                bundle_obj = _parse_json_strict(Path(args.bundle_manifest).expanduser().read_text(encoding="utf-8"))
+                gate = contract_gate(bundle_obj, args.contract)
+            except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
+                return _port_error("invalid_bundle_manifest", str(exc))
+            if not gate.get("ok"):
+                return _port_error(str(gate.get("code")), str(gate.get("message")))
         try:
             record = run_plugin(args.plugin, request, consent=bool(args.consent), root=args.root,
                                 timeout_ms=args.timeout_ms, max_stdout_bytes=args.max_stdout_bytes,

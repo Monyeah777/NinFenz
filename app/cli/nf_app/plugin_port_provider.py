@@ -59,3 +59,22 @@ def provider_descriptor(manifest: Any, *, installed: bool = True, granted_permis
         "consent_required": _side_effect(permissions) != "read",
         "adapter": adapter,
     }
+
+
+def contract_gate(manifest: Any, contract: str) -> dict:
+    """Preflight a plugin invocation against its declared ports.
+
+    The target contract must be explicitly listed in the bundle's ports.provides;
+    absence is a hard refusal, never an inferred match. This does not grant any
+    permission and does not execute plugin code.
+    """
+    if not isinstance(contract, str) or not contract.strip():
+        return {"ok": False, "code": "invalid_contract", "message": "contract must be a non-empty contract id"}
+    provider = provider_descriptor(manifest)
+    if provider is None:
+        return {"ok": False, "code": "plugin_has_no_ports", "message": "plugin bundle declares no ports"}
+    provided = [p.get("contract") for p in provider["provides"] if isinstance(p, dict)]
+    if contract not in provided:
+        return {"ok": False, "code": "port_contract_not_provided",
+                "message": "%s does not provide %s" % (provider["id"], contract)}
+    return {"ok": True, "provider": provider, "contract": contract}

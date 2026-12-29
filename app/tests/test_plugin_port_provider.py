@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
-from nf_app.plugin_port_provider import provider_descriptor
+from nf_app.plugin_port_provider import contract_gate, provider_descriptor
 from nf_app import plugin_lifecycle as pl
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,3 +92,56 @@ def test_plugin_without_granted_permission_is_not_routed(core):
     assert plan["routable"] is False
     cand = next(c for c in plan["requirements"][0]["candidates"] if c["provider_id"] == d["id"])
     assert cand["eligible"] is False and "provider_unavailable" in cand["reasons"]
+
+
+def test_contract_gate_requires_explicit_provides():
+    m = _manifest()
+    assert contract_gate(m, "nf.test.export@1")["ok"] is True
+    bad = contract_gate(m, "nf.test.other@1")
+    assert bad["ok"] is False and bad["code"] == "port_contract_not_provided"
+    raw = json.loads(BASE.read_text(encoding="utf-8"))
+    no_ports = contract_gate(raw, "nf.test.export@1")
+    assert no_ports["ok"] is False and no_ports["code"] == "plugin_has_no_ports"
+
+
+def _sandbox_run(plugin_dir: Path, bundle: Path | None, contract: str | None, root: Path):
+    cmd = [sys.executable, "-m", "nf_app.plugin_sandbox", "run", "--plugin", str(plugin_dir),
+           "--request", json.dumps({"text": "a b"}), "--consent", "--root", str(root), "--json"]
+    if bundle is not None:
+        cmd += ["--bundle-manifest", str(bundle)]
+    if contract is not None:
+        cmd += ["--contract", contract]
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "app" / "cli") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    return subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+
+
+def test_sandbox_port_contract_gate_runs_declared_plugin_and_blocks_mismatch(tmp_path):
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    bundle_doc = _manifest()
+    bundle_doc["ports"]["provides"][0]["contract"] = "nf.asset.legacy.text@1"
+    bundle_doc["ports"]["requires"] = []
+    bundle = tmp_path / "plugin.json"
+    bundle.write_text(json.dumps(bundle_doc, ensure_ascii=False), encoding="utf-8")
+    root_ok = tmp_path / "root-ok"
+    ok = _sandbox_run(plugin_dir, bundle, "nf.asset.legacy.text@1", root_ok)
+    assert ok.returncode == 0, ok.stderr
+    rec = json.loads(ok.stdout.strip().splitlines()[-1])
+    assert rec["schema"] == "nf-plugin-sandbox-run/1" and rec["status"] == "ok"
+    assert rec["result"]["words"] == 2
+    assert (root_ok / "plugin-sandbox" / "audit.jsonl").is_file()
+    root_bad = tmp_path / "root-bad"
+    bad = _sandbox_run(plugin_dir, bundle, "nf.asset.image@1", root_bad)
+    assert bad.returncode == 2
+    err = json.loads(bad.stdout.strip().splitlines()[-1])
+    assert err["ok"] is False and err["error"]["code"] == "port_contract_not_provided"
+    assert not (root_bad / "plugin-sandbox").exists()
+    incomplete = _sandbox_run(plugin_dir, bundle, None, tmp_path / "root-inc")
+    assert incomplete.returncode == 2
+    assert json.loads(incomplete.stdout.strip().splitlines()[-1])["error"]["code"] == "port_arguments_incomplete"
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(BASE.read_text(encoding="utf-8"), encoding="utf-8")
+    nop = _sandbox_run(plugin_dir, legacy, "nf.test.export@1", tmp_path / "root-nop")
+    assert nop.returncode == 2
+    assert json.loads(nop.stdout.strip().splitlines()[-1])["error"]["code"] == "plugin_has_no_ports"
