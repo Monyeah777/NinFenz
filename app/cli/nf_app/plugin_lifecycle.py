@@ -58,6 +58,8 @@ HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 AT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 ID_PATTERN = r"^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
 PERM_PATTERN = r"^[a-z][a-z0-9_-]{0,31}(?:\.[a-z0-9_-]{1,32}){0,3}$"
+PORT_PATTERN = r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+CONTRACT_PATTERN = r"^nf\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$"
 ENTRY_PATTERN = r"^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$"
 NAME_PATTERN = r"^[^\r\n\u0000]+$"
 SEMVER_PATTERN = r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
@@ -65,6 +67,8 @@ ID_RE = re.compile(ID_PATTERN)
 PERM_RE = re.compile(PERM_PATTERN)
 ENTRY_RE = re.compile(ENTRY_PATTERN)
 SEMVER_RE = re.compile(SEMVER_PATTERN)
+PORT_RE = re.compile(PORT_PATTERN)
+CONTRACT_RE = re.compile(CONTRACT_PATTERN)
 MACHINE_RE = re.compile(
     r"(^|[^a-z0-9])(ai|ai\.|a\.i\.|bot|model|gpt|llm|agent|machine|auto|system|robot|assistant|claude|deepseek)([^a-z0-9]|$)"
 )
@@ -72,7 +76,7 @@ MACHINE_RE = re.compile(
 STATUSES = ("installed", "enabled", "disabled", "pending_permission", "uninstalled")
 ACTIONS = ("install", "enable", "disable", "upgrade", "upgrade_requested", "ack", "rollback", "uninstall")
 BUNDLE_REQUIRED = {"schema", "id", "name", "version", "permissions"}
-BUNDLE_OPTIONAL = {"capabilities", "entry"}
+BUNDLE_OPTIONAL = {"capabilities", "entry", "ports"}
 RECORD_KEYS = {"schema", "id", "active_version", "status", "config", "config_digest", "consent", "versions",
                "history", "pending_upgrade", "tombstone", "record_digest"}
 CONSENT_KEYS = {"permissions", "granted_by", "granted_at"}
@@ -259,6 +263,8 @@ def validate_manifest(m: Any) -> list[dict]:
     if "capabilities" in m:
         _validate_perm_list(m.get("capabilities"), "capabilities_invalid", "capability_invalid",
                             "capability_duplicate", "/capabilities", issues)
+    if "ports" in m:
+        _validate_ports(m.get("ports"), issues)
     if "entry" in m:
         entry = m.get("entry")
         bad = not isinstance(entry, str) or not (1 <= len(entry) <= 200) or not ENTRY_RE.fullmatch(entry)
@@ -268,6 +274,32 @@ def validate_manifest(m: Any) -> list[dict]:
             issues.append(_issue("manifest_entry_invalid", "invalid",
                                  "bundle manifest.entry 必须是安全相对路径（禁绝对/../反斜杠，<=200）", "/entry"))
     return issues
+
+
+def _validate_ports(value: Any, issues: list[dict]) -> None:
+    if not isinstance(value, dict) or set(value) != {"provides", "requires"}:
+        issues.append(_issue("ports_invalid", "invalid", "ports must be {provides[], requires[]}", "/ports")); return
+    for side in ("provides", "requires"):
+        items = value.get(side)
+        if not isinstance(items, list) or (side == "provides" and len(items) < 1):
+            issues.append(_issue("ports_invalid", "invalid", f"ports.{side} must be an array" + (" with >=1 item" if side == "provides" else ""), f"/ports/{side}")); continue
+        seen: set[str] = set()
+        for i, item in enumerate(items):
+            path = f"/ports/{side}/{i}"
+            if not isinstance(item, dict) or not {"port", "contract"} <= set(item) or not set(item) <= {"port", "contract", "required", "cardinality"}:
+                issues.append(_issue("port_invalid", "invalid", "port must {port,contract,required?,cardinality?}", path)); continue
+            name = item.get("port"); contract = item.get("contract")
+            if not isinstance(name, str) or not PORT_RE.fullmatch(name):
+                issues.append(_issue("port_invalid", "invalid", f"invalid port name {name!r}", path + "/port"))
+            elif name in seen:
+                issues.append(_issue("port_duplicate", "invalid", f"duplicate port in {side}: {name}", path + "/port"))
+            else: seen.add(name)
+            if not isinstance(contract, str) or not CONTRACT_RE.fullmatch(contract):
+                issues.append(_issue("port_contract_invalid", "invalid", f"invalid port contract id {contract!r}", path + "/contract"))
+            if "required" in item and not isinstance(item.get("required"), bool):
+                issues.append(_issue("port_invalid", "invalid", "port.required must be boolean", path + "/required"))
+            if "cardinality" in item and item.get("cardinality") not in ("one", "many"):
+                issues.append(_issue("port_invalid", "invalid", "port.cardinality must be one|many", path + "/cardinality"))
 
 
 def _validate_perm_list(value: Any, list_code: str, item_code: str, dup_code: str, path: str,

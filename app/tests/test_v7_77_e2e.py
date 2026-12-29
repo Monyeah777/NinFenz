@@ -210,7 +210,7 @@ def test_t01_schemas_errorcodes_cli_docs_pure_python() -> None:
         assert s["properties"]["schema"]["const"] == s["title"], name
         if name == "nf-plugin-bundle.schema.json":
             assert set(s["required"]) == {"schema", "id", "name", "version", "permissions"}
-            assert set(s["properties"]) == {"schema", "id", "name", "version", "permissions", "capabilities", "entry"}
+            assert set(s["properties"]) == {"schema", "id", "name", "version", "permissions", "capabilities", "entry", "ports"}
         else:
             assert set(s["required"]) == set(s["properties"]), name
         stack = [s]
