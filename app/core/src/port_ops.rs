@@ -68,6 +68,9 @@ mod tests {
         assert!(cand["reasons"].as_array().unwrap().iter().any(|r| r == "requires_unresolved"));
         assert!(plan["requirements"][0]["missing"].as_array().unwrap().iter().any(|r| r == "requires_unresolved"));
         assert!(plan["requirements"][0]["missing"].as_array().unwrap().iter().all(|r| r != "contract_not_provided"));
+        let supplied = port_route(&json!({"requirements":[{"contract":"nf.op.assemble.out@1","allow_write":true,"available":["nf.op.assemble.in@1"]}]})).unwrap().1;
+        assert_eq!(supplied["routable"], true);
+        assert_eq!(supplied["requirements"][0]["chosen"]["provider_id"], "core_op:assemble");
     }
 
     #[test]

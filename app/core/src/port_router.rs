@@ -23,7 +23,7 @@ fn provider_key(p: &Value) -> (String, String, String, String) {
 fn avail_rank(s: &str) -> u8 { match s { "available" => 0, "degraded" => 1, _ => 2 } }
 fn effect_rank(s: &str) -> u8 { match s { "read" => 0, "local_write" => 1, "external" => 2, "mixed" => 3, _ => 4 } }
 
-struct Need { contract: String, allow_write: bool, allow_degraded: bool }
+struct Need { contract: String, allow_write: bool, allow_degraded: bool, available: Vec<String> }
 struct Cand { value: Value, provider_id: String, version: String, digest: Option<String>, exact: bool, availability: String, effect: String, eligible: bool }
 
 /// Route a list of contract requirements against a provider pool.
@@ -40,7 +40,9 @@ pub fn route_port_requirements(catalog: &ContractCatalog, providers: &[Value], r
         if contract.is_empty() { return Err(err(format!("requirements[{i}].contract is required"))); }
         if let Some(v) = r.get("allow_write") { if !v.is_boolean() { return Err(err(format!("requirements[{i}].allow_write must be boolean"))); } }
         if let Some(v) = r.get("allow_degraded") { if !v.is_boolean() { return Err(err(format!("requirements[{i}].allow_degraded must be boolean"))); } }
-        needs.push(Need { contract: contract.to_string(), allow_write: r.get("allow_write").and_then(Value::as_bool).unwrap_or(false), allow_degraded: r.get("allow_degraded").and_then(Value::as_bool).unwrap_or(false) });
+        let mut available = match r.get("available") { None => Vec::new(), Some(Value::Array(a)) if a.iter().all(Value::is_string) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(), _ => return Err(err(format!("requirements[{i}].available must be an array of contract ids"))) };
+        available.sort(); available.dedup();
+        needs.push(Need { contract: contract.to_string(), allow_write: r.get("allow_write").and_then(Value::as_bool).unwrap_or(false), allow_degraded: r.get("allow_degraded").and_then(Value::as_bool).unwrap_or(false), available });
     }
     let catalog_digest = catalog.canonical_digest()?;
     let mut sorted_providers = providers.to_vec();
@@ -78,7 +80,11 @@ pub fn route_port_requirements(catalog: &ContractCatalog, providers: &[Value], r
                 }
                 let mut reasons: Vec<&'static str> = Vec::new();
                 if matched.is_none() { reasons.push("contract_not_provided"); }
-                let unresolved = p.get("requires").and_then(Value::as_array).map(|items| items.iter().any(|i| i.get("required").and_then(Value::as_bool).unwrap_or(true))).unwrap_or(false);
+                let unresolved = p.get("requires").and_then(Value::as_array).map(|items| items.iter().any(|i| {
+                    if i.get("required").and_then(Value::as_bool) == Some(false) { return false; }
+                    let req = sv(i, "contract");
+                    !need.available.iter().any(|seed| catalog.accepts(seed, req))
+                })).unwrap_or(false);
                 if unresolved { reasons.push("requires_unresolved"); }
                 let availability = p.get("availability").and_then(Value::as_str).unwrap_or("available").to_string();
                 if availability == "unavailable" { reasons.push("provider_unavailable"); }
@@ -118,7 +124,7 @@ pub fn route_port_requirements(catalog: &ContractCatalog, providers: &[Value], r
         let satisfied = chosen.is_some();
         if !satisfied { all_satisfied = false; }
         requirement_plans.push(json!({
-            "contract": need.contract, "allow_write": need.allow_write, "allow_degraded": need.allow_degraded,
+            "contract": need.contract, "allow_write": need.allow_write, "allow_degraded": need.allow_degraded, "available": need.available,
             "eligible_count": eligible_idx.len(), "satisfied": satisfied, "chosen": chosen,
             "candidates": cands.into_iter().map(|c| c.value).collect::<Vec<_>>(), "missing": missing
         }));
@@ -253,5 +259,16 @@ mod tests {
         let mut bad = provider("backdoor", "nf.t.a@1", json!({})); bad["side_effect"] = json!("local_write");
         let p = route_port_requirements(&c, &[provider("ok", "nf.t.a@1", json!({})), bad], &[json!({"contract":"nf.t.a@1"})]).unwrap();
         assert!(apply_port_choices(&p, &[json!({"contract":"nf.t.a@1","provider_id":"backdoor","version":"1","digest":"a".repeat(64)})]).is_err());
+    }
+    #[test]
+    fn explicit_available_seeds_satisfy_provider_requires() {
+        let c = cat(&[contract("nf.t.in@1", &[]), contract("nf.t.out@1", &[])]);
+        let p = provider("op", "nf.t.out@1", json!({"requires":[{"port":"in","contract":"nf.t.in@1","required":true}]}));
+        let denied = route_port_requirements(&c, &[p.clone()], &[json!({"contract":"nf.t.out@1"})]).unwrap();
+        assert_eq!(denied["routable"], false);
+        assert!(denied["requirements"][0]["missing"].as_array().unwrap().iter().any(|r| r == "requires_unresolved"));
+        let ok = route_port_requirements(&c, &[p], &[json!({"contract":"nf.t.out@1","available":["nf.t.in@1"]})]).unwrap();
+        assert_eq!(ok["routable"], true);
+        assert_eq!(ok["requirements"][0]["chosen"]["provider_id"], "op");
     }
 }
