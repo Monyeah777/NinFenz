@@ -181,6 +181,13 @@ mod tests {
         let ledger = AssetLedger::new(&root);
         assert_eq!(ledger.load(&id).unwrap()["status"], "candidate");
         assert!(out["record"]["provenance"]["derived_from"]["provenance_digest"].is_string());
+        let again = asset_ledger_reenter(&json!({"root":root.to_string_lossy(),"provenance":prov,"content_len":3,"contract":"nf.asset.text@1","at":"2026-02-02T00:00:00Z"})).unwrap().1;
+        assert_eq!(again["status"], "candidate");
+        assert!(asset_ledger_reenter(&json!({"root":root.to_string_lossy(),"provenance":prov,"content_len":4,"contract":"nf.asset.text@1","at":"2026-02-02T00:00:00Z"})).is_err());
+        ledger.accept_candidate(&id, "user", "2026-01-03T00:00:00Z", "ok").unwrap();
+        let after = asset_ledger_reenter(&json!({"root":root.to_string_lossy(),"provenance":prov,"content_len":3,"contract":"nf.asset.text@1","at":"2026-03-02T00:00:00Z"})).unwrap().1;
+        assert_eq!(after["status"], "accepted");
+        assert_eq!(ledger.load(&id).unwrap()["status"], "accepted");
         let _ = std::fs::remove_dir_all(root);
     }
 
@@ -219,8 +226,17 @@ pub fn asset_ledger_reenter(req: &Value) -> OpOutcome {
     let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
     let candidate = crate::asset_ledger::candidate_from_provenance(prov, content_len, contract, at)?;
     let ledger = AssetLedger::new(Path::new(root));
+    let id = candidate.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+    if let Ok(existing) = ledger.load(&id) {
+        let same = existing.get("digest") == candidate.get("digest")
+            && existing.get("size") == candidate.get("size")
+            && existing.get("interfaces") == candidate.get("interfaces")
+            && existing.pointer("/provenance/derived_from") == candidate.pointer("/provenance/derived_from");
+        if same { return Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":existing.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":existing}))); }
+        return Err(CoreError::new("NF-ASL-003").with_message("same reentry id already exists with different content/interface/provenance"));
+    }
     ledger.save_candidate(&candidate)?;
-    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":"candidate","id":candidate.get("id").cloned().unwrap_or(Value::Null),"record":candidate})))
+    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":"candidate","id":id,"record":candidate})))
 }
 
 /// Write: explicit candidate review (accept/reject) with reviewer and timestamp.
