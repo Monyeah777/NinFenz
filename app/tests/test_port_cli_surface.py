@@ -76,3 +76,19 @@ def test_granted_propose_review_routes_accepted_asset(tmp_path):
     env3 = q.envelope(); assert env3["ok"] is True
     assert env3["result"]["routable"] is True
     assert env3["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:a_cli-approved"
+
+
+def test_reentry_provenance_candidate_review_then_route(tmp_path):
+    env_grant = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path))}
+    root = str(tmp_path / "root")
+    prov = json.loads((ROOT / "app/fixtures/schema/valid/nf-provenance/minimal.json").read_text(encoding="utf-8"))
+    req = {"root": root, "provenance": prov, "content_len": 3, "contract": "nf.asset.text@1", "at": "2026-01-02T00:00:00Z"}
+    r = run_cli("dev","run","--op","asset-ledger-reenter","--input",json.dumps(req),"--approve","--json",env=env_grant)
+    env = r.envelope(); assert env["ok"] is True
+    aid = env["result"]["id"]; assert env["result"]["status"] == "candidate"
+    rv = run_cli("dev","run","--op","asset-ledger-review","--input",json.dumps({"root":root,"id":aid,"decision":"accept","reviewer":"tester","at":"2026-01-03T00:00:00Z","note":"reentry ok"}),"--approve","--json",env=env_grant)
+    env2 = rv.envelope(); assert env2["ok"] is True and env2["result"]["status"] == "accepted"
+    rt = run_cli("dev","run","--op","port-route","--input",json.dumps({"root":root,"requirements":[{"contract":"nf.asset.text@1"}]}),"--json")
+    env3 = rt.envelope(); assert env3["ok"] is True
+    assert env3["result"]["routable"] is True
+    assert env3["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:" + aid
