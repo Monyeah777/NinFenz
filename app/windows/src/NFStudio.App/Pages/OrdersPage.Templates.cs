@@ -104,6 +104,29 @@ public sealed partial class OrdersPage
         ShowStatus(orderId.Length > 0 ? UxText.Format("UxCode_Orders_TemplateInstantiatedFormat", orderId) : UxText.Get("UxCode_Orders_TemplateInstantiated"));
     }
 
+    private Button MakeBatchSourceButton(TextBox target)
+    {
+        var button = new Button { Content = UxText.Get("UxCode_Orders_BatchBrowseButton"), Tag = target };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, UxText.Get("UxCode_Orders_BatchBrowseButton"));
+        button.Click += OnBatchSourceBrowse;
+        return button;
+    }
+
+    private async void OnBatchSourceBrowse(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (sender is not Button { Tag: TextBox box }) return;
+            var picker = new Windows.Storage.Pickers.FileOpenPicker();
+            picker.FileTypeFilter.Add(".csv");
+            picker.FileTypeFilter.Add(".json");
+            WindowInterop.InitializePicker(picker, this);
+            var file = await picker.PickSingleFileAsync();
+            if (file is not null) box.Text = file.Path;
+        }
+        catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchSourceBrowse"); }
+    }
+
     private void OnDeliveryFormChanged(object sender, SelectionChangedEventArgs e)
     {
         if (DeliveryFormBox.SelectedItem is string id) NFStudio.App.Core.AppSettings.SetLastDeliveryFormId(id);
@@ -140,7 +163,8 @@ public sealed partial class OrdersPage
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(versionBox, UxText.Get("UxCode_Orders_BatchPlanVersionHeader"));
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Orders_BatchPlanHelp"), TextWrapping = TextWrapping.Wrap });
-        panel.Children.Add(templateBox); panel.Children.Add(sourceBox); panel.Children.Add(mappingBox); panel.Children.Add(versionBox);
+        var sourceRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; sourceRow.Children.Add(sourceBox); sourceRow.Children.Add(MakeBatchSourceButton(sourceBox));
+        panel.Children.Add(templateBox); panel.Children.Add(sourceRow); panel.Children.Add(mappingBox); panel.Children.Add(versionBox);
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = UxText.Get("UxCode_Orders_BatchPlanDialogTitle"), Content = panel, PrimaryButtonText = UxText.Get("UxCode_Orders_BatchPlanPrimary"), CloseButtonText = UxText.Get("UxCode_Orders_TemplateSaveCancel"), DefaultButton = ContentDialogButton.Close };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         var templateId = templateBox.Text.Trim(); var source = sourceBox.Text.Trim(); var mapping = mappingBox.Text.Trim(); var versionText = versionBox.Text.Trim();
@@ -182,7 +206,8 @@ public sealed partial class OrdersPage
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(versionBox, UxText.Get("UxCode_Orders_BatchPlanVersionHeader"));
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Orders_BatchRunHelp"), TextWrapping = TextWrapping.Wrap });
-        panel.Children.Add(templateBox); panel.Children.Add(sourceBox); panel.Children.Add(mappingBox); panel.Children.Add(versionBox);
+        var sourceRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; sourceRow.Children.Add(sourceBox); sourceRow.Children.Add(MakeBatchSourceButton(sourceBox));
+        panel.Children.Add(templateBox); panel.Children.Add(sourceRow); panel.Children.Add(mappingBox); panel.Children.Add(versionBox);
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = UxText.Get("UxCode_Orders_BatchRunDialogTitle"), Content = panel, PrimaryButtonText = UxText.Get("UxCode_Orders_BatchRunPrimary"), CloseButtonText = UxText.Get("UxCode_Orders_TemplateSaveCancel"), DefaultButton = ContentDialogButton.Close };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         var templateId = templateBox.Text.Trim(); var source = sourceBox.Text.Trim(); var mapping = mappingBox.Text.Trim(); var versionText = versionBox.Text.Trim();
@@ -230,7 +255,8 @@ public sealed partial class OrdersPage
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(sourceBox, UxText.Get("UxCode_Orders_BatchRetrySourceHeader"));
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Orders_BatchRetryHelp"), TextWrapping = TextWrapping.Wrap });
-        panel.Children.Add(idBox); panel.Children.Add(rowBox); panel.Children.Add(sourceBox);
+        var sourceRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; sourceRow.Children.Add(sourceBox); sourceRow.Children.Add(MakeBatchSourceButton(sourceBox));
+        panel.Children.Add(idBox); panel.Children.Add(rowBox); panel.Children.Add(sourceRow);
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = UxText.Get("UxCode_Orders_BatchRetryDialogTitle"), Content = panel, PrimaryButtonText = UxText.Get("UxCode_Orders_BatchRetryPrimary"), CloseButtonText = UxText.Get("UxCode_Orders_TemplateSaveCancel"), DefaultButton = ContentDialogButton.Close };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         var id = idBox.Text.Trim(); var rowText = rowBox.Text.Trim(); var source = sourceBox.Text.Trim();

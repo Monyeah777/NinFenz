@@ -861,6 +861,14 @@ try {
     $batchShowButton = WaitId 'BatchShowButton' 10
     $batchShowInfo = Get-ElInfo $batchShowButton
     Add-Check 'orders.batch_show_button_name' ($null -ne $batchShowInfo -and $batchShowInfo.name -eq '查看批次详情') ('name=' + $(if ($null -eq $batchShowInfo) { '' } else { $batchShowInfo.name }))
+    if ($null -ne $batchPlanButton) { Invoke-El $batchPlanButton 'BatchPlanButton' }
+    $batchPlanDialogOpened = [bool](Wait-Until { $null -ne (FindButton '开始预检') } 10)
+    Add-Check 'orders.batch_plan_dialog_opens' $batchPlanDialogOpened ('primaryFound=' + ($null -ne (FindButton '开始预检')))
+    $batchBrowse = FindButton '选择文件…'
+    Add-Check 'orders.batch_source_browse_button_present' ($null -ne $batchBrowse) ('browseFound=' + ($null -ne $batchBrowse))
+    $batchPlanCancel = FindButton '取消'
+    if ($null -ne $batchPlanCancel) { Invoke-El $batchPlanCancel 'CancelBatchPlan' }
+    Start-Sleep -Milliseconds 300
     $toggle = WaitId 'FromGoalToggleButton' 30
     if ($null -eq $toggle) { throw 'FromGoalToggleButton missing' }
     Invoke-El $toggle 'open goal panel'
