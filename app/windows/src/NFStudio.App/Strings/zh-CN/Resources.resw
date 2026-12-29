@@ -6232,4 +6232,8 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_BatchRetryPending" xml:space="preserve"><value>正在重试该失败行，请稍候…</value></data>
   <data name="UxCode_Orders_BatchShowPending" xml:space="preserve"><value>正在读取批次详情，请稍候…</value></data>
   <data name="UxCode_Orders_DeliveryMemoryUsed" xml:space="preserve"><value>已沿用上次交付形态。</value></data>
+  <data name="UxCode_Ai_ApplyDialogTitle" xml:space="preserve"><value>追加 AI 建议到正文？</value></data>
+  <data name="UxCode_Ai_ApplyDialogBody" xml:space="preserve"><value>这段文字是模型建议，不是已核实的事实或来源。确认后会原样追加到当前正文末尾，不会自动替换，也不保留旧版本副本。请先检查建议内容；取消即可保持原样。</value></data>
+  <data name="UxCode_Ai_ApplyDialogPrimary" xml:space="preserve"><value>确认追加</value></data>
+  <data name="UxCode_Ai_ApplyDialogCancel" xml:space="preserve"><value>取消</value></data>
 </root>

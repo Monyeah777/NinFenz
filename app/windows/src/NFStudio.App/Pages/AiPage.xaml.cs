@@ -61,17 +61,31 @@ public sealed partial class AiPage : CancellablePage
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnGenerate"); }
     }
 
-    private void OnApply(object sender, RoutedEventArgs e)
+    private async void OnApply(object sender, RoutedEventArgs e)
     {
-        if (!_svc.Ensure()) return;
-        if (ResultBox.Text.Length == 0) { StatusText.Text = UxText.Get("UxCode_Ai_NoSuggestionToApply"); return; }
-        var applyScan = new SecurityService().Scan(ResultBox.Text);
-        if (!applyScan.Safe) { StatusText.Text = UxText.Format("UxCode_Ai_BlockedApplyFormat", string.Join("；", applyScan.Issues)); return; }
-        var workbench = _svc.Workbench.Require();
-        if (_origin is not { } captured || captured != (workbench.Title, workbench.Text, InstructionBox.Text))
-        { StatusText.Text = UxText.Get("UxCode_Polish_Stale"); return; }
-        workbench.SetText(workbench.Text + "\n\n" + ResultBox.Text);
-        _origin = null;
-        StatusText.Text = UxText.Get("UxCode_Ai_AppliedToBody");
+        try
+        {
+            if (!_svc.Ensure()) return;
+            if (ResultBox.Text.Length == 0) { StatusText.Text = UxText.Get("UxCode_Ai_NoSuggestionToApply"); return; }
+            var applyScan = new SecurityService().Scan(ResultBox.Text);
+            if (!applyScan.Safe) { StatusText.Text = UxText.Format("UxCode_Ai_BlockedApplyFormat", string.Join("；", applyScan.Issues)); return; }
+            var workbench = _svc.Workbench.Require();
+            if (_origin is not { } captured || captured != (workbench.Title, workbench.Text, InstructionBox.Text))
+            { StatusText.Text = UxText.Get("UxCode_Polish_Stale"); return; }
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = UxText.Get("UxCode_Ai_ApplyDialogTitle"),
+                Content = new TextBlock { Text = UxText.Get("UxCode_Ai_ApplyDialogBody"), TextWrapping = TextWrapping.Wrap },
+                PrimaryButtonText = UxText.Get("UxCode_Ai_ApplyDialogPrimary"),
+                CloseButtonText = UxText.Get("UxCode_Ai_ApplyDialogCancel"),
+                DefaultButton = ContentDialogButton.Close
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            workbench.SetText(workbench.Text + "\n\n" + ResultBox.Text);
+            _origin = null;
+            StatusText.Text = UxText.Get("UxCode_Ai_AppliedToBody");
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "Ai.Apply"); }
     }
 }

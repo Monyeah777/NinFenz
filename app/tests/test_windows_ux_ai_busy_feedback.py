@@ -8,7 +8,7 @@ XAML = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "AiPage.xam
 
 def test_ai_generate_shows_busy_status_before_provider_wait() -> None:
     src = SRC.read_text(encoding="utf-8")
-    block = src.split("private async void OnGenerate", 1)[1].split("private void OnApply", 1)[0]
+    block = src.split("private async void OnGenerate", 1)[1].split("private async void OnApply", 1)[0]
     assert "GenerateButton.IsEnabled = false;" in block
     assert 'StatusText.Text = UxText.Get("UxCode_Ai_GeneratingStatus");' in block
     assert block.index("UxCode_Ai_GeneratingStatus") < block.index("await provider.CompleteAsync")

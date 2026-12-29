@@ -6232,4 +6232,8 @@ candidates: </value></data>
   <data name="UxCode_Orders_BatchRetryPending" xml:space="preserve"><value>Retrying the failed row…</value></data>
   <data name="UxCode_Orders_BatchShowPending" xml:space="preserve"><value>Reading batch details…</value></data>
   <data name="UxCode_Orders_DeliveryMemoryUsed" xml:space="preserve"><value>Using your last delivery format.</value></data>
+  <data name="UxCode_Ai_ApplyDialogTitle" xml:space="preserve"><value>Append the AI suggestion to the body?</value></data>
+  <data name="UxCode_Ai_ApplyDialogBody" xml:space="preserve"><value>This text is a model suggestion, not a verified fact or source. Confirming appends it verbatim to the current body; it does not replace text or keep an old copy. Review the suggestion first; Cancel leaves everything unchanged.</value></data>
+  <data name="UxCode_Ai_ApplyDialogPrimary" xml:space="preserve"><value>Append</value></data>
+  <data name="UxCode_Ai_ApplyDialogCancel" xml:space="preserve"><value>Cancel</value></data>
 </root>
