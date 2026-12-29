@@ -7,6 +7,8 @@ namespace NFStudio.App.Core;
 
 public sealed record OrderBatchSummary(string Id, int Total, int Succeeded, int Failed, int Queued, string CreatedAt);
 
+public sealed record OrderBatchPlanSummary(bool Valid, int Total, int ValidRows, int InvalidRows);
+
 /// <summary>p28 read-only bridge for nf order-batch list/show. Run/retry stay on the CLI confirm path.</summary>
 public sealed class OrderBatchService
 {
@@ -75,6 +77,39 @@ public sealed class OrderBatchService
     }
 
     public CoreResponse ListBatches() => Run("list");
+
+    /// <summary>Read-only bulk preflight. No orders or batch files are written; invalid rows still return a report.</summary>
+    public CoreResponse PlanBatch(string templateId, string source, string mappingJson, int? version = null, string? schemaJson = null, string? keyColumn = null, string? paramsJson = null, string? format = null)
+    {
+        if (string.IsNullOrWhiteSpace(templateId) || string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(mappingJson))
+            return Err("NF-OBD-004", "order-batch plan requires template id, source and mapping", "Fill in the template, source table and column-to-slot mapping, then retry.", 4);
+        var args = new List<string> { "plan", "--template", templateId, "--source", source, "--mapping", mappingJson };
+        if (version is not null) { args.Add("--version"); args.Add(version.Value.ToString()); }
+        if (!string.IsNullOrWhiteSpace(schemaJson)) { args.Add("--schema"); args.Add(schemaJson!); }
+        if (!string.IsNullOrWhiteSpace(keyColumn)) { args.Add("--key-column"); args.Add(keyColumn!); }
+        if (!string.IsNullOrWhiteSpace(paramsJson)) { args.Add("--params"); args.Add(paramsJson!); }
+        if (!string.IsNullOrWhiteSpace(format)) { args.Add("--format"); args.Add(format!); }
+        return Run(args.ToArray());
+    }
+
+    /// <summary>A02: parse the plan report summary in Core for the App read-only preflight status.</summary>
+    public static OrderBatchPlanSummary? ReadPlan(CoreResponse response)
+    {
+        if (response.Result is null) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(response.Result.ToJsonString());
+            if (doc.RootElement.TryGetProperty("schema", out var sch) && sch.GetString() != "nf-order-batch-plan/1") return null;
+            if (!doc.RootElement.TryGetProperty("summary", out var sum) || sum.ValueKind != JsonValueKind.Object) return null;
+            var valid = doc.RootElement.TryGetProperty("valid", out var v) && v.ValueKind == JsonValueKind.True;
+            int total = 0, validRows = 0, invalidRows = 0;
+            if (sum.TryGetProperty("total", out var x) && x.TryGetInt32(out var n)) total = n;
+            if (sum.TryGetProperty("valid", out x) && x.TryGetInt32(out n)) validRows = n;
+            if (sum.TryGetProperty("invalid", out x) && x.TryGetInt32(out n)) invalidRows = n;
+            return new OrderBatchPlanSummary(valid, total, validRows, invalidRows);
+        }
+        catch { return null; }
+    }
 
     /// <summary>Read-only order-batch show; no run/retry without CLI --confirm.</summary>
     public CoreResponse ShowBatch(string id)

@@ -201,6 +201,8 @@ internal static class ProductionServiceTests
             check(OrderBatchService.ReadSummaries(batchList).Count == 0, "g04.prod OrderBatchService typed summaries parse empty CLI list");
             var missingBatch = batches.ShowBatch("ob_missing");
             check(!missingBatch.Ok && missingBatch.Error?.Code == "NF-OBD-005", "g04.prod OrderBatchService show missing batch fails closed [" + missingBatch.Error?.Code + "]");
+            var badBatchPlan = batches.PlanBatch("pt_missing", "missing.csv", "[]");
+            check(!badBatchPlan.Ok && badBatchPlan.Error is not null && OrderBatchService.ReadPlan(badBatchPlan) is null, "g04.prod OrderBatchService read-only plan fails closed before writing [" + badBatchPlan.Error?.Code + "]");
             var missingTemplate = templates.ShowTemplate("pt_missing");
             check(!missingTemplate.Ok && missingTemplate.Error is not null, "g04.prod ProductionTemplateService show missing template fails closed [" + missingTemplate.Error?.Code + "]");
         }

@@ -12,6 +12,9 @@ def test_order_batch_readonly_bridge_and_button() -> None:
     assert 'public CoreResponse ListBatches() => Run("list");' in service
     assert 'public CoreResponse ShowBatch(string id)' in service
     assert 'Run("show", "--id", id)' in service
+    assert 'public CoreResponse PlanBatch(' in service
+    assert '"--mapping", mappingJson' in service
+    assert 'public static OrderBatchPlanSummary? ReadPlan(CoreResponse response)' in service
     assert 'NF-OBD-005' in (ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests" / "ProductionServiceTests.cs").read_text(encoding="utf-8")
     assert "OrderBatchService.ReadSummaries" in (TEMPLATES.read_text(encoding="utf-8"))
     assert "bridge.ListBatches()" in TEMPLATES.read_text(encoding="utf-8")
