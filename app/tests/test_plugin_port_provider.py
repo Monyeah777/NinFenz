@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from nf_app.plugin_port_provider import contract_gate, provider_descriptor
+from nf_app.plugin_port_invoke import selected_plugin_contract
 from nf_app import plugin_lifecycle as pl
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -183,3 +184,60 @@ def test_sandbox_reenter_asset_opt_in_proposes_candidate_only(tmp_path, core):
     assert bad.returncode == 2
     assert json.loads(bad.stdout.strip().splitlines()[-1])["error"]["code"] == "reenter_requires_port_contract"
     assert not (root2 / "plugin-sandbox").exists()
+
+
+def test_selected_plugin_contract_refuses_ambiguous_or_unselected():
+    m = _manifest()
+    pid = "plugin:com.nf.export-assistant@1.2.0"
+    def plan(reqs):
+        return {"schema": "nf-port-route-plan/1", "routable": True, "requirements": reqs}
+    ok = selected_plugin_contract(plan([{"contract": "nf.test.export@1", "chosen": {"provider_id": pid, "kind": "plugin", "matched_contract": "nf.test.export@1"}}]), m)
+    assert ok["ok"] is True and ok["contract"] == "nf.test.export@1"
+    unselected = selected_plugin_contract(plan([{"contract": "x", "chosen": {"provider_id": "core_op:a", "kind": "core_op"}}]), m)
+    assert unselected["ok"] is False and unselected["code"] == "provider_not_chosen"
+    ambiguous = selected_plugin_contract(plan([
+        {"contract": "nf.test.export@1", "chosen": {"provider_id": pid, "kind": "plugin", "matched_contract": "nf.test.export@1"}},
+        {"contract": "nf.test.other@1", "chosen": {"provider_id": pid, "kind": "plugin", "matched_contract": "nf.test.other@1"}},
+    ]), m)
+    assert ambiguous["ok"] is False and ambiguous["code"] == "ambiguous_chosen_contract"
+
+
+def test_sandbox_route_plan_must_choose_bundle_provider(tmp_path, core):
+    from nf_app import core as core_bridge
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    bundle_doc = _manifest()
+    bundle_doc["ports"]["provides"][0]["contract"] = "nf.asset.legacy.text@1"
+    bundle_doc["ports"]["requires"] = []
+    bundle = tmp_path / "plugin.json"
+    bundle.write_text(json.dumps(bundle_doc, ensure_ascii=False), encoding="utf-8")
+    provider = provider_descriptor(bundle_doc, granted_permissions=bundle_doc["permissions"])
+    env = core_bridge.call("port-route", {"requirements": [{"contract": "nf.asset.legacy.text@1", "allow_write": True}], "providers": [provider]}, explicit=str(core))
+    assert env["ok"] is True and env["result"]["routable"] is True
+    plan_path = tmp_path / "route-plan.json"
+    plan_path.write_text(json.dumps(env["result"], ensure_ascii=False), encoding="utf-8")
+    root = tmp_path / "root-route"
+    p = _sandbox_run(plugin_dir, bundle, None, root, extra=("--route-plan", str(plan_path)))
+    assert p.returncode == 0, p.stderr
+    rec = json.loads(p.stdout.strip().splitlines()[-1])
+    assert rec["schema"] == "nf-plugin-sandbox-run/1" and rec["status"] == "ok"
+    assert (root / "plugin-sandbox" / "audit.jsonl").is_file()
+    env2 = core_bridge.call("port-route", {"requirements": [{"contract": "nf.op.assemble.out@1", "allow_write": True, "available": ["nf.op.assemble.in@1"]}]}, explicit=str(core))
+    assert env2["ok"] is True and env2["result"]["routable"] is True
+    plan2 = tmp_path / "route-plan2.json"
+    plan2.write_text(json.dumps(env2["result"], ensure_ascii=False), encoding="utf-8")
+    root_bad = tmp_path / "root-route-bad"
+    bad = _sandbox_run(plugin_dir, bundle, None, root_bad, extra=("--route-plan", str(plan2)))
+    assert bad.returncode == 2
+    assert json.loads(bad.stdout.strip().splitlines()[-1])["error"]["code"] == "provider_not_chosen"
+    assert not (root_bad / "plugin-sandbox").exists()
+    conflict = _sandbox_run(plugin_dir, bundle, "nf.asset.legacy.text@1", tmp_path / "root-c", extra=("--route-plan", str(plan_path)))
+    assert json.loads(conflict.stdout.strip().splitlines()[-1])["error"]["code"] == "route_plan_conflicts_with_contract"
+    root_re = tmp_path / "root-route-reentry"
+    re_p = _sandbox_run(plugin_dir, bundle, None, root_re, extra=("--route-plan", str(plan_path), "--reenter-asset"))
+    assert re_p.returncode == 0, re_p.stderr
+    out = json.loads(re_p.stdout.strip().splitlines()[-1])
+    assert out["schema"] == "nf-plugin-sandbox-port-run/1"
+    assert out["reentry"]["status"] == "candidate"
+    cand = json.loads((root_re / "asset-ledger" / "candidate" / f"{out['reentry']['id']}.json").read_text(encoding="utf-8"))
+    assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"

@@ -26,7 +26,7 @@ workspace，在独立子进程里真实执行：`python -I -S -B -X utf8 runtime
 
 独立入口（未接入 nf 子命令注册表）：
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox run --plugin DIR --request JSON|@FILE|- \
-        [--consent] [--root DIR] [--out DIR] [--bundle-manifest FILE --contract ID [--reenter-asset]] [--timeout-ms N] [--json]
+        [--consent] [--root DIR] [--out DIR] [--bundle-manifest FILE --contract ID | --route-plan FILE] [--reenter-asset] [--timeout-ms N] [--json]
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox verify-audit [--root DIR] [--json]
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox verify-record --record FILE [--json]
 """
@@ -1001,7 +1001,8 @@ def _build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--consent", action="store_true", help="显式同意执行用户提供的插件代码")
     rp.add_argument("--bundle-manifest", default=None, help="可选：nf-plugin-bundle/1 manifest 路径；配合 --contract 做端口契约预检（声明不匹配则拒绝执行）")
     rp.add_argument("--contract", default=None, help="可选：要求 bundle.ports.provides 明确声明的合同 id")
-    rp.add_argument("--reenter-asset", action="store_true", help="显式 opt-in：成功记录按 --contract 生成候选资产写入账本（只 candidate，不自动 accept）")
+    rp.add_argument("--route-plan", default=None, help="可选：nf-port-route-plan/1 文件；要求 bundle 的 provider 是 chosen，并用其 chosen 合同")
+    rp.add_argument("--reenter-asset", action="store_true", help="显式 opt-in：成功记录按选中的合同生成候选资产写入账本（只 candidate，不自动 accept）")
     rp.add_argument("--root", default=None, help="审计根（默认 cwd；日志 <root>/plugin-sandbox/audit.jsonl）")
     rp.add_argument("--out", dest="collect_to", default=None, help="成功时把 output/ 文件复制到该目录")
     rp.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
@@ -1030,30 +1031,46 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 sys.stderr.write("plugin-sandbox: 请求 JSON 非法: %s\n" % exc)
             return 2
-        if args.reenter_asset and not (args.bundle_manifest and args.contract):
+        def _port_error(code: str, message: str) -> int:
             if args.json:
-                sys.stdout.write(_canonical_line({"ok": False, "error": {"code": "reenter_requires_port_contract", "message": "--reenter-asset needs --bundle-manifest and --contract"}}) + "\n")
+                sys.stdout.write(_canonical_line({"ok": False, "error": {"code": code, "message": message}}) + "\n")
             else:
-                sys.stderr.write("plugin-sandbox: --reenter-asset 需要同时提供 --bundle-manifest 与 --contract\n")
+                sys.stderr.write("plugin-sandbox: 端口契约预检失败 [%s]: %s\n" % (code, message))
             return 2
+        if args.route_plan and args.contract:
+            return _port_error("route_plan_conflicts_with_contract", "--route-plan 与 --contract 不能同时提供")
+        if args.route_plan and not args.bundle_manifest:
+            return _port_error("route_plan_requires_bundle", "--route-plan 需要同时提供 --bundle-manifest")
+        if args.reenter_asset and not (args.bundle_manifest and (args.contract or args.route_plan)):
+            return _port_error("reenter_requires_port_contract", "--reenter-asset 需要 --bundle-manifest 以及 --contract 或 --route-plan")
         bundle_manifest_doc = None
-        if args.bundle_manifest or args.contract:
-            def _port_error(code: str, message: str) -> int:
-                if args.json:
-                    sys.stdout.write(_canonical_line({"ok": False, "error": {"code": code, "message": message}}) + "\n")
-                else:
-                    sys.stderr.write("plugin-sandbox: 端口契约预检失败 [%s]: %s\n" % (code, message))
-                return 2
-            if not (args.bundle_manifest and args.contract):
-                return _port_error("port_arguments_incomplete", "--bundle-manifest 与 --contract 必须同时提供")
+        effective_contract = None
+        if args.bundle_manifest or args.contract or args.route_plan:
+            if not (args.bundle_manifest and (args.contract or args.route_plan)):
+                return _port_error("port_arguments_incomplete", "--bundle-manifest 与 --contract/--route-plan 必须同时提供")
             try:
                 bundle_obj = _parse_json_strict(Path(args.bundle_manifest).expanduser().read_text(encoding="utf-8"))
                 bundle_manifest_doc = bundle_obj
-                gate = contract_gate(bundle_obj, args.contract)
             except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
                 return _port_error("invalid_bundle_manifest", str(exc))
-            if not gate.get("ok"):
-                return _port_error(str(gate.get("code")), str(gate.get("message")))
+            if args.route_plan:
+                try:
+                    plan_obj = _parse_json_strict(Path(args.route_plan).expanduser().read_text(encoding="utf-8"))
+                    from .plugin_port_invoke import selected_plugin_contract
+                    selected = selected_plugin_contract(plan_obj, bundle_obj)
+                except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
+                    return _port_error("invalid_route_plan", str(exc))
+                if not selected.get("ok"):
+                    return _port_error(str(selected.get("code")), str(selected.get("message")))
+                effective_contract = selected["contract"]
+            else:
+                try:
+                    gate = contract_gate(bundle_obj, args.contract)
+                except (ValueError, RecursionError) as exc:
+                    return _port_error("invalid_bundle_manifest", str(exc))
+                if not gate.get("ok"):
+                    return _port_error(str(gate.get("code")), str(gate.get("message")))
+                effective_contract = args.contract
         try:
             record = run_plugin(args.plugin, request, consent=bool(args.consent), root=args.root,
                                 timeout_ms=args.timeout_ms, max_stdout_bytes=args.max_stdout_bytes,
@@ -1070,7 +1087,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 from .plugin_port_asset import candidate_from_record
                 from . import core as core_bridge
-                asset = candidate_from_record(bundle_manifest_doc, record, args.contract)
+                asset = candidate_from_record(bundle_manifest_doc, record, effective_contract)
                 root_path = Path(args.root).expanduser().resolve() if args.root is not None else Path.cwd().resolve()
                 reentry = core_bridge.call_ok("asset-ledger-propose", {"root": str(root_path), "asset": asset})
             except Exception as exc:
