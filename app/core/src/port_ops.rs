@@ -25,6 +25,16 @@ pub fn port_route(req: &Value) -> OpOutcome {
     Ok((0, rt.route(requirements)?))
 }
 
+/// Read-only: template-level closure planning over all contract-bearing slots.
+pub fn template_port_plan(req: &Value) -> OpOutcome {
+    let template = req.get("template").ok_or_else(|| err("template is required"))?;
+    let seeds: Vec<String> = match req.get("seeds") { None => Vec::new(), Some(Value::Array(a)) if a.iter().all(Value::is_string) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(), _ => return Err(err("seeds must be an array of contract ids")) };
+    let allow_write = req.get("allow_write").and_then(Value::as_bool).unwrap_or(false);
+    let allow_degraded = req.get("allow_degraded").and_then(Value::as_bool).unwrap_or(false);
+    let rt = runtime_for(req)?;
+    Ok((0, crate::template_ports::plan_template_closure(rt.catalog(), rt.providers(), template, &seeds, allow_write, allow_degraded)?))
+}
+
 /// Read-only: turn production-template slot contracts into router requirements.
 pub fn template_port_requirements(req: &Value) -> OpOutcome {
     let template = req.get("template").ok_or_else(|| err("template is required"))?;
@@ -130,6 +140,18 @@ mod tests {
         assert_eq!(ids, vec!["core_op:assemble", "plugin:closure-bridge@1"]);
         assert!(crate::schema::validate("nf-port-closure-plan", &out).is_empty());
     }
+    #[test]
+    fn template_port_plan_op_returns_required_slot_routability() {
+        let mut t: Value = serde_json::from_str(include_str!("../../fixtures/production-template/valid/nf-production-template.json")).unwrap();
+        t["slots"][0]["contract"] = json!("nf.asset.text@1");
+        let provider = json!({"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a".repeat(64),"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],"availability":"available","side_effect":"read","consent_required":false});
+        let out = template_port_plan(&json!({"template":t,"providers":[provider]})).unwrap().1;
+        assert_eq!(out["schema"], "nf-template-route-plan/1");
+        assert_eq!(out["routable"], true);
+        assert_eq!(out["plans"][0]["plan"]["steps"][0]["provider_id"], "asset:a_text");
+        assert!(crate::schema::validate("nf-template-route-plan", &out).is_empty());
+    }
+
 }
 
 /// Write: admit a caller-supplied nf-asset/2 candidate. Never accepts it.

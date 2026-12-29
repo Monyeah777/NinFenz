@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 863,
+  "count": 864,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -354,6 +354,7 @@
     "task-thread-show",
     "task-thread-verify",
     "tbd-draft-show",
+    "template-port-plan",
     "template-port-requirements",
     "term-change-list",
     "term-change-preview",
@@ -389,7 +390,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 629,
+    "none": 630,
     "fs_write": 234,
     "unknown": 0
   },
@@ -15467,6 +15468,27 @@
       ]
     },
     {
+      "name": "template-port-plan",
+      "documented": false,
+      "request_fields": [
+        "allow_degraded",
+        "allow_write",
+        "providers",
+        "root",
+        "seeds",
+        "template"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "template-port-requirements",
       "documented": false,
       "request_fields": [
@@ -16420,7 +16442,7 @@
       ]
     }
   ],
-  "registry_digest": "da95b9a335c8548112301d87e831f5febd1ac09d27e2306ffd1e16c2967ec99c",
-  "registry_version": "cap-reg-2026-12-29.32",
-  "digest": "563fa15b63eafd678850d6da7475d75b315b811ddef3f181ca83a1c441e5c6d7"
+  "registry_digest": "7554127a02bb867c8eb5eeaa0586589b4473a36e274014a79bf4d6cde5e5a197",
+  "registry_version": "cap-reg-2026-12-29.33",
+  "digest": "a6ab6b6df0419816a3de5caf9efb67d8e557f57cbe64bb000af7ff55c6be5624"
 }
