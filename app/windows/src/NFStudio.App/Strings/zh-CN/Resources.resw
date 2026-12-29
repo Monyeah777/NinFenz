@@ -6227,4 +6227,8 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_BatchPlanIssueFormat" xml:space="preserve"><value>第{0}行 {1}：{2}；改法：{3}</value></data>
   <data name="UxCode_Orders_BatchPlanMoreIssuesFormat" xml:space="preserve"><value>另有 {0} 个问题。</value></data>
   <data name="UxCode_Ai_GeneratingStatus" xml:space="preserve"><value>正在生成建议，请稍候…</value></data>
+  <data name="UxCode_Orders_BatchPlanPending" xml:space="preserve"><value>正在预检源表，请稍候…</value></data>
+  <data name="UxCode_Orders_BatchRunPending" xml:space="preserve"><value>正在预检并运行批量，请稍候…</value></data>
+  <data name="UxCode_Orders_BatchRetryPending" xml:space="preserve"><value>正在重试该失败行，请稍候…</value></data>
+  <data name="UxCode_Orders_BatchShowPending" xml:space="preserve"><value>正在读取批次详情，请稍候…</value></data>
 </root>

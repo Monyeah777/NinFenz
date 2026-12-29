@@ -42,7 +42,7 @@ def test_orders_batch_preflight_dialog_is_readonly_and_confirmed() -> None:
 def test_orders_batch_run_dialog_is_confirmed_and_preflighted() -> None:
     src = TEMPLATES.read_text(encoding="utf-8")
     assert "private async Task ShowBatchRunDialogAsync" in src
-    assert "private void RunConfirmedBatch" in src
+    assert "private async Task RunConfirmedBatchAsync" in src
     assert "DefaultButton = ContentDialogButton.Close" in src
     assert "if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;" in src
     assert "private async void OnBatchRun" in src
@@ -89,3 +89,12 @@ def test_batch_plan_invalid_rows_show_first_issue() -> None:
     assert "UxCode_Orders_BatchPlanIssueFormat" in src
     assert "UxCode_Orders_BatchPlanMoreIssuesFormat" in src
     assert "BatchPlanIssueText(badPlan)" in src and "BatchPlanIssueText(plan)" in src
+
+
+def test_batch_long_reads_announce_busy_state() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    for key in ("BatchPlanPending", "BatchRunPending", "BatchRetryPending", "BatchShowPending"):
+        assert f"UxText.Get(\"UxCode_Orders_{key}\")" in src
+        assert src.index(f"UxCode_Orders_{key}") < src.index("await Task.Yield();", src.index(f"UxCode_Orders_{key}"))
+    assert "await RunConfirmedBatchAsync(bridge, templateId, source, mapping, version);" in src
+

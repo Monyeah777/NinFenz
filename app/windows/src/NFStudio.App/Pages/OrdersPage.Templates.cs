@@ -194,6 +194,8 @@ public sealed partial class OrdersPage
             if (!int.TryParse(versionText, out var parsedVersion) || parsedVersion <= 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchPlanVersionInvalid")); return; }
             version = parsedVersion;
         }
+        ShowStatus(UxText.Get("UxCode_Orders_BatchPlanPending"));
+        await Task.Yield();
         var response = bridge.PlanBatch(templateId, source, mapping, version);
         var plan = OrderBatchService.ReadPlan(response);
         if (response.Ok)
@@ -237,7 +239,7 @@ public sealed partial class OrdersPage
             if (!int.TryParse(versionText, out var parsedVersion) || parsedVersion <= 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchPlanVersionInvalid")); return; }
             version = parsedVersion;
         }
-        RunConfirmedBatch(bridge, templateId, source, mapping, version);
+        await RunConfirmedBatchAsync(bridge, templateId, source, mapping, version);
     }
 
     private static string BatchPlanIssueText(OrderBatchPlanSummary plan)
@@ -248,8 +250,10 @@ public sealed partial class OrdersPage
         return text;
     }
 
-    private void RunConfirmedBatch(OrderBatchService bridge, string templateId, string source, string mapping, int? version)
+    private async Task RunConfirmedBatchAsync(OrderBatchService bridge, string templateId, string source, string mapping, int? version)
     {
+        ShowStatus(UxText.Get("UxCode_Orders_BatchRunPending"));
+        await Task.Yield();
         var planResponse = bridge.PlanBatch(templateId, source, mapping, version);
         var plan = OrderBatchService.ReadPlan(planResponse);
         if (plan is null || !plan.Valid)
@@ -289,6 +293,8 @@ public sealed partial class OrdersPage
         var id = idBox.Text.Trim(); var rowText = rowBox.Text.Trim(); var source = sourceBox.Text.Trim();
         if (id.Length == 0 || rowText.Length == 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchRetryRequired")); return; }
         if (!int.TryParse(rowText, out var row) || row < 1) { ShowStatus(UxText.Get("UxCode_Orders_BatchRetryRowInvalid")); return; }
+        ShowStatus(UxText.Get("UxCode_Orders_BatchRetryPending"));
+        await Task.Yield();
         var response = bridge.RetryBatch(id, row, source.Length > 0 ? source : null);
         var summary = OrderBatchService.ReadRunSummary(response);
         if (summary is not null)
@@ -319,6 +325,8 @@ public sealed partial class OrdersPage
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         var id = idBox.Text.Trim();
         if (id.Length == 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchShowRequired")); return; }
+        ShowStatus(UxText.Get("UxCode_Orders_BatchShowPending"));
+        await Task.Yield();
         var response = bridge.ShowBatch(id);
         var detail = OrderBatchService.ReadDetail(response);
         if (detail is null)
