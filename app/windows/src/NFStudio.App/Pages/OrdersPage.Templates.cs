@@ -25,23 +25,8 @@ public sealed partial class OrdersPage
         if (bridge is null) { ShowStatus(UxText.Get("UxCode_Orders_TemplateBridgeUnavailable")); return; }
         var response = bridge.ListTemplates();
         if (!response.Ok) { ShowStatus(UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? "")); return; }
-        var names = new List<string>();
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(response.Result?.ToJsonString() ?? "{}");
-            if (doc.RootElement.TryGetProperty("templates", out var rows) && rows.ValueKind == System.Text.Json.JsonValueKind.Array)
-            {
-                foreach (var row in rows.EnumerateArray())
-                {
-                    var name = row.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
-                    var id = row.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "";
-                    var version = row.TryGetProperty("version", out var v) && v.TryGetInt32(out var vv) ? vv : 0;
-                    var status = row.TryGetProperty("status", out var st) ? st.GetString() ?? "" : "";
-                    names.Add(name + " · " + id + " · v" + version + " · " + status);
-                }
-            }
-        }
-        catch (Exception ex) { ShowStatus(ex.Message); return; }
+        var choices = ProductionTemplateService.ReadChoices(response);
+        var names = choices.Select(c => c.Name + " · " + c.Id + " · v" + c.Version + " · " + c.Status).ToList();
         ShowStatus(names.Count == 0 ? UxText.Get("UxCode_Orders_TemplateListEmpty") : UxText.Format("UxCode_Orders_TemplateListStatusFormat", names.Count, string.Join("；", names)));
     }
     private async void OnSaveTemplate(object sender, RoutedEventArgs e)
@@ -85,20 +70,7 @@ public sealed partial class OrdersPage
         if (bridge is null) { ShowStatus(UxText.Get("UxCode_Orders_TemplateBridgeUnavailable")); return; }
         var response = bridge.ListTemplates();
         if (!response.Ok) { ShowStatus(UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? "")); return; }
-        var choices = new List<(string Id, string Label)>();
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(response.Result?.ToJsonString() ?? "{}");
-            if (doc.RootElement.TryGetProperty("templates", out var rows) && rows.ValueKind == System.Text.Json.JsonValueKind.Array)
-                foreach (var row in rows.EnumerateArray())
-                {
-                    var id = row.GetProperty("id").GetString() ?? "";
-                    var name = row.GetProperty("name").GetString() ?? "";
-                    var ver = row.GetProperty("version").GetInt32();
-                    choices.Add((id, name + " · " + id + " · v" + ver));
-                }
-        }
-        catch (Exception ex) { ShowStatus(ex.Message); return; }
+        var choices = ProductionTemplateService.ReadChoices(response).Select(c => (c.Id, Label: c.Name + " · " + c.Id + " · v" + c.Version)).ToList();
         if (choices.Count == 0) { ShowStatus(UxText.Get("UxCode_Orders_TemplateInstantiateEmpty")); return; }
         var chooser = new ComboBox { ItemsSource = choices.Select(c => c.Label).ToList(), SelectedIndex = 0, Header = UxText.Get("UxCode_Orders_TemplateChooseHeader") };
         var inputs = new TextBox { Text = "{}", PlaceholderText = UxText.Get("UxCode_Orders_TemplateInputsPlaceholder"), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 72 };
@@ -113,13 +85,7 @@ public sealed partial class OrdersPage
         if (string.IsNullOrWhiteSpace(inputs.Text)) { ShowStatus(UxText.Get("UxCode_Orders_TemplateInputsRequired")); return; }
         var made = bridge.InstantiateTemplate(choices[chooser.SelectedIndex].Id, inputs.Text);
         if (!made.Ok) { ShowStatus(UxText.ErrorStatus(made.Error?.Code ?? "", made.Error?.Message ?? "", made.Error?.Fix ?? "")); return; }
-        var orderId = "";
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(made.Result?.ToJsonString() ?? "{}");
-            if (doc.RootElement.TryGetProperty("order", out var order) && order.TryGetProperty("id", out var oid)) orderId = oid.GetString() ?? "";
-        }
-        catch { orderId = ""; }
+        var orderId = ProductionTemplateService.InstantiatedOrderId(made);
         ShowStatus(orderId.Length > 0 ? UxText.Format("UxCode_Orders_TemplateInstantiatedFormat", orderId) : UxText.Get("UxCode_Orders_TemplateInstantiated"));
     }
 

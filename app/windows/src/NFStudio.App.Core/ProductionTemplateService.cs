@@ -1,8 +1,11 @@
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Core;
+
+public sealed record ProductionTemplateChoice(string Id, string Name, int Version, string Status);
 
 /// <summary>V7-01 production-template Python CLI 的只读桥（nf production-template list/show --json）。写操作不进这里，避免绕过 --confirm。</summary>
 public sealed class ProductionTemplateService
@@ -115,4 +118,38 @@ public sealed class ProductionTemplateService
         if (version is not null) { args.Add("--version"); args.Add(version.Value.ToString()); }
         return Run(args.ToArray());
     }
+    /// <summary>A02: keep JSON DOM parsing in Core; the App receives only typed template choices.</summary>
+    public static List<ProductionTemplateChoice> ReadChoices(CoreResponse response)
+    {
+        var choices = new List<ProductionTemplateChoice>();
+        if (!response.Ok || response.Result is null) return choices;
+        try
+        {
+            using var doc = JsonDocument.Parse(response.Result.ToJsonString());
+            if (!doc.RootElement.TryGetProperty("templates", out var rows) || rows.ValueKind != JsonValueKind.Array) return choices;
+            foreach (var row in rows.EnumerateArray())
+            {
+                var id = row.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "";
+                var name = row.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                var ver = row.TryGetProperty("version", out var v) && v.TryGetInt32(out var vv) ? vv : 0;
+                var status = row.TryGetProperty("status", out var st) ? st.GetString() ?? "" : "";
+                if (id.Length > 0) choices.Add(new ProductionTemplateChoice(id, name, ver, status));
+            }
+        }
+        catch { choices.Clear(); }
+        return choices;
+    }
+
+    /// <summary>A02: parse the created draft order id in Core so the App never touches JSON DOM.</summary>
+    public static string InstantiatedOrderId(CoreResponse response)
+    {
+        if (!response.Ok || response.Result is null) return "";
+        try
+        {
+            using var doc = JsonDocument.Parse(response.Result.ToJsonString());
+            return doc.RootElement.TryGetProperty("order", out var order) && order.TryGetProperty("id", out var id) ? id.GetString() ?? "" : "";
+        }
+        catch { return ""; }
+    }
+
 }
