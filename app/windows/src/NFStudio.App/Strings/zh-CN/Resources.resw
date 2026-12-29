@@ -6224,6 +6224,6 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_BatchDropUnsupported" xml:space="preserve"><value>请拖入一个 .csv 或 .json 源表文件。</value></data>
   <data name="UxCode_Orders_BatchSourceChosenFormat" xml:space="preserve"><value>已选择源表：{0}</value></data>
   <data name="UxCode_Orders_BatchPlanIssuesPrefix" xml:space="preserve"><value>首个问题：</value></data>
-  <data name="UxCode_Orders_BatchPlanIssueFormat" xml:space="preserve"><value>第{0}行 {1}：{2}</value></data>
+  <data name="UxCode_Orders_BatchPlanIssueFormat" xml:space="preserve"><value>第{0}行 {1}：{2}；改法：{3}</value></data>
   <data name="UxCode_Orders_BatchPlanMoreIssuesFormat" xml:space="preserve"><value>另有 {0} 个问题。</value></data>
 </root>

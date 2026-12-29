@@ -243,7 +243,7 @@ public sealed partial class OrdersPage
     private static string BatchPlanIssueText(OrderBatchPlanSummary plan)
     {
         if (plan.Issues.Count == 0) return "";
-        var text = " " + UxText.Get("UxCode_Orders_BatchPlanIssuesPrefix") + string.Join("；", plan.Issues.Take(3).Select(i => UxText.Format("UxCode_Orders_BatchPlanIssueFormat", i.Row, i.Code, i.Message)));
+        var text = " " + UxText.Get("UxCode_Orders_BatchPlanIssuesPrefix") + string.Join("；", plan.Issues.Take(3).Select(i => UxText.Format("UxCode_Orders_BatchPlanIssueFormat", i.Row, i.Code, i.Message, i.Fix)));
         if (plan.Issues.Count > 3) text += " " + UxText.Format("UxCode_Orders_BatchPlanMoreIssuesFormat", plan.Issues.Count - 3);
         return text;
     }

@@ -7,7 +7,7 @@ namespace NFStudio.App.Core;
 
 public sealed record OrderBatchSummary(string Id, int Total, int Succeeded, int Failed, int Queued, string CreatedAt);
 
-public sealed record OrderBatchPlanIssue(int Row, string Code, string Message);
+public sealed record OrderBatchPlanIssue(int Row, string Code, string Message, string Fix);
 
 public sealed record OrderBatchPlanSummary(bool Valid, int Total, int ValidRows, int InvalidRows, IReadOnlyList<OrderBatchPlanIssue> Issues);
 
@@ -123,7 +123,11 @@ public sealed class OrderBatchService
                     foreach (var issue in issueItems.EnumerateArray())
                     {
                         if (!issue.TryGetProperty("code", out var c) || !issue.TryGetProperty("message", out var m)) continue;
-                        if (rn > 0) issues.Add(new OrderBatchPlanIssue(rn, c.GetString() ?? "", m.GetString() ?? ""));
+                        if (rn > 0)
+                        {
+                            var fix = issue.TryGetProperty("fix", out var f) ? f.GetString() ?? "" : "";
+                            issues.Add(new OrderBatchPlanIssue(rn, c.GetString() ?? "", m.GetString() ?? "", fix));
+                        }
                     }
                 }
             return new OrderBatchPlanSummary(valid, total, validRows, invalidRows, issues);

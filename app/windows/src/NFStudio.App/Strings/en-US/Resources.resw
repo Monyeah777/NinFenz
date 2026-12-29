@@ -6224,6 +6224,6 @@ candidates: </value></data>
   <data name="UxCode_Orders_BatchDropUnsupported" xml:space="preserve"><value>Drop a .csv or .json source table file.</value></data>
   <data name="UxCode_Orders_BatchSourceChosenFormat" xml:space="preserve"><value>Source table selected: {0}</value></data>
   <data name="UxCode_Orders_BatchPlanIssuesPrefix" xml:space="preserve"><value>Issue: </value></data>
-  <data name="UxCode_Orders_BatchPlanIssueFormat" xml:space="preserve"><value>row {0} {1}: {2}</value></data>
+  <data name="UxCode_Orders_BatchPlanIssueFormat" xml:space="preserve"><value>row {0} {1}: {2}; fix: {3}</value></data>
   <data name="UxCode_Orders_BatchPlanMoreIssuesFormat" xml:space="preserve"><value>{0} more issues.</value></data>
 </root>
