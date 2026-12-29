@@ -117,6 +117,57 @@ pub fn plan_order_closure(catalog: &ContractCatalog, providers: &[Value], order:
     Ok(out)
 }
 
+/// Batch-level closure planning: every succeeded row is matched to its
+/// production order by order_id and planned with the order planner. Missing
+/// orders, legacy uncontracted orders, and unroutable rows block routable=true;
+/// failed/queued rows are listed but never planned.
+pub fn plan_batch_port_closure(catalog: &ContractCatalog, providers: &[Value], batch: &Value, orders: &[Value], seeds: &[String], allow_write: bool, allow_degraded: bool) -> Result<Value, CoreError> {
+    if batch.get("schema").and_then(Value::as_str) != Some("nf-order-batch/1") {
+        return Err(CoreError::new("NF-PRT-032").with_message("invalid nf-order-batch/1: schema must be nf-order-batch/1"));
+    }
+    let batch_id = batch.get("id").and_then(Value::as_str).ok_or_else(|| CoreError::new("NF-PRT-032").with_message("invalid nf-order-batch/1: id is required"))?;
+    let rows = batch.get("rows").and_then(Value::as_array).filter(|r| !r.is_empty()).ok_or_else(|| CoreError::new("NF-PRT-032").with_message("invalid nf-order-batch/1: rows must be a non-empty array"))?;
+    let mut by_id: std::collections::HashMap<&str, &Value> = std::collections::HashMap::new();
+    for o in orders {
+        if let Some(id) = o.get("id").and_then(Value::as_str) { by_id.entry(id).or_insert(o); }
+    }
+    let mut out_rows: Vec<Value> = Vec::new();
+    let (mut total, mut succeeded, mut failed, mut queued, mut planned, mut missing, mut legacy_orders) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut all_ok = true;
+    for row in rows {
+        total += 1;
+        let rno = row.get("row").cloned().unwrap_or(Value::Null);
+        let key = row.get("key").cloned().unwrap_or(Value::Null);
+        let status = row.get("status").and_then(Value::as_str).unwrap_or("queued");
+        if status == "succeeded" {
+            succeeded += 1;
+            let order_id = row.get("order_id").cloned().unwrap_or(Value::Null);
+            match order_id.as_str().and_then(|id| by_id.get(id)) {
+                Some(order) => {
+                    let plan = plan_order_closure(catalog, providers, order, seeds, allow_write, allow_degraded)?;
+                    if plan["legacy"].as_bool() == Some(true) { legacy_orders += 1; }
+                    if plan["routable"].as_bool() != Some(true) { all_ok = false; }
+                    planned += 1;
+                    out_rows.push(json!({"row":rno,"key":key,"status":"succeeded","order_id":order_id,"route_plan":plan}));
+                }
+                None => {
+                    missing += 1; all_ok = false;
+                    out_rows.push(json!({"row":rno,"key":key,"status":"succeeded","order_id":order_id,"route_plan":Value::Null,"error":"missing_order"}));
+                }
+            }
+        } else if status == "failed" { failed += 1; out_rows.push(json!({"row":rno,"key":key,"status":"failed"})); }
+        else { queued += 1; out_rows.push(json!({"row":rno,"key":key,"status":"queued"})); }
+    }
+    let routable = planned > 0 && missing == 0 && all_ok;
+    let mut out = json!({
+        "schema":"nf-order-batch-route-plan/1", "batch_id": batch_id,
+        "summary":{"total":total,"succeeded":succeeded,"failed":failed,"queued":queued,"planned":planned,"missing_orders":missing},
+        "rows": out_rows, "legacy_orders": legacy_orders, "routable": routable
+    });
+    out["plan_digest"] = json!(digest_value(&out)?);
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,5 +286,57 @@ mod order_closure_tests {
         assert_eq!(legacy["routable"], false);
         assert_eq!(legacy["legacy"], true);
         assert_eq!(legacy["uncontracted"][0], "brief");
+    }
+}
+
+#[cfg(test)]
+mod batch_closure_tests {
+    use super::*;
+    fn cat() -> ContractCatalog {
+        ContractCatalog::from_docs(&[json!({"schema":"nf-port-contract/1","id":"nf.asset.text@1","title":"text","description":"d","value_schema":{"type":"object"},"implements":[]})]).unwrap()
+    }
+    fn provider() -> Value {
+        json!({"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a".repeat(64),"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],"availability":"available","side_effect":"read","consent_required":false})
+    }
+    fn order(id: &str, with_contract: bool) -> Value {
+        let mut v: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-production-order/basic.json")).unwrap();
+        v["id"] = json!(id);
+        if with_contract { v["inputs"][0]["contract"] = json!("nf.asset.text@1"); }
+        v
+    }
+    fn batch(rows: Value) -> Value {
+        json!({"schema":"nf-order-batch/1","id":"ob_t-0001","rows":rows})
+    }
+    #[test]
+    fn succeeded_rows_are_planned_and_failed_or_queued_rows_listed_only() {
+        let b = batch(json!([
+            {"row":1,"key":"A","status":"succeeded","order_id":"po_alpha"},
+            {"row":2,"key":"B","status":"failed"},
+            {"row":3,"key":"C","status":"queued"}
+        ]));
+        let out = plan_batch_port_closure(&cat(), &[provider()], &b, &[order("po_alpha", true)], &[], false, false).unwrap();
+        let issues = crate::schema::validate("nf-order-batch-route-plan", &out);
+        assert!(issues.is_empty(), "{:?}", issues);
+        assert_eq!(out["routable"], true);
+        assert_eq!(out["summary"]["planned"], 1);
+        assert_eq!(out["summary"]["failed"], 1);
+        assert_eq!(out["summary"]["queued"], 1);
+        assert_eq!(out["rows"][0]["route_plan"]["routable"], true);
+        assert!(out["rows"][1].get("route_plan").is_none());
+        assert_eq!(out["legacy_orders"], 0);
+    }
+    #[test]
+    fn missing_order_and_legacy_order_both_block_routable() {
+        let b = batch(json!([{"row":1,"key":"A","status":"succeeded","order_id":"po_missing-01"}]));
+        let missing = plan_batch_port_closure(&cat(), &[provider()], &b, &[], &[], false, false).unwrap();
+        assert_eq!(missing["routable"], false);
+        assert_eq!(missing["summary"]["missing_orders"], 1);
+        assert_eq!(missing["rows"][0]["error"], "missing_order");
+        assert_eq!(missing["rows"][0]["route_plan"], Value::Null);
+        let b2 = batch(json!([{"row":1,"key":"A","status":"succeeded","order_id":"po_legacy"}]));
+        let legacy = plan_batch_port_closure(&cat(), &[provider()], &b2, &[order("po_legacy", false)], &[], false, false).unwrap();
+        assert_eq!(legacy["routable"], false);
+        assert_eq!(legacy["legacy_orders"], 1);
+        assert_eq!(legacy["rows"][0]["route_plan"]["legacy"], true);
     }
 }
