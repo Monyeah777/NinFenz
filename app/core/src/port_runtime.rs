@@ -44,6 +44,17 @@ impl PortRuntime {
         Ok(self)
     }
 
+    /// Add already-validated external providers (for example plugin/skill projections).
+    /// Contract existence is enforced by route()/graph checks, not guessed here.
+    pub fn with_providers(mut self, extra: &[Value]) -> Self {
+        for p in extra {
+            let pid = p.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            self.providers.retain(|x| x.get("id").and_then(Value::as_str) != Some(pid.as_str()));
+            self.providers.push(p.clone());
+        }
+        self
+    }
+
     pub fn route(&self, requirements: &[Value]) -> Result<Value, CoreError> {
         route_port_requirements(&self.catalog, &self.providers, requirements)
     }
