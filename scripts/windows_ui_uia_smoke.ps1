@@ -361,7 +361,7 @@ try {
     try { $title = [string]$script:root.Current.Name } catch { }
     Write-Log ('window: hwnd=' + $hwnd + ' class=' + $className + ' title=' + $title + ' ownerPid=' + $ownerPid + ' visible=' + $visible)
     Add-Check 'window.real_win32_window' ([bool]$isWindow -and [bool]$visible -and ($ownerPid -eq [uint32]$proc.Id) -and ($className.Length -gt 0)) ('IsWindow=' + $isWindow + '; IsWindowVisible=' + $visible + '; ownerPid=' + $ownerPid + '; class=' + $className)
-    Add-Check 'window.title' ($title -eq 'NF Studio') ('uiaRootName=' + $title + '; processMainWindowTitle=' + $proc.MainWindowTitle)
+    Add-Check 'window.title' ($title -eq 'NF Studio' -or $title -like 'NF Studio · *') ('uiaRootName=' + $title + '; processMainWindowTitle=' + $proc.MainWindowTitle)
     $bw = 0.0
     $bh = 0.0
     if ($null -ne $rootInfo) { $bw = $rootInfo.bounds.width; $bh = $rootInfo.bounds.height }
