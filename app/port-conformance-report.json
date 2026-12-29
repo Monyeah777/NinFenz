@@ -135,6 +135,12 @@
     },
     {
       "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-reenter",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
       "id": "registered-op-asset-ledger-review",
       "ok": true,
       "required": true
@@ -160,10 +166,11 @@
   },
   "limitations": [
     "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
-    "no end-to-end execution of routed steps, artifact reentry, or Studio UI acceptance proof in this report"
+    "no automatic execution of routed steps or post-run reentry trigger; reentry requires caller-supplied nf-provenance/1",
+    "Studio UI acceptance proof is absent in this report"
   ],
   "registry_digest": "a88db3cb77102a5500fba55ae2555769e44c19e97a222d6ae44c5928ea45000e",
-  "report_digest": "5226670e0e179e1f727d944081eb108419ca2c392e677a0deb05f9a409f63a4a",
+  "report_digest": "1fe427936a868ae86fa6006aba2fe6532111280162bdcfc7983c663ac8479080",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -171,6 +178,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 23
+    "required_passed": 24
   }
 }
