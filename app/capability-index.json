@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "a1e1f8f18c9109dbe23b5a74ccbce949e22c82b2ae33e8813a76b1f518434432"
+  "region_sha256": "f4209f74c8f8d868691f1d44d25002749810983eec54d534012a4ce99dabad69"
  },
  "counts": {
   "examples": 52,
@@ -20,14 +20,14 @@
    "count": 52,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "1fcf5ceb243684bc7628e3ce6c077ae19417a961e26a3394669b6c02f20cd1a8"
+   "sha256": "245d571daca76d76bf41eb4db83b41b47b9779f00fb7547b9860651e1ff7d0f5"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
    "sha256": "ee2750bba75fcb8d80853c1ed2c6399349474985227ab970a6f6a92b4f098d33"
   },
   "registry": {
-   "digest": "ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45",
+   "digest": "34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91",
    "entries": 873,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2142,8 +2142,8 @@
    "write": 0
   }
  ],
- "index_digest": "16ba5d2e3688158f9d470b90afd084c57a92fc7e291157c2f88e6dab4ceeb070",
- "index_id": "ci_16ba5d2e3688158f",
+ "index_digest": "1399c9998f6bf8f61b6fc4729abab4e4ffc569b768f219bf651e14b8042575ab",
+ "index_id": "ci_1399c9998f6bf8f6",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2151,7 +2151,7 @@
   "path": "llms.txt",
   "region_bytes": 3414,
   "region_lines": 13,
-  "region_sha256": "75765061c71924b350becdf5e71b87b7720a3b611f94f6aeceb0d47e9cb812bc"
+  "region_sha256": "3992a9c2de2a643705d351483d734ffa98b154ba1c0721b107ba45a09e6634c0"
  },
  "ops": [
   {
@@ -5587,7 +5587,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "asset-ledger-deprecate（）",
-   "digest": "7592241b98aba417106a3f462ae2d27eee8a5e5b8a4279e85ff91b1ca141e37d",
+   "digest": "233ed242521889f0a9046b33037f154294c511774d7161a24d2c0ab92bb49125",
    "domain": "asset",
    "example": null,
    "example_status": "not_included",
@@ -5602,6 +5602,9 @@
      "note": {
       "type": "string"
      },
+     "replaced_by": {
+      "type": "object"
+     },
      "reviewer": {
       "type": "string"
      },
@@ -5609,7 +5612,7 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 6,
     "ref": "app/capability-registry.json#/entries/67/input_schema",
     "required": [
      "root",
@@ -5617,7 +5620,7 @@
      "reviewer",
      "at"
     ],
-    "sha256": "d4efe3a00fbc218e9c61d4127a12d5c0019c84a153caca9c8d8172d444888bc9"
+    "sha256": "7d65f710e0d2a6e87154650df829532d508c79acb44836b7947461e33e6f76c0"
    },
    "kind": "write",
    "llms": {
@@ -8301,7 +8304,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "31ac41ae6b15ae3a3fe67425c4d1d00769bd100f20a706354d96cdc400a220bf",
+    "expected_digest": "bca6935b5608b812deea185dcf1efaf08fdf4705f8337215b530e4a2eb7bbc5b",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -8361,7 +8364,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "d0a726eb1e09c302dac37482ce6cc123e1126003f9a2658bd34181612990fcc4",
+    "expected_digest": "ccb2e73116cb6ead2842c80b5f7a643c5619fe25770aa9b04312b9ce6db38b73",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -8413,7 +8416,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "cf17d0e66fb53a0dd8312f3a24b8854dc732961373c08d4813fa86186356a6c5",
+    "expected_digest": "17d9cb0daf836a1384376aa1308bf7b416464d9ee0f1f8b498c0e89173510361",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",

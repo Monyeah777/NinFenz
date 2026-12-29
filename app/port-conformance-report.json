@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "63bdb20c6903ec8d3c3d65dc7002dedc1a9649b5cd71013d17a7e8c562702d8a",
+  "catalog_digest": "d845a7d3aa3b41d05f264ffb01dd999938d260743f88264a0c39e252200fc7bf",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -217,8 +217,8 @@
     "no automatic execution of routed steps; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
     "Studio UI acceptance proof is absent in this report"
   ],
-  "registry_digest": "ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45",
-  "report_digest": "2f33b0629c2799a5df1db5596d14e59929c0fd6691209e19b7a3a134cf7c18ae",
+  "registry_digest": "34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91",
+  "report_digest": "cbb0da164b2c24cc1405231ce387fc9bf8ecc2380fac0a8a3a9e1a3218ef2168",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {

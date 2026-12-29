@@ -202,8 +202,9 @@ def test_ledger_promote_and_deprecate_lifecycle_via_cli(tmp_path):
     routed2 = run_cli("dev","run","--op","port-route","--input",json.dumps(route_req),"--json").envelope()
     assert routed2["ok"] is True and routed2["result"]["routable"] is True
     assert routed2["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:a_cli-lifecycle"
-    dep = run_cli("dev","run","--op","asset-ledger-deprecate","--input",json.dumps({"root":root,"id":"a_cli-lifecycle","reviewer":"curator","at":"2026-01-04T00:00:00Z","note":"superseded"}),"--approve","--json",env=env_grant)
+    dep = run_cli("dev","run","--op","asset-ledger-deprecate","--input",json.dumps({"root":root,"id":"a_cli-lifecycle","reviewer":"curator","at":"2026-01-06T00:00:00Z","note":"superseded","replaced_by":{"id":"a_next-1","digest":"e"*64,"revision":1,"relation":"superseded-by"}}),"--approve","--json",env=env_grant)
     denv2 = dep.envelope(); assert denv2["ok"] is True and denv2["result"]["status"] == "deprecated"
+    assert denv2["result"]["record"]["replaced_by"]["id"] == "a_next-1"
     assert (tmp_path / "root" / "asset-ledger" / "deprecated" / "a_cli-lifecycle.json").is_file()
     assert not (tmp_path / "root" / "asset-ledger" / "canonical" / "a_cli-lifecycle.json").exists()
     routed3 = run_cli("dev","run","--op","port-route","--input",json.dumps(route_req),"--json").envelope()

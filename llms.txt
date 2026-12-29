@@ -125,8 +125,8 @@
 ## 能力索引（生成物 · 禁手改）
 
 > 本区由 `scripts/nf_capability_index.py --write` 从 `app/capability-registry.json` 自动生成；禁手改。
-- 源：`app/capability-registry.json`（nf-capability-registry/1）· version=cap-reg-2026-12-29.40 · entries=873 · registry_digest=ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45
-- 索引：`app/capability-index.json`（nf-capability-index/1）· index_id=ci_16ba5d2e3688158f · index_digest=16ba5d2e3688158f9d470b90afd084c57a92fc7e291157c2f88e6dab4ceeb070
+- 源：`app/capability-registry.json`（nf-capability-registry/1）· version=cap-reg-2026-12-29.40 · entries=873 · registry_digest=34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91
+- 索引：`app/capability-index.json`（nf-capability-index/1）· index_id=ci_1399c9998f6bf8f6 · index_digest=1399c9998f6bf8f61b6fc4729abab4e4ffc569b768f219bf651e14b8042575ab
 - schema：`app/schema/capability-index/nf-capability-index.schema.json`
 - 重建/校验：`python scripts/nf_capability_index.py --write` · `--check` · `--verify`；CLI 只读面：`nf capability-index show|search|verify`。
 - 取用：按 `ops[].name` 取 `input_schema.required/properties` 与 `example`；example.input 里 `$TMP` → 临时 root（`$REPO` → 仓库根），用 `nf_app.core.call(op, input)` 实跑；result 递归把临时 root 还原为 `$TMP` 后 canonical sha256 == `example.expected_digest`。无 example 的 op 为 `example: null`（未抽样，不声称可跑）。

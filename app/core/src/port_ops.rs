@@ -139,8 +139,9 @@ pub fn asset_ledger_deprecate(req: &Value) -> OpOutcome {
     let reviewer = req.get("reviewer").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("reviewer is required"))?;
     let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
     let note = req.get("note").and_then(Value::as_str).unwrap_or("");
+    let replacement = match req.get("replaced_by") { None => None, Some(v) if v.is_object() => Some(v), _ => return Err(err("replaced_by must be an object")) };
     let ledger = AssetLedger::new(Path::new(root));
-    let rec = ledger.deprecate(id, reviewer, at, note)?;
+    let rec = ledger.deprecate_to(id, reviewer, at, note, replacement)?;
     Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":rec.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":rec})))
 }
 

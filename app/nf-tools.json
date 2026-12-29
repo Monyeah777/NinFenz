@@ -1661,6 +1661,7 @@
         "at",
         "id",
         "note",
+        "replaced_by",
         "reviewer",
         "root"
       ],
@@ -16638,7 +16639,7 @@
       ]
     }
   ],
-  "registry_digest": "ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45",
+  "registry_digest": "34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91",
   "registry_version": "cap-reg-2026-12-29.40",
-  "digest": "0f866ced280303f7e448bb96503cb4ee9e5b5ff0221cf0eca4b861d9b06b54ae"
+  "digest": "03f768357a390a67f8950971353dbaf2f7aba49717f3b4c4c2022631a556b638"
 }

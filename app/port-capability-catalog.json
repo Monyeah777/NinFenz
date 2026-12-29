@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "63bdb20c6903ec8d3c3d65dc7002dedc1a9649b5cd71013d17a7e8c562702d8a",
+  "catalog_digest": "d845a7d3aa3b41d05f264ffb01dd999938d260743f88264a0c39e252200fc7bf",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3311,6 +3311,9 @@
           },
           "note": {
             "type": "string"
+          },
+          "replaced_by": {
+            "type": "object"
           },
           "reviewer": {
             "type": "string"
@@ -41844,7 +41847,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "asset-ledger-deprecate（）",
-      "digest": "7592241b98aba417106a3f462ae2d27eee8a5e5b8a4279e85ff91b1ca141e37d",
+      "digest": "233ed242521889f0a9046b33037f154294c511774d7161a24d2c0ab92bb49125",
       "id": "core_op:asset-ledger-deprecate",
       "kind": "core_op",
       "provides": [
@@ -67628,7 +67631,7 @@
       "version": "1"
     }
   ],
-  "registry_digest": "ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45",
+  "registry_digest": "34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91",
   "registry_version": "cap-reg-2026-12-29.40",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"

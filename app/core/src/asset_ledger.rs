@@ -118,6 +118,11 @@ pub fn promote_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Resul
 
 /// accepted|canonical -> deprecated. Deprecated assets are never route eligible.
 pub fn deprecate_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+    deprecate_asset_to(doc, reviewer, at, note, None)
+}
+
+/// Same as deprecate_asset, optionally recording which asset replaces this one.
+pub fn deprecate_asset_to(doc: &Value, reviewer: &str, at: &str, note: &str, replaced_by: Option<&Value>) -> Result<Value, CoreError> {
     if !validate_asset(doc).is_empty() { return Err(bad("invalid nf-asset/2 before deprecation")); }
     if !matches!(doc.get("status").and_then(Value::as_str), Some("accepted") | Some("canonical")) {
         return Err(bad("only accepted or canonical assets can be deprecated"));
@@ -126,6 +131,12 @@ pub fn deprecate_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Res
     let mut out = doc.clone();
     out["status"] = json!("deprecated");
     out["review"] = json!({"decision": "accept", "reviewed_by": reviewer, "reviewed_at": at, "note": if note.is_empty() { "deprecated" } else { note }});
+    if let Some(replacement) = replaced_by {
+        let rid = replacement.get("id").and_then(Value::as_str).unwrap_or("");
+        if rid.is_empty() { return Err(bad("replaced_by.id is required")); }
+        if rid == doc.get("id").and_then(Value::as_str).unwrap_or("") { return Err(bad("asset cannot be replaced by itself")); }
+        out["replaced_by"] = replacement.clone();
+    }
     out["updated_at"] = json!(at);
     let issues = validate_asset(&out);
     if !issues.is_empty() { return Err(bad(format!("deprecation result violates nf-asset/2: {} {}", issues[0].path, issues[0].message))); }
@@ -428,11 +439,15 @@ impl AssetLedger {
     }
 
     pub fn deprecate(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        self.deprecate_to(id, reviewer, at, note, None)
+    }
+
+    pub fn deprecate_to(&self, id: &str, reviewer: &str, at: &str, note: &str, replaced_by: Option<&Value>) -> Result<Value, CoreError> {
         for from_status in ["accepted", "canonical"] {
             let from = self.checked_path(from_status, id)?;
             if from.is_file() {
                 let doc = load_json(&from)?;
-                let next = deprecate_asset(&doc, reviewer, at, note)?;
+                let next = deprecate_asset_to(&doc, reviewer, at, note, replaced_by)?;
                 return self.move_status(from_status, id, "deprecated", &next);
             }
         }
@@ -600,6 +615,23 @@ mod store_tests {
         assert!(!is_route_eligible(&ledger.load("a_test-1").unwrap()));
         assert!(provider_descriptor(&ledger.load("a_test-1").unwrap()).is_none());
         assert!(ledger.deprecate("a_test-1", "curator", "2026-01-06T00:00:00Z", "again").is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn deprecation_records_replacement_and_refuses_self_reference() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        let accepted = ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        let replacement = json!({"id":"a_next-1","digest":"c".repeat(64),"revision":1,"relation":"superseded-by"});
+        let dep = ledger.deprecate_to("a_test-1", "curator", "2026-01-05T00:00:00Z", "superseded", Some(&replacement)).unwrap();
+        assert_eq!(dep["status"], "deprecated");
+        assert_eq!(dep["replaced_by"]["id"], "a_next-1");
+        assert_eq!(dep["replaced_by"]["relation"], "superseded-by");
+        assert!(validate_asset(&dep).is_empty());
+        let self_ref = json!({"id":"a_test-1","digest":"a".repeat(64)});
+        assert!(deprecate_asset_to(&accepted, "curator", "2026-01-05T00:00:00Z", "", Some(&self_ref)).is_err());
+        let missing_id = json!({"digest":"c".repeat(64)});
+        assert!(deprecate_asset_to(&accepted, "curator", "2026-01-05T00:00:00Z", "", Some(&missing_id)).is_err());
         let _ = std::fs::remove_dir_all(root);
     }
     #[test]

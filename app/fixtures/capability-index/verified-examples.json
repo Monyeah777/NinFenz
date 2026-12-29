@@ -914,7 +914,7 @@
    "example_name": "capability-get-assemble-run",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "31ac41ae6b15ae3a3fe67425c4d1d00769bd100f20a706354d96cdc400a220bf",
+   "expected_digest": "bca6935b5608b812deea185dcf1efaf08fdf4705f8337215b530e4a2eb7bbc5b",
    "input": {
     "name": "assemble-run"
    },
@@ -927,7 +927,7 @@
    "example_name": "capability-list-all",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "d0a726eb1e09c302dac37482ce6cc123e1126003f9a2658bd34181612990fcc4",
+   "expected_digest": "ccb2e73116cb6ead2842c80b5f7a643c5619fe25770aa9b04312b9ce6db38b73",
    "input": {},
    "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "setup": {},
@@ -938,7 +938,7 @@
    "example_name": "capability-registry-all",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "cf17d0e66fb53a0dd8312f3a24b8854dc732961373c08d4813fa86186356a6c5",
+   "expected_digest": "17d9cb0daf836a1384376aa1308bf7b416464d9ee0f1f8b498c0e89173510361",
    "input": {},
    "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "setup": {},

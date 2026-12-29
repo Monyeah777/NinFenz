@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-29.40'
-REGISTRY_DIGEST = 'ee677729fa1a2e840d7e1c4c6889d52dd5a901a8a1fd4ec490a36c6c4d0bfd45'
+REGISTRY_DIGEST = '34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91'
 CAPABILITIES = [{'name': 'a11y-route-init',
   'title': 'a11y-route-init',
   'summary': 'a11y-route-init（）',
@@ -2335,14 +2335,15 @@ CAPABILITIES = [{'name': 'a11y-route-init',
   'deprecated': False,
   'replaced_by': None,
   'required': ['root', 'id', 'reviewer', 'at'],
-  'input_fields': ['at', 'id', 'note', 'reviewer', 'root'],
+  'input_fields': ['at', 'id', 'note', 'replaced_by', 'reviewer', 'root'],
   'output_fields': [],
   'input_schema': {'type': 'object',
                    'properties': {'root': {'type': 'string'},
                                   'id': {'type': 'string'},
                                   'reviewer': {'type': 'string'},
                                   'at': {'type': 'string'},
-                                  'note': {'type': 'string'}},
+                                  'note': {'type': 'string'},
+                                  'replaced_by': {'type': 'object'}},
                    'required': ['root', 'id', 'reviewer', 'at'],
                    'additionalProperties': False,
                    'description': 'CLI.md §3 未登记；字段按 core handler 静态核对补录',
