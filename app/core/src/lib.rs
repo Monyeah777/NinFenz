@@ -95,6 +95,7 @@ pub mod asset_ledger;
 pub mod port_contract;
 pub mod port_router;
 pub mod port_graph;
+pub mod port_scheduler;
 pub mod local_model;
 pub mod ai_provenance;
 pub mod offline_task_package;
