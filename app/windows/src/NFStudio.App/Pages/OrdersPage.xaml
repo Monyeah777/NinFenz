@@ -26,6 +26,7 @@
                 <Button x:Name="BatchListButton" Click="OnBatchList" AutomationProperties.Name="查看批量批次" />
                 <Button x:Name="BatchPlanButton" Click="OnBatchPlan" AutomationProperties.Name="批量预检" />
                 <Button x:Name="BatchRunButton" Click="OnBatchRun" AutomationProperties.Name="批量运行（写入）" />
+                <Button x:Name="BatchRetryButton" Click="OnBatchRetry" AutomationProperties.Name="重试失败行（写入）" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="InvalidText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />

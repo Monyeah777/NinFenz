@@ -23,7 +23,7 @@ def test_order_batch_readonly_bridge_and_button() -> None:
     assert "public CoreResponse RunBatch(" in service and "public CoreResponse RetryBatch(" in service
     assert "public static OrderBatchRunSummary? ReadRunSummary(CoreResponse response)" in service
     assert "bridge.RunBatch" in TEMPLATES.read_text(encoding="utf-8")
-    assert "bridge.RetryBatch" not in TEMPLATES.read_text(encoding="utf-8")
+    assert "bridge.RetryBatch" in TEMPLATES.read_text(encoding="utf-8")
     assert "batches" in service and "succeeded" in service
 
 
@@ -52,3 +52,17 @@ def test_orders_batch_run_dialog_is_confirmed_and_preflighted() -> None:
     assert "OrderBatchService.ReadRunSummary(runResponse)" in src
     assert "UxCode_Orders_BatchRunSummaryFormat" in src
     assert 'x:Name="BatchRunButton"' in XAML.read_text(encoding="utf-8")
+
+
+def test_orders_batch_retry_dialog_is_confirmed_and_row_scoped() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private async Task ShowBatchRetryDialogAsync" in src
+    assert "private async void OnBatchRetry" in src
+    assert "App.ReportUiException(ex, \"Orders.BatchRetry\")" in src
+    assert "DefaultButton = ContentDialogButton.Close" in src
+    assert "if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;" in src
+    assert "if (!int.TryParse(rowText, out var row) || row < 1)" in src
+    assert "bridge.RetryBatch(id, row, source.Length > 0 ? source : null)" in src
+    assert "UxCode_Orders_BatchRetrySummaryFormat" in src
+    assert "UxCode_Orders_BatchRetryRowInvalid" in src
+    assert 'x:Name="BatchRetryButton"' in XAML.read_text(encoding="utf-8")

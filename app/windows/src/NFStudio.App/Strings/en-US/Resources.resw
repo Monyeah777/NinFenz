@@ -6200,4 +6200,14 @@ candidates: </value></data>
   <data name="UxCode_Polish_Trim" xml:space="preserve"><value>Sample after trimming each line</value></data>
   <data name="UxCode_Polish_Marks" xml:space="preserve"><value>Reviewed {0} · Later {1}</value></data>
   <data name="UxCode_Polish_EmptyRows" xml:space="preserve"><value>No rows in this scope. Choose another area or clear filters.</value></data>
+  <data name="UxCode_Orders_BatchRetryButton" xml:space="preserve"><value>Retry failed row (write)</value></data>
+  <data name="UxCode_Orders_BatchRetryDialogTitle" xml:space="preserve"><value>Retry one failed row (writes)</value></data>
+  <data name="UxCode_Orders_BatchRetryHelp" xml:space="preserve"><value>Retries only one failed row in the batch. Other rows, orders and links stay unchanged. If a corrected source table is supplied, only that row may change.</value></data>
+  <data name="UxCode_Orders_BatchRetryIdHeader" xml:space="preserve"><value>Batch id</value></data>
+  <data name="UxCode_Orders_BatchRetryRowHeader" xml:space="preserve"><value>Failed row number (1-based)</value></data>
+  <data name="UxCode_Orders_BatchRetrySourceHeader" xml:space="preserve"><value>Corrected source path (optional)</value></data>
+  <data name="UxCode_Orders_BatchRetryPrimary" xml:space="preserve"><value>Confirm retry</value></data>
+  <data name="UxCode_Orders_BatchRetryRequired" xml:space="preserve"><value>Fill in the batch id and the failed row number.</value></data>
+  <data name="UxCode_Orders_BatchRetryRowInvalid" xml:space="preserve"><value>The row number must be a positive integer starting at 1.</value></data>
+  <data name="UxCode_Orders_BatchRetrySummaryFormat" xml:space="preserve"><value>Retried batch {0} row {1}: {2} rows, succeeded {3}, failed {4}, queued {5}.</value></data>
 </root>
