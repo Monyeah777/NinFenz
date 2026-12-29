@@ -540,8 +540,12 @@
         },
         "sample_digest": {
           "oneOf": [
-            {"$ref": "#/$defs/digest"},
-            {"type": "null"}
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "source": {
@@ -603,6 +607,10 @@
             "dataset",
             "url"
           ]
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^nf\\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$"
         }
       }
     },

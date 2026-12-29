@@ -942,7 +942,10 @@ def instantiate_template(root: Path, template_id: str, inputs: Any, *, version: 
         value = effective_values[name]
         kind = "text" if slot.get("type") == "string" else slot.get("type")
         uri, dg = _input_digest(value, kind, root)
-        order_inputs.append({"slot": name, "uri": uri, "digest": dg, "kind": kind})
+        row = {"slot": name, "uri": uri, "digest": dg, "kind": kind}
+        if isinstance(slot.get("contract"), str) and slot.get("contract"):
+            row["contract"] = slot["contract"]
+        order_inputs.append(row)
     prov = {"id": tpl["id"], "version": loaded["version"], "template_digest": tpl["template_digest"], "status": tpl["status"]}
     title_final = title.strip() if isinstance(title, str) and title.strip() else tpl["name"]
     order = {

@@ -32,3 +32,24 @@ def test_graph_v2_optional_port_contract_fields_are_schema_accepted():
     fixture = json.loads((ROOT / "app/fixtures/schema/valid/nf-pipeline-graph-v2/minimal.json").read_text(encoding="utf-8"))
     node = fixture["nodes"][0]; node["provider_ref"] = {"id":"core_op:test"}; node["port_contracts"] = {"in":{},"out":{}}
     assert list(Draft202012Validator(schema).iter_errors(fixture)) == []
+
+
+def test_instantiated_order_carries_slot_contract(tmp_path):
+    from nf_app import production_template as pt
+    t = _template_doc()
+    t["slots"][0]["contract"] = "nf.asset.text@1"
+    t["template_digest"] = pt.template_digest(t)
+    d = tmp_path / "production-templates" / t["id"]
+    d.mkdir(parents=True)
+    (d / "v1.json").write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
+    inst = pt.instantiate_template(tmp_path, t["id"], {"brief":"hello.md", "notes":"note"}, order_id="po_port-contract-0001", confirm=True)
+    brief = next(x for x in inst["order"]["inputs"] if x["slot"] == "brief")
+    assert brief["contract"] == "nf.asset.text@1"
+    # No contract declared: the instantiated order remains legacy-valid with no guessed field.
+    t2 = _template_doc(); t2["template_digest"] = pt.template_digest(t2)
+    root2 = tmp_path / "legacy"
+    d2 = root2 / "production-templates" / t2["id"]; d2.mkdir(parents=True)
+    (d2 / "v1.json").write_text(json.dumps(t2, ensure_ascii=False), encoding="utf-8")
+    inst2 = pt.instantiate_template(root2, t2["id"], {"brief":"hello.md", "notes":"note"}, order_id="po_port-contract-0002", confirm=True)
+    brief2 = next(x for x in inst2["order"]["inputs"] if x["slot"] == "brief")
+    assert "contract" not in brief2
