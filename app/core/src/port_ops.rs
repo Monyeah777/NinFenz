@@ -25,6 +25,12 @@ pub fn port_route(req: &Value) -> OpOutcome {
     Ok((0, rt.route(requirements)?))
 }
 
+/// Read-only: turn production-template slot contracts into router requirements.
+pub fn template_port_requirements(req: &Value) -> OpOutcome {
+    let template = req.get("template").ok_or_else(|| err("template is required"))?;
+    Ok((0, crate::template_ports::template_slot_requirements(template)?))
+}
+
 /// Read-only: multi-step forward-chaining closure planning for one goal contract.
 pub fn port_plan(req: &Value) -> OpOutcome {
     let goal = req.get("goal").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("goal contract is required"))?;

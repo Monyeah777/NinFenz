@@ -463,6 +463,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "route-plan" => crate::provider_capability::route_plan_op(req),
         "port-route" => crate::port_ops::port_route(req),
         "port-plan" => crate::port_ops::port_plan(req),
+        "template-port-requirements" => crate::port_ops::template_port_requirements(req),
         "port-graph-check" => crate::port_ops::port_graph_check(req),
         "port-stale-diff" => crate::port_ops::port_stale_diff(req),
         "asset-ledger-list" => crate::port_ops::asset_ledger_list(req),

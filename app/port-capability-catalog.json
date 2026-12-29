@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "8a06b5add1f9f9cf6fecb2f861c682610a06682269704e574d8ddbf6533e0de5",
+  "catalog_digest": "c570686b11cf602849dde64c4185dfd4b536d5bb39486fd8294646448aad75c4",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -36888,6 +36888,39 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op template-port-requirements; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.template-port-requirements.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "template-port-requirements in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "template": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op template-port-requirements; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.template-port-requirements.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "template-port-requirements out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op term-change-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.term-change-list.in@1",
       "implements": [],
@@ -39122,11 +39155,11 @@
     }
   ],
   "counts": {
-    "contracts": 1751,
-    "entries": 862,
+    "contracts": 1753,
+    "entries": 863,
     "missing": 0,
-    "opaque": 1734,
-    "providers": 862,
+    "opaque": 1736,
+    "providers": 863,
     "semantic": 17
   },
   "providers": [
@@ -65053,6 +65086,38 @@
     {
       "adapter": {
         "capability": null,
+        "registry_name": "template-port-requirements",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "template-port-requirements（）",
+      "digest": "c9cd13384d2f1b7f34a71103b06570be21ff7a66ed6450c9d36dfb6552f7fbdc",
+      "id": "core_op:template-port-requirements",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.template-port-requirements.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.template-port-requirements.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
         "registry_name": "term-change-list",
         "status": "active"
       },
@@ -66715,8 +66780,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "adb45237b3d490ac226d392201455f72f17720f186ba1fcd2690eed2c1fdb70f",
-  "registry_version": "cap-reg-2026-12-29.31",
+  "registry_digest": "da95b9a335c8548112301d87e831f5febd1ac09d27e2306ffd1e16c2967ec99c",
+  "registry_version": "cap-reg-2026-12-29.32",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

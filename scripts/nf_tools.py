@@ -263,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     print(render(build(ROOT)), end="")
     return 0
 
-READ_OPS = frozenset(set(READ_OPS) | {"port-route", "port-plan", "port-graph-check", "port-stale-diff", "asset-ledger-list"})
+READ_OPS = frozenset(set(READ_OPS) | {"port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "asset-ledger-list"})
 WRITE_OPS = frozenset(set(WRITE_OPS) | {"asset-ledger-propose", "asset-ledger-review"})
 
 if __name__ == "__main__":

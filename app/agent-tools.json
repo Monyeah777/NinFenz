@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 898
+    "pro": 899
   },
   "daily": [
     {
@@ -13802,6 +13802,22 @@
         "export"
       ],
       "title": "template-migrate"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "template-port-requirements",
+      "ops": [
+        "template-port-requirements"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "template-port-requirements"
     },
     {
       "default": "allow",
