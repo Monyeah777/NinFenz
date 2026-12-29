@@ -209,6 +209,19 @@ internal static class ProductionServiceTests
             var missingRetry = batches.RetryBatch("ob_missing", 1);
             check(!missingRetry.Ok && missingRetry.Error?.Code == "NF-OBD-005", "g04.prod OrderBatchService retry missing batch fails closed [" + missingRetry.Error?.Code + "]");
             check(!badBatchPlan.Ok && badBatchPlan.Error is not null && OrderBatchService.ReadPlan(badBatchPlan) is null, "g04.prod OrderBatchService read-only plan fails closed before writing [" + badBatchPlan.Error?.Code + "]");
+            // batch typed parser payloads: synthetic envelopes pin success and failed-row shapes without writing.
+            var demoBatchList = CoreResponse.Parse("{\"ok\":true,\"exit\":0,\"result\":{\"batches\":[{\"id\":\"ob_demo\",\"created_at\":\"2026-01-01\",\"summary\":{\"total\":3,\"succeeded\":1,\"failed\":1,\"queued\":1}}]}}");
+            var demoBatchPlan = CoreResponse.Parse("{\"ok\":true,\"exit\":0,\"result\":{\"schema\":\"nf-order-batch-plan/1\",\"valid\":true,\"summary\":{\"total\":2,\"valid\":2,\"invalid\":0}}}");
+            var demoBatchRun = CoreResponse.Parse("{\"ok\":false,\"exit\":1,\"error\":{\"code\":\"NF-OBD-015\",\"message\":\"m\",\"fix\":\"f\"},\"result\":{\"batch_id\":\"ob_demo\",\"summary\":{\"total\":3,\"succeeded\":2,\"failed\":1,\"queued\":0}}}");
+            var demoBatchDetail = CoreResponse.Parse("{\"ok\":true,\"exit\":0,\"result\":{\"batch_id\":\"ob_demo\",\"summary\":{\"total\":3,\"succeeded\":2,\"failed\":1,\"queued\":0},\"batch\":{\"rows\":[{\"row\":2,\"status\":\"failed\",\"error\":{\"code\":\"NF-X\",\"message\":\"bad row\"}},{\"row\":1,\"status\":\"succeeded\"}]}}}");
+            var demoSummaries = OrderBatchService.ReadSummaries(demoBatchList);
+            check(demoSummaries.Count == 1 && demoSummaries[0].Id == "ob_demo" && demoSummaries[0].Total == 3 && demoSummaries[0].Succeeded == 1 && demoSummaries[0].Failed == 1 && demoSummaries[0].Queued == 1, "g04.prod OrderBatchService typed list parser preserves counts");
+            var demoPlan = OrderBatchService.ReadPlan(demoBatchPlan);
+            check(demoPlan is { Valid: true, Total: 2, ValidRows: 2, InvalidRows: 0 }, "g04.prod OrderBatchService typed plan parser preserves valid summary");
+            var demoRun = OrderBatchService.ReadRunSummary(demoBatchRun);
+            check(demoRun is { BatchId: "ob_demo", Total: 3, Succeeded: 2, Failed: 1 }, "g04.prod OrderBatchService typed run parser keeps summary on partial failure");
+            var demoDetail = OrderBatchService.ReadDetail(demoBatchDetail);
+            check(demoDetail is { BatchId: "ob_demo", Failed: 1 } && demoDetail.FailedRows.Count == 1 && demoDetail.FailedRows[0].Row == 2 && demoDetail.FailedRows[0].Code == "NF-X", "g04.prod OrderBatchService typed detail parser preserves failed row reason");
             var missingTemplate = templates.ShowTemplate("pt_missing");
             check(!missingTemplate.Ok && missingTemplate.Error is not null, "g04.prod ProductionTemplateService show missing template fails closed [" + missingTemplate.Error?.Code + "]");
         }
