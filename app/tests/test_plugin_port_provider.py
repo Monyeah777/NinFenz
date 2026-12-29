@@ -57,3 +57,19 @@ def test_invalid_manifest_is_not_projected():
         assert "invalid plugin bundle manifest" in str(exc)
     else:
         raise AssertionError("invalid manifest must be rejected")
+
+
+def test_plugin_provider_can_be_selected_by_registered_route(core):
+    from nf_app import core as core_bridge
+    m = _manifest()
+    # A real contract already present in the bundled catalog lets this smoke focus on
+    # the plugin->descriptor->router path without inventing catalog semantics.
+    m["ports"]["provides"][0]["contract"] = "nf.asset.legacy.text@1"
+    m["ports"]["requires"] = []
+    d = provider_descriptor(m, granted_permissions=m["permissions"])
+    env = core_bridge.call("port-route", {"requirements": [{"contract": "nf.asset.legacy.text@1", "allow_write": True}], "providers": [d]}, explicit=str(core))
+    assert env["ok"] is True, env
+    plan = env["result"]
+    assert plan["routable"] is True
+    assert plan["requirements"][0]["chosen"]["provider_id"] == d["id"]
+    assert plan["requirements"][0]["chosen"]["kind"] == "plugin"
