@@ -93,6 +93,30 @@ pub fn order_port_requirements(order: &Value) -> Result<Value, CoreError> {
     Ok(out)
 }
 
+
+/// Closure plans for every contract-bearing input of a production order.
+/// Legacy orders without any contract stay explicit legacy=true, routable=false.
+pub fn plan_order_closure(catalog: &ContractCatalog, providers: &[Value], order: &Value, seeds: &[String], allow_write: bool, allow_degraded: bool) -> Result<Value, CoreError> {
+    let reqs = order_port_requirements(order)?;
+    let requirements = reqs["requirements"].as_array().cloned().unwrap_or_default();
+    let legacy = requirements.is_empty();
+    let mut plans: Vec<Value> = Vec::new();
+    let mut all_ok = !legacy;
+    for r in &requirements {
+        let contract = r["contract"].as_str().unwrap_or("");
+        let p = plan_port_closure(catalog, providers, contract, seeds, allow_write, allow_degraded)?;
+        if p["reachable"].as_bool() != Some(true) { all_ok = false; }
+        plans.push(json!({"slot": r["slot"].clone(), "contract": contract, "plan": p}));
+    }
+    let mut out = json!({
+        "schema":"nf-order-route-plan/1", "order_id":reqs["order_id"].clone(), "revision":reqs["revision"].clone(),
+        "requirements_digest": reqs["requirements_digest"].clone(), "uncontracted": reqs["uncontracted"].clone(),
+        "legacy": legacy, "plans": plans, "routable": all_ok
+    });
+    out["plan_digest"]=json!(digest_value(&out)?);
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -183,6 +207,32 @@ mod order_contract_tests {
         assert_eq!(r["requirements_digest"].as_str().unwrap().len(), 64);
         let legacy = order_port_requirements(&order()).unwrap();
         assert_eq!(legacy["requirements"].as_array().unwrap().len(), 0);
+        assert_eq!(legacy["uncontracted"][0], "brief");
+    }
+}
+
+#[cfg(test)]
+mod order_closure_tests {
+    use super::*;
+    fn order() -> Value {
+        let mut v: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-production-order/basic.json")).unwrap();
+        v["inputs"][0]["contract"] = json!("nf.asset.text@1");
+        v
+    }
+    fn provider() -> Value {
+        json!({"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a".repeat(64),"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],"availability":"available","side_effect":"read","consent_required":false})
+    }
+    #[test]
+    fn contracted_order_plans_and_legacy_order_is_explicitly_not_routable() {
+        let cat = ContractCatalog::from_docs(&[json!({"schema":"nf-port-contract/1","id":"nf.asset.text@1","title":"text","description":"d","value_schema":{"type":"object"},"implements":[]})]).unwrap();
+        let out = plan_order_closure(&cat, &[provider()], &order(), &[], false, false).unwrap();
+        assert_eq!(out["routable"], true);
+        assert_eq!(out["legacy"], false);
+        assert_eq!(out["plans"][0]["plan"]["steps"][0]["provider_id"], "asset:a_text");
+        let legacy_order: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-production-order/basic.json")).unwrap();
+        let legacy = plan_order_closure(&cat, &[provider()], &legacy_order, &[], false, false).unwrap();
+        assert_eq!(legacy["routable"], false);
+        assert_eq!(legacy["legacy"], true);
         assert_eq!(legacy["uncontracted"][0], "brief");
     }
 }
