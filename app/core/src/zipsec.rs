@@ -98,6 +98,10 @@ fn read_zip_bytes_with(bytes: &[u8], allow_artifact_nested: bool) -> Result<Vec<
             format!("zip entry 数 {count} 超过上限 {}", l.zip_max_entries),
         ));
     }
+    // zip 9 默认不核对本地文件头。先限制条目数，再校验，最后读取内容。
+    archive
+        .validate_header_consistency()
+        .map_err(|e| zip_err("zip 文件头与中央目录不一致", e))?;
     let mut out: Vec<ZipEntry> = Vec::new();
     let mut total: u64 = 0;
     for i in 0..archive.len() {

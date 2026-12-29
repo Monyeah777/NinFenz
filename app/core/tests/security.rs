@@ -37,6 +37,24 @@ fn replace_all(hay: &mut [u8], from: &[u8], to: &[u8]) {
 }
 
 #[test]
+fn zip_headers_must_agree_before_import() {
+    use nf_app_core::zipsec::{read_zip_bytes, read_zip_bytes_allow_artifact};
+
+    let mut bytes = build_zip(&[("note.txt", b"ok")]);
+    let entries = read_zip_bytes(&bytes).unwrap();
+    assert_eq!(entries[0].name, "note.txt");
+    assert_eq!(entries[0].data, b"ok");
+    // 只改变第一个文件头中的文件名，中央目录保持原样。
+    let offset = bytes.windows(8).position(|w| w == b"note.txt").unwrap();
+    bytes[offset] = b'v';
+    assert_eq!(read_zip_bytes(&bytes).unwrap_err().code, "NF-E-002");
+    assert_eq!(
+        read_zip_bytes_allow_artifact(&bytes).unwrap_err().code,
+        "NF-E-002"
+    );
+}
+
+#[test]
 fn zip_slip_rejected() {
     let mut bytes = build_zip(&[("aa/evil.txt", b"x")]);
     replace_all(&mut bytes, b"aa/evil.txt", b"../evil.txt");
