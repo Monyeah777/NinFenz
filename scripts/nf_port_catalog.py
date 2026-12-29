@@ -1,0 +1,124 @@
+#!/usr/bin/env python
+"""Generate the port-provider coverage view from the canonical capability registry.
+
+Source of truth stays app/capability-registry.json. For every op this emits:
+  * an input and output opaque nf-port-contract/1 (exact wire shape; no inferred
+    cross-op compatibility);
+  * one nf-port-provider/1 core_op descriptor that references those two contracts.
+
+No op is dropped, including deprecated operations: they stay visible and are
+marked unavailable until explicitly superseded. Semantic port bindings will be
+overlaid from an explicit mapping, never guessed from schema similarity.
+
+Usage: python scripts/nf_port_catalog.py --write|--check
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for p in (ROOT / "app" / "cli",):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from nf_app.canonical import canonical_bytes  # noqa: E402
+
+REGISTRY = ROOT / "app" / "capability-registry.json"
+OUT = ROOT / "app" / "port-capability-catalog.json"
+SCHEMA = "nf-port-capability-catalog/1"
+
+
+def sha(value: object) -> str:
+    return hashlib.sha256(canonical_bytes(value)).hexdigest()
+
+
+def contract(name: str, direction: str, value_schema: dict) -> dict:
+    return {
+        "schema": "nf-port-contract/1",
+        "id": f"nf.op.{name}.{direction}@1",
+        "title": f"{name} {direction}",
+        "description": (
+            f"Opaque wire contract for core op {name}; generated from "
+            "app/capability-registry.json. It is compatible only with itself "
+            "until an explicit semantic binding is declared."
+        ),
+        "value_schema": value_schema,
+        "implements": [],
+    }
+
+
+def build() -> dict:
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    entries = reg["entries"]
+    contracts: list[dict] = []
+    providers: list[dict] = []
+    for e in sorted(entries, key=lambda x: x["name"]):
+        name = e["name"]
+        cin = contract(name, "in", e["input_schema"])
+        cout = contract(name, "out", e["output_schema"])
+        contracts.extend([cin, cout])
+        deprecated = e.get("status") == "deprecated" or e.get("deprecated") is True
+        provider = {
+            "schema": "nf-port-provider/1",
+            "id": f"core_op:{name}",
+            "kind": "core_op",
+            "version": "1",
+            "digest": sha(e),
+            "description": e.get("summary") or e.get("title") or name,
+            "provides": [{"port": "out", "contract": cout["id"], "required": True, "cardinality": "one"}],
+            "requires": [{"port": "in", "contract": cin["id"], "required": True, "cardinality": "one"}],
+            "availability": "unavailable" if deprecated else "available",
+            "side_effect": "read" if e.get("side_effect") == "none" else "local_write",
+            "consent_required": bool(e.get("consent_required")),
+            "adapter": {"registry_name": name, "capability": e.get("capability"), "status": e.get("status")},
+        }
+        providers.append(provider)
+    doc = {
+        "schema": SCHEMA,
+        "source": "app/capability-registry.json",
+        "registry_digest": reg["registry_digest"],
+        "registry_version": reg["version"],
+        "counts": {
+            "entries": len(entries),
+            "providers": len(providers),
+            "contracts": len(contracts),
+            "opaque": len(contracts),
+            "semantic": 0,
+            "missing": len({e["name"] for e in entries} - {p["adapter"]["registry_name"] for p in providers}),
+        },
+        "contracts": contracts,
+        "providers": providers,
+    }
+    doc["catalog_digest"] = sha(doc)
+    return doc
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    doc = build()
+    if args.check:
+        if not OUT.is_file():
+            print("port capability catalog missing; run --write", file=sys.stderr)
+            return 1
+        actual = OUT.read_bytes()
+        expected = (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        if actual != expected:
+            print("port capability catalog is stale or modified; run --write", file=sys.stderr)
+            return 1
+    else:
+        OUT.write_bytes((json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+    c = doc["counts"]
+    print(f"port capability catalog: entries={c['entries']} providers={c['providers']} contracts={c['contracts']} missing={c['missing']} catalog_digest={doc['catalog_digest']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
