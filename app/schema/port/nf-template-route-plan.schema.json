@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/port/nf-template-route-plan.schema.json",
+  "title": "NF Template Route Plan（nf-template-route-plan/1）",
+  "description": "模板槽位闭包计划：每个带 contract 的槽位给出一份 nf-port-closure-plan/1；必填槽位全部可达且无 unbound_required 时模板级 routable=true；可选槽位不阻塞。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "template_id",
+    "template_version",
+    "requirements_digest",
+    "unbound_required",
+    "plans",
+    "routable",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-template-route-plan/1"
+    },
+    "template_id": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "template_version": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requirements_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "unbound_required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "contract",
+          "required",
+          "plan"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "routable": {
+      "type": "boolean"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

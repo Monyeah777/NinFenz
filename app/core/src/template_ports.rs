@@ -4,6 +4,8 @@
 
 use crate::canonical::digest_value;
 use crate::error::CoreError;
+use crate::port_contract::ContractCatalog;
+use crate::port_router::plan_port_closure;
 use serde_json::{json, Value};
 
 pub const TEMPLATE_REQUIREMENTS_SCHEMA: &str = "nf-template-port-requirements/1";
@@ -35,6 +37,33 @@ pub fn template_slot_requirements(doc: &Value) -> Result<Value, CoreError> {
         "unbound_required": unbound_required
     });
     out["requirements_digest"] = json!(digest_value(&out)?);
+    Ok(out)
+}
+
+
+/// Plan closure for every contract-bearing slot. Required slots and unbound
+/// required slots determine the template-level routable flag; optional slots keep
+/// their individual plans but do not block the template.
+pub fn plan_template_closure(catalog: &ContractCatalog, providers: &[Value], template: &Value, seeds: &[String], allow_write: bool, allow_degraded: bool) -> Result<Value, CoreError> {
+    let reqs = template_slot_requirements(template)?;
+    let mut plans: Vec<Value> = Vec::new();
+    let mut all_required_ok = reqs["unbound_required"].as_array().map(|a| a.is_empty()).unwrap_or(false);
+    for r in reqs["requirements"].as_array().into_iter().flatten() {
+        let required = r["required"].as_bool().unwrap_or(false);
+        let contract = r["contract"].as_str().unwrap_or("");
+        let p = plan_port_closure(catalog, providers, contract, seeds, allow_write, allow_degraded)?;
+        if required && p["reachable"].as_bool() != Some(true) { all_required_ok = false; }
+        plans.push(json!({"slot": r["slot"].clone(), "contract": contract, "required": required, "plan": p}));
+    }
+    let routable = all_required_ok;
+    let mut out = json!({
+        "schema": "nf-template-route-plan/1",
+        "template_id": reqs["template_id"].clone(), "template_version": reqs["template_version"].clone(),
+        "requirements_digest": reqs["requirements_digest"].clone(),
+        "unbound_required": reqs["unbound_required"].clone(),
+        "plans": plans, "routable": routable
+    });
+    out["plan_digest"] = json!(digest_value(&out)?);
     Ok(out)
 }
 
@@ -73,5 +102,42 @@ mod tests {
         let cat = ContractCatalog::from_docs(&[c]).unwrap();
         let plan = plan_port_closure(&cat, &[p], &contract, &[], false, false).unwrap();
         assert_eq!(plan["reachable"], true);
+    }
+}
+
+#[cfg(test)]
+mod template_closure_tests {
+    use super::*;
+    use crate::port_contract::ContractCatalog;
+    fn template() -> Value {
+        let mut v: Value = serde_json::from_str(include_str!("../../fixtures/production-template/valid/nf-production-template.json")).unwrap();
+        v["slots"][0]["contract"] = json!("nf.asset.text@1");
+        v
+    }
+    fn cat() -> ContractCatalog {
+        ContractCatalog::from_docs(&[json!({"schema":"nf-port-contract/1","id":"nf.asset.text@1","title":"text","description":"d","value_schema":{"type":"object"},"implements":[]}),json!({"schema":"nf-port-contract/1","id":"nf.asset.image@1","title":"image","description":"d","value_schema":{"type":"object"},"implements":[]})]).unwrap()
+    }
+    fn provider(contracts: &[&str]) -> Value {
+        let provides: Vec<Value> = contracts.iter().map(|c| json!({"port":"out","contract":c})).collect();
+        json!({"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a".repeat(64),"provides":provides,"requires":[],"availability":"available","side_effect":"read","consent_required":false})
+    }
+    #[test]
+    fn required_slot_is_routable_with_matching_provider_and_optional_gap_does_not_block() {
+        let mut t = template(); t["slots"][1]["contract"] = json!("nf.asset.image@1");
+        let out = plan_template_closure(&cat(), &[provider(&["nf.asset.text@1"])], &t, &[], false, false).unwrap();
+        assert!(crate::schema::validate("nf-template-route-plan", &out).is_empty(), "{:?}", crate::schema::validate("nf-template-route-plan", &out));
+        assert_eq!(out["routable"], true);
+        assert_eq!(out["plans"].as_array().unwrap().len(), 2);
+        assert_eq!(out["plans"][0]["plan"]["reachable"], true);
+        assert_eq!(out["plans"][1]["required"], false);
+        assert_eq!(out["plans"][1]["plan"]["reachable"], false);
+        assert_eq!(out["unbound_required"].as_array().unwrap().len(), 0);
+    }
+    #[test]
+    fn unbound_required_slot_makes_template_not_routable() {
+        let mut t = template(); t["slots"][0].as_object_mut().unwrap().remove("contract");
+        let out = plan_template_closure(&cat(), &[provider(&["nf.asset.text@1"])], &t, &[], false, false).unwrap();
+        assert_eq!(out["routable"], false);
+        assert_eq!(out["unbound_required"][0], "brief");
     }
 }
