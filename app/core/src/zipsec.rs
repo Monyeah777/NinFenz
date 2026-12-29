@@ -108,7 +108,7 @@ fn read_zip_bytes_with(bytes: &[u8], allow_artifact_nested: bool) -> Result<Vec<
         let mut f = archive
             .by_index(i)
             .map_err(|e| zip_err("读取 zip entry 失败", e))?;
-        let raw_name = f.name().to_string();
+        let raw_name = f.name().map_err(|e| zip_err("zip 文件名解析失败", e))?.into_owned();
         let enclosed = match f.enclosed_name() {
             Some(p) => p,
             None => {
@@ -269,7 +269,7 @@ pub fn inspect_zip(
             None => "none".to_string(),
         };
         out.push((
-            f.name().to_string(),
+            f.name().map_err(|e| zip_err("zip 文件名解析失败", e))?.into_owned(),
             when,
             f.unix_mode(),
             f.extra_data().map(|d| d.to_vec()),
