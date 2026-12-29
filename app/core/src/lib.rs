@@ -91,6 +91,7 @@ pub mod ai_action;
 pub mod context_manifest;
 pub mod constraint_pack;
 pub mod provider_capability;
+pub mod asset_ledger;
 pub mod port_contract;
 pub mod local_model;
 pub mod ai_provenance;

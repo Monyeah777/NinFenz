@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/asset/nf-asset-v2.schema.json",
+  "title": "NF Asset v2（nf-asset/2）",
+  "description": "结构化资产记录：在 nf-asset/1 的内容身份之上增加生命周期状态、端口接口、来源血缘与 freshness。candidate 不可路由；accepted/canonical 必须经过 review。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "name",
+    "digest",
+    "size",
+    "revision",
+    "status",
+    "interfaces",
+    "provenance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-asset/2"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^a_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "kind": {
+      "enum": [
+        "text",
+        "file",
+        "image",
+        "fragment",
+        "quote",
+        "structured"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mime": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source": {
+      "type": "object"
+    },
+    "license": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "accepted",
+        "canonical",
+        "deprecated",
+        "rejected"
+      ]
+    },
+    "interfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provides",
+        "requires"
+      ],
+      "properties": {
+        "provides": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/port_spec"
+          }
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port_spec"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_digest",
+        "captured_at"
+      ],
+      "properties": {
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_anchor": {
+          "type": "string"
+        },
+        "extractor": {
+          "type": "string"
+        },
+        "captured_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset_ref"
+          }
+        },
+        "derived_from": {
+          "type": "object"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "reviewed_by",
+        "reviewed_at"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "accept",
+            "reject",
+            "merge"
+          ]
+        },
+        "reviewed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown"
+          ]
+        },
+        "checked_at": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "replaced_by": {
+      "$ref": "#/$defs/asset_ref"
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset_ref"
+      }
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "contract_id": {
+      "type": "string",
+      "pattern": "^nf\\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$"
+    },
+    "port_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "contract"
+      ],
+      "properties": {
+        "port": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        },
+        "contract": {
+          "$ref": "#/$defs/contract_id"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "cardinality": {
+          "enum": [
+            "one",
+            "many"
+          ]
+        }
+      }
+    },
+    "asset_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "relation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
