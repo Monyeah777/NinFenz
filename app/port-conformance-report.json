@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "b26b71af9bfb0f0069255a57588145cc036dfd7132e6d000b9f3b0676db27108",
+  "catalog_digest": "f4d2d301701b4d0e077b03617e68cc8d014ad8c836b7324e4872ed323a2f1215",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -14,7 +14,7 @@
       "required": true
     },
     {
-      "detail": "864 capabilities ↔ 864 providers",
+      "detail": "865 capabilities ↔ 865 providers",
       "id": "all-capabilities-have-provider",
       "ok": true,
       "required": true
@@ -26,7 +26,7 @@
       "required": true
     },
     {
-      "detail": "1728 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
+      "detail": "1730 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
       "id": "contract-counts-match-registry",
       "ok": true,
       "required": true
@@ -122,16 +122,16 @@
       "required": false
     },
     {
-      "detail": "semantic coverage 17/864",
+      "detail": "semantic coverage 17/865",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
     }
   ],
   "counts": {
-    "contracts": 1755,
-    "providers": 864,
-    "registry_entries": 864,
+    "contracts": 1757,
+    "providers": 865,
+    "registry_entries": 865,
     "semantic_contracts": 17
   },
   "limitations": [
@@ -139,8 +139,8 @@
     "closure planner is not yet exposed as an op",
     "no end-to-end execution/reentry/UI acceptance proof in this report"
   ],
-  "registry_digest": "7554127a02bb867c8eb5eeaa0586589b4473a36e274014a79bf4d6cde5e5a197",
-  "report_digest": "b42f5a36816514fa6e96ff33eaeda003e43eb9a9fbfe6c2f9f3ca233bccbfb04",
+  "registry_digest": "7da92afda7b3b43ad0d00bd2aeecc049d1d4608321ffd415a27601f230a6da09",
+  "report_digest": "e4ebb8a8b98824a9d9c78d5d5ad884190178b5d72653cac66e321065901d8833",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {

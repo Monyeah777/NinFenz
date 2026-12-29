@@ -152,6 +152,25 @@ mod tests {
         assert!(crate::schema::validate("nf-template-route-plan", &out).is_empty());
     }
 
+    #[test]
+    fn asset_ledger_import_creates_only_candidates_from_iade_home() {
+        let root = tmp_root();
+        let source = tmp_root().join("iade-home");
+        let d = source.join("iade/assets/as_0123456789abcdef");
+        std::fs::create_dir_all(&d).unwrap();
+        let manifest = json!({"schema":"nf-iade-asset/1","id":"as_0123456789abcdef","version":"0.1.0","kind":"report","title":"Report","source_ids":["doc1"],"files":[{"path":"content.md","digest":"d".repeat(64)}],"license":"unknown","digest":"d".repeat(64),"signature":"sig","signed_at":"2026-01-01T00:00:00Z"});
+        std::fs::write(d.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
+        std::fs::write(d.join("content.md"), "hello").unwrap();
+        let report = asset_ledger_import(&json!({"root":root.to_string_lossy(),"source":"iade","source_root":source.to_string_lossy(),"at":"2026-01-02T00:00:00Z"})).unwrap().1;
+        assert_eq!(report["imported"].as_array().unwrap().len(), 1);
+        let id = report["imported"][0].as_str().unwrap();
+        let ledger = AssetLedger::new(&root);
+        assert_eq!(ledger.load(id).unwrap()["status"], "candidate");
+        assert!(asset_ledger_import(&json!({"root":root.to_string_lossy(),"source":"bogus","source_root":source.to_string_lossy(),"at":"2026-01-02T00:00:00Z"})).is_err());
+        let _ = std::fs::remove_dir_all(&root);
+        let _ = std::fs::remove_dir_all(&source);
+    }
+
 }
 
 /// Write: admit a caller-supplied nf-asset/2 candidate. Never accepts it.
@@ -161,6 +180,21 @@ pub fn asset_ledger_propose(req: &Value) -> OpOutcome {
     let ledger = AssetLedger::new(Path::new(root));
     ledger.save_candidate(asset)?;
     Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":"candidate","id":asset.get("id").cloned().unwrap_or(Value::Null),"record":asset})))
+}
+
+/// Write: import legacy IADE or reflow assets into the unified ledger as candidates.
+pub fn asset_ledger_import(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let source = req.get("source").and_then(Value::as_str).ok_or_else(|| err("source is required"))?;
+    let source_root = req.get("source_root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("source_root is required"))?;
+    let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
+    let ledger = AssetLedger::new(Path::new(root));
+    let report = match source {
+        "iade" => crate::asset_ledger::import_iade_home(&ledger, Path::new(source_root), at),
+        "reflow" => crate::asset_ledger::import_reflow_export(&ledger, Path::new(source_root), at),
+        _ => return Err(err("source must be iade or reflow")),
+    };
+    Ok((0, report))
 }
 
 /// Write: explicit candidate review (accept/reject) with reviewer and timestamp.

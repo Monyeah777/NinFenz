@@ -752,3 +752,5 @@ EXTRA_REQUEST_SPECS["port-plan"] = {"required":["goal"],"properties":{"goal":{"t
 EXTRA_REQUEST_SPECS["template-port-requirements"] = {"required":["template"],"properties":{"template":{"type":"object"}}}
 
 EXTRA_REQUEST_SPECS["template-port-plan"] = {"required":["template"],"properties":{"template":{"type":"object"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["asset-ledger-import"] = {"required":["root","source","source_root","at"],"properties":{"root":{"type":"string"},"source":{"enum":["iade","reflow"]},"source_root":{"type":"string"},"at":{"type":"string"}}}

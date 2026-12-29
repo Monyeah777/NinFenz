@@ -43682,6 +43682,23 @@
           "status": "rejected"
         }
       }
+    ],
+    "asset-ledger-import": [
+      {
+        "name": "asset-ledger-import-empty-source-capture",
+        "input": {
+          "root": "$TMP/root",
+          "source": "iade",
+          "source_root": "$TMP/no-such-iade-assets",
+          "at": "2026-01-02T00:00:00Z"
+        },
+        "output": {
+          "imported": [],
+          "invalid": [],
+          "schema": "nf-asset-ledger-import/1",
+          "skipped": []
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

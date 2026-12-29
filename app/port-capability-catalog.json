@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "b26b71af9bfb0f0069255a57588145cc036dfd7132e6d000b9f3b0676db27108",
+  "catalog_digest": "f4d2d301701b4d0e077b03617e68cc8d014ad8c836b7324e4872ed323a2f1215",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3290,6 +3290,54 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-assembly-view-operation/1`（action:submit-task,task_id,task,task_digest,link_id,link_digest,link_path,link；真写 V6-58 task-center 任务并写 assembly-view/links/<task_id>.json 回链）",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-import; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-import.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-import in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "iade",
+              "reflow"
+            ]
+          },
+          "source_root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "source",
+          "source_root",
+          "at"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-import; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-import.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-import out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
         "type": "object"
       }
     },
@@ -39209,11 +39257,11 @@
     }
   ],
   "counts": {
-    "contracts": 1755,
-    "entries": 864,
+    "contracts": 1757,
+    "entries": 865,
     "missing": 0,
-    "opaque": 1738,
-    "providers": 864,
+    "opaque": 1740,
+    "providers": 865,
     "semantic": 17
   },
   "providers": [
@@ -41353,6 +41401,38 @@
         {
           "cardinality": "one",
           "contract": "nf.op.assembly-view-submit-task.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "edit",
+        "registry_name": "asset-ledger-import",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "asset-ledger-import（）",
+      "digest": "231faf97baca5b2a33998ec0e167c4fe9c29e9045c2692842264b1086f179b28",
+      "id": "core_op:asset-ledger-import",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-import.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-import.in@1",
           "port": "in",
           "required": true
         }
@@ -66866,8 +66946,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "7554127a02bb867c8eb5eeaa0586589b4473a36e274014a79bf4d6cde5e5a197",
-  "registry_version": "cap-reg-2026-12-29.33",
+  "registry_digest": "7da92afda7b3b43ad0d00bd2aeecc049d1d4608321ffd415a27601f230a6da09",
+  "registry_version": "cap-reg-2026-12-29.34",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

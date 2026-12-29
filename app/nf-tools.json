@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 864,
+  "count": 865,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -39,6 +39,7 @@
     "assembly-report-omit",
     "assembly-report-show",
     "assembly-report-verify",
+    "asset-ledger-import",
     "asset-ledger-list",
     "asset-ledger-propose",
     "asset-ledger-review",
@@ -391,7 +392,7 @@
   ],
   "side_effects": {
     "none": 630,
-    "fs_write": 234,
+    "fs_write": 235,
     "unknown": 0
   },
   "ops": [
@@ -1638,6 +1639,25 @@
       "request": "`root`, `order_id`, `node_id`, `kind?`, `title?`, `input?`, `content?`, `idempotency_key?`, `submitted_via?`, `expected_view_digest?`, `expected_node_digest?`, `confirm`: bool, `reason`, `by?`, `at?`",
       "result": "`nf-assembly-view-operation/1`（action:submit-task,task_id,task,task_digest,link_id,link_digest,link_path,link；真写 V6-58 task-center 任务并写 assembly-view/links/<task_id>.json 回链）",
       "exit": "写 op（fs_write+edit+consent；缺 confirm→NF-AV-020、空 reason→NF-AV-021 exit 3 零写）：调 task_center_submit_op 真落任务；未知节点 NF-AV-004、stale NF-AV-010；链接冲突 NF-AV-022 不覆盖",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "asset-ledger-import",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "root",
+        "source",
+        "source_root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -16442,7 +16462,7 @@
       ]
     }
   ],
-  "registry_digest": "7554127a02bb867c8eb5eeaa0586589b4473a36e274014a79bf4d6cde5e5a197",
-  "registry_version": "cap-reg-2026-12-29.33",
-  "digest": "a6ab6b6df0419816a3de5caf9efb67d8e557f57cbe64bb000af7ff55c6be5624"
+  "registry_digest": "7da92afda7b3b43ad0d00bd2aeecc049d1d4608321ffd415a27601f230a6da09",
+  "registry_version": "cap-reg-2026-12-29.34",
+  "digest": "d53d7011faa10cf27944f701c1077ebb1a3f7d7a7697b7f7bdfc998b902cde9d"
 }

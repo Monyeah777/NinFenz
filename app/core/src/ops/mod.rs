@@ -469,6 +469,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "port-stale-diff" => crate::port_ops::port_stale_diff(req),
         "asset-ledger-list" => crate::port_ops::asset_ledger_list(req),
         "asset-ledger-propose" => crate::port_ops::asset_ledger_propose(req),
+        "asset-ledger-import" => crate::port_ops::asset_ledger_import(req),
         "asset-ledger-review" => crate::port_ops::asset_ledger_review(req),
         "route-save" => crate::provider_capability::route_save_op(req),
         "route-show" => crate::provider_capability::route_show_op(req),
