@@ -6,7 +6,7 @@ use crate::canonical::{canonical_string_allow_float, digest_value};
 use crate::error::CoreError;
 use crate::port_contract::ContractCatalog;
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const PORT_ROUTE_PLAN_SCHEMA: &str = "nf-port-route-plan/1";
 
@@ -180,6 +180,110 @@ pub fn apply_port_choices(plan: &Value, choices: &[Value]) -> Result<Value, Core
     Ok(out)
 }
 
+/// Multi-step forward-chaining closure planner. Providers are monotone rules:
+/// when every required input contract is satisfied by a seed or an already
+/// applied provider, their provided contracts become reachable. The first
+/// deterministic proof for a goal is pruned to only the steps it used.
+/// Cycles without any initial seed simply add nothing and stay unreachable.
+pub fn plan_port_closure(catalog: &ContractCatalog, providers: &[Value], goal: &str, seeds: &[String], allow_write: bool, allow_degraded: bool) -> Result<Value, CoreError> {
+    if goal.is_empty() { return Err(err("goal contract is required")); }
+    let catalog_digest = catalog.canonical_digest()?;
+    let mut sorted = providers.to_vec();
+    sorted.sort_by_key(provider_key);
+    let providers_digest = digest_value(&Value::Array(sorted.clone()))?;
+    let mut invalid = Vec::new();
+    for (i, p) in sorted.iter().enumerate() {
+        let es = catalog.validate_provider(p);
+        if !es.is_empty() { invalid.push(json!({"index":i,"provider_id":sv(p,"id"),"path":es[0].path,"message":es[0].message})); }
+    }
+    let blocked = !invalid.is_empty();
+    #[derive(Clone, Debug)] enum Origin { Seed, Step(usize) }
+    struct StepRec { provider: Value, deps: Vec<(String, String, Origin)>, outs: Vec<String> }
+    let mut origins: BTreeMap<String, Origin> = BTreeMap::new();
+    for seed in seeds { origins.insert(seed.clone(), Origin::Seed); }
+    fn find_source(catalog: &ContractCatalog, origins: &BTreeMap<String, Origin>, required: &str) -> Option<(String, Origin)> {
+        let mut hits: Vec<(&String, &Origin)> = origins.iter().filter(|(c, _)| catalog.accepts(c, required)).collect();
+        hits.sort_by(|a, b| (!(a.0 == required), format!("{:?}", a.1), a.0).cmp(&(!(b.0 == required), format!("{:?}", b.1), b.0)));
+        hits.first().map(|(c, o)| ((*c).clone(), (*o).clone()))
+    }
+    let mut steps: Vec<StepRec> = Vec::new();
+    if !blocked {
+        loop {
+            let mut grew = false;
+            for p in &sorted {
+                let avail = p.get("availability").and_then(Value::as_str).unwrap_or("available");
+                if avail == "unavailable" || (avail == "degraded" && !allow_degraded) { continue; }
+                let effect = p.get("side_effect").and_then(Value::as_str).unwrap_or("mixed");
+                if effect != "read" && !allow_write { continue; }
+                let mut deps: Vec<(String, String, Origin)> = Vec::new();
+                let mut ready = true;
+                if let Some(reqs) = p.get("requires").and_then(Value::as_array) {
+                    for r in reqs {
+                        if r.get("required").and_then(Value::as_bool) == Some(false) { continue; }
+                        let needed = sv(r, "contract");
+                        match find_source(catalog, &origins, needed) {
+                            Some((found, origin)) => deps.push((needed.to_string(), found, origin)),
+                            None => { ready = false; break; }
+                        }
+                    }
+                }
+                if !ready { continue; }
+                let mut new_outs = Vec::new();
+                for item in p.get("provides").and_then(Value::as_array).into_iter().flatten() {
+                    let c = sv(item, "contract").to_string();
+                    if c.is_empty() || origins.contains_key(&c) { continue; }
+                    new_outs.push(c);
+                }
+                if new_outs.is_empty() { continue; }
+                let si = steps.len();
+                for c in &new_outs { origins.insert(c.clone(), Origin::Step(si)); }
+                steps.push(StepRec { provider: p.clone(), deps, outs: new_outs });
+                grew = true;
+            }
+            if !grew { break; }
+        }
+    }
+    let goal_hit = if blocked { None } else { find_source(catalog, &origins, goal) };
+    let mut used = BTreeSet::new();
+    fn collect(i: usize, steps: &[StepRec], used: &mut BTreeSet<usize>, order: &mut Vec<usize>) {
+        if !used.insert(i) { return; }
+        for (_, _, origin) in &steps[i].deps { if let Origin::Step(j) = origin { collect(*j, steps, used, order); } }
+        order.push(i);
+    }
+    let mut order = Vec::new();
+    if let Some((_, Origin::Step(i))) = goal_hit { collect(i, &steps, &mut used, &mut order); }
+    let mut out_steps = Vec::new();
+    let mut step_ids: BTreeMap<usize, String> = BTreeMap::new();
+    for (n, i) in order.iter().enumerate() { step_ids.insert(*i, format!("S{}", n + 1)); }
+    for (n, i) in order.iter().enumerate() {
+        let st = &steps[*i];
+        let deps: Vec<Value> = st.deps.iter().map(|(need, found, origin)| {
+            let by = match origin { Origin::Seed => "seed".to_string(), Origin::Step(j) => step_ids.get(j).cloned().unwrap_or_else(|| format!("S{}", j + 1)) };
+            json!({"contract":need,"satisfied_by":by,"via":found})
+        }).collect();
+        let outs: Vec<Value> = st.outs.iter().map(|c| json!(c)).collect();
+        out_steps.push(json!({"step":format!("S{}",n+1),"provider_id":sv(&st.provider,"id"),"kind":sv(&st.provider,"kind"),"version":sv(&st.provider,"version"),"digest":st.provider.get("digest").cloned().unwrap_or(Value::Null),"requires":deps,"provides":outs}));
+    }
+    let reachable = goal_hit.is_some();
+    let mut missing: Vec<String> = Vec::new();
+    if !reachable && !blocked {
+        let offered = sorted.iter().any(|p| p.get("provides").and_then(Value::as_array).into_iter().flatten().any(|x| catalog.accepts(sv(x,"contract"), goal)));
+        if !offered { missing.push("goal_not_provided".to_string()); }
+        let mut uniq = BTreeSet::new();
+        for p in &sorted {
+            if !p.get("provides").and_then(Value::as_array).into_iter().flatten().any(|x| catalog.accepts(sv(x,"contract"), goal)) { continue; }
+            for r in p.get("requires").and_then(Value::as_array).into_iter().flatten() {
+                if r.get("required").and_then(Value::as_bool) == Some(false) { continue; }
+                let c=sv(r,"contract"); if find_source(catalog,&origins,c).is_none() { uniq.insert(c.to_string()); }
+            }
+        }
+        missing.extend(uniq);
+        if missing.is_empty() { missing.push("goal_unreachable".to_string()); }
+    }
+    let mut doc = json!({"schema":"nf-port-closure-plan/1","goal":goal,"seeds":seeds,"allow_write":allow_write,"allow_degraded":allow_degraded,"reachable":reachable,"blocked":blocked,"steps":out_steps,"missing":missing,"invalid_providers":invalid,"catalog_digest":catalog_digest,"providers_digest":providers_digest});
+    let d=digest_value(&doc)?; doc["plan_digest"]=json!(d); Ok(doc)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -270,5 +374,35 @@ mod tests {
         let ok = route_port_requirements(&c, &[p], &[json!({"contract":"nf.t.out@1","available":["nf.t.in@1"]})]).unwrap();
         assert_eq!(ok["routable"], true);
         assert_eq!(ok["requirements"][0]["chosen"]["provider_id"], "op");
+    }
+    fn cp(id: &str, req: &str, out: &str, extra: Value) -> Value {
+        let mut v = json!({"schema":"nf-port-provider/1","id":id,"kind":"plugin","version":"1","digest":"b".repeat(64),"requires": if req.is_empty() { json!([]) } else { json!([{"port":"in","contract":req,"required":true}]) },"provides":[{"port":"out","contract":out}],"availability":"available","side_effect":"read","consent_required":false});
+        for (k,val) in extra.as_object().unwrap() { v[k]=val.clone(); }
+        v
+    }
+    #[test]
+    fn closure_planner_builds_and_prunes_transitive_chain() {
+        let c = cat(&[contract("nf.t.a@1", &[]), contract("nf.t.b@1", &[]), contract("nf.t.c@1", &[])]);
+        let ps = vec![cp("p1","","nf.t.a@1",json!({})), cp("p2","nf.t.a@1","nf.t.b@1",json!({})), cp("p3","nf.t.b@1","nf.t.c@1",json!({}))];
+        let p = plan_port_closure(&c,&ps,"nf.t.c@1",&[],false,false).unwrap();
+        assert_eq!(p["reachable"], true);
+        assert!(crate::schema::validate("nf-port-closure-plan", &p).is_empty(), "{:?}", crate::schema::validate("nf-port-closure-plan", &p));
+        let ids: Vec<_> = p["steps"].as_array().unwrap().iter().map(|s| s["provider_id"].as_str().unwrap()).collect();
+        assert_eq!(ids, vec!["p1","p2","p3"]);
+        let seeded = plan_port_closure(&c,&ps,"nf.t.c@1",&["nf.t.a@1".to_string()],false,false).unwrap();
+        let ids2: Vec<_> = seeded["steps"].as_array().unwrap().iter().map(|s| s["provider_id"].as_str().unwrap()).collect();
+        assert_eq!(ids2, vec!["p2","p3"]);
+        let again = plan_port_closure(&c,&ps,"nf.t.c@1",&[],false,false).unwrap();
+        assert_eq!(p["plan_digest"], again["plan_digest"]);
+    }
+    #[test]
+    fn closure_planner_reports_missing_dependency_and_write_gate() {
+        let c = cat(&[contract("nf.t.b@1", &[]), contract("nf.t.c@1", &[])]);
+        let p = plan_port_closure(&c,&[cp("p3","nf.t.b@1","nf.t.c@1",json!({}))],"nf.t.c@1",&[],false,false).unwrap();
+        assert_eq!(p["reachable"], false);
+        assert!(p["missing"].as_array().unwrap().iter().any(|x| x == "nf.t.b@1"));
+        let w = cp("w","","nf.t.c@1",json!({"side_effect":"local_write"}));
+        assert_eq!(plan_port_closure(&c,&[w.clone()],"nf.t.c@1",&[],false,false).unwrap()["reachable"], false);
+        assert_eq!(plan_port_closure(&c,&[w],"nf.t.c@1",&[],true,false).unwrap()["reachable"], true);
     }
 }
