@@ -3,8 +3,9 @@
 //! This module defines the *normal form* only. Routing, asset lifecycle and graph
 //! execution consume these validators; they do not get to invent a second vocabulary.
 
+use crate::error::CoreError;
 use crate::schema::{validate, SchemaIssue};
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const CONTRACT_SCHEMA: &str = "nf-port-contract/1";
@@ -58,7 +59,7 @@ pub fn validate_provider_descriptor(doc: &Value) -> Vec<SchemaIssue> {
 }
 
 /// Digest of a provider descriptor as canonical JSON; route plans must pin it.
-pub fn provider_digest(doc: &Value) -> Result<String, crate::error::CoreError> {
+pub fn provider_digest(doc: &Value) -> Result<String, CoreError> {
     crate::canonical::digest_value(doc)
 }
 
@@ -154,6 +155,57 @@ impl ContractCatalog {
     pub fn ids(&self) -> impl Iterator<Item = &str> { self.by_id.keys().map(String::as_str) }
 }
 
+/// Bring one nf-module/1 into the same provider vocabulary without overwriting
+/// its existing accepts/emits metadata. Contract ids are version-major opaque;
+/// later semantic bindings can relate them to asset/block contracts explicitly.
+pub fn module_port_bundle(doc: &Value) -> Result<Value, CoreError> {
+    let errs = validate("nf-module", doc);
+    if !errs.is_empty() { return Err(CoreError::new("NF-PRT-001").with_message(format!("invalid nf-module/1: {}", errs[0].message))); }
+    let id = doc.get("id").and_then(Value::as_str).unwrap_or("");
+    let version = doc.get("version").and_then(Value::as_str).unwrap_or("1.0.0");
+    let major = version.split('.').next().unwrap_or("1");
+    let digest = crate::canonical::digest_value(doc)?;
+    let in_contract = format!("nf.module.{id}.request@{major}");
+    let out_contract = format!("nf.module.{id}.result@{major}");
+    let contracts = vec![opaque_contract(&in_contract, &format!("{id} module request")), opaque_contract(&out_contract, &format!("{id} module result"))];
+    let provider = json!({
+        "schema": PROVIDER_SCHEMA, "id": format!("module:{id}@{version}"), "kind": "module",
+        "version": version, "digest": digest, "description": doc.get("title").and_then(Value::as_str).unwrap_or(id),
+        "requires": [{"port":"request","contract":in_contract,"required":true,"cardinality":"one"}],
+        "provides": [{"port":"result","contract":out_contract,"required":true,"cardinality":"many"}],
+        "availability":"available", "side_effect":"read", "consent_required":false,
+        "adapter": {"source_schema":"nf-module/1","module_id":id,"accepts":doc.get("accepts").cloned().unwrap_or(Value::Null),"emits":doc.get("emits").cloned().unwrap_or(Value::Null)}
+    });
+    Ok(json!({"contracts":contracts,"provider":provider}))
+}
+
+/// Same for nf-recipe/1. Recipe execution is treated as possibly mutating until
+/// a more specific effect declaration is available, so consent stays required.
+pub fn recipe_port_bundle(doc: &Value) -> Result<Value, CoreError> {
+    let errs = validate("nf-recipe", doc);
+    if !errs.is_empty() { return Err(CoreError::new("NF-PRT-001").with_message(format!("invalid nf-recipe/1: {}", errs[0].message))); }
+    let id = doc.get("id").and_then(Value::as_str).unwrap_or("");
+    let version = doc.get("version").and_then(Value::as_str).unwrap_or("1.0.0");
+    let major = version.split('.').next().unwrap_or("1");
+    let digest = crate::canonical::digest_value(doc)?;
+    let in_contract = format!("nf.recipe.{id}.request@{major}");
+    let out_contract = format!("nf.recipe.{id}.result@{major}");
+    let contracts = vec![opaque_contract(&in_contract, &format!("{id} recipe request")), opaque_contract(&out_contract, &format!("{id} recipe result"))];
+    let provider = json!({
+        "schema": PROVIDER_SCHEMA, "id": format!("recipe:{id}@{version}"), "kind": "recipe",
+        "version": version, "digest": digest, "description": doc.get("title").and_then(Value::as_str).unwrap_or(id),
+        "requires": [{"port":"request","contract":in_contract,"required":true,"cardinality":"one"}],
+        "provides": [{"port":"result","contract":out_contract,"required":true,"cardinality":"one"}],
+        "availability":"available", "side_effect":"mixed", "consent_required":true,
+        "adapter": {"source_schema":"nf-recipe/1","recipe_id":id,"form":doc.get("form").cloned().unwrap_or(Value::Null)}
+    });
+    Ok(json!({"contracts":contracts,"provider":provider}))
+}
+
+fn opaque_contract(id: &str, title: &str) -> Value {
+    json!({"schema":CONTRACT_SCHEMA,"id":id,"title":title,"description":format!("Generated opaque interface for {title}; compatible only with itself unless explicitly bound."),"value_schema":{"type":"object"},"implements":[]})
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -220,5 +272,21 @@ mod tests {
             let issues = catalog.validate_provider(p);
             assert!(issues.is_empty(), "{}: {}", p["id"], issues[0].message);
         }
+    }
+
+    #[test]
+    fn module_and_recipe_bundles_join_the_contract_catalog() {
+        let module: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-module/minimal.json")).unwrap();
+        let mb = module_port_bundle(&module).unwrap();
+        let cat = ContractCatalog::from_docs(mb["contracts"].as_array().unwrap()).unwrap();
+        assert!(cat.validate_provider(&mb["provider"]).is_empty());
+        assert_eq!(mb["provider"]["kind"], "module");
+        assert_eq!(mb["provider"]["adapter"]["emits"]["blocks"][0], "section");
+        let recipe: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-recipe/minimal.json")).unwrap();
+        let rb = recipe_port_bundle(&recipe).unwrap();
+        let cat2 = ContractCatalog::from_docs(rb["contracts"].as_array().unwrap()).unwrap();
+        assert!(cat2.validate_provider(&rb["provider"]).is_empty());
+        assert_eq!(rb["provider"]["kind"], "recipe");
+        assert_eq!(rb["provider"]["consent_required"], true);
     }
 }
