@@ -132,6 +132,55 @@ pub fn legacy_v1_to_candidate(doc: &Value, at: &str) -> Result<Value, CoreError>
     Ok(result)
 }
 
+/// Legacy nf-iade-asset/1 (signed publish envelope) -> a *candidate* nf-asset/2.
+/// The signed envelope is preserved in provenance rather than treated as a second truth.
+pub fn legacy_iade_manifest_to_candidate(manifest: &Value, content_len: u64, at: &str) -> Result<Value, CoreError> {
+    let old_issues = validate("nf-iade-asset", manifest);
+    if !old_issues.is_empty() { return Err(bad("input is not a valid nf-iade-asset/1 manifest")); }
+    let old_id = manifest.get("id").and_then(Value::as_str).unwrap_or("");
+    let digest = manifest.get("digest").and_then(Value::as_str).unwrap_or("");
+    let title = manifest.get("title").and_then(Value::as_str).unwrap_or(old_id);
+    let old_kind = manifest.get("kind").and_then(Value::as_str).unwrap_or("report");
+    let hash = crate::canonical::sha256_hex(format!("nf-iade-asset:{old_id}").as_bytes());
+    let id = format!("a_iade-{}", &hash[..12]);
+    let signed_at = manifest.get("signed_at").and_then(Value::as_str).unwrap_or(at);
+    let mut out = Map::new();
+    out.insert("schema".into(), json!(ASSET_V2_SCHEMA));
+    out.insert("id".into(), json!(id));
+    out.insert("kind".into(), json!("structured"));
+    out.insert("name".into(), json!(title));
+    out.insert("digest".into(), json!(digest));
+    out.insert("size".into(), json!(content_len));
+    out.insert("revision".into(), json!(1));
+    out.insert("status".into(), json!("candidate"));
+    out.insert("license".into(), manifest.get("license").cloned().unwrap_or_else(|| json!("unknown")));
+    out.insert("source".into(), json!({"kind":"capture","ref":format!("iade-asset:{old_id}"),"name":title}));
+    out.insert("interfaces".into(), json!({
+        "provides": [{"port":"legacy", "contract":format!("nf.asset.legacy.iade-{old_kind}@1")}],
+        "requires": []
+    }));
+    out.insert("provenance".into(), json!({
+        "source_digest": digest,
+        "source_anchor": old_id,
+        "extractor": "iade-asset-v1-adapter",
+        "captured_at": signed_at,
+        "derived_from": {
+            "legacy_schema": "nf-iade-asset/1",
+            "legacy_id": old_id,
+            "legacy_version": manifest.get("version").cloned().unwrap_or(Value::Null),
+            "legacy_kind": old_kind,
+            "source_ids": manifest.get("source_ids").cloned().unwrap_or_else(|| json!([])),
+            "license_status": manifest.get("license_status").cloned().unwrap_or(Value::Null)
+        }
+    }));
+    out.insert("created_at".into(), json!(signed_at));
+    out.insert("updated_at".into(), json!(at));
+    let result = Value::Object(out);
+    let issues = validate_asset(&result);
+    if !issues.is_empty() { return Err(bad(format!("iade legacy conversion invalid: {} {}", issues[0].path, issues[0].message))); }
+    Ok(result)
+}
+
 /// Canonical disk ledger for nf-asset/2. This is the only writer of the
 /// new asset record family; legacy stores are adapters feeding candidates.
 pub struct AssetLedger { root: std::path::PathBuf }
@@ -329,5 +378,25 @@ mod store_tests {
         assert!(ledger.save_candidate(&candidate()).is_err());
         assert!(ledger.load("../escape").is_err());
         let _ = std::fs::remove_dir_all(root);
+    }
+}
+
+#[cfg(test)]
+mod iade_legacy_tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn iade_manifest_stays_candidate_with_legacy_provenance() {
+        let m = json!({"schema":"nf-iade-asset/1","id":"as_0123456789abcdef","version":"0.1.0","kind":"report",
+            "title":"报告资产","source_ids":["doc1"],"files":[{"path":"content.md","digest":"d".repeat(64)}],
+            "license":"unknown","digest":"d".repeat(64),"signature":"sig","signed_at":"2026-01-01T00:00:00Z"});
+        let c = legacy_iade_manifest_to_candidate(&m, 123, "2026-01-02T00:00:00Z").unwrap();
+        assert_eq!(c["schema"], "nf-asset/2");
+        assert_eq!(c["status"], "candidate");
+        assert_eq!(c["size"], 123);
+        assert_eq!(c["provenance"]["derived_from"]["legacy_id"], "as_0123456789abcdef");
+        assert_eq!(c["interfaces"]["provides"][0]["contract"], "nf.asset.legacy.iade-report@1");
+        assert!(!is_route_eligible(&c));
+        assert!(validate_asset(&c).is_empty());
     }
 }
