@@ -24,6 +24,7 @@
                 <Button x:Name="SaveTemplateButton" Click="OnSaveTemplate" AutomationProperties.Name="将选中的生产单另存为模板" />
                 <Button x:Name="TemplateInstantiateButton" Click="OnInstantiateTemplate" AutomationProperties.Name="从生产模板新建订单" />
                 <Button x:Name="BatchListButton" Click="OnBatchList" AutomationProperties.Name="查看批量批次" />
+                <Button x:Name="BatchPlanButton" Click="OnBatchPlan" AutomationProperties.Name="批量预检" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="InvalidText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />

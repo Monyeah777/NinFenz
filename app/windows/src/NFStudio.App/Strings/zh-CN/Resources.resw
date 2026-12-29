@@ -6085,7 +6085,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Polish_ScopeHint" xml:space="preserve"><value>Ctrl+Z 在输入框撤销文字。工具栏撤销已记录的动作。节点移动请用画布撤销。</value></data>
   <data name="UxCode_Polish_ActionChanged" xml:space="preserve"><value>撤销或重做的目标已变。本次未执行，请核对最新记录。</value></data>
   <data name="UxCode_Polish_Mask" xml:space="preserve"><value>截图模式遮挡受限页面和浮窗。正文、剪贴板和文件仍可能含原文。请在主窗退出。</value></data>
-  <data name="UxCode_Polish_JsonValues" xml:space="preserve"><value>0 是数值，&quot;&quot; 是空串，null 是显式空值。</value></data>
+  <data name="UxCode_Polish_FieldValues" xml:space="preserve"><value>0 是数值，&quot;&quot; 是空串，null 是显式空值。</value></data>
   <data name="UxCode_Polish_Pin" xml:space="preserve"><value>固定当前证据</value></data>
   <data name="UxCode_Polish_Excerpt" xml:space="preserve"><value>复制选中摘录</value></data>
   <data name="UxCode_Polish_Full" xml:space="preserve"><value>复制完整记录</value></data>
@@ -6138,4 +6138,38 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Polish_Vertical" xml:space="preserve"><value>已对齐垂直线</value></data>
   <data name="UxCode_Polish_Horizontal" xml:space="preserve"><value>已对齐水平线</value></data>
   <data name="UxCode_Polish_PreviewMerge" xml:space="preserve"><value>预览合并</value></data>
+  <data name="UxCode_Polish_Quantity" xml:space="preserve"><value>正文显示　{0}&#10;原始量　{1} {2} · {3}&#10;比例　{4} · 舍入　{5} · 小数位　{6} · {7}</value></data>
+  <data name="UxCode_Polish_Previous" xml:space="preserve"><value>刷新失败，以下为上次读取的内容。重试成功后可继续操作。</value></data>
+  <data name="UxCode_Polish_LayoutSaved" xml:space="preserve"><value>布局已保存，正文未改动。</value></data>
+  <data name="UxCode_Polish_RetryLayout" xml:space="preserve"><value>重试保存布局</value></data>
+  <data name="UxCode_Polish_RouteSpace" xml:space="preserve"><value>同一行没有足够的转弯空间。请先上下错开节点。</value></data>
+  <data name="UxCode_Polish_Left" xml:space="preserve"><value>关系线从左侧绕行</value></data>
+  <data name="UxCode_Polish_Right" xml:space="preserve"><value>关系线从右侧绕行</value></data>
+  <data name="UxCode_Polish_Auto" xml:space="preserve"><value>恢复自动走线</value></data>
+  <data name="UxCode_Polish_LocalRoute" xml:space="preserve"><value>仅当前图视图，未更改关系</value></data>
+  <data name="UxCode_Polish_RouteHelp" xml:space="preserve"><value>右键或 Shift+F10 调整走线</value></data>
+  <data name="UxCode_Polish_Group" xml:space="preserve"><value>临时分组与便签</value></data>
+  <data name="UxCode_Polish_GroupName" xml:space="preserve"><value>组名 · 仅当前图版本</value></data>
+  <data name="UxCode_Polish_Boundary" xml:space="preserve"><value>预览跨组关系与循环</value></data>
+  <data name="UxCode_Polish_GroupClear" xml:space="preserve"><value>解除临时分组</value></data>
+  <data name="UxCode_Polish_Question" xml:space="preserve"><value>本节点便签 · 仅此页本版本，不提交</value></data>
+  <data name="UxCode_Polish_GraphOnly" xml:space="preserve"><value>只读关系 · ▣ 为组内，⇄ 为共享，? 为缺失。尚未验证做法角色。</value></data>
+  <data name="UxCode_Polish_Remove" xml:space="preserve"><value>将当前节点移出组</value></data>
+  <data name="UxCode_Polish_Add" xml:space="preserve"><value>将当前节点加入组</value></data>
+  <data name="UxCode_Polish_InGroup" xml:space="preserve"><value>已加入临时组</value></data>
+  <data name="UxCode_Polish_Flows" xml:space="preserve"><value>入边 {0} · 出边 {1} · 共享 {2} · 缺失 {3}</value></data>
+  <data name="UxCode_Polish_Cycle" xml:space="preserve"><value>组内存在有向循环</value></data>
+  <data name="UxCode_Polish_Acyclic" xml:space="preserve"><value>组内未发现有向循环</value></data>
+  <data name="UxCode_Orders_BatchPlanButton" xml:space="preserve"><value>批量预检</value></data>
+  <data name="UxCode_Orders_BatchPlanDialogTitle" xml:space="preserve"><value>批量预检（只读）</value></data>
+  <data name="UxCode_Orders_BatchPlanHelp" xml:space="preserve"><value>填写模板 id、源表路径和列→槽位映射 JSON。预检只读，不会创建批次或生产单。</value></data>
+  <data name="UxCode_Orders_BatchPlanTemplateHeader" xml:space="preserve"><value>生产模板 id</value></data>
+  <data name="UxCode_Orders_BatchPlanSourceHeader" xml:space="preserve"><value>源表路径（CSV 或 JSON）</value></data>
+  <data name="UxCode_Orders_BatchPlanMappingHeader" xml:space="preserve"><value>列→槽位映射 JSON</value></data>
+  <data name="UxCode_Orders_BatchPlanVersionHeader" xml:space="preserve"><value>模板版本（可空）</value></data>
+  <data name="UxCode_Orders_BatchPlanPrimary" xml:space="preserve"><value>开始预检</value></data>
+  <data name="UxCode_Orders_BatchPlanRequired" xml:space="preserve"><value>请填写模板 id、源表路径和映射 JSON。</value></data>
+  <data name="UxCode_Orders_BatchPlanVersionInvalid" xml:space="preserve"><value>模板版本必须是正整数。</value></data>
+  <data name="UxCode_Orders_BatchPlanSummaryFormat" xml:space="preserve"><value>预检完成：{0} 行，其中 {1} 行通过、{2} 行有错（只读，未写任何文件）。</value></data>
+  <data name="UxCode_Orders_BatchPlanCompleted" xml:space="preserve"><value>批量预检完成。</value></data>
 </root>

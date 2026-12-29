@@ -6085,7 +6085,7 @@ candidates: </value></data>
   <data name="UxCode_Polish_ScopeHint" xml:space="preserve"><value>Ctrl+Z edits text in a field. The toolbar undoes recorded actions. Undo node moves on the canvas.</value></data>
   <data name="UxCode_Polish_ActionChanged" xml:space="preserve"><value>The undo or redo target changed. Nothing ran. Check the latest entry.</value></data>
   <data name="UxCode_Polish_Mask" xml:space="preserve"><value>Screenshot mode masks restricted pages and floating windows. Text, clipboard and files may contain original data. Exit in the main window.</value></data>
-  <data name="UxCode_Polish_JsonValues" xml:space="preserve"><value>0 is numeric, &quot;&quot; is an empty string and null is explicit.</value></data>
+  <data name="UxCode_Polish_FieldValues" xml:space="preserve"><value>0 is numeric, &quot;&quot; is an empty string and null is explicit.</value></data>
   <data name="UxCode_Polish_Pin" xml:space="preserve"><value>Pin this evidence</value></data>
   <data name="UxCode_Polish_Excerpt" xml:space="preserve"><value>Copy selection</value></data>
   <data name="UxCode_Polish_Full" xml:space="preserve"><value>Copy full record</value></data>
@@ -6138,4 +6138,38 @@ candidates: </value></data>
   <data name="UxCode_Polish_Vertical" xml:space="preserve"><value>Aligned to vertical guide</value></data>
   <data name="UxCode_Polish_Horizontal" xml:space="preserve"><value>Aligned to horizontal guide</value></data>
   <data name="UxCode_Polish_PreviewMerge" xml:space="preserve"><value>Preview merge</value></data>
+  <data name="UxCode_Polish_Quantity" xml:space="preserve"><value>Display   {0}&#10;Source   {1} {2} · {3}&#10;Scale   {4} · Rounding   {5} · Decimals   {6} · {7}</value></data>
+  <data name="UxCode_Polish_Previous" xml:space="preserve"><value>Refresh failed. Previous data remains visible. Retry before making changes.</value></data>
+  <data name="UxCode_Polish_LayoutSaved" xml:space="preserve"><value>Layout saved. Document unchanged.</value></data>
+  <data name="UxCode_Polish_RetryLayout" xml:space="preserve"><value>Retry saving layout</value></data>
+  <data name="UxCode_Polish_RouteSpace" xml:space="preserve"><value>Leave vertical space between these nodes before routing.</value></data>
+  <data name="UxCode_Polish_Left" xml:space="preserve"><value>Route on left</value></data>
+  <data name="UxCode_Polish_Right" xml:space="preserve"><value>Route on right</value></data>
+  <data name="UxCode_Polish_Auto" xml:space="preserve"><value>Restore automatic route</value></data>
+  <data name="UxCode_Polish_LocalRoute" xml:space="preserve"><value>Current view only. Relationship unchanged.</value></data>
+  <data name="UxCode_Polish_RouteHelp" xml:space="preserve"><value>Right-click or press Shift+F10 to adjust routing</value></data>
+  <data name="UxCode_Polish_Group" xml:space="preserve"><value>Temporary group and notes</value></data>
+  <data name="UxCode_Polish_GroupName" xml:space="preserve"><value>Group name · this graph revision only</value></data>
+  <data name="UxCode_Polish_Boundary" xml:space="preserve"><value>Inspect boundary and cycles</value></data>
+  <data name="UxCode_Polish_GroupClear" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="UxCode_Polish_Question" xml:space="preserve"><value>Note on this revision · local to this page, never submitted</value></data>
+  <data name="UxCode_Polish_GraphOnly" xml:space="preserve"><value>Read only · ▣ member, ⇄ shared, ? missing. Recipe roles unverified.</value></data>
+  <data name="UxCode_Polish_Remove" xml:space="preserve"><value>Remove current node</value></data>
+  <data name="UxCode_Polish_Add" xml:space="preserve"><value>Add current node</value></data>
+  <data name="UxCode_Polish_InGroup" xml:space="preserve"><value>In temporary group</value></data>
+  <data name="UxCode_Polish_Flows" xml:space="preserve"><value>Incoming {0} · Outgoing {1} · Shared {2} · Missing {3}</value></data>
+  <data name="UxCode_Polish_Cycle" xml:space="preserve"><value>Directed cycle inside group</value></data>
+  <data name="UxCode_Polish_Acyclic" xml:space="preserve"><value>No internal directed cycle found</value></data>
+  <data name="UxCode_Orders_BatchPlanButton" xml:space="preserve"><value>Bulk preflight</value></data>
+  <data name="UxCode_Orders_BatchPlanDialogTitle" xml:space="preserve"><value>Bulk preflight (read-only)</value></data>
+  <data name="UxCode_Orders_BatchPlanHelp" xml:space="preserve"><value>Enter the template id, source table path and column-to-slot mapping JSON. Preflight is read-only and creates no batch or order.</value></data>
+  <data name="UxCode_Orders_BatchPlanTemplateHeader" xml:space="preserve"><value>Production template id</value></data>
+  <data name="UxCode_Orders_BatchPlanSourceHeader" xml:space="preserve"><value>Source table path (CSV or JSON)</value></data>
+  <data name="UxCode_Orders_BatchPlanMappingHeader" xml:space="preserve"><value>Column-to-slot mapping JSON</value></data>
+  <data name="UxCode_Orders_BatchPlanVersionHeader" xml:space="preserve"><value>Template version (optional)</value></data>
+  <data name="UxCode_Orders_BatchPlanPrimary" xml:space="preserve"><value>Run preflight</value></data>
+  <data name="UxCode_Orders_BatchPlanRequired" xml:space="preserve"><value>Fill in the template id, source path and mapping JSON.</value></data>
+  <data name="UxCode_Orders_BatchPlanVersionInvalid" xml:space="preserve"><value>The template version must be a positive integer.</value></data>
+  <data name="UxCode_Orders_BatchPlanSummaryFormat" xml:space="preserve"><value>Preflight: {0} rows, {1} valid, {2} with errors (read-only; no files written).</value></data>
+  <data name="UxCode_Orders_BatchPlanCompleted" xml:space="preserve"><value>Bulk preflight completed.</value></data>
 </root>

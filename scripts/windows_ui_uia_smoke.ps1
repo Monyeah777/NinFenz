@@ -849,6 +849,9 @@ try {
     if ($null -ne $batchListButton) { Invoke-El $batchListButton 'BatchListButton' }
     $batchListEmptyShown = [bool](Wait-Until { (NameOf 'StatusText') -like '*还没有批量生产批次*' } 30)
     Add-Check 'orders.batch_list_empty_status' $batchListEmptyShown ('StatusText=' + (NameOf 'StatusText'))
+    $batchPlanButton = WaitId 'BatchPlanButton' 10
+    $batchPlanInfo = Get-ElInfo $batchPlanButton
+    Add-Check 'orders.batch_plan_button_name' ($null -ne $batchPlanInfo -and $batchPlanInfo.name -eq '批量预检') ('name=' + $(if ($null -eq $batchPlanInfo) { '' } else { $batchPlanInfo.name }))
     $toggle = WaitId 'FromGoalToggleButton' 30
     if ($null -eq $toggle) { throw 'FromGoalToggleButton missing' }
     Invoke-El $toggle 'open goal panel'

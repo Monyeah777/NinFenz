@@ -21,3 +21,15 @@ def test_order_batch_readonly_bridge_and_button() -> None:
     assert "OnBatchList" in XAML.read_text(encoding="utf-8")
     assert "Confirm" not in service and '"run"' not in service and '"retry"' not in service
     assert "batches" in service and "succeeded" in service
+
+
+def test_orders_batch_preflight_dialog_is_readonly_and_confirmed() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private async Task ShowBatchPlanDialogAsync" in src
+    assert "DefaultButton = ContentDialogButton.Close" in src
+    assert "if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;" in src
+    assert "bridge.PlanBatch(templateId, source, mapping, version)" in src
+    assert "OrderBatchService.ReadPlan(response)" in src
+    assert "UxCode_Orders_BatchPlanRequired" in src
+    assert "UxCode_Orders_BatchPlanVersionInvalid" in src
+    assert 'x:Name="BatchPlanButton"' in XAML.read_text(encoding="utf-8")
