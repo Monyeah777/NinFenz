@@ -153,6 +153,14 @@ impl ContractCatalog {
     }
 
     pub fn ids(&self) -> impl Iterator<Item = &str> { self.by_id.keys().map(String::as_str) }
+
+    pub fn contains(&self, id: &str) -> bool { self.by_id.contains_key(id) }
+
+    /// Canonical digest over all contract documents, independent of input order.
+    pub fn canonical_digest(&self) -> Result<String, CoreError> {
+        let docs: Vec<Value> = self.by_id.values().cloned().collect();
+        crate::canonical::digest_value(&Value::Array(docs))
+    }
 }
 
 /// Bring one nf-module/1 into the same provider vocabulary without overwriting
