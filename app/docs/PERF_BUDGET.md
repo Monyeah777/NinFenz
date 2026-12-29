@@ -26,7 +26,7 @@
 | P-04 | 首次装配（sample pack） | P50 ≤ **3.0 s**，P90 ≤ **5.0 s** | 输入 = `app/fixtures/sample-pack`（spec ≤200 KiB、槽位 ≤50）、无 UI；核心 `assemble` 进程内耗时至产物写出 | `Measure-Command { python -m nf_app assemble ... }`（Windows）/ `time`（POSIX），≥10 次（含 1 次预热） | `no-data`（核心实现进行中） | OPEN-PERF-02 / rust-core |
 | P-05 | 块级重装配（单节替换） | ≤ **0.5 s** | 同上但只替换 1 个 section | 同 P-04 | `no-data` | OPEN-PERF-02 |
 | P-06 | 导出 md | ≤ **0.2 s**（≤200 KiB 产物） | 单次导出耗时（不含 UI） | 同 P-04（`export --format md`） | `no-data` | OPEN-PERF-02 |
-| P-07 | 导出 zip | ≤ **1.0 s**（≤1000 entries、总量 ≤64 MiB） | 同上；记录 entries/bytes | 同 P-04（`export --format zip`） | `no-data` | OPEN-PERF-02 |
+| P-07 | 导出 zip（zip 9.0.5，升级后重测压缩耗时和包体） | ≤ **1.0 s**（≤1000 entries、总量 ≤64 MiB） | 同上；记录 entries/bytes | 同 P-04（`export --format zip`） | `no-data` | OPEN-PERF-02 |
 | P-08 | L0+L1 校验 | ≤ **1.0 s**（sample pack 规模） | `validate` 单次耗时 | 同 P-04 | `no-data` | OPEN-PERF-02 |
 | P-09 | Android 峰值内存（PSS，首闭环） | ≤ **200 MB** | 首闭环完成后 `dumpsys meminfo` 的 TOTAL PSS 峰值（采样 ≥3 次） | `adb shell dumpsys meminfo <pkg>` + 手工操作脚本 | `no-data` | OPEN-TOOLCHAIN |
 | P-10 | Desktop 峰值 RSS（首闭环） | ≤ **500 MB** | 进程 RSS 峰值 | Windows: `Get-Process`/性能计数器；macOS: `ps -o rss`；采样 ≥3 次 | `no-data` | OPEN-TOOLCHAIN / kotlin-ui |

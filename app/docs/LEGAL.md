@@ -40,7 +40,7 @@
 | 面 | 依赖 | 许可 | 声明落点 | 状态 |
 |---|---|---|---|---|
 | 仓库门禁/开发工具链（Python） | 固定集 `.github/requirements-*.txt` | 见清单（MIT/Apache-2.0/BSD/PSF/MPL 等） | `THIRD-PARTY-NOTICES.md`（由 `scripts/gen_third_party_notices.py` 生成，勿手改） | 在场（既有） |
-| APP 共享核心（Rust） | `app/core/Cargo.lock` 40 个依赖包 | 全部宽松：MIT / Apache-2.0 / MIT OR Apache-2.0 / BSD / Zlib / Unlicense / Unicode-3.0；**无 GPL/AGPL** | `app/docs/DEPENDENCIES.md`（逐包表，本机 cargo 缓存元数据实读） | partial（表已在；发布物内 NOTICE 未生成） |
+| APP 共享核心（Rust） | 41 个依赖，含内置的 ed25519-compact | 许可表达式已按锁定版本的 Cargo 元数据登记，分发前仍需核对实际构建图 | `app/docs/DEPENDENCIES.md` | OPEN-LEGAL-01，发布前补齐 NOTICE |
 | APP 控制面（Python） | 运行依赖 `jsonschema`（等） | MIT（见 `THIRD-PARTY-NOTICES.md` 既有条目） | `DEPENDENCIES.md` 的 Python 节 | partial |
 | 端壳（Android/Desktop） | 未构建 | 未定 | 无（端壳依赖清单待出） | OPEN-TOOLCHAIN |
 

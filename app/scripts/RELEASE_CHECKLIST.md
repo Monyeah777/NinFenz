@@ -5,6 +5,9 @@
 
 ## 0. 共同前置
 
+- 核对 app-core 工作流的锁文件审计和归档回归测试结果，并检查内置源码的上游公告。
+- 按目标平台核对新增组件许可、NOTICE、ZIP 包体和导出耗时，见 DEPENDENCIES、LEGAL 和 PERF_BUDGET。
+
 ```bash
 bash app/scripts/build_core.sh --release --test     # 核心：构建 + 单测
 python app/gates/run_gates.py                       # APP 门禁（QA0–QA6 + S0–S15）
