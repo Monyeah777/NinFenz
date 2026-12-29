@@ -275,7 +275,7 @@ mod tests {
         let catalog = ContractCatalog::from_docs(doc["contracts"].as_array().unwrap()).unwrap();
         let providers = doc["providers"].as_array().unwrap();
         assert_eq!(providers.len(), 855);
-        assert_eq!(catalog.ids().count(), 1710);
+        assert_eq!(catalog.ids().count(), 1720);
         for p in providers {
             let issues = catalog.validate_provider(p);
             assert!(issues.is_empty(), "{}: {}", p["id"], issues[0].message);

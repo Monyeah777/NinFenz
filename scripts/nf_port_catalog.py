@@ -51,6 +51,14 @@ def contract(name: str, direction: str, value_schema: dict) -> dict:
     }
 
 
+#: Explicit opaque contracts for the legacy asset adapters. These are real
+#: contract documents so accepted reflow/IADE assets can enter the same router
+#: without pretending two legacy kinds are semantically interchangeable.
+LEGACY_ASSET_CONTRACTS = [
+    *[(f"nf.asset.legacy.{k}@1", f"legacy asset {k}") for k in ("text", "file", "image", "fragment", "quote")],
+    *[(f"nf.asset.legacy.iade-{k}@1", f"legacy IADE asset {k}") for k in ("report", "pack", "pipeline", "template", "evidence-set")],
+]
+
 def build() -> dict:
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     entries = reg["entries"]
@@ -77,6 +85,9 @@ def build() -> dict:
             "adapter": {"registry_name": name, "capability": e.get("capability"), "status": e.get("status")},
         }
         providers.append(provider)
+    for cid, title in LEGACY_ASSET_CONTRACTS:
+        contracts.append({"schema": "nf-port-contract/1", "id": cid, "title": title, "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.", "value_schema": {"type": "object"}, "implements": []})
+    contracts.sort(key=lambda c: c["id"])
     doc = {
         "schema": SCHEMA,
         "source": "app/capability-registry.json",

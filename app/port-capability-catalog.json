@@ -1,6 +1,106 @@
 {
-  "catalog_digest": "67f18feb7cc9c68d44c797fb37400415f864694728396e72665bbfb322412408",
+  "catalog_digest": "c99413cb8fc3692df3d82a2012275d390bc59ec4168d5a37e2aa977a0b9b5bb4",
   "contracts": [
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.file@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy asset file",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.fragment@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy asset fragment",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.iade-evidence-set@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy IADE asset evidence-set",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.iade-pack@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy IADE asset pack",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.iade-pipeline@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy IADE asset pipeline",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.iade-report@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy IADE asset report",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.iade-template@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy IADE asset template",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.image@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy asset image",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.quote@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy asset quote",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "id": "nf.asset.legacy.text@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "legacy asset text",
+      "value_schema": {
+        "type": "object"
+      }
+    },
     {
       "description": "Opaque wire contract for core op a11y-route-init; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.a11y-route-init.in@1",
@@ -2066,86 +2166,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op assemble; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.assemble.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "assemble in",
-      "value_schema": {
-        "additionalProperties": false,
-        "properties": {
-          "available": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "base_markdown": {
-            "description": "（给 block 时必填）",
-            "type": "string"
-          },
-          "block": {
-            "type": "string"
-          },
-          "inputs": {
-            "description": "{slot: str}",
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "object",
-              "array"
-            ]
-          },
-          "lock": {
-            "description": "+ `available?`",
-            "type": "object"
-          },
-          "order": {
-            "description": "nf-production-order/1",
-            "type": "object"
-          },
-          "out_dir": {
-            "type": "string"
-          },
-          "plan": {
-            "type": "object"
-          },
-          "spec": {
-            "type": "object"
-          },
-          "stage": {
-            "type": "string"
-          },
-          "with_provenance": {
-            "description": "+ `order?`: nf-production-order/1",
-            "type": "boolean"
-          },
-          "with_spans": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "inputs",
-          "plan",
-          "spec"
-        ],
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op assemble; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.assemble.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "assemble out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`{markdown: str, meta: nf-assemble-result/1, spans?, provenance?: nf-provenance/1}`（`out_dir` + with_provenance 时写 `result.md` + `result.meta.json` + `provenance.json`）",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op assemble-dry-run; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.assemble-dry-run.in@1",
       "implements": [],
@@ -2179,58 +2199,6 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-dry-run/1`（slots/steps/gates/blocking/warnings/summary/dry_run_digest；不写盘、不拿锁）",
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op assemble-explain; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.assemble-explain.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "assemble-explain in",
-      "value_schema": {
-        "additionalProperties": false,
-        "properties": {
-          "artifact": {
-            "description": "（上下文用于 stale/digest 复算）",
-            "type": [
-              "object",
-              "string"
-            ]
-          },
-          "fragment_id": {
-            "description": "（无则 coverage）",
-            "type": "string"
-          },
-          "order": {
-            "type": "object"
-          },
-          "plan": {
-            "type": "object"
-          },
-          "provenance": {
-            "description": "nf-provenance/1",
-            "type": "object"
-          },
-          "run": {
-            "type": "object"
-          }
-        },
-        "required": [
-          "provenance"
-        ],
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op assemble-explain; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.assemble-explain.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "assemble-explain out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
         "type": "object"
       }
     },
@@ -2316,6 +2284,58 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps）",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op assemble-explain; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.assemble-explain.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "assemble-explain in",
+      "value_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "description": "（上下文用于 stale/digest 复算）",
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "fragment_id": {
+            "description": "（无则 coverage）",
+            "type": "string"
+          },
+          "order": {
+            "type": "object"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "provenance": {
+            "description": "nf-provenance/1",
+            "type": "object"
+          },
+          "run": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "provenance"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op assemble-explain; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.assemble-explain.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "assemble-explain out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
         "type": "object"
       }
     },
@@ -2482,6 +2502,86 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?/preflight_digest?，过 `nf-run-state` schema）",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op assemble; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.assemble.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "assemble in",
+      "value_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "base_markdown": {
+            "description": "（给 block 时必填）",
+            "type": "string"
+          },
+          "block": {
+            "type": "string"
+          },
+          "inputs": {
+            "description": "{slot: str}",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "lock": {
+            "description": "+ `available?`",
+            "type": "object"
+          },
+          "order": {
+            "description": "nf-production-order/1",
+            "type": "object"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "spec": {
+            "type": "object"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "with_provenance": {
+            "description": "+ `order?`: nf-production-order/1",
+            "type": "boolean"
+          },
+          "with_spans": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "plan",
+          "spec"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op assemble; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.assemble.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "assemble out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`{markdown: str, meta: nf-assemble-result/1, spans?, provenance?: nf-provenance/1}`（`out_dir` + with_provenance 时写 `result.md` + `result.meta.json` + `provenance.json`）",
         "type": "object"
       }
     },
@@ -5637,50 +5737,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op combo-workbench-compat; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.combo-workbench-compat.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "combo-workbench-compat in",
-      "value_schema": {
-        "additionalProperties": false,
-        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
-        "properties": {
-          "repo": {
-            "type": "string"
-          },
-          "revision": {
-            "minimum": 1,
-            "type": "integer"
-          },
-          "root": {
-            "type": "string"
-          },
-          "workbench_id": {
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "workbench_id"
-        ],
-        "type": "object",
-        "x-schema-source": "cli-doc+core-handler"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op combo-workbench-compat; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.combo-workbench-compat.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "combo-workbench-compat out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op combo-workbench-compat-ack; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.combo-workbench-compat-ack.in@1",
       "implements": [],
@@ -5867,6 +5923,50 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op combo-workbench-compat; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.combo-workbench-compat.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "combo-workbench-compat in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "root": {
+            "type": "string"
+          },
+          "workbench_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "workbench_id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op combo-workbench-compat; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.combo-workbench-compat.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "combo-workbench-compat out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op combo-workbench-create-order; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.combo-workbench-create-order.in@1",
       "implements": [],
@@ -5965,6 +6065,56 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op combo-workbench-materialize-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.combo-workbench-materialize-preview.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "combo-workbench-materialize-preview in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "package_name": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "workbench_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "workbench_id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op combo-workbench-materialize-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.combo-workbench-materialize-preview.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "combo-workbench-materialize-preview out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op combo-workbench-materialize; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.combo-workbench-materialize.in@1",
       "implements": [],
@@ -6022,56 +6172,6 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "combo-workbench-materialize out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op combo-workbench-materialize-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.combo-workbench-materialize-preview.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "combo-workbench-materialize-preview in",
-      "value_schema": {
-        "additionalProperties": false,
-        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
-        "properties": {
-          "category": {
-            "type": "string"
-          },
-          "expected_revision": {
-            "minimum": 1,
-            "type": "integer"
-          },
-          "package_name": {
-            "type": "string"
-          },
-          "repo": {
-            "type": "string"
-          },
-          "root": {
-            "type": "string"
-          },
-          "workbench_id": {
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "workbench_id"
-        ],
-        "type": "object",
-        "x-schema-source": "cli-doc+core-handler"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op combo-workbench-materialize-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.combo-workbench-materialize-preview.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "combo-workbench-materialize-preview out",
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
@@ -9264,6 +9364,50 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op dataset-swap-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.dataset-swap-preview.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "dataset-swap-preview in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "dataset_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "slot": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "slot",
+          "dataset_id"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op dataset-swap-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.dataset-swap-preview.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "dataset-swap-preview out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op dataset-swap; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.dataset-swap.in@1",
       "implements": [],
@@ -9311,50 +9455,6 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "dataset-swap out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "输出以核心信封 result 为准",
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op dataset-swap-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.dataset-swap-preview.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "dataset-swap-preview in",
-      "value_schema": {
-        "additionalProperties": false,
-        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
-        "properties": {
-          "dataset_id": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "root": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "slot": {
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "root",
-          "slot",
-          "dataset_id"
-        ],
-        "type": "object",
-        "x-schema-source": "core-handler"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op dataset-swap-preview; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.dataset-swap-preview.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "dataset-swap-preview out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -12238,40 +12338,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op evidence-verify; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.evidence-verify.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "evidence-verify in",
-      "value_schema": {
-        "additionalProperties": false,
-        "properties": {
-          "artifact_path": {
-            "type": "string"
-          },
-          "evidence": {
-            "type": "object"
-          }
-        },
-        "required": [
-          "evidence"
-        ],
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op evidence-verify; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.evidence-verify.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "evidence-verify out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`nf-evidence-verify/1`",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op evidence-verify-package; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.evidence-verify-package.in@1",
       "implements": [],
@@ -12306,97 +12372,36 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op export; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.export.in@1",
+      "description": "Opaque wire contract for core op evidence-verify; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.evidence-verify.in@1",
       "implements": [],
       "schema": "nf-port-contract/1",
-      "title": "export in",
+      "title": "evidence-verify in",
       "value_schema": {
         "additionalProperties": false,
-        "anyOf": [
-          {
-            "required": [
-              "markdown"
-            ]
-          },
-          {
-            "required": [
-              "result"
-            ]
-          }
-        ],
-        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
         "properties": {
-          "format": {
-            "enum": [
-              "md",
-              "zip",
-              "json",
-              "docx",
-              "html",
-              "epub",
-              "pdf",
-              "skill"
-            ],
+          "artifact_path": {
             "type": "string"
           },
-          "manifest": {
-            "type": "boolean"
-          },
-          "markdown": {
-            "type": "string"
-          },
-          "out_dir": {
-            "type": "string"
-          },
-          "plan_digest": {
-            "pattern": "^[0-9a-f]{64}$",
-            "type": "string"
-          },
-          "project_id": {
-            "type": "string"
-          },
-          "quantities": {
-            "description": "V6-27：本次导出引用的 typed quantity 节点/请求；校验后摘要写入 nf-export-manifest.quantities，markdown 派生 target 正文必须含同一 canonical display",
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "result": {
+          "evidence": {
             "type": "object"
-          },
-          "sources": {
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "spec_digest": {
-            "pattern": "^[0-9a-f]{64}$",
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
           }
         },
         "required": [
-          "format",
-          "out_dir"
+          "evidence"
         ],
-        "type": "object",
-        "x-schema-source": "cli-doc+core-handler"
+        "type": "object"
       }
     },
     {
-      "description": "Opaque wire contract for core op export; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.export.out@1",
+      "description": "Opaque wire contract for core op evidence-verify; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.evidence-verify.out@1",
       "implements": [],
       "schema": "nf-port-contract/1",
-      "title": "export out",
+      "title": "evidence-verify out",
       "value_schema": {
         "additionalProperties": true,
-        "description": "`nf-export-manifest/1`",
+        "description": "`nf-evidence-verify/1`",
         "type": "object"
       }
     },
@@ -12603,6 +12608,101 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op export; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.export.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "export in",
+      "value_schema": {
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "markdown"
+            ]
+          },
+          {
+            "required": [
+              "result"
+            ]
+          }
+        ],
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "format": {
+            "enum": [
+              "md",
+              "zip",
+              "json",
+              "docx",
+              "html",
+              "epub",
+              "pdf",
+              "skill"
+            ],
+            "type": "string"
+          },
+          "manifest": {
+            "type": "boolean"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "plan_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "quantities": {
+            "description": "V6-27：本次导出引用的 typed quantity 节点/请求；校验后摘要写入 nf-export-manifest.quantities，markdown 派生 target 正文必须含同一 canonical display",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "result": {
+            "type": "object"
+          },
+          "sources": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "spec_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "out_dir"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op export; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.export.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "export out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`nf-export-manifest/1`",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op extension-apply; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.extension-apply.in@1",
       "implements": [],
@@ -12681,40 +12781,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op extension-source-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.extension-source-list.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "extension-source-list in",
-      "value_schema": {
-        "additionalProperties": false,
-        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
-        "properties": {
-          "root": {
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "root"
-        ],
-        "type": "object",
-        "x-schema-source": "core-handler"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op extension-source-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.extension-source-list.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "extension-source-list out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "输出以核心信封 result 为准",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op extension-source-list-updates; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.extension-source-list-updates.in@1",
       "implements": [],
@@ -12742,6 +12808,40 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "extension-source-list-updates out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op extension-source-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.extension-source-list.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "extension-source-list in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op extension-source-list; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.extension-source-list.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "extension-source-list out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -14077,59 +14177,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op human-confirm; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.human-confirm.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "human-confirm in",
-      "value_schema": {
-        "additionalProperties": false,
-        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
-        "properties": {
-          "at": {
-            "type": "string"
-          },
-          "confirm": {
-            "type": "boolean"
-          },
-          "principal": {
-            "type": "object"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "root": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "subject": {
-            "type": "object"
-          }
-        },
-        "required": [
-          "root",
-          "subject",
-          "principal",
-          "confirm",
-          "reason"
-        ],
-        "type": "object",
-        "x-schema-source": "cli-doc+core-handler"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op human-confirm; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.human-confirm.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "human-confirm out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`nf-human-confirm-operation/1`（schema,action:confirm,ok:true,already,changed,confirm:true,at,principal,reason,method:single,subject,subjects,subject_digests,confirmation_ids,confirmation_paths,batch_id:null,batch_path:null,batch_digest:null,count,receipt_digest）",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op human-confirm-batch; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.human-confirm-batch.in@1",
       "implements": [],
@@ -14323,33 +14370,25 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op human-gate; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.human-gate.in@1",
+      "description": "Opaque wire contract for core op human-confirm; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.human-confirm.in@1",
       "implements": [],
       "schema": "nf-port-contract/1",
-      "title": "human-gate in",
+      "title": "human-confirm in",
       "value_schema": {
         "additionalProperties": false,
-        "anyOf": [
-          {
-            "required": [
-              "subject"
-            ]
-          },
-          {
-            "required": [
-              "subjects"
-            ]
-          }
-        ],
         "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
         "properties": {
-          "action": {
-            "enum": [
-              "export",
-              "deliver",
-              "mark-reviewed"
-            ],
+          "at": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "principal": {
+            "type": "object"
+          },
+          "reason": {
             "type": "string"
           },
           "root": {
@@ -14358,28 +14397,28 @@
           },
           "subject": {
             "type": "object"
-          },
-          "subjects": {
-            "type": "array"
           }
         },
         "required": [
           "root",
-          "action"
+          "subject",
+          "principal",
+          "confirm",
+          "reason"
         ],
         "type": "object",
         "x-schema-source": "cli-doc+core-handler"
       }
     },
     {
-      "description": "Opaque wire contract for core op human-gate; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.human-gate.out@1",
+      "description": "Opaque wire contract for core op human-confirm; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.human-confirm.out@1",
       "implements": [],
       "schema": "nf-port-contract/1",
-      "title": "human-gate out",
+      "title": "human-confirm out",
       "value_schema": {
         "additionalProperties": true,
-        "description": "`nf-human-gate/1`（schema,action:export\\",
+        "description": "`nf-human-confirm-operation/1`（schema,action:confirm,ok:true,already,changed,confirm:true,at,principal,reason,method:single,subject,subjects,subject_digests,confirmation_ids,confirmation_paths,batch_id:null,batch_path:null,batch_digest:null,count,receipt_digest）",
         "type": "object"
       }
     },
@@ -14455,6 +14494,67 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-human-gate-action/1`（schema,id:hga_<16hex>,action,at,by,reason,subjects[],confirmations[{subject,confirmation_id,confirmations[],legacy,non_ai}],gate_digest,already,action_digest）",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op human-gate; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.human-gate.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "human-gate in",
+      "value_schema": {
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "subject"
+            ]
+          },
+          {
+            "required": [
+              "subjects"
+            ]
+          }
+        ],
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "action": {
+            "enum": [
+              "export",
+              "deliver",
+              "mark-reviewed"
+            ],
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "subject": {
+            "type": "object"
+          },
+          "subjects": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "root",
+          "action"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op human-gate; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.human-gate.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "human-gate out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`nf-human-gate/1`（schema,action:export\\",
         "type": "object"
       }
     },
@@ -16593,41 +16693,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op import; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.import.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "import in",
-      "value_schema": {
-        "additionalProperties": false,
-        "properties": {
-          "file": {
-            "type": "string"
-          },
-          "source": {
-            "type": "object"
-          }
-        },
-        "required": [
-          "file",
-          "source"
-        ],
-        "type": "object"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op import; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.import.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "import out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`nf-import/1`",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op import-sniff; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.import-sniff.in@1",
       "implements": [],
@@ -16664,6 +16729,41 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`{format, confidence, candidates:[{format,confidence}]}`",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op import; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.import.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "import in",
+      "value_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "file",
+          "source"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op import; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.import.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "import out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`nf-import/1`",
         "type": "object"
       }
     },
@@ -29649,49 +29749,6 @@
       }
     },
     {
-      "description": "Opaque wire contract for core op reference-impact; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.reference-impact.in@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "reference-impact in",
-      "value_schema": {
-        "additionalProperties": false,
-        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
-        "properties": {
-          "at": {
-            "type": "string"
-          },
-          "root": {
-            "type": "string"
-          },
-          "target": {
-            "required": [
-              "kind"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "root",
-          "target"
-        ],
-        "type": "object",
-        "x-schema-source": "cli-doc+core-handler"
-      }
-    },
-    {
-      "description": "Opaque wire contract for core op reference-impact; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
-      "id": "nf.op.reference-impact.out@1",
-      "implements": [],
-      "schema": "nf-port-contract/1",
-      "title": "reference-impact out",
-      "value_schema": {
-        "additionalProperties": true,
-        "description": "`nf-reference-impact/1`（target/index/summary/affected[{kind,id,revision,address,locator,state,is_current,source_digest,locations[],evidence_digest}]/coverage/unresolved/report_digest；只读不写盘）",
-        "type": "object"
-      }
-    },
-    {
       "description": "Opaque wire contract for core op reference-impact-locate; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.reference-impact-locate.in@1",
       "implements": [],
@@ -29817,6 +29874,49 @@
       "value_schema": {
         "additionalProperties": true,
         "description": "`nf-reference-impact-verify/1`（ok/verdict verified\\",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op reference-impact; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.reference-impact.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "reference-impact in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "target": {
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op reference-impact; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.reference-impact.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "reference-impact out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "`nf-reference-impact/1`（target/index/summary/affected[{kind,id,revision,address,locator,state,is_current,source_digest,locations[],evidence_digest}]/coverage/unresolved/report_digest；只读不写盘）",
         "type": "object"
       }
     },
@@ -38519,10 +38619,10 @@
     }
   ],
   "counts": {
-    "contracts": 1710,
+    "contracts": 1720,
     "entries": 855,
     "missing": 0,
-    "opaque": 1710,
+    "opaque": 1720,
     "providers": 855,
     "semantic": 0
   },
