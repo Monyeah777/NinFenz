@@ -181,6 +181,34 @@ pub fn legacy_iade_manifest_to_candidate(manifest: &Value, content_len: u64, at:
     Ok(result)
 }
 
+/// File-level migration: scan the existing <home>/iade/assets/<id>/manifest.json
+/// envelope store, convert each valid manifest into a candidate ledger record and
+/// preserve its content.md as a read-only source anchor. Never auto-accepts.
+pub fn import_iade_home(ledger: &AssetLedger, home: &std::path::Path, at: &str) -> Value {
+    let dir = home.join("iade").join("assets");
+    let mut imported: Vec<String> = Vec::new();
+    let mut skipped: Vec<String> = Vec::new();
+    let mut invalid: Vec<Value> = Vec::new();
+    if !dir.is_dir() { return json!({"schema":"nf-asset-ledger-import/1","imported":imported,"skipped":skipped,"invalid":invalid}); }
+    let mut paths: Vec<_> = std::fs::read_dir(&dir).ok().into_iter().flatten().filter_map(Result::ok)
+        .map(|e| e.path().join("manifest.json")).filter(|p| p.is_file()).collect();
+    paths.sort();
+    for mp in paths {
+        let bytes = match std::fs::read(&mp) { Ok(b) => b, Err(e) => { invalid.push(json!({"path":mp.to_string_lossy(),"message":e.to_string()})); continue; } };
+        let manifest = match crate::canonical::parse_json_bytes(&bytes) { Ok(v) => v, Err(e) => { invalid.push(json!({"path":mp.to_string_lossy(),"message":e.message})); continue; } };
+        let len = std::fs::metadata(mp.with_file_name("content.md")).map(|m| m.len()).unwrap_or(0);
+        match legacy_iade_manifest_to_candidate(&manifest, len, at) {
+            Ok(candidate) => {
+                let id = candidate.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if ledger.load(&id).is_ok() { skipped.push(id); continue; }
+                match ledger.save_candidate(&candidate) { Ok(()) => imported.push(id), Err(e) => invalid.push(json!({"path":mp.to_string_lossy(),"message":e.message})) }
+            }
+            Err(e) => invalid.push(json!({"path":mp.to_string_lossy(),"message":e.message})),
+        }
+    }
+    json!({"schema":"nf-asset-ledger-import/1","imported":imported,"skipped":skipped,"invalid":invalid})
+}
+
 /// Canonical disk ledger for nf-asset/2. This is the only writer of the
 /// new asset record family; legacy stores are adapters feeding candidates.
 pub struct AssetLedger { root: std::path::PathBuf }
@@ -398,5 +426,29 @@ mod iade_legacy_tests {
         assert_eq!(c["interfaces"]["provides"][0]["contract"], "nf.asset.legacy.iade-report@1");
         assert!(!is_route_eligible(&c));
         assert!(validate_asset(&c).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod import_tests {
+    use super::*;
+    use serde_json::json;
+    fn root() -> std::path::PathBuf { std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("asset-ledger-import-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos())) }
+    #[test]
+    fn iade_home_import_is_idempotent_and_never_accepts() {
+        let home = root(); let d = home.join("iade/assets/as_0123456789abcdef"); std::fs::create_dir_all(&d).unwrap();
+        let manifest = json!({"schema":"nf-iade-asset/1","id":"as_0123456789abcdef","version":"0.1.0","kind":"report","title":"Report","source_ids":["doc1"],"files":[{"path":"content.md","digest":"d".repeat(64)}],"license":"unknown","digest":"d".repeat(64),"signature":"sig","signed_at":"2026-01-01T00:00:00Z"});
+        std::fs::write(d.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
+        std::fs::write(d.join("content.md"), "hello").unwrap();
+        let ledger = AssetLedger::new(&home);
+        let first = import_iade_home(&ledger, &home, "2026-01-02T00:00:00Z");
+        assert_eq!(first["imported"].as_array().unwrap().len(), 1);
+        assert_eq!(first["invalid"].as_array().unwrap().len(), 0);
+        let id = first["imported"][0].as_str().unwrap();
+        assert_eq!(ledger.load(id).unwrap()["status"], "candidate");
+        let second = import_iade_home(&ledger, &home, "2026-01-02T00:00:00Z");
+        assert_eq!(second["skipped"].as_array().unwrap().len(), 1);
+        assert_eq!(second["imported"].as_array().unwrap().len(), 0);
+        let _ = std::fs::remove_dir_all(home);
     }
 }
