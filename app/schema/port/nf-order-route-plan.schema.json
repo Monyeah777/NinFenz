@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/port/nf-order-route-plan.schema.json",
+  "title": "NF Order Route Plan（nf-order-route-plan/1）",
+  "description": "生产单 input 合同需求的闭包计划：每个带contract的input一份nf-port-closure-plan；无contract的legacy订单明确routable=false。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_id",
+    "revision",
+    "requirements_digest",
+    "uncontracted",
+    "legacy",
+    "plans",
+    "routable",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-route-plan/1"
+    },
+    "order_id": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revision": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requirements_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "uncontracted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "legacy": {
+      "type": "boolean"
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "contract",
+          "plan"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "routable": {
+      "type": "boolean"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

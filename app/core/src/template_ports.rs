@@ -226,6 +226,7 @@ mod order_closure_tests {
     fn contracted_order_plans_and_legacy_order_is_explicitly_not_routable() {
         let cat = ContractCatalog::from_docs(&[json!({"schema":"nf-port-contract/1","id":"nf.asset.text@1","title":"text","description":"d","value_schema":{"type":"object"},"implements":[]})]).unwrap();
         let out = plan_order_closure(&cat, &[provider()], &order(), &[], false, false).unwrap();
+        assert!(crate::schema::validate("nf-order-route-plan", &out).is_empty(), "{:?}", crate::schema::validate("nf-order-route-plan", &out));
         assert_eq!(out["routable"], true);
         assert_eq!(out["legacy"], false);
         assert_eq!(out["plans"][0]["plan"]["steps"][0]["provider_id"], "asset:a_text");
