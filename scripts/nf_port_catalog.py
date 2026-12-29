@@ -51,12 +51,18 @@ def contract(name: str, direction: str, value_schema: dict) -> dict:
     }
 
 
-#: Explicit opaque contracts for the legacy asset adapters. These are real
-#: contract documents so accepted reflow/IADE assets can enter the same router
-#: without pretending two legacy kinds are semantically interchangeable.
+#: Base domain contracts grounded in existing NF enum labels (asset kinds and
+#: block kinds). They are deliberately few and exact; unrelated kinds never
+#: become compatible. Legacy asset contracts explicitly implement one base.
+SEMANTIC_ASSET_KINDS = ("text", "file", "image", "fragment", "quote", "report", "pack", "pipeline", "template", "evidence-set")
+SEMANTIC_BLOCK_KINDS = ("section", "slot", "paragraph", "list", "table", "code", "quote")
+SEMANTIC_BASE_CONTRACTS = [(f"nf.asset.{k}@1", f"NF asset {k}") for k in SEMANTIC_ASSET_KINDS] + [(f"nf.block.{k}@1", f"NF block {k}") for k in SEMANTIC_BLOCK_KINDS]
+
+#: Legacy wire contracts remain opaque about their own shape but explicitly
+#: implement the one base domain contract they were classified as.
 LEGACY_ASSET_CONTRACTS = [
-    *[(f"nf.asset.legacy.{k}@1", f"legacy asset {k}") for k in ("text", "file", "image", "fragment", "quote")],
-    *[(f"nf.asset.legacy.iade-{k}@1", f"legacy IADE asset {k}") for k in ("report", "pack", "pipeline", "template", "evidence-set")],
+    *[(f"nf.asset.legacy.{k}@1", f"legacy asset {k}", f"nf.asset.{k}@1") for k in ("text", "file", "image", "fragment", "quote")],
+    *[(f"nf.asset.legacy.iade-{k}@1", f"legacy IADE asset {k}", f"nf.asset.{k}@1") for k in ("report", "pack", "pipeline", "template", "evidence-set")],
 ]
 
 def build() -> dict:
@@ -85,8 +91,10 @@ def build() -> dict:
             "adapter": {"registry_name": name, "capability": e.get("capability"), "status": e.get("status")},
         }
         providers.append(provider)
-    for cid, title in LEGACY_ASSET_CONTRACTS:
-        contracts.append({"schema": "nf-port-contract/1", "id": cid, "title": title, "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.", "value_schema": {"type": "object"}, "implements": []})
+    for cid, title in SEMANTIC_BASE_CONTRACTS:
+        contracts.append({"schema": "nf-port-contract/1", "id": cid, "title": title, "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.", "value_schema": {"type": "object"}, "implements": []})
+    for cid, title, base in LEGACY_ASSET_CONTRACTS:
+        contracts.append({"schema": "nf-port-contract/1", "id": cid, "title": title, "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.", "value_schema": {"type": "object"}, "implements": [base]})
     contracts.sort(key=lambda c: c["id"])
     doc = {
         "schema": SCHEMA,
@@ -97,8 +105,8 @@ def build() -> dict:
             "entries": len(entries),
             "providers": len(providers),
             "contracts": len(contracts),
-            "opaque": len(contracts),
-            "semantic": 0,
+            "opaque": len(contracts) - len(SEMANTIC_BASE_CONTRACTS),
+            "semantic": len(SEMANTIC_BASE_CONTRACTS),
             "missing": len({e["name"] for e in entries} - {p["adapter"]["registry_name"] for p in providers}),
         },
         "contracts": contracts,

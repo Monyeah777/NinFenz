@@ -49,7 +49,8 @@ def build():
     ids = {c["id"] for c in cts}
     add("all-capabilities-have-provider", len(prov) == len(names) and {p["adapter"]["registry_name"] for p in prov} == names, "%d capabilities ↔ %d providers" % (len(names), len(prov)))
     add("all-providers-have-in-out", all(len(p.get("provides", [])) >= 1 and len(p.get("requires", [])) >= 1 for p in prov), "each provider declares provides and requires")
-    add("contract-counts-match-registry", len(prov) == len(names) and len(cts) == 2 * len(names) + 10, "%d op contracts + 10 legacy asset contracts" % (2 * len(names)))
+    expected_cts = 2 * len(names) + len(nf_port_catalog.LEGACY_ASSET_CONTRACTS) + len(nf_port_catalog.SEMANTIC_BASE_CONTRACTS)
+    add("contract-counts-match-registry", len(prov) == len(names) and len(cts) == expected_cts, "%d op contracts + 10 legacy asset contracts + 17 semantic base contracts" % (2 * len(names)))
     dangles = [(p["id"], x["contract"]) for p in prov for x in p.get("provides", []) + p.get("requires", []) if x.get("contract") not in ids]
     add("all-provider-contract-refs-resolve", not dangles, "unresolved refs=%d" % len(dangles))
     vc = Draft202012Validator(json.loads((ROOT / "app" / "schema" / "port" / "nf-port-contract.schema.json").read_text(encoding="utf-8")))

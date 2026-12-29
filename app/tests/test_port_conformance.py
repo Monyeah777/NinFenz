@@ -19,8 +19,9 @@ def test_report_is_current_and_required_checks_pass():
 
 def test_report_is_honest_about_semantic_and_product_gaps():
     d = json.loads(REPORT.read_text(encoding="utf-8"))
-    assert d["counts"]["semantic_contracts"] == 0
-    assert "semantic-bindings-present" in d["summary"]["advisory_open"]
+    assert d["counts"]["semantic_contracts"] == 17
+    assert "semantic-bindings-present" not in d["summary"]["advisory_open"]
+    assert "all-capabilities-typed-in-semantic-domain" in d["summary"]["advisory_open"]
     assert d["scope"].startswith("structural port-contract coverage only")
     assert any("not yet exposed" in x for x in d["limitations"])
 

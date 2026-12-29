@@ -87,6 +87,9 @@ mod tests {
         let plan = runtime.route(&[json!({"contract":"nf.asset.legacy.text@1"})]).unwrap();
         assert_eq!(plan["routable"], true);
         assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], "asset:a_rt-1");
+        let base_plan = runtime.route(&[json!({"contract":"nf.asset.text@1"})]).unwrap();
+        assert_eq!(base_plan["requirements"][0]["chosen"]["provider_id"], "asset:a_rt-1");
+        assert_eq!(base_plan["requirements"][0]["chosen"]["match"], "implements");
         let _ = std::fs::remove_dir_all(root);
     }
 }

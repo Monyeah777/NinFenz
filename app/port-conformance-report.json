@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "7556e12262627cadee4fd7eb36e1c0ee4452e71ceb21fe9dbb7225dfc91fcd3c",
+  "catalog_digest": "8a06b5add1f9f9cf6fecb2f861c682610a06682269704e574d8ddbf6533e0de5",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -26,7 +26,7 @@
       "required": true
     },
     {
-      "detail": "1724 op contracts + 10 legacy asset contracts",
+      "detail": "1724 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
       "id": "contract-counts-match-registry",
       "ok": true,
       "required": true
@@ -116,23 +116,23 @@
       "required": true
     },
     {
-      "detail": "semantic contract count=0",
+      "detail": "semantic contract count=17",
       "id": "semantic-bindings-present",
-      "ok": false,
+      "ok": true,
       "required": false
     },
     {
-      "detail": "semantic coverage 0/862",
+      "detail": "semantic coverage 17/862",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
     }
   ],
   "counts": {
-    "contracts": 1734,
+    "contracts": 1751,
     "providers": 862,
     "registry_entries": 862,
-    "semantic_contracts": 0
+    "semantic_contracts": 17
   },
   "limitations": [
     "semantic contract coverage is not complete",
@@ -140,12 +140,11 @@
     "no end-to-end execution/reentry/UI acceptance proof in this report"
   ],
   "registry_digest": "adb45237b3d490ac226d392201455f72f17720f186ba1fcd2690eed2c1fdb70f",
-  "report_digest": "cda2b27cbe3c6222efa703579c34f5bfc7d75a6d99b999399d1aa93568e27bd8",
+  "report_digest": "b2d3ccd4d059dc920c25d15b7c43b114af695fea557726a28c1a9827dfab05fd",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
     "advisory_open": [
-      "semantic-bindings-present",
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,

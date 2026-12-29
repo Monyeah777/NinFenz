@@ -1,10 +1,52 @@
 {
-  "catalog_digest": "7556e12262627cadee4fd7eb36e1c0ee4452e71ceb21fe9dbb7225dfc91fcd3c",
+  "catalog_digest": "8a06b5add1f9f9cf6fecb2f861c682610a06682269704e574d8ddbf6533e0de5",
   "contracts": [
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
-      "id": "nf.asset.legacy.file@1",
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.evidence-set@1",
       "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset evidence-set",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.file@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset file",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.fragment@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset fragment",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.image@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset image",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
+      "id": "nf.asset.legacy.file@1",
+      "implements": [
+        "nf.asset.file@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy asset file",
       "value_schema": {
@@ -12,9 +54,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.fragment@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.fragment@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy asset fragment",
       "value_schema": {
@@ -22,9 +66,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.iade-evidence-set@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.evidence-set@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy IADE asset evidence-set",
       "value_schema": {
@@ -32,9 +78,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.iade-pack@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.pack@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy IADE asset pack",
       "value_schema": {
@@ -42,9 +90,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.iade-pipeline@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.pipeline@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy IADE asset pipeline",
       "value_schema": {
@@ -52,9 +102,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.iade-report@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.report@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy IADE asset report",
       "value_schema": {
@@ -62,9 +114,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.iade-template@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.template@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy IADE asset template",
       "value_schema": {
@@ -72,9 +126,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.image@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.image@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy asset image",
       "value_schema": {
@@ -82,9 +138,11 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.quote@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.quote@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy asset quote",
       "value_schema": {
@@ -92,11 +150,143 @@
       }
     },
     {
-      "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
+      "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.",
       "id": "nf.asset.legacy.text@1",
-      "implements": [],
+      "implements": [
+        "nf.asset.text@1"
+      ],
       "schema": "nf-port-contract/1",
       "title": "legacy asset text",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.pack@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset pack",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.pipeline@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset pipeline",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.quote@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset quote",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.report@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset report",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.template@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset template",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.asset.text@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF asset text",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.code@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block code",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.list@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block list",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.paragraph@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block paragraph",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.quote@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block quote",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.section@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block section",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.slot@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block slot",
+      "value_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
+      "id": "nf.block.table@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "NF block table",
       "value_schema": {
         "type": "object"
       }
@@ -38932,12 +39122,12 @@
     }
   ],
   "counts": {
-    "contracts": 1734,
+    "contracts": 1751,
     "entries": 862,
     "missing": 0,
     "opaque": 1734,
     "providers": 862,
-    "semantic": 0
+    "semantic": 17
   },
   "providers": [
     {
