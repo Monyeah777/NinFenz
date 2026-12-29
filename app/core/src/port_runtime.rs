@@ -83,7 +83,7 @@ mod tests {
         ledger.save_candidate(&candidate).unwrap();
         ledger.accept_candidate("a_rt-1", "user", "2026-01-02T00:00:00Z", "ok").unwrap();
         let runtime = PortRuntime::bundled().unwrap().with_ledger(&ledger).unwrap();
-        assert_eq!(runtime.providers().len(), 860);
+        assert_eq!(runtime.providers().len(), 862);
         let plan = runtime.route(&[json!({"contract":"nf.asset.legacy.text@1"})]).unwrap();
         assert_eq!(plan["routable"], true);
         assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], "asset:a_rt-1");

@@ -264,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 READ_OPS = frozenset(set(READ_OPS) | {"port-route", "port-graph-check", "port-stale-diff", "asset-ledger-list"})
+WRITE_OPS = frozenset(set(WRITE_OPS) | {"asset-ledger-propose", "asset-ledger-review"})
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -43575,6 +43575,113 @@
           "written": true
         }
       }
+    ],
+    "asset-ledger-propose": [
+      {
+        "name": "asset-ledger-propose-capture",
+        "input": {
+          "root": "$TMP/root",
+          "asset": {
+            "schema": "nf-asset/2",
+            "id": "a_golden-example",
+            "kind": "text",
+            "name": "Golden example",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "size": 1,
+            "revision": 1,
+            "status": "candidate",
+            "interfaces": {
+              "provides": [
+                {
+                  "port": "legacy",
+                  "contract": "nf.asset.legacy.text@1"
+                }
+              ],
+              "requires": []
+            },
+            "provenance": {
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "captured_at": "2026-01-01T00:00:00Z"
+            }
+          }
+        },
+        "output": {
+          "id": "a_golden-example",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-example",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden example",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "candidate"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "candidate"
+        }
+      }
+    ],
+    "asset-ledger-review": [
+      {
+        "name": "asset-ledger-review-capture",
+        "input": {
+          "root": "$TMP/root",
+          "id": "a_golden-example",
+          "decision": "reject",
+          "reviewer": "human:golden",
+          "at": "2026-01-02T00:00:00Z",
+          "note": "golden capture"
+        },
+        "output": {
+          "id": "a_golden-example",
+          "record": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "a_golden-example",
+            "interfaces": {
+              "provides": [
+                {
+                  "contract": "nf.asset.legacy.text@1",
+                  "port": "legacy"
+                }
+              ],
+              "requires": []
+            },
+            "kind": "text",
+            "name": "Golden example",
+            "provenance": {
+              "captured_at": "2026-01-01T00:00:00Z",
+              "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "review": {
+              "decision": "reject",
+              "note": "golden capture",
+              "reviewed_at": "2026-01-02T00:00:00Z",
+              "reviewed_by": "human:golden"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 1,
+            "status": "rejected",
+            "updated_at": "2026-01-02T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "rejected"
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

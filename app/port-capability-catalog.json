@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "7b89ab559e5fcc81f50d0e375e3c4c1d58965d6409cd097f4eec449ca8f764a4",
+  "catalog_digest": "bfab0b6bc90c72e79990c02f2bb8ed5ac68f6fda9e887a30580dec00497d6f9d",
   "contracts": [
     {
       "description": "Explicit opaque contract emitted by a legacy asset adapter; compatible only with itself until a semantic binding is declared.",
@@ -3139,6 +3139,98 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "asset-ledger-list out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-propose; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-propose.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-propose in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "asset": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "asset"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-propose; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-propose.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-propose out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-review; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-review.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-review in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "accept",
+              "reject"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id",
+          "decision",
+          "reviewer",
+          "at"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-review; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-review.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-review out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -38786,11 +38878,11 @@
     }
   ],
   "counts": {
-    "contracts": 1728,
-    "entries": 859,
+    "contracts": 1732,
+    "entries": 861,
     "missing": 0,
-    "opaque": 1728,
-    "providers": 859,
+    "opaque": 1732,
+    "providers": 861,
     "semantic": 0
   },
   "providers": [
@@ -40968,6 +41060,70 @@
       ],
       "schema": "nf-port-provider/1",
       "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "edit",
+        "registry_name": "asset-ledger-propose",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "asset-ledger-propose（）",
+      "digest": "16704d8a8809c8efa0a3a10a52ebf073983d36061d3d3da6002eb41785b3f7e0",
+      "id": "core_op:asset-ledger-propose",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-propose.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-propose.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "edit",
+        "registry_name": "asset-ledger-review",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "asset-ledger-review（）",
+      "digest": "93c08d6aed80736993f9fd98fb93a6a9ecf15d3d0ac46cba845b9846fe63fea1",
+      "id": "core_op:asset-ledger-review",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-review.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-review.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
       "version": "1"
     },
     {
@@ -66283,8 +66439,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "cd314d8ff6c5155f0e5d0daa5cc866c1f47080986c0bdc98c796723c33b25cbf",
-  "registry_version": "cap-reg-2026-12-29.29",
+  "registry_digest": "1847b17863a9910c2acd953c7bc96bb4414cda1cb68980178cb0eb93ab949751",
+  "registry_version": "cap-reg-2026-12-29.30",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

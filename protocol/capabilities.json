@@ -23,6 +23,8 @@
     "assembly-report-omit": "edit",
     "assembly-view-execute": "edit",
     "assembly-view-submit-task": "edit",
+    "asset-ledger-propose": "edit",
+    "asset-ledger-review": "edit",
     "audit-append": "audit",
     "block-incremental": "run",
     "build-incremental": "run",

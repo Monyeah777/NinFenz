@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 895
+    "pro": 897
   },
   "daily": [
     {
@@ -1520,6 +1520,38 @@
         "export"
       ],
       "title": "asset-ledger-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "asset-ledger-propose",
+      "ops": [
+        "asset-ledger-propose"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-propose"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "asset-ledger-review",
+      "ops": [
+        "asset-ledger-review"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-review"
     },
     {
       "default": "ask",

@@ -387,7 +387,7 @@ def test_01_schema_fixtures_registry_error_codes_docs(core: Path):
     # registry / nf-tools / protocol capabilities
     reg = _ok(core, "capability-registry", {})
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 859
+    assert len(reg["entries"]) == 861
     for op in AI_OPS:
         assert op in by, op
     for op in WRITE_OPS:

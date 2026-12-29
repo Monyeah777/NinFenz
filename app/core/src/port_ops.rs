@@ -56,7 +56,9 @@ mod tests {
     use serde_json::json;
 
     fn tmp_root() -> std::path::PathBuf {
-        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("port-ops-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("port-ops-test-{}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(), n))
     }
 
     #[test]
@@ -88,4 +90,43 @@ mod tests {
         assert_eq!(listed["count"], 1);
         let _ = std::fs::remove_dir_all(root);
     }
+    #[test]
+    fn ledger_propose_review_flow_accepts_only_after_explicit_review() {
+        let root = tmp_root();
+        let v1 = json!({"schema":"nf-asset/1","id":"a_ops-2","kind":"text","name":"ops asset two","digest":"b".repeat(64),"size":1});
+        let c = legacy_v1_to_candidate(&v1, "2026-01-01T00:00:00Z").unwrap();
+        let proposed = asset_ledger_propose(&json!({"root":root.to_string_lossy(),"asset":c})).unwrap().1;
+        assert_eq!(proposed["status"], "candidate");
+        let ledger = AssetLedger::new(&root);
+        assert!(!is_route_eligible_hint(&ledger.load("a_ops-2").unwrap()));
+        let reviewed = asset_ledger_review(&json!({"root":root.to_string_lossy(),"id":"a_ops-2","decision":"accept","reviewer":"user","at":"2026-01-02T00:00:00Z","note":"ok"})).unwrap().1;
+        assert_eq!(reviewed["status"], "accepted");
+        assert_eq!(ledger.load("a_ops-2").unwrap()["status"], "accepted");
+        let _ = std::fs::remove_dir_all(root);
+    }
+    fn is_route_eligible_hint(doc: &Value) -> bool { doc.get("status").and_then(Value::as_str).map(|s| s == "accepted").unwrap_or(false) }
+}
+
+/// Write: admit a caller-supplied nf-asset/2 candidate. Never accepts it.
+pub fn asset_ledger_propose(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let asset = req.get("asset").ok_or_else(|| err("asset is required"))?;
+    let ledger = AssetLedger::new(Path::new(root));
+    ledger.save_candidate(asset)?;
+    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":"candidate","id":asset.get("id").cloned().unwrap_or(Value::Null),"record":asset})))
+}
+
+/// Write: explicit candidate review (accept/reject) with reviewer and timestamp.
+/// The outer capability/MCP gate owns consent; this op never promotes automatically.
+pub fn asset_ledger_review(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let id = req.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("id is required"))?;
+    let decision = req.get("decision").and_then(Value::as_str).ok_or_else(|| err("decision is required"))?;
+    if decision != "accept" && decision != "reject" { return Err(err("decision must be accept or reject")); }
+    let reviewer = req.get("reviewer").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("reviewer is required"))?;
+    let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
+    let note = req.get("note").and_then(Value::as_str).unwrap_or("");
+    let ledger = AssetLedger::new(Path::new(root));
+    let rec = if decision == "accept" { ledger.accept_candidate(id, reviewer, at, note)? } else { ledger.reject_candidate(id, reviewer, at, note)? };
+    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":rec.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":rec})))
 }
