@@ -132,6 +132,103 @@ pub fn legacy_v1_to_candidate(doc: &Value, at: &str) -> Result<Value, CoreError>
     Ok(result)
 }
 
+/// Canonical disk ledger for nf-asset/2. This is the only writer of the
+/// new asset record family; legacy stores are adapters feeding candidates.
+pub struct AssetLedger { root: std::path::PathBuf }
+
+impl AssetLedger {
+    pub fn new(data_root: &std::path::Path) -> Self {
+        AssetLedger { root: data_root.join("asset-ledger") }
+    }
+
+    pub fn root(&self) -> &std::path::Path { &self.root }
+
+    fn dir_for(&self, status: &str) -> std::path::PathBuf { self.root.join(status) }
+
+    fn checked_path(&self, status: &str, id: &str) -> Result<std::path::PathBuf, CoreError> {
+        if !is_safe_asset_id(id) { return Err(bad(format!("unsafe asset id: {id}"))); }
+        Ok(self.dir_for(status).join(format!("{id}.json")))
+    }
+
+    /// Write a new candidate. Existing records are never overwritten.
+    pub fn save_candidate(&self, doc: &Value) -> Result<(), CoreError> {
+        let issues = validate_asset(doc);
+        if !issues.is_empty() { return Err(bad(format!("invalid nf-asset/2: {} {}", issues[0].path, issues[0].message))); }
+        if doc.get("status").and_then(Value::as_str) != Some("candidate") { return Err(bad("only candidate assets can enter the candidate ledger")); }
+        let id = doc.get("id").and_then(Value::as_str).unwrap_or("");
+        let path = self.checked_path("candidate", id)?;
+        if path.exists() { return Err(bad(format!("candidate already exists: {id}"))); }
+        atomic_write_json(&path, doc)
+    }
+
+    pub fn load(&self, id: &str) -> Result<Value, CoreError> {
+        for status in ["candidate", "accepted", "canonical", "deprecated", "rejected"] {
+            let path = self.checked_path(status, id)?;
+            if path.is_file() { return load_json(&path); }
+        }
+        Err(bad(format!("asset not found: {id}")))
+    }
+
+    pub fn list_status(&self, status: &str) -> Result<Vec<Value>, CoreError> {
+        if !["candidate", "accepted", "canonical", "deprecated", "rejected"].contains(&status) { return Err(bad(format!("unknown status: {status}"))); }
+        let dir = self.dir_for(status);
+        if !dir.is_dir() { return Ok(vec![]); }
+        let mut names: Vec<_> = std::fs::read_dir(&dir).map_err(|e| io_err("list asset ledger", &dir, e))?
+            .filter_map(Result::ok).map(|e| e.path()).filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json")).collect();
+        names.sort();
+        let mut out = Vec::new();
+        for p in names { out.push(load_json(&p)?); }
+        Ok(out)
+    }
+
+    fn move_reviewed(&self, id: &str, decision: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        let from = self.checked_path("candidate", id)?;
+        if !from.is_file() { return Err(bad(format!("candidate not found: {id}"))); }
+        let doc = load_json(&from)?;
+        let next = review_asset(&doc, decision, reviewer, at, note)?;
+        let to_status = if decision == "accept" { "accepted" } else { "rejected" };
+        let to = self.checked_path(to_status, id)?;
+        atomic_write_json(&to, &next)?;
+        std::fs::remove_file(&from).map_err(|e| io_err("remove reviewed candidate", &from, e))?;
+        Ok(next)
+    }
+
+    pub fn accept_candidate(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        self.move_reviewed(id, "accept", reviewer, at, note)
+    }
+
+    pub fn reject_candidate(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        self.move_reviewed(id, "reject", reviewer, at, note)
+    }
+}
+
+fn is_safe_asset_id(id: &str) -> bool {
+    id.starts_with("a_") && id.len() >= 4 && id.len() <= 64
+        && id[2..].bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        && id.as_bytes()[2] != b'-'
+}
+
+fn io_err(what: &str, path: &std::path::Path, e: std::io::Error) -> CoreError {
+    CoreError::new("NF-ASL-002").with_message(format!("{what}: {} ({e})", path.display())).with_exit(2)
+}
+
+fn load_json(path: &std::path::Path) -> Result<Value, CoreError> {
+    let bytes = std::fs::read(path).map_err(|e| io_err("read asset", path, e))?;
+    crate::canonical::parse_json_bytes(&bytes)
+}
+
+fn atomic_write_json(path: &std::path::Path, value: &Value) -> Result<(), CoreError> {
+    let bytes = crate::canonical::canonical_bytes(value)?;
+    if let Some(parent) = path.parent() { std::fs::create_dir_all(parent).map_err(|e| io_err("create asset dir", parent, e))?; }
+    let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
+    std::fs::write(&tmp, &bytes).map_err(|e| io_err("write asset tmp", &tmp, e))?;
+    if let Err(e) = std::fs::rename(&tmp, path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(io_err("commit asset", path, e));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,5 +294,40 @@ mod tests {
         assert_eq!(v2["status"], "candidate");
         assert_eq!(v2["interfaces"]["provides"][0]["contract"], "nf.asset.legacy.text@1");
         assert!(!is_route_eligible(&v2));
+    }
+}
+
+#[cfg(test)]
+mod store_tests {
+    use super::*;
+    use serde_json::json;
+    fn tmp_root() -> std::path::PathBuf {
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("asset-ledger-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))
+    }
+    fn candidate() -> Value {
+        json!({"schema":ASSET_V2_SCHEMA,"id":"a_test-1","kind":"structured","name":"Test","digest":"a".repeat(64),"size":1,"revision":1,"status":"candidate",
+            "interfaces":{"provides":[{"port":"out","contract":"nf.test.card@1"}],"requires":[]},
+            "provenance":{"source_digest":"b".repeat(64),"captured_at":"2026-01-01T00:00:00Z"}})
+    }
+    #[test]
+    fn candidate_is_written_then_accepted_moves_partitions() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        assert!(root.join("asset-ledger/candidate/a_test-1.json").is_file());
+        assert_eq!(ledger.list_status("candidate").unwrap().len(), 1);
+        let accepted = ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        assert_eq!(accepted["status"], "accepted");
+        assert!(root.join("asset-ledger/accepted/a_test-1.json").is_file());
+        assert!(!root.join("asset-ledger/candidate/a_test-1.json").exists());
+        assert!(is_route_eligible(&ledger.load("a_test-1").unwrap()));
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn duplicate_candidate_and_unsafe_id_are_refused() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        assert!(ledger.save_candidate(&candidate()).is_err());
+        assert!(ledger.load("../escape").is_err());
+        let _ = std::fs::remove_dir_all(root);
     }
 }
