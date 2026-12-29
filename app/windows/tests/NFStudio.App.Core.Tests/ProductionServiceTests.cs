@@ -202,6 +202,11 @@ internal static class ProductionServiceTests
             var missingBatch = batches.ShowBatch("ob_missing");
             check(!missingBatch.Ok && missingBatch.Error?.Code == "NF-OBD-005", "g04.prod OrderBatchService show missing batch fails closed [" + missingBatch.Error?.Code + "]");
             var badBatchPlan = batches.PlanBatch("pt_missing", "missing.csv", "[]");
+            var badBatchRun = batches.RunBatch("pt_missing", "missing.csv", "[]");
+            check(!badBatchRun.Ok && badBatchRun.Error is not null && OrderBatchService.ReadRunSummary(badBatchRun) is null, "g04.prod OrderBatchService run missing template fails closed [" + badBatchRun.Error?.Code + "]");
+            check(OrderBatchService.ReadSummaries(batches.ListBatches()).Count == 0, "g04.prod failed OrderBatchService run writes no batch");
+            var missingRetry = batches.RetryBatch("ob_missing", 1);
+            check(!missingRetry.Ok && missingRetry.Error?.Code == "NF-OBD-005", "g04.prod OrderBatchService retry missing batch fails closed [" + missingRetry.Error?.Code + "]");
             check(!badBatchPlan.Ok && badBatchPlan.Error is not null && OrderBatchService.ReadPlan(badBatchPlan) is null, "g04.prod OrderBatchService read-only plan fails closed before writing [" + badBatchPlan.Error?.Code + "]");
             var missingTemplate = templates.ShowTemplate("pt_missing");
             check(!missingTemplate.Ok && missingTemplate.Error is not null, "g04.prod ProductionTemplateService show missing template fails closed [" + missingTemplate.Error?.Code + "]");

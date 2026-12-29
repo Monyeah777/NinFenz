@@ -19,7 +19,11 @@ def test_order_batch_readonly_bridge_and_button() -> None:
     assert "OrderBatchService.ReadSummaries" in (TEMPLATES.read_text(encoding="utf-8"))
     assert "bridge.ListBatches()" in TEMPLATES.read_text(encoding="utf-8")
     assert "OnBatchList" in XAML.read_text(encoding="utf-8")
-    assert "Confirm" not in service and '"run"' not in service and '"retry"' not in service
+    assert 'args.Add("--confirm")' in service
+    assert "public CoreResponse RunBatch(" in service and "public CoreResponse RetryBatch(" in service
+    assert "public static OrderBatchRunSummary? ReadRunSummary(CoreResponse response)" in service
+    assert "bridge.RunBatch" not in TEMPLATES.read_text(encoding="utf-8")
+    assert "bridge.RetryBatch" not in TEMPLATES.read_text(encoding="utf-8")
     assert "batches" in service and "succeeded" in service
 
 

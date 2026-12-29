@@ -9,6 +9,8 @@ public sealed record OrderBatchSummary(string Id, int Total, int Succeeded, int 
 
 public sealed record OrderBatchPlanSummary(bool Valid, int Total, int ValidRows, int InvalidRows);
 
+public sealed record OrderBatchRunSummary(string BatchId, int Total, int Succeeded, int Failed, int Queued);
+
 /// <summary>p28 read-only bridge for nf order-batch list/show. Run/retry stay on the CLI confirm path.</summary>
 public sealed class OrderBatchService
 {
@@ -107,6 +109,55 @@ public sealed class OrderBatchService
             if (sum.TryGetProperty("valid", out x) && x.TryGetInt32(out n)) validRows = n;
             if (sum.TryGetProperty("invalid", out x) && x.TryGetInt32(out n)) invalidRows = n;
             return new OrderBatchPlanSummary(valid, total, validRows, invalidRows);
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Explicit write: creates one independent order draft per valid row. Always passes the CLI --confirm flag.</summary>
+    public CoreResponse RunBatch(string templateId, string source, string mappingJson, int? version = null, string? schemaJson = null, string? keyColumn = null, string? paramsJson = null, string? format = null, string? batchId = null, string? by = null, string? at = null)
+    {
+        if (string.IsNullOrWhiteSpace(templateId) || string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(mappingJson))
+            return Err("NF-OBD-004", "order-batch run requires template id, source and mapping", "Fill in the template, source table and column-to-slot mapping, then confirm.", 4);
+        var args = new List<string> { "run", "--template", templateId, "--source", source, "--mapping", mappingJson };
+        if (version is not null) { args.Add("--version"); args.Add(version.Value.ToString()); }
+        if (!string.IsNullOrWhiteSpace(schemaJson)) { args.Add("--schema"); args.Add(schemaJson!); }
+        if (!string.IsNullOrWhiteSpace(keyColumn)) { args.Add("--key-column"); args.Add(keyColumn!); }
+        if (!string.IsNullOrWhiteSpace(paramsJson)) { args.Add("--params"); args.Add(paramsJson!); }
+        if (!string.IsNullOrWhiteSpace(format)) { args.Add("--format"); args.Add(format!); }
+        if (!string.IsNullOrWhiteSpace(batchId)) { args.Add("--id"); args.Add(batchId!); }
+        if (!string.IsNullOrWhiteSpace(by)) { args.Add("--by"); args.Add(by!); }
+        if (!string.IsNullOrWhiteSpace(at)) { args.Add("--at"); args.Add(at!); }
+        args.Add("--confirm");
+        return Run(args.ToArray());
+    }
+
+    /// <summary>Explicit retry of one failed row (1-based). Always passes the CLI --confirm flag.</summary>
+    public CoreResponse RetryBatch(string batchId, int row, string? source = null, string? by = null, string? at = null)
+    {
+        if (string.IsNullOrWhiteSpace(batchId) || row < 1) return Err("NF-OBD-009", "order-batch retry requires a batch id and a 1-based failed row", "Choose a failed row from the batch detail, then retry.", 4);
+        var args = new List<string> { "retry", "--id", batchId, "--row", row.ToString() };
+        if (!string.IsNullOrWhiteSpace(source)) { args.Add("--source"); args.Add(source!); }
+        if (!string.IsNullOrWhiteSpace(by)) { args.Add("--by"); args.Add(by!); }
+        if (!string.IsNullOrWhiteSpace(at)) { args.Add("--at"); args.Add(at!); }
+        args.Add("--confirm");
+        return Run(args.ToArray());
+    }
+
+    /// <summary>A02: parse run/retry batch summary in Core; failed rows may still have a persisted summary.</summary>
+    public static OrderBatchRunSummary? ReadRunSummary(CoreResponse response)
+    {
+        if (response.Result is null) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(response.Result.ToJsonString());
+            if (!doc.RootElement.TryGetProperty("batch_id", out var idNode) || !doc.RootElement.TryGetProperty("summary", out var sum) || sum.ValueKind != JsonValueKind.Object) return null;
+            var id = idNode.GetString() ?? ""; if (id.Length == 0) return null;
+            int total = 0, succeeded = 0, failed = 0, queued = 0;
+            if (sum.TryGetProperty("total", out var x) && x.TryGetInt32(out var n)) total = n;
+            if (sum.TryGetProperty("succeeded", out x) && x.TryGetInt32(out n)) succeeded = n;
+            if (sum.TryGetProperty("failed", out x) && x.TryGetInt32(out n)) failed = n;
+            if (sum.TryGetProperty("queued", out x) && x.TryGetInt32(out n)) queued = n;
+            return new OrderBatchRunSummary(id, total, succeeded, failed, queued);
         }
         catch { return null; }
     }
