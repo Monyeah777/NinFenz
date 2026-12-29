@@ -63,3 +63,19 @@ def test_live_mcp_process_calls_order_batch_port_plan():
     sc = got["result"]["structuredContent"]
     assert sc["routable"] is True and sc["summary"]["planned"] == 1
     assert sc["rows"][0]["route_plan"]["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
+
+
+def test_live_mcp_process_calls_port_plan_stale():
+    t = json.loads((ROOT / "app/fixtures/production-template/valid/nf-production-template.json").read_text(encoding="utf-8"))
+    t["slots"][0]["contract"] = "nf.asset.text@1"
+    def prov(digest):
+        return {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":digest*64,
+                "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                "availability":"available","side_effect":"read","consent_required":False}
+    first = _serve([_init(), {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"template-port-plan","arguments":{"template":t,"providers":[prov("a")]}}}])
+    old = first[2]["result"]["structuredContent"]
+    by = _serve([_init(), {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"port-plan-stale","arguments":{"previous":old,"template":t,"providers":[prov("b")]}}}])
+    got = by[2]; assert "error" not in got, got
+    sc = got["result"]["structuredContent"]
+    assert sc["stale"] is True and sc["plan_schema"] == "nf-template-route-plan/1"
+    assert "slot:brief" in sc["stale_branches"]

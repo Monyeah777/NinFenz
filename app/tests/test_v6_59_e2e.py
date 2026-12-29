@@ -295,7 +295,7 @@ def test_01_schema_fixtures_errors_registry_docs_studio_generators():
     p = subprocess.run([sys.executable, "-X", "utf8", str(REPO / "app/scripts/app_ops.py"), "--check"], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stdout + p.stderr
     env = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert env["ok"] is True and env["result"]["ops_total"] == 868
+    assert env["ok"] is True and env["result"]["ops_total"] == 869
 
 
 # ================================================================== 2
@@ -920,10 +920,10 @@ def test_14_regression_generators_surface_matrix_plan_and_existing_tests():
         p = subprocess.run([sys.executable, "-X", "utf8", str(REPO / script), "--check"], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
         assert p.returncode == 0, script + " --check 红：" + p.stdout + p.stderr
     env = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert env["ok"] is True and env["result"]["ops_total"] == 868
+    assert env["ok"] is True and env["result"]["ops_total"] == 869
     env2 = run_cli("surface-matrix", "coverage", "--json").envelope()
     cov = env2["result"]
-    assert cov["ops_total"] == 868 and cov["by_surface"]["studio"]["present"] == 432
+    assert cov["ops_total"] == 869 and cov["by_surface"]["studio"]["present"] == 432
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     for stem in BUNDLE_SCHEMAS:

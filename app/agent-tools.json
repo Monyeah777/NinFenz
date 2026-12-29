@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 904
+    "pro": 905
   },
   "daily": [
     {
@@ -9482,6 +9482,22 @@
         "export"
       ],
       "title": "port-plan"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "port-plan-stale",
+      "ops": [
+        "port-plan-stale"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-plan-stale"
     },
     {
       "default": "allow",

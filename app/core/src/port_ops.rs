@@ -46,6 +46,39 @@ pub fn order_batch_port_plan(req: &Value) -> OpOutcome {
     Ok((0, crate::template_ports::plan_batch_port_closure(rt.catalog(), rt.providers(), batch, &orders, &seeds, allow_write, allow_degraded)?))
 }
 
+/// Read-only: recompute the route plan for the same identity against the current
+/// provider pool/ledger and diff it against a previously saved plan.
+pub fn port_plan_stale(req: &Value) -> OpOutcome {
+    let previous = req.get("previous").ok_or_else(|| err("previous is required"))?;
+    let schema = previous.get("schema").and_then(Value::as_str).unwrap_or("");
+    let seeds: Vec<String> = match req.get("seeds") {
+        None => if schema == "nf-port-closure-plan/1" { previous.get("seeds").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default() } else { Vec::new() },
+        Some(Value::Array(a)) if a.iter().all(Value::is_string) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(),
+        _ => return Err(err("seeds must be an array of contract ids")),
+    };
+    let flag = |name: &str| -> bool {
+        match req.get(name).and_then(Value::as_bool) { Some(b) => b, None => if schema == "nf-port-closure-plan/1" { previous.get(name).and_then(Value::as_bool).unwrap_or(false) } else { false } }
+    };
+    let allow_write = flag("allow_write");
+    let allow_degraded = flag("allow_degraded");
+    let rt = runtime_for(req)?;
+    let current = match schema {
+        "nf-template-route-plan/1" => { let template = req.get("template").ok_or_else(|| err("template is required for nf-template-route-plan/1"))?; crate::template_ports::plan_template_closure(rt.catalog(), rt.providers(), template, &seeds, allow_write, allow_degraded)? }
+        "nf-order-route-plan/1" => { let order = req.get("order").ok_or_else(|| err("order is required for nf-order-route-plan/1"))?; crate::template_ports::plan_order_closure(rt.catalog(), rt.providers(), order, &seeds, allow_write, allow_degraded)? }
+        "nf-order-batch-route-plan/1" => {
+            let batch = req.get("batch").ok_or_else(|| err("batch is required for nf-order-batch-route-plan/1"))?;
+            let orders: Vec<Value> = match req.get("orders") { None => Vec::new(), Some(Value::Array(a)) => a.clone(), _ => return Err(err("orders must be an array of production orders")) };
+            crate::template_ports::plan_batch_port_closure(rt.catalog(), rt.providers(), batch, &orders, &seeds, allow_write, allow_degraded)?
+        }
+        "nf-port-closure-plan/1" => {
+            let goal = previous.get("goal").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("previous closure plan has no goal"))?;
+            crate::port_router::plan_port_closure(rt.catalog(), rt.providers(), goal, &seeds, allow_write, allow_degraded)?
+        }
+        _ => return Err(err("previous must be a supported route plan (template/order/batch/closure)")),
+    };
+    Ok((0, crate::port_scheduler::diff_route_plan_staleness(previous, &current)?))
+}
+
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
     let template = req.get("template").ok_or_else(|| err("template is required"))?;

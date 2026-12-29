@@ -146,3 +146,30 @@ def test_order_batch_port_plan_through_dev_run():
     missing = env2["result"]
     assert missing["routable"] is False and missing["summary"]["missing_orders"] == 1
     assert missing["rows"][0]["error"] == "missing_order" and missing["rows"][0]["route_plan"] is None
+
+
+def test_port_plan_stale_detects_template_and_order_provider_change():
+    def prov(digest):
+        return {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":digest*64,
+                "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                "availability":"available","side_effect":"read","consent_required":False}
+    t = json.loads((ROOT / "app/fixtures/production-template/valid/nf-production-template.json").read_text(encoding="utf-8"))
+    t["slots"][0]["contract"] = "nf.asset.text@1"
+    tp = run_cli("dev","run","--op","template-port-plan","--input",json.dumps({"template":t,"providers":[prov("a")]}),"--json").envelope()
+    assert tp["ok"] is True
+    old_t = tp["result"]
+    same = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old_t,"template":t,"providers":[prov("a")]}),"--json").envelope()
+    assert same["ok"] is True and same["result"]["stale"] is False
+    changed = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old_t,"template":t,"providers":[prov("b")]}),"--json").envelope()
+    assert changed["ok"] is True
+    d = changed["result"]
+    assert d["schema"] == "nf-port-plan-stale-diff/1" and d["plan_schema"] == "nf-template-route-plan/1"
+    assert d["stale"] is True and "slot:brief" in d["stale_branches"]
+    assert d["changed_providers"] and d["previous_plan_digest"] != d["current_plan_digest"]
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.text@1"
+    op = run_cli("dev","run","--op","order-port-plan","--input",json.dumps({"order":order,"providers":[prov("a")]}),"--json").envelope()
+    assert op["ok"] is True
+    od = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":op["result"],"order":order,"providers":[prov("b")]}),"--json").envelope()
+    assert od["ok"] is True and od["result"]["stale"] is True
+    assert od["result"]["plan_schema"] == "nf-order-route-plan/1" and "slot:brief" in od["result"]["stale_branches"]

@@ -467,6 +467,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "template-port-plan" => crate::port_ops::template_port_plan(req),
         "order-port-plan" => crate::port_ops::order_port_plan(req),
         "order-batch-port-plan" => crate::port_ops::order_batch_port_plan(req),
+        "port-plan-stale" => crate::port_ops::port_plan_stale(req),
         "port-graph-check" => crate::port_ops::port_graph_check(req),
         "port-stale-diff" => crate::port_ops::port_stale_diff(req),
         "asset-ledger-list" => crate::port_ops::asset_ledger_list(req),
