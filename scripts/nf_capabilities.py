@@ -37,7 +37,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-29.34"
+VERSION = "cap-reg-2026-12-29.35"
 
 
 from nf_capabilities_request_specs import EXTRA_REQUEST_SPECS, _V7_ROOT_LIST_OPS  # noqa: F401
@@ -99,7 +99,7 @@ DEPRECATED = {
 
 
 
-_REGISTERED_OPS = _REGISTERED_OPS + ("port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "template-port-plan", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-import", "asset-ledger-review")
+_REGISTERED_OPS = _REGISTERED_OPS + ("port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "template-port-plan", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-import", "asset-ledger-reenter", "asset-ledger-review")
 
 def _bucket_names() -> set[str]:
     caps = json.loads(CAPS.read_text(encoding="utf-8")).get("capabilities", {})

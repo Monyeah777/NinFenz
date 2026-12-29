@@ -171,6 +171,19 @@ mod tests {
         let _ = std::fs::remove_dir_all(&source);
     }
 
+    #[test]
+    fn asset_ledger_reenter_creates_candidate_only_from_provenance() {
+        let root = tmp_root();
+        let prov: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-provenance/minimal.json")).unwrap();
+        let out = asset_ledger_reenter(&json!({"root":root.to_string_lossy(),"provenance":prov,"content_len":3,"contract":"nf.asset.text@1","at":"2026-01-02T00:00:00Z"})).unwrap().1;
+        assert_eq!(out["status"], "candidate");
+        let id = out["id"].as_str().unwrap().to_string();
+        let ledger = AssetLedger::new(&root);
+        assert_eq!(ledger.load(&id).unwrap()["status"], "candidate");
+        assert!(out["record"]["provenance"]["derived_from"]["provenance_digest"].is_string());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
 }
 
 /// Write: admit a caller-supplied nf-asset/2 candidate. Never accepts it.
@@ -195,6 +208,19 @@ pub fn asset_ledger_import(req: &Value) -> OpOutcome {
         _ => return Err(err("source must be iade or reflow")),
     };
     Ok((0, report))
+}
+
+/// Write: reenter an artifact from nf-provenance/1 as a candidate (never accepted).
+pub fn asset_ledger_reenter(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let prov = req.get("provenance").ok_or_else(|| err("provenance is required"))?;
+    let content_len = req.get("content_len").and_then(Value::as_u64).ok_or_else(|| err("content_len is required as unsigned integer"))?;
+    let contract = req.get("contract").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("contract is required"))?;
+    let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
+    let candidate = crate::asset_ledger::candidate_from_provenance(prov, content_len, contract, at)?;
+    let ledger = AssetLedger::new(Path::new(root));
+    ledger.save_candidate(&candidate)?;
+    Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":"candidate","id":candidate.get("id").cloned().unwrap_or(Value::Null),"record":candidate})))
 }
 
 /// Write: explicit candidate review (accept/reject) with reviewer and timestamp.

@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "f4d2d301701b4d0e077b03617e68cc8d014ad8c836b7324e4872ed323a2f1215",
+  "catalog_digest": "53fd9c3fd1439f09a9cb409123a06efb6f716aad08658f9d1f517d5b91e0b279",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3414,6 +3414,56 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "asset-ledger-propose out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-reenter; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-reenter.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-reenter in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "content_len": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "contract": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "provenance",
+          "content_len",
+          "contract",
+          "at"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-reenter; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-reenter.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-reenter out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -39257,11 +39307,11 @@
     }
   ],
   "counts": {
-    "contracts": 1757,
-    "entries": 865,
+    "contracts": 1759,
+    "entries": 866,
     "missing": 0,
-    "opaque": 1740,
-    "providers": 865,
+    "opaque": 1742,
+    "providers": 866,
     "semantic": 17
   },
   "providers": [
@@ -41497,6 +41547,38 @@
         {
           "cardinality": "one",
           "contract": "nf.op.asset-ledger-propose.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "edit",
+        "registry_name": "asset-ledger-reenter",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "asset-ledger-reenter（）",
+      "digest": "605227b51d73e8585404592056c7e7aa98c6a503ce7d5d994305461327b2011f",
+      "id": "core_op:asset-ledger-reenter",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-reenter.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-reenter.in@1",
           "port": "in",
           "required": true
         }
@@ -66946,8 +67028,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "7da92afda7b3b43ad0d00bd2aeecc049d1d4608321ffd415a27601f230a6da09",
-  "registry_version": "cap-reg-2026-12-29.34",
+  "registry_digest": "a88db3cb77102a5500fba55ae2555769e44c19e97a222d6ae44c5928ea45000e",
+  "registry_version": "cap-reg-2026-12-29.35",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 901
+    "pro": 902
   },
   "daily": [
     {
@@ -1552,6 +1552,22 @@
         "export"
       ],
       "title": "asset-ledger-propose"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "asset-ledger-reenter",
+      "ops": [
+        "asset-ledger-reenter"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-reenter"
     },
     {
       "default": "ask",

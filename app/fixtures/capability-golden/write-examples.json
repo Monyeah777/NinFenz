@@ -43699,6 +43699,139 @@
           "skipped": []
         }
       }
+    ],
+    "asset-ledger-reenter": [
+      {
+        "name": "asset-ledger-reenter-provenance-capture",
+        "input": {
+          "root": "$TMP/root",
+          "provenance": {
+            "schema": "nf-provenance/1",
+            "order_ref": {
+              "order_id": "po_fixture-0001",
+              "revision": 1,
+              "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "run_id": "0123456789abcdef",
+            "artifact": "result.md",
+            "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "fragments": [
+              {
+                "fragment_id": "frag_0000000000000001",
+                "artifact": "result.md",
+                "start": 0,
+                "end": 3,
+                "text_digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                "quote": "abc",
+                "prefix": "",
+                "suffix": "",
+                "generated_by": "act:S01"
+              }
+            ],
+            "entities": [
+              {
+                "id": "entity:order",
+                "class": "Plan",
+                "kind": "order",
+                "ref": "order",
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "activities": [
+              {
+                "id": "act:S01",
+                "class": "Activity",
+                "step": "S01",
+                "executor": "module",
+                "module": null,
+                "inputs_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "used": [
+                  "entity:order"
+                ],
+                "generated": [
+                  "frag_0000000000000001"
+                ]
+              }
+            ],
+            "agents": [],
+            "edges": [
+              {
+                "rel": "wasGeneratedBy",
+                "from": "frag_0000000000000001",
+                "to": "act:S01"
+              },
+              {
+                "rel": "used",
+                "from": "act:S01",
+                "to": "entity:order",
+                "role": "order"
+              }
+            ],
+            "gaps": [],
+            "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          "content_len": 3,
+          "contract": "nf.asset.text@1",
+          "at": "2026-01-02T00:00:00Z"
+        },
+        "output": {
+          "id": "a_art-6a7dc771f406",
+          "record": {
+            "created_at": "2026-01-02T00:00:00Z",
+            "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "id": "a_art-6a7dc771f406",
+            "interfaces": {
+              "provides": [
+                {
+                  "cardinality": "one",
+                  "contract": "nf.asset.text@1",
+                  "port": "out",
+                  "required": true
+                }
+              ],
+              "requires": []
+            },
+            "kind": "structured",
+            "name": "result.md",
+            "provenance": {
+              "captured_at": "2026-01-02T00:00:00Z",
+              "derived_from": {
+                "artifact": "result.md",
+                "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "order_ref": {
+                  "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "order_id": "po_fixture-0001",
+                  "revision": 1
+                },
+                "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "provenance_schema": "nf-provenance/1",
+                "run_id": "0123456789abcdef"
+              },
+              "extractor": "artifact-reentry-v1",
+              "source_anchor": "run:0123456789abcdef:result.md",
+              "source_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            },
+            "revision": 1,
+            "schema": "nf-asset/2",
+            "size": 3,
+            "source": {
+              "kind": "capture",
+              "ref": "run:0123456789abcdef:result.md"
+            },
+            "status": "candidate",
+            "tags": [
+              "reentry"
+            ],
+            "updated_at": "2026-01-02T00:00:00Z"
+          },
+          "schema": "nf-asset-ledger-entry/1",
+          "status": "candidate"
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

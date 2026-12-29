@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 865,
+  "count": 866,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -42,6 +42,7 @@
     "asset-ledger-import",
     "asset-ledger-list",
     "asset-ledger-propose",
+    "asset-ledger-reenter",
     "asset-ledger-review",
     "build-journal",
     "build-receipt-generate",
@@ -392,7 +393,7 @@
   ],
   "side_effects": {
     "none": 630,
-    "fs_write": 235,
+    "fs_write": 236,
     "unknown": 0
   },
   "ops": [
@@ -1687,6 +1688,26 @@
       "documented": false,
       "request_fields": [
         "asset",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "asset-ledger-reenter",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "content_len",
+        "contract",
+        "provenance",
         "root"
       ],
       "request": "",
@@ -16462,7 +16483,7 @@
       ]
     }
   ],
-  "registry_digest": "7da92afda7b3b43ad0d00bd2aeecc049d1d4608321ffd415a27601f230a6da09",
-  "registry_version": "cap-reg-2026-12-29.34",
-  "digest": "d53d7011faa10cf27944f701c1077ebb1a3f7d7a7697b7f7bdfc998b902cde9d"
+  "registry_digest": "a88db3cb77102a5500fba55ae2555769e44c19e97a222d6ae44c5928ea45000e",
+  "registry_version": "cap-reg-2026-12-29.35",
+  "digest": "8253e826da8748b2ef1237ff9528906e2e8856f032301868f6842f9b5444f816"
 }

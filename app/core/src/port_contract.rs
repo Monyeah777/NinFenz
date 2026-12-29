@@ -297,8 +297,8 @@ mod tests {
         let doc: Value = serde_json::from_str(include_str!("../../port-capability-catalog.json")).unwrap();
         let catalog = ContractCatalog::from_docs(doc["contracts"].as_array().unwrap()).unwrap();
         let providers = doc["providers"].as_array().unwrap();
-        assert_eq!(providers.len(), 865);
-        assert_eq!(catalog.ids().count(), 1757);
+        assert_eq!(providers.len(), 866);
+        assert_eq!(catalog.ids().count(), 1759);
         for p in providers {
             let issues = catalog.validate_provider(p);
             assert!(issues.is_empty(), "{}: {}", p["id"], issues[0].message);

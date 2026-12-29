@@ -25,6 +25,7 @@
     "assembly-view-submit-task": "edit",
     "asset-ledger-import": "edit",
     "asset-ledger-propose": "edit",
+    "asset-ledger-reenter": "edit",
     "asset-ledger-review": "edit",
     "audit-append": "audit",
     "block-incremental": "run",
