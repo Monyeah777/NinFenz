@@ -858,6 +858,9 @@ try {
     $batchRetryButton = WaitId 'BatchRetryButton' 10
     $batchRetryInfo = Get-ElInfo $batchRetryButton
     Add-Check 'orders.batch_retry_button_name' ($null -ne $batchRetryInfo -and $batchRetryInfo.name -eq '重试失败行（写入）') ('name=' + $(if ($null -eq $batchRetryInfo) { '' } else { $batchRetryInfo.name }))
+    $batchShowButton = WaitId 'BatchShowButton' 10
+    $batchShowInfo = Get-ElInfo $batchShowButton
+    Add-Check 'orders.batch_show_button_name' ($null -ne $batchShowInfo -and $batchShowInfo.name -eq '查看批次详情') ('name=' + $(if ($null -eq $batchShowInfo) { '' } else { $batchShowInfo.name }))
     $toggle = WaitId 'FromGoalToggleButton' 30
     if ($null -eq $toggle) { throw 'FromGoalToggleButton missing' }
     Invoke-El $toggle 'open goal panel'

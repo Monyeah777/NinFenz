@@ -6210,4 +6210,14 @@ candidates: </value></data>
   <data name="UxCode_Orders_BatchRetryRequired" xml:space="preserve"><value>Fill in the batch id and the failed row number.</value></data>
   <data name="UxCode_Orders_BatchRetryRowInvalid" xml:space="preserve"><value>The row number must be a positive integer starting at 1.</value></data>
   <data name="UxCode_Orders_BatchRetrySummaryFormat" xml:space="preserve"><value>Retried batch {0} row {1}: {2} rows, succeeded {3}, failed {4}, queued {5}.</value></data>
+  <data name="UxCode_Orders_BatchShowButton" xml:space="preserve"><value>View batch details</value></data>
+  <data name="UxCode_Orders_BatchShowDialogTitle" xml:space="preserve"><value>View batch details (read-only)</value></data>
+  <data name="UxCode_Orders_BatchShowHelp" xml:space="preserve"><value>Enter a batch id to inspect row status and failures. This read-only view writes no files.</value></data>
+  <data name="UxCode_Orders_BatchShowPrimary" xml:space="preserve"><value>View details</value></data>
+  <data name="UxCode_Orders_BatchShowRequired" xml:space="preserve"><value>Fill in the batch id.</value></data>
+  <data name="UxCode_Orders_BatchShowCompleted" xml:space="preserve"><value>Batch details loaded.</value></data>
+  <data name="UxCode_Orders_BatchShowSummaryFormat" xml:space="preserve"><value>Batch {0}: {1} rows, succeeded {2}, failed {3}, queued {4}.</value></data>
+  <data name="UxCode_Orders_BatchShowFailedPrefix" xml:space="preserve"><value>Failed rows:</value></data>
+  <data name="UxCode_Orders_BatchShowFailedRowFormat" xml:space="preserve"><value>row {0} {1} {2}</value></data>
+  <data name="UxCode_Orders_BatchShowMoreFormat" xml:space="preserve"><value>{0} more failed rows.</value></data>
 </root>

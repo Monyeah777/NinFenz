@@ -6210,4 +6210,14 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_BatchRetryRequired" xml:space="preserve"><value>请填写批次 id 和失败行号。</value></data>
   <data name="UxCode_Orders_BatchRetryRowInvalid" xml:space="preserve"><value>失败行号必须是从 1 开始的整数。</value></data>
   <data name="UxCode_Orders_BatchRetrySummaryFormat" xml:space="preserve"><value>已重试批次 {0} 第 {1} 行：共 {2} 行，成功 {3}、失败 {4}、排队 {5}。</value></data>
+  <data name="UxCode_Orders_BatchShowButton" xml:space="preserve"><value>查看批次详情</value></data>
+  <data name="UxCode_Orders_BatchShowDialogTitle" xml:space="preserve"><value>查看批次详情（只读）</value></data>
+  <data name="UxCode_Orders_BatchShowHelp" xml:space="preserve"><value>输入批次 id，查看行级状态与失败原因；不会写入任何文件。</value></data>
+  <data name="UxCode_Orders_BatchShowPrimary" xml:space="preserve"><value>查看详情</value></data>
+  <data name="UxCode_Orders_BatchShowRequired" xml:space="preserve"><value>请填写批次 id。</value></data>
+  <data name="UxCode_Orders_BatchShowCompleted" xml:space="preserve"><value>已读取批次详情。</value></data>
+  <data name="UxCode_Orders_BatchShowSummaryFormat" xml:space="preserve"><value>批次 {0}：{1} 行，成功 {2}、失败 {3}、排队 {4}。</value></data>
+  <data name="UxCode_Orders_BatchShowFailedPrefix" xml:space="preserve"><value>失败行：</value></data>
+  <data name="UxCode_Orders_BatchShowFailedRowFormat" xml:space="preserve"><value>第{0}行 {1} {2}</value></data>
+  <data name="UxCode_Orders_BatchShowMoreFormat" xml:space="preserve"><value>另有 {0} 个失败行。</value></data>
 </root>

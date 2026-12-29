@@ -66,3 +66,17 @@ def test_orders_batch_retry_dialog_is_confirmed_and_row_scoped() -> None:
     assert "UxCode_Orders_BatchRetrySummaryFormat" in src
     assert "UxCode_Orders_BatchRetryRowInvalid" in src
     assert 'x:Name="BatchRetryButton"' in XAML.read_text(encoding="utf-8")
+
+
+def test_orders_batch_detail_dialog_is_readonly_and_shows_failed_rows() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private async Task ShowBatchDetailDialogAsync" in src
+    assert "private async void OnBatchShow" in src
+    assert "App.ReportUiException(ex, \"Orders.BatchShow\")" in src
+    assert "DefaultButton = ContentDialogButton.Close" in src
+    assert "if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;" in src
+    assert "bridge.ShowBatch(id)" in src
+    assert "OrderBatchService.ReadDetail(response)" in src
+    assert "UxCode_Orders_BatchShowFailedRowFormat" in src
+    assert "UxCode_Orders_BatchShowMoreFormat" in src
+    assert 'x:Name="BatchShowButton"' in XAML.read_text(encoding="utf-8")

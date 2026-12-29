@@ -29,6 +29,9 @@ public sealed partial class OrdersPage
         var batchRetryText = UxText.Get("UxCode_Orders_BatchRetryButton");
         BatchRetryButton.Content = batchRetryText;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BatchRetryButton, batchRetryText);
+        var batchShowText = UxText.Get("UxCode_Orders_BatchShowButton");
+        BatchShowButton.Content = batchShowText;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BatchShowButton, batchShowText);
     }
 
     private void OnTemplateList(object sender, RoutedEventArgs e)
@@ -242,6 +245,41 @@ public sealed partial class OrdersPage
             ShowStatus(text); return;
         }
         ShowStatus(UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? ""));
+    }
+
+    private async void OnBatchShow(object sender, RoutedEventArgs e)
+    {
+        try { await ShowBatchDetailDialogAsync(); }
+        catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchShow"); }
+    }
+
+    private async Task ShowBatchDetailDialogAsync()
+    {
+        var bridge = _svc.OrderBatches;
+        if (bridge is null) { ShowStatus(UxText.Get("UxCode_Orders_BatchBridgeUnavailable")); return; }
+        var idBox = new TextBox { Header = UxText.Get("UxCode_Orders_BatchRetryIdHeader"), PlaceholderText = "ob_..." };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(idBox, UxText.Get("UxCode_Orders_BatchRetryIdHeader"));
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock { Text = UxText.Get("UxCode_Orders_BatchShowHelp"), TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(idBox);
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = UxText.Get("UxCode_Orders_BatchShowDialogTitle"), Content = panel, PrimaryButtonText = UxText.Get("UxCode_Orders_BatchShowPrimary"), CloseButtonText = UxText.Get("UxCode_Orders_TemplateSaveCancel"), DefaultButton = ContentDialogButton.Close };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        var id = idBox.Text.Trim();
+        if (id.Length == 0) { ShowStatus(UxText.Get("UxCode_Orders_BatchShowRequired")); return; }
+        var response = bridge.ShowBatch(id);
+        var detail = OrderBatchService.ReadDetail(response);
+        if (detail is null)
+        {
+            ShowStatus(response.Error is null ? UxText.Get("UxCode_Orders_BatchShowCompleted") : UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? ""));
+            return;
+        }
+        var text = UxText.Format("UxCode_Orders_BatchShowSummaryFormat", detail.BatchId, detail.Total, detail.Succeeded, detail.Failed, detail.Queued);
+        if (detail.FailedRows.Count > 0)
+        {
+            text += " " + UxText.Get("UxCode_Orders_BatchShowFailedPrefix") + string.Join("；", detail.FailedRows.Take(5).Select(f => UxText.Format("UxCode_Orders_BatchShowFailedRowFormat", f.Row, f.Code, f.Message)));
+            if (detail.FailedRows.Count > 5) text += " " + UxText.Format("UxCode_Orders_BatchShowMoreFormat", detail.FailedRows.Count - 5);
+        }
+        ShowStatus(text);
     }
 
 }

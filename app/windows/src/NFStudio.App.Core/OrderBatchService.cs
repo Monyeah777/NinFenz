@@ -11,6 +11,10 @@ public sealed record OrderBatchPlanSummary(bool Valid, int Total, int ValidRows,
 
 public sealed record OrderBatchRunSummary(string BatchId, int Total, int Succeeded, int Failed, int Queued);
 
+public sealed record OrderBatchFailedRow(int Row, string Code, string Message);
+
+public sealed record OrderBatchDetailSummary(string BatchId, int Total, int Succeeded, int Failed, int Queued, IReadOnlyList<OrderBatchFailedRow> FailedRows);
+
 /// <summary>p28 read-only bridge for nf order-batch list/show. Run/retry stay on the CLI confirm path.</summary>
 public sealed class OrderBatchService
 {
@@ -141,6 +145,40 @@ public sealed class OrderBatchService
         if (!string.IsNullOrWhiteSpace(at)) { args.Add("--at"); args.Add(at!); }
         args.Add("--confirm");
         return Run(args.ToArray());
+    }
+
+    /// <summary>A02: parse batch detail summary/failed rows in Core for the read-only show dialog.</summary>
+    public static OrderBatchDetailSummary? ReadDetail(CoreResponse response)
+    {
+        if (response.Result is null) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(response.Result.ToJsonString());
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("batch_id", out var idNode) || !root.TryGetProperty("summary", out var sum) || sum.ValueKind != JsonValueKind.Object) return null;
+            var id = idNode.GetString() ?? ""; if (id.Length == 0) return null;
+            int total = 0, succeeded = 0, failed = 0, queued = 0;
+            if (sum.TryGetProperty("total", out var x) && x.TryGetInt32(out var n)) total = n;
+            if (sum.TryGetProperty("succeeded", out x) && x.TryGetInt32(out n)) succeeded = n;
+            if (sum.TryGetProperty("failed", out x) && x.TryGetInt32(out n)) failed = n;
+            if (sum.TryGetProperty("queued", out x) && x.TryGetInt32(out n)) queued = n;
+            var failedRows = new List<OrderBatchFailedRow>();
+            if (root.TryGetProperty("batch", out var batch) && batch.TryGetProperty("rows", out var rows) && rows.ValueKind == JsonValueKind.Array)
+                foreach (var row in rows.EnumerateArray())
+                {
+                    if (!row.TryGetProperty("status", out var st) || st.GetString() != "failed") continue;
+                    var rn = row.TryGetProperty("row", out var re) && re.TryGetInt32(out var ri) ? ri : 0;
+                    var code = ""; var message = "";
+                    if (row.TryGetProperty("error", out var err) && err.ValueKind == JsonValueKind.Object)
+                    {
+                        if (err.TryGetProperty("code", out var ec)) code = ec.GetString() ?? "";
+                        if (err.TryGetProperty("message", out var em)) message = em.GetString() ?? "";
+                    }
+                    if (rn > 0) failedRows.Add(new OrderBatchFailedRow(rn, code, message));
+                }
+            return new OrderBatchDetailSummary(id, total, succeeded, failed, queued, failedRows);
+        }
+        catch { return null; }
     }
 
     /// <summary>A02: parse run/retry batch summary in Core; failed rows may still have a persisted summary.</summary>
