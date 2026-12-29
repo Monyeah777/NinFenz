@@ -14,7 +14,8 @@ def test_report_is_current_and_required_checks_pass():
     d = json.loads(REPORT.read_text(encoding="utf-8"))
     assert d["schema"] == "nf-port-conformance-report/1"
     assert d["summary"]["required_failed"] == 0
-    assert d["summary"]["required_passed"] >= 24
+    assert d["summary"]["required_passed"] >= 30
+    assert any(c["id"] == "post-run-reentry-opt-in-wired" and c["ok"] for c in d["checks"])
 
 
 def test_report_is_honest_about_semantic_and_product_gaps():
@@ -23,7 +24,7 @@ def test_report_is_honest_about_semantic_and_product_gaps():
     assert "semantic-bindings-present" not in d["summary"]["advisory_open"]
     assert "all-capabilities-typed-in-semantic-domain" in d["summary"]["advisory_open"]
     assert d["scope"].startswith("structural port-contract coverage only")
-    assert any("no automatic execution" in x and "post-run reentry" in x for x in d["limitations"])
+    assert any("no automatic execution" in x and "--reenter-asset" in x and "no background listener" in x for x in d["limitations"])
     assert any("Studio UI" in x for x in d["limitations"])
 
 

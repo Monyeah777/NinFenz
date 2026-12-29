@@ -73,6 +73,9 @@ def build():
     add("graph-v2-port-overlay-supported", "provider_ref" in gn and "port_contracts" in gn, "optional provider_ref + port_contracts on existing nf-pipeline-graph/2")
     for op in ("port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "template-port-plan", "order-port-plan", "order-batch-port-plan", "port-plan-stale", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-import", "asset-ledger-reenter", "asset-ledger-review", "asset-ledger-promote", "asset-ledger-deprecate"):
         add("registered-op-" + op, op in names, "present in capability registry")
+    cli_src = (ROOT / "app" / "cli" / "nf_app" / "cli.py").read_text(encoding="utf-8")
+    order_src = (ROOT / "app" / "cli" / "nf_app" / "commands" / "order_cmd.py").read_text(encoding="utf-8")
+    add("post-run-reentry-opt-in-wired", "--reenter-asset" in cli_src and "reenter_contract" in order_src and "asset-ledger-reenter" in order_src, "order run exposes explicit --reenter-asset and creates a candidate after a recorded run")
     sem = int(cat.get("counts", {}).get("semantic", 0))
     add("semantic-bindings-present", sem > 0, "semantic contract count=%d" % sem, required=False)
     add("all-capabilities-typed-in-semantic-domain", sem == len(names), "semantic coverage %d/%d" % (sem, len(names)), required=False)
@@ -87,7 +90,7 @@ def build():
         "counts": {"registry_entries": len(names), "providers": len(prov), "contracts": len(cts), "semantic_contracts": sem},
         "checks": checks,
         "summary": {"required_passed": sum(1 for c in req_checks if c["ok"]), "required_failed": sum(1 for c in req_checks if not c["ok"]), "advisory_open": [c["id"] for c in adv_checks if not c["ok"]]},
-        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "no automatic execution of routed steps or post-run reentry trigger; reentry requires caller-supplied nf-provenance/1", "Studio UI acceptance proof is absent in this report"],
+        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "no automatic execution of routed steps; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener", "Studio UI acceptance proof is absent in this report"],
     }
     doc["report_digest"] = sha(doc)
     return doc
