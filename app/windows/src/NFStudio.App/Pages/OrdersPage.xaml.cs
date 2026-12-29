@@ -46,14 +46,14 @@ public sealed partial class OrdersPage : CancellablePage
     {
         DeliveryFormBox.Items.Clear();
         foreach (var id in OrdersPageQueries.DeliveryFormIds(_svc.DeliveryForms)) DeliveryFormBox.Items.Add(id);
-        if (DeliveryFormBox.Items.Count > 0) DeliveryFormBox.SelectedIndex = Math.Max(0, DeliveryFormBox.Items.IndexOf(NFStudio.App.Core.AppSettings.LastDeliveryFormId));
+        SelectRememberedDeliveryForm();
     }
     private void ApplyList()
     {
         var vm = _listVm;
         if (vm is null) return;
         ApplyScreenshotToList(vm);
-        OrderList.ItemsSource = vm.DisplayRows;
+        BindOrderRows(vm);
         ApplyListChrome(vm);
     }
     private void OnNewOrder(object sender, RoutedEventArgs e)

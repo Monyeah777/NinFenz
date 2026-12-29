@@ -6231,4 +6231,5 @@ candidates: </value></data>
   <data name="UxCode_Orders_BatchRunPending" xml:space="preserve"><value>Preflighting and running the batch…</value></data>
   <data name="UxCode_Orders_BatchRetryPending" xml:space="preserve"><value>Retrying the failed row…</value></data>
   <data name="UxCode_Orders_BatchShowPending" xml:space="preserve"><value>Reading batch details…</value></data>
+  <data name="UxCode_Orders_DeliveryMemoryUsed" xml:space="preserve"><value>Using your last delivery format.</value></data>
 </root>

@@ -146,9 +146,25 @@ public sealed partial class OrdersPage
         catch (Exception ex) { App.ReportUiException(ex, "Orders.BatchSourceBrowse"); }
     }
 
+    private bool _loadingDeliveryForms;
+
+    private void SelectRememberedDeliveryForm()
+    {
+        var remembered = DeliveryFormBox.Items.IndexOf(NFStudio.App.Core.AppSettings.LastDeliveryFormId);
+        _loadingDeliveryForms = true;
+        try { DeliveryFormBox.SelectedIndex = Math.Max(0, remembered); }
+        finally { _loadingDeliveryForms = false; }
+        DeliveryMemoryHint.Text = remembered >= 0 ? UxText.Get("UxCode_Orders_DeliveryMemoryUsed") : "";
+    }
+
     private void OnDeliveryFormChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (DeliveryFormBox.SelectedItem is string id) NFStudio.App.Core.AppSettings.SetLastDeliveryFormId(id);
+        if (_loadingDeliveryForms) return;
+        if (DeliveryFormBox.SelectedItem is string id)
+        {
+            NFStudio.App.Core.AppSettings.SetLastDeliveryFormId(id);
+            DeliveryMemoryHint.Text = "";
+        }
     }
 
     private void OnBatchList(object sender, RoutedEventArgs e)

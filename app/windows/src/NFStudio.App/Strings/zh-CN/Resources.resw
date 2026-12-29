@@ -6231,4 +6231,5 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_BatchRunPending" xml:space="preserve"><value>正在预检并运行批量，请稍候…</value></data>
   <data name="UxCode_Orders_BatchRetryPending" xml:space="preserve"><value>正在重试该失败行，请稍候…</value></data>
   <data name="UxCode_Orders_BatchShowPending" xml:space="preserve"><value>正在读取批次详情，请稍候…</value></data>
+  <data name="UxCode_Orders_DeliveryMemoryUsed" xml:space="preserve"><value>已沿用上次交付形态。</value></data>
 </root>
