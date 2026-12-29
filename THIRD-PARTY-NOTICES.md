@@ -1,7 +1,7 @@
 # 第三方组件声明（THIRD-PARTY NOTICES）
 
 本文件由 `scripts/gen_third_party_notices.py` 从 **PyPI 官方元数据**生成，**请勿手改**；
-版本真源 = `.github/requirements-*.txt` 的 pin（跨文件去重），机读对照面 = `results/ccos/sbom.json`，新鲜度锚 = 锁文件摘要 `sha256:bbf25778a9208ece`。
+版本真源 = `.github/requirements-*.txt` 的 pin（跨文件去重），机读对照面 = `results/ccos/sbom.json`，新鲜度锚 = 锁文件摘要 `sha256:a4f414ef4adccafc`。
 生成失败时脚本**不写盘**（fail-closed），不会把「查询失败」写进本文件。
 
 ## 归属声明（Attribution）
@@ -28,10 +28,10 @@
 | `charset-normalizer` | 3.5.2 | **MIT** | [链接](https://github.com/jawah/charset_normalizer) |
 | `cyclonedx-python-lib` | 11.12.0 | **Apache-2.0** | [链接](https://github.com/CycloneDX/cyclonedx-python-lib/#readme) |
 | `defusedxml` | 0.7.1 | **PSF-2.0** | [链接](https://github.com/tiran/defusedxml) |
-| `filelock` | 4.2.9 | **MIT** | [链接](https://github.com/tox-dev/filelock) |
+| `filelock` | 4.7.0 | **MIT** | [链接](https://github.com/tox-dev/filelock) |
 | `idna` | 3.20 | **BSD-3-Clause** | [链接](https://github.com/kjd/idna) |
 | `license-expression` | 30.4.4 | **Apache-2.0** | [链接](https://github.com/aboutcode-org/license-expression) |
-| `markdown-it-py` | 4.2.0 | **MIT** | [链接](https://github.com/executablebooks/markdown-it-py) |
+| `markdown-it-py` | 4.4.0 | **MIT** | [链接](https://github.com/executablebooks/markdown-it-py) |
 | `mdurl` | 0.1.2 | **MIT** | [链接](https://github.com/executablebooks/mdurl) |
 | `msgpack` | 1.2.3 | **Apache-2.0** | [链接](https://msgpack.org/) |
 | `packageurl-python` | 0.17.6 | **MIT** | [链接](https://github.com/package-url/packageurl-python) |
