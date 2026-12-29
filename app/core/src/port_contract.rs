@@ -163,6 +163,13 @@ impl ContractCatalog {
     }
 }
 
+const SEMANTIC_ASSET_KINDS: [&str; 10] = ["text", "file", "image", "fragment", "quote", "report", "pack", "pipeline", "template", "evidence-set"];
+const SEMANTIC_BLOCK_KINDS: [&str; 7] = ["section", "slot", "paragraph", "list", "table", "code", "quote"];
+
+fn semantic_base_contract(id: &str, title: &str) -> Value {
+    json!({"schema":CONTRACT_SCHEMA,"id":id,"title":title,"description":"Semantic base contract grounded in an existing NF enum label; only explicit implements participants are compatible.","value_schema":{"type":"object"},"implements":[]})
+}
+
 /// Bring one nf-module/1 into the same provider vocabulary without overwriting
 /// its existing accepts/emits metadata. Contract ids are version-major opaque;
 /// later semantic bindings can relate them to asset/block contracts explicitly.
@@ -175,12 +182,28 @@ pub fn module_port_bundle(doc: &Value) -> Result<Value, CoreError> {
     let digest = crate::canonical::digest_value(doc)?;
     let in_contract = format!("nf.module.{id}.request@{major}");
     let out_contract = format!("nf.module.{id}.result@{major}");
-    let contracts = vec![opaque_contract(&in_contract, &format!("{id} module request")), opaque_contract(&out_contract, &format!("{id} module result"))];
+    let mut contracts = vec![opaque_contract(&in_contract, &format!("{id} module request")), opaque_contract(&out_contract, &format!("{id} module result"))];
+    let mut requires = vec![json!({"port":"request","contract":in_contract,"required":true,"cardinality":"one"})];
+    let mut provides = vec![json!({"port":"result","contract":out_contract,"required":true,"cardinality":"many"})];
+    // Existing accepts.assets is an allow-list, not an AND requirement: expose its
+    // recognized labels as optional semantic input ports and preserve unknown labels
+    // only in adapter.accepts. Existing emits.blocks labels become semantic outputs.
+    for label in doc.pointer("/accepts/assets").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+        if !SEMANTIC_ASSET_KINDS.contains(&label) { continue; }
+        let cid = format!("nf.asset.{label}@1");
+        contracts.push(semantic_base_contract(&cid, &format!("NF asset {label}")));
+        requires.push(json!({"port":format!("asset-{label}"),"contract":cid,"required":false,"cardinality":"one"}));
+    }
+    for label in doc.pointer("/emits/blocks").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+        if !SEMANTIC_BLOCK_KINDS.contains(&label) { continue; }
+        let cid = format!("nf.block.{label}@1");
+        contracts.push(semantic_base_contract(&cid, &format!("NF block {label}")));
+        provides.push(json!({"port":format!("block-{label}"),"contract":cid,"required":true,"cardinality":"many"}));
+    }
     let provider = json!({
         "schema": PROVIDER_SCHEMA, "id": format!("module:{id}@{version}"), "kind": "module",
         "version": version, "digest": digest, "description": doc.get("title").and_then(Value::as_str).unwrap_or(id),
-        "requires": [{"port":"request","contract":in_contract,"required":true,"cardinality":"one"}],
-        "provides": [{"port":"result","contract":out_contract,"required":true,"cardinality":"many"}],
+        "requires": requires, "provides": provides,
         "availability":"available", "side_effect":"read", "consent_required":false,
         "adapter": {"source_schema":"nf-module/1","module_id":id,"accepts":doc.get("accepts").cloned().unwrap_or(Value::Null),"emits":doc.get("emits").cloned().unwrap_or(Value::Null)}
     });
@@ -289,6 +312,10 @@ mod tests {
         let cat = ContractCatalog::from_docs(mb["contracts"].as_array().unwrap()).unwrap();
         assert!(cat.validate_provider(&mb["provider"]).is_empty());
         assert_eq!(mb["provider"]["kind"], "module");
+        assert!(mb["provider"]["provides"].as_array().unwrap().iter().any(|p| p["contract"] == "nf.block.section@1"));
+        assert!(mb["provider"]["provides"].as_array().unwrap().iter().any(|p| p["contract"] == "nf.block.paragraph@1"));
+        let report_req = mb["provider"]["requires"].as_array().unwrap().iter().find(|p| p["contract"] == "nf.asset.report@1").unwrap();
+        assert_eq!(report_req["required"], false);
         assert_eq!(mb["provider"]["adapter"]["emits"]["blocks"][0], "section");
         let recipe: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-recipe/minimal.json")).unwrap();
         let rb = recipe_port_bundle(&recipe).unwrap();
