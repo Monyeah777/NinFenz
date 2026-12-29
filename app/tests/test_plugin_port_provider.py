@@ -73,3 +73,18 @@ def test_plugin_provider_can_be_selected_by_registered_route(core):
     assert plan["routable"] is True
     assert plan["requirements"][0]["chosen"]["provider_id"] == d["id"]
     assert plan["requirements"][0]["chosen"]["kind"] == "plugin"
+
+
+def test_plugin_without_granted_permission_is_not_routed(core):
+    from nf_app import core as core_bridge
+    m = _manifest()
+    m["ports"]["provides"][0]["contract"] = "nf.asset.legacy.text@1"
+    m["ports"]["requires"] = []
+    d = provider_descriptor(m, granted_permissions=[])
+    assert d["availability"] == "unavailable"
+    env = core_bridge.call("port-route", {"requirements": [{"contract":"nf.asset.legacy.text@1","allow_write":True}], "providers": [d]}, explicit=str(core))
+    assert env["ok"] is True, env
+    plan = env["result"]
+    assert plan["routable"] is False
+    cand = next(c for c in plan["requirements"][0]["candidates"] if c["provider_id"] == d["id"])
+    assert cand["eligible"] is False and "provider_unavailable" in cand["reasons"]
