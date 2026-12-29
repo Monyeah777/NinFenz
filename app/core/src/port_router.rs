@@ -78,6 +78,8 @@ pub fn route_port_requirements(catalog: &ContractCatalog, providers: &[Value], r
                 }
                 let mut reasons: Vec<&'static str> = Vec::new();
                 if matched.is_none() { reasons.push("contract_not_provided"); }
+                let unresolved = p.get("requires").and_then(Value::as_array).map(|items| items.iter().any(|i| i.get("required").and_then(Value::as_bool).unwrap_or(true))).unwrap_or(false);
+                if unresolved { reasons.push("requires_unresolved"); }
                 let availability = p.get("availability").and_then(Value::as_str).unwrap_or("available").to_string();
                 if availability == "unavailable" { reasons.push("provider_unavailable"); }
                 if availability == "degraded" && !need.allow_degraded { reasons.push("degraded_not_allowed"); }
@@ -107,7 +109,9 @@ pub fn route_port_requirements(catalog: &ContractCatalog, providers: &[Value], r
         if !known { missing.push("contract_not_in_catalog".to_string()); }
         else if chosen.is_none() && !blocked {
             let mut uniq = BTreeSet::new();
-            for c in &cands { if let Some(rs) = c.value.get("reasons").and_then(Value::as_array) { for r in rs { if let Some(s) = r.as_str() { uniq.insert(s.to_string()); } } } }
+            let matched: Vec<&Cand> = cands.iter().filter(|c| c.value.get("matched_contract").map(|v| !v.is_null()).unwrap_or(false)).collect();
+            if matched.is_empty() { uniq.insert("contract_not_provided".to_string()); }
+            else { for c in matched { if let Some(rs) = c.value.get("reasons").and_then(Value::as_array) { for r in rs { if let Some(s) = r.as_str() { uniq.insert(s.to_string()); } } } } }
             if uniq.is_empty() { uniq.insert("no_eligible_provider".to_string()); }
             missing.extend(uniq);
         }

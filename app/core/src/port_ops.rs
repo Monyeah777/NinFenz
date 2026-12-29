@@ -60,12 +60,14 @@ mod tests {
     }
 
     #[test]
-    fn port_route_op_uses_bundled_catalog_and_respects_write_gate() {
-        let denied = port_route(&json!({"requirements":[{"contract":"nf.op.assemble.out@1"}]})).unwrap().1;
-        assert_eq!(denied["routable"], false);
-        let allowed = port_route(&json!({"requirements":[{"contract":"nf.op.assemble.out@1","allow_write":true}]})).unwrap().1;
-        assert_eq!(allowed["routable"], true);
-        assert_eq!(allowed["requirements"][0]["chosen"]["provider_id"], "core_op:assemble");
+    fn port_route_op_does_not_claim_op_is_routable_with_unresolved_inputs() {
+        let plan = port_route(&json!({"requirements":[{"contract":"nf.op.assemble.out@1","allow_write":true}]})).unwrap().1;
+        assert_eq!(plan["routable"], false);
+        let cand = plan["requirements"][0]["candidates"].as_array().unwrap().iter().find(|c| c["provider_id"] == "core_op:assemble").unwrap();
+        assert_eq!(cand["eligible"], false);
+        assert!(cand["reasons"].as_array().unwrap().iter().any(|r| r == "requires_unresolved"));
+        assert!(plan["requirements"][0]["missing"].as_array().unwrap().iter().any(|r| r == "requires_unresolved"));
+        assert!(plan["requirements"][0]["missing"].as_array().unwrap().iter().all(|r| r != "contract_not_provided"));
     }
 
     #[test]
