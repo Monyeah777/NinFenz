@@ -67,6 +67,32 @@ pub fn plan_template_closure(catalog: &ContractCatalog, providers: &[Value], tem
     Ok(out)
 }
 
+
+/// Translate production-order input contracts (propagated from template slots)
+/// into router-ready requirements. Orders without contracts stay legacy and are
+/// reported as uncontracted rather than guessed.
+pub fn order_port_requirements(order: &Value) -> Result<Value, CoreError> {
+    let issues = crate::schema::validate("nf-production-order", order);
+    if !issues.is_empty() { return Err(CoreError::new("NF-PRT-031").with_message(format!("invalid nf-production-order/1: {} {}", issues[0].path, issues[0].message))); }
+    let mut requirements: Vec<Value> = Vec::new();
+    let mut uncontracted: Vec<String> = Vec::new();
+    for input in order.get("inputs").and_then(Value::as_array).into_iter().flatten() {
+        let slot = input.get("slot").and_then(Value::as_str).unwrap_or("");
+        match input.get("contract").and_then(Value::as_str) {
+            Some(c) if !c.is_empty() => requirements.push(json!({"slot": slot, "contract": c, "required": true})),
+            _ => uncontracted.push(slot.to_string()),
+        }
+    }
+    let mut out = json!({
+        "schema":"nf-order-port-requirements/1",
+        "order_id": order.get("id").cloned().unwrap_or(Value::Null),
+        "revision": order.get("revision").cloned().unwrap_or(Value::Null),
+        "requirements": requirements, "uncontracted": uncontracted
+    });
+    out["requirements_digest"] = json!(digest_value(&out)?);
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,5 +165,24 @@ mod template_closure_tests {
         let out = plan_template_closure(&cat(), &[provider(&["nf.asset.text@1"])], &t, &[], false, false).unwrap();
         assert_eq!(out["routable"], false);
         assert_eq!(out["unbound_required"][0], "brief");
+    }
+}
+
+#[cfg(test)]
+mod order_contract_tests {
+    use super::*;
+    fn order() -> Value { serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-production-order/basic.json")).unwrap() }
+    #[test]
+    fn order_input_contracts_become_required_router_requirements() {
+        let mut o = order(); o["inputs"][0]["contract"] = json!("nf.asset.text@1");
+        let r = order_port_requirements(&o).unwrap();
+        assert_eq!(r["requirements"][0]["slot"], "brief");
+        assert_eq!(r["requirements"][0]["contract"], "nf.asset.text@1");
+        assert_eq!(r["requirements"][0]["required"], true);
+        assert_eq!(r["uncontracted"].as_array().unwrap().len(), 0);
+        assert_eq!(r["requirements_digest"].as_str().unwrap().len(), 64);
+        let legacy = order_port_requirements(&order()).unwrap();
+        assert_eq!(legacy["requirements"].as_array().unwrap().len(), 0);
+        assert_eq!(legacy["uncontracted"][0], "brief");
     }
 }
