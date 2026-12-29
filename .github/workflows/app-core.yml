@@ -4,10 +4,16 @@ on:
   push:
     paths:
       - 'app/core/**'
+      - '**/Cargo.lock'
+      - 'app/fixtures/golden/**'
+      - 'app/schema/**'
       - '.github/workflows/app-core.yml'
   pull_request:
     paths:
       - 'app/core/**'
+      - '**/Cargo.lock'
+      - 'app/fixtures/golden/**'
+      - 'app/schema/**'
       - '.github/workflows/app-core.yml'
   workflow_dispatch:
 
@@ -22,9 +28,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
+      - name: Record the locked dependency licenses
+        working-directory: app/core
+        run: |
+          cargo metadata --locked --format-version 1 | python3 -c '
+          import json, sys
+          for p in sorted(json.load(sys.stdin)["packages"], key=lambda p: p["name"]):
+              print(p["name"], p["version"], p["license"])
+          '
       - name: Run the shared core tests
         working-directory: app/core
-        run: cargo test --locked
+        run: cargo test --locked --no-fail-fast
 
   audit:
     runs-on: ubuntu-latest
@@ -38,4 +52,14 @@ jobs:
         run: cargo install cargo-audit --locked --version 0.23.0
       - name: Audit the locked dependencies against RustSec
         working-directory: ${{ runner.temp }}
-        run: cargo audit --file "$GITHUB_WORKSPACE/app/core/Cargo.lock"
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C "$GITHUB_WORKSPACE" ls-files -z -- 'Cargo.lock' '*/Cargo.lock' > locks
+          test -s locks
+          status=0
+          while IFS= read -r -d '' lock; do
+            printf 'Auditing %s\n' "$lock"
+            cargo audit --file "$GITHUB_WORKSPACE/$lock" || status=1
+          done < locks
+          exit "$status"
