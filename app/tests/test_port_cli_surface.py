@@ -92,3 +92,26 @@ def test_reentry_provenance_candidate_review_then_route(tmp_path):
     env3 = rt.envelope(); assert env3["ok"] is True
     assert env3["result"]["routable"] is True
     assert env3["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:" + aid
+
+
+def test_real_assemble_provenance_reenter_review_route(core, tmp_path):
+    from nf_app import core as core_bridge
+    from test_explain_perf import _build_fixture
+    fx = _build_fixture(Path(core), 1)
+    req = {"plan": fx["plan"], "spec": fx["spec"], "inputs": fx["inputs"], "with_spans": True, "with_provenance": True, "order": fx["order"]}
+    env = core_bridge.call("assemble", req, explicit=str(core))
+    assert env["ok"] is True, env
+    prov = env["result"]["provenance"]
+    assert prov["schema"] == "nf-provenance/1"
+    content_len = len(env["result"]["markdown"].encode("utf-8"))
+    grant_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path))}
+    root = str(tmp_path / "root")
+    r = run_cli("dev","run","--op","asset-ledger-reenter","--input",json.dumps({"root":root,"provenance":prov,"content_len":content_len,"contract":"nf.asset.text@1","at":"2026-02-01T00:00:00Z"}),"--approve","--json",env=grant_env)
+    env2 = r.envelope(); assert env2["ok"] is True
+    aid = env2["result"]["id"]
+    rv = run_cli("dev","run","--op","asset-ledger-review","--input",json.dumps({"root":root,"id":aid,"decision":"accept","reviewer":"tester","at":"2026-02-02T00:00:00Z","note":"real assemble provenance"}),"--approve","--json",env=grant_env)
+    env3 = rv.envelope(); assert env3["ok"] is True and env3["result"]["status"] == "accepted"
+    rt = run_cli("dev","run","--op","port-route","--input",json.dumps({"root":root,"requirements":[{"contract":"nf.asset.text@1"}]}),"--json")
+    env4 = rt.envelope(); assert env4["ok"] is True
+    assert env4["result"]["routable"] is True
+    assert env4["result"]["requirements"][0]["chosen"]["provider_id"] == "asset:" + aid
