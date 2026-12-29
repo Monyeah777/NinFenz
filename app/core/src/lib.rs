@@ -98,6 +98,7 @@ pub mod port_graph;
 pub mod port_scheduler;
 pub mod port_runtime;
 pub mod port_ops;
+pub mod template_ports;
 pub mod local_model;
 pub mod ai_provenance;
 pub mod offline_task_package;
