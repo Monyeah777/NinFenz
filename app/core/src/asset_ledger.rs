@@ -132,6 +132,44 @@ pub fn deprecate_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Res
     Ok(out)
 }
 
+/// accepted|canonical -> stale. A stale asset stays in the ledger but is not
+/// route eligible until explicitly refreshed.
+pub fn mark_asset_stale(doc: &Value, reviewer: &str, at: &str, reason: &str) -> Result<Value, CoreError> {
+    if !validate_asset(doc).is_empty() { return Err(bad("invalid nf-asset/2 before marking stale")); }
+    if !matches!(doc.get("status").and_then(Value::as_str), Some("accepted") | Some("canonical")) {
+        return Err(bad("only accepted or canonical assets can be marked stale"));
+    }
+    if reviewer.trim().is_empty() || at.trim().is_empty() || reason.trim().is_empty() {
+        return Err(bad("reviewer, checked_at and reason are required"));
+    }
+    let mut out = doc.clone();
+    out["freshness"] = json!({"state": "stale", "checked_at": at, "reason": reason, "checked_by": reviewer});
+    out["updated_at"] = json!(at);
+    let issues = validate_asset(&out);
+    if !issues.is_empty() { return Err(bad(format!("stale marking violates nf-asset/2: {} {}", issues[0].path, issues[0].message))); }
+    Ok(out)
+}
+
+/// stale -> fresh. Only a stale accepted/canonical asset can be refreshed.
+pub fn refresh_asset(doc: &Value, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+    if !validate_asset(doc).is_empty() { return Err(bad("invalid nf-asset/2 before refresh")); }
+    if !matches!(doc.get("status").and_then(Value::as_str), Some("accepted") | Some("canonical")) {
+        return Err(bad("only accepted or canonical assets can be refreshed"));
+    }
+    if doc.pointer("/freshness/state").and_then(Value::as_str) != Some("stale") {
+        return Err(bad("only stale assets can be refreshed"));
+    }
+    if reviewer.trim().is_empty() || at.trim().is_empty() { return Err(bad("reviewer and checked_at are required")); }
+    let mut fresh = json!({"state": "fresh", "checked_at": at, "checked_by": reviewer});
+    if !note.is_empty() { fresh["reason"] = json!(note); }
+    let mut out = doc.clone();
+    out["freshness"] = fresh;
+    out["updated_at"] = json!(at);
+    let issues = validate_asset(&out);
+    if !issues.is_empty() { return Err(bad(format!("refresh violates nf-asset/2: {} {}", issues[0].path, issues[0].message))); }
+    Ok(out)
+}
+
 /// Legacy nf-asset/1 -> one candidate nf-asset/2. Never promoted automatically.
 /// Legacy had no semantic contract; the only interface is an explicit opaque one.
 pub fn legacy_v1_to_candidate(doc: &Value, at: &str) -> Result<Value, CoreError> {
@@ -400,6 +438,27 @@ impl AssetLedger {
         }
         Err(bad(format!("accepted or canonical asset not found: {id}")))
     }
+
+    fn update_eligible(&self, id: &str, next: impl Fn(&Value) -> Result<Value, CoreError>) -> Result<Value, CoreError> {
+        for status in ["accepted", "canonical"] {
+            let path = self.checked_path(status, id)?;
+            if path.is_file() {
+                let doc = load_json(&path)?;
+                let next = next(&doc)?;
+                atomic_write_json(&path, &next)?;
+                return Ok(next);
+            }
+        }
+        Err(bad(format!("accepted or canonical asset not found: {id}")))
+    }
+
+    pub fn mark_stale(&self, id: &str, reviewer: &str, at: &str, reason: &str) -> Result<Value, CoreError> {
+        self.update_eligible(id, |doc| mark_asset_stale(doc, reviewer, at, reason))
+    }
+
+    pub fn refresh(&self, id: &str, reviewer: &str, at: &str, note: &str) -> Result<Value, CoreError> {
+        self.update_eligible(id, |doc| refresh_asset(doc, reviewer, at, note))
+    }
 }
 
 fn is_safe_asset_id(id: &str) -> bool {
@@ -541,6 +600,41 @@ mod store_tests {
         assert!(!is_route_eligible(&ledger.load("a_test-1").unwrap()));
         assert!(provider_descriptor(&ledger.load("a_test-1").unwrap()).is_none());
         assert!(ledger.deprecate("a_test-1", "curator", "2026-01-06T00:00:00Z", "again").is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn stale_marking_removes_route_eligibility_until_explicit_refresh() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        assert!(mark_asset_stale(&ledger.load("a_test-1").unwrap(), "", "2026-01-05T00:00:00Z", "source changed").is_err());
+        let stale = ledger.mark_stale("a_test-1", "curator", "2026-01-05T00:00:00Z", "source changed").unwrap();
+        assert_eq!(stale["status"], "accepted");
+        assert_eq!(stale["freshness"]["state"], "stale");
+        assert_eq!(stale["freshness"]["checked_by"], "curator");
+        assert!(validate_asset(&stale).is_empty());
+        assert!(!is_route_eligible(&stale));
+        assert!(provider_descriptor(&stale).is_none());
+        assert!(ledger.refresh("a_test-1", "", "2026-01-06T00:00:00Z", "").is_err());
+        let fresh = ledger.refresh("a_test-1", "curator", "2026-01-06T00:00:00Z", "source reconciled").unwrap();
+        assert_eq!(fresh["freshness"]["state"], "fresh");
+        assert_eq!(fresh["freshness"]["checked_by"], "curator");
+        assert!(is_route_eligible(&fresh));
+        assert!(ledger.refresh("a_test-1", "curator", "2026-01-07T00:00:00Z", "").is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn canonical_asset_can_be_marked_stale_and_non_eligible_statuses_refused() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        ledger.save_candidate(&candidate()).unwrap();
+        assert!(mark_asset_stale(&candidate(), "curator", "2026-01-05T00:00:00Z", "reason").is_err());
+        ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        ledger.promote_accepted("a_test-1", "curator", "2026-01-03T00:00:00Z", "stable").unwrap();
+        let stale = ledger.mark_stale("a_test-1", "curator", "2026-01-05T00:00:00Z", "source changed").unwrap();
+        assert_eq!(stale["status"], "canonical");
+        assert_eq!(stale["freshness"]["state"], "stale");
+        assert!(root.join("asset-ledger/canonical/a_test-1.json").is_file());
+        assert!(!is_route_eligible(&stale));
         let _ = std::fs::remove_dir_all(root);
     }
     #[test]
