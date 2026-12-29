@@ -12,6 +12,7 @@ public sealed class ServiceGraph
     private ComboWorkbenchService? _scopedCombo;
     private DomainPackWizardService? _scopedDomainPack;
     private ProductionTemplateService? _scopedProductionTemplates;
+    private OrderBatchService? _scopedOrderBatches;
 
     private ServiceGraph() { }
     private ServiceGraph(ProcessScope scope) { _processScope = scope; }
@@ -51,6 +52,15 @@ public sealed class ServiceGraph
             var shared = Volatile.Read(ref _catalog).ProductionTemplates;
             if (_processScope is null || shared is null) return shared;
             return _scopedProductionTemplates ??= new ProductionTemplateService(shared.Root, _processScope);
+        }
+    }
+    public OrderBatchService? OrderBatches
+    {
+        get
+        {
+            var shared = Volatile.Read(ref _catalog).OrderBatches;
+            if (_processScope is null || shared is null) return shared;
+            return _scopedOrderBatches ??= new OrderBatchService(shared.Root, _processScope);
         }
     }
     public ComboWorkbenchService? ComboWorkbenches

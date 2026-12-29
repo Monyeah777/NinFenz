@@ -17,6 +17,9 @@ public sealed partial class OrdersPage
         var instantiateText = UxText.Get("UxCode_Orders_TemplateInstantiateButton");
         TemplateInstantiateButton.Content = instantiateText;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TemplateInstantiateButton, instantiateText);
+        var batchListText = UxText.Get("UxCode_Orders_BatchListButton");
+        BatchListButton.Content = batchListText;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BatchListButton, batchListText);
     }
 
     private void OnTemplateList(object sender, RoutedEventArgs e)
@@ -92,6 +95,17 @@ public sealed partial class OrdersPage
     private void OnDeliveryFormChanged(object sender, SelectionChangedEventArgs e)
     {
         if (DeliveryFormBox.SelectedItem is string id) NFStudio.App.Core.AppSettings.SetLastDeliveryFormId(id);
+    }
+
+    private void OnBatchList(object sender, RoutedEventArgs e)
+    {
+        var bridge = _svc.OrderBatches;
+        if (bridge is null) { ShowStatus(UxText.Get("UxCode_Orders_BatchBridgeUnavailable")); return; }
+        var response = bridge.ListBatches();
+        if (!response.Ok) { ShowStatus(UxText.ErrorStatus(response.Error?.Code ?? "", response.Error?.Message ?? "", response.Error?.Fix ?? "")); return; }
+        var rows = OrderBatchService.ReadSummaries(response);
+        var labels = rows.Select(r => UxText.Format("UxCode_Orders_BatchListRowFormat", r.Id, r.Total, r.Succeeded, r.Failed, r.Queued)).ToList();
+        ShowStatus(labels.Count == 0 ? UxText.Get("UxCode_Orders_BatchListEmpty") : UxText.Format("UxCode_Orders_BatchListStatusFormat", labels.Count, string.Join("；", labels)));
     }
 
 }

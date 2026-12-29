@@ -1,0 +1,106 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using NFStudio.CoreClient;
+
+namespace NFStudio.App.Core;
+
+public sealed record OrderBatchSummary(string Id, int Total, int Succeeded, int Failed, int Queued, string CreatedAt);
+
+/// <summary>p28 read-only bridge for nf order-batch list/show. Run/retry stay on the CLI confirm path.</summary>
+public sealed class OrderBatchService
+{
+    private readonly string _home;
+    private readonly ProcessScope? _owner;
+    public string Root => _home;
+
+    public OrderBatchService(string? home = null, ProcessScope? owner = null)
+    {
+        _home = home ?? HomePaths.DataHome();
+        _owner = owner;
+    }
+
+    private static CoreResponse Err(string code, string message, string fix, int exit = 1) =>
+        new(false, exit, null, new CoreError(code, message, fix, exit));
+
+    private static string FindRepoRoot()
+    {
+        var env = Environment.GetEnvironmentVariable("NF_REPO_ROOT");
+        if (!string.IsNullOrWhiteSpace(env) && File.Exists(Path.Combine(env, "scripts", "nf.py"))) return env!;
+        foreach (var start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
+        {
+            var d = new DirectoryInfo(start);
+            while (d is not null)
+            {
+                if (File.Exists(Path.Combine(d.FullName, "scripts", "nf.py"))) return d.FullName;
+                d = d.Parent;
+            }
+        }
+        return "";
+    }
+
+    private static string PythonExe()
+    {
+        var env = Environment.GetEnvironmentVariable("NF_PYTHON");
+        return string.IsNullOrWhiteSpace(env) ? "python" : env!;
+    }
+
+    private CoreResponse Run(params string[] args)
+    {
+        var repo = FindRepoRoot();
+        var cli = repo.Length == 0 ? "" : Path.Combine(repo, "scripts", "nf.py");
+        if (cli.Length == 0 || !File.Exists(cli))
+            return Err("NF-E-005", "Order batch CLI not found (scripts/nf.py)", "Set NF_REPO_ROOT to the repository or use a deployment with scripts/nf.py.", 4);
+        var psi = new ProcessStartInfo(PythonExe())
+        {
+            RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
+            StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
+        };
+        psi.ArgumentList.Add("-X"); psi.ArgumentList.Add("utf8");
+        psi.ArgumentList.Add(cli); psi.ArgumentList.Add("order-batch");
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        psi.ArgumentList.Add("--root"); psi.ArgumentList.Add(_home);
+        psi.ArgumentList.Add("--json");
+        try
+        {
+            var run = ProcessRunner.Run(psi, default, TimeSpan.FromSeconds(60), _owner);
+            if (run.TimedOut) return Err("NF-E-005", "Order batch CLI timed out", "Retry; if it persists, check the local Python runtime.", 4);
+            var stdout = run.StdOut.Trim();
+            var stderr = run.StdErr.Trim();
+            if (stdout.Length == 0)
+                return Err("NF-E-005", "Order batch CLI returned an empty response: " + stderr, "Check the local Python runtime and NF_REPO_ROOT.", run.ExitCode == 0 ? 4 : run.ExitCode);
+            return CoreResponse.Parse(stdout);
+        }
+        catch (Exception ex) { return Err("NF-E-005", "order-batch CLI failed: " + ex.Message, "Check the local Python runtime and NF_REPO_ROOT.", 4); }
+    }
+
+    public CoreResponse ListBatches() => Run("list");
+
+    /// <summary>A02: parse batch summary rows in Core so the App never handles JSON DOM.</summary>
+    public static List<OrderBatchSummary> ReadSummaries(CoreResponse response)
+    {
+        var rows = new List<OrderBatchSummary>();
+        if (!response.Ok || response.Result is null) return rows;
+        try
+        {
+            using var doc = JsonDocument.Parse(response.Result.ToJsonString());
+            if (!doc.RootElement.TryGetProperty("batches", out var items) || items.ValueKind != JsonValueKind.Array) return rows;
+            foreach (var item in items.EnumerateArray())
+            {
+                var id = item.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "";
+                var created = item.TryGetProperty("created_at", out var c) ? c.GetString() ?? "" : "";
+                var total = 0; var succeeded = 0; var failed = 0; var queued = 0;
+                if (item.TryGetProperty("summary", out var s) && s.ValueKind == JsonValueKind.Object)
+                {
+                    if (s.TryGetProperty("total", out var x) && x.TryGetInt32(out var n)) total = n;
+                    if (s.TryGetProperty("succeeded", out x) && x.TryGetInt32(out n)) succeeded = n;
+                    if (s.TryGetProperty("failed", out x) && x.TryGetInt32(out n)) failed = n;
+                    if (s.TryGetProperty("queued", out x) && x.TryGetInt32(out n)) queued = n;
+                }
+                if (id.Length > 0) rows.Add(new OrderBatchSummary(id, total, succeeded, failed, queued, created));
+            }
+        }
+        catch { rows.Clear(); }
+        return rows;
+    }
+}

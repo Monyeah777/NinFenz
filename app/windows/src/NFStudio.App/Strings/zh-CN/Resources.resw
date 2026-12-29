@@ -5935,7 +5935,12 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Workbench_NodeNoChange" xml:space="preserve"><value>请先编辑节点副本并检查改动。</value></data>
   <data name="UxCode_Workbench_NodeBusy" xml:space="preserve"><value>此段有未保存的正文，请先处理正文草稿。</value></data>
   <data name="UxCode_Workbench_NodeDiscard" xml:space="preserve"><value>放弃此节点的草稿并重新读取？</value></data>
-  <data name="UxCode_Workbench_NodeUnsynced" xml:space="preserve"><value>还有未同步的修改，确认关闭浮窗并放弃修改？</value></data>
+  <data name="UxCode_Workbench_NodeUnsynced" xml:space="preserve"><value>关闭前要把修改送回原段落吗？</value></data>
+  <data name="UxCode_Workbench_NodeSyncClose" xml:space="preserve"><value>同步并关闭</value></data>
+  <data name="UxCode_Workbench_NodeFloatTarget" xml:space="preserve"><value>主窗口已切换对象。请先回到原文档和段落，再同步。浮窗修改仍在。</value></data>
+  <data name="UxCode_Workbench_NodeFloatCompare" xml:space="preserve"><value>对比主稿（−）和浮窗修改（+）</value></data>
+  <data name="UxCode_Workbench_NodeReveal" xml:space="preserve"><value>找回所选</value></data>
+  <data name="UxCode_Workbench_NodeFilteredOut" xml:space="preserve"><value>筛选隐藏了这个节点。可找回所选，或清除筛选。</value></data>
   <data name="UxCode_Workbench_NodeConfirm" xml:space="preserve"><value>放弃修改</value></data>
   <data name="UxCode_Workbench_NodeLayoutFailed" xml:space="preserve"><value>布局仅在当前窗口有效，未能保存。</value></data>
   <data name="UxCode_Workbench_NodeMoving" xml:space="preserve"><value>方向键微调，Enter 放置，Esc 取消。也可点选画布空白处放置。</value></data>
@@ -6072,4 +6077,65 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Orders_TemplateInputsRequired" xml:space="preserve"><value>请输入新输入的 JSON。</value></data>
   <data name="UxCode_Orders_TemplateInstantiatedFormat" xml:space="preserve"><value>已由模板创建生产单草稿：{0}</value></data>
   <data name="UxCode_Orders_TemplateInstantiated" xml:space="preserve"><value>已由模板创建生产单草稿。</value></data>
+  <data name="UxCode_Polish_OpenObject" xml:space="preserve"><value>打开生产单</value></data>
+  <data name="UxCode_Polish_New" xml:space="preserve"><value>新建</value></data>
+  <data name="UxCode_Polish_Go" xml:space="preserve"><value>转到</value></data>
+  <data name="UxCode_Polish_OrderUnavailable" xml:space="preserve"><value>上次的生产单路径不可用。已返回生产单列表，请重新选择。</value></data>
+  <data name="UxCode_Polish_PickAgain" xml:space="preserve"><value>原选项已不在结果中。用方向键重新选择。</value></data>
+  <data name="UxCode_Polish_ScopeHint" xml:space="preserve"><value>Ctrl+Z 在输入框撤销文字。工具栏撤销已记录的动作。节点移动请用画布撤销。</value></data>
+  <data name="UxCode_Polish_ActionChanged" xml:space="preserve"><value>撤销或重做的目标已变。本次未执行，请核对最新记录。</value></data>
+  <data name="UxCode_Polish_Mask" xml:space="preserve"><value>截图模式遮挡受限页面和浮窗。正文、剪贴板和文件仍可能含原文。请在主窗退出。</value></data>
+  <data name="UxCode_Polish_JsonValues" xml:space="preserve"><value>0 是数值，&quot;&quot; 是空串，null 是显式空值。</value></data>
+  <data name="UxCode_Polish_Pin" xml:space="preserve"><value>固定当前证据</value></data>
+  <data name="UxCode_Polish_Excerpt" xml:space="preserve"><value>复制选中摘录</value></data>
+  <data name="UxCode_Polish_Full" xml:space="preserve"><value>复制完整记录</value></data>
+  <data name="UxCode_Polish_Pending" xml:space="preserve"><value>当前已固定，取消固定后跟随最新选择</value></data>
+  <data name="UxCode_Polish_Captured" xml:space="preserve"><value>显示于 {0} · {1} 字符</value></data>
+  <data name="UxCode_Polish_CopyFailed" xml:space="preserve"><value>复制失败，请重试。</value></data>
+  <data name="UxCode_Polish_Busy" xml:space="preserve"><value>任务正在运行。可暂停或取消，请勿重复启动。</value></data>
+  <data name="UxCode_Polish_PathRequired" xml:space="preserve"><value>请先填写所需路径。</value></data>
+  <data name="UxCode_Polish_Stale" xml:space="preserve"><value>输入或目标已变化。旧结果仅供参考，请重新预览。</value></data>
+  <data name="UxCode_Polish_Original" xml:space="preserve"><value>本次请求原文 · {0} · 前 {1}/{2} 字符</value></data>
+  <data name="UxCode_Polish_Conflict" xml:space="preserve"><value>合并预览 · 冲突标记会写入结果，请先核对</value></data>
+  <data name="UxCode_Polish_Collision" xml:space="preserve"><value>输出不能覆盖左侧或右侧原稿。请选择独立路径。</value></data>
+  <data name="UxCode_Polish_SaveNew" xml:space="preserve"><value>保存为新文件</value></data>
+  <data name="UxCode_Polish_Overwrite" xml:space="preserve"><value>确认覆盖现有输出文件</value></data>
+  <data name="UxCode_Orders_BatchListButton" xml:space="preserve"><value>查看批量批次</value></data>
+  <data name="UxCode_Orders_BatchListEmpty" xml:space="preserve"><value>还没有批量生产批次。</value></data>
+  <data name="UxCode_Orders_BatchListStatusFormat" xml:space="preserve"><value>批量生产批次（{0}）：{1}</value></data>
+  <data name="UxCode_Orders_BatchListRowFormat" xml:space="preserve"><value>{0} · {1} 行 · 成功 {2} · 失败 {3} · 排队 {4}</value></data>
+  <data name="UxCode_Orders_BatchBridgeUnavailable" xml:space="preserve"><value>批量生产桥不可用。</value></data>
+  <data name="UxCode_Polish_ReviewLink" xml:space="preserve"><value>本页核对</value></data>
+  <data name="UxCode_Polish_ReviewPin" xml:space="preserve"><value>固定快照</value></data>
+  <data name="UxCode_Polish_ReviewClear" xml:space="preserve"><value>取消固定</value></data>
+  <data name="UxCode_Polish_ReviewSeen" xml:space="preserve"><value>已看</value></data>
+  <data name="UxCode_Polish_ReviewLater" xml:space="preserve"><value>稍后处理</value></data>
+  <data name="UxCode_Polish_ReviewJump" xml:space="preserve"><value>回到原处</value></data>
+  <data name="UxCode_Polish_ReviewValue" xml:space="preserve"><value>复制此值</value></data>
+  <data name="UxCode_Polish_ReviewPath" xml:space="preserve"><value>复制字段路径</value></data>
+  <data name="UxCode_Polish_ReviewRefresh" xml:space="preserve"><value>重新读取</value></data>
+  <data name="UxCode_Polish_ReviewClose" xml:space="preserve"><value>返回</value></data>
+  <data name="UxCode_Polish_ReviewJson" xml:space="preserve"><value>展开 JSON 字段 · 仅当前视图</value></data>
+  <data name="UxCode_Polish_ReviewChanged" xml:space="preserve"><value>只看快照中没有的行</value></data>
+  <data name="UxCode_Polish_Find" xml:space="preserve"><value>在当前区域查找文字或字段路径</value></data>
+  <data name="UxCode_Polish_Area" xml:space="preserve"><value>本页区域和列表项数</value></data>
+  <data name="UxCode_Polish_Lines" xml:space="preserve"><value>匹配行，方向键切换</value></data>
+  <data name="UxCode_Polish_Pins" xml:space="preserve"><value>本页固定的快照</value></data>
+  <data name="UxCode_Polish_Context" xml:space="preserve"><value>当前行及前后文</value></data>
+  <data name="UxCode_Polish_ReadOnly" xml:space="preserve"><value>只读核对 · 离页清除</value></data>
+  <data name="UxCode_Polish_Compare" xml:space="preserve"><value>逐行相同 {0} · 仅旧 {1} · 仅新 {2} · 重复难辨 {3} 组</value></data>
+  <data name="UxCode_Polish_Count" xml:space="preserve"><value>命中 {0}/{1} 行</value></data>
+  <data name="UxCode_Polish_Limit" xml:space="preserve"><value>最多显示前 2000 行，未核对全文。</value></data>
+  <data name="UxCode_Polish_Read" xml:space="preserve"><value>本页已看 · 再点取消，未写入审阅决定</value></data>
+  <data name="UxCode_Polish_Deferred" xml:space="preserve"><value>本页稍后处理 · 未拒绝，未提交</value></data>
+  <data name="UxCode_Polish_TooLong" xml:space="preserve"><value>内容太长，无法固定。</value></data>
+  <data name="UxCode_Polish_Four" xml:space="preserve"><value>最多固定四项，请先取消一项。</value></data>
+  <data name="UxCode_Polish_Relocate" xml:space="preserve"><value>原位置已变化或不可见，请重新读取并定位。</value></data>
+  <data name="UxCode_Polish_Ambiguous" xml:space="preserve"><value>同样的内容出现多次，无法唯一定位。</value></data>
+  <data name="UxCode_Polish_Reconfirm" xml:space="preserve"><value>目标或输入已改变，请核对后重新确认。</value></data>
+  <data name="UxCode_Polish_Draft" xml:space="preserve"><value>已恢复本页未提交的输入。上次结果对应原版，请重新验证。</value></data>
+  <data name="UxCode_Polish_Both" xml:space="preserve"><value>已对齐水平线和垂直线</value></data>
+  <data name="UxCode_Polish_Vertical" xml:space="preserve"><value>已对齐垂直线</value></data>
+  <data name="UxCode_Polish_Horizontal" xml:space="preserve"><value>已对齐水平线</value></data>
+  <data name="UxCode_Polish_PreviewMerge" xml:space="preserve"><value>预览合并</value></data>
 </root>

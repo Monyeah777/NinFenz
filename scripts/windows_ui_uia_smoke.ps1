@@ -843,6 +843,12 @@ try {
     if ($null -ne $templateListButton) { Invoke-El $templateListButton 'TemplateListButton' }
     $templateListShown = [bool](Wait-Until { (NameOf 'StatusText') -like '*还没有保存的生产模板*' } 30)
     Add-Check 'orders.template_list_empty_status' $templateListShown ('StatusText=' + (NameOf 'StatusText'))
+    $batchListButton = WaitId 'BatchListButton' 10
+    $batchListInfo = Get-ElInfo $batchListButton
+    Add-Check 'a11y.orders_batch_list_button_name' ($null -ne $batchListInfo -and $batchListInfo.name -eq '查看批量批次') ('name=' + $(if ($null -eq $batchListInfo) { '' } else { $batchListInfo.name }))
+    if ($null -ne $batchListButton) { Invoke-El $batchListButton 'BatchListButton' }
+    $batchListEmptyShown = [bool](Wait-Until { (NameOf 'StatusText') -like '*还没有批量生产批次*' } 30)
+    Add-Check 'orders.batch_list_empty_status' $batchListEmptyShown ('StatusText=' + (NameOf 'StatusText'))
     $toggle = WaitId 'FromGoalToggleButton' 30
     if ($null -eq $toggle) { throw 'FromGoalToggleButton missing' }
     Invoke-El $toggle 'open goal panel'

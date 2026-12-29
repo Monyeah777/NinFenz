@@ -5917,7 +5917,7 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeClean" xml:space="preserve"><value>Saved</value></data>
   <data name="UxCode_Workbench_NodeConflict" xml:space="preserve"><value>Target or original changed. Write stopped. Draft kept.</value></data>
   <data name="UxCode_Workbench_NodeBlocked" xml:space="preserve"><value>An input is pending. Retry when it succeeds.</value></data>
-  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>Body unchanged. Choose Review and apply to submit a node draft.</value></data>
+  <data name="UxCode_Workbench_NodeSaveHint" xml:space="preserve"><value>Body unchanged. Choose Review to check your node draft before applying.</value></data>
   <data name="UxCode_Workbench_NodeWrong" xml:space="preserve"><value>Selection differs from the task. Return to the target or explicitly add a step.</value></data>
   <data name="UxCode_Workbench_NodePending" xml:space="preserve"><value>End the current task first. Drafts will be kept.</value></data>
   <data name="UxCode_Workbench_NodeTask" xml:space="preserve"><value>Apply to {0}</value></data>
@@ -5935,7 +5935,12 @@ candidates: </value></data>
   <data name="UxCode_Workbench_NodeNoChange" xml:space="preserve"><value>Edit a node draft and review changes first.</value></data>
   <data name="UxCode_Workbench_NodeBusy" xml:space="preserve"><value>This block has unsaved body edits. Resolve them first.</value></data>
   <data name="UxCode_Workbench_NodeDiscard" xml:space="preserve"><value>Discard this node draft and reload?</value></data>
-  <data name="UxCode_Workbench_NodeUnsynced" xml:space="preserve"><value>Close the floating editor and discard unsynced changes?</value></data>
+  <data name="UxCode_Workbench_NodeUnsynced" xml:space="preserve"><value>Send your changes back to the original block before closing?</value></data>
+  <data name="UxCode_Workbench_NodeSyncClose" xml:space="preserve"><value>Sync and close</value></data>
+  <data name="UxCode_Workbench_NodeFloatTarget" xml:space="preserve"><value>The main editor switched targets. Return to the original document and block to sync. This draft is still here.</value></data>
+  <data name="UxCode_Workbench_NodeFloatCompare" xml:space="preserve"><value>Compare the main text (−) with your floating draft (+)</value></data>
+  <data name="UxCode_Workbench_NodeReveal" xml:space="preserve"><value>Reveal selection</value></data>
+  <data name="UxCode_Workbench_NodeFilteredOut" xml:space="preserve"><value>The selected node is filtered out. Reveal it or clear the filters.</value></data>
   <data name="UxCode_Workbench_NodeConfirm" xml:space="preserve"><value>Discard</value></data>
   <data name="UxCode_Workbench_NodeLayoutFailed" xml:space="preserve"><value>Layout could not be saved. Kept in this window.</value></data>
   <data name="UxCode_Workbench_NodeMoving" xml:space="preserve"><value>Arrows adjust. Enter places. Esc cancels. Or tap an empty spot.</value></data>
@@ -6072,4 +6077,65 @@ candidates: </value></data>
   <data name="UxCode_Orders_TemplateInputsRequired" xml:space="preserve"><value>Enter the new inputs as JSON.</value></data>
   <data name="UxCode_Orders_TemplateInstantiatedFormat" xml:space="preserve"><value>Order draft created from template: {0}</value></data>
   <data name="UxCode_Orders_TemplateInstantiated" xml:space="preserve"><value>Order draft created from template.</value></data>
+  <data name="UxCode_Polish_OpenObject" xml:space="preserve"><value>Open order</value></data>
+  <data name="UxCode_Polish_New" xml:space="preserve"><value>New</value></data>
+  <data name="UxCode_Polish_Go" xml:space="preserve"><value>Go to</value></data>
+  <data name="UxCode_Polish_OrderUnavailable" xml:space="preserve"><value>The last order location is unavailable. Choose an order from the list.</value></data>
+  <data name="UxCode_Polish_PickAgain" xml:space="preserve"><value>Previous result unavailable. Use the arrow keys to select again.</value></data>
+  <data name="UxCode_Polish_ScopeHint" xml:space="preserve"><value>Ctrl+Z edits text in a field. The toolbar undoes recorded actions. Undo node moves on the canvas.</value></data>
+  <data name="UxCode_Polish_ActionChanged" xml:space="preserve"><value>The undo or redo target changed. Nothing ran. Check the latest entry.</value></data>
+  <data name="UxCode_Polish_Mask" xml:space="preserve"><value>Screenshot mode masks restricted pages and floating windows. Text, clipboard and files may contain original data. Exit in the main window.</value></data>
+  <data name="UxCode_Polish_JsonValues" xml:space="preserve"><value>0 is numeric, &quot;&quot; is an empty string and null is explicit.</value></data>
+  <data name="UxCode_Polish_Pin" xml:space="preserve"><value>Pin this evidence</value></data>
+  <data name="UxCode_Polish_Excerpt" xml:space="preserve"><value>Copy selection</value></data>
+  <data name="UxCode_Polish_Full" xml:space="preserve"><value>Copy full record</value></data>
+  <data name="UxCode_Polish_Pending" xml:space="preserve"><value>Pinned. Unpin to follow the latest selection.</value></data>
+  <data name="UxCode_Polish_Captured" xml:space="preserve"><value>Shown at {0} · {1} characters</value></data>
+  <data name="UxCode_Polish_CopyFailed" xml:space="preserve"><value>Copy failed. Try again.</value></data>
+  <data name="UxCode_Polish_Busy" xml:space="preserve"><value>A job is running. Pause or cancel it before starting another.</value></data>
+  <data name="UxCode_Polish_PathRequired" xml:space="preserve"><value>Enter the required paths first.</value></data>
+  <data name="UxCode_Polish_Stale" xml:space="preserve"><value>Input or target changed. This is an earlier result. Preview again.</value></data>
+  <data name="UxCode_Polish_Original" xml:space="preserve"><value>Request source · {0} · first {1} of {2} characters</value></data>
+  <data name="UxCode_Polish_Conflict" xml:space="preserve"><value>Merge preview · Conflict markers will be saved. Review them first.</value></data>
+  <data name="UxCode_Polish_Collision" xml:space="preserve"><value>Choose an output path separate from both originals.</value></data>
+  <data name="UxCode_Polish_SaveNew" xml:space="preserve"><value>Save new file</value></data>
+  <data name="UxCode_Polish_Overwrite" xml:space="preserve"><value>Confirm replacing the existing output file</value></data>
+  <data name="UxCode_Orders_BatchListButton" xml:space="preserve"><value>View batches</value></data>
+  <data name="UxCode_Orders_BatchListEmpty" xml:space="preserve"><value>No bulk production batches yet.</value></data>
+  <data name="UxCode_Orders_BatchListStatusFormat" xml:space="preserve"><value>Bulk production batches ({0}): {1}</value></data>
+  <data name="UxCode_Orders_BatchListRowFormat" xml:space="preserve"><value>{0} · {1} rows · ok {2} · failed {3} · queued {4}</value></data>
+  <data name="UxCode_Orders_BatchBridgeUnavailable" xml:space="preserve"><value>Bulk production bridge is unavailable.</value></data>
+  <data name="UxCode_Polish_ReviewLink" xml:space="preserve"><value>Inspect</value></data>
+  <data name="UxCode_Polish_ReviewPin" xml:space="preserve"><value>Pin snapshot</value></data>
+  <data name="UxCode_Polish_ReviewClear" xml:space="preserve"><value>Unpin</value></data>
+  <data name="UxCode_Polish_ReviewSeen" xml:space="preserve"><value>Reviewed</value></data>
+  <data name="UxCode_Polish_ReviewLater" xml:space="preserve"><value>Later</value></data>
+  <data name="UxCode_Polish_ReviewJump" xml:space="preserve"><value>Locate</value></data>
+  <data name="UxCode_Polish_ReviewValue" xml:space="preserve"><value>Copy value</value></data>
+  <data name="UxCode_Polish_ReviewPath" xml:space="preserve"><value>Copy field path</value></data>
+  <data name="UxCode_Polish_ReviewRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="UxCode_Polish_ReviewClose" xml:space="preserve"><value>Back</value></data>
+  <data name="UxCode_Polish_ReviewJson" xml:space="preserve"><value>Expand JSON fields in this view</value></data>
+  <data name="UxCode_Polish_ReviewChanged" xml:space="preserve"><value>Only lines absent from the snapshot</value></data>
+  <data name="UxCode_Polish_Find" xml:space="preserve"><value>Find text or a field path in this area</value></data>
+  <data name="UxCode_Polish_Area" xml:space="preserve"><value>Page areas and item counts</value></data>
+  <data name="UxCode_Polish_Lines" xml:space="preserve"><value>Matches. Use the arrow keys to move.</value></data>
+  <data name="UxCode_Polish_Pins" xml:space="preserve"><value>Snapshots pinned on this page</value></data>
+  <data name="UxCode_Polish_Context" xml:space="preserve"><value>Selected line in context</value></data>
+  <data name="UxCode_Polish_ReadOnly" xml:space="preserve"><value>Read only · cleared on navigation</value></data>
+  <data name="UxCode_Polish_Compare" xml:space="preserve"><value>Exact rows {0} · Old only {1} · New only {2} · Ambiguous groups {3}</value></data>
+  <data name="UxCode_Polish_Count" xml:space="preserve"><value>{0} of {1} rows</value></data>
+  <data name="UxCode_Polish_Limit" xml:space="preserve"><value>Up to the first 2,000 rows. Incomplete comparison.</value></data>
+  <data name="UxCode_Polish_Read" xml:space="preserve"><value>Reviewed here. Click again to clear. No decision recorded.</value></data>
+  <data name="UxCode_Polish_Deferred" xml:space="preserve"><value>Deferred here. No rejection or submission.</value></data>
+  <data name="UxCode_Polish_TooLong" xml:space="preserve"><value>Too long to pin.</value></data>
+  <data name="UxCode_Polish_Four" xml:space="preserve"><value>Unpin one of the four snapshots first.</value></data>
+  <data name="UxCode_Polish_Relocate" xml:space="preserve"><value>Source changed or hidden. Refresh and locate again.</value></data>
+  <data name="UxCode_Polish_Ambiguous" xml:space="preserve"><value>Duplicate text cannot be located uniquely.</value></data>
+  <data name="UxCode_Polish_Reconfirm" xml:space="preserve"><value>The target or input changed. Review and confirm again.</value></data>
+  <data name="UxCode_Polish_Draft" xml:space="preserve"><value>Unsaved page inputs restored. Earlier results belong to the original. Validate again.</value></data>
+  <data name="UxCode_Polish_Both" xml:space="preserve"><value>Aligned on both axes</value></data>
+  <data name="UxCode_Polish_Vertical" xml:space="preserve"><value>Aligned to vertical guide</value></data>
+  <data name="UxCode_Polish_Horizontal" xml:space="preserve"><value>Aligned to horizontal guide</value></data>
+  <data name="UxCode_Polish_PreviewMerge" xml:space="preserve"><value>Preview merge</value></data>
 </root>

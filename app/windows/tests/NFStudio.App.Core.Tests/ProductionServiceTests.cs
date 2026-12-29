@@ -195,6 +195,10 @@ internal static class ProductionServiceTests
             var missingInstantiate = templates.InstantiateTemplate("pt_missing", "{}");
             check(!missingInstantiate.Ok && missingInstantiate.Error is not null, "g04.prod ProductionTemplateService instantiate missing template fails closed [" + missingInstantiate.Error?.Code + "]");
             check(ProductionTemplateService.InstantiatedOrderId(missingInstantiate) == "", "g04.prod ProductionTemplateService created-id parser is fail-safe on error");
+            var batches = new OrderBatchService(home);
+            var batchList = batches.ListBatches();
+            check(batchList.Ok && batchList.Result?["schema"]?.GetValue<string>() == "nf-order-batch-list/1", "g04.prod OrderBatchService list real CLI returns nf-order-batch-list/1 [" + batchList.Error?.Code + " " + batchList.Error?.Message + "]");
+            check(OrderBatchService.ReadSummaries(batchList).Count == 0, "g04.prod OrderBatchService typed summaries parse empty CLI list");
             var missingTemplate = templates.ShowTemplate("pt_missing");
             check(!missingTemplate.Ok && missingTemplate.Error is not null, "g04.prod ProductionTemplateService show missing template fails closed [" + missingTemplate.Error?.Code + "]");
         }

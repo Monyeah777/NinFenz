@@ -61,6 +61,7 @@ internal sealed class ServiceGraphBuilder
         _next.ComboWorkbenches = new ComboWorkbenchService(home);
         _next.DomainPackWizards = new DomainPackWizardService(home);
         _next.ProductionTemplates = new ProductionTemplateService(home);
+        _next.OrderBatches = new OrderBatchService(home);
         _next.ReferenceImpacts = new ReferenceImpactService(_client, home);
         _next.PackageSources = new PackageSourceService(_client, home);
     }
