@@ -123,4 +123,9 @@ public sealed partial class OrdersPage
         ShowStatus(orderId.Length > 0 ? UxText.Format("UxCode_Orders_TemplateInstantiatedFormat", orderId) : UxText.Get("UxCode_Orders_TemplateInstantiated"));
     }
 
+    private void OnDeliveryFormChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DeliveryFormBox.SelectedItem is string id) NFStudio.App.Core.AppSettings.SetLastDeliveryFormId(id);
+    }
+
 }

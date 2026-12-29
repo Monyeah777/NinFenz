@@ -46,7 +46,7 @@ public sealed partial class OrdersPage : CancellablePage
     {
         DeliveryFormBox.Items.Clear();
         foreach (var id in OrdersPageQueries.DeliveryFormIds(_svc.DeliveryForms)) DeliveryFormBox.Items.Add(id);
-        if (DeliveryFormBox.Items.Count > 0) DeliveryFormBox.SelectedIndex = 0;
+        if (DeliveryFormBox.Items.Count > 0) DeliveryFormBox.SelectedIndex = Math.Max(0, DeliveryFormBox.Items.IndexOf(NFStudio.App.Core.AppSettings.LastDeliveryFormId));
     }
     private void ApplyList()
     {

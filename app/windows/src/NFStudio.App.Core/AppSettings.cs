@@ -22,6 +22,7 @@ public static class AppSettings
     private static List<string> _recentPages = new();
     private static string? _recentOrderPath;
     private static string? _recentOrderTitle;
+    private static string _lastDeliveryFormId = "";
     private static string? _path;
 
     /// <summary>设置变化时触发（界面据此重排导航）。</summary>
@@ -65,6 +66,22 @@ public static class AppSettings
     public static int WorkbenchAdeGranularity
     {
         get { EnsureLoaded(); return _workbenchAdeGranularity; }
+    }
+
+    /// <summary>p31: remember the last chosen delivery form; a convenience default, never forced content.</summary>
+    public static string LastDeliveryFormId
+    {
+        get { EnsureLoaded(); return _lastDeliveryFormId; }
+    }
+
+    public static void SetLastDeliveryFormId(string? value)
+    {
+        EnsureLoaded();
+        var next = (value ?? "").Trim();
+        if (_lastDeliveryFormId == next) return;
+        _lastDeliveryFormId = next;
+        Save();
+        Changed?.Invoke();
     }
 
     public static void SetWorkbenchAdeGranularity(int value)
@@ -254,6 +271,7 @@ public static class AppSettings
 
                 _workbenchSnapGuides = doc.WorkbenchSnapGuides ?? true;
                 _workbenchAdeGranularity = Math.Clamp(doc.WorkbenchAdeGranularity ?? 0, 0, 10);
+                _lastDeliveryFormId = string.IsNullOrWhiteSpace(doc.LastDeliveryFormId) ? "" : doc.LastDeliveryFormId.Trim();
                 _theme = AppearanceOptions.NormalizeTheme(doc.Theme);
                 _density = AppearanceOptions.NormalizeDensity(doc.Density);
                 _fontScalePercent = AppearanceOptions.NormalizeFontScalePercent(doc.FontScalePercent ?? AppearanceOptions.DefaultFontScalePercent);
@@ -275,6 +293,7 @@ public static class AppSettings
             _motion = AppearanceOptions.MotionSystem;
             _recentOrderPath = null;
             _recentOrderTitle = null;
+            _lastDeliveryFormId = "";
         }
     }
 
@@ -283,7 +302,7 @@ public static class AppSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath).Require());
-            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, RecentOrderPath = _recentOrderPath, RecentOrderTitle = _recentOrderTitle, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, WorkbenchSnapGuides = _workbenchSnapGuides, WorkbenchAdeGranularity = _workbenchAdeGranularity, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion },
+            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, RecentOrderPath = _recentOrderPath, RecentOrderTitle = _recentOrderTitle, HomeOnboardingDone = _homeOnboardingDone, ScreenshotMode = _screenshotMode, WorkbenchSnapGuides = _workbenchSnapGuides, WorkbenchAdeGranularity = _workbenchAdeGranularity, Theme = _theme, Density = _density, FontScalePercent = _fontScalePercent, Motion = _motion, LastDeliveryFormId = _lastDeliveryFormId },
                 new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -306,5 +325,6 @@ public static class AppSettings
         public string? Density { get; set; }
         public int? FontScalePercent { get; set; }
         public string? Motion { get; set; }
+        public string? LastDeliveryFormId { get; set; }
     }
 }
