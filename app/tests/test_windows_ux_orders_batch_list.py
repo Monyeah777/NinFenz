@@ -22,7 +22,7 @@ def test_order_batch_readonly_bridge_and_button() -> None:
     assert 'args.Add("--confirm")' in service
     assert "public CoreResponse RunBatch(" in service and "public CoreResponse RetryBatch(" in service
     assert "public static OrderBatchRunSummary? ReadRunSummary(CoreResponse response)" in service
-    assert "bridge.RunBatch" not in TEMPLATES.read_text(encoding="utf-8")
+    assert "bridge.RunBatch" in TEMPLATES.read_text(encoding="utf-8")
     assert "bridge.RetryBatch" not in TEMPLATES.read_text(encoding="utf-8")
     assert "batches" in service and "succeeded" in service
 
@@ -37,3 +37,18 @@ def test_orders_batch_preflight_dialog_is_readonly_and_confirmed() -> None:
     assert "UxCode_Orders_BatchPlanRequired" in src
     assert "UxCode_Orders_BatchPlanVersionInvalid" in src
     assert 'x:Name="BatchPlanButton"' in XAML.read_text(encoding="utf-8")
+
+
+def test_orders_batch_run_dialog_is_confirmed_and_preflighted() -> None:
+    src = TEMPLATES.read_text(encoding="utf-8")
+    assert "private async Task ShowBatchRunDialogAsync" in src
+    assert "private void RunConfirmedBatch" in src
+    assert "DefaultButton = ContentDialogButton.Close" in src
+    assert "if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;" in src
+    assert "private async void OnBatchRun" in src
+    assert "App.ReportUiException(ex, \"Orders.BatchRun\")" in src
+    assert src.index("bridge.PlanBatch(templateId, source, mapping, version)") < src.index("bridge.RunBatch(templateId, source, mapping, version)")
+    assert "if (plan is null || !plan.Valid)" in src
+    assert "OrderBatchService.ReadRunSummary(runResponse)" in src
+    assert "UxCode_Orders_BatchRunSummaryFormat" in src
+    assert 'x:Name="BatchRunButton"' in XAML.read_text(encoding="utf-8")

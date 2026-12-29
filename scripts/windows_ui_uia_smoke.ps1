@@ -852,6 +852,9 @@ try {
     $batchPlanButton = WaitId 'BatchPlanButton' 10
     $batchPlanInfo = Get-ElInfo $batchPlanButton
     Add-Check 'orders.batch_plan_button_name' ($null -ne $batchPlanInfo -and $batchPlanInfo.name -eq '批量预检') ('name=' + $(if ($null -eq $batchPlanInfo) { '' } else { $batchPlanInfo.name }))
+    $batchRunButton = WaitId 'BatchRunButton' 10
+    $batchRunInfo = Get-ElInfo $batchRunButton
+    Add-Check 'orders.batch_run_button_name' ($null -ne $batchRunInfo -and $batchRunInfo.name -eq '批量运行（写入）') ('name=' + $(if ($null -eq $batchRunInfo) { '' } else { $batchRunInfo.name }))
     $toggle = WaitId 'FromGoalToggleButton' 30
     if ($null -eq $toggle) { throw 'FromGoalToggleButton missing' }
     Invoke-El $toggle 'open goal panel'

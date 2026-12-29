@@ -6172,4 +6172,32 @@ candidates: </value></data>
   <data name="UxCode_Orders_BatchPlanVersionInvalid" xml:space="preserve"><value>The template version must be a positive integer.</value></data>
   <data name="UxCode_Orders_BatchPlanSummaryFormat" xml:space="preserve"><value>Preflight: {0} rows, {1} valid, {2} with errors (read-only; no files written).</value></data>
   <data name="UxCode_Orders_BatchPlanCompleted" xml:space="preserve"><value>Bulk preflight completed.</value></data>
+  <data name="UxCode_Polish_Redacted" xml:space="preserve"><value>Redacted copy · Original above. Check before use.</value></data>
+  <data name="UxCode_Polish_Local" xml:space="preserve"><value>Local operation. Receipt by a recipient is unconfirmed.</value></data>
+  <data name="UxCode_Polish_Reload" xml:space="preserve"><value>The record changed or is unavailable. Reload and review it.</value></data>
+  <data name="UxCode_Polish_PendingCount" xml:space="preserve"><value>{0} pending, shown first</value></data>
+  <data name="UxCode_Polish_Reuse" xml:space="preserve"><value>Use selected settings without exporting</value></data>
+  <data name="UxCode_Polish_AllowReplace" xml:space="preserve"><value>I have reviewed the existing files and allow replacement. Export again to proceed.</value></data>
+  <data name="UxCode_Polish_Exists" xml:space="preserve"><value>Exists</value></data>
+  <data name="UxCode_Polish_Fresh" xml:space="preserve"><value>New file</value></data>
+  <data name="UxCode_Polish_SelectHistory" xml:space="preserve"><value>Select an export record first.</value></data>
+  <data name="UxCode_Polish_UnknownFormat" xml:space="preserve"><value>Unsupported format. Nothing exported.</value></data>
+  <data name="UxCode_Polish_Recipient" xml:space="preserve"><value>Recipient text · Remove lines here without editing the source</value></data>
+  <data name="UxCode_Polish_RestoreCopy" xml:space="preserve"><value>Reset copy from current output</value></data>
+  <data name="UxCode_Polish_RedactScope" xml:space="preserve"><value>Redaction replaces recognized emails and phone numbers in copied, saved and card text. Check paths, comments and watermarks separately. Cards use up to 1,200 characters and 28 lines and may clip.</value></data>
+  <data name="UxCode_Polish_CheckCopy" xml:space="preserve"><value>Redacted preview updated. Review before proceeding.</value></data>
+  <data name="UxCode_Polish_EmptyCopy" xml:space="preserve"><value>The copy is empty. Enter text or reset it.</value></data>
+  <data name="UxCode_Polish_ChangedFile" xml:space="preserve"><value>The file was modified. Undo blocked.</value></data>
+  <data name="UxCode_Orders_BatchRunButton" xml:space="preserve"><value>Run batch (write)</value></data>
+  <data name="UxCode_Orders_BatchRunDialogTitle" xml:space="preserve"><value>Run batch (writes)</value></data>
+  <data name="UxCode_Orders_BatchRunHelp" xml:space="preserve"><value>Creates one independent order draft per source row and writes the batch record. It does not change the template or source, and cannot automatically undo the writes. Preflight the data first.</value></data>
+  <data name="UxCode_Orders_BatchRunPrimary" xml:space="preserve"><value>Confirm run</value></data>
+  <data name="UxCode_Orders_BatchRunSummaryFormat" xml:space="preserve"><value>Batch run {0}: {1} rows, succeeded {2}, failed {3}, queued {4}.</value></data>
+  <data name="UxCode_Polish_OnlyLater" xml:space="preserve"><value>Deferred only</value></data>
+  <data name="UxCode_Polish_Trial" xml:space="preserve"><value>Sample · Excluded from writes, runs and delivery</value></data>
+  <data name="UxCode_Polish_Take" xml:space="preserve"><value>Use selected row as sample</value></data>
+  <data name="UxCode_Polish_Sample" xml:space="preserve"><value>Editable sample text</value></data>
+  <data name="UxCode_Polish_Trim" xml:space="preserve"><value>Sample after trimming each line</value></data>
+  <data name="UxCode_Polish_Marks" xml:space="preserve"><value>Reviewed {0} · Later {1}</value></data>
+  <data name="UxCode_Polish_EmptyRows" xml:space="preserve"><value>No rows in this scope. Choose another area or clear filters.</value></data>
 </root>

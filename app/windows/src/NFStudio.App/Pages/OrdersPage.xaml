@@ -25,6 +25,7 @@
                 <Button x:Name="TemplateInstantiateButton" Click="OnInstantiateTemplate" AutomationProperties.Name="从生产模板新建订单" />
                 <Button x:Name="BatchListButton" Click="OnBatchList" AutomationProperties.Name="查看批量批次" />
                 <Button x:Name="BatchPlanButton" Click="OnBatchPlan" AutomationProperties.Name="批量预检" />
+                <Button x:Name="BatchRunButton" Click="OnBatchRun" AutomationProperties.Name="批量运行（写入）" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="InvalidText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
