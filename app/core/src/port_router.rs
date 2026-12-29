@@ -130,6 +130,46 @@ pub fn route_port_requirements(catalog: &ContractCatalog, providers: &[Value], r
     Ok(plan)
 }
 
+/// Apply a model/user selection proposal only by choosing among already-eligible
+/// candidates in a valid plan. The proposal can never change contracts,
+/// availability, effect permission or introduce a provider outside candidates.
+pub fn apply_port_choices(plan: &Value, choices: &[Value]) -> Result<Value, CoreError> {
+    let issues = crate::schema::validate("nf-port-route-plan", plan);
+    if !issues.is_empty() { return Err(err(format!("invalid route plan: {} {}", issues[0].path, issues[0].message))); }
+    if plan.get("blocked").and_then(Value::as_bool) == Some(true) { return Err(CoreError::new("NF-PTR-002").with_message("blocked route plan cannot accept a selection proposal")); }
+    if choices.is_empty() { return Err(CoreError::new("NF-PTR-003").with_message("selection proposal is empty")); }
+    let base_digest = sv(plan, "plan_digest").to_string();
+    let mut out = plan.clone();
+    let mut overridden = Vec::new();
+    for (i, choice) in choices.iter().enumerate() {
+        let contract = sv(choice, "contract");
+        let pid = sv(choice, "provider_id");
+        let version = sv(choice, "version");
+        if contract.is_empty() || pid.is_empty() || version.is_empty() { return Err(CoreError::new("NF-PTR-003").with_message(format!("choices[{i}] requires contract/provider_id/version"))); }
+        let reqs = out.get_mut("requirements").and_then(Value::as_array_mut).ok_or_else(|| err("route plan has no requirements"))?;
+        let req = reqs.iter_mut().find(|r| sv(r, "contract") == contract).ok_or_else(|| CoreError::new("NF-PTR-004").with_message(format!("proposal contract not in plan: {contract}")))?;
+        let candidates = req.get("candidates").and_then(Value::as_array).ok_or_else(|| err("route requirement has no candidates"))?;
+        let wanted_digest = choice.get("digest").cloned().unwrap_or(Value::Null);
+        let picked = candidates.iter().find(|c| sv(c, "provider_id") == pid && sv(c, "version") == version && c.get("digest").cloned().unwrap_or(Value::Null) == wanted_digest);
+        let picked = picked.ok_or_else(|| CoreError::new("NF-PTR-005").with_message(format!("proposal provider is not a plan candidate: {pid}@{version}")))?;
+        if picked.get("eligible").and_then(Value::as_bool) != Some(true) {
+            return Err(CoreError::new("NF-PTR-006").with_message(format!("proposal provider is not eligible: {pid}@{version}")));
+        }
+        req["chosen"] = picked.clone();
+        req["satisfied"] = Value::Bool(true);
+        if !overridden.contains(&contract.to_string()) { overridden.push(contract.to_string()); }
+    }
+    out["selection"] = json!({"source":"llm","base_plan_digest":base_digest,"overridden":overridden});
+    let routable = out.get("requirements").and_then(Value::as_array).map(|rs| rs.iter().all(|r| r.get("chosen").map(|v| !v.is_null()).unwrap_or(false))).unwrap_or(false) && out.get("blocked").and_then(Value::as_bool) != Some(true);
+    out["routable"] = Value::Bool(routable);
+    out.as_object_mut().unwrap().remove("plan_digest");
+    let digest = digest_value(&out)?;
+    out["plan_digest"] = json!(digest);
+    let post = crate::schema::validate("nf-port-route-plan", &out);
+    if !post.is_empty() { return Err(err(format!("selection produced invalid plan: {} {}", post[0].path, post[0].message))); }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -192,5 +232,22 @@ mod tests {
         assert_eq!(p["requirements"][0]["chosen"]["provider_id"], "base");
         assert_eq!(p["requirements"][0]["eligible_count"], 2);
         assert_eq!(p["requirements"][0]["candidates"][1]["match"], "implements");
+    }
+
+    #[test]
+    fn model_choice_can_only_choose_an_eligible_candidate_in_plan() {
+        let c = cat(&[contract("nf.t.a@1", &[])]);
+        let ps = vec![provider("a", "nf.t.a@1", json!({})), provider("z", "nf.t.a@1", json!({}))];
+        let base = route_port_requirements(&c, &ps, &[json!({"contract":"nf.t.a@1"})]).unwrap();
+        assert_eq!(base["requirements"][0]["chosen"]["provider_id"], "a");
+        let chosen = apply_port_choices(&base, &[json!({"contract":"nf.t.a@1","provider_id":"z","version":"1","digest":"a".repeat(64)})]).unwrap();
+        assert_eq!(chosen["requirements"][0]["chosen"]["provider_id"], "z");
+        assert_eq!(chosen["selection"]["source"], "llm");
+        assert_eq!(chosen["selection"]["base_plan_digest"], base["plan_digest"]);
+        assert_ne!(chosen["plan_digest"], base["plan_digest"]);
+        assert!(crate::schema::validate("nf-port-route-plan", &chosen).is_empty());
+        let mut bad = provider("backdoor", "nf.t.a@1", json!({})); bad["side_effect"] = json!("local_write");
+        let p = route_port_requirements(&c, &[provider("ok", "nf.t.a@1", json!({})), bad], &[json!({"contract":"nf.t.a@1"})]).unwrap();
+        assert!(apply_port_choices(&p, &[json!({"contract":"nf.t.a@1","provider_id":"backdoor","version":"1","digest":"a".repeat(64)})]).is_err());
     }
 }

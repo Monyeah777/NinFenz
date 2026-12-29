@@ -265,6 +265,33 @@
     "plan_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "base_plan_digest",
+        "overridden"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "llm"
+          ]
+        },
+        "base_plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "overridden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   },
   "$defs": {
