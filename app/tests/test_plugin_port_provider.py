@@ -1,0 +1,59 @@
+"""Plugin manifest -> nf-port-provider/1 projection and permission eligibility."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from nf_app.plugin_port_provider import provider_descriptor
+from nf_app import plugin_lifecycle as pl
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = ROOT / "app/fixtures/plugin_lifecycle/bundles/com.nf.export-assistant/1.2.0/plugin.json"
+
+
+def _manifest():
+    m = json.loads(BASE.read_text(encoding="utf-8"))
+    m["ports"] = {"provides":[{"port":"out","contract":"nf.test.export@1"}],
+                  "requires":[{"port":"in","contract":"nf.test.doc@1"}]}
+    return m
+
+
+def test_ports_declaring_plugin_projects_to_same_provider_vocabulary():
+    d = provider_descriptor(_manifest())
+    assert d["schema"] == "nf-port-provider/1" and d["kind"] == "plugin"
+    assert d["id"] == "plugin:com.nf.export-assistant@1.2.0"
+    assert len(d["digest"]) == 64
+    assert d["provides"][0]["contract"] == "nf.test.export@1"
+    assert d["adapter"]["kind"] == "plugin_bundle"
+
+
+def test_legacy_capabilities_only_plugin_is_unported_not_invented():
+    m = json.loads(BASE.read_text(encoding="utf-8"))
+    assert provider_descriptor(m) is None
+
+
+def test_permission_and_installation_gate_availability_with_explanation():
+    m = _manifest()
+    d = provider_descriptor(m, granted_permissions=[])
+    assert d["availability"] == "unavailable"
+    assert d["adapter"]["missing_permissions"] == sorted(m["permissions"])
+    ok = provider_descriptor(m, granted_permissions=m["permissions"])
+    assert ok["availability"] == "available" and ok["adapter"]["missing_permissions"] == []
+    assert provider_descriptor(m, installed=False)["availability"] == "unavailable"
+
+
+def test_write_and_network_permissions_are_visible_as_effect():
+    for perms, effect in [([], "read"), (["workspace.write"], "local_write"), (["network.fetch"], "external"), (["network.fetch","workspace.write"], "mixed")]:
+        m = _manifest(); m["permissions"] = perms
+        assert provider_descriptor(m)["side_effect"] == effect
+        assert provider_descriptor(m)["consent_required"] == (effect != "read")
+
+
+def test_invalid_manifest_is_not_projected():
+    m = _manifest(); m["ports"]["provides"] = []
+    try:
+        provider_descriptor(m)
+    except ValueError as exc:
+        assert "invalid plugin bundle manifest" in str(exc)
+    else:
+        raise AssertionError("invalid manifest must be rejected")

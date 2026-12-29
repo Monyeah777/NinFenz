@@ -13,6 +13,34 @@ fn esc_md(s: &str) -> String {
 }
 
 /// 生成 skill/MCP 脚手架 zip 字节。
+/// Build the port-aware skill bundle embedded in the scaffold: one opaque
+/// request/result pair + one nf-port-provider/1 descriptor. No semantic skills
+/// are autoloaded; this only makes the exported package declarable to the router.
+pub fn skill_port_bundle(project_id: &str, title: &str, plan_digest: &str, spec_digest: &str, markdown_digest: &str) -> Result<Value, CoreError> {
+    let mut token: String = project_id.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect();
+    while token.contains("--") { token = token.replace("--", "-"); }
+    token = token.trim_matches('-').chars().take(48).collect();
+    if token.is_empty() { token = "skill".to_string(); }
+    let in_id = format!("nf.skill.{token}.request@1");
+    let out_id = format!("nf.skill.{token}.result@1");
+    let title = if title.is_empty() { token.as_str() } else { title };
+    let contracts = vec![
+        json!({"schema":"nf-port-contract/1","id":in_id,"title":format!("{title} request"),"description":"Opaque skill package request contract; compatible only with itself until explicitly bound.","value_schema":{"type":"object"},"implements":[]}),
+        json!({"schema":"nf-port-contract/1","id":out_id,"title":format!("{title} result"),"description":"Opaque skill package result contract; compatible only with itself until explicitly bound.","value_schema":{"type":"object"},"implements":[]}),
+    ];
+    let mut provider = json!({
+        "schema":"nf-port-provider/1","id":format!("skill:{token}@0.1.0"),"kind":"skill","version":"0.1.0",
+        "description":title,
+        "requires":[{"port":"request","contract":in_id,"required":true,"cardinality":"one"}],
+        "provides":[{"port":"result","contract":out_id,"required":true,"cardinality":"one"}],
+        "availability":"available","side_effect":"read","consent_required":false,
+        "adapter":{"kind":"skill_package","plan_digest":plan_digest,"spec_digest":spec_digest,"markdown_digest":markdown_digest}
+    });
+    let d = crate::canonical::digest_value(&provider)?;
+    provider["digest"] = json!(d);
+    Ok(json!({"schema":"nf-skill-port-bundle/1","contracts":contracts,"provider":provider}))
+}
+
 pub fn build_skill_pack(
     project_id: &str,
     title: &str,
@@ -62,10 +90,13 @@ pub fn build_skill_pack(
         spec_digest = spec_digest,
         markdown_digest = markdown_digest
     );
+    let port_bundle = skill_port_bundle(&id, title, plan_digest, spec_digest, markdown_digest)?;
+    let port_bytes = crate::canonical::canonical_bytes(&port_bundle)?;
     let mut entries: Vec<(String, Vec<u8>)> = vec![
         ("README.md".to_string(), readme.into_bytes()),
         ("SKILL.md".to_string(), skill_md.into_bytes()),
         ("mcp.json".to_string(), mcp_bytes),
+        ("nf-provider.json".to_string(), port_bytes),
     ];
     if let Some(md) = markdown {
         entries.push(("result.md".to_string(), md.as_bytes().to_vec()));
@@ -78,4 +109,18 @@ pub fn build_skill_pack(
     }
     entries.sort_by(|a, b| a.0.cmp(&b.0));
     zipsec::zip_bytes(&entries)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::port_contract::ContractCatalog;
+    #[test]
+    fn skill_scaffold_emits_a_validatable_provider_bundle() {
+        let b = skill_port_bundle("demo-project", "演示技能", "a", "b", "c").unwrap();
+        let cat = ContractCatalog::from_docs(b["contracts"].as_array().unwrap()).unwrap();
+        assert_eq!(b["provider"]["kind"], "skill");
+        assert_eq!(cat.validate_provider(&b["provider"]).len(), 0);
+        assert_eq!(b["provider"]["provides"][0]["contract"], "nf.skill.demo-project.result@1");
+    }
 }

@@ -69,7 +69,7 @@ def test_export_skill_pack_scaffold(core: Path, tmp_path: Path, schemas: dict) -
     _validate_manifest(schemas, manifest)
     with zipfile.ZipFile(out / "result.skill.zip") as z:
         names = set(z.namelist())
-        for need in ("SKILL.md", "mcp.json", "README.md", "result.md"):
+        for need in ("SKILL.md", "mcp.json", "nf-provider.json", "README.md", "result.md"):
             assert need in names, (need, z.namelist())
         mcp = json.loads(z.read("mcp.json").decode("utf-8"))
     assert mcp["schema"] == "nf-mcp-scaffold/1"
