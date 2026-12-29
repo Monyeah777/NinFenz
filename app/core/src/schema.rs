@@ -364,6 +364,8 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-human-confirm-verify",
     "nf-human-gate",
     "nf-human-gate-action",
+    "nf-port-contract",
+    "nf-port-provider",
 ];
 
 macro_rules! embed_schemas {
@@ -735,6 +737,8 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-human-confirm-verify" => "../../schema/nf-human-confirm-verify.schema.json",
             "nf-human-gate" => "../../schema/nf-human-gate.schema.json",
             "nf-human-gate-action" => "../../schema/nf-human-gate-action.schema.json",
+            "nf-port-contract" => "../../schema/port/nf-port-contract.schema.json",
+            "nf-port-provider" => "../../schema/port/nf-port-provider.schema.json",
         )
     })
 }
@@ -2161,6 +2165,14 @@ macro_rules! lazy_schema {
         "nf-human-gate-action" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-gate-action.schema.json")).expect(concat!("schema ", "nf-human-gate-action", " 非法 JSON"))))
+        },
+        "nf-port-contract" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/port/nf-port-contract.schema.json")).expect(concat!("schema ", "nf-port-contract", " 非法 JSON"))))
+        },
+        "nf-port-provider" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/port/nf-port-provider.schema.json")).expect(concat!("schema ", "nf-port-provider", " 非法 JSON"))))
         },
             _ => None,
         }

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/port/nf-port-contract.schema.json",
+  "title": "NF Port Contract（nf-port-contract/1）",
+  "description": "语义端口契约：稳定 id（带主版本）、载荷 JSON Schema、显式实现关系与弃用替代关系。兼容性只按 contract id 或 implements 声明判定，不按 JSON 形状相似度推断。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "description",
+    "value_schema"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-port-contract/1"
+    },
+    "id": {
+      "$ref": "#/$defs/contract_id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value_schema": {
+      "type": "object"
+    },
+    "implements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contract_id"
+      }
+    },
+    "deprecated": {
+      "type": "boolean"
+    },
+    "replaced_by": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/contract_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "contract_id": {
+      "type": "string",
+      "pattern": "^nf\\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$"
+    }
+  }
+}
