@@ -104,13 +104,14 @@ def test_contract_gate_requires_explicit_provides():
     assert no_ports["ok"] is False and no_ports["code"] == "plugin_has_no_ports"
 
 
-def _sandbox_run(plugin_dir: Path, bundle: Path | None, contract: str | None, root: Path):
+def _sandbox_run(plugin_dir: Path, bundle: Path | None, contract: str | None, root: Path, extra=()):
     cmd = [sys.executable, "-m", "nf_app.plugin_sandbox", "run", "--plugin", str(plugin_dir),
            "--request", json.dumps({"text": "a b"}), "--consent", "--root", str(root), "--json"]
     if bundle is not None:
         cmd += ["--bundle-manifest", str(bundle)]
     if contract is not None:
         cmd += ["--contract", contract]
+    cmd += list(extra)
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "app" / "cli") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     return subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
@@ -145,3 +146,40 @@ def test_sandbox_port_contract_gate_runs_declared_plugin_and_blocks_mismatch(tmp
     nop = _sandbox_run(plugin_dir, legacy, "nf.test.export@1", tmp_path / "root-nop")
     assert nop.returncode == 2
     assert json.loads(nop.stdout.strip().splitlines()[-1])["error"]["code"] == "plugin_has_no_ports"
+
+
+def test_sandbox_reenter_asset_opt_in_proposes_candidate_only(tmp_path, core):
+    from nf_app import core as core_bridge
+    from nf_app.plugin_sandbox import verify_record
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    bundle_doc = _manifest()
+    bundle_doc["ports"]["provides"][0]["contract"] = "nf.asset.legacy.text@1"
+    bundle_doc["ports"]["requires"] = []
+    bundle = tmp_path / "plugin.json"
+    bundle.write_text(json.dumps(bundle_doc, ensure_ascii=False), encoding="utf-8")
+    root = tmp_path / "root"
+    p = _sandbox_run(plugin_dir, bundle, "nf.asset.legacy.text@1", root, extra=("--reenter-asset",))
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout.strip().splitlines()[-1])
+    assert out["schema"] == "nf-plugin-sandbox-port-run/1"
+    rec = out["record"]
+    assert rec["status"] == "ok" and verify_record(rec)["ok"] is True
+    reentry = out["reentry"]
+    assert reentry["schema"] == "nf-asset-ledger-entry/1" and reentry["status"] == "candidate"
+    aid = reentry["id"]
+    assert aid.startswith("a_plug-")
+    cand = json.loads((root / "asset-ledger" / "candidate" / f"{aid}.json").read_text(encoding="utf-8"))
+    assert cand["status"] == "candidate"
+    assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
+    assert cand["digest"] == rec["result_digest"]
+    assert cand["provenance"]["derived_from"]["sandbox_record_digest"] == rec["record_digest"]
+    assert cand["provenance"]["derived_from"]["run_id"] == rec["run_id"]
+    assert not (root / "asset-ledger" / "accepted").exists()
+    env = core_bridge.call("port-route", {"root": str(root), "requirements": [{"contract": "nf.asset.legacy.text@1"}]}, explicit=str(core))
+    assert env["ok"] is True and env["result"]["routable"] is False
+    root2 = tmp_path / "root2"
+    bad = _sandbox_run(plugin_dir, None, None, root2, extra=("--reenter-asset",))
+    assert bad.returncode == 2
+    assert json.loads(bad.stdout.strip().splitlines()[-1])["error"]["code"] == "reenter_requires_port_contract"
+    assert not (root2 / "plugin-sandbox").exists()

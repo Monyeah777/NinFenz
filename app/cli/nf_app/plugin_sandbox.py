@@ -26,7 +26,7 @@ workspace，在独立子进程里真实执行：`python -I -S -B -X utf8 runtime
 
 独立入口（未接入 nf 子命令注册表）：
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox run --plugin DIR --request JSON|@FILE|- \
-        [--consent] [--root DIR] [--out DIR] [--bundle-manifest FILE --contract ID] [--timeout-ms N] [--json]
+        [--consent] [--root DIR] [--out DIR] [--bundle-manifest FILE --contract ID [--reenter-asset]] [--timeout-ms N] [--json]
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox verify-audit [--root DIR] [--json]
     PYTHONPATH=app/cli python -m nf_app.plugin_sandbox verify-record --record FILE [--json]
 """
@@ -1001,6 +1001,7 @@ def _build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--consent", action="store_true", help="显式同意执行用户提供的插件代码")
     rp.add_argument("--bundle-manifest", default=None, help="可选：nf-plugin-bundle/1 manifest 路径；配合 --contract 做端口契约预检（声明不匹配则拒绝执行）")
     rp.add_argument("--contract", default=None, help="可选：要求 bundle.ports.provides 明确声明的合同 id")
+    rp.add_argument("--reenter-asset", action="store_true", help="显式 opt-in：成功记录按 --contract 生成候选资产写入账本（只 candidate，不自动 accept）")
     rp.add_argument("--root", default=None, help="审计根（默认 cwd；日志 <root>/plugin-sandbox/audit.jsonl）")
     rp.add_argument("--out", dest="collect_to", default=None, help="成功时把 output/ 文件复制到该目录")
     rp.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
@@ -1029,6 +1030,13 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 sys.stderr.write("plugin-sandbox: 请求 JSON 非法: %s\n" % exc)
             return 2
+        if args.reenter_asset and not (args.bundle_manifest and args.contract):
+            if args.json:
+                sys.stdout.write(_canonical_line({"ok": False, "error": {"code": "reenter_requires_port_contract", "message": "--reenter-asset needs --bundle-manifest and --contract"}}) + "\n")
+            else:
+                sys.stderr.write("plugin-sandbox: --reenter-asset 需要同时提供 --bundle-manifest 与 --contract\n")
+            return 2
+        bundle_manifest_doc = None
         if args.bundle_manifest or args.contract:
             def _port_error(code: str, message: str) -> int:
                 if args.json:
@@ -1040,6 +1048,7 @@ def main(argv: list[str] | None = None) -> int:
                 return _port_error("port_arguments_incomplete", "--bundle-manifest 与 --contract 必须同时提供")
             try:
                 bundle_obj = _parse_json_strict(Path(args.bundle_manifest).expanduser().read_text(encoding="utf-8"))
+                bundle_manifest_doc = bundle_obj
                 gate = contract_gate(bundle_obj, args.contract)
             except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
                 return _port_error("invalid_bundle_manifest", str(exc))
@@ -1056,10 +1065,27 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 sys.stderr.write("plugin-sandbox: 宿主侧失败: %s\n" % exc)
             return 2
+        reentry = None
+        if args.reenter_asset and record.get("status") == "ok":
+            try:
+                from .plugin_port_asset import candidate_from_record
+                from . import core as core_bridge
+                asset = candidate_from_record(bundle_manifest_doc, record, args.contract)
+                root_path = Path(args.root).expanduser().resolve() if args.root is not None else Path.cwd().resolve()
+                reentry = core_bridge.call_ok("asset-ledger-propose", {"root": str(root_path), "asset": asset})
+            except Exception as exc:
+                if args.json:
+                    sys.stdout.write(_canonical_line({"ok": False, "error": {"code": "reentry_failed", "message": str(exc)}}) + "\n")
+                else:
+                    sys.stderr.write("plugin-sandbox: 回灌候选资产失败: %s\n" % exc)
+                return 2
         if args.json:
-            sys.stdout.write(_canonical_line(record) + "\n")
+            out_doc = {"schema": "nf-plugin-sandbox-port-run/1", "record": record, "reentry": reentry} if reentry is not None else record
+            sys.stdout.write(_canonical_line(out_doc) + "\n")
         else:
             _print_record_human(record)
+            if reentry is not None:
+                sys.stdout.write("reentry candidate: %s (status=%s)\n" % (reentry.get("id"), reentry.get("status")))
         return _exit_code(record["status"])
     if args.command == "verify-audit":
         report = verify_audit_log(args.root)
