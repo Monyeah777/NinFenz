@@ -233,8 +233,54 @@
               ]
             }
           }
+        },
+        "provider_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "port_contracts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "in",
+            "out"
+          ],
+          "properties": {
+            "in": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^nf\\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$"
+              }
+            },
+            "out": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^nf\\.[a-z0-9][a-z0-9._-]*@[1-9][0-9]*$"
+              }
+            }
+          }
         }
-      }
+      },
+      "description": "可选 port_contracts/provider_ref 为端口化图提供合同绑定；旧图无此字段仍按原语义执行。"
     },
     "edge": {
       "type": "object",
