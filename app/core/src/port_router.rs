@@ -405,4 +405,14 @@ mod tests {
         assert_eq!(plan_port_closure(&c,&[w.clone()],"nf.t.c@1",&[],false,false).unwrap()["reachable"], false);
         assert_eq!(plan_port_closure(&c,&[w],"nf.t.c@1",&[],true,false).unwrap()["reachable"], true);
     }
+
+    #[test]
+    fn module_semantic_blocks_are_reachable_from_their_declared_request_contract() {
+        let module: Value = serde_json::from_str(include_str!("../../fixtures/schema/valid/nf-module/minimal.json")).unwrap();
+        let bundle = crate::port_contract::module_port_bundle(&module).unwrap();
+        let catalog = ContractCatalog::from_docs(bundle["contracts"].as_array().unwrap()).unwrap();
+        let p = plan_port_closure(&catalog, &[bundle["provider"].clone()], "nf.block.section@1", &["nf.module.mod-brief.request@1".to_string()], false, false).unwrap();
+        assert_eq!(p["reachable"], true);
+        assert_eq!(p["steps"][0]["provider_id"], "module:mod-brief@1.0.0");
+    }
 }
