@@ -713,10 +713,10 @@ def test_14_regression_surface_matrix_existing_generators_and_plan_sec10():
                            capture_output=True, text=True, encoding="utf-8")
         assert p.returncode == 0, script + " --check 红：" + p.stdout + p.stderr
     env = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert env["ok"] is True and env["result"]["ops_total"] == 867
+    assert env["ok"] is True and env["result"]["ops_total"] == 868
     env2 = run_cli("surface-matrix", "coverage", "--json").envelope()
     cov = env2["result"]
-    assert cov["ops_total"] == 867 and cov["by_surface"]["studio"]["present"] == 432
+    assert cov["ops_total"] == 868 and cov["by_surface"]["studio"]["present"] == 432
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
     assert (REPO / "app" / "tests" / "test_v6_57_e2e.py").is_file()
     assert (REPO / "app" / "tests" / "test_v6_56_e2e.py").is_file()

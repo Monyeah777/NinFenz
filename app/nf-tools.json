@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 867,
+  "count": 868,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -241,6 +241,7 @@
     "object-type-show",
     "object-type-validate",
     "order-batch-list",
+    "order-batch-port-plan",
     "order-branch-list",
     "order-branch-tree",
     "order-freeze-list",
@@ -393,7 +394,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 631,
+    "none": 632,
     "fs_write": 236,
     "unknown": 0
   },
@@ -9237,6 +9238,28 @@
       ]
     },
     {
+      "name": "order-batch-port-plan",
+      "documented": false,
+      "request_fields": [
+        "allow_degraded",
+        "allow_write",
+        "batch",
+        "orders",
+        "providers",
+        "root",
+        "seeds"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "order-branch-list",
       "documented": false,
       "request_fields": [
@@ -16505,7 +16528,7 @@
       ]
     }
   ],
-  "registry_digest": "2c8f5b7644a9b72a8671961622b4134ec33564baf2f9a95bb504c681af7cd41c",
-  "registry_version": "cap-reg-2026-12-29.36",
-  "digest": "a8b95f003ab2f6f36e79c883181f16d7bbe16ae34e13668b395abf06af7c083d"
+  "registry_digest": "198fa1ef6ee721f8ca2a60669e61a97ccc956501e21cc222a9584bb607df2c32",
+  "registry_version": "cap-reg-2026-12-29.37",
+  "digest": "c0c722b8857c6219e0fc724f23b0f5c3307d41c4ff6d97f23c3cf63d107778ac"
 }

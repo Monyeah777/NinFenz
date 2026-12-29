@@ -126,3 +126,23 @@ def test_order_port_plan_through_dev_run():
     plan = env["result"]
     assert plan["routable"] is True and plan["legacy"] is False
     assert plan["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
+
+
+def test_order_batch_port_plan_through_dev_run():
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.text@1"
+    batch = {"schema": "nf-order-batch/1", "id": "ob_smoke-0001",
+             "rows": [{"row": 1, "key": "A", "status": "succeeded", "order_id": order["id"]}]}
+    provider = {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a"*64,
+                "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                "availability":"available","side_effect":"read","consent_required":False}
+    r = run_cli("dev","run","--op","order-batch-port-plan","--input",json.dumps({"batch":batch,"orders":[order],"providers":[provider]}),"--json")
+    env = r.envelope(); assert env["ok"] is True
+    plan = env["result"]
+    assert plan["routable"] is True and plan["summary"]["planned"] == 1 and plan["legacy_orders"] == 0
+    assert plan["rows"][0]["route_plan"]["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
+    r2 = run_cli("dev","run","--op","order-batch-port-plan","--input",json.dumps({"batch":batch,"orders":[],"providers":[provider]}),"--json")
+    env2 = r2.envelope(); assert env2["ok"] is True
+    missing = env2["result"]
+    assert missing["routable"] is False and missing["summary"]["missing_orders"] == 1
+    assert missing["rows"][0]["error"] == "missing_order" and missing["rows"][0]["route_plan"] is None

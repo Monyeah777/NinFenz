@@ -35,6 +35,17 @@ pub fn order_port_plan(req: &Value) -> OpOutcome {
     Ok((0, crate::template_ports::plan_order_closure(rt.catalog(), rt.providers(), order, &seeds, allow_write, allow_degraded)?))
 }
 
+/// Read-only: closure planning over a production order batch matched by order_id.
+pub fn order_batch_port_plan(req: &Value) -> OpOutcome {
+    let batch = req.get("batch").ok_or_else(|| err("batch is required"))?;
+    let orders: Vec<Value> = match req.get("orders") { None => Vec::new(), Some(Value::Array(a)) => a.clone(), _ => return Err(err("orders must be an array of production orders")) };
+    let seeds: Vec<String> = match req.get("seeds") { None => Vec::new(), Some(Value::Array(a)) if a.iter().all(Value::is_string) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(), _ => return Err(err("seeds must be an array of contract ids")) };
+    let allow_write = req.get("allow_write").and_then(Value::as_bool).unwrap_or(false);
+    let allow_degraded = req.get("allow_degraded").and_then(Value::as_bool).unwrap_or(false);
+    let rt = runtime_for(req)?;
+    Ok((0, crate::template_ports::plan_batch_port_closure(rt.catalog(), rt.providers(), batch, &orders, &seeds, allow_write, allow_degraded)?))
+}
+
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
     let template = req.get("template").ok_or_else(|| err("template is required"))?;

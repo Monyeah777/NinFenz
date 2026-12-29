@@ -24,11 +24,11 @@ def test_generated_catalog_is_current():
 def test_all_867_capabilities_have_opaque_in_out_ports():
     d = _doc(); reg = json.loads((APP / "capability-registry.json").read_text(encoding="utf-8"))
     assert d["schema"] == "nf-port-capability-catalog/1"
-    assert d["counts"] == {"entries":867,"providers":867,"contracts":1761,"opaque":1744,"semantic":17,"missing":0}
-    assert len(d["providers"]) == len(reg["entries"]) == 867
+    assert d["counts"] == {"entries":868,"providers":868,"contracts":1763,"opaque":1746,"semantic":17,"missing":0}
+    assert len(d["providers"]) == len(reg["entries"]) == 868
     assert {p["adapter"]["registry_name"] for p in d["providers"]} == {e["name"] for e in reg["entries"]}
     ids = {c["id"] for c in d["contracts"]}
-    assert len(ids) == 1761
+    assert len(ids) == 1763
     for p in d["providers"]:
         assert p["kind"] == "core_op" and p["id"].startswith("core_op:")
         assert len(p["provides"]) == 1 and len(p["requires"]) == 1

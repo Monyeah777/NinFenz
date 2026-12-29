@@ -48,3 +48,18 @@ def test_live_mcp_process_calls_order_port_plan():
     sc = got["result"]["structuredContent"]
     assert sc["routable"] is True and sc["legacy"] is False
     assert sc["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
+
+
+def test_live_mcp_process_calls_order_batch_port_plan():
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.text@1"
+    batch = {"schema": "nf-order-batch/1", "id": "ob_mcp-0001",
+             "rows": [{"row": 1, "key": "A", "status": "succeeded", "order_id": order["id"]}]}
+    provider = {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":"a"*64,
+                "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                "availability":"available","side_effect":"read","consent_required":False}
+    by = _serve([_init(), {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"order-batch-port-plan","arguments":{"batch":batch,"orders":[order],"providers":[provider]}}}])
+    got = by[2]; assert "error" not in got, got
+    sc = got["result"]["structuredContent"]
+    assert sc["routable"] is True and sc["summary"]["planned"] == 1
+    assert sc["rows"][0]["route_plan"]["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_text"
