@@ -23,7 +23,7 @@ def test_report_is_honest_about_semantic_and_product_gaps():
     assert "semantic-bindings-present" not in d["summary"]["advisory_open"]
     assert "all-capabilities-typed-in-semantic-domain" in d["summary"]["advisory_open"]
     assert d["scope"].startswith("structural port-contract coverage only")
-    assert any("not yet exposed" in x for x in d["limitations"])
+    assert any("no end-to-end execution" in x and "reentry" in x for x in d["limitations"])
 
 
 def test_report_digest_is_self_consistent():

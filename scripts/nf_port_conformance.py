@@ -71,7 +71,7 @@ def build():
     gv = json.loads((ROOT / "app" / "schema" / "nf-pipeline-graph-v2.schema.json").read_text(encoding="utf-8"))
     gn = gv.get("$defs", {}).get("node", {}).get("properties", {})
     add("graph-v2-port-overlay-supported", "provider_ref" in gn and "port_contracts" in gn, "optional provider_ref + port_contracts on existing nf-pipeline-graph/2")
-    for op in ("port-route", "port-graph-check", "port-stale-diff", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-review"):
+    for op in ("port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "template-port-plan", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-import", "asset-ledger-review"):
         add("registered-op-" + op, op in names, "present in capability registry")
     sem = int(cat.get("counts", {}).get("semantic", 0))
     add("semantic-bindings-present", sem > 0, "semantic contract count=%d" % sem, required=False)
@@ -87,7 +87,7 @@ def build():
         "counts": {"registry_entries": len(names), "providers": len(prov), "contracts": len(cts), "semantic_contracts": sem},
         "checks": checks,
         "summary": {"required_passed": sum(1 for c in req_checks if c["ok"]), "required_failed": sum(1 for c in req_checks if not c["ok"]), "advisory_open": [c["id"] for c in adv_checks if not c["ok"]]},
-        "limitations": ["semantic contract coverage is not complete", "closure planner is not yet exposed as an op", "no end-to-end execution/reentry/UI acceptance proof in this report"],
+        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "no end-to-end execution of routed steps, artifact reentry, or Studio UI acceptance proof in this report"],
     }
     doc["report_digest"] = sha(doc)
     return doc

@@ -87,6 +87,12 @@
     },
     {
       "detail": "present in capability registry",
+      "id": "registered-op-port-plan",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
       "id": "registered-op-port-graph-check",
       "ok": true,
       "required": true
@@ -99,6 +105,18 @@
     },
     {
       "detail": "present in capability registry",
+      "id": "registered-op-template-port-requirements",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-template-port-plan",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
       "id": "registered-op-asset-ledger-list",
       "ok": true,
       "required": true
@@ -106,6 +124,12 @@
     {
       "detail": "present in capability registry",
       "id": "registered-op-asset-ledger-propose",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-import",
       "ok": true,
       "required": true
     },
@@ -135,12 +159,11 @@
     "semantic_contracts": 17
   },
   "limitations": [
-    "semantic contract coverage is not complete",
-    "closure planner is not yet exposed as an op",
-    "no end-to-end execution/reentry/UI acceptance proof in this report"
+    "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
+    "no end-to-end execution of routed steps, artifact reentry, or Studio UI acceptance proof in this report"
   ],
   "registry_digest": "7da92afda7b3b43ad0d00bd2aeecc049d1d4608321ffd415a27601f230a6da09",
-  "report_digest": "e4ebb8a8b98824a9d9c78d5d5ad884190178b5d72653cac66e321065901d8833",
+  "report_digest": "9ac57452df1d2cf89d85a1728b06e5cbad48b501793d0517a7655fc5d3d8631c",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -148,6 +171,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 19
+    "required_passed": 23
   }
 }
