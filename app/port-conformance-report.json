@@ -1,0 +1,154 @@
+{
+  "catalog_digest": "bfab0b6bc90c72e79990c02f2bb8ed5ac68f6fda9e887a30580dec00497d6f9d",
+  "checks": [
+    {
+      "detail": "registry_digest recomputed from registry body",
+      "id": "registry-digest",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "generated catalog equals nf_port_catalog.build()",
+      "id": "catalog-current",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "861 capabilities ↔ 861 providers",
+      "id": "all-capabilities-have-provider",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "each provider declares provides and requires",
+      "id": "all-providers-have-in-out",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "1722 op contracts + 10 legacy asset contracts",
+      "id": "contract-counts-match-registry",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "unresolved refs=0",
+      "id": "all-provider-contract-refs-resolve",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "invalid contracts=0",
+      "id": "contracts-validate-against-port-contract-schema",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "invalid providers=0",
+      "id": "providers-validate-against-provider-schema",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "legacy asset contracts present=10/10",
+      "id": "legacy-asset-contracts-present",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "unavailable providers=1",
+      "id": "deprecated-capability-is-not-available",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "slot.contract exists; legacy type retained",
+      "id": "production-template-slot-contract-supported",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "optional plugin ports declared",
+      "id": "plugin-bundle-ports-supported",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "optional provider_ref + port_contracts on existing nf-pipeline-graph/2",
+      "id": "graph-v2-port-overlay-supported",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-route",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-graph-check",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-stale-diff",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-list",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-propose",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-asset-ledger-review",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "semantic contract count=0",
+      "id": "semantic-bindings-present",
+      "ok": false,
+      "required": false
+    },
+    {
+      "detail": "semantic coverage 0/861",
+      "id": "all-capabilities-typed-in-semantic-domain",
+      "ok": false,
+      "required": false
+    }
+  ],
+  "counts": {
+    "contracts": 1732,
+    "providers": 861,
+    "registry_entries": 861,
+    "semantic_contracts": 0
+  },
+  "limitations": [
+    "semantic contract coverage is not complete",
+    "closure planner is not yet exposed as an op",
+    "no end-to-end execution/reentry/UI acceptance proof in this report"
+  ],
+  "registry_digest": "1847b17863a9910c2acd953c7bc96bb4414cda1cb68980178cb0eb93ab949751",
+  "report_digest": "43316e30486331f7765b57d90e9e9ad96fdd1b232b273414b643e538b02b901d",
+  "schema": "nf-port-conformance-report/1",
+  "scope": "structural port-contract coverage only; not full product acceptance",
+  "summary": {
+    "advisory_open": [
+      "semantic-bindings-present",
+      "all-capabilities-typed-in-semantic-domain"
+    ],
+    "required_failed": 0,
+    "required_passed": 19
+  }
+}

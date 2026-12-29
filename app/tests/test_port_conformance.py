@@ -1,0 +1,33 @@
+"""Structural Port Graph conformance report checks (scope is explicitly not product acceptance)."""
+from __future__ import annotations
+import json, subprocess, sys
+from pathlib import Path
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[2]
+REPORT = ROOT / "app/port-conformance-report.json"
+
+
+def test_report_is_current_and_required_checks_pass():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/nf_port_conformance.py"), "--check"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr + r.stdout
+    d = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert d["schema"] == "nf-port-conformance-report/1"
+    assert d["summary"]["required_failed"] == 0
+    assert d["summary"]["required_passed"] >= 19
+
+
+def test_report_is_honest_about_semantic_and_product_gaps():
+    d = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert d["counts"]["semantic_contracts"] == 0
+    assert "semantic-bindings-present" in d["summary"]["advisory_open"]
+    assert d["scope"].startswith("structural port-contract coverage only")
+    assert any("not yet exposed" in x for x in d["limitations"])
+
+
+def test_report_digest_is_self_consistent():
+    import hashlib
+    sys.path.insert(0, str(ROOT / "app/cli"))
+    from nf_app.canonical import canonical_bytes
+    d = json.loads(REPORT.read_text(encoding="utf-8")); got = d.pop("report_digest")
+    assert hashlib.sha256(canonical_bytes(d)).hexdigest() == got

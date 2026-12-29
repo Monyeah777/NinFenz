@@ -1,0 +1,115 @@
+#!/usr/bin/env python
+"""Structural conformance report for the NF Port Graph contract layer.
+
+This verifies coverage and schema consistency only. It is NOT a claim that the
+full product acceptance gates (actual execution, reentry loop, UI wiring) pass.
+
+Usage: python scripts/nf_port_conformance.py --write|--check
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for p in (ROOT / "app" / "cli", ROOT / "scripts"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from nf_app.canonical import canonical_bytes  # noqa: E402
+import nf_port_catalog  # noqa: E402
+from jsonschema import Draft202012Validator  # noqa: E402
+
+OUT = ROOT / "app" / "port-conformance-report.json"
+SCHEMA = "nf-port-conformance-report/1"
+
+
+def sha(v):
+    return hashlib.sha256(canonical_bytes(v)).hexdigest()
+
+
+def build():
+    reg = json.loads((ROOT / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    cat = json.loads((ROOT / "app" / "port-capability-catalog.json").read_text(encoding="utf-8"))
+    checks = []
+
+    def add(cid, ok, detail, required=True):
+        checks.append({"id": cid, "ok": bool(ok), "required": required, "detail": detail})
+
+    body = {k: v for k, v in reg.items() if k != "registry_digest"}
+    add("registry-digest", hashlib.sha256(canonical_bytes(body)).hexdigest() == reg.get("registry_digest"), "registry_digest recomputed from registry body")
+    fresh = nf_port_catalog.build()
+    add("catalog-current", fresh == cat, "generated catalog equals nf_port_catalog.build()")
+    names = {e["name"] for e in reg["entries"]}
+    prov = cat["providers"]
+    cts = cat["contracts"]
+    ids = {c["id"] for c in cts}
+    add("all-capabilities-have-provider", len(prov) == len(names) and {p["adapter"]["registry_name"] for p in prov} == names, "%d capabilities ↔ %d providers" % (len(names), len(prov)))
+    add("all-providers-have-in-out", all(len(p.get("provides", [])) >= 1 and len(p.get("requires", [])) >= 1 for p in prov), "each provider declares provides and requires")
+    add("contract-counts-match-registry", len(prov) == len(names) and len(cts) == 2 * len(names) + 10, "%d op contracts + 10 legacy asset contracts" % (2 * len(names)))
+    dangles = [(p["id"], x["contract"]) for p in prov for x in p.get("provides", []) + p.get("requires", []) if x.get("contract") not in ids]
+    add("all-provider-contract-refs-resolve", not dangles, "unresolved refs=%d" % len(dangles))
+    vc = Draft202012Validator(json.loads((ROOT / "app" / "schema" / "port" / "nf-port-contract.schema.json").read_text(encoding="utf-8")))
+    vp = Draft202012Validator(json.loads((ROOT / "app" / "schema" / "port" / "nf-port-provider.schema.json").read_text(encoding="utf-8")))
+    badc = sum(1 for c in cts if any(True for _ in vc.iter_errors(c)))
+    badp = sum(1 for p in prov if any(True for _ in vp.iter_errors(p)))
+    add("contracts-validate-against-port-contract-schema", badc == 0, "invalid contracts=%d" % badc)
+    add("providers-validate-against-provider-schema", badp == 0, "invalid providers=%d" % badp)
+    legacy = {"nf.asset.legacy.text@1", "nf.asset.legacy.file@1", "nf.asset.legacy.image@1", "nf.asset.legacy.fragment@1", "nf.asset.legacy.quote@1", "nf.asset.legacy.iade-report@1", "nf.asset.legacy.iade-pack@1", "nf.asset.legacy.iade-pipeline@1", "nf.asset.legacy.iade-template@1", "nf.asset.legacy.iade-evidence-set@1"}
+    add("legacy-asset-contracts-present", legacy <= ids, "legacy asset contracts present=%d/10" % len(legacy & ids))
+    dep = [p for p in prov if p.get("availability") == "unavailable"]
+    add("deprecated-capability-is-not-available", len(dep) == 1, "unavailable providers=%d" % len(dep))
+
+    tpl = json.loads((ROOT / "app" / "schema" / "production-template" / "nf-production-template.schema.json").read_text(encoding="utf-8"))
+    add("production-template-slot-contract-supported", "contract" in tpl.get("$defs", {}).get("slot", {}).get("properties", {}), "slot.contract exists; legacy type retained")
+    pb = json.loads((ROOT / "app" / "schema" / "plugin_lifecycle" / "nf-plugin-bundle.schema.json").read_text(encoding="utf-8"))
+    add("plugin-bundle-ports-supported", "ports" in pb.get("properties", {}), "optional plugin ports declared")
+    gv = json.loads((ROOT / "app" / "schema" / "nf-pipeline-graph-v2.schema.json").read_text(encoding="utf-8"))
+    gn = gv.get("$defs", {}).get("node", {}).get("properties", {})
+    add("graph-v2-port-overlay-supported", "provider_ref" in gn and "port_contracts" in gn, "optional provider_ref + port_contracts on existing nf-pipeline-graph/2")
+    for op in ("port-route", "port-graph-check", "port-stale-diff", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-review"):
+        add("registered-op-" + op, op in names, "present in capability registry")
+    sem = int(cat.get("counts", {}).get("semantic", 0))
+    add("semantic-bindings-present", sem > 0, "semantic contract count=%d" % sem, required=False)
+    add("all-capabilities-typed-in-semantic-domain", sem == len(names), "semantic coverage %d/%d" % (sem, len(names)), required=False)
+
+    req_checks = [c for c in checks if c["required"]]
+    adv_checks = [c for c in checks if not c["required"]]
+    doc = {
+        "schema": SCHEMA,
+        "scope": "structural port-contract coverage only; not full product acceptance",
+        "registry_digest": reg.get("registry_digest"),
+        "catalog_digest": cat.get("catalog_digest"),
+        "counts": {"registry_entries": len(names), "providers": len(prov), "contracts": len(cts), "semantic_contracts": sem},
+        "checks": checks,
+        "summary": {"required_passed": sum(1 for c in req_checks if c["ok"]), "required_failed": sum(1 for c in req_checks if not c["ok"]), "advisory_open": [c["id"] for c in adv_checks if not c["ok"]]},
+        "limitations": ["semantic contract coverage is not complete", "closure planner is not yet exposed as an op", "no end-to-end execution/reentry/UI acceptance proof in this report"],
+    }
+    doc["report_digest"] = sha(doc)
+    return doc
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    doc = build()
+    if a.check:
+        if not OUT.is_file():
+            print("port conformance report missing; run --write", file=sys.stderr); return 1
+        if json.loads(OUT.read_text(encoding="utf-8")) != doc:
+            print("port conformance report stale; run --write", file=sys.stderr); return 1
+    else:
+        OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    s = doc["summary"]
+    print("port conformance: required %d passed / %d failed; advisory open=%s" % (s["required_passed"], s["required_failed"], ",".join(s["advisory_open"]) or "none"))
+    return 0 if s["required_failed"] == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
