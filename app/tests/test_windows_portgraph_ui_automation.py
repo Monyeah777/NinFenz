@@ -1,9 +1,10 @@
 """Automated WinUI UI smoke for the Port Graph page (real Release app + System.Windows.Automation).
 
 Launches the built Release app with a temporary --data-root, drives the global search to the
-Port Graph page, reads the ledger status, runs the closure-plan query and reads a plan-watch
-state directory. Skips when the Release exe or a PowerShell host is unavailable, or when no
-interactive desktop can show the window.
+Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
+a confirmed IADE import and candidate acceptance write, and reads a plan-watch state directory.
+Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
+can show the window.
 """
 from __future__ import annotations
 
@@ -123,6 +124,9 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["assets_header"] == "assets (accepted): 0"
     assert payload["import_done_text"] == "import done: source=iade imported=1 skipped=0 invalid=0"
     assert payload["candidates_after_import"] == "candidates (candidate): 1"
+    assert re.fullmatch(r"review done: accept a_iade-[0-9a-f]{12}", payload["review_text"])
+    assert payload["assets_after_review"] == "assets (accepted): 1"
+    assert payload["candidates_after_review"] == "candidates (candidate): 0"
     assert payload["exec_gate"] == "write plan requires the confirm checkbox"
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"

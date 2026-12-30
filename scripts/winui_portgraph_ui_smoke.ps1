@@ -68,6 +68,23 @@ try {
         if ($el.Current.Name -ne $expected) { throw "$id text mismatch: " + $el.Current.Name }
         return $el.Current.Name
     }
+    # UIA ToggleState can lag behind CheckBox.IsChecked after a page refresh; normalize to Off then On
+    # immediately before a confirmed write so the page reads IsChecked==true.
+    function Ensure-Confirm($node) {
+        $c = Wait-ById $node "ConfirmCheck" 10
+        if (-not $c) { throw "ConfirmCheck not found" }
+        $pat = $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        for ($i = 0; $i -lt 2; $i++) {
+            if ($pat.Current.ToggleState.ToString() -eq "Off") { break }
+            $pat.Toggle()
+            $end = (Get-Date).AddSeconds(2)
+            while ((Get-Date) -lt $end -and $pat.Current.ToggleState.ToString() -ne "Off") { Start-Sleep -Milliseconds 100 }
+        }
+        $pat.Toggle()
+        $end = (Get-Date).AddSeconds(2)
+        while ((Get-Date) -lt $end -and $pat.Current.ToggleState.ToString() -ne "On") { Start-Sleep -Milliseconds 100 }
+        Start-Sleep -Milliseconds 250
+    }
     $nav = Wait-ById $root "NavToggleButton" $TimeoutSec
     if (-not $nav) { throw "NavToggleButton not found" }
     Invoke-El $nav
@@ -186,14 +203,31 @@ try {
     if ($ImportRoot -ne "") {
         $importRootBox = Wait-ById $root "ImportRootBox" 10
         Set-El $importRootBox $ImportRoot
-        $confirm = Wait-ById $root "ConfirmCheck" 10
-        $toggle = $confirm.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-        $toggle.Toggle()
-        Start-Sleep -Milliseconds 250
+        Ensure-Confirm $root
         $importBtn2 = Wait-ById $root "ImportButton" 10
         Invoke-El $importBtn2
         $importDoneText = Wait-TextStarts $root "ImportText" "import done:" 20
         $candidatesAfterImport = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 1" 10
+    }
+    $reviewText = $null
+    $assetsAfterReview = $null
+    $candidatesAfterReview = $null
+    if ($ImportRoot -ne "") {
+        $candList = Wait-ById $root "CandidateList" 10
+        $liCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
+        $candItems = $candList.FindAll([System.Windows.Automation.TreeScope]::Descendants, $liCond)
+        if ($candItems.Count -lt 1) { throw "candidate list has no items after import" }
+        $sel = $candItems[0].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+        $sel.Select()
+        Start-Sleep -Milliseconds 300
+        $reviewerBox = Wait-ById $root "ReviewerBox" 10
+        Set-El $reviewerBox "tester"
+        Ensure-Confirm $root
+        $acceptBtn = Wait-ById $root "AcceptButton" 10
+        Invoke-El $acceptBtn
+        $reviewText = Wait-TextStarts $root "ReviewText" "review done: accept " 20
+        $assetsAfterReview = Wait-TextExact $root "AssetListHeader" "assets (accepted): 1" 10
+        $candidatesAfterReview = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 0" 10
     }
     $watchText = $null
     if ($WatchState -ne "") {
@@ -206,7 +240,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress

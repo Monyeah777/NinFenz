@@ -218,7 +218,10 @@
       "assets_header": true,
       "iade_import_write": true,
       "candidates_after_import": 1,
-      "import_confirm_checked": true
+      "import_confirm_checked": true,
+      "candidate_accept_write": true,
+      "candidates_after_review": 0,
+      "accepted_after_review": 1
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }
