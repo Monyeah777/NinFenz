@@ -79,6 +79,8 @@ def build():
     sandbox_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_sandbox.py").read_text(encoding="utf-8")
     plugin_runtime_ok = all(x in sandbox_src for x in ("contract_gate", "--route-plan", "--reenter-asset")) and (ROOT / "app" / "cli" / "nf_app" / "plugin_port_invoke.py").is_file() and (ROOT / "app" / "cli" / "nf_app" / "plugin_port_asset.py").is_file()
     add("plugin-port-runtime-gated", plugin_runtime_ok, "sandbox requires a declared/chosen contract gate and can opt-in reenter plugin results as candidates")
+    provider_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_port_provider.py").read_text(encoding="utf-8")
+    add("installed-plugin-provider-discovery", "def installed_providers" in provider_src, "installed plugin store can be projected read-only into nf-port-provider/1 descriptors")
     sem = int(cat.get("counts", {}).get("semantic", 0))
     add("semantic-bindings-present", sem > 0, "semantic contract count=%d" % sem, required=False)
     add("all-capabilities-typed-in-semantic-domain", sem == len(names), "semantic coverage %d/%d" % (sem, len(names)), required=False)

@@ -326,3 +326,41 @@ def test_installed_plugin_providers_follow_lifecycle_state(tmp_path):
     mixed = installed_providers(root, bundles=bundles, granted_permissions=["workspace.read"])
     assert "com.nf.export-assistant" in mixed["unported"]
     assert {p["id"] for p in mixed["providers"]} == {"plugin:com.nf.word-count@1.1.0"}
+
+
+def test_installed_provider_routes_and_executes_via_route_plan(tmp_path, core):
+    from nf_app import core as core_bridge
+    from nf_app import plugin_lifecycle as pl
+    bundles = tmp_path / "bundles"
+    src = ROOT / "app/fixtures/plugin_lifecycle/bundles/com.nf.word-count/1.1.0/plugin.json"
+    dst = bundles / "com.nf.word-count" / "1.1.0" / "plugin.json"
+    dst.parent.mkdir(parents=True)
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    doc["ports"] = {"provides": [{"port": "out", "contract": "nf.asset.legacy.text@1"}], "requires": []}
+    dst.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    lifecycle_root = tmp_path / "lifecycle"
+    pl.install(lifecycle_root, "com.nf.word-count", version="1.1.0", bundles=bundles)
+    found = installed_providers(lifecycle_root, bundles=bundles, granted_permissions=doc["permissions"])
+    assert len(found["providers"]) == 1
+    env = core_bridge.call("port-route", {"requirements": [{"contract": "nf.asset.legacy.text@1", "allow_write": True}],
+                                          "providers": found["providers"]}, explicit=str(core))
+    assert env["ok"] is True and env["result"]["routable"] is True
+    chosen = env["result"]["requirements"][0]["chosen"]
+    assert chosen["provider_id"] == "plugin:com.nf.word-count@1.1.0" and chosen["kind"] == "plugin"
+    plan_path = tmp_path / "installed-route-plan.json"
+    plan_path.write_text(json.dumps(env["result"], ensure_ascii=False), encoding="utf-8")
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    bundle_path = tmp_path / "bundle.json"
+    bundle_path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    root = tmp_path / "e2e-root"
+    p = _sandbox_run(plugin_dir, bundle_path, None, root, extra=("--route-plan", str(plan_path), "--reenter-asset"))
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout.strip().splitlines()[-1])
+    assert out["schema"] == "nf-plugin-sandbox-port-run/1"
+    assert out["record"]["status"] == "ok" and out["record"]["result"]["words"] == 2
+    assert out["reentry"]["status"] == "candidate"
+    cand = json.loads((root / "asset-ledger" / "candidate" / f"{out['reentry']['id']}.json").read_text(encoding="utf-8"))
+    assert cand["status"] == "candidate"
+    assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
+    assert not (root / "asset-ledger" / "accepted").exists()

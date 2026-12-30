@@ -206,6 +206,12 @@
       "required": true
     },
     {
+      "detail": "installed plugin store can be projected read-only into nf-port-provider/1 descriptors",
+      "id": "installed-plugin-provider-discovery",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "semantic contract count=17",
       "id": "semantic-bindings-present",
       "ok": true,
@@ -231,7 +237,7 @@
     "Studio UI acceptance proof is absent in this report"
   ],
   "registry_digest": "8756f10950f79b98e6a4c48057ff704d2c54759b020aa0eb4c677573d62ffc0d",
-  "report_digest": "2471baad1e0fe38a19da5b9f6e2925e95d07101d1b237da84c3a8c86bd16cf5e",
+  "report_digest": "c8c05614576645fee2d10fa177cd96413c9d08b891ba8333a107ddf74425b0f4",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -239,6 +245,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 34
+    "required_passed": 35
   }
 }

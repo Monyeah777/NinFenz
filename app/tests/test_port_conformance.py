@@ -17,6 +17,7 @@ def test_report_is_current_and_required_checks_pass():
     assert d["summary"]["required_passed"] >= 30
     assert any(c["id"] == "post-run-reentry-opt-in-wired" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "plugin-port-runtime-gated" and c["ok"] for c in d["checks"])
+    assert any(c["id"] == "installed-plugin-provider-discovery" and c["ok"] for c in d["checks"])
 
 
 def test_report_is_honest_about_semantic_and_product_gaps():
