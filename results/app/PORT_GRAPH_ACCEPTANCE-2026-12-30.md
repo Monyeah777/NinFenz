@@ -22,6 +22,7 @@
 - VS MSBuild Release x64 构建 `NFStudio.App.csproj`：成功（EXIT 0）。
 - 真实界面（CUA 无障碍树观察，手工脚本、非 CI）：账本状态 `ledger: ok=true total=1 issues=0 digest=…`；只读计划执行 `read plan: ok=true executed=1 stopped_at=-`；closure plan `reachable=true steps=1 missing=0 digest=…`；graph check `typed=false routable=false bindings=0 edges=0 issues=0 digest=…`；stale diff `stale=true count=1 nodes=N1`；监听状态 `watch: status=finished pid=… cycles=1/1 stale=0 fresh=1`。
 - 未签名 MSIX：`app/scripts/package_winui_msix.py` 从 Release x64 产物生成成功（约 60.9MB，未签名、未做安装验收）。
+- CLI 文档：`app/docs/CLI.md` §151 记录 `nf dev plan-exec|plan-sweep|plan-refresh|plan-watch` 的命令面、结果 schema、同意闸与限制。
 - 机器可读证据：`results/app/portgraph-ui-acceptance-2026-12-30.json`、`app/port-conformance-report.json`、`results/app/WINDOWS_IADE_QUALITY_BASELINE-2026-12-23.json`。
 
 ## 未关闭项（limitations）

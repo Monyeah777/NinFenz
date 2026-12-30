@@ -126,7 +126,10 @@
     "conformance_required": "88 passed",
     "python_port_cli_surface": "51 passed (test_port_cli_surface + test_port_conformance, including plan-watch task remove and POSIX crontab logic tests)",
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
-    "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md"
+    "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md",
+    "cli_docs_section": "app/docs/CLI.md §151",
+    "text_hygiene_and_cli_contract": "3598 passed (test_text_hygiene + test_cli_contract)",
+    "scheduler_related_regression": "78 passed (cli_contract + nf_tools + port_mcp_surface + v6_21), 43 passed (capability_registry + v6_65 + port_capability_catalog + asset_ledger_contract)"
   },
   "refactor_notes": "PortGraphUiActions (NFStudio.App.Core) owns file/JSON handling; the App-layer page is free of System.Text.Json and CJK literals; static labels use zh/en resource keys; inputs carry AutomationProperties.SetName.",
   "os_task_selftest": {
