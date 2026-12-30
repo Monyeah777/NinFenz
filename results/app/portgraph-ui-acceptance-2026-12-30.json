@@ -1,0 +1,40 @@
+{
+  "schema": "nf-portgraph-ui-acceptance/1",
+  "observed_at": "2026-12-30",
+  "environment": "Windows desktop session; Visual Studio 2022 MSBuild; net8.0-windows10.0.19041.0; Windows App Runtime 1.7 installed",
+  "build": {
+    "command": "MSBuild app/windows/src/NFStudio.App/NFStudio.App.csproj -restore -p:Configuration=Release -p:Platform=x64",
+    "exit": 0,
+    "app": "app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0/NFStudio.App.exe"
+  },
+  "launch": {
+    "data_root": "app/windows/build/ui-data",
+    "window_title": "NF Studio · 主页",
+    "note": "the default LOCALAPPDATA data root is not writable inside the DSH tool sandbox; --data-root to a workspace directory starts the same build cleanly"
+  },
+  "navigation": {
+    "via": "global search (NavToggleButton -> GlobalSearchHint -> value Port Graph -> invoke result)",
+    "result": "转到 最近 · Port Graph   ·   基础",
+    "observed_page": "Port Graph",
+    "window_title": "NF Studio · Port Graph"
+  },
+  "observed": {
+    "ledger_verify_ok": true,
+    "status_text": "账本完整性: ok=true total=0 issues=0 digest=8b689127c8655a4b5bfc840251a54a6de3aa864d98b0d78b7bf1510124454a3b; 可路由 accepted 资产: 0",
+    "controls": ["TitleText", "RefreshButton", "StatusText", "OrderIdBox", "PlanButton", "CandidatesHeader", "CandidateList", "ReviewerBox", "AcceptButton", "RejectButton", "ExecHeader", "BucketBox", "ExecConfirmCheck", "ExecButton", "ExecText"],
+    "confirm_gate": "invoke ExecButton without checkbox -> ExecText = 执行写计划需要勾选确认"
+  },
+  "automation": {
+    "tool": "CUA accessibility tree (Windows UI Automation)",
+    "scripted_ci_test": false,
+    "note": "the repository NFStudio.UiSmoke managed UIA run did not observe controls in this DSH environment; the CUA tree did"
+  },
+  "packaging": {
+    "script": "app/scripts/package_winui_msix.py",
+    "msix": "app/windows/build/NFStudio-0.4.0-r110-final.msix",
+    "msix_unsigned": true,
+    "msix_bytes": 60898130,
+    "msix_sha256": "9DF52ED731285F1FC21F602319709E50679A581BA81BD057A3E61B5B86D17309",
+    "signed_install_acceptance": false
+  }
+}

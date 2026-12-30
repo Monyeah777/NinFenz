@@ -13,7 +13,7 @@
 ```
 src/NFStudio.CoreClient/   # P/Invoke + JSON 信封（零依赖）
 src/NFStudio.App.Core/     # 服务与纯函数：生产链、IADE 数据面、布局、策略、导出历史…
-src/NFStudio.App/          # WinUI 壳：MainWindow + 82 页（IADE 主工作台 WorkbenchPage 等）
+src/NFStudio.App/          # WinUI 壳：MainWindow + 83 页（IADE 主工作台 WorkbenchPage 等）
 tests/                     # 8 个测试项目（App.Core.Tests / CoreClient.Tests + 6 个可执行冒烟；部分进 app-native CI）
 src/*/bin、obj             # 构建产物（不入仓）
 dist/                      # 本地发布目录（.gitignore 覆盖面，不入仓）

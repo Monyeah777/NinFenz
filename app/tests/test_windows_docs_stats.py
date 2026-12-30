@@ -29,7 +29,7 @@ def test_windows_docs_stats_green() -> None:
     payload = json.loads(r.stdout[: r.stdout.rfind("WINDOWS DOCS STATS: ok")].strip())
     assert payload["issues"] == []
     stats = payload["stats"]
-    assert stats["pages"] == 82
+    assert stats["pages"] == 83
     assert stats["main_window_buttons"] == 77
     assert stats["test_projects"] == 8
     assert stats["smoke_projects"] == 6

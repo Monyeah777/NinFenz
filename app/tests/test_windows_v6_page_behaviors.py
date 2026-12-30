@@ -1,4 +1,4 @@
-"""V6 49 页逐页「行为锚点」补充断言（在静态契约与 UIA 打开 smoke 之上）。
+"""V6 50 页逐页「行为锚点」补充断言（在静态契约与 UIA 打开 smoke 之上）。
 
 静态契约（test_windows_v6_pages.py）只验证 x:Class/Click 解析/可访问性/ServiceGraph。
 这里补：每页的 Click handler 必须有真实方法体并能进入服务调用；不得是空壳或抛 NotImplemented。
@@ -85,7 +85,7 @@ def test_no_v6_click_handler_is_an_empty_stub() -> None:
 
 
 def test_v6_page_behavior_anchors_cover_all_49() -> None:
-    assert len(v6_pages()) == 49
+    assert len(v6_pages()) == 50
 
 
 def all_pages() -> list[str]:
@@ -94,7 +94,7 @@ def all_pages() -> list[str]:
 
 def test_all_82_pages_have_service_or_servicegraph_anchor() -> None:
     pages = all_pages()
-    assert len(pages) == 82
+    assert len(pages) == 83
     bad = []
     for name in pages:
         cs = (PAGES / f"{name}.xaml.cs").read_text(encoding="utf-8", errors="ignore")

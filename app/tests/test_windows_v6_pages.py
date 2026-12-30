@@ -1,4 +1,4 @@
-"""V6 新增 49 页的逐页静态契约检查（不是功能/UIA 单测；是每页都有的接线判据）。"""
+"""V6 新增 50 页的逐页静态契约检查（不是功能/UIA 单测；是每页都有的接线判据）。"""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def v6_pages() -> list[str]:
 
 def test_v6_page_count_is_49() -> None:
     pages = v6_pages()
-    assert len(pages) == 49, f"V6 页数应为 49，实得 {len(pages)}"
+    assert len(pages) == 50, f"V6 页数应为 50，实得 {len(pages)}"
     for name in pages:
         assert (PAGES / f"{name}.xaml").is_file() and (PAGES / f"{name}.xaml.cs").is_file()
 

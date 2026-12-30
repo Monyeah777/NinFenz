@@ -13,7 +13,7 @@ def test_readme_page_count_matches_code() -> None:
     text = README.read_text(encoding="utf-8")
     base = json.loads(BASELINE.read_text(encoding="utf-8"))
     pages = base["metrics"]["ui"]["pages"]
-    assert pages == 82
+    assert pages == 83
     assert f"{pages} 页" in text
     assert "33 页" not in text, "README 还有旧的 33 页"
 

@@ -15,9 +15,9 @@ CJK = re.compile(r"[\u4e00-\u9fff]")
 NAV_BUTTON_TOTAL = 77
 NAV_CHINESE_TOTAL = 45
 PAGES = APP / "Pages"
-PAGE_XAML_TOTAL = 82
-PAGE_XUID_TOTAL = 1896
-PAGE_TEXT_PROP_TOTAL = 1942
+PAGE_XAML_TOTAL = 83
+PAGE_XUID_TOTAL = 1897
+PAGE_TEXT_PROP_TOTAL = 1943
 PAGE_LOCALIZED_A11Y_TOTAL = 15
 PAGE_DYNAMIC_BINDING_TOTAL = 2
 TEXT_PROPS = ("Text", "Content", "Header", "PlaceholderText", "ToolTipService.ToolTip")
@@ -147,7 +147,7 @@ def _dynamic_text_props(el: ET.Element) -> dict[str, str]:
 
 
 def test_pages_all_have_page_scoped_x_uid() -> None:
-    """82 个 Pages/*.xaml 全有页内唯一的页面级 x:Uid；命名 = <PageStem>_<x:Name|Tag_NN>。"""
+    """83 个 Pages/*.xaml 全有页内唯一的页面级 x:Uid；命名 = <PageStem>_<x:Name|Tag_NN>。"""
     pages = _pages()
     assert len(pages) == PAGE_XAML_TOTAL, f"Pages 数变了：{len(pages)}"
     uids: list[str] = []
@@ -183,7 +183,7 @@ def test_pages_static_text_attrs_are_all_xuid_and_bindings_untouched() -> None:
                     missing.append((p.name, el.tag.split("}")[-1], sorted(static)))
     assert not missing, f"仍有静态文本元素缺 x:Uid（前 5 个）：{missing[:5]}"
     assert total_attrs == PAGE_TEXT_PROP_TOTAL, f"静态文本属性总数变了：{total_attrs}"
-    assert total_elements == PAGE_XUID_TOTAL == 1896
+    assert total_elements == PAGE_XUID_TOTAL == 1897
     assert dynamic_attrs == PAGE_DYNAMIC_BINDING_TOTAL, "动态绑定属性数量变了"
     zh = _resw("zh-CN")
     en = _resw("en-US")
@@ -230,7 +230,7 @@ def test_pages_zh_matches_xaml_verbatim_and_en_is_translated() -> None:
                 assert zh.get(key) and en.get(key), f"本地化可访问属性缺一种语言：{key}"
                 assert zh[key] != en[key], f"可访问属性译文与中文相同：{key}"
     assert not mismatches, f"zh-CN 与 XAML 字面量不一致（前 5 个）：{mismatches[:5]}"
-    assert len(expected) == PAGE_TEXT_PROP_TOTAL + PAGE_LOCALIZED_A11Y_TOTAL == 1957
+    assert len(expected) == PAGE_TEXT_PROP_TOTAL + PAGE_LOCALIZED_A11Y_TOTAL == 1958
     assert cjk_keys == 1520, f"中文静态文本属性计数变了：{cjk_keys}"
     stems = {p.stem for p in _pages()}
     old_nav = {"ModeBox.Header", "StatusHeader.Text"}

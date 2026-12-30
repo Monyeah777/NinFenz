@@ -423,6 +423,7 @@ public sealed partial class MainWindow : Window
     private void OnStyle(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StylePage), _svc);
     private void OnShare(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SharePage), _svc);
     private void OnPortable(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PortablePage), _svc);
+    private void OnPortGraph(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PortGraphPage), _svc);
     private void OnMigration(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MigrationPage), _svc);
     private void OnDelivery(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DeliveryPage), _svc);
     private void OnBackup(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BackupPage), _svc);

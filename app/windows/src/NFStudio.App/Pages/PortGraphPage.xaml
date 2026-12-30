@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="12" Padding="24">
-            <TextBlock x:Name="TitleText" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+            <TextBlock x:Name="TitleText" x:Uid="PortGraphPage_Title" Text="Port Graph" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Name="RefreshButton" Click="OnRefreshClick" Style="{StaticResource AccentButtonStyle}" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
             <StackPanel Orientation="Horizontal" Spacing="8">

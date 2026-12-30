@@ -7,6 +7,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class PortGraphPage : CancellablePage
 {
+    private readonly ServiceGraph _svc = ServiceGraph.Current;
     private readonly PortGraphService? _service;
     private readonly PortGraphPageViewModel? _vm;
     private readonly List<string> _candidateIds = new();
@@ -14,11 +15,10 @@ public sealed partial class PortGraphPage : CancellablePage
     public PortGraphPage()
     {
         InitializeComponent();
-        TitleText.Text = "Port Graph";
         RefreshButton.Content = "刷新账本状态";
         PlanButton.Content = "查看订单路由";
         OrderIdBox.PlaceholderText = "订单 id（po_...）";
-        _service = ServiceGraph.Current.PortGraph;
+        _service = _svc.PortGraph;
         _vm = _service is null ? null : new PortGraphPageViewModel(_service);
         CandidatesHeader.Text = "候选资产";
         ReviewerBox.PlaceholderText = "审核人";
@@ -36,7 +36,11 @@ public sealed partial class PortGraphPage : CancellablePage
         Refresh();
     }
 
-    private void OnRefreshClick(object sender, RoutedEventArgs e) => Refresh();
+    private void OnRefreshClick(object sender, RoutedEventArgs e)
+    {
+        if (_svc.PortGraph is null) { StatusText.Text = "PortGraphService 不可用"; return; }
+        Refresh();
+    }
 
     private void OnPlanClick(object sender, RoutedEventArgs e)
     {

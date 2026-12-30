@@ -29,7 +29,7 @@ X_NS = "{http://schemas.microsoft.com/winfx/2006/xaml}"
 
 V6_PROTOCOL_NUMBER = re.compile(r"V6-\d+")
 TITLE_STYLE_MARKER = "TitleTextBlockStyle"
-PAGE_COUNT = 82
+PAGE_COUNT = 83
 
 # ---- 旧式内联空态提示的棘轮（2026-12-24 实测，只许下降） ----
 # 列表占位：Pages/*.xaml.cs 里 *List.Items.Add("（…") / Items.Add("尚无…") 字面量条数。
@@ -252,7 +252,7 @@ def test_title_textblock_style_never_shows_v6_protocol_number() -> None:
 # ---- 零容忍：每个 Page 有 PageHeader（TitleTextBlockStyle H1 且确有标题文字） ----
 
 def test_every_page_has_a_page_header_with_title_text() -> None:
-    """82 个 Pages/*.xaml 每个都有 TitleTextBlockStyle 的 PageHeader，且有静态/资源/动态标题文字。"""
+    """83 个 Pages/*.xaml 每个都有 TitleTextBlockStyle 的 PageHeader，且有静态/资源/动态标题文字。"""
     zh, en = _resw("zh-CN"), _resw("en-US")
     pages = _pages()
     assert len(pages) == PAGE_COUNT, f"Pages 数变了：{len(pages)}"
@@ -424,7 +424,7 @@ def test_design_gate_counterexamples_are_classified() -> None:
     assert len(_empty_containers(no_cta)) == 1
 
 
-# ---- UX P0-6 收口：82 页每页恰好 1 个 Accent 主 CTA（必须可点、有文案、有真实处理器） ----
+# ---- UX P0-6 收口：83 页每页恰好 1 个 Accent 主 CTA（必须可点、有文案、有真实处理器） ----
 
 PRIMARY_STYLE = "AccentButtonStyle"
 # 主色候选不能改名绕过：Workbench 的 WbPrimaryButton 已收口为唯一 AccentButtonStyle。
