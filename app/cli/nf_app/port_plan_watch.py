@@ -448,12 +448,14 @@ def stop(state_dir: Any, *, timeout: float = 5.0) -> dict:
             "was_alive": bool(was_alive), "forced": forced, "state": latest}
 
 
-def run_worker(state_dir: Any, *, once: bool = False) -> dict:
+def run_worker(state_dir: Any, *, once: bool = False, forever: bool = False) -> dict:
     """Worker loop: re-sweep each interval, optionally materialize refreshed plans, update state.json.
 
     once=True runs exactly one cycle then exits (used by OS scheduled task triggers); it clears any
     stale stop flag first and preserves execution_keys/executions recorded in state.json.
     """
+    if once and forever:
+        raise AppError("NF-E-003", message="--once 与 --forever 不能同时使用", fix="二选一")
     state = Path(state_dir).expanduser().resolve()
     req_path = state / "request.json"
     if not req_path.is_file():
@@ -481,13 +483,13 @@ def run_worker(state_dir: Any, *, once: bool = False) -> dict:
         except AppError:
             cache = {}
     stop_flag = state / "stop"
-    if once:
+    if once or forever:
         try:
             stop_flag.unlink()
         except FileNotFoundError:
             pass
     interval = float(req.get("interval_ms") or 1000) / 1000.0
-    cycles = 1 if once else int(req.get("cycles") or 0)
+    cycles = 1 if once else (0 if forever else int(req.get("cycles") or 0))
     completed = int(doc.get("cycles_completed") or 0)
     common = {"root": req.get("root"), "providers": req.get("providers"),
               "contracts": req.get("contracts"), "inputs": req.get("inputs")}
@@ -563,7 +565,7 @@ def _check_task_name(name: Any) -> str:
 
 def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", name: Any = None,
                     python_exe: Any = None, cli_dir: Any = None, repo_root: Any = None,
-                    platform: str | None = None) -> dict:
+                    platform: str | None = None, startup_dir: Any = None) -> dict:
     """Build an OS scheduled task descriptor that runs one plan-watch cycle per trigger."""
     state = Path(state_dir).expanduser().resolve()
     req_path = state / "request.json"
@@ -575,28 +577,47 @@ def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", na
         raise AppError("NF-E-003", message="plan-watch request.json 不是 %s" % REQUEST_SCHEMA, fix="重新 plan-watch start")
     if isinstance(every, bool) or not isinstance(every, int) or every < 1:
         raise AppError("NF-E-003", message="--every 必须是 >= 1 的整数", fix="例如 --every 10 --unit minute")
-    if unit not in ("minute", "hour"):
-        raise AppError("NF-E-003", message="--unit must be minute or hour", fix="用 --unit minute 或 --unit hour")
+    platform = platform or ("windows" if os.name == "nt" else "posix")
+    if platform not in ("windows", "posix"):
+        raise AppError("NF-E-003", message="platform must be windows or posix", fix="留空按当前平台，或传 windows/posix")
+    allowed_units = ("minute", "hour", "logon", "startup") if platform == "windows" else ("minute", "hour", "boot")
+    if unit not in allowed_units:
+        raise AppError("NF-E-003", message="--unit for %s must be one of %s" % (platform, ", ".join(allowed_units)),
+                       fix="Windows 用 minute/hour/logon；POSIX 用 minute/hour/boot")
     if name is None:
         name = "NFPortWatch-" + hashlib.sha256(str(state).encode("utf-8")).hexdigest()[:12]
     name = _check_task_name(name)
     py = str(python_exe or sys.executable)
     cli = str(Path(cli_dir).resolve()) if cli_dir else str(Path(__file__).resolve().parents[1])
     repo = str(Path(repo_root).resolve()) if repo_root else str(Path(__file__).resolve().parents[3])
-    argv = [py, "-m", "nf_app", "dev", "plan-watch", "run", "--state", str(state), "--once", "--json"]
-    platform = platform or ("windows" if os.name == "nt" else "posix")
-    if platform not in ("windows", "posix"):
-        raise AppError("NF-E-003", message="platform must be windows or posix", fix="留空按当前平台，或传 windows/posix")
+    periodic = unit in ("minute", "hour")
+    argv = [py, "-m", "nf_app", "dev", "plan-watch", "run", "--state", str(state),
+            "--once" if periodic else "--forever", "--json"]
     if platform == "windows":
         cmdline = subprocess.list2cmdline(argv)
         launcher_path = state / "run-watch.cmd"
         launcher = ["@echo off", "chcp 65001 >nul", "setlocal", 'set "PYTHONPATH=%s"' % cli,
                     'cd /d "%s"' % repo, 'set "PYTHONUTF8=1"', cmdline, "exit /b %ERRORLEVEL%"]
-        sc = "MINUTE" if unit == "minute" else "HOURLY"
-        register = {"tool": "schtasks",
-                    "argv": ["schtasks", "/Create", "/SC", sc, "/MO", str(every), "/TN", name,
-                             "/TR", subprocess.list2cmdline(["cmd.exe", "/c", str(launcher_path)]), "/F"]}
-        schedule = {"kind": "schtasks", "sc": sc, "mo": every}
+        tr = subprocess.list2cmdline(["cmd.exe", "/c", str(launcher_path)])
+        if unit == "logon":
+            register = {"tool": "schtasks", "argv": ["schtasks", "/Create", "/SC", "ONLOGON", "/TN", name, "/TR", tr, "/F"]}
+            schedule = {"kind": "schtasks", "sc": "ONLOGON"}
+        elif unit == "startup":
+            if startup_dir:
+                folder = Path(startup_dir).expanduser()
+            else:
+                appdata = os.environ.get("APPDATA")
+                if not appdata:
+                    raise AppError("NF-E-003", message="--unit startup 需要 APPDATA 或显式 startup_dir", fix="在 Windows 用户会话运行，或传 startup_dir")
+                folder = Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+            target = folder / (name + ".cmd")
+            content = "@echo off\r\nstart \"\" /min \"" + str(launcher_path) + "\"\r\n"
+            register = {"tool": "startup-folder", "path": str(target), "content": content}
+            schedule = {"kind": "startup-folder", "path": str(target)}
+        else:
+            sc = "MINUTE" if unit == "minute" else "HOURLY"
+            register = {"tool": "schtasks", "argv": ["schtasks", "/Create", "/SC", sc, "/MO", str(every), "/TN", name, "/TR", tr, "/F"]}
+            schedule = {"kind": "schtasks", "sc": sc, "mo": every}
     else:
         if unit == "minute" and every > 59:
             raise AppError("NF-E-003", message="--every 在 minute 单位下需 1..59", fix="减小 --every 或改用 --unit hour")
@@ -606,7 +627,9 @@ def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", na
         run_line = "exec " + " ".join(shlex.quote(x) for x in argv)
         launcher = ["#!/bin/sh", "export PYTHONPATH=%s" % shlex.quote(cli), "cd %s" % shlex.quote(repo),
                     "export PYTHONUTF8=1", run_line]
-        if unit == "minute":
+        if unit == "boot":
+            cron_expr = "@reboot"
+        elif unit == "minute":
             cron_expr = ("*/%d * * * *" % every) if every > 1 else "* * * * *"
         else:
             cron_expr = ("0 */%d * * *" % every) if every > 1 else "0 * * * *"
@@ -617,7 +640,7 @@ def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", na
                     "line": cron_line, "marker": marker}
         schedule = {"kind": "cron", "expression": cron_expr}
     descriptor = {"schema": TASK_SCHEMA, "platform": platform, "name": name, "state_dir": str(state),
-                  "every": every, "unit": unit, "command": argv, "cwd": repo,
+                  "every": every if periodic else None, "unit": unit, "command": argv, "cwd": repo,
                   "env": {"PYTHONPATH": cli, "PYTHONUTF8": "1"}, "schedule": schedule,
                   "launcher": {"path": str(launcher_path), "content": "\n".join(launcher) + "\n"},
                   "register": register, "written": False, "registered": False}
@@ -663,13 +686,27 @@ def apply_task(descriptor: dict, *, runner: Any = None) -> dict:
     run = runner or subprocess.run
     reg = descriptor.get("register") or {}
     if descriptor.get("platform") == "windows":
-        argv = list(reg.get("argv") or [])
-        if not argv:
-            raise AppError("NF-E-003", message="task descriptor has no schtasks argv")
         launcher = Path((descriptor.get("launcher") or {}).get("path") or "")
         if not str(launcher) or not launcher.is_file():
             raise AppError("NF-E-003", message="launcher script missing; write it before --apply",
                            fix="先运行 plan-watch task --write 生成启动脚本，再 --apply")
+        if reg.get("tool") == "startup-folder":
+            target = Path(reg.get("path") or "")
+            if not str(target):
+                raise AppError("NF-E-003", message="startup descriptor has no target path")
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with open(target, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(reg.get("content") or "")
+            except OSError as exc:
+                raise AppError("NF-E-003", message="无法写 Startup 启动脚本: %s" % exc,
+                               fix="检查 Startup 目录权限: %s" % target.parent) from exc
+            out = dict(descriptor)
+            out["registered"] = True
+            return out
+        argv = list(reg.get("argv") or [])
+        if not argv:
+            raise AppError("NF-E-003", message="task descriptor has no schtasks argv")
         try:
             proc = run(argv, capture_output=True, text=True, timeout=60)
         except Exception as exc:  # noqa: BLE001 - registration failure is reported, not hidden
@@ -730,19 +767,30 @@ def remove_task(descriptor: dict, *, runner: Any = None) -> dict:
         name = descriptor.get("name")
         if not isinstance(name, str) or not name:
             raise AppError("NF-E-003", message="task descriptor has no task name")
-        argv = ["schtasks", "/Delete", "/TN", name, "/F"]
-        try:
-            proc = run(argv, capture_output=True, text=True, timeout=60)
-        except Exception as exc:  # noqa: BLE001
-            raise AppError("NF-E-003", message="schtasks 删除调用失败: %s" % exc) from exc
-        if getattr(proc, "returncode", 1) != 0:
-            detail = (getattr(proc, "stderr", "") or getattr(proc, "stdout", "") or "")
-            low = detail.lower()
-            if "cannot find" in low or "does not exist" in low or "找不到" in detail or "不存在" in detail:
+        if reg.get("tool") == "startup-folder":
+            target = Path(reg.get("path") or "")
+            if not str(target):
+                raise AppError("NF-E-003", message="startup descriptor has no target path")
+            try:
+                target.unlink()
+            except FileNotFoundError:
                 already = True
-            else:
-                raise AppError("NF-E-003", message="schtasks 删除失败(exit=%s): %s" % (getattr(proc, "returncode", "?"), detail[:300]),
-                               fix="检查任务名/权限，或手动执行 schtasks /Delete /TN %s /F" % name)
+            except OSError as exc:
+                raise AppError("NF-E-003", message="无法删除 Startup 启动脚本: %s" % exc) from exc
+        else:
+            argv = ["schtasks", "/Delete", "/TN", name, "/F"]
+            try:
+                proc = run(argv, capture_output=True, text=True, timeout=60)
+            except Exception as exc:  # noqa: BLE001
+                raise AppError("NF-E-003", message="schtasks 删除调用失败: %s" % exc) from exc
+            if getattr(proc, "returncode", 1) != 0:
+                detail = (getattr(proc, "stderr", "") or getattr(proc, "stdout", "") or "")
+                low = detail.lower()
+                if "cannot find" in low or "does not exist" in low or "找不到" in detail or "不存在" in detail:
+                    already = True
+                else:
+                    raise AppError("NF-E-003", message="schtasks 删除失败(exit=%s): %s" % (getattr(proc, "returncode", "?"), detail[:300]),
+                                   fix="检查任务名/权限，或手动执行 schtasks /Delete /TN %s /F" % name)
     else:
         marker = reg.get("marker") or "# nf-port-watch"
         line = reg.get("line") or ""

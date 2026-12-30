@@ -2027,3 +2027,109 @@ def test_plan_watch_start_and_task_report_file_errors_as_app_errors(tmp_path):
     we = w.json()
     assert we["error"]["code"] == "NF-E-003" and "启动脚本" in we["error"]["message"], we
     assert not (state / "task.json").exists()
+
+
+def test_plan_watch_logon_boot_descriptors_and_forever_worker(tmp_path):
+    import os
+    import subprocess
+    import sys
+    import time
+    from nf_app import port_plan_watch as wv
+    from nf_app.errors import AppError
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    state = tmp_path / "state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished" and doc["cycles_completed"] == 1
+    win = wv.task_descriptor(str(state), unit="logon", name="nf-port-watch-logon", platform="windows")
+    assert "--forever" in win["command"] and "--once" not in win["command"]
+    assert win["every"] is None and win["unit"] == "logon"
+    assert win["schedule"] == {"kind": "schtasks", "sc": "ONLOGON"}
+    argv = win["register"]["argv"]
+    assert "/SC" in argv and argv[argv.index("/SC") + 1] == "ONLOGON" and "/MO" not in argv
+    assert "run-watch.cmd" in argv[argv.index("/TR") + 1]
+    posix = wv.task_descriptor(str(state), unit="boot", name="nf-port-watch-boot", platform="posix")
+    assert "--forever" in posix["command"] and "--once" not in posix["command"]
+    assert posix["every"] is None and posix["schedule"] == {"kind": "cron", "expression": "@reboot"}
+    assert posix["register"]["line"].startswith("@reboot ")
+    assert "--forever" in posix["register"]["line"] and "--once" not in posix["register"]["line"]
+    assert "--forever" in posix["launcher"]["content"]
+    for platform, unit in (("windows", "boot"), ("posix", "logon")):
+        try:
+            wv.task_descriptor(str(state), unit=unit, name="nf-port-watch-bad", platform=platform)
+            raise AssertionError("expected AppError")
+        except AppError as exc:
+            assert exc.code == "NF-E-003"
+    both = run_cli("dev", "plan-watch", "run", "--state", str(state), "--once", "--forever", "--json")
+    assert both.returncode != 0 and both.json()["error"]["code"] == "NF-E-003"
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "app/cli") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["PYTHONUTF8"] = "1"
+    proc = subprocess.Popen([sys.executable, "-m", "nf_app", "dev", "plan-watch", "run", "--state", str(state),
+                             "--forever", "--json"], cwd=str(ROOT), env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True)
+    try:
+        running = _wait_watch_state(state, lambda d: (d.get("cycles_completed") or 0) >= 2 and d.get("status") == "running", timeout=20.0)
+        assert running is not None and running["cycles_completed"] >= 2, running
+        (state / "stop").write_text("stop\n", encoding="utf-8")
+        out, err = proc.communicate(timeout=20)
+        assert proc.returncode == 0, (proc.returncode, out[-400:], err[-400:])
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate()
+    final = json.loads((state / "state.json").read_text(encoding="utf-8"))
+    assert final["status"] == "stopped" and final["cycles_completed"] >= 2, final
+    assert final["last"]["fresh"] == 1 and final["last"]["stale"] == 0
+
+
+def test_plan_watch_startup_folder_descriptor_apply_remove(tmp_path):
+    from nf_app import port_plan_watch as wv
+    from nf_app.errors import AppError
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    state = tmp_path / "state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    startup = tmp_path / "Startup"
+    desc = wv.task_descriptor(str(state), unit="startup", name="nf-port-watch-startup",
+                              platform="windows", startup_dir=str(startup))
+    assert "--forever" in desc["command"] and "--once" not in desc["command"]
+    assert desc["every"] is None and desc["unit"] == "startup"
+    assert desc["register"]["tool"] == "startup-folder"
+    target = startup / "nf-port-watch-startup.cmd"
+    assert desc["register"]["path"] == str(target)
+    assert desc["schedule"] == {"kind": "startup-folder", "path": str(target)}
+    applied = wv.apply_task(wv.write_launcher(desc))
+    assert applied["registered"] is True and target.is_file()
+    content = target.read_text(encoding="utf-8")
+    assert content.startswith("@echo off") and "/min" in content and "run-watch.cmd" in content
+    assert str(state.resolve()) in content
+    cli_startup = run_cli("dev", "plan-watch", "task", "--state", str(state), "--unit", "startup",
+                          "--name", "nf-port-watch-startup-cli", "--write", "--json").envelope()["result"]
+    assert cli_startup["unit"] == "startup" and cli_startup["every"] is None
+    assert cli_startup["register"]["tool"] == "startup-folder" and cli_startup["written"] is True
+    assert cli_startup["register"]["path"].endswith("nf-port-watch-startup-cli.cmd")
+    logon_cli = run_cli("dev", "plan-watch", "task", "--state", str(state), "--unit", "logon",
+                        "--name", "nf-port-watch-logon-cli", "--write", "--json").envelope()["result"]
+    assert logon_cli["unit"] == "logon" and logon_cli["every"] is None
+    assert logon_cli["register"]["argv"][logon_cli["register"]["argv"].index("/SC") + 1] == "ONLOGON"
+    removed = wv.remove_task(applied)
+    assert removed["registered"] is False and removed["removed"] is True and removed["already_absent"] is False
+    assert not target.exists()
+    again = wv.remove_task(applied)
+    assert again["already_absent"] is True
+    try:
+        wv.task_descriptor(str(state), unit="startup", name="nf-port-watch-bad", platform="posix")
+        raise AssertionError("expected AppError")
+    except AppError as exc:
+        assert exc.code == "NF-E-003"

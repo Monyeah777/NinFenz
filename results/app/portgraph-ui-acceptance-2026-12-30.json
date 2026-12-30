@@ -123,8 +123,8 @@
     "python_cli_contract_and_tools": "66 passed",
     "windows_static_tests": "797 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
     "studio_core_tests": "PASS, 10649 assertions (includes PortGraphView and PortGraphUiActionsTests covering closure plan, graph check, stale diff and watch status liveness)",
-    "conformance_required": "90 passed",
-    "python_port_cli_surface": "53 passed (test_port_cli_surface + test_port_conformance)",
+    "conformance_required": "91 passed",
+    "python_port_cli_surface": "55 passed (test_port_cli_surface + test_port_conformance, including logon/startup autostart and forever worker tests)",
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md",
     "cli_docs_section": "app/docs/CLI.md §151",
@@ -172,5 +172,26 @@
     "declared": 0,
     "catalog_applies_exactly": true,
     "advisory_typed_op_contracts": "0/1770"
+  },
+  "os_task_startup_selftest": {
+    "date": "2026-12-30",
+    "platform": "windows",
+    "unit": "startup",
+    "applied": true,
+    "file_created": true,
+    "content_has_min_and_launcher": true,
+    "cli_remove_ok": true,
+    "file_after_remove": false,
+    "cleanup": "finally removed if present"
+  },
+  "os_task_logon_selftest": {
+    "date": "2026-12-30",
+    "platform": "windows",
+    "unit": "logon",
+    "attempted": true,
+    "registered": false,
+    "error_code": "NF-E-003",
+    "message": "schtasks /Create /SC ONLOGON returned Access is denied without elevation",
+    "task_created": false
   }
 }

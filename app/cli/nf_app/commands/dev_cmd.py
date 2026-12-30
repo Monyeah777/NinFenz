@@ -379,7 +379,8 @@ def cmd_plan_watch_stop(args) -> Outcome:
 
 def cmd_plan_watch_run(args) -> Outcome:
     mod = _plan_watch_mod()
-    result = mod.run_worker(args.state, once=bool(getattr(args, "once", False)))
+    result = mod.run_worker(args.state, once=bool(getattr(args, "once", False)),
+                            forever=bool(getattr(args, "forever", False)))
     return Outcome(result=result, human="plan watch worker done: status=%s cycles=%s" % (result.get("status"), result.get("cycles_completed")))
 
 
@@ -398,7 +399,7 @@ def cmd_plan_watch_task(args) -> Outcome:
         desc = mod.apply_task(desc)
     if getattr(args, "write", False) or getattr(args, "apply", False):
         mod.save_task_descriptor(args.state, desc)
-    human = "plan watch task: platform=%s name=%s every=%d %s written=%s registered=%s" % (
+    human = "plan watch task: platform=%s name=%s every=%s %s written=%s registered=%s" % (
         desc.get("platform"), desc.get("name"), desc.get("every"), desc.get("unit"),
         "true" if desc.get("written") else "false", "true" if desc.get("registered") else "false")
     return Outcome(result=desc, human=human)
