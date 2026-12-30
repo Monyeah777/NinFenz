@@ -49,13 +49,17 @@
       "ImportSourceBox",
       "ImportRootBox",
       "ImportButton",
-      "ImportText"
+      "ImportText",
+      "StalePlanButton",
+      "StalePlanText"
     ],
     "confirm_gate": "invoke ExecButton without checkbox -> ExecText = 执行写计划需要勾选确认",
     "read_only_plan_exec_ok": true,
     "read_only_plan_exec_text": "只读计划已执行: ok=true executed=1 stopped_at=-",
     "import_confirm_gate": "导入旧台账需要勾选确认",
-    "lifecycle_confirm_gate": "生命周期写入需要勾选确认"
+    "lifecycle_confirm_gate": "生命周期写入需要勾选确认",
+    "stale_plan_check_ok": true,
+    "stale_plan_check_text": "计划失效检查: stale=false stale_branches=0 current_digest=d115af533517e04e1f9495e7ecfae36318e78a71f3190d61711fcd7f4c7ebc3b"
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",

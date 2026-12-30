@@ -31,6 +31,7 @@ public sealed partial class PortGraphPage : CancellablePage
         ExecConfirmCheck.Content = "我确认执行这个写计划";
         ExecButton.Content = "执行写计划";
         ReadPlanButton.Content = "只读执行 closure 计划";
+        StalePlanButton.Content = "检查计划失效";
         foreach (var bucket in new[] { "edit", "run", "export", "audit", "pack", "import", "evidence", "ccos", "trust" })
             BucketBox.Items.Add(bucket);
         BucketBox.SelectedIndex = 0;
@@ -193,6 +194,27 @@ public sealed partial class PortGraphPage : CancellablePage
                 ReadPlanText.Text = "只读计划执行失败: " + (result.Error?.Message ?? "unknown");
         }
         catch (Exception ex) { ReadPlanText.Text = "plan/requests 解析失败: " + ex.Message; }
+    }
+
+    private void OnStalePlanClick(object sender, RoutedEventArgs e)
+    {
+        if (_svc.PortGraph is null) { StalePlanText.Text = "PortGraphService 不可用"; return; }
+        var planPath = (PlanPathBox.Text ?? "").Trim();
+        if (planPath.Length == 0) { StalePlanText.Text = "请填写 plan 文件路径"; return; }
+        if (!System.IO.File.Exists(planPath)) { StalePlanText.Text = "找不到 plan 文件"; return; }
+        try
+        {
+            var plan = JsonNode.Parse(System.IO.File.ReadAllText(planPath)) as JsonObject;
+            if (plan is null) { StalePlanText.Text = "plan 必须是 JSON 对象"; return; }
+            var result = _svc.PortGraph.PlanStale(new JsonObject { ["previous"] = plan, ["root"] = _svc.PortGraph.Root });
+            if (result.Result is JsonObject ok)
+                StalePlanText.Text = "计划失效检查: stale=" + ((ok["stale"]?.GetValue<bool>() ?? false) ? "true" : "false")
+                    + " stale_branches=" + ((ok["stale_branches"] as JsonArray)?.Count ?? 0)
+                    + " current_digest=" + (ok["current_plan_digest"]?.ToString() ?? "-");
+            else
+                StalePlanText.Text = "计划失效检查失败: " + (result.Error?.Message ?? "unknown");
+        }
+        catch (Exception ex) { StalePlanText.Text = "plan 解析失败: " + ex.Message; }
     }
 
     private void OnLifecycleClick(object sender, RoutedEventArgs e)
