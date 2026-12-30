@@ -241,3 +241,52 @@ def test_sandbox_route_plan_must_choose_bundle_provider(tmp_path, core):
     assert out["reentry"]["status"] == "candidate"
     cand = json.loads((root_re / "asset-ledger" / "candidate" / f"{out['reentry']['id']}.json").read_text(encoding="utf-8"))
     assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
+
+
+def test_selected_plugin_contract_accepts_slot_route_documents():
+    m = _manifest()
+    pid = "plugin:com.nf.export-assistant@1.2.0"
+    def slot_doc(schema):
+        return {"schema": schema, "routable": True, "plans": [{"slot": "brief", "contract": "nf.test.export@1", "plan": {"steps": [{"provider_id": pid, "kind": "plugin"}]}}]}
+    for schema in ("nf-template-route-plan/1", "nf-order-route-plan/1"):
+        sel = selected_plugin_contract(slot_doc(schema), m)
+        assert sel["ok"] is True and sel["contract"] == "nf.test.export@1"
+    batch = {"schema": "nf-order-batch-route-plan/1", "routable": True, "rows": [{"row": 1, "route_plan": slot_doc("nf-order-route-plan/1")}]}
+    sel = selected_plugin_contract(batch, m)
+    assert sel["ok"] is True and sel["contract"] == "nf.test.export@1"
+    unselected = slot_doc("nf-order-route-plan/1")
+    unselected["plans"][0]["plan"]["steps"][0]["provider_id"] = "core_op:assemble"
+    assert selected_plugin_contract(unselected, m)["code"] == "provider_not_chosen"
+    unselected["routable"] = False
+    assert selected_plugin_contract(unselected, m)["code"] == "route_not_routable"
+
+
+def test_sandbox_route_plan_order_plan_chooses_plugin_contract(tmp_path, core):
+    from nf_app import core as core_bridge
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    bundle_doc = _manifest()
+    bundle_doc["ports"]["provides"][0]["contract"] = "nf.asset.legacy.text@1"
+    bundle_doc["ports"]["requires"] = []
+    bundle = tmp_path / "plugin.json"
+    bundle.write_text(json.dumps(bundle_doc, ensure_ascii=False), encoding="utf-8")
+    provider = provider_descriptor(bundle_doc, granted_permissions=bundle_doc["permissions"])
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.legacy.text@1"
+    env = core_bridge.call("order-port-plan", {"order": order, "providers": [provider], "allow_write": True}, explicit=str(core))
+    assert env["ok"] is True and env["result"]["schema"] == "nf-order-route-plan/1"
+    assert env["result"]["routable"] is True
+    assert env["result"]["plans"][0]["plan"]["steps"][0]["provider_id"] == provider["id"]
+    plan_path = tmp_path / "order-plan.json"
+    plan_path.write_text(json.dumps(env["result"], ensure_ascii=False), encoding="utf-8")
+    root = tmp_path / "root-order"
+    p = _sandbox_run(plugin_dir, bundle, None, root, extra=("--route-plan", str(plan_path), "--reenter-asset"))
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout.strip().splitlines()[-1])
+    assert out["schema"] == "nf-plugin-sandbox-port-run/1"
+    rec = out["record"]
+    assert rec["status"] == "ok" and rec["result"]["words"] == 2
+    reentry = out["reentry"]
+    assert reentry["status"] == "candidate"
+    cand = json.loads((root / "asset-ledger" / "candidate" / f"{reentry['id']}.json").read_text(encoding="utf-8"))
+    assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
