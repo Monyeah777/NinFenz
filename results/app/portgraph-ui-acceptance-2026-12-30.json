@@ -244,7 +244,11 @@
       "filter_canonical": true,
       "lifecycle_deprecate_write": true,
       "filter_deprecated": true,
-      "deprecated_verified_via_cli": true
+      "deprecated_verified_via_cli": true,
+      "reflow_import_write": true,
+      "reflow_reimport_skipped": true,
+      "desktop_import_write": true,
+      "candidates_after_desktop": 2
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

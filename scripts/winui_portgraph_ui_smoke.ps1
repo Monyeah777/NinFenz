@@ -12,6 +12,8 @@ param(
     [string]$BatchPath = "",
     [string]$OrdersDir = "",
     [string]$ImportRoot = "",
+    [string]$ReflowRoot = "",
+    [string]$DesktopRoot = "",
     [string]$ProvenancePath = "",
     [string]$Contract = "",
     [string]$ContentLen = "3",
@@ -362,6 +364,34 @@ try {
             $candidatesAfterReject = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 0" 10
         }
     }
+    $reflowText = $null
+    $reflowReimportText = $null
+    $candidatesAfterReflow = $null
+    $desktopText = $null
+    $candidatesAfterDesktop = $null
+    if ($ReflowRoot -ne "") {
+        Select-ComboItem $root "ImportSourceBox" "reflow"
+        $importRootBox3 = Wait-ById $root "ImportRootBox" 10
+        Set-El $importRootBox3 $ReflowRoot
+        Ensure-Confirm $root
+        $importBtn3 = Wait-ById $root "ImportButton" 10
+        Invoke-El $importBtn3
+        $reflowText = Wait-TextStarts $root "ImportText" "import done: source=reflow " 20
+        $candidatesAfterReflow = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 1" 10
+        Ensure-Confirm $root
+        Invoke-El $importBtn3
+        $reflowReimportText = Wait-TextStarts $root "ImportText" "import done: source=reflow imported=0 " 20
+    }
+    if ($DesktopRoot -ne "") {
+        Select-ComboItem $root "ImportSourceBox" "desktop"
+        $importRootBox4 = Wait-ById $root "ImportRootBox" 10
+        Set-El $importRootBox4 $DesktopRoot
+        Ensure-Confirm $root
+        $importBtn4 = Wait-ById $root "ImportButton" 10
+        Invoke-El $importBtn4
+        $desktopText = Wait-TextStarts $root "ImportText" "import done: source=desktop " 20
+        $candidatesAfterDesktop = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 2" 10
+    }
     $watchText = $null
     if ($WatchState -ne "") {
         $watchBox = Wait-ById $root "WatchStateBox" 10
@@ -373,7 +403,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; assets_canonical = $assetsCanonical; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_canonical = $assetsCanonical; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
