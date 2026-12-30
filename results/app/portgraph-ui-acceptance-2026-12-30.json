@@ -215,7 +215,10 @@
       "batch_route": true,
       "read_only_plan_exec": true,
       "candidates_header": true,
-      "assets_header": true
+      "assets_header": true,
+      "iade_import_write": true,
+      "candidates_after_import": 1,
+      "import_confirm_checked": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

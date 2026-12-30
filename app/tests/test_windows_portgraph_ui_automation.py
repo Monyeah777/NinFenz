@@ -74,6 +74,12 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     requests_path = smoke_root / "requests.json"
     plan_path.write_text(json.dumps(plan_env["result"]), encoding="utf-8")
     requests_path.write_text(json.dumps({"S1": {"value": {"a": 1}}}), encoding="utf-8")
+    iade_home = smoke_root / "iade-home"
+    asset_dir = iade_home / "iade" / "assets" / "as_demo1"
+    asset_dir.mkdir(parents=True)
+    shutil.copyfile(ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-iade-asset" / "minimal.json",
+                    asset_dir / "manifest.json")
+    (asset_dir / "content.md").write_text("hello iade\n", encoding="utf-8")
     try:
         proc = subprocess.run(
             [host, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
@@ -81,7 +87,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-GraphPath", str(graph), "-PrevCheck", str(prev_path), "-CurCheck", str(cur_path),
              "-TemplatePath", str(template), "-OrderId", "o1",
              "-PlanPath", str(plan_path), "-RequestsPath", str(requests_path),
-             "-BatchPath", str(batch), "-OrdersDir", str(orders), "-TimeoutSec", "45"],
+             "-BatchPath", str(batch), "-OrdersDir", str(orders), "-ImportRoot", str(iade_home),
+             "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
     finally:
@@ -114,6 +121,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["batch_text"].startswith("batch route:") and " orders=1 " in payload["batch_text"]
     assert payload["candidates_header"] == "candidates (candidate): 0"
     assert payload["assets_header"] == "assets (accepted): 0"
+    assert payload["import_done_text"] == "import done: source=iade imported=1 skipped=0 invalid=0"
+    assert payload["candidates_after_import"] == "candidates (candidate): 1"
     assert payload["exec_gate"] == "write plan requires the confirm checkbox"
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"

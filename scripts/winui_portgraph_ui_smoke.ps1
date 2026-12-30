@@ -11,6 +11,7 @@ param(
     [string]$RequestsPath = "",
     [string]$BatchPath = "",
     [string]$OrdersDir = "",
+    [string]$ImportRoot = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -180,6 +181,20 @@ try {
     $reenterBtn = Wait-ById $root "ReenterButton" 10
     Invoke-El $reenterBtn
     $reenterGate = Wait-TextExact $root "ReenterText" "reentry write requires the confirm checkbox" 10
+    $importDoneText = $null
+    $candidatesAfterImport = $null
+    if ($ImportRoot -ne "") {
+        $importRootBox = Wait-ById $root "ImportRootBox" 10
+        Set-El $importRootBox $ImportRoot
+        $confirm = Wait-ById $root "ConfirmCheck" 10
+        $toggle = $confirm.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        $toggle.Toggle()
+        Start-Sleep -Milliseconds 250
+        $importBtn2 = Wait-ById $root "ImportButton" 10
+        Invoke-El $importBtn2
+        $importDoneText = Wait-TextStarts $root "ImportText" "import done:" 20
+        $candidatesAfterImport = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 1" 10
+    }
     $watchText = $null
     if ($WatchState -ne "") {
         $watchBox = Wait-ById $root "WatchStateBox" 10
@@ -191,7 +206,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
