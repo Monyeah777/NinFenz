@@ -308,6 +308,18 @@
       "required": true
     },
     {
+      "detail": "exported skill packs expose nf-provider.json contracts+provider to core port-route",
+      "id": "skill-pack-port-route-wired",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "Studio has a navigable Port Graph page over the shared read-only/confirmed-write service",
+      "id": "studio-port-page-wired",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "semantic contract count=17",
       "id": "semantic-bindings-present",
       "ok": true,
@@ -328,12 +340,12 @@
   },
   "limitations": [
     "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
-    "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes (single step or same-bucket closure plan); mixed-bucket write plans, closure-plan plugin/skill steps and background scheduling are not auto-executed; installed plugin providers can be executed via nf plugin-lifecycle port-exec with explicit consent, while skills have no execution runtime; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
+    "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes (single step or same-bucket closure plan); mixed-bucket write plans, closure-plan plugin/skill steps and background scheduling are not auto-executed; installed plugin providers can be executed via nf plugin-lifecycle port-exec with explicit consent, exported skill packs are routable read-only via nf meta skill-port-route, while skills have no execution runtime; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI has a read-only Port Graph page and candidate-review UI wired to shared core ops, but no WinUI UI automation or packaged-app acceptance proof is present in this report"
   ],
   "registry_digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
-  "report_digest": "01a941221e8f3139774568bf143aa49a4016c79b464b343e334ee6527263a730",
+  "report_digest": "f8ea77601086ba115631213282f6f620e8a2b9a9cf0476274c60452111c291b3",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -341,6 +353,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 51
+    "required_passed": 53
   }
 }

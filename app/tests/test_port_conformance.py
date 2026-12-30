@@ -23,6 +23,8 @@ def test_report_is_current_and_required_checks_pass():
     assert any(c["id"] == "plugin-port-runtime-gated" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "installed-plugin-provider-discovery" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "plugin-port-exec-wired" and c["ok"] for c in d["checks"])
+    assert any(c["id"] == "skill-pack-port-route-wired" and c["ok"] for c in d["checks"])
+    assert any(c["id"] == "studio-port-page-wired" and c["ok"] for c in d["checks"])
 
 
 def test_report_is_honest_about_semantic_and_product_gaps():
@@ -31,7 +33,7 @@ def test_report_is_honest_about_semantic_and_product_gaps():
     assert "semantic-bindings-present" not in d["summary"]["advisory_open"]
     assert "all-capabilities-typed-in-semantic-domain" in d["summary"]["advisory_open"]
     assert d["scope"].startswith("structural port-contract coverage only")
-    assert any("port-plan-call" in x and "mixed-bucket write plans" in x and "plugin-lifecycle port-exec" in x and "--reenter-asset" in x and "no background listener" in x for x in d["limitations"])
+    assert any("port-plan-call" in x and "mixed-bucket write plans" in x and "plugin-lifecycle port-exec" in x and "skill-port-route" in x and "--reenter-asset" in x and "no background listener" in x for x in d["limitations"])
     assert any("no background scheduler" in x for x in d["limitations"])
     assert any("Studio UI" in x for x in d["limitations"])
 
