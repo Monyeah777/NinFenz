@@ -323,6 +323,134 @@ pub fn import_reflow_export(ledger: &AssetLedger, export_root: &std::path::Path,
     json!({"schema":"nf-asset-ledger-import/1","source":"reflow","imported":imported,"skipped":skipped,"invalid":invalid})
 }
 
+/// Parse an `<!-- nf-asset: key="..." version="..." status="..." -->` header.
+/// Returns Ok(None) when the text carries no nf-asset marker at all; a partial or
+/// malformed marker is an error so a half-written header cannot slip through.
+fn desktop_nf_asset_header(text: &str) -> Result<Option<(String, String, String)>, String> {
+    let mut search = text;
+    while let Some(start) = search.find("<!--") {
+        let after = &search[start + 4..];
+        let Some(end) = after.find("-->") else { break; };
+        let inner = after[..end].trim();
+        if let Some(rest) = inner.strip_prefix("nf-asset") {
+            let Some(rest) = rest.trim_start().strip_prefix(':') else { return Err("nf-asset header is malformed".into()); };
+            let field = |name: &str| -> Option<String> {
+                let needle = format!("{name}=\"");
+                let i = rest.find(&needle)?;
+                let tail = &rest[i + needle.len()..];
+                let j = tail.find('"')?;
+                Some(tail[..j].to_string())
+            };
+            return match (field("key"), field("version"), field("status")) {
+                (Some(k), Some(v), Some(s)) => Ok(Some((k, v, s))),
+                _ => Err("nf-asset header is malformed".into()),
+            };
+        }
+        search = &after[end + 3..];
+    }
+    if text.contains("nf-asset") { return Err("nf-asset header is malformed".into()); }
+    Ok(None)
+}
+
+/// Convert one desktop provenance.json entry + its markdown file into a candidate.
+/// The legacy ledger stays authoritative for key/version/status/source/module; the
+/// file bytes supply digest and size. Nothing here accepts an asset.
+fn desktop_ledger_entry_to_candidate(root: &std::path::Path, entry: &Value, tier: &str, at: &str) -> Result<Value, CoreError> {
+    let key = entry.get("key").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+        .ok_or_else(|| bad("desktop ledger entry is missing key"))?;
+    let file_rel = entry.get("file").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+        .ok_or_else(|| bad(format!("desktop ledger entry {key} is missing file")))?;
+    let source = entry.get("source").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+        .ok_or_else(|| bad(format!("desktop ledger entry {key} is missing source")))?;
+    let version = entry.get("version").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+        .ok_or_else(|| bad(format!("desktop ledger entry {key} is missing version")))?;
+    let status = entry.get("status").and_then(Value::as_str).unwrap_or("");
+    if !["active", "deprecated", "retired"].contains(&status) {
+        return Err(bad(format!("desktop ledger entry {key} has invalid status: {status}")));
+    }
+    let normalized = file_rel.replace('\\', "/");
+    if normalized.starts_with('/') || normalized.contains(':') || normalized.split('/').any(|seg| seg.is_empty() || seg == ".." || seg == ".") {
+        return Err(bad(format!("desktop ledger entry {key} file escapes the assets root: {file_rel}")));
+    }
+    let full = root.join(&normalized);
+    if !full.is_file() { return Err(bad(format!("desktop ledger entry {key} file is missing: {normalized}"))); }
+    let bytes = std::fs::read(&full).map_err(|e| io_err("read desktop asset", &full, e))?;
+    let text = String::from_utf8(bytes.clone()).map_err(|_| bad(format!("desktop asset is not utf-8 text: {normalized}")))?;
+    let header = desktop_nf_asset_header(&text).map_err(|m| bad(format!("desktop ledger entry {key}: {m}")))?;
+    let (hk, hv, hs) = header.ok_or_else(|| bad(format!("desktop ledger entry {key} file is missing the nf-asset header: {normalized}")))?;
+    if hk != key || hv != version || hs != status {
+        return Err(bad(format!("desktop ledger entry {key} header disagrees with the ledger (key={hk} version={hv} status={hs})")));
+    }
+    let digest = crate::canonical::sha256_hex(&bytes);
+    let hash = crate::canonical::sha256_hex(format!("nf-desktop-asset:{key}:{normalized}:{digest}").as_bytes());
+    let id = format!("a_desk-{}", &hash[..12]);
+    let module = entry.get("module").cloned().unwrap_or(Value::Null);
+    let added = entry.get("added").cloned().unwrap_or(Value::Null);
+    let candidate = json!({
+        "schema": ASSET_V2_SCHEMA,
+        "id": id, "kind": "text", "name": key,
+        "digest": digest, "size": bytes.len(), "revision": 1, "status": "candidate",
+        "mime": "text/markdown",
+        "tags": ["desktop-ledger"],
+        "license": "unknown",
+        "source": {"kind": "capture", "ref": format!("desktop-asset:{key}"), "name": key},
+        "interfaces": {"provides": [{"port": "legacy", "contract": "nf.asset.legacy.text@1"}], "requires": []},
+        "provenance": {
+            "source_digest": digest, "source_anchor": key,
+            "extractor": "desktop-asset-ledger-adapter", "captured_at": at,
+            "derived_from": {
+                "legacy_schema": "desktop-provenance/1", "ledger_schema_version": "1", "tier": tier,
+                "legacy_key": key, "legacy_file": normalized, "legacy_version": version,
+                "legacy_status": status, "legacy_source": source, "module": module, "added": added
+            }
+        },
+        "created_at": at, "updated_at": at
+    });
+    let issues = validate_asset(&candidate);
+    if !issues.is_empty() { return Err(bad(format!("desktop candidate invalid: {} {}", issues[0].path, issues[0].message))); }
+    Ok(candidate)
+}
+
+/// File-level migration for the desktop asset ledger store: <assets_root>/provenance.json
+/// lists markdown files relative to the same root, each carrying an nf-asset header.
+/// Entries become candidates only; the legacy ledger and files are never modified.
+pub fn import_desktop_ledger(ledger: &AssetLedger, assets_root: &std::path::Path, at: &str) -> Value {
+    let mut imported: Vec<String> = Vec::new();
+    let mut skipped: Vec<String> = Vec::new();
+    let mut invalid: Vec<Value> = Vec::new();
+    let report = |imported: &Vec<String>, skipped: &Vec<String>, invalid: &Vec<Value>| json!({"schema":"nf-asset-ledger-import/1","source":"desktop","imported":imported,"skipped":skipped,"invalid":invalid});
+    let lp = assets_root.join("provenance.json");
+    if !lp.is_file() { return report(&imported, &skipped, &invalid); }
+    let bytes = match std::fs::read(&lp) { Ok(b) => b, Err(e) => { invalid.push(json!({"path":lp.to_string_lossy(),"message":e.to_string()})); return report(&imported, &skipped, &invalid); } };
+    let doc = match crate::canonical::parse_json_bytes(&bytes) { Ok(v) => v, Err(e) => { invalid.push(json!({"path":lp.to_string_lossy(),"message":e.message})); return report(&imported, &skipped, &invalid); } };
+    let tier = doc.get("tier").and_then(Value::as_str).unwrap_or("");
+    if doc.get("schema_version").and_then(Value::as_str) != Some("1") || !["official", "community", "experimental"].contains(&tier) {
+        invalid.push(json!({"path":lp.to_string_lossy(),"message":"provenance.json is not a desktop ledger (schema_version=1 + valid tier)"}));
+        return report(&imported, &skipped, &invalid);
+    }
+    let entries = match doc.get("assets").and_then(Value::as_array) { Some(a) => a, None => { invalid.push(json!({"path":lp.to_string_lossy(),"message":"provenance.json is missing assets[]"})); return report(&imported, &skipped, &invalid); } };
+    let mut seen_keys = std::collections::BTreeSet::new();
+    let mut seen_files = std::collections::BTreeSet::new();
+    for entry in entries {
+        match desktop_ledger_entry_to_candidate(assets_root, entry, tier, at) {
+            Ok(candidate) => {
+                let derived = candidate.get("provenance").and_then(|p| p.get("derived_from"));
+                let key = derived.and_then(|d| d.get("legacy_key")).and_then(Value::as_str).unwrap_or("").to_string();
+                let file = derived.and_then(|d| d.get("legacy_file")).and_then(Value::as_str).unwrap_or("").to_string();
+                if !seen_keys.insert(key.clone()) || !seen_files.insert(file.clone()) {
+                    invalid.push(json!({"path":lp.to_string_lossy(),"message":format!("duplicate desktop ledger entry: key={key} file={file}")}));
+                    continue;
+                }
+                let id = candidate.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if ledger.load(&id).is_ok() { skipped.push(id); continue; }
+                match ledger.save_candidate(&candidate) { Ok(()) => imported.push(id), Err(e) => invalid.push(json!({"path":lp.to_string_lossy(),"message":e.message})) }
+            }
+            Err(e) => invalid.push(json!({"path":lp.to_string_lossy(),"message":e.message})),
+        }
+    }
+    report(&imported, &skipped, &invalid)
+}
+
 /// Build a *candidate* nf-asset/2 record from an actual nf-provenance/1 artifact
 /// record. Stable id includes artifact digest, plan digest and run id; provenance
 /// keeps order/run/plan/artifact references so a reviewer can trace it back.
@@ -862,6 +990,49 @@ mod reflow_import_tests {
         let bad = import_reflow_export(&ledger, &r, "2026-01-02T00:00:00Z");
         assert_eq!(bad["invalid"].as_array().unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(r);
+    }
+}
+
+#[cfg(test)]
+mod desktop_import_tests {
+    use super::*;
+    use serde_json::json;
+    fn root() -> std::path::PathBuf { std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("asset-ledger-desktop-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos())) }
+    #[test]
+    fn desktop_ledger_imports_header_checked_candidates_only() {
+        let src = root();
+        std::fs::create_dir_all(src.join("pack/assets")).unwrap();
+        let body = "<!-- nf-asset: key=\"k1\" version=\"1.0\" status=\"active\" -->\n# Hello\n";
+        std::fs::write(src.join("pack/assets/k1.md"), body).unwrap();
+        let doc = json!({"schema_version":"1","tier":"official","assets":[{"file":"pack/assets/k1.md","key":"k1","source":"upload","version":"1.0","status":"active","module":"m","added":"2026-01-01"}]});
+        std::fs::write(src.join("provenance.json"), serde_json::to_vec(&doc).unwrap()).unwrap();
+        let ledger = AssetLedger::new(&src);
+        let first = import_desktop_ledger(&ledger, &src, "2026-01-02T00:00:00Z");
+        assert_eq!(first["source"], "desktop");
+        assert_eq!(first["imported"].as_array().unwrap().len(), 1);
+        assert_eq!(first["invalid"].as_array().unwrap().len(), 0);
+        let id = first["imported"][0].as_str().unwrap().to_string();
+        assert!(id.starts_with("a_desk-"));
+        let rec = ledger.load(&id).unwrap();
+        assert_eq!(rec["status"], "candidate");
+        assert_eq!(rec["provenance"]["derived_from"]["legacy_key"], "k1");
+        assert_eq!(rec["provenance"]["derived_from"]["tier"], "official");
+        assert_eq!(rec["provenance"]["derived_from"]["legacy_status"], "active");
+        assert_eq!(rec["interfaces"]["provides"][0]["contract"], "nf.asset.legacy.text@1");
+        assert_eq!(rec["digest"], crate::canonical::sha256_hex(body.as_bytes()));
+        assert_eq!(rec["size"], body.len());
+        let second = import_desktop_ledger(&ledger, &src, "2026-01-02T00:00:00Z");
+        assert_eq!(second["skipped"].as_array().unwrap().len(), 1);
+        // Path escape, header disagreement and missing file are rejected as invalid, never written.
+        let bad = json!({"schema_version":"1","tier":"official","assets":[
+            {"file":"../escape.md","key":"k2","source":"upload","version":"1.0","status":"active"},
+            {"file":"pack/assets/k1.md","key":"k3","source":"upload","version":"1.0","status":"active"},
+            {"file":"pack/assets/missing.md","key":"k4","source":"upload","version":"1.0","status":"active"}]});
+        std::fs::write(src.join("provenance.json"), serde_json::to_vec(&bad).unwrap()).unwrap();
+        let third = import_desktop_ledger(&ledger, &src, "2026-01-02T00:00:00Z");
+        assert_eq!(third["imported"].as_array().unwrap().len(), 0);
+        assert_eq!(third["invalid"].as_array().unwrap().len(), 3);
+        let _ = std::fs::remove_dir_all(src);
     }
 }
 

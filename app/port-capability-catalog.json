@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "4f109b5f2278e0aae41d77f0c24a5ec0ca8c971229bd9b110e029de5c63cd38d",
+  "catalog_digest": "c9b0cce8a803bca0ea1f426cd8d17be2893eb2105e88dc1d6e08f0a209b38c9b",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3363,7 +3363,8 @@
           "source": {
             "enum": [
               "iade",
-              "reflow"
+              "reflow",
+              "desktop"
             ]
           },
           "source_root": {
@@ -42589,7 +42590,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "asset-ledger-import（）",
-      "digest": "231faf97baca5b2a33998ec0e167c4fe9c29e9045c2692842264b1086f179b28",
+      "digest": "e35f8920467e02f2449a43967e2692f923640f66e385a02f7a0bf641462985f1",
       "id": "core_op:asset-ledger-import",
       "kind": "core_op",
       "provides": [
@@ -68725,7 +68726,7 @@
       "version": "1"
     }
   ],
-  "registry_digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
+  "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
   "registry_version": "cap-reg-2026-12-29.47",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"

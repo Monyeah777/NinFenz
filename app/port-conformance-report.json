@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "4f109b5f2278e0aae41d77f0c24a5ec0ca8c971229bd9b110e029de5c63cd38d",
+  "catalog_digest": "c9b0cce8a803bca0ea1f426cd8d17be2893eb2105e88dc1d6e08f0a209b38c9b",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -296,6 +296,12 @@
       "required": true
     },
     {
+      "detail": "legacy iade/reflow/desktop asset stores migrate into candidate records without auto-accept",
+      "id": "legacy-asset-ledger-adapters",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "installed plugin store can be projected read-only into nf-port-provider/1 descriptors",
       "id": "installed-plugin-provider-discovery",
       "ok": true,
@@ -344,8 +350,8 @@
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI has a read-only Port Graph page and candidate-review UI wired to shared core ops, but no WinUI UI automation or packaged-app acceptance proof is present in this report"
   ],
-  "registry_digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
-  "report_digest": "f8ea77601086ba115631213282f6f620e8a2b9a9cf0476274c60452111c291b3",
+  "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
+  "report_digest": "7af1c871cfb5390500764f837805084eb77b4fd03978411a280ac2dd7ca425ca",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -353,6 +359,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 53
+    "required_passed": 54
   }
 }

@@ -662,9 +662,18 @@ mod tests {
         let report = asset_ledger_import(&json!({"root":root.to_string_lossy(),"source":"iade","source_root":source.to_string_lossy(),"at":"2026-01-02T00:00:00Z"})).unwrap().1;
         assert_eq!(report["imported"].as_array().unwrap().len(), 1);
         let id = report["imported"][0].as_str().unwrap();
-        let ledger = AssetLedger::new(&root);
-        assert_eq!(ledger.load(id).unwrap()["status"], "candidate");
-        assert!(asset_ledger_import(&json!({"root":root.to_string_lossy(),"source":"bogus","source_root":source.to_string_lossy(),"at":"2026-01-02T00:00:00Z"})).is_err());
+    let ledger = AssetLedger::new(&root);
+    assert_eq!(ledger.load(id).unwrap()["status"], "candidate");
+    let src2 = tmp_root();
+    std::fs::create_dir_all(src2.join("a")).unwrap();
+    std::fs::write(src2.join("a/k.md"), "<!-- nf-asset: key=\"k\" version=\"1.0\" status=\"active\" -->\n# K\n").unwrap();
+    std::fs::write(src2.join("provenance.json"), serde_json::to_vec(&json!({"schema_version":"1","tier":"official","assets":[{"file":"a/k.md","key":"k","source":"upload","version":"1.0","status":"active"}]})).unwrap()).unwrap();
+    let desk = asset_ledger_import(&json!({"root":root.to_string_lossy(),"source":"desktop","source_root":src2.to_string_lossy(),"at":"2026-01-02T00:00:00Z"})).unwrap().1;
+    assert_eq!(desk["source"], "desktop");
+    assert_eq!(desk["imported"].as_array().unwrap().len(), 1);
+    assert_eq!(desk["invalid"].as_array().unwrap().len(), 0);
+    let _ = std::fs::remove_dir_all(&src2);
+    assert!(asset_ledger_import(&json!({"root":root.to_string_lossy(),"source":"bogus","source_root":source.to_string_lossy(),"at":"2026-01-02T00:00:00Z"})).is_err());
         let _ = std::fs::remove_dir_all(&root);
         let _ = std::fs::remove_dir_all(&source);
     }
@@ -708,9 +717,10 @@ pub fn asset_ledger_import(req: &Value) -> OpOutcome {
     let at = req.get("at").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("at is required"))?;
     let ledger = AssetLedger::new(Path::new(root));
     let report = match source {
-        "iade" => crate::asset_ledger::import_iade_home(&ledger, Path::new(source_root), at),
-        "reflow" => crate::asset_ledger::import_reflow_export(&ledger, Path::new(source_root), at),
-        _ => return Err(err("source must be iade or reflow")),
+    "iade" => crate::asset_ledger::import_iade_home(&ledger, Path::new(source_root), at),
+    "reflow" => crate::asset_ledger::import_reflow_export(&ledger, Path::new(source_root), at),
+    "desktop" => crate::asset_ledger::import_desktop_ledger(&ledger, Path::new(source_root), at),
+    _ => return Err(err("source must be iade, reflow or desktop")),
     };
     Ok((0, report))
 }

@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "b1b86d34a043285b5f2d5060bfba3b185e904967f3f0750e18d1d312a2289475"
+  "region_sha256": "e90ac6f1313ab375085c0aa73a0af31143a1be22868b14616c57de65560980c8"
  },
  "counts": {
   "examples": 61,
@@ -20,14 +20,14 @@
    "count": 61,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "5ed34bffa0a1bc5e0937d8c3a3158831cac3478e946f6dab339312923dd75908"
+   "sha256": "20a647d2f3751b3c8a8dd3d4ca7f66b5652b2b218197c6e691e6410d5d989b00"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
    "sha256": "c143ee21cb3d943c9ec5fedf749bf633345e9f954b9067efe79e505a63855224"
   },
   "registry": {
-   "digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
+   "digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
    "entries": 885,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2154,8 +2154,8 @@
    "write": 0
   }
  ],
- "index_digest": "caa1c9c4efd2a47fc5adf1eaa18c7e8d4eb3c98a90a664ca19639721e601400d",
- "index_id": "ci_caa1c9c4efd2a47f",
+ "index_digest": "6b8584c291f84b19c48b050cddef688bf39ed476b9ea18752c1d5eaffabf3889",
+ "index_id": "ci_6b8584c291f84b19",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2163,7 +2163,7 @@
   "path": "llms.txt",
   "region_bytes": 3416,
   "region_lines": 13,
-  "region_sha256": "4391089598bdb6648d0ff3fc4a5b7031242763fb3b07e4f13358a1a67f20fbf9"
+  "region_sha256": "375f79be910c079afeb18735177118f29576d86113558e7524b03adfd1ccbda1"
  },
  "ops": [
   {
@@ -5658,7 +5658,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "asset-ledger-import（）",
-   "digest": "231faf97baca5b2a33998ec0e167c4fe9c29e9045c2692842264b1086f179b28",
+   "digest": "e35f8920467e02f2449a43967e2692f923640f66e385a02f7a0bf641462985f1",
    "domain": "asset",
    "example": {
     "example_name": "asset-ledger-import-empty-source-capture",
@@ -5695,7 +5695,8 @@
      "source": {
       "enum": [
        "iade",
-       "reflow"
+       "reflow",
+       "desktop"
       ],
       "type": null
      },
@@ -5711,7 +5712,7 @@
      "source_root",
      "at"
     ],
-    "sha256": "0b0389e88cda90966f93a35d925b33a8fd07da66cd2a54dd1497e0b14208f7c5"
+    "sha256": "91579097c12e6cfde49d65b3117c4bcdd05c2ace778c76817b6255aa8540ab53"
    },
    "kind": "write",
    "llms": {
@@ -8363,7 +8364,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "c21bf91d17fb2e88fe3893069b62358d09e367807de1bf4ccdc88b26f8a0505c",
+    "expected_digest": "610efc663e9578e9ea53ba9bc830a70bab424a1641307e08ea1de1820d96a893",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -8423,7 +8424,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "40993c8ef7eee9e5d33d09d36c0020d044e935b3adb36e4c1bd3cb0e060685f9",
+    "expected_digest": "d630b4706ada27f68fad44254426c28841fc71bceef832c7b9b2c67224e52f05",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -8475,7 +8476,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "7ee6b1686aba9a95330cfe45159c5e3054251c11c0e402cc73002b6d33a27e52",
+    "expected_digest": "51eb7341ea0b4222fffe1f30fa90dc41e13500139ca551bb8fc0743d5a164647",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",

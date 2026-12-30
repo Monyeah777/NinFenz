@@ -753,7 +753,7 @@ EXTRA_REQUEST_SPECS["template-port-requirements"] = {"required":["template"],"pr
 
 EXTRA_REQUEST_SPECS["template-port-plan"] = {"required":["template"],"properties":{"template":{"type":"object"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
-EXTRA_REQUEST_SPECS["asset-ledger-import"] = {"required":["root","source","source_root","at"],"properties":{"root":{"type":"string"},"source":{"enum":["iade","reflow"]},"source_root":{"type":"string"},"at":{"type":"string"}}}
+EXTRA_REQUEST_SPECS["asset-ledger-import"] = {"required":["root","source","source_root","at"],"properties":{"root":{"type":"string"},"source":{"enum":["iade","reflow","desktop"]},"source_root":{"type":"string"},"at":{"type":"string"}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-reenter"] = {"required":["root","provenance","content_len","contract","at"],"properties":{"root":{"type":"string"},"provenance":{"type":"object"},"content_len":{"type":"integer","minimum":0},"contract":{"type":"string"},"at":{"type":"string"}}}
 
