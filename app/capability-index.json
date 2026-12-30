@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "e90ac6f1313ab375085c0aa73a0af31143a1be22868b14616c57de65560980c8"
+  "region_sha256": "64921ccd281013133863cdc3e6af3aa6035cc625ee6dfbfd225ebedbcd5f2239"
  },
  "counts": {
   "examples": 61,
@@ -20,11 +20,11 @@
    "count": 61,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "20a647d2f3751b3c8a8dd3d4ca7f66b5652b2b218197c6e691e6410d5d989b00"
+   "sha256": "3293743a1a31ab50aa1d23fced5731011bc19543a83e2d33563c354d35946119"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
-   "sha256": "c143ee21cb3d943c9ec5fedf749bf633345e9f954b9067efe79e505a63855224"
+   "sha256": "d47b691afaf7ac2c24393cc31040f867088d35c2e72e3da1e64f81ec4f5535f3"
   },
   "registry": {
    "digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
@@ -2154,8 +2154,8 @@
    "write": 0
   }
  ],
- "index_digest": "6b8584c291f84b19c48b050cddef688bf39ed476b9ea18752c1d5eaffabf3889",
- "index_id": "ci_6b8584c291f84b19",
+ "index_digest": "02c70b91eacb1987bbbd0a95b304f24006df84b3235d3f220f89ce1dbea6c7e2",
+ "index_id": "ci_02c70b91eacb1987",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2163,7 +2163,7 @@
   "path": "llms.txt",
   "region_bytes": 3416,
   "region_lines": 13,
-  "region_sha256": "375f79be910c079afeb18735177118f29576d86113558e7524b03adfd1ccbda1"
+  "region_sha256": "bd34362c2c05ad807390ae38a02901b57ae94c2b10eddfb2619d8bab11d0428e"
  },
  "ops": [
   {
