@@ -80,6 +80,27 @@
                 <Button x:Name="ReenterButton" Click="OnReenterClick" />
             </StackPanel>
             <TextBlock x:Name="ReenterText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="ClosureHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="GoalBox" Width="300" />
+                <TextBox x:Name="SeedsBox" Width="300" />
+                <CheckBox x:Name="ClosureWriteCheck" />
+                <HyperlinkButton x:Name="ClosurePlanButton" Click="OnClosurePlanClick" />
+            </StackPanel>
+            <TextBlock x:Name="ClosurePlanText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="GraphCheckHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="GraphPathBox" Width="420" />
+                <HyperlinkButton x:Name="GraphCheckButton" Click="OnGraphCheckClick" />
+            </StackPanel>
+            <TextBlock x:Name="GraphCheckText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="StaleDiffHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="PreviousCheckBox" Width="320" />
+                <TextBox x:Name="CurrentCheckBox" Width="320" />
+                <HyperlinkButton x:Name="StaleDiffButton" Click="OnStaleDiffClick" />
+            </StackPanel>
+            <TextBlock x:Name="StaleDiffText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

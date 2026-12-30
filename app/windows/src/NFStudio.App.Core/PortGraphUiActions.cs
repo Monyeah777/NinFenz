@@ -266,6 +266,52 @@ public sealed class PortGraphUiActions
         catch (Exception ex) { return "batch parse failed: " + ex.Message; }
     }
 
+    public string ClosurePlan(string goal, string seedsRaw, bool allowWrite)
+    {
+        if (goal.Length == 0) return "goal contract is required";
+        var seeds = new JsonArray();
+        foreach (var item in seedsRaw.Split(','))
+        {
+            var trimmed = item.Trim();
+            if (trimmed.Length > 0) seeds.Add(trimmed);
+        }
+        var request = new JsonObject { ["goal"] = goal, ["seeds"] = seeds, ["root"] = Root };
+        if (allowWrite) request["allow_write"] = true;
+        var result = _vm.Plan(request);
+        if (result.Value is not { } plan) return "closure plan failed: " + (result.Response.Error?.Message ?? "unknown");
+        return "closure plan: reachable=" + B(plan.Reachable) + " steps=" + plan.Steps + " missing=" + plan.Missing + " digest=" + (plan.PlanDigest ?? "-");
+    }
+
+    public string GraphCheck(string graphPath)
+    {
+        if (graphPath.Length == 0) return "graph path is required";
+        if (!File.Exists(graphPath)) return "graph file missing";
+        try
+        {
+            if (JsonNode.Parse(File.ReadAllText(graphPath)) is not JsonObject graph) return "graph file is not a JSON object";
+            var result = _vm.GraphCheck(new JsonObject { ["graph"] = graph, ["root"] = Root });
+            if (result.Value is not { } check) return "graph check failed: " + (result.Response.Error?.Message ?? "unknown");
+            return "graph check: typed=" + B(check.Typed) + " routable=" + B(check.Routable) + " bindings=" + check.Bindings + " edges=" + check.Edges + " issues=" + check.Issues + " digest=" + (check.PlanDigest ?? "-");
+        }
+        catch (Exception ex) { return "graph parse failed: " + ex.Message; }
+    }
+
+    public string StaleDiff(string previousPath, string currentPath)
+    {
+        if (previousPath.Length == 0 || currentPath.Length == 0) return "previous and current graph-check paths are required";
+        if (!File.Exists(previousPath) || !File.Exists(currentPath)) return "graph-check file missing";
+        try
+        {
+            if (JsonNode.Parse(File.ReadAllText(previousPath)) is not JsonObject previous) return "previous graph-check is not a JSON object";
+            if (JsonNode.Parse(File.ReadAllText(currentPath)) is not JsonObject current) return "current graph-check is not a JSON object";
+            var result = _vm.StaleDiff(new JsonObject { ["previous"] = previous, ["current"] = current });
+            if (result.Value is not { } diff) return "stale diff failed: " + (result.Response.Error?.Message ?? "unknown");
+            var nodes = diff.Stale.Count == 0 ? "-" : string.Join(",", diff.Stale);
+            return "stale diff: stale=" + B(diff.Stale.Count > 0) + " count=" + diff.Stale.Count + " nodes=" + nodes + " current_digest=" + (diff.CurrentPlanDigest ?? "-");
+        }
+        catch (Exception ex) { return "graph-check parse failed: " + ex.Message; }
+    }
+
     public string Review(string? candidateId, string decision, string reviewer, bool confirmed)
     {
         if (candidateId is null || candidateId.Length == 0) return "select a candidate asset first";

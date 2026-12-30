@@ -6280,4 +6280,21 @@ candidates: </value></data>
   <data name="UxCode_PortGraph_A11yAssetFilter" xml:space="preserve"><value>Ledger partition</value></data>
   <data name="UxCode_PortGraph_A11yCandidateList" xml:space="preserve"><value>Candidate asset list</value></data>
   <data name="UxCode_PortGraph_A11yAssetList" xml:space="preserve"><value>Asset list</value></data>
+  <data name="UxCode_Batch_InputLimit" xml:space="preserve"><value>This batch exceeds the limit of {0} inputs. Increase the limit or select fewer files. No files were processed.</value></data>
+  <data name="UxCode_Batch_SourceChanged" xml:space="preserve"><value>The source has changed since this run. Restore that version to replay, or start a new batch with the current file.</value></data>
+  <data name="UxCode_Board_RetryUnclear" xml:space="preserve"><value>This older job has no unambiguous failed-input records. Select the files explicitly for a new batch.</value></data>
+  <data name="UxCode_Board_NoRetryItems" xml:space="preserve"><value>This job has no failed or cancelled inputs to retry.</value></data>
+  <data name="UxCode_Batch_SourceUnverified" xml:space="preserve"><value>This record has no imported source digest to replay. Start a new batch with the selected source.</value></data>
+  <data name="UxCode_PortGraph_ClosureHeader" xml:space="preserve"><value>Closure plan (goal + seeds)</value></data>
+  <data name="UxCode_PortGraph_GoalPlaceholder" xml:space="preserve"><value>Goal contract (e.g. nf.op.canonical.out@1)</value></data>
+  <data name="UxCode_PortGraph_SeedsPlaceholder" xml:space="preserve"><value>Seed contracts (comma separated)</value></data>
+  <data name="UxCode_PortGraph_ClosureWriteCheck" xml:space="preserve"><value>Allow write providers</value></data>
+  <data name="UxCode_PortGraph_ClosurePlanButton" xml:space="preserve"><value>Query closure plan</value></data>
+  <data name="UxCode_PortGraph_GraphCheckHeader" xml:space="preserve"><value>Graph port check (nf-pipeline-graph JSON)</value></data>
+  <data name="UxCode_PortGraph_GraphPathPlaceholder" xml:space="preserve"><value>graph.json path</value></data>
+  <data name="UxCode_PortGraph_GraphCheckButton" xml:space="preserve"><value>Check graph contracts</value></data>
+  <data name="UxCode_PortGraph_StaleDiffHeader" xml:space="preserve"><value>Graph stale diff (two graph-check reports)</value></data>
+  <data name="UxCode_PortGraph_PreviousCheckPlaceholder" xml:space="preserve"><value>previous graph-check JSON path</value></data>
+  <data name="UxCode_PortGraph_CurrentCheckPlaceholder" xml:space="preserve"><value>current graph-check JSON path</value></data>
+  <data name="UxCode_PortGraph_StaleDiffButton" xml:space="preserve"><value>Compare stale nodes</value></data>
 </root>

@@ -92,7 +92,14 @@
     "candidate_header_after_reenter": "候选资产（candidate）: 1",
     "batch_route_query_ok": true,
     "batch_route_query_text": "批次路由: routable=false planned=1 legacy_orders=1 orders=1 digest=5c735a69750cf94bb0b729a0953764aed6685df34c6f34afcea67e7cfb089945",
-    "ui_text_note": "Static labels stay zh/en resources; dynamic status text is English technical output from NFStudio.App.Core.PortGraphUiActions after the A02 JSON-cleanup refactor."
+    "ui_text_note": "Static labels stay zh/en resources; dynamic status text is English technical output from NFStudio.App.Core.PortGraphUiActions after the A02 JSON-cleanup refactor.",
+    "closure_plan_query_ok": true,
+    "closure_plan_text": "closure plan: reachable=true steps=1 missing=0 digest=d115af533517e04e1f9495e7ecfae36318e78a71f3190d61711fcd7f4c7ebc3b",
+    "graph_check_query_ok": true,
+    "graph_check_text": "graph check: typed=false routable=false bindings=0 edges=0 issues=0 digest=df3bf52d10d2299095b549d84571721cf18210022865f843e966d8f9c4269276",
+    "stale_diff_query_ok": true,
+    "stale_diff_text": "stale diff: stale=true count=1 nodes=N1 current_digest=-",
+    "forms_note": "Closure plan uses nf.op.canonical.out@1 with seed nf.op.canonical.in@1; graph check uses app/fixtures/schema/valid/nf-pipeline-graph-v2/minimal.json; stale diff compares two nf-port-graph-check/1 reports whose N1 binding version/digest differ."
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",
@@ -112,9 +119,9 @@
     "rust_lib_tests": "89 passed (cargo test --manifest-path app/core/Cargo.toml --lib)",
     "python_core_port_plugin_e2e": "217 passed",
     "python_cli_contract_and_tools": "66 passed",
-    "windows_static_tests": "796 passed, 2 failed (external uncommitted changes: WorkbenchPage.Ade async void guard; evidence-guard HEAD/inputs freshness)",
-    "studio_core_tests": "PASS (includes PortGraphUiActionsTests and PortGraph write-wrapper probes)",
-    "conformance_required": "77 passed",
+    "windows_static_tests": "797 passed, 1 failed (external evidence-guard HEAD/inputs freshness)",
+    "studio_core_tests": "PASS (includes PortGraphView, PortGraphUiActionsTests covering closure plan, graph check and stale diff)",
+    "conformance_required": "81 passed",
     "python_port_cli_surface": "43 passed (test_port_cli_surface + test_port_conformance, including stale cache, plan-watch daemon and auto-execute tests)"
   },
   "refactor_notes": "PortGraphUiActions (NFStudio.App.Core) owns file/JSON handling; the App-layer page is free of System.Text.Json and CJK literals; static labels use zh/en resource keys; inputs carry AutomationProperties.SetName."

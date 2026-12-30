@@ -83,6 +83,18 @@ public sealed partial class PortGraphPage : CancellablePage
         RouteButton.Content = UxText.Get("UxCode_PortGraph_RouteButton");
         TemplateButton.Content = UxText.Get("UxCode_PortGraph_TemplateButton");
         BatchButton.Content = UxText.Get("UxCode_PortGraph_BatchButton");
+        ClosureHeader.Text = UxText.Get("UxCode_PortGraph_ClosureHeader");
+        GoalBox.PlaceholderText = UxText.Get("UxCode_PortGraph_GoalPlaceholder");
+        SeedsBox.PlaceholderText = UxText.Get("UxCode_PortGraph_SeedsPlaceholder");
+        ClosureWriteCheck.Content = UxText.Get("UxCode_PortGraph_ClosureWriteCheck");
+        ClosurePlanButton.Content = UxText.Get("UxCode_PortGraph_ClosurePlanButton");
+        GraphCheckHeader.Text = UxText.Get("UxCode_PortGraph_GraphCheckHeader");
+        GraphPathBox.PlaceholderText = UxText.Get("UxCode_PortGraph_GraphPathPlaceholder");
+        GraphCheckButton.Content = UxText.Get("UxCode_PortGraph_GraphCheckButton");
+        StaleDiffHeader.Text = UxText.Get("UxCode_PortGraph_StaleDiffHeader");
+        PreviousCheckBox.PlaceholderText = UxText.Get("UxCode_PortGraph_PreviousCheckPlaceholder");
+        CurrentCheckBox.PlaceholderText = UxText.Get("UxCode_PortGraph_CurrentCheckPlaceholder");
+        StaleDiffButton.Content = UxText.Get("UxCode_PortGraph_StaleDiffButton");
     }
 
     private void ApplyAssetLabels()
@@ -115,6 +127,11 @@ public sealed partial class PortGraphPage : CancellablePage
         AutomationProperties.SetName(AssetFilterBox, UxText.Get("UxCode_PortGraph_A11yAssetFilter"));
         AutomationProperties.SetName(CandidateList, UxText.Get("UxCode_PortGraph_A11yCandidateList"));
         AutomationProperties.SetName(AssetList, UxText.Get("UxCode_PortGraph_A11yAssetList"));
+        AutomationProperties.SetName(GoalBox, UxText.Get("UxCode_PortGraph_GoalPlaceholder"));
+        AutomationProperties.SetName(SeedsBox, UxText.Get("UxCode_PortGraph_SeedsPlaceholder"));
+        AutomationProperties.SetName(GraphPathBox, UxText.Get("UxCode_PortGraph_GraphPathPlaceholder"));
+        AutomationProperties.SetName(PreviousCheckBox, UxText.Get("UxCode_PortGraph_PreviousCheckPlaceholder"));
+        AutomationProperties.SetName(CurrentCheckBox, UxText.Get("UxCode_PortGraph_CurrentCheckPlaceholder"));
     }
 
     private static string Unavailable => UxText.Get("UxCode_PortGraph_ServiceUnavailable");
@@ -197,6 +214,24 @@ public sealed partial class PortGraphPage : CancellablePage
     {
         if (_actions is null) { RouteText.Text = Unavailable; return; }
         RouteText.Text = _actions.Route((RouteContractBox.Text ?? "").Trim(), (RouteAvailableBox.Text ?? "").Trim(), RouteWriteCheck.IsChecked == true);
+    }
+
+    private void OnClosurePlanClick(object sender, RoutedEventArgs e)
+    {
+        if (_actions is null) { ClosurePlanText.Text = Unavailable; return; }
+        ClosurePlanText.Text = _actions.ClosurePlan((GoalBox.Text ?? "").Trim(), (SeedsBox.Text ?? "").Trim(), ClosureWriteCheck.IsChecked == true);
+    }
+
+    private void OnGraphCheckClick(object sender, RoutedEventArgs e)
+    {
+        if (_actions is null) { GraphCheckText.Text = Unavailable; return; }
+        GraphCheckText.Text = _actions.GraphCheck((GraphPathBox.Text ?? "").Trim());
+    }
+
+    private void OnStaleDiffClick(object sender, RoutedEventArgs e)
+    {
+        if (_actions is null) { StaleDiffText.Text = Unavailable; return; }
+        StaleDiffText.Text = _actions.StaleDiff((PreviousCheckBox.Text ?? "").Trim(), (CurrentCheckBox.Text ?? "").Trim());
     }
 
     private void Refresh()

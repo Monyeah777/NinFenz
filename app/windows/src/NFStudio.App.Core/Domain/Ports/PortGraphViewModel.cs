@@ -11,6 +11,9 @@ public sealed record PortPlanSummary(bool Routable, bool Legacy, int Plans, stri
 public sealed record PortLedgerRecordView(string Id, string Status, string Digest);
 public sealed record PortLedgerListView(int Count, IReadOnlyList<PortLedgerRecordView> Records);
 public sealed record PortLedgerVerifyView(bool Ok, int Total, IReadOnlyList<string> IssueCodes, string? RecordsDigest);
+public sealed record PortClosurePlanView(bool Reachable, int Steps, int Missing, string? PlanDigest);
+public sealed record PortGraphCheckView(bool Typed, bool Routable, int Bindings, int Edges, int Issues, string? PlanDigest);
+public sealed record PortStaleDiffView(IReadOnlyList<string> Stale, string? CurrentPlanDigest);
 
 /// <summary>
 /// UI-facing read-only facade over PortGraphService. All decisions remain in the shared Rust
@@ -42,6 +45,44 @@ public sealed class PortGraphPageViewModel
     {
         var response = _service.LedgerVerify();
         return new PortGraphCall<PortLedgerVerifyView>(ParseLedgerVerify(response), response);
+    }
+
+    public PortGraphCall<PortClosurePlanView> Plan(JsonObject request)
+    {
+        var response = _service.Plan(request);
+        if (!response.Ok || response.StructuredContent is not { } o) return new PortGraphCall<PortClosurePlanView>(null, response);
+        var summary = new PortClosurePlanView(
+            o["reachable"]?.GetValue<bool>() == true,
+            (o["steps"] as JsonArray)?.Count ?? 0,
+            (o["missing"] as JsonArray)?.Count ?? 0,
+            o["plan_digest"]?.GetValue<string>());
+        return new PortGraphCall<PortClosurePlanView>(summary, response);
+    }
+
+    public PortGraphCall<PortGraphCheckView> GraphCheck(JsonObject request)
+    {
+        var response = _service.GraphCheck(request);
+        if (!response.Ok || response.StructuredContent is not { } o) return new PortGraphCall<PortGraphCheckView>(null, response);
+        var summary = new PortGraphCheckView(
+            o["typed"]?.GetValue<bool>() == true,
+            o["routable"]?.GetValue<bool>() == true,
+            (o["bindings"] as JsonArray)?.Count ?? 0,
+            (o["edges"] as JsonArray)?.Count ?? 0,
+            (o["issues"] as JsonArray)?.Count ?? 0,
+            o["plan_digest"]?.GetValue<string>());
+        return new PortGraphCall<PortGraphCheckView>(summary, response);
+    }
+
+    public PortGraphCall<PortStaleDiffView> StaleDiff(JsonObject request)
+    {
+        var response = _service.StaleDiff(request);
+        if (!response.Ok || response.StructuredContent is not { } o) return new PortGraphCall<PortStaleDiffView>(null, response);
+        var stale = new List<string>();
+        if (o["stale"] is JsonArray arr)
+            foreach (var item in arr)
+                if (item is JsonValue v && v.TryGetValue<string>(out var id)) stale.Add(id);
+        var summary = new PortStaleDiffView(stale, o["current_plan_digest"]?.GetValue<string>());
+        return new PortGraphCall<PortStaleDiffView>(summary, response);
     }
 
     private static PortGraphCall<PortPlanSummary> Planned(CoreResponse response)

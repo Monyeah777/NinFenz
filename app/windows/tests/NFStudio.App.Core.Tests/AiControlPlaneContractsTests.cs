@@ -657,6 +657,33 @@ internal static class AiControlPlaneContractsTests
             var verify = vm.LedgerVerify();
             check(verify.Value is { Ok: false, Total: 2 } && verify.Value.IssueCodes.Count == 1
                 && verify.Value.IssueCodes[0] == "invalid_json", p + "ledger verify view");
+            probe.Result = new JsonObject
+            {
+                ["reachable"] = true,
+                ["steps"] = new JsonArray(new JsonObject { ["step"] = "S1" }, new JsonObject { ["step"] = "S2" }),
+                ["missing"] = new JsonArray("nf.x@1"),
+                ["plan_digest"] = new string('e', 64),
+            };
+            var closurePlan = vm.Plan(new JsonObject());
+            check(closurePlan.Value is { Reachable: true, Steps: 2, Missing: 1 } && closurePlan.Response.Ok, p + "closure plan view");
+            probe.Result = new JsonObject
+            {
+                ["typed"] = true,
+                ["routable"] = false,
+                ["bindings"] = new JsonArray(new JsonObject()),
+                ["edges"] = new JsonArray(new JsonObject(), new JsonObject()),
+                ["issues"] = new JsonArray(new JsonObject { ["code"] = "contract_mismatch" }),
+                ["plan_digest"] = new string('f', 64),
+            };
+            var graphCheck = vm.GraphCheck(new JsonObject());
+            check(graphCheck.Value is { Typed: true, Routable: false, Bindings: 1, Edges: 2, Issues: 1 } && graphCheck.Response.Ok, p + "graph check view");
+            probe.Result = new JsonObject
+            {
+                ["stale"] = new JsonArray("N1", "N2"),
+                ["current_plan_digest"] = new string('a', 64),
+            };
+            var staleDiff = vm.StaleDiff(new JsonObject());
+            check(staleDiff.Value is { } dv && dv.Stale.Count == 2 && dv.Stale[1] == "N2" && dv.CurrentPlanDigest == new string('a', 64), p + "stale diff view");
             probe.Fail = true;
             var failed = vm.LedgerVerify();
             check(failed.Value is null && !failed.Response.Ok && failed.Response.Error?.Code == "NF-PROBE-001", p + "error has no typed value");
@@ -803,6 +830,27 @@ internal static class AiControlPlaneContractsTests
                 File.WriteAllText(prov, "{}");
                 probe.Clear(); probe.Result = new JsonObject { ["id"] = "a_art-1", ["status"] = "candidate" };
                 check(actions.Reenter(prov, "3", "nf.asset.text@1", true) == "reenter done: id=a_art-1 status=candidate" && probe.Last.Op == "asset-ledger-reenter", p + "reenter");
+                probe.Clear(); probe.Result = new JsonObject { ["reachable"] = true, ["steps"] = new JsonArray(new JsonObject { ["step"] = "S1" }), ["missing"] = new JsonArray(), ["plan_digest"] = new string('f', 64) };
+                check(actions.ClosurePlan("nf.op.canonical.out@1", "nf.op.canonical.in@1, nf.op.canonical.extra@1", false) == "closure plan: reachable=true steps=1 missing=0 digest=" + new string('f', 64) && probe.Last.Op == "port-plan", p + "closure");
+                check(probe.Last.In["seeds"] is JsonArray seeds && seeds.Count == 2 && probe.Last.In["allow_write"] is null, p + "closure.request");
+                check(actions.ClosurePlan("", "", false) == "goal contract is required" && probe.Count == 1, p + "closure.goal");
+                var graph = Path.Combine(home, "graph.json");
+                File.WriteAllText(graph, "{}");
+                var prevCheck = Path.Combine(home, "prev-check.json");
+                File.WriteAllText(prevCheck, "{}");
+                var curCheck = Path.Combine(home, "cur-check.json");
+                File.WriteAllText(curCheck, "{}");
+                probe.Clear(); probe.Result = new JsonObject { ["typed"] = true, ["routable"] = true, ["bindings"] = new JsonArray(new JsonObject(), new JsonObject()), ["edges"] = new JsonArray(new JsonObject()), ["issues"] = new JsonArray(), ["plan_digest"] = new string('a', 64) };
+                check(actions.GraphCheck(graph) == "graph check: typed=true routable=true bindings=2 edges=1 issues=0 digest=" + new string('a', 64) && probe.Last.Op == "port-graph-check", p + "graph");
+                check(actions.GraphCheck(Path.Combine(home, "nope.json")) == "graph file missing" && probe.Count == 1, p + "graph.missing");
+                probe.Clear(); probe.Result = new JsonObject { ["stale"] = new JsonArray("N1", "N2"), ["current_plan_digest"] = new string('b', 64) };
+                check(actions.StaleDiff(prevCheck, curCheck) == "stale diff: stale=true count=2 nodes=N1,N2 current_digest=" + new string('b', 64) && probe.Last.Op == "port-stale-diff", p + "diff");
+                probe.Clear(); probe.Result = new JsonObject { ["stale"] = new JsonArray(), ["current_plan_digest"] = new string('b', 64) };
+                check(actions.StaleDiff(prevCheck, curCheck) == "stale diff: stale=false count=0 nodes=- current_digest=" + new string('b', 64), p + "diff.fresh");
+                check(actions.StaleDiff("", curCheck) == "previous and current graph-check paths are required" && probe.Count == 1, p + "diff.guard");
+                probe.Fail = true; probe.Clear();
+                check(actions.ClosurePlan("nf.op.canonical.out@1", "", false).Contains("closure plan failed") && actions.GraphCheck(graph).Contains("graph check failed") && actions.StaleDiff(prevCheck, curCheck).Contains("stale diff failed"), p + "failures");
+                probe.Fail = false;
             }
             finally { CoreTestSupport.TryDelete(home); }
         }

@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-30T08:34:53.127848+00:00",
-  "head": "2058122348a97daae88b57007ccc2733aa65285a",
+  "generated_at": "2026-12-30T09:54:14.415223+00:00",
+  "head": "50ec5a8b2e0e4b5ed139282f39d6dca009ec1eca",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,15 +11,15 @@
       "get_awaiter_result": 1,
       "thread_sleep": 0,
       "empty_catch": 0,
-      "json_object": 1084,
-      "json_node": 141,
-      "get_value_generic": 72,
-      "ensure_calls": 101,
+      "json_object": 1092,
+      "json_node": 142,
+      "get_value_generic": 77,
+      "ensure_calls": 99,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 10152,
+      "total": 10194,
       "max_lines": 58,
       "ge_60": 0,
       "ge_100": 0,
@@ -68,12 +68,6 @@
         },
         {
           "lines": 56,
-          "file": "NFStudio.App/Pages/PortGraphPage.xaml.cs",
-          "start": 17,
-          "signature": "public PortGraphPage()"
-        },
-        {
-          "lines": 56,
           "file": "NFStudio.App/Pages/WorkbenchPage.Code.cs",
           "start": 168,
           "signature": "private void UpdateCodePreview()"
@@ -92,20 +86,26 @@
         },
         {
           "lines": 54,
-          "file": "NFStudio.App.Core/BatchJobService.cs",
-          "start": 36,
-          "signature": "public BatchJobResult Run(IEnumerable<string> files, string outDir, BatchController? controller = null, int maxItems = 500)"
+          "file": "NFStudio.App.Core/ProductionOrderService.cs",
+          "start": 212,
+          "signature": "public CoreResponse CreateDraft(string title, string? deliveryFormId = null)"
+        },
+        {
+          "lines": 54,
+          "file": "NFStudio.App/Pages/FormTemplatePage.xaml.cs",
+          "start": 66,
+          "signature": "private void RefreshAll()"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
         "cs_files": 179,
-        "cs_lines": 30310
+        "cs_lines": 30174
       },
       "NFStudio.App.Core": {
-        "cs_files": 445,
-        "cs_lines": 52553
+        "cs_files": 446,
+        "cs_lines": 52968
       },
       "NFStudio.CoreClient": {
         "cs_files": 2,

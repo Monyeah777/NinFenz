@@ -6280,4 +6280,21 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_PortGraph_A11yAssetFilter" xml:space="preserve"><value>账本分区</value></data>
   <data name="UxCode_PortGraph_A11yCandidateList" xml:space="preserve"><value>候选资产列表</value></data>
   <data name="UxCode_PortGraph_A11yAssetList" xml:space="preserve"><value>资产列表</value></data>
+  <data name="UxCode_Batch_InputLimit" xml:space="preserve"><value>本批输入超过 {0} 项上限。请提高上限或减少文件；尚未处理任何文件。</value></data>
+  <data name="UxCode_Batch_SourceChanged" xml:space="preserve"><value>源文件已与本次运行记录不同。请恢复原版本后重放，或使用当前文件新建批次。</value></data>
+  <data name="UxCode_Board_RetryUnclear" xml:space="preserve"><value>这条旧任务没有可明确定位的失败输入记录。请明确选择文件后新建批次。</value></data>
+  <data name="UxCode_Board_NoRetryItems" xml:space="preserve"><value>这条任务没有需要重试的失败或取消项。</value></data>
+  <data name="UxCode_Batch_SourceUnverified" xml:space="preserve"><value>这条记录没有可供重放核对的导入源摘要。请使用选定源文件新建批次。</value></data>
+  <data name="UxCode_PortGraph_ClosureHeader" xml:space="preserve"><value>闭合计划（goal + seeds）</value></data>
+  <data name="UxCode_PortGraph_GoalPlaceholder" xml:space="preserve"><value>目标合同（如 nf.op.canonical.out@1）</value></data>
+  <data name="UxCode_PortGraph_SeedsPlaceholder" xml:space="preserve"><value>种子合同（逗号分隔）</value></data>
+  <data name="UxCode_PortGraph_ClosureWriteCheck" xml:space="preserve"><value>允许写 provider</value></data>
+  <data name="UxCode_PortGraph_ClosurePlanButton" xml:space="preserve"><value>查询闭合计划</value></data>
+  <data name="UxCode_PortGraph_GraphCheckHeader" xml:space="preserve"><value>图端口检查（nf-pipeline-graph JSON）</value></data>
+  <data name="UxCode_PortGraph_GraphPathPlaceholder" xml:space="preserve"><value>graph.json 路径</value></data>
+  <data name="UxCode_PortGraph_GraphCheckButton" xml:space="preserve"><value>检查图契约</value></data>
+  <data name="UxCode_PortGraph_StaleDiffHeader" xml:space="preserve"><value>图失效差分（两个 graph-check 结果）</value></data>
+  <data name="UxCode_PortGraph_PreviousCheckPlaceholder" xml:space="preserve"><value>previous graph-check JSON 路径</value></data>
+  <data name="UxCode_PortGraph_CurrentCheckPlaceholder" xml:space="preserve"><value>current graph-check JSON 路径</value></data>
+  <data name="UxCode_PortGraph_StaleDiffButton" xml:space="preserve"><value>比较失效节点</value></data>
 </root>
