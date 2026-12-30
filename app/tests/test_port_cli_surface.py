@@ -725,3 +725,52 @@ def test_dev_plan_sweep_reports_stale_and_fresh_closure_plans(tmp_path):
     assert refreshed["steps"][0]["version"] == "2"
     assert rep2["plans"][0]["plan_digest"] == plan["plan_digest"]
     assert sorted(p.name for p in plans_dir.iterdir()) == before
+
+
+def test_dev_plan_sweep_recomputes_template_and_order_plans_with_inputs(tmp_path):
+    def prov(digest):
+        return {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":digest*64,
+                "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                "availability":"available","side_effect":"read","consent_required":False}
+    t = json.loads((ROOT / "app/fixtures/production-template/valid/nf-production-template.json").read_text(encoding="utf-8"))
+    t["slots"][0]["contract"] = "nf.asset.text@1"
+    tp = run_cli("dev","run","--op","template-port-plan","--input",json.dumps({"template":t,"providers":[prov("a")]}),"--json").envelope()
+    assert tp["ok"] is True and tp["result"]["routable"] is True, tp
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.text@1"
+    op = run_cli("dev","run","--op","order-port-plan","--input",json.dumps({"order":order,"providers":[prov("a")]}),"--json").envelope()
+    assert op["ok"] is True and op["result"]["routable"] is True, op
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    (plans_dir / "t.json").write_text(json.dumps(tp["result"]), encoding="utf-8")
+    (plans_dir / "o.json").write_text(json.dumps(op["result"]), encoding="utf-8")
+    r0 = run_cli("dev","plan-sweep","--dir",str(plans_dir),"--json").envelope()
+    rep0 = r0["result"]
+    assert rep0["evaluated"] == 0 and {i["file"] for i in rep0["ignored"]} == {"t.json", "o.json"}, rep0
+    assert all("needs inputs" in i["reason"] for i in rep0["ignored"])
+    inputs = {"t.json": {"template": t}, "o.json": {"order": order}}
+    ip = tmp_path / "inputs.json"
+    ip.write_text(json.dumps(inputs), encoding="utf-8")
+    pv = tmp_path / "providers_b.json"
+    pv.write_text(json.dumps([prov("b")]), encoding="utf-8")
+    r1 = run_cli("dev","plan-sweep","--dir",str(plans_dir),"--providers",str(pv),"--inputs",str(ip),"--json").envelope()
+    assert r1["ok"] is True, r1
+    rep1 = r1["result"]
+    assert rep1["evaluated"] == 2 and set(rep1["stale"]) == {"t.json", "o.json"}, rep1
+    byfile = {p["file"]: p for p in rep1["plans"]}
+    assert byfile["t.json"]["plan_schema"] == "nf-template-route-plan/1"
+    assert byfile["t.json"]["refreshed_plan"]["plan_digest"] == byfile["t.json"]["current_plan_digest"]
+    assert byfile["o.json"]["plan_schema"] == "nf-order-route-plan/1"
+    assert byfile["o.json"]["refreshed_plan"]["plan_digest"] == byfile["o.json"]["current_plan_digest"]
+    pv_a = tmp_path / "providers_a.json"
+    pv_a.write_text(json.dumps([prov("a")]), encoding="utf-8")
+    r2 = run_cli("dev","plan-sweep","--dir",str(plans_dir),"--providers",str(pv_a),"--inputs",str(ip),"--json").envelope()
+    assert r2["ok"] is True, r2
+    rep2 = r2["result"]
+    assert rep2["stale"] == [] and set(rep2["fresh"]) == {"t.json", "o.json"}, rep2
+    bad = tmp_path / "bad_inputs.json"
+    bad.write_text(json.dumps({"t.json": {"order": order}}), encoding="utf-8")
+    r3 = run_cli("dev","plan-sweep","--dir",str(plans_dir),"--providers",str(pv_a),"--inputs",str(bad),"--json").envelope()
+    assert r3["ok"] is True, r3
+    rep3 = r3["result"]
+    assert any(e["file"] == "t.json" and "missing key" in e["message"] for e in rep3["errors"]), rep3

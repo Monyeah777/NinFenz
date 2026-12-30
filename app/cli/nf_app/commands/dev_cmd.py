@@ -279,8 +279,9 @@ def cmd_plan_sweep(args) -> Outcome:
     from .. import port_plan_sweep
     providers = read_json(Path(args.providers)) if getattr(args, "providers", None) else None
     contracts = read_json(Path(args.contracts)) if getattr(args, "contracts", None) else None
+    inputs = read_json(Path(args.inputs)) if getattr(args, "inputs", None) else None
     report = port_plan_sweep.sweep(args.dir, root=getattr(args, "root", None), providers=providers,
-                                   contracts=contracts)
+                                   contracts=contracts, inputs=inputs)
     lines = ["plan sweep: scanned=%d evaluated=%d stale=%d fresh=%d ignored=%d errors=%d"
              % (report["scanned"], report["evaluated"], len(report["stale"]), len(report["fresh"]),
                 len(report["ignored"]), len(report["errors"]))]

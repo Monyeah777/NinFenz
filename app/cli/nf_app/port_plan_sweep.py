@@ -1,4 +1,4 @@
-"""One-shot stale plan sweep over a directory of saved closure plans."""
+"""One-shot stale plan sweep over saved route plans in a directory."""
 
 from __future__ import annotations
 
@@ -12,20 +12,33 @@ from .errors import AppError, envelope_from_core
 SWEEP_SCHEMA = "nf-port-plan-sweep/1"
 CLOSURE_SCHEMA = "nf-port-closure-plan/1"
 
+PLAN_INPUT_KEYS: dict[str, tuple[str, ...]] = {
+    "nf-template-route-plan/1": ("template",),
+    "nf-order-route-plan/1": ("order",),
+    "nf-order-batch-route-plan/1": ("batch", "orders"),
+}
+EXTRA_FLAGS = ("allow_write", "allow_degraded")
+
 
 def sweep(directory: Any, *, root: str | None = None, providers: Any = None,
-          contracts: Any = None) -> dict:
-    """Recompute every saved closure plan in a directory against the current runtime.
+          contracts: Any = None, inputs: Any = None) -> dict:
+    """Recompute saved route plans in a directory against the current runtime.
 
-    Read-only: never writes, moves or rewrites plan files. Non-closure JSON files are
-    reported in ignored (template/order/batch plans need their own inputs to recompute).
+    Read-only: never writes, moves or rewrites plan files. Closure plans carry all
+    their own inputs. Template/order/batch plans need their template/order/batch
+    objects supplied through inputs: a mapping of file name to an object with
+    template, or order, or batch+orders, optionally with allow_write/allow_degraded.
+    Missing or unsupported inputs are reported as ignored; malformed inputs as errors.
     Stale plans carry the refreshed_plan from core port-plan-stale so a caller can
     persist and re-dispatch it without recomputing.
     """
     base = Path(directory).expanduser()
     if not base.is_dir():
         raise AppError("NF-E-003", message="plan sweep 需要存在的目录: %s" % directory,
-                       fix="--dir 指向保存 closure plan JSON 的目录")
+                       fix="--dir 指向保存路由 plan JSON 的目录")
+    if inputs is not None and not isinstance(inputs, dict):
+        raise AppError("NF-E-003", message="--inputs 必须是 文件名 -> 输入对象 的 JSON 对象",
+                       fix="例如 t.json 对应一个含 template 字段的对象")
     base = base.resolve()
     plans: list[dict] = []
     stale: list[str] = []
@@ -39,9 +52,9 @@ def sweep(directory: Any, *, root: str | None = None, providers: Any = None,
         except (OSError, ValueError, UnicodeDecodeError) as exc:
             errors.append({"file": path.name, "message": "not valid JSON: %s" % exc})
             continue
-        if not isinstance(doc, dict) or doc.get("schema") != CLOSURE_SCHEMA:
-            schema = doc.get("schema") if isinstance(doc, dict) else None
-            ignored.append({"file": path.name, "reason": "not a closure plan (schema=%r)" % (schema,)})
+        schema = doc.get("schema") if isinstance(doc, dict) else None
+        if schema != CLOSURE_SCHEMA and schema not in PLAN_INPUT_KEYS:
+            ignored.append({"file": path.name, "reason": "not a route plan (schema=%r)" % (schema,)})
             continue
         probe: dict[str, Any] = {"previous": doc}
         if root:
@@ -50,6 +63,32 @@ def sweep(directory: Any, *, root: str | None = None, providers: Any = None,
             probe["providers"] = providers
         if contracts is not None:
             probe["contracts"] = contracts
+        if schema != CLOSURE_SCHEMA:
+            required = PLAN_INPUT_KEYS[schema]
+            provided = inputs.get(path.name) if isinstance(inputs, dict) else None
+            if not isinstance(provided, dict):
+                keys = ", ".join("%s: {...}" % k for k in required)
+                ignored.append({"file": path.name, "reason": "needs inputs: pass --inputs with %s -> {%s}" % (path.name, keys)})
+                continue
+            missing = [k for k in required if k not in provided]
+            if missing:
+                errors.append({"file": path.name, "message": "inputs missing key(s): %s" % ", ".join(missing)})
+                continue
+            bad_type = []
+            for k in required:
+                if k == "orders":
+                    if not isinstance(provided.get(k), list):
+                        bad_type.append(k)
+                elif not isinstance(provided.get(k), dict):
+                    bad_type.append(k)
+            if bad_type:
+                errors.append({"file": path.name, "message": "inputs have wrong type: %s" % ", ".join(bad_type)})
+                continue
+            for k in required:
+                probe[k] = provided[k]
+            for flag in EXTRA_FLAGS:
+                if isinstance(provided.get(flag), bool):
+                    probe[flag] = provided[flag]
         env = core.call("port-plan-stale", probe)
         err = envelope_from_core(env)
         if err is not None:
@@ -59,9 +98,9 @@ def sweep(directory: Any, *, root: str | None = None, providers: Any = None,
         is_stale = diff.get("stale") is not False
         entry = {
             "file": path.name,
-            "plan_schema": doc.get("schema"),
+            "plan_schema": schema,
             "plan_digest": doc.get("plan_digest"),
-            "reachable": doc.get("reachable") is True,
+            "reachable": doc.get("reachable") is True or doc.get("routable") is True,
             "stale": is_stale,
             "current_plan_digest": diff.get("current_plan_digest"),
             "stale_branches": diff.get("stale_branches") or [],
