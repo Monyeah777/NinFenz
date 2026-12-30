@@ -121,9 +121,9 @@
     "rust_lib_tests": "89 passed (cargo test --lib after rebuild with updated embedded catalog)",
     "python_core_port_plugin_e2e": "217 passed",
     "python_cli_contract_and_tools": "66 passed",
-    "windows_static_tests": "797 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
+    "windows_static_tests": "798 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
     "studio_core_tests": "PASS, 10649 assertions (includes PortGraphView and PortGraphUiActionsTests covering closure plan, graph check, stale diff and watch status liveness)",
-    "conformance_required": "91 passed",
+    "conformance_required": "92 passed",
     "python_port_cli_surface": "55 passed (test_port_cli_surface + test_port_conformance, including logon/startup autostart and forever worker tests)",
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md",
@@ -193,5 +193,17 @@
     "error_code": "NF-E-003",
     "message": "schtasks /Create /SC ONLOGON returned Access is denied without elevation",
     "task_created": false
+  },
+  "ui_automation_smoke": {
+    "test": "app/tests/test_windows_portgraph_ui_automation.py",
+    "script": "scripts/winui_portgraph_ui_smoke.ps1",
+    "passed": true,
+    "navigation": "global search -> Port Graph",
+    "checks": {
+      "ledger_status": true,
+      "closure_plan": true,
+      "watch_status": true
+    },
+    "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }
 }
