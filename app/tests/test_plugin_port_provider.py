@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from nf_app.plugin_port_provider import contract_gate, provider_descriptor
+from nf_app.plugin_port_provider import contract_gate, installed_providers, provider_descriptor
 from nf_app.plugin_port_invoke import selected_plugin_contract
 from nf_app import plugin_lifecycle as pl
 
@@ -290,3 +290,39 @@ def test_sandbox_route_plan_order_plan_chooses_plugin_contract(tmp_path, core):
     assert reentry["status"] == "candidate"
     cand = json.loads((root / "asset-ledger" / "candidate" / f"{reentry['id']}.json").read_text(encoding="utf-8"))
     assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
+
+
+def test_installed_plugin_providers_follow_lifecycle_state(tmp_path):
+    from nf_app import plugin_lifecycle as pl
+    bundles = tmp_path / "bundles"
+    src = ROOT / "app/fixtures/plugin_lifecycle/bundles/com.nf.word-count/1.1.0/plugin.json"
+    dst = bundles / "com.nf.word-count" / "1.1.0" / "plugin.json"
+    dst.parent.mkdir(parents=True)
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    doc["ports"] = {"provides": [{"port": "out", "contract": "nf.asset.legacy.text@1"}], "requires": []}
+    dst.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    second = bundles / "com.nf.export-assistant" / "1.2.0" / "plugin.json"
+    second.parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / "app/fixtures/plugin_lifecycle/bundles/com.nf.export-assistant/1.2.0/plugin.json", second)
+    root = tmp_path / "root"
+    pl.install(root, "com.nf.word-count", version="1.1.0", bundles=bundles)
+    got = installed_providers(root, bundles=bundles, granted_permissions=doc["permissions"])
+    assert got["schema"] == "nf-plugin-provider-list/1"
+    assert len(got["providers"]) == 1
+    provider = got["providers"][0]
+    assert provider["id"] == "plugin:com.nf.word-count@1.1.0"
+    assert provider["kind"] == "plugin" and provider["availability"] == "available"
+    pl.disable(root, "com.nf.word-count", bundles=bundles, reason="test disable")
+    disabled = installed_providers(root, bundles=bundles, granted_permissions=doc["permissions"])
+    assert disabled["providers"][0]["availability"] == "unavailable"
+    pl.enable(root, "com.nf.word-count", bundles=bundles, reason="test enable")
+    enabled = installed_providers(root, bundles=bundles, granted_permissions=doc["permissions"])
+    assert enabled["providers"][0]["availability"] == "available"
+    without_grant = installed_providers(root, bundles=bundles, granted_permissions=[])
+    assert without_grant["providers"][0]["availability"] == "unavailable"
+    assert without_grant["providers"][0]["adapter"]["missing_permissions"] == sorted(doc["permissions"])
+    pl.install(root, "com.nf.export-assistant", version="1.2.0", bundles=bundles)
+    pl.enable(root, "com.nf.export-assistant", bundles=bundles)
+    mixed = installed_providers(root, bundles=bundles, granted_permissions=["workspace.read"])
+    assert "com.nf.export-assistant" in mixed["unported"]
+    assert {p["id"] for p in mixed["providers"]} == {"plugin:com.nf.word-count@1.1.0"}

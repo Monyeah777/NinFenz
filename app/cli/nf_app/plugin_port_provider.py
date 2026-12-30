@@ -5,6 +5,7 @@ This module only projects declared ports and conservative effect/permission fact
 from __future__ import annotations
 
 from typing import Any, Iterable
+import json
 
 from .canonical import digest
 from .plugin_lifecycle import validate_manifest
@@ -78,3 +79,43 @@ def contract_gate(manifest: Any, contract: str) -> dict:
         return {"ok": False, "code": "port_contract_not_provided",
                 "message": "%s does not provide %s" % (provider["id"], contract)}
     return {"ok": True, "provider": provider, "contract": contract}
+
+
+def installed_providers(data_root: Any, *, bundles: Any = None, granted_permissions: Iterable[str] | None = None) -> dict:
+    """Materialize nf-port-provider/1 descriptors for installed plugin bundles that declare ports.
+
+    Read-only: never installs, enables or grants anything. A plugin that is not in the
+    enabled state is projected with availability=unavailable; a bundle with no ports is
+    reported in unported and never receives invented ports. Invalid or unreadable
+    manifests are reported in invalid without aborting the rest of the listing.
+    """
+    from . import plugin_lifecycle as pl
+    bundles_root = pl.resolve_bundles(bundles)
+    listing = pl.list_plugins(data_root, bundles=bundles)
+    providers: list[dict] = []
+    unported: list[str] = []
+    invalid: list[dict] = []
+    for entry in listing.get("plugins", []):
+        pid = entry.get("id")
+        version = entry.get("active_version")
+        if not isinstance(pid, str) or not isinstance(version, str) or not version:
+            continue
+        path = pl.bundle_file(bundles_root, pid, version)
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError) as exc:
+            invalid.append({"id": pid, "reason": str(exc)[:200]})
+            continue
+        try:
+            provider = provider_descriptor(manifest, installed=(entry.get("status") == "enabled"),
+                                           granted_permissions=granted_permissions)
+        except ValueError as exc:
+            invalid.append({"id": pid, "reason": str(exc)[:200]})
+            continue
+        if provider is None:
+            unported.append(pid)
+        else:
+            providers.append(provider)
+    providers.sort(key=lambda p: p["id"])
+    return {"schema": "nf-plugin-provider-list/1", "providers": providers,
+            "unported": sorted(unported), "invalid": invalid}
