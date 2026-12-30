@@ -75,9 +75,11 @@ pub fn port_plan_stale(req: &Value) -> OpOutcome {
             let goal = previous.get("goal").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("previous closure plan has no goal"))?;
             crate::port_router::plan_port_closure(rt.catalog(), rt.providers(), goal, &seeds, allow_write, allow_degraded)?
         }
-        _ => return Err(err("previous must be a supported route plan (template/order/batch/closure)")),
+    _ => return Err(err("previous must be a supported route plan (template/order/batch/closure)")),
     };
-    Ok((0, crate::port_scheduler::diff_route_plan_staleness(previous, &current)?))
+    let mut diff = crate::port_scheduler::diff_route_plan_staleness(previous, &current)?;
+    diff["refreshed_plan"] = current;
+    Ok((0, diff))
 }
 
 /// Read-only: route exactly one requirement and execute the chosen read-only
@@ -564,6 +566,27 @@ mod tests {
         assert!(port_plan_call(&json!({"plan":stale_step,"requests":{"S1":{"value":1},"S2":{"name":"canonical"}}})).is_err());
         let mut port_step = two.clone(); port_step["steps"][0] = step("S1", &provider("core_op:port-call"));
         assert!(port_plan_call(&json!({"plan":port_step,"requests":{"S1":{},"S2":{"name":"canonical"}}})).is_err());
+    }
+    #[test]
+    fn port_plan_stale_returns_refreshed_plan_that_executes() {
+        let plan = port_plan(&json!({"goal":"nf.op.canonical.out@1","seeds":["nf.op.canonical.in@1"]})).unwrap().1;
+        let fresh = port_plan_stale(&json!({"previous":plan.clone()})).unwrap().1;
+        assert_eq!(fresh["stale"], false);
+        assert_eq!(fresh["refreshed_plan"]["plan_digest"], plan["plan_digest"]);
+        assert!(crate::schema::validate("nf-port-plan-stale-diff", &fresh).is_empty());
+        let rt = PortRuntime::bundled().unwrap();
+        let mut provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some("core_op:canonical")).unwrap().clone();
+        provider["version"] = json!("9.9.9");
+        let changed = port_plan_stale(&json!({"previous":plan,"providers":[provider.clone()]})).unwrap().1;
+        assert_eq!(changed["stale"], true, "{:?}", changed);
+        assert!(changed["refreshed_plan"].is_object());
+        let refreshed = changed["refreshed_plan"].clone();
+        assert_eq!(refreshed["reachable"], true);
+        assert_eq!(refreshed["steps"][0]["version"], "9.9.9");
+        assert_eq!(changed["current_plan_digest"], refreshed["plan_digest"]);
+        let exec = port_plan_call(&json!({"plan":refreshed,"requests":{"S1":{"value":{"a":1}}},"providers":[provider]})).unwrap().1;
+        assert_eq!(exec["ok"], true, "{:?}", exec);
+        assert_eq!(exec["results"][0]["result"]["canonical"], "{\"a\":1}");
     }
     #[test]
     fn port_route_op_does_not_claim_op_is_routable_with_unresolved_inputs() {

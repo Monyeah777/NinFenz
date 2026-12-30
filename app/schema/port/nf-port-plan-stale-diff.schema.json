@@ -129,6 +129,10 @@
         "boolean",
         "null"
       ]
+    },
+    "refreshed_plan": {
+      "type": "object",
+      "description": "当前 provider 池/台账下重新计算出的同身份计划；供调用方直接继续调度与执行（port-plan-stale 输出；port-stale-diff 不产生）。"
     }
   }
 }

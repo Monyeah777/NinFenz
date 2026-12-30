@@ -296,6 +296,12 @@
       "required": true
     },
     {
+      "detail": "port-plan-stale returns the recomputed same-identity plan so callers can re-dispatch without recomputing",
+      "id": "plan-stale-emits-refreshed-plan",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "legacy iade/reflow/desktop asset stores migrate into candidate records without auto-accept",
       "id": "legacy-asset-ledger-adapters",
       "ok": true,
@@ -351,7 +357,7 @@
     "Studio UI has a read-only Port Graph page and candidate-review UI wired to shared core ops, but no WinUI UI automation or packaged-app acceptance proof is present in this report"
   ],
   "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
-  "report_digest": "7af1c871cfb5390500764f837805084eb77b4fd03978411a280ac2dd7ca425ca",
+  "report_digest": "adda324c0019331e72f8b25cbe0a1870452d7f19f22620e5d62fad272b93073f",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -359,6 +365,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 54
+    "required_passed": 55
   }
 }

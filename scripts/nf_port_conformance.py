@@ -93,6 +93,8 @@ def build():
     wrapper_plan_ok = all("plan" in ((entry_by_name.get(n, {}).get("input_schema") or {}).get("properties") or {}) and "requests" in ((entry_by_name.get(n, {}).get("input_schema") or {}).get("properties") or {}) for n in expected_buckets)
     port_ops_src = (ROOT / "app" / "core" / "src" / "port_ops.rs").read_text(encoding="utf-8")
     add("write-plan-mode-wired", wrapper_plan_ok and "fn invoke_plan_in_bucket" in port_ops_src, "all 9 write port wrappers accept same-bucket plan+requests mode")
+    stale_schema_src = (ROOT / "app" / "schema" / "port" / "nf-port-plan-stale-diff.schema.json").read_text(encoding="utf-8")
+    add("plan-stale-emits-refreshed-plan", '"refreshed_plan"' in port_ops_src and '"refreshed_plan"' in stale_schema_src, "port-plan-stale returns the recomputed same-identity plan so callers can re-dispatch without recomputing")
     asset_src = (ROOT / "app" / "core" / "src" / "asset_ledger.rs").read_text(encoding="utf-8")
     add("legacy-asset-ledger-adapters", all(t in asset_src for t in ("import_iade_home", "import_reflow_export", "import_desktop_ledger")) and '"desktop" =>' in port_ops_src, "legacy iade/reflow/desktop asset stores migrate into candidate records without auto-accept")
     provider_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_port_provider.py").read_text(encoding="utf-8")

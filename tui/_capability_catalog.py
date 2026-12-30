@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-29.47'
-REGISTRY_DIGEST = '9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f'
+REGISTRY_DIGEST = '7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a'
 CAPABILITIES = [{'name': 'a11y-route-init',
   'title': 'a11y-route-init',
   'summary': 'a11y-route-init（）',
@@ -2374,7 +2374,7 @@ CAPABILITIES = [{'name': 'a11y-route-init',
   'output_fields': [],
   'input_schema': {'type': 'object',
                    'properties': {'root': {'type': 'string'},
-                                  'source': {'enum': ['iade', 'reflow']},
+                                  'source': {'enum': ['iade', 'reflow', 'desktop']},
                                   'source_root': {'type': 'string'},
                                   'at': {'type': 'string'}},
                    'required': ['root', 'source', 'source_root', 'at'],

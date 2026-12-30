@@ -160,12 +160,17 @@ def test_port_plan_stale_detects_template_and_order_provider_change():
     old_t = tp["result"]
     same = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old_t,"template":t,"providers":[prov("a")]}),"--json").envelope()
     assert same["ok"] is True and same["result"]["stale"] is False
+    assert same["result"]["refreshed_plan"]["schema"] == "nf-template-route-plan/1"
+    assert same["result"]["refreshed_plan"]["plan_digest"] == same["result"]["current_plan_digest"]
     changed = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old_t,"template":t,"providers":[prov("b")]}),"--json").envelope()
     assert changed["ok"] is True
     d = changed["result"]
     assert d["schema"] == "nf-port-plan-stale-diff/1" and d["plan_schema"] == "nf-template-route-plan/1"
     assert d["stale"] is True and "slot:brief" in d["stale_branches"]
     assert d["changed_providers"] and d["previous_plan_digest"] != d["current_plan_digest"]
+    assert d["refreshed_plan"]["schema"] == "nf-template-route-plan/1"
+    assert d["refreshed_plan"]["plan_digest"] == d["current_plan_digest"]
+    assert d["refreshed_plan"]["plan_digest"] != d["previous_plan_digest"]
     order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
     order["inputs"][0]["contract"] = "nf.asset.text@1"
     op = run_cli("dev","run","--op","order-port-plan","--input",json.dumps({"order":order,"providers":[prov("a")]}),"--json").envelope()
@@ -173,6 +178,8 @@ def test_port_plan_stale_detects_template_and_order_provider_change():
     od = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":op["result"],"order":order,"providers":[prov("b")]}),"--json").envelope()
     assert od["ok"] is True and od["result"]["stale"] is True
     assert od["result"]["plan_schema"] == "nf-order-route-plan/1" and "slot:brief" in od["result"]["stale_branches"]
+    assert od["result"]["refreshed_plan"]["schema"] == "nf-order-route-plan/1"
+    assert od["result"]["refreshed_plan"]["plan_digest"] == od["result"]["current_plan_digest"]
 
 
 def test_ledger_promote_and_deprecate_lifecycle_via_cli(tmp_path):
