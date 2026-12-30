@@ -73,5 +73,11 @@
     "msix_bytes": 60898130,
     "msix_sha256": "9DF52ED731285F1FC21F602319709E50679A581BA81BD057A3E61B5B86D17309",
     "signed_install_acceptance": false
+  },
+  "regression": {
+    "observed_at": "2026-12-30",
+    "rust_lib_tests": "89 passed (cargo test --manifest-path app/core/Cargo.toml --lib)",
+    "python_core_port_plugin_e2e": "217 passed",
+    "python_cli_contract_and_tools": "66 passed"
   }
 }
