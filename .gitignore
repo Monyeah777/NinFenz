@@ -86,6 +86,7 @@ shell_history
 trace.json
 !app/fixtures/schema/valid/nf-agent-trace/trace.json
 !app/fixtures/schema/valid/nf-ai-trace/trace.json
+!app/fixtures/schema/valid/*/trace.json
 
 # C# parity 构建产物（不入库）
 scripts/trust_parity/csharp/bin/
