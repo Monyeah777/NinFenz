@@ -1483,3 +1483,86 @@ def test_dev_plan_exec_runs_skill_step_through_external_command(tmp_path):
     no_map = exec_skill("--approve")
     nm = no_map.json()
     assert nm["error"]["code"] == "NF-PTR-022" and "needs --skill-command" in nm["error"]["message"], nm
+
+
+def test_dev_plan_watch_execute_skill_step_via_runtime_config(tmp_path):
+    import shutil
+    from nf_app import external_command as ec
+    root = tmp_path / "root"
+    (root / "tools").mkdir(parents=True)
+    shutil.copy(ROOT / "app/fixtures/external-command/tools/step_tool.py", root / "tools" / "step_tool.py")
+    basic = json.loads((ROOT / "app/fixtures/external-command/valid/basic.json").read_text(encoding="utf-8"))
+    norm = ec.validate_manifest(basic, root)
+    dest = root / "external-commands" / (norm["id"] + ".json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(norm, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    ec.enable_command(root, norm["id"], by="tester", reason="watch skill runtime", at="2026-12-18T08:00:00Z", confirm=True)
+    contracts = [
+        {"schema":"nf-port-contract/1","id":"nf.skill.demo.request@1","title":"demo request","description":"x","value_schema":{"type":"object"},"implements":[]},
+        {"schema":"nf-port-contract/1","id":"nf.skill.demo.result@1","title":"demo result","description":"x","value_schema":{"type":"object"},"implements":[]},
+    ]
+    def skill_provider(version):
+        return {"schema":"nf-port-provider/1","id":"skill:demo@0.1.0","kind":"skill","version":version,"digest":"b"*64,"description":"Demo",
+                "requires":[{"port":"request","contract":"nf.skill.demo.request@1","required":True,"cardinality":"one"}],
+                "provides":[{"port":"result","contract":"nf.skill.demo.result@1","required":True,"cardinality":"one"}],
+                "availability":"available","side_effect":"read","consent_required":False,
+                "adapter":{"kind":"skill_package","plan_digest":"a"*64,"spec_digest":"a"*64,"markdown_digest":"a"*64}}
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.skill.demo.result@1", "seeds": ["nf.skill.demo.request@1"], "allow_write": False,
+         "providers": [skill_provider("0.1.0")], "contracts": contracts}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    sid = plan["steps"][0]["step"] and plan["steps"][0]["step"]
+    assert plan["steps"][0]["kind"] == "skill" and sid == "S1"
+    cp = tmp_path / "contracts.json"
+    cp.write_text(json.dumps(contracts), encoding="utf-8")
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([skill_provider("0.2.0")]), encoding="utf-8")
+    def setup(name, runtime):
+        base = tmp_path / name
+        plans = base / "plans"
+        plans.mkdir(parents=True)
+        (plans / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+        reqdir = base / "requests"
+        reqdir.mkdir()
+        (reqdir / "a.requests.json").write_text(json.dumps({sid: {"value": "hi"}}), encoding="utf-8")
+        (reqdir / "a.runtime.json").write_text(json.dumps(runtime), encoding="utf-8")
+        return base, plans, reqdir
+    base, plans, reqdir = setup("good", {"skill_command": {sid: "ec_echo"}})
+    state, out = base / "state", base / "out"
+    st = run_cli("dev", "plan-watch", "start", "--dir", str(plans), "--state", str(state),
+                 "--out", str(out), "--approve", "--execute", "--requests-dir", str(reqdir),
+                 "--providers", str(pv), "--contracts", str(cp), "--root", str(root),
+                 "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    assert st["ok"] is True, st
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished", doc
+    ex = doc["last"]["exec"]
+    assert ex["executed"] == 1 and ex["ok"] == 1 and ex["failed"] == 0 and ex["skipped"] == 0, ex
+    refreshed = json.loads((out / "a.refreshed.json").read_text(encoding="utf-8"))
+    assert refreshed["steps"][0]["version"] == "0.2.0"
+    exec_dir = state / "executions"
+    files = sorted(p.name for p in exec_dir.iterdir())
+    assert len(files) == 1, files
+    rec = json.loads((exec_dir / files[0]).read_text(encoding="utf-8"))
+    assert rec["ok"] is True and rec["result"]["ok"] is True
+    row = rec["result"]["results"][0]
+    assert row["op"] == "skill:ec_echo" and row["ok"] is True
+    assert row["result"]["schema"] == "nf-external-command-run/1"
+    assert row["result"]["output"]["echo"] == {"value": "hi"}
+    runs = sorted((root / "external-command-runs").glob("*.json"))
+    assert len(runs) == 1 and json.loads(runs[0].read_text(encoding="utf-8"))["command_id"] == "ec_echo"
+    # invalid runtime config: skipped and nothing executed
+    base2, plans2, reqdir2 = setup("bad", {"skill_command": {sid: 5}})
+    state2, out2 = base2 / "state", base2 / "out"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans2), "--state", str(state2),
+            "--out", str(out2), "--approve", "--execute", "--requests-dir", str(reqdir2),
+            "--providers", str(pv), "--contracts", str(cp), "--root", str(root),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    doc2 = _wait_watch_state(state2, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc2 is not None and doc2["status"] == "finished", doc2
+    ex2 = doc2["last"]["exec"]
+    assert ex2["executed"] == 0 and ex2["skipped"] == 1 and ex2["failed"] == 0, ex2
+    assert "skill_command must be an object" in ex2["files"][0]["error"]
+    assert not (state2 / "executions").exists()
+    assert len(sorted((root / "external-command-runs").glob("*.json"))) == 1

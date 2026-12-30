@@ -126,8 +126,40 @@ def _write_refreshed_sweep(rep: dict, out_dir: Any) -> tuple[list[str], list[str
     return written, skipped, write_errors
 
 
+RUNTIME_KEYS = ("plugin_dir", "plugin_contract", "skill_command", "granted_permissions", "bundles")
+
+
+def _runtime_args(runtime: dict) -> tuple[dict, str | None]:
+    """Validate a per-plan runtime.json and map it to port_plan_exec keyword arguments."""
+    if not runtime:
+        return {}, None
+    unknown = sorted(set(runtime) - set(RUNTIME_KEYS))
+    if unknown:
+        return {}, "runtime config has unknown key(s): %s" % ", ".join(unknown)
+    out: dict = {}
+    for key, dest in (("plugin_dir", "plugin_dirs"), ("plugin_contract", "plugin_contracts"),
+                      ("skill_command", "skill_commands")):
+        value = runtime.get(key)
+        if value is None:
+            continue
+        if not isinstance(value, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in value.items()):
+            return {}, "runtime %s must be an object of step->string" % key
+        out[dest] = value
+    granted = runtime.get("granted_permissions")
+    if granted is not None:
+        if not isinstance(granted, list) or any(not isinstance(x, str) for x in granted):
+            return {}, "runtime granted_permissions must be an array of strings"
+        out["granted_permissions"] = granted
+    bundles = runtime.get("bundles")
+    if bundles is not None:
+        if not isinstance(bundles, str) or not bundles:
+            return {}, "runtime bundles must be a non-empty string"
+        out["bundles"] = bundles
+    return out, None
+
+
 def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict:
-    """Execute each refreshed stale plan at most once per (refreshed plan + requests) digest."""
+    """Execute each refreshed stale plan at most once per (refreshed plan + requests + runtime config) digest."""
     from . import port_plan_exec
     from .io_utils import read_json
 
@@ -156,7 +188,22 @@ def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict
         except Exception as exc:  # noqa: BLE001 - recorded per plan, never executed
             results.append({"file": entry["file"], "status": "skipped", "error": "requests unreadable: %s" % exc})
             continue
-        key = hashlib.sha256(canonical_bytes({"plan": plan, "requests": requests})).hexdigest()
+        runtime: dict = {}
+        rt_path = reqdir / (Path(entry["file"]).stem + ".runtime.json") if reqdir else None
+        if rt_path is not None and rt_path.is_file():
+            try:
+                loaded = read_json(rt_path)
+                if not isinstance(loaded, dict):
+                    raise ValueError("runtime config must be a JSON object")
+                runtime = loaded
+            except Exception as exc:  # noqa: BLE001 - recorded per plan, never executed
+                results.append({"file": entry["file"], "status": "skipped", "error": "runtime config unreadable: %s" % exc})
+                continue
+        runtime_kwargs, runtime_error = _runtime_args(runtime)
+        if runtime_error:
+            results.append({"file": entry["file"], "status": "skipped", "error": runtime_error})
+            continue
+        key = hashlib.sha256(canonical_bytes({"plan": plan, "requests": requests, "runtime": runtime})).hexdigest()
         if key in keyset:
             results.append({"file": entry["file"], "status": "already", "key": key})
             continue
@@ -168,7 +215,7 @@ def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict
             result = port_plan_exec.execute(
                 plan, requests, root=req.get("root"), providers=req.get("providers"),
                 contracts=req.get("contracts"), allow_buckets=allow, approved=True,
-                grant_path=os.environ.get("NF_CAPABILITY_GRANT"))
+                grant_path=os.environ.get("NF_CAPABILITY_GRANT"), **runtime_kwargs)
             ok = bool(result.get("ok"))
             record.update({"ok": ok, "result": result,
                            "error": None if ok else {"code": "plan_exec_failed", "message": "plan executed with a failed step"}})
