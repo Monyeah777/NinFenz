@@ -285,6 +285,8 @@ def cmd_plan_sweep(args) -> Outcome:
     providers = read_json(Path(args.providers)) if getattr(args, "providers", None) else None
     contracts = read_json(Path(args.contracts)) if getattr(args, "contracts", None) else None
     inputs = read_json(Path(args.inputs)) if getattr(args, "inputs", None) else None
+    cache_path = getattr(args, "cache", None)
+    cache = port_plan_sweep.load_cache(cache_path) if cache_path else None
     repeat = int(getattr(args, "repeat", 1))
     interval = float(getattr(args, "interval", 0.0))
     if repeat < 0 or interval < 0:
@@ -293,18 +295,23 @@ def cmd_plan_sweep(args) -> Outcome:
     if repeat != 1:
         batch = port_plan_sweep.sweep_repeat(args.dir, repeat=repeat, interval=interval,
                                               root=getattr(args, "root", None), providers=providers,
-                                              contracts=contracts, inputs=inputs)
+                                              contracts=contracts, inputs=inputs, cache=cache)
         blines = ["plan sweep batch: repeat=%d cycles=%d interrupted=%s stale_seen=%d fresh_seen=%d"
                   % (batch["repeat"], batch["cycles_completed"], "true" if batch["interrupted"] else "false",
                      len(batch["stale_seen"]), len(batch["fresh_seen"]))]
+        if cache_path:
+            port_plan_sweep.save_cache(cache_path, cache)
         return Outcome(result=batch, human="\n".join(blines))
     report = port_plan_sweep.sweep(args.dir, root=getattr(args, "root", None), providers=providers,
-                                   contracts=contracts, inputs=inputs)
+                                   contracts=contracts, inputs=inputs, cache=cache)
     lines = ["plan sweep: scanned=%d evaluated=%d stale=%d fresh=%d ignored=%d errors=%d"
              % (report["scanned"], report["evaluated"], len(report["stale"]), len(report["fresh"]),
                 len(report["ignored"]), len(report["errors"]))]
     for name in report["stale"]:
         lines.append("  stale: " + name)
+    if cache_path:
+        port_plan_sweep.save_cache(cache_path, cache)
+        lines.append("  cache: hits=%d misses=%d" % (report["cache"]["hits"], report["cache"]["misses"]))
     return Outcome(result=report, human="\n".join(lines))
 
 
@@ -314,10 +321,14 @@ def cmd_plan_refresh(args) -> Outcome:
     providers = read_json(Path(args.providers)) if getattr(args, "providers", None) else None
     contracts = read_json(Path(args.contracts)) if getattr(args, "contracts", None) else None
     inputs = read_json(Path(args.inputs)) if getattr(args, "inputs", None) else None
+    cache_path = getattr(args, "cache", None)
+    cache = port_plan_sweep.load_cache(cache_path) if cache_path else None
     result = port_plan_sweep.refresh(args.dir, args.out, approved=bool(args.approve),
                                      root=getattr(args, "root", None), providers=providers,
-                                     contracts=contracts, inputs=inputs)
+                                     contracts=contracts, inputs=inputs, cache=cache)
     lines = ["plan refresh: stale=%d written=%d errors=%d" % (len(result["stale"]), len(result["written"]), len(result["errors"]))]
     for row in result["written"]:
         lines.append("  wrote " + str(row["out"]) + " digest=" + str(row["plan_digest"]))
+    if cache_path:
+        port_plan_sweep.save_cache(cache_path, cache)
     return Outcome(result=result, human="\n".join(lines))

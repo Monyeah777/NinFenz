@@ -1051,3 +1051,121 @@ def test_dev_plan_exec_resume_skips_completed_steps_and_refuses_mismatch(tmp_pat
     schema = json.loads((ROOT / "app/schema/port/nf-port-plan-exec.schema.json").read_text(encoding="utf-8"))
     assert {"resumed", "skipped", "requests_digest", "completed"} <= set(schema["properties"])
     assert set(schema.get("required") or []) >= {"schema", "ok", "plan_digest", "executed", "results", "remaining", "stopped_at"}
+
+
+def test_dev_plan_sweep_cache_hits_and_invalidates_on_runtime_changes(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    plan = pe["result"]
+    (plans_dir / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+    cache = tmp_path / "stale-cache.json"
+    r1 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--cache", str(cache), "--json").envelope()
+    rep1 = r1["result"]
+    assert rep1["cache"] == {"enabled": True, "hits": 0, "misses": 1}, rep1
+    assert rep1["plans"][0]["cache_hit"] is False and rep1["fresh"] == ["a.json"]
+    assert cache.is_file() and b"\r" not in cache.read_bytes()
+    doc = json.loads(cache.read_text(encoding="utf-8"))
+    assert doc["schema"] == "nf-port-plan-stale-cache/1" and doc["version"] == 1
+    assert len(doc["entries"]) == 1 and doc["entries"][next(iter(doc["entries"]))]["directory"] == str(plans_dir.resolve())
+    r2 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--cache", str(cache), "--json").envelope()
+    rep2 = r2["result"]
+    assert rep2["cache"] == {"enabled": True, "hits": 1, "misses": 0}, rep2
+    assert rep2["plans"][0]["cache_hit"] is True and rep2["fresh"] == ["a.json"] and rep2["stale"] == []
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    r3 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--providers", str(pv), "--cache", str(cache), "--json").envelope()
+    rep3 = r3["result"]
+    assert rep3["cache"] == {"enabled": True, "hits": 0, "misses": 1}, rep3
+    assert rep3["stale"] == ["a.json"] and rep3["plans"][0]["cache_hit"] is False
+    assert rep3["plans"][0]["refreshed_plan"]["steps"][0]["version"] == "2"
+    r4 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--providers", str(pv), "--cache", str(cache), "--json").envelope()
+    rep4 = r4["result"]
+    assert rep4["cache"] == {"enabled": True, "hits": 1, "misses": 0}, rep4
+    assert rep4["plans"][0]["cache_hit"] is True and rep4["stale"] == ["a.json"]
+    assert rep4["plans"][0]["refreshed_plan"] == rep3["plans"][0]["refreshed_plan"]
+    plan2 = json.loads(json.dumps(plan))
+    plan2["plan_digest"] = "f" * 64
+    (plans_dir / "b.json").write_text(json.dumps(plan2), encoding="utf-8")
+    r5 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--cache", str(cache), "--json").envelope()
+    rep5 = r5["result"]
+    assert rep5["cache"] == {"enabled": True, "hits": 0, "misses": 2}, rep5["cache"]
+    assert all(p["cache_hit"] is False for p in rep5["plans"])
+    bad = tmp_path / "bad-cache.json"
+    bad.write_text("{nope", encoding="utf-8")
+    before = bad.read_bytes()
+    r6 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--cache", str(bad), "--json")
+    assert r6.returncode != 0 and r6.json()["error"]["code"] == "NF-E-003"
+    assert bad.read_bytes() == before
+    wrong = tmp_path / "wrong-cache.json"
+    wrong.write_text(json.dumps({"schema": "other/1", "version": 1, "entries": {}}), encoding="utf-8")
+    r7 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--cache", str(wrong), "--json")
+    assert r7.returncode != 0 and r7.json()["error"]["code"] == "NF-E-003"
+    # without --cache sweep stays read-only (no cache field movement, no files created)
+    before_files = sorted(p.name for p in plans_dir.iterdir())
+    r8 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--json").envelope()
+    assert r8["result"]["cache"] == {"enabled": False, "hits": 0, "misses": 0}
+    assert sorted(p.name for p in plans_dir.iterdir()) == before_files
+
+
+def test_dev_plan_sweep_repeat_reuses_cache_between_cycles(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    cache = tmp_path / "stale-cache.json"
+    r = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--repeat", "2", "--interval", "0.01",
+                "--cache", str(cache), "--json").envelope()
+    rep = r["result"]
+    assert rep["schema"] == "nf-port-plan-sweep-batch/1" and len(rep["reports"]) == 2
+    assert rep["reports"][0]["cache"] == {"enabled": True, "hits": 0, "misses": 1}
+    assert rep["reports"][1]["cache"] == {"enabled": True, "hits": 1, "misses": 0}
+    assert rep["reports"][1]["plans"][0]["cache_hit"] is True
+    assert rep["stale_seen"] == [] and rep["fresh_seen"] == ["a.json"]
+    assert cache.is_file()
+
+
+def test_plan_stale_cache_ledger_fingerprint_and_refresh_reuse(tmp_path):
+    from nf_app import port_plan_sweep as sps
+    root = tmp_path / "root"
+    fp0 = sps.runtime_fingerprint(str(root))
+    accepted = root / "asset-ledger" / "accepted"
+    accepted.mkdir(parents=True)
+    (accepted / "a_demo.json").write_text("{}", encoding="utf-8")
+    fp1 = sps.runtime_fingerprint(str(root))
+    assert fp1 != fp0
+    (accepted / "a_demo.json").write_text(json.dumps({"x": 1}), encoding="utf-8")
+    fp2 = sps.runtime_fingerprint(str(root))
+    assert fp2 != fp1
+    candidate = root / "asset-ledger" / "candidate"
+    candidate.mkdir(parents=True)
+    (candidate / "c.json").write_text("{}", encoding="utf-8")
+    assert sps.runtime_fingerprint(str(root)) == fp2
+    assert sps.runtime_fingerprint(None) != sps.runtime_fingerprint(str(root))
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    plan = pe["result"]
+    (plans_dir / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    cache = tmp_path / "stale-cache.json"
+    sw = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--providers", str(pv),
+                 "--cache", str(cache), "--json").envelope()["result"]
+    assert sw["stale"] == ["a.json"] and sw["cache"] == {"enabled": True, "hits": 0, "misses": 1}
+    refreshed = sw["plans"][0]["refreshed_plan"]
+    out = tmp_path / "out"
+    rf = run_cli("dev", "plan-refresh", "--dir", str(plans_dir), "--out", str(out),
+                 "--providers", str(pv), "--cache", str(cache), "--approve", "--json").envelope()
+    rrep = rf["result"]
+    assert rrep["schema"] == "nf-port-plan-refresh/1" and len(rrep["written"]) == 1, rrep
+    assert rrep["cache"] == {"enabled": True, "hits": 1, "misses": 0}, rrep
+    target = out / "a.refreshed.json"
+    assert target.is_file() and json.loads(target.read_text(encoding="utf-8")) == refreshed
