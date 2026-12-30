@@ -169,6 +169,13 @@ pub fn asset_ledger_refresh(req: &Value) -> OpOutcome {
     Ok((0, json!({"schema":"nf-asset-ledger-entry/1","status":rec.get("status").cloned().unwrap_or(Value::Null),"id":id,"record":rec})))
 }
 
+/// Read-only: integrity report over the whole asset ledger (never writes).
+pub fn asset_ledger_verify(req: &Value) -> OpOutcome {
+    let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
+    let ledger = AssetLedger::new(Path::new(root));
+    Ok((0, ledger.verify()?))
+}
+
 /// Read-only: list asset-ledger records by status.
 pub fn asset_ledger_list(req: &Value) -> OpOutcome {
     let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;

@@ -71,7 +71,7 @@ def build():
     gv = json.loads((ROOT / "app" / "schema" / "nf-pipeline-graph-v2.schema.json").read_text(encoding="utf-8"))
     gn = gv.get("$defs", {}).get("node", {}).get("properties", {})
     add("graph-v2-port-overlay-supported", "provider_ref" in gn and "port_contracts" in gn, "optional provider_ref + port_contracts on existing nf-pipeline-graph/2")
-    for op in ("port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "template-port-plan", "order-port-plan", "order-batch-port-plan", "port-plan-stale", "asset-ledger-list", "asset-ledger-propose", "asset-ledger-import", "asset-ledger-reenter", "asset-ledger-review", "asset-ledger-promote", "asset-ledger-deprecate", "asset-ledger-mark-stale", "asset-ledger-refresh"):
+    for op in ("port-route", "port-plan", "port-graph-check", "port-stale-diff", "template-port-requirements", "template-port-plan", "order-port-plan", "order-batch-port-plan", "port-plan-stale", "asset-ledger-list", "asset-ledger-verify", "asset-ledger-propose", "asset-ledger-import", "asset-ledger-reenter", "asset-ledger-review", "asset-ledger-promote", "asset-ledger-deprecate", "asset-ledger-mark-stale", "asset-ledger-refresh"):
         add("registered-op-" + op, op in names, "present in capability registry")
     cli_src = (ROOT / "app" / "cli" / "nf_app" / "cli.py").read_text(encoding="utf-8")
     order_src = (ROOT / "app" / "cli" / "nf_app" / "commands" / "order_cmd.py").read_text(encoding="utf-8")

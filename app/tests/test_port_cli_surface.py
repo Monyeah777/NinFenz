@@ -50,11 +50,11 @@ def test_dev_run_exposes_template_port_requirements_and_plan():
 def test_mcp_generated_tool_list_exposes_port_and_template_ops():
     mcp = json.loads((ROOT / "app/mcp-capability-tools.json").read_text(encoding="utf-8"))
     by = {t["name"]: t for t in mcp["tools"]}
-    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
+    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-verify","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert name in by
     for name in ("asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert by[name]["annotations"].get("readOnlyHint") is False
-    for name in ("port-route","port-plan","template-port-plan"):
+    for name in ("port-route","port-plan","template-port-plan","asset-ledger-verify"):
         assert by[name]["annotations"].get("readOnlyHint") is True
 
 
@@ -269,3 +269,18 @@ def test_plan_stale_follows_asset_freshness_and_deprecation(tmp_path):
     assert run_cli("dev","run","--op","asset-ledger-deprecate","--input",dep_req,"--approve","--json",env=env_grant).envelope()["ok"] is True
     gone = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old["result"],"order":order,"root":root}),"--json").envelope()
     assert gone["ok"] is True and gone["result"]["stale"] is True and gone["result"]["current_routable"] is False
+
+
+def test_asset_ledger_verify_via_dev_run(tmp_path):
+    root = str(tmp_path / "root")
+    clean = run_cli("dev","run","--op","asset-ledger-verify","--input",json.dumps({"root":root}),"--json").envelope()
+    assert clean["ok"] is True
+    assert clean["result"]["ok"] is True and clean["result"]["counts"]["total"] == 0
+    assert len(clean["result"]["records_digest"]) == 64
+    bad_dir = tmp_path / "root" / "asset-ledger" / "candidate"
+    bad_dir.mkdir(parents=True)
+    (bad_dir / "bad.json").write_text("{not json", encoding="utf-8")
+    bad = run_cli("dev","run","--op","asset-ledger-verify","--input",json.dumps({"root":root}),"--json").envelope()
+    assert bad["ok"] is True
+    assert bad["result"]["ok"] is False
+    assert any(i["code"] == "invalid_json" for i in bad["result"]["issues"])

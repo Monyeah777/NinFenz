@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "d845a7d3aa3b41d05f264ffb01dd999938d260743f88264a0c39e252200fc7bf",
+  "catalog_digest": "241b70bab4befccdd4d6a8ed11ce487f27fa57215fbf5755e9aba32a780daca6",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3715,6 +3715,39 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "asset-ledger-review out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-verify; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-verify.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-verify in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op asset-ledger-verify; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.asset-ledger-verify.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "asset-ledger-verify out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -39686,11 +39719,11 @@
     }
   ],
   "counts": {
-    "contracts": 1773,
-    "entries": 873,
+    "contracts": 1775,
+    "entries": 874,
     "missing": 0,
-    "opaque": 1756,
-    "providers": 873,
+    "opaque": 1758,
+    "providers": 874,
     "semantic": 17
   },
   "providers": [
@@ -42124,6 +42157,38 @@
       ],
       "schema": "nf-port-provider/1",
       "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
+        "registry_name": "asset-ledger-verify",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "asset-ledger-verify（）",
+      "digest": "c445e66d5c42d984bdd656aba3a2b035bafbcbfe8d4a3ea330b66b0a2041cdf1",
+      "id": "core_op:asset-ledger-verify",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-verify.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.asset-ledger-verify.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
       "version": "1"
     },
     {
@@ -67631,8 +67696,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91",
-  "registry_version": "cap-reg-2026-12-29.40",
+  "registry_digest": "8756f10950f79b98e6a4c48057ff704d2c54759b020aa0eb4c677573d62ffc0d",
+  "registry_version": "cap-reg-2026-12-29.41",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

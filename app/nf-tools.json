@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 873,
+  "count": 874,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -48,6 +48,7 @@
     "asset-ledger-reenter",
     "asset-ledger-refresh",
     "asset-ledger-review",
+    "asset-ledger-verify",
     "build-journal",
     "build-receipt-generate",
     "build-receipt-list",
@@ -399,7 +400,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 633,
+    "none": 634,
     "fs_write": 240,
     "unknown": 0
   },
@@ -1823,6 +1824,22 @@
       "result": "",
       "exit": "",
       "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "asset-ledger-verify",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
       "ends": [
         "cli",
         "android",
@@ -16639,7 +16656,7 @@
       ]
     }
   ],
-  "registry_digest": "34a0cab922eddafc2367aefd5c1f2c96bbf3dd362251ed7c014400b8877ade91",
-  "registry_version": "cap-reg-2026-12-29.40",
-  "digest": "03f768357a390a67f8950971353dbaf2f7aba49717f3b4c4c2022631a556b638"
+  "registry_digest": "8756f10950f79b98e6a4c48057ff704d2c54759b020aa0eb4c677573d62ffc0d",
+  "registry_version": "cap-reg-2026-12-29.41",
+  "digest": "eb266a212abd2ddbcdec4aa8f8b57dd9d14e5fb664d7dcceeff3e9ae6a0b20fc"
 }

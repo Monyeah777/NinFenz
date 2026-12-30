@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 909
+    "pro": 910
   },
   "daily": [
     {
@@ -1648,6 +1648,22 @@
         "export"
       ],
       "title": "asset-ledger-review"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "asset-ledger-verify",
+      "ops": [
+        "asset-ledger-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "asset-ledger-verify"
     },
     {
       "default": "ask",
