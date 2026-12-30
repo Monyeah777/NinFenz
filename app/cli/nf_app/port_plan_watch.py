@@ -138,16 +138,16 @@ def _write_refreshed_sweep(rep: dict, out_dir: Any) -> tuple[list[str], list[str
     return written, skipped, write_errors
 
 
-RUNTIME_KEYS = ("plugin_dir", "plugin_contract", "skill_command", "granted_permissions", "bundles", "reenter")
+RUNTIME_KEYS = ("plugin_dir", "plugin_contract", "skill_command", "granted_permissions", "bundles", "reenter", "retry_failed")
 
 
-def _runtime_args(runtime: dict) -> tuple[dict, str | None]:
-    """Validate a per-plan runtime.json and map it to port_plan_exec keyword arguments."""
+def _runtime_args(runtime: dict) -> tuple[dict, int, str | None]:
+    """Validate a per-plan runtime.json; return (port_plan_exec kwargs, retry_failed budget, error)."""
     if not runtime:
-        return {}, None
+        return {}, 0, None
     unknown = sorted(set(runtime) - set(RUNTIME_KEYS))
     if unknown:
-        return {}, "runtime config has unknown key(s): %s" % ", ".join(unknown)
+        return {}, 0, "runtime config has unknown key(s): %s" % ", ".join(unknown)
     out: dict = {}
     for key, dest in (("plugin_dir", "plugin_dirs"), ("plugin_contract", "plugin_contracts"),
                       ("skill_command", "skill_commands")):
@@ -155,24 +155,28 @@ def _runtime_args(runtime: dict) -> tuple[dict, str | None]:
         if value is None:
             continue
         if not isinstance(value, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in value.items()):
-            return {}, "runtime %s must be an object of step->string" % key
+            return {}, 0, "runtime %s must be an object of step->string" % key
         out[dest] = value
     granted = runtime.get("granted_permissions")
     if granted is not None:
         if not isinstance(granted, list) or any(not isinstance(x, str) for x in granted):
-            return {}, "runtime granted_permissions must be an array of strings"
+            return {}, 0, "runtime granted_permissions must be an array of strings"
         out["granted_permissions"] = granted
     bundles = runtime.get("bundles")
     if bundles is not None:
         if not isinstance(bundles, str) or not bundles:
-            return {}, "runtime bundles must be a non-empty string"
+            return {}, 0, "runtime bundles must be a non-empty string"
         out["bundles"] = bundles
     reenter = runtime.get("reenter")
     if reenter is not None:
         if not isinstance(reenter, list) or any(not isinstance(x, str) or not x for x in reenter):
-            return {}, "runtime reenter must be an array of step ids"
+            return {}, 0, "runtime reenter must be an array of step ids"
         out["reenter_steps"] = reenter
-    return out, None
+    retry = runtime.get("retry_failed")
+    if retry is not None:
+        if isinstance(retry, bool) or not isinstance(retry, int) or retry < 0:
+            return {}, 0, "runtime retry_failed must be a non-negative integer"
+    return out, int(retry or 0), None
 
 
 def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict:
@@ -184,6 +188,9 @@ def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict
     if not isinstance(keys, list):
         keys = []
     keyset = {k for k in keys if isinstance(k, str)}
+    executions = doc.get("executions")
+    if not isinstance(executions, dict):
+        executions = {}
     reqdir = Path(req["requests_dir"]) if req.get("requests_dir") else None
     allow = list(req.get("allow_buckets") or [])
     results: list[dict] = []
@@ -216,37 +223,62 @@ def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict
             except Exception as exc:  # noqa: BLE001 - recorded per plan, never executed
                 results.append({"file": entry["file"], "status": "skipped", "error": "runtime config unreadable: %s" % exc})
                 continue
-        runtime_kwargs, runtime_error = _runtime_args(runtime)
+        runtime_kwargs, retry_failed, runtime_error = _runtime_args(runtime)
         if runtime_error:
             results.append({"file": entry["file"], "status": "skipped", "error": runtime_error})
             continue
         key = hashlib.sha256(canonical_bytes({"plan": plan, "requests": requests, "runtime": runtime})).hexdigest()
+        exec_dir = state / "executions"
+        target = exec_dir / (Path(entry["file"]).stem + "." + key[:12] + ".json")
+        resume_from: dict | None = None
+        attempt = 1
         if key in keyset:
-            results.append({"file": entry["file"], "status": "already", "key": key})
-            continue
-        keyset.add(key)
-        keys.append(key)
+            prev = executions.get(key) if isinstance(executions.get(key), dict) else None
+            if prev is not None and prev.get("ok") is True:
+                results.append({"file": entry["file"], "status": "already", "key": key})
+                continue
+            attempts = int(prev.get("attempts") or 1) if isinstance(prev, dict) else 1
+            if retry_failed <= 0 or attempts >= 1 + retry_failed:
+                results.append({"file": entry["file"], "status": "already", "key": key})
+                continue
+            try:
+                prev_record = json.loads(target.read_text(encoding="utf-8"))
+            except (OSError, ValueError, UnicodeDecodeError):
+                prev_record = {}
+            candidate = prev_record.get("result") if isinstance(prev_record, dict) else None
+            if not isinstance(candidate, dict):
+                results.append({"file": entry["file"], "status": "already", "key": key})
+                continue
+            resume_from = candidate
+            attempt = attempts + 1
+        else:
+            keyset.add(key)
+            keys.append(key)
         record: dict = {"schema": "nf-port-plan-watch-exec/1", "file": entry["file"],
                         "plan_digest": plan.get("plan_digest"), "key": key}
         try:
             result = port_plan_exec.execute(
                 plan, requests, root=req.get("root"), providers=req.get("providers"),
                 contracts=req.get("contracts"), allow_buckets=allow, approved=True,
-                grant_path=os.environ.get("NF_CAPABILITY_GRANT"), **runtime_kwargs)
+                grant_path=os.environ.get("NF_CAPABILITY_GRANT"), resume_from=resume_from,
+                **runtime_kwargs)
             ok = bool(result.get("ok"))
             record.update({"ok": ok, "result": result,
                            "error": None if ok else {"code": "plan_exec_failed", "message": "plan executed with a failed step"}})
-        except Exception as exc:  # noqa: BLE001 - recorded per plan, never retried automatically
+        except Exception as exc:  # noqa: BLE001 - recorded per plan
             ok = False
             code = getattr(exc, "code", None) or type(exc).__name__
             record.update({"ok": False, "result": None, "error": {"code": str(code), "message": str(exc)}})
-        exec_dir = state / "executions"
         exec_dir.mkdir(parents=True, exist_ok=True)
-        target = exec_dir / (Path(entry["file"]).stem + "." + key[:12] + ".json")
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
-        results.append({"file": entry["file"], "status": "ok" if ok else "failed", "key": key})
+        executions[key] = {"file": entry["file"], "attempts": attempt, "ok": bool(ok), "resumed": resume_from is not None}
+        item = {"file": entry["file"], "status": "ok" if ok else "failed", "key": key}
+        if attempt > 1:
+            item["attempt"] = attempt
+        results.append(item)
     doc["execution_keys"] = keys
+    doc["executions"] = executions
     return {"executed": sum(1 for r in results if r["status"] in ("ok", "failed")),
             "ok": sum(1 for r in results if r["status"] == "ok"),
             "failed": sum(1 for r in results if r["status"] == "failed"),

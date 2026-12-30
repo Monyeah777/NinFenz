@@ -1650,3 +1650,85 @@ def test_dev_plan_watch_execute_reenters_plugin_result_with_runtime_config(tmp_p
     rec2 = json.loads((state2 / "executions" / files2[0]).read_text(encoding="utf-8"))
     assert rec2["ok"] is False and rec2["error"]["code"] == "NF-E-003" and "edit" in rec2["error"]["message"]
     assert sorted(p.name for p in (root / "asset-ledger" / "candidate").iterdir()) == before
+
+
+def test_dev_plan_watch_retries_failed_execution_via_resume(tmp_path):
+    import time
+    canonical = _catalog_provider("canonical")
+    propose = _catalog_provider("asset-ledger-propose")
+    propose["requires"] = [{"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"}]
+    propose["provides"] = list(propose["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.text@1", "required": False, "cardinality": "one"}]
+    export = _catalog_provider("export")
+    export["requires"] = [
+        {"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"},
+        {"port": "doc", "contract": "nf.asset.text@1", "required": True, "cardinality": "one"}]
+    export["provides"] = list(export["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.legacy.text@1", "required": False, "cardinality": "one"}]
+    providers = [canonical, propose, export]
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": ["nf.op.canonical.in@1"], "allow_write": True,
+         "providers": providers}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    assert [s["provider_id"] for s in plan["steps"]] == [
+        "core_op:canonical", "core_op:asset-ledger-propose", "core_op:export"], plan["steps"]
+    ids = [s["step"] for s in plan["steps"]]
+    tampered = json.loads(json.dumps(plan))
+    tampered["steps"][0]["version"] = "0.9.0"
+    plans = tmp_path / "plans"
+    plans.mkdir()
+    (plans / "a.json").write_text(json.dumps(tampered), encoding="utf-8")
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps(providers), encoding="utf-8")
+    root = tmp_path / "root"
+    blocked = tmp_path / "blocked-out"
+    blocked.write_text("not a dir", encoding="utf-8")
+    asset = {"schema":"nf-asset/2","id":"a_watch-retry","kind":"text","name":"Watch retry",
+             "digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    reqs = {ids[0]: {"value": {"a": 1}},
+            ids[1]: {"root": str(root), "asset": asset},
+            ids[2]: {"format": "md", "out_dir": str(blocked), "markdown": "# retry\n\ntext\n"}}
+    reqdir = tmp_path / "requests"
+    reqdir.mkdir()
+    (reqdir / "a.requests.json").write_text(json.dumps(reqs), encoding="utf-8")
+    (reqdir / "a.runtime.json").write_text(json.dumps({"retry_failed": 1}), encoding="utf-8")
+    grant = _write_grant(tmp_path, buckets=("edit", "export"), name="grant_watch_retry.json")
+    env_grant = {"NF_CAPABILITY_GRANT": str(grant)}
+    state, out = tmp_path / "state", tmp_path / "out"
+    st = run_cli("dev", "plan-watch", "start", "--dir", str(plans), "--state", str(state),
+                 "--out", str(out), "--approve", "--execute", "--requests-dir", str(reqdir),
+                 "--providers", str(pv), "--root", str(root), "--allow-bucket", "edit",
+                 "--allow-bucket", "export", "--interval", "1", "--cycles", "2", "--json",
+                 env=env_grant).envelope()
+    assert st["ok"] is True, st
+    first = _wait_watch_state(state, lambda d: (d.get("cycles_completed") or 0) >= 1, timeout=15.0)
+    assert first is not None and first["cycles_completed"] == 1, first
+    ex1 = first["last"]["exec"]
+    assert ex1["executed"] == 1 and ex1["failed"] == 1 and ex1["ok"] == 0, ex1
+    exec_dir = state / "executions"
+    files = sorted(p.name for p in exec_dir.iterdir())
+    assert len(files) == 1
+    rec1 = json.loads((exec_dir / files[0]).read_text(encoding="utf-8"))
+    assert rec1["ok"] is False and rec1["result"]["ok"] is False
+    assert rec1["result"]["completed"] == ids[:2] and rec1["result"]["stopped_at"] == ids[2]
+    assert first["executions"][first["execution_keys"][0]]["attempts"] == 1
+    assert (root / "asset-ledger/candidate/a_watch-retry.json").is_file()
+    blocked.unlink()
+    blocked.mkdir()
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"), timeout=25.0)
+    assert doc is not None and doc["status"] == "finished", doc
+    ex2 = doc["last"]["exec"]
+    assert ex2["executed"] == 1 and ex2["ok"] == 1 and ex2["failed"] == 0, ex2
+    assert ex2["files"][0].get("attempt") == 2 and ex2["files"][0]["status"] == "ok"
+    key = doc["execution_keys"][0]
+    assert doc["executions"][key] == {"file": "a.json", "attempts": 2, "ok": True, "resumed": True}
+    rec2 = json.loads((exec_dir / files[0]).read_text(encoding="utf-8"))
+    assert rec2["ok"] is True
+    res = rec2["result"]
+    assert res["ok"] is True and res["resumed"] is True and res["executed"] == 1
+    assert res["skipped"] == ids[:2] and res["completed"] == ids and res["stopped_at"] is None
+    assert res["results"][0]["step"] == ids[2] and res["results"][0]["op"] == "export"
+    assert sorted(x.name for x in (root / "asset-ledger/candidate").iterdir()) == ["a_watch-retry.json"]
