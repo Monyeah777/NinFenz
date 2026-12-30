@@ -895,7 +895,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--providers", help="额外 provider JSON 文件（可选，数组）")
     p.add_argument("--contracts", help="额外 contract JSON 文件（可选，数组）")
     p.add_argument("--inputs", help="模板/订单/批次计划输入映射 JSON 文件（{文件名: {template|order|batch+orders}}）")
-    p.add_argument("--repeat", type=int, default=1, help="重复扫描次数（默认 1；>1 输出 nf-port-plan-sweep-batch/1）")
+    p.add_argument("--repeat", type=int, default=1, help="重复扫描次数（默认 1；0=持续轮询直到 Ctrl+C；!=1 输出 nf-port-plan-sweep-batch/1）")
     p.add_argument("--interval", type=float, default=0.0, help="两次扫描之间等待秒数（默认 0）")
     tool = dev_sub.add_parser("tool", help="Pro 自定义工具声明：校验（不执行）")
     _add_json_flag(tool)

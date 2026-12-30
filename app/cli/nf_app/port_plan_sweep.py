@@ -117,19 +117,34 @@ def sweep(directory: Any, *, root: str | None = None, providers: Any = None,
 def sweep_repeat(directory: Any, *, repeat: int = 1, interval: float = 0.0, root: str | None = None,
                  providers: Any = None, contracts: Any = None, inputs: Any = None,
                  sleep: Any = None) -> dict:
-    """Run the read-only sweep several times with a bounded wait between cycles."""
-    if isinstance(repeat, bool) or not isinstance(repeat, int) or repeat < 1:
-        raise AppError("NF-E-003", message="--repeat 必须是 >= 1 的整数", fix="给 --repeat 2 之类的正整数")
+    """Run the read-only sweep several times with a bounded wait between cycles.
+
+    repeat == 0 keeps polling in the foreground until KeyboardInterrupt (Ctrl+C);
+    the partial batch report is still returned with interrupted=true.
+    """
+    if isinstance(repeat, bool) or not isinstance(repeat, int) or repeat < 0:
+        raise AppError("NF-E-003", message="--repeat 必须是 >= 0 的整数（0 = 直到 Ctrl+C）",
+                       fix="给 --repeat 2 之类的非负整数")
     if isinstance(interval, bool) or not isinstance(interval, (int, float)) or interval < 0:
         raise AppError("NF-E-003", message="--interval 必须 >= 0", fix="给 --interval 0.5 之类的非负数")
     wait = sleep if sleep is not None else time.sleep
     reports: list[dict] = []
-    for index in range(repeat):
+    interrupted = False
+    cycle = 0
+    while True:
+        cycle += 1
         reports.append(sweep(directory, root=root, providers=providers, contracts=contracts, inputs=inputs))
-        if index < repeat - 1 and interval > 0:
-            wait(interval)
+        if repeat > 0 and cycle >= repeat:
+            break
+        try:
+            if interval > 0:
+                wait(interval)
+        except KeyboardInterrupt:
+            interrupted = True
+            break
     stale_seen = sorted({name for r in reports for name in r["stale"]})
     fresh_seen = sorted({name for r in reports for name in r["fresh"]})
     return {"schema": "nf-port-plan-sweep-batch/1", "directory": reports[0]["directory"],
             "repeat": repeat, "interval_seconds": interval, "cycles_completed": len(reports),
-            "stale_seen": stale_seen, "fresh_seen": fresh_seen, "reports": reports}
+            "interrupted": interrupted, "stale_seen": stale_seen, "fresh_seen": fresh_seen,
+            "reports": reports}

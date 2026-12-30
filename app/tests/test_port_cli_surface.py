@@ -849,6 +849,26 @@ def test_dev_plan_sweep_repeat_polls_multiple_cycles(tmp_path):
     assert rep["repeat"] == 2 and rep["cycles_completed"] == 2 and len(rep["reports"]) == 2
     assert all(x["schema"] == "nf-port-plan-sweep/1" and x["fresh"] == ["a.json"] for x in rep["reports"])
     assert rep["stale_seen"] == [] and rep["fresh_seen"] == ["a.json"]
-    bad = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--repeat", "0", "--json")
+    bad = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--repeat", "-1", "--json")
     assert bad.returncode != 0
     assert bad.json()["error"]["code"] == "NF-E-003"
+
+
+def test_plan_sweep_repeat_zero_watches_until_interrupt(tmp_path):
+    from nf_app import port_plan_sweep
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    calls = []
+
+    def stop_after_first_wait(_seconds):
+        calls.append(1)
+        raise KeyboardInterrupt
+
+    rep = port_plan_sweep.sweep_repeat(str(plans_dir), repeat=0, interval=0.01, sleep=stop_after_first_wait)
+    assert rep["schema"] == "nf-port-plan-sweep-batch/1"
+    assert rep["repeat"] == 0 and rep["cycles_completed"] == 1 and len(calls) == 1
+    assert rep["interrupted"] is True and rep["fresh_seen"] == ["a.json"] and rep["stale_seen"] == []
+    assert rep["reports"][0]["schema"] == "nf-port-plan-sweep/1"
