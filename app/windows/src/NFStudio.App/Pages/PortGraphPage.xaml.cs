@@ -30,6 +30,7 @@ public sealed partial class PortGraphPage : CancellablePage
         RequestsPathBox.PlaceholderText = "requests.json 路径（按 step id 键控）";
         ExecConfirmCheck.Content = "我确认执行这个写计划";
         ExecButton.Content = "执行写计划";
+        ReadPlanButton.Content = "只读执行 closure 计划";
         foreach (var bucket in new[] { "edit", "run", "export", "audit", "pack", "import", "evidence", "ccos", "trust" })
             BucketBox.Items.Add(bucket);
         BucketBox.SelectedIndex = 0;
@@ -169,6 +170,29 @@ public sealed partial class PortGraphPage : CancellablePage
                 ExecText.Text = "写计划执行失败: " + (result.Error?.Message ?? "unknown");
         }
         catch (Exception ex) { ExecText.Text = "plan/requests 解析失败: " + ex.Message; }
+    }
+
+    private void OnReadPlanClick(object sender, RoutedEventArgs e)
+    {
+        if (_svc.PortGraph is null) { ReadPlanText.Text = "PortGraphService 不可用"; return; }
+        var planPath = (PlanPathBox.Text ?? "").Trim();
+        var requestsPath = (RequestsPathBox.Text ?? "").Trim();
+        if (planPath.Length == 0 || requestsPath.Length == 0) { ReadPlanText.Text = "请填写 plan 与 requests 文件路径"; return; }
+        if (!System.IO.File.Exists(planPath) || !System.IO.File.Exists(requestsPath)) { ReadPlanText.Text = "找不到 plan 或 requests 文件"; return; }
+        try
+        {
+            var plan = JsonNode.Parse(System.IO.File.ReadAllText(planPath)) as JsonObject;
+            var requests = JsonNode.Parse(System.IO.File.ReadAllText(requestsPath)) as JsonObject;
+            if (plan is null || requests is null) { ReadPlanText.Text = "plan/requests 必须是 JSON 对象"; return; }
+            var result = _svc.PortGraph.PlanCall(new JsonObject { ["plan"] = plan, ["requests"] = requests });
+            if (result.Result is JsonObject ok)
+                ReadPlanText.Text = "只读计划已执行: ok=" + ((ok["ok"]?.GetValue<bool>() ?? false) ? "true" : "false")
+                    + " executed=" + (ok["executed"]?.GetValue<int>() ?? 0)
+                    + " stopped_at=" + (ok["stopped_at"]?.ToString() ?? "-");
+            else
+                ReadPlanText.Text = "只读计划执行失败: " + (result.Error?.Message ?? "unknown");
+        }
+        catch (Exception ex) { ReadPlanText.Text = "plan/requests 解析失败: " + ex.Message; }
     }
 
     private void OnLifecycleClick(object sender, RoutedEventArgs e)

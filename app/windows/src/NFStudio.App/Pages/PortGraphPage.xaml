@@ -30,6 +30,8 @@
                 <Button x:Name="ExecButton" Click="OnExecClick" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="ExecText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <Button x:Name="ReadPlanButton" Click="OnReadPlanClick" />
+            <TextBlock x:Name="ReadPlanText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
             <TextBlock x:Name="LifecycleHeader" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="AssetIdBox" Width="220" />
