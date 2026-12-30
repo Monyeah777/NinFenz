@@ -107,6 +107,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-BatchPath", str(batch), "-OrdersDir", str(orders), "-ImportRoot", str(iade_home),
              "-ProvenancePath", str(provenance), "-Contract", "nf.asset.text@1", "-ContentLen", "3",
              "-WritePlanPath", str(write_plan_path), "-WriteRequestsPath", str(write_requests_path),
+             "-WritePlanDigest", write_plan["plan_digest"],
              "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
@@ -142,6 +143,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["graph_check"].startswith("graph check: typed=false routable=false bindings=0 edges=0 issues=0 digest=")
     assert payload["stale_diff"] == "stale diff: stale=true count=1 nodes=N1 current_digest=-"
     assert payload["route_text"].startswith("contract route: routable=true requirements=1 chosen=core_op:canonical digest=")
+    assert payload["write_route_text"].startswith("contract route: routable=true requirements=1 chosen=core_op:quantity-render digest=")
+    assert payload["write_closure_text"] == "closure plan: reachable=true steps=1 missing=0 digest=" + write_plan["plan_digest"]
     assert payload["order_text"].startswith("order route: routable=") and " digest=" in payload["order_text"]
     assert payload["template_text"].startswith("template route: routable=") and " digest=" in payload["template_text"]
     assert payload["read_plan_text"] == "read plan: ok=true executed=1 stopped_at=-"
@@ -155,6 +158,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["assets_after_review"] == "assets (accepted): 1"
     assert payload["candidates_after_review"] == "candidates (candidate): 0"
     asset_id = review_match.group(1)
+    assert payload["asset_id_from_list"] == asset_id
     assert payload["lifecycle_text"] == "lifecycle done: promote " + asset_id
     assert payload["assets_after_promote"] == "assets (accepted): 0"
     reenter_match = re.fullmatch(r"reenter done: id=(a_art-[0-9a-f]{12}) status=candidate", payload["reenter_text"])

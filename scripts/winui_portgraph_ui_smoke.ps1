@@ -17,6 +17,7 @@ param(
     [string]$ContentLen = "3",
     [string]$WritePlanPath = "",
     [string]$WriteRequestsPath = "",
+    [string]$WritePlanDigest = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -71,6 +72,14 @@ try {
         $end = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $end -and $el.Current.Name -ne $expected) { Start-Sleep -Milliseconds 200 }
         if ($el.Current.Name -ne $expected) { throw "$id text mismatch: " + $el.Current.Name }
+        return $el.Current.Name
+    }
+    function Wait-TextContains($node, $id, $needle, $seconds) {
+        $el = Wait-ById $node $id $seconds
+        if (-not $el) { throw "$id not found" }
+        $end = (Get-Date).AddSeconds($seconds)
+        while ((Get-Date) -lt $end -and -not ($el.Current.Name.Contains($needle))) { Start-Sleep -Milliseconds 200 }
+        if (-not ($el.Current.Name.Contains($needle))) { throw "$id text missing: " + $needle }
         return $el.Current.Name
     }
     # UIA ToggleState can lag behind CheckBox.IsChecked after a page refresh; normalize to Off then On
@@ -128,6 +137,14 @@ try {
     $cend = (Get-Date).AddSeconds(20)
     while ((Get-Date) -lt $cend -and -not ($closureText.Current.Name -like "closure plan:*")) { Start-Sleep -Milliseconds 250 }
     if (-not ($closureText.Current.Name -like "closure plan:*")) { throw "closure plan text missing" }
+    $writeClosureText = $null
+    if ($WritePlanDigest -ne "") {
+        Set-El $goal "nf.op.quantity-render.out@1"
+        Set-El $seeds "nf.op.quantity-render.in@1"
+        Ensure-Check $root "ClosureWriteCheck"
+        Invoke-El $closureBtn
+        $writeClosureText = Wait-TextContains $root "ClosurePlanText" ("digest=" + $WritePlanDigest) 20
+    }
     $graphCheckText = $null
     if ($GraphPath -ne "") {
         $graphBox = Wait-ById $root "GraphPathBox" 10
@@ -154,6 +171,12 @@ try {
     $routeBtn = Wait-ById $root "RouteButton" 10
     Invoke-El $routeBtn
     $routeText = Wait-TextStarts $root "RouteText" "contract route:" 20
+    $writeRouteText = $null
+    Set-El $routeContract "nf.op.quantity-render.out@1"
+    Set-El $routeAvail "nf.op.quantity-render.in@1"
+    Ensure-Check $root "RouteWriteCheck"
+    Invoke-El $routeBtn
+    $writeRouteText = Wait-TextContains $root "RouteText" "chosen=core_op:quantity-render" 20
     $orderText = $null
     if ($OrderId -ne "") {
         $orderBox = Wait-ById $root "OrderIdBox" 10
@@ -258,10 +281,23 @@ try {
     $candidatesAfterReenter = $null
     $rejectText = $null
     $candidatesAfterReject = $null
+    $assetIdFromList = $null
     if ($reviewText -ne $null) {
         $acceptedId = ($reviewText -split "\s+")[-1]
         $assetIdBox = Wait-ById $root "AssetIdBox" 10
-        Set-El $assetIdBox $acceptedId
+        $assetList = Wait-ById $root "AssetList" 10
+        $assetSelCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
+        $assetItems = $assetList.FindAll([System.Windows.Automation.TreeScope]::Descendants, $assetSelCond)
+        if ($assetItems.Count -lt 1) { throw "asset list has no items after accept" }
+        $assetSel = $assetItems[0].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+        $assetSel.Select()
+        $idEnd = (Get-Date).AddSeconds(5)
+        while ((Get-Date) -lt $idEnd) {
+            $av = $assetIdBox.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+            if ($av -eq $acceptedId) { $assetIdFromList = $av; break }
+            Start-Sleep -Milliseconds 150
+        }
+        if ($assetIdFromList -ne $acceptedId) { throw "asset selection did not fill AssetIdBox" }
         $noteBox = Wait-ById $root "LifecycleNoteBox" 10
         Set-El $noteBox "ui smoke promote"
         Ensure-Confirm $root
@@ -305,7 +341,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress

@@ -237,7 +237,10 @@
       "stale_plan_check": true,
       "candidate_reject_write": true,
       "candidates_after_reject": 0,
-      "rejected_verified_via_cli": true
+      "rejected_verified_via_cli": true,
+      "closure_write_flag": true,
+      "write_route_contract": true,
+      "asset_list_selection": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }
