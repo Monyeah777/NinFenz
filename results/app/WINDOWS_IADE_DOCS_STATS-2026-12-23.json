@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-docs-stats/1",
-  "generated_at": "2026-12-30T08:34:54.454302+00:00",
-  "head": "2058122348a97daae88b57007ccc2733aa65285a",
+  "generated_at": "2026-12-30T10:25:03.302575+00:00",
+  "head": "fad91699b000b2c0756cf04977a500f7236e5f11",
   "stats": {
     "pages": 83,
     "xaml_files": 89,
