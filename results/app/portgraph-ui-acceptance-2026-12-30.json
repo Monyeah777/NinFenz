@@ -211,7 +211,11 @@
       "reenter_confirm_gate": true,
       "route_contract": true,
       "order_route": true,
-      "template_route": true
+      "template_route": true,
+      "batch_route": true,
+      "read_only_plan_exec": true,
+      "candidates_header": true,
+      "assets_header": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from conftest import run_cli
+
 ROOT = Path(__file__).resolve().parents[2]
 EXE = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "bin" / "x64" / "Release" / "net8.0-windows10.0.19041.0" / "NFStudio.App.exe"
 SCRIPT = ROOT / "scripts" / "winui_portgraph_ui_smoke.ps1"
@@ -64,12 +66,22 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     shutil.copyfile(ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-production-order" / "basic.json",
                     orders / "o1.json")
     template = ROOT / "app" / "fixtures" / "production-template" / "valid" / "nf-production-template.json"
+    batch = ROOT / "app" / "fixtures" / "order-batch" / "valid" / "nf-order-batch.json"
+    plan_env = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    assert plan_env["ok"] is True and plan_env["result"]["reachable"] is True
+    plan_path = smoke_root / "plan.json"
+    requests_path = smoke_root / "requests.json"
+    plan_path.write_text(json.dumps(plan_env["result"]), encoding="utf-8")
+    requests_path.write_text(json.dumps({"S1": {"value": {"a": 1}}}), encoding="utf-8")
     try:
         proc = subprocess.run(
             [host, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
              "-Exe", str(EXE), "-DataRoot", str(data_root), "-WatchState", str(watch),
              "-GraphPath", str(graph), "-PrevCheck", str(prev_path), "-CurCheck", str(cur_path),
-             "-TemplatePath", str(template), "-OrderId", "o1", "-TimeoutSec", "45"],
+             "-TemplatePath", str(template), "-OrderId", "o1",
+             "-PlanPath", str(plan_path), "-RequestsPath", str(requests_path),
+             "-BatchPath", str(batch), "-OrdersDir", str(orders), "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
     finally:
@@ -98,6 +110,10 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["route_text"].startswith("contract route: routable=true requirements=1 chosen=core_op:canonical digest=")
     assert payload["order_text"].startswith("order route: routable=") and " digest=" in payload["order_text"]
     assert payload["template_text"].startswith("template route: routable=") and " digest=" in payload["template_text"]
+    assert payload["read_plan_text"] == "read plan: ok=true executed=1 stopped_at=-"
+    assert payload["batch_text"].startswith("batch route:") and " orders=1 " in payload["batch_text"]
+    assert payload["candidates_header"] == "candidates (candidate): 0"
+    assert payload["assets_header"] == "assets (accepted): 0"
     assert payload["exec_gate"] == "write plan requires the confirm checkbox"
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"

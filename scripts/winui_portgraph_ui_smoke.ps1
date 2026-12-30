@@ -7,6 +7,10 @@ param(
     [string]$CurCheck = "",
     [string]$TemplatePath = "",
     [string]$OrderId = "o1",
+    [string]$PlanPath = "",
+    [string]$RequestsPath = "",
+    [string]$BatchPath = "",
+    [string]$OrdersDir = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -142,6 +146,28 @@ try {
         Invoke-El $templateBtn
         $templateText = Wait-TextStarts $root "TemplateText" "template route:" 20
     }
+    $readPlanText = $null
+    if ($PlanPath -ne "" -and $RequestsPath -ne "") {
+        $planBox = Wait-ById $root "PlanPathBox" 10
+        $reqBox = Wait-ById $root "RequestsPathBox" 10
+        Set-El $planBox $PlanPath
+        Set-El $reqBox $RequestsPath
+        $readBtn = Wait-ById $root "ReadPlanButton" 10
+        Invoke-El $readBtn
+        $readPlanText = Wait-TextStarts $root "ReadPlanText" "read plan:" 20
+    }
+    $batchText = $null
+    if ($BatchPath -ne "" -and $OrdersDir -ne "") {
+        $batchBox = Wait-ById $root "BatchPathBox" 10
+        $ordersBox = Wait-ById $root "OrdersDirBox" 10
+        Set-El $batchBox $BatchPath
+        Set-El $ordersBox $OrdersDir
+        $batchBtn = Wait-ById $root "BatchButton" 10
+        Invoke-El $batchBtn
+        $batchText = Wait-TextStarts $root "BatchText" "batch route:" 20
+    }
+    $candidatesHeader = Wait-TextStarts $root "CandidatesHeader" "candidates" 10
+    $assetHeader = Wait-TextStarts $root "AssetListHeader" "assets" 10
     $execBtn = Wait-ById $root "ExecButton" 10
     Invoke-El $execBtn
     $execGate = Wait-TextExact $root "ExecText" "write plan requires the confirm checkbox" 10
@@ -165,7 +191,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
