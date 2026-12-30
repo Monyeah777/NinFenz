@@ -32,7 +32,7 @@ def _resw(lang: str) -> dict[str, str]:
 
 def test_home_area_lives_in_importpage_without_new_page_or_control_baseline() -> None:
     pages = sorted(PAGES.glob("*.xaml"))
-    assert len(pages) == 82, f"Pages count moved: {len(pages)}"
+    assert len(pages) == 83, f"Pages count moved: {len(pages)}"
     xaml = _read(PAGES / "ImportPage.xaml")
     for name in ("HomeRoot", "ImportSection", "PageTitleText", "PathBox", "StatusText", "ImportHintText"):
         assert f'x:Name="{name}"' in xaml, name

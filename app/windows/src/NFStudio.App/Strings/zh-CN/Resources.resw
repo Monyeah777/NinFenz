@@ -6237,4 +6237,47 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_Ai_ApplyDialogPrimary" xml:space="preserve"><value>确认追加</value></data>
   <data name="UxCode_Ai_ApplyDialogCancel" xml:space="preserve"><value>取消</value></data>
   <data name="PortGraphPage_Title.Text" xml:space="preserve"><value>Port Graph</value></data>
+  <data name="UxCode_PortGraph_Refresh" xml:space="preserve"><value>刷新账本状态</value></data>
+  <data name="UxCode_PortGraph_PlanButton" xml:space="preserve"><value>查看订单路由</value></data>
+  <data name="UxCode_PortGraph_OrderIdPlaceholder" xml:space="preserve"><value>订单 id（po_...）</value></data>
+  <data name="UxCode_PortGraph_CandidatesBase" xml:space="preserve"><value>候选资产</value></data>
+  <data name="UxCode_PortGraph_ReviewerPlaceholder" xml:space="preserve"><value>审核人</value></data>
+  <data name="UxCode_PortGraph_ConfirmWrite" xml:space="preserve"><value>我确认本次写入</value></data>
+  <data name="UxCode_PortGraph_Accept" xml:space="preserve"><value>接受</value></data>
+  <data name="UxCode_PortGraph_Reject" xml:space="preserve"><value>拒绝</value></data>
+  <data name="UxCode_PortGraph_ExecHeader" xml:space="preserve"><value>执行同一桶写计划（closure plan + requests）</value></data>
+  <data name="UxCode_PortGraph_PlanPathPlaceholder" xml:space="preserve"><value>plan.json 路径（nf-port-closure-plan/1）</value></data>
+  <data name="UxCode_PortGraph_RequestsPathPlaceholder" xml:space="preserve"><value>requests.json 路径（按 step id 键控）</value></data>
+  <data name="UxCode_PortGraph_ExecConfirm" xml:space="preserve"><value>我确认执行这个写计划</value></data>
+  <data name="UxCode_PortGraph_ExecButton" xml:space="preserve"><value>执行写计划</value></data>
+  <data name="UxCode_PortGraph_ReadPlanButton" xml:space="preserve"><value>只读执行 closure 计划</value></data>
+  <data name="UxCode_PortGraph_StalePlanButton" xml:space="preserve"><value>检查计划失效</value></data>
+  <data name="UxCode_PortGraph_LifecycleHeader" xml:space="preserve"><value>资产生命周期（accepted / canonical）</value></data>
+  <data name="UxCode_PortGraph_AssetIdPlaceholder" xml:space="preserve"><value>资产 id（a_...）</value></data>
+  <data name="UxCode_PortGraph_LifecycleNotePlaceholder" xml:space="preserve"><value>备注 / 原因</value></data>
+  <data name="UxCode_PortGraph_LifecycleButton" xml:space="preserve"><value>执行生命周期动作</value></data>
+  <data name="UxCode_PortGraph_ImportHeader" xml:space="preserve"><value>导入旧资产台账（iade / reflow / desktop）</value></data>
+  <data name="UxCode_PortGraph_ImportRootPlaceholder" xml:space="preserve"><value>旧台账根目录（iade home / reflow 导出根 / desktop assets 根）</value></data>
+  <data name="UxCode_PortGraph_ImportButton" xml:space="preserve"><value>导入为候选资产</value></data>
+  <data name="UxCode_PortGraph_AssetListBase" xml:space="preserve"><value>资产分区</value></data>
+  <data name="UxCode_PortGraph_RouteContractPlaceholder" xml:space="preserve"><value>结果合同（如 nf.asset.text@1）</value></data>
+  <data name="UxCode_PortGraph_RouteAvailablePlaceholder" xml:space="preserve"><value>可用合同（逗号分隔，可选）</value></data>
+  <data name="UxCode_PortGraph_RouteWriteCheck" xml:space="preserve"><value>允许写 provider</value></data>
+  <data name="UxCode_PortGraph_RouteButton" xml:space="preserve"><value>查看合同路由</value></data>
+  <data name="UxCode_PortGraph_TemplatePathPlaceholder" xml:space="preserve"><value>模板文件路径（nf-production-template/1）</value></data>
+  <data name="UxCode_PortGraph_TemplateButton" xml:space="preserve"><value>查看模板路由</value></data>
+  <data name="UxCode_PortGraph_BatchPathPlaceholder" xml:space="preserve"><value>批次文件路径（nf-order-batch/1）</value></data>
+  <data name="UxCode_PortGraph_OrdersDirPlaceholder" xml:space="preserve"><value>订单 JSON 目录</value></data>
+  <data name="UxCode_PortGraph_BatchButton" xml:space="preserve"><value>查看批次路由</value></data>
+  <data name="UxCode_PortGraph_ReenterHeader" xml:space="preserve"><value>产物回槽（nf-provenance/1 → candidate）</value></data>
+  <data name="UxCode_PortGraph_ProvenancePlaceholder" xml:space="preserve"><value>provenance JSON 文件路径</value></data>
+  <data name="UxCode_PortGraph_ContentLenPlaceholder" xml:space="preserve"><value>内容字节数</value></data>
+  <data name="UxCode_PortGraph_ReenterButton" xml:space="preserve"><value>回槽为候选资产</value></data>
+  <data name="UxCode_PortGraph_ServiceUnavailable" xml:space="preserve"><value>PortGraphService 不可用</value></data>
+  <data name="UxCode_PortGraph_A11yBucket" xml:space="preserve"><value>能力桶</value></data>
+  <data name="UxCode_PortGraph_A11yLifecycleAction" xml:space="preserve"><value>生命周期动作</value></data>
+  <data name="UxCode_PortGraph_A11yImportSource" xml:space="preserve"><value>旧台账来源</value></data>
+  <data name="UxCode_PortGraph_A11yAssetFilter" xml:space="preserve"><value>账本分区</value></data>
+  <data name="UxCode_PortGraph_A11yCandidateList" xml:space="preserve"><value>候选资产列表</value></data>
+  <data name="UxCode_PortGraph_A11yAssetList" xml:space="preserve"><value>资产列表</value></data>
 </root>

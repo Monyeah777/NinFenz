@@ -114,8 +114,12 @@ def build():
     add("skill-pack-port-route-wired", "def cmd_skill_port_route" in meta_cmd_src and "skill-port-route" in cli_src, "exported skill packs expose nf-provider.json contracts+provider to core port-route")
     studio_page = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "PortGraphPage.xaml.cs"
     studio_page_src = studio_page.read_text(encoding="utf-8") if studio_page.is_file() else ""
+    actions_path = ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "PortGraphUiActions.cs"
+    ui_actions_src = actions_path.read_text(encoding="utf-8") if actions_path.is_file() else ""
+    studio_ui_src = studio_page_src + "\n" + ui_actions_src
     studio_nav_src = (ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "AppNavigation.cs").read_text(encoding="utf-8")
-    add("studio-port-page-wired", "LedgerReview" in studio_page_src and "LedgerVerify" in studio_page_src and "PortGraphPage" in studio_nav_src, "Studio has a navigable Port Graph page over the shared read-only/confirmed-write service")
+    add("studio-port-page-wired", "LedgerReview" in studio_ui_src and "LedgerVerify" in studio_ui_src and "PortGraphPage" in studio_nav_src, "Studio has a navigable Port Graph page over the shared read-only/confirmed-write service")
+    add("studio-ui-json-free", all(tok not in studio_page_src for tok in ("System.Text.Json", "JsonObject", "JsonNode", "JsonArray", "JsonValue")) and "PortGraphUiActions" in ui_actions_src, "the App-layer page keeps System.Text.Json out; file/JSON handling lives in NFStudio.App.Core.PortGraphUiActions")
     core_ops_src = (ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "CoreOps.g.cs").read_text(encoding="utf-8")
     service_src = (ROOT / "app" / "windows" / "src" / "NFStudio.App.Core" / "PortGraphService.cs").read_text(encoding="utf-8")
     page_xaml_src = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "PortGraphPage.xaml").read_text(encoding="utf-8")
@@ -125,19 +129,28 @@ def build():
                    and all("CoreOps.op_port_%s" % n in service_src for n in wrapper_ops)
                    and all("%s(JsonObject request" % m in service_src for m in wrapper_methods)
                    and "ConfirmRequired()" in service_src and 'x:Name="ExecButton"' in page_xaml_src
-                   and 'x:Name="BucketBox"' in page_xaml_src and "ExecConfirmCheck.IsChecked != true" in studio_page_src)
+                   and 'x:Name="BucketBox"' in page_xaml_src and "WritePlan" in ui_actions_src
+                   and "ExecConfirmCheck.IsChecked == true" in studio_page_src)
     add("studio-port-write-wrappers-wired", wrappers_ok, "Studio exposes all 9 same-bucket write wrappers behind confirm and has a plan-execution UI with an explicit confirm checkbox")
-    lifecycle_ok = all(m in studio_page_src for m in ("LedgerPromote", "LedgerDeprecate", "LedgerMarkStale", "LedgerRefresh", "OnLifecycleClick", "LifecycleActionBox")) and 'x:Name="LifecycleButton"' in page_xaml_src and 'x:Name="AssetIdBox"' in page_xaml_src and "ConfirmCheck.IsChecked != true" in studio_page_src
+    lifecycle_ok = (all(m in ui_actions_src for m in ("LedgerPromote", "LedgerDeprecate", "LedgerMarkStale", "LedgerRefresh"))
+                    and "OnLifecycleClick" in studio_page_src and "LifecycleActionBox" in studio_page_src
+                    and 'x:Name="LifecycleButton"' in page_xaml_src and 'x:Name="AssetIdBox"' in page_xaml_src
+                    and "ConfirmCheck.IsChecked == true" in studio_page_src)
     add("studio-port-lifecycle-ui-wired", lifecycle_ok, "Studio exposes asset lifecycle actions (promote/deprecate/mark-stale/refresh) through the shared ledger ops behind the confirm checkbox")
-    import_ok = all(m in studio_page_src for m in ("LedgerImport", "OnImportClick", "ImportSourceBox")) and 'x:Name="ImportButton"' in page_xaml_src and 'x:Name="ImportRootBox"' in page_xaml_src and "ConfirmCheck.IsChecked != true" in studio_page_src
+    import_ok = ("LedgerImport" in ui_actions_src and "OnImportClick" in studio_page_src and "ImportSourceBox" in studio_page_src
+                 and 'x:Name="ImportButton"' in page_xaml_src and 'x:Name="ImportRootBox"' in page_xaml_src
+                 and "ConfirmCheck.IsChecked == true" in studio_page_src)
     add("studio-port-asset-import-ui-wired", import_ok, "Studio can import legacy iade/reflow/desktop asset ledgers through the shared asset-ledger-import op behind the confirm checkbox")
-    add("studio-port-reenter-ui-wired", "OnReenterClick" in studio_page_src and "LedgerReenter" in studio_page_src and "ProvenancePathBox" in studio_page_src and "ContentLenBox" in studio_page_src and 'x:Name="ReenterButton"' in page_xaml_src and 'x:Name="ReenterText"' in page_xaml_src and "ConfirmCheck.IsChecked != true" in studio_page_src, "Studio reenters an nf-provenance/1 artifact as a candidate asset through the shared asset-ledger-reenter op behind the confirm checkbox")
+    reenter_ok = ("OnReenterClick" in studio_page_src and "LedgerReenter" in ui_actions_src and "ProvenancePathBox" in studio_page_src
+                  and "ContentLenBox" in studio_page_src and 'x:Name="ReenterButton"' in page_xaml_src and 'x:Name="ReenterText"' in page_xaml_src
+                  and "ConfirmCheck.IsChecked == true" in studio_page_src)
+    add("studio-port-reenter-ui-wired", reenter_ok, "Studio reenters an nf-provenance/1 artifact as a candidate asset through the shared asset-ledger-reenter op behind the confirm checkbox")
     add("studio-port-ledger-browser-ui-wired", "AssetFilterBox" in studio_page_src and "AssetList" in studio_page_src and "RefreshAssets" in studio_page_src and "OnAssetSelected" in studio_page_src and 'x:Name="AssetFilterBox"' in page_xaml_src and 'x:Name="AssetList"' in page_xaml_src, "Studio browses ledger partitions (accepted/canonical/candidate/deprecated/rejected) and selecting a record fills the lifecycle asset id")
-    add("studio-port-route-query-ui-wired", "OnRouteClick" in studio_page_src and "_vm.Route" in studio_page_src and "RouteContractBox" in studio_page_src and "RouteAvailableBox" in studio_page_src and 'x:Name="RouteButton"' in page_xaml_src and 'x:Name="RouteWriteCheck"' in page_xaml_src, "Studio queries contract routability through the shared port-route op and shows routable/requirements/chosen/digest")
-    add("studio-port-template-route-ui-wired", "OnTemplateClick" in studio_page_src and "_vm.TemplatePlan" in studio_page_src and "TemplatePathBox" in studio_page_src and 'x:Name="TemplateButton"' in page_xaml_src and 'x:Name="TemplateText"' in page_xaml_src, "Studio routes a template file through the shared template-port-plan op and shows routable/legacy/plans/digest")
-    add("studio-port-batch-route-ui-wired", "OnBatchClick" in studio_page_src and "_vm.OrderBatchPlan" in studio_page_src and "BatchPathBox" in studio_page_src and "OrdersDirBox" in studio_page_src and 'x:Name="BatchButton"' in page_xaml_src and 'x:Name="BatchText"' in page_xaml_src, "Studio routes a batch plus its order JSON directory through the shared order-batch-port-plan op and shows routable/planned/legacy_orders/digest")
-    add("studio-port-readonly-plan-exec-ui-wired", "OnReadPlanClick" in studio_page_src and "PlanCall" in studio_page_src and 'x:Name="ReadPlanButton"' in page_xaml_src and 'x:Name="ReadPlanText"' in page_xaml_src, "Studio can execute a read-only closure plan through the shared port-plan-call op using the plan/requests path inputs")
-    add("studio-port-stale-plan-ui-wired", "OnStalePlanClick" in studio_page_src and "PlanStale" in studio_page_src and 'x:Name="StalePlanButton"' in page_xaml_src and 'x:Name="StalePlanText"' in page_xaml_src, "Studio can recompute a closure plan's staleness through the shared port-plan-stale op and show refreshed_plan digest")
+    add("studio-port-route-query-ui-wired", "OnRouteClick" in studio_page_src and "_vm.Route" in ui_actions_src and "RouteContractBox" in studio_page_src and "RouteAvailableBox" in studio_page_src and 'x:Name="RouteButton"' in page_xaml_src and 'x:Name="RouteWriteCheck"' in page_xaml_src, "Studio queries contract routability through the shared port-route op and shows routable/requirements/chosen/digest")
+    add("studio-port-template-route-ui-wired", "OnTemplateClick" in studio_page_src and "_vm.TemplatePlan" in ui_actions_src and "TemplatePathBox" in studio_page_src and 'x:Name="TemplateButton"' in page_xaml_src and 'x:Name="TemplateText"' in page_xaml_src, "Studio routes a template file through the shared template-port-plan op and shows routable/legacy/plans/digest")
+    add("studio-port-batch-route-ui-wired", "OnBatchClick" in studio_page_src and "_vm.OrderBatchPlan" in ui_actions_src and "BatchPathBox" in studio_page_src and "OrdersDirBox" in studio_page_src and 'x:Name="BatchButton"' in page_xaml_src and 'x:Name="BatchText"' in page_xaml_src, "Studio routes a batch plus its order JSON directory through the shared order-batch-port-plan op and shows routable/planned/legacy_orders/digest")
+    add("studio-port-readonly-plan-exec-ui-wired", "OnReadPlanClick" in studio_page_src and "PlanCall" in ui_actions_src and 'x:Name="ReadPlanButton"' in page_xaml_src and 'x:Name="ReadPlanText"' in page_xaml_src, "Studio can execute a read-only closure plan through the shared port-plan-call op using the plan/requests path inputs")
+    add("studio-port-stale-plan-ui-wired", "OnStalePlanClick" in studio_page_src and "PlanStale" in ui_actions_src and 'x:Name="StalePlanButton"' in page_xaml_src and 'x:Name="StalePlanText"' in page_xaml_src, "Studio can recompute a closure plan's staleness through the shared port-plan-stale op and show refreshed_plan digest")
     evidence_path = ROOT / "results" / "app" / "portgraph-ui-acceptance-2026-12-30.json"
     ui_evidence = {}
     if evidence_path.is_file():
@@ -181,7 +194,7 @@ def main():
         if json.loads(OUT.read_text(encoding="utf-8")) != doc:
             print("port conformance report stale; run --write", file=sys.stderr); return 1
     else:
-        OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     s = doc["summary"]
     print("port conformance: required %d passed / %d failed; advisory open=%s" % (s["required_passed"], s["required_failed"], ",".join(s["advisory_open"]) or "none"))
     return 0 if s["required_failed"] == 0 else 1

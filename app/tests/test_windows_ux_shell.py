@@ -80,8 +80,8 @@ def test_eight_primary_entries_and_77_expert_destinations_in_core_model() -> Non
     primary = re.findall(r'new\("([^"]+)",', primary_block)
     assert len(primary) == 8, primary
     assert primary == ["home", "orders", "library", "workbench", "deliveries", "assets", "settings", "expert.workbench"]
-    # 77 expert entries (76 page destinations + the New Window action); 'expert.workbench' above is primary.
-    assert len(re.findall(r'^\s*new\("expert\.', nav, re.M)) == 78
+    # 78 expert entries (77 page destinations + the New Window action); 'expert.workbench' above is primary.
+    assert len(re.findall(r'^\s*new\("expert\.', nav, re.M)) == 79
     for token in ("public static IReadOnlyList<NavHit> Search(", "public static IReadOnlyList<NavItem> Primary", "TitleForPageKey"):
         assert token in nav
     assert "AppNavigationTests.Run(Check);" in (TESTS / "Program.cs").read_text(encoding="utf-8")

@@ -845,7 +845,7 @@ def capture_examples(repo: Path = DEFAULT_REPO, verbose: bool = False) -> dict:
     text = json.dumps(out, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
     path = repo / EXAMPLES_REL
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return {"ok": True, "path": EXAMPLES_REL, "count": len(picked), "tried": tried,
             "read": sum(1 for v in picked.values() if v["source"] == "registry"),
             "write": sum(1 for v in picked.values() if v["source"] == "captured-golden"),

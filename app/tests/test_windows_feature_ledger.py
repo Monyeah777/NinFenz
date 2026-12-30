@@ -23,7 +23,7 @@ def test_feature_ledger_has_8_columns_82_unique_page_rows_and_evidence() -> None
     assert doc["schema"] == "nf-windows-feature-ledger/1"
     assert doc["columns"] == ["id", "title", "requirement", "status", "owner", "evidence", "test", "notes"]
     entries = doc["entries"]
-    assert len(entries) == 82 and len({e["id"] for e in entries}) == 82
+    assert len(entries) == 83 and len({e["id"] for e in entries}) == 83
     for e in entries:
         assert set(doc["columns"]) <= set(e)
         assert e["status"] in ("done", "partial")
@@ -33,12 +33,12 @@ def test_feature_ledger_has_8_columns_82_unique_page_rows_and_evidence() -> None
     counts = doc["summary"]
     done = sum(1 for e in entries if e["status"] == "done")
     partial = sum(1 for e in entries if e["status"] == "partial")
-    assert counts["total"] == 82 and counts["done"] == done and counts["partial"] == partial
-    assert done > 0 and done + partial == 82, "coverage must be real, not all-partial or fabricated"
+    assert counts["total"] == 83 and counts["done"] == done and counts["partial"] == partial
+    assert done > 0 and done + partial == 83, "coverage must be real, not all-partial or fabricated"
     evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
     assert evidence["schema"] == "nf-windows-feature-ledger-evidence/1"
-    assert len(evidence["entries"]) == 82
-    assert evidence["counts"] == {"total": 82, "done": done, "partial": partial}
+    assert len(evidence["entries"]) == 83
+    assert evidence["counts"] == {"total": 83, "done": done, "partial": partial}
 
 
 def test_feature_ledger_gate_check_passes_and_matches_summary() -> None:

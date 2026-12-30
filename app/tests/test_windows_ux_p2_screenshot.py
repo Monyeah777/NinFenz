@@ -51,7 +51,7 @@ def _policy_pages() -> list[str]:
 
 
 def test_screenshot_shell_surface_adds_no_page_or_button_baseline() -> None:
-    assert len(sorted(PAGES.glob("*.xaml"))) == 82, "Pages count moved"
+    assert len(sorted(PAGES.glob("*.xaml"))) == 83, "Pages count moved"
     root = ET.fromstring(_read(APP / "MainWindow.xaml"))
     assert len(root.findall(f".//{P}Button")) == 77, "MainWindow Button baseline moved"
     link = _by_name(root, "ScreenshotModeLink")

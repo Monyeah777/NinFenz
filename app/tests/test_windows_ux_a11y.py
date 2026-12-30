@@ -27,7 +27,7 @@ APP = ROOT / "app" / "windows" / "src" / "NFStudio.App"
 PAGES = APP / "Pages"
 CORE = ROOT / "app" / "windows" / "src" / "NFStudio.App.Core"
 X_NS = "{http://schemas.microsoft.com/winfx/2006/xaml}"
-PAGE_COUNT = 82
+PAGE_COUNT = 83
 
 INTERACTIVE_TAGS = {
     "Button", "HyperlinkButton", "RepeatButton", "ToggleButton", "CheckBox", "RadioButton",

@@ -20,7 +20,7 @@
   },
   "observed": {
     "ledger_verify_ok": true,
-    "status_text": "账本完整性: ok=true total=0 issues=0 digest=8b689127c8655a4b5bfc840251a54a6de3aa864d98b0d78b7bf1510124454a3b; 可路由 accepted 资产: 0",
+    "status_text": "ledger: ok=true total=1 issues=0 digest=8cd345013a09110423cb441eb3dfeac2964e65f97a2208d8f330d9f3c9ae9bad\nrouteable accepted assets: 0",
     "controls": [
       "TitleText",
       "RefreshButton",
@@ -76,7 +76,7 @@
     ],
     "confirm_gate": "invoke ExecButton without checkbox -> ExecText = 执行写计划需要勾选确认",
     "read_only_plan_exec_ok": true,
-    "read_only_plan_exec_text": "只读计划已执行: ok=true executed=1 stopped_at=-",
+    "read_only_plan_exec_text": "read plan: ok=true executed=1 stopped_at=-",
     "import_confirm_gate": "导入旧台账需要勾选确认",
     "lifecycle_confirm_gate": "生命周期写入需要勾选确认",
     "stale_plan_check_ok": true,
@@ -91,7 +91,8 @@
     "reenter_text": "回槽完成: id=a_art-6a7dc771f406 status=candidate",
     "candidate_header_after_reenter": "候选资产（candidate）: 1",
     "batch_route_query_ok": true,
-    "batch_route_query_text": "批次路由: routable=false planned=1 legacy_orders=1 orders=1 digest=5c735a69750cf94bb0b729a0953764aed6685df34c6f34afcea67e7cfb089945"
+    "batch_route_query_text": "批次路由: routable=false planned=1 legacy_orders=1 orders=1 digest=5c735a69750cf94bb0b729a0953764aed6685df34c6f34afcea67e7cfb089945",
+    "ui_text_note": "Static labels stay zh/en resources; dynamic status text is English technical output from NFStudio.App.Core.PortGraphUiActions after the A02 JSON-cleanup refactor."
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",

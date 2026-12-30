@@ -6237,4 +6237,47 @@ candidates: </value></data>
   <data name="UxCode_Ai_ApplyDialogPrimary" xml:space="preserve"><value>Append</value></data>
   <data name="UxCode_Ai_ApplyDialogCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="PortGraphPage_Title.Text" xml:space="preserve"><value>Port Graph</value></data>
+  <data name="UxCode_PortGraph_Refresh" xml:space="preserve"><value>Refresh ledger</value></data>
+  <data name="UxCode_PortGraph_PlanButton" xml:space="preserve"><value>View order routing</value></data>
+  <data name="UxCode_PortGraph_OrderIdPlaceholder" xml:space="preserve"><value>Order id (po_...)</value></data>
+  <data name="UxCode_PortGraph_CandidatesBase" xml:space="preserve"><value>Candidate assets</value></data>
+  <data name="UxCode_PortGraph_ReviewerPlaceholder" xml:space="preserve"><value>Reviewer</value></data>
+  <data name="UxCode_PortGraph_ConfirmWrite" xml:space="preserve"><value>I confirm this write</value></data>
+  <data name="UxCode_PortGraph_Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="UxCode_PortGraph_Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="UxCode_PortGraph_ExecHeader" xml:space="preserve"><value>Run same-bucket write plan (closure plan + requests)</value></data>
+  <data name="UxCode_PortGraph_PlanPathPlaceholder" xml:space="preserve"><value>plan.json path (nf-port-closure-plan/1)</value></data>
+  <data name="UxCode_PortGraph_RequestsPathPlaceholder" xml:space="preserve"><value>requests.json path (keyed by step id)</value></data>
+  <data name="UxCode_PortGraph_ExecConfirm" xml:space="preserve"><value>I confirm running this write plan</value></data>
+  <data name="UxCode_PortGraph_ExecButton" xml:space="preserve"><value>Run write plan</value></data>
+  <data name="UxCode_PortGraph_ReadPlanButton" xml:space="preserve"><value>Run read-only closure plan</value></data>
+  <data name="UxCode_PortGraph_StalePlanButton" xml:space="preserve"><value>Check plan staleness</value></data>
+  <data name="UxCode_PortGraph_LifecycleHeader" xml:space="preserve"><value>Asset lifecycle (accepted / canonical)</value></data>
+  <data name="UxCode_PortGraph_AssetIdPlaceholder" xml:space="preserve"><value>Asset id (a_...)</value></data>
+  <data name="UxCode_PortGraph_LifecycleNotePlaceholder" xml:space="preserve"><value>Note / reason</value></data>
+  <data name="UxCode_PortGraph_LifecycleButton" xml:space="preserve"><value>Apply lifecycle action</value></data>
+  <data name="UxCode_PortGraph_ImportHeader" xml:space="preserve"><value>Import legacy asset ledger (iade / reflow / desktop)</value></data>
+  <data name="UxCode_PortGraph_ImportRootPlaceholder" xml:space="preserve"><value>Legacy ledger root (iade home / reflow export root / desktop assets root)</value></data>
+  <data name="UxCode_PortGraph_ImportButton" xml:space="preserve"><value>Import as candidate assets</value></data>
+  <data name="UxCode_PortGraph_AssetListBase" xml:space="preserve"><value>Asset partitions</value></data>
+  <data name="UxCode_PortGraph_RouteContractPlaceholder" xml:space="preserve"><value>Result contract (e.g. nf.asset.text@1)</value></data>
+  <data name="UxCode_PortGraph_RouteAvailablePlaceholder" xml:space="preserve"><value>Available contracts (comma separated, optional)</value></data>
+  <data name="UxCode_PortGraph_RouteWriteCheck" xml:space="preserve"><value>Allow write providers</value></data>
+  <data name="UxCode_PortGraph_RouteButton" xml:space="preserve"><value>View contract routing</value></data>
+  <data name="UxCode_PortGraph_TemplatePathPlaceholder" xml:space="preserve"><value>Template file path (nf-production-template/1)</value></data>
+  <data name="UxCode_PortGraph_TemplateButton" xml:space="preserve"><value>View template routing</value></data>
+  <data name="UxCode_PortGraph_BatchPathPlaceholder" xml:space="preserve"><value>Batch file path (nf-order-batch/1)</value></data>
+  <data name="UxCode_PortGraph_OrdersDirPlaceholder" xml:space="preserve"><value>Orders JSON directory</value></data>
+  <data name="UxCode_PortGraph_BatchButton" xml:space="preserve"><value>View batch routing</value></data>
+  <data name="UxCode_PortGraph_ReenterHeader" xml:space="preserve"><value>Artifact reentry (nf-provenance/1 → candidate)</value></data>
+  <data name="UxCode_PortGraph_ProvenancePlaceholder" xml:space="preserve"><value>provenance JSON file path</value></data>
+  <data name="UxCode_PortGraph_ContentLenPlaceholder" xml:space="preserve"><value>Content bytes</value></data>
+  <data name="UxCode_PortGraph_ReenterButton" xml:space="preserve"><value>Reenter as candidate asset</value></data>
+  <data name="UxCode_PortGraph_ServiceUnavailable" xml:space="preserve"><value>PortGraphService unavailable</value></data>
+  <data name="UxCode_PortGraph_A11yBucket" xml:space="preserve"><value>Capability bucket</value></data>
+  <data name="UxCode_PortGraph_A11yLifecycleAction" xml:space="preserve"><value>Lifecycle action</value></data>
+  <data name="UxCode_PortGraph_A11yImportSource" xml:space="preserve"><value>Legacy ledger source</value></data>
+  <data name="UxCode_PortGraph_A11yAssetFilter" xml:space="preserve"><value>Ledger partition</value></data>
+  <data name="UxCode_PortGraph_A11yCandidateList" xml:space="preserve"><value>Candidate asset list</value></data>
+  <data name="UxCode_PortGraph_A11yAssetList" xml:space="preserve"><value>Asset list</value></data>
 </root>

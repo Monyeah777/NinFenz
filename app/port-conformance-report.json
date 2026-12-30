@@ -362,6 +362,12 @@
       "required": true
     },
     {
+      "detail": "the App-layer page keeps System.Text.Json out; file/JSON handling lives in NFStudio.App.Core.PortGraphUiActions",
+      "id": "studio-ui-json-free",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "Studio exposes all 9 same-bucket write wrappers behind confirm and has a plan-execution UI with an explicit confirm checkbox",
       "id": "studio-port-write-wrappers-wired",
       "ok": true,
@@ -453,7 +459,7 @@
     "Studio UI has a read-only Port Graph page with contract, template and batch routing queries, a ledger partition browser (accepted/canonical/candidate/deprecated/rejected), candidate-review UI, asset lifecycle actions (promote/deprecate/mark-stale/refresh), provenance reentry (asset-ledger-reenter), legacy asset import (iade/reflow/desktop), read-only closure-plan execution (port-plan-call), stale-plan recomputation (port-plan-stale) and same-bucket write-plan execution wired to shared core ops; an observed real WinUI session reached the page and read ledger status (manual CUA accessibility check), and package_winui_msix.py produced an unsigned MSIX from the Release x64 build, but CI has no automated WinUI UI test and there is no signed-install acceptance"
   ],
   "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
-  "report_digest": "06784d48e6b7ac5fe864bbdc01f033e34a4470830847987c11432cff8b574522",
+  "report_digest": "6ce86c8245c6597d814e2d9f1bca6f1782fad58c44c3db0ff068d9207420c328",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -461,6 +467,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 71
+    "required_passed": 72
   }
 }

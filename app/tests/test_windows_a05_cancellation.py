@@ -18,7 +18,7 @@ def _read(path: Path) -> str:
 
 def test_every_page_has_page_scoped_cts_cancelled_on_navigated_from() -> None:
     pages = sorted(PAGES.glob("*.xaml.cs"))
-    assert len(pages) == 82, f"page count moved: {len(pages)}"
+    assert len(pages) == 83, f"page count moved: {len(pages)}"
     for page in pages:
         text = _read(page)
         assert re.search(r"partial class \w+\s*:\s*CancellablePage", text), f"{page.name} not on CancellablePage"

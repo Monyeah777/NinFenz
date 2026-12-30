@@ -100,7 +100,7 @@ def test_appearance_options_define_safe_ranges_and_motion_policy() -> None:
 
 def test_settings_page_exposes_appearance_without_new_page_or_xuid_churn() -> None:
     pages = sorted((APP / "Pages").glob("*.xaml"))
-    assert len(pages) == 82, f"Pages 数变了（不得新增 Page）: {len(pages)}"
+    assert len(pages) == 83, f"Pages 数变了（不得新增 Page）: {len(pages)}"
     xaml = _read(APP / "Pages" / "SettingsPage.xaml")
     code = _read(APP / "Pages" / "SettingsPage.xaml.cs")
     assert 'x:Name="SettingsRoot"' in xaml, "外观区需要一个命名根面板"

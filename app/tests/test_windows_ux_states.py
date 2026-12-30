@@ -470,7 +470,7 @@ STATE_VIEW_INSTANCE_FLOOR = 76
 def test_all_pages_with_an_error_surface_use_the_shared_state_view() -> None:
     """所有带 ErrorText 的页面必须至少有一个共享 StateView（当前 43/43）；P0-5 覆盖只降不涨。"""
     pages = sorted(PAGES.glob("*.xaml"))
-    assert len(pages) == 82
+    assert len(pages) == 83
     with_views: set[str] = set()
     instances = 0
     bad: list[str] = []

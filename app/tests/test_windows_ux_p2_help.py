@@ -46,7 +46,7 @@ def _by_name(root: ET.Element, name: str) -> ET.Element:
 
 def test_help_shell_surface_adds_no_page_or_button_baseline() -> None:
     pages = sorted(PAGES.glob("*.xaml"))
-    assert len(pages) == 82, f"Pages count moved: {len(pages)}"
+    assert len(pages) == 83, f"Pages count moved: {len(pages)}"
     assert not any("help" in p.stem.lower() or "changelog" in p.stem.lower() for p in pages), \
         "Help must reuse the shell overlay, not add a Page"
     root = _root()

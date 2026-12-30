@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-01: feature ledger <-> evidence consistency gate (read-only, replayable).
 
-Checks the 82-page Windows feature ledger against its companion evidence JSON:
+Checks the 83-page Windows feature ledger against its companion evidence JSON:
   * 82 unique page ids exactly match the page files on disk; 8 declared columns intact
   * every page's requirement is page-specific and names a success and a failure path
   * status=done => >=1 happy + >=1 error executable assertion whose anchor really exists
@@ -51,10 +51,10 @@ def validate(ledger: dict, evidence: dict, root: Path = ROOT) -> list[str]:
         issues.append("ledger columns must be exactly the 8 declared columns")
     entries = ledger.get("entries") or []
     ev_entries = evidence.get("entries") or []
-    if len(entries) != 82:
-        issues.append(f"ledger must have 82 entries, got {len(entries)}")
-    if len(ev_entries) != 82:
-        issues.append(f"evidence must have 82 entries, got {len(ev_entries)}")
+    if len(entries) != 83:
+        issues.append(f"ledger must have 83 entries, got {len(entries)}")
+    if len(ev_entries) != 83:
+        issues.append(f"evidence must have 83 entries, got {len(ev_entries)}")
     ids = [e.get("id") for e in entries]
     if len(set(ids)) != len(ids):
         issues.append("ledger ids not unique")
@@ -64,7 +64,7 @@ def validate(ledger: dict, evidence: dict, root: Path = ROOT) -> list[str]:
     present_pages = {p.stem for p in PAGES.glob("*.xaml")}
     page_ids = {"WIN-" + p for p in present_pages}
     if set(ids) != page_ids:
-        issues.append("ledger ids do not exactly match the 82 page files on disk")
+        issues.append("ledger ids do not exactly match the 83 page files on disk")
     if set(ev_by_id) != set(ids):
         issues.append("ledger/evidence id sets differ")
 

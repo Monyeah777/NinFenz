@@ -1357,34 +1357,6 @@
       "residual": "新增的最小可执行行为测试（真实 service/临时目录；core 包络用真 nf-app-core）；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
     },
     {
-      "id": "WIN-PackPage",
-      "status": "done",
-      "layer": "service-core",
-      "wiring": {
-        "file": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
-        "anchors": [
-          "PackInstaller"
-        ],
-        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
-      },
-      "happy": [
-        {
-          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
-          "anchor": "t01 pack install succeeds from sample pack",
-          "level": "service-core"
-        }
-      ],
-      "error": [
-        {
-          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
-          "anchor": "t01 pack install missing source rejected",
-          "level": "service-core"
-        }
-      ],
-      "gaps": [],
-      "residual": "用真实 core pack-verify 安装 sample-pack 到临时 root；缺失源目录返回错误。不是 WinUI 点击/UIA。"
-    },
-    {
       "id": "WIN-PackageSourcePage",
       "status": "done",
       "layer": "viewmodel-domain",
@@ -1411,6 +1383,34 @@
       ],
       "gaps": [],
       "residual": "可执行断言在纯 Core 的 typed parser/ViewModel 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-PackPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
+        "anchors": [
+          "PackInstaller"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 pack install succeeds from sample pack",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+          "anchor": "t01 pack install missing source rejected",
+          "level": "service-core"
+        }
+      ],
+      "gaps": [],
+      "residual": "用真实 core pack-verify 安装 sample-pack 到临时 root；缺失源目录返回错误。不是 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PerformancePage",
@@ -1491,6 +1491,35 @@
           "test": "app/windows/tests/NFStudio.App.Core.Tests/Program.cs",
           "anchor": "portable merge missing-base counts conflict",
           "level": "service-pure"
+        }
+      ],
+      "gaps": [],
+      "residual": "可执行断言在 Core service 层；页面接线为静态门。不是 WinUI 点击/UIA 实测。"
+    },
+    {
+      "id": "WIN-PortGraphPage",
+      "status": "done",
+      "layer": "service-core",
+      "wiring": {
+        "file": "app/windows/src/NFStudio.App/Pages/PortGraphPage.xaml.cs",
+        "anchors": [
+          "new PortGraphUiActions(_service)",
+          "RefreshAssets"
+        ],
+        "static_gate": "app/tests/test_windows_v6_page_behaviors.py"
+      },
+      "happy": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AiControlPlaneContractsTests.cs",
+          "anchor": "portgraph.view.",
+          "level": "service-core"
+        }
+      ],
+      "error": [
+        {
+          "test": "app/windows/tests/NFStudio.App.Core.Tests/AiControlPlaneContractsTests.cs",
+          "anchor": "unconfirmed write never calls core",
+          "level": "service-core"
         }
       ],
       "gaps": [],
@@ -2313,8 +2342,8 @@
     }
   ],
   "counts": {
-    "total": 82,
-    "done": 82,
+    "total": 83,
+    "done": 83,
     "partial": 0
   },
   "evidence_strength": {
@@ -2329,7 +2358,7 @@
     "uia": false,
     "real_window_smoke": false,
     "counts_by_layer": {
-      "service-core": 12,
+      "service-core": 13,
       "service-pure": 17,
       "viewmodel-domain": 53
     },

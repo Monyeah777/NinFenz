@@ -493,16 +493,6 @@
       "notes": "done；layer=service-pure；happy=t01 outline add appends a new section；error=t01 outline delete out-of-range is a no-op；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
-      "id": "WIN-PackPage",
-      "title": "PackPage",
-      "requirement": "PackPage：成功路径需可执行断言（t01 pack install succeeds from sample pack）；失败/边界路径需可执行断言（t01 pack install missing source rejected）。",
-      "status": "done",
-      "owner": "windows-iade",
-      "evidence": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
-      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
-      "notes": "done；layer=service-core；happy=t01 pack install succeeds from sample pack；error=t01 pack install missing source rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
-    },
-    {
       "id": "WIN-PackageSourcePage",
       "title": "PackageSourcePage",
       "requirement": "PackageSourcePage：成功路径需可执行断言（source list parsed）；失败/边界路径需可执行断言（source list invalid raw count includes non-object）。",
@@ -511,6 +501,16 @@
       "evidence": "app/windows/src/NFStudio.App/Pages/PackageSourcePage.xaml.cs",
       "test": "app/windows/tests/NFStudio.App.Core.Tests/PackageSourceViewTests.cs",
       "notes": "done；layer=viewmodel-domain；happy=source list parsed；error=source list invalid raw count includes non-object；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-PackPage",
+      "title": "PackPage",
+      "requirement": "PackPage：成功路径需可执行断言（t01 pack install succeeds from sample pack）；失败/边界路径需可执行断言（t01 pack install missing source rejected）。",
+      "status": "done",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/BaselinePageBehaviorTests.cs",
+      "notes": "done；layer=service-core；happy=t01 pack install succeeds from sample pack；error=t01 pack install missing source rejected；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-PerformancePage",
@@ -541,6 +541,16 @@
       "evidence": "app/windows/src/NFStudio.App/Pages/PortablePage.xaml.cs",
       "test": "app/windows/tests/NFStudio.App.Core.Tests/Program.cs",
       "notes": "done；layer=service-pure；happy=portable export excludes iade keys；error=portable merge missing-base counts conflict；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
+    },
+    {
+      "id": "WIN-PortGraphPage",
+      "title": "PortGraphPage",
+      "requirement": "PortGraphPage：成功路径需可执行断言（portgraph.view. 读取链路与控件接线）；失败/边界路径需可执行断言（unconfirmed write never calls core）。",
+      "status": "done",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PortGraphPage.xaml.cs",
+      "test": "app/windows/tests/NFStudio.App.Core.Tests/AiControlPlaneContractsTests.cs",
+      "notes": "done；layer=service-core；happy=portgraph.view.；error=unconfirmed write never calls core；evidence=WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json；非 WinUI 点击/UIA。"
     },
     {
       "id": "WIN-ProjectDetailPage",
@@ -834,8 +844,8 @@
     }
   ],
   "summary": {
-    "total": 82,
-    "done": 82,
+    "total": 83,
+    "done": 83,
     "partial": 0,
     "evidence": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/WINDOWS_IADE_FEATURE_LEDGER_EVIDENCE-2026-12-27.json",
     "audit": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-T01-CLOSURE-REPORT.md",
@@ -853,7 +863,7 @@
     "uia": false,
     "real_window_smoke": false,
     "counts_by_layer": {
-      "service-core": 12,
+      "service-core": 13,
       "service-pure": 17,
       "viewmodel-domain": 53
     },
