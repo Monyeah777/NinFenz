@@ -202,7 +202,13 @@
     "checks": {
       "ledger_status": true,
       "closure_plan": true,
-      "watch_status": true
+      "graph_check": true,
+      "stale_diff": true,
+      "watch_status": true,
+      "exec_confirm_gate": true,
+      "lifecycle_confirm_gate": true,
+      "import_confirm_gate": true,
+      "reenter_confirm_gate": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

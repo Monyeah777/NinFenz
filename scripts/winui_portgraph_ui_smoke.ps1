@@ -2,6 +2,9 @@ param(
     [Parameter(Mandatory=$true)][string]$Exe,
     [Parameter(Mandatory=$true)][string]$DataRoot,
     [string]$WatchState = "",
+    [string]$GraphPath = "",
+    [string]$PrevCheck = "",
+    [string]$CurCheck = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -42,6 +45,22 @@ try {
         $pat = $node.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
         $pat.SetValue($value)
     }
+    function Wait-TextStarts($node, $id, $prefix, $seconds) {
+        $el = Wait-ById $node $id $seconds
+        if (-not $el) { throw "$id not found" }
+        $end = (Get-Date).AddSeconds($seconds)
+        while ((Get-Date) -lt $end -and -not ($el.Current.Name.StartsWith($prefix))) { Start-Sleep -Milliseconds 200 }
+        if (-not ($el.Current.Name.StartsWith($prefix))) { throw "$id text mismatch: " + $el.Current.Name }
+        return $el.Current.Name
+    }
+    function Wait-TextExact($node, $id, $expected, $seconds) {
+        $el = Wait-ById $node $id $seconds
+        if (-not $el) { throw "$id not found" }
+        $end = (Get-Date).AddSeconds($seconds)
+        while ((Get-Date) -lt $end -and $el.Current.Name -ne $expected) { Start-Sleep -Milliseconds 200 }
+        if ($el.Current.Name -ne $expected) { throw "$id text mismatch: " + $el.Current.Name }
+        return $el.Current.Name
+    }
     $nav = Wait-ById $root "NavToggleButton" $TimeoutSec
     if (-not $nav) { throw "NavToggleButton not found" }
     Invoke-El $nav
@@ -79,6 +98,36 @@ try {
     $cend = (Get-Date).AddSeconds(20)
     while ((Get-Date) -lt $cend -and -not ($closureText.Current.Name -like "closure plan:*")) { Start-Sleep -Milliseconds 250 }
     if (-not ($closureText.Current.Name -like "closure plan:*")) { throw "closure plan text missing" }
+    $graphCheckText = $null
+    if ($GraphPath -ne "") {
+        $graphBox = Wait-ById $root "GraphPathBox" 10
+        Set-El $graphBox $GraphPath
+        $graphBtn = Wait-ById $root "GraphCheckButton" 10
+        Invoke-El $graphBtn
+        $graphCheckText = Wait-TextStarts $root "GraphCheckText" "graph check:" 20
+    }
+    $staleDiffText = $null
+    if ($PrevCheck -ne "" -and $CurCheck -ne "") {
+        $prevBox = Wait-ById $root "PreviousCheckBox" 10
+        $curBox = Wait-ById $root "CurrentCheckBox" 10
+        Set-El $prevBox $PrevCheck
+        Set-El $curBox $CurCheck
+        $diffBtn = Wait-ById $root "StaleDiffButton" 10
+        Invoke-El $diffBtn
+        $staleDiffText = Wait-TextStarts $root "StaleDiffText" "stale diff:" 20
+    }
+    $execBtn = Wait-ById $root "ExecButton" 10
+    Invoke-El $execBtn
+    $execGate = Wait-TextExact $root "ExecText" "write plan requires the confirm checkbox" 10
+    $lifeBtn = Wait-ById $root "LifecycleButton" 10
+    Invoke-El $lifeBtn
+    $lifeGate = Wait-TextExact $root "LifecycleText" "lifecycle write requires the confirm checkbox" 10
+    $importBtn = Wait-ById $root "ImportButton" 10
+    Invoke-El $importBtn
+    $importGate = Wait-TextExact $root "ImportText" "legacy import requires the confirm checkbox" 10
+    $reenterBtn = Wait-ById $root "ReenterButton" 10
+    Invoke-El $reenterBtn
+    $reenterGate = Wait-TextExact $root "ReenterText" "reentry write requires the confirm checkbox" 10
     $watchText = $null
     if ($WatchState -ne "") {
         $watchBox = Wait-ById $root "WatchStateBox" 10
@@ -90,7 +139,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress

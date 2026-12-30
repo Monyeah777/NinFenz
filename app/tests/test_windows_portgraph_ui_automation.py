@@ -48,10 +48,23 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     state = {"schema": "nf-port-plan-watch/1", "status": "finished", "pid": None, "cycles": 0,
              "cycles_completed": 3, "last": None, "error": None}
     (watch / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    graph = ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-pipeline-graph-v2" / "minimal.json"
+    prev = {"schema": "nf-port-graph-check/1", "graph_id": "g-ui-smoke",
+            "bindings": [{"node": "N1", "provider_id": "core_op:canonical", "version": "1",
+                          "digest": "a" * 64, "resolved": True}], "edges": []}
+    cur = {"schema": "nf-port-graph-check/1", "graph_id": "g-ui-smoke",
+           "bindings": [{"node": "N1", "provider_id": "core_op:canonical", "version": "2",
+                         "digest": "b" * 64, "resolved": True}], "edges": []}
+    prev_path = smoke_root / "prev-check.json"
+    cur_path = smoke_root / "cur-check.json"
+    prev_path.write_text(json.dumps(prev), encoding="utf-8")
+    cur_path.write_text(json.dumps(cur), encoding="utf-8")
     try:
         proc = subprocess.run(
             [host, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
-             "-Exe", str(EXE), "-DataRoot", str(data_root), "-WatchState", str(watch), "-TimeoutSec", "45"],
+             "-Exe", str(EXE), "-DataRoot", str(data_root), "-WatchState", str(watch),
+             "-GraphPath", str(graph), "-PrevCheck", str(prev_path), "-CurCheck", str(cur_path),
+             "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
     finally:
@@ -75,3 +88,9 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["status_text"].startswith("ledger:") and "ok=true" in payload["status_text"]
     assert re.fullmatch(r"closure plan: reachable=true steps=1 missing=0 digest=[0-9a-f]{64}", payload["closure_plan"])
     assert payload["watch_status"] == "watch: status=finished pid=- alive=false effective=finished cycles=3/until-stopped"
+    assert payload["graph_check"].startswith("graph check: typed=false routable=false bindings=0 edges=0 issues=0 digest=")
+    assert payload["stale_diff"] == "stale diff: stale=true count=1 nodes=N1 current_digest=-"
+    assert payload["exec_gate"] == "write plan requires the confirm checkbox"
+    assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
+    assert payload["import_gate"] == "legacy import requires the confirm checkbox"
+    assert payload["reenter_gate"] == "reentry write requires the confirm checkbox"
