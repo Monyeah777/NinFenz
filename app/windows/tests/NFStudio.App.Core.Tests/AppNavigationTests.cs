@@ -15,8 +15,8 @@ internal static class AppNavigationTests
             check(AppNavigation.Primary[0].Id == "home", "nav: home is first primary");
             check(AppNavigation.Primary.Any(p => p.Id == AppNavigation.ExpertWorkbenchId), "nav: expert workbench is one of 8");
             var expertEntries = AppNavigation.All.Where(i => i.Id.StartsWith("expert.", StringComparison.Ordinal) && i.Id != AppNavigation.ExpertWorkbenchId).ToList();
-            check(expertEntries.Count == 77, "nav: 77 expert destinations indexed");
-            check(expertEntries.Count(i => i.PageKey.Length > 0) == 76, "nav: 76 expert pages + 1 new-window action");
+            check(expertEntries.Count == 78, "nav: 78 expert destinations indexed");
+            check(expertEntries.Count(i => i.PageKey.Length > 0) == 77, "nav: 77 expert pages + 1 new-window action");
             check(AppNavigation.All.Any(i => i.Id == "expert.AssemblyViewPage" && i.PageKey == "AssemblyViewPage"), "nav: assembly view in expert index");
             check(AppNavigation.TitleForPageKey("OrdersPage") == "生产单", "nav: page title resolves primary");
             check(AppNavigation.TitleForPageKey("OrderDetailPage") == "生产单详情", "nav: detail page title");

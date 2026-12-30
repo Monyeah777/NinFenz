@@ -47,6 +47,7 @@ public static class AppNavigation
     {
         new("expert.newWindow", "New Window", "New Window", "UxCode_Nav_Area_Basics", "", ""),
         new("expert.SearchPage", "Search", "Search", "UxCode_Nav_Area_Basics", "", "SearchPage"),
+        new("expert.PortGraphPage", "Port Graph", "Port Graph", "UxCode_Nav_Area_Basics", "ports contracts assets ledger", "PortGraphPage"),
         new("expert.CommandPalettePage", "Commands", "Commands", "UxCode_Nav_Area_Basics", "", "CommandPalettePage"),
         new("expert.LibraryPage", "Library", "Library", "UxCode_Nav_Area_Basics", "", "LibraryPage"),
         new("expert.OrdersPage", "Orders", "Orders", "UxCode_Nav_Area_Basics", "", "OrdersPage"),
