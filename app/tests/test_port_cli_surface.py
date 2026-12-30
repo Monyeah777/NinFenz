@@ -1169,3 +1169,104 @@ def test_plan_stale_cache_ledger_fingerprint_and_refresh_reuse(tmp_path):
     assert rrep["cache"] == {"enabled": True, "hits": 1, "misses": 0}, rrep
     target = out / "a.refreshed.json"
     assert target.is_file() and json.loads(target.read_text(encoding="utf-8")) == refreshed
+
+
+def _wait_watch_state(state_dir, want, timeout=20.0):
+    import time
+    deadline = time.time() + timeout
+    doc = None
+    while time.time() < deadline:
+        sp = state_dir / "state.json"
+        if sp.is_file():
+            try:
+                doc = json.loads(sp.read_text(encoding="utf-8"))
+            except ValueError:
+                doc = None
+            if doc and want(doc):
+                return doc
+        time.sleep(0.1)
+    return doc
+
+
+def test_dev_plan_watch_daemon_refreshes_stale_plan_and_finishes(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    plan = pe["result"]
+    (plans_dir / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    state = tmp_path / "watch-state"
+    out = tmp_path / "out"
+    st = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+                 "--out", str(out), "--approve", "--providers", str(pv),
+                 "--interval", "0.05", "--cycles", "2", "--json").envelope()
+    assert st["ok"] is True, st
+    start = st["result"]
+    assert start["schema"] == "nf-port-plan-watch-start/1"
+    assert isinstance(start["pid"], int) and start["pid"] > 0
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["schema"] == "nf-port-plan-watch/1", doc
+    assert doc["status"] == "finished", doc
+    assert doc["cycles_completed"] == 2 and doc["refresh"] is True
+    assert doc["last"]["stale"] == 1 and doc["last"]["written"] == 0
+    assert doc["last"]["skipped_existing"] == 1 and doc["last"]["errors"] == 0
+    assert doc["last"]["cache"] == {"enabled": True, "hits": 1, "misses": 0}
+    target = out / "a.refreshed.json"
+    assert target.is_file()
+    refreshed = json.loads(target.read_text(encoding="utf-8"))
+    assert refreshed["schema"] == "nf-port-closure-plan/1"
+    assert refreshed["steps"][0]["version"] == "2" and refreshed["plan_digest"] != plan["plan_digest"]
+    status = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()
+    assert status["ok"] is True and status["result"]["schema"] == "nf-port-plan-watch-status/1"
+    assert status["result"]["alive"] is False and status["result"]["state"]["status"] == "finished"
+    assert (state / "watch.log").is_file() and (state / "stale-cache.json").is_file()
+    assert (state / "request.json").is_file()
+
+
+def test_dev_plan_watch_readonly_start_status_stop_and_guards(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    before = sorted(p.name for p in plans_dir.iterdir())
+    bad = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(tmp_path / "s0"),
+                  "--interval", "0", "--json")
+    assert bad.returncode != 0 and bad.json()["error"]["code"] == "NF-E-003"
+    bad2 = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(tmp_path / "s1"),
+                   "--out", str(tmp_path / "out-nope"), "--interval", "0.05", "--json")
+    assert bad2.returncode != 0 and "approve" in bad2.json()["error"]["message"]
+    bad3 = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(tmp_path / "s2"),
+                   "--approve", "--interval", "0.05", "--json")
+    assert bad3.returncode != 0 and "--out" in bad3.json()["error"]["message"]
+    assert not (tmp_path / "s0").exists() and not (tmp_path / "s1").exists() and not (tmp_path / "s2").exists()
+    state = tmp_path / "watch-state"
+    st = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+                 "--interval", "5", "--json").envelope()
+    assert st["ok"] is True, st
+    try:
+        doc = _wait_watch_state(state, lambda d: d.get("status") == "running" and (d.get("cycles_completed") or 0) >= 1)
+        assert doc is not None and doc["status"] == "running" and doc["cycles_completed"] >= 1, doc
+        assert doc["refresh"] is False and doc["out_dir"] is None
+        assert doc["last"]["fresh"] == 1 and doc["last"]["stale"] == 0
+        status = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()
+        assert status["result"]["alive"] is True and status["result"]["state"]["status"] == "running"
+        dup = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+                      "--interval", "5", "--json")
+        assert dup.returncode != 0 and dup.json()["error"]["code"] == "NF-E-003"
+        assert "已在运行" in dup.json()["error"]["message"]
+        stopped = run_cli("dev", "plan-watch", "stop", "--state", str(state), "--timeout", "8", "--json").envelope()
+        sr = stopped["result"]
+        assert sr["schema"] == "nf-port-plan-watch-stop/1" and sr["was_alive"] is True, sr
+        assert sr["state"]["status"] in ("stopped", "finished")
+    finally:
+        run_cli("dev", "plan-watch", "stop", "--state", str(state), "--timeout", "8", "--json")
+    status2 = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()
+    assert status2["result"]["alive"] is False
+    assert status2["result"]["state"]["status"] == "stopped"
+    assert sorted(p.name for p in plans_dir.iterdir()) == before
+    assert not (tmp_path / "out-nope").exists()

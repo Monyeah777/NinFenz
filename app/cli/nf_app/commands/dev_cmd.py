@@ -332,3 +332,48 @@ def cmd_plan_refresh(args) -> Outcome:
     if cache_path:
         port_plan_sweep.save_cache(cache_path, cache)
     return Outcome(result=result, human="\n".join(lines))
+
+
+def _plan_watch_mod():
+    from .. import port_plan_watch
+    return port_plan_watch
+
+
+def _watch_json(value):
+    if value is None:
+        return None
+    from ..io_utils import read_json
+    return read_json(Path(value))
+
+
+def cmd_plan_watch_start(args) -> Outcome:
+    """Start a detached watcher over a plan directory."""
+    mod = _plan_watch_mod()
+    result = mod.start(
+        args.dir, args.state, out_dir=getattr(args, "out", None), approve=bool(args.approve),
+        interval=float(getattr(args, "interval", 1.0)), cycles=int(getattr(args, "cycles", 0)),
+        root=getattr(args, "root", None), providers=_watch_json(getattr(args, "providers", None)),
+        contracts=_watch_json(getattr(args, "contracts", None)), inputs=_watch_json(getattr(args, "inputs", None)))
+    human = "plan watch started: pid=%s state=%s" % (result.get("pid"), result.get("state_dir"))
+    return Outcome(result=result, human=human)
+
+
+def cmd_plan_watch_status(args) -> Outcome:
+    mod = _plan_watch_mod()
+    result = mod.status(args.state)
+    st = result.get("state") or {}
+    human = "plan watch: status=%s alive=%s cycles=%s" % (st.get("status"), "true" if result.get("alive") else "false", st.get("cycles_completed"))
+    return Outcome(result=result, human=human)
+
+
+def cmd_plan_watch_stop(args) -> Outcome:
+    mod = _plan_watch_mod()
+    result = mod.stop(args.state, timeout=float(getattr(args, "timeout", 5.0)))
+    human = "plan watch stop: was_alive=%s forced=%s status=%s" % ("true" if result.get("was_alive") else "false", "true" if result.get("forced") else "false", (result.get("state") or {}).get("status"))
+    return Outcome(result=result, human=human)
+
+
+def cmd_plan_watch_run(args) -> Outcome:
+    mod = _plan_watch_mod()
+    result = mod.run_worker(args.state)
+    return Outcome(result=result, human="plan watch worker done: status=%s cycles=%s" % (result.get("status"), result.get("cycles_completed")))

@@ -271,7 +271,7 @@ REFRESH_SCHEMA = "nf-port-plan-refresh/1"
 
 def refresh(directory: Any, out_dir: Any, *, approved: bool = False, root: str | None = None,
             providers: Any = None, contracts: Any = None, inputs: Any = None,
-            cache: dict | None = None) -> dict:
+            cache: dict | None = None, skip_existing: bool = False) -> dict:
     """Materialize refreshed_plan files for stale entries; never overwrites existing files."""
     if approved is not True:
         raise AppError("NF-E-003", message="plan-refresh 写入需要显式 --approve",
@@ -283,14 +283,18 @@ def refresh(directory: Any, out_dir: Any, *, approved: bool = False, root: str |
     out_base = Path(out_dir).expanduser()
     targets = [(entry, out_base / (Path(entry["file"]).stem + ".refreshed.json")) for entry in stale_entries]
     existing = [str(target) for _, target in targets if target.exists()]
-    if existing:
+    if existing and not skip_existing:
         raise AppError("NF-E-003", message="plan-refresh 目标已存在（不覆盖）: " + ", ".join(existing),
                        fix="换一个空的输出目录")
     written: list[dict] = []
+    skipped_existing: list[str] = []
     errors: list[dict] = list(report["errors"])
     if targets:
         out_base.mkdir(parents=True, exist_ok=True)
     for entry, target in targets:
+        if target.exists():
+            skipped_existing.append(str(target))
+            continue
         plan = entry.get("refreshed_plan")
         if not isinstance(plan, dict):
             errors.append({"file": entry["file"], "message": "stale entry has no refreshed_plan"})
@@ -307,4 +311,4 @@ def refresh(directory: Any, out_dir: Any, *, approved: bool = False, root: str |
         written.append({"file": entry["file"], "out": str(target), "plan_digest": plan.get("plan_digest")})
     return {"schema": REFRESH_SCHEMA, "directory": report["directory"], "out_dir": str(out_base.resolve()),
             "stale": report["stale"], "fresh": report["fresh"], "ignored": report["ignored"],
-            "written": written, "errors": errors, "cache": report.get("cache")}
+            "written": written, "errors": errors, "skipped_existing": skipped_existing, "cache": report.get("cache")}
