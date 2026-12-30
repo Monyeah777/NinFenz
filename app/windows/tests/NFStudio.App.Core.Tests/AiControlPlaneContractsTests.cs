@@ -854,10 +854,13 @@ internal static class AiControlPlaneContractsTests
                 var watchDir = Path.Combine(home, "watch");
                 Directory.CreateDirectory(watchDir);
                 var watchState = Path.Combine(watchDir, "state.json");
-                File.WriteAllText(watchState, "{\"schema\":\"nf-port-plan-watch/1\",\"status\":\"running\",\"pid\":123,\"cycles\":2,\"cycles_completed\":1,\"last\":{\"stale\":1,\"fresh\":0,\"exec\":{\"ok\":0,\"failed\":1}},\"error\":null}");
-                check(actions.WatchStatus(watchDir) == "watch: status=running pid=123 cycles=1/2 stale=1 fresh=0 exec_ok=0 exec_failed=1", p + "watch");
+                File.WriteAllText(watchState, "{\"schema\":\"nf-port-plan-watch/1\",\"status\":\"running\",\"pid\":2147483000,\"cycles\":2,\"cycles_completed\":1,\"last\":{\"stale\":1,\"fresh\":0,\"exec\":{\"ok\":0,\"failed\":1}},\"error\":null}");
+                check(actions.WatchStatus(watchDir) == "watch: status=running pid=2147483000 alive=false effective=dead cycles=1/2 stale=1 fresh=0 exec_ok=0 exec_failed=1", p + "watch");
+                var livePid = Environment.ProcessId;
+                File.WriteAllText(watchState, "{\"schema\":\"nf-port-plan-watch/1\",\"status\":\"running\",\"pid\":" + livePid + ",\"cycles\":0,\"cycles_completed\":2}");
+                check(actions.WatchStatus(watchDir) == "watch: status=running pid=" + livePid + " alive=true effective=running cycles=2/until-stopped", p + "watch.alive");
                 File.WriteAllText(watchState, "{\"schema\":\"nf-port-plan-watch/1\",\"status\":\"finished\",\"pid\":null,\"cycles\":0,\"cycles_completed\":3}");
-                check(actions.WatchStatus(watchDir) == "watch: status=finished pid=- cycles=3/until-stopped", p + "watch.finished");
+                check(actions.WatchStatus(watchDir) == "watch: status=finished pid=- alive=false effective=finished cycles=3/until-stopped", p + "watch.finished");
                 check(actions.WatchStatus(Path.Combine(home, "watch-missing")) == "watch state file missing", p + "watch.missing");
                 check(actions.WatchStatus("") == "watch state directory is required", p + "watch.guard");
                 var watchBad = Path.Combine(home, "watch-bad");

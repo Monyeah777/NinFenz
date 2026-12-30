@@ -101,7 +101,7 @@
     "stale_diff_text": "stale diff: stale=true count=1 nodes=N1 current_digest=-",
     "forms_note": "Closure plan uses nf.op.canonical.out@1 with seed nf.op.canonical.in@1; graph check uses app/fixtures/schema/valid/nf-pipeline-graph-v2/minimal.json; stale diff compares two nf-port-graph-check/1 reports whose N1 binding version/digest differ.",
     "watch_status_query_ok": true,
-    "watch_status_text": "watch: status=finished pid=30724 cycles=1/1 stale=0 fresh=1"
+    "watch_status_text": "watch: status=finished pid=30724 alive=false effective=finished cycles=1/1 stale=0 fresh=1"
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",
@@ -122,8 +122,8 @@
     "python_core_port_plugin_e2e": "217 passed",
     "python_cli_contract_and_tools": "66 passed",
     "windows_static_tests": "797 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
-    "studio_core_tests": "PASS, 10648 assertions (includes PortGraphView and PortGraphUiActionsTests)",
-    "conformance_required": "89 passed",
+    "studio_core_tests": "PASS, 10649 assertions (includes PortGraphView and PortGraphUiActionsTests covering closure plan, graph check, stale diff and watch status liveness)",
+    "conformance_required": "90 passed",
     "python_port_cli_surface": "63 passed (port_cli_surface + port_conformance + port_capability_catalog + port_mcp_surface after semantic overlay and core rebuild)",
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md",

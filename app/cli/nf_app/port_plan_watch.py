@@ -383,8 +383,10 @@ def status(state_dir: Any) -> dict:
         raise AppError("NF-E-004", message="plan-watch 状态不存在或不是 %s: %s" % (WATCH_SCHEMA, state_dir),
                        fix="先 nf dev plan-watch start --state ...")
     alive = _pid_alive(state.get("pid")) if state.get("status") in ("starting", "running") else False
+    status_value = state.get("status")
+    effective = "dead" if status_value in ("starting", "running") and not alive else status_value
     return {"schema": STATUS_SCHEMA, "state_dir": str(Path(state_dir).expanduser().resolve()),
-            "alive": bool(alive), "state": state}
+            "alive": bool(alive), "effective_status": effective, "state": state}
 
 
 def stop(state_dir: Any, *, timeout: float = 5.0) -> dict:

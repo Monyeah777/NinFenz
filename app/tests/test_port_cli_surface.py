@@ -1255,6 +1255,7 @@ def test_dev_plan_watch_readonly_start_status_stop_and_guards(tmp_path):
         assert doc["last"]["fresh"] == 1 and doc["last"]["stale"] == 0
         status = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()
         assert status["result"]["alive"] is True and status["result"]["state"]["status"] == "running"
+        assert status["result"]["effective_status"] == "running"
         dup = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
                       "--interval", "5", "--json")
         assert dup.returncode != 0 and dup.json()["error"]["code"] == "NF-E-003"
@@ -1268,6 +1269,7 @@ def test_dev_plan_watch_readonly_start_status_stop_and_guards(tmp_path):
     status2 = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()
     assert status2["result"]["alive"] is False
     assert status2["result"]["state"]["status"] == "stopped"
+    assert status2["result"]["effective_status"] == "stopped"
     assert sorted(p.name for p in plans_dir.iterdir()) == before
     assert not (tmp_path / "out-nope").exists()
 
@@ -1978,3 +1980,20 @@ def test_plan_watch_task_posix_descriptor_and_crontab_upsert_remove(tmp_path):
         assert rr["name"] == "NFPortWatch-Absent-Test"
         saved = json.loads((saved_dir / "task.json").read_text(encoding="utf-8"))
         assert saved["removed"] is True and saved["already_absent"] is True and saved["registered"] is False
+
+
+def test_plan_watch_status_reports_dead_when_pid_is_gone(tmp_path):
+    from nf_app import port_plan_watch as wv
+    state = tmp_path / "st"
+    state.mkdir()
+    doc = {"schema": "nf-port-plan-watch/1", "status": "running", "pid": 2147483000, "cycles": 0,
+           "cycles_completed": 2, "started_at": "2026-12-30T00:00:00Z", "updated_at": "2026-12-30T00:00:00Z",
+           "directory": str(tmp_path), "out_dir": None, "refresh": False, "interval_seconds": 1.0,
+           "last": None, "error": None}
+    (state / "state.json").write_text(json.dumps(doc), encoding="utf-8")
+    before = (state / "state.json").read_bytes()
+    res = wv.status(str(state))
+    assert res["alive"] is False and res["effective_status"] == "dead"
+    assert res["state"]["status"] == "running" and (state / "state.json").read_bytes() == before
+    out = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()["result"]
+    assert out["alive"] is False and out["effective_status"] == "dead" and out["state"]["status"] == "running"

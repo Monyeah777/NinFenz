@@ -323,9 +323,21 @@ public sealed class PortGraphUiActions
             if (state["schema"]?.ToString() != "nf-port-plan-watch/1") return "watch state schema is not nf-port-plan-watch/1";
             var status = state["status"]?.ToString() ?? "-";
             var pid = state["pid"]?.ToString() ?? "-";
+            var alive = false;
+            if (int.TryParse(pid, out var pidNumber) && pidNumber > 0)
+            {
+                try
+                {
+                    using var proc = System.Diagnostics.Process.GetProcessById(pidNumber);
+                    alive = !proc.HasExited;
+                }
+                catch (ArgumentException) { alive = false; }
+                catch (InvalidOperationException) { alive = false; }
+            }
+            var effective = (status == "starting" || status == "running") && !alive ? "dead" : status;
             var cycles = (state["cycles_completed"] as JsonValue)?.GetValue<int>() ?? 0;
             var total = (state["cycles"] as JsonValue)?.GetValue<int>() ?? 0;
-            var line = "watch: status=" + status + " pid=" + pid + " cycles=" + cycles + "/" + (total > 0 ? total.ToString() : "until-stopped");
+            var line = "watch: status=" + status + " pid=" + pid + " alive=" + B(alive) + " effective=" + effective + " cycles=" + cycles + "/" + (total > 0 ? total.ToString() : "until-stopped");
             if (state["last"] is JsonObject last)
             {
                 line += " stale=" + ((last["stale"] as JsonValue)?.GetValue<int>() ?? 0) + " fresh=" + ((last["fresh"] as JsonValue)?.GetValue<int>() ?? 0);
