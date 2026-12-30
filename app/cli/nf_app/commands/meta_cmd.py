@@ -298,3 +298,44 @@ __all__ = [
     "cmd_tool_dry_run",
     "cmd_tool_run",
 ]
+
+
+def cmd_skill_port_route(args) -> Outcome:
+    """Route a contract through the provider + contracts embedded in an exported skill pack."""
+    import zipfile
+    from ..canonical import loads_strict
+    pack = Path(args.pack)
+    if not pack.is_file():
+        raise AppError("NF-E-004", message="skill 包不存在: " + str(pack), fix="给 export format=skill 生成的 result.skill.zip")
+    try:
+        with zipfile.ZipFile(pack) as z:
+            raw = z.read("nf-provider.json").decode("utf-8")
+    except (KeyError, OSError, UnicodeDecodeError, zipfile.BadZipFile) as exc:
+        raise AppError("NF-E-003", message="skill 包缺 nf-provider.json 或 zip 非法: " + str(exc),
+                       fix="先 export format=skill 生成含 nf-provider.json 的 skill 包") from exc
+    try:
+        bundle = loads_strict(raw)
+    except Exception as exc:
+        raise AppError("NF-E-003", message="nf-provider.json 不是合法 canonical JSON: " + str(exc)) from exc
+    if not isinstance(bundle, dict) or bundle.get("schema") != "nf-skill-port-bundle/1" \
+            or not isinstance(bundle.get("contracts"), list) or not isinstance(bundle.get("provider"), dict):
+        raise AppError("NF-E-003", message="nf-provider.json 不是 nf-skill-port-bundle/1（contracts+provider）")
+    requirement = {"contract": args.contract}
+    raw_available = getattr(args, "available", None)
+    available = [x.strip() for x in raw_available.split(",") if x.strip()] if raw_available else []
+    if available:
+        requirement["available"] = available
+    env = nf_core.call("port-route", {"requirements": [requirement], "contracts": bundle["contracts"],
+                                      "providers": [bundle["provider"]]})
+    if not env.get("ok"):
+        raise AppError("NF-PTR-020", message="port-route 调用失败: " + str((env.get("error") or {}).get("message", "unknown")))
+    plan = env.get("result")
+    if not isinstance(plan, dict) or plan.get("routable") is not True:
+        raise AppError("NF-PTR-021", message="skill 包 provider 不能满足 contract " + str(args.contract),
+                       fix="核对 --contract / --available 与 skill 包内 nf-provider.json 的 ports", result=plan)
+    chosen = ((plan.get("requirements") or [{}])[0]).get("chosen") or {}
+    lines = ["skill port route: routable=true",
+             "  provider=" + str(chosen.get("provider_id")),
+             "  kind=" + str(chosen.get("kind")),
+             "  plan_digest=" + str(plan.get("plan_digest"))]
+    return Outcome(result=plan, human="\n".join(lines))

@@ -845,6 +845,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--output", help="JSON object")
     p.add_argument("--output-file")
 
+    p = add_root(leaf(meta_sub, "skill-port-route", "只读：读取 skill 包的 nf-provider.json contracts+provider，交给 core port-route 路由（不执行技能代码）", meta_cmd.cmd_skill_port_route))
+    p.add_argument("--pack", required=True, metavar="FILE", help="export format=skill 生成的 skill zip")
+    p.add_argument("--contract", required=True, metavar="CONTRACT", help="要验证可路由到的结果合同")
+    p.add_argument("--available", default=None, metavar="C1,C2", help="可选：已可用的合同（逗号分隔），用于满足 provider.requires")
+
     p = add_root(leaf(meta_sub, "tool-dry-run", "逐 op 判定 allow/ask/deny，不执行", meta_cmd.cmd_tool_dry_run))
     p.add_argument("--spec", required=True)
     p.add_argument("--input")

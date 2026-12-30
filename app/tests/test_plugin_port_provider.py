@@ -431,3 +431,31 @@ def test_plugin_lifecycle_port_exec_routes_installed_provider_and_reenters(tmp_p
     assert bad.returncode != 0
     bad_env = json.loads(bad.stdout)
     assert bad_env["ok"] is False and bad_env["error"]["code"] == "NF-PTR-021"
+
+
+def test_meta_skill_port_route_uses_pack_provider_and_contracts(tmp_path, core):
+    from nf_app import core as core_bridge
+    out = tmp_path / "skill"
+    out.mkdir()
+    env_export = core_bridge.call("export", {"markdown": "# demo\n", "format": "skill", "out_dir": str(out),
+                                              "title": "演示技能", "project_id": "demo-project"}, explicit=str(core))
+    assert env_export["ok"] is True, env_export
+    pack = out / "result.skill.zip"
+    assert pack.is_file()
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "app" / "cli") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    cmd = [sys.executable, "-m", "nf_app", "--json", "meta", "skill-port-route", "--pack", str(pack),
+           "--contract", "nf.skill.demo-project.result@1", "--available", "nf.skill.demo-project.request@1"]
+    ok = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    env_ok = json.loads(ok.stdout)
+    assert env_ok["ok"] is True, env_ok
+    plan = env_ok["result"]
+    assert plan["routable"] is True
+    chosen = plan["requirements"][0]["chosen"]
+    assert chosen["provider_id"] == "skill:demo-project@0.1.0" and chosen["kind"] == "skill"
+    bad = [c.replace("nf.skill.demo-project.result@1", "nf.skill.other.result@1") for c in cmd]
+    env_bad = subprocess.run(bad, cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    assert env_bad.returncode != 0
+    env_bad_json = json.loads(env_bad.stdout)
+    assert env_bad_json["ok"] is False and env_bad_json["error"]["code"] == "NF-PTR-021"
