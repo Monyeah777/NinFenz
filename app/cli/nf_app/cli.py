@@ -887,6 +887,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--approve", action="store_true", help="本次显式批准写步骤")
     p.add_argument("--bundles", help="插件 bundle 根（默认 plugin_lifecycle 默认目录）")
     p.add_argument("--plugin-dir", action="append", default=[], metavar="STEP=DIR", help="插件步骤的沙箱目录（可重复）")
+    p.add_argument("--skill-command", action="append", default=[], metavar="STEP=COMMAND_ID", help="skill 步骤映射到数据根下已声明并 enable 的 nf-external-command/1 外部命令（可重复；stdin/stdout schema 与超时由该清单约束，run 记录留痕；仍需 --approve）")
     p.add_argument("--plugin-contract", action="append", default=[], metavar="STEP=CONTRACT", help="插件步骤使用的合同（可选；缺省要求唯一交集）")
     p.add_argument("--granted-permissions", dest="granted_permissions", default=None, metavar="P1,P2", help="已授权权限（逗号分隔，用于插件可用性判定）")
     p.add_argument("--reenter-asset", action="append", default=[], metavar="STEP", help="显式 opt-in：把该插件步骤成功结果回灌为 candidate 资产（需 --allow-bucket edit + --approve + edit grant；可重复）")

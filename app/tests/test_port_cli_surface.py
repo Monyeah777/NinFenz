@@ -565,7 +565,7 @@ def test_dev_plan_exec_refuses_missing_bucket_stale_and_plugin_steps(tmp_path):
     refused = run_cli("dev", "plan-exec", "--plan", str(qq), "--requests", str(rq), "--providers", str(vq),
                       "--contracts", str(cp), "--json")
     assert refused.returncode != 0
-    fe = refused.json(); assert fe["error"]["code"] == "NF-PTR-022" and "core_op and plugin" in fe["error"]["message"], fe
+    fe = refused.json(); assert fe["error"]["code"] == "NF-PTR-022" and "needs --skill-command" in fe["error"]["message"], fe
 
 
 def test_dev_plan_exec_mixed_bucket_plan_runs_only_with_every_bucket_authorized(tmp_path):
@@ -1395,3 +1395,91 @@ def test_dev_plan_watch_execute_write_plan_needs_bucket_and_grant(tmp_path):
                    "--requests-dir", str(reqdir_b), "--interval", "0.05", "--json")
     assert bad3.returncode != 0 and "--execute" in bad3.json()["error"]["message"]
     assert not (base_b / "s1").exists() and not (base_b / "s2").exists() and not (base_b / "s3").exists()
+
+
+def test_dev_plan_exec_runs_skill_step_through_external_command(tmp_path):
+    import shutil
+    from nf_app import external_command as ec
+    root = tmp_path / "root"
+    (root / "tools").mkdir(parents=True)
+    shutil.copy(ROOT / "app/fixtures/external-command/tools/step_tool.py", root / "tools" / "step_tool.py")
+    basic = json.loads((ROOT / "app/fixtures/external-command/valid/basic.json").read_text(encoding="utf-8"))
+    norm = ec.validate_manifest(basic, root)
+    dest = root / "external-commands" / (norm["id"] + ".json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(norm, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    ec.enable_command(root, norm["id"], by="tester", reason="plan-exec skill runtime", at="2026-12-18T08:00:00Z", confirm=True)
+    contracts = [
+        {"schema":"nf-port-contract/1","id":"nf.skill.demo.request@1","title":"demo request","description":"x","value_schema":{"type":"object"},"implements":[]},
+        {"schema":"nf-port-contract/1","id":"nf.skill.demo.result@1","title":"demo result","description":"x","value_schema":{"type":"object"},"implements":[]},
+    ]
+    skill_provider = {"schema":"nf-port-provider/1","id":"skill:demo@0.1.0","kind":"skill","version":"0.1.0","digest":"b"*64,"description":"Demo",
+                      "requires":[{"port":"request","contract":"nf.skill.demo.request@1","required":True,"cardinality":"one"}],
+                      "provides":[{"port":"result","contract":"nf.skill.demo.result@1","required":True,"cardinality":"one"}],
+                      "availability":"available","side_effect":"read","consent_required":False,
+                      "adapter":{"kind":"skill_package","plan_digest":"a"*64,"spec_digest":"a"*64,"markdown_digest":"a"*64}}
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.skill.demo.result@1", "seeds": ["nf.skill.demo.request@1"], "allow_write": False,
+         "providers": [skill_provider], "contracts": contracts}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    assert plan["steps"][0]["kind"] == "skill"
+    sid = plan["steps"][0]["step"]
+    plan_dir = tmp_path / "plan"
+    plan_dir.mkdir()
+    (plan_dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    (plan_dir / "requests.json").write_text(json.dumps({sid: {"value": "hello"}}), encoding="utf-8")
+    (plan_dir / "providers.json").write_text(json.dumps([skill_provider]), encoding="utf-8")
+    (plan_dir / "contracts.json").write_text(json.dumps(contracts), encoding="utf-8")
+    def exec_skill(*extra, requests_path=None):
+        return run_cli("dev", "plan-exec", "--plan", str(plan_dir / "plan.json"),
+                       "--requests", str(requests_path or (plan_dir / "requests.json")),
+                       "--providers", str(plan_dir / "providers.json"),
+                       "--contracts", str(plan_dir / "contracts.json"),
+                       "--root", str(root), *extra, "--json")
+    runs_dir = root / "external-command-runs"
+    before = len(list(runs_dir.glob("*.json"))) if runs_dir.is_dir() else 0
+    no_approve = exec_skill("--skill-command", f"{sid}=ec_echo")
+    na = no_approve.json()
+    assert na["error"]["code"] == "NF-E-003" and "skill steps" in na["error"]["message"], na
+    assert (len(list(runs_dir.glob("*.json"))) if runs_dir.is_dir() else 0) == before
+    ok = exec_skill("--skill-command", f"{sid}=ec_echo", "--approve")
+    envl = ok.envelope()
+    out = envl["result"]
+    assert out["schema"] == "nf-port-plan-exec/1" and out["ok"] is True and out["executed"] == 1, out
+    row = out["results"][0]
+    assert row["step"] == sid and row["ok"] is True and row["op"] == "skill:ec_echo"
+    assert row["result"]["schema"] == "nf-external-command-run/1"
+    assert row["result"]["command_id"] == "ec_echo" and row["result"]["status"] == "succeeded"
+    assert row["result"]["output"]["echo"] == {"value": "hello"} and row["error"] is None
+    assert out["completed"] == [sid] and out["stopped_at"] is None
+    runs = sorted(runs_dir.glob("*.json"))
+    assert len(runs) == before + 1
+    run_doc = json.loads(runs[-1].read_text(encoding="utf-8"))
+    assert run_doc["command_id"] == "ec_echo" and run_doc["ok"] is True and run_doc["confirmed"] is True
+    # unenabled command is refused before any spawn or run record
+    disabled = json.loads(json.dumps(basic))
+    disabled["id"] = "ec_disabled"
+    disabled.pop("command_digest", None)
+    norm2 = ec.validate_manifest(disabled, root)
+    (root / "external-commands" / "ec_disabled.json").write_text(json.dumps(norm2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    count_before = len(list(runs_dir.glob("*.json")))
+    not_enabled = exec_skill("--skill-command", f"{sid}=ec_disabled", "--approve")
+    ne = not_enabled.json()
+    assert ne["error"]["code"] == "NF-PTR-022" and "not enabled" in ne["error"]["message"], ne
+    assert len(list(runs_dir.glob("*.json"))) == count_before
+    # stdin schema mismatch refuses in prepare (no spawn, no run record)
+    bad_req = plan_dir / "bad-requests.json"
+    bad_req.write_text(json.dumps({sid: {"nope": 1}}), encoding="utf-8")
+    bad_stdin = exec_skill("--skill-command", f"{sid}=ec_echo", "--approve", requests_path=bad_req)
+    bs = bad_stdin.json()
+    assert bs["error"]["code"] == "NF-PTR-022" and "stdin_schema" in bs["error"]["message"], bs
+    assert len(list(runs_dir.glob("*.json"))) == count_before
+    # mapping to an unknown step id is refused
+    bad_map = exec_skill("--skill-command", "S9=ec_echo", "--approve")
+    bm = bad_map.json()
+    assert bm["error"]["code"] == "NF-E-003" and "unknown step" in bm["error"]["message"], bm
+    # missing mapping refused with the skill-command hint
+    no_map = exec_skill("--approve")
+    nm = no_map.json()
+    assert nm["error"]["code"] == "NF-PTR-022" and "needs --skill-command" in nm["error"]["message"], nm

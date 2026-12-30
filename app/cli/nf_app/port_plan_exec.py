@@ -166,6 +166,7 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
             contracts: Any = None, allow_buckets: tuple[str, ...] | list[str] = (),
             approved: bool = False, grant_path: str | None = None, bundles: Any = None,
             plugin_dirs: dict[str, str] | None = None, plugin_contracts: dict[str, str] | None = None,
+            skill_commands: dict[str, str] | None = None,
             granted_permissions: Any = None, reenter_steps: Any = None,
             resume_from: Any = None) -> dict:
     """Run every step of a fresh closure plan in order; stop at the first failure.
@@ -176,7 +177,9 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     allow_buckets + approve=True + capability grant accepted by core cap-check).
     Plugin steps are resolved against the installed provider store, checked against
     the sandbox manifest identity and bundle contract gate, and executed in the real
-    plugin sandbox only when approve=True. Skill steps are refused.
+    plugin sandbox only when approve=True. Skill steps run only through a declared,
+    enabled nf-external-command/1 manifest mapped by skill_commands (STEP -> command id),
+    with approve=True, stdin/stdout schema checks and an external-command run record.
     resume_from may be a saved nf-port-plan-exec/1 result (or its JSON envelope): when its
     plan_digest and requests_digest match, steps already recorded ok=true are skipped and
     the failed/remaining steps run; otherwise the resume is refused without executing.
@@ -205,19 +208,26 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
                 % (sorted(step_ids), sorted(requests.keys())))
     plugin_dirs = plugin_dirs or {}
     plugin_contracts = plugin_contracts or {}
+    skill_commands = skill_commands or {}
     unknown_steps = sorted((set(plugin_dirs) | set(plugin_contracts)) - set(step_ids))
     if unknown_steps:
         _refuse("NF-E-003", "plugin mapping references unknown step id(s): %s" % ", ".join(unknown_steps))
+    bad_skill_steps = sorted(set(skill_commands) - set(step_ids))
+    if bad_skill_steps:
+        _refuse("NF-E-003", "--skill-command references unknown step id(s): %s" % ", ".join(bad_skill_steps))
     requests_digest = hashlib.sha256(canonical_bytes(requests)).hexdigest()
     completed: set[str] = set()
     if resume_from is not None:
         completed = _resume_completed(resume_from, plan, steps, requests_digest)
 
     plugin_steps = [s for s in steps if s.get("kind") == "plugin" or str(s.get("provider_id") or "").startswith(PLUGIN_PREFIX)]
+    skill_steps = [s for s in steps if s.get("kind") == "skill" or str(s.get("provider_id") or "").startswith("skill:")]
     plugin_providers: dict[str, dict] = {}
     data_root: Path | None = None
     if plugin_steps:
         plugin_providers, data_root = _prepare_plugins(plugin_steps, root, bundles, granted_permissions)
+    if skill_steps and data_root is None:
+        data_root = _data_root(root)
 
     probe: dict[str, Any] = {"previous": plan}
     if root:
@@ -251,6 +261,29 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
         sid = step["step"]
         pid = step.get("provider_id") or ""
         kind = step.get("kind")
+        if kind == "skill" or (isinstance(pid, str) and pid.startswith("skill:")):
+            cid = skill_commands.get(sid)
+            if not cid:
+                _refuse("NF-PTR-022", "skill step %s needs --skill-command %s=COMMAND_ID (declared nf-external-command manifest under the data root)" % (sid, sid),
+                        "在数据根声明并 enable 外部命令后，用 --skill-command 映射该步骤")
+            from . import external_command as extc
+            root_res = data_root or _data_root(root)
+            try:
+                norm, _mpath = extc.load_manifest(root_res, cid)
+                eff = extc.effective_state(root_res, norm)
+            except Exception as exc:  # noqa: BLE001 - invalid manifest is a plan-exec refusal
+                _refuse("NF-PTR-022", "skill step %s command %s is not usable: %s" % (sid, cid, exc),
+                        "声明合法的 nf-external-command/1 清单并 enable")
+            if not eff.get("enabled"):
+                _refuse("NF-PTR-022", "skill step %s external command %s is not enabled (enable_status=%s)" % (sid, cid, eff.get("enable_status")),
+                        "nf external-command enable --id %s --by <who> --reason <why> --confirm" % cid)
+            request = requests.get(sid)
+            stdin_errs = extc._schema_errors(norm["stdin_schema"], request)
+            if stdin_errs:
+                _refuse("NF-PTR-022", "skill step %s request does not match command stdin_schema: %s" % (sid, stdin_errs[0]["message"]))
+            prepared.append({"sid": sid, "pid": pid, "kind": "skill", "op": None, "bucket": None,
+                             "request": request, "skill": {"command_id": cid, "root": root_res}})
+            continue
         if kind == "plugin" or (isinstance(pid, str) and pid.startswith(PLUGIN_PREFIX)):
             prov = plugin_providers.get(pid)
             if prov is None:
@@ -261,8 +294,8 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
                              "request": requests.get(sid), "plugin": meta})
             continue
         if kind != "core_op" or not isinstance(pid, str) or not pid.startswith("core_op:"):
-            _refuse("NF-PTR-022", "plan-exec only executes core_op and plugin steps; step %s provider %s refused" % (sid, pid),
-                    "skill 步骤没有执行运行时；见 limitations")
+            _refuse("NF-PTR-022", "plan-exec only executes core_op, plugin and skill steps; step %s provider %s refused" % (sid, pid),
+                    "未知 provider kind；见 limitations")
         op = pid[len("core_op:"):]
         if not op or op.startswith("port-"):
             _refuse("NF-PTR-022", "plan-exec cannot execute port op %s (step %s)" % (op, sid))
@@ -298,6 +331,10 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     if plugin_pending and not approved:
         _refuse("NF-E-003", "plan has plugin steps (%s) that execute plugin code; pass --approve" % ", ".join(plugin_pending),
                 "确认步骤与插件目录后加 --approve 表示本次同意在沙箱执行")
+    skill_pending = [p["sid"] for p in pending if p["kind"] == "skill"]
+    if skill_pending and not approved:
+        _refuse("NF-E-003", "plan has skill steps (%s) that run declared external commands; pass --approve" % ", ".join(skill_pending),
+                "确认 skill 命令与输入后加 --approve 表示本次同意执行")
     allowed = set(allow_buckets or ())
     unknown = sorted(allowed - WRITE_BUCKETS)
     if unknown:
@@ -336,6 +373,28 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
             continue
         if not ok_all:
             remaining.append(sid)
+            continue
+        if item["kind"] == "skill":
+            from . import external_command as extc
+            meta = item["skill"]
+            try:
+                record = extc.run_command(meta["root"], meta["command_id"], stdin_value=item["request"],
+                                          path_args=[], confirm=True, reason="plan-exec skill step " + sid,
+                                          by="nf-plan-exec")
+                ok = record.get("ok") is True and record.get("status") == "succeeded"
+                error = None if ok else {"code": "skill_failed", "message": "external command status=%s" % record.get("status")}
+                row = {"step": sid, "provider_id": item["pid"], "op": "skill:" + meta["command_id"],
+                       "ok": ok, "result": record, "error": error}
+            except Exception as exc:  # noqa: BLE001 - recorded per step, execution stops
+                rec = getattr(exc, "result", None)
+                ok = False
+                error = {"code": str(getattr(exc, "code", None) or type(exc).__name__), "message": str(exc)}
+                row = {"step": sid, "provider_id": item["pid"], "op": "skill:" + meta["command_id"],
+                       "ok": False, "result": rec if isinstance(rec, dict) else None, "error": error}
+            results.append(row)
+            if not ok:
+                ok_all = False
+                stopped_at = sid
             continue
         if item["kind"] == "plugin":
             from . import plugin_sandbox

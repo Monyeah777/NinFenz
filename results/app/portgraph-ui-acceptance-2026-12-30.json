@@ -121,8 +121,8 @@
     "python_cli_contract_and_tools": "66 passed",
     "windows_static_tests": "797 passed, 1 failed (external evidence-guard HEAD/inputs freshness)",
     "studio_core_tests": "PASS (includes PortGraphView, PortGraphUiActionsTests covering closure plan, graph check and stale diff)",
-    "conformance_required": "81 passed",
-    "python_port_cli_surface": "43 passed (test_port_cli_surface + test_port_conformance, including stale cache, plan-watch daemon and auto-execute tests)"
+    "conformance_required": "82 passed",
+    "python_port_cli_surface": "44 passed (test_port_cli_surface + test_port_conformance, including stale cache, plan-watch daemon/auto-execute and skill runtime tests)"
   },
   "refactor_notes": "PortGraphUiActions (NFStudio.App.Core) owns file/JSON handling; the App-layer page is free of System.Text.Json and CJK literals; static labels use zh/en resource keys; inputs carry AutomationProperties.SetName."
 }
