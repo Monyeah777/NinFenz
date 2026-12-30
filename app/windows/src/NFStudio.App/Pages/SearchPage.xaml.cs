@@ -10,6 +10,7 @@ public sealed partial class SearchPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private readonly SearchService _search = new();
+    private IReadOnlyList<SearchHit> _results = Array.Empty<SearchHit>();
 
     public SearchPage()
     {
@@ -18,6 +19,26 @@ public sealed partial class SearchPage : CancellablePage
         SearchButton.Content = UxText.Get("UxCode_Search_SubmitButton");
         AutomationProperties.SetName(SearchButton, UxText.Get("UxCode_Search_SubmitButton"));
         ShowEmpty(PageStates.SearchInitial());
+        ResultList.SelectionChanged += (_, _) =>
+        {
+            var index = ResultList.SelectedIndex;
+            if (index < 0 || index >= _results.Count) return;
+            var hit = _results[index];
+            StatusText.Text = $"{index + 1}/{_results.Count} · {hit.Title}\n{hit.Path}";
+        };
+        ResultList.DoubleTapped += (_, _) => OpenSelectedProject();
+        ResultList.KeyDown += (_, args) =>
+        {
+            if (args.Key != Windows.System.VirtualKey.Enter) return;
+            args.Handled = OpenSelectedProject();
+        };
+    }
+
+    private bool OpenSelectedProject()
+    {
+        var index = ResultList.SelectedIndex;
+        return index >= 0 && index < _results.Count && _results[index].Kind == "project" &&
+            Frame.Navigate(typeof(ProjectDetailPage), _results[index].Path);
     }
 
     private void OnQuery(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) => RunSearch(args.QueryText);
@@ -26,9 +47,12 @@ public sealed partial class SearchPage : CancellablePage
 
     private void RunSearch(string query)
     {
-        var hits = _search.Search(query);
+        if (string.IsNullOrWhiteSpace(query)) { ShowEmpty(PageStates.SearchInitial()); StatusText.Text = ""; return; }
+        var previous = ResultList.SelectedItem;
+        var hits = _results = _search.Search(query);
         ResultList.Items.Clear();
-        foreach (var hit in hits) ResultList.Items.Add(hit.Kind + " · " + hit.Title + " · " + hit.Id);
+        foreach (var hit in hits) ResultList.Items.Add(hit.Kind + " · " + hit.Title + " · " + hit.Id + "\n" + hit.Path);
+        if (previous != null && ResultList.Items.Contains(previous)) ResultList.SelectedItem = previous;
         if (hits.Count == 0)
         {
             ShowEmpty(PageStates.SearchNoHits());

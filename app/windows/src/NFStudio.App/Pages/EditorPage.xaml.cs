@@ -22,6 +22,11 @@ public sealed partial class EditorPage : CancellablePage
     public EditorPage()
     {
         InitializeComponent();
+        MatchList.SelectionChanged += (_, _) =>
+        {
+            if (_preview != null && MatchList.SelectedItem is FindReplaceService.Edit hit && _preview.Text == TextBox.Text)
+                TextBox.Select(hit.Start, hit.Before.Length);
+        };
         GoToExport.Content = UxText.Get("UxCode_Studio_ExportLink");
         GoToExport.Click += (_, _) => Frame.Navigate(typeof(ExportPage), _svc);
         if (!_svc.Ensure()) return;
@@ -63,13 +68,18 @@ public sealed partial class EditorPage : CancellablePage
 
     private void OnReplaceSelected(object sender, RoutedEventArgs e)
     {
-        if (_preview is null || MatchList.SelectedItem is not FindReplaceService.Edit edit)
+        if (_preview is null || MatchList.SelectedItems.Count == 0)
         { StatusText.Text = UxText.Get("UxCode_Editor_SelectMatchFirst"); return; }
-        var next = _preview.Apply(TextBox.Text, CurrentOptions(), ReplaceBox.Text, edit.Index);
+        var edits = MatchList.SelectedItems.Cast<FindReplaceService.Edit>().OrderBy(x => x.Start).ToArray();
+        var selected = _preview with { Edits = edits };
+        var next = selected.Apply(TextBox.Text, CurrentOptions(), ReplaceBox.Text);
         if (next == TextBox.Text) { InvalidatePreview(); return; }
         TextBox.Text = next;
         InvalidatePreview();
-        StatusText.Text = UxText.Format("UxCode_Editor_ReplacedLineFormat", edit.Index + 1);
+        TextBox.Focus(FocusState.Programmatic);
+        TextBox.Select(edits[0].Start, edits[0].After.Length);
+        StatusText.Text = edits.Length == 1 ? UxText.Format("UxCode_Editor_ReplacedLineFormat", edits[0].Index + 1)
+            : UxText.Format("UxCode_Editor_ReplacedCountFormat", edits.Count(x => x.Before != x.After), FindBox.Text);
     }
 
     private void InsertBlock(string kind)

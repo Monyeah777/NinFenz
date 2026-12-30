@@ -47,6 +47,34 @@ public sealed partial class MainWindow
         ApplyDensityPreference();
         ApplyMotionPreference();
         ApplyFontScaleToTree(RootGrid);
+        if (_shellLayoutReady) ApplyShellLayout(RootGrid.ActualWidth);
+    }
+
+    internal static void BindFloatingWindow(Window window)
+    {
+        if (window.Content is not FrameworkElement body) return;
+        var title = window.Title;
+        var mask = new TextBlock { Text = UxText.Get("UxCode_Polish_Mask"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24) };
+        var root = new Grid();
+        window.Content = root;
+        root.Children.Add(body);
+        root.Children.Add(mask);
+        void Refresh()
+        {
+            var on = AppSettings.ScreenshotMode;
+            window.Title = on ? "NF Studio" : title;
+            body.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+            mask.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+            if (App.MainWindow is MainWindow main)
+            {
+                root.RequestedTheme = main.RootGrid.RequestedTheme;
+                main.ScaleFontTree(root, AppSettings.FontScalePercent);
+            }
+        }
+        AppSettings.Changed += Refresh;
+        window.Closed += (_, _) => AppSettings.Changed -= Refresh;
+        root.Loaded += (_, _) => Refresh();
+        Refresh();
     }
 
     private void ApplyThemePreference()

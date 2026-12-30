@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.System;
+using Point = Windows.Foundation.Point;
+using EdgePath = Microsoft.UI.Xaml.Shapes.Path;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Workbench;
 
@@ -26,15 +28,18 @@ internal sealed class AdePointerCard : Button
 
 public sealed partial class WorkbenchPage
 {
-    private const double AdeCardWidth = 172;
-    private const double AdeCardHeight = 46;
-    private const double AdeColumnGap = 36;
-    private const double AdeRowGap = 10;
-    private const double AdeLayoutPad = 8;
+    private const double AdeCardWidth = 208;
+    private const double AdeCardHeight = 78;
+    private const double AdeColumnGap = 70;
+    private const double AdeRowGap = 18;
+    private const double AdeLayoutPad = 16;
     private const double AdeSnapThreshold = 6;
     private bool _adeSnapEnabled = true;
     private List<WorkbenchGraphEdgeView> _adeEdges = new();
-    private readonly List<Line> _adeEdgeLines = new();
+    private readonly Dictionary<string, int> _laneById = new();
+    private readonly Dictionary<string, int> _incoming = new();
+    private string? _paintedNode;
+    private readonly Windows.UI.ViewManagement.AccessibilitySettings _nodeAccessibility = new();
     private readonly Dictionary<string, Button> _adeButtonById = new();
     private Rectangle? _adeGuideVertical;
     private Rectangle? _adeGuideHorizontal;
@@ -42,26 +47,31 @@ public sealed partial class WorkbenchPage
     private readonly NodeCanvasPositionStore _adePositionStore = new();
     private Button? _adeDragButton;
     private uint _adeDragPointerId;
+    private long _pointerSequence;
     private Windows.Foundation.Point _adeDragStart;
     private double _adeDragStartLeft;
     private double _adeDragStartTop;
     private bool _adeDragMoved;
     private readonly Stack<Dictionary<string, NodeCanvasPoint?>> _adeViewUndoStack = new();
     private readonly Stack<Dictionary<string, NodeCanvasPoint?>> _adeViewRedoStack = new();
-    private readonly Dictionary<WorkbenchGraphEdgeView, Line[]> _segments = new();
+    private readonly Dictionary<WorkbenchGraphEdgeView, NodeConnector> _segments = new();
+    private NodeConnector? _tracedLink;
     private readonly Dictionary<string, TextBlock> _markers = new();
+    private readonly Dictionary<string, TextBlock> _captions = new();
     private bool _placing;
-    private int _segmentIndex;
-    private Line[]? _activeLines;
+    private bool _moveFramePending;
+    private (double X, double Y, bool Bypass)? _nextMove;
 
     private void RenderAdeCanvas()
     {
         if (AdeGraphCanvas is null) return;
         CancelAdeMove();
         AdeGraphCanvas.Children.Clear();
+        _tracedLink = null;
         _markers.Clear();
         _segments.Clear();
-        _adeEdgeLines.Clear();
+        _paintedNode = null;
+        _captions.Clear();
         _adeButtonById.Clear();
         _adeGuideVertical = null;
         _adeGuideHorizontal = null;
@@ -69,20 +79,19 @@ public sealed partial class WorkbenchPage
         var maxRight = 0.0;
         var maxBottom = 0.0;
         var rowByDepth = new Dictionary<int, int>();
-        // Keep the workspace and its documents adjacent. Unconnected template cards
-        // must not sit on a vertical contains edge. Keep original list indices for selection.
         var order = Enumerable.Range(0, _adeView.Count).OrderBy(i => _adeView[i].Type == "workspace" ? 0 :
             _links[_adeView[i].NodeId].Count == 0 ? 2 : 1);
+        var columns = _adeView.Select(n => n.Depth).Distinct().Order().Select((d, i) => (d, i)).ToDictionary(v => v.d, v => v.i);
         foreach (var i in order)
         {
             var node = _adeView[i];
-            var depth = Math.Clamp(node.Depth, 0, 6);
+            var depth = columns[node.Depth];
             var row = rowByDepth.TryGetValue(depth, out var next) ? next : 0;
             rowByDepth[depth] = row + 1;
             var button = CreateNodeCard(node, i);
             var x = AdeLayoutPad + depth * (AdeCardWidth + AdeColumnGap);
             var y = AdeLayoutPad + row * (AdeCardHeight + AdeRowGap);
-            if (_adeManualPositions.TryGetValue(node.NodeId, out var manual)) { x = manual.X; y = manual.Y; }
+            if (_focusedNode == null && _adeManualPositions.TryGetValue(node.NodeId, out var manual)) { x = manual.X; y = manual.Y; }
             Canvas.SetLeft(button, x);
             Canvas.SetTop(button, y);
             AdeGraphCanvas.Children.Add(button);
@@ -93,29 +102,64 @@ public sealed partial class WorkbenchPage
         AdeGraphCanvas.Width = maxRight + AdeLayoutPad;
         AdeGraphCanvas.Height = maxBottom + AdeLayoutPad;
         RenderAdeEdgeLines();
+        DrawGroup();
         CreateAdeGuides();
         UpdateAdeCanvasSelection();
     }
 
+    private StackPanel CardContents(AdeGraphNode node)
+    {
+        var label = new TextBlock { FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        var marker = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center,
+            Foreground = NodeBrush("WbSecondary") };
+        _captions[node.NodeId] = label;
+        _markers[node.NodeId] = marker;
+        var glyph = node.Type switch
+        {
+            "workspace" => "\uE80F", "block" => "\uE8A5", "module" => "\uE8B7",
+            "claim" or "annotation" => "\uE90A", "dataset" or "table" => "\uE80A",
+            "code" => "\uE943", _ => "\uE8A5",
+        };
+        var head = new Grid { ColumnSpacing = 6 };
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var icon = new FontIcon { Glyph = glyph, FontSize = 13, Foreground = NodeRoleBrush(node) };
+        Grid.SetColumn(label, 1);
+        Grid.SetColumn(marker, 2);
+        head.Children.Add(icon);
+        head.Children.Add(label);
+        head.Children.Add(marker);
+        var content = new StackPanel { IsHitTestVisible = false, Spacing = 5 };
+        content.Children.Add(head);
+        content.Children.Add(new TextBlock { Text = node.Label, FontSize = 13, TextWrapping = TextWrapping.Wrap,
+            MaxLines = 2, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        return content;
+    }
+
+    private Brush NodeRoleBrush(AdeGraphNode node) => NodeBrush(node.Type switch
+    {
+        "module" or "annotation" or "claim" => "WbNodeModule",
+        "artifact" or "dataset" or "code" => "WbNodeFile",
+        _ => "WbNodeAccent",
+    });
+
     private Button CreateNodeCard(AdeGraphNode node, int index)
     {
-        var marker = new TextBlock { FontSize = 11, Text = NodeTypeLabel(node) };
-        _markers[node.NodeId] = marker;
-        var content = new StackPanel { IsHitTestVisible = false };
-        content.Children.Add(new TextBlock { Text = node.Label, FontSize = 13,
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-        content.Children.Add(marker);
         var button = new AdePointerCard
         {
-            Content = content, Width = AdeCardWidth, Height = AdeCardHeight, Padding = new Thickness(8, 2, 8, 2),
-            HorizontalContentAlignment = HorizontalAlignment.Stretch, Tag = index, CornerRadius = new CornerRadius(6),
-            BorderBrush = AdeEdgeBrush(), UseSystemFocusVisuals = true
+            Content = CardContents(node), Width = AdeCardWidth, Height = AdeCardHeight, Padding = new Thickness(11, 8, 11, 6),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top,
+            Tag = index, CornerRadius = new CornerRadius(9), BorderBrush = AdeEdgeBrush(), UseSystemFocusVisuals = true
         };
         var moveHint = UxText.Get("UxCode_Workbench_NodeCanvasKeyboardHint");
         var relation = AdeRelationSummary(node.NodeId);
         var canvasHelp = node.Ref + relation + " · " + moveHint;
-        ToolTipService.SetToolTip(button, node.Type + " · " + node.Label + "\n" + canvasHelp);
-        AutomationProperties.SetName(button, NodeTypeLabel(node) + " · " + node.Label);
+        ToolTipService.SetToolTip(button, NodeCaption(node) + " · " + node.Label + "\n" + canvasHelp);
+        AutomationProperties.SetName(button, NodeCaption(node) + " · " + node.Label + " · " + UxText.Format("UxCode_Workbench_NodeCardCount", _links[node.NodeId].Count));
+        AutomationProperties.SetPositionInSet(button, index + 1);
+        AutomationProperties.SetSizeOfSet(button, _adeView.Count);
         AutomationProperties.SetAutomationId(button, "AdeCanvasNode_" + node.NodeId);
         AutomationProperties.SetHelpText(button, canvasHelp);
         button.Click += OnAdeCanvasNodeClick;
@@ -124,7 +168,7 @@ public sealed partial class WorkbenchPage
         button.AddHandler(PointerMovedEvent, new PointerEventHandler(OnAdeCanvasNodePointerMoved), true);
         button.AddHandler(PointerReleasedEvent, new PointerEventHandler(OnAdeCanvasNodePointerReleased), true);
         button.PointerCaptureLost += OnAdeCanvasNodePointerCaptureLost;
-        button.PointerCanceled += OnAdeCanvasNodePointerCaptureLost;
+        button.PointerCanceled += OnAdeCanvasNodePointerCanceled;
         return button;
     }
 
@@ -140,122 +184,205 @@ public sealed partial class WorkbenchPage
 
     private void UpdateAdeCanvasSelection()
     {
-        var selectedId = AdeGraphList is not null && AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count
-            ? _adeView[AdeGraphList.SelectedIndex].NodeId : null;
+        ClearLinkTrace();
+        var selectedId = SelectedNode?.NodeId;
+        // Only the previous and current neighborhoods change on selection.
+        if (_paintedNode != null && _nodeById.ContainsKey(_paintedNode))
+        {
+            PaintNeighborhood(_paintedNode, false);
+            if (selectedId != null) PaintNeighborhood(selectedId, true);
+        }
+        else
+        {
+            foreach (var id in _adeButtonById.Keys) PaintNode(id, false, false);
+            if (selectedId != null) PaintNeighborhood(selectedId, true);
+        }
+        _paintedNode = selectedId;
+    }
+
+    private void PaintNeighborhood(string id, bool active)
+    {
+        foreach (var edge in _links[id])
+        {
+            var peer = edge.From == id ? edge.To : edge.From;
+            if (_adeButtonById.ContainsKey(peer)) PaintNode(peer, false, active);
+            if (_segments.TryGetValue(edge, out var connector)) EmphasizeEdge(connector, active);
+        }
+        PaintNode(id, active, false);
+    }
+
+    private void PaintNode(string id, bool selected, bool related)
+    {
+        if (!_adeButtonById.TryGetValue(id, out var card)) return;
+        var node = _nodeById[id];
         var selectedText = UxText.Get("UxCode_Workbench_AdeNodeSelectedStatus");
-        var outline = AdeEdgeBrush();
-        var ink = NodeBrush("WbInk");
-        var surface = NodeBrush("WbSurfaceCard");
-        var selectedSurface = NodeBrush("WbSurfaceVariant");
-        foreach (var pair in _adeButtonById)
-        {
-            var selected = pair.Key == selectedId;
-            AutomationProperties.SetItemStatus(pair.Value, pair.Key == selectedId ? selectedText : "");
-            pair.Value.BorderThickness = new Thickness(selected ? 2 : 1);
-            pair.Value.BorderBrush = selected ? ink : outline;
-            pair.Value.Background = selected ? selectedSurface : surface;
-            Canvas.SetZIndex(pair.Value, selected ? 2 : 1);
-            _markers[pair.Key].Text = (selected ? "✓ " + selectedText + " · " : "") + NodeTypeLabel(_nodeById[pair.Key]);
-        }
-        foreach (var (edge, lines) in _segments)
-        {
-            var near = edge.From == selectedId || edge.To == selectedId;
-            foreach (var line in lines)
-            {
-                if (line is null) continue;
-                line.Stroke = near ? ink : outline;
-                line.StrokeThickness = near ? 2 : 1.25;
-            }
-        }
+        var dirty = _nodeDrafts.TryGetValue(id, out var draft) && draft.Before != draft.Text;
+        var state = selected ? selectedText : related ? UxText.Get("UxCode_Workbench_NodeDirectHint") : "";
+        if (_group.Contains(id)) state += " · " + UxText.Get("UxCode_Polish_InGroup");
+        if (dirty) state = (state.Length == 0 ? "" : state + " · ") + UxText.Get("UxCode_Workbench_NodeDraftMark");
+        AutomationProperties.SetItemStatus(card, state);
+        card.BorderThickness = new Thickness(selected ? 2 : 1);
+        card.Padding = selected ? new Thickness(10, 7, 10, 5) : new Thickness(11, 8, 11, 6);
+        card.BorderBrush = selected || related ? NodeBrush("WbNodeAccent") : AdeEdgeBrush();
+        card.Background = NodeBrush(selected ? "WbNodeTint" : "WbSurfaceCard");
+        card.Foreground = NodeBrush("WbText");
+        Canvas.SetZIndex(card, selected ? 3 : related ? 2 : 1);
+        var count = _links[id].Count;
+        _captions[id].Text = NodeCaption(node) + (dirty ? " · " + UxText.Get("UxCode_Workbench_NodeDraftMark") : "");
+        _captions[id].Foreground = NodeRoleBrush(node);
+        _markers[id].Text = selected ? "✓ " + selectedText : count == 0 ? "" : UxText.Format("UxCode_Workbench_NodeCardCount", count);
+        if (_group.Contains(id)) _markers[id].Text = "▣ " + _markers[id].Text;
+        _markers[id].Foreground = NodeBrush(selected ? "WbNodeAccent" : "WbSecondary");
     }
 
     private Brush NodeBrush(string key)
     {
+        if (_nodeAccessibility.HighContrast)
+        {
+            var palette = new Windows.UI.ViewManagement.UISettings();
+            return new SolidColorBrush(palette.UIElementColor(key is "WbSurfaceCard" or "WbNodeTint"
+                ? Windows.UI.ViewManagement.UIElementType.Window : Windows.UI.ViewManagement.UIElementType.WindowText));
+        }
         var dict = (ResourceDictionary)Resources.ThemeDictionaries[_layout.DarkTheme ? "Dark" : "Light"];
         return (Brush)dict[key];
     }
 
-    /// <summary>P15/P18: directed edges stop at card borders and show a small arrowhead; the ADE list names every edge.</summary>
+    // One visual per directed edge. Every drag updates the existing path in place.
+    private sealed class NodeConnector
+    {
+        public readonly EdgePath Shape = new() { IsHitTestVisible = false, StrokeLineJoin = PenLineJoin.Round };
+        public readonly PathFigure Route = new() { IsClosed = false, IsFilled = false };
+        public readonly BezierSegment Entry = new();
+        public readonly LineSegment Spine = new();
+        public readonly BezierSegment Exit = new();
+        public readonly PathFigure Arrow = new() { IsClosed = false, IsFilled = false };
+        public readonly LineSegment Tip = new();
+        public readonly LineSegment Wing = new();
+
+        public NodeConnector()
+        {
+            Route.Segments.Add(Entry);
+            Route.Segments.Add(Spine);
+            Route.Segments.Add(Exit);
+            Arrow.Segments.Add(Tip);
+            Arrow.Segments.Add(Wing);
+            var geometry = new PathGeometry();
+            geometry.Figures.Add(Route);
+            geometry.Figures.Add(Arrow);
+            Shape.Data = geometry;
+        }
+
+        public void Head(Point end, double ux, double uy)
+        {
+            Arrow.StartPoint = new(end.X - ux * 7 - uy * 3.5, end.Y - uy * 7 + ux * 3.5);
+            Tip.Point = end;
+            Wing.Point = new(end.X - ux * 7 + uy * 3.5, end.Y - uy * 7 - ux * 3.5);
+        }
+    }
+
     private void RenderAdeEdgeLines()
     {
-        foreach (var old in _adeEdgeLines) AdeGraphCanvas.Children.Remove(old);
-        _adeEdgeLines.Clear();
+        foreach (var connector in _segments.Values) AdeGraphCanvas.Children.Remove(connector.Shape);
         _segments.Clear();
+        _laneById.Clear();
+        var lane = 0;
+        foreach (var (id, button) in _adeButtonById)
+            if (_links[id].Any(e => e.From == id)) _laneById[id] = lane++ % 4;
+        _paintedNode = null;
         foreach (var edge in _adeEdges) DrawEdge(edge);
+    }
+
+    private void EmphasizeEdge(NodeConnector connector, bool active)
+    {
+        connector.Shape.Stroke = active ? NodeBrush("WbNodeAccent") : AdeEdgeBrush();
+        connector.Shape.StrokeThickness = active ? 2.4 : 1.2;
+        Canvas.SetZIndex(connector.Shape, active ? 0 : -1);
+    }
+
+    private void ClearLinkTrace()
+    {
+        if (_tracedLink == null) return;
+        EmphasizeEdge(_tracedLink, true);
+        _tracedLink = null;
+    }
+
+    private void TraceLink(WorkbenchGraphEdgeView edge, bool active)
+    {
+        if (!_segments.TryGetValue(edge, out var path)) return;
+        if (!active && path != _tracedLink) return;
+        ClearLinkTrace();
+        if (!active || SelectedNode is not { } node || (node.NodeId != edge.From && node.NodeId != edge.To)) return;
+        _tracedLink = path;
+        path.Shape.Stroke = NodeBrush("WbText");
+        path.Shape.StrokeThickness = 3.2;
+        Canvas.SetZIndex(path.Shape, 1);
     }
 
     private void DrawEdge(WorkbenchGraphEdgeView edge)
     {
         if (!_adeButtonById.TryGetValue(edge.From, out var from) || !_adeButtonById.TryGetValue(edge.To, out var to)) return;
-        if (!_segments.TryGetValue(edge, out _activeLines)) _segments[edge] = _activeLines = new Line[3];
-        _segmentIndex = 0;
+        if (!_segments.TryGetValue(edge, out var connector))
+        {
+            _segments[edge] = connector = new NodeConnector();
+            EmphasizeEdge(connector, false);
+            AdeGraphCanvas.Children.Add(connector.Shape);
+        }
         var sx = Canvas.GetLeft(from) + from.Width / 2;
         var sy = Canvas.GetTop(from) + from.Height / 2;
         var tx = Canvas.GetLeft(to) + to.Width / 2;
         var ty = Canvas.GetTop(to) + to.Height / 2;
         var dx = tx - sx;
         var dy = ty - sy;
-        var dist = Math.Sqrt(dx * dx + dy * dy);
-        if (Math.Abs(dx) <= AdeCardWidth && Math.Abs(dy) <= AdeCardHeight)
+        var separated = Math.Abs(dx) >= AdeCardWidth + 2 || Math.Abs(dy) >= AdeCardHeight + 2;
+        connector.Shape.Visibility = separated ? Visibility.Visible : Visibility.Collapsed;
+        if (!separated) return;
+        if (RouteManually(edge, connector, from, to, sx, sy, tx, ty)) return;
+        if (Math.Abs(dx) >= AdeCardWidth + 12)
         {
-            foreach (var segment in _activeLines) if (segment != null) segment.Visibility = Visibility.Collapsed;
+            var direction = Math.Sign(dx);
+            var lane = _laneById.GetValueOrDefault(edge.From);
+            var offset = _incoming.GetValueOrDefault(edge.To) > 1 ? (lane - 1.5) * 8 : 0;
+            var start = new Point(sx + direction * from.Width / 2, sy);
+            var end = new Point(tx - direction * to.Width / 2, ty + offset);
+            var rail = start.X + (end.X - start.X) * (0.29 + lane * 0.14);
+            RouteAcross(connector, start, end, rail);
+            connector.Head(end, direction, 0);
             return;
         }
+        if (Math.Abs(dy) > AdeCardHeight * 1.8 && Math.Abs(dx) < AdeCardWidth / 2)
+        {
+            var x = Math.Max(sx, tx) + from.Width / 2 + 12;
+            var end = new Point(tx + to.Width / 2, ty);
+            RouteAcross(connector, new(sx + from.Width / 2, sy), end, x);
+            connector.Head(end, -1, 0);
+            return;
+        }
+        var dist = Math.Sqrt(dx * dx + dy * dy);
         var ux = dx / dist;
         var uy = dy / dist;
-        var x1 = sx + ux * EdgeBorderDistance(ux, uy, from.Width, from.Height);
-        var y1 = sy + uy * EdgeBorderDistance(ux, uy, from.Width, from.Height);
-        var x2 = tx - ux * EdgeBorderDistance(ux, uy, to.Width, to.Height);
-        var y2 = ty - uy * EdgeBorderDistance(ux, uy, to.Width, to.Height);
-        // Route between facing edges, avoiding unrelated cards above/below the endpoints.
-        if (Math.Abs(dx) >= AdeCardWidth + 12 && Math.Abs(dy) > AdeCardHeight)
-        {
-            var sign = Math.Sign(dx);
-            x1 = sx + sign * (from.Width / 2);
-            x2 = tx - sign * (to.Width / 2);
-            y1 = sy + Math.Sign(dy) * 10;
-            y2 = ty - Math.Sign(dy) * 10;
-            dist = Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
-            ux = (x2 - x1) / dist;
-            uy = (y2 - y1) / dist;
-        }
-        var baseX = x2 - ux * 8;
-        var baseY = y2 - uy * 8;
-        var sideX = -uy * Math.Min(4, Math.Abs(ux) * 7 + (dx == 0 ? 4 : 0));
-        var sideY = ux * 4;
-        AddAdeEdgeSegment(x1, y1, x2, y2);
-        AddAdeEdgeSegment(x2, y2, baseX + sideX, baseY + sideY);
-        AddAdeEdgeSegment(x2, y2, baseX - sideX, baseY - sideY);
+        var d = EdgeBorderDistance(ux, uy, from.Width, from.Height);
+        var a = new Point(sx + ux * d, sy + uy * d);
+        var b = new Point(tx - ux * d, ty - uy * d);
+        connector.Route.StartPoint = connector.Entry.Point1 = connector.Entry.Point2 = connector.Entry.Point3 = a;
+        connector.Spine.Point = connector.Exit.Point1 = connector.Exit.Point2 = connector.Exit.Point3 = b;
+        connector.Head(b, ux, uy);
     }
 
-
-    // Extracted to keep the member block under the internal quality ratchet.
-    private void AddAdeEdgeSegment(double x1, double y1, double x2, double y2)
+    private static void RouteAcross(NodeConnector path, Point start, Point end, double rail)
     {
-        var lines = _activeLines!;
-        var index = _segmentIndex++;
-        var line = lines[index] ?? new Line
-        {
-            Stroke = AdeEdgeBrush(),
-            StrokeThickness = 1.25,
-            Opacity = 1, // WCAG 1.4.11: 0.6 made the edge/arrow contrast fall below 3:1 on light surfaces
-            IsHitTestVisible = false,
-        };
-        line.X1 = x1;
-        line.Y1 = y1;
-        line.X2 = x2;
-        line.Y2 = y2;
-        line.Visibility = Visibility.Visible;
-        if (lines[index] != null) return;
-        lines[index] = line;
-        Canvas.SetZIndex(line, -1);
-        AdeGraphCanvas.Children.Add(line);
-        _adeEdgeLines.Add(line);
+        var bend = Math.Clamp((end.Y - start.Y) / 2, -18, 18);
+        path.Route.StartPoint = start;
+        path.Entry.Point1 = path.Entry.Point2 = new(rail, start.Y);
+        path.Entry.Point3 = new(rail, start.Y + bend);
+        path.Spine.Point = new(rail, end.Y - bend);
+        path.Exit.Point1 = path.Exit.Point2 = new(rail, end.Y);
+        path.Exit.Point3 = end;
     }
 
     /// <summary>WCAG 1.4.11: WbControlOutline is theme-specific and >=3:1 on all Workbench surfaces; fallback is opaque slate.</summary>
     private Brush AdeEdgeBrush()
     {
+        if (_nodeAccessibility.HighContrast) return NodeBrush("WbText");
         var themeKey = _layout.DarkTheme ? "Dark" : "Light";
         if (Resources.ThemeDictionaries.TryGetValue(themeKey, out var entry) && entry is ResourceDictionary dict
             && dict.TryGetValue("WbControlOutline", out var value) && value is Brush brush)
@@ -274,7 +401,7 @@ public sealed partial class WorkbenchPage
     {
         guide = double.NaN;
         var size = horizontal ? moving.Width : moving.Height;
-        var mine = new[] { proposed, proposed + size / 2, proposed + size };
+        ReadOnlySpan<double> mine = [proposed, proposed + size / 2, proposed + size];
         var best = AdeSnapThreshold + 1;
         var bestOffset = 0.0;
         foreach (var other in _adeButtonById.Values)
@@ -282,7 +409,7 @@ public sealed partial class WorkbenchPage
             if (ReferenceEquals(other, moving)) continue;
             var at = horizontal ? Canvas.GetLeft(other) : Canvas.GetTop(other);
             var otherSize = horizontal ? other.Width : other.Height;
-            var theirs = new[] { at, at + otherSize / 2, at + otherSize };
+            ReadOnlySpan<double> theirs = [at, at + otherSize / 2, at + otherSize];
             foreach (var mineAt in mine)
             foreach (var theirAt in theirs)
             {
@@ -298,8 +425,8 @@ public sealed partial class WorkbenchPage
         if (guide is null) return;
         if (double.IsNaN(coordinate)) { guide.Visibility = Visibility.Collapsed; return; }
         guide.Visibility = Visibility.Visible;
-        if (vertical) { guide.Width = 1; guide.Height = canvasHeight; Canvas.SetLeft(guide, coordinate); Canvas.SetTop(guide, 0); }
-        else { guide.Width = canvasWidth; guide.Height = 1; Canvas.SetLeft(guide, 0); Canvas.SetTop(guide, coordinate); }
+        if (vertical) { guide.Width = 2; guide.Height = canvasHeight; Canvas.SetLeft(guide, coordinate); Canvas.SetTop(guide, 0); }
+        else { guide.Width = canvasWidth; guide.Height = 2; Canvas.SetLeft(guide, 0); Canvas.SetTop(guide, coordinate); }
     }
 
     private void HideAdeGuides()
@@ -352,7 +479,10 @@ public sealed partial class WorkbenchPage
         var point = e.GetCurrentPoint(AdeGraphCanvas);
         if (!point.Properties.IsLeftButtonPressed) return;
         _adeDragButton = button;
+        _pointerSequence++;
         _adeDragPointerId = e.Pointer.PointerId;
+        _dragLimitX = NodeViewport.ScrollableWidth;
+        _dragLimitY = NodeViewport.ScrollableHeight;
         _adeDragStart = point.Position;
         _adeDragStartLeft = Canvas.GetLeft(button);
         _adeDragStartTop = Canvas.GetTop(button);
@@ -368,21 +498,57 @@ public sealed partial class WorkbenchPage
         var pos = e.GetCurrentPoint(AdeGraphCanvas).Position;
         var dx = pos.X - _adeDragStart.X;
         var dy = pos.Y - _adeDragStart.Y;
-        if (!_placing && (Math.Abs(dx) > 4 || Math.Abs(dy) > 4)) _adeDragMoved = true;
-        if (!_adeDragMoved) return;
-        var nx = Math.Max(0, _adeDragStartLeft + dx);
-        var ny = Math.Max(0, _adeDragStartTop + dy);
+        if (!_placing && Math.Max(Math.Abs(dx), Math.Abs(dy)) * NodeViewport.ZoomFactor > 4) _adeDragMoved = true;
+        if (!_adeDragMoved || _focusedNode != null) return;
+        _nextMove = (dx, dy, e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift));
+        _edgePointer = e.GetCurrentPoint(NodeViewport).Position;
+        _edgeBypass = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift);
+        if (!_moveFramePending)
+        {
+            _moveFramePending = true;
+            CompositionTarget.Rendering += OnMoveFrame;
+        }
+        e.Handled = true;
+    }
+
+    private void OnMoveFrame(object? sender, object e)
+    {
+        FlushPendingMove();
+        ScrollDragEdge();
+    }
+
+    private void ClearPendingMove()
+    {
+        if (_moveFramePending) CompositionTarget.Rendering -= OnMoveFrame;
+        _moveFramePending = false;
+        _nextMove = null;
+    }
+
+    private void FlushPendingMove()
+    {
+        var latest = _nextMove;
+        ClearPendingMove();
+        if (latest is not { } delta || _adeDragButton == null) return;
+        var nx = Math.Max(0, _adeDragStartLeft + delta.X);
+        var ny = Math.Max(0, _adeDragStartTop + delta.Y);
         var guideX = double.NaN;
         var guideY = double.NaN;
-        if (_adeSnapEnabled && !e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift))
+        if (_adeSnapEnabled && !delta.Bypass)
         {
             nx = SnapAdeCanvasAxis(_adeDragButton, nx, true, out guideX);
             ny = SnapAdeCanvasAxis(_adeDragButton, ny, false, out guideY);
         }
         PreviewMove(_adeDragButton, nx, ny);
+        var aligned = (double.IsFinite(guideX), double.IsFinite(guideY)) switch
+        {
+            (true, true) => UxText.Get("UxCode_Polish_Both"),
+            (true, false) => UxText.Get("UxCode_Polish_Vertical"),
+            (false, true) => UxText.Get("UxCode_Polish_Horizontal"),
+            _ => UxText.Get("UxCode_Workbench_NodeMoving")
+        };
+        if (NodeMoveHint.Text != aligned) NodeMoveHint.Text = aligned;
         ShowAdeGuide(_adeGuideVertical, guideX, AdeGraphCanvas.Width, AdeGraphCanvas.Height, true);
         ShowAdeGuide(_adeGuideHorizontal, guideY, AdeGraphCanvas.Width, AdeGraphCanvas.Height, false);
-        e.Handled = true;
     }
 
     private void OnAdeCanvasNodePointerReleased(object sender, PointerRoutedEventArgs e)
@@ -390,20 +556,40 @@ public sealed partial class WorkbenchPage
         if (!ReferenceEquals(sender, _adeDragButton) || e.Pointer.PointerId != _adeDragPointerId) return;
         var button = _adeDragButton;
         var moved = _adeDragMoved;
-        CommitMove();
+        if (moved && _focusedNode == null)
+        {
+            var final = e.GetCurrentPoint(AdeGraphCanvas).Position;
+            _nextMove = (final.X - _adeDragStart.X, final.Y - _adeDragStart.Y, e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift));
+            FlushPendingMove();
+            CommitMove();
+        }
+        else
+        {
+            _adeDragButton = null;
+            _adeDragPointerId = 0;
+            _adeDragMoved = false;
+        }
         button.ReleasePointerCapture(e.Pointer);
         if (!moved) OnAdeCanvasNodeClick(button, e);
         e.Handled = true;
+    }
+
+    private void OnAdeCanvasNodePointerCanceled(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_placing && ReferenceEquals(sender, _adeDragButton) && e.Pointer.PointerId == _adeDragPointerId)
+            CancelAdeMove();
     }
 
     private void OnAdeCanvasNodePointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
         if (_placing || !ReferenceEquals(sender, _adeDragButton)) return;
         var id = e.Pointer.PointerId;
+        var sequence = _pointerSequence;
         // Button can release capture inside its own PointerReleased class handler.
         DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_placing && id == _adeDragPointerId && ReferenceEquals(sender, _adeDragButton)) CancelAdeMove();
+            if (!_placing && sequence == _pointerSequence && id == _adeDragPointerId && ReferenceEquals(sender, _adeDragButton))
+                CancelAdeMove();
         });
     }
 
@@ -420,6 +606,7 @@ public sealed partial class WorkbenchPage
     {
         if (!_links.TryGetValue(nodeId, out var links)) return "";
         var parts = new List<string>();
+        if (links.Count > 5) return " · " + UxText.Format("UxCode_Workbench_NodeCardCount", links.Count);
         foreach (var edge in links)
         {
             var kind = AdeRelationText(edge.Kind);
@@ -440,6 +627,7 @@ public sealed partial class WorkbenchPage
         AdeStatus.Text = UxText.Get("UxCode_Workbench_NodeArranged");
         SaveAdeCanvasPositions();
         RenderAdeCanvas();
+        BuildOverview();
     }
 
     private Dictionary<string, NodeCanvasPoint?> Snapshot(IEnumerable<string> ids) =>
@@ -462,6 +650,7 @@ public sealed partial class WorkbenchPage
         SaveAdeCanvasPositions();
         RenderAdeCanvas();
         UpdateAdeUndoButton();
+        BuildOverview();
         RevealSelection();
     }
 
@@ -506,9 +695,19 @@ public sealed partial class WorkbenchPage
         if (AdeRedoMoveButton is not null) AdeRedoMoveButton.IsEnabled = _adeViewRedoStack.Count > 0;
     }
 
+    private void OnRetryLayout(object sender, RoutedEventArgs e)
+    {
+        SaveAdeCanvasPositions();
+        if (RetryLayout.Visibility == Visibility.Collapsed) AdeStatus.Text = UxText.Get("UxCode_Polish_LayoutSaved");
+    }
+
     private void SaveAdeCanvasPositions()
     {
-        if (!_adePositionStore.Save(_adeGraphDigest, _adeManualPositions))
+        var saved = _adePositionStore.Save(_adeGraphDigest, _adeManualPositions);
+        RetryLayout.Visibility = saved ? Visibility.Collapsed : Visibility.Visible;
+        RetryLayout.Content = UxText.Get("UxCode_Polish_RetryLayout");
+        AutomationProperties.SetName(RetryLayout, (string)RetryLayout.Content);
+        if (!saved)
             AdeStatus.Text = UxText.Get("UxCode_Workbench_NodeLayoutFailed");
         UpdateInheritedLayout();
     }

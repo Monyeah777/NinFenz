@@ -6,6 +6,7 @@
     <Page.KeyboardAccelerators>
         <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnSaveAccel" />
     </Page.KeyboardAccelerators>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Spacing="12" Padding="24">
         <TextBlock x:Uid="SharePage_TextBlock_01" Text="Share" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBlock x:Uid="SharePage_TextBlock_02" Text="复制当前 Markdown；不联网。 Ctrl+S 保存当前 Markdown 到本机 share/ 目录。" Foreground="{ThemeResource TextFillColorSecondaryBrush}"  TextWrapping="Wrap" />
@@ -23,6 +24,10 @@
             <CheckBox x:Uid="SharePage_RedactBox" x:Name="RedactBox" Content="脱敏" />
             <TextBox x:Uid="SharePage_WatermarkBox" x:Name="WatermarkBox" Header="水印" Width="180" />
         </StackPanel>
-        <TextBlock x:Name="StatusText" />
+        <TextBox x:Name="RecipientText" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="238" MinHeight="88" />
+        <HyperlinkButton x:Name="RefreshCopy" Click="OnRefreshCopy" />
+        <TextBlock x:Name="ShareScope" TextWrapping="Wrap" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
     </StackPanel>
+    </ScrollViewer>
 </nfpages:CancellablePage>

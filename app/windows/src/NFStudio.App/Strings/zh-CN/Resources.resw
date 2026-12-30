@@ -6300,4 +6300,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_PortGraph_WatchHeader" xml:space="preserve"><value>后台监听状态（state 目录）</value></data>
   <data name="UxCode_PortGraph_WatchStatePlaceholder" xml:space="preserve"><value>plan-watch 状态目录路径</value></data>
   <data name="UxCode_PortGraph_WatchStatusButton" xml:space="preserve"><value>读取监听状态</value></data>
+  <data name="UxCode_PortGraph_InvalidAction" xml:space="preserve"><value>请重新选择支持的操作。未写入任何更改。</value></data>
+  <data name="UxCode_Export_HistoryUnavailable" xml:space="preserve"><value>导出历史未保存。请检查应用数据目录及写入权限。</value></data>
+  <data name="UxCode_Export_ReadFailed" xml:space="preserve"><value>无法读取文件，请检查访问权限或关闭占用文件的应用。</value></data>
 </root>

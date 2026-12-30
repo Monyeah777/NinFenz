@@ -19,6 +19,10 @@ public sealed partial class MainWindow
     private IReadOnlyList<NavItem> _navItems = Array.Empty<NavItem>();
     private readonly List<PaletteRow> _paletteRows = new();
     private Control? _overlayOpener;
+    private (int Start, int Length)? _overlayRange;
+    private string _searchQuery = "";
+    private bool _pickedResult;
+    private string _targetPath = "";
 
     private sealed class PaletteRow
     {
@@ -28,7 +32,10 @@ public sealed partial class MainWindow
         {
             var recent = Hit.Recent ? UxText.Get("UxCode_MainWindow_PaletteRecentPrefix") : "";
             var area = Hit.Item.Area;
-            return recent + AppNavigation.DisplayTitle(Hit.Item) + "   ·   " + area;
+            var verb = Hit.Item.PageKey == nameof(Pages.OrderDetailPage) && AppSettings.RecentOrderPath != null
+                ? UxText.Get("UxCode_Polish_OpenObject") : Hit.Item.Id == "expert.newWindow"
+                ? UxText.Get("UxCode_Polish_New") : UxText.Get("UxCode_Polish_Go");
+            return verb + " " + recent + AppNavigation.DisplayTitle(Hit.Item) + "   ·   " + area;
         }
     }
 
@@ -56,6 +63,7 @@ public sealed partial class MainWindow
 
     private void ApplyShellLanguage()
     {
+        InitializeReview();
         RecentHeaderText.Text = UxText.Get("UxCode_MainWindow_ShellRecent");
         GlobalSearchHint.Content = UxText.Get("UxCode_MainWindow_ShellSearchHint");
         ExpertWorkbenchToggle.Content = UxText.Get("UxCode_MainWindow_ShellExpertWorkbench");
@@ -70,12 +78,14 @@ public sealed partial class MainWindow
 
     private void OnContentFrameNavigated(object sender, NavigationEventArgs e)
     {
+        ResetReview();
         if (e.SourcePageType is not null)
         {
             AppSettings.RecordRecentPage(e.SourcePageType.Name);
             if (string.Equals(e.SourcePageType.Name, "OrderDetailPage", StringComparison.Ordinal)
                 && e.Parameter is string orderPath && orderPath.Length > 0)
                 AppSettings.RecordRecentOrderPath(orderPath);
+            _targetPath = e.Parameter as string ?? "";
             RenderRecent();
             UpdateShellContext(e.SourcePageType.Name);
             OnShellPageChanged(e.SourcePageType.Name);
@@ -102,10 +112,11 @@ public sealed partial class MainWindow
         }
         foreach (var pageKey in recent.Take(6))
         {
+            if (AppSettings.ScreenshotMode && !ScreenshotPolicy.IsShareSafe(pageKey)) continue;
             var title = AppNavigation.TitleForPageKey(pageKey);
             if (string.Equals(pageKey, nameof(Pages.OrderDetailPage), StringComparison.Ordinal)
                 && AppSettings.RecentOrderTitle is { Length: > 0 } recentOrderTitle)
-                title = recentOrderTitle;
+                title = AppSettings.ScreenshotMode ? title : UxText.Get("UxCode_Polish_OpenObject") + " " + recentOrderTitle;
             var link = new HyperlinkButton
             {
                 Content = title,
@@ -125,10 +136,14 @@ public sealed partial class MainWindow
         if (string.Equals(pageKey, nameof(Pages.OrderDetailPage), StringComparison.Ordinal))
         {
             // P5: shell Recent links must not reopen OrderDetailPage with an empty path.
-            if (AppSettings.RecentOrderPath is { Length: > 0 } recentOrderPath)
+            if (AppSettings.RecentOrderPath is { Length: > 0 } recentOrderPath
+                && (System.IO.File.Exists(recentOrderPath) || System.IO.Directory.Exists(recentOrderPath)))
                 ContentFrame.Navigate(typeof(Pages.OrderDetailPage), recentOrderPath);
             else
+            {
                 ContentFrame.Navigate(typeof(Pages.OrdersPage), _svc);
+                if (!AppSettings.ScreenshotMode) ActionStatusText.Text = UxText.Get("UxCode_Polish_OrderUnavailable");
+            }
             return;
         }
         var pageType = typeof(MainWindow).Assembly.GetType("NFStudio.App.Pages." + pageKey, throwOnError: false);
@@ -170,7 +185,12 @@ public sealed partial class MainWindow
         if (wasOpen && restoreFocus)
         {
             if (opener is { IsLoaded: true, Visibility: Visibility.Visible })
+            {
                 opener.Focus(FocusState.Programmatic);
+                if (opener is TextBox box && _overlayRange is { } range && range.Start + range.Length <= box.Text.Length)
+                    box.Select(range.Start, range.Length);
+                opener.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+            }
             else if (FocusManager.FindFirstFocusableElement(ContentFrame) is Control fallback)
                 fallback.Focus(FocusState.Programmatic); // opener disappeared; do not strand keyboard focus
         }
@@ -183,6 +203,7 @@ public sealed partial class MainWindow
         if (alreadyOpen) return;
         var xamlRoot = RootGrid.XamlRoot;
         if (xamlRoot is not null) _overlayOpener = FocusManager.GetFocusedElement(xamlRoot) as Control;
+        _overlayRange = _overlayOpener is TextBox box ? (box.SelectionStart, box.SelectionLength) : null;
     }
 
     /// <summary>P1-3：覆盖层内的 Tab / Shift+Tab 焦点陷阱；焦点出了 scope 就回卷到对侧边界。</summary>
@@ -243,6 +264,7 @@ public sealed partial class MainWindow
 
     private void OpenExpertWorkbench()
     {
+        HideReview(false);
         RememberOverlayOpener();
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
         HelpOverlay.Visibility = Visibility.Collapsed;
@@ -274,12 +296,14 @@ public sealed partial class MainWindow
 
     private void OpenGlobalSearch()
     {
+        HideReview(false);
         RememberOverlayOpener();
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         HelpOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         CommandSearchOverlay.Visibility = Visibility.Visible;
         PlayOverlayEntrance(CommandSearchOverlay);
+        _pickedResult = false;
         GlobalSearchBox.Text = "";
         RefreshGlobalSearch("");
         GlobalSearchBox.Focus(FocusState.Programmatic);
@@ -300,7 +324,7 @@ public sealed partial class MainWindow
 
     private void OnGlobalSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        if (_paletteRows.Count == 0) RefreshGlobalSearch(args.QueryText ?? "");
+        if (_searchQuery != (args.QueryText ?? "")) { RefreshGlobalSearch(args.QueryText ?? ""); return; }
         if (GlobalSearchList.SelectedItem is PaletteRow row) ActivateDestination(row.Hit.Item);
     }
 
@@ -315,6 +339,7 @@ public sealed partial class MainWindow
         if (next != GlobalSearchList.SelectedIndex)
         {
             GlobalSearchList.SelectedIndex = next;
+            _pickedResult = true;
             GlobalSearchList.ScrollIntoView(GlobalSearchList.SelectedItem);
         }
         e.Handled = true;
@@ -334,6 +359,8 @@ public sealed partial class MainWindow
 
     private void RefreshGlobalSearch(string query)
     {
+        var pickedId = _pickedResult ? (GlobalSearchList.SelectedItem as PaletteRow)?.Hit.Item.Id : null;
+        _searchQuery = query;
         var take = AppSettings.ScreenshotMode ? _navItems.Count + AppSettings.RecentPages.Count : 12;
         var hits = AppNavigation.Search(query, _navItems, AppSettings.RecentPages, take);
         if (AppSettings.ScreenshotMode)
@@ -350,6 +377,11 @@ public sealed partial class MainWindow
         GlobalSearchMeta.Text = hits.Count == 0 && query.Trim().Length > 0
             ? UxText.Get("UxCode_MainWindow_ShellSearchNoHits")
             : UxText.Format("UxCode_MainWindow_ShellSearchMetaFormat", hits.Count);
-        if (hits.Count > 0) GlobalSearchList.SelectedIndex = 0;
+        if (hits.Count > 0)
+        {
+            GlobalSearchList.SelectedIndex = _pickedResult ? _paletteRows.FindIndex(r => r.Hit.Item.Id == pickedId) : 0;
+            if (GlobalSearchList.SelectedItem != null) GlobalSearchList.ScrollIntoView(GlobalSearchList.SelectedItem);
+            else GlobalSearchMeta.Text = UxText.Get("UxCode_Polish_PickAgain");
+        }
     }
 }

@@ -40,11 +40,14 @@ public sealed partial class MainWindow
 
     private void OpenHelp()
     {
+        HideReview(false);
         RememberOverlayOpener();
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         BuildHelpOnce();
+        HelpTitle.Text = HelpCenter.Title() + " · " + ShellContextText.Text;
+        HelpStatusText.Text = UxText.Get("UxCode_Polish_ScopeHint") + " " + HelpCenter.TourHint();
         HelpOverlay.Visibility = Visibility.Visible;
         PlayOverlayEntrance(HelpOverlay);
         ApplyFontScaleToTree(HelpOverlay);

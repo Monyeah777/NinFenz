@@ -38,12 +38,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
     private ObjectTypeModelerService? ReadyModeler()
     {
         var modeler = Modeler;
-        if (modeler is null)
-        {
-            ErrorText.Text = UxText.Get("UxCode_ObjectModeler_ServiceNotReady");
-            return null;
-        }
-        ErrorText.Text = "";
+        ErrorText.Text = modeler is null ? UxText.Get("UxCode_ObjectModeler_ServiceNotReady") : "";
         return modeler;
     }
 
@@ -107,16 +102,13 @@ public sealed partial class ObjectModelerPage : CancellablePage
 
     private void OnRefreshTypes(object sender, RoutedEventArgs e)
     {
-        if (_svc.ObjectTypes is null)
-        {
-            ErrorText.Text = UxText.Get("UxCode_ObjectModeler_ServiceNotReady");
-            return;
-        }
+        if (_svc.ObjectTypes is null && !_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         RefreshTypes();
     }
 
     private void OnNewType(object sender, RoutedEventArgs e)
     {
+        _fieldDrafts.Leave();
         _loading = true;
         try
         {
@@ -214,6 +206,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         try
         {
             var t = r.Type ?? new ObjectTypeDefinition();
+            _fieldDrafts.Leave();
             TypeIdBox.Text = t.Id;
             TypeTitleBox.Text = t.Title;
             TypeVersionBox.Text = t.Version;
@@ -254,8 +247,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
         if (e.Key == Windows.System.VirtualKey.Enter && FieldList.SelectedItem is string) OnUpdateField(sender, new RoutedEventArgs());
     }
 
+    private readonly LocalDrafts _fieldDrafts = new();
+
     private void LoadFieldIntoEditors(ObjectFieldDefinition f)
     {
+        _fieldDrafts.Leave();
         _loading = true;
         try
         {
@@ -283,6 +279,11 @@ public sealed partial class ObjectModelerPage : CancellablePage
                 FieldRefTypeBox.Text = "";
                 SelectComp(FieldRefScopeBox, "any");
             }
+            if (_fieldDrafts.Enter(TypeIdBox.Text + "\n" + TypeVersionBox.Text + "\n" + f.Name,
+                FieldNameBox, FieldLabelBox, FieldTypeBox, FieldRequiredCheck, FieldDefaultBox, FieldEnumBox,
+                FieldMinLengthBox, FieldMaxLengthBox, FieldMinimumBox, FieldMaximumBox, FieldPatternBox,
+                FieldDescriptionBox, FieldRefKindBox, FieldRefTypeBox, FieldRefScopeBox))
+                StatusText.Text = UxText.Get("UxCode_Polish_Draft");
         }
         finally { _loading = false; }
     }
@@ -343,6 +344,7 @@ public sealed partial class ObjectModelerPage : CancellablePage
         var f = FieldFromEditors();
         if (f is null) return;
         if (!_vm.TryUpdateSelectedField(f, out var error)) { ErrorText.Text = error; return; }
+        _fieldDrafts.Accept();
         RefreshFieldList();
         PreviewType(false);
         StatusText.Text = UxText.Get("UxCode_ObjectModeler_UpdatedFieldPrefix") + f.Name + UxText.Get("UxCode_ObjectModeler_LivePreviewRecalculated");
@@ -351,6 +353,8 @@ public sealed partial class ObjectModelerPage : CancellablePage
     private void OnRemoveField(object sender, RoutedEventArgs e)
     {
         if (!_vm.TryRemoveSelectedField(out var name, out var error)) { ErrorText.Text = error; return; }
+        _fieldDrafts.Accept();
+        _fieldDrafts.Leave();
         RefreshFieldList();
         PreviewType(false);
         StatusText.Text = UxText.Get("UxCode_ObjectModeler_DeletedFieldPrefix") + name + UxText.Get("UxCode_ObjectModeler_OpenParenFullwidth") + _vm.Fields.Count + UxText.Get("UxCode_ObjectModeler_DeletedFieldSuffix");

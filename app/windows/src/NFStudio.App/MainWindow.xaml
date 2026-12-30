@@ -37,6 +37,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <StackPanel x:Name="NavHeaderPanel" Grid.Row="0" Padding="16,16,16,8" Spacing="8">
+                <HyperlinkButton x:Name="DrawerBack" Click="OnDrawerBack" Visibility="Collapsed" />
                 <TextBlock Text="NF Studio" Foreground="White" FontSize="20" FontWeight="Bold" />
                 <ComboBox x:Name="ModeBox" x:Uid="ModeBox" Header="模式">
                     <ComboBoxItem Content="Quick" />
@@ -81,6 +82,7 @@
                         <TextBlock x:Name="ShellSaveText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="ActionStatusText" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="360" Margin="8,0,4,0" AutomationProperties.LiveSetting="Polite" />
                         <!-- P2-2：全局帮助入口（HyperlinkButton 不进 77 Button 基线；文案由 MainWindow.Help.cs 本地化） -->
+                        <HyperlinkButton x:Name="ReviewLink" VerticalAlignment="Center" Padding="4,1" MinHeight="28" Foreground="White" Click="OnOpenReview" />
                         <HyperlinkButton x:Name="HelpLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="帮助" Click="OnHelpClick" AutomationProperties.Name="打开帮助与快速说明（F1）" />
                         <!-- P2-4：可分享截图模式开关（HyperlinkButton，不进 77 Button 基线）；开启态指示在导航栏 ModeText 下方 -->
                         <HyperlinkButton x:Name="ScreenshotModeLink" VerticalAlignment="Center" Padding="4,1" MinHeight="24" Foreground="White" Content="截图模式" Click="OnScreenshotModeClick" AutomationProperties.Name="开启截图模式：隐藏证据与内部编号，便于分享截图" />
@@ -93,6 +95,62 @@
             </Border>
             <InfoBar x:Name="StartupBanner" Grid.Row="1" IsOpen="False" IsClosable="False" Title="启动" />
             <Frame x:Name="ContentFrame" Grid.Row="2" />
+            <Border x:Name="ReviewPane" Grid.Row="2" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                    Visibility="Collapsed" Padding="14" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    KeyDown="OnReviewKeyDown" PreviewKeyDown="OnOverlayPreviewKeyDown">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ReviewHeading" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <HyperlinkButton Grid.Column="1" x:Name="ReviewRefresh" Click="OnRefreshReview" />
+                        <HyperlinkButton Grid.Column="2" x:Name="ReviewClose" Click="OnCloseReview" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="6" Padding="0,0,12,12">
+                            <ComboBox x:Name="ReviewField" HorizontalAlignment="Stretch" SelectionChanged="OnReviewField" />
+                            <TextBox x:Name="ReviewQuery" TextChanged="OnReviewFilter"/>
+                            <CheckBox x:Name="ReviewJson" Click="OnReviewMode" />
+                            <CheckBox x:Name="ReviewChanged" Click="OnReviewMode" />
+                            <CheckBox x:Name="ReviewDeferred" Click="OnReviewMode" />
+                            <TextBlock x:Name="ReviewMeta" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                            <ListView x:Name="ReviewRows" MaxHeight="210" SelectionChanged="OnReviewRow"/>
+                            <TextBox x:Name="ReviewContext" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="180" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <HyperlinkButton x:Name="ReviewJump" Click="OnJumpReview" />
+                                <HyperlinkButton x:Name="ReviewPin" Click="OnPinReview" />
+                                <HyperlinkButton x:Name="ReviewClear" Click="OnClearReview" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <HyperlinkButton x:Name="ReviewValue" Click="OnCopyValue" />
+                                <HyperlinkButton x:Name="ReviewPath" Click="OnCopyPath" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <HyperlinkButton x:Name="ReviewSeen" Click="OnMarkRead" />
+                                <HyperlinkButton x:Name="ReviewLater" Click="OnMarkLater" />
+                            </StackPanel>
+                            <TextBlock x:Name="ReviewNotice" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                            <Expander x:Name="ReviewTrial" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                <StackPanel Spacing="6">
+                                    <HyperlinkButton x:Name="TakeSample" Click="OnTakeSample" />
+                                    <TextBox x:Name="SampleInput" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150" TextChanged="OnSampleChanged"/>
+                                    <TextBlock x:Name="SampleOrigin" TextWrapping="Wrap" />
+                                    <TextBox x:Name="TrimResult" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150"/>
+                                </StackPanel>
+                            </Expander>
+                            <TextBox x:Name="ReviewBaseline" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="200" Visibility="Collapsed"/>
+                            <ListView x:Name="ReviewPins" MaxHeight="150" SelectionChanged="OnReviewPinSelected" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
             <!-- P2-4：截图模式下非白名单页面的隐私遮罩（内容在代码里构建，无 XAML 静态文案 / Button / x:Uid 增量） -->
             <Grid x:Name="ScreenshotPrivacyMask" Grid.Row="2" Background="#FF0B1016" RequestedTheme="Dark" Visibility="Collapsed">
                 <StackPanel x:Name="ScreenshotPrivacyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Spacing="10" Padding="24" />

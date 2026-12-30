@@ -7,7 +7,10 @@ public sealed partial class OrderDetailPage
     private void Load() => Load(_svc.Orders, _svc.Error);
     private void Load(IOrdersService? orders, string? coreError)
     {
-        Bind(OrderDetailSurfaces.DetailCleared()); _detailVm = null; ShowLoading();
+        if (!HasSnapshot)
+        {
+            Bind(OrderDetailSurfaces.DetailCleared()); _detailVm = null; ShowLoading();
+        }
         if (orders is null) { StatusText.Text = OrderPageText.CoreNotReady(coreError); ShowReadFailure(PageStates.OrderDetailCoreNotReady(coreError)); return; }
         if (string.IsNullOrWhiteSpace(_path)) { StatusText.Text = OrderPageText.NoOrderPath; ShowReadFailure(PageStates.OrderDetailNoPath()); return; }
         var vm = new OrderDetailViewModel(orders); vm.Load(_path); _detailVm = vm;

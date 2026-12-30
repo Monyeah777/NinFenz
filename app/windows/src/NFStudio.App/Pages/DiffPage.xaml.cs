@@ -27,6 +27,17 @@ public sealed partial class DiffPage : CancellablePage
     public DiffPage()
     {
         InitializeComponent();
+        FromBox.RegisterPropertyChangedCallback(TextBox.TextProperty, (_, _) => InvalidateDiff());
+        ToBox.RegisterPropertyChangedCallback(TextBox.TextProperty, (_, _) => InvalidateDiff());
+    }
+
+    private void InvalidateDiff()
+    {
+        if (_vm.CurrentReport == null) return;
+        _vm.Reset();
+        ReportIdBox.Text = "";
+        StatusText.Text = UxText.Get("UxCode_Polish_Stale");
+        SummaryText.Text = StatusText.Text + "\n" + SummaryText.Text;
     }
 
 
@@ -293,6 +304,7 @@ public sealed partial class DiffPage : CancellablePage
         var o = DiffViewParser.Save(res);
         if (o is null) { ErrorText.Text = Err(res); StatusText.Text = UxText.Get("UxCode_Diff_SaveFailedMessage"); return; }
         ErrorText.Text = "";
+        ReportIdBox.Text = o.ReportId;
         StatusText.Text = UxText.Format("UxCode_Diff_SavedReportFormat", o.Path, o.ReportId, o.Already, o.ReportDigest);
     }
 

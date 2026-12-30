@@ -32,6 +32,10 @@ public sealed partial class MainWindow
         if (state.Mode == ShellNavMode.Docked) _drawerOpen = false;
         _shellMode = state.Mode;
         _shellLayoutReady = true;
+        ActionStatusText.MaxWidth = Math.Clamp(windowWidth - state.NavColumnWidth - 550 * AppSettings.FontScalePercent / 100.0, 0, 360);
+        DrawerBack.Visibility = state.IsOverlay ? Visibility.Visible : Visibility.Collapsed;
+        DrawerBack.Content = UxText.Get("UxCode_MainWindowResponsive_NavCloseDrawer");
+        AutomationProperties.SetName(DrawerBack, (string)DrawerBack.Content);
         NavColumn.Width = new GridLength(state.NavColumnWidth);
         NavHost.Width = state.NavPaneWidth;
         NavHost.Visibility = state.NavVisible ? Visibility.Visible : Visibility.Collapsed;
@@ -59,6 +63,8 @@ public sealed partial class MainWindow
     }
 
     private void OnNavToggleClick(object sender, RoutedEventArgs e) => ToggleNavigationPane();
+
+    private void OnDrawerBack(object sender, RoutedEventArgs e) => CloseNavDrawer(focusToggle: true);
 
     private void OnNavToggleAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {

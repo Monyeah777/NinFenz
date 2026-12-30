@@ -7,7 +7,7 @@
     <Border BorderBrush="{ThemeResource TextFillColorSecondaryBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
         <StackPanel Spacing="6" HorizontalAlignment="Center" MaxWidth="560">
             <controls:StateIllustration x:Name="StateArt" />
-            <TextBlock x:Name="StateGlyph" HorizontalAlignment="Center" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="StateGlyph" AutomationProperties.AccessibilityView="Raw" HorizontalAlignment="Center" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Name="StateHeadline" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" TextAlignment="Center" />
             <TextBlock x:Name="StateMessage" TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <HyperlinkButton x:Name="StateAction" HorizontalAlignment="Center" Click="OnActionClick" Visibility="Collapsed" />

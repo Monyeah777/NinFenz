@@ -6,6 +6,9 @@
     <Expander x:Name="Drawer" x:Uid="EvidenceDrawer_Drawer" Header="查看证据" IsExpanded="False" HorizontalAlignment="Stretch">
         <StackPanel Spacing="6" Padding="4">
             <TextBlock x:Name="EvidenceText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite" />
+            <CheckBox x:Name="Pin" Click="OnPin" />
+            <TextBlock x:Name="Snapshot" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <Button x:Name="ExcerptButton" Click="OnExcerpt" />
             <Button x:Name="CopyButton" x:Uid="EvidenceDrawer_CopyButton" Content="复制证据" Click="OnCopyClick" />
         </StackPanel>
     </Expander>

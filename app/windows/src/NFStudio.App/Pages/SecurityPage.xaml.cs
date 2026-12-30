@@ -12,6 +12,12 @@ public sealed partial class SecurityPage : CancellablePage
     public SecurityPage()
     {
         InitializeComponent();
+        RedactedCopy.Header = UxText.Get("UxCode_Polish_Redacted");
+        InputBox.TextChanged += (_, _) =>
+        {
+            RedactedCopy.Text = StatusText.Text = "";
+            RedactedCopy.Visibility = Visibility.Collapsed;
+        };
     }
 
     private void OnScan(object sender, RoutedEventArgs e)
@@ -20,7 +26,13 @@ public sealed partial class SecurityPage : CancellablePage
         StatusText.Text = scan.Safe ? UxText.Get("UxCode_Security_NoInjectionFound") : string.Join(UxText.Get("UxCode_PageUi_ListSeparator"), scan.Issues);
     }
 
-    private void OnRedact(object sender, RoutedEventArgs e) => InputBox.Text = _service.Redact(InputBox.Text);
+    private void OnRedact(object sender, RoutedEventArgs e)
+    {
+        RedactedCopy.Text = _service.Redact(InputBox.Text);
+        RedactedCopy.Visibility = Visibility.Visible;
+        RedactedCopy.Focus(FocusState.Programmatic);
+        RedactedCopy.SelectAll();
+    }
 
     private void OnCapabilities(object sender, RoutedEventArgs e)
     {

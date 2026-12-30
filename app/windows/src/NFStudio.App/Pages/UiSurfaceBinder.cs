@@ -24,7 +24,7 @@ internal static class UiSurfaceBinder
         switch (host.FindName(binding.Control))
         {
             case TextBlock block: block.Text = binding.Text; break;
-            case TextBox box: box.Text = binding.Text; break;
+            case TextBox box when box.Text != binding.Text: box.Text = binding.Text; break;
             case Button button: button.Content = binding.Text; break;
         }
     }
@@ -32,6 +32,7 @@ internal static class UiSurfaceBinder
     private static void ApplyItems(FrameworkElement host, UiItems binding)
     {
         if (host.FindName(binding.Control) is not ListView list) return;
+        if (list.Items.Count == binding.Items.Count && list.Items.Cast<object>().SequenceEqual(binding.Items)) return;
         list.Items.Clear();
         foreach (var item in binding.Items) list.Items.Add(item);
     }
@@ -74,13 +75,29 @@ internal sealed class FrameworkElementOrderHost : IOrderDetailHost
     public bool Checked(string control) => _root.FindName(control) is CheckBox check && check.IsChecked == true;
     public int SelectedIndex(string control) => _root.FindName(control) is ListView list ? list.SelectedIndex : -1;
     public void Apply(UiSurface surface) => UiSurfaceBinder.Apply(_root, surface);
-    public void FocusControl(string control) { if (_root.FindName(control) is Control c) c.Focus(FocusState.Programmatic); }
+    public void FocusControl(string control)
+    {
+        if (_root.FindName(control) is not Control c) return;
+        c.Focus(FocusState.Programmatic);
+        (AutomationProperties.GetLabeledBy(c) ?? c).StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.3, AnimationDesired = false });
+    }
     public void NavigateReflow(string orderId) => _reflow(orderId);
 }
 
 /// <summary>A-03：OrderParamFormView（Core typed）→ 参数表单控件；自动化名/ID 与字段名一致。</summary>
 internal static class UiFormBinder
 {
+    public static bool Rebind(Panel panel, OrderParamFormView form, IDictionary<string, Control> controls, LocalDrafts drafts, string path)
+    {
+        drafts.Leave();
+        controls.Clear();
+        panel.Children.Clear();
+        Build(panel, form.Fields, controls);
+        static string Part(string s) => s.Length + ":" + s;
+        var schema = string.Concat(form.Fields.Select(f => Part(f.Name) + Part(f.Kind.ToString()) + Part(string.Concat(f.Options.Select(Part)))));
+        return drafts.Enter(Part(path) + Part(form.OrderId) + schema, controls.Values.ToArray());
+    }
+
     public static void Build(Panel panel, IReadOnlyList<OrderParamFieldView> fields, IDictionary<string, Control> store)
     {
         foreach (var field in fields)
@@ -101,7 +118,7 @@ internal static class UiFormBinder
             }
             else
             {
-                var textHint = UxText.Get("UxCode_OrderParam_TextFieldHint");
+                var textHint = UxText.Get("UxCode_OrderParam_TextFieldHint") + " " + UxText.Get("UxCode_Polish_FieldValues");
                 var tb = new TextBox { Text = field.Text, PlaceholderText = textHint };
                 AutomationProperties.SetHelpText(tb, textHint);
                 ToolTipService.SetToolTip(tb, textHint);

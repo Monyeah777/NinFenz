@@ -33,6 +33,15 @@ public sealed partial class ImpactPage : CancellablePage
     public ImpactPage()
     {
         InitializeComponent();
+        foreach (var input in new[] { KindBox, TargetBox, OldDigestBox, NewDigestBox })
+            input.RegisterPropertyChangedCallback(TextBox.TextProperty, (_, _) =>
+            {
+                if (_report == null) return;
+                _report = null;
+                ApplyConfirmCheck.IsChecked = SaveConfirmCheck.IsChecked = false;
+                StatusText.Text = UxText.Get("UxCode_Polish_Stale");
+                SummaryText.Text = StatusText.Text + "\n" + SummaryText.Text;
+            });
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -71,6 +80,7 @@ public sealed partial class ImpactPage : CancellablePage
     private void Render(ImpactReportDocument doc)
     {
         _report = doc;
+        ApplyConfirmCheck.IsChecked = SaveConfirmCheck.IsChecked = false;
         _selected = null;
         _rows.Clear();
         AffectedList.Items.Clear();

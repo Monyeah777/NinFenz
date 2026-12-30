@@ -427,13 +427,20 @@ public sealed partial class WorkbenchPage
         var changed = _adeGraphDigest != graph.Digest || _graphDocument != _openedDocId;
         if (changed)
         {
+            _focusedNode = null;
+            _beforeFocus = null;
+            _blockOrder.Clear();
             RememberPreviousLayout(_openedDocId == _graphDocument);
             _adeScope = null;
             _nodeBack.Clear();
+            _focusedBack.Clear();
             _adeManualPositions.Clear();
             _adeViewUndoStack.Clear();
             _adeViewRedoStack.Clear();
             _adeGraphDigest = graph.Digest;
+            RetryLayout.Visibility = Visibility.Collapsed;
+            _routeOffsets.Clear();
+            ClearGroupView();
             _graphDocument = _openedDocId;
             foreach (var pair in _adePositionStore.Load(_adeGraphDigest)) _adeManualPositions[pair.Key] = pair.Value;
             UpdateAdeUndoButton();
@@ -442,7 +449,18 @@ public sealed partial class WorkbenchPage
         _adeChildren.Clear();
         _adeEdges = graph.Edges.ToList();
         var projection = AdeGraphProjector.Project(graph);
-        _adeNodes.AddRange(projection.Nodes);
+        // Native graph order follows document and block order. The projection's label
+        // sort places "49" before "4", which makes adjacent paragraphs hard to follow.
+        var byId = projection.Nodes.DistinctBy(n => n.NodeId).ToDictionary(n => n.NodeId);
+        int ordinal = 0;
+        _blockOrder.Clear();
+        foreach (var source in graph.Nodes)
+        {
+            if (!byId.Remove(source.Id, out var node)) continue;
+            if (node.Type == "artifact") ordinal = 0;
+            if (node.Type == "block") _blockOrder[node.NodeId] = ++ordinal;
+            _adeNodes.Add(node);
+        }
         foreach (var pair in projection.Children) _adeChildren[pair.Key] = pair.Value;
         IndexNodeRelations();
         ApplyAdeFilter();
@@ -456,18 +474,25 @@ public sealed partial class WorkbenchPage
     }
 
     /// <summary>统一视图的粒度过滤：同一份图按对象类型收窄；计数写在状态栏。</summary>
-    private void ApplyAdeFilter(bool announce = false)
+    private void ApplyAdeFilter(bool announce = false, NodeView? restore = null)
     {
         // XAML 解析期 GranularityBox.SelectedIndex 会先于 AdeGraphList 触发一次。
         if (AdeGraphList is null || GranularityBox is null || NodeLinks is null) return;
+        _nodeSearchDelay?.Stop();
         CancelAdeMove();
-        var search = NodeSearch.Text.Trim();
+        _appliedNodeSearch = NodeSearch.Text;
+        var search = _appliedNodeSearch.Trim();
         _nodeFiltering = true;
         _adeView.Clear();
         AdeGraphList.Items.Clear();
         var filter = (GranularityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? UxText.Get("UxCode_Workbench_AgentFilterAll");
         HashSet<string>? allowed = null;
-        if (_adeScope is not null)
+        if (_focusedNode != null && _links.TryGetValue(_focusedNode, out var incident))
+        {
+            allowed = incident.Select(edge => edge.From == _focusedNode ? edge.To : edge.From).ToHashSet();
+            allowed.Add(_focusedNode);
+        }
+        else if (_adeScope is not null)
             allowed = AdeGraphView.ScopeClosure(_adeChildren, _adeScope);
         foreach (var node in _adeNodes)
         {
@@ -479,14 +504,21 @@ public sealed partial class WorkbenchPage
             if (!match) continue;
             _adeView.Add(node);
             var depthLevel = node.Depth + 1;
-            var item = new ListViewItem { Content = node.Label + Environment.NewLine + NodeTypeLabel(node) + " · " + UxText.Format("UxCode_Workbench_AdeDepthFormat", depthLevel) };
+            var info = NodeCaption(node) + " · " + UxText.Format("UxCode_Workbench_AdeDepthFormat", depthLevel);
+            var row = new StackPanel { Spacing = 2, Padding = new Thickness(0, 5, 0, 5) };
+            row.Children.Add(new TextBlock { Text = node.Label, TextTrimming = TextTrimming.CharacterEllipsis,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            row.Children.Add(new TextBlock { Text = info, Style = (Style)Resources["WbMeta"] });
+            var item = new ListViewItem { Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, node.Label + " · " + info);
+            ToolTipService.SetToolTip(item, node.Label + Environment.NewLine + node.Ref);
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(item, node.Ref + AdeRelationSummary(node.NodeId));
             AdeGraphList.Items.Add(item);
         }
         AdeGraphList.SelectedIndex = _adeView.FindIndex(n => n.NodeId == _selectedNodeId);
         _nodeFiltering = false;
         RenderAdeCanvas();
-        ShowNodeSelection();
+        ShowNodeSelection(restore);
         UpdateNodeCounts();
         if (announce) AdeStatus.Text = UxText.Format("UxCode_Workbench_AgentAdeFilterSummaryFormat", _adeView.Count, _adeNodes.Count, filter);
     }

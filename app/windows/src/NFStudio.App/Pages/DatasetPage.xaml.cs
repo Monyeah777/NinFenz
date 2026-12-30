@@ -143,6 +143,11 @@ public sealed partial class DatasetPage : CancellablePage
         if (!_loading) LoadSelectedContract();
     }
 
+    private readonly LocalDrafts _contractDrafts = new();
+
+    private bool OpenContractDraft(string key) => _contractDrafts.Enter(key, ContractIdBox, ContractVersionBox,
+        ContractTitleBox, ContractPrimaryKeyBox, ContractColumnsBox);
+
     private void LoadSelectedContract()
     {
         if (_vm is null) return;
@@ -158,19 +163,23 @@ public sealed partial class DatasetPage : CancellablePage
             return;
         }
         _loading = true;
+        _contractDrafts.Leave();
         ContractIdBox.Text = c.Id ?? "";
         ContractTitleBox.Text = c.Title ?? "";
         ContractVersionBox.Text = c.Version ?? "";
         ContractPrimaryKeyBox.Text = DatasetText.PrimaryKeyText(c);
         ContractColumnsBox.Text = DatasetText.ContractColumnsText(c);
+        var restored = OpenContractDraft(id + "@" + c.Version);
         _loading = false;
         ContractDigestText.Text = DatasetText.ContractShowDigestText(show);
         ShowIssues(ContractIssueList, show.Issues);
-        SetStatus(UxText.Get("UxCode_Dataset_ContractLoadedPrefix") + id + "@" + (ver ?? "") + UxText.Get("UxCode_Dataset_ContractLoadedSuffix"));
+        SetStatus(restored ? UxText.Get("UxCode_Polish_Draft") :
+            UxText.Get("UxCode_Dataset_ContractLoadedPrefix") + id + "@" + (ver ?? "") + UxText.Get("UxCode_Dataset_ContractLoadedSuffix"));
     }
 
     private void OnNewContract(object sender, RoutedEventArgs e)
     {
+        _contractDrafts.Leave();
         _loading = true;
         ContractIdBox.Text = "sales_contract";
         ContractTitleBox.Text = UxText.Get("UxCode_Dataset_DefaultContractTitle");
@@ -180,7 +189,7 @@ public sealed partial class DatasetPage : CancellablePage
         ContractDigestText.Text = "";
         ContractIssueList.Items.Clear();
         _loading = false;
-        SetStatus(UxText.Get("UxCode_Dataset_NewContractHint"));
+        SetStatus(OpenContractDraft("") ? UxText.Get("UxCode_Polish_Draft") : UxText.Get("UxCode_Dataset_NewContractHint"));
     }
 
     private DatasetContractDraft BuildContractDraft() =>
@@ -222,6 +231,7 @@ public sealed partial class DatasetPage : CancellablePage
             var res = _vm.ContractRegister(draft, confirm);
             if (res.Value is { } r && res.Response.Ok)
             {
+                _contractDrafts.Accept();
                 ContractDigestText.Text = "contract_digest=" + (r.ContractDigest ?? "") + " · schema_digest=" + (r.SchemaDigest ?? "") +
                     " · already=" + (r.Already ? "true" : "false") + " · path=" + (r.Path ?? "");
                 ErrorText.Text = "";

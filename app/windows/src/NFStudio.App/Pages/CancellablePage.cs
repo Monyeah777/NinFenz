@@ -10,6 +10,7 @@ namespace NFStudio.App.Pages;
 public abstract class CancellablePage : Page
 {
     private readonly PageOperationScope _pageOps = new();
+    private bool _bound;
 
     protected PageOperationScope PageOps => _pageOps;
     protected CancellationToken PageToken => _pageOps.Token;
@@ -21,6 +22,12 @@ public abstract class CancellablePage : Page
     {
         _pageOps.EnsureActive();
         base.OnNavigatedTo(e);
+        if (!_bound)
+        {
+            PageConsent.Attach(this);
+            PageRows.Attach(this);
+            _bound = true;
+        }
         OnPageStateReady();
     }
 

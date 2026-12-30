@@ -28,6 +28,20 @@ public sealed partial class ReferenceImpactPage : CancellablePage
     public ReferenceImpactPage()
     {
         InitializeComponent();
+        TargetKindBox.SelectionChanged += (_, _) => InvalidateReference();
+        foreach (var box in new[] { TargetIdBox, VersionBox, DigestBox, ScopeBox })
+            box.RegisterPropertyChangedCallback(TextBox.TextProperty, (_, _) => InvalidateReference());
+    }
+
+    private void InvalidateReference()
+    {
+        if (_report == null) return;
+        _report = null;
+        _locs.Clear();
+        _affected.Clear();
+        LocatorBox.Text = "";
+        StatusText.Text = UxText.Get("UxCode_Polish_Stale");
+        SummaryText.Text = StatusText.Text + "\n" + SummaryText.Text;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

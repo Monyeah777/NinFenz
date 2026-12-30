@@ -28,7 +28,7 @@
             <Button x:Uid="EditorPage_Button_06" x:Name="PreviewChanges" Content="预览替换" Click="OnPreview" />
             <Button x:Uid="EditorPage_Button_07" x:Name="ReplaceSelection" Content="替换选中项" Click="OnReplaceSelected" />
         </StackPanel>
-        <ListView x:Name="MatchList" Height="120" AutomationProperties.Name="查找匹配列表" />
+        <ListView x:Name="MatchList" Height="160" SelectionMode="Multiple" AutomationProperties.Name="查找匹配列表" />
         <StackPanel Orientation="Horizontal" Spacing="12">
             <Button x:Uid="EditorPage_BuildButton" x:Name="BuildButton" Content="装配" Click="OnBuild" AutomationProperties.Name="Assemble document" Style="{StaticResource AccentButtonStyle}" />
             <HyperlinkButton x:Name="GoToExport" />

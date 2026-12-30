@@ -177,11 +177,12 @@ public sealed partial class CandidatesPage : CancellablePage
         var call = _vm.List();
         if (call.Value is not { } r) { ErrorText.Text = Err(call.Response); return; }
         var lines = new List<string> { UxText.Format("UxCode_Candidates_CandidateCountPrefix", r.Count) + r.ListDigest + " · root=" + r.Root };
-        foreach (var c in r.Candidates)
+        foreach (var c in r.Candidates.OrderByDescending(c => c.Status == "pending"))
             lines.Add("  " + c.CandidateId + " [" + c.Status + "] rev=" + c.Revision + " batch=" + c.BatchId + " target=" + c.TargetPath + " model=" + c.Provider + "/" + c.ModelName + " label=" + c.Label);
         foreach (var i in r.Invalid) lines.Add("  [INVALID] " + i.Path + " " + i.Code + ": " + i.Message);
         ListText.Text = string.Join("\n", lines);
-        VerdictText.Text = UxText.Get("UxCode_Candidates_CandidateListReadOnlyHint");
+        VerdictText.Text = UxText.Format("UxCode_Polish_PendingCount", r.Candidates.Count(c => c.Status == "pending"))
+            + " · " + UxText.Get("UxCode_Candidates_CandidateListReadOnlyHint");
     }
 
     private void OnShow(object sender, RoutedEventArgs e)

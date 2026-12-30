@@ -9,6 +9,7 @@
             <Button x:Uid="OrderDetailPage_BackButton" x:Name="BackButton" Content="← 返回列表" Click="OnBack" AutomationProperties.Name="返回生产单列表" />
             <controls:StateView x:Name="LoadingState" ActionInvoked="OnStateAction" />
             <controls:StateView x:Name="ErrorState" ActionInvoked="OnStateAction" />
+            <ContentControl x:Name="DetailRegion" HorizontalContentAlignment="Stretch">
             <StackPanel x:Name="DetailContent" Spacing="10">
                 <controls:OrderChainStepper x:Name="OrderChain" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -109,6 +110,7 @@
             <CheckBox x:Uid="OrderDetailPage_LockConfirmCheck" x:Name="LockConfirmCheck" Content="我已核对 old→new diff 并确认显式换锁（旧锁/旧 run 保留；换锁后需重新 preflight）" AutomationProperties.Name="确认显式换锁" />
             <Button x:Uid="OrderDetailPage_LockChangeLatestButton" x:Name="LockChangeLatestButton" Content="按 catalog 升级并换锁（需确认+原因）" Click="OnLockChangeLatest" AutomationProperties.Name="显式换锁：应用可用升级并记录 old→new diff" />
             </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

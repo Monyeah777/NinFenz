@@ -17,35 +17,40 @@ public sealed partial class PortablePage : CancellablePage
     private bool _busy;
 
     private void OnExport(object sender, RoutedEventArgs e) =>
-        _ = RunAsync(UxText.Get("UxCode_Portable_LabelExport"), ct => UxText.Format("UxCode_Portable_ExportedFormat", new NFStudio.App.Core.PortableService().Export(RootBox.Text.Trim(), ZipBox.Text.Trim(), ct)));
+        _ = RunAsync(UxText.Get("UxCode_Portable_LabelExport"), (root, zip, overwrite, ct) => UxText.Format("UxCode_Portable_ExportedFormat", new NFStudio.App.Core.PortableService().Export(root, zip, ct)));
 
     private void OnImport(object sender, RoutedEventArgs e) =>
-        _ = RunAsync(UxText.Get("UxCode_Portable_LabelImport"), ct =>
+        _ = RunAsync(UxText.Get("UxCode_Portable_LabelImport"), (root, zip, overwrite, ct) =>
         {
-            var report = new NFStudio.App.Core.PortableService().Import(ZipBox.Text.Trim(), RootBox.Text.Trim(), OverwriteBox.IsChecked == true, ct);
-            return report.Message + (report.Conflicts.Count > 0 ? UxText.Format("UxCode_Portable_ConflictsSuffixFormat", report.Conflicts.Count) : "");
+            var report = new NFStudio.App.Core.PortableService().Import(zip, root, overwrite, ct);
+            return report.Message + (report.Conflicts.Count > 0 ? UxText.Format("UxCode_Portable_ConflictsSuffixFormat", report.Conflicts.Count) : "") + "\n" + string.Join("\n", report.Conflicts);
         });
 
     private void OnMerge(object sender, RoutedEventArgs e) =>
-        _ = RunAsync(UxText.Get("UxCode_Portable_LabelMerge"), ct =>
+        _ = RunAsync(UxText.Get("UxCode_Portable_LabelMerge"), (root, zip, overwrite, ct) =>
         {
-            var report = new NFStudio.App.Core.PortableService().Merge(ZipBox.Text.Trim(), RootBox.Text.Trim(), ct);
-            return report.Message + (report.Conflicts.Count > 0 ? UxText.Format("UxCode_Portable_OverwrittenSuffixFormat", report.Conflicts.Count) : "");
+            var report = new NFStudio.App.Core.PortableService().Merge(zip, root, ct);
+            return report.Message + (report.Conflicts.Count > 0 ? UxText.Format("UxCode_Portable_OverwrittenSuffixFormat", report.Conflicts.Count) : "") + "\n" + string.Join("\n", report.Conflicts);
         });
 
-    private async Task RunAsync(string label, Func<CancellationToken, string> work)
+    private async Task RunAsync(string label, Func<string, string, bool, CancellationToken, string> work)
     {
         if (_busy) { StatusText.Text = UxText.Get("UxCode_Portable_Busy"); return; }
+        var root = RootBox.Text.Trim();
+        var zip = ZipBox.Text.Trim();
+        var overwrite = OverwriteBox.IsChecked == true;
+        if (root.Length == 0 || zip.Length == 0) { StatusText.Text = UxText.Get("UxCode_Polish_PathRequired"); return; }
         _busy = true;
+        RootBox.IsEnabled = ZipBox.IsEnabled = OverwriteBox.IsEnabled = false;
         var lease = PageOps.Begin();
         StatusText.Text = UxText.Format("UxCode_Portable_RunningFormat", label);
         try
         {
             await PageOps.RunAsync(lease,
-                ct => NFStudio.App.Core.BackgroundWork.Run(() => work(ct), ct),
-                text => StatusText.Text = text);
+                ct => NFStudio.App.Core.BackgroundWork.Run(() => work(root, zip, overwrite, ct), ct),
+                text => StatusText.Text = label + " · " + root + " · " + zip + "\n" + text);
         }
         catch (Exception ex) { if (PageOps.IsCurrent(lease)) StatusText.Text = UxText.Format("UxCode_Portable_FailedFormat", label, ex.Message); }
-        finally { _busy = false; }
+        finally { _busy = false; RootBox.IsEnabled = ZipBox.IsEnabled = OverwriteBox.IsEnabled = true; }
     }
 }

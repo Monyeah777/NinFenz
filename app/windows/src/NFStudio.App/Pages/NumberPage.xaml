@@ -134,7 +134,7 @@
                 </ComboBox>
                 <Button x:Uid="NumberPage_QuantityPreviewButton" x:Name="QuantityPreviewButton" Content="预览 locale 显示（只读）" Click="OnQuantityPreview" AutomationProperties.AccessKey="Q" AutomationProperties.Name="预览 quantity 本地化显示" />
             </StackPanel>
-            <TextBlock x:Name="QuantityResultText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="quantity 预览结果：display canonical value unit dimension locale" />
+            <TextBlock x:Name="QuantityResultText" FontFamily="Consolas" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="quantity 预览结果：display canonical value unit dimension locale" />
             <TextBlock x:Name="QuantityDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="quantity 摘要" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="NumberPage_QuantityDisplayBox" x:Name="QuantityDisplayBox" Header="display（上一步生成或手动输入；round-trip 解析用）" Width="440" AutomationProperties.Name="quantity round-trip 显示串：上一步生成的 display 或同 locale 的规范显示串" />

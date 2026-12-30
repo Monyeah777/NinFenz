@@ -11,6 +11,8 @@ public sealed partial class OrderChainStepper : UserControl
     public OrderChainStepper()
     {
         InitializeComponent();
+        StepHost.RowSpacing = 8;
+        StepHost.SizeChanged += (_, _) => Reflow();
     }
 
     public IReadOnlyList<OrderChainStepView> Steps { get; private set; } = Array.Empty<OrderChainStepView>();
@@ -19,13 +21,28 @@ public sealed partial class OrderChainStepper : UserControl
     {
         Steps = steps ?? Array.Empty<OrderChainStepView>();
         StepHost.Children.Clear();
-        StepHost.ColumnDefinitions.Clear();
         for (var i = 0; i < Steps.Count; i++)
         {
-            StepHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var card = BuildCard(Steps[i]);
-            Grid.SetColumn(card, i);
             StepHost.Children.Add(card);
+        }
+        Reflow(true);
+    }
+
+    private void Reflow(bool force = false)
+    {
+        var columns = Math.Min(Steps.Count, Math.Max(1, (int)(StepHost.ActualWidth / Math.Max(150, FontSize * 11))));
+        if (!force && columns == StepHost.ColumnDefinitions.Count) return;
+        StepHost.ColumnDefinitions.Clear();
+        StepHost.RowDefinitions.Clear();
+        for (var i = 0; i < columns; i++)
+            StepHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        for (var i = 0; i < Steps.Count; i++)
+        {
+            if (i % columns == 0) StepHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var card = (Border)StepHost.Children[i];
+            Grid.SetColumn(card, i % columns);
+            Grid.SetRow(card, i / columns);
         }
     }
 
@@ -48,5 +65,22 @@ public sealed partial class OrderChainStepper : UserControl
         };
         AutomationProperties.SetName(card, step.AutomationName);
         return card;
+    }
+
+    internal static string ContinueLabel(Button button, OrderDetailViewModel vm)
+    {
+        var visible = vm.View is not null && OrderChainPresentation.HasNextStep(vm.View);
+        button.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (!visible || vm.View is null) return "";
+        var text = OrderChainPresentation.PrimaryActionText(vm.View);
+        AutomationProperties.SetName(button, text);
+        return text;
+    }
+
+    internal static void Reveal(FrameworkElement? target)
+    {
+        if (target == null) return;
+        target.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false, VerticalAlignmentRatio = 0.25 });
+        if (target is Control control) control.Focus(FocusState.Programmatic);
     }
 }

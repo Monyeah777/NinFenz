@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
@@ -360,7 +361,9 @@ public sealed partial class NumberPage : CancellablePage
         _quantityPreviewDisplay = display;
         _quantityPreviewId = q.Id ?? "";
         QuantityDisplayBox.Text = display;
-        QuantityResultText.Text = "display=" + display + " · value=" + q.Value + " · unit=" + q.Unit + " · dimension=" + q.Dimension + " · locale=" + q.Locale;
+        QuantityResultText.Text = UxText.Format("UxCode_Polish_Quantity", display.Replace(' ', '\u00a0'),
+            q.Value, q.Unit, q.Dimension, scale, rounding, decimals >= 0 ? decimals.ToString() : "—", q.Locale);
+        AutomationProperties.SetName(QuantityResultText, QuantityResultText.Text);
         QuantityDigestText.Text = "id=" + _quantityPreviewId + " · value_digest=" + q.ValueDigest + " · display_digest=" + q.DisplayDigest + " · precision=" + NumberText.NodeText(q.Precision);
         QuantityParseText.Text = "";
         ErrorText.Text = "";

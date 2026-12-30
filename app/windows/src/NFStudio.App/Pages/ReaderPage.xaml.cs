@@ -8,7 +8,9 @@ public sealed partial class ReaderPage : CancellablePage
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private string _fullText = "";
-    private readonly List<(string Label, double Offset)> _bookmarks = new();
+    private readonly List<(string Body, int Offset)> _bookmarks = new();
+    private readonly List<int> _headingOffsets = new();
+    private long _jump;
 
     public ReaderPage()
     {
@@ -20,8 +22,16 @@ public sealed partial class ReaderPage : CancellablePage
             ? workbench.Markdown
             : UxText.Get("UxCode_Reader_EmptyHint");
         _fullText = BodyText.Text;
-        foreach (var line in _fullText.Split('\n').Where(l => l.TrimStart().StartsWith("#")))
-            TocList.Items.Add(line.Trim());
+        int offset = 0;
+        foreach (var line in _fullText.Split('\n'))
+        {
+            if (line.TrimStart().StartsWith("#"))
+            {
+                _headingOffsets.Add(offset);
+                TocList.Items.Add(line.Trim());
+            }
+            offset += line.Length + 1;
+        }
     }
 
     private void OnAddTag(object sender, RoutedEventArgs e)
@@ -34,33 +44,65 @@ public sealed partial class ReaderPage : CancellablePage
 
     private void OnBookmark(object sender, RoutedEventArgs e)
     {
-        var label = UxText.Format("UxCode_Reader_BookmarkPositionFormat", (int)ReaderScroll.VerticalOffset);
-        _bookmarks.Add((label, ReaderScroll.VerticalOffset));
+        var text = BodyText.Text;
+        int offset = Anchor();
+        var label = UxText.Format("UxCode_Reader_BookmarkPositionFormat", (int)ReaderScroll.VerticalOffset)
+            + " · " + text.Substring(offset, Math.Min(38, text.Length - offset)).Replace('\n', ' ');
+        _bookmarks.Add((text, offset));
         BookmarkList.Items.Add(label);
     }
 
     private void OnBookmarkSelected(object sender, SelectionChangedEventArgs e)
     {
         if (BookmarkList.SelectedIndex < 0 || BookmarkList.SelectedIndex >= _bookmarks.Count) return;
-        ReaderScroll.ChangeView(null, _bookmarks[BookmarkList.SelectedIndex].Offset, null);
+        var mark = _bookmarks[BookmarkList.SelectedIndex];
+        Jump(mark.Body, mark.Offset);
     }
 
     private void OnTocSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (TocList.SelectedItem is not string title) return;
-        var lines = _fullText.Split('\n');
-        var count = 0;
-        for (var i = 0; i < lines.Length; i++)
+        if (TocList.SelectedIndex < 0 || TocList.SelectedIndex >= _headingOffsets.Count) return;
+        SearchBox.Text = "";
+        Jump(_fullText, _headingOffsets[TocList.SelectedIndex]);
+    }
+
+    private double TopAt(int offset)
+    {
+        var direction = Microsoft.UI.Xaml.Documents.LogicalDirection.Forward;
+        var point = BodyText.ContentStart.GetPositionAtOffset(offset, direction);
+        return point?.GetCharacterRect(direction).Y ?? BodyText.ActualHeight;
+    }
+
+    private int Anchor()
+    {
+        int lo = 0, hi = BodyText.Text.Length;
+        while (lo < hi)
         {
-            if (lines[i].Trim() == title) { ReaderScroll.ChangeView(null, i * 24, null); return; }
-            count += lines[i].Length / 60 + 1;
+            int mid = lo + (hi - lo) / 2;
+            if (TopAt(mid) < ReaderScroll.VerticalOffset) lo = mid + 1;
+            else hi = mid;
         }
-        ReaderScroll.ChangeView(null, count * 24, null);
+        return lo;
+    }
+
+    private void Jump(string text, int offset)
+    {
+        var request = ++_jump;
+        if (BodyText.Text != text) BodyText.Text = text;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!IsLoaded || request != _jump || BodyText.Text != text) return;
+            BodyText.UpdateLayout();
+            ReaderScroll.ChangeView(null, TopAt(offset), null, true);
+            ReaderScroll.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+        });
     }
 
     private void OnFocus(object sender, RoutedEventArgs e)
     {
+        var anchor = Anchor();
         ChromePanel.Visibility = ChromePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        Jump(BodyText.Text, anchor);
         FocusButton.Content = ChromePanel.Visibility == Visibility.Visible ? "Focus" : "Exit focus";
     }
 

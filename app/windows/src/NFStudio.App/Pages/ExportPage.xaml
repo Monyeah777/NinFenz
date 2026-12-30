@@ -23,10 +23,13 @@
         </StackPanel>
         <ListView x:Name="SectionList" Height="120" AutomationProperties.Name="导出章节列表" />
         <TextBox x:Uid="ExportPage_PreviewBox" x:Name="PreviewBox" Header="预览" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
-        <ListView x:Name="HistoryList" Height="100" AutomationProperties.Name="导出历史列表" />
+        <ListView x:Name="HistoryList" Height="144" AutomationProperties.Name="导出历史列表" />
+        <HyperlinkButton x:Name="ReuseExport" Click="OnReuseExport" />
+        <TextBlock x:Name="ExportTargets" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+        <CheckBox x:Name="AllowReplace" Visibility="Collapsed"/>
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Uid="ExportPage_Button_03" Content="沿用上次设置导出" Click="OnRedo" />
-            <Button x:Uid="ExportPage_Button_04" Content="检查文件" Click="OnVerify" />
+            <Button x:Uid="ExportPage_Button_04" x:Name="VerifyButton" Content="检查文件" Click="OnVerify" />
         </StackPanel>
         <TextBlock x:Name="StatusText" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
     </StackPanel>

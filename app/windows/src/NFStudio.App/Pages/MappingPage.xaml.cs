@@ -120,6 +120,8 @@ public sealed partial class MappingPage : CancellablePage
 
     private void OnShow(object sender, RoutedEventArgs e) => LoadShow();
 
+    private readonly LocalDrafts _mappingDrafts = new();
+
     private void LoadShow()
     {
         if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
@@ -131,9 +133,11 @@ public sealed partial class MappingPage : CancellablePage
         {
             MappingDetailText.Text = MappingText.ShowDetail(r);
             DigestText.Text = MappingText.ShowDigest(r);
-            if (r.MappingJson is not null) MappingJsonBox.Text = r.MappingJson;
+            _mappingDrafts.Leave();
+            MappingJsonBox.Text = r.MappingJson ?? "";
+            var restored = _mappingDrafts.Enter(id + "@" + MappingVersionBox.Text, MappingJsonBox);
             ShowIssues(IssueList, r.Issues);
-            SetStatus(UxText.Get("UxCode_Mapping_LoadedDetail"));
+            SetStatus(restored ? UxText.Get("UxCode_Polish_Draft") : UxText.Get("UxCode_Mapping_LoadedDetail"));
         }
         else if (call.Response.Ok && call.Value is { Found: false } nf)
         {
@@ -181,6 +185,7 @@ public sealed partial class MappingPage : CancellablePage
         if (call.Value is { } r)
         {
             DigestText.Text = MappingText.SaveDigest(r);
+            _mappingDrafts.Accept();
             SetStatus(UxText.Get("UxCode_Mapping_SavedStatus"));
             ShowIssues(IssueList, r.Issues);
             RefreshList();
@@ -247,7 +252,7 @@ public sealed partial class MappingPage : CancellablePage
     {
         var id = OrderIdBox.Text.Trim();
         if (id.Length == 0) { SetStatus(UxText.Get("UxCode_Mapping_OrderIdRequired")); return ("", null, ""); }
-        if (!id.StartsWith("po_", StringComparison.Ordinal) || id.IndexOfAny(new[] { '/', '\\', '.' }) >= 0) // SR-08：禁止 .. 穿越
+        if (!id.StartsWith("po_", StringComparison.Ordinal) || id.Contains('.') || id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) // SR-08：禁止 .. 穿越
         { SetStatus(UxText.Get("UxCode_Mapping_OrderIdInvalid")); return ("", null, ""); }
         var root = _vm?.Root ?? "";
         var path = Path.Combine(root, "orders", id + ".json");
@@ -266,6 +271,13 @@ public sealed partial class MappingPage : CancellablePage
 
     private void OnArchive(object sender, RoutedEventArgs e)
     {
+        try { ArchiveMapping(); }
+        catch (Exception ex) { App.ReportUiException(ex, "Mapping.Archive"); }
+        finally { ConfirmCheck.IsChecked = false; }
+    }
+
+    private void ArchiveMapping()
+    {
         if (_vm is null && _svc.Mappings is { } mappings) _vm = new MappingPageViewModel(mappings);
         if (_vm is null) return;
         var (path, order, raw) = ReadOrder();
@@ -274,9 +286,9 @@ public sealed partial class MappingPage : CancellablePage
             DatasetIdBox.Text.Trim(), ConfirmCheck.IsChecked == true);
         if (call.Value is { } r)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path).Require());
+            using var orderLock = OrderFileLock.TryAcquire(Path.GetDirectoryName(path).Require(), Path.GetFileNameWithoutExtension(path), out _);
             // SR-22：只有订单文件仍是刚读取的版本才原子写回，否则报告冲突不覆盖。
-            if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, r.UpdatedOrderJson))
+            if (orderLock is null || !AtomicFile.WriteAllTextIfUnchanged(path, raw, r.UpdatedOrderJson))
             {
                 ErrorText.Text = UxText.Get("UxCode_Mapping_OrderModifiedError");
                 SetStatus(UxText.Get("UxCode_Mapping_ArchiveConflictStatus"));

@@ -27,7 +27,7 @@ public sealed partial class OrdersPage
         var svc = _svc.Orders;
         if (svc is null)
         {
-            ApplyListChrome(null);
+            if (_listVm == null) ApplyListChrome(null);
             ShowStatus(OrderPageText.CoreNotReady(_svc.Error));
             return;
         }

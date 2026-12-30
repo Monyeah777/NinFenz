@@ -25,7 +25,7 @@ public sealed partial class WorkbenchPage
     private void UpdateInheritedLayout()
     {
         var count = Inheritable().Count();
-        NodeInherit.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        NodeInherit.Visibility = count > 0 && _focusedNode == null ? Visibility.Visible : Visibility.Collapsed;
         NodeInherit.Label = UxText.Format("UxCode_Workbench_NodeInherit", count);
         AutomationProperties.SetName(NodeInherit, NodeInherit.Label);
         NodeArrange.IsEnabled = _adeManualPositions.Count > 0;
@@ -40,6 +40,7 @@ public sealed partial class WorkbenchPage
         AdeStatus.Text = UxText.Get("UxCode_Workbench_NodeRestored");
         SaveAdeCanvasPositions();
         RenderAdeCanvas();
+        BuildOverview();
     }
 
     private void OnArrangeNodes(object sender, RoutedEventArgs e) => ResetAdeCanvasLayout();
@@ -65,6 +66,7 @@ public sealed partial class WorkbenchPage
 
     private void OnMoveNode(object sender, RoutedEventArgs e)
     {
+        if (_focusedNode != null) return;
         if (_placing) { CommitMove(); return; }
         if (_adeDragButton != null || SelectedNode is not { } node || !_adeButtonById.TryGetValue(node.NodeId, out var button)) return;
         _placing = true;
@@ -105,14 +107,22 @@ public sealed partial class WorkbenchPage
         HideAdeGuides();
         NodeMove.Label = UxText.Get("UxCode_Workbench_NodeMove");
         AutomationProperties.SetName(NodeMove, NodeMove.Label);
-        NodeMoveHint.Text = UxText.Get("UxCode_Workbench_NodeCanvasKeyboardHint");
-        Canvas.SetZIndex(button, button.Tag is int index && index == AdeGraphList.SelectedIndex ? 2 : 1);
+        NodeMoveHint.Text = UxText.Get(_focusedNode == null ? "UxCode_Workbench_NodeCanvasKeyboardHint" : "UxCode_Workbench_NodeFocusHelp");
+        if (button.Tag is int index && index < _adeView.Count)
+        {
+            var id = _adeView[index].NodeId;
+            var related = SelectedNode is { } current && _links.TryGetValue(current.NodeId, out var edges)
+                && edges.Any(edge => edge.From == id || edge.To == id);
+            Canvas.SetZIndex(button, index == AdeGraphList.SelectedIndex ? 3 : related ? 2 : 1);
+        }
         AdeGraphCanvas.Width = _adeButtonById.Values.Max(b => Canvas.GetLeft(b)) + AdeCardWidth + AdeLayoutPad;
         AdeGraphCanvas.Height = _adeButtonById.Values.Max(b => Canvas.GetTop(b)) + AdeCardHeight + AdeLayoutPad;
+        DrawGroup();
     }
 
     private bool CancelAdeMove()
     {
+        ClearPendingMove();
         if (_adeDragButton is not { } button) return false;
         PreviewMove(button, _adeDragStartLeft, _adeDragStartTop);
         EndMove(button);
@@ -131,6 +141,7 @@ public sealed partial class WorkbenchPage
         _adeManualPositions[id] = point;
         AdeStatus.Text = UxText.Format("UxCode_Workbench_NodeMoved", _adeView[index].Label, Math.Round(point.X), Math.Round(point.Y));
         SaveAdeCanvasPositions();
+        BuildOverview();
         button.StartBringIntoView();
     }
 }

@@ -15,6 +15,15 @@ public sealed partial class StateView : UserControl
     public StateView()
     {
         InitializeComponent();
+        SizeChanged += (_, _) => FitArt();
+        RegisterPropertyChangedCallback(FontSizeProperty, (_, _) => FitArt());
+    }
+
+    private void FitArt()
+    {
+        if (State == null) return;
+        StateArt.MaxHeight = FontSize > 18 || ActualWidth < 360 ? 48 : 132;
+        StateArt.MaxWidth = Math.Min(220, Math.Max(1, ActualWidth - 42));
     }
 
     public void Show(PageStateView state)
@@ -22,6 +31,7 @@ public sealed partial class StateView : UserControl
         ArgumentNullException.ThrowIfNull(state);
         State = state;
         StateArt.Show(state.Illustration);
+        FitArt();
         StateGlyph.Text = state.Glyph;
         StateGlyph.Visibility = state.Illustration == StateIllustrationKind.None ? Visibility.Visible : Visibility.Collapsed;
         StateHeadline.Text = state.Headline;

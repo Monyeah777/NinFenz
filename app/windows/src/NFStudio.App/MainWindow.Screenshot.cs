@@ -35,7 +35,20 @@ public sealed partial class MainWindow
         VersionText.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         ExpertWorkbenchToggle.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         SetPrimaryExpertEntryVisible(!on);
-        if (on) CloseOverlays();
+        if (on)
+        {
+            ResetReview();
+            CloseOverlays();
+            GlobalSearchBox.Text = ExpertFilterBox.Text = "";
+            GlobalSearchList.Items.Clear();
+            _paletteRows.Clear();
+            _pickedResult = false;
+            ScreenshotModeBadge.Text = UxText.Get("UxCode_Polish_Mask");
+        }
+        RenderRecent();
+        ReviewLink.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+        Title = "NF Studio · " + ShellContextText.Text + (on || _targetPath.Length == 0 ? "" : " · " + _targetPath);
+        ToolTipService.SetToolTip(ScreenshotModeLink, on ? ScreenshotModeBadge.Text : AutomationProperties.GetName(ScreenshotModeLink));
         ApplyScreenshotPrivacy(on);
         RenderActionHistory();
     }

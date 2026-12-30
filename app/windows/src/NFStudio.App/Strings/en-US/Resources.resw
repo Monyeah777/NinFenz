@@ -6300,4 +6300,7 @@ candidates: </value></data>
   <data name="UxCode_PortGraph_WatchHeader" xml:space="preserve"><value>Background watch status (state directory)</value></data>
   <data name="UxCode_PortGraph_WatchStatePlaceholder" xml:space="preserve"><value>plan-watch state directory path</value></data>
   <data name="UxCode_PortGraph_WatchStatusButton" xml:space="preserve"><value>Read watch status</value></data>
+  <data name="UxCode_PortGraph_InvalidAction" xml:space="preserve"><value>Choose a supported action. No changes were made.</value></data>
+  <data name="UxCode_Export_HistoryUnavailable" xml:space="preserve"><value>Could not save export history. Check the app data folder and its permissions.</value></data>
+  <data name="UxCode_Export_ReadFailed" xml:space="preserve"><value>Could not read the file. Check permissions and close any app locking it.</value></data>
 </root>

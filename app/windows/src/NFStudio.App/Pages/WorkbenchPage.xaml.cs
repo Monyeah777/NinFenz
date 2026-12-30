@@ -334,11 +334,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         FormalModuleBand.Padding = new Thickness(compact ? 8 : 12, compact ? 6 : 10, compact ? 8 : 12, compact ? 6 : 10);
         FormalCardBand.Padding = new Thickness(compact ? 10 : 16);
         FormalBracketBand.Padding = new Thickness(compact ? 8 : 14, compact ? 4 : 8, compact ? 8 : 14, compact ? 4 : 8);
-        FormalStackBand.Spacing = compact ? -2 : 0;
-        FormalModuleTitle.FontSize = compact ? 12 : 14;
-        FormalCardTitle.FontSize = compact ? 14 : 18;
-        FormalBracketTitle.FontSize = compact ? 13 : 16;
-        FormalStackTitle.FontSize = compact ? 12 : 15;
+        FormalStackBand.Spacing = compact ? 2 : 6;
     }
 
 
@@ -381,6 +377,7 @@ public sealed partial class WorkbenchPage : CancellablePage
             if (_floatLeftHidden) { _layout.LeftWidth = _floatLeftWidth; _layout.LeftCollapsed = false; ApplyLayout(); _floatLeftHidden = false; }
         };
         _floatLeftWindow = window;
+        MainWindow.BindFloatingWindow(window);
         window.Activate();
         SetStatus(UxText.Get("UxCode_Workbench_FloatWorkspaceStatus"));
     }
@@ -436,6 +433,7 @@ public sealed partial class WorkbenchPage : CancellablePage
         RightLane.Visibility = Visibility.Collapsed;
         RightColumn.Width = new GridLength(0);
         _floatWindow = window;
+        MainWindow.BindFloatingWindow(window);
         _floatTimer = timer;
         timer.Start();
         window.Activate();
@@ -557,15 +555,14 @@ public sealed partial class WorkbenchPage : CancellablePage
         var node = _adeView[AdeGraphList.SelectedIndex];
         if (!_adeChildren.ContainsKey(node.NodeId)) { AdeStatus.Text = node.Type + UxText.Get("UxCode_Workbench_NodeNoChildren"); return; }
         RememberNodeView();
-        _adeScope = node.NodeId;
-        ApplyAdeFilter(announce: true);
+        SetNodeView(node.NodeId, node.NodeId, 0, "");
         AdeStatus.Text = UxText.Format("UxCode_Workbench_AdeEntered", node.Type, node.Label, _adeView.Count);
     }
 
     private void OnAdeBack(object sender, RoutedEventArgs e)
     {
-        _adeScope = null;
-        ApplyAdeFilter(announce: true);
+        RememberNodeView();
+        SetNodeView(_selectedNodeId, null, 0, "");
     }
 
     private void OnRollbackModuleRun(object sender, RoutedEventArgs e)
@@ -1510,6 +1507,7 @@ public sealed partial class WorkbenchPage : CancellablePage
     {
         args.Handled = true;
         if (CancelAdeMove()) return;
+        if (NodeWorkspace.Visibility == Visibility.Visible && _beforeFocus != null) { ExitNodeFocus(); return; }
         if (NodeWorkspace.Visibility == Visibility.Visible) { CloseNodeWorkspace(); return; }
         _floatWindow?.Close();
         _floatLeftWindow?.Close();

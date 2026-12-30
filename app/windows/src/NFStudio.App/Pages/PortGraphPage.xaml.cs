@@ -32,7 +32,28 @@ public sealed partial class PortGraphPage : CancellablePage
             AssetFilterBox.Items.Add(status);
         AssetFilterBox.SelectedIndex = 0;
         AssetFilterBox.SelectionChanged += (_, _) => RefreshAssets();
+        BindConfirmationTargets();
         Refresh();
+    }
+
+    private void BindConfirmationTargets()
+    {
+        foreach (var box in new[] { PlanPathBox, RequestsPathBox })
+            box.RegisterPropertyChangedCallback(TextBox.TextProperty, (_, _) => ExecConfirmCheck.IsChecked = false);
+        BucketBox.SelectionChanged += (_, _) => ExecConfirmCheck.IsChecked = false;
+        foreach (var box in new[] { ReviewerBox, AssetIdBox, LifecycleNoteBox, ImportRootBox,
+            ProvenancePathBox, ContractBox, ContentLenBox })
+            box.RegisterPropertyChangedCallback(TextBox.TextProperty, (_, _) => ConfirmCheck.IsChecked = false);
+        CandidateList.SelectionChanged += (_, _) => ConfirmCheck.IsChecked = false;
+        LifecycleActionBox.SelectionChanged += (_, _) => ConfirmCheck.IsChecked = false;
+        ImportSourceBox.SelectionChanged += (_, _) => ConfirmCheck.IsChecked = false;
+    }
+
+    private bool TakeConfirmation()
+    {
+        var confirmed = ConfirmCheck.IsChecked == true;
+        ConfirmCheck.IsChecked = false;
+        return confirmed;
     }
 
     private void ApplyLabels()
@@ -151,25 +172,34 @@ public sealed partial class PortGraphPage : CancellablePage
     private void OnPlanClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { PlanText.Text = Unavailable; return; }
-        PlanText.Text = _actions.OrderPlan((OrderIdBox.Text ?? "").Trim());
+        var id = OrderIdBox.Text.Trim();
+        _ = RunActionAsync(PlanText, () => _actions.OrderPlan(id));
     }
 
     private void OnExecClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { ExecText.Text = Unavailable; return; }
-        ExecText.Text = _actions.WritePlan((BucketBox.SelectedItem as string) ?? "", PlanPath, RequestsPath, ExecConfirmCheck.IsChecked == true);
+        var confirmed = ExecConfirmCheck.IsChecked == true;
+        ExecConfirmCheck.IsChecked = false;
+        var bucket = BucketBox.SelectedItem as string ?? "";
+        var plan = PlanPath;
+        var requests = RequestsPath;
+        _ = RunActionAsync(ExecText, () => _actions.WritePlan(bucket, plan, requests, confirmed), write: true);
     }
 
     private void OnReadPlanClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { ReadPlanText.Text = Unavailable; return; }
-        ReadPlanText.Text = _actions.ReadPlan(PlanPath, RequestsPath);
+        var plan = PlanPath;
+        var requests = RequestsPath;
+        _ = RunActionAsync(ReadPlanText, () => _actions.ReadPlan(plan, requests));
     }
 
     private void OnStalePlanClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { StalePlanText.Text = Unavailable; return; }
-        StalePlanText.Text = _actions.StalePlan(PlanPath);
+        var plan = PlanPath;
+        _ = RunActionAsync(StalePlanText, () => _actions.StalePlan(plan));
     }
 
     private void OnLifecycleClick(object sender, RoutedEventArgs e)
@@ -179,8 +209,8 @@ public sealed partial class PortGraphPage : CancellablePage
         var reviewer = (ReviewerBox.Text ?? "").Trim();
         var note = (LifecycleNoteBox.Text ?? "").Trim();
         var action = (LifecycleActionBox.SelectedItem as string) ?? "";
-        LifecycleText.Text = _actions.Lifecycle(action, id, reviewer, note, ConfirmCheck.IsChecked == true);
-        Refresh();
+        var confirmed = TakeConfirmation();
+        _ = RunActionAsync(LifecycleText, () => _actions.Lifecycle(action, id, reviewer, note, confirmed), write: true);
     }
 
     private void OnImportClick(object sender, RoutedEventArgs e)
@@ -188,8 +218,8 @@ public sealed partial class PortGraphPage : CancellablePage
         if (_actions is null) { ImportText.Text = Unavailable; return; }
         var source = (ImportSourceBox.SelectedItem as string) ?? "";
         var rootPath = (ImportRootBox.Text ?? "").Trim();
-        ImportText.Text = _actions.ImportLegacy(source, rootPath, ConfirmCheck.IsChecked == true);
-        Refresh();
+        var confirmed = TakeConfirmation();
+        _ = RunActionAsync(ImportText, () => _actions.ImportLegacy(source, rootPath, confirmed), write: true);
     }
 
     private void OnReenterClick(object sender, RoutedEventArgs e)
@@ -198,64 +228,100 @@ public sealed partial class PortGraphPage : CancellablePage
         var path = (ProvenancePathBox.Text ?? "").Trim();
         var contract = (ContractBox.Text ?? "").Trim();
         var contentLen = (ContentLenBox.Text ?? "").Trim();
-        ReenterText.Text = _actions.Reenter(path, contentLen, contract, ConfirmCheck.IsChecked == true);
-        Refresh();
+        var confirmed = TakeConfirmation();
+        _ = RunActionAsync(ReenterText, () => _actions.Reenter(path, contentLen, contract, confirmed), write: true);
     }
 
     private void OnBatchClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { BatchText.Text = Unavailable; return; }
-        BatchText.Text = _actions.BatchPlan((BatchPathBox.Text ?? "").Trim(), (OrdersDirBox.Text ?? "").Trim());
+        var batch = BatchPathBox.Text.Trim();
+        var orders = OrdersDirBox.Text.Trim();
+        _ = RunActionAsync(BatchText, () => _actions.BatchPlan(batch, orders));
     }
 
     private void OnTemplateClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { TemplateText.Text = Unavailable; return; }
-        TemplateText.Text = _actions.TemplatePlan((TemplatePathBox.Text ?? "").Trim());
+        var template = TemplatePathBox.Text.Trim();
+        _ = RunActionAsync(TemplateText, () => _actions.TemplatePlan(template));
     }
 
     private void OnRouteClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { RouteText.Text = Unavailable; return; }
-        RouteText.Text = _actions.Route((RouteContractBox.Text ?? "").Trim(), (RouteAvailableBox.Text ?? "").Trim(), RouteWriteCheck.IsChecked == true);
+        var contract = RouteContractBox.Text.Trim();
+        var available = RouteAvailableBox.Text.Trim();
+        var allowWrite = RouteWriteCheck.IsChecked == true;
+        _ = RunActionAsync(RouteText, () => _actions.Route(contract, available, allowWrite));
     }
 
     private void OnClosurePlanClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { ClosurePlanText.Text = Unavailable; return; }
-        ClosurePlanText.Text = _actions.ClosurePlan((GoalBox.Text ?? "").Trim(), (SeedsBox.Text ?? "").Trim(), ClosureWriteCheck.IsChecked == true);
+        var goal = GoalBox.Text.Trim();
+        var seeds = SeedsBox.Text.Trim();
+        var allowWrite = ClosureWriteCheck.IsChecked == true;
+        _ = RunActionAsync(ClosurePlanText, () => _actions.ClosurePlan(goal, seeds, allowWrite));
     }
 
     private void OnGraphCheckClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { GraphCheckText.Text = Unavailable; return; }
-        GraphCheckText.Text = _actions.GraphCheck((GraphPathBox.Text ?? "").Trim());
+        var path = GraphPathBox.Text.Trim();
+        _ = RunActionAsync(GraphCheckText, () => _actions.GraphCheck(path));
     }
 
     private void OnStaleDiffClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { StaleDiffText.Text = Unavailable; return; }
-        StaleDiffText.Text = _actions.StaleDiff((PreviousCheckBox.Text ?? "").Trim(), (CurrentCheckBox.Text ?? "").Trim());
+        var previous = PreviousCheckBox.Text.Trim();
+        var current = CurrentCheckBox.Text.Trim();
+        _ = RunActionAsync(StaleDiffText, () => _actions.StaleDiff(previous, current));
     }
 
     private void OnWatchStatusClick(object sender, RoutedEventArgs e)
     {
         if (_actions is null) { WatchText.Text = Unavailable; return; }
-        WatchText.Text = _actions.WatchStatus((WatchStateBox.Text ?? "").Trim());
+        var path = WatchStateBox.Text.Trim();
+        _ = RunActionAsync(WatchText, () => _actions.WatchStatus(path));
     }
 
-    private void Refresh()
+    private long _ledgerVersion;
+    private long _assetsVersion;
+    private void Refresh() => _ = RefreshLedgerAsync(false);
+    private void RefreshAssets() => _ = RefreshLedgerAsync(true);
+
+    private async Task RefreshLedgerAsync(bool assetsOnly)
     {
         if (_actions is null) { StatusText.Text = Unavailable; return; }
-        StatusText.Text = _actions.RefreshStatus();
-        RefreshCandidates();
-        RefreshAssets();
+        var lease = PageOps.Begin();
+        var filter = AssetFilterBox.SelectedItem as string ?? "";
+        var assetsVersion = ++_assetsVersion;
+        var ledgerVersion = assetsOnly ? _ledgerVersion : ++_ledgerVersion;
+        try
+        {
+            await PageOps.RunAsync(lease, ct => BackgroundWork.Run(() =>
+                (Status: assetsOnly ? null : _actions.RefreshStatus(),
+                 Candidates: assetsOnly ? null : _actions.Candidates(),
+                 Assets: _actions.Assets(filter)), ct), snapshot =>
+            {
+                if (ledgerVersion == _ledgerVersion && snapshot.Candidates is { } candidates)
+                {
+                    StatusText.Text = snapshot.Status;
+                    RefreshCandidates(candidates);
+                }
+                if (assetsVersion == _assetsVersion) DisplayAssets(snapshot.Assets);
+            });
+        }
+        catch (Exception ex)
+        {
+            if (PageOps.IsCurrent(lease) && assetsVersion == _assetsVersion) App.ReportUiException(ex, "PortGraph.Refresh");
+        }
     }
 
-    private void RefreshCandidates()
+    private void RefreshCandidates(PortGraphUiList list)
     {
-        if (_actions is null) return;
-        var list = _actions.Candidates();
         CandidatesHeader.Text = list.Header;
         _candidateIds.Clear();
         CandidateList.Items.Clear();
@@ -263,11 +329,8 @@ public sealed partial class PortGraphPage : CancellablePage
         foreach (var item in list.Items) CandidateList.Items.Add(item);
     }
 
-    private void RefreshAssets()
+    private void DisplayAssets(PortGraphUiList list)
     {
-        if (_actions is null) return;
-        var status = (AssetFilterBox.SelectedItem as string) ?? "";
-        var list = _actions.Assets(status);
         AssetListHeader.Text = list.Header;
         _assetIds.Clear();
         AssetList.Items.Clear();
@@ -292,7 +355,38 @@ public sealed partial class PortGraphPage : CancellablePage
         var index = CandidateList.SelectedIndex;
         var candidateId = index >= 0 && index < _candidateIds.Count ? _candidateIds[index] : null;
         var reviewer = (ReviewerBox.Text ?? "").Trim();
-        ReviewText.Text = _actions.Review(candidateId, decision, reviewer, ConfirmCheck.IsChecked == true);
-        Refresh();
+        var confirmed = TakeConfirmation();
+        _ = RunActionAsync(ReviewText, () => _actions.Review(candidateId, decision, reviewer, confirmed), write: true);
+    }
+
+    private bool _writing;
+    private readonly HashSet<TextBlock> _active = new();
+
+    private async Task RunActionAsync(TextBlock target, Func<string> operation, bool write = false)
+    {
+        if (write && _writing) { StatusText.Text = UxText.Get("UxCode_Polish_Busy"); return; }
+        if (!_active.Add(target)) return;
+        var lease = PageOps.Begin();
+        if (write) _writing = true;
+        try
+        {
+            target.Text = "";
+            await PageOps.RunAsync(lease, ct => BackgroundWork.Run(operation, ct), text =>
+            {
+                target.Text = text;
+                if (write) Refresh();
+            });
+        }
+        catch (Exception ex)
+        {
+            if (!PageOps.IsCurrent(lease)) return;
+            target.Text = SecurityService.RedactText(ex.Message);
+            App.ReportUiException(ex, "PortGraph.Action");
+        }
+        finally
+        {
+            _active.Remove(target);
+            if (write) _writing = false;
+        }
     }
 }

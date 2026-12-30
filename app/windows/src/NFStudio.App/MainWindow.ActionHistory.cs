@@ -106,6 +106,7 @@ public sealed partial class MainWindow
         => ExpertWorkbenchPanel.Visibility == Visibility.Visible
            || CommandSearchOverlay.Visibility == Visibility.Visible
            || HelpOverlay.Visibility == Visibility.Visible
+           || ReviewPane.Visibility == Visibility.Visible
            || IsTextInputFocused()
            || IsFocusOutsideRootForShortcut();
 
@@ -183,8 +184,9 @@ public sealed partial class MainWindow
         RedoLink.IsEnabled = _undoState.CanRedo && !_undoBusy;
         HistoryRefreshLink.IsEnabled = !_undoBusy;
 
-        var undoTip = ActionUndoCopy.UndoTooltip(_undoState);
-        var redoTip = ActionUndoCopy.RedoTooltip(_undoState);
+        var scope = UxText.Get("UxCode_Polish_ScopeHint");
+        var undoTip = AppSettings.ScreenshotMode ? scope : ActionUndoCopy.UndoTooltip(_undoState) + " " + scope;
+        var redoTip = AppSettings.ScreenshotMode ? scope : ActionUndoCopy.RedoTooltip(_undoState) + " " + scope;
         AutomationProperties.SetName(UndoLink, undoTip);
         AutomationProperties.SetName(RedoLink, redoTip);
         ToolTipService.SetToolTip(UndoLink, undoTip);
@@ -214,8 +216,10 @@ public sealed partial class MainWindow
         _undoBusy = true;
         try
         {
+            var shown = _undoState.Undo;
             if (!ReloadActionUndoState()) return;
             var cand = _undoState.Undo;
+            if (shown != cand) { _actionNotice = UxText.Get("UxCode_Polish_ActionChanged"); return; }
             if (cand is null) { _actionNotice = ActionUndoCopy.NothingToUndo(); return; }
             var res = _svc.AiActions.Undo(cand.ActionId, cand.SessionId, true);
             if (res.Ok)
@@ -252,8 +256,10 @@ public sealed partial class MainWindow
         _undoBusy = true;
         try
         {
+            var shown = _undoState.Redo;
             if (!ReloadActionUndoState()) return;
             var cand = _undoState.Redo;
+            if (shown != cand) { _actionNotice = UxText.Get("UxCode_Polish_ActionChanged"); return; }
             if (cand is null) { _actionNotice = ActionUndoCopy.NothingToRedo(); return; }
             var res = _svc.AiActions.Redo(cand.ActionId, cand.SessionId, true);
             if (res.Ok)

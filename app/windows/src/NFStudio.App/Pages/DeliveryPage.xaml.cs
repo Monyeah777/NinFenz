@@ -78,12 +78,16 @@ public sealed partial class DeliveryPage : CancellablePage
                 StatusText.Text = result.Ok
                     ? UxText.Format("UxCode_Delivery_GeneratedFormat", result.PackagePath, result.Message)
                     : UxText.Format("UxCode_Delivery_IncompleteFormat", result.PackagePath, result.Message);
+                StatusText.Text += "\n" + UxText.Get("UxCode_Polish_Local");
             }
             else
             {
                 var check = await NFStudio.App.Core.BackgroundWork.Run(() => action == "verify" ? delivery.Verify(path) : delivery.Replay(path, root, version));
                 if (!PageOps.IsCurrent(lease)) return;
-                StatusText.Text = check.Message;
+                StatusText.Text = path + "\n" + check.Message;
+                if (action == "replay")
+                    StatusText.Text += "\n→ " + (check.NewPackage ?? root);
+                StatusText.Text += "\n" + UxText.Get("UxCode_Polish_Local");
             }
             HistoryText.Text = UxText.Format("UxCode_Delivery_HistoryFormat", string.Join("\n", delivery.History(root).Take(5)));
         }
