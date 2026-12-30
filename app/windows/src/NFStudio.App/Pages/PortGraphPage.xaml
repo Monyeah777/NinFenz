@@ -30,6 +30,14 @@
                 <Button x:Name="ExecButton" Click="OnExecClick" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="ExecText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="LifecycleHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="AssetIdBox" Width="220" />
+                <ComboBox x:Name="LifecycleActionBox" Width="160" />
+                <TextBox x:Name="LifecycleNoteBox" Width="260" />
+                <Button x:Name="LifecycleButton" Click="OnLifecycleClick" />
+            </StackPanel>
+            <TextBlock x:Name="LifecycleText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

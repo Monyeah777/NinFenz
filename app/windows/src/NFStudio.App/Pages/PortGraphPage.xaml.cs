@@ -33,6 +33,13 @@ public sealed partial class PortGraphPage : CancellablePage
         foreach (var bucket in new[] { "edit", "run", "export", "audit", "pack", "import", "evidence", "ccos", "trust" })
             BucketBox.Items.Add(bucket);
         BucketBox.SelectedIndex = 0;
+        LifecycleHeader.Text = "资产生命周期（accepted / canonical）";
+        AssetIdBox.PlaceholderText = "资产 id（a_...）";
+        LifecycleNoteBox.PlaceholderText = "备注 / 原因";
+        LifecycleButton.Content = "执行生命周期动作";
+        foreach (var action in new[] { "promote", "deprecate", "mark-stale", "refresh" })
+            LifecycleActionBox.Items.Add(action);
+        LifecycleActionBox.SelectedIndex = 0;
         Refresh();
     }
 
@@ -156,5 +163,30 @@ public sealed partial class PortGraphPage : CancellablePage
                 ExecText.Text = "写计划执行失败: " + (result.Error?.Message ?? "unknown");
         }
         catch (Exception ex) { ExecText.Text = "plan/requests 解析失败: " + ex.Message; }
+    }
+
+    private void OnLifecycleClick(object sender, RoutedEventArgs e)
+    {
+        if (_svc.PortGraph is null) { LifecycleText.Text = "PortGraphService 不可用"; return; }
+        if (ConfirmCheck.IsChecked != true) { LifecycleText.Text = "生命周期写入需要勾选确认"; return; }
+        var id = (AssetIdBox.Text ?? "").Trim();
+        var reviewer = (ReviewerBox.Text ?? "").Trim();
+        var note = (LifecycleNoteBox.Text ?? "").Trim();
+        var action = (LifecycleActionBox.SelectedItem as string) ?? "";
+        if (id.Length == 0) { LifecycleText.Text = "请填写资产 id"; return; }
+        if (reviewer.Length == 0) { LifecycleText.Text = "请填写审核人"; return; }
+        if (action.Length == 0) { LifecycleText.Text = "请选择生命周期动作"; return; }
+        var at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss") + "Z";
+        var result = action switch
+        {
+            "promote" => _svc.PortGraph.LedgerPromote(id, reviewer, at, note, confirm: true),
+            "deprecate" => _svc.PortGraph.LedgerDeprecate(id, reviewer, at, note, null, confirm: true),
+            "mark-stale" => _svc.PortGraph.LedgerMarkStale(id, reviewer, at, note, confirm: true),
+            _ => _svc.PortGraph.LedgerRefresh(id, reviewer, at, note, confirm: true),
+        };
+        LifecycleText.Text = result.Ok
+            ? "生命周期动作完成: " + action + " " + id
+            : "生命周期动作失败: " + (result.Error?.Message ?? "unknown");
+        Refresh();
     }
 }
