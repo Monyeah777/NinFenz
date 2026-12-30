@@ -248,7 +248,9 @@
       "reflow_import_write": true,
       "reflow_reimport_skipped": true,
       "desktop_import_write": true,
-      "candidates_after_desktop": 2
+      "candidates_after_desktop": 2,
+      "run_bucket_write_plan": true,
+      "watch_live_pid": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

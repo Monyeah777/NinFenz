@@ -3,8 +3,8 @@
 Launches the built Release app with a temporary --data-root, drives the global search to the
 Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
 IADE/reflow/desktop legacy imports, candidate acceptance/rejection, lifecycle promote/deprecate and provenance
-reentry writes, asset-partition browsing, same-bucket write-plan execution and a plan-stale check,
-and reads a plan-watch state directory.
+reentry writes, asset-partition browsing, edit/run-bucket write-plan execution, a live watcher
+status read and a plan-stale check, and reads a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -92,6 +92,24 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     write_requests_path = smoke_root / "write-requests.json"
     write_plan_path.write_text(json.dumps(write_plan), encoding="utf-8")
     write_requests_path.write_text(json.dumps(write_requests), encoding="utf-8")
+    registry = json.loads((ROOT / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    run_entry = next(e for e in registry["entries"] if e["name"] == "workbench-assemble-v2")
+    run_plan_env = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.workbench-assemble-v2.out@1", "seeds": ["nf.op.workbench-assemble-v2.in@1"], "allow_write": True}), "--json").envelope()
+    assert run_plan_env["ok"] is True and run_plan_env["result"]["reachable"] is True
+    run_plan = run_plan_env["result"]
+    assert run_plan["schema"] == "nf-port-closure-plan/1" and run_plan["steps"][0]["provider_id"] == "core_op:workbench-assemble-v2"
+    run_requests = {run_plan["steps"][0]["step"]: run_entry["examples"][0]["input"]}
+    run_plan_path = smoke_root / "run-plan.json"
+    run_requests_path = smoke_root / "run-requests.json"
+    run_plan_path.write_text(json.dumps(run_plan), encoding="utf-8")
+    run_requests_path.write_text(json.dumps(run_requests), encoding="utf-8")
+    watch_live = smoke_root / "watch-live"
+    watch_live.mkdir()
+    live_state = {"schema": "nf-port-plan-watch/1", "status": "running", "pid": os.getpid(), "cycles": 5,
+                  "cycles_completed": 2, "last": {"stale": 0, "fresh": 1, "exec": {"ok": 1, "failed": 0}},
+                  "error": None}
+    (watch_live / "state.json").write_text(json.dumps(live_state), encoding="utf-8")
     reflow_root = smoke_root / "reflow-export"
     reflow_assets = reflow_root / "assets"
     (reflow_assets / "content").mkdir(parents=True)
@@ -128,6 +146,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-ProvenancePath", str(provenance), "-Contract", "nf.asset.text@1", "-ContentLen", "3",
              "-WritePlanPath", str(write_plan_path), "-WriteRequestsPath", str(write_requests_path),
              "-WritePlanDigest", write_plan["plan_digest"],
+             "-RunPlanPath", str(run_plan_path), "-RunRequestsPath", str(run_requests_path),
+             "-WatchStateLive", str(watch_live),
              "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
@@ -206,6 +226,11 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["desktop_import_text"] == "import done: source=desktop imported=1 skipped=0 invalid=0"
     assert payload["candidates_after_desktop"] == "candidates (candidate): 2"
     assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
+    assert payload["run_plan_error_text"] in {"write plan requires the confirm checkbox", "plan and requests paths are required"}
+    assert payload["run_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
+    assert payload["watch_live_status"] == (
+        f"watch: status=running pid={os.getpid()} alive=true effective=running "
+        "cycles=2/5 stale=0 fresh=1 exec_ok=1 exec_failed=0")
     assert rendered_md == "1.50 kg\n"
     assert rendered_manifest is not None and rendered_manifest["title"] == "ui write plan"
     assert sorted(f["target"] for f in rendered_manifest["files"]) == ["html", "md"]

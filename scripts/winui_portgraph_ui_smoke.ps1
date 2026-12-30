@@ -20,6 +20,9 @@ param(
     [string]$WritePlanPath = "",
     [string]$WriteRequestsPath = "",
     [string]$WritePlanDigest = "",
+    [string]$RunPlanPath = "",
+    [string]$RunRequestsPath = "",
+    [string]$WatchStateLive = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -263,6 +266,44 @@ try {
         Invoke-El $execBtn2
         $writePlanText = Wait-TextStarts $root "ExecText" "write plan: ok=true " 20
     }
+    $runPlanText = $null
+    $runPlanErrorText = $null
+    if ($RunPlanPath -ne "" -and $RunRequestsPath -ne "") {
+        Select-ComboItem $root "BucketBox" "run"
+        $planBox3 = Wait-ById $root "PlanPathBox" 10
+        $reqBox3 = Wait-ById $root "RequestsPathBox" 10
+        Set-El $planBox3 ""
+        Set-El $reqBox3 ""
+        $execBtn3 = Wait-ById $root "ExecButton" 10
+        Invoke-El $execBtn3
+        $execEl = Wait-ById $root "ExecText" 5
+        $runPlanErrorText = $null
+        $pEnd = (Get-Date).AddSeconds(5)
+        while ((Get-Date) -lt $pEnd) {
+            $t = $execEl.Current.Name
+            if (-not ($t.StartsWith("write plan: ok=true "))) { $runPlanErrorText = $t; break }
+            Start-Sleep -Milliseconds 150
+        }
+        if (-not $runPlanErrorText) { throw "exec error probe did not change text" }
+        Set-El $planBox3 $RunPlanPath
+        Set-El $reqBox3 $RunRequestsPath
+        $runPlanText = $null
+        for ($i = 0; $i -lt 8; $i++) {
+            Invoke-El $execBtn3
+            $oEnd = (Get-Date).AddSeconds(3)
+            while ((Get-Date) -lt $oEnd) {
+                $t2 = $execEl.Current.Name
+                if ($t2.StartsWith("write plan: ok=true ")) { $runPlanText = $t2; break }
+                Start-Sleep -Milliseconds 150
+            }
+            if ($runPlanText) { break }
+            $ec = Wait-ById $root "ExecConfirmCheck" 10
+            $pat = $ec.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+            $pat.Toggle()
+            Start-Sleep -Milliseconds 500
+        }
+        if (-not $runPlanText) { throw "run plan did not execute after confirm retries" }
+    }
     $importDoneText = $null
     $candidatesAfterImport = $null
     if ($ImportRoot -ne "") {
@@ -403,7 +444,15 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_canonical = $assetsCanonical; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    $watchLiveText = $null
+    if ($WatchStateLive -ne "") {
+        $watchBox2 = Wait-ById $root "WatchStateBox" 10
+        Set-El $watchBox2 $WatchStateLive
+        $watchBtn2 = Wait-ById $root "WatchStatusButton" 10
+        Invoke-El $watchBtn2
+        $watchLiveText = Wait-TextStarts $root "WatchText" "watch: status=running" 10
+    }
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_canonical = $assetsCanonical; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
