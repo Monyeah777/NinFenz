@@ -241,9 +241,9 @@
   "gates": {
     "QA0": {
       "checks": 10,
-      "fail": 1,
+      "fail": 0,
       "open": 0,
-      "pass": 9
+      "pass": 10
     },
     "QA1": {
       "checks": 3,
@@ -283,9 +283,9 @@
     },
     "QA7": {
       "checks": 7,
-      "fail": 1,
+      "fail": 0,
       "open": 0,
-      "pass": 6
+      "pass": 7
     },
     "QA8": {
       "checks": 3,
@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "51ddf4c6e0af9b7fcc4c377c6f999ce3afc4513e",
+  "head": "2ebaf490c5c5a2c6b746f5eb8605e198ff474880",
   "open_items": [
     {
       "id": "S3",
@@ -450,7 +450,7 @@
     },
     {
       "check": "q0-schema-tests",
-      "detail": "exit=1（期望 0），日志 app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_-q.log",
+      "detail": null,
       "evidence": {
         "argv": [
           "python",
@@ -460,13 +460,13 @@
           "app/tests/test_schema_negative.py",
           "-q"
         ],
-        "exit": 1,
+        "exit": 0,
         "log": "app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_-q.log",
         "summary": {
           "collected": null,
           "errors": null,
-          "failed": 2,
-          "passed": 2381
+          "failed": null,
+          "passed": 2385
         }
       },
       "gate": "QA0",
@@ -474,7 +474,7 @@
       "next": null,
       "owner": null,
       "required": true,
-      "status": "FAIL",
+      "status": "PASS",
       "title": "schema 正/反样例测试全绿"
     },
     {
@@ -1144,7 +1144,7 @@
     },
     {
       "check": "q7-agent-trace-v2",
-      "detail": "exit=1（期望 0），日志 app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_app-tests-test_v2_schema_dispatch.py_-.log",
+      "detail": null,
       "evidence": {
         "argv": [
           "python",
@@ -1155,13 +1155,13 @@
           "app/tests/test_v2_schema_dispatch.py",
           "-q"
         ],
-        "exit": 1,
+        "exit": 0,
         "log": "app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_app-tests-test_v2_schema_dispatch.py_-.log",
         "summary": {
           "collected": null,
           "errors": null,
-          "failed": 2,
-          "passed": 2385
+          "failed": null,
+          "passed": 2389
         }
       },
       "gate": "QA7",
@@ -1169,7 +1169,7 @@
       "next": null,
       "owner": null,
       "required": true,
-      "status": "FAIL",
+      "status": "PASS",
       "title": "trace/2 契约正反例与分派"
     },
     {
@@ -1264,7 +1264,7 @@
     "dimensions": 18,
     "gap": 0,
     "open": 3,
-    "p0": 2,
+    "p0": 0,
     "p1": 3,
     "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
