@@ -22,6 +22,7 @@ internal static class AiControlPlaneContractsTests
         Point(check);
         PortGraph(check);
         PortGraphView(check);
+        PortGraphWrites(check);
     }
 
     private static void AiActions(Action<bool, string> check)
@@ -657,6 +658,45 @@ internal static class AiControlPlaneContractsTests
             probe.Fail = true;
             var failed = vm.LedgerVerify();
             check(failed.Value is null && !failed.Response.Ok && failed.Response.Error?.Code == "NF-PROBE-001", p + "error has no typed value");
+        }
+        catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
+    }
+
+    private static void PortGraphWrites(Action<bool, string> check)
+    {
+        const string p = "portgraph.write.";
+        try
+        {
+            using var probe = new CoreWrapperProbe();
+            var home = CoreTestSupport.NewHome("b97-port-write");
+            try
+            {
+                var svc = new PortGraphService(probe.Client, home);
+                const string at = "2026-01-01T00:00:00Z";
+                var r = svc.LedgerPropose(new JsonObject { ["id"] = "a_1" }, true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-propose" && probe.Last.In["root"]?.GetValue<string>() == home, p + "propose");
+                r = svc.LedgerImport("iade", "/tmp/src", at, true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-import" && probe.Last.In["source"]?.GetValue<string>() == "iade"
+                    && probe.Last.In["source_root"]?.GetValue<string>() == "/tmp/src", p + "import");
+                r = svc.LedgerReenter(new JsonObject { ["schema"] = "nf-provenance/1" }, 3, "nf.asset.text@1", at, true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-reenter" && probe.Last.In["content_len"]?.GetValue<int>() == 3
+                    && probe.Last.In["contract"]?.GetValue<string>() == "nf.asset.text@1", p + "reenter");
+                r = svc.LedgerReview("a_1", "accept", "tester", at, "ok", true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-review" && probe.Last.In["decision"]?.GetValue<string>() == "accept"
+                    && probe.Last.In["reviewer"]?.GetValue<string>() == "tester" && probe.Last.In["note"]?.GetValue<string>() == "ok", p + "review");
+                r = svc.LedgerPromote("a_1", "curator", at, "note", true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-promote" && probe.Last.In["id"]?.GetValue<string>() == "a_1", p + "promote");
+                r = svc.LedgerDeprecate("a_1", "curator", at, "note", new JsonObject { ["id"] = "a_2" }, true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-deprecate" && (probe.Last.In["replaced_by"] as JsonObject)?["id"]?.GetValue<string>() == "a_2", p + "deprecate with replacement");
+                r = svc.LedgerMarkStale("a_1", "curator", at, "source changed", true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-mark-stale" && probe.Last.In["reason"]?.GetValue<string>() == "source changed", p + "mark stale");
+                r = svc.LedgerRefresh("a_1", "curator", at, "reconciled", true);
+                check(r.Ok && probe.Last.Op == "asset-ledger-refresh" && probe.Last.In["note"]?.GetValue<string>() == "reconciled", p + "refresh");
+                probe.Clear();
+                r = svc.LedgerMarkStale("a_1", "curator", at, "x");
+                check(!r.Ok && probe.Count == 0 && r.Error?.Code == "NF-E-003", p + "unconfirmed write never calls core");
+            }
+            finally { CoreTestSupport.TryDelete(home); }
         }
         catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
     }

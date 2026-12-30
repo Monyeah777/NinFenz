@@ -130,8 +130,8 @@ def test_04_no_bare_missing_or_not_applicable():
     assert codes == {"studio_not_wired", "android_not_in_daily_registry", "op_deprecated_replaced"}
     s = doc["summary"]
     assert s["status_totals"]["missing"] > 0 and s["status_totals"]["not_applicable"] > 0
-    assert s["status_totals"]["missing"] + s["status_totals"]["not_applicable"] == 1309
-    assert s["reason_codes"]["studio_not_wired"] == 440
+    assert s["status_totals"]["missing"] + s["status_totals"]["not_applicable"] == 1301
+    assert s["reason_codes"]["studio_not_wired"] == 432
     assert s["reason_codes"]["android_not_in_daily_registry"] == 868
     assert s["reason_codes"]["op_deprecated_replaced"] == 1
 
@@ -144,7 +144,7 @@ def test_05_generated_from_real_sources_not_hand_list():
     for op in ("action-kinds", "assemble-run", "draft-create", "human-confirm", "sync-status"):
         assert op not in src, "生成器不得手抄 op 名单：%s" % op
     inv = sm.collect_inventories(REPO, reg["registry_digest"])
-    assert len(inv["studio"]) == 445 and len(inv["cli"]) == 885 and len(inv["mcp"]) == 885
+    assert len(inv["studio"]) == 453 and len(inv["cli"]) == 885 and len(inv["mcp"]) == 885
     assert len(inv["tui"]) == 885 and len(inv["android"]) == 16
     cli_routes = [ev.get("route") for ev in inv["cli"].values()]
     assert cli_routes.count("python") == 287 and cli_routes.count("rust") == 598
@@ -238,7 +238,7 @@ def test_09_cli_show_verify_coverage_readonly(tmp_path: Path):
     one = run_cli("surface-matrix", "show", "--op", "action-kinds", "--json").envelope()
     assert one["ok"] and one["result"] == row
     human = run_cli("surface-matrix", "show").stdout
-    assert "nf-surface-consistency-matrix/1" in human and "matrix digest" in human and "present=445" in human
+    assert "nf-surface-consistency-matrix/1" in human and "matrix digest" in human and "present=453" in human
     rv = run_cli("surface-matrix", "verify", "--json").envelope()
     assert rv["ok"] and rv["result"]["ok"] is True and rv["result"]["issues"] == []
     assert rv["result"]["matrix_digest"] == doc["digest"] and rv["result"]["ops_total"] == 885
@@ -374,7 +374,7 @@ def test_13_summary_and_coverage_counts_consistent():
         assert (c["present"], c["missing"], c["not_applicable"]) == (base["present"], base["missing"], base["not_applicable"])
         assert c["applicable"] == base["present"] + base["missing"]
         assert c["coverage_pct"] == round(100.0 * base["present"] / c["applicable"], 1)
-    assert cov["by_surface"]["studio"]["present"] == 445 and cov["by_surface"]["studio"]["missing"] == 440
+    assert cov["by_surface"]["studio"]["present"] == 453 and cov["by_surface"]["studio"]["missing"] == 432
     assert cov["by_surface"]["android"]["present"] == 16 and cov["by_surface"]["android"]["missing"] == 868
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
 

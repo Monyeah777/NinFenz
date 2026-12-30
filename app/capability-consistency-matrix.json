@@ -1,5 +1,5 @@
 {
-  "digest": "486624b591f58f151162c83b4ce94ed8c01f890e095c47e0eb2ac949dcb74ca1",
+  "digest": "d165f46c9519f95b56cb31b7a2c2d29648d2e7dbfee7189c53aacf3f63d92d42",
   "generated_by": "scripts/nf_surface_matrix.py --write",
   "ops": [
     {
@@ -3863,11 +3863,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-deprecate\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_deprecate at line 84",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -3919,11 +3920,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-import\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_import at line 58",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -4032,11 +4034,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-mark-stale\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_mark_stale at line 90",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -4088,11 +4091,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-promote\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_promote at line 76",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -4144,11 +4148,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-propose\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_propose at line 52",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -4200,11 +4205,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-reenter\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_reenter at line 64",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -4256,11 +4262,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-refresh\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_refresh at line 96",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -4312,11 +4319,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"asset-ledger-review\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_asset_ledger_review at line 70",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -50487,9 +50495,9 @@
         "present": 885
       },
       "studio": {
-        "missing": 440,
+        "missing": 432,
         "not_applicable": 0,
-        "present": 445
+        "present": 453
       },
       "tui": {
         "missing": 0,
@@ -50502,14 +50510,14 @@
     "reason_codes": {
       "android_not_in_daily_registry": 868,
       "op_deprecated_replaced": 1,
-      "studio_not_wired": 440
+      "studio_not_wired": 432
     },
     "rows_with_missing": 878,
     "rows_with_not_applicable": 1,
     "status_totals": {
-      "missing": 1308,
+      "missing": 1300,
       "not_applicable": 1,
-      "present": 3116
+      "present": 3124
     },
     "surfaces_total": 5
   },

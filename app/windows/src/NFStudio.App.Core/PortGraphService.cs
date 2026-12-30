@@ -43,4 +43,56 @@ public sealed class PortGraphService
     }
 
     public CoreResponse LedgerVerify() => _client.CallOp(CoreOps.op_asset_ledger_verify, new JsonObject { ["root"] = _home });
+
+    private static CoreResponse ConfirmRequired() => CoreResponse.Parse("{\"ok\":false,\"exit\":3,\"error\":{\"code\":\"NF-E-003\",\"message\":\"write op requires explicit confirm\",\"fix\":\"set confirm=true only after user review\",\"exit\":3}}");
+
+    public CoreResponse LedgerPropose(JsonObject asset, bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_propose, new JsonObject { ["root"] = _home, ["asset"] = asset.DeepClone() });
+    }
+
+    public CoreResponse LedgerImport(string source, string sourceRoot, string at, bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_import, new JsonObject { ["root"] = _home, ["source"] = source, ["source_root"] = sourceRoot, ["at"] = at });
+    }
+
+    public CoreResponse LedgerReenter(JsonObject provenance, long contentLen, string contract, string at, bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_reenter, new JsonObject { ["root"] = _home, ["provenance"] = provenance.DeepClone(), ["content_len"] = contentLen, ["contract"] = contract, ["at"] = at });
+    }
+
+    public CoreResponse LedgerReview(string id, string decision, string reviewer, string at, string note = "", bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_review, new JsonObject { ["root"] = _home, ["id"] = id, ["decision"] = decision, ["reviewer"] = reviewer, ["at"] = at, ["note"] = note });
+    }
+
+    public CoreResponse LedgerPromote(string id, string reviewer, string at, string note = "", bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_promote, new JsonObject { ["root"] = _home, ["id"] = id, ["reviewer"] = reviewer, ["at"] = at, ["note"] = note });
+    }
+
+    public CoreResponse LedgerDeprecate(string id, string reviewer, string at, string note = "", JsonObject? replacedBy = null, bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        var req = new JsonObject { ["root"] = _home, ["id"] = id, ["reviewer"] = reviewer, ["at"] = at, ["note"] = note };
+        if (replacedBy is not null) req["replaced_by"] = replacedBy.DeepClone();
+        return _client.CallOp(CoreOps.op_asset_ledger_deprecate, req);
+    }
+
+    public CoreResponse LedgerMarkStale(string id, string reviewer, string at, string reason, bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_mark_stale, new JsonObject { ["root"] = _home, ["id"] = id, ["reviewer"] = reviewer, ["at"] = at, ["reason"] = reason });
+    }
+
+    public CoreResponse LedgerRefresh(string id, string reviewer, string at, string note = "", bool confirm = false)
+    {
+        if (!confirm) return ConfirmRequired();
+        return _client.CallOp(CoreOps.op_asset_ledger_refresh, new JsonObject { ["root"] = _home, ["id"] = id, ["reviewer"] = reviewer, ["at"] = at, ["note"] = note });
+    }
 }

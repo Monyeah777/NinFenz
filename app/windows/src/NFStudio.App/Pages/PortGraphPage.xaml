@@ -12,6 +12,15 @@
                 <Button x:Name="PlanButton" Click="OnPlanClick" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
             <TextBlock x:Name="PlanText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="CandidatesHeader" TextWrapping="Wrap" />
+            <ListView x:Name="CandidateList" Height="180" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReviewerBox" Width="220" />
+                <CheckBox x:Name="ConfirmCheck" />
+                <Button x:Name="AcceptButton" Click="OnAcceptClick" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Name="RejectButton" Click="OnRejectClick" />
+            </StackPanel>
+            <TextBlock x:Name="ReviewText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

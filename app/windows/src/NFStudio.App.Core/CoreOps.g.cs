@@ -36,7 +36,15 @@ public static class CoreOps
     public const string op_assembly_view_select = "assembly-view-select";
     public const string op_assembly_view_show = "assembly-view-show";
     public const string op_assembly_view_submit_task = "assembly-view-submit-task";
+    public const string op_asset_ledger_deprecate = "asset-ledger-deprecate";
+    public const string op_asset_ledger_import = "asset-ledger-import";
     public const string op_asset_ledger_list = "asset-ledger-list";
+    public const string op_asset_ledger_mark_stale = "asset-ledger-mark-stale";
+    public const string op_asset_ledger_promote = "asset-ledger-promote";
+    public const string op_asset_ledger_propose = "asset-ledger-propose";
+    public const string op_asset_ledger_reenter = "asset-ledger-reenter";
+    public const string op_asset_ledger_refresh = "asset-ledger-refresh";
+    public const string op_asset_ledger_review = "asset-ledger-review";
     public const string op_asset_ledger_verify = "asset-ledger-verify";
     public const string op_build_incremental = "build-incremental";
     public const string op_candidate_accept = "candidate-accept";
