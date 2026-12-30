@@ -21,6 +21,7 @@ internal static class AiControlPlaneContractsTests
         AiLedger(check);
         Point(check);
         PortGraph(check);
+        PortGraphView(check);
     }
 
     private static void AiActions(Action<bool, string> check)
@@ -595,6 +596,67 @@ internal static class AiControlPlaneContractsTests
                 check(!r.Ok && r.Error?.Code == "NF-PROBE-001", p + "error propagation");
             }
             finally { CoreTestSupport.TryDelete(home); }
+        }
+        catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
+    }
+
+    private static void PortGraphView(Action<bool, string> check)
+    {
+        const string p = "portgraph.view.";
+        try
+        {
+            using var probe = new CoreWrapperProbe();
+            var vm = new PortGraphPageViewModel(new PortGraphService(probe.Client, "root-port-view"));
+            check(vm.Root == "root-port-view", p + "root");
+            probe.Result = new JsonObject
+            {
+                ["routable"] = true,
+                ["requirements"] = new JsonArray(new JsonObject(), new JsonObject()),
+                ["plan_digest"] = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ["plans"] = new JsonArray(new JsonObject()),
+                ["legacy"] = false,
+            };
+            var route = vm.Route(new JsonObject());
+            check(route.Value is { Routable: true, Requirements: 2 } && route.Response.Ok, p + "route summary");
+            var plan = vm.TemplatePlan(new JsonObject());
+            check(plan.Value is { Routable: true, Plans: 1 } && plan.Response.Ok, p + "template plan summary");
+            probe.Result = new JsonObject
+            {
+                ["routable"] = false,
+                ["legacy"] = true,
+                ["plans"] = new JsonArray(),
+                ["plan_digest"] = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            };
+            var order = vm.OrderPlan(new JsonObject());
+            check(order.Value is { Routable: false, Legacy: true, Plans: 0 }, p + "legacy order plan summary");
+            var batch = vm.OrderBatchPlan(new JsonObject());
+            check(batch.Value is { Routable: false, Legacy: true, Plans: 0 }, p + "legacy batch plan summary");
+            probe.Result = new JsonObject
+            {
+                ["count"] = 1,
+                ["records"] = new JsonArray(new JsonObject
+                {
+                    ["id"] = "a_test-1",
+                    ["status"] = "accepted",
+                    ["digest"] = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                }),
+            };
+            var list = vm.LedgerList();
+            check(list.Value is { Count: 1 } && list.Value.Records.Count == 1
+                && list.Value.Records[0].Id == "a_test-1" && list.Value.Records[0].Status == "accepted", p + "ledger list view");
+            probe.Result = new JsonObject
+            {
+                ["ok"] = false,
+                ["counts"] = new JsonObject { ["total"] = 2 },
+                ["issues"] = new JsonArray(new JsonObject { ["code"] = "invalid_json", ["path"] = "p", ["message"] = "m" }),
+                ["records_digest"] = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            };
+            var verify = vm.LedgerVerify();
+            check(verify.Value is { Ok: false, Total: 2 } && verify.Value.IssueCodes.Count == 1
+                && verify.Value.IssueCodes[0] == "invalid_json", p + "ledger verify view");
+            probe.Fail = true;
+            var failed = vm.LedgerVerify();
+            check(failed.Value is null && !failed.Response.Ok && failed.Response.Error?.Code == "NF-PROBE-001", p + "error has no typed value");
         }
         catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
     }
