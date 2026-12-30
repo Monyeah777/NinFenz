@@ -278,6 +278,12 @@
       "required": true
     },
     {
+      "detail": "port-call read-only; port-invoke/run/export/audit/pack/import/evidence/ccos/trust each map to their own capability bucket",
+      "id": "port-execution-bucket-boundaries",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "installed plugin store can be projected read-only into nf-port-provider/1 descriptors",
       "id": "installed-plugin-provider-discovery",
       "ok": true,
@@ -304,12 +310,12 @@
   },
   "limitations": [
     "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
-    "no automatic execution of routed steps; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
+    "single-step core_op execution is available (port-call read-only; same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust); multi-step closure plans, plugin/skill steps and background scheduling are not auto-executed; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI acceptance proof is absent in this report"
   ],
   "registry_digest": "8ae0f06fee4bce21458e3382631ea7e424d5442fb2cc330f3bd35c139ec4ed07",
-  "report_digest": "e6da156b569a260a78715db6fe1cec86218e0d1ba6ba306b89090498d6bb313d",
+  "report_digest": "7e8f5d300538c1ff27725824c01998f26e32ada0c12e097f38cffa649cee39b3",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -317,6 +323,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 47
+    "required_passed": 48
   }
 }

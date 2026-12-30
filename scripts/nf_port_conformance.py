@@ -82,6 +82,14 @@ def build():
     sandbox_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_sandbox.py").read_text(encoding="utf-8")
     plugin_runtime_ok = all(x in sandbox_src for x in ("contract_gate", "--route-plan", "--reenter-asset")) and (ROOT / "app" / "cli" / "nf_app" / "plugin_port_invoke.py").is_file() and (ROOT / "app" / "cli" / "nf_app" / "plugin_port_asset.py").is_file()
     add("plugin-port-runtime-gated", plugin_runtime_ok, "sandbox requires a declared/chosen contract gate and can opt-in reenter plugin results as candidates")
+    expected_buckets = {"port-invoke": "edit", "port-run": "run", "port-export": "export", "port-audit": "audit", "port-pack": "pack", "port-import": "import", "port-evidence": "evidence", "port-ccos": "ccos", "port-trust": "trust"}
+    protocol = json.loads((ROOT / "protocol" / "capabilities.json").read_text(encoding="utf-8"))
+    buckets = protocol.get("capabilities", {})
+    entry_by_name = {e["name"]: e for e in reg.get("entries", [])}
+    read_hint = (entry_by_name.get("port-call", {}).get("annotations") or {}).get("readOnlyHint") is True
+    write_hints = all((entry_by_name.get(n, {}).get("annotations") or {}).get("readOnlyHint") is False for n in expected_buckets)
+    bucket_ok = read_hint and write_hints and all(buckets.get(op) == bucket and op in names for op, bucket in expected_buckets.items())
+    add("port-execution-bucket-boundaries", bucket_ok, "port-call read-only; port-invoke/run/export/audit/pack/import/evidence/ccos/trust each map to their own capability bucket")
     provider_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_port_provider.py").read_text(encoding="utf-8")
     add("installed-plugin-provider-discovery", "def installed_providers" in provider_src, "installed plugin store can be projected read-only into nf-port-provider/1 descriptors")
     sem = int(cat.get("counts", {}).get("semantic", 0))
@@ -98,7 +106,7 @@ def build():
         "counts": {"registry_entries": len(names), "providers": len(prov), "contracts": len(cts), "semantic_contracts": sem},
         "checks": checks,
         "summary": {"required_passed": sum(1 for c in req_checks if c["ok"]), "required_failed": sum(1 for c in req_checks if not c["ok"]), "advisory_open": [c["id"] for c in adv_checks if not c["ok"]]},
-        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "no automatic execution of routed steps; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener", "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger", "Studio UI acceptance proof is absent in this report"],
+        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "single-step core_op execution is available (port-call read-only; same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust); multi-step closure plans, plugin/skill steps and background scheduling are not auto-executed; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener", "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger", "Studio UI acceptance proof is absent in this report"],
     }
     doc["report_digest"] = sha(doc)
     return doc
