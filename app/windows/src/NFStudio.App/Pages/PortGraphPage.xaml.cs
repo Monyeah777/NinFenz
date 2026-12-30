@@ -60,6 +60,11 @@ public sealed partial class PortGraphPage : CancellablePage
         RouteButton.Content = "查看合同路由";
         TemplatePathBox.PlaceholderText = "模板文件路径（nf-production-template/1）";
         TemplateButton.Content = "查看模板路由";
+        ReenterHeader.Text = "产物回槽（nf-provenance/1 → candidate）";
+        ProvenancePathBox.PlaceholderText = "provenance JSON 文件路径";
+        ContentLenBox.PlaceholderText = "内容字节数";
+        ContractBox.PlaceholderText = "结果合同（如 nf.asset.text@1）";
+        ReenterButton.Content = "回槽为候选资产";
         Refresh();
     }
 
@@ -185,6 +190,34 @@ public sealed partial class PortGraphPage : CancellablePage
                 TemplateText.Text = "模板路由失败: " + (result.Response.Error?.Message ?? "unknown");
         }
         catch (Exception ex) { TemplateText.Text = "模板解析失败: " + ex.Message; }
+    }
+
+    private void OnReenterClick(object sender, RoutedEventArgs e)
+    {
+        if (_svc.PortGraph is null) { ReenterText.Text = "PortGraphService 不可用"; return; }
+        if (ConfirmCheck.IsChecked != true) { ReenterText.Text = "回槽写入需要勾选确认"; return; }
+        var path = (ProvenancePathBox.Text ?? "").Trim();
+        var contract = (ContractBox.Text ?? "").Trim();
+        if (path.Length == 0 || contract.Length == 0) { ReenterText.Text = "请填写 provenance 文件与结果合同"; return; }
+        if (!System.IO.File.Exists(path)) { ReenterText.Text = "找不到 provenance 文件"; return; }
+        if (!long.TryParse((ContentLenBox.Text ?? "").Trim(), out var contentLen) || contentLen < 0)
+        {
+            ReenterText.Text = "内容字节数必须是非负整数";
+            return;
+        }
+        try
+        {
+            var provenance = JsonNode.Parse(System.IO.File.ReadAllText(path)) as JsonObject;
+            if (provenance is null) { ReenterText.Text = "provenance 文件不是 JSON 对象"; return; }
+            var at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss") + "Z";
+            var result = _svc.PortGraph.LedgerReenter(provenance, contentLen, contract, at, confirm: true);
+            if (result.Ok && result.Result is JsonObject obj)
+                ReenterText.Text = "回槽完成: id=" + (obj["id"]?.ToString() ?? "-") + " status=" + (obj["status"]?.ToString() ?? "-");
+            else
+                ReenterText.Text = "回槽失败: " + (result.Error?.Message ?? "unknown");
+        }
+        catch (Exception ex) { ReenterText.Text = "provenance 解析失败: " + ex.Message; }
+        Refresh();
     }
 
     private void RefreshCandidates()

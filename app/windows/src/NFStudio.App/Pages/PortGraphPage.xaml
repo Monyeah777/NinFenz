@@ -66,6 +66,14 @@
                 <Button x:Name="TemplateButton" Click="OnTemplateClick" />
             </StackPanel>
             <TextBlock x:Name="TemplateText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="ReenterHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ProvenancePathBox" Width="360" />
+                <TextBox x:Name="ContentLenBox" Width="110" />
+                <TextBox x:Name="ContractBox" Width="240" />
+                <Button x:Name="ReenterButton" Click="OnReenterClick" />
+            </StackPanel>
+            <TextBlock x:Name="ReenterText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>
