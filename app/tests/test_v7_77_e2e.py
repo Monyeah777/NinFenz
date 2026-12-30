@@ -248,7 +248,7 @@ def test_t01_schemas_errorcodes_cli_docs_pure_python() -> None:
     plp = top.choices["plugin-lifecycle"]
     plsub = [a for a in plp._actions if isinstance(a, argparse._SubParsersAction)][0]
     assert set(plsub.choices) == {"install", "enable", "disable", "upgrade", "ack", "rollback",
-                                  "uninstall", "show", "list", "history", "verify"}
+                                  "uninstall", "show", "list", "history", "verify", "providers", "port-exec"}
     for nm in sorted(plsub.choices):
         opts = {o for a in plsub.choices[nm]._actions for o in a.option_strings}
         assert {"--root", "--bundles", "--json"} <= opts, nm

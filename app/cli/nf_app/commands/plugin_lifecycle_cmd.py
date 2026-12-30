@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .. import plugin_lifecycle as pl
 from .. import plugin_port_provider as ppp
+from ..errors import AppError
 from .common import Outcome
 
 NL = chr(10)
@@ -229,3 +230,59 @@ def cmd_providers(args) -> Outcome:
     granted = None if raw is None else [x.strip() for x in raw.split(",") if x.strip()]
     rec = ppp.installed_providers(_root(args), bundles=_bundles(args), granted_permissions=granted)
     return Outcome(result=rec, human=_render_providers(rec))
+
+
+def cmd_port_exec(args) -> Outcome:
+    """Route to one installed plugin provider, execute the sandbox and optionally reenter a candidate."""
+    from .. import core, plugin_port_asset, plugin_port_invoke, plugin_sandbox
+    root = _root(args)
+    bundles = _bundles(args)
+    raw_granted = getattr(args, "granted_permissions", None)
+    granted = None if raw_granted is None else [x.strip() for x in raw_granted.split(",") if x.strip()]
+    listing = ppp.installed_providers(root, bundles=bundles, granted_permissions=granted)
+    plugin_id = getattr(args, "plugin_id")
+    provider = next((p for p in listing["providers"]
+                     if (p.get("adapter") or {}).get("plugin_id") == plugin_id), None)
+    if provider is None:
+        raise AppError("NF-PTR-022", message="已安装且启用、声明了 ports 的插件中找不到: " + str(plugin_id),
+                       fix="检查 nf plugin-lifecycle providers；确认插件已安装/启用且该版本有 ports")
+    manifest_path = pl.bundle_file(pl.resolve_bundles(bundles), plugin_id, provider["version"])
+    try:
+        manifest = pl.loads_strict(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise AppError("NF-PTR-022", message="插件 bundle manifest 不可读: " + str(exc)) from exc
+    contract = getattr(args, "contract")
+    available_raw = getattr(args, "available", None)
+    requirement = {"contract": contract, "allow_write": True}
+    available = [x.strip() for x in available_raw.split(",") if x.strip()] if available_raw else []
+    if available:
+        requirement["available"] = available
+    env = core.call("port-route", {"requirements": [requirement], "providers": [provider]})
+    if not env.get("ok"):
+        err = env.get("error") or {}
+        raise AppError("NF-PTR-020", message="port-route 调用失败: " + str(err.get("message", "unknown")))
+    plan = env.get("result")
+    if not isinstance(plan, dict) or plan.get("routable") is not True:
+        raise AppError("NF-PTR-021", message="插件 %s 不能满足 contract %s（或缺 requires/权限）" % (plugin_id, contract),
+                       fix="检查 --contract / --available / --granted-permissions 与插件 ports", result=plan)
+    selected = plugin_port_invoke.selected_plugin_contract(plan, manifest, granted_permissions=granted)
+    if not selected.get("ok"):
+        raise AppError("NF-PTR-022", message=str(selected.get("message")),
+                       fix="检查插件 ports 与路由选择结果")
+    try:
+        request = plugin_sandbox._load_request_arg(getattr(args, "request"))
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        raise AppError("NF-E-003", message="插件请求 JSON 非法: " + str(exc)) from exc
+    record = plugin_sandbox.run_plugin(getattr(args, "plugin_dir"), request,
+                                       consent=bool(getattr(args, "consent", False)), root=root)
+    reentry = None
+    if record.get("status") == "ok" and getattr(args, "reenter_asset", False):
+        asset = plugin_port_asset.candidate_from_record(manifest, record, selected["contract"])
+        reentry = core.call_ok("asset-ledger-propose", {"root": str(root), "asset": asset})
+    result = {"schema": "nf-plugin-port-exec/1", "plugin_id": plugin_id,
+              "provider_id": provider["id"], "contract": selected["contract"],
+              "route_plan_digest": plan.get("plan_digest"), "record": record, "reentry": reentry}
+    lines = ["plugin port-exec: " + provider["id"] + " contract=" + selected["contract"],
+             "  record status=" + str(record.get("status")),
+             "  reentry=" + (str(reentry.get("id")) if isinstance(reentry, dict) else "none")]
+    return Outcome(result=result, human=NL.join(lines))

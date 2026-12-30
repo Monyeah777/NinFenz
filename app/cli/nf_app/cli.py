@@ -7653,6 +7653,16 @@ def build_parser() -> argparse.ArgumentParser:
     p = _pl_leaf("providers", "只读：providers [--granted-permissions P1,P2] → 返回 nf-plugin-provider-list/1 {schema,providers[nf-port-provider/1],unported[],invalid[]}；由已安装插件生命周期记录生成端口 provider（enabled→available、disabled→unavailable、缺权限→unavailable 且列 missing_permissions）；无 ports 的旧插件进 unported 不造端口；不安装/不授权/不写", plugin_lifecycle_cmd.cmd_providers)
     p.add_argument("--granted-permissions", dest="granted_permissions", default=None, metavar="P1,P2", help="可选：当前已授权权限（逗号分隔）；缺省不评估权限，enabled 即 available")
 
+    p = _pl_leaf("port-exec", "写：port-exec --plugin-id ID --contract ID --plugin-dir DIR --request JSON|@FILE|- [--available C1,C2] [--consent] [--reenter-asset] [--granted-permissions P1,P2] → 用已安装插件的 provider 自动路由校验合同并真实执行沙箱；可选把成功结果回灌为 candidate 资产", plugin_lifecycle_cmd.cmd_port_exec)
+    p.add_argument("--plugin-id", required=True, metavar="ID", help="已安装插件 id")
+    p.add_argument("--contract", required=True, metavar="CONTRACT", help="要满足/声明的合同 id")
+    p.add_argument("--plugin-dir", required=True, metavar="DIR", help="插件代码目录（含 manifest.json 与 entry）")
+    p.add_argument("--request", required=True, help="请求 JSON：内联 JSON、@FILE 或 -（stdin）")
+    p.add_argument("--available", default=None, metavar="C1,C2", help="可选：已可用的合同（逗号分隔），用于满足 provider.requires")
+    p.add_argument("--consent", action="store_true", help="显式同意执行插件代码")
+    p.add_argument("--reenter-asset", action="store_true", help="显式 opt-in：成功结果按选中合同回灌为 candidate 资产")
+    p.add_argument("--granted-permissions", dest="granted_permissions", default=None, metavar="P1,P2", help="可选：当前已授权权限（逗号分隔）")
+
     p = _pl_leaf("history", "只读：history ID [--expect-digest HEX64] → 返回 nf-plugin-lifecycle-history/1 {schema,id,status,active_version,count,history[...],record_digest,history_digest}；history seq 从 1 连续、from/to 状态链与版本链一致；tamper→NF-PLC-003、stale→NF-PLC-004；不写不修复", plugin_lifecycle_cmd.cmd_history)
     p.add_argument("id", metavar="ID")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
