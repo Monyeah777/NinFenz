@@ -4,8 +4,8 @@ Launches the built Release app with a temporary --data-root, drives the global s
 Port Graph page, checks empty-input/missing-file error paths, reads the ledger status, runs
 closure-plan/graph/stale/routing queries, performs IADE/reflow/desktop legacy imports,
 candidate acceptance/rejection, lifecycle promote/mark-stale/refresh/deprecate and provenance
-reentry writes, asset-partition browsing, edit/run-bucket write-plan execution, a live watcher
-status read and a plan-stale check, and reads a plan-watch state directory.
+reentry writes, asset-partition browsing, edit/run-bucket write-plan execution, live/dead handcrafted and real one-cycle watcher
+status reads, and a plan-stale check, and reads a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,18 @@ SCRIPT = ROOT / "scripts" / "winui_portgraph_ui_smoke.ps1"
 
 def _ps_host() -> str | None:
     return shutil.which("pwsh") or shutil.which("powershell")
+
+
+def _kill_studio_for_root(root: Path) -> None:
+    if os.name != "nt":
+        return
+    script = ("Get-CimInstance Win32_Process -Filter \"Name='NFStudio.App.exe'\" | "
+              "Where-Object { $_.CommandLine -like '*" + str(root) + "*' } | "
+              "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, timeout=30)
+    except Exception:
+        pass
 
 
 def test_portgraph_page_real_winui_smoke(tmp_path):
@@ -121,6 +134,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
                   "cycles_completed": 1, "last": {"stale": 0, "fresh": 1, "exec": {"ok": 0, "failed": 0}},
                   "error": None}
     (watch_dead / "state.json").write_text(json.dumps(dead_state), encoding="utf-8")
+    watch_real = smoke_root / "watch-real"
+    trace_file = smoke_root / "ui-smoke.trace"
     reflow_root = smoke_root / "reflow-export"
     reflow_assets = reflow_root / "assets"
     (reflow_assets / "content").mkdir(parents=True)
@@ -152,8 +167,28 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
                     asset_dir / "manifest.json")
     (asset_dir / "content.md").write_text("hello iade\n", encoding="utf-8")
     try:
-        proc = subprocess.run(
-            [host, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
+        watch_plans = smoke_root / "watch-plans"
+        watch_plans.mkdir()
+        watch_plan_env = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+            {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+        assert watch_plan_env["ok"] is True
+        (watch_plans / "a.json").write_text(json.dumps(watch_plan_env["result"]), encoding="utf-8")
+        watch_start = run_cli("dev", "plan-watch", "start", "--dir", str(watch_plans),
+                              "--state", str(watch_real), "--interval", "0.05", "--cycles", "1", "--json").envelope()
+        assert watch_start["ok"] is True and watch_start["result"]["schema"] == "nf-port-plan-watch-start/1"
+        watch_state = None
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            if (watch_real / "state.json").is_file():
+                watch_state = json.loads((watch_real / "state.json").read_text(encoding="utf-8"))
+                if watch_state.get("status") in ("finished", "failed", "stopped"):
+                    break
+            time.sleep(0.1)
+        assert watch_state is not None and watch_state["status"] == "finished", watch_state
+        assert watch_state["cycles_completed"] == 1 and watch_state["last"]["fresh"] == 1 and watch_state["last"]["stale"] == 0
+        try:
+            proc = subprocess.run(
+                [host, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
              "-Exe", str(EXE), "-DataRoot", str(data_root), "-WatchState", str(watch),
              "-GraphPath", str(graph), "-PrevCheck", str(prev_path), "-CurCheck", str(cur_path),
              "-TemplatePath", str(template), "-OrderId", "o1",
@@ -166,10 +201,16 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-RunPlanPath", str(run_plan_path), "-RunRequestsPath", str(run_requests_path),
              "-WatchStateLive", str(watch_live),
              "-WatchStateDead", str(watch_dead),
+             "-WatchStateReal", str(watch_real),
              "-RefreshProbePath", str(refresh_probe_path),
+             "-TraceFile", str(trace_file),
              "-TimeoutSec", "45"],
-            capture_output=True, text=True, timeout=150,
-        )
+                capture_output=True, text=True, timeout=300,
+            )
+        except subprocess.TimeoutExpired as exc:
+            trace_tail = trace_file.read_text(encoding="utf-8", errors="replace")[-3000:] if trace_file.is_file() else "<no trace>"
+            _kill_studio_for_root(data_root)
+            pytest.fail("UI smoke timed out after %ss; trace tail:\n%s" % (exc.timeout, trace_tail))
         canonical = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
             {"root": str(data_root), "status": "canonical"}), "--json").envelope()
         candidates = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
@@ -180,6 +221,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
             {"root": str(data_root), "status": "deprecated"}), "--json").envelope()
         rendered_md = (rendered_dir / "result.md").read_text(encoding="utf-8") if (rendered_dir / "result.md").is_file() else None
         rendered_manifest = json.loads((rendered_dir / "manifest.json").read_text(encoding="utf-8")) if (rendered_dir / "manifest.json").is_file() else None
+        trace_text = trace_file.read_text(encoding="utf-8", errors="replace") if trace_file.is_file() else ""
     finally:
         shutil.rmtree(smoke_root, ignore_errors=True)
     lines_out = [l.strip() for l in (proc.stdout or "").splitlines() if l.strip()]
@@ -195,7 +237,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
         blob = (proc.stdout or "") + "\n" + (proc.stderr or "")
         if "main window not ready" in blob or "app exited early" in blob:
             pytest.skip("no interactive desktop for WinUI window: " + blob[-300:])
-        pytest.fail("UI smoke failed rc=%s payload=%r tail=%s" % (proc.returncode, payload, blob[-800:]))
+        pytest.fail("UI smoke failed rc=%s payload=%r tail=%s trace=%s" % (proc.returncode, payload, blob[-800:], trace_text[-1500:]))
     assert proc.returncode == 0
     assert payload["page"] == "Port Graph"
     neg = payload["negative"]
@@ -277,6 +319,10 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
     assert payload["run_plan_error_text"] in {"write plan requires the confirm checkbox", "plan and requests paths are required"}
     assert payload["run_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
+    assert re.fullmatch(
+        r"watch: status=finished pid=" + str(watch_state["pid"])
+        + r" alive=(?:true|false) effective=finished cycles=1/1 stale=0 fresh=1",
+        payload["watch_real_status"])
     assert payload["watch_dead_status"] == (
         f"watch: status=running pid={dead_pid} alive=false effective=dead "
         "cycles=1/until-stopped stale=0 fresh=1 exec_ok=0 exec_failed=0")
@@ -290,3 +336,5 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"
     assert payload["reenter_gate"] == "reentry write requires the confirm checkbox"
+    if os.environ.get("NF_WINUI_UI_TRACE") == "1":
+        print("UI smoke trace:\n" + trace_text)

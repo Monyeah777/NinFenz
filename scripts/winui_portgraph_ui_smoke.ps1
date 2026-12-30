@@ -24,14 +24,22 @@ param(
     [string]$RunRequestsPath = "",
     [string]$WatchStateLive = "",
     [string]$WatchStateDead = "",
+    [string]$WatchStateReal = "",
     [string]$RefreshProbePath = "",
+    [string]$TraceFile = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
+function Trace($msg) {
+    if ($TraceFile -ne "") {
+        try { Add-Content -Path $TraceFile -Value ((Get-Date).ToString("HH:mm:ss.fff") + " " + $msg) -Encoding UTF8 } catch {}
+    }
+}
 $proc = $null
 try {
     Add-Type -AssemblyName UIAutomationClient
     Add-Type -AssemblyName UIAutomationTypes
+    Trace "launch"
     $proc = Start-Process -FilePath $Exe -ArgumentList @("--data-root", $DataRoot) -PassThru
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     $hwnd = 0
@@ -42,6 +50,7 @@ try {
         if ($proc.MainWindowHandle -ne 0 -and $proc.MainWindowTitle -like "NF Studio*") { $hwnd = $proc.MainWindowHandle; break }
     }
     if ($hwnd -eq 0) { throw "main window not ready" }
+    Trace "window-ready"
     Start-Sleep -Milliseconds 800
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
     function Find-ById($node, $id) {
@@ -148,10 +157,12 @@ try {
     }
     $goal = Wait-ById $root "GoalBox" 15
     if (-not $goal) { throw "Port Graph page did not open" }
+    Trace "page-open"
     $status = Wait-ById $root "StatusText" 15
     $statusDeadline = (Get-Date).AddSeconds(15)
     while ((Get-Date) -lt $statusDeadline -and -not ($status.Current.Name -like "ledger:*")) { Start-Sleep -Milliseconds 250 }
     if (-not ($status.Current.Name -like "ledger:*")) { throw "ledger status not shown: " + $status.Current.Name }
+    Trace "ledger-read"
     $negOrderEmpty = $null
     $negTemplateEmpty = $null
     $negGraphEmpty = $null
@@ -242,6 +253,7 @@ try {
     Set-El $watchBox0 $missingDir
     Invoke-El $watchBtn0
     $negWatchMissing = Wait-TextExact $root "WatchText" "watch state file missing" 10
+    Trace "negative-pass"
     $seeds = Wait-ById $root "SeedsBox" 10
     Set-El $goal "nf.op.canonical.out@1"
     Set-El $seeds "nf.op.canonical.in@1"
@@ -259,6 +271,7 @@ try {
         Invoke-El $closureBtn
         $writeClosureText = Wait-TextContains $root "ClosurePlanText" ("digest=" + $WritePlanDigest) 20
     }
+    Trace "closure-plan"
     $graphCheckText = $null
     if ($GraphPath -ne "") {
         $graphBox = Wait-ById $root "GraphPathBox" 10
@@ -307,6 +320,7 @@ try {
         Invoke-El $templateBtn
         $templateText = Wait-TextStarts $root "TemplateText" "template route:" 20
     }
+    Trace "routes"
     $readPlanText = $null
     if ($PlanPath -ne "" -and $RequestsPath -ne "") {
         $planBox = Wait-ById $root "PlanPathBox" 10
@@ -317,6 +331,7 @@ try {
         Invoke-El $readBtn
         $readPlanText = Wait-TextStarts $root "ReadPlanText" "read plan:" 20
     }
+    Trace "read-plan"
     $stalePlanText = $null
     if ($PlanPath -ne "" -and $RequestsPath -ne "") {
         $stalePlanBtn = Wait-ById $root "StalePlanButton" 10
@@ -333,6 +348,7 @@ try {
         Invoke-El $batchBtn
         $batchText = Wait-TextStarts $root "BatchText" "batch route:" 20
     }
+    Trace "batch"
     $candidatesHeader = Wait-TextStarts $root "CandidatesHeader" "candidates" 10
     $assetHeader = Wait-TextStarts $root "AssetListHeader" "assets" 10
     $execBtn = Wait-ById $root "ExecButton" 10
@@ -347,6 +363,7 @@ try {
     $reenterBtn = Wait-ById $root "ReenterButton" 10
     Invoke-El $reenterBtn
     $reenterGate = Wait-TextExact $root "ReenterText" "reentry write requires the confirm checkbox" 10
+    Trace "gates"
     $writePlanText = $null
     if ($WritePlanPath -ne "" -and $WriteRequestsPath -ne "") {
         $planBox2 = Wait-ById $root "PlanPathBox" 10
@@ -358,6 +375,7 @@ try {
         Invoke-El $execBtn2
         $writePlanText = Wait-TextStarts $root "ExecText" "write plan: ok=true " 20
     }
+    Trace "write-plan"
     $runPlanText = $null
     $runPlanErrorText = $null
     if ($RunPlanPath -ne "" -and $RunRequestsPath -ne "") {
@@ -396,6 +414,7 @@ try {
         }
         if (-not $runPlanText) { throw "run plan did not execute after confirm retries" }
     }
+    Trace "run-plan"
     $importDoneText = $null
     $candidatesAfterImport = $null
     if ($ImportRoot -ne "") {
@@ -407,6 +426,7 @@ try {
         $importDoneText = Wait-TextStarts $root "ImportText" "import done:" 20
         $candidatesAfterImport = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 1" 10
     }
+    Trace "import"
     $reviewText = $null
     $assetsAfterReview = $null
     $candidatesAfterReview = $null
@@ -515,6 +535,7 @@ try {
             $candidatesAfterReject = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 0" 10
         }
     }
+    Trace "review-lifecycle"
     $reflowText = $null
     $reflowReimportText = $null
     $candidatesAfterReflow = $null
@@ -549,6 +570,7 @@ try {
         Select-ComboItem $root "AssetFilterBox" "rejected"
         $assetsRejected = Wait-TextExact $root "AssetListHeader" "assets (rejected): 1" 10
     }
+    Trace "legacy-imports"
     $candidatesAfterRefresh = $null
     $refreshStatusText = $null
     if ($RefreshProbePath -ne "") {
@@ -560,6 +582,7 @@ try {
         $candidatesAfterRefresh = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 3" 10
         $refreshStatusText = (Wait-ById $root "StatusText" 5).Current.Name
     }
+    Trace "refresh"
     $watchText = $null
     if ($WatchState -ne "") {
         $watchBox = Wait-ById $root "WatchStateBox" 10
@@ -571,6 +594,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
+    Trace "watch-finished"
     $watchLiveText = $null
     if ($WatchStateLive -ne "") {
         $watchBox2 = Wait-ById $root "WatchStateBox" 10
@@ -579,6 +603,7 @@ try {
         Invoke-El $watchBtn2
         $watchLiveText = Wait-TextStarts $root "WatchText" "watch: status=running" 10
     }
+    Trace "watch-live"
     $watchDeadText = $null
     if ($WatchStateDead -ne "") {
         $watchBox3 = Wait-ById $root "WatchStateBox" 10
@@ -587,9 +612,20 @@ try {
         Invoke-El $watchBtn3
         $watchDeadText = Wait-TextStarts $root "WatchText" "watch: status=running" 10
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; watch_dead_status = $watchDeadText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; negative = @{ order_empty = $negOrderEmpty; template_empty = $negTemplateEmpty; graph_empty = $negGraphEmpty; diff_empty = $negDiffEmpty; batch_empty = $negBatchEmpty; route_empty = $negRouteEmpty; closure_empty = $negClosureEmpty; watch_empty = $negWatchEmpty; read_empty = $negReadEmpty; stale_plan_empty = $negStalePlanEmpty; review_empty = $negReviewEmpty; order_missing = $negOrderMissing; template_missing = $negTemplateMissing; graph_missing = $negGraphMissing; diff_missing = $negDiffMissing; batch_missing = $negBatchMissing; read_missing = $negReadMissing; stale_plan_missing = $negStalePlanMissing; watch_missing = $negWatchMissing }; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_candidate = $assetsCandidate; assets_rejected = $assetsRejected; candidates_after_refresh = $candidatesAfterRefresh; refresh_status_text = $refreshStatusText; assets_canonical = $assetsCanonical; mark_stale_text = $markStaleText; refresh_text = $refreshText; assets_after_mark_stale = $assetsAfterMarkStale; assets_after_refresh = $assetsAfterRefresh; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    Trace "watch-dead"
+    $watchRealText = $null
+    if ($WatchStateReal -ne "") {
+        $watchBox4 = Wait-ById $root "WatchStateBox" 10
+        Set-El $watchBox4 $WatchStateReal
+        $watchBtn4 = Wait-ById $root "WatchStatusButton" 10
+        Invoke-El $watchBtn4
+        $watchRealText = Wait-TextStarts $root "WatchText" "watch: status=finished" 10
+    }
+    Trace "watch-real"
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; watch_dead_status = $watchDeadText; watch_real_status = $watchRealText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; negative = @{ order_empty = $negOrderEmpty; template_empty = $negTemplateEmpty; graph_empty = $negGraphEmpty; diff_empty = $negDiffEmpty; batch_empty = $negBatchEmpty; route_empty = $negRouteEmpty; closure_empty = $negClosureEmpty; watch_empty = $negWatchEmpty; read_empty = $negReadEmpty; stale_plan_empty = $negStalePlanEmpty; review_empty = $negReviewEmpty; order_missing = $negOrderMissing; template_missing = $negTemplateMissing; graph_missing = $negGraphMissing; diff_missing = $negDiffMissing; batch_missing = $negBatchMissing; read_missing = $negReadMissing; stale_plan_missing = $negStalePlanMissing; watch_missing = $negWatchMissing }; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_candidate = $assetsCandidate; assets_rejected = $assetsRejected; candidates_after_refresh = $candidatesAfterRefresh; refresh_status_text = $refreshStatusText; assets_canonical = $assetsCanonical; mark_stale_text = $markStaleText; refresh_text = $refreshText; assets_after_mark_stale = $assetsAfterMarkStale; assets_after_refresh = $assetsAfterRefresh; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
+    Trace ("error: " + $_.Exception.Message)
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
     $code = 1
 } finally {
