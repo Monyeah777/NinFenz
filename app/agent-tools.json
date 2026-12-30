@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 911
+    "pro": 912
   },
   "daily": [
     {
@@ -9562,6 +9562,22 @@
         "export"
       ],
       "title": "port-graph-check"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-invoke",
+      "ops": [
+        "port-invoke"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-invoke"
     },
     {
       "default": "allow",

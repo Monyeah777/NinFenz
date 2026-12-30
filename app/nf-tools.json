@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 875,
+  "count": 876,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -281,6 +281,7 @@
     "point-view-show",
     "port-call",
     "port-graph-check",
+    "port-invoke",
     "port-plan",
     "port-plan-stale",
     "port-route",
@@ -402,7 +403,7 @@
   ],
   "side_effects": {
     "none": 635,
-    "fs_write": 240,
+    "fs_write": 241,
     "unknown": 0
   },
   "ops": [
@@ -10779,6 +10780,26 @@
       ]
     },
     {
+      "name": "port-invoke",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "port-plan",
       "documented": false,
       "request_fields": [
@@ -16686,7 +16707,7 @@
       ]
     }
   ],
-  "registry_digest": "f158e095aef10132887b6fca05be8e1d6440e02d199a88b8d20d4fa524f0eb3a",
-  "registry_version": "cap-reg-2026-12-29.42",
-  "digest": "081eed8e3370e4c2551d6b4bf2cbdf6d4327ff2d37ae7f30a6983100aa0a9e2b"
+  "registry_digest": "17609266b132ac0a69891726759ebe1375677850e3b58d923cb521208d0e34e6",
+  "registry_version": "cap-reg-2026-12-29.43",
+  "digest": "0123d48d0d18cbee105b01399a379ceb2af3d8af220705ba5b90e1b641e09330"
 }

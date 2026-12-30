@@ -25460,6 +25460,143 @@
         }
       }
     ],
+    "port-invoke": [
+      {
+        "input": {
+          "request": {
+            "locale": "de-DE",
+            "precision": {
+              "decimals": 2,
+              "rounding": "half_even"
+            },
+            "title": "Golden invoke",
+            "unit": "kg",
+            "value": "12345.678"
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.quantity-render.in@1"
+              ],
+              "contract": "nf.op.quantity-render.out@1"
+            }
+          ]
+        },
+        "name": "port-invoke-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "quantity-render",
+          "provider_id": "core_op:quantity-render",
+          "requirement": "nf.op.quantity-render.out@1",
+          "result": {
+            "files": [],
+            "manifest": {
+              "files": [],
+              "manifest_path": null,
+              "out_dir": null,
+              "quantity": {
+                "dimension": "mass",
+                "display": "12.345,68 kg",
+                "display_digest": "8bae6ad9b60087e5635411d2e81e885f4fa372f90845a00a8a828ef4c8ff4e63",
+                "format_version": "nf-quantity-format/1",
+                "id": "qty_0168ed8c312deef2",
+                "locale": "de-DE",
+                "precision": {
+                  "decimals": 2,
+                  "rounding": "half_even",
+                  "scale": "decimal"
+                },
+                "schema": "nf-quantity/1",
+                "unit": "kg",
+                "value": "12345.68",
+                "value_digest": "0168ed8c312deef20b9a3b86483ec5999e93fa7db05eae0ffcfb2b895e7284d9"
+              },
+              "schema": "nf-quantity-render-manifest/1",
+              "targets": [
+                "md",
+                "html",
+                "docx",
+                "pdf",
+                "card",
+                "qa"
+              ],
+              "targets_agree": true,
+              "title": "Golden invoke"
+            },
+            "manifest_path": null,
+            "ok": true,
+            "out_dir": null,
+            "quantity": {
+              "dimension": "mass",
+              "display": "12.345,68 kg",
+              "display_digest": "8bae6ad9b60087e5635411d2e81e885f4fa372f90845a00a8a828ef4c8ff4e63",
+              "format_version": "nf-quantity-format/1",
+              "id": "qty_0168ed8c312deef2",
+              "locale": "de-DE",
+              "precision": {
+                "decimals": 2,
+                "rounding": "half_even",
+                "scale": "decimal"
+              },
+              "schema": "nf-quantity/1",
+              "unit": "kg",
+              "value": "12345.68",
+              "value_digest": "0168ed8c312deef20b9a3b86483ec5999e93fa7db05eae0ffcfb2b895e7284d9"
+            },
+            "schema": "nf-quantity-render/1",
+            "targets": {
+              "card": {
+                "contains_display": true,
+                "display": "12.345,68 kg",
+                "modal": "text/plain",
+                "target": "card",
+                "text": "12.345,68 kg"
+              },
+              "docx": {
+                "contains_display": true,
+                "display": "12.345,68 kg",
+                "modal": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "target": "docx",
+                "text": "12.345,68 kg"
+              },
+              "html": {
+                "contains_display": true,
+                "display": "12.345,68 kg",
+                "modal": "text/html",
+                "target": "html",
+                "text": "<span class=\"nf-quantity\" data-quantity-id=\"qty_0168ed8c312deef2\" data-value=\"12345.68\" data-unit=\"kg\" data-dimension=\"mass\" data-value-digest=\"0168ed8c312deef20b9a3b86483ec5999e93fa7db05eae0ffcfb2b895e7284d9\" data-display-digest=\"8bae6ad9b60087e5635411d2e81e885f4fa372f90845a00a8a828ef4c8ff4e63\" data-locale=\"de-DE\">12.345,68 kg</span>"
+              },
+              "md": {
+                "contains_display": true,
+                "display": "12.345,68 kg",
+                "modal": "text/markdown",
+                "target": "md",
+                "text": "12.345,68 kg"
+              },
+              "pdf": {
+                "contains_display": true,
+                "display": "12.345,68 kg",
+                "modal": "application/pdf",
+                "target": "pdf",
+                "text": "12.345,68 kg"
+              },
+              "qa": {
+                "contains_display": true,
+                "display": "12.345,68 kg",
+                "modal": "text/plain",
+                "target": "qa",
+                "text": "12.345,68 kg"
+              }
+            },
+            "title": "Golden invoke"
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
     "portable-export": [
       {
         "input": {

@@ -114,6 +114,41 @@ pub fn port_call(req: &Value) -> OpOutcome {
     })))
 }
 
+/// Write (edit capability bucket): route exactly one requirement and execute
+/// the chosen edit-bucket write core_op provider. The outer capability gate owns
+/// consent for this op; only providers in the same edit bucket are allowed, so
+/// run/export/audit and recursive providers cannot be reached through it.
+pub fn port_invoke(req: &Value) -> OpOutcome {
+    let requirements = req.get("requirements").and_then(Value::as_array).ok_or_else(|| err("requirements array is required"))?;
+    if requirements.len() != 1 { return Err(err("port-invoke accepts exactly one requirement")); }
+    let request = req.get("request").ok_or_else(|| err("request is required"))?;
+    if !request.is_object() { return Err(err("request must be an object")); }
+    let rt = runtime_for(req)?;
+    let plan = rt.route(requirements)?;
+    if plan.get("routable").and_then(Value::as_bool) != Some(true) {
+        return Err(CoreError::new("NF-PTR-021").with_message(format!("requirement is not routable: {}", plan.pointer("/requirements/0/missing").cloned().unwrap_or(Value::Null))));
+    }
+    let chosen = plan.pointer("/requirements/0/chosen").ok_or_else(|| CoreError::new("NF-PTR-021").with_message("no chosen provider"))?;
+    let pid = chosen.get("provider_id").and_then(Value::as_str).unwrap_or("");
+    let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("port-invoke can only execute core_op providers, got {pid}")))?;
+    if op == "port-invoke" || op == "port-call" { return Err(CoreError::new("NF-PTR-022").with_message("port-invoke cannot execute port-invoke/port-call")); }
+    let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
+        .ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("chosen provider {pid} missing from runtime")))?;
+    let edit_bucket = provider.get("kind").and_then(Value::as_str) == Some("core_op")
+        && provider.pointer("/adapter/capability").and_then(Value::as_str) == Some("edit")
+        && provider.get("side_effect").and_then(Value::as_str) == Some("local_write");
+    if !edit_bucket {
+        return Err(CoreError::new("NF-PTR-022").with_message(format!("port-invoke only executes edit-bucket core_op providers; {pid} refused")));
+    }
+    let env = crate::ops::dispatch(op, request);
+    Ok((0, json!({
+        "schema":"nf-port-exec-result/1", "ok":env.ok, "provider_id":pid, "op":op,
+        "requirement":plan.pointer("/requirements/0/contract").cloned().unwrap_or(Value::Null),
+        "route_plan_digest":Value::Null,
+        "result":env.result, "error":env.error
+    })))
+}
+
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
     let template = req.get("template").ok_or_else(|| err("template is required"))?;
@@ -262,6 +297,23 @@ mod tests {
         assert!(not_routable.is_err());
         let itself = port_call(&json!({"requirements":[{"contract":"nf.op.port-call.out@1","available":["nf.op.port-call.in@1"]}],"request":{"x":1}}));
         assert!(itself.is_err());
+    }
+    #[test]
+    fn port_invoke_executes_edit_bucket_provider_only() {
+        let root = tmp_root();
+        let asset = json!({"schema":"nf-asset/2","id":"a_invoke-1","kind":"text","name":"invoke asset","digest":"a".repeat(64),"size":1,"revision":1,"status":"candidate","interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},"provenance":{"source_digest":"b".repeat(64),"captured_at":"2026-01-01T00:00:00Z"}});
+        let out = port_invoke(&json!({"requirements":[{"contract":"nf.op.asset-ledger-propose.out@1","allow_write":true,"available":["nf.op.asset-ledger-propose.in@1"]}],"request":{"root":root.to_string_lossy(),"asset":asset}})).unwrap().1;
+        assert_eq!(out["ok"], true, "{:?}", out);
+        assert_eq!(out["provider_id"], "core_op:asset-ledger-propose");
+        assert!(root.join("asset-ledger/candidate/a_invoke-1.json").is_file());
+        assert!(crate::schema::validate("nf-port-exec-result", &out).is_empty());
+        let read = port_invoke(&json!({"requirements":[{"contract":"nf.op.canonical.out@1","available":["nf.op.canonical.in@1"]}],"request":{"value":1}}));
+        assert!(read.is_err());
+        let run_bucket = port_invoke(&json!({"requirements":[{"contract":"nf.op.assemble.out@1","allow_write":true,"available":["nf.op.assemble.in@1"]}],"request":{}}));
+        assert!(run_bucket.is_err());
+        let itself = port_invoke(&json!({"requirements":[{"contract":"nf.op.port-invoke.out@1","allow_write":true,"available":["nf.op.port-invoke.in@1"]}],"request":{"x":1}}));
+        assert!(itself.is_err());
+        let _ = std::fs::remove_dir_all(root);
     }
     #[test]
     fn port_route_op_does_not_claim_op_is_routable_with_unresolved_inputs() {
