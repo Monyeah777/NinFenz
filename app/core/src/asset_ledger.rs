@@ -467,6 +467,77 @@ impl AssetLedger {
         Err(bad(format!("accepted or canonical asset not found: {id}")))
     }
 
+    /// Read-only integrity report across every ledger partition.
+    pub fn verify(&self) -> Result<Value, CoreError> {
+        let statuses = ["candidate", "accepted", "canonical", "deprecated", "rejected"];
+        let mut issues: Vec<Value> = Vec::new();
+        let mut by_id: std::collections::BTreeMap<String, Vec<String>> = std::collections::BTreeMap::new();
+        let mut counts = serde_json::Map::new();
+        let mut records_by_status = serde_json::Map::new();
+        let mut total: u64 = 0;
+        for status in statuses {
+            let dir = self.dir_for(status);
+            let mut recs: Vec<Value> = Vec::new();
+            if dir.is_dir() {
+                let mut paths: Vec<std::path::PathBuf> = std::fs::read_dir(&dir)
+                    .map_err(|e| io_err("list asset ledger", &dir, e))?
+                    .filter_map(Result::ok).map(|e| e.path()).collect();
+                paths.sort();
+                for path in paths {
+                    let display = path.display().to_string();
+                    if path.is_dir() {
+                        issues.push(json!({"code":"unexpected_directory","path":display,"message":"asset ledger partition must contain only json records"}));
+                        continue;
+                    }
+                    if path.extension().and_then(|s| s.to_str()) != Some("json") {
+                        issues.push(json!({"code":"unexpected_file","path":display,"message":"asset ledger partition contains a non-json file"}));
+                        continue;
+                    }
+                    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                    match load_json(&path) {
+                        Err(e) => issues.push(json!({"code":"invalid_json","path":display,"message":e.message})),
+                        Ok(doc) => {
+                            let id = doc.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                            if id != stem {
+                                issues.push(json!({"code":"id_filename_mismatch","path":display,"message":format!("file stem {stem} != record id {id}")}));
+                            }
+                            if doc.get("status").and_then(Value::as_str) != Some(status) {
+                                issues.push(json!({"code":"status_partition_mismatch","path":display,"message":format!("record status != partition {status}")}));
+                            }
+                            let v = validate_asset(&doc);
+                            if !v.is_empty() {
+                                issues.push(json!({"code":"invalid_asset","path":display,"message":format!("{} {}", v[0].path, v[0].message)}));
+                            }
+                            by_id.entry(id).or_default().push(status.to_string());
+                            recs.push(doc);
+                        }
+                    }
+                }
+            }
+            recs.sort_by(|a, b| a.get("id").and_then(Value::as_str).unwrap_or("").cmp(b.get("id").and_then(Value::as_str).unwrap_or("")));
+            total += recs.len() as u64;
+            counts.insert(status.to_string(), json!(recs.len()));
+            records_by_status.insert(status.to_string(), Value::Array(recs));
+        }
+        counts.insert("total".to_string(), json!(total));
+        for (id, mut parts) in by_id {
+            parts.sort();
+            parts.dedup();
+            if parts.len() > 1 {
+                issues.push(json!({"code":"duplicate_id","path":id,"message":format!("asset id present in multiple partitions: {}", parts.join(", "))}));
+            }
+        }
+        let mut out = json!({
+            "schema":"nf-asset-ledger-verify/1",
+            "ok": issues.is_empty(),
+            "counts": counts,
+            "issues": issues
+        });
+        let records_payload = json!({"records": records_by_status});
+        out["records_digest"] = json!(crate::canonical::digest_value(&records_payload)?);
+        Ok(out)
+    }
+
     pub fn mark_stale(&self, id: &str, reviewer: &str, at: &str, reason: &str) -> Result<Value, CoreError> {
         self.update_eligible(id, |doc| mark_asset_stale(doc, reviewer, at, reason))
     }
@@ -615,6 +686,38 @@ mod store_tests {
         assert!(!is_route_eligible(&ledger.load("a_test-1").unwrap()));
         assert!(provider_descriptor(&ledger.load("a_test-1").unwrap()).is_none());
         assert!(ledger.deprecate("a_test-1", "curator", "2026-01-06T00:00:00Z", "again").is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn ledger_verify_reports_intact_and_detects_tampering() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        let empty = ledger.verify().unwrap();
+        assert_eq!(empty["ok"], true);
+        assert_eq!(empty["counts"]["total"], 0);
+        ledger.save_candidate(&candidate()).unwrap();
+        let ok = ledger.verify().unwrap();
+        assert_eq!(ok["ok"], true, "{:?}", ok["issues"]);
+        assert_eq!(ok["counts"]["candidate"], 1);
+        assert_eq!(ok["records_digest"].as_str().unwrap().len(), 64);
+        ledger.accept_candidate("a_test-1", "user", "2026-01-02T00:00:00Z", "checked").unwrap();
+        let issues = crate::schema::validate("nf-asset-ledger-verify", &ledger.verify().unwrap());
+        assert!(issues.is_empty(), "{:?}", issues);
+        std::fs::write(root.join("asset-ledger/accepted/junk.json"), b"{not json").unwrap();
+        let bad = ledger.verify().unwrap();
+        assert_eq!(bad["ok"], false);
+        assert!(bad["issues"].as_array().unwrap().iter().any(|i| i["code"] == "invalid_json"));
+        let mut mismatched = ledger.load("a_test-1").unwrap();
+        mismatched["status"] = json!("accepted");
+        mismatched["id"] = json!("a_other-1");
+        std::fs::create_dir_all(root.join("asset-ledger/canonical")).unwrap();
+        std::fs::write(root.join("asset-ledger/canonical/a_wrong-name.json"), crate::canonical::canonical_bytes(&mismatched).unwrap()).unwrap();
+        let duplicate = ledger.load("a_test-1").unwrap();
+        std::fs::write(root.join("asset-ledger/canonical/a_test-1.json"), crate::canonical::canonical_bytes(&duplicate).unwrap()).unwrap();
+        let bad2 = ledger.verify().unwrap();
+        let codes: Vec<&str> = bad2["issues"].as_array().unwrap().iter().filter_map(|i| i["code"].as_str()).collect();
+        assert!(codes.contains(&"id_filename_mismatch"), "{:?}", codes);
+        assert!(codes.contains(&"status_partition_mismatch"), "{:?}", codes);
+        assert!(codes.contains(&"duplicate_id"), "{:?}", codes);
         let _ = std::fs::remove_dir_all(root);
     }
     #[test]
