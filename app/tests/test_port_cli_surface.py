@@ -1732,3 +1732,125 @@ def test_dev_plan_watch_retries_failed_execution_via_resume(tmp_path):
     assert res["skipped"] == ids[:2] and res["completed"] == ids and res["stopped_at"] is None
     assert res["results"][0]["step"] == ids[2] and res["results"][0]["op"] == "export"
     assert sorted(x.name for x in (root / "asset-ledger/candidate").iterdir()) == ["a_watch-retry.json"]
+
+
+def test_dev_plan_watch_task_descriptor_launcher_and_apply_with_fake_runner(tmp_path):
+    import os
+    from nf_app import port_plan_watch as wv
+    from nf_app.errors import AppError
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    state = tmp_path / "state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished"
+    r = run_cli("dev", "plan-watch", "task", "--state", str(state), "--every", "5",
+                "--unit", "minute", "--name", "NFPortWatch-Test", "--json").envelope()
+    desc = r["result"]
+    assert desc["schema"] == "nf-port-plan-watch-task/1" and desc["name"] == "NFPortWatch-Test"
+    assert desc["every"] == 5 and desc["unit"] == "minute"
+    assert desc["state_dir"] == str(state.resolve())
+    cmd = desc["command"]
+    assert cmd[1:5] == ["-m", "nf_app", "dev", "plan-watch"] and cmd[5:7] == ["run", "--state"]
+    assert cmd[7] == str(state.resolve()) and cmd[8:10] == ["--once", "--json"]
+    if os.name == "nt":
+        assert desc["platform"] == "windows"
+        assert desc["register"]["tool"] == "schtasks" and desc["register"]["argv"][0] == "schtasks"
+        assert desc["register"]["argv"][1:4] == ["/Create", "/SC", "MINUTE"] and "5" in desc["register"]["argv"]
+        assert desc["launcher"]["path"].endswith("run-watch.cmd")
+    else:
+        assert desc["platform"] == "posix" and desc["register"]["tool"] == "crontab"
+        assert desc["launcher"]["path"].endswith("run-watch.sh")
+    assert desc["written"] is False and desc["registered"] is False
+    assert not (state / "task.json").exists()
+    bad_every = run_cli("dev", "plan-watch", "task", "--state", str(state), "--every", "0", "--json")
+    assert bad_every.returncode != 0 and bad_every.json()["error"]["code"] == "NF-E-003"
+    bad_name = run_cli("dev", "plan-watch", "task", "--state", str(state), "--name", "bad name/x", "--json")
+    assert bad_name.returncode != 0 and bad_name.json()["error"]["code"] == "NF-E-003"
+    missing = run_cli("dev", "plan-watch", "task", "--state", str(tmp_path / "nostate"), "--json")
+    assert missing.returncode != 0 and missing.json()["error"]["code"] == "NF-E-004"
+    w = run_cli("dev", "plan-watch", "task", "--state", str(state), "--every", "1", "--unit", "hour",
+                "--name", "NFPortWatch-W", "--write", "--json").envelope()["result"]
+    assert w["written"] is True and w["registered"] is False
+    lp = state / ("run-watch.cmd" if os.name == "nt" else "run-watch.sh")
+    assert lp.is_file() and str(lp) == w["launcher"]["path"]
+    launcher = lp.read_text(encoding="utf-8")
+    assert "--once" in launcher and str(state.resolve()) in launcher and "plan-watch" in launcher
+    if os.name == "nt":
+        assert b"\r\n" in lp.read_bytes()
+    assert (state / "task.json").is_file()
+    saved = json.loads((state / "task.json").read_text(encoding="utf-8"))
+    assert saved["schema"] == "nf-port-plan-watch-task/1" and saved["written"] is True
+    calls = []
+    class _Proc:
+        returncode = 0
+        stdout = "SUCCESS"
+        stderr = ""
+    def fake(argv, **kw):
+        calls.append((list(argv), kw))
+        return _Proc()
+    applied = wv.apply_task(desc, runner=fake)
+    assert applied["registered"] is True
+    assert calls and calls[0][0] == desc["register"]["argv"]
+    if os.name != "nt":
+        assert len(calls) == 2 and calls[1][0] == desc["register"]["install_argv"] and "--once" in calls[1][1]["input"]
+    class _Fail:
+        returncode = 1
+        stdout = ""
+        stderr = "denied"
+    try:
+        wv.apply_task(desc, runner=lambda argv, **kw: _Fail())
+        raise AssertionError("expected AppError")
+    except AppError as exc:
+        assert exc.code == "NF-E-003" and "denied" in exc.message
+
+
+def test_dev_plan_watch_run_once_preserves_execution_memory(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    plan = pe["result"]
+    (plans_dir / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+    sid = plan["steps"][0]["step"]
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    reqdir = tmp_path / "requests"
+    reqdir.mkdir()
+    (reqdir / "a.requests.json").write_text(json.dumps({sid: {"value": {"a": 1}}}), encoding="utf-8")
+    state, out = tmp_path / "state", tmp_path / "out"
+    args = ["dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--out", str(out), "--approve", "--execute", "--requests-dir", str(reqdir),
+            "--providers", str(pv), "--interval", "0.05", "--cycles", "1", "--json"]
+    run_cli(*args).envelope()
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished" and doc["cycles_completed"] == 1, doc
+    ex = doc["last"]["exec"]
+    assert ex["executed"] == 1 and ex["ok"] == 1 and len(doc["execution_keys"]) == 1
+    key = doc["execution_keys"][0]
+    assert doc["executions"][key]["attempts"] == 1 and doc["executions"][key]["ok"] is True
+    # a stale stop flag must not block a one-shot scheduled run
+    (state / "stop").write_text("stop\n", encoding="utf-8")
+    once = run_cli("dev", "plan-watch", "run", "--state", str(state), "--once", "--json").envelope()["result"]
+    assert once["schema"] == "nf-port-plan-watch/1" and once["status"] == "finished"
+    assert once["cycles_completed"] == 2
+    assert not (state / "stop").exists()
+    ex2 = once["last"]["exec"]
+    assert ex2["executed"] == 0 and ex2["already"] == 1 and ex2["failed"] == 0, ex2
+    assert once["execution_keys"] == [key] and once["executions"][key]["attempts"] == 1
+    exec_files = sorted((state / "executions").glob("*.json"))
+    assert len(exec_files) == 1
+    # starting again in the same state directory keeps the execution dedup memory
+    args2 = list(args)
+    args2[args2.index("--cycles") + 1] = "1"
+    run_cli(*args2).envelope()
+    doc2 = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc2 is not None and doc2["status"] == "finished" and doc2["cycles_completed"] == 1, doc2
+    assert doc2["execution_keys"] == [key] and doc2["executions"][key]["attempts"] == 1
+    assert doc2["last"]["exec"]["executed"] == 0 and doc2["last"]["exec"]["already"] == 1, doc2["last"]["exec"]

@@ -14,6 +14,7 @@ import datetime
 import hashlib
 import json
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -349,11 +350,13 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
                "requests_dir": str(Path(requests_dir).expanduser().resolve()) if requests_dir else None,
                "allow_buckets": allowed_buckets}
     _write_json_atomic(state / "request.json", request)
+    carry_keys = existing.get("execution_keys") if isinstance(existing, dict) and isinstance(existing.get("execution_keys"), list) else []
+    carry_exec = existing.get("executions") if isinstance(existing, dict) and isinstance(existing.get("executions"), dict) else {}
     initial = {"schema": WATCH_SCHEMA, "status": "starting", "pid": None, "started_at": _now(),
                "updated_at": _now(), "directory": request["directory"], "out_dir": request["out_dir"],
                "refresh": request["refresh"], "interval_seconds": interval_ms / 1000.0,
                "cycles": cycles, "cycles_completed": 0, "last": None, "error": None,
-               "execute": bool(execute), "execution_keys": []}
+               "execute": bool(execute), "execution_keys": carry_keys, "executions": carry_exec}
     _write_json_atomic(state / "state.json", initial)
     cli_dir = Path(__file__).resolve().parents[1]
     repo_root = Path(__file__).resolve().parents[3]
@@ -424,8 +427,12 @@ def stop(state_dir: Any, *, timeout: float = 5.0) -> dict:
             "was_alive": bool(was_alive), "forced": forced, "state": latest}
 
 
-def run_worker(state_dir: Any) -> dict:
-    """Worker loop: re-sweep each interval, optionally materialize refreshed plans, update state.json."""
+def run_worker(state_dir: Any, *, once: bool = False) -> dict:
+    """Worker loop: re-sweep each interval, optionally materialize refreshed plans, update state.json.
+
+    once=True runs exactly one cycle then exits (used by OS scheduled task triggers); it clears any
+    stale stop flag first and preserves execution_keys/executions recorded in state.json.
+    """
     state = Path(state_dir).expanduser().resolve()
     req_path = state / "request.json"
     if not req_path.is_file():
@@ -448,8 +455,13 @@ def run_worker(state_dir: Any) -> dict:
     cache_path = state / "stale-cache.json"
     cache: dict = {}
     stop_flag = state / "stop"
+    if once:
+        try:
+            stop_flag.unlink()
+        except FileNotFoundError:
+            pass
     interval = float(req.get("interval_ms") or 1000) / 1000.0
-    cycles = int(req.get("cycles") or 0)
+    cycles = 1 if once else int(req.get("cycles") or 0)
     completed = int(doc.get("cycles_completed") or 0)
     common = {"root": req.get("root"), "providers": req.get("providers"),
               "contracts": req.get("contracts"), "inputs": req.get("inputs")}
@@ -509,3 +521,144 @@ def run_worker(state_dir: Any) -> dict:
     doc["updated_at"] = _now()
     _write_json_atomic(state / "state.json", doc)
     return doc
+
+
+TASK_SCHEMA = "nf-port-plan-watch-task/1"
+
+
+def _check_task_name(name: Any) -> str:
+    if not isinstance(name, str) or not (1 <= len(name) <= 80):
+        raise AppError("NF-E-003", message="task name must be 1..80 characters", fix="例如 NFPortWatch-<id>")
+    ok = all(ch.isalnum() or ch in "_.-" for ch in name) and name[0].isalnum()
+    if not ok:
+        raise AppError("NF-E-003", message="task name may only use letters, digits, _ . - (must start alphanumeric)", fix="换一个简单任务名")
+    return name
+
+
+def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", name: Any = None,
+                    python_exe: Any = None, cli_dir: Any = None, repo_root: Any = None) -> dict:
+    """Build an OS scheduled task descriptor that runs one plan-watch cycle per trigger."""
+    state = Path(state_dir).expanduser().resolve()
+    req_path = state / "request.json"
+    if not req_path.is_file():
+        raise AppError("NF-E-004", message="plan-watch request.json 不存在: %s" % req_path,
+                       fix="先用 plan-watch start 创建请求，再生成周期任务")
+    req = read_json(req_path)
+    if not isinstance(req, dict) or req.get("schema") != REQUEST_SCHEMA:
+        raise AppError("NF-E-003", message="plan-watch request.json 不是 %s" % REQUEST_SCHEMA, fix="重新 plan-watch start")
+    if isinstance(every, bool) or not isinstance(every, int) or every < 1:
+        raise AppError("NF-E-003", message="--every 必须是 >= 1 的整数", fix="例如 --every 10 --unit minute")
+    if unit not in ("minute", "hour"):
+        raise AppError("NF-E-003", message="--unit must be minute or hour", fix="用 --unit minute 或 --unit hour")
+    if name is None:
+        name = "NFPortWatch-" + hashlib.sha256(str(state).encode("utf-8")).hexdigest()[:12]
+    name = _check_task_name(name)
+    py = str(python_exe or sys.executable)
+    cli = str(Path(cli_dir).resolve()) if cli_dir else str(Path(__file__).resolve().parents[1])
+    repo = str(Path(repo_root).resolve()) if repo_root else str(Path(__file__).resolve().parents[3])
+    argv = [py, "-m", "nf_app", "dev", "plan-watch", "run", "--state", str(state), "--once", "--json"]
+    if os.name == "nt":
+        platform = "windows"
+        cmdline = subprocess.list2cmdline(argv)
+        launcher_path = state / "run-watch.cmd"
+        launcher = ["@echo off", "chcp 65001 >nul", "setlocal", 'set "PYTHONPATH=%s"' % cli,
+                    'cd /d "%s"' % repo, 'set "PYTHONUTF8=1"', cmdline, "exit /b %ERRORLEVEL%"]
+        sc = "MINUTE" if unit == "minute" else "HOURLY"
+        register = {"tool": "schtasks",
+                    "argv": ["schtasks", "/Create", "/SC", sc, "/MO", str(every), "/TN", name, "/TR", cmdline, "/F"]}
+        schedule = {"kind": "schtasks", "sc": sc, "mo": every}
+    else:
+        platform = "posix"
+        if unit == "minute" and every > 59:
+            raise AppError("NF-E-003", message="--every 在 minute 单位下需 1..59", fix="减小 --every 或改用 --unit hour")
+        if unit == "hour" and every > 23:
+            raise AppError("NF-E-003", message="--every 在 hour 单位下需 1..23", fix="减小 --every")
+        launcher_path = state / "run-watch.sh"
+        run_line = "exec " + " ".join(shlex.quote(x) for x in argv)
+        launcher = ["#!/bin/sh", "export PYTHONPATH=%s" % shlex.quote(cli), "cd %s" % shlex.quote(repo),
+                    "export PYTHONUTF8=1", run_line]
+        if unit == "minute":
+            cron_expr = ("*/%d * * * *" % every) if every > 1 else "* * * * *"
+        else:
+            cron_expr = ("0 */%d * * *" % every) if every > 1 else "0 * * * *"
+        cron_line = "%s cd %s && PYTHONPATH=%s PYTHONUTF8=1 %s" % (
+            cron_expr, shlex.quote(repo), shlex.quote(cli), " ".join(shlex.quote(x) for x in argv))
+        marker = "# nf-port-watch:%s" % name
+        register = {"tool": "crontab", "argv": ["crontab", "-l"], "install_argv": ["crontab", "-"],
+                    "line": cron_line, "marker": marker}
+        schedule = {"kind": "cron", "expression": cron_expr}
+    descriptor = {"schema": TASK_SCHEMA, "platform": platform, "name": name, "state_dir": str(state),
+                  "every": every, "unit": unit, "command": argv, "cwd": repo,
+                  "env": {"PYTHONPATH": cli, "PYTHONUTF8": "1"}, "schedule": schedule,
+                  "launcher": {"path": str(launcher_path), "content": "\n".join(launcher) + "\n"},
+                  "register": register, "written": False, "registered": False}
+    return descriptor
+
+
+def write_launcher(descriptor: dict) -> dict:
+    if not isinstance(descriptor, dict) or descriptor.get("schema") != TASK_SCHEMA:
+        raise AppError("NF-E-003", message="plan-watch task descriptor must be %s" % TASK_SCHEMA)
+    path = Path(descriptor["launcher"]["path"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    newline = "\r\n" if descriptor.get("platform") == "windows" else "\n"
+    text = descriptor["launcher"]["content"].replace("\r\n", "\n").replace("\n", newline)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    if descriptor.get("platform") != "windows":
+        try:
+            os.chmod(path, 0o755)
+        except OSError:
+            pass
+    out = dict(descriptor)
+    out["written"] = True
+    return out
+
+
+def save_task_descriptor(state_dir: Any, descriptor: dict) -> dict:
+    state = Path(state_dir).expanduser().resolve()
+    _write_json_atomic(state / "task.json", descriptor)
+    return {"path": str(state / "task.json")}
+
+
+def apply_task(descriptor: dict, *, runner: Any = None) -> dict:
+    """Register the descriptor through schtasks (Windows) or crontab (POSIX). runner is injectable for tests."""
+    if not isinstance(descriptor, dict) or descriptor.get("schema") != TASK_SCHEMA:
+        raise AppError("NF-E-003", message="plan-watch task descriptor must be %s" % TASK_SCHEMA)
+    run = runner or subprocess.run
+    reg = descriptor.get("register") or {}
+    if descriptor.get("platform") == "windows":
+        argv = list(reg.get("argv") or [])
+        if not argv:
+            raise AppError("NF-E-003", message="task descriptor has no schtasks argv")
+        try:
+            proc = run(argv, capture_output=True, text=True, timeout=60)
+        except Exception as exc:  # noqa: BLE001 - registration failure is reported, not hidden
+            raise AppError("NF-E-003", message="schtasks 调用失败: %s" % exc,
+                           fix="在具备任务计划权限的交互会话重试，或手动执行 descriptor.register.argv") from exc
+        if getattr(proc, "returncode", 1) != 0:
+            detail = (getattr(proc, "stderr", "") or getattr(proc, "stdout", "") or "")[:300]
+            raise AppError("NF-E-003", message="schtasks 注册失败(exit=%s): %s" % (getattr(proc, "returncode", "?"), detail),
+                           fix="检查任务名/权限，或手动执行 descriptor.register.argv")
+    else:
+        marker = reg.get("marker") or "# nf-port-watch"
+        line = reg.get("line") or ""
+        try:
+            cur = run(list(reg.get("argv") or ["crontab", "-l"]), capture_output=True, text=True, timeout=60)
+        except Exception as exc:  # noqa: BLE001
+            raise AppError("NF-E-003", message="crontab -l 调用失败: %s" % exc) from exc
+        stderr = (getattr(cur, "stderr", "") or "").lower()
+        if getattr(cur, "returncode", 1) != 0 and "no crontab" not in stderr:
+            raise AppError("NF-E-003", message="crontab -l 失败: %s" % (getattr(cur, "stderr", "") or "")[:200])
+        kept = [l for l in (getattr(cur, "stdout", "") or "").splitlines() if l not in (marker, line)]
+        new_text = "\n".join(kept + [marker, line]) + "\n"
+        try:
+            proc = run(list(reg.get("install_argv") or ["crontab", "-"]), input=new_text,
+                       capture_output=True, text=True, timeout=60)
+        except Exception as exc:  # noqa: BLE001
+            raise AppError("NF-E-003", message="crontab 安装失败: %s" % exc) from exc
+        if getattr(proc, "returncode", 1) != 0:
+            raise AppError("NF-E-003", message="crontab 安装失败: %s" % (getattr(proc, "stderr", "") or "")[:200])
+    out = dict(descriptor)
+    out["registered"] = True
+    return out
+
