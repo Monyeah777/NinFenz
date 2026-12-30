@@ -111,6 +111,10 @@
     "observed_at": "2026-12-30",
     "rust_lib_tests": "89 passed (cargo test --manifest-path app/core/Cargo.toml --lib)",
     "python_core_port_plugin_e2e": "217 passed",
-    "python_cli_contract_and_tools": "66 passed"
-  }
+    "python_cli_contract_and_tools": "66 passed",
+    "windows_static_tests": "796 passed, 2 failed (external uncommitted changes: WorkbenchPage.Ade async void guard; evidence-guard HEAD/inputs freshness)",
+    "studio_core_tests": "PASS (includes PortGraphUiActionsTests and PortGraph write-wrapper probes)",
+    "conformance_required": "73 passed"
+  },
+  "refactor_notes": "PortGraphUiActions (NFStudio.App.Core) owns file/JSON handling; the App-layer page is free of System.Text.Json and CJK literals; static labels use zh/en resource keys; inputs carry AutomationProperties.SetName."
 }
