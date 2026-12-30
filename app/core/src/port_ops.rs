@@ -179,6 +179,62 @@ pub fn port_ccos(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "ccos", 
 /// Write (trust capability bucket): execute the chosen trust-bucket write core_op.
 pub fn port_trust(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "trust", "port-trust") }
 
+/// Read-only: execute every step of a reachable closure plan in order when all
+/// steps are read-only core_op providers and the caller supplies one request per
+/// step id. All steps are validated against the current runtime before any op runs.
+pub fn port_plan_call(req: &Value) -> OpOutcome {
+    let plan = req.get("plan").ok_or_else(|| err("plan is required"))?;
+    if plan.get("schema").and_then(Value::as_str) != Some("nf-port-closure-plan/1") { return Err(err("plan must be nf-port-closure-plan/1")); }
+    if plan.get("reachable").and_then(Value::as_bool) != Some(true) { return Err(CoreError::new("NF-PTR-021").with_message("closure plan is not reachable; refusing execution")); }
+    let steps = plan.get("steps").and_then(Value::as_array).filter(|s| !s.is_empty()).ok_or_else(|| err("plan.steps must be a non-empty array"))?;
+    let requests = req.get("requests").and_then(Value::as_object).ok_or_else(|| err("requests must be an object keyed by step id"))?;
+    let mut step_ids: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for step in steps {
+        let sid = step.get("step").and_then(Value::as_str).filter(|x| !x.is_empty()).ok_or_else(|| err("every step needs a step id"))?;
+        step_ids.insert(sid.to_string());
+    }
+    let keys: std::collections::BTreeSet<String> = requests.keys().cloned().collect();
+    if keys != step_ids { return Err(err(format!("requests keys must exactly match plan step ids: expected {:?}, got {:?}", step_ids, keys))); }
+    let rt = runtime_for(req)?;
+    let mut prepared: Vec<(String, String, String, &Value)> = Vec::new();
+    for step in steps {
+        let sid = step.get("step").and_then(Value::as_str).unwrap_or("").to_string();
+        let pid = step.get("provider_id").and_then(Value::as_str).unwrap_or("");
+        let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("port-plan-call only executes core_op providers, got {pid}")))?;
+        if op.starts_with("port-") { return Err(CoreError::new("NF-PTR-022").with_message(format!("port-plan-call cannot execute port op {op}"))); }
+        let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
+            .ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("provider {pid} missing from runtime")))?;
+        let version_ok = provider.get("version").and_then(Value::as_str) == step.get("version").and_then(Value::as_str);
+        let digest_ok = provider.get("digest").and_then(Value::as_str) == step.get("digest").and_then(Value::as_str);
+        if !version_ok || !digest_ok { return Err(CoreError::new("NF-PTR-022").with_message(format!("step {sid} provider binding differs from current runtime; plan is stale"))); }
+        let read_only = provider.get("kind").and_then(Value::as_str) == Some("core_op")
+            && provider.get("side_effect").and_then(Value::as_str) == Some("read")
+            && provider.get("consent_required").and_then(Value::as_bool) != Some(true);
+        if !read_only { return Err(CoreError::new("NF-PTR-022").with_message(format!("port-plan-call only executes read-only core_op providers; {pid} refused"))); }
+        let request = requests.get(&sid).ok_or_else(|| err(format!("missing request for step {sid}")))?;
+        if !request.is_object() { return Err(err(format!("request for {sid} must be an object"))); }
+        prepared.push((sid, op.to_string(), pid.to_string(), request));
+    }
+    let mut results: Vec<Value> = Vec::new();
+    let mut remaining: Vec<String> = Vec::new();
+    let mut ok_all = true;
+    let mut stopped_at: Option<String> = None;
+    let total = prepared.len();
+    for (i, (sid, op, pid, request)) in prepared.into_iter().enumerate() {
+        if !ok_all { remaining.push(sid); continue; }
+        let env = crate::ops::dispatch(&op, request);
+        results.push(json!({"step":sid,"provider_id":pid,"op":op,"ok":env.ok,"result":env.result,"error":env.error}));
+        if !env.ok { ok_all = false; stopped_at = Some(sid.clone()); }
+        if i + 1 == total && remaining.is_empty() { }
+    }
+    Ok((0, json!({
+        "schema":"nf-port-plan-exec/1", "ok":ok_all,
+        "goal":plan.get("goal").cloned().unwrap_or(Value::Null),
+        "plan_digest":plan.get("plan_digest").cloned().unwrap_or(Value::Null),
+        "executed":results.len(), "results":results, "remaining":remaining, "stopped_at":stopped_at
+    })))
+}
+
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
     let template = req.get("template").ok_or_else(|| err("template is required"))?;
@@ -397,6 +453,41 @@ mod tests {
         let itself = port_invoke(&json!({"requirements":[{"contract":"nf.op.port-invoke.out@1","allow_write":true,"available":["nf.op.port-invoke.in@1"]}],"request":{"x":1}}));
         assert!(itself.is_err());
         let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn port_plan_call_executes_read_only_closure_steps_in_order() {
+        let plan = port_plan(&json!({"goal":"nf.op.canonical.out@1","seeds":["nf.op.canonical.in@1"]})).unwrap().1;
+        assert_eq!(plan["reachable"], true, "{:?}", plan);
+        let out = port_plan_call(&json!({"plan":plan,"requests":{"S1":{"value":{"a":1}}}})).unwrap().1;
+        assert_eq!(out["ok"], true, "{:?}", out);
+        assert_eq!(out["executed"], 1);
+        assert_eq!(out["results"][0]["op"], "canonical");
+        assert_eq!(out["results"][0]["result"]["canonical"], "{\"a\":1}");
+        assert!(crate::schema::validate("nf-port-plan-exec", &out).is_empty());
+        let rt = PortRuntime::bundled().unwrap();
+        let provider = |id: &str| rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(id)).unwrap().clone();
+        let step = |sid: &str, p: &Value| json!({"step":sid,"provider_id":p["id"],"kind":p["kind"],"version":p["version"],"digest":p["digest"],"requires":[],"provides":[]});
+        let p1 = provider("core_op:canonical"); let p2 = provider("core_op:capability-get");
+        let two = json!({"schema":"nf-port-closure-plan/1","goal":"x","seeds":[],"allow_write":false,"allow_degraded":false,"reachable":true,"blocked":false,
+            "steps":[step("S1",&p1),step("S2",&p2)],"missing":[],"invalid_providers":[],"catalog_digest":"c".repeat(64),"providers_digest":"d".repeat(64),"plan_digest":"e".repeat(64)});
+        let two_out = port_plan_call(&json!({"plan":two,"requests":{"S1":{"value":{"a":1}},"S2":{"name":"canonical"}}})).unwrap().1;
+        assert_eq!(two_out["ok"], true, "{:?}", two_out);
+        assert_eq!(two_out["executed"], 2);
+        assert_eq!(two_out["results"][1]["op"], "capability-get");
+        let failing = port_plan_call(&json!({"plan":two,"requests":{"S1":{},"S2":{"name":"canonical"}}})).unwrap().1;
+        assert_eq!(failing["ok"], false);
+        assert_eq!(failing["executed"], 1);
+        assert_eq!(failing["remaining"][0], "S2");
+        assert_eq!(failing["stopped_at"], "S1");
+        assert!(port_plan_call(&json!({"plan":two,"requests":{"S1":{"value":1}}})).is_err());
+        let mut unreachable = plan.clone(); unreachable["reachable"] = json!(false);
+        assert!(port_plan_call(&json!({"plan":unreachable,"requests":{"S1":{"value":1}}})).is_err());
+        let mut write_step = two.clone(); write_step["steps"][0] = step("S1", &provider("core_op:asset-ledger-propose"));
+        assert!(port_plan_call(&json!({"plan":write_step,"requests":{"S1":{},"S2":{"name":"canonical"}}})).is_err());
+        let mut stale_step = two.clone(); stale_step["steps"][0]["digest"] = json!("0".repeat(64));
+        assert!(port_plan_call(&json!({"plan":stale_step,"requests":{"S1":{"value":1},"S2":{"name":"canonical"}}})).is_err());
+        let mut port_step = two.clone(); port_step["steps"][0] = step("S1", &provider("core_op:port-call"));
+        assert!(port_plan_call(&json!({"plan":port_step,"requests":{"S1":{},"S2":{"name":"canonical"}}})).is_err());
     }
     #[test]
     fn port_route_op_does_not_claim_op_is_routable_with_unresolved_inputs() {

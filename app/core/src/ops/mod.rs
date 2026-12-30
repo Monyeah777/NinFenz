@@ -469,6 +469,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "order-batch-port-plan" => crate::port_ops::order_batch_port_plan(req),
         "port-plan-stale" => crate::port_ops::port_plan_stale(req),
         "port-call" => crate::port_ops::port_call(req),
+        "port-plan-call" => crate::port_ops::port_plan_call(req),
         "port-invoke" => crate::port_ops::port_invoke(req),
         "port-run" => crate::port_ops::port_run(req),
         "port-export" => crate::port_ops::port_export(req),

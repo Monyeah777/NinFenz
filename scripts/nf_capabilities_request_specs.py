@@ -791,3 +791,5 @@ EXTRA_REQUEST_SPECS["port-evidence"] = {"required":["requirements","request"],"p
 EXTRA_REQUEST_SPECS["port-ccos"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["port-trust"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-plan-call"] = {"required":["plan","requests"],"properties":{"plan":{"type":"object"},"requests":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}

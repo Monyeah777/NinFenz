@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "c9571f1f33fc48a38d3f8ff456562183c54c340e6c5ce57e9ea93f84b0b0010a",
+  "catalog_digest": "7a88782607f0df7700b60fd244341d9ebc2412688c0358ed977cb112c74c815a",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -25595,6 +25595,58 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op port-plan-call; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-plan-call.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-plan-call in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "requests": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "requests"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-plan-call; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-plan-call.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-plan-call out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op port-plan-stale; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.port-plan-stale.in@1",
       "implements": [],
@@ -40317,11 +40369,11 @@
     }
   ],
   "counts": {
-    "contracts": 1795,
-    "entries": 884,
+    "contracts": 1797,
+    "entries": 885,
     "missing": 0,
-    "opaque": 1778,
-    "providers": 884,
+    "opaque": 1780,
+    "providers": 885,
     "semantic": 17
   },
   "providers": [
@@ -58440,6 +58492,38 @@
     {
       "adapter": {
         "capability": null,
+        "registry_name": "port-plan-call",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": false,
+      "description": "port-plan-call（）",
+      "digest": "84eca03ab1c3129d20efb95b056c15bd6db4df4e3aec01e9f618ba4d49af0742",
+      "id": "core_op:port-plan-call",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-plan-call.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-plan-call.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": null,
         "registry_name": "port-plan-stale",
         "status": "active"
       },
@@ -68614,8 +68698,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "8ae0f06fee4bce21458e3382631ea7e424d5442fb2cc330f3bd35c139ec4ed07",
-  "registry_version": "cap-reg-2026-12-29.46",
+  "registry_digest": "4740a75d31500827d6bbb62340a94f67ca53b0e695a13286326f40aed6fd5030",
+  "registry_version": "cap-reg-2026-12-29.47",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

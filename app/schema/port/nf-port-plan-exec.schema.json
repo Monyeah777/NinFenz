@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/port/nf-port-plan-exec.schema.json",
+  "title": "NF Port Plan Exec（nf-port-plan-exec/1）",
+  "description": "port-plan-call 顺序执行只读 closure plan 全部步骤的结果：每步 provider/op/result 或 error；内层失败即停止并列 remaining。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "goal",
+    "plan_digest",
+    "executed",
+    "results",
+    "remaining",
+    "stopped_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-port-plan-exec/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "goal": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plan_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "executed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "provider_id",
+          "op",
+          "ok",
+          "result",
+          "error"
+        ],
+        "properties": {
+          "step": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "result": {},
+          "error": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "remaining": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stopped_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

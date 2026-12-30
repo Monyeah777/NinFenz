@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "c9571f1f33fc48a38d3f8ff456562183c54c340e6c5ce57e9ea93f84b0b0010a",
+  "catalog_digest": "7a88782607f0df7700b60fd244341d9ebc2412688c0358ed977cb112c74c815a",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -14,7 +14,7 @@
       "required": true
     },
     {
-      "detail": "884 capabilities ↔ 884 providers",
+      "detail": "885 capabilities ↔ 885 providers",
       "id": "all-capabilities-have-provider",
       "ok": true,
       "required": true
@@ -26,7 +26,7 @@
       "required": true
     },
     {
-      "detail": "1768 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
+      "detail": "1770 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
       "id": "contract-counts-match-registry",
       "ok": true,
       "required": true
@@ -136,6 +136,12 @@
     {
       "detail": "present in capability registry",
       "id": "registered-op-port-call",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-plan-call",
       "ok": true,
       "required": true
     },
@@ -296,26 +302,26 @@
       "required": false
     },
     {
-      "detail": "semantic coverage 17/884",
+      "detail": "semantic coverage 17/885",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
     }
   ],
   "counts": {
-    "contracts": 1795,
-    "providers": 884,
-    "registry_entries": 884,
+    "contracts": 1797,
+    "providers": 885,
+    "registry_entries": 885,
     "semantic_contracts": 17
   },
   "limitations": [
     "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
-    "single-step core_op execution is available (port-call read-only; same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust); multi-step closure plans, plugin/skill steps and background scheduling are not auto-executed; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
+    "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes; multi-step write plans, plugin/skill steps and background scheduling are not auto-executed; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener",
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI acceptance proof is absent in this report"
   ],
-  "registry_digest": "8ae0f06fee4bce21458e3382631ea7e424d5442fb2cc330f3bd35c139ec4ed07",
-  "report_digest": "7e8f5d300538c1ff27725824c01998f26e32ada0c12e097f38cffa649cee39b3",
+  "registry_digest": "4740a75d31500827d6bbb62340a94f67ca53b0e695a13286326f40aed6fd5030",
+  "report_digest": "d08b72fbeb62a12cbb6ab7283b1f881b5c1af652cb9ae6c347437d0845494110",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -323,6 +329,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 48
+    "required_passed": 49
   }
 }

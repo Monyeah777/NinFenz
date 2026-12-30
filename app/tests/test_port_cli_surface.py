@@ -50,11 +50,11 @@ def test_dev_run_exposes_template_port_requirements_and_plan():
 def test_mcp_generated_tool_list_exposes_port_and_template_ops():
     mcp = json.loads((ROOT / "app/mcp-capability-tools.json").read_text(encoding="utf-8"))
     by = {t["name"]: t for t in mcp["tools"]}
-    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-verify","port-call","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh","port-invoke"):
+    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-verify","port-call","port-plan-call","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh","port-invoke"):
         assert name in by
     for name in ("asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert by[name]["annotations"].get("readOnlyHint") is False
-    for name in ("port-route","port-plan","template-port-plan","asset-ledger-verify","port-call"):
+    for name in ("port-route","port-plan","template-port-plan","asset-ledger-verify","port-call","port-plan-call"):
         assert by[name]["annotations"].get("readOnlyHint") is True
 
 
@@ -397,3 +397,22 @@ def test_port_bucket_wrappers_execute_their_own_buckets(tmp_path):
              "request": by["trust-root-add"]["examples"][0]["input"]}
     refused = run_cli("dev","run","--op","port-pack","--input",json.dumps(cross),"--approve","--json",env=pack_env).envelope()
     assert refused["ok"] is False and refused["error"]["code"] == "NF-PTR-022"
+
+
+def test_port_plan_call_executes_read_only_closure_plan():
+    plan_env = run_cli("dev","run","--op","port-plan","--input",json.dumps({"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}),"--json").envelope()
+    assert plan_env["ok"] is True
+    plan = plan_env["result"]
+    assert plan["reachable"] is True and plan["steps"][0]["step"] == "S1"
+    env = run_cli("dev","run","--op","port-plan-call","--input",json.dumps({"plan": plan, "requests": {"S1": {"value": {"a": 1}}}}),"--json").envelope()
+    assert env["ok"] is True, env
+    out = env["result"]
+    assert out["schema"] == "nf-port-plan-exec/1" and out["ok"] is True
+    assert out["executed"] == 1 and out["remaining"] == []
+    assert out["results"][0]["op"] == "canonical"
+    assert out["results"][0]["result"]["canonical"] == '{"a":1}'
+    unreachable = dict(plan); unreachable["reachable"] = False
+    bad = run_cli("dev","run","--op","port-plan-call","--input",json.dumps({"plan": unreachable, "requests": {"S1": {"value": 1}}}),"--json").envelope()
+    assert bad["ok"] is False and bad["error"]["code"] == "NF-PTR-021"
+    missing = run_cli("dev","run","--op","port-plan-call","--input",json.dumps({"plan": plan, "requests": {}}),"--json").envelope()
+    assert missing["ok"] is False and missing["error"]["code"] == "NF-PTR-020"

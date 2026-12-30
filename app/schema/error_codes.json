@@ -9173,6 +9173,13 @@
       "fix": "检查模板 recipe/targets/gates/fixed_params 与 schema；修复模板后重试"
     },
     {
+      "code": "NF-PTR-020",
+      "severity": "error",
+      "exit": 2,
+      "message": "端口 op 请求参数非法",
+      "fix": "按该 op 的 input schema 给出 requirements/request 等必需字段"
+    },
+    {
       "code": "NF-PTR-021",
       "severity": "error",
       "exit": 3,
