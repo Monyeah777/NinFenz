@@ -1,5 +1,5 @@
 {
-  "digest": "bcf97c389bcbec547e446d3a5a233ca8a359dfdf026a6fe7d0ee439e42b91e9a",
+  "digest": "d5104b45ed3d05aeddfcac975ed207c57ecf8298a8ce99abe2a871879ffdb980",
   "generated_by": "scripts/nf_surface_matrix.py --write",
   "ops": [
     {
@@ -3865,7 +3865,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_deprecate at line 84",
+            "ref": "CoreOps.op_asset_ledger_deprecate at line 107",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -3922,7 +3922,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_import at line 58",
+            "ref": "CoreOps.op_asset_ledger_import at line 81",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -3979,7 +3979,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_list at line 42",
+            "ref": "CoreOps.op_asset_ledger_list at line 65",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4036,7 +4036,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_mark_stale at line 90",
+            "ref": "CoreOps.op_asset_ledger_mark_stale at line 113",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4093,7 +4093,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_promote at line 76",
+            "ref": "CoreOps.op_asset_ledger_promote at line 99",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4150,7 +4150,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_propose at line 52",
+            "ref": "CoreOps.op_asset_ledger_propose at line 75",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4207,7 +4207,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_reenter at line 64",
+            "ref": "CoreOps.op_asset_ledger_reenter at line 87",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4264,7 +4264,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_refresh at line 96",
+            "ref": "CoreOps.op_asset_ledger_refresh at line 119",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4321,7 +4321,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_review at line 70",
+            "ref": "CoreOps.op_asset_ledger_review at line 93",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -4378,7 +4378,7 @@
         "studio": {
           "evidence": {
             "mode": "executable",
-            "ref": "CoreOps.op_asset_ledger_verify at line 45",
+            "ref": "CoreOps.op_asset_ledger_verify at line 68",
             "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
           "status": "present"
@@ -31721,11 +31721,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-audit\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_audit at line 44",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -31834,11 +31835,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-ccos\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_ccos at line 48",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -31890,11 +31892,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-evidence\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_evidence at line 47",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -31946,11 +31949,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-export\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_export at line 43",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -32059,11 +32063,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-import\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_import at line 46",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -32115,11 +32120,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-invoke\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_invoke at line 41",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -32171,11 +32177,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-pack\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_pack at line 45",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -32455,11 +32462,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-run\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_run at line 42",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -32568,11 +32576,12 @@
           "status": "present"
         },
         "studio": {
-          "reason": {
-            "code": "studio_not_wired",
-            "message": "app/windows/src/**/*.cs 中无 CoreClient.Call(\"port-trust\") 字面调用；Studio 未接线该 op（命令面板 CapabilityCatalog 仅只读展示注册表，不算执行接线）"
+          "evidence": {
+            "mode": "executable",
+            "ref": "CoreOps.op_port_trust at line 49",
+            "source": "app/windows/src/NFStudio.App.Core/PortGraphService.cs"
           },
-          "status": "missing"
+          "status": "present"
         },
         "tui": {
           "evidence": {
@@ -50495,9 +50504,9 @@
         "present": 885
       },
       "studio": {
-        "missing": 432,
+        "missing": 423,
         "not_applicable": 0,
-        "present": 453
+        "present": 462
       },
       "tui": {
         "missing": 0,
@@ -50510,14 +50519,14 @@
     "reason_codes": {
       "android_not_in_daily_registry": 868,
       "op_deprecated_replaced": 1,
-      "studio_not_wired": 432
+      "studio_not_wired": 423
     },
     "rows_with_missing": 878,
     "rows_with_not_applicable": 1,
     "status_totals": {
-      "missing": 1300,
+      "missing": 1291,
       "not_applicable": 1,
-      "present": 3124
+      "present": 3133
     },
     "surfaces_total": 5
   },

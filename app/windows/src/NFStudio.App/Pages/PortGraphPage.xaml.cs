@@ -25,6 +25,14 @@ public sealed partial class PortGraphPage : CancellablePage
         ConfirmCheck.Content = "我确认本次写入";
         AcceptButton.Content = "接受";
         RejectButton.Content = "拒绝";
+        ExecHeader.Text = "执行同一桶写计划（closure plan + requests）";
+        PlanPathBox.PlaceholderText = "plan.json 路径（nf-port-closure-plan/1）";
+        RequestsPathBox.PlaceholderText = "requests.json 路径（按 step id 键控）";
+        ExecConfirmCheck.Content = "我确认执行这个写计划";
+        ExecButton.Content = "执行写计划";
+        foreach (var bucket in new[] { "edit", "run", "export", "audit", "pack", "import", "evidence", "ccos", "trust" })
+            BucketBox.Items.Add(bucket);
+        BucketBox.SelectedIndex = 0;
         Refresh();
     }
 
@@ -106,5 +114,43 @@ public sealed partial class PortGraphPage : CancellablePage
             ? "审核完成: " + decision + " " + _candidateIds[index]
             : "审核失败: " + (result.Error?.Message ?? "unknown");
         Refresh();
+    }
+
+    private void OnExecClick(object sender, RoutedEventArgs e)
+    {
+        if (_service is null) { ExecText.Text = "PortGraphService 不可用"; return; }
+        if (ExecConfirmCheck.IsChecked != true) { ExecText.Text = "执行写计划需要勾选确认"; return; }
+        var bucket = (BucketBox.SelectedItem as string) ?? "";
+        var planPath = (PlanPathBox.Text ?? "").Trim();
+        var requestsPath = (RequestsPathBox.Text ?? "").Trim();
+        if (bucket.Length == 0) { ExecText.Text = "请选择能力桶"; return; }
+        if (planPath.Length == 0 || requestsPath.Length == 0) { ExecText.Text = "请填写 plan 与 requests 文件路径"; return; }
+        if (!System.IO.File.Exists(planPath) || !System.IO.File.Exists(requestsPath)) { ExecText.Text = "找不到 plan 或 requests 文件"; return; }
+        try
+        {
+            var plan = JsonNode.Parse(System.IO.File.ReadAllText(planPath)) as JsonObject;
+            var requests = JsonNode.Parse(System.IO.File.ReadAllText(requestsPath)) as JsonObject;
+            if (plan is null || requests is null) { ExecText.Text = "plan/requests 必须是 JSON 对象"; return; }
+            var req = new JsonObject { ["plan"] = plan, ["requests"] = requests };
+            var result = bucket switch
+            {
+                "run" => _service.PortRun(req, confirm: true),
+                "export" => _service.PortExport(req, confirm: true),
+                "audit" => _service.PortAudit(req, confirm: true),
+                "pack" => _service.PortPack(req, confirm: true),
+                "import" => _service.PortImport(req, confirm: true),
+                "evidence" => _service.PortEvidence(req, confirm: true),
+                "ccos" => _service.PortCcos(req, confirm: true),
+                "trust" => _service.PortTrust(req, confirm: true),
+                _ => _service.PortInvoke(req, confirm: true),
+            };
+            if (result.Result is JsonObject ok)
+                ExecText.Text = "写计划已执行: ok=" + ((ok["ok"]?.GetValue<bool>() ?? false) ? "true" : "false")
+                    + " executed=" + (ok["executed"]?.GetValue<int>() ?? 0)
+                    + " stopped_at=" + (ok["stopped_at"]?.ToString() ?? "-");
+            else
+                ExecText.Text = "写计划执行失败: " + (result.Error?.Message ?? "unknown");
+        }
+        catch (Exception ex) { ExecText.Text = "plan/requests 解析失败: " + ex.Message; }
     }
 }

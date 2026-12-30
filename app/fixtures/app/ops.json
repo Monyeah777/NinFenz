@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "f714c007c9e58f3fd49dc703e335ab9423d037840151f0c41e7030b4e872bff4",
+  "source_sha256": "73e49dd2526eda74d2ff1f4a01215ca4b95b35f7c74264d077d4a98bcd094b65",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -256,7 +256,8 @@
       "desktop_sites": [],
       "cli_sites": [
         "app/cli/nf_app/commands/cap_cmd.py",
-        "app/cli/nf_app/commands/dev_cmd.py"
+        "app/cli/nf_app/commands/dev_cmd.py",
+        "app/cli/nf_app/port_plan_exec.py"
       ]
     },
     {
@@ -2133,6 +2134,8 @@
     "point-usage",
     "point-view-create",
     "point-view-show",
+    "port-plan-stale",
+    "port-route",
     "preview-build",
     "preview-show",
     "preview-source",
@@ -2224,7 +2227,7 @@
     "app_facing": 67,
     "engine_only": 818,
     "desktop_static": 18,
-    "cli_static": 251,
+    "cli_static": 253,
     "unknown_documented": 399
   }
 }

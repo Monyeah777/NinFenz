@@ -21,6 +21,15 @@
                 <Button x:Name="RejectButton" Click="OnRejectClick" />
             </StackPanel>
             <TextBlock x:Name="ReviewText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="ExecHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="BucketBox" Width="150" />
+                <TextBox x:Name="PlanPathBox" Width="340" />
+                <TextBox x:Name="RequestsPathBox" Width="340" />
+                <CheckBox x:Name="ExecConfirmCheck" />
+                <Button x:Name="ExecButton" Click="OnExecClick" Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+            <TextBlock x:Name="ExecText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

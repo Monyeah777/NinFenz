@@ -23,6 +23,7 @@ internal static class AiControlPlaneContractsTests
         PortGraph(check);
         PortGraphView(check);
         PortGraphWrites(check);
+        PortGraphWriteWrappers(check);
     }
 
     private static void AiActions(Action<bool, string> check)
@@ -695,6 +696,45 @@ internal static class AiControlPlaneContractsTests
                 probe.Clear();
                 r = svc.LedgerMarkStale("a_1", "curator", at, "x");
                 check(!r.Ok && probe.Count == 0 && r.Error?.Code == "NF-E-003", p + "unconfirmed write never calls core");
+            }
+            finally { CoreTestSupport.TryDelete(home); }
+        }
+        catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
+    }
+
+    private static void PortGraphWriteWrappers(Action<bool, string> check)
+    {
+        const string p = "portgraph.wrapper.";
+        try
+        {
+            using var probe = new CoreWrapperProbe();
+            var home = CoreTestSupport.NewHome("b106-port-wrapper");
+            try
+            {
+                var svc = new PortGraphService(probe.Client, home);
+                (string Op, Func<JsonObject, bool, CoreResponse> Call, string Name)[] wrappers =
+                {
+                    ("port-invoke", (r, c) => svc.PortInvoke(r, c), "invoke"),
+                    ("port-run", (r, c) => svc.PortRun(r, c), "run"),
+                    ("port-export", (r, c) => svc.PortExport(r, c), "export"),
+                    ("port-audit", (r, c) => svc.PortAudit(r, c), "audit"),
+                    ("port-pack", (r, c) => svc.PortPack(r, c), "pack"),
+                    ("port-import", (r, c) => svc.PortImport(r, c), "import"),
+                    ("port-evidence", (r, c) => svc.PortEvidence(r, c), "evidence"),
+                    ("port-ccos", (r, c) => svc.PortCcos(r, c), "ccos"),
+                    ("port-trust", (r, c) => svc.PortTrust(r, c), "trust"),
+                };
+                foreach (var w in wrappers)
+                {
+                    probe.Clear();
+                    var req = new JsonObject { ["plan"] = new JsonObject { ["schema"] = "nf-port-closure-plan/1" }, ["requests"] = new JsonObject(), ["root"] = "/elsewhere" };
+                    var r = w.Call(req, true);
+                    check(r.Ok && probe.Last.Op == w.Op && probe.Last.In["root"]?.GetValue<string>() == home
+                        && probe.Last.In["plan"] is JsonObject && probe.Last.In["requests"] is JsonObject, p + w.Name);
+                    probe.Clear();
+                    var r2 = w.Call(new JsonObject(), false);
+                    check(!r2.Ok && probe.Count == 0 && r2.Error?.Code == "NF-E-003", p + w.Name + ".unconfirmed");
+                }
             }
             finally { CoreTestSupport.TryDelete(home); }
         }

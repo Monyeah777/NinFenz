@@ -33,6 +33,29 @@ public sealed class PortGraphService
     public CoreResponse Call(JsonObject request) => _client.CallOp(CoreOps.op_port_call, request);
     public CoreResponse PlanCall(JsonObject request) => _client.CallOp(CoreOps.op_port_plan_call, request);
 
+    /// <summary>
+    /// Execute a same-bucket write core_op through the port runtime. Requests use the wrapper's
+    /// requirements+request or plan+requests shape; Studio always targets its own data root and
+    /// never bypasses the explicit confirm gate.
+    /// </summary>
+    public CoreResponse PortInvoke(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_invoke, request, confirm);
+    public CoreResponse PortRun(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_run, request, confirm);
+    public CoreResponse PortExport(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_export, request, confirm);
+    public CoreResponse PortAudit(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_audit, request, confirm);
+    public CoreResponse PortPack(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_pack, request, confirm);
+    public CoreResponse PortImport(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_import, request, confirm);
+    public CoreResponse PortEvidence(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_evidence, request, confirm);
+    public CoreResponse PortCcos(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_ccos, request, confirm);
+    public CoreResponse PortTrust(JsonObject request, bool confirm = false) => PortBucketWrite(CoreOps.op_port_trust, request, confirm);
+
+    private CoreResponse PortBucketWrite(string op, JsonObject request, bool confirm)
+    {
+        if (!confirm) return ConfirmRequired();
+        var req = (JsonObject)request.DeepClone();
+        req["root"] = _home;
+        return _client.CallOp(op, req);
+    }
+
     /// <summary>List ledger records for the Studio data root, optionally filtered by contract or routing eligibility.</summary>
     public CoreResponse LedgerList(string status = "candidate", string? contract = null, bool? routeEligible = null)
     {
