@@ -416,3 +416,30 @@ def test_port_plan_call_executes_read_only_closure_plan():
     assert bad["ok"] is False and bad["error"]["code"] == "NF-PTR-021"
     missing = run_cli("dev","run","--op","port-plan-call","--input",json.dumps({"plan": plan, "requests": {}}),"--json").envelope()
     assert missing["ok"] is False and missing["error"]["code"] == "NF-PTR-020"
+
+
+def test_port_invoke_executes_same_bucket_multi_step_plan(tmp_path):
+    cat = json.loads((ROOT / "app/port-capability-catalog.json").read_text(encoding="utf-8"))
+    provider = next(p for p in cat["providers"] if p["id"] == "core_op:quantity-render")
+    def step(sid):
+        return {"step": sid, "provider_id": provider["id"], "kind": provider["kind"],
+                "version": provider["version"], "digest": provider["digest"], "requires": [], "provides": []}
+    plan = {"schema": "nf-port-closure-plan/1", "goal": "x", "seeds": [], "allow_write": True,
+            "allow_degraded": False, "reachable": True, "blocked": False,
+            "steps": [step("S1"), step("S2")], "missing": [], "invalid_providers": [],
+            "catalog_digest": "c" * 64, "providers_digest": "d" * 64, "plan_digest": "e" * 64}
+    def payload(value):
+        return {"value": value, "unit": "kg", "precision": {"decimals": 2, "rounding": "half_even"},
+                "locale": "en-US", "title": value}
+    req = {"plan": plan, "requests": {"S1": payload("1.5"), "S2": payload("2.5")}}
+    env_grant = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("edit",), name="grant-plan.json"))}
+    env = run_cli("dev", "run", "--op", "port-invoke", "--input", json.dumps(req), "--approve", "--json", env=env_grant).envelope()
+    assert env["ok"] is True, env
+    out = env["result"]
+    assert out["schema"] == "nf-port-plan-exec/1" and out["ok"] is True
+    assert out["executed"] == 2 and out["remaining"] == []
+    assert out["results"][1]["op"] == "quantity-render"
+    run_plan = dict(plan)
+    bad = run_cli("dev", "run", "--op", "port-run", "--input", json.dumps(req), "--approve", "--json",
+                  env={"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("run",), name="grant-run2.json"))}).envelope()
+    assert bad["ok"] is False and bad["error"]["code"] == "NF-PTR-022"

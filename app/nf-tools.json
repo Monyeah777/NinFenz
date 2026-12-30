@@ -10754,8 +10754,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -10794,8 +10796,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -10814,8 +10818,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -10834,8 +10840,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -10873,8 +10881,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -10893,8 +10903,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -10913,8 +10925,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -11020,8 +11034,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -11057,8 +11073,10 @@
       "documented": false,
       "request_fields": [
         "contracts",
+        "plan",
         "providers",
         "request",
+        "requests",
         "requirements",
         "root"
       ],
@@ -16896,7 +16914,7 @@
       ]
     }
   ],
-  "registry_digest": "4740a75d31500827d6bbb62340a94f67ca53b0e695a13286326f40aed6fd5030",
+  "registry_digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
   "registry_version": "cap-reg-2026-12-29.47",
-  "digest": "0bbaad26e5bbd42c33f7e70a8c84dd98078ca39f6cb911e75285bc7022b051fb"
+  "digest": "9f288bced15f0bd5488dbb5e6241ea8fa2075d22af1a29fa84631ba744c333e8"
 }

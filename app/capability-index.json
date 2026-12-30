@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "e964bade11f3d1b091e436458cf425cc2c2e421d7693e8a8fe16a798092b1ce5"
+  "region_sha256": "b1b86d34a043285b5f2d5060bfba3b185e904967f3f0750e18d1d312a2289475"
  },
  "counts": {
   "examples": 61,
@@ -20,14 +20,14 @@
    "count": 61,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "3cf7aa8168788b5fc0fa4f10b3b4e729a11abe9ed0466b82bc02c8008a14a1fd"
+   "sha256": "5ed34bffa0a1bc5e0937d8c3a3158831cac3478e946f6dab339312923dd75908"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
    "sha256": "c143ee21cb3d943c9ec5fedf749bf633345e9f954b9067efe79e505a63855224"
   },
   "registry": {
-   "digest": "4740a75d31500827d6bbb62340a94f67ca53b0e695a13286326f40aed6fd5030",
+   "digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
    "entries": 885,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2154,8 +2154,8 @@
    "write": 0
   }
  ],
- "index_digest": "c7b7c70a640ec70c5533448a8b0762527ab4439fe7b8100c41abd0c1405caa85",
- "index_id": "ci_c7b7c70a640ec70c",
+ "index_digest": "caa1c9c4efd2a47fc5adf1eaa18c7e8d4eb3c98a90a664ca19639721e601400d",
+ "index_id": "ci_caa1c9c4efd2a47f",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2163,7 +2163,7 @@
   "path": "llms.txt",
   "region_bytes": 3416,
   "region_lines": 13,
-  "region_sha256": "359ebe3f51dece45f69125c1f541db867533b86d78c82c5589b6671977e76a01"
+  "region_sha256": "4391089598bdb6648d0ff3fc4a5b7031242763fb3b07e4f13358a1a67f20fbf9"
  },
  "ops": [
   {
@@ -8363,7 +8363,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "74b02ccd28fec94196d765e9589e5bc4ec108d66aad597dddc1687e9155fe9ef",
+    "expected_digest": "c21bf91d17fb2e88fe3893069b62358d09e367807de1bf4ccdc88b26f8a0505c",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -8423,7 +8423,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "f199bf70bf4f96fa303a82a07acb613fe8ee67c4ad8c17af3f42e8b3e55c08cd",
+    "expected_digest": "40993c8ef7eee9e5d33d09d36c0020d044e935b3adb36e4c1bd3cb0e060685f9",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -8475,7 +8475,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "7d9123d75931e9e913b0a9c7623919c0764210ca413b2362eddea474ad9c7424",
+    "expected_digest": "7ee6b1686aba9a95330cfe45159c5e3054251c11c0e402cc73002b6d33a27e52",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -32547,7 +32547,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-audit（）",
-   "digest": "62afb503ee96b367b9eeb61b4428427a413d3825e1ab0a6a9c7e17f239b65883",
+   "digest": "f1f1894cc745b3c267d3c407f0a969004482cf83e6adf49cbf6f051b6a71bc15",
    "domain": "port",
    "example": {
     "example_name": "port-audit-capture",
@@ -32594,10 +32594,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -32607,13 +32613,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/556/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -32693,7 +32696,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-ccos（）",
-   "digest": "e899f9b614bb32eddb6a42de8b4202725b95c2fa5a477058bf7891aa09ac1e29",
+   "digest": "9af264d5ff658e03cb44d6e32bf4339dbd62414c9d45eaa3456190f9381e9c67",
    "domain": "port",
    "example": {
     "example_name": "port-ccos-capture",
@@ -32815,10 +32818,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -32828,13 +32837,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/558/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -32860,7 +32866,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-evidence（）",
-   "digest": "a3f97a94730794970086b4eeb58aac494b2eeffedc39fc836f3e8aff26c6c82c",
+   "digest": "d033e5d37258195ae3cea521c20406321b58ae6d3ad16091ed000ef56b2b6151",
    "domain": "port",
    "example": {
     "example_name": "port-evidence-capture",
@@ -32899,10 +32905,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -32912,13 +32924,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/559/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -32944,7 +32953,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-export（）",
-   "digest": "87946682928574612e85375994b4ca4ee5caf70e0c9320c710d3912b33408d4a",
+   "digest": "d0caf5edcf02dabeb5bcbb8f51e37450c56ff00cf7e5884a9b4d752b54cffef3",
    "domain": "port",
    "example": {
     "example_name": "port-export-capture",
@@ -32986,10 +32995,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -32999,13 +33014,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/560/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -33081,7 +33093,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-import（）",
-   "digest": "a58f155d97699cd3b85abc45e4a5df23b4b3e925a3ec094f13416ebba5df9ce1",
+   "digest": "f91c9488b61ec85007c04f7dca9ffaf733137cde844a287a82355b5f1cce436f",
    "domain": "port",
    "example": {
     "example_name": "port-import-capture",
@@ -33129,10 +33141,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -33142,13 +33160,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/562/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -33174,7 +33189,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-invoke（）",
-   "digest": "8d63fa9c194c2e66aa1f239575449fd8e6175d9761818705042ca8cf951ab162",
+   "digest": "10b903b5975080779456e376ecb8a08e129dd7e6234d9e03c3e47d1018b7bc89",
    "domain": "port",
    "example": {
     "example_name": "port-invoke-capture",
@@ -33220,10 +33235,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -33233,13 +33254,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/563/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -33265,7 +33283,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-pack（）",
-   "digest": "293410c709b2927ecdfcf3404b82f8da1ab050e4074c4ae421a1f23d3cc5f41e",
+   "digest": "6a43cdf1acce5fe1f83fcdb491928710f8335b93bc5cb7817a745813024f2a13",
    "domain": "port",
    "example": {
     "example_name": "port-pack-capture",
@@ -33316,10 +33334,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -33329,13 +33353,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/564/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -33595,7 +33616,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-run（）",
-   "digest": "e79c35e22ba3eec474929a0824c492effa4fdf56f6d776d3f6e68c0855623fea",
+   "digest": "c8e58e3c6f6102e2a37c22ee8dccbaa2656af63920a04c34fd2e4d071cf236d1",
    "domain": "port",
    "example": {
     "example_name": "port-run-capture",
@@ -33654,10 +33675,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -33667,13 +33694,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/569/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {
@@ -33744,7 +33768,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "port-trust（）",
-   "digest": "403eb22fc1ac8dd53c683427d630e33499503ce3eee35235531aa0fac2b239a2",
+   "digest": "492ba58312a56e8e574603b6aa637da4643465b396f3515b7226f174ee1bab56",
    "domain": "port",
    "example": {
     "example_name": "port-trust-capture",
@@ -33791,10 +33815,16 @@
      "contracts": {
       "type": "array"
      },
+     "plan": {
+      "type": "object"
+     },
      "providers": {
       "type": "array"
      },
      "request": {
+      "type": "object"
+     },
+     "requests": {
       "type": "object"
      },
      "requirements": {
@@ -33804,13 +33834,10 @@
       "type": "string"
      }
     },
-    "property_count": 5,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/571/input_schema",
-    "required": [
-     "requirements",
-     "request"
-    ],
-    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+    "required": [],
+    "sha256": "2c87cad3f6e1dde57e41032508b6c96c312d91190bf114325d81885a8b266111"
    },
    "kind": "write",
    "llms": {

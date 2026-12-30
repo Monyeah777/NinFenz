@@ -114,7 +114,62 @@ pub fn port_call(req: &Value) -> OpOutcome {
     })))
 }
 
+fn invoke_plan_in_bucket(req: &Value, bucket: &str, label: &str) -> OpOutcome {
+    if req.get("requirements").is_some() || req.get("request").is_some() {
+        return Err(err(format!("{label}: provide either requirements+request or plan+requests, not both")));
+    }
+    let plan = req.get("plan").ok_or_else(|| err(format!("{label}: plan is required")))?;
+    if plan.get("schema").and_then(Value::as_str) != Some("nf-port-closure-plan/1") { return Err(err(format!("{label}: plan must be nf-port-closure-plan/1"))); }
+    if plan.get("reachable").and_then(Value::as_bool) != Some(true) { return Err(CoreError::new("NF-PTR-021").with_message(format!("{label}: closure plan is not reachable; refusing execution"))); }
+    let steps = plan.get("steps").and_then(Value::as_array).filter(|s| !s.is_empty()).ok_or_else(|| err(format!("{label}: plan.steps must be a non-empty array")))?;
+    let requests = req.get("requests").and_then(Value::as_object).ok_or_else(|| err(format!("{label}: requests must be an object keyed by step id")))?;
+    let mut step_ids: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for step in steps {
+        let sid = step.get("step").and_then(Value::as_str).filter(|x| !x.is_empty()).ok_or_else(|| err(format!("{label}: every step needs a step id")))?;
+        step_ids.insert(sid.to_string());
+    }
+    let keys: std::collections::BTreeSet<String> = requests.keys().cloned().collect();
+    if keys != step_ids { return Err(err(format!("{label}: requests keys must exactly match plan step ids: expected {:?}, got {:?}", step_ids, keys))); }
+    let rt = runtime_for(req)?;
+    let mut prepared: Vec<(String, String, String, &Value)> = Vec::new();
+    for step in steps {
+        let sid = step.get("step").and_then(Value::as_str).unwrap_or("").to_string();
+        let pid = step.get("provider_id").and_then(Value::as_str).unwrap_or("");
+        let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("{label} can only execute core_op providers, got {pid}")))?;
+        if op.starts_with("port-") { return Err(CoreError::new("NF-PTR-022").with_message(format!("{label} cannot execute port op {op}"))); }
+        let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
+            .ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("{label}: provider {pid} missing from runtime")))?;
+        let version_ok = provider.get("version").and_then(Value::as_str) == step.get("version").and_then(Value::as_str);
+        let digest_ok = provider.get("digest").and_then(Value::as_str) == step.get("digest").and_then(Value::as_str);
+        if !version_ok || !digest_ok { return Err(CoreError::new("NF-PTR-022").with_message(format!("{label}: step {sid} provider binding differs from current runtime; plan is stale"))); }
+        let allowed = provider.get("kind").and_then(Value::as_str) == Some("core_op")
+            && provider.pointer("/adapter/capability").and_then(Value::as_str) == Some(bucket)
+            && provider.get("side_effect").and_then(Value::as_str) == Some("local_write");
+        if !allowed { return Err(CoreError::new("NF-PTR-022").with_message(format!("{label}: step {sid} provider {pid} is not {bucket}-bucket write core_op"))); }
+        let request = requests.get(&sid).ok_or_else(|| err(format!("{label}: missing request for step {sid}")))?;
+        if !request.is_object() { return Err(err(format!("{label}: request for {sid} must be an object"))); }
+        prepared.push((sid, op.to_string(), pid.to_string(), request));
+    }
+    let mut results: Vec<Value> = Vec::new();
+    let mut remaining: Vec<String> = Vec::new();
+    let mut ok_all = true;
+    let mut stopped_at: Option<String> = None;
+    for (sid, op, pid, request) in prepared {
+        if !ok_all { remaining.push(sid); continue; }
+        let env = crate::ops::dispatch(&op, request);
+        results.push(json!({"step":sid,"provider_id":pid,"op":op,"ok":env.ok,"result":env.result,"error":env.error}));
+        if !env.ok { ok_all = false; stopped_at = Some(sid.clone()); }
+    }
+    Ok((0, json!({
+        "schema":"nf-port-plan-exec/1", "ok":ok_all,
+        "goal":plan.get("goal").cloned().unwrap_or(Value::Null),
+        "plan_digest":plan.get("plan_digest").cloned().unwrap_or(Value::Null),
+        "executed":results.len(), "results":results, "remaining":remaining, "stopped_at":stopped_at
+    })))
+}
+
 fn invoke_core_in_bucket(req: &Value, bucket: &str, label: &str) -> OpOutcome {
+    if req.get("plan").is_some() { return invoke_plan_in_bucket(req, bucket, label); }
     let requirements = req.get("requirements").and_then(Value::as_array).ok_or_else(|| err(format!("{label}: requirements array is required")))?;
     if requirements.len() != 1 { return Err(err(format!("{label} accepts exactly one requirement"))); }
     let request = req.get("request").ok_or_else(|| err(format!("{label}: request is required")))?;
@@ -436,6 +491,27 @@ mod tests {
         assert!(itself.is_err());
         let export_it = port_export(&json!({"requirements":[{"contract":"nf.op.port-run.out@1","allow_write":true,"available":["nf.op.port-run.in@1"]}],"request":{"x":1}}));
         assert!(export_it.is_err());
+    }
+    #[test]
+    fn port_invoke_executes_multi_step_edit_plan_only_in_bucket() {
+        let rt = PortRuntime::bundled().unwrap();
+        let provider = |id: &str| rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(id)).unwrap().clone();
+        let step = |sid: &str, p: &Value| json!({"step":sid,"provider_id":p["id"],"kind":p["kind"],"version":p["version"],"digest":p["digest"],"requires":[],"provides":[]});
+        let p1 = provider("core_op:quantity-render");
+        let plan = json!({"schema":"nf-port-closure-plan/1","goal":"x","seeds":[],"allow_write":true,"allow_degraded":false,"reachable":true,"blocked":false,
+            "steps":[step("S1",&p1),step("S2",&p1)],"missing":[],"invalid_providers":[],"catalog_digest":"c".repeat(64),"providers_digest":"d".repeat(64),"plan_digest":"e".repeat(64)});
+        let requests = json!({"S1":{"value":"1.5","unit":"kg","precision":{"decimals":2,"rounding":"half_even"},"locale":"en-US","title":"a"},"S2":{"value":"2.5","unit":"kg","precision":{"decimals":2,"rounding":"half_even"},"locale":"en-US","title":"b"}});
+        let out = port_invoke(&json!({"plan":plan,"requests":requests})).unwrap().1;
+        assert_eq!(out["ok"], true, "{:?}", out);
+        assert_eq!(out["executed"], 2);
+        assert_eq!(out["results"][1]["op"], "quantity-render");
+        assert!(crate::schema::validate("nf-port-plan-exec", &out).is_empty());
+        assert!(port_run(&json!({"plan":plan,"requests":requests})).is_err());
+        let mut stale = plan.clone(); stale["steps"][0]["digest"] = json!("0".repeat(64));
+        assert!(port_invoke(&json!({"plan":stale,"requests":requests})).is_err());
+        assert!(port_invoke(&json!({"plan":plan,"requests":requests,"requirements":[]})).is_err());
+        let mut mixed = plan.clone(); mixed["steps"][0] = step("S1", &provider("core_op:workbench-assemble-v2"));
+        assert!(port_invoke(&json!({"plan":mixed,"requests":requests})).is_err());
     }
     #[test]
     fn port_invoke_executes_edit_bucket_provider_only() {

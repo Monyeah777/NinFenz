@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "7a88782607f0df7700b60fd244341d9ebc2412688c0358ed977cb112c74c815a",
+  "catalog_digest": "4f109b5f2278e0aae41d77f0c24a5ec0ca8c971229bd9b110e029de5c63cd38d",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -25122,6 +25122,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25129,6 +25132,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25141,10 +25147,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25232,6 +25235,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25239,6 +25245,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25251,10 +25260,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25287,6 +25293,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25294,6 +25303,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25306,10 +25318,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25342,6 +25351,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25349,6 +25361,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25361,10 +25376,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25445,6 +25457,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25452,6 +25467,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25464,10 +25482,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25500,6 +25515,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25507,6 +25525,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25519,10 +25540,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25555,6 +25573,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25562,6 +25583,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25574,10 +25598,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25849,6 +25870,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25856,6 +25880,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25868,10 +25895,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -25941,6 +25965,9 @@
             },
             "type": "array"
           },
+          "plan": {
+            "type": "object"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -25948,6 +25975,9 @@
             "type": "array"
           },
           "request": {
+            "type": "object"
+          },
+          "requests": {
             "type": "object"
           },
           "requirements": {
@@ -25960,10 +25990,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "requirements",
-          "request"
-        ],
+        "required": [],
         "type": "object",
         "x-schema-source": "core-handler"
       }
@@ -58178,7 +58205,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-audit（）",
-      "digest": "62afb503ee96b367b9eeb61b4428427a413d3825e1ab0a6a9c7e17f239b65883",
+      "digest": "f1f1894cc745b3c267d3c407f0a969004482cf83e6adf49cbf6f051b6a71bc15",
       "id": "core_op:port-audit",
       "kind": "core_op",
       "provides": [
@@ -58242,7 +58269,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-ccos（）",
-      "digest": "e899f9b614bb32eddb6a42de8b4202725b95c2fa5a477058bf7891aa09ac1e29",
+      "digest": "9af264d5ff658e03cb44d6e32bf4339dbd62414c9d45eaa3456190f9381e9c67",
       "id": "core_op:port-ccos",
       "kind": "core_op",
       "provides": [
@@ -58274,7 +58301,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-evidence（）",
-      "digest": "a3f97a94730794970086b4eeb58aac494b2eeffedc39fc836f3e8aff26c6c82c",
+      "digest": "d033e5d37258195ae3cea521c20406321b58ae6d3ad16091ed000ef56b2b6151",
       "id": "core_op:port-evidence",
       "kind": "core_op",
       "provides": [
@@ -58306,7 +58333,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-export（）",
-      "digest": "87946682928574612e85375994b4ca4ee5caf70e0c9320c710d3912b33408d4a",
+      "digest": "d0caf5edcf02dabeb5bcbb8f51e37450c56ff00cf7e5884a9b4d752b54cffef3",
       "id": "core_op:port-export",
       "kind": "core_op",
       "provides": [
@@ -58370,7 +58397,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-import（）",
-      "digest": "a58f155d97699cd3b85abc45e4a5df23b4b3e925a3ec094f13416ebba5df9ce1",
+      "digest": "f91c9488b61ec85007c04f7dca9ffaf733137cde844a287a82355b5f1cce436f",
       "id": "core_op:port-import",
       "kind": "core_op",
       "provides": [
@@ -58402,7 +58429,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-invoke（）",
-      "digest": "8d63fa9c194c2e66aa1f239575449fd8e6175d9761818705042ca8cf951ab162",
+      "digest": "10b903b5975080779456e376ecb8a08e129dd7e6234d9e03c3e47d1018b7bc89",
       "id": "core_op:port-invoke",
       "kind": "core_op",
       "provides": [
@@ -58434,7 +58461,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-pack（）",
-      "digest": "293410c709b2927ecdfcf3404b82f8da1ab050e4074c4ae421a1f23d3cc5f41e",
+      "digest": "6a43cdf1acce5fe1f83fcdb491928710f8335b93bc5cb7817a745813024f2a13",
       "id": "core_op:port-pack",
       "kind": "core_op",
       "provides": [
@@ -58594,7 +58621,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-run（）",
-      "digest": "e79c35e22ba3eec474929a0824c492effa4fdf56f6d776d3f6e68c0855623fea",
+      "digest": "c8e58e3c6f6102e2a37c22ee8dccbaa2656af63920a04c34fd2e4d071cf236d1",
       "id": "core_op:port-run",
       "kind": "core_op",
       "provides": [
@@ -58658,7 +58685,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "port-trust（）",
-      "digest": "403eb22fc1ac8dd53c683427d630e33499503ce3eee35235531aa0fac2b239a2",
+      "digest": "492ba58312a56e8e574603b6aa637da4643465b396f3515b7226f174ee1bab56",
       "id": "core_op:port-trust",
       "kind": "core_op",
       "provides": [
@@ -68698,7 +68725,7 @@
       "version": "1"
     }
   ],
-  "registry_digest": "4740a75d31500827d6bbb62340a94f67ca53b0e695a13286326f40aed6fd5030",
+  "registry_digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
   "registry_version": "cap-reg-2026-12-29.47",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
