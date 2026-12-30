@@ -227,7 +227,13 @@
       "reentry_write": true,
       "candidates_after_reenter": 1,
       "canonical_verified_via_cli": true,
-      "candidate_verified_via_cli": true
+      "candidate_verified_via_cli": true,
+      "write_plan_exec": true,
+      "write_plan_rendered_files": [
+        "html",
+        "md"
+      ],
+      "write_plan_manifest": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

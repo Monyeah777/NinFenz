@@ -2,8 +2,8 @@
 
 Launches the built Release app with a temporary --data-root, drives the global search to the
 Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
-a confirmed IADE import, candidate acceptance, lifecycle promote and provenance reentry writes, and
-reads a plan-watch state directory.
+a confirmed IADE import, candidate acceptance, lifecycle promote, provenance reentry and same-bucket
+write-plan execution, and reads a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -76,6 +76,20 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     requests_path = smoke_root / "requests.json"
     plan_path.write_text(json.dumps(plan_env["result"]), encoding="utf-8")
     requests_path.write_text(json.dumps({"S1": {"value": {"a": 1}}}), encoding="utf-8")
+    write_plan_env = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.quantity-render.out@1", "seeds": ["nf.op.quantity-render.in@1"], "allow_write": True}), "--json").envelope()
+    assert write_plan_env["ok"] is True and write_plan_env["result"]["reachable"] is True
+    write_plan = write_plan_env["result"]
+    assert write_plan["schema"] == "nf-port-closure-plan/1" and write_plan["steps"][0]["provider_id"] == "core_op:quantity-render"
+    rendered_dir = data_root / "rendered"
+    write_requests = {write_plan["steps"][0]["step"]: {
+        "value": "1.5", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_even"},
+        "locale": "en-US", "title": "ui write plan", "targets": ["md", "html"],
+        "out_dir": str(rendered_dir), "confirm": True}}
+    write_plan_path = smoke_root / "write-plan.json"
+    write_requests_path = smoke_root / "write-requests.json"
+    write_plan_path.write_text(json.dumps(write_plan), encoding="utf-8")
+    write_requests_path.write_text(json.dumps(write_requests), encoding="utf-8")
     provenance = ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-provenance" / "minimal.json"
     iade_home = smoke_root / "iade-home"
     asset_dir = iade_home / "iade" / "assets" / "as_demo1"
@@ -92,6 +106,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-PlanPath", str(plan_path), "-RequestsPath", str(requests_path),
              "-BatchPath", str(batch), "-OrdersDir", str(orders), "-ImportRoot", str(iade_home),
              "-ProvenancePath", str(provenance), "-Contract", "nf.asset.text@1", "-ContentLen", "3",
+             "-WritePlanPath", str(write_plan_path), "-WriteRequestsPath", str(write_requests_path),
              "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
@@ -99,6 +114,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
             {"root": str(data_root), "status": "canonical"}), "--json").envelope()
         candidates = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
             {"root": str(data_root), "status": "candidate"}), "--json").envelope()
+        rendered_md = (rendered_dir / "result.md").read_text(encoding="utf-8") if (rendered_dir / "result.md").is_file() else None
+        rendered_manifest = json.loads((rendered_dir / "manifest.json").read_text(encoding="utf-8")) if (rendered_dir / "manifest.json").is_file() else None
     finally:
         shutil.rmtree(smoke_root, ignore_errors=True)
     lines_out = [l.strip() for l in (proc.stdout or "").splitlines() if l.strip()]
@@ -143,6 +160,10 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["candidates_after_reenter"] == "candidates (candidate): 1"
     assert canonical["ok"] is True and [r["id"] for r in canonical["result"]["records"]] == [asset_id]
     assert candidates["ok"] is True and [r["id"] for r in candidates["result"]["records"]] == [reenter_match.group(1)]
+    assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
+    assert rendered_md == "1.50 kg\n"
+    assert rendered_manifest is not None and rendered_manifest["title"] == "ui write plan"
+    assert sorted(f["target"] for f in rendered_manifest["files"]) == ["html", "md"]
     assert payload["exec_gate"] == "write plan requires the confirm checkbox"
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"

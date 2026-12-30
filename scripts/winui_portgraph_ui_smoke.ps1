@@ -15,6 +15,8 @@ param(
     [string]$ProvenancePath = "",
     [string]$Contract = "",
     [string]$ContentLen = "3",
+    [string]$WritePlanPath = "",
+    [string]$WriteRequestsPath = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -73,9 +75,9 @@ try {
     }
     # UIA ToggleState can lag behind CheckBox.IsChecked after a page refresh; normalize to Off then On
     # immediately before a confirmed write so the page reads IsChecked==true.
-    function Ensure-Confirm($node) {
-        $c = Wait-ById $node "ConfirmCheck" 10
-        if (-not $c) { throw "ConfirmCheck not found" }
+    function Ensure-Check($node, $id) {
+        $c = Wait-ById $node $id 10
+        if (-not $c) { throw "$id not found" }
         $pat = $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
         for ($i = 0; $i -lt 2; $i++) {
             if ($pat.Current.ToggleState.ToString() -eq "Off") { break }
@@ -88,6 +90,7 @@ try {
         while ((Get-Date) -lt $end -and $pat.Current.ToggleState.ToString() -ne "On") { Start-Sleep -Milliseconds 100 }
         Start-Sleep -Milliseconds 250
     }
+    function Ensure-Confirm($node) { Ensure-Check $node "ConfirmCheck" }
     $nav = Wait-ById $root "NavToggleButton" $TimeoutSec
     if (-not $nav) { throw "NavToggleButton not found" }
     Invoke-El $nav
@@ -201,6 +204,17 @@ try {
     $reenterBtn = Wait-ById $root "ReenterButton" 10
     Invoke-El $reenterBtn
     $reenterGate = Wait-TextExact $root "ReenterText" "reentry write requires the confirm checkbox" 10
+    $writePlanText = $null
+    if ($WritePlanPath -ne "" -and $WriteRequestsPath -ne "") {
+        $planBox2 = Wait-ById $root "PlanPathBox" 10
+        $reqBox2 = Wait-ById $root "RequestsPathBox" 10
+        Set-El $planBox2 $WritePlanPath
+        Set-El $reqBox2 $WriteRequestsPath
+        Ensure-Check $root "ExecConfirmCheck"
+        $execBtn2 = Wait-ById $root "ExecButton" 10
+        Invoke-El $execBtn2
+        $writePlanText = Wait-TextStarts $root "ExecText" "write plan: ok=true " 20
+    }
     $importDoneText = $null
     $candidatesAfterImport = $null
     if ($ImportRoot -ne "") {
@@ -272,7 +286,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; write_plan_text = $writePlanText; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
