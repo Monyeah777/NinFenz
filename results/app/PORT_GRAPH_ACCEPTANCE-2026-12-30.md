@@ -16,9 +16,9 @@
 
 - 端口契约 conformance：`python scripts/nf_port_conformance.py --write` → required **92 passed / 0 failed**；advisory 仍 open：`all-capabilities-typed-in-semantic-domain`（op 合同显式语义 implements 0/1770）。
 - Rust 核心：`cargo test --manifest-path app/core/Cargo.toml --lib` → **89 passed**。
-- Studio Core：`dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj --nologo` → **PASS，10648 断言，0 失败**。
-- Python 广域回归：292 passed（capability_registry、port_capability_catalog、port_conformance、asset_ledger_contract、port_mcp_surface、v6_57/58/59/65、v6_21、windows_ops_registered、plugin_port_provider/sandbox/ports_contract、v7_77、nf_tools、cli_contract 共 88+160，以及 port_cli_surface 44）。
-- Windows 静态全套：`test_windows_*.py` → **797 passed，1 failed**；唯一失败为 `test_windows_gates_freshness` 的 evidence-guard HEAD/inputs 新鲜度（由工作区外部未提交改动导致，未修改其文件）。
+- Studio Core：`dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj --nologo` → **PASS，10649 断言，0 失败**。
+- Python 广域回归：**3656 passed**（cli_contract、nf_tools、port_mcp_surface、text_hygiene、capability_registry、v6_65_e2e、port_capability_catalog、asset_ledger_contract），另有 port 套件 **55 passed**（port_cli_surface + port_conformance）。
+- Windows 静态全套（含自动化 WinUI UI 冒烟）：`test_windows_*.py` → **798 passed，1 failed**；唯一失败为 `test_windows_gates_freshness` 的 evidence-guard HEAD/inputs 新鲜度（由工作区外部未提交改动导致，未修改其文件）。
 - VS MSBuild Release x64 构建 `NFStudio.App.csproj`：成功（EXIT 0）。
 - 真实界面（CUA 无障碍树观察，手工脚本、非 CI）：账本状态 `ledger: ok=true total=1 issues=0 digest=…`；只读计划执行 `read plan: ok=true executed=1 stopped_at=-`；closure plan `reachable=true steps=1 missing=0 digest=…`；graph check `typed=false routable=false bindings=0 edges=0 issues=0 digest=…`；stale diff `stale=true count=1 nodes=N1`；监听状态 `watch: status=finished pid=… alive=false effective=finished cycles=1/1 stale=0 fresh=1`（CLI 与 Studio 都做 PID 存活检测，状态 running/starting 但进程不在时报告 effective_status=dead）。
 - 未签名 MSIX：`app/scripts/package_winui_msix.py` 从 Release x64 产物生成成功（约 60.9MB，未签名、未做安装验收）。
