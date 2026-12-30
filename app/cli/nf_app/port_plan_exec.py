@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 from pathlib import Path
 from typing import Any
 
 from . import core
+from .canonical import canonical_bytes
 from .capability_contract import find_entry, format_issues, load_registry, validate_request
 from .errors import AppError, envelope_from_core
 
@@ -164,7 +166,8 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
             contracts: Any = None, allow_buckets: tuple[str, ...] | list[str] = (),
             approved: bool = False, grant_path: str | None = None, bundles: Any = None,
             plugin_dirs: dict[str, str] | None = None, plugin_contracts: dict[str, str] | None = None,
-            granted_permissions: Any = None, reenter_steps: Any = None) -> dict:
+            granted_permissions: Any = None, reenter_steps: Any = None,
+            resume_from: Any = None) -> dict:
     """Run every step of a fresh closure plan in order; stop at the first failure.
 
     The plan is first diffed against the current runtime with core port-plan-stale.
@@ -174,6 +177,9 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     Plugin steps are resolved against the installed provider store, checked against
     the sandbox manifest identity and bundle contract gate, and executed in the real
     plugin sandbox only when approve=True. Skill steps are refused.
+    resume_from may be a saved nf-port-plan-exec/1 result (or its JSON envelope): when its
+    plan_digest and requests_digest match, steps already recorded ok=true are skipped and
+    the failed/remaining steps run; otherwise the resume is refused without executing.
     """
     if not isinstance(plan, dict) or plan.get("schema") != PLAN_SCHEMA:
         _refuse("NF-PTR-020", "plan must be nf-port-closure-plan/1", "给 core port-plan 的输出")
@@ -202,6 +208,10 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     unknown_steps = sorted((set(plugin_dirs) | set(plugin_contracts)) - set(step_ids))
     if unknown_steps:
         _refuse("NF-E-003", "plugin mapping references unknown step id(s): %s" % ", ".join(unknown_steps))
+    requests_digest = hashlib.sha256(canonical_bytes(requests)).hexdigest()
+    completed: set[str] = set()
+    if resume_from is not None:
+        completed = _resume_completed(resume_from, plan, steps, requests_digest)
 
     plugin_steps = [s for s in steps if s.get("kind") == "plugin" or str(s.get("provider_id") or "").startswith(PLUGIN_PREFIX)]
     plugin_providers: dict[str, dict] = {}
@@ -283,16 +293,19 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     if bad_reenter:
         _refuse("NF-E-003", "--reenter-asset only accepts plugin step ids; got %s (plugin steps: %s)"
                 % (", ".join(bad_reenter), ", ".join(plugin_sids) or "none"))
-    if plugin_sids and not approved:
-        _refuse("NF-E-003", "plan has plugin steps (%s) that execute plugin code; pass --approve" % ", ".join(plugin_sids),
+    pending = [p for p in prepared if p["sid"] not in completed]
+    plugin_pending = [p["sid"] for p in pending if p["kind"] == "plugin"]
+    if plugin_pending and not approved:
+        _refuse("NF-E-003", "plan has plugin steps (%s) that execute plugin code; pass --approve" % ", ".join(plugin_pending),
                 "确认步骤与插件目录后加 --approve 表示本次同意在沙箱执行")
     allowed = set(allow_buckets or ())
     unknown = sorted(allowed - WRITE_BUCKETS)
     if unknown:
         _refuse("NF-E-003", "unknown capability bucket(s): %s" % ", ".join(unknown),
                 "可写桶：%s" % ", ".join(sorted(WRITE_BUCKETS)))
-    needed = sorted({p["bucket"] for p in prepared if p["kind"] == "core" and p.get("write") and p["bucket"]}
-                    | ({"edit"} if reenter else set()))
+    reenter_pending = any(sid not in completed for sid in reenter)
+    needed = sorted({p["bucket"] for p in pending if p["kind"] == "core" and p.get("write") and p["bucket"]}
+                    | ({"edit"} if reenter_pending else set()))
     missing = [b for b in needed if b not in allowed]
     if missing:
         _refuse("NF-E-003", "plan has write steps in bucket(s) %s; pass %s"
@@ -313,10 +326,14 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     results: list[dict] = []
     remaining: list[str] = []
     reentries: list[dict] = []
+    skipped: list[str] = []
     stopped_at: str | None = None
     ok_all = True
     for item in prepared:
         sid = item["sid"]
+        if sid in completed:
+            skipped.append(sid)
+            continue
         if not ok_all:
             remaining.append(sid)
             continue
@@ -359,8 +376,55 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
         if not ok:
             ok_all = False
             stopped_at = sid
+    done_ids = set(completed)
+    for row in results:
+        if row.get("ok") is True:
+            done_ids.add(row["step"])
+    completed_out = [sid for sid in step_ids if sid in done_ids]
     return {"schema": EXEC_SCHEMA, "ok": ok_all,
             "goal": plan.get("goal") if isinstance(plan.get("goal"), str) else None,
             "plan_digest": plan.get("plan_digest") if isinstance(plan.get("plan_digest"), str) else None,
             "executed": len(results), "results": results, "remaining": remaining,
-            "stopped_at": stopped_at, "reentries": reentries}
+            "stopped_at": stopped_at, "reentries": reentries,
+            "resumed": resume_from is not None, "skipped": skipped, "requests_digest": requests_digest,
+            "completed": completed_out}
+
+
+def _resume_completed(doc: Any, plan: dict, steps: list, requests_digest: str) -> set[str]:
+    """Validate a saved plan-exec result for --resume-from and return the ok=true step ids."""
+    if isinstance(doc, dict) and doc.get("schema") != EXEC_SCHEMA and isinstance(doc.get("result"), dict):
+        doc = doc["result"]
+    if not isinstance(doc, dict) or doc.get("schema") != EXEC_SCHEMA:
+        _refuse("NF-PTR-020", "--resume-from needs a saved nf-port-plan-exec/1 result (or its JSON envelope)")
+    plan_digest = plan.get("plan_digest")
+    if not isinstance(plan_digest, str) or doc.get("plan_digest") != plan_digest:
+        _refuse("NF-PTR-022", "--resume-from result plan_digest does not match this plan; refusing to resume",
+                "用同一份 plan 的 plan-exec 结果续跑；计划变化后请重新规划")
+    prev_digest = doc.get("requests_digest")
+    if not isinstance(prev_digest, str) or prev_digest != requests_digest:
+        _refuse("NF-PTR-022", "--resume-from result requests digest does not match the current requests (or is missing)",
+                "请求变化后不能跳过旧步骤；用相同请求重跑，或去掉 --resume-from 重新执行")
+    rows = doc.get("results")
+    if not isinstance(rows, list):
+        _refuse("NF-PTR-020", "--resume-from result has no results array")
+    by_step = {s["step"]: s for s in steps}
+    completed: set[str] = set()
+    recorded = doc.get("completed")
+    if recorded is not None:
+        if not isinstance(recorded, list):
+            _refuse("NF-PTR-020", "--resume-from completed must be an array of step ids")
+        for sid in recorded:
+            if not isinstance(sid, str) or sid not in by_step:
+                _refuse("NF-PTR-022", "--resume-from completed references unknown plan step %r" % (sid,))
+            completed.add(sid)
+    for row in rows:
+        if not isinstance(row, dict):
+            _refuse("NF-PTR-020", "--resume-from results rows must be objects")
+        sid = row.get("step")
+        if sid not in by_step:
+            _refuse("NF-PTR-022", "--resume-from references unknown plan step %r" % (sid,))
+        if row.get("ok") is True:
+            if row.get("provider_id") != by_step[sid].get("provider_id"):
+                _refuse("NF-PTR-022", "--resume-from step %s provider_id differs from this plan's step" % sid)
+            completed.add(sid)
+    return completed

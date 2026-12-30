@@ -253,6 +253,7 @@ def cmd_plan_exec(args) -> Outcome:
     from .. import port_plan_exec
     plan = read_json(Path(args.plan))
     requests = read_json(Path(args.requests))
+    resume_from = read_json(Path(args.resume_from)) if getattr(args, "resume_from", None) else None
     providers = read_json(Path(args.providers)) if args.providers else None
     contracts = read_json(Path(args.contracts)) if args.contracts else None
     plugin_dirs = port_plan_exec.parse_step_map(getattr(args, "plugin_dir", None), "--plugin-dir")
@@ -266,10 +267,13 @@ def cmd_plan_exec(args) -> Outcome:
         bundles=getattr(args, "bundles", None), plugin_dirs=plugin_dirs,
         plugin_contracts=plugin_contracts, granted_permissions=granted,
         reenter_steps=getattr(args, "reenter_asset", None) or [],
+        resume_from=resume_from,
     )
     lines = ["closure plan 执行: ok=%s executed=%d" % ("true" if result["ok"] else "false", result["executed"])]
     for row in result["results"]:
         lines.append("  %s %s op=%s ok=%s" % (row["step"], row["provider_id"], row["op"], "true" if row["ok"] else "false"))
+    if result.get("resumed"):
+        lines.append("  resumed=true skipped=%d" % len(result.get("skipped") or []))
     if result["stopped_at"]:
         lines.append("  stopped_at=%s remaining=%s" % (result["stopped_at"], ",".join(result["remaining"])))
     return Outcome(result=result, human="\n".join(lines))

@@ -937,3 +937,117 @@ def test_dev_plan_refresh_writes_template_refreshed_plan_with_inputs(tmp_path):
     assert refreshed["schema"] == "nf-template-route-plan/1"
     assert refreshed["plan_digest"] == rep["written"][0]["plan_digest"]
     assert refreshed["plan_digest"] != tp["result"]["plan_digest"]
+
+
+def test_dev_plan_exec_resume_skips_completed_steps_and_refuses_mismatch(tmp_path):
+    canonical = _catalog_provider("canonical")
+    propose = _catalog_provider("asset-ledger-propose")
+    propose["requires"] = [{"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"}]
+    propose["provides"] = list(propose["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.text@1", "required": False, "cardinality": "one"}]
+    export = _catalog_provider("export")
+    export["requires"] = [
+        {"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"},
+        {"port": "doc", "contract": "nf.asset.text@1", "required": True, "cardinality": "one"}]
+    export["provides"] = list(export["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.legacy.text@1", "required": False, "cardinality": "one"}]
+    providers = [canonical, propose, export]
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": ["nf.op.canonical.in@1"], "allow_write": True,
+         "providers": providers}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    assert [s["provider_id"] for s in plan["steps"]] == [
+        "core_op:canonical", "core_op:asset-ledger-propose", "core_op:export"], plan["steps"]
+    step_ids = [s["step"] for s in plan["steps"]]
+    root = tmp_path / "root"
+    blocked = tmp_path / "blocked-out"
+    blocked.write_text("not a directory", encoding="utf-8")
+    asset = {"schema":"nf-asset/2","id":"a_exec-resume","kind":"text","name":"Plan exec resume",
+             "digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    by_provider = {
+        "core_op:canonical": {"value": {"a": 1}},
+        "core_op:asset-ledger-propose": {"root": str(root), "asset": asset},
+        "core_op:export": {"format": "md", "out_dir": str(blocked), "markdown": "# resume\n\ntext\n"},
+    }
+    requests = {s["step"]: by_provider[s["provider_id"]] for s in plan["steps"]}
+    pp, rp, vp = _write_plan_files(tmp_path, plan, requests, providers)
+    grant_both = _write_grant(tmp_path, buckets=("edit", "export"), name="grant_resume_both.json")
+    env_both = {"NF_CAPABILITY_GRANT": str(grant_both)}
+    first = _plan_exec(pp, rp, vp, "--approve", "--allow-bucket", "edit", "--allow-bucket", "export", env=env_both)
+    saved = tmp_path / "first-result.json"
+    saved.write_text(json.dumps(first.envelope()), encoding="utf-8")
+    out1 = first.envelope()["result"]
+    assert out1["ok"] is False and out1["stopped_at"] == step_ids[2], out1
+    assert out1["executed"] == 3 and out1["remaining"] == []
+    assert out1["results"][0]["ok"] is True and out1["results"][1]["ok"] is True
+    assert out1["results"][2]["ok"] is False and out1["results"][2]["op"] == "export"
+    assert out1["resumed"] is False and out1["skipped"] == [] and len(out1["requests_digest"]) == 64
+    assert out1["completed"] == step_ids[:2]
+    assert (root / "asset-ledger/candidate/a_exec-resume.json").is_file()
+    # requests changed -> digest mismatch refused before any step runs
+    changed = json.loads(json.dumps(requests))
+    changed[step_ids[0]] = {"value": {"a": 2}}
+    cp = tmp_path / "changed-requests.json"
+    cp.write_text(json.dumps(changed), encoding="utf-8")
+    bad_req = _plan_exec(pp, cp, vp, "--approve", "--resume-from", str(saved), env=env_both)
+    assert bad_req.returncode != 0
+    be = bad_req.json()
+    assert be["error"]["code"] == "NF-PTR-022" and "requests digest" in be["error"]["message"], be
+    # plan digest in the saved result differs -> refused
+    envelope = json.loads(saved.read_text(encoding="utf-8"))
+    envelope["result"]["plan_digest"] = "0" * 64
+    bad_plan = tmp_path / "bad-plan-result.json"
+    bad_plan.write_text(json.dumps(envelope), encoding="utf-8")
+    bad_p = _plan_exec(pp, rp, vp, "--approve", "--resume-from", str(bad_plan), env=env_both)
+    assert bad_p.returncode != 0
+    bpe = bad_p.json()
+    assert bpe["error"]["code"] == "NF-PTR-022" and "plan_digest" in bpe["error"]["message"], bpe
+    # legacy saved result without requests_digest cannot be resumed
+    envelope = json.loads(saved.read_text(encoding="utf-8"))
+    envelope["result"].pop("requests_digest", None)
+    legacy = tmp_path / "legacy-result.json"
+    legacy.write_text(json.dumps(envelope), encoding="utf-8")
+    bad_l = _plan_exec(pp, rp, vp, "--approve", "--resume-from", str(legacy), env=env_both)
+    assert bad_l.returncode != 0 and bad_l.json()["error"]["code"] == "NF-PTR-022"
+    # malformed resume file -> NF-PTR-020
+    malformed = tmp_path / "malformed-result.json"
+    malformed.write_text(json.dumps({"schema": "nf-something-else/1"}), encoding="utf-8")
+    bad_m = _plan_exec(pp, rp, vp, "--approve", "--resume-from", str(malformed), env=env_both)
+    assert bad_m.returncode != 0 and bad_m.json()["error"]["code"] == "NF-PTR-020"
+    assert not blocked.is_dir()
+    # unblock the export step; resume only needs consent for the remaining bucket
+    blocked.unlink()
+    blocked.mkdir()
+    grant_export = _write_grant(tmp_path, buckets=("export",), name="grant_resume_export.json")
+    second = _plan_exec(pp, rp, vp, "--approve", "--allow-bucket", "export", "--resume-from", str(saved),
+                        env={"NF_CAPABILITY_GRANT": str(grant_export)})
+    out2 = second.envelope()["result"]
+    assert out2["ok"] is True, json.dumps(out2, ensure_ascii=False)
+    assert out2["resumed"] is True and out2["skipped"] == step_ids[:2]
+    assert out2["completed"] == step_ids
+    assert out2["executed"] == 1 and out2["remaining"] == [] and out2["stopped_at"] is None
+    assert out2["results"][0]["step"] == step_ids[2] and out2["results"][0]["op"] == "export"
+    assert blocked.is_dir()
+    saved2 = tmp_path / "second-result.json"
+    saved2.write_text(json.dumps(second.envelope()), encoding="utf-8")
+    # everything already succeeded -> resume executes nothing and needs no bucket consent
+    third = _plan_exec(pp, rp, vp, "--resume-from", str(saved2))
+    assert third.returncode == 0, json.dumps(third.json(), ensure_ascii=False)
+    out3 = third.envelope()["result"]
+    assert out3["ok"] is True and out3["resumed"] is True and out3["executed"] == 0
+    assert out3["skipped"] == step_ids and out3["results"] == [] and out3["remaining"] == []
+    # a bare result object (not the JSON envelope) is accepted too
+    bare = tmp_path / "bare-result.json"
+    bare.write_text(json.dumps(out1), encoding="utf-8")
+    again = _plan_exec(pp, rp, vp, "--approve", "--allow-bucket", "export", "--resume-from", str(bare),
+                       env={"NF_CAPABILITY_GRANT": str(grant_export)})
+    out4 = again.envelope()["result"]
+    assert out4["ok"] is True and out4["resumed"] is True and out4["executed"] == 1
+    assert out4["skipped"] == step_ids[:2] and out4["results"][0]["step"] == step_ids[2]
+    # output schema still validates (resume fields are optional)
+    schema = json.loads((ROOT / "app/schema/port/nf-port-plan-exec.schema.json").read_text(encoding="utf-8"))
+    assert {"resumed", "skipped", "requests_digest", "completed"} <= set(schema["properties"])
+    assert set(schema.get("required") or []) >= {"schema", "ok", "plan_digest", "executed", "results", "remaining", "stopped_at"}

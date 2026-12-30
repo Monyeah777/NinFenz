@@ -879,6 +879,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(dev_sub, "plan-exec", "执行 closure 计划：core_op 步骤顺序执行；写步骤需逐桶 --allow-bucket + --approve + capability grant；stale 计划拒绝执行", dev_cmd.cmd_plan_exec)
     p.add_argument("--plan", required=True, help="nf-port-closure-plan/1 JSON 文件")
     p.add_argument("--requests", required=True, help="按 step id 键控的请求 JSON 文件")
+    p.add_argument("--resume-from", dest="resume_from", metavar="RESULT", help="上次 plan-exec 的结果 JSON（nf-port-plan-exec/1 或其信封）：校验 plan_digest 与请求摘要后跳过已成功步骤，只重跑停止步骤与剩余步骤")
     p.add_argument("--root", help="资产账本根（可选）")
     p.add_argument("--providers", help="额外 provider JSON 文件（可选，数组）")
     p.add_argument("--contracts", help="额外 contract JSON 文件（可选，数组）")

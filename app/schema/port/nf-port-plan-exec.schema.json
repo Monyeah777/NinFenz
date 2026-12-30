@@ -101,6 +101,29 @@
       "items": {
         "type": "object"
       }
+    },
+    "resumed": {
+      "type": "boolean",
+      "description": "可选：本次是否由 --resume-from 续跑（仅 Python nf dev plan-exec 产生）。"
+    },
+    "skipped": {
+      "type": "array",
+      "description": "可选：续跑时因上次结果已 ok=true 而跳过的步骤 id。",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requests_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "可选：本次 requests 映射（按 step id 键控）的 canonical sha256；--resume-from 必须与其一致。"
+    },
+    "completed": {
+      "type": "array",
+      "description": "可选：截至本次执行已确认 ok=true 的步骤 id（含续跑时跳过的既有完成步骤）；--resume-from 以此累积跳过。",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }
