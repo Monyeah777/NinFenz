@@ -152,6 +152,96 @@ try {
     $statusDeadline = (Get-Date).AddSeconds(15)
     while ((Get-Date) -lt $statusDeadline -and -not ($status.Current.Name -like "ledger:*")) { Start-Sleep -Milliseconds 250 }
     if (-not ($status.Current.Name -like "ledger:*")) { throw "ledger status not shown: " + $status.Current.Name }
+    $negOrderEmpty = $null
+    $negTemplateEmpty = $null
+    $negGraphEmpty = $null
+    $negDiffEmpty = $null
+    $negBatchEmpty = $null
+    $negRouteEmpty = $null
+    $negClosureEmpty = $null
+    $negWatchEmpty = $null
+    $negReadEmpty = $null
+    $negStalePlanEmpty = $null
+    $negReviewEmpty = $null
+    $negOrderMissing = $null
+    $negTemplateMissing = $null
+    $negGraphMissing = $null
+    $negDiffMissing = $null
+    $negBatchMissing = $null
+    $negReadMissing = $null
+    $negStalePlanMissing = $null
+    $negWatchMissing = $null
+    $planBtn0 = Wait-ById $root "PlanButton" 10
+    Invoke-El $planBtn0
+    $negOrderEmpty = Wait-TextExact $root "PlanText" "invalid order id" 10
+    $templateBtn0 = Wait-ById $root "TemplateButton" 10
+    Invoke-El $templateBtn0
+    $negTemplateEmpty = Wait-TextExact $root "TemplateText" "template path is required" 10
+    $graphBtn0 = Wait-ById $root "GraphCheckButton" 10
+    Invoke-El $graphBtn0
+    $negGraphEmpty = Wait-TextExact $root "GraphCheckText" "graph path is required" 10
+    $diffBtn0 = Wait-ById $root "StaleDiffButton" 10
+    Invoke-El $diffBtn0
+    $negDiffEmpty = Wait-TextExact $root "StaleDiffText" "previous and current graph-check paths are required" 10
+    $batchBtn0 = Wait-ById $root "BatchButton" 10
+    Invoke-El $batchBtn0
+    $negBatchEmpty = Wait-TextExact $root "BatchText" "batch file and orders directory are required" 10
+    $routeBtn0 = Wait-ById $root "RouteButton" 10
+    Invoke-El $routeBtn0
+    $negRouteEmpty = Wait-TextExact $root "RouteText" "contract is required" 10
+    $closureBtn0 = Wait-ById $root "ClosurePlanButton" 10
+    Invoke-El $closureBtn0
+    $negClosureEmpty = Wait-TextExact $root "ClosurePlanText" "goal contract is required" 10
+    $watchBtn0 = Wait-ById $root "WatchStatusButton" 10
+    Invoke-El $watchBtn0
+    $negWatchEmpty = Wait-TextExact $root "WatchText" "watch state directory is required" 10
+    $readBtn0 = Wait-ById $root "ReadPlanButton" 10
+    Invoke-El $readBtn0
+    $negReadEmpty = Wait-TextExact $root "ReadPlanText" "plan and requests paths are required" 10
+    $stalePlanBtn0 = Wait-ById $root "StalePlanButton" 10
+    Invoke-El $stalePlanBtn0
+    $negStalePlanEmpty = Wait-TextExact $root "StalePlanText" "plan path is required" 10
+    $acceptBtn0 = Wait-ById $root "AcceptButton" 10
+    Invoke-El $acceptBtn0
+    $negReviewEmpty = Wait-TextExact $root "ReviewText" "select a candidate asset first" 10
+    $missingFile = Join-Path $DataRoot "nf-negative-missing.json"
+    $missingDir = Join-Path $DataRoot "nf-negative-no-watch"
+    $orderBox0 = Wait-ById $root "OrderIdBox" 10
+    Set-El $orderBox0 "nosuch"
+    Invoke-El $planBtn0
+    $negOrderMissing = Wait-TextStarts $root "PlanText" "order file missing: " 10
+    $templateBox0 = Wait-ById $root "TemplatePathBox" 10
+    Set-El $templateBox0 $missingFile
+    Invoke-El $templateBtn0
+    $negTemplateMissing = Wait-TextExact $root "TemplateText" "template file missing" 10
+    $graphBox0 = Wait-ById $root "GraphPathBox" 10
+    Set-El $graphBox0 $missingFile
+    Invoke-El $graphBtn0
+    $negGraphMissing = Wait-TextExact $root "GraphCheckText" "graph file missing" 10
+    $prevBox0 = Wait-ById $root "PreviousCheckBox" 10
+    $curBox0 = Wait-ById $root "CurrentCheckBox" 10
+    Set-El $prevBox0 $missingFile
+    Set-El $curBox0 $missingFile
+    Invoke-El $diffBtn0
+    $negDiffMissing = Wait-TextExact $root "StaleDiffText" "graph-check file missing" 10
+    $batchBox0 = Wait-ById $root "BatchPathBox" 10
+    $ordersBox0 = Wait-ById $root "OrdersDirBox" 10
+    Set-El $batchBox0 $missingFile
+    Set-El $ordersBox0 $DataRoot
+    Invoke-El $batchBtn0
+    $negBatchMissing = Wait-TextExact $root "BatchText" "batch file missing" 10
+    $planBox0 = Wait-ById $root "PlanPathBox" 10
+    $reqBox0 = Wait-ById $root "RequestsPathBox" 10
+    Set-El $planBox0 $missingFile
+    Set-El $reqBox0 $missingFile
+    Invoke-El $readBtn0
+    $negReadMissing = Wait-TextExact $root "ReadPlanText" "plan or requests file missing" 10
+    Invoke-El $stalePlanBtn0
+    $negStalePlanMissing = Wait-TextExact $root "StalePlanText" "plan file missing" 10
+    $watchBox0 = Wait-ById $root "WatchStateBox" 10
+    Set-El $watchBox0 $missingDir
+    Invoke-El $watchBtn0
+    $negWatchMissing = Wait-TextExact $root "WatchText" "watch state file missing" 10
     $seeds = Wait-ById $root "SeedsBox" 10
     Set-El $goal "nf.op.canonical.out@1"
     Set-El $seeds "nf.op.canonical.in@1"
@@ -497,7 +587,7 @@ try {
         Invoke-El $watchBtn3
         $watchDeadText = Wait-TextStarts $root "WatchText" "watch: status=running" 10
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; watch_dead_status = $watchDeadText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_candidate = $assetsCandidate; assets_rejected = $assetsRejected; candidates_after_refresh = $candidatesAfterRefresh; refresh_status_text = $refreshStatusText; assets_canonical = $assetsCanonical; mark_stale_text = $markStaleText; refresh_text = $refreshText; assets_after_mark_stale = $assetsAfterMarkStale; assets_after_refresh = $assetsAfterRefresh; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; watch_dead_status = $watchDeadText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; negative = @{ order_empty = $negOrderEmpty; template_empty = $negTemplateEmpty; graph_empty = $negGraphEmpty; diff_empty = $negDiffEmpty; batch_empty = $negBatchEmpty; route_empty = $negRouteEmpty; closure_empty = $negClosureEmpty; watch_empty = $negWatchEmpty; read_empty = $negReadEmpty; stale_plan_empty = $negStalePlanEmpty; review_empty = $negReviewEmpty; order_missing = $negOrderMissing; template_missing = $negTemplateMissing; graph_missing = $negGraphMissing; diff_missing = $negDiffMissing; batch_missing = $negBatchMissing; read_missing = $negReadMissing; stale_plan_missing = $negStalePlanMissing; watch_missing = $negWatchMissing }; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_candidate = $assetsCandidate; assets_rejected = $assetsRejected; candidates_after_refresh = $candidatesAfterRefresh; refresh_status_text = $refreshStatusText; assets_canonical = $assetsCanonical; mark_stale_text = $markStaleText; refresh_text = $refreshText; assets_after_mark_stale = $assetsAfterMarkStale; assets_after_refresh = $assetsAfterRefresh; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress

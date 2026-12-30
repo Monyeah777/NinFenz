@@ -1,11 +1,11 @@
 """Automated WinUI UI smoke for the Port Graph page (real Release app + System.Windows.Automation).
 
 Launches the built Release app with a temporary --data-root, drives the global search to the
-Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
-IADE/reflow/desktop legacy imports, candidate acceptance/rejection, lifecycle
-promote/mark-stale/refresh/deprecate and provenance reentry writes, asset-partition browsing,
-edit/run-bucket write-plan execution, a live watcher status read and a plan-stale check, and reads
-a plan-watch state directory.
+Port Graph page, checks empty-input/missing-file error paths, reads the ledger status, runs
+closure-plan/graph/stale/routing queries, performs IADE/reflow/desktop legacy imports,
+candidate acceptance/rejection, lifecycle promote/mark-stale/refresh/deprecate and provenance
+reentry writes, asset-partition browsing, edit/run-bucket write-plan execution, a live watcher
+status read and a plan-stale check, and reads a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -198,6 +198,26 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
         pytest.fail("UI smoke failed rc=%s payload=%r tail=%s" % (proc.returncode, payload, blob[-800:]))
     assert proc.returncode == 0
     assert payload["page"] == "Port Graph"
+    neg = payload["negative"]
+    assert neg["order_empty"] == "invalid order id"
+    assert neg["template_empty"] == "template path is required"
+    assert neg["graph_empty"] == "graph path is required"
+    assert neg["diff_empty"] == "previous and current graph-check paths are required"
+    assert neg["batch_empty"] == "batch file and orders directory are required"
+    assert neg["route_empty"] == "contract is required"
+    assert neg["closure_empty"] == "goal contract is required"
+    assert neg["watch_empty"] == "watch state directory is required"
+    assert neg["read_empty"] == "plan and requests paths are required"
+    assert neg["stale_plan_empty"] == "plan path is required"
+    assert neg["review_empty"] == "select a candidate asset first"
+    assert neg["order_missing"].startswith("order file missing: ")
+    assert neg["template_missing"] == "template file missing"
+    assert neg["graph_missing"] == "graph file missing"
+    assert neg["diff_missing"] == "graph-check file missing"
+    assert neg["batch_missing"] == "batch file missing"
+    assert neg["read_missing"] == "plan or requests file missing"
+    assert neg["stale_plan_missing"] == "plan file missing"
+    assert neg["watch_missing"] == "watch state file missing"
     assert payload["status_text"].startswith("ledger:") and "ok=true" in payload["status_text"]
     assert re.fullmatch(r"closure plan: reachable=true steps=1 missing=0 digest=[0-9a-f]{64}", payload["closure_plan"])
     assert payload["watch_status"] == "watch: status=finished pid=- alive=false effective=finished cycles=3/until-stopped"

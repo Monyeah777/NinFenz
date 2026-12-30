@@ -258,7 +258,8 @@
       "filter_rejected": true,
       "all_partition_filters": true,
       "refresh_button": true,
-      "interactive_controls_covered": 48
+      "interactive_controls_covered": 48,
+      "negative_paths": 19
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }
