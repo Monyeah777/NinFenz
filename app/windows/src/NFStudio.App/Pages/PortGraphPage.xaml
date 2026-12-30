@@ -54,6 +54,13 @@
                 <ComboBox x:Name="AssetFilterBox" Width="180" />
                 <ListView x:Name="AssetList" Height="160" SelectionChanged="OnAssetSelected" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="RouteContractBox" Width="360" />
+                <TextBox x:Name="RouteAvailableBox" Width="300" />
+                <CheckBox x:Name="RouteWriteCheck" />
+                <Button x:Name="RouteButton" Click="OnRouteClick" />
+            </StackPanel>
+            <TextBlock x:Name="RouteText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

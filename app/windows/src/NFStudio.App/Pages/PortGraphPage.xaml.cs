@@ -54,6 +54,10 @@ public sealed partial class PortGraphPage : CancellablePage
             AssetFilterBox.Items.Add(status);
         AssetFilterBox.SelectedIndex = 0;
         AssetFilterBox.SelectionChanged += (_, _) => RefreshAssets();
+        RouteContractBox.PlaceholderText = "结果合同（如 nf.asset.text@1）";
+        RouteAvailableBox.PlaceholderText = "可用合同（逗号分隔，可选）";
+        RouteWriteCheck.Content = "允许写 provider";
+        RouteButton.Content = "查看合同路由";
         Refresh();
     }
 
@@ -128,6 +132,37 @@ public sealed partial class PortGraphPage : CancellablePage
         var index = AssetList.SelectedIndex;
         if (index >= 0 && index < _assetIds.Count)
             AssetIdBox.Text = _assetIds[index];
+    }
+
+    private void OnRouteClick(object sender, RoutedEventArgs e)
+    {
+        if (_vm is null) { RouteText.Text = "PortGraphService 不可用"; return; }
+        var contract = (RouteContractBox.Text ?? "").Trim();
+        if (contract.Length == 0) { RouteText.Text = "请填写结果合同"; return; }
+        var requirement = new JsonObject { ["contract"] = contract };
+        var availableRaw = (RouteAvailableBox.Text ?? "").Trim();
+        if (availableRaw.Length > 0)
+        {
+            var available = new JsonArray();
+            foreach (var item in availableRaw.Split(','))
+            {
+                var trimmed = item.Trim();
+                if (trimmed.Length > 0) available.Add(trimmed);
+            }
+            if (available.Count > 0) requirement["available"] = available;
+        }
+        if (RouteWriteCheck.IsChecked == true) requirement["allow_write"] = true;
+        var result = _vm.Route(new JsonObject { ["requirements"] = new JsonArray { requirement }, ["root"] = _vm.Root });
+        if (result.Value is { } route)
+        {
+            var rootObj = result.Response.Result as JsonObject;
+            var reqs = rootObj?["requirements"] as JsonArray;
+            var chosen = ((reqs?[0] as JsonObject)?["chosen"] as JsonObject)?["provider_id"]?.ToString() ?? "-";
+            RouteText.Text = "合同路由: routable=" + (route.Routable ? "true" : "false")
+                + " requirements=" + route.Requirements + " chosen=" + chosen
+                + " digest=" + (route.PlanDigest ?? "-");
+        }
+        else RouteText.Text = "合同路由失败: " + (result.Response.Error?.Message ?? "unknown");
     }
 
     private void RefreshCandidates()
