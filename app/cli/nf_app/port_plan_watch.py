@@ -541,7 +541,8 @@ def _check_task_name(name: Any) -> str:
 
 
 def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", name: Any = None,
-                    python_exe: Any = None, cli_dir: Any = None, repo_root: Any = None) -> dict:
+                    python_exe: Any = None, cli_dir: Any = None, repo_root: Any = None,
+                    platform: str | None = None) -> dict:
     """Build an OS scheduled task descriptor that runs one plan-watch cycle per trigger."""
     state = Path(state_dir).expanduser().resolve()
     req_path = state / "request.json"
@@ -562,8 +563,10 @@ def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", na
     cli = str(Path(cli_dir).resolve()) if cli_dir else str(Path(__file__).resolve().parents[1])
     repo = str(Path(repo_root).resolve()) if repo_root else str(Path(__file__).resolve().parents[3])
     argv = [py, "-m", "nf_app", "dev", "plan-watch", "run", "--state", str(state), "--once", "--json"]
-    if os.name == "nt":
-        platform = "windows"
+    platform = platform or ("windows" if os.name == "nt" else "posix")
+    if platform not in ("windows", "posix"):
+        raise AppError("NF-E-003", message="platform must be windows or posix", fix="留空按当前平台，或传 windows/posix")
+    if platform == "windows":
         cmdline = subprocess.list2cmdline(argv)
         launcher_path = state / "run-watch.cmd"
         launcher = ["@echo off", "chcp 65001 >nul", "setlocal", 'set "PYTHONPATH=%s"' % cli,
@@ -574,7 +577,6 @@ def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", na
                              "/TR", subprocess.list2cmdline(["cmd.exe", "/c", str(launcher_path)]), "/F"]}
         schedule = {"kind": "schtasks", "sc": sc, "mo": every}
     else:
-        platform = "posix"
         if unit == "minute" and every > 59:
             raise AppError("NF-E-003", message="--every 在 minute 单位下需 1..59", fix="减小 --every 或改用 --unit hour")
         if unit == "hour" and every > 23:
@@ -670,5 +672,75 @@ def apply_task(descriptor: dict, *, runner: Any = None) -> dict:
             raise AppError("NF-E-003", message="crontab 安装失败: %s" % (getattr(proc, "stderr", "") or "")[:200])
     out = dict(descriptor)
     out["registered"] = True
+    return out
+
+
+def load_task_descriptor(state_dir: Any) -> dict:
+    """Load the descriptor saved by task --write/--apply from <state>/task.json."""
+    state = Path(state_dir).expanduser().resolve()
+    path = state / "task.json"
+    if not path.is_file():
+        raise AppError("NF-E-004", message="plan-watch task.json 不存在: %s" % path,
+                       fix="先运行 plan-watch task --write（或 --apply）生成描述符")
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        raise AppError("NF-E-003", message="task.json 不可读或非 JSON: %s" % exc) from exc
+    if not isinstance(doc, dict) or doc.get("schema") != TASK_SCHEMA:
+        raise AppError("NF-E-003", message="task.json 不是 %s" % TASK_SCHEMA, fix="重新运行 plan-watch task --write")
+    return doc
+
+
+def remove_task(descriptor: dict, *, runner: Any = None) -> dict:
+    """Unregister the OS task described by descriptor (schtasks /Delete or crontab marker removal)."""
+    if not isinstance(descriptor, dict) or descriptor.get("schema") != TASK_SCHEMA:
+        raise AppError("NF-E-003", message="plan-watch task descriptor must be %s" % TASK_SCHEMA)
+    run = runner or subprocess.run
+    reg = descriptor.get("register") or {}
+    already = False
+    if descriptor.get("platform") == "windows":
+        name = descriptor.get("name")
+        if not isinstance(name, str) or not name:
+            raise AppError("NF-E-003", message="task descriptor has no task name")
+        argv = ["schtasks", "/Delete", "/TN", name, "/F"]
+        try:
+            proc = run(argv, capture_output=True, text=True, timeout=60)
+        except Exception as exc:  # noqa: BLE001
+            raise AppError("NF-E-003", message="schtasks 删除调用失败: %s" % exc) from exc
+        if getattr(proc, "returncode", 1) != 0:
+            detail = (getattr(proc, "stderr", "") or getattr(proc, "stdout", "") or "")
+            low = detail.lower()
+            if "cannot find" in low or "does not exist" in low or "找不到" in detail or "不存在" in detail:
+                already = True
+            else:
+                raise AppError("NF-E-003", message="schtasks 删除失败(exit=%s): %s" % (getattr(proc, "returncode", "?"), detail[:300]),
+                               fix="检查任务名/权限，或手动执行 schtasks /Delete /TN %s /F" % name)
+    else:
+        marker = reg.get("marker") or "# nf-port-watch"
+        line = reg.get("line") or ""
+        try:
+            cur = run(list(reg.get("argv") or ["crontab", "-l"]), capture_output=True, text=True, timeout=60)
+        except Exception as exc:  # noqa: BLE001
+            raise AppError("NF-E-003", message="crontab -l 调用失败: %s" % exc) from exc
+        stderr = (getattr(cur, "stderr", "") or "").lower()
+        if getattr(cur, "returncode", 1) != 0 and "no crontab" not in stderr:
+            raise AppError("NF-E-003", message="crontab -l 失败: %s" % (getattr(cur, "stderr", "") or "")[:200])
+        lines = (getattr(cur, "stdout", "") or "").splitlines()
+        kept = [l for l in lines if l not in (marker, line)]
+        if len(kept) == len(lines):
+            already = True
+        else:
+            new_text = ("\n".join(kept) + "\n") if kept else ""
+            try:
+                proc = run(list(reg.get("install_argv") or ["crontab", "-"]), input=new_text,
+                           capture_output=True, text=True, timeout=60)
+            except Exception as exc:  # noqa: BLE001
+                raise AppError("NF-E-003", message="crontab 写回失败: %s" % exc) from exc
+            if getattr(proc, "returncode", 1) != 0:
+                raise AppError("NF-E-003", message="crontab 写回失败: %s" % (getattr(proc, "stderr", "") or "")[:200])
+    out = dict(descriptor)
+    out["registered"] = False
+    out["removed"] = True
+    out["already_absent"] = bool(already)
     return out
 

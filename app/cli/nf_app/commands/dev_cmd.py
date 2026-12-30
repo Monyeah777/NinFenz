@@ -385,6 +385,11 @@ def cmd_plan_watch_run(args) -> Outcome:
 
 def cmd_plan_watch_task(args) -> Outcome:
     mod = _plan_watch_mod()
+    if getattr(args, "remove", False):
+        desc = mod.remove_task(mod.load_task_descriptor(args.state))
+        mod.save_task_descriptor(args.state, desc)
+        human = "plan watch task removed: name=%s already_absent=%s" % (desc.get("name"), "true" if desc.get("already_absent") else "false")
+        return Outcome(result=desc, human=human)
     desc = mod.task_descriptor(args.state, every=int(getattr(args, "every", 10)),
                                unit=getattr(args, "unit", "minute"), name=getattr(args, "name", None))
     if getattr(args, "write", False) or getattr(args, "apply", False):

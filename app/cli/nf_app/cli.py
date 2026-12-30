@@ -941,6 +941,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--name", help="任务名（默认 NFPortWatch-<state 路径 hash12>；只允许字母数字 _ . -）")
     p.add_argument("--write", action="store_true", help="写启动脚本到 <state>/run-watch.cmd|.sh 与 task.json（不注册 OS 任务）")
     p.add_argument("--apply", action="store_true", help="写启动脚本并调用 schtasks（Windows）/crontab（POSIX）注册；会修改当前用户的 OS 计划任务")
+    p.add_argument("--remove", action="store_true", help="从 <state>/task.json 读取已保存描述符并移除 OS 任务（schtasks /Delete 或删除 crontab 标记行）；找不到任务时 already_absent=true")
     tool = dev_sub.add_parser("tool", help="Pro 自定义工具声明：校验（不执行）")
     _add_json_flag(tool)
     tool_sub = tool.add_subparsers(dest="tool_cmd", required=True, parser_class=NfParser)

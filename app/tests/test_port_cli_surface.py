@@ -1889,3 +1889,92 @@ def test_dev_plan_watch_task_launcher_runs_on_spaced_paths(tmp_path):
         assert doc["last"]["fresh"] == 1 and doc["last"]["stale"] == 0
         assert doc["last"]["cache"] == {"enabled": True, "hits": 1, "misses": 0}, doc["last"]["cache"]
         assert doc["execution_keys"] == []
+
+
+def test_plan_watch_task_posix_descriptor_and_crontab_upsert_remove(tmp_path):
+    import os
+    from nf_app import port_plan_watch as wv
+    from nf_app.errors import AppError
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    state = tmp_path / "state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    desc = wv.task_descriptor(str(state), every=5, unit="minute", name="nf-port-watch-test", platform="posix")
+    assert desc["schema"] == "nf-port-plan-watch-task/1" and desc["platform"] == "posix"
+    assert desc["launcher"]["path"].endswith("run-watch.sh")
+    assert desc["launcher"]["content"].startswith("#!/bin/sh") and "--once" in desc["launcher"]["content"]
+    assert desc["register"]["tool"] == "crontab" and desc["schedule"]["expression"] == "*/5 * * * *"
+    assert desc["register"]["marker"] == "# nf-port-watch:nf-port-watch-test"
+    assert "--once" in desc["register"]["line"] and str(state.resolve()) in desc["register"]["line"]
+    hour = wv.task_descriptor(str(state), every=2, unit="hour", name="nf-port-watch-hour", platform="posix")
+    assert hour["schedule"]["expression"] == "0 */2 * * *"
+    for kwargs in ({"every": 60, "unit": "minute"}, {"every": 24, "unit": "hour"}):
+        try:
+            wv.task_descriptor(str(state), name="nf-port-watch-bad", platform="posix", **kwargs)
+            raise AssertionError("expected AppError")
+        except AppError as exc:
+            assert exc.code == "NF-E-003"
+    written = wv.write_launcher(desc)
+    sh = state / "run-watch.sh"
+    assert written["written"] is True and sh.is_file()
+    assert b"\r" not in sh.read_bytes() and sh.read_text(encoding="utf-8").startswith("#!/bin/sh")
+    cron = {"text": "0 1 * * * /bin/true\n"}
+    class _P:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+    calls = []
+    def fake(argv, **kw):
+        calls.append((list(argv), kw))
+        p = _P()
+        if list(argv) == ["crontab", "-l"]:
+            p.stdout = cron["text"]
+        elif list(argv) == ["crontab", "-"]:
+            cron["text"] = kw.get("input", "")
+        return p
+    applied = wv.apply_task(desc, runner=fake)
+    assert applied["registered"] is True
+    lines = cron["text"].splitlines()
+    assert lines[-2] == desc["register"]["marker"] and lines[-1] == desc["register"]["line"]
+    assert "0 1 * * * /bin/true" in lines
+    calls.clear()
+    removed = wv.remove_task(applied, runner=fake)
+    assert removed["registered"] is False and removed["removed"] is True and removed["already_absent"] is False
+    assert desc["register"]["marker"] not in cron["text"] and desc["register"]["line"] not in cron["text"]
+    assert cron["text"].strip() == "0 1 * * * /bin/true"
+    again = wv.remove_task(applied, runner=fake)
+    assert again["already_absent"] is True
+    no_cron = {"calls": 0}
+    class _None:
+        returncode = 1
+        stdout = ""
+        stderr = "no crontab for tester"
+    def fake_none(argv, **kw):
+        no_cron["calls"] += 1
+        return _None()
+    absent = wv.remove_task(desc, runner=fake_none)
+    assert absent["already_absent"] is True and no_cron["calls"] == 1
+    # CLI --remove without a saved task.json is refused
+    empty_state = tmp_path / "empty-state"
+    empty_state.mkdir()
+    miss = run_cli("dev", "plan-watch", "task", "--state", str(empty_state), "--remove", "--json")
+    assert miss.returncode != 0 and miss.json()["error"]["code"] == "NF-E-004"
+    # CLI --remove with a saved descriptor: a missing Windows task is reported already_absent
+    if os.name == "nt":
+        saved_dir = tmp_path / "saved-state"
+        saved_dir.mkdir()
+        (saved_dir / "request.json").write_text((state / "request.json").read_text(encoding="utf-8"), encoding="utf-8")
+        w = run_cli("dev", "plan-watch", "task", "--state", str(saved_dir), "--name", "NFPortWatch-Absent-Test",
+                    "--write", "--json").envelope()["result"]
+        assert w["written"] is True and w["registered"] is False
+        rm = run_cli("dev", "plan-watch", "task", "--state", str(saved_dir), "--remove", "--json").envelope()
+        rr = rm["result"]
+        assert rr["removed"] is True and rr["registered"] is False and rr["already_absent"] is True
+        assert rr["name"] == "NFPortWatch-Absent-Test"
+        saved = json.loads((saved_dir / "task.json").read_text(encoding="utf-8"))
+        assert saved["removed"] is True and saved["already_absent"] is True and saved["registered"] is False
