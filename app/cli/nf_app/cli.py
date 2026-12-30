@@ -426,6 +426,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--spec", help="(V6-03) nf-md-spec/1 JSON：带它则构建时生成 markdown + provenance")
     p.add_argument("--inputs", help="(V6-03) {slot: text} JSON（配合 --spec）")
     p.add_argument("--reenter-asset", dest="reenter_asset", metavar="CONTRACT", help="显式 opt-in：run 成功并登记后，把本次 provenance 回灌为候选资产（只写 candidate，不自动 accept）")
+    p.add_argument("--reenter-from-order", dest="reenter_from_order", action="store_true", help="显式 opt-in：按该单 inputs 中唯一声明的 contract 回灌本次 provenance 为候选资产（只 candidate，不自动 accept）")
     p.add_argument("--if-match-digest", dest="expected_digest", help="若当前 canonical_digest 不符则 NF-ORD-004（内容 CAS，零写）")
     p.add_argument("--if-match-revision", type=int, dest="expected_revision")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")

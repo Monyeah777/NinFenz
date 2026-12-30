@@ -970,13 +970,27 @@ def cmd_run(args) -> Outcome:
         elif inputs_path:
             raise AppError("NF-E-003", message="--inputs 需要同时给 --spec", fix="加 --spec 指向 nf-md-spec/1 JSON")
         reenter_contract = getattr(args, "reenter_asset", None)
+        reenter_from_order = bool(getattr(args, "reenter_from_order", False))
+        if reenter_contract is not None and reenter_from_order:
+            raise AppError("NF-E-003", message="--reenter-asset 与 --reenter-from-order 不能同时给出",
+                           fix="二选一：显式 contract 或从订单 inputs 推导", path="$.reenter_asset")
+        if reenter_from_order:
+            contracts = sorted({inp.get("contract") for inp in (doc.get("inputs") or [])
+                                if isinstance(inp, dict) and isinstance(inp.get("contract"), str) and inp.get("contract")})
+            if not contracts:
+                raise AppError("NF-E-003", message="--reenter-from-order：该单 inputs 没有声明任何 contract",
+                               fix="给模板槽位/订单输入声明 contract，或显式 --reenter-asset <id>", path="$.inputs")
+            if len(contracts) > 1:
+                raise AppError("NF-E-003", message=f"--reenter-from-order：该单声明了多个不同 contract（{', '.join(contracts)}），无法唯一选择",
+                               fix="显式给 --reenter-asset <id>", path="$.inputs")
+            reenter_contract = contracts[0]
         if reenter_contract is not None:
             if not isinstance(reenter_contract, str) or not _CONTRACT_RE.fullmatch(reenter_contract):
                 raise AppError("NF-E-003", message=f"--reenter-asset 需要显式合法 contract id: {reenter_contract!r}",
                                fix="例如 --reenter-asset nf.asset.text@1", path="$.reenter_asset")
             if spec_doc is None:
-                raise AppError("NF-E-003", message="--reenter-asset 需要同时给 --spec 与 --inputs（本次 run 没有 provenance 可回灌）",
-                               fix="补 --spec/--inputs，或去掉 --reenter-asset", path="$.reenter_asset")
+                raise AppError("NF-E-003", message=f"{'--reenter-from-order' if reenter_from_order else '--reenter-asset'} 需要同时给 --spec 与 --inputs（本次 run 没有 provenance 可回灌）",
+                               fix="补 --spec/--inputs，或去掉回槽参数", path="$.reenter_asset")
         rendered = None
         if spec_doc is not None:
             rendered = core.call_ok("assemble", {

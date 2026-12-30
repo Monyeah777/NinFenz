@@ -72,8 +72,12 @@ def _w(path: Path, obj) -> Path:
     return path
 
 
-def _make_order(home: Path, tmp_path: Path, order_id="po_expl-0001") -> None:
+def _make_order(home: Path, tmp_path: Path, order_id="po_expl-0001", contracts: dict | None = None) -> None:
     inputs = [{"slot": k, "uri": f"{k}.md", "digest": hashlib.sha256(v.encode("utf-8")).hexdigest(), "kind": "text"} for k, v in TEXTS.items()]
+    if contracts:
+        for row in inputs:
+            if row["slot"] in contracts:
+                row["contract"] = contracts[row["slot"]]
     patch = {"inputs": inputs,
              "recipe": {"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64},
              "parameters": {"language": "zh-CN"},
@@ -272,6 +276,36 @@ def test_order_run_reenter_asset_requires_spec_before_any_write(tmp_path: Path):
     assert "--spec" in env["error"]["message"]
     assert not (home / "runs").exists()
     bad = _run_with_spec(home, tmp_path, extra=("--reenter-asset", "not-a-contract")).envelope()
+    assert bad["ok"] is False and bad["error"]["code"] == "NF-E-003"
+    assert not (home / "runs").exists()
+    assert not (home / "asset-ledger").exists()
+
+
+def test_order_run_reenter_from_order_uses_unique_input_contract(tmp_path: Path):
+    home = tmp_path / "home"
+    _make_order(home, tmp_path, contracts={"SLT-01": "nf.asset.text@1"})
+    env = _run_with_spec(home, tmp_path, extra=("--reenter-from-order",)).envelope()
+    assert env["ok"], env
+    reentry = env["result"]["reentry"]
+    assert reentry["schema"] == "nf-asset-ledger-entry/1" and reentry["status"] == "candidate"
+    assert reentry["record"]["interfaces"]["provides"][0]["contract"] == "nf.asset.text@1"
+    home2 = tmp_path / "home2"
+    _make_order(home2, tmp_path, order_id="po_expl-0002", contracts={"SLT-01": "nf.asset.text@1", "SLT-02": "nf.asset.image@1"})
+    bad = _run_with_spec(home2, tmp_path, order_id="po_expl-0002", extra=("--reenter-from-order",)).envelope()
+    assert bad["ok"] is False and bad["error"]["code"] == "NF-E-003"
+    assert "多个不同 contract" in bad["error"]["message"]
+    assert not (home2 / "runs").exists()
+    home3 = tmp_path / "home3"
+    _make_order(home3, tmp_path, order_id="po_expl-0003")
+    bad2 = _run_with_spec(home3, tmp_path, order_id="po_expl-0003", extra=("--reenter-from-order",)).envelope()
+    assert bad2["ok"] is False and bad2["error"]["code"] == "NF-E-003"
+    assert "没有声明任何 contract" in bad2["error"]["message"]
+    assert not (home3 / "runs").exists()
+
+def test_order_run_reenter_flags_are_mutually_exclusive(tmp_path: Path):
+    home = tmp_path / "home"
+    _make_order(home, tmp_path, contracts={"SLT-01": "nf.asset.text@1"})
+    bad = _run_with_spec(home, tmp_path, extra=("--reenter-asset", "nf.asset.text@1", "--reenter-from-order")).envelope()
     assert bad["ok"] is False and bad["error"]["code"] == "NF-E-003"
     assert not (home / "runs").exists()
     assert not (home / "asset-ledger").exists()
