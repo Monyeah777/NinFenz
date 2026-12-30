@@ -200,6 +200,18 @@
       "required": true
     },
     {
+      "detail": "save_template copies an explicitly declared input contract into the template slot",
+      "id": "template-capture-preserves-slot-contract",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "order run can derive the unique input contract from the order itself",
+      "id": "order-reenter-from-order-wired",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "sandbox requires a declared/chosen contract gate and can opt-in reenter plugin results as candidates",
       "id": "plugin-port-runtime-gated",
       "ok": true,
@@ -237,7 +249,7 @@
     "Studio UI acceptance proof is absent in this report"
   ],
   "registry_digest": "d8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176",
-  "report_digest": "dd9d32c2cdcebeec28ea8003a0d7ad3a74530e9a30e175da6d4d1489d6824103",
+  "report_digest": "8a5046804004c4a48746c9d803f54001e5eb96d5059a5da84ce8e4d674fde549",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -245,6 +257,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 35
+    "required_passed": 37
   }
 }
