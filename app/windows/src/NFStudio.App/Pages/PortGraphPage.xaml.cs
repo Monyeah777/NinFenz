@@ -40,6 +40,12 @@ public sealed partial class PortGraphPage : CancellablePage
         foreach (var action in new[] { "promote", "deprecate", "mark-stale", "refresh" })
             LifecycleActionBox.Items.Add(action);
         LifecycleActionBox.SelectedIndex = 0;
+        ImportHeader.Text = "导入旧资产台账（iade / reflow / desktop）";
+        ImportRootBox.PlaceholderText = "旧台账根目录（iade home / reflow 导出根 / desktop assets 根）";
+        ImportButton.Content = "导入为候选资产";
+        foreach (var src in new[] { "iade", "reflow", "desktop" })
+            ImportSourceBox.Items.Add(src);
+        ImportSourceBox.SelectedIndex = 0;
         Refresh();
     }
 
@@ -187,6 +193,30 @@ public sealed partial class PortGraphPage : CancellablePage
         LifecycleText.Text = result.Ok
             ? "生命周期动作完成: " + action + " " + id
             : "生命周期动作失败: " + (result.Error?.Message ?? "unknown");
+        Refresh();
+    }
+
+    private void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        if (_svc.PortGraph is null) { ImportText.Text = "PortGraphService 不可用"; return; }
+        if (ConfirmCheck.IsChecked != true) { ImportText.Text = "导入旧台账需要勾选确认"; return; }
+        var source = (ImportSourceBox.SelectedItem as string) ?? "";
+        var rootPath = (ImportRootBox.Text ?? "").Trim();
+        if (source.Length == 0) { ImportText.Text = "请选择旧台账来源"; return; }
+        if (rootPath.Length == 0) { ImportText.Text = "请填写旧台账根目录"; return; }
+        if (!System.IO.Directory.Exists(rootPath)) { ImportText.Text = "找不到旧台账目录: " + rootPath; return; }
+        var at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss") + "Z";
+        var result = _svc.PortGraph.LedgerImport(source, rootPath, at, confirm: true);
+        if (result.Result is JsonObject obj)
+        {
+            var imported = (obj["imported"] as JsonArray)?.Count ?? 0;
+            var skipped = (obj["skipped"] as JsonArray)?.Count ?? 0;
+            var invalid = (obj["invalid"] as JsonArray)?.Count ?? 0;
+            ImportText.Text = "导入完成: source=" + source + " imported=" + imported
+                + " skipped=" + skipped + " invalid=" + invalid;
+        }
+        else
+            ImportText.Text = "导入失败: " + (result.Error?.Message ?? "unknown");
         Refresh();
     }
 }
