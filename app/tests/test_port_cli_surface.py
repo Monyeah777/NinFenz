@@ -236,3 +236,36 @@ def test_ledger_mark_stale_and_refresh_via_cli(tmp_path):
     assert again["ok"] is True and again["result"]["routable"] is True
     twice = run_cli("dev","run","--op","asset-ledger-refresh","--input",refresh_req,"--approve","--json",env=env_grant).envelope()
     assert twice["ok"] is False
+
+
+def test_plan_stale_follows_asset_freshness_and_deprecation(tmp_path):
+    env_grant = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path))}
+    root = str(tmp_path / "root")
+    asset = {"schema":"nf-asset/2","id":"a_cli-staleplan","kind":"text","name":"CLI stale plan","digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    assert run_cli("dev","run","--op","asset-ledger-propose","--input",json.dumps({"root":root,"asset":asset}),"--approve","--json",env=env_grant).envelope()["ok"] is True
+    assert run_cli("dev","run","--op","asset-ledger-review","--input",json.dumps({"root":root,"id":"a_cli-staleplan","decision":"accept","reviewer":"tester","at":"2026-01-02T00:00:00Z","note":"ok"}),"--approve","--json",env=env_grant).envelope()["ok"] is True
+    order = json.loads((ROOT / "app/fixtures/schema/valid/nf-production-order/basic.json").read_text(encoding="utf-8"))
+    order["inputs"][0]["contract"] = "nf.asset.text@1"
+    old = run_cli("dev","run","--op","order-port-plan","--input",json.dumps({"order":order,"root":root}),"--json").envelope()
+    assert old["ok"] is True and old["result"]["routable"] is True
+    assert old["result"]["plans"][0]["plan"]["steps"][0]["provider_id"] == "asset:a_cli-staleplan"
+    same = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old["result"],"order":order,"root":root}),"--json").envelope()
+    assert same["ok"] is True and same["result"]["stale"] is False
+    stale_req = json.dumps({"root":root,"id":"a_cli-staleplan","reviewer":"curator","at":"2026-01-05T00:00:00Z","reason":"source changed"})
+    assert run_cli("dev","run","--op","asset-ledger-mark-stale","--input",stale_req,"--approve","--json",env=env_grant).envelope()["ok"] is True
+    stale = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old["result"],"order":order,"root":root}),"--json").envelope()
+    assert stale["ok"] is True
+    d = stale["result"]
+    assert d["stale"] is True and d["previous_routable"] is True and d["current_routable"] is False
+    assert "slot:brief" in d["stale_branches"]
+    assert any(r["code"] == "routability_changed" for r in d["reasons"])
+    refresh_req = json.dumps({"root":root,"id":"a_cli-staleplan","reviewer":"curator","at":"2026-01-06T00:00:00Z","note":"source reconciled"})
+    assert run_cli("dev","run","--op","asset-ledger-refresh","--input",refresh_req,"--approve","--json",env=env_grant).envelope()["ok"] is True
+    restored = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old["result"],"order":order,"root":root}),"--json").envelope()
+    assert restored["ok"] is True and restored["result"]["stale"] is False
+    dep_req = json.dumps({"root":root,"id":"a_cli-staleplan","reviewer":"curator","at":"2026-01-07T00:00:00Z","note":"superseded"})
+    assert run_cli("dev","run","--op","asset-ledger-deprecate","--input",dep_req,"--approve","--json",env=env_grant).envelope()["ok"] is True
+    gone = run_cli("dev","run","--op","port-plan-stale","--input",json.dumps({"previous":old["result"],"order":order,"root":root}),"--json").envelope()
+    assert gone["ok"] is True and gone["result"]["stale"] is True and gone["result"]["current_routable"] is False
