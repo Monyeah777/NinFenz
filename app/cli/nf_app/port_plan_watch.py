@@ -331,11 +331,17 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
         raise AppError("NF-E-003", message="--requests-dir/--allow-bucket 只与 --execute 一起使用",
                        fix="加 --execute，或去掉这些参数")
     state = Path(state_dir).expanduser().resolve()
+    if state.exists() and not state.is_dir():
+        raise AppError("NF-E-003", message="--state 必须是目录（当前路径是文件）: %s" % state,
+                       fix="换一个 --state 目录路径")
     existing = _read_state(state)
     if isinstance(existing, dict) and existing.get("status") in ("starting", "running") and _pid_alive(existing.get("pid")):
         raise AppError("NF-E-003", message="plan-watch 已在运行（pid=%s）" % existing.get("pid"),
                        fix="先 nf dev plan-watch stop --state ... 或换一个 --state 目录")
-    state.mkdir(parents=True, exist_ok=True)
+    try:
+        state.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法创建 plan-watch 状态目录: %s" % exc, fix="检查 --state 路径与权限") from exc
     stop_flag = state / "stop"
     try:
         stop_flag.unlink()
@@ -349,7 +355,10 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
                "execute": bool(execute),
                "requests_dir": str(Path(requests_dir).expanduser().resolve()) if requests_dir else None,
                "allow_buckets": allowed_buckets}
-    _write_json_atomic(state / "request.json", request)
+    try:
+        _write_json_atomic(state / "request.json", request)
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法写 plan-watch request.json: %s" % exc, fix="检查 --state 目录权限") from exc
     carry_keys = existing.get("execution_keys") if isinstance(existing, dict) and isinstance(existing.get("execution_keys"), list) else []
     carry_exec = existing.get("executions") if isinstance(existing, dict) and isinstance(existing.get("executions"), dict) else {}
     initial = {"schema": WATCH_SCHEMA, "status": "starting", "pid": None, "started_at": _now(),
@@ -357,7 +366,10 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
                "refresh": request["refresh"], "interval_seconds": interval_ms / 1000.0,
                "cycles": cycles, "cycles_completed": 0, "last": None, "error": None,
                "execute": bool(execute), "execution_keys": carry_keys, "executions": carry_exec}
-    _write_json_atomic(state / "state.json", initial)
+    try:
+        _write_json_atomic(state / "state.json", initial)
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法写 plan-watch state.json: %s" % exc, fix="检查 --state 目录权限") from exc
     cli_dir = Path(__file__).resolve().parents[1]
     repo_root = Path(__file__).resolve().parents[3]
     env = dict(os.environ)
@@ -371,9 +383,13 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
     else:
         extra["start_new_session"] = True
     log_path = state / "watch.log"
-    with open(log_path, "ab") as log:
-        proc = subprocess.Popen(cmd, cwd=str(repo_root), env=env, stdin=subprocess.DEVNULL,
-                                stdout=log, stderr=log, close_fds=True, creationflags=creationflags, **extra)
+    try:
+        with open(log_path, "ab") as log:
+            proc = subprocess.Popen(cmd, cwd=str(repo_root), env=env, stdin=subprocess.DEVNULL,
+                                    stdout=log, stderr=log, close_fds=True, creationflags=creationflags, **extra)
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法启动 plan-watch worker: %s" % exc,
+                       fix="检查 python 可执行文件与 --state 目录权限") from exc
     return {"schema": START_SCHEMA, "state_dir": str(state), "pid": proc.pid, "state": initial}
 
 
@@ -398,8 +414,11 @@ def stop(state_dir: Any, *, timeout: float = 5.0) -> dict:
     pid = state.get("pid")
     was_alive = _pid_alive(pid) if state.get("status") in ("starting", "running") else False
     stop_flag = Path(state_dir).expanduser() / "stop"
-    stop_flag.parent.mkdir(parents=True, exist_ok=True)
-    stop_flag.write_text("stop\n", encoding="utf-8")
+    try:
+        stop_flag.parent.mkdir(parents=True, exist_ok=True)
+        stop_flag.write_text("stop\n", encoding="utf-8")
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法写 stop 旗标: %s" % exc, fix="检查 --state 目录权限") from exc
     forced = False
     deadline = time.monotonic() + max(0.0, float(timeout))
     while was_alive and _pid_alive(pid) and time.monotonic() < deadline:
@@ -609,11 +628,15 @@ def write_launcher(descriptor: dict) -> dict:
     if not isinstance(descriptor, dict) or descriptor.get("schema") != TASK_SCHEMA:
         raise AppError("NF-E-003", message="plan-watch task descriptor must be %s" % TASK_SCHEMA)
     path = Path(descriptor["launcher"]["path"])
-    path.parent.mkdir(parents=True, exist_ok=True)
     newline = "\r\n" if descriptor.get("platform") == "windows" else "\n"
     text = descriptor["launcher"]["content"].replace("\r\n", "\n").replace("\n", newline)
-    with open(path, "w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法写启动脚本: %s" % exc,
+                       fix="检查 --state 目录权限或同名目录占用") from exc
     if descriptor.get("platform") != "windows":
         try:
             os.chmod(path, 0o755)
@@ -626,7 +649,10 @@ def write_launcher(descriptor: dict) -> dict:
 
 def save_task_descriptor(state_dir: Any, descriptor: dict) -> dict:
     state = Path(state_dir).expanduser().resolve()
-    _write_json_atomic(state / "task.json", descriptor)
+    try:
+        _write_json_atomic(state / "task.json", descriptor)
+    except OSError as exc:
+        raise AppError("NF-E-003", message="无法写 task.json: %s" % exc, fix="检查 --state 目录权限") from exc
     return {"path": str(state / "task.json")}
 
 

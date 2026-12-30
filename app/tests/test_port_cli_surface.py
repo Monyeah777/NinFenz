@@ -1997,3 +1997,33 @@ def test_plan_watch_status_reports_dead_when_pid_is_gone(tmp_path):
     assert res["state"]["status"] == "running" and (state / "state.json").read_bytes() == before
     out = run_cli("dev", "plan-watch", "status", "--state", str(state), "--json").envelope()["result"]
     assert out["alive"] is False and out["effective_status"] == "dead" and out["state"]["status"] == "running"
+
+
+def test_plan_watch_start_and_task_report_file_errors_as_app_errors(tmp_path):
+    import os
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    state_file = tmp_path / "state-file"
+    state_file.write_text("not a dir", encoding="utf-8")
+    bad = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state_file),
+                  "--interval", "0.05", "--json")
+    assert bad.returncode != 0
+    be = bad.json()
+    assert be["error"]["code"] == "NF-E-003" and "目录" in be["error"]["message"], be
+    miss = run_cli("dev", "plan-watch", "status", "--state", str(tmp_path / "no-such-state"), "--json")
+    assert miss.returncode != 0 and miss.json()["error"]["code"] == "NF-E-004"
+    state = tmp_path / "state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished"
+    launcher = state / ("run-watch.cmd" if os.name == "nt" else "run-watch.sh")
+    launcher.mkdir()
+    w = run_cli("dev", "plan-watch", "task", "--state", str(state), "--write", "--json")
+    assert w.returncode != 0
+    we = w.json()
+    assert we["error"]["code"] == "NF-E-003" and "启动脚本" in we["error"]["message"], we
+    assert not (state / "task.json").exists()
