@@ -780,6 +780,29 @@ internal static class AiControlPlaneContractsTests
                 check(assets.Header == "assets (accepted): 2" && assets.Ids.Count == 1 && assets.Ids[0] == "a_1", p + "assets");
                 probe.Result = new JsonObject { ["imported"] = new JsonArray("a"), ["skipped"] = new JsonArray(), ["invalid"] = new JsonArray() };
                 check(actions.ImportLegacy("iade", home, true) == "import done: source=iade imported=1 skipped=0 invalid=0" && probe.Last.Op == "asset-ledger-import", p + "import");
+                var ordersDir = Path.Combine(home, "orders");
+                Directory.CreateDirectory(ordersDir);
+                File.WriteAllText(Path.Combine(ordersDir, "o1.json"), "{}");
+                probe.Clear(); probe.Result = new JsonObject { ["routable"] = true, ["legacy"] = false, ["plans"] = new JsonArray(), ["plan_digest"] = new string('b', 64) };
+                check(actions.OrderPlan("o1") == "order route: routable=true legacy=false plans=0 digest=" + new string('b', 64) && probe.Last.Op == "order-port-plan", p + "order");
+                var tpl = Path.Combine(home, "template.json");
+                File.WriteAllText(tpl, "{}");
+                probe.Clear(); probe.Result = new JsonObject { ["routable"] = true, ["legacy"] = false, ["plans"] = new JsonArray(), ["plan_digest"] = new string('c', 64) };
+                check(actions.TemplatePlan(tpl) == "template route: routable=true legacy=false plans=0 digest=" + new string('c', 64) && probe.Last.Op == "template-port-plan", p + "template");
+                var batch = Path.Combine(home, "batch.json");
+                File.WriteAllText(batch, "{}");
+                probe.Clear(); probe.Result = new JsonObject { ["routable"] = true, ["legacy"] = false, ["plans"] = new JsonArray(), ["plan_digest"] = new string('d', 64), ["summary"] = new JsonObject { ["planned"] = 1 }, ["legacy_orders"] = 0 };
+                check(actions.BatchPlan(batch, ordersDir) == "batch route: routable=true planned=1 legacy_orders=0 orders=1 digest=" + new string('d', 64) && probe.Last.Op == "order-batch-port-plan", p + "batch");
+                probe.Clear(); probe.Result = new JsonObject { ["stale"] = true, ["stale_branches"] = new JsonArray("goal"), ["current_plan_digest"] = new string('e', 64) };
+                check(actions.StalePlan(plan) == "plan stale check: stale=true stale_branches=1 current_digest=" + new string('e', 64) && probe.Last.Op == "port-plan-stale", p + "stale");
+                probe.Clear(); probe.Result = new JsonObject { ["schema"] = "nf-asset-ledger-entry/1", ["id"] = "a_1", ["status"] = "deprecated" };
+                check(actions.Lifecycle("promote", "a_1", "rev", "note", true) == "lifecycle done: promote a_1" && probe.Last.Op == "asset-ledger-promote", p + "lifecycle");
+                probe.Clear();
+                check(actions.Review("a_1", "accept", "rev", true) == "review done: accept a_1" && probe.Last.Op == "asset-ledger-review", p + "review");
+                var prov = Path.Combine(home, "prov.json");
+                File.WriteAllText(prov, "{}");
+                probe.Clear(); probe.Result = new JsonObject { ["id"] = "a_art-1", ["status"] = "candidate" };
+                check(actions.Reenter(prov, "3", "nf.asset.text@1", true) == "reenter done: id=a_art-1 status=candidate" && probe.Last.Op == "asset-ledger-reenter", p + "reenter");
             }
             finally { CoreTestSupport.TryDelete(home); }
         }
