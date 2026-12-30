@@ -671,3 +671,18 @@ def test_q14_perf_docs_and_existing_cli_regression(tmp_path):
     c = run_cli("--json", "order", "--root", str(root), "list")
     assert c.envelope()["ok"] is True and c.envelope()["result"]["total"] == n + 1
     perf_gate.enforce(perf_results)
+
+
+def test_q15_template_capture_preserves_input_contracts_and_instantiate_keeps_them(tmp_path):
+    root = tmp_path / "root"
+    patch = _ready_patch()
+    patch["inputs"][0]["contract"] = "nf.asset.text@1"
+    _make_source(root, tmp_path, patch=patch)
+    saved = pt.save_template(root, "po_src-0001", "带合同模板", by="human:alice", at=AT3, template_id="pt_contract-0001", confirm=True)
+    slots = {s["name"]: s for s in saved["template"]["slots"]}
+    assert slots["brief"]["contract"] == "nf.asset.text@1"
+    assert "contract" not in slots["notes"]
+    inst = pt.instantiate_template(root, "pt_contract-0001", {"brief": "新简报", "notes": "新备注"}, order_id="po_contract-0001", confirm=True)
+    inp = {x["slot"]: x for x in inst["order"]["inputs"]}
+    assert inp["brief"]["contract"] == "nf.asset.text@1"
+    assert "contract" not in inp["notes"]

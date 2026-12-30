@@ -516,8 +516,11 @@ def capture_template(root: Path, order_id: str, name: str, *, by: str = "user", 
     for i, inp in enumerate(inputs):
         if not isinstance(inp, dict) or not isinstance(inp.get("slot"), str) or not inp["slot"] or inp.get("kind") not in SLOT_TYPES:
             raise AppError("NF-PTM-002", message=f"源生产单 inputs[{i}] 槽位/kind 不可复用", fix="修复源单 inputs 后重试", path=f"$.inputs[{i}]")
-        # 白名单：只取 slot 名与 kind；绝不取 uri/digest/原值
-        slots.append({"name": inp["slot"], "required": True, "type": inp["kind"], "source_field": f"inputs.{inp['slot']}"})
+        # 白名单：只取 slot 名、kind 与显式声明的 contract；绝不取 uri/digest/原值
+        row = {"name": inp["slot"], "required": True, "type": inp["kind"], "source_field": f"inputs.{inp['slot']}"}
+        if isinstance(inp.get("contract"), str) and inp.get("contract"):
+            row["contract"] = inp["contract"]
+        slots.append(row)
     _check_bounds(goal, fixed_params, name)
     ts = at or now_iso()
     actor = (by or "user").strip() or "user"
