@@ -281,6 +281,18 @@ def cmd_plan_sweep(args) -> Outcome:
     providers = read_json(Path(args.providers)) if getattr(args, "providers", None) else None
     contracts = read_json(Path(args.contracts)) if getattr(args, "contracts", None) else None
     inputs = read_json(Path(args.inputs)) if getattr(args, "inputs", None) else None
+    repeat = int(getattr(args, "repeat", 1))
+    interval = float(getattr(args, "interval", 0.0))
+    if repeat < 1 or interval < 0:
+        raise AppError("NF-E-003", message="--repeat 必须 >= 1 且 --interval >= 0",
+                       fix="给 --repeat 正整数与 --interval 非负数")
+    if repeat > 1:
+        batch = port_plan_sweep.sweep_repeat(args.dir, repeat=repeat, interval=interval,
+                                              root=getattr(args, "root", None), providers=providers,
+                                              contracts=contracts, inputs=inputs)
+        blines = ["plan sweep batch: repeat=%d cycles=%d stale_seen=%d fresh_seen=%d"
+                  % (batch["repeat"], batch["cycles_completed"], len(batch["stale_seen"]), len(batch["fresh_seen"]))]
+        return Outcome(result=batch, human="\n".join(blines))
     report = port_plan_sweep.sweep(args.dir, root=getattr(args, "root", None), providers=providers,
                                    contracts=contracts, inputs=inputs)
     lines = ["plan sweep: scanned=%d evaluated=%d stale=%d fresh=%d ignored=%d errors=%d"

@@ -833,3 +833,22 @@ def test_dev_plan_exec_reenters_plugin_result_as_candidate(tmp_path):
     assert "plugin-reentry" in asset["tags"]
     assert asset["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
     assert asset["provenance"]["derived_from"]["sandbox_record_digest"] == out["results"][0]["result"]["record_digest"]
+
+
+def test_dev_plan_sweep_repeat_polls_multiple_cycles(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    r = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--repeat", "2", "--interval", "0.01", "--json").envelope()
+    assert r["ok"] is True, r
+    rep = r["result"]
+    assert rep["schema"] == "nf-port-plan-sweep-batch/1"
+    assert rep["repeat"] == 2 and rep["cycles_completed"] == 2 and len(rep["reports"]) == 2
+    assert all(x["schema"] == "nf-port-plan-sweep/1" and x["fresh"] == ["a.json"] for x in rep["reports"])
+    assert rep["stale_seen"] == [] and rep["fresh_seen"] == ["a.json"]
+    bad = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--repeat", "0", "--json")
+    assert bad.returncode != 0
+    assert bad.json()["error"]["code"] == "NF-E-003"
