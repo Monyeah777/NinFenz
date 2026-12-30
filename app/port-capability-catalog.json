@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "c9b0cce8a803bca0ea1f426cd8d17be2893eb2105e88dc1d6e08f0a209b38c9b",
+  "catalog_digest": "7b4cdf6008da68e44663162a0b082dc063e730d10ef20a823fe3ff27b5e21d26",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -68729,5 +68729,10 @@
   "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
   "registry_version": "cap-reg-2026-12-29.47",
   "schema": "nf-port-capability-catalog/1",
+  "semantic_bindings": {
+    "declared": 0,
+    "schema": "nf-port-semantic-bindings/1",
+    "source": "app/port-semantic-bindings.json"
+  },
   "source": "app/capability-registry.json"
 }

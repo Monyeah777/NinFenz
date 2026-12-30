@@ -118,13 +118,13 @@
   },
   "regression": {
     "observed_at": "2026-12-30",
-    "rust_lib_tests": "89 passed (cargo test --manifest-path app/core/Cargo.toml --lib)",
+    "rust_lib_tests": "89 passed (cargo test --lib after rebuild with updated embedded catalog)",
     "python_core_port_plugin_e2e": "217 passed",
     "python_cli_contract_and_tools": "66 passed",
     "windows_static_tests": "797 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
     "studio_core_tests": "PASS, 10648 assertions (includes PortGraphView and PortGraphUiActionsTests)",
-    "conformance_required": "88 passed",
-    "python_port_cli_surface": "51 passed (test_port_cli_surface + test_port_conformance, including plan-watch task remove and POSIX crontab logic tests)",
+    "conformance_required": "89 passed",
+    "python_port_cli_surface": "63 passed (port_cli_surface + port_conformance + port_capability_catalog + port_mcp_surface after semantic overlay and core rebuild)",
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md",
     "cli_docs_section": "app/docs/CLI.md §151",
@@ -164,5 +164,12 @@
     "query_after_remove_exit": 1,
     "crontab_exercised": false,
     "ci_registers_os_task": false
+  },
+  "semantic_overlay": {
+    "schema": "nf-port-semantic-bindings/1",
+    "source": "app/port-semantic-bindings.json",
+    "declared": 0,
+    "catalog_applies_exactly": true,
+    "advisory_typed_op_contracts": "0/1770"
   }
 }

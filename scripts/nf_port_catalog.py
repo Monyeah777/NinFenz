@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -65,6 +66,67 @@ LEGACY_ASSET_CONTRACTS = [
     *[(f"nf.asset.legacy.iade-{k}@1", f"legacy IADE asset {k}", f"nf.asset.{k}@1") for k in ("report", "pack", "pipeline", "template", "evidence-set")],
 ]
 
+BINDINGS = ROOT / "app" / "port-semantic-bindings.json"
+BINDINGS_SCHEMA = "nf-port-semantic-bindings/1"
+_SEMANTIC_IDS = {cid for cid, _ in SEMANTIC_BASE_CONTRACTS}
+_BINDING_KEY_RE = re.compile(r"^nf\.op\.[a-z0-9][a-z0-9._-]{0,63}\.(in|out)@1$")
+
+
+def load_semantic_bindings() -> dict:
+    """Load the explicit op-contract -> semantic base implements overlay (never guessed)."""
+    if not BINDINGS.is_file():
+        return {}
+    try:
+        doc = json.loads(BINDINGS.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        raise ValueError(f"semantic bindings file unreadable: {exc}") from exc
+    if not isinstance(doc, dict) or doc.get("schema") != BINDINGS_SCHEMA:
+        raise ValueError(f"semantic bindings file must be {BINDINGS_SCHEMA}")
+    unknown = sorted(set(doc) - {"schema", "note", "bindings"})
+    if unknown:
+        raise ValueError("semantic bindings file has unknown key(s): " + ", ".join(unknown))
+    if "note" in doc and not isinstance(doc["note"], str):
+        raise ValueError("semantic bindings note must be a string")
+    bindings = doc.get("bindings")
+    if not isinstance(bindings, dict):
+        raise ValueError("semantic bindings must be an object mapping op contract id -> semantic base id array")
+    out: dict[str, list[str]] = {}
+    for cid, targets in bindings.items():
+        if not isinstance(cid, str) or not _BINDING_KEY_RE.match(cid):
+            raise ValueError(f"semantic binding key must look like nf.op.<op>.(in|out)@1, got {cid!r}")
+        if not isinstance(targets, list) or not targets or any(not isinstance(t, str) for t in targets):
+            raise ValueError(f"semantic binding {cid} must map to a non-empty array of contract ids")
+        if len(set(targets)) != len(targets):
+            raise ValueError(f"semantic binding {cid} has duplicate targets")
+        for t in targets:
+            if t not in _SEMANTIC_IDS:
+                raise ValueError(f"semantic binding {cid} target {t!r} is not a semantic base contract")
+        out[cid] = list(targets)
+    return out
+
+
+def apply_semantic_bindings(contracts: list[dict], bindings: dict) -> int:
+    """Apply explicit implements to op contracts; returns how many op contracts are now typed."""
+    if not isinstance(bindings, dict):
+        raise ValueError("semantic bindings must be an object")
+    by_id = {c.get("id"): c for c in contracts if isinstance(c, dict)}
+    typed = 0
+    for cid, targets in bindings.items():
+        if not isinstance(cid, str) or not cid.startswith("nf.op."):
+            raise ValueError(f"semantic bindings may only target nf.op.* contracts, got {cid!r}")
+        contract = by_id.get(cid)
+        if contract is None:
+            raise ValueError(f"semantic binding references unknown contract {cid!r}")
+        if not isinstance(targets, list) or not targets or len(set(targets)) != len(targets):
+            raise ValueError(f"semantic binding {cid} must be a non-empty unique array")
+        for t in targets:
+            if t not in _SEMANTIC_IDS:
+                raise ValueError(f"semantic binding {cid} target {t!r} is not a semantic base contract")
+        contract["implements"] = list(targets)
+        typed += 1
+    return typed
+
+
 def build() -> dict:
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     entries = reg["entries"]
@@ -95,6 +157,8 @@ def build() -> dict:
         contracts.append({"schema": "nf-port-contract/1", "id": cid, "title": title, "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.", "value_schema": {"type": "object"}, "implements": []})
     for cid, title, base in LEGACY_ASSET_CONTRACTS:
         contracts.append({"schema": "nf-port-contract/1", "id": cid, "title": title, "description": "Legacy adapter wire contract; explicitly implements only its matching base asset contract.", "value_schema": {"type": "object"}, "implements": [base]})
+    bindings = load_semantic_bindings()
+    apply_semantic_bindings(contracts, bindings)
     contracts.sort(key=lambda c: c["id"])
     doc = {
         "schema": SCHEMA,
@@ -111,6 +175,7 @@ def build() -> dict:
         },
         "contracts": contracts,
         "providers": providers,
+        "semantic_bindings": {"schema": BINDINGS_SCHEMA, "source": "app/port-semantic-bindings.json", "declared": len(bindings)},
     }
     doc["catalog_digest"] = sha(doc)
     return doc
@@ -122,7 +187,11 @@ def main() -> int:
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    doc = build()
+    try:
+        doc = build()
+    except ValueError as exc:
+        print("port capability catalog: " + str(exc), file=sys.stderr)
+        return 1
     if args.check:
         if not OUT.is_file():
             print("port capability catalog missing; run --write", file=sys.stderr)

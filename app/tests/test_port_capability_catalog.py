@@ -56,3 +56,49 @@ def test_catalog_digest_is_self_consistent():
     from nf_app.canonical import canonical_bytes
     d = _doc(); got = d.pop("catalog_digest")
     assert hashlib.sha256(canonical_bytes(d)).hexdigest() == got
+
+
+def test_semantic_binding_overlay_application_and_validation():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import nf_port_catalog as c
+    base = [{"id": "nf.op.canonical.in@1", "implements": []},
+            {"id": "nf.op.canonical.out@1", "implements": []},
+            {"id": "nf.asset.text@1", "implements": []},
+            {"id": "nf.asset.legacy.text@1", "implements": ["nf.asset.text@1"]}]
+    contracts = [dict(x) for x in base]
+    n = c.apply_semantic_bindings(contracts, {"nf.op.canonical.out@1": ["nf.asset.text@1"]})
+    assert n == 1
+    assert next(x for x in contracts if x["id"] == "nf.op.canonical.out@1")["implements"] == ["nf.asset.text@1"]
+    assert next(x for x in contracts if x["id"] == "nf.op.canonical.in@1")["implements"] == []
+    bad = [{"nf.op.missing.in@1": ["nf.asset.text@1"]},
+           {"nf.asset.text@1": ["nf.asset.text@1"]},
+           {"nf.op.canonical.in@1": ["nf.asset.legacy.text@1"]},
+           {"nf.op.canonical.in@1": []},
+           {"nf.op.canonical.in@1": ["nf.asset.text@1", "nf.asset.text@1"]}]
+    for bindings in bad:
+        try:
+            c.apply_semantic_bindings([dict(x) for x in base], bindings)
+            raise AssertionError("expected ValueError for %r" % bindings)
+        except ValueError:
+            pass
+    try:
+        c.apply_semantic_bindings([dict(x) for x in base], {"nf.op.canonical.in@1": ["nf.asset.nope@1"]})
+        raise AssertionError("expected ValueError for unknown semantic base")
+    except ValueError:
+        pass
+
+
+def test_semantic_binding_file_matches_catalog():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import nf_port_catalog as c
+    bindings = c.load_semantic_bindings()
+    d = _doc()
+    declared = d.get("semantic_bindings") or {}
+    assert declared.get("schema") == "nf-port-semantic-bindings/1"
+    assert declared.get("declared") == len(bindings)
+    op_typed = {x["id"]: x["implements"] for x in d["contracts"] if x["id"].startswith("nf.op.") and x.get("implements")}
+    assert op_typed == bindings
+    for cid, targets in bindings.items():
+        assert cid.startswith("nf.op.") and targets
+        assert all(t.startswith("nf.asset.") or t.startswith("nf.block.") for t in targets)
+

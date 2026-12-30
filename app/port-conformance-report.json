@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "c9b0cce8a803bca0ea1f426cd8d17be2893eb2105e88dc1d6e08f0a209b38c9b",
+  "catalog_digest": "7b4cdf6008da68e44663162a0b082dc063e730d10ef20a823fe3ff27b5e21d26",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -536,6 +536,12 @@
       "required": false
     },
     {
+      "detail": "explicit semantic binding overlay app/port-semantic-bindings.json declares 0 op contract bindings and the catalog applies exactly those implements (no schema-similarity guesses)",
+      "id": "semantic-binding-overlay-applied",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "op contracts with explicit semantic implements 0/1770; semantic base contracts=17",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
@@ -549,13 +555,13 @@
     "semantic_contracts": 17
   },
   "limitations": [
-    "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
+    "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; an explicit overlay app/port-semantic-bindings.json is validated and applied by catalog generation (currently declared=0), most core op contracts remain opaque",
     "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes (single step or same-bucket closure plan); mixed-bucket write plans run only through the explicit nf dev plan-exec orchestrator with per-bucket --allow-bucket + --approve + capability grant; closure-plan plugin steps run only through the explicit nf dev plan-exec orchestrator with --plugin-dir STEP=DIR + --approve after installed-provider, sandbox manifest identity and contract-gate checks; installed plugin providers can be executed via nf plugin-lifecycle port-exec with explicit consent, exported skill packs are routable read-only via nf meta skill-port-route, and nf dev plan-exec executes a skill step only by mapping it to a declared, enabled nf-external-command/1 manifest (--skill-command STEP=COMMAND_ID) whose stdin/stdout schema, timeout and run record come from that bridge (no LLM-backed skill runtime and no automatic skill execution from the watcher); post-run reentry is an explicit opt-in (order run --reenter-asset and nf dev plan-exec --reenter-asset STEP for plugin steps, requiring edit bucket consent) producing candidate assets only, with no background listener; nf dev plan-exec --resume-from RESULT skips steps already ok=true only when the saved plan_digest and requests_digest match, so a stopped plan can be retried without re-running completed steps (no automatic retry daemon)",
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation or a one-shot nf dev plan-sweep pass (read-only: closure plans directly, template/order/batch plans with --inputs; reports stale plans and refreshed_plan; nf dev plan-refresh --dir --out --approve materializes stale refreshed_plan files without overwriting existing files); --repeat N --interval S gives bounded foreground polling and --repeat 0 runs a continuous foreground watch loop until Ctrl+C (still no writes), an optional --cache FILE reuses stale diffs keyed by plan/inputs plus core binary and accepted/canonical ledger fingerprints (runtime changes recompute; without --cache sweeps stay read-only), an explicit nf dev plan-watch start launches a detached background watcher (periodic resweep, state/log/cache under --state, flag-based stop; --approve + --out materializes refreshed plans without overwriting existing files; an explicit --execute with --requests-dir, per-bucket --allow-bucket and the start process capability grant executes each refreshed stale plan at most once per (refreshed plan + requests) digest and records results/errors under <state>/executions for manual --resume-from retry), an explicit nf dev plan-watch task builds an OS scheduled-task descriptor (launcher script + schtasks on Windows / crontab on POSIX; --apply registers it; the Windows /TR runs the launcher via cmd.exe /c) whose trigger runs plan-watch run --state DIR --once per trigger and preserves execution dedup memory; no OS scheduled task is registered in CI (automated tests use an injected runner), while a one-minute Windows schtasks probe with a unique name was created, triggered the launcher, and was deleted and verified gone; plan-watch task --remove deletes the saved task (Windows CLI removal was verified against a unique registered task; crontab removal logic is covered with an injected runner); crontab registration is not exercised here and there is still no service registration; a per-plan <stem>.runtime.json can supply plugin dirs/contracts, skill command mappings, bundles, granted permissions, a reenter step list and a retry_failed budget so plugin/skill steps run, plugin results can be reentered as candidate assets through the same --approve/bucket/grant gates, and failed runs with a saved nf-port-plan-exec result retry via resume_from (skipping completed steps); the watcher does not execute fresh plans",
     "Studio UI has a read-only Port Graph page with contract, template and batch routing queries, closure planning (port-plan), graph-check (port-graph-check) and graph stale-diff (port-stale-diff) queries, a background plan-watch status query (reads <state>/state.json: status/pid/cycles/last stale+fresh/exec counts), a ledger partition browser (accepted/canonical/candidate/deprecated/rejected), candidate-review UI, asset lifecycle actions (promote/deprecate/mark-stale/refresh), provenance reentry (asset-ledger-reenter), legacy asset import (iade/reflow/desktop), read-only closure-plan execution (port-plan-call), stale-plan recomputation (port-plan-stale) and same-bucket write-plan execution wired to shared core ops; the App-layer page keeps System.Text.Json out (file/JSON handling lives in NFStudio.App.Core.PortGraphUiActions), static labels use zh/en resources and inputs carry AutomationProperties names; an observed real WinUI session reached the page and read ledger status (manual CUA accessibility check), and package_winui_msix.py produced an unsigned MSIX from the Release x64 build, but the repository NFStudio.UiSmoke managed-UIA run cannot observe WinUI content in this environment and there is no automated CI WinUI UI test or signed-install acceptance"
   ],
   "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
-  "report_digest": "f89dc453276f94c1e74799b3c17f5d6a4047a60c7f4a73b8439013019678ba6a",
+  "report_digest": "a6d4c5f84e6e3da015f234e9232e30bcba5a23015718d4842458b278991a5b85",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -563,6 +569,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 88
+    "required_passed": 89
   }
 }

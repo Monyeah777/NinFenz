@@ -1,0 +1,5 @@
+{
+ "bindings": {},
+ "note": "Explicit op-contract -> semantic base contract implements overlay. Empty means no op contract is semantically typed yet; catalog generation never guesses from schema similarity. Add keys like nf.op.<op>.(in|out)@1 mapping to semantic base ids (nf.asset.*@1 / nf.block.*@1).",
+ "schema": "nf-port-semantic-bindings/1"
+}
