@@ -11,6 +11,7 @@ stop writes <state>/stop and waits for the worker to exit; status is read-only.
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 import signal
@@ -21,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from . import port_plan_sweep as sweep_mod
+from .canonical import canonical_bytes
 from .errors import AppError
 from .io_utils import read_json
 
@@ -97,9 +99,103 @@ def _pid_alive(pid: Any) -> bool:
         return False
 
 
+
+def _write_refreshed_sweep(rep: dict, out_dir: Any) -> tuple[list[str], list[str], int]:
+    out_base = Path(out_dir).expanduser()
+    out_base.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+    skipped: list[str] = []
+    write_errors = 0
+    for entry in rep.get("plans") or []:
+        if not entry.get("stale"):
+            continue
+        target = out_base / (Path(entry["file"]).stem + ".refreshed.json")
+        if target.exists():
+            skipped.append(entry["file"])
+            continue
+        plan = entry.get("refreshed_plan")
+        if not isinstance(plan, dict):
+            write_errors += 1
+            continue
+        try:
+            with open(target, "x", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(plan, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+            written.append(entry["file"])
+        except OSError:
+            write_errors += 1
+    return written, skipped, write_errors
+
+
+def _execute_stale_entries(rep: dict, req: dict, doc: dict, state: Path) -> dict:
+    """Execute each refreshed stale plan at most once per (refreshed plan + requests) digest."""
+    from . import port_plan_exec
+    from .io_utils import read_json
+
+    keys = doc.get("execution_keys")
+    if not isinstance(keys, list):
+        keys = []
+    keyset = {k for k in keys if isinstance(k, str)}
+    reqdir = Path(req["requests_dir"]) if req.get("requests_dir") else None
+    allow = list(req.get("allow_buckets") or [])
+    results: list[dict] = []
+    for entry in rep.get("plans") or []:
+        if not entry.get("stale"):
+            continue
+        plan = entry.get("refreshed_plan")
+        if not isinstance(plan, dict):
+            results.append({"file": entry["file"], "status": "skipped", "error": "missing refreshed_plan"})
+            continue
+        rp = reqdir / (Path(entry["file"]).stem + ".requests.json") if reqdir else None
+        if rp is None or not rp.is_file():
+            results.append({"file": entry["file"], "status": "skipped", "error": "requests file missing"})
+            continue
+        try:
+            requests = read_json(rp)
+            if not isinstance(requests, dict):
+                raise ValueError("requests must be a JSON object")
+        except Exception as exc:  # noqa: BLE001 - recorded per plan, never executed
+            results.append({"file": entry["file"], "status": "skipped", "error": "requests unreadable: %s" % exc})
+            continue
+        key = hashlib.sha256(canonical_bytes({"plan": plan, "requests": requests})).hexdigest()
+        if key in keyset:
+            results.append({"file": entry["file"], "status": "already", "key": key})
+            continue
+        keyset.add(key)
+        keys.append(key)
+        record: dict = {"schema": "nf-port-plan-watch-exec/1", "file": entry["file"],
+                        "plan_digest": plan.get("plan_digest"), "key": key}
+        try:
+            result = port_plan_exec.execute(
+                plan, requests, root=req.get("root"), providers=req.get("providers"),
+                contracts=req.get("contracts"), allow_buckets=allow, approved=True,
+                grant_path=os.environ.get("NF_CAPABILITY_GRANT"))
+            ok = bool(result.get("ok"))
+            record.update({"ok": ok, "result": result,
+                           "error": None if ok else {"code": "plan_exec_failed", "message": "plan executed with a failed step"}})
+        except Exception as exc:  # noqa: BLE001 - recorded per plan, never retried automatically
+            ok = False
+            code = getattr(exc, "code", None) or type(exc).__name__
+            record.update({"ok": False, "result": None, "error": {"code": str(code), "message": str(exc)}})
+        exec_dir = state / "executions"
+        exec_dir.mkdir(parents=True, exist_ok=True)
+        target = exec_dir / (Path(entry["file"]).stem + "." + key[:12] + ".json")
+        with open(target, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
+        results.append({"file": entry["file"], "status": "ok" if ok else "failed", "key": key})
+    doc["execution_keys"] = keys
+    return {"executed": sum(1 for r in results if r["status"] in ("ok", "failed")),
+            "ok": sum(1 for r in results if r["status"] == "ok"),
+            "failed": sum(1 for r in results if r["status"] == "failed"),
+            "already": sum(1 for r in results if r["status"] == "already"),
+            "skipped": sum(1 for r in results if r["status"] == "skipped"),
+            "files": results}
+
+
 def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool = False,
           interval: float = 1.0, cycles: int = 0, root: str | None = None,
-          providers: Any = None, contracts: Any = None, inputs: Any = None) -> dict:
+          providers: Any = None, contracts: Any = None, inputs: Any = None,
+          execute: bool = False, requests_dir: Any = None,
+          allow_buckets: list[str] | tuple[str, ...] = ()) -> dict:
     if not directory or not str(directory).strip():
         raise AppError("NF-E-003", message="plan-watch 需要 --dir", fix="--dir 指向保存路由 plan JSON 的目录")
     base = Path(directory).expanduser()
@@ -119,6 +215,24 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
         raise AppError("NF-E-003", message="--approve 需要 --out 输出目录", fix="加 --out 或去掉 --approve")
     if out_dir and not approve:
         raise AppError("NF-E-003", message="--out 写入刷新计划需要 --approve", fix="加 --approve 明确同意写入刷新后的计划")
+    allowed_buckets: list[str] = []
+    if execute:
+        from .port_plan_exec import WRITE_BUCKETS
+        if not (approve and out_dir):
+            raise AppError("NF-E-003", message="--execute 需要同时 --approve --out（先刷新再执行；只读计划也走显式同意）",
+                           fix="加 --out OUT --approve，或去掉 --execute")
+        if not requests_dir or not Path(requests_dir).expanduser().is_dir():
+            raise AppError("NF-E-003", message="--execute 需要存在的 --requests-dir（<stem>.requests.json）",
+                           fix="--requests-dir 指向存放每个计划请求映射 JSON 的目录")
+        for bucket in allow_buckets or []:
+            if bucket not in WRITE_BUCKETS:
+                raise AppError("NF-E-003", message="unknown capability bucket(s): %s" % bucket,
+                               fix="可写桶：%s" % ", ".join(sorted(WRITE_BUCKETS)))
+            if bucket not in allowed_buckets:
+                allowed_buckets.append(bucket)
+    elif requests_dir or allow_buckets:
+        raise AppError("NF-E-003", message="--requests-dir/--allow-bucket 只与 --execute 一起使用",
+                       fix="加 --execute，或去掉这些参数")
     state = Path(state_dir).expanduser().resolve()
     existing = _read_state(state)
     if isinstance(existing, dict) and existing.get("status") in ("starting", "running") and _pid_alive(existing.get("pid")):
@@ -134,12 +248,16 @@ def start(directory: Any, state_dir: Any, *, out_dir: Any = None, approve: bool 
                "out_dir": str(Path(out_dir).expanduser().resolve()) if out_dir else None,
                "refresh": bool(approve), "interval_ms": interval_ms, "cycles": cycles,
                "root": str(Path(root).expanduser().resolve()) if root else None,
-               "providers": providers, "contracts": contracts, "inputs": inputs}
+               "providers": providers, "contracts": contracts, "inputs": inputs,
+               "execute": bool(execute),
+               "requests_dir": str(Path(requests_dir).expanduser().resolve()) if requests_dir else None,
+               "allow_buckets": allowed_buckets}
     _write_json_atomic(state / "request.json", request)
     initial = {"schema": WATCH_SCHEMA, "status": "starting", "pid": None, "started_at": _now(),
                "updated_at": _now(), "directory": request["directory"], "out_dir": request["out_dir"],
                "refresh": request["refresh"], "interval_seconds": interval_ms / 1000.0,
-               "cycles": cycles, "cycles_completed": 0, "last": None, "error": None}
+               "cycles": cycles, "cycles_completed": 0, "last": None, "error": None,
+               "execute": bool(execute), "execution_keys": []}
     _write_json_atomic(state / "state.json", initial)
     cli_dir = Path(__file__).resolve().parents[1]
     repo_root = Path(__file__).resolve().parents[3]
@@ -223,6 +341,9 @@ def run_worker(state_dir: Any) -> dict:
                                  "directory": req.get("directory"), "out_dir": req.get("out_dir"),
                                  "refresh": bool(req.get("refresh")), "interval_seconds": req.get("interval_seconds"),
                                  "cycles": req.get("cycles"), "cycles_completed": 0, "last": None, "error": None}
+    if not isinstance(doc.get("execution_keys"), list):
+        doc["execution_keys"] = []
+    doc["execute"] = bool(req.get("execute"))
     doc["pid"] = os.getpid()
     doc["status"] = "running"
     doc["updated_at"] = _now()
@@ -242,7 +363,17 @@ def run_worker(state_dir: Any) -> dict:
             if stop_flag.exists():
                 final_status = "stopped"
                 break
-            if req.get("refresh"):
+            if req.get("execute"):
+                rep = sweep_mod.sweep(req["directory"], cache=cache, **common)
+                written, skipped, write_errors = _write_refreshed_sweep(rep, req.get("out_dir"))
+                exec_summary = _execute_stale_entries(rep, req, doc, state)
+                last = {"schema": rep.get("schema"), "scanned": rep.get("scanned"),
+                        "evaluated": rep.get("evaluated"), "stale": len(rep.get("stale") or []),
+                        "fresh": len(rep.get("fresh") or []), "written": len(written),
+                        "skipped_existing": len(skipped), "write_errors": write_errors,
+                        "errors": len(rep.get("errors") or []), "cache": rep.get("cache"),
+                        "exec": exec_summary}
+            elif req.get("refresh"):
                 rep = sweep_mod.refresh(req["directory"], req["out_dir"], approved=True,
                                         skip_existing=True, cache=cache, **common)
                 last = {"schema": rep.get("schema"), "stale": len(rep.get("stale") or []),

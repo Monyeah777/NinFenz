@@ -1270,3 +1270,128 @@ def test_dev_plan_watch_readonly_start_status_stop_and_guards(tmp_path):
     assert status2["result"]["state"]["status"] == "stopped"
     assert sorted(p.name for p in plans_dir.iterdir()) == before
     assert not (tmp_path / "out-nope").exists()
+
+
+def test_dev_plan_watch_execute_readonly_plan_once_per_digest(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    plan = pe["result"]
+    sid = plan["steps"][0]["step"]
+    (plans_dir / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    reqdir = tmp_path / "requests"
+    reqdir.mkdir()
+    (reqdir / "a.requests.json").write_text(json.dumps({sid: {"value": {"a": 1}}}), encoding="utf-8")
+    state = tmp_path / "watch-state"
+    out = tmp_path / "out"
+    st = run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+                 "--out", str(out), "--approve", "--execute", "--requests-dir", str(reqdir),
+                 "--providers", str(pv), "--interval", "0.05", "--cycles", "2", "--json").envelope()
+    assert st["ok"] is True, st
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished", doc
+    assert doc["execute"] is True and doc["cycles_completed"] == 2
+    assert len(doc["execution_keys"]) == 1 and len(doc["execution_keys"][0]) == 64
+    assert doc["last"]["stale"] == 1 and doc["last"]["written"] == 0 and doc["last"]["skipped_existing"] == 1
+    assert doc["last"]["exec"] == {"executed": 0, "ok": 0, "failed": 0, "already": 1, "skipped": 0,
+                                   "files": [{"file": "a.json", "status": "already", "key": doc["execution_keys"][0]}]}
+    assert (out / "a.refreshed.json").is_file()
+    exec_dir = state / "executions"
+    files = sorted(p.name for p in exec_dir.iterdir())
+    assert files == ["a." + doc["execution_keys"][0][:12] + ".json"], files
+    record = json.loads((exec_dir / files[0]).read_text(encoding="utf-8"))
+    assert record["schema"] == "nf-port-plan-watch-exec/1" and record["ok"] is True
+    assert record["file"] == "a.json" and record["key"] == doc["execution_keys"][0]
+    assert record["result"]["schema"] == "nf-port-plan-exec/1" and record["result"]["ok"] is True
+    assert record["result"]["executed"] == 1 and record["result"]["resumed"] is False
+    assert record["result"]["results"][0]["result"]["canonical"] == '{"a":1}'
+    assert record["result"]["plan_digest"] == record["plan_digest"]
+
+
+def test_dev_plan_watch_execute_write_plan_needs_bucket_and_grant(tmp_path):
+    def build_mixed():
+        canonical = _catalog_provider("canonical")
+        propose = _catalog_provider("asset-ledger-propose")
+        propose["requires"] = [{"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"}]
+        propose["provides"] = list(propose["provides"]) + [
+            {"port": "goal", "contract": "nf.asset.text@1", "required": False, "cardinality": "one"}]
+        pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+            {"goal": "nf.asset.text@1", "seeds": ["nf.op.canonical.in@1"], "allow_write": True,
+             "providers": [canonical, propose]}), "--json").envelope()
+        assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+        return pe["result"], propose
+    plan, propose = build_mixed()
+    assert [s["provider_id"] for s in plan["steps"]] == ["core_op:canonical", "core_op:asset-ledger-propose"]
+    ids = [s["step"] for s in plan["steps"]]
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed, propose]), encoding="utf-8")
+    def setup(name):
+        base = tmp_path / name
+        plans = base / "plans"
+        plans.mkdir(parents=True)
+        (plans / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+        root = base / "root"
+        asset = {"schema":"nf-asset/2","id":"a_watch-exec","kind":"text","name":"Watch exec",
+                 "digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+                 "interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},
+                 "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+        reqdir = base / "requests"
+        reqdir.mkdir()
+        reqs = {ids[0]: {"value": {"a": 1}}, ids[1]: {"root": str(root), "asset": asset}}
+        (reqdir / "a.requests.json").write_text(json.dumps(reqs), encoding="utf-8")
+        return base, plans, root, reqdir
+    # A: no --allow-bucket edit -> execution refused NF-E-003, record saved, zero writes
+    base_a, plans_a, root_a, reqdir_a = setup("no-bucket")
+    state_a = base_a / "state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_a), "--state", str(state_a),
+            "--out", str(base_a / "out"), "--approve", "--execute", "--requests-dir", str(reqdir_a),
+            "--providers", str(pv), "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    doc_a = _wait_watch_state(state_a, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc_a is not None and doc_a["status"] == "finished", doc_a
+    assert doc_a["last"]["exec"]["executed"] == 1 and doc_a["last"]["exec"]["failed"] == 1
+    assert doc_a["last"]["exec"]["ok"] == 0 and len(doc_a["execution_keys"]) == 1
+    exec_a = state_a / "executions"
+    files_a = sorted(p.name for p in exec_a.iterdir())
+    rec_a = json.loads((exec_a / files_a[0]).read_text(encoding="utf-8"))
+    assert rec_a["ok"] is False and rec_a["result"] is None
+    assert rec_a["error"]["code"] == "NF-E-003" and "edit" in rec_a["error"]["message"]
+    assert not (root_a / "asset-ledger").exists()
+    # B: bucket edit + capability grant -> candidate created
+    base_b, plans_b, root_b, reqdir_b = setup("with-grant")
+    state_b = base_b / "state"
+    grant = _write_grant(base_b, buckets=("edit",), name="grant-edit.json")
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_b), "--state", str(state_b),
+            "--out", str(base_b / "out"), "--approve", "--execute", "--requests-dir", str(reqdir_b),
+            "--allow-bucket", "edit", "--providers", str(pv), "--interval", "0.05", "--cycles", "1",
+            "--json", env={"NF_CAPABILITY_GRANT": str(grant)}).envelope()
+    doc_b = _wait_watch_state(state_b, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc_b is not None and doc_b["status"] == "finished", doc_b
+    assert doc_b["last"]["exec"]["executed"] == 1 and doc_b["last"]["exec"]["ok"] == 1
+    assert doc_b["last"]["exec"]["failed"] == 0
+    exec_b = state_b / "executions"
+    files_b = sorted(p.name for p in exec_b.iterdir())
+    rec_b = json.loads((exec_b / files_b[0]).read_text(encoding="utf-8"))
+    assert rec_b["ok"] is True and rec_b["result"]["executed"] == 2
+    assert rec_b["result"]["results"][1]["result"]["status"] == "candidate"
+    assert (root_b / "asset-ledger/candidate/a_watch-exec.json").is_file()
+    # guards: --execute requires approve+out, requests-dir and known buckets (zero write)
+    bad1 = run_cli("dev", "plan-watch", "start", "--dir", str(plans_b), "--state", str(base_b / "s1"),
+                   "--approve", "--out", str(base_b / "o1"), "--execute",
+                   "--interval", "0.05", "--json")
+    assert bad1.returncode != 0 and bad1.json()["error"]["code"] == "NF-E-003"
+    assert "--requests-dir" in bad1.json()["error"]["message"]
+    bad2 = run_cli("dev", "plan-watch", "start", "--dir", str(plans_b), "--state", str(base_b / "s2"),
+                   "--approve", "--out", str(base_b / "o2"), "--execute", "--requests-dir", str(reqdir_b),
+                   "--allow-bucket", "nope", "--interval", "0.05", "--json")
+    assert bad2.returncode != 0 and "unknown capability bucket" in bad2.json()["error"]["message"]
+    bad3 = run_cli("dev", "plan-watch", "start", "--dir", str(plans_b), "--state", str(base_b / "s3"),
+                   "--requests-dir", str(reqdir_b), "--interval", "0.05", "--json")
+    assert bad3.returncode != 0 and "--execute" in bad3.json()["error"]["message"]
+    assert not (base_b / "s1").exists() and not (base_b / "s2").exists() and not (base_b / "s3").exists()

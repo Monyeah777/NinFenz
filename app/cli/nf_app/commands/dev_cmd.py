@@ -353,8 +353,10 @@ def cmd_plan_watch_start(args) -> Outcome:
         args.dir, args.state, out_dir=getattr(args, "out", None), approve=bool(args.approve),
         interval=float(getattr(args, "interval", 1.0)), cycles=int(getattr(args, "cycles", 0)),
         root=getattr(args, "root", None), providers=_watch_json(getattr(args, "providers", None)),
-        contracts=_watch_json(getattr(args, "contracts", None)), inputs=_watch_json(getattr(args, "inputs", None)))
-    human = "plan watch started: pid=%s state=%s" % (result.get("pid"), result.get("state_dir"))
+        contracts=_watch_json(getattr(args, "contracts", None)), inputs=_watch_json(getattr(args, "inputs", None)),
+        execute=bool(getattr(args, "execute", False)), requests_dir=getattr(args, "requests_dir", None),
+        allow_buckets=getattr(args, "allow_bucket", None) or [])
+    human = "plan watch started: pid=%s state=%s execute=%s" % (result.get("pid"), result.get("state_dir"), "true" if (result.get("state") or {}).get("execute") else "false")
     return Outcome(result=result, human=human)
 
 

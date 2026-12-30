@@ -34,7 +34,7 @@ def test_report_is_honest_about_semantic_and_product_gaps():
     assert "all-capabilities-typed-in-semantic-domain" in d["summary"]["advisory_open"]
     assert d["scope"].startswith("structural port-contract coverage only")
     assert any("port-plan-call" in x and "mixed-bucket write plans" in x and "plugin-lifecycle port-exec" in x and "skill-port-route" in x and "--reenter-asset" in x and "no background listener" in x for x in d["limitations"])
-    assert any("plan-watch" in x and "no OS scheduled task" in x and "no automatic plan execution" in x for x in d["limitations"])
+    assert any("plan-watch" in x and "no OS scheduled task" in x and "does not automatically retry failed runs" in x and "--execute" in x for x in d["limitations"])
     assert any("Studio UI" in x for x in d["limitations"])
 
 
