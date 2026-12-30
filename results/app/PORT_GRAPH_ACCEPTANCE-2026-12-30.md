@@ -28,7 +28,7 @@
 
 - 语义类型绑定：只有 17 个 semantic base 合同与 legacy 显式 implements；1770 个 op 合同仍是 opaque，需显式映射，不由 schema 相似度猜测。
 - skill 执行：无离线 LLM 推理运行时；skill 步骤只能映射到操作者声明并启用的 `nf-external-command/1` 外部命令（stdin/stdout schema、超时与 run 记录由该桥约束）。
-- 调度：`nf dev plan-watch task` 可生成 OS 周期任务描述符/启动脚本并可调用 `schtasks`（Windows）或 `crontab`（POSIX）注册（任务每次触发运行 `plan-watch run --state DIR --once` 并保留执行去重记忆与磁盘 stale 缓存；生成的启动脚本已在含空格路径下真实执行验证（每次触发仅一轮、缓存命中），但本环境/CI 未实际注册 OS 任务，也无 service 注册；`plan-watch` 是显式启动的 detached 进程，只执行因失效而刷新的计划；失败重试仅在有保存的 `nf-port-plan-exec/1` 结果且 `runtime.json` 给出 `retry_failed` 预算时按续跑语义进行。
+- 调度：`nf dev plan-watch task` 可生成 OS 周期任务描述符/启动脚本并可调用 `schtasks`（Windows）或 `crontab`（POSIX）注册（任务每次触发运行 `plan-watch run --state DIR --once` 并保留执行去重记忆与磁盘 stale 缓存；生成的启动脚本已在含空格路径下真实执行验证（每次触发仅一轮、缓存命中），Windows `schtasks` 真实自检通过（唯一任务名创建→下一次整分钟触发 launcher→state `cycles_completed` 1→2、`finished`、缓存 `hits=1`→删除并复查不存在）；crontab 路径未在本环境实际注册；CI 自动化测试使用注入 runner，不注册 OS 任务；无 service 注册；`plan-watch` 是显式启动的 detached 进程，只执行因失效而刷新的计划；失败重试仅在有保存的 `nf-port-plan-exec/1` 结果且 `runtime.json` 给出 `retry_failed` 预算时按续跑语义进行。
 - Studio：其余非 Port Graph 领域 op 未全部接线；App 层页面零 System.Text.Json；`ReviewTargets.cs`/`PageConsent.cs`/`test_windows_ux_review_scopes.py` 为工作区外部未跟踪文件，PortGraphPage 条目仅存在于本地工作树。
 - UI 自动化：仓库 `NFStudio.UiSmoke` 在当前环境用托管 UIA 只能看到 WinUI 标题栏，无法观测页面内容；无自动化 CI 的 WinUI UI 测试；真实界面证据来自 CUA；无签名安装验收。
 - Android：AgentToolRegistry Daily 30 不变（产品目录），未向移动端新增 Port Graph 工具。

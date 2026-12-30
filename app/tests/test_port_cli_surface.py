@@ -1761,6 +1761,8 @@ def test_dev_plan_watch_task_descriptor_launcher_and_apply_with_fake_runner(tmp_
         assert desc["platform"] == "windows"
         assert desc["register"]["tool"] == "schtasks" and desc["register"]["argv"][0] == "schtasks"
         assert desc["register"]["argv"][1:4] == ["/Create", "/SC", "MINUTE"] and "5" in desc["register"]["argv"]
+        tr = desc["register"]["argv"][desc["register"]["argv"].index("/TR") + 1]
+        assert "run-watch.cmd" in tr and "cmd.exe" in tr.lower()
         assert desc["launcher"]["path"].endswith("run-watch.cmd")
     else:
         assert desc["platform"] == "posix" and desc["register"]["tool"] == "crontab"

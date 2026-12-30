@@ -570,7 +570,8 @@ def task_descriptor(state_dir: Any, *, every: int = 10, unit: str = "minute", na
                     'cd /d "%s"' % repo, 'set "PYTHONUTF8=1"', cmdline, "exit /b %ERRORLEVEL%"]
         sc = "MINUTE" if unit == "minute" else "HOURLY"
         register = {"tool": "schtasks",
-                    "argv": ["schtasks", "/Create", "/SC", sc, "/MO", str(every), "/TN", name, "/TR", cmdline, "/F"]}
+                    "argv": ["schtasks", "/Create", "/SC", sc, "/MO", str(every), "/TN", name,
+                             "/TR", subprocess.list2cmdline(["cmd.exe", "/c", str(launcher_path)]), "/F"]}
         schedule = {"kind": "schtasks", "sc": sc, "mo": every}
     else:
         platform = "posix"
@@ -635,6 +636,10 @@ def apply_task(descriptor: dict, *, runner: Any = None) -> dict:
         argv = list(reg.get("argv") or [])
         if not argv:
             raise AppError("NF-E-003", message="task descriptor has no schtasks argv")
+        launcher = Path((descriptor.get("launcher") or {}).get("path") or "")
+        if not str(launcher) or not launcher.is_file():
+            raise AppError("NF-E-003", message="launcher script missing; write it before --apply",
+                           fix="先运行 plan-watch task --write 生成启动脚本，再 --apply")
         try:
             proc = run(argv, capture_output=True, text=True, timeout=60)
         except Exception as exc:  # noqa: BLE001 - registration failure is reported, not hidden

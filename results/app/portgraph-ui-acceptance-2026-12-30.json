@@ -128,5 +128,26 @@
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md"
   },
-  "refactor_notes": "PortGraphUiActions (NFStudio.App.Core) owns file/JSON handling; the App-layer page is free of System.Text.Json and CJK literals; static labels use zh/en resource keys; inputs carry AutomationProperties.SetName."
+  "refactor_notes": "PortGraphUiActions (NFStudio.App.Core) owns file/JSON handling; the App-layer page is free of System.Text.Json and CJK literals; static labels use zh/en resource keys; inputs carry AutomationProperties.SetName.",
+  "os_task_selftest": {
+    "date": "2026-12-30",
+    "platform": "windows",
+    "task_name": "NFPortWatch-SelfTest-<pid>",
+    "method": "plan-watch task --every 1 --unit minute --apply (schtasks /Create /SC MINUTE /MO 1)",
+    "registered": true,
+    "triggered": true,
+    "cycles_completed_before": 1,
+    "cycles_completed_after_trigger": 2,
+    "status_after_trigger": "finished",
+    "cache_after_trigger": {
+      "enabled": true,
+      "hits": 1,
+      "misses": 0
+    },
+    "deleted": true,
+    "query_after_delete_exit": 1,
+    "ci_registers_os_task": false,
+    "crontab_exercised": false,
+    "service_registration": false
+  }
 }
