@@ -2,7 +2,8 @@
 
 Launches the built Release app with a temporary --data-root, drives the global search to the
 Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
-a confirmed IADE import and candidate acceptance write, and reads a plan-watch state directory.
+a confirmed IADE import, candidate acceptance, lifecycle promote and provenance reentry writes, and
+reads a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -75,6 +76,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     requests_path = smoke_root / "requests.json"
     plan_path.write_text(json.dumps(plan_env["result"]), encoding="utf-8")
     requests_path.write_text(json.dumps({"S1": {"value": {"a": 1}}}), encoding="utf-8")
+    provenance = ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-provenance" / "minimal.json"
     iade_home = smoke_root / "iade-home"
     asset_dir = iade_home / "iade" / "assets" / "as_demo1"
     asset_dir.mkdir(parents=True)
@@ -89,9 +91,14 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-TemplatePath", str(template), "-OrderId", "o1",
              "-PlanPath", str(plan_path), "-RequestsPath", str(requests_path),
              "-BatchPath", str(batch), "-OrdersDir", str(orders), "-ImportRoot", str(iade_home),
+             "-ProvenancePath", str(provenance), "-Contract", "nf.asset.text@1", "-ContentLen", "3",
              "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
+        canonical = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
+            {"root": str(data_root), "status": "canonical"}), "--json").envelope()
+        candidates = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
+            {"root": str(data_root), "status": "candidate"}), "--json").envelope()
     finally:
         shutil.rmtree(smoke_root, ignore_errors=True)
     lines_out = [l.strip() for l in (proc.stdout or "").splitlines() if l.strip()]
@@ -124,9 +131,18 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["assets_header"] == "assets (accepted): 0"
     assert payload["import_done_text"] == "import done: source=iade imported=1 skipped=0 invalid=0"
     assert payload["candidates_after_import"] == "candidates (candidate): 1"
-    assert re.fullmatch(r"review done: accept a_iade-[0-9a-f]{12}", payload["review_text"])
+    review_match = re.fullmatch(r"review done: accept (a_iade-[0-9a-f]{12})", payload["review_text"])
+    assert review_match is not None
     assert payload["assets_after_review"] == "assets (accepted): 1"
     assert payload["candidates_after_review"] == "candidates (candidate): 0"
+    asset_id = review_match.group(1)
+    assert payload["lifecycle_text"] == "lifecycle done: promote " + asset_id
+    assert payload["assets_after_promote"] == "assets (accepted): 0"
+    reenter_match = re.fullmatch(r"reenter done: id=(a_art-[0-9a-f]{12}) status=candidate", payload["reenter_text"])
+    assert reenter_match is not None
+    assert payload["candidates_after_reenter"] == "candidates (candidate): 1"
+    assert canonical["ok"] is True and [r["id"] for r in canonical["result"]["records"]] == [asset_id]
+    assert candidates["ok"] is True and [r["id"] for r in candidates["result"]["records"]] == [reenter_match.group(1)]
     assert payload["exec_gate"] == "write plan requires the confirm checkbox"
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"

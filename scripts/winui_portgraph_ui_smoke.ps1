@@ -12,6 +12,9 @@ param(
     [string]$BatchPath = "",
     [string]$OrdersDir = "",
     [string]$ImportRoot = "",
+    [string]$ProvenancePath = "",
+    [string]$Contract = "",
+    [string]$ContentLen = "3",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -229,6 +232,35 @@ try {
         $assetsAfterReview = Wait-TextExact $root "AssetListHeader" "assets (accepted): 1" 10
         $candidatesAfterReview = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 0" 10
     }
+    $lifecycleText = $null
+    $assetsAfterPromote = $null
+    $reenterText = $null
+    $candidatesAfterReenter = $null
+    if ($reviewText -ne $null) {
+        $acceptedId = ($reviewText -split "\s+")[-1]
+        $assetIdBox = Wait-ById $root "AssetIdBox" 10
+        Set-El $assetIdBox $acceptedId
+        $noteBox = Wait-ById $root "LifecycleNoteBox" 10
+        Set-El $noteBox "ui smoke promote"
+        Ensure-Confirm $root
+        $lifecycleBtn2 = Wait-ById $root "LifecycleButton" 10
+        Invoke-El $lifecycleBtn2
+        $lifecycleText = Wait-TextStarts $root "LifecycleText" "lifecycle done: promote " 20
+        $assetsAfterPromote = Wait-TextExact $root "AssetListHeader" "assets (accepted): 0" 10
+        if ($ProvenancePath -ne "" -and $Contract -ne "") {
+            $provBox = Wait-ById $root "ProvenancePathBox" 10
+            Set-El $provBox $ProvenancePath
+            $lenBox = Wait-ById $root "ContentLenBox" 10
+            Set-El $lenBox $ContentLen
+            $contractBox = Wait-ById $root "ContractBox" 10
+            Set-El $contractBox $Contract
+            Ensure-Confirm $root
+            $reenterBtn2 = Wait-ById $root "ReenterButton" 10
+            Invoke-El $reenterBtn2
+            $reenterText = Wait-TextStarts $root "ReenterText" "reenter done: id=" 20
+            $candidatesAfterReenter = Wait-TextExact $root "CandidatesHeader" "candidates (candidate): 1" 10
+        }
+    }
     $watchText = $null
     if ($WatchState -ne "") {
         $watchBox = Wait-ById $root "WatchStateBox" 10
@@ -240,7 +272,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress

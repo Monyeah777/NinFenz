@@ -221,7 +221,13 @@
       "import_confirm_checked": true,
       "candidate_accept_write": true,
       "candidates_after_review": 0,
-      "accepted_after_review": 1
+      "accepted_after_review": 1,
+      "lifecycle_promote_write": true,
+      "assets_after_promote": 0,
+      "reentry_write": true,
+      "candidates_after_reenter": 1,
+      "canonical_verified_via_cli": true,
+      "candidate_verified_via_cli": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }
