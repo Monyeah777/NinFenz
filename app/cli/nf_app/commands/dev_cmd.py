@@ -255,10 +255,16 @@ def cmd_plan_exec(args) -> Outcome:
     requests = read_json(Path(args.requests))
     providers = read_json(Path(args.providers)) if args.providers else None
     contracts = read_json(Path(args.contracts)) if args.contracts else None
+    plugin_dirs = port_plan_exec.parse_step_map(getattr(args, "plugin_dir", None), "--plugin-dir")
+    plugin_contracts = port_plan_exec.parse_step_map(getattr(args, "plugin_contract", None), "--plugin-contract")
+    raw_granted = getattr(args, "granted_permissions", None)
+    granted = None if raw_granted is None else [x.strip() for x in raw_granted.split(",") if x.strip()]
     result = port_plan_exec.execute(
         plan, requests, root=args.root, providers=providers, contracts=contracts,
         allow_buckets=args.allow_bucket or [], approved=bool(args.approve),
         grant_path=os.environ.get("NF_CAPABILITY_GRANT"),
+        bundles=getattr(args, "bundles", None), plugin_dirs=plugin_dirs,
+        plugin_contracts=plugin_contracts, granted_permissions=granted,
     )
     lines = ["closure plan 执行: ok=%s executed=%d" % ("true" if result["ok"] else "false", result["executed"])]
     for row in result["results"]:

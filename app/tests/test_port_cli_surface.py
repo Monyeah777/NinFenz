@@ -543,20 +543,29 @@ def test_dev_plan_exec_refuses_missing_bucket_stale_and_plugin_steps(tmp_path):
     assert stale.returncode != 0
     se = stale.json(); assert se["error"]["code"] == "NF-PTR-022" and "stale" in se["error"]["message"], se
     assert not (root / "asset-ledger").exists()
-    # plugin step is refused after the plan is confirmed fresh
-    plugin_provider = {"schema": "nf-port-provider/1", "id": "plugin:com.nf.demo@1.0.0", "kind": "plugin", "version": "1.0.0",
-                       "digest": "a" * 64, "description": "Demo", "provides": [{"port": "out", "contract": "nf.asset.legacy.text@1"}],
-                       "requires": [], "availability": "available", "side_effect": "local_write", "consent_required": True,
-                       "adapter": {"kind": "plugin_bundle", "plugin_id": "com.nf.demo", "version": "1.0.0", "permissions": []}}
+    # skill step is refused after the plan is confirmed fresh (no skill runtime)
+    contracts = [
+        {"schema":"nf-port-contract/1","id":"nf.skill.demo.request@1","title":"demo request","description":"x","value_schema":{"type":"object"},"implements":[]},
+        {"schema":"nf-port-contract/1","id":"nf.skill.demo.result@1","title":"demo result","description":"x","value_schema":{"type":"object"},"implements":[]},
+    ]
+    skill_provider = {"schema":"nf-port-provider/1","id":"skill:demo@0.1.0","kind":"skill","version":"0.1.0","digest":"b"*64,"description":"Demo",
+                      "requires":[{"port":"request","contract":"nf.skill.demo.request@1","required":True,"cardinality":"one"}],
+                      "provides":[{"port":"result","contract":"nf.skill.demo.result@1","required":True,"cardinality":"one"}],
+                      "availability":"available","side_effect":"read","consent_required":False,
+                      "adapter":{"kind":"skill_package","plan_digest":"a"*64,"spec_digest":"a"*64,"markdown_digest":"a"*64}}
     pplan = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
-        {"goal": "nf.asset.legacy.text@1", "seeds": [], "allow_write": True, "providers": [plugin_provider]}), "--json").envelope()
+        {"goal": "nf.skill.demo.result@1", "seeds": ["nf.skill.demo.request@1"], "allow_write": False,
+         "providers": [skill_provider], "contracts": contracts}), "--json").envelope()
     assert pplan["ok"] is True and pplan["result"]["reachable"] is True, pplan
     step_ids = [s["step"] for s in pplan["result"]["steps"]]
     pq = {sid: {} for sid in step_ids}
-    qq, rq, vq = _write_plan_files(stale_dir, pplan["result"], pq, [plugin_provider])
-    refused = _plan_exec(qq, rq, vq, "--allow-bucket", "edit", "--approve", env=env_grant)
+    cp = stale_dir / "contracts.json"
+    cp.write_text(json.dumps(contracts), encoding="utf-8")
+    qq, rq, vq = _write_plan_files(stale_dir, pplan["result"], pq, [skill_provider])
+    refused = run_cli("dev", "plan-exec", "--plan", str(qq), "--requests", str(rq), "--providers", str(vq),
+                      "--contracts", str(cp), "--json")
     assert refused.returncode != 0
-    fe = refused.json(); assert fe["error"]["code"] == "NF-PTR-022" and "core_op" in fe["error"]["message"], fe
+    fe = refused.json(); assert fe["error"]["code"] == "NF-PTR-022" and "core_op and plugin" in fe["error"]["message"], fe
 
 
 def test_dev_plan_exec_mixed_bucket_plan_runs_only_with_every_bucket_authorized(tmp_path):
@@ -608,3 +617,77 @@ def test_dev_plan_exec_mixed_bucket_plan_runs_only_with_every_bucket_authorized(
     assert res["results"][0]["ok"] is True and res["results"][1]["ok"] is True, res["results"]
     assert res["results"][2]["op"] == "export"
     assert (root / "asset-ledger/candidate/a_exec-3.json").is_file()
+
+
+def test_dev_plan_exec_runs_plugin_step_in_sandbox_with_consent(tmp_path):
+    import shutil
+    from nf_app import plugin_lifecycle as pl
+    from nf_app import plugin_port_provider as ppp
+    pid, ver = "com.nf.plan-exec-demo", "1.0.0"
+    bundles = tmp_path / "bundles"
+    bdir = bundles / pid / ver
+    bdir.mkdir(parents=True)
+    manifest = {"schema":"nf-plugin-bundle/1","id":pid,"name":"Plan Exec Demo","version":ver,
+                "permissions":["workspace.read"],"capabilities":["count"],"entry":"plugin.py",
+                "ports":{"provides":[{"port":"out","contract":"nf.asset.legacy.text@1"}],"requires":[]}}
+    (bdir / "plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
+    root = tmp_path / "root"
+    pl.install(root, pid, version=ver, bundles=bundles)
+    listing = ppp.installed_providers(root, bundles=bundles, granted_permissions=["workspace.read"])
+    provider = next(p for p in listing["providers"] if p["id"] == "plugin:%s@%s" % (pid, ver))
+    assert provider["availability"] == "available", provider
+    plan_env = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": [], "allow_write": True, "providers": [provider]}), "--json").envelope()
+    assert plan_env["ok"] is True and plan_env["result"]["reachable"] is True, plan_env
+    plan = plan_env["result"]
+    step = plan["steps"][0]
+    assert step["kind"] == "plugin" and step["provider_id"] == "plugin:%s@%s" % (pid, ver), step
+    pp, rp, vp = _write_plan_files(tmp_path, plan, {step["step"]: {"text": "one two three"}}, [provider])
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    sm = json.loads((plugin_dir / "manifest.json").read_text(encoding="utf-8"))
+    sm["id"] = pid
+    sm["version"] = ver
+    (plugin_dir / "manifest.json").write_text(json.dumps(sm), encoding="utf-8")
+    audit = root / "plugin-sandbox" / "audit.jsonl"
+    base = ["--root", str(root), "--bundles", str(bundles), "--granted-permissions", "workspace.read"]
+    r1 = _plan_exec(pp, rp, vp, *base, "--approve")
+    assert r1.returncode != 0
+    e1 = r1.json()
+    assert e1["error"]["code"] == "NF-PTR-022" and "plugin-dir" in e1["error"]["message"], e1
+    assert not audit.exists()
+    r2 = _plan_exec(pp, rp, vp, *base, "--plugin-dir", step["step"] + "=" + str(plugin_dir))
+    assert r2.returncode != 0
+    assert r2.json()["error"]["code"] == "NF-E-003"
+    assert not audit.exists()
+    wrong = tmp_path / "wrong"
+    shutil.copytree(plugin_dir, wrong)
+    wm = json.loads((wrong / "manifest.json").read_text(encoding="utf-8"))
+    wm["id"] = "other.plugin"
+    (wrong / "manifest.json").write_text(json.dumps(wm), encoding="utf-8")
+    r3 = _plan_exec(pp, rp, vp, *base, "--approve", "--plugin-dir", step["step"] + "=" + str(wrong))
+    assert r3.returncode != 0
+    e3 = r3.json()
+    assert e3["error"]["code"] == "NF-PTR-022" and "does not match installed bundle" in e3["error"]["message"], e3
+    assert not audit.exists()
+    r4 = _plan_exec(pp, rp, vp, *base, "--approve", "--plugin-dir", step["step"] + "=" + str(plugin_dir))
+    env = r4.envelope(); assert env["ok"] is True, env
+    out = env["result"]
+    assert out["schema"] == "nf-port-plan-exec/1" and out["ok"] is True and out["executed"] == 1
+    row = out["results"][0]
+    assert row["op"] == "plugin:" + pid and row["ok"] is True
+    assert row["result"]["schema"] == "nf-plugin-sandbox-run/1" and row["result"]["status"] == "ok"
+    assert row["result"]["result"]["words"] == 3
+    assert row["error"] is None
+    assert audit.is_file()
+    stale_plan = json.loads(json.dumps(plan))
+    stale_plan["steps"][0]["digest"] = "0" * 64
+    sp_dir = tmp_path / "staleplugin"
+    sp_dir.mkdir()
+    spp, srp, svp = _write_plan_files(sp_dir, stale_plan, {step["step"]: {"text": "one two three"}}, [provider])
+    before = len(audit.read_text(encoding="utf-8").splitlines())
+    r5 = _plan_exec(spp, srp, svp, *base, "--approve", "--plugin-dir", step["step"] + "=" + str(plugin_dir))
+    assert r5.returncode != 0
+    e5 = r5.json()
+    assert e5["error"]["code"] == "NF-PTR-022" and "binding differs" in e5["error"]["message"], e5
+    assert len(audit.read_text(encoding="utf-8").splitlines()) == before
