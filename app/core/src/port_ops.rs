@@ -127,7 +127,7 @@ fn invoke_core_in_bucket(req: &Value, bucket: &str, label: &str) -> OpOutcome {
     let chosen = plan.pointer("/requirements/0/chosen").ok_or_else(|| CoreError::new("NF-PTR-021").with_message("no chosen provider"))?;
     let pid = chosen.get("provider_id").and_then(Value::as_str).unwrap_or("");
     let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("{label} can only execute core_op providers, got {pid}")))?;
-    if matches!(op, "port-call" | "port-invoke" | "port-run") {
+    if matches!(op, "port-call" | "port-invoke" | "port-run" | "port-export" | "port-audit") {
         return Err(CoreError::new("NF-PTR-022").with_message(format!("{label} cannot execute {op}")));
     }
     let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
@@ -155,6 +155,14 @@ pub fn port_invoke(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "edit"
 /// Write (run capability bucket): route one requirement and execute the chosen
 /// run-bucket write core_op under the outer run consent gate.
 pub fn port_run(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "run", "port-run") }
+
+/// Write (export capability bucket): route one requirement and execute the
+/// chosen export-bucket write core_op under the outer export consent gate.
+pub fn port_export(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "export", "port-export") }
+
+/// Write (audit capability bucket): route one requirement and execute the
+/// chosen audit-bucket write core_op under the outer audit consent gate.
+pub fn port_audit(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "audit", "port-audit") }
 
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
@@ -306,6 +314,21 @@ mod tests {
         assert!(itself.is_err());
     }
     #[test]
+    fn port_export_and_port_audit_execute_their_own_buckets_only() {
+        let reg: Value = serde_json::from_str(include_str!("../../capability-registry.json")).unwrap();
+        let ex = |name: &str| reg["entries"].as_array().unwrap().iter().find(|e| e["name"] == name).unwrap()["examples"][0]["input"].clone();
+        let out = port_export(&json!({"requirements":[{"contract":"nf.op.portable-export.out@1","allow_write":true,"available":["nf.op.portable-export.in@1"]}],"request":ex("portable-export")})).unwrap().1;
+        assert_eq!(out["ok"], true, "{:?}", out);
+        assert_eq!(out["provider_id"], "core_op:portable-export");
+        assert!(crate::schema::validate("nf-port-exec-result", &out).is_empty());
+        let audited = port_audit(&json!({"requirements":[{"contract":"nf.op.claim-add.out@1","allow_write":true,"available":["nf.op.claim-add.in@1"]}],"request":ex("claim-add")})).unwrap().1;
+        assert_eq!(audited["ok"], true, "{:?}", audited);
+        assert_eq!(audited["provider_id"], "core_op:claim-add");
+        assert!(port_export(&json!({"requirements":[{"contract":"nf.op.claim-add.out@1","allow_write":true,"available":["nf.op.claim-add.in@1"]}],"request":ex("claim-add")})).is_err());
+        assert!(port_audit(&json!({"requirements":[{"contract":"nf.op.portable-export.out@1","allow_write":true,"available":["nf.op.portable-export.in@1"]}],"request":ex("portable-export")})).is_err());
+        assert!(port_audit(&json!({"requirements":[{"contract":"nf.op.port-run.out@1","allow_write":true,"available":["nf.op.port-run.in@1"]}],"request":{"x":1}})).is_err());
+    }
+    #[test]
     fn port_run_executes_run_bucket_provider_only() {
         let reg: Value = serde_json::from_str(include_str!("../../capability-registry.json")).unwrap();
         let input = reg["entries"].as_array().unwrap().iter().find(|e| e["name"] == "workbench-assemble-v2").unwrap()["examples"][0]["input"].clone();
@@ -320,6 +343,8 @@ mod tests {
         assert!(read_op.is_err());
         let itself = port_run(&json!({"requirements":[{"contract":"nf.op.port-run.out@1","allow_write":true,"available":["nf.op.port-run.in@1"]}],"request":{"x":1}}));
         assert!(itself.is_err());
+        let export_it = port_export(&json!({"requirements":[{"contract":"nf.op.port-run.out@1","allow_write":true,"available":["nf.op.port-run.in@1"]}],"request":{"x":1}}));
+        assert!(export_it.is_err());
     }
     #[test]
     fn port_invoke_executes_edit_bucket_provider_only() {

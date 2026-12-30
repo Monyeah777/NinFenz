@@ -25460,6 +25460,108 @@
         }
       }
     ],
+    "port-audit": [
+      {
+        "input": {
+          "request": {
+            "claim": {
+              "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "id": "c1",
+              "source": "test",
+              "statement": "s",
+              "status": "verified"
+            },
+            "created_at": "2026-01-01T00:00:00Z",
+            "ledger_id": "demo"
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.claim-add.in@1"
+              ],
+              "contract": "nf.op.claim-add.out@1"
+            }
+          ]
+        },
+        "name": "port-audit-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "claim-add",
+          "provider_id": "core_op:claim-add",
+          "requirement": "nf.op.claim-add.out@1",
+          "result": {
+            "ledger": {
+              "claims": [
+                {
+                  "created_at": "2026-01-01T00:00:00Z",
+                  "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "id": "c1",
+                  "source": "test",
+                  "statement": "s",
+                  "status": "verified"
+                }
+              ],
+              "created_at": "2026-01-01T00:00:00Z",
+              "ledger_id": "demo",
+              "ledger_sha256": "8c947f150a805ecf229407f7f9532afc436017d5010e44c0ca32f9a12c1b21f6",
+              "schema": "nf-claim-ledger/1"
+            },
+            "ledger_sha256": "8c947f150a805ecf229407f7f9532afc436017d5010e44c0ca32f9a12c1b21f6",
+            "schema": "nf-claim-ledger/1"
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
+    "port-export": [
+      {
+        "input": {
+          "request": {
+            "created_at": "2026-01-01T00:00:00Z",
+            "packs": [],
+            "prefs": {},
+            "projects": []
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.portable-export.in@1"
+              ],
+              "contract": "nf.op.portable-export.out@1"
+            }
+          ]
+        },
+        "name": "port-export-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "portable-export",
+          "provider_id": "core_op:portable-export",
+          "requirement": "nf.op.portable-export.out@1",
+          "result": {
+            "manifest_sha256": "9d84c7909916f1e773310c1ab78545873b3aed18588a0ad983d5723e6d9a4577",
+            "portable": {
+              "audit": null,
+              "created_at": "2026-01-01T00:00:00Z",
+              "manifest_sha256": "9d84c7909916f1e773310c1ab78545873b3aed18588a0ad983d5723e6d9a4577",
+              "packs": [],
+              "prefs": {},
+              "projects": [],
+              "schema": "nf-portable/1",
+              "trust": null
+            },
+            "schema": "nf-portable-export/1",
+            "zip_sha256": null
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
     "port-invoke": [
       {
         "input": {

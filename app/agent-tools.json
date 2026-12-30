@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 913
+    "pro": 915
   },
   "daily": [
     {
@@ -9532,6 +9532,22 @@
       "title": "point-view-show"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-audit",
+      "ops": [
+        "port-audit"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-audit"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "port-call",
@@ -9546,6 +9562,22 @@
         "export"
       ],
       "title": "port-call"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-export",
+      "ops": [
+        "port-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-export"
     },
     {
       "default": "allow",

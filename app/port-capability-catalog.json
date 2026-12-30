@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "ad1e203997e5814c34a640fb0891fcb04e83c4257b1e0edba9cf05c0f2fdbf58",
+  "catalog_digest": "478bc10311462b2144e7778e11d92fcb46ad44c539d8ebc89f7cf761a014b3d3",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -25107,6 +25107,61 @@
       }
     },
     {
+      "description": "Opaque wire contract for core op port-audit; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-audit.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-audit in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "request": {
+            "type": "object"
+          },
+          "requirements": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirements",
+          "request"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-audit; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-audit.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-audit out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
       "description": "Opaque wire contract for core op port-call; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
       "id": "nf.op.port-call.in@1",
       "implements": [],
@@ -25155,6 +25210,61 @@
       "implements": [],
       "schema": "nf-port-contract/1",
       "title": "port-call out",
+      "value_schema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-export; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-export.in@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-export in",
+      "value_schema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "providers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "request": {
+            "type": "object"
+          },
+          "requirements": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirements",
+          "request"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      }
+    },
+    {
+      "description": "Opaque wire contract for core op port-export; generated from app/capability-registry.json. It is compatible only with itself until an explicit semantic binding is declared.",
+      "id": "nf.op.port-export.out@1",
+      "implements": [],
+      "schema": "nf-port-contract/1",
+      "title": "port-export out",
       "value_schema": {
         "additionalProperties": true,
         "description": "输出以核心信封 result 为准",
@@ -39932,11 +40042,11 @@
     }
   ],
   "counts": {
-    "contracts": 1781,
-    "entries": 877,
+    "contracts": 1785,
+    "entries": 879,
     "missing": 0,
-    "opaque": 1764,
-    "providers": 877,
+    "opaque": 1768,
+    "providers": 879,
     "semantic": 17
   },
   "providers": [
@@ -57734,6 +57844,38 @@
     },
     {
       "adapter": {
+        "capability": "audit",
+        "registry_name": "port-audit",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "port-audit（）",
+      "digest": "62afb503ee96b367b9eeb61b4428427a413d3825e1ab0a6a9c7e17f239b65883",
+      "id": "core_op:port-audit",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-audit.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-audit.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
+      "version": "1"
+    },
+    {
+      "adapter": {
         "capability": null,
         "registry_name": "port-call",
         "status": "active"
@@ -57762,6 +57904,38 @@
       ],
       "schema": "nf-port-provider/1",
       "side_effect": "read",
+      "version": "1"
+    },
+    {
+      "adapter": {
+        "capability": "export",
+        "registry_name": "port-export",
+        "status": "active"
+      },
+      "availability": "available",
+      "consent_required": true,
+      "description": "port-export（）",
+      "digest": "87946682928574612e85375994b4ca4ee5caf70e0c9320c710d3912b33408d4a",
+      "id": "core_op:port-export",
+      "kind": "core_op",
+      "provides": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-export.out@1",
+          "port": "out",
+          "required": true
+        }
+      ],
+      "requires": [
+        {
+          "cardinality": "one",
+          "contract": "nf.op.port-export.in@1",
+          "port": "in",
+          "required": true
+        }
+      ],
+      "schema": "nf-port-provider/1",
+      "side_effect": "local_write",
       "version": "1"
     },
     {
@@ -68005,8 +68179,8 @@
       "version": "1"
     }
   ],
-  "registry_digest": "b6fb2859ae15be4e73e89a218fe3f082e52bbdf0d528952ecd217eca04d70330",
-  "registry_version": "cap-reg-2026-12-29.44",
+  "registry_digest": "9df14f43699dda4b5e9cdc7896312d4fcc5d078c4670bb9bd3770ccaef5e6bcf",
+  "registry_version": "cap-reg-2026-12-29.45",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
 }

@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 877,
+  "count": 879,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -279,7 +279,9 @@
     "point-usage",
     "point-view-create",
     "point-view-show",
+    "port-audit",
     "port-call",
+    "port-export",
     "port-graph-check",
     "port-invoke",
     "port-plan",
@@ -404,7 +406,7 @@
   ],
   "side_effects": {
     "none": 635,
-    "fs_write": 242,
+    "fs_write": 244,
     "unknown": 0
   },
   "ops": [
@@ -10742,6 +10744,26 @@
       ]
     },
     {
+      "name": "port-audit",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "port-call",
       "documented": false,
       "request_fields": [
@@ -10755,6 +10777,26 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "port-export",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -16728,7 +16770,7 @@
       ]
     }
   ],
-  "registry_digest": "b6fb2859ae15be4e73e89a218fe3f082e52bbdf0d528952ecd217eca04d70330",
-  "registry_version": "cap-reg-2026-12-29.44",
-  "digest": "c2618a67b10685018f1dc302a7219e919902a3bb770c6b24ad5a8a9efe52c9ad"
+  "registry_digest": "9df14f43699dda4b5e9cdc7896312d4fcc5d078c4670bb9bd3770ccaef5e6bcf",
+  "registry_version": "cap-reg-2026-12-29.45",
+  "digest": "30de33772afad73ea46b5777bd60272ac6091735aa8ab505875a4d77e71781ac"
 }

@@ -58,8 +58,8 @@ def test_mcp_generated_tool_list_exposes_port_and_template_ops():
         assert by[name]["annotations"].get("readOnlyHint") is True
 
 
-def _write_grant(tmp_path, buckets=("edit",)):
-    g = tmp_path / "grant.json"
+def _write_grant(tmp_path, buckets=("edit",), name="grant.json"):
+    g = tmp_path / name
     g.write_text(json.dumps({"schema":"nf-capability-grant/1","session":"port-cli-test","actor":{"kind":"human","id":"tester"},"granted":list(buckets),"denied":[]}), encoding="utf-8")
     return g
 
@@ -351,3 +351,26 @@ def test_port_run_executes_run_bucket_provider_behind_run_grant(tmp_path):
              "request": {"root": str(tmp_path / "root"), "asset": {"schema": "nf-asset/2"}}}
     refused = run_cli("dev","run","--op","port-run","--input",json.dumps(wrong),"--approve","--json",env=grant_env).envelope()
     assert refused["ok"] is False and refused["error"]["code"] == "NF-PTR-022"
+
+
+def test_port_export_and_audit_execute_their_buckets(tmp_path):
+    reg = json.loads((ROOT / "app/capability-registry.json").read_text(encoding="utf-8"))
+    by = {e["name"]: e for e in reg["entries"]}
+    export_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("export",), name="grant-export.json"))}
+    export_req = {"requirements": [{"contract": "nf.op.portable-export.out@1", "allow_write": True,
+                                    "available": ["nf.op.portable-export.in@1"]}],
+                  "request": by["portable-export"]["examples"][0]["input"]}
+    denied = run_cli("dev","run","--op","port-export","--input",json.dumps(export_req),"--json",env=export_env).envelope()
+    assert denied["ok"] is False and denied["error"]["code"] == "NF-E-003"
+    out = run_cli("dev","run","--op","port-export","--input",json.dumps(export_req),"--approve","--json",env=export_env).envelope()
+    assert out["ok"] is True, out
+    assert out["result"]["ok"] is True and out["result"]["provider_id"] == "core_op:portable-export"
+    audit_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("audit",), name="grant-audit.json"))}
+    audit_req = {"requirements": [{"contract": "nf.op.claim-add.out@1", "allow_write": True,
+                                   "available": ["nf.op.claim-add.in@1"]}],
+                 "request": by["claim-add"]["examples"][0]["input"]}
+    audited = run_cli("dev","run","--op","port-audit","--input",json.dumps(audit_req),"--approve","--json",env=audit_env).envelope()
+    assert audited["ok"] is True, audited
+    assert audited["result"]["ok"] is True and audited["result"]["provider_id"] == "core_op:claim-add"
+    cross = run_cli("dev","run","--op","port-export","--input",json.dumps(audit_req),"--approve","--json",env=export_env).envelope()
+    assert cross["ok"] is False and cross["error"]["code"] == "NF-PTR-022"

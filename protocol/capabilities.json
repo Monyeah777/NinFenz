@@ -158,6 +158,8 @@
     "point-edit": "edit",
     "point-render": "edit",
     "point-view-create": "edit",
+    "port-audit": "audit",
+    "port-export": "export",
     "port-invoke": "edit",
     "port-run": "run",
     "portable-export": "export",

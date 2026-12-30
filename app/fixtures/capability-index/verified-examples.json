@@ -1,5 +1,5 @@
 {
- "count": 54,
+ "count": 56,
  "examples": {
   "agent-report-v2": {
    "example_name": "agent-report-v2-golden",
@@ -914,7 +914,7 @@
    "example_name": "capability-get-assemble-run",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "3ea222ed75a1c152e885bfe1457b09044bd0d16956d0e905f9aa4bef3f2ee912",
+   "expected_digest": "dbc8071b8ca49409a0d7d53c79392bdd5ac01ff5fda443c87ccb3628f5faa0e9",
    "input": {
     "name": "assemble-run"
    },
@@ -927,7 +927,7 @@
    "example_name": "capability-list-all",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "781d92ca8bd634d80e4161351a4c64418f31ebfb96e9a4d84770e6dbefcf87f5",
+   "expected_digest": "37ce1eca924a758885cf6f65954b3450556ef89259aa02a526337fcfb4f27b4a",
    "input": {},
    "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "setup": {},
@@ -938,7 +938,7 @@
    "example_name": "capability-registry-all",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "39e6b2e9c647742a61dd2fff78748c8c8cfc407d254fd5a5fc154d3a9e85d6a0",
+   "expected_digest": "77d5245ee714a5bdfb35dfcad21e6f57b77e507f064f1239ae98ec2073023eda",
    "input": {},
    "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "setup": {},
@@ -2355,6 +2355,65 @@
    "setup": {},
    "source": "registry",
    "source_input_digest": "82b4ca0d9a92bad08d42a8d8730868f5e8d8777dce81d8a37ceed1cede1a3e4f"
+  },
+  "port-audit": {
+   "example_name": "port-audit-capture",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "777024cb0a59379b0795bca7b9c5ca314909b646c29dc2ef0ac4c7cc6910c565",
+   "input": {
+    "request": {
+     "claim": {
+      "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "id": "c1",
+      "source": "test",
+      "statement": "s",
+      "status": "verified"
+     },
+     "created_at": "2026-01-01T00:00:00Z",
+     "ledger_id": "demo"
+    },
+    "requirements": [
+     {
+      "allow_write": true,
+      "available": [
+       "nf.op.claim-add.in@1"
+      ],
+      "contract": "nf.op.claim-add.out@1"
+     }
+    ]
+   },
+   "input_digest": "a57a053169e0b9da22dd71620611f023ef9516c49e7dd44b123b8797f9c507c5",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "a57a053169e0b9da22dd71620611f023ef9516c49e7dd44b123b8797f9c507c5"
+  },
+  "port-export": {
+   "example_name": "port-export-capture",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "5cc0240be3c13be1b1bae2af4a621ca26d4b866b7439b2ba6d2798f048b653b8",
+   "input": {
+    "request": {
+     "created_at": "2026-01-01T00:00:00Z",
+     "packs": [],
+     "prefs": {},
+     "projects": []
+    },
+    "requirements": [
+     {
+      "allow_write": true,
+      "available": [
+       "nf.op.portable-export.in@1"
+      ],
+      "contract": "nf.op.portable-export.out@1"
+     }
+    ]
+   },
+   "input_digest": "48a629ebdbf1a222a3028a4303413cb9c552fcdcf0cbb8f362c1ced64896facc",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "48a629ebdbf1a222a3028a4303413cb9c552fcdcf0cbb8f362c1ced64896facc"
   },
   "port-invoke": {
    "example_name": "port-invoke-capture",
