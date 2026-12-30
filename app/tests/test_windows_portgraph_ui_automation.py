@@ -2,9 +2,10 @@
 
 Launches the built Release app with a temporary --data-root, drives the global search to the
 Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
-IADE/reflow/desktop legacy imports, candidate acceptance/rejection, lifecycle promote/deprecate and provenance
-reentry writes, asset-partition browsing, edit/run-bucket write-plan execution, a live watcher
-status read and a plan-stale check, and reads a plan-watch state directory.
+IADE/reflow/desktop legacy imports, candidate acceptance/rejection, lifecycle
+promote/mark-stale/refresh/deprecate and provenance reentry writes, asset-partition browsing,
+edit/run-bucket write-plan execution, a live watcher status read and a plan-stale check, and reads
+a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -16,6 +17,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -110,6 +112,15 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
                   "cycles_completed": 2, "last": {"stale": 0, "fresh": 1, "exec": {"ok": 1, "failed": 0}},
                   "error": None}
     (watch_live / "state.json").write_text(json.dumps(live_state), encoding="utf-8")
+    with subprocess.Popen([sys.executable, "-c", "pass"]) as dead_proc:
+        dead_proc.wait()
+        dead_pid = dead_proc.pid
+    watch_dead = smoke_root / "watch-dead"
+    watch_dead.mkdir()
+    dead_state = {"schema": "nf-port-plan-watch/1", "status": "running", "pid": dead_pid, "cycles": 0,
+                  "cycles_completed": 1, "last": {"stale": 0, "fresh": 1, "exec": {"ok": 0, "failed": 0}},
+                  "error": None}
+    (watch_dead / "state.json").write_text(json.dumps(dead_state), encoding="utf-8")
     reflow_root = smoke_root / "reflow-export"
     reflow_assets = reflow_root / "assets"
     (reflow_assets / "content").mkdir(parents=True)
@@ -148,6 +159,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-WritePlanDigest", write_plan["plan_digest"],
              "-RunPlanPath", str(run_plan_path), "-RunRequestsPath", str(run_requests_path),
              "-WatchStateLive", str(watch_live),
+             "-WatchStateDead", str(watch_dead),
              "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
@@ -204,6 +216,10 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["lifecycle_text"] == "lifecycle done: promote " + asset_id
     assert payload["assets_after_promote"] == "assets (accepted): 0"
     assert payload["assets_canonical"] == "assets (canonical): 1"
+    assert payload["mark_stale_text"] == "lifecycle done: mark-stale " + asset_id
+    assert payload["assets_after_mark_stale"] == "assets (canonical): 1"
+    assert payload["refresh_text"] == "lifecycle done: refresh " + asset_id
+    assert payload["assets_after_refresh"] == "assets (canonical): 1"
     assert payload["deprecate_text"] == "lifecycle done: deprecate " + asset_id
     assert payload["assets_after_deprecate"] == "assets (canonical): 0"
     assert payload["assets_deprecated"] == "assets (deprecated): 1"
@@ -216,6 +232,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert re.fullmatch(r"plan stale check: stale=false stale_branches=0 current_digest=[0-9a-f]{64}", payload["stale_plan_text"])
     assert canonical["ok"] is True and canonical["result"]["records"] == []
     assert deprecated["ok"] is True and [r["id"] for r in deprecated["result"]["records"]] == [asset_id]
+    freshness = deprecated["result"]["records"][0]["freshness"]
+    assert freshness["state"] == "fresh" and freshness["checked_by"] == "tester" and freshness["reason"] == "ui smoke refresh"
     candidate_ids = sorted(r["id"] for r in candidates["result"]["records"])
     assert "a_rfl-0123456789ab" in candidate_ids and len(candidate_ids) == 2
     assert any(re.fullmatch(r"a_desk-[0-9a-f]{12}", i) for i in candidate_ids)
@@ -228,6 +246,9 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
     assert payload["run_plan_error_text"] in {"write plan requires the confirm checkbox", "plan and requests paths are required"}
     assert payload["run_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
+    assert payload["watch_dead_status"] == (
+        f"watch: status=running pid={dead_pid} alive=false effective=dead "
+        "cycles=1/until-stopped stale=0 fresh=1 exec_ok=0 exec_failed=0")
     assert payload["watch_live_status"] == (
         f"watch: status=running pid={os.getpid()} alive=true effective=running "
         "cycles=2/5 stale=0 fresh=1 exec_ok=1 exec_failed=0")

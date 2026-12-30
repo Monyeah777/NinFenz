@@ -23,6 +23,7 @@ param(
     [string]$RunPlanPath = "",
     [string]$RunRequestsPath = "",
     [string]$WatchStateLive = "",
+    [string]$WatchStateDead = "",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -343,6 +344,10 @@ try {
     $candidatesAfterReject = $null
     $assetIdFromList = $null
     $assetsCanonical = $null
+    $markStaleText = $null
+    $assetsAfterMarkStale = $null
+    $refreshText = $null
+    $assetsAfterRefresh = $null
     $deprecateText = $null
     $assetsAfterDeprecate = $null
     $assetsDeprecated = $null
@@ -371,6 +376,20 @@ try {
         $assetsAfterPromote = Wait-TextExact $root "AssetListHeader" "assets (accepted): 0" 10
         Select-ComboItem $root "AssetFilterBox" "canonical"
         $assetsCanonical = Wait-TextExact $root "AssetListHeader" "assets (canonical): 1" 10
+        Select-ComboItem $root "LifecycleActionBox" "mark-stale"
+        $markStaleNoteBox = Wait-ById $root "LifecycleNoteBox" 10
+        Set-El $markStaleNoteBox "ui smoke mark-stale"
+        Ensure-Confirm $root
+        Invoke-El $lifecycleBtn2
+        $markStaleText = Wait-TextStarts $root "LifecycleText" "lifecycle done: mark-stale " 20
+        $assetsAfterMarkStale = Wait-TextExact $root "AssetListHeader" "assets (canonical): 1" 10
+        Select-ComboItem $root "LifecycleActionBox" "refresh"
+        $refreshNoteBox = Wait-ById $root "LifecycleNoteBox" 10
+        Set-El $refreshNoteBox "ui smoke refresh"
+        Ensure-Confirm $root
+        Invoke-El $lifecycleBtn2
+        $refreshText = Wait-TextStarts $root "LifecycleText" "lifecycle done: refresh " 20
+        $assetsAfterRefresh = Wait-TextExact $root "AssetListHeader" "assets (canonical): 1" 10
         Select-ComboItem $root "LifecycleActionBox" "deprecate"
         $deprecateNoteBox = Wait-ById $root "LifecycleNoteBox" 10
         Set-El $deprecateNoteBox "ui smoke deprecate"
@@ -452,7 +471,15 @@ try {
         Invoke-El $watchBtn2
         $watchLiveText = Wait-TextStarts $root "WatchText" "watch: status=running" 10
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_canonical = $assetsCanonical; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    $watchDeadText = $null
+    if ($WatchStateDead -ne "") {
+        $watchBox3 = Wait-ById $root "WatchStateBox" 10
+        Set-El $watchBox3 $WatchStateDead
+        $watchBtn3 = Wait-ById $root "WatchStatusButton" 10
+        Invoke-El $watchBtn3
+        $watchDeadText = Wait-TextStarts $root "WatchText" "watch: status=running" 10
+    }
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; run_plan_text = $runPlanText; run_plan_error_text = $runPlanErrorText; watch_live_status = $watchLiveText; watch_dead_status = $watchDeadText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; reflow_import_text = $reflowText; reflow_reimport_text = $reflowReimportText; candidates_after_reflow = $candidatesAfterReflow; desktop_import_text = $desktopText; candidates_after_desktop = $candidatesAfterDesktop; assets_canonical = $assetsCanonical; mark_stale_text = $markStaleText; refresh_text = $refreshText; assets_after_mark_stale = $assetsAfterMarkStale; assets_after_refresh = $assetsAfterRefresh; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
