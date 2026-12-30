@@ -233,7 +233,11 @@
         "html",
         "md"
       ],
-      "write_plan_manifest": true
+      "write_plan_manifest": true,
+      "stale_plan_check": true,
+      "candidate_reject_write": true,
+      "candidates_after_reject": 0,
+      "rejected_verified_via_cli": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

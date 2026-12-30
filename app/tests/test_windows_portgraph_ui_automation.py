@@ -2,8 +2,8 @@
 
 Launches the built Release app with a temporary --data-root, drives the global search to the
 Port Graph page, reads the ledger status, runs closure-plan/graph/stale/routing queries, performs
-a confirmed IADE import, candidate acceptance, lifecycle promote, provenance reentry and same-bucket
-write-plan execution, and reads a plan-watch state directory.
+a confirmed IADE import, candidate acceptance/rejection, lifecycle promote, provenance reentry and
+same-bucket write-plan execution, plus a plan-stale check, and reads a plan-watch state directory.
 Skips when the Release exe or a PowerShell host is unavailable, or when no interactive desktop
 can show the window.
 """
@@ -114,6 +114,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
             {"root": str(data_root), "status": "canonical"}), "--json").envelope()
         candidates = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
             {"root": str(data_root), "status": "candidate"}), "--json").envelope()
+        rejected = run_cli("dev", "run", "--op", "asset-ledger-list", "--input", json.dumps(
+            {"root": str(data_root), "status": "rejected"}), "--json").envelope()
         rendered_md = (rendered_dir / "result.md").read_text(encoding="utf-8") if (rendered_dir / "result.md").is_file() else None
         rendered_manifest = json.loads((rendered_dir / "manifest.json").read_text(encoding="utf-8")) if (rendered_dir / "manifest.json").is_file() else None
     finally:
@@ -158,8 +160,13 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     reenter_match = re.fullmatch(r"reenter done: id=(a_art-[0-9a-f]{12}) status=candidate", payload["reenter_text"])
     assert reenter_match is not None
     assert payload["candidates_after_reenter"] == "candidates (candidate): 1"
+    reject_match = re.fullmatch(r"review done: reject (a_art-[0-9a-f]{12})", payload["reject_text"])
+    assert reject_match is not None and reject_match.group(1) == reenter_match.group(1)
+    assert payload["candidates_after_reject"] == "candidates (candidate): 0"
+    assert re.fullmatch(r"plan stale check: stale=false stale_branches=0 current_digest=[0-9a-f]{64}", payload["stale_plan_text"])
     assert canonical["ok"] is True and [r["id"] for r in canonical["result"]["records"]] == [asset_id]
-    assert candidates["ok"] is True and [r["id"] for r in candidates["result"]["records"]] == [reenter_match.group(1)]
+    assert candidates["ok"] is True and candidates["result"]["records"] == []
+    assert rejected["ok"] is True and [r["id"] for r in rejected["result"]["records"]] == [reenter_match.group(1)]
     assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
     assert rendered_md == "1.50 kg\n"
     assert rendered_manifest is not None and rendered_manifest["title"] == "ui write plan"
