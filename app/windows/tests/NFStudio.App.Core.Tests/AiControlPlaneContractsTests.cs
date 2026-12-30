@@ -20,6 +20,7 @@ internal static class AiControlPlaneContractsTests
         Candidates(check);
         AiLedger(check);
         Point(check);
+        PortGraph(check);
     }
 
     private static void AiActions(Action<bool, string> check)
@@ -552,4 +553,50 @@ internal static class AiControlPlaneContractsTests
         }
         catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
     }
+    private static void PortGraph(Action<bool, string> check)
+    {
+        const string p = "portgraph.";
+        try
+        {
+            using var probe = new CoreWrapperProbe();
+            var home = CoreTestSupport.NewHome("b93-port-graph");
+            try
+            {
+                var svc = new PortGraphService(probe.Client, home);
+                check(svc.Root == home, p + "root explicit");
+                check(new PortGraphService(probe.Client).Root == HomePaths.DataHome(), p + "root default");
+                var routeReq = new JsonObject { ["requirements"] = new JsonArray() };
+                var r = svc.Route(routeReq);
+                check(r.Ok && probe.Last.Op == "port-route" && probe.Last.In["requirements"] is JsonArray, p + "route");
+                r = svc.Plan(new JsonObject()); check(r.Ok && probe.Last.Op == "port-plan", p + "plan");
+                r = svc.GraphCheck(new JsonObject()); check(r.Ok && probe.Last.Op == "port-graph-check", p + "graph-check");
+                r = svc.StaleDiff(new JsonObject()); check(r.Ok && probe.Last.Op == "port-stale-diff", p + "stale-diff");
+                r = svc.TemplatePlan(new JsonObject()); check(r.Ok && probe.Last.Op == "template-port-plan", p + "template-plan");
+                r = svc.OrderPlan(new JsonObject()); check(r.Ok && probe.Last.Op == "order-port-plan", p + "order-plan");
+                r = svc.OrderBatchPlan(new JsonObject()); check(r.Ok && probe.Last.Op == "order-batch-port-plan", p + "order-batch-plan");
+                r = svc.PlanStale(new JsonObject()); check(r.Ok && probe.Last.Op == "port-plan-stale", p + "plan-stale");
+                r = svc.Call(new JsonObject()); check(r.Ok && probe.Last.Op == "port-call", p + "call");
+                r = svc.PlanCall(new JsonObject()); check(r.Ok && probe.Last.Op == "port-plan-call", p + "plan-call");
+                var template = new JsonObject { ["id"] = "t1" };
+                r = svc.TemplateRequirements(template);
+                check(r.Ok && probe.Last.Op == "template-port-requirements" && (probe.Last.In["template"] as JsonObject)?["id"]?.GetValue<string>() == "t1", p + "template-requirements");
+                r = svc.LedgerList();
+                check(r.Ok && probe.Last.Op == "asset-ledger-list" && probe.Last.In["root"]?.GetValue<string>() == home
+                    && probe.Last.In["status"]?.GetValue<string>() == "candidate"
+                    && !probe.Last.In.ContainsKey("contract") && !probe.Last.In.ContainsKey("route_eligible"), p + "ledger-list defaults");
+                r = svc.LedgerList("accepted", " nf.asset.text@1 ", true);
+                check(r.Ok && probe.Last.In["status"]?.GetValue<string>() == "accepted"
+                    && probe.Last.In["contract"]?.GetValue<string>() == "nf.asset.text@1"
+                    && probe.Last.In["route_eligible"]?.GetValue<bool>() == true, p + "ledger-list filters");
+                r = svc.LedgerVerify();
+                check(r.Ok && probe.Last.Op == "asset-ledger-verify" && probe.Last.In["root"]?.GetValue<string>() == home, p + "ledger-verify");
+                probe.Fail = true;
+                r = svc.LedgerVerify();
+                check(!r.Ok && r.Error?.Code == "NF-PROBE-001", p + "error propagation");
+            }
+            finally { CoreTestSupport.TryDelete(home); }
+        }
+        catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
+    }
+
 }
