@@ -43,7 +43,19 @@ def _write_json_atomic(path: Path, doc: dict) -> None:
     tmp = path.with_name(path.name + ".tmp-" + str(os.getpid()))
     with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
-    os.replace(tmp, path)
+    last: OSError | None = None
+    for _ in range(50):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as exc:  # Windows: a concurrent reader holds the target briefly
+            last = exc
+            time.sleep(0.02)
+    try:
+        os.unlink(tmp)
+    except OSError:
+        pass
+    raise last if last is not None else OSError("replace failed")
 
 
 def _state_path(state_dir: Any) -> Path:
@@ -126,7 +138,7 @@ def _write_refreshed_sweep(rep: dict, out_dir: Any) -> tuple[list[str], list[str
     return written, skipped, write_errors
 
 
-RUNTIME_KEYS = ("plugin_dir", "plugin_contract", "skill_command", "granted_permissions", "bundles")
+RUNTIME_KEYS = ("plugin_dir", "plugin_contract", "skill_command", "granted_permissions", "bundles", "reenter")
 
 
 def _runtime_args(runtime: dict) -> tuple[dict, str | None]:
@@ -155,6 +167,11 @@ def _runtime_args(runtime: dict) -> tuple[dict, str | None]:
         if not isinstance(bundles, str) or not bundles:
             return {}, "runtime bundles must be a non-empty string"
         out["bundles"] = bundles
+    reenter = runtime.get("reenter")
+    if reenter is not None:
+        if not isinstance(reenter, list) or any(not isinstance(x, str) or not x for x in reenter):
+            return {}, "runtime reenter must be an array of step ids"
+        out["reenter_steps"] = reenter
     return out, None
 
 

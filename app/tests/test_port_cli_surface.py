@@ -1180,7 +1180,7 @@ def _wait_watch_state(state_dir, want, timeout=20.0):
         if sp.is_file():
             try:
                 doc = json.loads(sp.read_text(encoding="utf-8"))
-            except ValueError:
+            except (ValueError, OSError):
                 doc = None
             if doc and want(doc):
                 return doc
@@ -1566,3 +1566,87 @@ def test_dev_plan_watch_execute_skill_step_via_runtime_config(tmp_path):
     assert "skill_command must be an object" in ex2["files"][0]["error"]
     assert not (state2 / "executions").exists()
     assert len(sorted((root / "external-command-runs").glob("*.json"))) == 1
+
+
+def test_dev_plan_watch_execute_reenters_plugin_result_with_runtime_config(tmp_path):
+    import shutil
+    from nf_app import plugin_lifecycle as pl
+    from nf_app import plugin_port_provider as ppp
+    pid, ver = "com.nf.watch-reenter", "1.0.0"
+    bundles = tmp_path / "bundles"
+    bdir = bundles / pid / ver
+    bdir.mkdir(parents=True)
+    manifest = {"schema":"nf-plugin-bundle/1","id":pid,"name":"Watch Reenter","version":ver,
+                "permissions":["workspace.read"],"capabilities":["count"],"entry":"plugin.py",
+                "ports":{"provides":[{"port":"out","contract":"nf.asset.legacy.text@1"}],"requires":[]}}
+    (bdir / "plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
+    root = tmp_path / "root"
+    pl.install(root, pid, version=ver, bundles=bundles)
+    listing = ppp.installed_providers(root, bundles=bundles, granted_permissions=["workspace.read"])
+    provider = next(p for p in listing["providers"] if p["id"] == "plugin:%s@%s" % (pid, ver))
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": [], "allow_write": True, "providers": [provider]}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    sid = plan["steps"][0]["step"]
+    tampered = json.loads(json.dumps(plan))
+    tampered["steps"][0]["version"] = "0.9.0"
+    plans = tmp_path / "plans"
+    plans.mkdir()
+    (plans / "a.json").write_text(json.dumps(tampered), encoding="utf-8")
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    sm = json.loads((plugin_dir / "manifest.json").read_text(encoding="utf-8"))
+    sm["id"] = pid
+    sm["version"] = ver
+    (plugin_dir / "manifest.json").write_text(json.dumps(sm), encoding="utf-8")
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([provider]), encoding="utf-8")
+    reqdir = tmp_path / "requests"
+    reqdir.mkdir()
+    (reqdir / "a.requests.json").write_text(json.dumps({sid: {"text": "alpha beta"}}), encoding="utf-8")
+    (reqdir / "a.runtime.json").write_text(json.dumps({"plugin_dir": {sid: str(plugin_dir)},
+                                                       "bundles": str(bundles),
+                                                       "granted_permissions": ["workspace.read"],
+                                                       "reenter": [sid]}), encoding="utf-8")
+    grant = _write_grant(tmp_path, buckets=("edit",), name="grant_watch_edit.json")
+    env_grant = {"NF_CAPABILITY_GRANT": str(grant)}
+    state, out = tmp_path / "state", tmp_path / "out"
+    st = run_cli("dev", "plan-watch", "start", "--dir", str(plans), "--state", str(state),
+                 "--out", str(out), "--approve", "--execute", "--requests-dir", str(reqdir),
+                 "--providers", str(pv), "--root", str(root), "--allow-bucket", "edit",
+                 "--interval", "0.05", "--cycles", "1", "--json", env=env_grant).envelope()
+    assert st["ok"] is True, st
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished", doc
+    ex = doc["last"]["exec"]
+    assert ex["executed"] == 1 and ex["ok"] == 1 and ex["failed"] == 0, ex
+    exec_dir = state / "executions"
+    files = sorted(p.name for p in exec_dir.iterdir())
+    assert len(files) == 1, files
+    rec = json.loads((exec_dir / files[0]).read_text(encoding="utf-8"))
+    assert rec["ok"] is True
+    res = rec["result"]
+    assert res["ok"] is True and res["executed"] == 1 and len(res["reentries"]) == 1, res
+    re_ = res["reentries"][0]
+    assert re_["step"] == sid and re_["ok"] is True and re_["asset_id"].startswith("a_plug-")
+    cand = root / "asset-ledger" / "candidate" / (re_["asset_id"] + ".json")
+    assert cand.is_file()
+    asset = json.loads(cand.read_text(encoding="utf-8"))
+    assert asset["schema"] == "nf-asset/2" and asset["status"] == "candidate" and "plugin-reentry" in asset["tags"]
+    # without --allow-bucket edit the execution is refused before the plugin runs (no new candidate)
+    before = sorted(p.name for p in (root / "asset-ledger" / "candidate").iterdir())
+    state2, out2 = tmp_path / "state-negative", tmp_path / "out-negative"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans), "--state", str(state2),
+            "--out", str(out2), "--approve", "--execute", "--requests-dir", str(reqdir),
+            "--providers", str(pv), "--root", str(root), "--interval", "0.05", "--cycles", "1",
+            "--json", env=env_grant).envelope()
+    doc2 = _wait_watch_state(state2, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc2 is not None and doc2["status"] == "finished", doc2
+    ex2 = doc2["last"]["exec"]
+    assert ex2["executed"] == 1 and ex2["failed"] == 1 and ex2["ok"] == 0, ex2
+    files2 = sorted(p.name for p in (state2 / "executions").iterdir())
+    assert len(files2) == 1
+    rec2 = json.loads((state2 / "executions" / files2[0]).read_text(encoding="utf-8"))
+    assert rec2["ok"] is False and rec2["error"]["code"] == "NF-E-003" and "edit" in rec2["error"]["message"]
+    assert sorted(p.name for p in (root / "asset-ledger" / "candidate").iterdir()) == before
