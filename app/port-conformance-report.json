@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "433b1226b19310e24d1cabbf64803b0755a6a370e1bf6cbd35c6a14a4138c0f9",
+  "catalog_digest": "ee0039e73e735aec93f7871dcd1ceb310f3212edea7ba2dc02f647fa363b3c02",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -14,7 +14,7 @@
       "required": true
     },
     {
-      "detail": "874 capabilities ↔ 874 providers",
+      "detail": "875 capabilities ↔ 875 providers",
       "id": "all-capabilities-have-provider",
       "ok": true,
       "required": true
@@ -26,7 +26,7 @@
       "required": true
     },
     {
-      "detail": "1748 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
+      "detail": "1750 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
       "id": "contract-counts-match-registry",
       "ok": true,
       "required": true
@@ -135,6 +135,12 @@
     },
     {
       "detail": "present in capability registry",
+      "id": "registered-op-port-call",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
       "id": "registered-op-asset-ledger-list",
       "ok": true,
       "required": true
@@ -230,16 +236,16 @@
       "required": false
     },
     {
-      "detail": "semantic coverage 17/874",
+      "detail": "semantic coverage 17/875",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
     }
   ],
   "counts": {
-    "contracts": 1775,
-    "providers": 874,
-    "registry_entries": 874,
+    "contracts": 1777,
+    "providers": 875,
+    "registry_entries": 875,
     "semantic_contracts": 17
   },
   "limitations": [
@@ -248,8 +254,8 @@
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI acceptance proof is absent in this report"
   ],
-  "registry_digest": "5c62df6af7555ddb83d55f87bce5184ab73bc23b11f9b15e12344feec4d71e71",
-  "report_digest": "e720a845334bea9da3407a5fa45c0b58010fdc23039442e2415f23c0a0da531b",
+  "registry_digest": "f158e095aef10132887b6fca05be8e1d6440e02d199a88b8d20d4fa524f0eb3a",
+  "report_digest": "3fe8e89b65e7c1d2e38feb508719e9717e4b10cfbd73e4cb062c9cae5c2ffd16",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -257,6 +263,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 37
+    "required_passed": 38
   }
 }

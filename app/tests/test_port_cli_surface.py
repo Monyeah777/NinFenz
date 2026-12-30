@@ -50,11 +50,11 @@ def test_dev_run_exposes_template_port_requirements_and_plan():
 def test_mcp_generated_tool_list_exposes_port_and_template_ops():
     mcp = json.loads((ROOT / "app/mcp-capability-tools.json").read_text(encoding="utf-8"))
     by = {t["name"]: t for t in mcp["tools"]}
-    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-verify","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
+    for name in ("port-route","port-plan","port-graph-check","port-stale-diff","template-port-requirements","template-port-plan","asset-ledger-list","asset-ledger-verify","port-call","asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert name in by
     for name in ("asset-ledger-propose","asset-ledger-review","asset-ledger-promote","asset-ledger-deprecate","asset-ledger-mark-stale","asset-ledger-refresh"):
         assert by[name]["annotations"].get("readOnlyHint") is False
-    for name in ("port-route","port-plan","template-port-plan","asset-ledger-verify"):
+    for name in ("port-route","port-plan","template-port-plan","asset-ledger-verify","port-call"):
         assert by[name]["annotations"].get("readOnlyHint") is True
 
 
@@ -284,3 +284,22 @@ def test_asset_ledger_verify_via_dev_run(tmp_path):
     assert bad["ok"] is True
     assert bad["result"]["ok"] is False
     assert any(i["code"] == "invalid_json" for i in bad["result"]["issues"])
+
+
+def test_port_call_routes_and_executes_read_only_core_op():
+    req = {"requirements": [{"contract": "nf.op.canonical.out@1", "available": ["nf.op.canonical.in@1"]}],
+           "request": {"value": {"a": 1}}}
+    env = run_cli("dev", "run", "--op", "port-call", "--input", json.dumps(req), "--json").envelope()
+    assert env["ok"] is True, env
+    out = env["result"]
+    assert out["schema"] == "nf-port-exec-result/1" and out["ok"] is True
+    assert out["provider_id"] == "core_op:canonical" and out["op"] == "canonical"
+    assert out["result"]["canonical"] == '{"a":1}'
+    assert len(out["route_plan_digest"]) == 64
+    write_req = {"requirements": [{"contract": "nf.op.asset-ledger-propose.out@1", "allow_write": True,
+                                   "available": ["nf.op.asset-ledger-propose.in@1"]}], "request": {"x": 1}}
+    refused = run_cli("dev", "run", "--op", "port-call", "--input", json.dumps(write_req), "--json").envelope()
+    assert refused["ok"] is False and refused["error"]["code"] == "NF-PTR-022"
+    not_routable = {"requirements": [{"contract": "nf.op.canonical.out@1"}], "request": {"value": 1}}
+    missing = run_cli("dev", "run", "--op", "port-call", "--input", json.dumps(not_routable), "--json").envelope()
+    assert missing["ok"] is False and missing["error"]["code"] == "NF-PTR-021"

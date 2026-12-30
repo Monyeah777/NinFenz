@@ -771,3 +771,5 @@ EXTRA_REQUEST_SPECS["asset-ledger-mark-stale"] = {"required":["root","id","revie
 EXTRA_REQUEST_SPECS["asset-ledger-refresh"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-verify"] = {"required":["root"],"properties":{"root":{"type":"string"}}}
+
+EXTRA_REQUEST_SPECS["port-call"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}

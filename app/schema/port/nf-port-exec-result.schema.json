@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/port/nf-port-exec-result.schema.json",
+  "title": "NF Port Exec Result（nf-port-exec-result/1）",
+  "description": "port-call 路由并执行被选中的只读 core_op provider 的结果：记录 provider、op、contract、路由计划摘要、内层 op 结果或错误。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "provider_id",
+    "op",
+    "requirement",
+    "route_plan_digest",
+    "result",
+    "error"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-port-exec-result/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "op": {
+      "type": "string"
+    },
+    "requirement": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "route_plan_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "result": {},
+    "error": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

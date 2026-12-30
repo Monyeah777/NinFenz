@@ -9173,6 +9173,20 @@
       "fix": "检查模板 recipe/targets/gates/fixed_params 与 schema；修复模板后重试"
     },
     {
+      "code": "NF-PTR-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "port-call 目标需求不可路由",
+      "fix": "检查 requirements 的 contract/available/allow_write 与 providers/contracts"
+    },
+    {
+      "code": "NF-PTR-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "port-call 拒绝执行该 provider",
+      "fix": "port-call 只执行被选中的只读 core_op；写/插件/skill 或递归调用需用各自显式入口"
+    },
+    {
       "code": "NF-PSR-001",
       "severity": "error",
       "exit": 1,

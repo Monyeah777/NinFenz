@@ -80,6 +80,40 @@ pub fn port_plan_stale(req: &Value) -> OpOutcome {
     Ok((0, crate::port_scheduler::diff_route_plan_staleness(previous, &current)?))
 }
 
+/// Read-only: route exactly one requirement and execute the chosen read-only
+/// core_op provider with the supplied request. Write/plugin/skill providers and
+/// self-recursion are refused, so this never bypasses a capability bucket.
+pub fn port_call(req: &Value) -> OpOutcome {
+    let requirements = req.get("requirements").and_then(Value::as_array).ok_or_else(|| err("requirements array is required"))?;
+    if requirements.len() != 1 { return Err(err("port-call accepts exactly one requirement")); }
+    let request = req.get("request").ok_or_else(|| err("request is required"))?;
+    if !request.is_object() { return Err(err("request must be an object")); }
+    let rt = runtime_for(req)?;
+    let plan = rt.route(requirements)?;
+    if plan.get("routable").and_then(Value::as_bool) != Some(true) {
+        return Err(CoreError::new("NF-PTR-021").with_message(format!("requirement is not routable: {}", plan.pointer("/requirements/0/missing").cloned().unwrap_or(Value::Null))));
+    }
+    let chosen = plan.pointer("/requirements/0/chosen").ok_or_else(|| CoreError::new("NF-PTR-021").with_message("no chosen provider"))?;
+    let pid = chosen.get("provider_id").and_then(Value::as_str).unwrap_or("");
+    let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("port-call can only execute core_op providers, got {pid}")))?;
+    if op == "port-call" { return Err(CoreError::new("NF-PTR-022").with_message("port-call cannot execute itself")); }
+    let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
+        .ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("chosen provider {pid} missing from runtime")))?;
+    let read_only = provider.get("side_effect").and_then(Value::as_str) == Some("read")
+        && provider.get("kind").and_then(Value::as_str) == Some("core_op")
+        && provider.get("consent_required").and_then(Value::as_bool) != Some(true);
+    if !read_only {
+        return Err(CoreError::new("NF-PTR-022").with_message(format!("port-call only executes read-only core_op providers; {pid} refused")));
+    }
+    let env = crate::ops::dispatch(op, request);
+    Ok((0, json!({
+        "schema":"nf-port-exec-result/1", "ok":env.ok, "provider_id":pid, "op":op,
+        "requirement":plan.pointer("/requirements/0/contract").cloned().unwrap_or(Value::Null),
+        "route_plan_digest":plan.get("plan_digest").cloned().unwrap_or(Value::Null),
+        "result":env.result, "error":env.error
+    })))
+}
+
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
     let template = req.get("template").ok_or_else(|| err("template is required"))?;
@@ -213,6 +247,21 @@ mod tests {
         let plan = port_route(&json!({"requirements":[{"contract":"nf.skill.demo-project.result@1","available":["nf.skill.demo-project.request@1"]}],"contracts":bundle["contracts"],"providers":[bundle["provider"].clone()]})).unwrap().1;
         assert_eq!(plan["routable"], true);
         assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], "skill:demo-project@0.1.0");
+    }
+    #[test]
+    fn port_call_executes_chosen_read_op_and_refuses_write_or_self() {
+        let ok = port_call(&json!({"requirements":[{"contract":"nf.op.canonical.out@1","available":["nf.op.canonical.in@1"]}],"request":{"value":{"a":1}}})).unwrap().1;
+        assert_eq!(ok["ok"], true, "{:?}", ok);
+        assert_eq!(ok["provider_id"], "core_op:canonical");
+        assert_eq!(ok["op"], "canonical");
+        assert_eq!(ok["result"]["canonical"], "{\"a\":1}");
+        assert!(crate::schema::validate("nf-port-exec-result", &ok).is_empty());
+        let write = port_call(&json!({"requirements":[{"contract":"nf.op.asset-ledger-propose.out@1","allow_write":true,"available":["nf.op.asset-ledger-propose.in@1"]}],"request":{"x":1}}));
+        assert!(write.is_err());
+        let not_routable = port_call(&json!({"requirements":[{"contract":"nf.op.canonical.out@1"}],"request":{"value":1}}));
+        assert!(not_routable.is_err());
+        let itself = port_call(&json!({"requirements":[{"contract":"nf.op.port-call.out@1","available":["nf.op.port-call.in@1"]}],"request":{"x":1}}));
+        assert!(itself.is_err());
     }
     #[test]
     fn port_route_op_does_not_claim_op_is_routable_with_unresolved_inputs() {
