@@ -51,7 +51,10 @@
       "ImportButton",
       "ImportText",
       "StalePlanButton",
-      "StalePlanText"
+      "StalePlanText",
+      "AssetFilterBox",
+      "AssetList",
+      "AssetListHeader"
     ],
     "confirm_gate": "invoke ExecButton without checkbox -> ExecText = 执行写计划需要勾选确认",
     "read_only_plan_exec_ok": true,
@@ -59,7 +62,9 @@
     "import_confirm_gate": "导入旧台账需要勾选确认",
     "lifecycle_confirm_gate": "生命周期写入需要勾选确认",
     "stale_plan_check_ok": true,
-    "stale_plan_check_text": "计划失效检查: stale=false stale_branches=0 current_digest=d115af533517e04e1f9495e7ecfae36318e78a71f3190d61711fcd7f4c7ebc3b"
+    "stale_plan_check_text": "计划失效检查: stale=false stale_branches=0 current_digest=d115af533517e04e1f9495e7ecfae36318e78a71f3190d61711fcd7f4c7ebc3b",
+    "ledger_browser_ok": true,
+    "ledger_browser_header": "资产（accepted）: 0"
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",

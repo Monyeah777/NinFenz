@@ -11,6 +11,7 @@ public sealed partial class PortGraphPage : CancellablePage
     private readonly PortGraphService? _service;
     private readonly PortGraphPageViewModel? _vm;
     private readonly List<string> _candidateIds = new();
+    private readonly List<string> _assetIds = new();
 
     public PortGraphPage()
     {
@@ -48,6 +49,11 @@ public sealed partial class PortGraphPage : CancellablePage
         foreach (var src in new[] { "iade", "reflow", "desktop" })
             ImportSourceBox.Items.Add(src);
         ImportSourceBox.SelectedIndex = 0;
+        AssetListHeader.Text = "资产分区";
+        foreach (var status in new[] { "accepted", "canonical", "candidate", "deprecated", "rejected" })
+            AssetFilterBox.Items.Add(status);
+        AssetFilterBox.SelectedIndex = 0;
+        AssetFilterBox.SelectionChanged += (_, _) => RefreshAssets();
         Refresh();
     }
 
@@ -95,6 +101,33 @@ public sealed partial class PortGraphPage : CancellablePage
             lines.Add("资产列表失败: " + (listed.Response.Error?.Message ?? "unknown"));
         StatusText.Text = string.Join("\n", lines);
         RefreshCandidates();
+        RefreshAssets();
+    }
+
+    private void RefreshAssets()
+    {
+        if (_vm is null) return;
+        var status = (AssetFilterBox.SelectedItem as string) ?? "accepted";
+        var listed = _vm.LedgerList(status);
+        _assetIds.Clear();
+        AssetList.Items.Clear();
+        if (listed.Value is { } l)
+        {
+            AssetListHeader.Text = "资产（" + status + "）: " + l.Count;
+            foreach (var record in l.Records)
+            {
+                _assetIds.Add(record.Id);
+                AssetList.Items.Add(record.Id + " · " + record.Status + " · " + record.Digest[..Math.Min(12, record.Digest.Length)]);
+            }
+        }
+        else AssetListHeader.Text = "资产（" + status + "）查询失败: " + (listed.Response.Error?.Message ?? "unknown");
+    }
+
+    private void OnAssetSelected(object sender, SelectionChangedEventArgs e)
+    {
+        var index = AssetList.SelectedIndex;
+        if (index >= 0 && index < _assetIds.Count)
+            AssetIdBox.Text = _assetIds[index];
     }
 
     private void RefreshCandidates()

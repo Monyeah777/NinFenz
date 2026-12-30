@@ -49,6 +49,11 @@
                 <Button x:Name="ImportButton" Click="OnImportClick" />
             </StackPanel>
             <TextBlock x:Name="ImportText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="AssetListHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="AssetFilterBox" Width="180" />
+                <ListView x:Name="AssetList" Height="160" SelectionChanged="OnAssetSelected" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>
