@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from .. import plugin_lifecycle as pl
+from .. import plugin_port_provider as ppp
 from .common import Outcome
 
 NL = chr(10)
@@ -210,3 +211,21 @@ def cmd_history(args) -> Outcome:
 def cmd_verify(args) -> Outcome:
     rec = pl.verify(_root(args), getattr(args, "id"), bundles=_bundles(args), expect_digest=_expect(args))
     return Outcome(result=rec, human=_render_verify(rec))
+
+
+def _render_providers(r: dict) -> str:
+    lines = ["plugin providers: count=%d unported=%d invalid=%d" % (
+        len(r.get("providers") or []), len(r.get("unported") or []), len(r.get("invalid") or []))]
+    for provider in r.get("providers") or []:
+        lines.append("  %s kind=%s availability=%s side_effect=%s" % (
+            provider.get("id"), provider.get("kind"), provider.get("availability"), provider.get("side_effect")))
+    for pid in r.get("unported") or []:
+        lines.append("  unported: %s（无 ports 声明）" % pid)
+    return NL.join(lines)
+
+
+def cmd_providers(args) -> Outcome:
+    raw = getattr(args, "granted_permissions", None)
+    granted = None if raw is None else [x.strip() for x in raw.split(",") if x.strip()]
+    rec = ppp.installed_providers(_root(args), bundles=_bundles(args), granted_permissions=granted)
+    return Outcome(result=rec, human=_render_providers(rec))

@@ -7650,6 +7650,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _pl_leaf("list", "只读：list → 返回 nf-plugin-lifecycle-list/1 {schema,count,plugins[{id,status,active_version,pending_to_version,config_digest,history_count,record_digest}],list_digest}；store 不存在→count=0 不创建 root；任一记录篡改→NF-PLC-003 / bundle 变缺 stale→NF-PLC-004（fail-closed）；不写不修复", plugin_lifecycle_cmd.cmd_list)
 
+    p = _pl_leaf("providers", "只读：providers [--granted-permissions P1,P2] → 返回 nf-plugin-provider-list/1 {schema,providers[nf-port-provider/1],unported[],invalid[]}；由已安装插件生命周期记录生成端口 provider（enabled→available、disabled→unavailable、缺权限→unavailable 且列 missing_permissions）；无 ports 的旧插件进 unported 不造端口；不安装/不授权/不写", plugin_lifecycle_cmd.cmd_providers)
+    p.add_argument("--granted-permissions", dest="granted_permissions", default=None, metavar="P1,P2", help="可选：当前已授权权限（逗号分隔）；缺省不评估权限，enabled 即 available")
+
     p = _pl_leaf("history", "只读：history ID [--expect-digest HEX64] → 返回 nf-plugin-lifecycle-history/1 {schema,id,status,active_version,count,history[...],record_digest,history_digest}；history seq 从 1 连续、from/to 状态链与版本链一致；tamper→NF-PLC-003、stale→NF-PLC-004；不写不修复", plugin_lifecycle_cmd.cmd_history)
     p.add_argument("id", metavar="ID")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")

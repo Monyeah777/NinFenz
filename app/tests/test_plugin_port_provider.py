@@ -364,3 +364,30 @@ def test_installed_provider_routes_and_executes_via_route_plan(tmp_path, core):
     assert cand["status"] == "candidate"
     assert cand["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
     assert not (root / "asset-ledger" / "accepted").exists()
+
+
+def test_plugin_lifecycle_providers_cli(tmp_path):
+    from nf_app import plugin_lifecycle as pl
+    bundles = tmp_path / "bundles"
+    src = ROOT / "app/fixtures/plugin_lifecycle/bundles/com.nf.word-count/1.1.0/plugin.json"
+    dst = bundles / "com.nf.word-count" / "1.1.0" / "plugin.json"
+    dst.parent.mkdir(parents=True)
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    doc["ports"] = {"provides": [{"port": "out", "contract": "nf.asset.legacy.text@1"}], "requires": []}
+    dst.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    root = tmp_path / "root"
+    pl.install(root, "com.nf.word-count", version="1.1.0", bundles=bundles)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "app" / "cli") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    cmd = [sys.executable, "-m", "nf_app", "--json", "plugin-lifecycle", "providers", "--root", str(root), "--bundles", str(bundles)]
+    ok = subprocess.run(cmd + ["--granted-permissions", "workspace.read"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    assert ok.returncode == 0, ok.stderr
+    env_ok = json.loads(ok.stdout)
+    assert env_ok["ok"] is True and env_ok["result"]["schema"] == "nf-plugin-provider-list/1"
+    assert env_ok["result"]["providers"][0]["id"] == "plugin:com.nf.word-count@1.1.0"
+    assert env_ok["result"]["providers"][0]["availability"] == "available"
+    no_grant = subprocess.run(cmd + ["--granted-permissions", ""], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    assert no_grant.returncode == 0
+    env_no = json.loads(no_grant.stdout)
+    assert env_no["result"]["providers"][0]["availability"] == "unavailable"
+    assert env_no["result"]["providers"][0]["adapter"]["missing_permissions"] == sorted(doc["permissions"])
