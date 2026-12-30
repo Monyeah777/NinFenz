@@ -8,6 +8,13 @@ namespace NFStudio.App.Pages;
 public sealed partial class OrdersPage
 {
     private bool _listSyncing;
+    private void BindOrderRows(OrderListViewModel vm)
+    {
+        var selectedPath = (OrderList.SelectedItem as OrderListRow)?.Path;
+        OrderList.ItemsSource = vm.DisplayRows;
+        if (selectedPath != null)
+            OrderList.SelectedItem = vm.DisplayRows.FirstOrDefault(r => r.Path == selectedPath);
+    }
     private long _readVersion;
     private DateTimeOffset? _listLoadedAt;
 
