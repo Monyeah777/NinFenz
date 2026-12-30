@@ -24,6 +24,7 @@ internal static class AiControlPlaneContractsTests
         PortGraphView(check);
         PortGraphWrites(check);
         PortGraphWriteWrappers(check);
+        PortGraphUiActionsTests(check);
     }
 
     private static void AiActions(Action<bool, string> check)
@@ -735,6 +736,50 @@ internal static class AiControlPlaneContractsTests
                     var r2 = w.Call(new JsonObject(), false);
                     check(!r2.Ok && probe.Count == 0 && r2.Error?.Code == "NF-E-003", p + w.Name + ".unconfirmed");
                 }
+            }
+            finally { CoreTestSupport.TryDelete(home); }
+        }
+        catch (Exception ex) { check(false, p + "crashed: " + ex.Message); }
+    }
+
+    private static void PortGraphUiActionsTests(Action<bool, string> check)
+    {
+        const string p = "portgraph.actions.";
+        try
+        {
+            using var probe = new CoreWrapperProbe();
+            var home = CoreTestSupport.NewHome("b125-port-actions");
+            try
+            {
+                var svc = new PortGraphService(probe.Client, home);
+                var actions = new PortGraphUiActions(svc);
+                var plan = Path.Combine(home, "plan.json");
+                var req = Path.Combine(home, "requests.json");
+                File.WriteAllText(plan, "{}");
+                File.WriteAllText(req, "{}");
+                check(actions.WritePlan("edit", plan, req, false).Contains("confirm") && probe.Count == 0, p + "write.confirm");
+                probe.Result = new JsonObject { ["ok"] = true, ["executed"] = 1, ["stopped_at"] = null };
+                check(actions.WritePlan("edit", plan, req, true) == "write plan: ok=true executed=1 stopped_at=-" && probe.Last.Op == "port-invoke", p + "write.exec");
+                probe.Clear(); probe.Result = new JsonObject { ["ok"] = true, ["executed"] = 2, ["stopped_at"] = "S1" };
+                check(actions.ReadPlan(plan, req) == "read plan: ok=true executed=2 stopped_at=S1" && probe.Last.Op == "port-plan-call", p + "read.exec");
+                probe.Clear(); probe.Result = new JsonObject { ["routable"] = true, ["requirements"] = new JsonArray(new JsonObject { ["chosen"] = new JsonObject { ["provider_id"] = "core_op:canonical" } }), ["plan_digest"] = new string('a', 64) };
+                var route = actions.Route("nf.op.canonical.out@1", "nf.op.canonical.in@1", false);
+                check(route.Contains("contract route: routable=true") && route.Contains("chosen=core_op:canonical"), p + "route");
+                probe.Clear(); probe.Fail = true;
+                var failed = actions.Route("nf.op.canonical.out@1", "", false);
+                check(failed.Contains("contract route failed") && failed.Contains("probe denied"), p + "route.fail");
+                probe.Fail = false; probe.Clear();
+                check(actions.OrderPlan("bad/id") == "invalid order id" && probe.Count == 0, p + "order.invalid");
+                check(actions.Review(null, "accept", "rev", true) == "select a candidate asset first", p + "review.select");
+                check(actions.Reenter(plan, "3", "nf.asset.text@1", false).Contains("confirm"), p + "reenter.confirm");
+                check(actions.Lifecycle("promote", "a_1", "rev", "note", false).Contains("confirm"), p + "lifecycle.confirm");
+                probe.Result = new JsonObject { ["ok"] = true, ["counts"] = new JsonObject { ["total"] = 1 }, ["issues"] = new JsonArray(), ["records_digest"] = new string('d', 64), ["count"] = 2, ["records"] = new JsonArray(new JsonObject { ["id"] = "a_1", ["status"] = "accepted", ["digest"] = new string('c', 64) }) };
+                var status = actions.RefreshStatus();
+                check(status.Contains("ledger: ok=true total=1 issues=0") && status.Contains("routeable accepted assets: 2"), p + "status");
+                var assets = actions.Assets("accepted");
+                check(assets.Header == "assets (accepted): 2" && assets.Ids.Count == 1 && assets.Ids[0] == "a_1", p + "assets");
+                probe.Result = new JsonObject { ["imported"] = new JsonArray("a"), ["skipped"] = new JsonArray(), ["invalid"] = new JsonArray() };
+                check(actions.ImportLegacy("iade", home, true) == "import done: source=iade imported=1 skipped=0 invalid=0" && probe.Last.Op == "asset-ledger-import", p + "import");
             }
             finally { CoreTestSupport.TryDelete(home); }
         }

@@ -131,7 +131,9 @@ public sealed class PortGraphUiActions
         {
             var okBool = (ok["ok"] as JsonValue)?.GetValue<bool>() ?? false;
             var executed = (ok["executed"] as JsonValue)?.GetValue<int>() ?? 0;
-            var stopped = ok["stopped_at"]?.ToString() ?? "-";
+            var stoppedNode = ok["stopped_at"];
+            var stopped = stoppedNode is null ? "-" : stoppedNode.ToString();
+            if (string.IsNullOrEmpty(stopped)) stopped = "-";
             return label + ": ok=" + B(okBool) + " executed=" + executed + " stopped_at=" + stopped;
         }
         return label + " failed: " + (result.Error?.Message ?? "unknown");
@@ -145,15 +147,15 @@ public sealed class PortGraphUiActions
         var req = new JsonObject { ["plan"] = plan!, ["requests"] = requests! };
         var result = bucket switch
         {
-            "run" => _service.PortRun(req),
-            "export" => _service.PortExport(req),
-            "audit" => _service.PortAudit(req),
-            "pack" => _service.PortPack(req),
-            "import" => _service.PortImport(req),
-            "evidence" => _service.PortEvidence(req),
-            "ccos" => _service.PortCcos(req),
-            "trust" => _service.PortTrust(req),
-            _ => _service.PortInvoke(req),
+            "run" => _service.PortRun(req, confirm: true),
+            "export" => _service.PortExport(req, confirm: true),
+            "audit" => _service.PortAudit(req, confirm: true),
+            "pack" => _service.PortPack(req, confirm: true),
+            "import" => _service.PortImport(req, confirm: true),
+            "evidence" => _service.PortEvidence(req, confirm: true),
+            "ccos" => _service.PortCcos(req, confirm: true),
+            "trust" => _service.PortTrust(req, confirm: true),
+            _ => _service.PortInvoke(req, confirm: true),
         };
         return ExecText(result, "write plan");
     }

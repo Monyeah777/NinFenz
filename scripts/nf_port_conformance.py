@@ -151,6 +151,8 @@ def build():
     add("studio-port-batch-route-ui-wired", "OnBatchClick" in studio_page_src and "_vm.OrderBatchPlan" in ui_actions_src and "BatchPathBox" in studio_page_src and "OrdersDirBox" in studio_page_src and 'x:Name="BatchButton"' in page_xaml_src and 'x:Name="BatchText"' in page_xaml_src, "Studio routes a batch plus its order JSON directory through the shared order-batch-port-plan op and shows routable/planned/legacy_orders/digest")
     add("studio-port-readonly-plan-exec-ui-wired", "OnReadPlanClick" in studio_page_src and "PlanCall" in ui_actions_src and 'x:Name="ReadPlanButton"' in page_xaml_src and 'x:Name="ReadPlanText"' in page_xaml_src, "Studio can execute a read-only closure plan through the shared port-plan-call op using the plan/requests path inputs")
     add("studio-port-stale-plan-ui-wired", "OnStalePlanClick" in studio_page_src and "PlanStale" in ui_actions_src and 'x:Name="StalePlanButton"' in page_xaml_src and 'x:Name="StalePlanText"' in page_xaml_src, "Studio can recompute a closure plan's staleness through the shared port-plan-stale op and show refreshed_plan digest")
+    ui_actions_test_src = (ROOT / "app" / "windows" / "tests" / "NFStudio.App.Core.Tests" / "AiControlPlaneContractsTests.cs").read_text(encoding="utf-8")
+    add("studio-port-ui-actions-tested", "PortGraphUiActionsTests" in ui_actions_test_src and "new PortGraphUiActions(" in ui_actions_test_src, "Core behavior tests cover PortGraphUiActions confirm gating, plan execution, route parsing, failure and ledger/import formatting")
     evidence_path = ROOT / "results" / "app" / "portgraph-ui-acceptance-2026-12-30.json"
     ui_evidence = {}
     if evidence_path.is_file():

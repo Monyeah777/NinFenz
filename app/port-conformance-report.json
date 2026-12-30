@@ -428,6 +428,12 @@
       "required": true
     },
     {
+      "detail": "Core behavior tests cover PortGraphUiActions confirm gating, plan execution, route parsing, failure and ledger/import formatting",
+      "id": "studio-port-ui-actions-tested",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "recorded real WinUI session reached Port Graph with ledger status, a read-only plan-call execution and confirm gates; an unsigned MSIX was packaged from the Release x64 build",
       "id": "studio-port-page-real-ui-evidence",
       "ok": true,
@@ -459,7 +465,7 @@
     "Studio UI has a read-only Port Graph page with contract, template and batch routing queries, a ledger partition browser (accepted/canonical/candidate/deprecated/rejected), candidate-review UI, asset lifecycle actions (promote/deprecate/mark-stale/refresh), provenance reentry (asset-ledger-reenter), legacy asset import (iade/reflow/desktop), read-only closure-plan execution (port-plan-call), stale-plan recomputation (port-plan-stale) and same-bucket write-plan execution wired to shared core ops; an observed real WinUI session reached the page and read ledger status (manual CUA accessibility check), and package_winui_msix.py produced an unsigned MSIX from the Release x64 build, but CI has no automated WinUI UI test and there is no signed-install acceptance"
   ],
   "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
-  "report_digest": "6ce86c8245c6597d814e2d9f1bca6f1782fad58c44c3db0ff068d9207420c328",
+  "report_digest": "b12f7c29dbc1231015ef0ad9b9a3e7ba4ab945f6cdb70d918d61aba03b9a62ac",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -467,6 +473,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 72
+    "required_passed": 73
   }
 }
