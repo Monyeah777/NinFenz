@@ -253,7 +253,10 @@
       "watch_live_pid": true,
       "lifecycle_mark_stale": true,
       "lifecycle_refresh": true,
-      "watch_dead_pid": true
+      "watch_dead_pid": true,
+      "filter_candidate": true,
+      "filter_rejected": true,
+      "all_partition_filters": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

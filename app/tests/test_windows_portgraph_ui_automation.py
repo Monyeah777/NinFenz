@@ -243,6 +243,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["reflow_reimport_text"] == "import done: source=reflow imported=0 skipped=1 invalid=0"
     assert payload["desktop_import_text"] == "import done: source=desktop imported=1 skipped=0 invalid=0"
     assert payload["candidates_after_desktop"] == "candidates (candidate): 2"
+    assert payload["assets_candidate"] == "assets (candidate): 2"
+    assert payload["assets_rejected"] == "assets (rejected): 1"
     assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
     assert payload["run_plan_error_text"] in {"write plan requires the confirm checkbox", "plan and requests paths are required"}
     assert payload["run_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
