@@ -59,12 +59,17 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     cur_path = smoke_root / "cur-check.json"
     prev_path.write_text(json.dumps(prev), encoding="utf-8")
     cur_path.write_text(json.dumps(cur), encoding="utf-8")
+    orders = data_root / "orders"
+    orders.mkdir(parents=True)
+    shutil.copyfile(ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-production-order" / "basic.json",
+                    orders / "o1.json")
+    template = ROOT / "app" / "fixtures" / "production-template" / "valid" / "nf-production-template.json"
     try:
         proc = subprocess.run(
             [host, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
              "-Exe", str(EXE), "-DataRoot", str(data_root), "-WatchState", str(watch),
              "-GraphPath", str(graph), "-PrevCheck", str(prev_path), "-CurCheck", str(cur_path),
-             "-TimeoutSec", "45"],
+             "-TemplatePath", str(template), "-OrderId", "o1", "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
     finally:
@@ -90,6 +95,9 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["watch_status"] == "watch: status=finished pid=- alive=false effective=finished cycles=3/until-stopped"
     assert payload["graph_check"].startswith("graph check: typed=false routable=false bindings=0 edges=0 issues=0 digest=")
     assert payload["stale_diff"] == "stale diff: stale=true count=1 nodes=N1 current_digest=-"
+    assert payload["route_text"].startswith("contract route: routable=true requirements=1 chosen=core_op:canonical digest=")
+    assert payload["order_text"].startswith("order route: routable=") and " digest=" in payload["order_text"]
+    assert payload["template_text"].startswith("template route: routable=") and " digest=" in payload["template_text"]
     assert payload["exec_gate"] == "write plan requires the confirm checkbox"
     assert payload["lifecycle_gate"] == "lifecycle write requires the confirm checkbox"
     assert payload["import_gate"] == "legacy import requires the confirm checkbox"

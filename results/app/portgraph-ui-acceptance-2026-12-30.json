@@ -208,7 +208,10 @@
       "exec_confirm_gate": true,
       "lifecycle_confirm_gate": true,
       "import_confirm_gate": true,
-      "reenter_confirm_gate": true
+      "reenter_confirm_gate": true,
+      "route_contract": true,
+      "order_route": true,
+      "template_route": true
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }

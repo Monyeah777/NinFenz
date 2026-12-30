@@ -5,6 +5,8 @@ param(
     [string]$GraphPath = "",
     [string]$PrevCheck = "",
     [string]$CurCheck = "",
+    [string]$TemplatePath = "",
+    [string]$OrderId = "o1",
     [int]$TimeoutSec = 45
 )
 $ErrorActionPreference = "Stop"
@@ -116,6 +118,30 @@ try {
         Invoke-El $diffBtn
         $staleDiffText = Wait-TextStarts $root "StaleDiffText" "stale diff:" 20
     }
+    $routeText = $null
+    $routeContract = Wait-ById $root "RouteContractBox" 10
+    $routeAvail = Wait-ById $root "RouteAvailableBox" 10
+    Set-El $routeContract "nf.op.canonical.out@1"
+    Set-El $routeAvail "nf.op.canonical.in@1"
+    $routeBtn = Wait-ById $root "RouteButton" 10
+    Invoke-El $routeBtn
+    $routeText = Wait-TextStarts $root "RouteText" "contract route:" 20
+    $orderText = $null
+    if ($OrderId -ne "") {
+        $orderBox = Wait-ById $root "OrderIdBox" 10
+        Set-El $orderBox $OrderId
+        $orderBtn = Wait-ById $root "PlanButton" 10
+        Invoke-El $orderBtn
+        $orderText = Wait-TextStarts $root "PlanText" "order route:" 20
+    }
+    $templateText = $null
+    if ($TemplatePath -ne "") {
+        $templateBox = Wait-ById $root "TemplatePathBox" 10
+        Set-El $templateBox $TemplatePath
+        $templateBtn = Wait-ById $root "TemplateButton" 10
+        Invoke-El $templateBtn
+        $templateText = Wait-TextStarts $root "TemplateText" "template route:" 20
+    }
     $execBtn = Wait-ById $root "ExecButton" 10
     Invoke-El $execBtn
     $execGate = Wait-TextExact $root "ExecText" "write plan requires the confirm checkbox" 10
@@ -139,7 +165,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
