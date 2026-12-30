@@ -95,6 +95,8 @@ def build():
     add("write-plan-mode-wired", wrapper_plan_ok and "fn invoke_plan_in_bucket" in port_ops_src, "all 9 write port wrappers accept same-bucket plan+requests mode")
     provider_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_port_provider.py").read_text(encoding="utf-8")
     add("installed-plugin-provider-discovery", "def installed_providers" in provider_src, "installed plugin store can be projected read-only into nf-port-provider/1 descriptors")
+    plugin_cmd_src = (ROOT / "app" / "cli" / "nf_app" / "commands" / "plugin_lifecycle_cmd.py").read_text(encoding="utf-8")
+    add("plugin-port-exec-wired", "plugin_lifecycle_cmd.cmd_port_exec" in cli_src and "def cmd_port_exec" in plugin_cmd_src and "plugin_sandbox.run_plugin" in plugin_cmd_src, "plugin-lifecycle port-exec routes installed providers, runs the sandbox and can opt into candidate reentry")
     sem = int(cat.get("counts", {}).get("semantic", 0))
     add("semantic-bindings-present", sem > 0, "semantic contract count=%d" % sem, required=False)
     op_contracts = [c for c in cts if str(c.get("id", "")).startswith("nf.op.")]
@@ -111,7 +113,7 @@ def build():
         "counts": {"registry_entries": len(names), "providers": len(prov), "contracts": len(cts), "semantic_contracts": sem},
         "checks": checks,
         "summary": {"required_passed": sum(1 for c in req_checks if c["ok"]), "required_failed": sum(1 for c in req_checks if not c["ok"]), "advisory_open": [c["id"] for c in adv_checks if not c["ok"]]},
-        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes (single step or same-bucket closure plan); mixed-bucket write plans, plugin/skill steps and background scheduling are not auto-executed; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener", "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger", "Studio UI acceptance proof is absent in this report"],
+        "limitations": ["semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque", "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes (single step or same-bucket closure plan); mixed-bucket write plans, closure-plan plugin/skill steps and background scheduling are not auto-executed; installed plugin providers can be executed via nf plugin-lifecycle port-exec with explicit consent, while skills have no execution runtime; post-run reentry is an explicit opt-in (order run --reenter-asset) producing candidate assets only, with no background listener", "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger", "Studio UI has a read-only Port Graph page and candidate-review UI wired to shared core ops, but no WinUI UI automation or packaged-app acceptance proof is present in this report"],
     }
     doc["report_digest"] = sha(doc)
     return doc
