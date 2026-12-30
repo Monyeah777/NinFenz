@@ -138,6 +138,12 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
         {"file": "pack/assets/k1.md", "key": "k1", "source": "upload", "version": "1.0",
          "status": "active", "module": "m", "added": "2026-01-01"}]}
     (desktop_root / "provenance.json").write_text(json.dumps(desktop_doc), encoding="utf-8")
+    refresh_probe = {"schema": "nf-asset/2", "id": "a_refresh-probe", "kind": "text", "name": "Refresh probe",
+                     "digest": "c" * 64, "size": 1, "revision": 1, "status": "candidate",
+                     "interfaces": {"provides": [{"port": "legacy", "contract": "nf.asset.legacy.text@1"}], "requires": []},
+                     "provenance": {"source_digest": "d" * 64, "captured_at": "2026-01-01T00:00:00Z"}}
+    refresh_probe_path = smoke_root / "refresh-probe.json"
+    refresh_probe_path.write_text(json.dumps(refresh_probe), encoding="utf-8")
     provenance = ROOT / "app" / "fixtures" / "schema" / "valid" / "nf-provenance" / "minimal.json"
     iade_home = smoke_root / "iade-home"
     asset_dir = iade_home / "iade" / "assets" / "as_demo1"
@@ -160,6 +166,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
              "-RunPlanPath", str(run_plan_path), "-RunRequestsPath", str(run_requests_path),
              "-WatchStateLive", str(watch_live),
              "-WatchStateDead", str(watch_dead),
+             "-RefreshProbePath", str(refresh_probe_path),
              "-TimeoutSec", "45"],
             capture_output=True, text=True, timeout=150,
         )
@@ -235,7 +242,7 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     freshness = deprecated["result"]["records"][0]["freshness"]
     assert freshness["state"] == "fresh" and freshness["checked_by"] == "tester" and freshness["reason"] == "ui smoke refresh"
     candidate_ids = sorted(r["id"] for r in candidates["result"]["records"])
-    assert "a_rfl-0123456789ab" in candidate_ids and len(candidate_ids) == 2
+    assert {"a_rfl-0123456789ab", "a_refresh-probe"} <= set(candidate_ids) and len(candidate_ids) == 3
     assert any(re.fullmatch(r"a_desk-[0-9a-f]{12}", i) for i in candidate_ids)
     assert rejected["ok"] is True and [r["id"] for r in rejected["result"]["records"]] == [reenter_match.group(1)]
     assert payload["reflow_import_text"] == "import done: source=reflow imported=1 skipped=0 invalid=0"
@@ -245,6 +252,8 @@ def test_portgraph_page_real_winui_smoke(tmp_path):
     assert payload["candidates_after_desktop"] == "candidates (candidate): 2"
     assert payload["assets_candidate"] == "assets (candidate): 2"
     assert payload["assets_rejected"] == "assets (rejected): 1"
+    assert payload["candidates_after_refresh"] == "candidates (candidate): 3"
+    assert payload["refresh_status_text"].startswith("ledger: ok=true ")
     assert payload["write_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"
     assert payload["run_plan_error_text"] in {"write plan requires the confirm checkbox", "plan and requests paths are required"}
     assert payload["run_plan_text"] == "write plan: ok=true executed=1 stopped_at=-"

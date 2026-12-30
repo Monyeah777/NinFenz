@@ -123,7 +123,7 @@
     "python_cli_contract_and_tools": "66 passed",
     "windows_static_tests": "798 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
     "studio_core_tests": "PASS, 10649 assertions",
-    "conformance_required": "92 passed",
+    "conformance_required": "93 passed",
     "python_port_cli_surface": "55 passed (port_cli_surface + port_conformance)",
     "python_broad_regression": "3656 passed (cli_contract, nf_tools, port_mcp_surface, text_hygiene, capability_registry, v6_65_e2e, port_capability_catalog, asset_ledger_contract)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md",
@@ -256,7 +256,9 @@
       "watch_dead_pid": true,
       "filter_candidate": true,
       "filter_rejected": true,
-      "all_partition_filters": true
+      "all_partition_filters": true,
+      "refresh_button": true,
+      "interactive_controls_covered": 48
     },
     "requires": "Release exe + PowerShell + interactive desktop (skips otherwise)"
   }
