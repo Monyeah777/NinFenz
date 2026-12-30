@@ -742,7 +742,7 @@ EXTRA_REQUEST_SPECS["clarification-box-ask"] = {"required": ["root", "task", "ki
 EXTRA_REQUEST_SPECS["port-route"] = {"required":["requirements"],"properties":{"requirements":{"type":"array","minItems":1,"items":{"type":"object"}},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
 EXTRA_REQUEST_SPECS["port-graph-check"] = {"required":["graph"],"properties":{"graph":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
 EXTRA_REQUEST_SPECS["port-stale-diff"] = {"required":["previous","current"],"properties":{"previous":{"type":"object"},"current":{"type":"object"}}}
-EXTRA_REQUEST_SPECS["asset-ledger-list"] = {"required":["root"],"properties":{"root":{"type":"string"},"status":{"enum":["candidate","accepted","canonical","deprecated","rejected"]}}}
+EXTRA_REQUEST_SPECS["asset-ledger-list"] = {"required":["root"],"properties":{"root":{"type":"string"},"status":{"enum":["candidate","accepted","canonical","deprecated","rejected"]},"contract":{"type":"string"},"route_eligible":{"type":"boolean"}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-propose"] = {"required":["root","asset"],"properties":{"root":{"type":"string"},"asset":{"type":"object"}}}
 EXTRA_REQUEST_SPECS["asset-ledger-review"] = {"required":["root","id","decision","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"decision":{"enum":["accept","reject"]},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}

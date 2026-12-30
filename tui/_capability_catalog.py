@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-29.41'
-REGISTRY_DIGEST = '8756f10950f79b98e6a4c48057ff704d2c54759b020aa0eb4c677573d62ffc0d'
+REGISTRY_DIGEST = 'd8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176'
 CAPABILITIES = [{'name': 'a11y-route-init',
   'title': 'a11y-route-init',
   'summary': 'a11y-route-init（）',
@@ -2403,7 +2403,7 @@ CAPABILITIES = [{'name': 'a11y-route-init',
   'deprecated': False,
   'replaced_by': None,
   'required': ['root'],
-  'input_fields': ['root', 'status'],
+  'input_fields': ['contract', 'root', 'route_eligible', 'status'],
   'output_fields': [],
   'input_schema': {'type': 'object',
                    'properties': {'root': {'type': 'string'},
@@ -2411,7 +2411,9 @@ CAPABILITIES = [{'name': 'a11y-route-init',
                                                       'accepted',
                                                       'canonical',
                                                       'deprecated',
-                                                      'rejected']}},
+                                                      'rejected']},
+                                  'contract': {'type': 'string'},
+                                  'route_eligible': {'type': 'boolean'}},
                    'required': ['root'],
                    'additionalProperties': False,
                    'description': 'CLI.md §3 未登记；字段按 core handler 静态核对补录',

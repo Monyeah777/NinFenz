@@ -180,9 +180,18 @@ pub fn asset_ledger_verify(req: &Value) -> OpOutcome {
 pub fn asset_ledger_list(req: &Value) -> OpOutcome {
     let root = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(|| err("root is required"))?;
     let status = req.get("status").and_then(Value::as_str).unwrap_or("candidate");
+    let contract = req.get("contract").and_then(Value::as_str).filter(|s| !s.is_empty());
+    let route_eligible = req.get("route_eligible").and_then(Value::as_bool);
     let ledger = AssetLedger::new(Path::new(root));
-    let records = ledger.list_status(status)?;
-    Ok((0, json!({"schema":"nf-asset-ledger-list/1","status":status,"count":records.len(),"records":records})))
+    let mut records = ledger.list_status(status)?;
+    if let Some(c) = contract {
+        records.retain(|r| r.pointer("/interfaces/provides").and_then(Value::as_array)
+            .map(|a| a.iter().any(|p| p.get("contract").and_then(Value::as_str) == Some(c))).unwrap_or(false));
+    }
+    if let Some(want) = route_eligible {
+        records.retain(|r| crate::asset_ledger::is_route_eligible(r) == want);
+    }
+    Ok((0, json!({"schema":"nf-asset-ledger-list/1","status":status,"contract":contract,"route_eligible":route_eligible,"count":records.len(),"records":records})))
 }
 
 #[cfg(test)]
@@ -224,6 +233,26 @@ mod tests {
         assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], "asset:a_ops-1");
         let listed = asset_ledger_list(&json!({"root":root.to_string_lossy(),"status":"accepted"})).unwrap().1;
         assert_eq!(listed["count"], 1);
+        let _ = std::fs::remove_dir_all(root);
+    }
+    #[test]
+    fn asset_ledger_list_filters_by_contract_and_route_eligibility() {
+        let root = tmp_root(); let ledger = AssetLedger::new(&root);
+        let v1 = json!({"schema":"nf-asset/1","id":"a_ops-filter","kind":"text","name":"filter asset","digest":"a".repeat(64),"size":1});
+        let c = legacy_v1_to_candidate(&v1, "2026-01-01T00:00:00Z").unwrap();
+        ledger.save_candidate(&c).unwrap();
+        ledger.accept_candidate("a_ops-filter", "user", "2026-01-02T00:00:00Z", "ok").unwrap();
+        let hit = asset_ledger_list(&json!({"root":root.to_string_lossy(),"status":"accepted","contract":"nf.asset.legacy.text@1","route_eligible":true})).unwrap().1;
+        assert_eq!(hit["count"], 1);
+        assert_eq!(hit["contract"], "nf.asset.legacy.text@1");
+        assert_eq!(hit["route_eligible"], true);
+        let miss = asset_ledger_list(&json!({"root":root.to_string_lossy(),"status":"accepted","contract":"nf.asset.text@1"})).unwrap().1;
+        assert_eq!(miss["count"], 0);
+        ledger.mark_stale("a_ops-filter", "curator", "2026-01-03T00:00:00Z", "source changed").unwrap();
+        let none = asset_ledger_list(&json!({"root":root.to_string_lossy(),"status":"accepted","contract":"nf.asset.legacy.text@1","route_eligible":true})).unwrap().1;
+        assert_eq!(none["count"], 0);
+        let stale = asset_ledger_list(&json!({"root":root.to_string_lossy(),"status":"accepted","route_eligible":false})).unwrap().1;
+        assert_eq!(stale["count"], 1);
         let _ = std::fs::remove_dir_all(root);
     }
     #[test]

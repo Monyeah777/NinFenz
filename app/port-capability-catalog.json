@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "241b70bab4befccdd4d6a8ed11ce487f27fa57215fbf5755e9aba32a780daca6",
+  "catalog_digest": "0ae885ff4aaf2290d44e04b10655e986d390270365beca3d2b7a4014c34780c9",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -3402,8 +3402,14 @@
         "additionalProperties": false,
         "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
         "properties": {
+          "contract": {
+            "type": "string"
+          },
           "root": {
             "type": "string"
+          },
+          "route_eligible": {
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -41944,7 +41950,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "asset-ledger-list（）",
-      "digest": "73128cd8225c05664e2527106ebf5bc79c6476bde477c090dd30d1759a79e21d",
+      "digest": "dac1d01313172da574e7a7abfded0b413cc6a1c69775cab0a5699c2a98598c5b",
       "id": "core_op:asset-ledger-list",
       "kind": "core_op",
       "provides": [
@@ -67696,7 +67702,7 @@
       "version": "1"
     }
   ],
-  "registry_digest": "8756f10950f79b98e6a4c48057ff704d2c54759b020aa0eb4c677573d62ffc0d",
+  "registry_digest": "d8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176",
   "registry_version": "cap-reg-2026-12-29.41",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"
