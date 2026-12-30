@@ -1854,3 +1854,36 @@ def test_dev_plan_watch_run_once_preserves_execution_memory(tmp_path):
     assert doc2 is not None and doc2["status"] == "finished" and doc2["cycles_completed"] == 1, doc2
     assert doc2["execution_keys"] == [key] and doc2["executions"][key]["attempts"] == 1
     assert doc2["last"]["exec"]["executed"] == 0 and doc2["last"]["exec"]["already"] == 1, doc2["last"]["exec"]
+
+
+def test_dev_plan_watch_task_launcher_runs_on_spaced_paths(tmp_path):
+    import os
+    import subprocess
+    plans_dir = tmp_path / "plans dir"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    state = tmp_path / "watch state"
+    run_cli("dev", "plan-watch", "start", "--dir", str(plans_dir), "--state", str(state),
+            "--interval", "0.05", "--cycles", "1", "--json").envelope()
+    doc = _wait_watch_state(state, lambda d: d.get("status") in ("finished", "failed", "stopped"))
+    assert doc is not None and doc["status"] == "finished" and doc["cycles_completed"] == 1, doc
+    w = run_cli("dev", "plan-watch", "task", "--state", str(state), "--every", "5",
+                "--write", "--json").envelope()["result"]
+    launcher = state / ("run-watch.cmd" if os.name == "nt" else "run-watch.sh")
+    assert launcher.is_file() and w["written"] is True
+    text = launcher.read_text(encoding="utf-8")
+    assert str(state.resolve()) in text and str(plans_dir.resolve()) not in text  # run --once reads request.json
+    assert "--once" in text and "PYTHONPATH" in text
+    for expected_cycles in (2, 3):
+        if os.name == "nt":
+            proc = subprocess.run(["cmd", "/c", str(launcher)], cwd=str(tmp_path), capture_output=True, text=True, timeout=120)
+        else:
+            proc = subprocess.run([str(launcher)], cwd=str(tmp_path), capture_output=True, text=True, timeout=120)
+        assert proc.returncode == 0, (proc.returncode, proc.stdout[-500:], proc.stderr[-500:])
+        doc = json.loads((state / "state.json").read_text(encoding="utf-8"))
+        assert doc["status"] == "finished" and doc["cycles_completed"] == expected_cycles, doc
+        assert doc["last"]["fresh"] == 1 and doc["last"]["stale"] == 0
+        assert doc["last"]["cache"] == {"enabled": True, "hits": 1, "misses": 0}, doc["last"]["cache"]
+        assert doc["execution_keys"] == []

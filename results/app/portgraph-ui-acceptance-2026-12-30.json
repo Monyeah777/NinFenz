@@ -124,7 +124,7 @@
     "windows_static_tests": "797 passed, 1 failed (external uncommitted evidence-guard HEAD/inputs freshness)",
     "studio_core_tests": "PASS, 10648 assertions (includes PortGraphView and PortGraphUiActionsTests)",
     "conformance_required": "87 passed",
-    "python_port_cli_surface": "49 passed (test_port_cli_surface + test_port_conformance, including plan-watch task descriptor/launcher/apply and run --once tests)",
+    "python_port_cli_surface": "50 passed (test_port_cli_surface + test_port_conformance, including plan-watch launcher e2e on spaced paths and disk cache reuse)",
     "python_broad_regression": "292 passed (capability/port/plugin/v6/v7/nf_tools/cli_contract suites; port_cli_surface 44)",
     "acceptance_report": "results/app/PORT_GRAPH_ACCEPTANCE-2026-12-30.md"
   },

@@ -454,6 +454,11 @@ def run_worker(state_dir: Any, *, once: bool = False) -> dict:
     _write_json_atomic(state / "state.json", doc)
     cache_path = state / "stale-cache.json"
     cache: dict = {}
+    if cache_path.is_file():
+        try:
+            cache = sweep_mod.load_cache(cache_path)
+        except AppError:
+            cache = {}
     stop_flag = state / "stop"
     if once:
         try:
