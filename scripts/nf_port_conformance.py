@@ -90,11 +90,16 @@ def build():
     write_hints = all((entry_by_name.get(n, {}).get("annotations") or {}).get("readOnlyHint") is False for n in expected_buckets)
     bucket_ok = read_hint and write_hints and all(buckets.get(op) == bucket and op in names for op, bucket in expected_buckets.items())
     add("port-execution-bucket-boundaries", bucket_ok, "port-call read-only; port-invoke/run/export/audit/pack/import/evidence/ccos/trust each map to their own capability bucket")
+    wrapper_plan_ok = all("plan" in ((entry_by_name.get(n, {}).get("input_schema") or {}).get("properties") or {}) and "requests" in ((entry_by_name.get(n, {}).get("input_schema") or {}).get("properties") or {}) for n in expected_buckets)
+    port_ops_src = (ROOT / "app" / "core" / "src" / "port_ops.rs").read_text(encoding="utf-8")
+    add("write-plan-mode-wired", wrapper_plan_ok and "fn invoke_plan_in_bucket" in port_ops_src, "all 9 write port wrappers accept same-bucket plan+requests mode")
     provider_src = (ROOT / "app" / "cli" / "nf_app" / "plugin_port_provider.py").read_text(encoding="utf-8")
     add("installed-plugin-provider-discovery", "def installed_providers" in provider_src, "installed plugin store can be projected read-only into nf-port-provider/1 descriptors")
     sem = int(cat.get("counts", {}).get("semantic", 0))
     add("semantic-bindings-present", sem > 0, "semantic contract count=%d" % sem, required=False)
-    add("all-capabilities-typed-in-semantic-domain", sem == len(names), "semantic coverage %d/%d" % (sem, len(names)), required=False)
+    op_contracts = [c for c in cts if str(c.get("id", "")).startswith("nf.op.")]
+    typed_op_contracts = [c for c in op_contracts if c.get("implements")]
+    add("all-capabilities-typed-in-semantic-domain", len(typed_op_contracts) == len(op_contracts), "op contracts with explicit semantic implements %d/%d; semantic base contracts=%d" % (len(typed_op_contracts), len(op_contracts), sem), required=False)
 
     req_checks = [c for c in checks if c["required"]]
     adv_checks = [c for c in checks if not c["required"]]

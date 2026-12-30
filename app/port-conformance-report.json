@@ -290,6 +290,12 @@
       "required": true
     },
     {
+      "detail": "all 9 write port wrappers accept same-bucket plan+requests mode",
+      "id": "write-plan-mode-wired",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "installed plugin store can be projected read-only into nf-port-provider/1 descriptors",
       "id": "installed-plugin-provider-discovery",
       "ok": true,
@@ -302,7 +308,7 @@
       "required": false
     },
     {
-      "detail": "semantic coverage 17/885",
+      "detail": "op contracts with explicit semantic implements 0/1770; semantic base contracts=17",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
@@ -321,7 +327,7 @@
     "Studio UI acceptance proof is absent in this report"
   ],
   "registry_digest": "9e2a39fa2d127c1afb72306f863f98c0a91a0159cca3a3a8d7b2f699c241062f",
-  "report_digest": "f131fda991478cb5bc061ea30ce98e44b091d6b04807487f91229d52ec2aeefd",
+  "report_digest": "a6b481879d949bb7e5769507a41ead024f3fe8e9dbc5263c30c3a839cb5dce9d",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -329,6 +335,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 49
+    "required_passed": 50
   }
 }

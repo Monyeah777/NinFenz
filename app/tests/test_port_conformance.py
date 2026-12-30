@@ -17,6 +17,7 @@ def test_report_is_current_and_required_checks_pass():
     assert d["summary"]["required_passed"] >= 30
     assert any(c["id"] == "post-run-reentry-opt-in-wired" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "port-execution-bucket-boundaries" and c["ok"] for c in d["checks"])
+    assert any(c["id"] == "write-plan-mode-wired" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "template-capture-preserves-slot-contract" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "order-reenter-from-order-wired" and c["ok"] for c in d["checks"])
     assert any(c["id"] == "plugin-port-runtime-gated" and c["ok"] for c in d["checks"])
