@@ -6297,4 +6297,7 @@ statement（唯一 canonical 文本）: {10}</value></data>
   <data name="UxCode_PortGraph_PreviousCheckPlaceholder" xml:space="preserve"><value>previous graph-check JSON 路径</value></data>
   <data name="UxCode_PortGraph_CurrentCheckPlaceholder" xml:space="preserve"><value>current graph-check JSON 路径</value></data>
   <data name="UxCode_PortGraph_StaleDiffButton" xml:space="preserve"><value>比较失效节点</value></data>
+  <data name="UxCode_PortGraph_WatchHeader" xml:space="preserve"><value>后台监听状态（state 目录）</value></data>
+  <data name="UxCode_PortGraph_WatchStatePlaceholder" xml:space="preserve"><value>plan-watch 状态目录路径</value></data>
+  <data name="UxCode_PortGraph_WatchStatusButton" xml:space="preserve"><value>读取监听状态</value></data>
 </root>

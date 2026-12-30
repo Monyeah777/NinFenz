@@ -6297,4 +6297,7 @@ candidates: </value></data>
   <data name="UxCode_PortGraph_PreviousCheckPlaceholder" xml:space="preserve"><value>previous graph-check JSON path</value></data>
   <data name="UxCode_PortGraph_CurrentCheckPlaceholder" xml:space="preserve"><value>current graph-check JSON path</value></data>
   <data name="UxCode_PortGraph_StaleDiffButton" xml:space="preserve"><value>Compare stale nodes</value></data>
+  <data name="UxCode_PortGraph_WatchHeader" xml:space="preserve"><value>Background watch status (state directory)</value></data>
+  <data name="UxCode_PortGraph_WatchStatePlaceholder" xml:space="preserve"><value>plan-watch state directory path</value></data>
+  <data name="UxCode_PortGraph_WatchStatusButton" xml:space="preserve"><value>Read watch status</value></data>
 </root>

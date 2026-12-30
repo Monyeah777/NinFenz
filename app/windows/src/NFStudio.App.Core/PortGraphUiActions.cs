@@ -312,6 +312,32 @@ public sealed class PortGraphUiActions
         catch (Exception ex) { return "graph-check parse failed: " + ex.Message; }
     }
 
+    public string WatchStatus(string stateDir)
+    {
+        if (stateDir.Length == 0) return "watch state directory is required";
+        var path = Path.Combine(stateDir, "state.json");
+        if (!File.Exists(path)) return "watch state file missing";
+        try
+        {
+            if (JsonNode.Parse(File.ReadAllText(path)) is not JsonObject state) return "watch state is not a JSON object";
+            if (state["schema"]?.ToString() != "nf-port-plan-watch/1") return "watch state schema is not nf-port-plan-watch/1";
+            var status = state["status"]?.ToString() ?? "-";
+            var pid = state["pid"]?.ToString() ?? "-";
+            var cycles = (state["cycles_completed"] as JsonValue)?.GetValue<int>() ?? 0;
+            var total = (state["cycles"] as JsonValue)?.GetValue<int>() ?? 0;
+            var line = "watch: status=" + status + " pid=" + pid + " cycles=" + cycles + "/" + (total > 0 ? total.ToString() : "until-stopped");
+            if (state["last"] is JsonObject last)
+            {
+                line += " stale=" + ((last["stale"] as JsonValue)?.GetValue<int>() ?? 0) + " fresh=" + ((last["fresh"] as JsonValue)?.GetValue<int>() ?? 0);
+                if (last["exec"] is JsonObject exec)
+                    line += " exec_ok=" + ((exec["ok"] as JsonValue)?.GetValue<int>() ?? 0) + " exec_failed=" + ((exec["failed"] as JsonValue)?.GetValue<int>() ?? 0);
+            }
+            if (state["error"] is JsonValue err && err.TryGetValue<string>(out var message) && message.Length > 0) line += " error=" + message;
+            return line;
+        }
+        catch (Exception ex) { return "watch state parse failed: " + ex.Message; }
+    }
+
     public string Review(string? candidateId, string decision, string reviewer, bool confirmed)
     {
         if (candidateId is null || candidateId.Length == 0) return "select a candidate asset first";

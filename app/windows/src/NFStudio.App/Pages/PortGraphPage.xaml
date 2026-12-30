@@ -101,6 +101,12 @@
                 <HyperlinkButton x:Name="StaleDiffButton" Click="OnStaleDiffClick" />
             </StackPanel>
             <TextBlock x:Name="StaleDiffText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="WatchHeader" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="WatchStateBox" Width="420" />
+                <HyperlinkButton x:Name="WatchStatusButton" Click="OnWatchStatusClick" />
+            </StackPanel>
+            <TextBlock x:Name="WatchText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

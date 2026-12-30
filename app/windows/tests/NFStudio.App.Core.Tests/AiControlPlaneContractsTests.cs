@@ -851,6 +851,23 @@ internal static class AiControlPlaneContractsTests
                 probe.Fail = true; probe.Clear();
                 check(actions.ClosurePlan("nf.op.canonical.out@1", "", false).Contains("closure plan failed") && actions.GraphCheck(graph).Contains("graph check failed") && actions.StaleDiff(prevCheck, curCheck).Contains("stale diff failed"), p + "failures");
                 probe.Fail = false;
+                var watchDir = Path.Combine(home, "watch");
+                Directory.CreateDirectory(watchDir);
+                var watchState = Path.Combine(watchDir, "state.json");
+                File.WriteAllText(watchState, "{\"schema\":\"nf-port-plan-watch/1\",\"status\":\"running\",\"pid\":123,\"cycles\":2,\"cycles_completed\":1,\"last\":{\"stale\":1,\"fresh\":0,\"exec\":{\"ok\":0,\"failed\":1}},\"error\":null}");
+                check(actions.WatchStatus(watchDir) == "watch: status=running pid=123 cycles=1/2 stale=1 fresh=0 exec_ok=0 exec_failed=1", p + "watch");
+                File.WriteAllText(watchState, "{\"schema\":\"nf-port-plan-watch/1\",\"status\":\"finished\",\"pid\":null,\"cycles\":0,\"cycles_completed\":3}");
+                check(actions.WatchStatus(watchDir) == "watch: status=finished pid=- cycles=3/until-stopped", p + "watch.finished");
+                check(actions.WatchStatus(Path.Combine(home, "watch-missing")) == "watch state file missing", p + "watch.missing");
+                check(actions.WatchStatus("") == "watch state directory is required", p + "watch.guard");
+                var watchBad = Path.Combine(home, "watch-bad");
+                Directory.CreateDirectory(watchBad);
+                File.WriteAllText(Path.Combine(watchBad, "state.json"), "{\"schema\":\"other/1\"}");
+                check(actions.WatchStatus(watchBad) == "watch state schema is not nf-port-plan-watch/1", p + "watch.schema");
+                var watchBroken = Path.Combine(home, "watch-broken");
+                Directory.CreateDirectory(watchBroken);
+                File.WriteAllText(Path.Combine(watchBroken, "state.json"), "{nope");
+                check(actions.WatchStatus(watchBroken).StartsWith("watch state parse failed"), p + "watch.parse");
             }
             finally { CoreTestSupport.TryDelete(home); }
         }

@@ -95,6 +95,9 @@ public sealed partial class PortGraphPage : CancellablePage
         PreviousCheckBox.PlaceholderText = UxText.Get("UxCode_PortGraph_PreviousCheckPlaceholder");
         CurrentCheckBox.PlaceholderText = UxText.Get("UxCode_PortGraph_CurrentCheckPlaceholder");
         StaleDiffButton.Content = UxText.Get("UxCode_PortGraph_StaleDiffButton");
+        WatchHeader.Text = UxText.Get("UxCode_PortGraph_WatchHeader");
+        WatchStateBox.PlaceholderText = UxText.Get("UxCode_PortGraph_WatchStatePlaceholder");
+        WatchStatusButton.Content = UxText.Get("UxCode_PortGraph_WatchStatusButton");
     }
 
     private void ApplyAssetLabels()
@@ -132,6 +135,7 @@ public sealed partial class PortGraphPage : CancellablePage
         AutomationProperties.SetName(GraphPathBox, UxText.Get("UxCode_PortGraph_GraphPathPlaceholder"));
         AutomationProperties.SetName(PreviousCheckBox, UxText.Get("UxCode_PortGraph_PreviousCheckPlaceholder"));
         AutomationProperties.SetName(CurrentCheckBox, UxText.Get("UxCode_PortGraph_CurrentCheckPlaceholder"));
+        AutomationProperties.SetName(WatchStateBox, UxText.Get("UxCode_PortGraph_WatchStatePlaceholder"));
     }
 
     private static string Unavailable => UxText.Get("UxCode_PortGraph_ServiceUnavailable");
@@ -232,6 +236,12 @@ public sealed partial class PortGraphPage : CancellablePage
     {
         if (_actions is null) { StaleDiffText.Text = Unavailable; return; }
         StaleDiffText.Text = _actions.StaleDiff((PreviousCheckBox.Text ?? "").Trim(), (CurrentCheckBox.Text ?? "").Trim());
+    }
+
+    private void OnWatchStatusClick(object sender, RoutedEventArgs e)
+    {
+        if (_actions is null) { WatchText.Text = Unavailable; return; }
+        WatchText.Text = _actions.WatchStatus((WatchStateBox.Text ?? "").Trim());
     }
 
     private void Refresh()
