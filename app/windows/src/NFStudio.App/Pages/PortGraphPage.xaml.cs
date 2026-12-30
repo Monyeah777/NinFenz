@@ -60,6 +60,9 @@ public sealed partial class PortGraphPage : CancellablePage
         RouteButton.Content = "查看合同路由";
         TemplatePathBox.PlaceholderText = "模板文件路径（nf-production-template/1）";
         TemplateButton.Content = "查看模板路由";
+        BatchPathBox.PlaceholderText = "批次文件路径（nf-order-batch/1）";
+        OrdersDirBox.PlaceholderText = "订单 JSON 目录";
+        BatchButton.Content = "查看批次路由";
         ReenterHeader.Text = "产物回槽（nf-provenance/1 → candidate）";
         ProvenancePathBox.PlaceholderText = "provenance JSON 文件路径";
         ContentLenBox.PlaceholderText = "内容字节数";
@@ -218,6 +221,40 @@ public sealed partial class PortGraphPage : CancellablePage
         }
         catch (Exception ex) { ReenterText.Text = "provenance 解析失败: " + ex.Message; }
         Refresh();
+    }
+
+    private void OnBatchClick(object sender, RoutedEventArgs e)
+    {
+        if (_vm is null) { BatchText.Text = "PortGraphService 不可用"; return; }
+        var batchPath = (BatchPathBox.Text ?? "").Trim();
+        var ordersDir = (OrdersDirBox.Text ?? "").Trim();
+        if (batchPath.Length == 0 || ordersDir.Length == 0) { BatchText.Text = "请填写批次文件与订单目录"; return; }
+        if (!System.IO.File.Exists(batchPath)) { BatchText.Text = "找不到批次文件"; return; }
+        if (!System.IO.Directory.Exists(ordersDir)) { BatchText.Text = "找不到订单目录"; return; }
+        try
+        {
+            var batch = JsonNode.Parse(System.IO.File.ReadAllText(batchPath)) as JsonObject;
+            if (batch is null) { BatchText.Text = "批次文件不是 JSON 对象"; return; }
+            var orders = new JsonArray();
+            foreach (var file in System.IO.Directory.GetFiles(ordersDir, "*.json"))
+            {
+                var order = JsonNode.Parse(System.IO.File.ReadAllText(file)) as JsonObject;
+                if (order is not null) orders.Add(order);
+            }
+            var result = _vm.OrderBatchPlan(new JsonObject { ["batch"] = batch, ["orders"] = orders, ["root"] = _vm.Root });
+            if (result.Value is { } plan)
+            {
+                var raw = result.Response.Result as JsonObject;
+                var summary = raw?["summary"] as JsonObject;
+                var planned = (summary?["planned"] as JsonValue)?.GetValue<int>() ?? 0;
+                var legacyOrders = (raw?["legacy_orders"] as JsonValue)?.GetValue<int>() ?? 0;
+                BatchText.Text = "批次路由: routable=" + (plan.Routable ? "true" : "false") + " planned=" + planned
+                    + " legacy_orders=" + legacyOrders + " orders=" + orders.Count + " digest=" + (plan.PlanDigest ?? "-");
+            }
+            else
+                BatchText.Text = "批次路由失败: " + (result.Response.Error?.Message ?? "unknown");
+        }
+        catch (Exception ex) { BatchText.Text = "批次解析失败: " + ex.Message; }
     }
 
     private void RefreshCandidates()

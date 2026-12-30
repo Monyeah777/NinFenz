@@ -68,7 +68,11 @@
       "ContentLenBox",
       "ContractBox",
       "ReenterButton",
-      "ReenterText"
+      "ReenterText",
+      "BatchPathBox",
+      "OrdersDirBox",
+      "BatchButton",
+      "BatchText"
     ],
     "confirm_gate": "invoke ExecButton without checkbox -> ExecText = 执行写计划需要勾选确认",
     "read_only_plan_exec_ok": true,
@@ -85,7 +89,9 @@
     "template_route_query_text": "模板路由: routable=false legacy=false plans=0 digest=89b49f5178523c62e6ad1ac57ad8e9713fae162bcd5cecba4a36b2c88a08477b",
     "reenter_ok": true,
     "reenter_text": "回槽完成: id=a_art-6a7dc771f406 status=candidate",
-    "candidate_header_after_reenter": "候选资产（candidate）: 1"
+    "candidate_header_after_reenter": "候选资产（candidate）: 1",
+    "batch_route_query_ok": true,
+    "batch_route_query_text": "批次路由: routable=false planned=1 legacy_orders=1 orders=1 digest=5c735a69750cf94bb0b729a0953764aed6685df34c6f34afcea67e7cfb089945"
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",

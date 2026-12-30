@@ -66,6 +66,12 @@
                 <Button x:Name="TemplateButton" Click="OnTemplateClick" />
             </StackPanel>
             <TextBlock x:Name="TemplateText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="BatchPathBox" Width="300" />
+                <TextBox x:Name="OrdersDirBox" Width="300" />
+                <Button x:Name="BatchButton" Click="OnBatchClick" />
+            </StackPanel>
+            <TextBlock x:Name="BatchText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
             <TextBlock x:Name="ReenterHeader" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="ProvenancePathBox" Width="360" />
