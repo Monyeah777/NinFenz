@@ -63,7 +63,7 @@ internal static class I01DiagnosticsLifecycleTests
             check(Str(okEnd, "op_id") != Str(failEnd, "op_id"), "i01 op_id differs per invocation");
 
             var probe = events.FirstOrDefault(e => Str(e, "stage") == "i01_inside_op_probe");
-            check(probe.ValueKind == JsonValueKind.Object && Str(probe, "op_id") == Str(okEnd, "op_id") && Str(probe, "runId") == StartupDiag.RunId && Str(probe, "sessionId") == StartupDiag.SessionId && Str(probe, "ms") == "7", "i01 events written inside one op inherit op_id/runId/sessionId");
+            check(probe.ValueKind == JsonValueKind.Object && Str(probe, "op_id") == Str(okEnd, "op_id") && Str(probe, "runId") == StartupDiag.RunId && Str(probe, "sessionId") == StartupDiag.SessionId && Num(probe, "ms") == 7, "i01 events written inside one op inherit op_id/runId/sessionId");
 
             CheckPerf(check, dir, events, okEnd, failEnd);
             CheckBundle(check, dir);

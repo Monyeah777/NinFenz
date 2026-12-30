@@ -1,4 +1,6 @@
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
+using NFStudio.App.Core.Domain.Workbench;
 
 // P-01：perf harness 是同一测试程序的一个模式，不新增测试项目（windows_docs_stats 计数/README 保持 8）。
 if (args.Length > 0 && args[0] == "--perf-harness")
@@ -8,7 +10,46 @@ if (args.Length > 0 && args[0] == "--perf-harness")
 
 NFStudio.App.Core.Tests.CoreUxTextTestCatalog.InstallZh();
 var failures = new List<string>();
-void Check(bool ok, string label) { if (!ok) failures.Add(label); }
+var checkCount = 0;
+void Check(bool ok, string label)
+{
+    Interlocked.Increment(ref checkCount);
+    if (!ok) { lock (failures) failures.Add(label); }
+}
+
+if (args.Contains("--shared-runtime"))
+{
+    NFStudio.App.Core.Tests.SharedRuntimeTests.Run(Check);
+    foreach (var failure in failures) Console.Error.WriteLine(failure);
+    Console.WriteLine($"Runtime: {checkCount} checks, {failures.Count} failures");
+    return failures.Count == 0 ? 0 : 1;
+}
+
+if (args.Contains("--batch-execution-regressions"))
+{
+    NFStudio.App.Core.Tests.BatchExecutionTests.Run(Check);
+    foreach (var failure in failures) Console.Error.WriteLine(failure);
+    Console.WriteLine($"Batch execution regressions: {checkCount} checks, {failures.Count} failures");
+    return failures.Count == 0 ? 0 : 1;
+}
+
+var reviewRows = ReviewLines.Read("alpha\r\nbeta\rgamma\nalpha");
+Check(reviewRows.Count == 4 && reviewRows[2].Offset == "alpha\r\nbeta\r".Length, "review respects mixed line endings");
+Check(ReviewLines.Locate(reviewRows, reviewRows[0]) == -1, "review never guesses repeated anchors");
+Check(ReviewLines.Locate(ReviewLines.Read("x\nbeta"), reviewRows[1]) == 1, "review follows unique text");
+var comparedRows = ReviewLines.Compare(reviewRows, ReviewLines.Read("gamma\nnew\nalpha"));
+Check(comparedRows == new ReviewCounts(1, 1, 1, 1), "review separates duplicates from exact and unmatched");
+var inspected = ReviewLines.Read("""{"a/b~":[null,"",0,false,{}]}""", true);
+Check(inspected[2].Path == "/a~1b~0/2" && inspected.Select(r => r.Value).SequenceEqual(new[] { "null", "\"\"", "0", "false", "{}" }), "review preserves typed values and escapes pointers");
+Check(ReviewLines.Read("{broken", true).Single().Value == "{broken", "review keeps invalid source intact");
+Check(ReviewLines.Read(new string('\n', 2400)).Count == ReviewLines.Limit, "bounded review");
+var boundaryNodes = new[] { "a", "b", "x" }.Select(id => new AdeGraphNode(id, "block", id, id, "v", 0));
+var boundaryEdges = new WorkbenchGraphEdgeView[] { new("x","a","uses"), new("x","b","uses"),
+    new("a","b","uses"), new("b","a","uses"), new("b","missing","uses") };
+var boundaryView = NodeBoundary.Inspect(boundaryNodes, boundaryEdges, new HashSet<string> { "a", "b" });
+Check(boundaryView.HasCycle && boundaryView.Inputs.Count == 2 && boundaryView.Outputs.Count == 1 &&
+    boundaryView.Shared.Single() == "x" && boundaryView.Missing.Single() == "missing", "trace cycles and shared boundary");
+Check(!NodeBoundary.Inspect(boundaryNodes, boundaryEdges, new HashSet<string> { "a" }).HasCycle, "outside cycle is not internal");
 
 var layout = WorkbenchLayoutStore.Default();
 Check(layout.Preset == WorkbenchPreset.Studio, "default preset studio");
@@ -282,6 +323,7 @@ finally { try { Directory.Delete(szdir, true); } catch { } try { File.Delete(szd
 // 2026-12-23 安全整改续回归（新文件 SecurityRegressions.cs）
 NFStudio.App.Core.Tests.SecurityRegressions.Run(Check);
 NFStudio.App.Core.Tests.ProcessRunnerTests.Run(Check);
+NFStudio.App.Core.Tests.BatchExecutionTests.Run(Check);
 NFStudio.App.Core.Tests.PackInstallerTests.Run(Check);
 NFStudio.App.Core.Tests.EnsureConcurrencyTests.Run(Check);
 NFStudio.App.Core.Tests.WorkbenchPersistenceTests.Run(Check);
@@ -565,11 +607,6 @@ NFStudio.App.Core.Tests.VariablesReadingContractsTests.Run(Check);
 NFStudio.App.Core.Tests.OfflineDiffContractsTests.Run(Check);
 NFStudio.App.Core.Tests.AssemblyViewContractsTests.Run(Check);
 
-if (failures.Count > 0)
-{
-    Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
-    return 1;
-}
 var diff = WorkbenchCodeOps.DiffLines(string.Join(((char)10).ToString(), new[] { "a", "b", "c" }), string.Join(((char)10).ToString(), new[] { "a", "B", "c" }));
 if (!diff.Contains("- b") || !diff.Contains("+ B") || !diff.Contains("  a")) throw new Exception("diff lines failed");
 var jsonOk = WorkbenchCodeOps.Check("JSON", "{\"a\":1}");
@@ -588,5 +625,12 @@ if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement ti
 NFStudio.App.Core.Tests.I01DiagnosticsLifecycleTests.Run(Check);
 NFStudio.App.Core.Tests.AccessibilityZoomLayoutTests.Run(Check);
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
+NFStudio.App.Core.Tests.SharedRuntimeTests.Run(Check);
+if (failures.Count > 0)
+{
+    Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
+    return 1;
+}
+Console.WriteLine($"Assertions: {checkCount}, failures: {failures.Count}");
 Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library");
 return 0;

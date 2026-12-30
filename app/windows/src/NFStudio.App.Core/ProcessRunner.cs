@@ -95,6 +95,14 @@ public static class ProcessRunner
 {
     public static async Task<ProcessRunResult> RunAsync(ProcessStartInfo psi, CancellationToken ct = default, TimeSpan? timeout = null, ProcessScope? owner = null)
     {
+        ArgumentNullException.ThrowIfNull(psi);
+        ct.ThrowIfCancellationRequested();
+        if (psi.UseShellExecute || !psi.RedirectStandardOutput || !psi.RedirectStandardError)
+            throw new ArgumentException("ProcessRunner requires redirected stdout/stderr and UseShellExecute=false.", nameof(psi));
+        // Validate the timeout before starting a child that may write files or invoke external tools.
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        linked.CancelAfter(timeout ?? TimeSpan.FromSeconds(180));
+        linked.Token.ThrowIfCancellationRequested();
         var scope = owner ?? ProcessRegistry.Global;
         if (scope.IsClosed) throw new OperationCanceledException("process scope closed: " + scope.Name);
         using var proc = new Process { StartInfo = psi };
@@ -106,22 +114,31 @@ public static class ProcessRunner
         }
         try
         {
-            var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-            var stderrTask = proc.StandardError.ReadToEndAsync();
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            linked.CancelAfter(timeout ?? TimeSpan.FromSeconds(180));
-            try { await proc.WaitForExitAsync(linked.Token).ConfigureAwait(false); }
+            var stdoutTask = proc.StandardOutput.ReadToEndAsync(linked.Token);
+            var stderrTask = proc.StandardError.ReadToEndAsync(linked.Token);
+            try
+            {
+                await proc.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+                return new ProcessRunResult(proc.ExitCode, await stdoutTask.ConfigureAwait(false), await stderrTask.ConfigureAwait(false), false);
+            }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
                 KillTree(proc);
+                await ObserveOutputAsync(stdoutTask, stderrTask).ConfigureAwait(false);
                 return new ProcessRunResult(-1, "", "", true);
             }
             catch (OperationCanceledException)
             {
                 KillTree(proc);
+                await ObserveOutputAsync(stdoutTask, stderrTask).ConfigureAwait(false);
                 throw;
             }
-            return new ProcessRunResult(proc.ExitCode, await stdoutTask.ConfigureAwait(false), await stderrTask.ConfigureAwait(false), false);
+        }
+        catch
+        {
+            // Configuration/stream failures after Start must not orphan a live child.
+            KillTree(proc);
+            throw;
         }
         finally { scope.Remove(proc); }
     }
@@ -129,6 +146,13 @@ public static class ProcessRunner
     /// <summary>同步服务桥接用；实现与 RunAsync 相同。</summary>
     public static ProcessRunResult Run(ProcessStartInfo psi, CancellationToken ct = default, TimeSpan? timeout = null, ProcessScope? owner = null) =>
         RunAsync(psi, ct, timeout, owner).GetAwaiter().GetResult();
+
+    private static async Task ObserveOutputAsync(Task<string> stdout, Task<string> stderr)
+    {
+        try { await Task.WhenAll(stdout, stderr).ConfigureAwait(false); }
+        catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException)
+        { Debug.WriteLine("ProcessRunner output cancelled: " + ex.Message); }
+    }
 
     private static void KillTree(Process proc)
     {

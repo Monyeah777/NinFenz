@@ -2,6 +2,8 @@ using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using CoreNative = NFStudio.CoreClient.CoreClient;
 
+NFStudio.App.Core.Tests.CoreUxTextTestCatalog.InstallZh();
+
 if (FeatureRegistry.Modules.Count != 38) return 1;
 if (FeatureRegistry.Modules.First(m => m.Id == "A4").Windows != "full") return 2;
 
@@ -16,7 +18,7 @@ if (workspace.Tabs.Count != 2 || workspace.Current.Id != "author.editor") return
 var commands = workspace.Commands("export");
 if (commands.Count == 0 || commands.All(r => r.Id != "assemble.export")) return 6;
 
-var projectRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "projects-smoke");
+var projectRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "projects-smoke-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(projectRoot);
 File.WriteAllText(Path.Combine(projectRoot, "p1.nfproject.json"), """
 {"id":"p-smoke","title":"Smoke","status":"authored"}
@@ -25,7 +27,7 @@ var projects = new ProjectStore(projectRoot).List();
 if (projects.All(p => p.Id != "p-smoke")) return 7;
 if (new ProjectStore(projectRoot).Read(projects.First(p => p.Id == "p-smoke").Path)?.Id != "p-smoke") return 8;
 
-var packRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-smoke");
+var packRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-smoke-" + Guid.NewGuid().ToString("N"));
 var packDir = Path.Combine(packRoot, "demo-pack");
 Directory.CreateDirectory(packDir);
 File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
@@ -105,7 +107,7 @@ File.WriteAllText(projectFile, projectNode.ToJsonString());
 
 var library = Environment.GetEnvironmentVariable("NF_CORE_DLL");
 var coreRan = !string.IsNullOrWhiteSpace(library) && File.Exists(library);
-if (coreRan)
+if (coreRan && library is not null)
 {
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);

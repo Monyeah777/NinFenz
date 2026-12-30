@@ -14,9 +14,15 @@ public static class StartupDiag
     private const int DefaultMaxCrashFiles = 20;
 
     private static readonly object Gate = new();
-    private static readonly List<string> _events = new();
-    private static readonly List<OpSample> _opSamples = new();
-    private static string _root = "";
+    private const int EventLimit = 16_384;
+    private const int EventCharLimit = 4 * 1024 * 1024;
+    private const int SampleLimit = 4096;
+    private static readonly Queue<string> _events = new();
+    private static readonly Queue<OpSample> _opSamples = new();
+    private static int _eventChars;
+    private static long _discardedSamples;
+    private static string? _lastLogPath;
+    private static volatile string _root = "";
 
     static StartupDiag()
     {
@@ -29,7 +35,7 @@ public static class StartupDiag
     /// <summary>进程内会话 id；与 runId/op_id 一起关联一次操作的全部事件。</summary>
     public static string SessionId { get; } = Guid.NewGuid().ToString("N")[..12];
     public static string Root => _root;
-    public static IReadOnlyList<string> Events => _events;
+    public static IReadOnlyList<string> Events { get { lock (Gate) return _events.ToArray(); } }
     public static long MaxLogBytes { get; private set; } = DefaultMaxLogBytes;
     public static int MaxLogFiles { get; private set; } = DefaultMaxLogFiles;
     public static int MaxCrashFiles { get; private set; } = DefaultMaxCrashFiles;
@@ -40,12 +46,23 @@ public static class StartupDiag
         if (maxLogBytes < 1024) throw new ArgumentOutOfRangeException(nameof(maxLogBytes), "maxLogBytes must be >= 1024");
         if (maxLogFiles < 2) throw new ArgumentOutOfRangeException(nameof(maxLogFiles), "maxLogFiles must be >= 2");
         if (maxCrashFiles < 1) throw new ArgumentOutOfRangeException(nameof(maxCrashFiles), "maxCrashFiles must be >= 1");
-        lock (Gate) { MaxLogBytes = maxLogBytes; MaxLogFiles = maxLogFiles; MaxCrashFiles = maxCrashFiles; }
+        lock (Gate) { MaxLogBytes = maxLogBytes; MaxLogFiles = maxLogFiles; MaxCrashFiles = maxCrashFiles; _lastLogPath = null; }
     }
 
     public static void Init(string root)
     {
-        _root = root;
+        lock (Gate)
+        {
+            if (!string.Equals(root, _root, StringComparison.Ordinal))
+            {
+                _events.Clear();
+                _opSamples.Clear();
+                _eventChars = 0;
+                _discardedSamples = 0;
+                _lastLogPath = null;
+                _root = root;
+            }
+        }
         CoreOpTrace.Observer = CoreOpDiagnostics.Instance;
         if (root.Length == 0) return;
         try { Directory.CreateDirectory(Path.Combine(root, "logs")); Directory.CreateDirectory(Path.Combine(root, "crashes")); Directory.CreateDirectory(Path.Combine(root, "state")); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.Init: " + ex.Message); }
@@ -53,6 +70,9 @@ public static class StartupDiag
 
     /// <summary>启动/操作事件：内存 + logs/startup-&lt;date&gt;.ndjson（追加；可配置轮转，默认 50 × 10MB）。</summary>
     public static void Mark(string stage, Dictionary<string, object?>? extra = null)
+        => WriteEvent(stage, extra, coreEvent: false);
+
+    private static void WriteEvent(string stage, Dictionary<string, object?>? extra, bool coreEvent)
     {
         try
         {
@@ -65,24 +85,58 @@ public static class StartupDiag
             };
             var opId = CoreOpDiagnostics.CurrentOpId;
             if (opId is not null) doc["op_id"] = opId;
-            if (extra is not null) foreach (var kv in extra) doc[kv.Key] = kv.Value;
-            var line = JsonSerializer.Serialize(doc) + "\n";
+            if (extra is not null)
+                foreach (var (key, value) in extra)
+                {
+                    if (coreEvent) doc[key] = value;
+                    else if (key != "op_id" && !doc.ContainsKey(key)) doc[key] = RedactField(key, value);
+                }
             lock (Gate)
             {
-                _events.Add(line.Trim());
-                if (_root.Length == 0) return;
-                var dir = Path.Combine(_root, "logs");
-                Directory.CreateDirectory(dir);
-                var day = DateTime.UtcNow.ToString("yyyyMMdd");
-                var path = Path.Combine(dir, "startup-" + day + ".ndjson");
-                var bytes = Encoding.UTF8.GetByteCount(line);
-                var current = File.Exists(path) ? new FileInfo(path).Length : 0;
-                if (current > 0 && current + bytes > MaxLogBytes) RotateLog(dir, path, "startup-" + day);
-                File.AppendAllText(path, line);
-                TrimOldLogs(dir, path);
+                var line = JsonSerializer.Serialize(doc);
+                if (line.Length > EventCharLimit || Encoding.UTF8.GetByteCount(line) + 1 > MaxLogBytes)
+                    line = JsonSerializer.Serialize(new { stage = "event_too_large", runId = RunId, sessionId = SessionId, chars = line.Length });
+                _events.Enqueue(line);
+                _eventChars += line.Length;
+                while (_events.Count > EventLimit || _eventChars > EventCharLimit) _eventChars -= _events.Dequeue().Length;
+                if (_root.Length > 0) AppendLog(line);
             }
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.Mark: " + ex.Message); }
+    }
+
+    private static object? RedactField(string key, object? value)
+    {
+        if (value is null) return null;
+        if (SecurityService.IsSensitiveField(key)) return "[redacted]";
+        if (value is string text) return SecurityService.RedactText(text);
+        if (value.GetType().IsPrimitive || value is decimal or DateTime or DateTimeOffset or Guid) return value;
+        return RedactNested(JsonSerializer.SerializeToElement(value));
+    }
+
+    private static object? RedactNested(JsonElement element) => element.ValueKind switch
+    {
+        JsonValueKind.Object => element.EnumerateObject().ToDictionary(p => p.Name,
+            p => SecurityService.IsSensitiveField(p.Name) ? "[redacted]" : RedactNested(p.Value)),
+        JsonValueKind.Array => element.EnumerateArray().Select(RedactNested).ToArray(),
+        JsonValueKind.String => SecurityService.RedactText(element.GetString()),
+        _ => element
+    };
+
+    // The file count changes on rotation or when a new daily file is opened, not on every op.
+    private static void AppendLog(string line)
+    {
+        var dir = Path.Combine(_root, "logs");
+        var stem = "startup-" + DateTime.UtcNow.ToString("yyyyMMdd");
+        var path = Path.Combine(dir, stem + ".ndjson");
+        var file = new FileInfo(path);
+        var fresh = _lastLogPath != path || !file.Exists;
+        if (fresh) Directory.CreateDirectory(dir);
+        var rotate = file.Exists && file.Length > 0 && file.Length + Encoding.UTF8.GetByteCount(line) + 1 > MaxLogBytes;
+        if (rotate) RotateLog(dir, path, stem);
+        File.AppendAllText(path, line + "\n");
+        if (fresh || rotate) TrimOldLogs(dir, path);
+        _lastLogPath = path;
     }
 
     /// <summary>轮转：当前文件 → .1，旧 .i → .i+1；重建前删掉最旧槽位，保证带上当前文件共 MaxLogFiles 个。</summary>
@@ -116,10 +170,10 @@ public static class StartupDiag
 
     internal static void CoreOpStarted(string opId, string op, string name)
     {
-        Mark("core_op_start", new Dictionary<string, object?>
+        WriteEvent("core_op_start", new Dictionary<string, object?>
         {
             ["event"] = "core_op_start", ["op_id"] = opId, ["op"] = op, ["name"] = name, ["op_name"] = name
-        });
+        }, coreEvent: true);
     }
 
     /// <summary>I-01：每次 core op 一条完成事件 {op_id, op, name, duration_ms, ok, error_code} + 同源内存样本。</summary>
@@ -129,13 +183,14 @@ public static class StartupDiag
         var code = ok ? "" : (errorCode ?? "");
         lock (Gate)
         {
-            _opSamples.Add(new OpSample { OpId = opId, Op = op, Name = name, DurationMs = ms, Ok = ok, ErrorCode = code, Exit = exit });
+            if (_opSamples.Count == SampleLimit) { _opSamples.Dequeue(); _discardedSamples++; }
+            _opSamples.Enqueue(new OpSample { OpId = opId, Op = op, Name = name, DurationMs = ms, Ok = ok, ErrorCode = code, Exit = exit });
+            WriteEvent("core_op", new Dictionary<string, object?>
+            {
+                ["event"] = "core_op", ["op_id"] = opId, ["op"] = op, ["name"] = name, ["op_name"] = name,
+                ["duration_ms"] = ms, ["ms"] = ms, ["ok"] = ok, ["error_code"] = code, ["errorCode"] = code, ["exit"] = exit
+            }, coreEvent: true);
         }
-        Mark("core_op", new Dictionary<string, object?>
-        {
-            ["event"] = "core_op", ["op_id"] = opId, ["op"] = op, ["name"] = name, ["op_name"] = name,
-            ["duration_ms"] = ms, ["ms"] = ms, ["ok"] = ok, ["error_code"] = code, ["errorCode"] = code, ["exit"] = exit
-        });
     }
 
     public static string? WriteCrash(Exception ex, string phase = "unknown")
@@ -144,7 +199,7 @@ public static class StartupDiag
         {
             var dir = Path.Combine(_root.Length > 0 ? _root : Path.GetTempPath(), "crashes");
             Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, "crash-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + BootId + ".json");
+            var path = Path.Combine(dir, "crash-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + BootId + "-" + Guid.NewGuid().ToString("N") + ".json");
             var doc = new Dictionary<string, object?>
             {
                 ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
@@ -165,32 +220,44 @@ public static class StartupDiag
     {
         try
         {
-            if (_root.Length == 0) return null;
+            var root = Root;
+            if (root.Length == 0) return null;
             var full = Path.GetFullPath(zipPath);
-            Directory.CreateDirectory(Path.GetDirectoryName(full).Require());
-            var sources = new List<(string Name, string Path)>();
-            foreach (var sub in new[] { "logs", "crashes", "state" })
-            {
-                var d = Path.Combine(_root, sub);
-                if (!Directory.Exists(d)) continue;
-                foreach (var f in Directory.EnumerateFiles(d).OrderBy(x => x, StringComparer.Ordinal).Take(200))
-                    sources.Add((sub + "/" + Path.GetFileName(f), f));
-            }
-            using var stream = new FileStream(full, FileMode.Create, FileAccess.Write, FileShare.Read);
-            using var zip = new ZipArchive(stream, ZipArchiveMode.Create);
-            WriteZipText(zip, "manifest.json", JsonSerializer.Serialize(new Dictionary<string, object?>
-            {
-                ["schema"] = "nf-diagnostics-bundle/1", ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
-                ["session"] = SessionId, ["sessionId"] = SessionId,
-                ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["files"] = sources.Count + 1, ["perf"] = "perf.json",
-                ["features"] = new[] { "startup_ndjson", "core_op_trace", "perf_json", "crash", "boot_marks" }
-            }, new JsonSerializerOptions { WriteIndented = true }));
-            WriteZipText(zip, "perf.json", BuildPerfJson());
-            foreach (var (name, file) in sources)
-                WriteZipText(zip, name, SecurityService.RedactText(File.ReadAllText(file)));
+            if (!string.Equals(Path.GetExtension(full), ".zip", StringComparison.OrdinalIgnoreCase)) return null;
+            AtomicFile.WriteStream(full, stream => WriteBundle(stream, root));
             return full;
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.ExportBundle: " + ex.Message); return null; }
+    }
+
+    private static void WriteBundle(Stream stream, string root)
+    {
+        using var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+        WriteZipText(zip, "perf.json", BuildPerfJson());
+        var count = 1;
+        var skipped = 0;
+        foreach (var (sub, pattern) in new[] { ("logs", "startup-*.ndjson"), ("crashes", "crash-*.json"), ("state", "boot-marks.json") })
+        {
+            var dir = new DirectoryInfo(Path.Combine(root, sub));
+            if (!dir.Exists || dir.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
+            foreach (var file in dir.EnumerateFiles(pattern).OrderByDescending(f => f.LastWriteTimeUtc).Take(200))
+            {
+                if (file.Attributes.HasFlag(FileAttributes.ReparsePoint)) { skipped++; continue; }
+                using var input = file.Open(FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                if (input.Length > DefaultMaxLogBytes) { skipped++; continue; }
+                using var reader = new StreamReader(input);
+                WriteZipText(zip, sub + "/" + file.Name, SecurityService.RedactText(reader.ReadToEnd()));
+                count++;
+            }
+        }
+        if (root != Root) throw new IOException("Diagnostic data root changed during export.");
+        WriteZipText(zip, "manifest.json", JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["schema"] = "nf-diagnostics-bundle/1", ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
+            ["session"] = SessionId, ["sessionId"] = SessionId,
+            ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["files"] = count, ["skipped"] = skipped, ["perf"] = "perf.json",
+            ["features"] = new[] { "startup_ndjson", "core_op_trace", "perf_json", "crash", "boot_marks" }
+        }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     /// <summary>I-01：从与 JSONL 同源的 op 样本生成 perf.json（nearest-rank p50/p95）。</summary>
@@ -209,17 +276,21 @@ public static class StartupDiag
     /// <summary>perf.json 文档：schema nf-windows-perf/1；operations 聚合 + samples 原始 op 完成记录。</summary>
     public static string BuildPerfJson()
     {
-        List<OpSample> samples;
+        OpSample[] snapshot;
+        long discarded;
         lock (Gate)
         {
-            samples = _opSamples.OrderBy(s => s.OpId, StringComparer.Ordinal).ThenBy(s => s.Op, StringComparer.Ordinal).ToList();
+            snapshot = _opSamples.ToArray();
+            discarded = _discardedSamples;
         }
+        var samples = snapshot.OrderBy(s => s.OpId, StringComparer.Ordinal).ToList();
         var doc = new Dictionary<string, object?>
         {
             ["schema"] = PerfSchema, ["source"] = "startup-diag", ["generated_at"] = DateTimeOffset.UtcNow.ToString("O"),
             ["boot"] = BootId, ["run"] = BootId, ["runId"] = BootId,
             ["session"] = SessionId, ["sessionId"] = SessionId,
             ["sample_count"] = samples.Count, ["percentile_method"] = "nearest-rank",
+            ["sample_limit"] = SampleLimit, ["discarded_samples"] = discarded,
             ["operations"] = BuildPerfOperations(samples),
             ["samples"] = samples.Select(PerfSample).ToList()
         };
@@ -285,21 +356,23 @@ public static class StartupDiag
     {
         try
         {
-            Directory.CreateDirectory(Path.Combine(_root, "state"));
-            var path = Path.Combine(_root, "state", "boot-marks.json");
-            var now = DateTimeOffset.UtcNow;
-            var marks = new List<BootMark>();
-            if (File.Exists(path))
+            var root = Root;
+            if (root.Length == 0) return false;
+            var path = Path.Combine(root, "state", "boot-marks.json");
+            return AtomicFile.WithExclusiveAccess(path, () =>
             {
-                try { marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new(); }
-                catch (Exception corrupt) { marks = new(); StartupDiag.Mark("boot_marks_corrupt", new() { ["error"] = corrupt.GetType().Name }); }
-            }
-            var recent = marks.Where(m => !m.completed && DateTimeOffset.TryParse(m.at, out var t) && now - t <= TimeSpan.FromMinutes(10)).ToList();
-            var recovery = recent.Count >= 2;
-            marks = marks.Where(m => DateTimeOffset.TryParse(m.at, out var t) && now - t <= TimeSpan.FromDays(1)).ToList();
-            marks.Add(new BootMark { boot = BootId, at = now.ToString("O"), completed = false });
-            AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
-            return recovery;
+                var now = DateTimeOffset.UtcNow;
+                var marks = LoadBootMarks(path, now);
+                // A new window shares BootId with the first window. Never reopen a completed boot.
+                if (marks.All(m => m.boot != BootId))
+                {
+                    marks.Add(new BootMark { boot = BootId, at = now.ToString("O") });
+                    AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
+                }
+                return marks.Where(m => m.boot != BootId && !m.completed && DateTimeOffset.TryParse(m.at, out var t)
+                        && now - t <= TimeSpan.FromMinutes(10))
+                    .Select(m => m.boot).Distinct(StringComparer.Ordinal).Take(2).Count() == 2;
+            });
         }
         catch (Exception ex)
         {
@@ -309,16 +382,39 @@ public static class StartupDiag
         }
     }
 
+    private static List<BootMark> LoadBootMarks(string path, DateTimeOffset now)
+    {
+        if (!File.Exists(path)) return new();
+        try
+        {
+            var marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new();
+            return marks.Where(m => m is not null && !string.IsNullOrWhiteSpace(m.boot) &&
+                DateTimeOffset.TryParse(m.at, out var t) && t <= now && now - t <= TimeSpan.FromDays(1)).ToList();
+        }
+        catch (JsonException ex)
+        {
+            Mark("boot_marks_corrupt", new() { ["error"] = ex.GetType().Name });
+            return new();
+        }
+    }
+
     /// <summary>走到 ready 才算完成启动（崩溃/核心失败会使它保持 incomplete → 计入下次 Recovery 判定）。</summary>
     public static void CompleteBoot()
     {
         try
         {
-            var path = Path.Combine(_root, "state", "boot-marks.json");
-            if (!File.Exists(path)) return;
-            var marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new();
-            foreach (var m in marks) if (m.boot == BootId) m.completed = true;
-            AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
+            var root = Root;
+            if (root.Length == 0) return;
+            var path = Path.Combine(root, "state", "boot-marks.json");
+            AtomicFile.WithExclusiveAccess(path, () =>
+            {
+                var marks = LoadBootMarks(path, DateTimeOffset.UtcNow);
+                var pending = marks.Where(m => m.boot == BootId && !m.completed).ToList();
+                if (pending.Count == 0) return false;
+                foreach (var mark in pending) mark.completed = true;
+                AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
+                return true;
+            });
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.CompleteBoot: " + ex.Message); }
     }

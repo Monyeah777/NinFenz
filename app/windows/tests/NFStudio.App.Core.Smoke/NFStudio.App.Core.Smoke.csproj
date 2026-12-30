@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/NFStudio.App.Core/NFStudio.App.Core.csproj" />
+    <Compile Include="../NFStudio.App.Core.Tests/CoreUxTextTestCatalog.cs" Link="SharedTests/CoreUxTextTestCatalog.cs" />
   </ItemGroup>
 </Project>

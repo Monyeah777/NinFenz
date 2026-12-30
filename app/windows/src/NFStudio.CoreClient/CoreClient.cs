@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -101,7 +100,20 @@ public sealed class CoreClient : IDisposable
     private delegate void FreeFn(IntPtr ptr);
     private delegate IntPtr AbiFn();
 
-    private readonly IntPtr _library;
+    // Dispose rejects new callers immediately. SafeHandle keeps all exports mapped
+    // until the last in-flight call has finished using and freeing native memory.
+    private sealed class ModuleHandle : SafeHandle
+    {
+        internal ModuleHandle(IntPtr module) : base(IntPtr.Zero, true) => SetHandle(module);
+        public override bool IsInvalid => handle == IntPtr.Zero;
+        protected override bool ReleaseHandle()
+        {
+            NativeLibrary.Free(handle);
+            return true;
+        }
+    }
+
+    private readonly ModuleHandle _library;
     private readonly CallFn _call;
     private readonly FreeFn _free;
     private readonly AbiFn _abiVersion;
@@ -112,7 +124,7 @@ public sealed class CoreClient : IDisposable
     private CoreClient(string libraryPath, IntPtr library, CallFn call, FreeFn free, AbiFn abiVersion)
     {
         LibraryPath = libraryPath;
-        _library = library;
+        _library = new ModuleHandle(library);
         _call = call;
         _free = free;
         _abiVersion = abiVersion;
@@ -151,19 +163,40 @@ public sealed class CoreClient : IDisposable
 
     public string AbiVersion()
     {
-        ThrowIfDisposed();
-        var ptr = _abiVersion();
-        return ptr == IntPtr.Zero ? "" : Marshal.PtrToStringUTF8(ptr) ?? "";
+        AcquireModule();
+        try
+        {
+            if (_library.IsInvalid) return "nf-app-core/1"; // managed test transport
+            var ptr = _abiVersion();
+            return ptr == IntPtr.Zero ? "" : Marshal.PtrToStringUTF8(ptr) ?? "";
+        }
+        finally { _library.DangerousRelease(); }
     }
 
-    private void ThrowIfDisposed()
+    private void AcquireModule()
     {
-        if (Volatile.Read(ref _disposed) != 0) throw new ObjectDisposedException(nameof(CoreClient));
+        var acquired = false;
+        try
+        {
+            _library.DangerousAddRef(ref acquired);
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        }
+        catch
+        {
+            if (acquired) _library.DangerousRelease();
+            throw;
+        }
     }
 
     public CoreResponse Call(string op, JsonObject payload)
     {
-        ThrowIfDisposed();
+        AcquireModule();
+        try { return CallBound(op, payload); }
+        finally { _library.DangerousRelease(); }
+    }
+
+    private CoreResponse CallBound(string op, JsonObject payload)
+    {
         var opId = CoreOpTrace.NextOpId();
         CoreOpTrace.NotifyStart(opId, op);
         var clock = Stopwatch.StartNew();
@@ -171,34 +204,11 @@ public sealed class CoreClient : IDisposable
         string? errorCode = null;
         try
         {
-            var request = new JsonObject { ["op"] = op, ["in"] = payload.DeepClone() }.ToJsonString();
-            var bytes = Encoding.UTF8.GetBytes(request);
-            var requestPtr = Marshal.AllocHGlobal(bytes.Length + 1);
-            try
-            {
-                Marshal.Copy(bytes, 0, requestPtr, bytes.Length);
-                Marshal.WriteByte(requestPtr, bytes.Length, 0);
-                var resultPtr = _call(requestPtr);
-                if (resultPtr == IntPtr.Zero)
-                {
-                    response = new CoreResponse(false, 4, null, new CoreError("NF-E-005", CoreClientText.Get("UxCode_CoreB_CoreClient_006"), CoreClientText.Get("UxCode_CoreB_CoreClient_007"), 4));
-                    return response;
-                }
-                try
-                {
-                    var json = Marshal.PtrToStringUTF8(resultPtr) ?? "";
-                    response = CoreResponse.Parse(json);
-                    return response;
-                }
-                finally
-                {
-                    _free(resultPtr);
-                }
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(requestPtr);
-            }
+            ArgumentNullException.ThrowIfNull(payload);
+            // Serialization does not attach the input to a second DOM or detach it from its caller.
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(new { op, @in = payload });
+            response = InvokeNative(bytes);
+            return response;
         }
         catch (Exception ex)
         {
@@ -214,6 +224,22 @@ public sealed class CoreClient : IDisposable
         }
     }
 
+    private CoreResponse InvokeNative(byte[] bytes)
+    {
+        var request = Marshal.AllocHGlobal(checked(bytes.Length + 1));
+        try
+        {
+            Marshal.Copy(bytes, 0, request, bytes.Length);
+            Marshal.WriteByte(request, bytes.Length, 0);
+            var result = _call(request);
+            if (result == IntPtr.Zero)
+                return new CoreResponse(false, 4, null, new CoreError("NF-E-005", CoreClientText.Get("UxCode_CoreB_CoreClient_006"), CoreClientText.Get("UxCode_CoreB_CoreClient_007"), 4));
+            try { return CoreResponse.Parse(Marshal.PtrToStringUTF8(result) ?? ""); }
+            finally { _free(result); }
+        }
+        finally { Marshal.FreeHGlobal(request); }
+    }
+
     /// <summary>测试用：不加载原生库，用托管 invoker 走同一 Call 观测链（InternalsVisibleTo App.Core.Tests）。</summary>
     internal static CoreClient CreateForTest(Func<string, string?> invoke)
     {
@@ -224,7 +250,7 @@ public sealed class CoreClient : IDisposable
             return Marshal.StringToCoTaskMemUTF8(response);
         };
         FreeFn free = ptr => Marshal.FreeCoTaskMem(ptr);
-        AbiFn abi = () => Marshal.StringToCoTaskMemUTF8("nf-app-core/1");
+        AbiFn abi = () => IntPtr.Zero;
         return new CoreClient("test", IntPtr.Zero, call, free, abi);
     }
 
@@ -232,8 +258,6 @@ public sealed class CoreClient : IDisposable
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
-        if (_library != IntPtr.Zero) NativeLibrary.Free(_library);
+        _library.Dispose();
     }
-
-    ~CoreClient() => Dispose();
 }

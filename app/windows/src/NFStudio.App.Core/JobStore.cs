@@ -7,6 +7,7 @@ public sealed class JobEventRecord
     public string At { get; set; } = "";
     public string Status { get; set; } = "";
     public string Message { get; set; } = "";
+    public string File { get; set; } = "";
 }
 
 public sealed class JobRecord
@@ -18,6 +19,7 @@ public sealed class JobRecord
     public string Manifest { get; set; } = "";
     public List<string> Files { get; set; } = new();
     public List<JobEventRecord> Events { get; set; } = new();
+    public List<BatchItemResult>? Results { get; set; }
     public string CreatedAt { get; set; } = DateTime.UtcNow.ToString("O");
 }
 
@@ -25,24 +27,22 @@ public sealed class JobRecord
 public sealed class JobStore
 {
     private readonly string _path;
-    private readonly object _lock = new();
     /// <summary>最近一次 List/Upsert 读盘失败的原因（坏 jobs.json 不再完全静默）。</summary>
     public string? LastLoadError { get; private set; }
     public JobStore(string root)
     {
         Directory.CreateDirectory(root);
-        _path = Path.Combine(root, "jobs.json");
+        _path = Path.GetFullPath(Path.Combine(root, "jobs.json"));
     }
 
     public IReadOnlyList<JobRecord> List()
     {
-        lock (_lock)
+        return AtomicFile.WithExclusiveAccess<IReadOnlyList<JobRecord>>(_path, () =>
         {
-            if (!File.Exists(_path)) return Array.Empty<JobRecord>();
+            if (!File.Exists(_path)) { LastLoadError = null; return Array.Empty<JobRecord>(); }
             try
             {
-                var loaded = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
-                if (loaded is null) throw new JsonException(CoreUxText.Get("UxCode_Board_JobsTopLevelNotArray"));
+                var loaded = ReadJobs();
                 LastLoadError = null;
                 return loaded;
             }
@@ -52,34 +52,33 @@ public sealed class JobStore
                 StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
                 return Array.Empty<JobRecord>();
             }
-        }
+        });
     }
 
     public void Save(IEnumerable<JobRecord> jobs)
     {
-        lock (_lock) AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(jobs.ToList(), new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(jobs.ToList(), new JsonSerializerOptions { WriteIndented = true }));
     }
 
     public JobRecord Upsert(JobRecord job)
     {
-        lock (_lock)
+        ArgumentNullException.ThrowIfNull(job);
+        return AtomicFile.WithExclusiveAccess(_path, () =>
         {
             var jobs = new List<JobRecord>();
-            // SR-21：坏 jobs.json 先隔离为 jobs.corrupt-<stamp>.json（保留原始字节），再继续 Upsert，绝不直接覆盖丢弃。
+            // Preserve corrupt bytes before recovery. Ordinary I/O failures propagate without moving valid data.
             if (File.Exists(_path))
             {
                 try
                 {
-                    var parsed = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
-                    if (parsed is null) throw new JsonException(CoreUxText.Get("UxCode_Board_JobsTopLevelNotArray"));
-                    jobs = parsed;
+                    jobs = ReadJobs();
                     LastLoadError = null;
                 }
-                catch (Exception ex)
+                catch (JsonException ex)
                 {
                     LastLoadError = CoreUxText.Format("UxCode_Board_JobsCorruptQuarantinedFormat", ex.Message);
                     StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
-                    var quarantine = Path.Combine(Path.GetDirectoryName(_path).Require(), "jobs.corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json");
+                    var quarantine = Path.Combine(Path.GetDirectoryName(_path).Require(), "jobs.corrupt-" + Guid.NewGuid().ToString("N") + ".json");
                     File.Move(_path, quarantine, false);
                     jobs = new List<JobRecord>();
                 }
@@ -88,8 +87,18 @@ public sealed class JobStore
             if (index >= 0) jobs[index] = job; else jobs.Insert(0, job);
             AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(jobs, new JsonSerializerOptions { WriteIndented = true }));
             return job;
-        }
+        });
     }
+
+    private List<JobRecord> ReadJobs()
+    {
+        var jobs = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
+        if (jobs is null || jobs.Any(job => job is null || string.IsNullOrWhiteSpace(job.Id) || job.Files is null
+            || job.Events is null || job.Events.Any(e => e is null) || job.Results?.Any(result => result is null) == true))
+            throw new JsonException(CoreUxText.Get("UxCode_Board_JobsTopLevelNotArray"));
+        return jobs;
+    }
+
 }
 
 /// <summary>Board job 执行：把 BatchJobService 的结果落台账/事件。</summary>
@@ -105,17 +114,25 @@ public sealed class BoardJobService
     }
 
     public JobRecord Run(JobRecord job, BatchController? controller = null, int maxItems = 100)
+        => Execute(job, () => _batch.Run(job.Files, job.OutDir, controller, maxItems));
+
+    private JobRecord Execute(JobRecord job, Func<BatchJobResult> execute)
     {
         job.Status = "running";
+        job.Results = null;
+        job.Manifest = "";
         _store.Upsert(job);
         try
         {
-            var result = _batch.Run(job.Files, job.OutDir, controller, maxItems);
+            var result = execute();
             job.Manifest = result.ManifestPath;
-            job.Status = result.Cancelled ? "cancelled" : (result.Results.Count(r => !r.Ok) == 0 ? "done" : "partial");
+            job.Results = result.Results.ToList();
+            job.Files = result.Results.Select(item => item.Path).ToList();
+            job.Status = result.Cancelled ? "cancelled" : result.Results.All(r => r.Ok) ? "done"
+                : result.Results.Any(r => r.Ok) ? "partial" : "failed";
             if (result.Cancelled) job.Events.Add(new JobEventRecord { At = DateTime.UtcNow.ToString("O"), Status = "cancelled", Message = CoreUxText.Get("UxCode_Board_UserCancelledMessage") });
             foreach (var e in result.Events)
-                job.Events.Add(new JobEventRecord { At = e.At, Status = e.Status, Message = Path.GetFileName(e.File) + ": " + e.Message });
+                job.Events.Add(new JobEventRecord { At = e.At, Status = e.Status, File = e.File, Message = Path.GetFileName(e.File) + ": " + e.Message });
         }
         catch (Exception ex)
         {
@@ -130,15 +147,18 @@ public sealed class BoardJobService
     {
         var replay = new JobRecord { Title = job.Title + " (replay)", OutDir = job.OutDir, Files = job.Files.ToList() };
         replay.Events.Add(new JobEventRecord { At = DateTime.UtcNow.ToString("O"), Status = "replay", Message = "from " + job.Id });
-        return Run(replay, controller);
+        return Execute(replay, () => _batch.Replay(job.Manifest, replay.OutDir, controller));
     }
 
     public JobRecord Retry(JobRecord job, BatchController? controller = null)
     {
-        var failed = job.Events.Where(e => e.Status == "failed").Select(e => e.Message.Split(':')[0]).ToHashSet();
-        var files = job.Files.Where(f => failed.Contains(Path.GetFileName(f))).ToList();
-        if (files.Count == 0) files = job.Files.ToList();
-        var retry = new JobRecord { Title = job.Title + " (retry)", OutDir = job.OutDir, Files = files };
-        return Run(retry, controller);
+        // Old records lacking structured results cannot safely infer inputs from display strings.
+        if (job.Results is null) throw new InvalidOperationException(CoreUxText.Get("UxCode_Board_RetryUnclear"));
+        var failed = job.Results.Where(result => !result.Ok).ToList();
+        if (failed.Count == 0) throw new InvalidOperationException(CoreUxText.Get("UxCode_Board_NoRetryItems"));
+        if (job.Events.Any(e => e.Status == "replay") && failed.Any(item => item.ExpectedSha256 is null))
+            throw new InvalidOperationException(CoreUxText.Get("UxCode_Board_RetryUnclear"));
+        var retry = new JobRecord { Title = job.Title + " (retry)", OutDir = job.OutDir, Files = failed.Select(item => item.Path).ToList() };
+        return Execute(retry, () => _batch.Retry(failed, retry.OutDir, controller));
     }
 }

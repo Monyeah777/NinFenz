@@ -18,6 +18,10 @@ public sealed class SecurityService
 
     public string Redact(string text) => RedactText(text);
 
+    internal static bool IsSensitiveField(string name) =>
+        Regex.IsMatch(name, @"(?:api[_-]?key|token|secret(?:[_-]?key)?|password|passwd|pwd|authorization|connection[_-]?string)$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     /// <summary>SR-10/13：日志/错误/崩溃统一脱敏（静态，供日志与 AI 错误调用）。</summary>
     public static string RedactText(string? text)
     {

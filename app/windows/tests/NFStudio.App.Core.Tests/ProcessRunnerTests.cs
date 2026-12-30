@@ -25,6 +25,7 @@ internal static class ProcessRunnerTests
     {
         try
         {
+            StartBoundaries(check);
             var ok = ProcessRunner.Run(Py("print('ok')"), default, TimeSpan.FromSeconds(30));
             check(ok.ExitCode == 0 && ok.StdOut.Trim() == "ok" && !ok.TimedOut, "ProcessRunner normal exit");
             check(ProcessRegistry.Count == 0, "ProcessRegistry cleans after normal exit");
@@ -52,6 +53,27 @@ internal static class ProcessRunnerTests
         {
             check(false, "ProcessRunner tests crashed: " + ex.Message);
         }
+    }
+
+    private static void StartBoundaries(Action<bool, string> check)
+    {
+        var psi = Py("print('must not start')");
+        psi.FileName = "nf-nonexistent-test-process-" + Guid.NewGuid().ToString("N");
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var cancelled = false;
+        try { ProcessRunner.Run(psi, cts.Token); }
+        catch (OperationCanceledException) { cancelled = true; }
+        check(cancelled, "pre-cancelled runner must not attempt process launch");
+        var rejectedTimeout = false;
+        try { ProcessRunner.Run(psi, timeout: TimeSpan.FromMilliseconds(-2)); }
+        catch (ArgumentOutOfRangeException) { rejectedTimeout = true; }
+        check(rejectedTimeout, "invalid timeout is rejected before process launch");
+        psi.RedirectStandardError = false;
+        var rejectedStreams = false;
+        try { ProcessRunner.Run(psi); }
+        catch (ArgumentException) { rejectedStreams = true; }
+        check(rejectedStreams, "invalid redirection is rejected before process launch");
     }
 
     private static bool WaitUntil(Func<bool> condition, int timeoutMs)

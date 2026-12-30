@@ -5,40 +5,46 @@ namespace NFStudio.App.Core;
 /// <summary>共享状态文件的原子写：同目录唯一临时文件 → File.Move(overwrite)。</summary>
 public static class AtomicFile
 {
-    public static void WriteAllText(string path, string contents) => WriteAllText(path, contents, new UTF8Encoding(false));
+    private static readonly Encoding Utf8 = new UTF8Encoding(false);
+
+    public static void WriteAllText(string path, string contents) => WriteAllText(path, contents, Utf8);
 
     public static void WriteAllText(string path, string contents, Encoding encoding)
-    {
-        var full = Path.GetFullPath(path);
-        var dir = Path.GetDirectoryName(full).Require();
-        Directory.CreateDirectory(dir);
-        var tmp = Path.Combine(dir, "." + Path.GetFileName(full) + "." + Guid.NewGuid().ToString("N") + ".tmp");
-        try
-        {
-            File.WriteAllText(tmp, contents, encoding);
-            File.Move(tmp, full, true);
-        }
-        finally
-        {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine("AtomicFile cleanup: " + ex.Message); }
-        }
-    }
+        => Replace(path, tmp => File.WriteAllText(tmp, contents, encoding));
 
     /// <summary>SR-22：二进制原子写（同目录唯一临时文件 → File.Move(overwrite)）。</summary>
     public static void WriteAllBytes(string path, byte[] bytes)
+        => Replace(path, tmp => File.WriteAllBytes(tmp, bytes));
+
+    internal static void WriteStream(string path, Action<Stream> write)
+        => Replace(path, tmp =>
+        {
+            using var stream = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            write(stream);
+        });
+
+    private static bool Replace(string path, Action<string> stage, string? expected = null)
     {
         var full = Path.GetFullPath(path);
         var dir = Path.GetDirectoryName(full).Require();
+        if (expected is not null && !File.Exists(full)) return false;
         Directory.CreateDirectory(dir);
-        var tmp = Path.Combine(dir, "." + Path.GetFileName(full) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+        var tmp = Path.Combine(dir, ".nf-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            File.WriteAllBytes(tmp, bytes);
-            File.Move(tmp, full, true);
+            stage(tmp);
+            return WithExclusiveAccess(full, () =>
+            {
+                if (expected is not null && (!File.Exists(full) ||
+                    !string.Equals(File.ReadAllText(full), expected, StringComparison.Ordinal))) return false;
+                File.Move(tmp, full, true);
+                return true;
+            });
         }
         finally
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            try { if (File.Exists(tmp)) File.Delete(tmp); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("AtomicFile cleanup: " + ex.Message); }
         }
     }
 
@@ -48,10 +54,28 @@ public static class AtomicFile
     /// </summary>
     public static bool WriteAllTextIfUnchanged(string path, string expectedContents, string contents)
     {
+        ArgumentNullException.ThrowIfNull(expectedContents);
+        return Replace(path, tmp => File.WriteAllText(tmp, contents, Utf8), expectedContents);
+    }
+
+    // Synchronous only. Named mutexes are reentrant on the owning thread, so an entire
+    // read-modify-write transaction can include Replace without locking other paths.
+    internal static T WithExclusiveAccess<T>(string path, Func<T> action)
+    {
         var full = Path.GetFullPath(path);
-        if (!File.Exists(full)) return false;
-        if (!string.Equals(File.ReadAllText(full), expectedContents, StringComparison.Ordinal)) return false;
-        WriteAllText(full, contents);
-        return true;
+        var identity = OperatingSystem.IsWindows() ? full.ToUpperInvariant() : full;
+        var digest = System.Security.Cryptography.SHA256.HashData(Utf8.GetBytes(identity));
+        // Keep the name used by existing jobs.json writers.
+        using var mutex = new Mutex(false, "NFStudio.Jobs." + Convert.ToHexString(digest));
+        try
+        {
+            if (!mutex.WaitOne(TimeSpan.FromSeconds(10))) throw new TimeoutException(CoreUxText.Get("UxCode_Polish_Busy"));
+        }
+        catch (AbandonedMutexException)
+        {
+            // Ownership was transferred. Read the last complete file before making any changes.
+        }
+        try { return action(); }
+        finally { mutex.ReleaseMutex(); }
     }
 }
