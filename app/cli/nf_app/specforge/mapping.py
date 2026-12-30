@@ -49,9 +49,13 @@ def evidence_for(body, chunks, manifest):
         if not refs:
             raise ValueError(f"{field}: add evidence or move this judgment to unsupported/open_questions")
         anchors[field] = [locate(ref, chunks, manifest, field) for ref in refs]
+        # Different decisions may legitimately cite the same sentence.
+        spans = {(a["sha256"], a["start"], a["end"]) for a in anchors[field]}
+        if len(spans) != len(refs):
+            raise ValueError(f"{field}: remove duplicate anchors for this decision")
         if field.startswith("inputs[") and len(refs) != 1:
             raise ValueError(f"{field}: select exactly one original quote per input")
-        elif field.startswith("conflicts[") and len({digest(r) for r in refs}) < 2:
+        elif field.startswith("conflicts[") and len(spans) < 2:
             raise ValueError(f"{field}: cite both sides of the conflict")
     return anchors
 

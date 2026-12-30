@@ -1,0 +1,282 @@
+{
+  "goal": {
+    "title": "Data Package descriptor review",
+    "evidence": [
+      {
+        "source_id": "data-package",
+        "paragraph": 34,
+        "quote": "The Data Package metadata is stored in a \"descriptor\". This descriptor is what makes a collection of data a Data Package. The structure of this descriptor is the main content of the specification below."
+      },
+      {
+        "source_id": "extensions",
+        "paragraph": 30,
+        "quote": "From user-perspective, a custom profile can be provided as a `$schema` property in a corresponding specification [Descriptor](/standard/glossary/#descriptor). Having a profile instructs implementation to validate a descriptor using JSON Schema rules of the profile."
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "N02",
+      "module_ref": "mod-slice",
+      "inputs": [],
+      "outputs": [
+        "SLT-01",
+        "SLT-02",
+        "SLT-03",
+        "SLT-04",
+        "SLT-05"
+      ],
+      "evidence": [
+        {
+          "source_id": "data-package",
+          "paragraph": 34,
+          "quote": "The Data Package metadata is stored in a \"descriptor\". This descriptor is what makes a collection of data a Data Package. The structure of this descriptor is the main content of the specification below."
+        },
+        {
+          "source_id": "data-resource",
+          "paragraph": 54,
+          "quote": "A resource `MUST` contain a `name` property. The name is a simple name or identifier to be used for this resource."
+        },
+        {
+          "source_id": "table-dialect",
+          "paragraph": 50,
+          "quote": "A property `MUST` be ignored if it is no applicable for an arbitrary data format. For example, SQL databases do not have a concept of a header row."
+        },
+        {
+          "source_id": "table-schema",
+          "paragraph": 64,
+          "quote": "A Table Schema descriptor `MUST` contain a property `fields`. `fields` `MUST` be an array where each entry in the array is a [field descriptor](#field) as defined below."
+        },
+        {
+          "source_id": "extensions",
+          "paragraph": 30,
+          "quote": "From user-perspective, a custom profile can be provided as a `$schema` property in a corresponding specification [Descriptor](/standard/glossary/#descriptor). Having a profile instructs implementation to validate a descriptor using JSON Schema rules of the profile."
+        }
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "id": "SLT-01",
+      "name": "Package descriptor",
+      "acceptance": [
+        "A-01"
+      ],
+      "evidence": [
+        {
+          "source_id": "data-package",
+          "paragraph": 34,
+          "quote": "The Data Package metadata is stored in a \"descriptor\". This descriptor is what makes a collection of data a Data Package. The structure of this descriptor is the main content of the specification below."
+        }
+      ]
+    },
+    {
+      "id": "SLT-02",
+      "name": "Resource names",
+      "acceptance": [
+        "A-02"
+      ],
+      "evidence": [
+        {
+          "source_id": "data-resource",
+          "paragraph": 54,
+          "quote": "A resource `MUST` contain a `name` property. The name is a simple name or identifier to be used for this resource."
+        }
+      ]
+    },
+    {
+      "id": "SLT-03",
+      "name": "Dialect applicability",
+      "acceptance": [
+        "A-03"
+      ],
+      "evidence": [
+        {
+          "source_id": "table-dialect",
+          "paragraph": 50,
+          "quote": "A property `MUST` be ignored if it is no applicable for an arbitrary data format. For example, SQL databases do not have a concept of a header row."
+        }
+      ]
+    },
+    {
+      "id": "SLT-04",
+      "name": "Schema fields",
+      "acceptance": [
+        "A-04"
+      ],
+      "evidence": [
+        {
+          "source_id": "table-schema",
+          "paragraph": 64,
+          "quote": "A Table Schema descriptor `MUST` contain a property `fields`. `fields` `MUST` be an array where each entry in the array is a [field descriptor](#field) as defined below."
+        }
+      ]
+    },
+    {
+      "id": "SLT-05",
+      "name": "Profile validation",
+      "acceptance": [
+        "A-05"
+      ],
+      "evidence": [
+        {
+          "source_id": "extensions",
+          "paragraph": 30,
+          "quote": "From user-perspective, a custom profile can be provided as a `$schema` property in a corresponding specification [Descriptor](/standard/glossary/#descriptor). Having a profile instructs implementation to validate a descriptor using JSON Schema rules of the profile."
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "slot": "SLT-01",
+      "evidence": [
+        {
+          "source_id": "data-package",
+          "paragraph": 34,
+          "quote": "The Data Package metadata is stored in a \"descriptor\". This descriptor is what makes a collection of data a Data Package. The structure of this descriptor is the main content of the specification below."
+        }
+      ]
+    },
+    {
+      "slot": "SLT-02",
+      "evidence": [
+        {
+          "source_id": "data-resource",
+          "paragraph": 54,
+          "quote": "A resource `MUST` contain a `name` property. The name is a simple name or identifier to be used for this resource."
+        }
+      ]
+    },
+    {
+      "slot": "SLT-03",
+      "evidence": [
+        {
+          "source_id": "table-dialect",
+          "paragraph": 50,
+          "quote": "A property `MUST` be ignored if it is no applicable for an arbitrary data format. For example, SQL databases do not have a concept of a header row."
+        }
+      ]
+    },
+    {
+      "slot": "SLT-04",
+      "evidence": [
+        {
+          "source_id": "table-schema",
+          "paragraph": 64,
+          "quote": "A Table Schema descriptor `MUST` contain a property `fields`. `fields` `MUST` be an array where each entry in the array is a [field descriptor](#field) as defined below."
+        }
+      ]
+    },
+    {
+      "slot": "SLT-05",
+      "evidence": [
+        {
+          "source_id": "extensions",
+          "paragraph": 30,
+          "quote": "From user-perspective, a custom profile can be provided as a `$schema` property in a corresponding specification [Descriptor](/standard/glossary/#descriptor). Having a profile instructs implementation to validate a descriptor using JSON Schema rules of the profile."
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "N03",
+      "prompt": "Have the descriptor, resource, dialect, fields and profile requirements been reviewed?",
+      "inputs": [
+        "SLT-01",
+        "SLT-02",
+        "SLT-03",
+        "SLT-04",
+        "SLT-05"
+      ],
+      "evidence": [
+        {
+          "source_id": "data-package",
+          "paragraph": 34,
+          "quote": "The Data Package metadata is stored in a \"descriptor\". This descriptor is what makes a collection of data a Data Package. The structure of this descriptor is the main content of the specification below."
+        },
+        {
+          "source_id": "data-resource",
+          "paragraph": 54,
+          "quote": "A resource `MUST` contain a `name` property. The name is a simple name or identifier to be used for this resource."
+        },
+        {
+          "source_id": "table-dialect",
+          "paragraph": 50,
+          "quote": "A property `MUST` be ignored if it is no applicable for an arbitrary data format. For example, SQL databases do not have a concept of a header row."
+        },
+        {
+          "source_id": "table-schema",
+          "paragraph": 64,
+          "quote": "A Table Schema descriptor `MUST` contain a property `fields`. `fields` `MUST` be an array where each entry in the array is a [field descriptor](#field) as defined below."
+        },
+        {
+          "source_id": "extensions",
+          "paragraph": 30,
+          "quote": "From user-perspective, a custom profile can be provided as a `$schema` property in a corresponding specification [Descriptor](/standard/glossary/#descriptor). Having a profile instructs implementation to validate a descriptor using JSON Schema rules of the profile."
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A-01",
+      "description": "Check where package metadata is stored.",
+      "evidence": [
+        {
+          "source_id": "data-package",
+          "paragraph": 34,
+          "quote": "The Data Package metadata is stored in a \"descriptor\". This descriptor is what makes a collection of data a Data Package. The structure of this descriptor is the main content of the specification below."
+        }
+      ]
+    },
+    {
+      "id": "A-02",
+      "description": "Check each resource for a name property.",
+      "evidence": [
+        {
+          "source_id": "data-resource",
+          "paragraph": 54,
+          "quote": "A resource `MUST` contain a `name` property. The name is a simple name or identifier to be used for this resource."
+        }
+      ]
+    },
+    {
+      "id": "A-03",
+      "description": "Check that inapplicable dialect properties are ignored.",
+      "evidence": [
+        {
+          "source_id": "table-dialect",
+          "paragraph": 50,
+          "quote": "A property `MUST` be ignored if it is no applicable for an arbitrary data format. For example, SQL databases do not have a concept of a header row."
+        }
+      ]
+    },
+    {
+      "id": "A-04",
+      "description": "Check that fields is an array of field descriptors.",
+      "evidence": [
+        {
+          "source_id": "table-schema",
+          "paragraph": 64,
+          "quote": "A Table Schema descriptor `MUST` contain a property `fields`. `fields` `MUST` be an array where each entry in the array is a [field descriptor](#field) as defined below."
+        }
+      ]
+    },
+    {
+      "id": "A-05",
+      "description": "Check how a custom profile is supplied and applied.",
+      "evidence": [
+        {
+          "source_id": "extensions",
+          "paragraph": 30,
+          "quote": "From user-perspective, a custom profile can be provided as a `$schema` property in a corresponding specification [Descriptor](/standard/glossary/#descriptor). Having a profile instructs implementation to validate a descriptor using JSON Schema rules of the profile."
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "unsupported": [],
+  "open_questions": []
+}

@@ -1,0 +1,7 @@
+{
+  "data-package": "app/fixtures/specforge_datapackage/data-package.md",
+  "data-resource": "app/fixtures/specforge_datapackage/data-resource.md",
+  "table-dialect": "app/fixtures/specforge_datapackage/table-dialect.md",
+  "table-schema": "app/fixtures/specforge_datapackage/table-schema.md",
+  "extensions": "app/fixtures/specforge_datapackage/extensions.md"
+}

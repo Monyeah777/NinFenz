@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/frictionlessdata/datapackage",
+  "revision": "da3526c4ed19563620d6a5e33ea55db6234cc411",
+  "license": "Unlicense",
+  "license_path": "LICENSE.md",
+  "sources": {
+    "data-package": {
+      "path": "content/docs/standard/data-package.mdx",
+      "sha256": "5428fe730108d79efd4a7a8c84f6df4305bb0935229249907e79903f54b21cf7",
+      "bytes": 13112
+    },
+    "data-resource": {
+      "path": "content/docs/standard/data-resource.mdx",
+      "sha256": "e1ddfda0c22862928feee1430a341c428b6080f2566a46c234dc1140931064ab",
+      "bytes": 9985
+    },
+    "table-dialect": {
+      "path": "content/docs/standard/table-dialect.mdx",
+      "sha256": "5688d97d52ff0a98ebc82e68e89cdbb06f3bc115ff8d3d28304f3b57593c4257",
+      "bytes": 16079
+    },
+    "table-schema": {
+      "path": "content/docs/standard/table-schema.mdx",
+      "sha256": "85b7635afb7e404aea5ad3116efef2d9265e1dc6ce94c3e413824ec14ee14741",
+      "bytes": 37810
+    },
+    "extensions": {
+      "path": "content/docs/standard/extensions.mdx",
+      "sha256": "34520848e3ee3970ab58005e6af14ae5df5870dbdd516a0781b1e3ff74aee98f",
+      "bytes": 5222
+    }
+  }
+}

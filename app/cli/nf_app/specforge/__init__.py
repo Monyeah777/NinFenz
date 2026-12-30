@@ -4,10 +4,15 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .. import core, schemas
 from ..canonical import canonical_bytes, digest, loads_strict, sha256_hex
 from . import astra, corpus, mapping
+
+_ARTIFACTS = {"proposal.json", "graph.nfg.json", "spec.nfspec.json", "plan.nfplan.json",
+              "inputs.json", "order.json", "result.meta.json", "provenance.json",
+              "validation.json", "explanation.json", "result.md"}
 
 
 def _prepare(root, sources, limit):
@@ -118,13 +123,17 @@ def _render(graph, spec, proposal, approval):
     return files, receipt
 
 
-def confirm(root: Path, proposal: dict, *, by: str, confirm_digest: str, out: str) -> dict:
-    """Explicit local attestation, not identity authentication. Never overwrite a revision."""
+def _check_reviewer(by):
     from ..extension_update import _check_human
 
     if (not isinstance(by, str) or not re.fullmatch(r"human:[^\W\d_][\w.-]*", by) or not _check_human(by)
             or re.search(r"astra|codex|chatgpt|openai|automation", by, re.I)):
         raise ValueError("by: provide a named human reviewer as human:<name>")
+
+
+def confirm(root: Path, proposal: dict, *, by: str, confirm_digest: str, out: str) -> dict:
+    """Explicit local attestation, not identity authentication. Never overwrite a revision."""
+    _check_reviewer(by)
     dest = corpus.local(root, out)
     if dest.exists() or not dest.parent.is_dir():
         raise ValueError("out: choose a new directory under an existing repository folder")
@@ -135,24 +144,60 @@ def confirm(root: Path, proposal: dict, *, by: str, confirm_digest: str, out: st
     files, receipt = _render(graph, spec, snapshot, approval)
     receipt["receipt_digest"] = digest(receipt)
     files["receipt.json"] = canonical_bytes(receipt)
-    # No core op receives a write target. Publish the receipt last, exclusively in a fresh directory.
-    dest.mkdir()
-    for name, data in files.items():
-        with (dest / name).open("xb") as stream:
-            stream.write(data)
+    # Same-volume publication. Only the new private staging area is cleaned up on failure.
+    with TemporaryDirectory(dir=dest.parent, prefix=".specforge-") as staging:
+        bundle = Path(staging) / "bundle"
+        bundle.mkdir()
+        for name, data in files.items():
+            with (bundle / name).open("xb") as stream:
+                stream.write(data)
+        for src in snapshot["sources"]:
+            raw = corpus.read(root, src["path"], (".txt", ".md"))
+            if sha256_hex(raw) != src["sha256"]:
+                raise ValueError(f"stale source {src['id']} during render: review the new digest")
+        if corpus.local(root, out) != dest or dest.exists():
+            raise ValueError("out changed during render: choose a new repository directory")
+        bundle.rename(dest)
     return receipt
 
 
 def verify(root: Path, out: str, receipt_digest: str) -> dict:
     """Compare against the independently retained confirmation digest and live sources, read-only."""
+    return _verified_bundle(root, out, receipt_digest)[0]
+
+
+def _verified_bundle(root, out, receipt_digest):
     receipt = loads_strict(corpus.read(root, f"{out}/receipt.json"))
     if (not isinstance(receipt, dict) or receipt.get("receipt_digest") != receipt_digest
             or digest({k: v for k, v in receipt.items() if k != "receipt_digest"}) != receipt_digest):
         raise ValueError("receipt changed: check the digest returned by confirmation")
+    approval = receipt.get("confirmation")
+    if (receipt.get("schema") != "nf-specforge-receipt/1" or receipt.get("state") != "executable"
+            or not isinstance(receipt.get("files"), dict) or set(receipt["files"]) != _ARTIFACTS
+            or not isinstance(approval, dict) or set(approval) != {"by", "at", "proposal_digest"}):
+        raise ValueError("incomplete receipt: require the full confirmed bundle and its original digest")
+    _check_reviewer(approval["by"])
+    try:
+        stamp = datetime.fromisoformat(approval["at"])
+        if stamp.tzinfo != timezone.utc:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise ValueError("receipt confirmation: require the original UTC timestamp") from None
+    files = {}
     for name, expected in receipt["files"].items():
         raw = corpus.read(root, f"{out}/{name}", (".json", ".md"))
         if sha256_hex(raw) != expected:
             raise ValueError(f"{name} changed: inspect the confirmed revision")
-    proposal = loads_strict(corpus.read(root, f"{out}/proposal.json"))
-    _recheck(root, proposal, receipt["confirmation"]["proposal_digest"])
-    return receipt
+        files[name] = raw
+    proposal = loads_strict(files["proposal.json"])
+    graph, spec = _recheck(root, proposal, approval["proposal_digest"])
+    # Replay only from the revalidated decisions. Never execute or pass through a submitted plan.
+    # The original reviewer and UTC time keep the draft order and provenance deterministic.
+    replay, expected = _render(graph, spec, proposal, approval)
+    for name, raw in replay.items():
+        if raw != files[name]:
+            raise ValueError(f"receipt replay mismatch in {name}: inspect the original confirmed revision")
+    expected["receipt_digest"] = digest(expected)
+    if expected["receipt_digest"] != receipt_digest:
+        raise ValueError("receipt differs from replay: inspect confirmation, gates and source links")
+    return receipt, replay
