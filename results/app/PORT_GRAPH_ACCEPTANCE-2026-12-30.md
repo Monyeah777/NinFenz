@@ -18,9 +18,11 @@
 - Rust 核心：`cargo test --manifest-path app/core/Cargo.toml --lib` → **89 passed**。
 - Studio Core：`dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj --nologo` → **PASS，10677 断言，0 失败**。
 - Python 广域回归：**3656 passed**（cli_contract、nf_tools、port_mcp_surface、text_hygiene、capability_registry、v6_65_e2e、port_capability_catalog、asset_ledger_contract），另有 port 套件 **55 passed**（port_cli_surface + port_conformance）。
+- 对象补面回归：plugin 三套件（plugin_port_provider / plugin_ports_contract / plugin_sandbox）**66 passed**；`v6_57`、`v6_58`、`v6_59`、`v6_21`、`v7_77` e2e **94 passed**；`port_cli_surface` + `port_conformance` + `asset_ledger_contract` + `port_capability_catalog` + `capability_registry` + `port_mcp_surface` **91 passed**。
 - Windows 静态全套（含自动化 WinUI UI 冒烟）：`test_windows_*.py` → **798 passed，1 failed**；唯一失败为 `test_windows_gates_freshness`：证据收据已绑定当前 HEAD 树并在干净 checkout 上通过；主工作树存在未提交的 gate 输入（`windows_evidence_guard.py --check` 的 `dirty_gate_inputs`），故脏工作树上仍失败。
 - Windows APP 门禁与证据：在干净 HEAD 上执行 `python scripts/windows_evidence_guard.py --refresh --full` → QA0–QA8 全部检查通过（40/40 PASS）；SELF_AUDIT gap=0、open=3（S3/S15/S19 均带 owner+next，P0=0、P1=3）；`app/results/EVIDENCE_FRESHNESS.json` 收据绑定当前 HEAD 树，`windows_evidence_guard.py --check` 为 fresh，干净 checkout 上 `test_windows_gates_freshness.py` 4 passed。
-- VS MSBuild Release x64 构建 `NFStudio.App.csproj`：成功（EXIT 0）。
+- VS MSBuild Release x64 构建 `NFStudio.App.csproj`：纯 HEAD 干净构建成功（补齐 HEAD 缺失的 `OrdersPage.BindOrderRows`，`946d8c212`；需 Rust core release 产物 `nf-app-core.exe`/`nf_app_core.dll`）。
+- 纯 HEAD 干净构建上的自动化 WinUI UI 冒烟（Port Graph）：**1 passed**（`test_windows_portgraph_ui_automation.py`；干净 worktree + Release Studio + Rust core 产物，无外部源码依赖）。
 - 真实界面（CUA 无障碍树观察，手工脚本、非 CI）：账本状态 `ledger: ok=true total=1 issues=0 digest=…`；只读计划执行 `read plan: ok=true executed=1 stopped_at=-`；closure plan `reachable=true steps=1 missing=0 digest=…`；graph check `typed=false routable=false bindings=0 edges=0 issues=0 digest=…`；stale diff `stale=true count=1 nodes=N1`；监听状态 `watch: status=finished pid=… alive=false effective=finished cycles=1/1 stale=0 fresh=1`（CLI 与 Studio 都做 PID 存活检测，状态 running/starting 但进程不在时报告 effective_status=dead）；Studio 的 PID 查询/退出检查对任何异常按 alive=false 处理（失败安全，PID 复用或受保护进程不会卡住状态读取）。
 - 未签名 MSIX：`app/scripts/package_winui_msix.py` 从 Release x64 产物生成成功（约 60.9MB，未签名、未做安装验收）。
 - CLI 文档：`app/docs/CLI.md` §151 记录 `nf dev plan-exec|plan-sweep|plan-refresh|plan-watch` 的命令面、结果 schema、同意闸与限制。
