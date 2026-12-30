@@ -331,8 +331,7 @@ public sealed class PortGraphUiActions
                     using var proc = System.Diagnostics.Process.GetProcessById(pidNumber);
                     alive = !proc.HasExited;
                 }
-                catch (ArgumentException) { alive = false; }
-                catch (InvalidOperationException) { alive = false; }
+                catch (Exception) { alive = false; }
             }
             var effective = (status == "starting" || status == "running") && !alive ? "dead" : status;
             var cycles = (state["cycles_completed"] as JsonValue)?.GetValue<int>() ?? 0;
