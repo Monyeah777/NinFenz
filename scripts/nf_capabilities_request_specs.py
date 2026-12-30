@@ -775,3 +775,5 @@ EXTRA_REQUEST_SPECS["asset-ledger-verify"] = {"required":["root"],"properties":{
 EXTRA_REQUEST_SPECS["port-call"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["port-invoke"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-run"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}

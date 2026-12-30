@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 912
+    "pro": 913
   },
   "daily": [
     {
@@ -9626,6 +9626,22 @@
         "export"
       ],
       "title": "port-route"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-run",
+      "ops": [
+        "port-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-run"
     },
     {
       "default": "allow",

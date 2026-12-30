@@ -159,6 +159,7 @@
     "point-render": "edit",
     "point-view-create": "edit",
     "port-invoke": "edit",
+    "port-run": "run",
     "portable-export": "export",
     "portable-import": "import",
     "preset-apply": "pack",

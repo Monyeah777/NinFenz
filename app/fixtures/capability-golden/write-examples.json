@@ -25597,6 +25597,209 @@
         }
       }
     ],
+    "port-run": [
+      {
+        "input": {
+          "request": {
+            "draft": {
+              "blocks": [
+                {
+                  "id": "b_01",
+                  "level": 1,
+                  "text": "# 标题",
+                  "type": "heading"
+                },
+                {
+                  "id": "b_02",
+                  "text": "正文内容。",
+                  "type": "paragraph"
+                }
+              ],
+              "digest": "7ea82b8ab0508e6710b9300c17811964fb24dca84125e33a135928a7aeddc37e",
+              "id": "d_08f6de816c0c",
+              "lang": "zh",
+              "schema": "nf-draft/1",
+              "title": "Golden Draft",
+              "versions": []
+            }
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.workbench-assemble-v2.in@1"
+              ],
+              "contract": "nf.op.workbench-assemble-v2.out@1"
+            }
+          ]
+        },
+        "name": "port-run-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "workbench-assemble-v2",
+          "provider_id": "core_op:workbench-assemble-v2",
+          "requirement": "nf.op.workbench-assemble-v2.out@1",
+          "result": {
+            "markdown": "# 标题\n\n正文内容。\n",
+            "meta": {
+              "markdown_digest": "4398dc204121f7c2db2c720b32969423a9975ca17bc1ec38d9fad1dbc585c566",
+              "missing": [],
+              "plan_digest": "b7044ed9b2c11f5dd833062b92d0baa00a2f04713b4855b03e4795b4c1f9dc92",
+              "schema": "nf-assemble-result/1",
+              "slots": [
+                {
+                  "chars": 5,
+                  "id": "SLT-01",
+                  "section": "SEC-01"
+                }
+              ],
+              "spec_digest": "f55aefeb23564c848893e736a36a432b94e52d208a5ab7f2ae6267e9f6c029fe"
+            },
+            "plan": {
+              "assets": [],
+              "digest": "b7044ed9b2c11f5dd833062b92d0baa00a2f04713b4855b03e4795b4c1f9dc92",
+              "fallback": {
+                "max_retries": 0,
+                "on_failure": "abort"
+              },
+              "granularity": {
+                "module": true,
+                "paragraph": false,
+                "slot": false
+              },
+              "modules": [
+                {
+                  "id": "mod-brief",
+                  "version": "1.0.0"
+                }
+              ],
+              "output": {
+                "form": "md",
+                "path": "result.md"
+              },
+              "pipeline": {
+                "digest": "1c3e0d6cb0ddf6b5017fdf32e41a8ff1dc83b92194dfedd1a5e75da57a864548",
+                "id": "graph-workbench-report",
+                "version": "1.0.0"
+              },
+              "provenance": {
+                "author": "ai",
+                "graph_digest": "1c3e0d6cb0ddf6b5017fdf32e41a8ff1dc83b92194dfedd1a5e75da57a864548",
+                "parent_digest": "",
+                "revision": 0
+              },
+              "schema": "nf-assembly-plan/2",
+              "settings": {
+                "seed": 0
+              },
+              "slots": [
+                "SLT-01"
+              ],
+              "steps": [
+                {
+                  "effects": [
+                    {
+                      "kind": "none"
+                    }
+                  ],
+                  "executor": "module",
+                  "id": "S01",
+                  "inputs": [
+                    "text"
+                  ],
+                  "inputs_digest": "f66f9a891c05adb6a9a8668632bba4be2e083944befe1523c5ef4e502b319136",
+                  "module": "mod-brief",
+                  "node": "N02",
+                  "outputs": [
+                    "out"
+                  ],
+                  "produces": [
+                    "out"
+                  ],
+                  "stage": "N01",
+                  "weight": 50
+                },
+                {
+                  "effects": [
+                    {
+                      "kind": "none"
+                    }
+                  ],
+                  "executor": "gate",
+                  "gate": {
+                    "block_on": "always",
+                    "prompt": "确认报告可交付？"
+                  },
+                  "id": "S02",
+                  "inputs": [
+                    "out"
+                  ],
+                  "inputs_digest": "527b2f23b2b9f815ff82e1413803070400bcf064ed2b2c414ca4585d7197f304",
+                  "node": "N03",
+                  "outputs": [
+                    "out"
+                  ],
+                  "produces": [
+                    "out"
+                  ],
+                  "stage": "N01",
+                  "weight": 20
+                }
+              ]
+            },
+            "spans": [
+              {
+                "end": 11,
+                "section": "SEC-01",
+                "slot": "SLT-01",
+                "start": 6
+              }
+            ],
+            "spec": {
+              "acceptance": [],
+              "constraints": [],
+              "domain": "freeform",
+              "heading_level": 2,
+              "id": "spec-08f6de816c0c",
+              "references": [],
+              "schema": "nf-md-spec/1",
+              "sections": [
+                {
+                  "id": "SEC-01",
+                  "level": 1,
+                  "order": 1,
+                  "required": true,
+                  "slots": [
+                    "SLT-01"
+                  ],
+                  "title": "标题"
+                }
+              ],
+              "slots": [
+                {
+                  "acceptance": [],
+                  "budget": {
+                    "max_chars": 200
+                  },
+                  "constraints": [],
+                  "examples": [],
+                  "id": "SLT-01",
+                  "kind": "text",
+                  "name": "paragraph块 01",
+                  "required": true,
+                  "section": "SEC-01"
+                }
+              ],
+              "title": "Golden Draft",
+              "version": "1.0.0"
+            }
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
     "portable-export": [
       {
         "input": {

@@ -1,5 +1,5 @@
 {
- "count": 53,
+ "count": 54,
  "examples": {
   "agent-report-v2": {
    "example_name": "agent-report-v2-golden",
@@ -914,7 +914,7 @@
    "example_name": "capability-get-assemble-run",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "4bc5467e6c98c37cded31edfbac82fd1dd0d6b47472c3ef5aa006fe64b13fb20",
+   "expected_digest": "3ea222ed75a1c152e885bfe1457b09044bd0d16956d0e905f9aa4bef3f2ee912",
    "input": {
     "name": "assemble-run"
    },
@@ -927,7 +927,7 @@
    "example_name": "capability-list-all",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "aa89b7bfa248f58190a3b1f69a89b60e8be1339466f831013ae9fbcf25627000",
+   "expected_digest": "781d92ca8bd634d80e4161351a4c64418f31ebfb96e9a4d84770e6dbefcf87f5",
    "input": {},
    "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "setup": {},
@@ -938,7 +938,7 @@
    "example_name": "capability-registry-all",
    "expect_exit": 0,
    "expect_ok": true,
-   "expected_digest": "34206450884889242497d5cc1239c7059759db7642dc8caa0a353086b87a7252",
+   "expected_digest": "39e6b2e9c647742a61dd2fff78748c8c8cfc407d254fd5a5fc154d3a9e85d6a0",
    "input": {},
    "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "setup": {},
@@ -2386,6 +2386,50 @@
    "setup": {},
    "source": "captured-golden",
    "source_input_digest": "20739870c97af7a2e16f37bcd199ce9ebc6db52345cc01085adf0784153b6421"
+  },
+  "port-run": {
+   "example_name": "port-run-capture",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "73e78b20220c014deb314fb265db8ca81094ac0af5c8ce7a01f95567b6196c46",
+   "input": {
+    "request": {
+     "draft": {
+      "blocks": [
+       {
+        "id": "b_01",
+        "level": 1,
+        "text": "# 标题",
+        "type": "heading"
+       },
+       {
+        "id": "b_02",
+        "text": "正文内容。",
+        "type": "paragraph"
+       }
+      ],
+      "digest": "7ea82b8ab0508e6710b9300c17811964fb24dca84125e33a135928a7aeddc37e",
+      "id": "d_08f6de816c0c",
+      "lang": "zh",
+      "schema": "nf-draft/1",
+      "title": "Golden Draft",
+      "versions": []
+     }
+    },
+    "requirements": [
+     {
+      "allow_write": true,
+      "available": [
+       "nf.op.workbench-assemble-v2.in@1"
+      ],
+      "contract": "nf.op.workbench-assemble-v2.out@1"
+     }
+    ]
+   },
+   "input_digest": "23b1715b65d6fabf44945149bbd4bc5ef7dcd9d6d8e74bdd473421282acdf65e",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "23b1715b65d6fabf44945149bbd4bc5ef7dcd9d6d8e74bdd473421282acdf65e"
   },
   "portable-export": {
    "example_name": "portable-export-golden",

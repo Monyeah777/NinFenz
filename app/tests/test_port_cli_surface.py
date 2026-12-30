@@ -58,9 +58,9 @@ def test_mcp_generated_tool_list_exposes_port_and_template_ops():
         assert by[name]["annotations"].get("readOnlyHint") is True
 
 
-def _write_grant(tmp_path):
+def _write_grant(tmp_path, buckets=("edit",)):
     g = tmp_path / "grant.json"
-    g.write_text(json.dumps({"schema":"nf-capability-grant/1","session":"port-cli-test","actor":{"kind":"human","id":"tester"},"granted":["edit"],"denied":[]}), encoding="utf-8")
+    g.write_text(json.dumps({"schema":"nf-capability-grant/1","session":"port-cli-test","actor":{"kind":"human","id":"tester"},"granted":list(buckets),"denied":[]}), encoding="utf-8")
     return g
 
 
@@ -328,3 +328,26 @@ def test_port_invoke_executes_edit_bucket_provider_behind_write_gate(tmp_path):
                                  "available": ["nf.op.assemble.in@1"]}], "request": {}}
     bad = run_cli("dev","run","--op","port-invoke","--input",json.dumps(run_req),"--approve","--json",env=env_grant).envelope()
     assert bad["ok"] is False and bad["error"]["code"] == "NF-PTR-022"
+
+
+def test_port_run_executes_run_bucket_provider_behind_run_grant(tmp_path):
+    reg = json.loads((ROOT / "app/capability-registry.json").read_text(encoding="utf-8"))
+    workbench = next(e for e in reg["entries"] if e["name"] == "workbench-assemble-v2")
+    payload = workbench["examples"][0]["input"]
+    grant_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("run",)))}
+    req = {"requirements": [{"contract": "nf.op.workbench-assemble-v2.out@1", "allow_write": True,
+                             "available": ["nf.op.workbench-assemble-v2.in@1"]}],
+           "request": payload}
+    denied = run_cli("dev","run","--op","port-run","--input",json.dumps(req),"--json",env=grant_env).envelope()
+    assert denied["ok"] is False and denied["error"]["code"] == "NF-E-003"
+    ok = run_cli("dev","run","--op","port-run","--input",json.dumps(req),"--approve","--json",env=grant_env).envelope()
+    assert ok["ok"] is True, ok
+    out = ok["result"]
+    assert out["schema"] == "nf-port-exec-result/1" and out["ok"] is True
+    assert out["provider_id"] == "core_op:workbench-assemble-v2"
+    assert isinstance(out["result"]["markdown"], str)
+    wrong = {"requirements": [{"contract": "nf.op.asset-ledger-propose.out@1", "allow_write": True,
+                               "available": ["nf.op.asset-ledger-propose.in@1"]}],
+             "request": {"root": str(tmp_path / "root"), "asset": {"schema": "nf-asset/2"}}}
+    refused = run_cli("dev","run","--op","port-run","--input",json.dumps(wrong),"--approve","--json",env=grant_env).envelope()
+    assert refused["ok"] is False and refused["error"]["code"] == "NF-PTR-022"

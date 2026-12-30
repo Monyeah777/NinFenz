@@ -114,31 +114,29 @@ pub fn port_call(req: &Value) -> OpOutcome {
     })))
 }
 
-/// Write (edit capability bucket): route exactly one requirement and execute
-/// the chosen edit-bucket write core_op provider. The outer capability gate owns
-/// consent for this op; only providers in the same edit bucket are allowed, so
-/// run/export/audit and recursive providers cannot be reached through it.
-pub fn port_invoke(req: &Value) -> OpOutcome {
-    let requirements = req.get("requirements").and_then(Value::as_array).ok_or_else(|| err("requirements array is required"))?;
-    if requirements.len() != 1 { return Err(err("port-invoke accepts exactly one requirement")); }
-    let request = req.get("request").ok_or_else(|| err("request is required"))?;
-    if !request.is_object() { return Err(err("request must be an object")); }
+fn invoke_core_in_bucket(req: &Value, bucket: &str, label: &str) -> OpOutcome {
+    let requirements = req.get("requirements").and_then(Value::as_array).ok_or_else(|| err(format!("{label}: requirements array is required")))?;
+    if requirements.len() != 1 { return Err(err(format!("{label} accepts exactly one requirement"))); }
+    let request = req.get("request").ok_or_else(|| err(format!("{label}: request is required")))?;
+    if !request.is_object() { return Err(err(format!("{label}: request must be an object"))); }
     let rt = runtime_for(req)?;
     let plan = rt.route(requirements)?;
     if plan.get("routable").and_then(Value::as_bool) != Some(true) {
-        return Err(CoreError::new("NF-PTR-021").with_message(format!("requirement is not routable: {}", plan.pointer("/requirements/0/missing").cloned().unwrap_or(Value::Null))));
+        return Err(CoreError::new("NF-PTR-021").with_message(format!("{label} requirement is not routable: {}", plan.pointer("/requirements/0/missing").cloned().unwrap_or(Value::Null))));
     }
     let chosen = plan.pointer("/requirements/0/chosen").ok_or_else(|| CoreError::new("NF-PTR-021").with_message("no chosen provider"))?;
     let pid = chosen.get("provider_id").and_then(Value::as_str).unwrap_or("");
-    let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("port-invoke can only execute core_op providers, got {pid}")))?;
-    if op == "port-invoke" || op == "port-call" { return Err(CoreError::new("NF-PTR-022").with_message("port-invoke cannot execute port-invoke/port-call")); }
+    let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("{label} can only execute core_op providers, got {pid}")))?;
+    if matches!(op, "port-call" | "port-invoke" | "port-run") {
+        return Err(CoreError::new("NF-PTR-022").with_message(format!("{label} cannot execute {op}")));
+    }
     let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
         .ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("chosen provider {pid} missing from runtime")))?;
-    let edit_bucket = provider.get("kind").and_then(Value::as_str) == Some("core_op")
-        && provider.pointer("/adapter/capability").and_then(Value::as_str) == Some("edit")
+    let allowed = provider.get("kind").and_then(Value::as_str) == Some("core_op")
+        && provider.pointer("/adapter/capability").and_then(Value::as_str) == Some(bucket)
         && provider.get("side_effect").and_then(Value::as_str) == Some("local_write");
-    if !edit_bucket {
-        return Err(CoreError::new("NF-PTR-022").with_message(format!("port-invoke only executes edit-bucket core_op providers; {pid} refused")));
+    if !allowed {
+        return Err(CoreError::new("NF-PTR-022").with_message(format!("{label} only executes {bucket}-bucket write core_op providers; {pid} refused")));
     }
     let env = crate::ops::dispatch(op, request);
     Ok((0, json!({
@@ -148,6 +146,15 @@ pub fn port_invoke(req: &Value) -> OpOutcome {
         "result":env.result, "error":env.error
     })))
 }
+
+/// Write (edit capability bucket): route one requirement and execute the chosen
+/// edit-bucket write core_op. Same-bucket-only keeps the outer edit consent gate
+/// authoritative and refuses run/export/audit/recursive providers.
+pub fn port_invoke(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "edit", "port-invoke") }
+
+/// Write (run capability bucket): route one requirement and execute the chosen
+/// run-bucket write core_op under the outer run consent gate.
+pub fn port_run(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "run", "port-run") }
 
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
@@ -296,6 +303,22 @@ mod tests {
         let not_routable = port_call(&json!({"requirements":[{"contract":"nf.op.canonical.out@1"}],"request":{"value":1}}));
         assert!(not_routable.is_err());
         let itself = port_call(&json!({"requirements":[{"contract":"nf.op.port-call.out@1","available":["nf.op.port-call.in@1"]}],"request":{"x":1}}));
+        assert!(itself.is_err());
+    }
+    #[test]
+    fn port_run_executes_run_bucket_provider_only() {
+        let reg: Value = serde_json::from_str(include_str!("../../capability-registry.json")).unwrap();
+        let input = reg["entries"].as_array().unwrap().iter().find(|e| e["name"] == "workbench-assemble-v2").unwrap()["examples"][0]["input"].clone();
+        let out = port_run(&json!({"requirements":[{"contract":"nf.op.workbench-assemble-v2.out@1","allow_write":true,"available":["nf.op.workbench-assemble-v2.in@1"]}],"request":input})).unwrap().1;
+        assert_eq!(out["ok"], true, "{:?}", out);
+        assert_eq!(out["provider_id"], "core_op:workbench-assemble-v2");
+        assert!(out["result"]["markdown"].is_string());
+        assert!(crate::schema::validate("nf-port-exec-result", &out).is_empty());
+        let edit_op = port_run(&json!({"requirements":[{"contract":"nf.op.asset-ledger-propose.out@1","allow_write":true,"available":["nf.op.asset-ledger-propose.in@1"]}],"request":{"x":1}}));
+        assert!(edit_op.is_err());
+        let read_op = port_run(&json!({"requirements":[{"contract":"nf.op.canonical.out@1","available":["nf.op.canonical.in@1"]}],"request":{"value":1}}));
+        assert!(read_op.is_err());
+        let itself = port_run(&json!({"requirements":[{"contract":"nf.op.port-run.out@1","allow_write":true,"available":["nf.op.port-run.in@1"]}],"request":{"x":1}}));
         assert!(itself.is_err());
     }
     #[test]
