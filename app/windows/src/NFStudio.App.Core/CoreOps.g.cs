@@ -36,6 +36,8 @@ public static class CoreOps
     public const string op_assembly_view_select = "assembly-view-select";
     public const string op_assembly_view_show = "assembly-view-show";
     public const string op_assembly_view_submit_task = "assembly-view-submit-task";
+    public const string op_asset_ledger_list = "asset-ledger-list";
+    public const string op_asset_ledger_verify = "asset-ledger-verify";
     public const string op_build_incremental = "build-incremental";
     public const string op_candidate_accept = "candidate-accept";
     public const string op_candidate_diff = "candidate-diff";
@@ -243,12 +245,14 @@ public static class CoreOps
     public const string op_object_type_register = "object-type-register";
     public const string op_object_type_show = "object-type-show";
     public const string op_object_type_validate = "object-type-validate";
+    public const string op_order_batch_port_plan = "order-batch-port-plan";
     public const string op_order_can_build = "order-can-build";
     public const string op_order_check = "order-check";
     public const string op_order_edit = "order-edit";
     public const string op_order_from_goal = "order-from-goal";
     public const string op_order_from_proposal = "order-from-proposal";
     public const string op_order_new = "order-new";
+    public const string op_order_port_plan = "order-port-plan";
     public const string op_order_proposal_edit = "order-proposal-edit";
     public const string op_pack_verify = "pack-verify";
     public const string op_package_audit_list = "package-audit-list";
@@ -270,6 +274,13 @@ public static class CoreOps
     public const string op_point_usage = "point-usage";
     public const string op_point_view_create = "point-view-create";
     public const string op_point_view_show = "point-view-show";
+    public const string op_port_call = "port-call";
+    public const string op_port_graph_check = "port-graph-check";
+    public const string op_port_plan = "port-plan";
+    public const string op_port_plan_call = "port-plan-call";
+    public const string op_port_plan_stale = "port-plan-stale";
+    public const string op_port_route = "port-route";
+    public const string op_port_stale_diff = "port-stale-diff";
     public const string op_preview_build = "preview-build";
     public const string op_preview_show = "preview-show";
     public const string op_preview_source = "preview-source";
@@ -421,6 +432,8 @@ public static class CoreOps
     public const string op_task_package_result_verify = "task-package-result-verify";
     public const string op_task_package_run_result = "task-package-run-result";
     public const string op_task_package_verify = "task-package-verify";
+    public const string op_template_port_plan = "template-port-plan";
+    public const string op_template_port_requirements = "template-port-requirements";
     public const string op_validate = "validate";
     public const string op_var_audit = "var-audit";
     public const string op_var_diff = "var-diff";

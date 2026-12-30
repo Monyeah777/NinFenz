@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "38680c71954c6c244652d228e91cb6f577a8f557a2f50c92f16821296065b767",
+  "source_sha256": "f714c007c9e58f3fd49dc703e335ab9423d037840151f0c41e7030b4e872bff4",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -147,7 +147,8 @@
       "cli_sites": [
         "app/cli/nf_app/commands/flow_cmd.py",
         "app/cli/nf_app/commands/order_cmd.py",
-        "app/cli/nf_app/commands/selftest_cmd.py"
+        "app/cli/nf_app/commands/selftest_cmd.py",
+        "app/cli/nf_app/specforge/__init__.py"
       ]
     },
     {
@@ -192,7 +193,8 @@
       ],
       "desktop_sites": [],
       "cli_sites": [
-        "app/cli/nf_app/commands/order_cmd.py"
+        "app/cli/nf_app/commands/order_cmd.py",
+        "app/cli/nf_app/specforge/pilot.py"
       ]
     },
     {
@@ -539,7 +541,8 @@
       ],
       "cli_sites": [
         "app/cli/nf_app/commands/flow_cmd.py",
-        "app/cli/nf_app/commands/selftest_cmd.py"
+        "app/cli/nf_app/commands/selftest_cmd.py",
+        "app/cli/nf_app/specforge/__init__.py"
       ]
     },
     {
@@ -1235,6 +1238,16 @@
     "assembly-view-select",
     "assembly-view-show",
     "assembly-view-submit-task",
+    "asset-ledger-deprecate",
+    "asset-ledger-import",
+    "asset-ledger-list",
+    "asset-ledger-mark-stale",
+    "asset-ledger-promote",
+    "asset-ledger-propose",
+    "asset-ledger-reenter",
+    "asset-ledger-refresh",
+    "asset-ledger-review",
+    "asset-ledger-verify",
     "audit-append",
     "audit-verify",
     "block-incremental",
@@ -1613,6 +1626,7 @@
     "object-type-validate",
     "order-archive",
     "order-batch-list",
+    "order-batch-port-plan",
     "order-branch-list",
     "order-branch-tree",
     "order-can-build",
@@ -1626,6 +1640,7 @@
     "order-list",
     "order-merge-list",
     "order-new",
+    "order-port-plan",
     "order-proposal-check",
     "order-proposal-edit",
     "order-record-run",
@@ -1674,6 +1689,22 @@
     "point-usage",
     "point-view-create",
     "point-view-show",
+    "port-audit",
+    "port-call",
+    "port-ccos",
+    "port-evidence",
+    "port-export",
+    "port-graph-check",
+    "port-import",
+    "port-invoke",
+    "port-pack",
+    "port-plan",
+    "port-plan-call",
+    "port-plan-stale",
+    "port-route",
+    "port-run",
+    "port-stale-diff",
+    "port-trust",
     "portable-exit",
     "preservation-archive-list",
     "preservation-archive-open",
@@ -1915,6 +1946,8 @@
     "tbd-draft-show",
     "template-induce",
     "template-migrate",
+    "template-port-plan",
+    "template-port-requirements",
     "term-change-list",
     "term-change-preview",
     "term-change-verify",
@@ -1974,6 +2007,8 @@
     "assemble-explain",
     "assemble-explain-check",
     "assemble-explain-state",
+    "asset-ledger-propose",
+    "asset-ledger-reenter",
     "candidate-accept",
     "capability-get",
     "card-diff",
@@ -2185,11 +2220,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 855,
+    "total_ops": 885,
     "app_facing": 67,
-    "engine_only": 788,
+    "engine_only": 818,
     "desktop_static": 18,
-    "cli_static": 249,
-    "unknown_documented": 369
+    "cli_static": 251,
+    "unknown_documented": 399
   }
 }
