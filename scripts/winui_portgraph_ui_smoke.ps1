@@ -133,6 +133,16 @@ try {
         Start-Sleep -Milliseconds 250
     }
     function Ensure-Confirm($node) { Ensure-Check $node "ConfirmCheck" }
+    function Assert-ConfirmationCleared($node, $id) {
+        $box = Wait-ById $node $id 5
+        if (-not $box) { throw "$id not found" }
+        $pattern = $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        $deadline = (Get-Date).AddSeconds(3)
+        while ($pattern.Current.ToggleState.ToString() -ne "Off") {
+            if ((Get-Date) -ge $deadline) { throw "$id kept a previous confirmation" }
+            Start-Sleep -Milliseconds 100
+        }
+    }
     $nav = Wait-ById $root "NavToggleButton" $TimeoutSec
     if (-not $nav) { throw "NavToggleButton not found" }
     Invoke-El $nav
@@ -369,11 +379,14 @@ try {
         $planBox2 = Wait-ById $root "PlanPathBox" 10
         $reqBox2 = Wait-ById $root "RequestsPathBox" 10
         Set-El $planBox2 $WritePlanPath
+        Ensure-Check $root "ExecConfirmCheck"
         Set-El $reqBox2 $WriteRequestsPath
+        Assert-ConfirmationCleared $root "ExecConfirmCheck"
         Ensure-Check $root "ExecConfirmCheck"
         $execBtn2 = Wait-ById $root "ExecButton" 10
         Invoke-El $execBtn2
         $writePlanText = Wait-TextStarts $root "ExecText" "write plan: ok=true " 20
+        Assert-ConfirmationCleared $root "ExecConfirmCheck"
     }
     Trace "write-plan"
     $runPlanText = $null
@@ -386,33 +399,13 @@ try {
         Set-El $reqBox3 ""
         $execBtn3 = Wait-ById $root "ExecButton" 10
         Invoke-El $execBtn3
-        $execEl = Wait-ById $root "ExecText" 5
-        $runPlanErrorText = $null
-        $pEnd = (Get-Date).AddSeconds(5)
-        while ((Get-Date) -lt $pEnd) {
-            $t = $execEl.Current.Name
-            if (-not ($t.StartsWith("write plan: ok=true "))) { $runPlanErrorText = $t; break }
-            Start-Sleep -Milliseconds 150
-        }
-        if (-not $runPlanErrorText) { throw "exec error probe did not change text" }
+        $runPlanErrorText = Wait-TextExact $root "ExecText" "write plan requires the confirm checkbox" 10
         Set-El $planBox3 $RunPlanPath
         Set-El $reqBox3 $RunRequestsPath
-        $runPlanText = $null
-        for ($i = 0; $i -lt 8; $i++) {
-            Invoke-El $execBtn3
-            $oEnd = (Get-Date).AddSeconds(3)
-            while ((Get-Date) -lt $oEnd) {
-                $t2 = $execEl.Current.Name
-                if ($t2.StartsWith("write plan: ok=true ")) { $runPlanText = $t2; break }
-                Start-Sleep -Milliseconds 150
-            }
-            if ($runPlanText) { break }
-            $ec = Wait-ById $root "ExecConfirmCheck" 10
-            $pat = $ec.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-            $pat.Toggle()
-            Start-Sleep -Milliseconds 500
-        }
-        if (-not $runPlanText) { throw "run plan did not execute after confirm retries" }
+        Ensure-Check $root "ExecConfirmCheck"
+        Invoke-El $execBtn3
+        $runPlanText = Wait-TextStarts $root "ExecText" "write plan: ok=true " 20
+        Assert-ConfirmationCleared $root "ExecConfirmCheck"
     }
     Trace "run-plan"
     $importDoneText = $null

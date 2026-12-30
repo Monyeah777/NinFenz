@@ -5,7 +5,7 @@ using CoreNative = NFStudio.CoreClient.CoreClient;
 namespace NFStudio.App.Core;
 
 /// <summary>
-/// Read-only Port Graph / asset ledger control plane for Studio. All routing, ledger and plan
+/// Port Graph / asset ledger queries and explicitly confirmed writes for Studio. All routing, ledger and plan
 /// decisions go through the shared Rust core ops; C# only forwards typed JSON requests and
 /// never reimplements contract matching or stale rules.
 /// </summary>

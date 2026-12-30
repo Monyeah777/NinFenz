@@ -58,7 +58,7 @@ public sealed class PortGraphUiActions
 
     public string OrderPlan(string id)
     {
-        if (id.Length == 0 || id.Contains("/") || id.Contains("\\") || id.Contains(".."))
+        if (string.IsNullOrWhiteSpace(id) || id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || id.Contains('\\') || id.Contains(".."))
             return "invalid order id";
         var path = Path.Combine(Root, "orders", id + ".json");
         if (!File.Exists(path)) return "order file missing: " + path;
@@ -107,7 +107,7 @@ public sealed class PortGraphUiActions
         if (result.Value is not { } route)
             return "contract route failed: " + (result.Response.Error?.Message ?? "unknown");
         var reqs = (result.Response.Result as JsonObject)?["requirements"] as JsonArray;
-        var chosen = (((reqs?[0] as JsonObject)?["chosen"] as JsonObject)?["provider_id"]?.ToString()) ?? "-";
+        var chosen = ((reqs?.FirstOrDefault() as JsonObject)?["chosen"] as JsonObject)?["provider_id"]?.ToString() ?? "-";
         return "contract route: routable=" + B(route.Routable) + " requirements=" + route.Requirements + " chosen=" + chosen + " digest=" + (route.PlanDigest ?? "-");
     }
 
@@ -127,7 +127,7 @@ public sealed class PortGraphUiActions
 
     private static string ExecText(CoreResponse result, string label)
     {
-        if (result.Result is JsonObject ok)
+        if (result.Ok && result.Result is JsonObject ok)
         {
             var okBool = (ok["ok"] as JsonValue)?.GetValue<bool>() ?? false;
             var executed = (ok["executed"] as JsonValue)?.GetValue<int>() ?? 0;
@@ -155,9 +155,10 @@ public sealed class PortGraphUiActions
             "evidence" => _service.PortEvidence(req, confirm: true),
             "ccos" => _service.PortCcos(req, confirm: true),
             "trust" => _service.PortTrust(req, confirm: true),
-            _ => _service.PortInvoke(req, confirm: true),
+            "edit" => _service.PortInvoke(req, confirm: true),
+            _ => null,
         };
-        return ExecText(result, "write plan");
+        return result is null ? CoreUxText.Get("UxCode_PortGraph_InvalidAction") : ExecText(result, "write plan");
     }
 
     public string ReadPlan(string planPath, string requestsPath)
@@ -199,8 +200,10 @@ public sealed class PortGraphUiActions
             "promote" => _service.LedgerPromote(id, reviewer, at, note, confirm: true),
             "deprecate" => _service.LedgerDeprecate(id, reviewer, at, note, null, confirm: true),
             "mark-stale" => _service.LedgerMarkStale(id, reviewer, at, note, confirm: true),
-            _ => _service.LedgerRefresh(id, reviewer, at, note, confirm: true),
+            "refresh" => _service.LedgerRefresh(id, reviewer, at, note, confirm: true),
+            _ => null,
         };
+        if (result is null) return CoreUxText.Get("UxCode_PortGraph_InvalidAction");
         return result.Ok ? "lifecycle done: " + action + " " + id
             : "lifecycle failed: " + (result.Error?.Message ?? "unknown");
     }
@@ -213,7 +216,7 @@ public sealed class PortGraphUiActions
         if (!Directory.Exists(rootPath)) return "legacy directory missing: " + rootPath;
         var at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss") + "Z";
         var result = _service.LedgerImport(source, rootPath, at, confirm: true);
-        if (result.Result is JsonObject obj)
+        if (result.Ok && result.Result is JsonObject obj)
         {
             var imported = (obj["imported"] as JsonArray)?.Count ?? 0;
             var skipped = (obj["skipped"] as JsonArray)?.Count ?? 0;
@@ -353,6 +356,7 @@ public sealed class PortGraphUiActions
     {
         if (candidateId is null || candidateId.Length == 0) return "select a candidate asset first";
         if (!confirmed) return "write requires the confirm checkbox";
+        if (decision is not ("accept" or "reject")) return CoreUxText.Get("UxCode_PortGraph_InvalidAction");
         if (reviewer.Length == 0) return "reviewer is required";
         var at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss") + "Z";
         var result = _service.LedgerReview(candidateId, decision, reviewer, at, "studio review", confirm: true);
