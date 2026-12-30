@@ -40,6 +40,8 @@ PAGE_FILES = (
     "WorkbenchPage.Nodes.cs",
     "WorkbenchPage.NodeReview.cs",
     "WorkbenchPage.NodeInspector.cs",
+    "WorkbenchPage.NodeGroup.cs",
+    "WorkbenchPage.NodeRoutes.cs",
 )
 DOMAIN_FILES = (
     "WorkbenchViews.cs",

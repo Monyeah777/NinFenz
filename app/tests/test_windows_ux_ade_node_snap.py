@@ -11,8 +11,8 @@ def test_ade_node_drag_snaps_with_temporary_guides() -> None:
     src = PAGE.read_text(encoding="utf-8")
     assert "private const double AdeSnapThreshold = 6;" in src
     assert "private double SnapAdeCanvasAxis(Button moving, double proposed, bool horizontal, out double guide)" in src
-    assert "var mine = new[] { proposed, proposed + size / 2, proposed + size };" in src
-    assert "var theirs = new[] { at, at + otherSize / 2, at + otherSize };" in src
+    assert "ReadOnlySpan<double> mine = [proposed, proposed + size / 2, proposed + size];" in src
+    assert "ReadOnlySpan<double> theirs = [at, at + otherSize / 2, at + otherSize];" in src
     assert "SnapAdeCanvasAxis(_adeDragButton" in src
     assert "ShowAdeGuide(_adeGuideVertical, guideX" in src
     assert "HideAdeGuides();" in src

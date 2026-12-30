@@ -13,7 +13,11 @@ def test_canvas_nodes_support_pointer_manual_position() -> None:
     for event in ("PointerPressed", "PointerMoved", "PointerReleased"):
         assert f"AddHandler({event}Event, new PointerEventHandler(OnAdeCanvasNode{event}), true)" in src
     assert "button.PointerCaptureLost += OnAdeCanvasNodePointerCaptureLost;" in src
-    assert "button.PointerCanceled += OnAdeCanvasNodePointerCaptureLost;" in src
+    assert "button.PointerCanceled += OnAdeCanvasNodePointerCanceled;" in src
+    cancelled = src.split("private void OnAdeCanvasNodePointerCanceled", 1)[1].split("private void OnAdeCanvasNodePointerCaptureLost", 1)[0]
+    assert "CancelAdeMove();" in cancelled and "TryEnqueue" not in cancelled
+    assert "sequence == _pointerSequence" in src
+    assert "var final = e.GetCurrentPoint(AdeGraphCanvas).Position" in src
     assert "_adeManualPositions.TryGetValue(node.NodeId, out var manual)" in src
     moves = PAGE.with_name("WorkbenchPage.NodeMoves.cs").read_text(encoding="utf-8")
     assert "_adeManualPositions[id] = point;" in moves

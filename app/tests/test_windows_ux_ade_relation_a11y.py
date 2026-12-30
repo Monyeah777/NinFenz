@@ -43,7 +43,10 @@ def test_ade_filter_status_is_a_polite_live_region() -> None:
 def test_ade_canvas_node_selected_state_is_exposed() -> None:
     canvas = CANVAS.read_text(encoding="utf-8")
     assert "private void UpdateAdeCanvasSelection()" in canvas
-    assert "AutomationProperties.SetItemStatus(pair.Value, pair.Key == selectedId ? selectedText : \"\");" in canvas
+    assert "AutomationProperties.SetItemStatus(card, state);" in canvas
+    assert "var state = selected ? selectedText" in canvas
+    assert "AutomationProperties.SetPositionInSet(button, index + 1);" in canvas
+    assert "AutomationProperties.SetSizeOfSet(button, _adeView.Count);" in canvas
     assert 'UxText.Get("UxCode_Workbench_AdeNodeSelectedStatus")' in canvas
     assert "UpdateAdeCanvasSelection();" in AGENT.read_text(encoding="utf-8")
 
