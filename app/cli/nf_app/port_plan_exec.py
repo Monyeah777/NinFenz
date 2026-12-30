@@ -157,14 +157,14 @@ def _prepare_plugin_step(step: dict, prov: dict, plugin_dirs: dict[str, str],
     if sandbox_doc.get("id") != plugin_id or sandbox_doc.get("version") != version:
         _refuse("NF-PTR-022", "plugin dir manifest %s@%s does not match installed bundle %s@%s (step %s)"
                 % (sandbox_doc.get("id"), sandbox_doc.get("version"), plugin_id, version, sid))
-    return {"plugin_dir": plugin_dir, "plugin_id": plugin_id, "contract": contract}
+    return {"plugin_dir": plugin_dir, "plugin_id": plugin_id, "contract": contract, "manifest": manifest}
 
 
 def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any = None,
             contracts: Any = None, allow_buckets: tuple[str, ...] | list[str] = (),
             approved: bool = False, grant_path: str | None = None, bundles: Any = None,
             plugin_dirs: dict[str, str] | None = None, plugin_contracts: dict[str, str] | None = None,
-            granted_permissions: Any = None) -> dict:
+            granted_permissions: Any = None, reenter_steps: Any = None) -> dict:
     """Run every step of a fresh closure plan in order; stop at the first failure.
 
     The plan is first diffed against the current runtime with core port-plan-stale.
@@ -273,6 +273,16 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
                          "request": request, "write": ckind == "write"})
 
     plugin_sids = [p["sid"] for p in prepared if p["kind"] == "plugin"]
+    reenter: list[str] = []
+    for raw in reenter_steps or []:
+        if not isinstance(raw, str) or not raw:
+            _refuse("NF-E-003", "--reenter-asset expects a step id")
+        if raw not in reenter:
+            reenter.append(raw)
+    bad_reenter = [sid for sid in reenter if sid not in plugin_sids]
+    if bad_reenter:
+        _refuse("NF-E-003", "--reenter-asset only accepts plugin step ids; got %s (plugin steps: %s)"
+                % (", ".join(bad_reenter), ", ".join(plugin_sids) or "none"))
     if plugin_sids and not approved:
         _refuse("NF-E-003", "plan has plugin steps (%s) that execute plugin code; pass --approve" % ", ".join(plugin_sids),
                 "确认步骤与插件目录后加 --approve 表示本次同意在沙箱执行")
@@ -281,7 +291,8 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
     if unknown:
         _refuse("NF-E-003", "unknown capability bucket(s): %s" % ", ".join(unknown),
                 "可写桶：%s" % ", ".join(sorted(WRITE_BUCKETS)))
-    needed = sorted({p["bucket"] for p in prepared if p["kind"] == "core" and p.get("write") and p["bucket"]})
+    needed = sorted({p["bucket"] for p in prepared if p["kind"] == "core" and p.get("write") and p["bucket"]}
+                    | ({"edit"} if reenter else set()))
     missing = [b for b in needed if b not in allowed]
     if missing:
         _refuse("NF-E-003", "plan has write steps in bucket(s) %s; pass %s"
@@ -301,6 +312,7 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
 
     results: list[dict] = []
     remaining: list[str] = []
+    reentries: list[dict] = []
     stopped_at: str | None = None
     ok_all = True
     for item in prepared:
@@ -319,6 +331,23 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
                 rec_err = record.get("error")
                 error = rec_err if isinstance(rec_err, dict) else {"code": "plugin_failed", "phase": "run",
                                                                   "message": str(record.get("status"))}
+            if ok and sid in reenter:
+                from . import plugin_port_asset
+                try:
+                    asset = plugin_port_asset.candidate_from_record(meta["manifest"], record, meta["contract"])
+                    prop = core.call("asset-ledger-propose", {"root": str(meta["sandbox_root"]), "asset": asset})
+                    prop_ok = bool(prop.get("ok"))
+                    reentries.append({"step": sid, "ok": prop_ok, "asset_id": asset.get("id"),
+                                      "result": prop.get("result"),
+                                      "error": None if prop_ok else prop.get("error")})
+                    if not prop_ok:
+                        ok = False
+                        error = prop.get("error")
+                except Exception as exc:  # noqa: BLE001 - candidate build failure is recorded, not hidden
+                    reentries.append({"step": sid, "ok": False, "asset_id": None, "result": None,
+                                      "error": {"code": "candidate_failed", "message": str(exc)}})
+                    ok = False
+                    error = {"code": "candidate_failed", "message": str(exc)}
             row = {"step": sid, "provider_id": item["pid"], "op": "plugin:" + meta["plugin_id"],
                    "ok": ok, "result": record, "error": error}
         else:
@@ -334,4 +363,4 @@ def execute(plan: Any, requests: Any, *, root: str | None = None, providers: Any
             "goal": plan.get("goal") if isinstance(plan.get("goal"), str) else None,
             "plan_digest": plan.get("plan_digest") if isinstance(plan.get("plan_digest"), str) else None,
             "executed": len(results), "results": results, "remaining": remaining,
-            "stopped_at": stopped_at}
+            "stopped_at": stopped_at, "reentries": reentries}

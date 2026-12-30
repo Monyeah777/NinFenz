@@ -265,6 +265,7 @@ def cmd_plan_exec(args) -> Outcome:
         grant_path=os.environ.get("NF_CAPABILITY_GRANT"),
         bundles=getattr(args, "bundles", None), plugin_dirs=plugin_dirs,
         plugin_contracts=plugin_contracts, granted_permissions=granted,
+        reenter_steps=getattr(args, "reenter_asset", None) or [],
     )
     lines = ["closure plan 执行: ok=%s executed=%d" % ("true" if result["ok"] else "false", result["executed"])]
     for row in result["results"]:

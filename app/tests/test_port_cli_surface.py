@@ -774,3 +774,62 @@ def test_dev_plan_sweep_recomputes_template_and_order_plans_with_inputs(tmp_path
     assert r3["ok"] is True, r3
     rep3 = r3["result"]
     assert any(e["file"] == "t.json" and "missing key" in e["message"] for e in rep3["errors"]), rep3
+
+
+def test_dev_plan_exec_reenters_plugin_result_as_candidate(tmp_path):
+    import shutil
+    from nf_app import plugin_lifecycle as pl
+    from nf_app import plugin_port_provider as ppp
+    pid, ver = "com.nf.plan-exec-reenter", "1.0.0"
+    bundles = tmp_path / "bundles"
+    bdir = bundles / pid / ver
+    bdir.mkdir(parents=True)
+    manifest = {"schema":"nf-plugin-bundle/1","id":pid,"name":"Plan Exec Reenter","version":ver,
+                "permissions":["workspace.read"],"capabilities":["count"],"entry":"plugin.py",
+                "ports":{"provides":[{"port":"out","contract":"nf.asset.legacy.text@1"}],"requires":[]}}
+    (bdir / "plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
+    root = tmp_path / "root"
+    pl.install(root, pid, version=ver, bundles=bundles)
+    listing = ppp.installed_providers(root, bundles=bundles, granted_permissions=["workspace.read"])
+    provider = next(p for p in listing["providers"] if p["id"] == "plugin:%s@%s" % (pid, ver))
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": [], "allow_write": True, "providers": [provider]}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    step = plan["steps"][0]
+    sid = step["step"]
+    pp, rp, vp = _write_plan_files(tmp_path, plan, {sid: {"text": "alpha beta"}}, [provider])
+    plugin_dir = tmp_path / "word_count"
+    shutil.copytree(ROOT / "app/fixtures/plugin_sandbox/word_count", plugin_dir)
+    sm = json.loads((plugin_dir / "manifest.json").read_text(encoding="utf-8"))
+    sm["id"] = pid
+    sm["version"] = ver
+    (plugin_dir / "manifest.json").write_text(json.dumps(sm), encoding="utf-8")
+    grant = _write_grant(tmp_path, buckets=("edit",), name="grant_edit.json")
+    env_grant = {"NF_CAPABILITY_GRANT": str(grant)}
+    base = ["--root", str(root), "--bundles", str(bundles), "--granted-permissions", "workspace.read",
+            "--plugin-dir", sid + "=" + str(plugin_dir)]
+    audit = root / "plugin-sandbox" / "audit.jsonl"
+    r0 = _plan_exec(pp, rp, vp, *base, "--approve", "--reenter-asset", sid, env=env_grant)
+    assert r0.returncode != 0
+    e0 = r0.json()
+    assert e0["error"]["code"] == "NF-E-003" and "edit" in e0["error"]["message"], e0
+    assert not audit.exists()
+    r1 = _plan_exec(pp, rp, vp, *base, "--approve", "--allow-bucket", "edit", "--reenter-asset", "S999", env=env_grant)
+    assert r1.returncode != 0 and r1.json()["error"]["code"] == "NF-E-003"
+    assert not audit.exists()
+    r2 = _plan_exec(pp, rp, vp, *base, "--approve", "--allow-bucket", "edit", "--reenter-asset", sid, env=env_grant)
+    env = r2.envelope(); assert env["ok"] is True, env
+    out = env["result"]
+    assert out["schema"] == "nf-port-plan-exec/1" and out["ok"] is True and out["executed"] == 1
+    assert len(out["reentries"]) == 1, out["reentries"]
+    re_ = out["reentries"][0]
+    assert re_["step"] == sid and re_["ok"] is True and re_["asset_id"].startswith("a_plug-")
+    assert out["results"][0]["ok"] is True
+    cand = root / "asset-ledger" / "candidate" / (re_["asset_id"] + ".json")
+    assert cand.is_file()
+    asset = json.loads(cand.read_text(encoding="utf-8"))
+    assert asset["schema"] == "nf-asset/2" and asset["status"] == "candidate"
+    assert "plugin-reentry" in asset["tags"]
+    assert asset["interfaces"]["provides"][0]["contract"] == "nf.asset.legacy.text@1"
+    assert asset["provenance"]["derived_from"]["sandbox_record_digest"] == out["results"][0]["result"]["record_digest"]

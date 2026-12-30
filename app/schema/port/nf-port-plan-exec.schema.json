@@ -94,6 +94,13 @@
         "string",
         "null"
       ]
+    },
+    "reentries": {
+      "type": "array",
+      "description": "可选：插件步骤结果的回灌记录（仅 Python nf dev plan-exec --reenter-asset 产生）；每项含 step/ok/asset_id/result/error。",
+      "items": {
+        "type": "object"
+      }
     }
   }
 }

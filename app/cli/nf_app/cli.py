@@ -888,6 +888,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plugin-dir", action="append", default=[], metavar="STEP=DIR", help="插件步骤的沙箱目录（可重复）")
     p.add_argument("--plugin-contract", action="append", default=[], metavar="STEP=CONTRACT", help="插件步骤使用的合同（可选；缺省要求唯一交集）")
     p.add_argument("--granted-permissions", dest="granted_permissions", default=None, metavar="P1,P2", help="已授权权限（逗号分隔，用于插件可用性判定）")
+    p.add_argument("--reenter-asset", action="append", default=[], metavar="STEP", help="显式 opt-in：把该插件步骤成功结果回灌为 candidate 资产（需 --allow-bucket edit + --approve + edit grant；可重复）")
     p = leaf(dev_sub, "plan-sweep", "只读：一次性失效扫描：扫描目录内保存的路由计划（closure/template/order/batch），按当前 provider/台账重算并报告 stale 与 refreshed_plan（不写回、不常驻）", dev_cmd.cmd_plan_sweep)
     p.add_argument("--dir", required=True, help="保存路由 plan JSON 的目录（非递归）")
     p.add_argument("--root", help="资产账本根（可选）")
