@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 505,
+        "scanned_files": 524,
         "void_hits": 0
       },
       "status": "covered",
@@ -238,7 +238,7 @@
       "title": "机制采用证据（M1–M42）"
     }
   ],
-  "head": "8b655015362dee5bc8f90420efc6de1e7316bcb0",
+  "head": "51ddf4c6e0af9b7fcc4c377c6f999ce3afc4513e",
   "open_items": [
     {
       "id": "S3",
@@ -265,7 +265,7 @@
     "dimensions": 18,
     "gap": 0,
     "open": 3,
-    "p0": 0,
+    "p0": 2,
     "p1": 3,
     "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
