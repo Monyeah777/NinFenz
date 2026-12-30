@@ -302,3 +302,18 @@ def cmd_plan_sweep(args) -> Outcome:
     for name in report["stale"]:
         lines.append("  stale: " + name)
     return Outcome(result=report, human="\n".join(lines))
+
+
+def cmd_plan_refresh(args) -> Outcome:
+    """Write refreshed_plan files for stale route plans in a directory (explicit opt-in)."""
+    from .. import port_plan_sweep
+    providers = read_json(Path(args.providers)) if getattr(args, "providers", None) else None
+    contracts = read_json(Path(args.contracts)) if getattr(args, "contracts", None) else None
+    inputs = read_json(Path(args.inputs)) if getattr(args, "inputs", None) else None
+    result = port_plan_sweep.refresh(args.dir, args.out, approved=bool(args.approve),
+                                     root=getattr(args, "root", None), providers=providers,
+                                     contracts=contracts, inputs=inputs)
+    lines = ["plan refresh: stale=%d written=%d errors=%d" % (len(result["stale"]), len(result["written"]), len(result["errors"]))]
+    for row in result["written"]:
+        lines.append("  wrote " + str(row["out"]) + " digest=" + str(row["plan_digest"]))
+    return Outcome(result=result, human="\n".join(lines))

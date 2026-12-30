@@ -872,3 +872,38 @@ def test_plan_sweep_repeat_zero_watches_until_interrupt(tmp_path):
     assert rep["repeat"] == 0 and rep["cycles_completed"] == 1 and len(calls) == 1
     assert rep["interrupted"] is True and rep["fresh_seen"] == ["a.json"] and rep["stale_seen"] == []
     assert rep["reports"][0]["schema"] == "nf-port-plan-sweep/1"
+
+
+def test_dev_plan_refresh_writes_stale_plan_once_with_approval(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    (plans_dir / "a.json").write_text(json.dumps(pe["result"]), encoding="utf-8")
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    out = tmp_path / "refreshed"
+    r0 = run_cli("dev", "plan-refresh", "--dir", str(plans_dir), "--out", str(out), "--providers", str(pv), "--json")
+    assert r0.returncode != 0
+    assert r0.json()["error"]["code"] == "NF-E-003" and not out.exists()
+    r1 = run_cli("dev", "plan-refresh", "--dir", str(plans_dir), "--out", str(out), "--providers", str(pv), "--approve", "--json").envelope()
+    assert r1["ok"] is True, r1
+    rep = r1["result"]
+    assert rep["schema"] == "nf-port-plan-refresh/1" and rep["stale"] == ["a.json"]
+    assert len(rep["written"]) == 1 and rep["errors"] == []
+    target = out / "a.refreshed.json"
+    assert target.is_file()
+    refreshed = json.loads(target.read_text(encoding="utf-8"))
+    assert refreshed["schema"] == "nf-port-closure-plan/1" and refreshed["steps"][0]["version"] == "2"
+    assert refreshed["plan_digest"] == rep["written"][0]["plan_digest"]
+    before = target.read_text(encoding="utf-8")
+    r2 = run_cli("dev", "plan-refresh", "--dir", str(plans_dir), "--out", str(out), "--providers", str(pv), "--approve", "--json")
+    assert r2.returncode != 0 and r2.json()["error"]["code"] == "NF-E-003"
+    assert target.read_text(encoding="utf-8") == before
+    out2 = tmp_path / "fresh-out"
+    r3 = run_cli("dev", "plan-refresh", "--dir", str(plans_dir), "--out", str(out2), "--approve", "--json").envelope()
+    assert r3["ok"] is True and r3["result"]["written"] == [] and r3["result"]["stale"] == []
+    assert not out2.exists()

@@ -148,3 +148,46 @@ def sweep_repeat(directory: Any, *, repeat: int = 1, interval: float = 0.0, root
             "repeat": repeat, "interval_seconds": interval, "cycles_completed": len(reports),
             "interrupted": interrupted, "stale_seen": stale_seen, "fresh_seen": fresh_seen,
             "reports": reports}
+
+
+REFRESH_SCHEMA = "nf-port-plan-refresh/1"
+
+
+def refresh(directory: Any, out_dir: Any, *, approved: bool = False, root: str | None = None,
+            providers: Any = None, contracts: Any = None, inputs: Any = None) -> dict:
+    """Materialize refreshed_plan files for stale entries; never overwrites existing files."""
+    if approved is not True:
+        raise AppError("NF-E-003", message="plan-refresh 写入需要显式 --approve",
+                       fix="确认输出目录与计划内容后加 --approve")
+    if not out_dir or not str(out_dir).strip():
+        raise AppError("NF-E-003", message="--out 不能为空", fix="给一个输出目录")
+    report = sweep(directory, root=root, providers=providers, contracts=contracts, inputs=inputs)
+    stale_entries = [entry for entry in report["plans"] if entry["stale"]]
+    out_base = Path(out_dir).expanduser()
+    targets = [(entry, out_base / (Path(entry["file"]).stem + ".refreshed.json")) for entry in stale_entries]
+    existing = [str(target) for _, target in targets if target.exists()]
+    if existing:
+        raise AppError("NF-E-003", message="plan-refresh 目标已存在（不覆盖）: " + ", ".join(existing),
+                       fix="换一个空的输出目录")
+    written: list[dict] = []
+    errors: list[dict] = list(report["errors"])
+    if targets:
+        out_base.mkdir(parents=True, exist_ok=True)
+    for entry, target in targets:
+        plan = entry.get("refreshed_plan")
+        if not isinstance(plan, dict):
+            errors.append({"file": entry["file"], "message": "stale entry has no refreshed_plan"})
+            continue
+        try:
+            with open(target, "x", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(plan, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+        except FileExistsError:
+            errors.append({"file": entry["file"], "message": "target exists: " + str(target)})
+            continue
+        except OSError as exc:
+            errors.append({"file": entry["file"], "message": "write failed: %s" % exc})
+            continue
+        written.append({"file": entry["file"], "out": str(target), "plan_digest": plan.get("plan_digest")})
+    return {"schema": REFRESH_SCHEMA, "directory": report["directory"], "out_dir": str(out_base.resolve()),
+            "stale": report["stale"], "fresh": report["fresh"], "ignored": report["ignored"],
+            "written": written, "errors": errors}
