@@ -907,3 +907,33 @@ def test_dev_plan_refresh_writes_stale_plan_once_with_approval(tmp_path):
     r3 = run_cli("dev", "plan-refresh", "--dir", str(plans_dir), "--out", str(out2), "--approve", "--json").envelope()
     assert r3["ok"] is True and r3["result"]["written"] == [] and r3["result"]["stale"] == []
     assert not out2.exists()
+
+
+def test_dev_plan_refresh_writes_template_refreshed_plan_with_inputs(tmp_path):
+    def prov(digest):
+        return {"schema":"nf-port-provider/1","id":"asset:a_text","kind":"asset","version":"1","digest":digest*64,
+                "provides":[{"port":"out","contract":"nf.asset.text@1"}],"requires":[],
+                "availability":"available","side_effect":"read","consent_required":False}
+    t = json.loads((ROOT / "app/fixtures/production-template/valid/nf-production-template.json").read_text(encoding="utf-8"))
+    t["slots"][0]["contract"] = "nf.asset.text@1"
+    tp = run_cli("dev","run","--op","template-port-plan","--input",json.dumps({"template":t,"providers":[prov("a")]}),"--json").envelope()
+    assert tp["ok"] is True and tp["result"]["routable"] is True, tp
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    (plans_dir / "t.json").write_text(json.dumps(tp["result"]), encoding="utf-8")
+    ip = tmp_path / "inputs.json"
+    ip.write_text(json.dumps({"t.json": {"template": t}}), encoding="utf-8")
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([prov("b")]), encoding="utf-8")
+    out = tmp_path / "out"
+    r = run_cli("dev","plan-refresh","--dir",str(plans_dir),"--out",str(out),"--providers",str(pv),
+                "--inputs",str(ip),"--approve","--json").envelope()
+    assert r["ok"] is True, r
+    rep = r["result"]
+    assert rep["stale"] == ["t.json"] and len(rep["written"]) == 1 and rep["errors"] == []
+    target = out / "t.refreshed.json"
+    assert target.is_file()
+    refreshed = json.loads(target.read_text(encoding="utf-8"))
+    assert refreshed["schema"] == "nf-template-route-plan/1"
+    assert refreshed["plan_digest"] == rep["written"][0]["plan_digest"]
+    assert refreshed["plan_digest"] != tp["result"]["plan_digest"]

@@ -61,6 +61,11 @@
                 <Button x:Name="RouteButton" Click="OnRouteClick" />
             </StackPanel>
             <TextBlock x:Name="RouteText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TemplatePathBox" Width="420" />
+                <Button x:Name="TemplateButton" Click="OnTemplateClick" />
+            </StackPanel>
+            <TextBlock x:Name="TemplateText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </nfpages:CancellablePage>

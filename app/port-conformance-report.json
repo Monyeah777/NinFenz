@@ -392,6 +392,12 @@
       "required": true
     },
     {
+      "detail": "Studio routes a template file through the shared template-port-plan op and shows routable/legacy/plans/digest",
+      "id": "studio-port-template-route-ui-wired",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "Studio can execute a read-only closure plan through the shared port-plan-call op using the plan/requests path inputs",
       "id": "studio-port-readonly-plan-exec-ui-wired",
       "ok": true,
@@ -432,10 +438,10 @@
     "semantic typed coverage is partial: 17 base contracts + legacy implements/module labels; most core op contracts remain opaque",
     "core_op execution is available: port-call for read-only single steps, port-plan-call for read-only closure plans, and same-bucket port-* for edit/run/export/audit/pack/import/evidence/ccos/trust writes (single step or same-bucket closure plan); mixed-bucket write plans run only through the explicit nf dev plan-exec orchestrator with per-bucket --allow-bucket + --approve + capability grant; closure-plan plugin steps run only through the explicit nf dev plan-exec orchestrator with --plugin-dir STEP=DIR + --approve after installed-provider, sandbox manifest identity and contract-gate checks; skill steps have no execution runtime; background scheduling is not automatic; installed plugin providers can be executed via nf plugin-lifecycle port-exec with explicit consent, exported skill packs are routable read-only via nf meta skill-port-route, while skills have no execution runtime; post-run reentry is an explicit opt-in (order run --reenter-asset and nf dev plan-exec --reenter-asset STEP for plugin steps, requiring edit bucket consent) producing candidate assets only, with no background listener",
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation or a one-shot nf dev plan-sweep pass (read-only: closure plans directly, template/order/batch plans with --inputs; reports stale plans and refreshed_plan; nf dev plan-refresh --dir --out --approve materializes stale refreshed_plan files without overwriting existing files); --repeat N --interval S gives bounded foreground polling and --repeat 0 runs a continuous foreground watch loop until Ctrl+C (still no writes), while no background scheduler daemon or OS scheduled task watches the ledger",
-    "Studio UI has a read-only Port Graph page with contract routing query, a ledger partition browser (accepted/canonical/candidate/deprecated/rejected), candidate-review UI, asset lifecycle actions (promote/deprecate/mark-stale/refresh), legacy asset import (iade/reflow/desktop), read-only closure-plan execution (port-plan-call), stale-plan recomputation (port-plan-stale) and same-bucket write-plan execution wired to shared core ops; an observed real WinUI session reached the page and read ledger status (manual CUA accessibility check), and package_winui_msix.py produced an unsigned MSIX from the Release x64 build, but CI has no automated WinUI UI test and there is no signed-install acceptance"
+    "Studio UI has a read-only Port Graph page with contract and template routing queries, a ledger partition browser (accepted/canonical/candidate/deprecated/rejected), candidate-review UI, asset lifecycle actions (promote/deprecate/mark-stale/refresh), legacy asset import (iade/reflow/desktop), read-only closure-plan execution (port-plan-call), stale-plan recomputation (port-plan-stale) and same-bucket write-plan execution wired to shared core ops; an observed real WinUI session reached the page and read ledger status (manual CUA accessibility check), and package_winui_msix.py produced an unsigned MSIX from the Release x64 build, but CI has no automated WinUI UI test and there is no signed-install acceptance"
   ],
   "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
-  "report_digest": "52d7ff217dfd5e155cfa0969cbc04af0cb513147a40665a261689d964729c515",
+  "report_digest": "fd1eaa8139a5c5d0ee2ad544a0430843ad2fb5397cfc9905d812f2994657fad6",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -443,6 +449,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 68
+    "required_passed": 69
   }
 }

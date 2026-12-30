@@ -59,7 +59,10 @@
       "RouteAvailableBox",
       "RouteWriteCheck",
       "RouteButton",
-      "RouteText"
+      "RouteText",
+      "TemplatePathBox",
+      "TemplateButton",
+      "TemplateText"
     ],
     "confirm_gate": "invoke ExecButton without checkbox -> ExecText = 执行写计划需要勾选确认",
     "read_only_plan_exec_ok": true,
@@ -71,7 +74,9 @@
     "ledger_browser_ok": true,
     "ledger_browser_header": "资产（accepted）: 0",
     "route_query_ok": true,
-    "route_query_text": "合同路由: routable=true requirements=1 chosen=core_op:canonical digest=01043b93350b6efa36b5ca80a6760b37503df5d13f5556c5a2085d570aaf70aa"
+    "route_query_text": "合同路由: routable=true requirements=1 chosen=core_op:canonical digest=01043b93350b6efa36b5ca80a6760b37503df5d13f5556c5a2085d570aaf70aa",
+    "template_route_query_ok": true,
+    "template_route_query_text": "模板路由: routable=false legacy=false plans=0 digest=89b49f5178523c62e6ad1ac57ad8e9713fae162bcd5cecba4a36b2c88a08477b"
   },
   "automation": {
     "tool": "CUA accessibility tree (Windows UI Automation)",

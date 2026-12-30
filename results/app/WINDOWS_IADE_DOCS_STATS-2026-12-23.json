@@ -1,13 +1,13 @@
 {
   "schema": "nf-windows-docs-stats/1",
-  "generated_at": "2026-12-30T08:28:38.517784+00:00",
-  "head": "6de35b22eaa96b1869f11dc278168358e1216ffe",
+  "generated_at": "2026-12-30T08:30:25.144226+00:00",
+  "head": "0340eef7177b54f67649404918960e2a334df4d8",
   "stats": {
     "pages": 83,
     "xaml_files": 89,
     "nav_targets": 77,
     "main_window_buttons": 77,
-    "page_buttons": 707,
+    "page_buttons": 708,
     "page_x_uid": 1897,
     "test_projects": 8,
     "smoke_projects": 6,

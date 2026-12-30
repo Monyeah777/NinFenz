@@ -58,6 +58,8 @@ public sealed partial class PortGraphPage : CancellablePage
         RouteAvailableBox.PlaceholderText = "可用合同（逗号分隔，可选）";
         RouteWriteCheck.Content = "允许写 provider";
         RouteButton.Content = "查看合同路由";
+        TemplatePathBox.PlaceholderText = "模板文件路径（nf-production-template/1）";
+        TemplateButton.Content = "查看模板路由";
         Refresh();
     }
 
@@ -163,6 +165,26 @@ public sealed partial class PortGraphPage : CancellablePage
                 + " digest=" + (route.PlanDigest ?? "-");
         }
         else RouteText.Text = "合同路由失败: " + (result.Response.Error?.Message ?? "unknown");
+    }
+
+    private void OnTemplateClick(object sender, RoutedEventArgs e)
+    {
+        if (_vm is null) { TemplateText.Text = "PortGraphService 不可用"; return; }
+        var path = (TemplatePathBox.Text ?? "").Trim();
+        if (path.Length == 0) { TemplateText.Text = "请填写模板文件路径"; return; }
+        if (!System.IO.File.Exists(path)) { TemplateText.Text = "找不到模板文件"; return; }
+        try
+        {
+            var template = JsonNode.Parse(System.IO.File.ReadAllText(path)) as JsonObject;
+            if (template is null) { TemplateText.Text = "模板文件不是 JSON 对象"; return; }
+            var result = _vm.TemplatePlan(new JsonObject { ["template"] = template, ["root"] = _vm.Root });
+            if (result.Value is { } plan)
+                TemplateText.Text = "模板路由: routable=" + (plan.Routable ? "true" : "false") + " legacy=" + (plan.Legacy ? "true" : "false")
+                    + " plans=" + plan.Plans + " digest=" + (plan.PlanDigest ?? "-");
+            else
+                TemplateText.Text = "模板路由失败: " + (result.Response.Error?.Message ?? "unknown");
+        }
+        catch (Exception ex) { TemplateText.Text = "模板解析失败: " + ex.Message; }
     }
 
     private void RefreshCandidates()
