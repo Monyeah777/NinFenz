@@ -246,3 +246,23 @@ def cmd_tool_run(args) -> Outcome:
     result = {"schema": "nf-tool-run/1", "tool": spec.get("id"), "ok": True, "steps": rows}
     human = format_human("工具执行完成", [("tool", spec.get("id")), ("ops", len(rows))])
     return Outcome(result=result, human=human)
+
+
+def cmd_plan_exec(args) -> Outcome:
+    """Execute a reachable closure plan step by step with per-bucket write consent."""
+    from .. import port_plan_exec
+    plan = read_json(Path(args.plan))
+    requests = read_json(Path(args.requests))
+    providers = read_json(Path(args.providers)) if args.providers else None
+    contracts = read_json(Path(args.contracts)) if args.contracts else None
+    result = port_plan_exec.execute(
+        plan, requests, root=args.root, providers=providers, contracts=contracts,
+        allow_buckets=args.allow_bucket or [], approved=bool(args.approve),
+        grant_path=os.environ.get("NF_CAPABILITY_GRANT"),
+    )
+    lines = ["closure plan 执行: ok=%s executed=%d" % ("true" if result["ok"] else "false", result["executed"])]
+    for row in result["results"]:
+        lines.append("  %s %s op=%s ok=%s" % (row["step"], row["provider_id"], row["op"], "true" if row["ok"] else "false"))
+    if result["stopped_at"]:
+        lines.append("  stopped_at=%s remaining=%s" % (result["stopped_at"], ",".join(result["remaining"])))
+    return Outcome(result=result, human="\n".join(lines))

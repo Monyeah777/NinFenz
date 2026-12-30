@@ -450,3 +450,161 @@ def test_port_invoke_executes_same_bucket_multi_step_plan(tmp_path):
     bad = run_cli("dev", "run", "--op", "port-run", "--input", json.dumps(req), "--approve", "--json",
                   env={"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("run",), name="grant-run2.json"))}).envelope()
     assert bad["ok"] is False and bad["error"]["code"] == "NF-PTR-022"
+
+
+def _catalog_provider(op):
+    cat = json.loads((ROOT / "app/port-capability-catalog.json").read_text(encoding="utf-8"))
+    return json.loads(json.dumps(next(p for p in cat["providers"] if p["id"] == "core_op:" + op)))
+
+
+def _write_plan_files(tmp_path, plan, requests, providers):
+    pp = tmp_path / "plan.json"; pp.write_text(json.dumps(plan), encoding="utf-8")
+    rp = tmp_path / "requests.json"; rp.write_text(json.dumps(requests), encoding="utf-8")
+    vp = tmp_path / "providers.json"; vp.write_text(json.dumps(providers), encoding="utf-8")
+    return pp, rp, vp
+
+
+def _plan_exec(pp, rp, vp, *extra, env=None):
+    return run_cli("dev", "plan-exec", "--plan", str(pp), "--requests", str(rp),
+                   "--providers", str(vp), *extra, "--json", env=env)
+
+
+def test_dev_plan_exec_mixed_bucket_requires_per_bucket_consent(tmp_path):
+    canonical = _catalog_provider("canonical")
+    propose = _catalog_provider("asset-ledger-propose")
+    propose["requires"] = [{"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"}]
+    propose["provides"] = list(propose["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.text@1", "required": False, "cardinality": "one"}]
+    providers = [canonical, propose]
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.text@1", "seeds": ["nf.op.canonical.in@1"], "allow_write": True, "providers": providers}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    assert [s["provider_id"] for s in plan["steps"]] == ["core_op:canonical", "core_op:asset-ledger-propose"]
+    root = tmp_path / "root"
+    asset = {"schema":"nf-asset/2","id":"a_exec-1","kind":"text","name":"Plan exec","digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    by_provider = {"core_op:canonical": {"value": {"a": 1}},
+                   "core_op:asset-ledger-propose": {"root": str(root), "asset": asset}}
+    requests = {s["step"]: by_provider[s["provider_id"]] for s in plan["steps"]}
+    pp, rp, vp = _write_plan_files(tmp_path, plan, requests, providers)
+    grant = _write_grant(tmp_path, buckets=("edit",), name="grant_edit.json")
+    env_grant = {"NF_CAPABILITY_GRANT": str(grant)}
+    r0 = _plan_exec(pp, rp, vp)
+    assert r0.returncode != 0
+    e0 = r0.json(); assert e0["ok"] is False and e0["error"]["code"] == "NF-E-003", e0
+    assert "edit" in e0["error"]["message"]
+    r1 = _plan_exec(pp, rp, vp, "--allow-bucket", "edit", "--approve", env=env_grant)
+    ok = r1.envelope(); assert ok["ok"] is True, ok
+    out = ok["result"]
+    assert out["schema"] == "nf-port-plan-exec/1" and out["ok"] is True and out["executed"] == 2
+    assert out["plan_digest"] == plan["plan_digest"] and out["stopped_at"] is None
+    assert out["results"][0]["op"] == "canonical" and out["results"][0]["result"]["canonical"] == "{\"a\":1}"
+    assert out["results"][1]["op"] == "asset-ledger-propose" and out["results"][1]["result"]["status"] == "candidate"
+    assert (root / "asset-ledger/candidate/a_exec-1.json").is_file()
+
+
+def test_dev_plan_exec_refuses_missing_bucket_stale_and_plugin_steps(tmp_path):
+    canonical = _catalog_provider("canonical")
+    propose = _catalog_provider("asset-ledger-propose")
+    propose["requires"] = [{"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"}]
+    propose["provides"] = list(propose["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.text@1", "required": False, "cardinality": "one"}]
+    providers = [canonical, propose]
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.text@1", "seeds": ["nf.op.canonical.in@1"], "allow_write": True, "providers": providers}), "--json").envelope()
+    plan = pe["result"]
+    root = tmp_path / "root"
+    asset = {"schema":"nf-asset/2","id":"a_exec-2","kind":"text","name":"Plan exec skip","digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    by_provider = {"core_op:canonical": {"value": {"a": 1}},
+                   "core_op:asset-ledger-propose": {"root": str(root), "asset": asset}}
+    requests = {s["step"]: by_provider[s["provider_id"]] for s in plan["steps"]}
+    pp, rp, vp = _write_plan_files(tmp_path, plan, requests, providers)
+    grant = _write_grant(tmp_path, buckets=("edit",), name="grant_edit.json")
+    env_grant = {"NF_CAPABILITY_GRANT": str(grant)}
+    # edit allowed but export not needed; wrong bucket is rejected before any op runs
+    bad = _plan_exec(pp, rp, vp, "--allow-bucket", "export", "--approve", env=env_grant)
+    assert bad.returncode != 0
+    assert bad.json()["error"]["code"] == "NF-E-003"
+    assert not (root / "asset-ledger").exists()
+    # missing grant refuses before execution
+    nog = _plan_exec(pp, rp, vp, "--allow-bucket", "edit", "--approve")
+    assert nog.returncode != 0
+    assert nog.json()["ok"] is False and not (root / "asset-ledger").exists()
+    # stale plan (canonical provider version changed) refuses with NF-PTR-022
+    stale_providers = [dict(canonical, version="2"), propose]
+    stale_dir = tmp_path / "stale"
+    stale_dir.mkdir()
+    spp, srp, svp = _write_plan_files(stale_dir, plan, requests, stale_providers)
+    stale = _plan_exec(spp, srp, svp, "--allow-bucket", "edit", "--approve", env=env_grant)
+    assert stale.returncode != 0
+    se = stale.json(); assert se["error"]["code"] == "NF-PTR-022" and "stale" in se["error"]["message"], se
+    assert not (root / "asset-ledger").exists()
+    # plugin step is refused after the plan is confirmed fresh
+    plugin_provider = {"schema": "nf-port-provider/1", "id": "plugin:com.nf.demo@1.0.0", "kind": "plugin", "version": "1.0.0",
+                       "digest": "a" * 64, "description": "Demo", "provides": [{"port": "out", "contract": "nf.asset.legacy.text@1"}],
+                       "requires": [], "availability": "available", "side_effect": "local_write", "consent_required": True,
+                       "adapter": {"kind": "plugin_bundle", "plugin_id": "com.nf.demo", "version": "1.0.0", "permissions": []}}
+    pplan = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": [], "allow_write": True, "providers": [plugin_provider]}), "--json").envelope()
+    assert pplan["ok"] is True and pplan["result"]["reachable"] is True, pplan
+    step_ids = [s["step"] for s in pplan["result"]["steps"]]
+    pq = {sid: {} for sid in step_ids}
+    qq, rq, vq = _write_plan_files(stale_dir, pplan["result"], pq, [plugin_provider])
+    refused = _plan_exec(qq, rq, vq, "--allow-bucket", "edit", "--approve", env=env_grant)
+    assert refused.returncode != 0
+    fe = refused.json(); assert fe["error"]["code"] == "NF-PTR-022" and "core_op" in fe["error"]["message"], fe
+
+
+def test_dev_plan_exec_mixed_bucket_plan_runs_only_with_every_bucket_authorized(tmp_path):
+    canonical = _catalog_provider("canonical")
+    propose = _catalog_provider("asset-ledger-propose")
+    propose["requires"] = [{"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"}]
+    propose["provides"] = list(propose["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.text@1", "required": False, "cardinality": "one"}]
+    export = _catalog_provider("export")
+    export["requires"] = [
+        {"port": "in", "contract": "nf.op.canonical.out@1", "required": True, "cardinality": "one"},
+        {"port": "doc", "contract": "nf.asset.text@1", "required": True, "cardinality": "one"}]
+    export["provides"] = list(export["provides"]) + [
+        {"port": "goal", "contract": "nf.asset.legacy.text@1", "required": False, "cardinality": "one"}]
+    providers = [canonical, propose, export]
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.asset.legacy.text@1", "seeds": ["nf.op.canonical.in@1"], "allow_write": True, "providers": providers}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    assert [s["provider_id"] for s in plan["steps"]] == ["core_op:canonical", "core_op:asset-ledger-propose", "core_op:export"], plan["steps"]
+    root = tmp_path / "root"
+    out = tmp_path / "out"
+    asset = {"schema":"nf-asset/2","id":"a_exec-3","kind":"text","name":"Plan exec mixed","digest":"c"*64,"size":1,"revision":1,"status":"candidate",
+             "interfaces":{"provides":[{"port":"legacy","contract":"nf.asset.legacy.text@1"}],"requires":[]},
+             "provenance":{"source_digest":"d"*64,"captured_at":"2026-01-01T00:00:00Z"}}
+    by_provider = {
+        "core_op:canonical": {"value": {"a": 1}},
+        "core_op:asset-ledger-propose": {"root": str(root), "asset": asset},
+        "core_op:export": {"format": "md", "out_dir": str(out), "markdown": "# Plan exec\n\ntext\n"},
+    }
+    requests = {s["step"]: by_provider[s["provider_id"]] for s in plan["steps"]}
+    pp, rp, vp = _write_plan_files(tmp_path, plan, requests, providers)
+    grant_both = _write_grant(tmp_path, buckets=("edit", "export"), name="grant_both.json")
+    env_both = {"NF_CAPABILITY_GRANT": str(grant_both)}
+    r0 = _plan_exec(pp, rp, vp, "--approve", env=env_both)
+    assert r0.returncode != 0
+    e0 = r0.json()
+    assert e0["error"]["code"] == "NF-E-003", e0
+    assert "edit" in e0["error"]["message"] and "export" in e0["error"]["message"]
+    r1 = _plan_exec(pp, rp, vp, "--approve", "--allow-bucket", "edit", env=env_both)
+    assert r1.returncode != 0
+    e1 = r1.json()
+    assert e1["error"]["code"] == "NF-E-003" and "export" in e1["error"]["message"], e1
+    assert not (root / "asset-ledger").exists() and not out.exists()
+    r2 = _plan_exec(pp, rp, vp, "--approve", "--allow-bucket", "edit", "--allow-bucket", "export", env=env_both)
+    env2 = r2.envelope(); assert env2["ok"] is True, env2
+    res = env2["result"]
+    assert res["schema"] == "nf-port-plan-exec/1" and res["executed"] == 3, res
+    assert res["results"][0]["ok"] is True and res["results"][1]["ok"] is True, res["results"]
+    assert res["results"][2]["op"] == "export"
+    assert (root / "asset-ledger/candidate/a_exec-3.json").is_file()
