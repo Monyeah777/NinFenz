@@ -691,3 +691,37 @@ def test_dev_plan_exec_runs_plugin_step_in_sandbox_with_consent(tmp_path):
     e5 = r5.json()
     assert e5["error"]["code"] == "NF-PTR-022" and "binding differs" in e5["error"]["message"], e5
     assert len(audit.read_text(encoding="utf-8").splitlines()) == before
+
+
+def test_dev_plan_sweep_reports_stale_and_fresh_closure_plans(tmp_path):
+    plans_dir = tmp_path / "plans"
+    plans_dir.mkdir()
+    pe = run_cli("dev", "run", "--op", "port-plan", "--input", json.dumps(
+        {"goal": "nf.op.canonical.out@1", "seeds": ["nf.op.canonical.in@1"]}), "--json").envelope()
+    assert pe["ok"] is True and pe["result"]["reachable"] is True, pe
+    plan = pe["result"]
+    (plans_dir / "a.json").write_text(json.dumps(plan), encoding="utf-8")
+    (plans_dir / "order.json").write_text(json.dumps({"schema": "nf-production-order/1"}), encoding="utf-8")
+    (plans_dir / "bad.json").write_text("{not json", encoding="utf-8")
+    before = sorted(p.name for p in plans_dir.iterdir())
+    r = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--json").envelope()
+    assert r["ok"] is True, r
+    rep = r["result"]
+    assert rep["schema"] == "nf-port-plan-sweep/1" and rep["scanned"] == 3 and rep["evaluated"] == 1
+    assert rep["stale"] == [] and rep["fresh"] == ["a.json"]
+    assert rep["plans"][0]["refreshed_plan"] is None and rep["plans"][0]["stale"] is False
+    assert {i["file"] for i in rep["ignored"]} == {"order.json"}
+    assert {e["file"] for e in rep["errors"]} == {"bad.json"}
+    assert sorted(p.name for p in plans_dir.iterdir()) == before
+    changed = _catalog_provider("canonical")
+    changed["version"] = "2"
+    pv = tmp_path / "providers.json"
+    pv.write_text(json.dumps([changed]), encoding="utf-8")
+    r2 = run_cli("dev", "plan-sweep", "--dir", str(plans_dir), "--providers", str(pv), "--json").envelope()
+    rep2 = r2["result"]
+    assert rep2["stale"] == ["a.json"] and rep2["fresh"] == []
+    refreshed = rep2["plans"][0]["refreshed_plan"]
+    assert refreshed is not None and refreshed["plan_digest"] == rep2["plans"][0]["current_plan_digest"]
+    assert refreshed["steps"][0]["version"] == "2"
+    assert rep2["plans"][0]["plan_digest"] == plan["plan_digest"]
+    assert sorted(p.name for p in plans_dir.iterdir()) == before

@@ -272,3 +272,18 @@ def cmd_plan_exec(args) -> Outcome:
     if result["stopped_at"]:
         lines.append("  stopped_at=%s remaining=%s" % (result["stopped_at"], ",".join(result["remaining"])))
     return Outcome(result=result, human="\n".join(lines))
+
+
+def cmd_plan_sweep(args) -> Outcome:
+    """One-shot read-only stale sweep over saved closure plans in a directory."""
+    from .. import port_plan_sweep
+    providers = read_json(Path(args.providers)) if getattr(args, "providers", None) else None
+    contracts = read_json(Path(args.contracts)) if getattr(args, "contracts", None) else None
+    report = port_plan_sweep.sweep(args.dir, root=getattr(args, "root", None), providers=providers,
+                                   contracts=contracts)
+    lines = ["plan sweep: scanned=%d evaluated=%d stale=%d fresh=%d ignored=%d errors=%d"
+             % (report["scanned"], report["evaluated"], len(report["stale"]), len(report["fresh"]),
+                len(report["ignored"]), len(report["errors"]))]
+    for name in report["stale"]:
+        lines.append("  stale: " + name)
+    return Outcome(result=report, human="\n".join(lines))
