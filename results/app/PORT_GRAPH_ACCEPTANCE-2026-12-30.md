@@ -1,0 +1,44 @@
+# NF Port Graph 端口化验收记录（2026-12-30）
+
+范围：资产账本、核心能力端口契约、skills/plugins provider、模板槽位与订单/批次路由、全局失效调度与缓存、执行与回槽（reentry）。验证状态以本文件所列命令与结果为准；advisory 与 limitations 未关闭前本方案不算全部验收通过。
+
+## 交付面
+
+- 契约/提供方：`app/port-capability-catalog.json` 885 个 op provider（1770 个 op 合同 + 10 个 legacy asset 合同 + 17 个 semantic base 合同）；`nf-port-contract/1`、`nf-port-provider/1`、`nf-port-route-plan/1`、`nf-port-closure-plan/1`、`nf-port-graph-check/1`、`nf-port-stale-diff/1`、`nf-port-exec-result/1`、`nf-port-plan-exec/1` 等由 core 内嵌 schema 校验。
+- 资产账本：`nf-asset/2` 的 candidate/accepted/canonical/deprecated/rejected 分区、review/lifecycle、provider 投影；`asset-ledger-list|verify|propose|import|reenter|review|promote|deprecate|mark-stale|refresh`；legacy 适配器覆盖 iade / reflow / desktop 台账，只导入为 candidate。
+- 路由与执行：`port-route|plan|graph-check|stale-diff|template-port-requirements|template-port-plan|order-port-plan|order-batch-port-plan|port-plan-stale|port-call|port-plan-call`；9 个同桶写包装器 `port-invoke|run|export|audit|pack|import|evidence|ccos|trust`（未确认/跨桶拒绝）。
+- CLI 编排：`nf dev plan-exec` 支持 core_op/plugin/skill 步骤、逐桶 `--allow-bucket` + `--approve` + capability grant、插件 `--reenter-asset` 回槽、`--resume-from RESULT` 按 plan_digest/requests_digest 续跑；skill 步骤经 `--skill-command STEP=COMMAND_ID` 映射到已声明并启用的 `nf-external-command/1` 清单。
+- 失效调度：`nf dev plan-sweep`（--inputs/--repeat/--cache）、`nf dev plan-refresh --approve`（不覆盖既有文件）、`nf dev plan-watch start|status|stop|run`（detached worker，状态/日志/缓存落在 --state；`--execute` 可刷新后执行；每个计划的 `<stem>.runtime.json` 支持 plugin dirs/contracts、skill 命令、bundles、granted_permissions、reenter 与 retry_failed）。缓存键含 probe + core 二进制 + accepted/canonical 台账指纹。
+- Studio（WinUI）：`PortGraphPage` 经 `PortGraphService`/`PortGraphUiActions` 消费同一 core op：订单/模板/批次/合同路由、closure plan、graph-check、stale-diff、账本分区浏览、候选审核、资产生命周期、旧台账导入、provenance 回槽、只读计划执行、同桶写计划执行、计划失效检查、后台监听状态读取；写入受确认复选框闸门约束；App 层页面不直接使用 System.Text.Json。
+- 消费面：MCP 工具（`app/mcp-capability-tools.json`）与 CLI、TUI 目录覆盖全部 885 op；Android Daily 30 保持产品原目录，不新增私有资产模型。skill 包以 `nf-provider.json` 提供合同+provider，可由 `nf meta skill-port-route` 只读路由。
+
+## 验证结果（本轮实测）
+
+- 端口契约 conformance：`python scripts/nf_port_conformance.py --write` → required **86 passed / 0 failed**；advisory 仍 open：`all-capabilities-typed-in-semantic-domain`（op 合同显式语义 implements 0/1770）。
+- Rust 核心：`cargo test --manifest-path app/core/Cargo.toml --lib` → **89 passed**。
+- Studio Core：`dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj --nologo` → **PASS，10648 断言，0 失败**。
+- Python 广域回归：292 passed（capability_registry、port_capability_catalog、port_conformance、asset_ledger_contract、port_mcp_surface、v6_57/58/59/65、v6_21、windows_ops_registered、plugin_port_provider/sandbox/ports_contract、v7_77、nf_tools、cli_contract 共 88+160，以及 port_cli_surface 44）。
+- Windows 静态全套：`test_windows_*.py` → **797 passed，1 failed**；唯一失败为 `test_windows_gates_freshness` 的 evidence-guard HEAD/inputs 新鲜度（由工作区外部未提交改动导致，未修改其文件）。
+- VS MSBuild Release x64 构建 `NFStudio.App.csproj`：成功（EXIT 0）。
+- 真实界面（CUA 无障碍树观察，手工脚本、非 CI）：账本状态 `ledger: ok=true total=1 issues=0 digest=…`；只读计划执行 `read plan: ok=true executed=1 stopped_at=-`；closure plan `reachable=true steps=1 missing=0 digest=…`；graph check `typed=false routable=false bindings=0 edges=0 issues=0 digest=…`；stale diff `stale=true count=1 nodes=N1`；监听状态 `watch: status=finished pid=… cycles=1/1 stale=0 fresh=1`。
+- 未签名 MSIX：`app/scripts/package_winui_msix.py` 从 Release x64 产物生成成功（约 60.9MB，未签名、未做安装验收）。
+- 机器可读证据：`results/app/portgraph-ui-acceptance-2026-12-30.json`、`app/port-conformance-report.json`、`results/app/WINDOWS_IADE_QUALITY_BASELINE-2026-12-23.json`。
+
+## 未关闭项（limitations）
+
+- 语义类型绑定：只有 17 个 semantic base 合同与 legacy 显式 implements；1770 个 op 合同仍是 opaque，需显式映射，不由 schema 相似度猜测。
+- skill 执行：无离线 LLM 推理运行时；skill 步骤只能映射到操作者声明并启用的 `nf-external-command/1` 外部命令（stdin/stdout schema、超时与 run 记录由该桥约束）。
+- 调度：无 OS 定时任务/服务注册（Windows 任务计划、systemd/cron 未接线）；`plan-watch` 是显式启动的 detached 进程，只执行因失效而刷新的计划；失败重试仅在有保存的 `nf-port-plan-exec/1` 结果且 `runtime.json` 给出 `retry_failed` 预算时按续跑语义进行。
+- Studio：其余非 Port Graph 领域 op 未全部接线；App 层页面零 System.Text.Json；`ReviewTargets.cs`/`PageConsent.cs`/`test_windows_ux_review_scopes.py` 为工作区外部未跟踪文件，PortGraphPage 条目仅存在于本地工作树。
+- UI 自动化：仓库 `NFStudio.UiSmoke` 在当前环境用托管 UIA 只能看到 WinUI 标题栏，无法观测页面内容；无自动化 CI 的 WinUI UI 测试；真实界面证据来自 CUA；无签名安装验收。
+- Android：AgentToolRegistry Daily 30 不变（产品目录），未向移动端新增 Port Graph 工具。
+
+## 复现命令
+
+```
+python scripts/nf_port_conformance.py --write
+cargo test --manifest-path app/core/Cargo.toml --lib
+dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj --nologo
+python -m pytest -q -p no:cacheprovider app/tests/test_port_cli_surface.py app/tests/test_port_conformance.py
+python -m pytest -q -p no:cacheprovider app/tests/test_windows_*.py
+```
