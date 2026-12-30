@@ -374,3 +374,26 @@ def test_port_export_and_audit_execute_their_buckets(tmp_path):
     assert audited["result"]["ok"] is True and audited["result"]["provider_id"] == "core_op:claim-add"
     cross = run_cli("dev","run","--op","port-export","--input",json.dumps(audit_req),"--approve","--json",env=export_env).envelope()
     assert cross["ok"] is False and cross["error"]["code"] == "NF-PTR-022"
+
+
+def test_port_bucket_wrappers_execute_their_own_buckets(tmp_path):
+    reg = json.loads((ROOT / "app/capability-registry.json").read_text(encoding="utf-8"))
+    by = {e["name"]: e for e in reg["entries"]}
+    cases = [("port-pack", "pack", "preset-apply"), ("port-import", "import", "portable-import"),
+             ("port-evidence", "evidence", "evidence-keygen"), ("port-ccos", "ccos", "ccos-import-result"),
+             ("port-trust", "trust", "trust-root-add")]
+    for wrapper, bucket, inner in cases:
+        grant_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=(bucket,), name=f"grant-{bucket}.json"))}
+        req = {"requirements": [{"contract": f"nf.op.{inner}.out@1", "allow_write": True,
+                                 "available": [f"nf.op.{inner}.in@1"]}],
+               "request": by[inner]["examples"][0]["input"]}
+        env = run_cli("dev","run","--op",wrapper,"--input",json.dumps(req),"--approve","--json",env=grant_env).envelope()
+        assert env["ok"] is True, (wrapper, env)
+        out = env["result"]
+        assert out["ok"] is True and out["provider_id"] == f"core_op:{inner}", (wrapper, out)
+    pack_env = {"NF_CAPABILITY_GRANT": str(_write_grant(tmp_path, buckets=("pack",), name="grant-pack.json"))}
+    cross = {"requirements": [{"contract": "nf.op.trust-root-add.out@1", "allow_write": True,
+                               "available": ["nf.op.trust-root-add.in@1"]}],
+             "request": by["trust-root-add"]["examples"][0]["input"]}
+    refused = run_cli("dev","run","--op","port-pack","--input",json.dumps(cross),"--approve","--json",env=pack_env).envelope()
+    assert refused["ok"] is False and refused["error"]["code"] == "NF-PTR-022"

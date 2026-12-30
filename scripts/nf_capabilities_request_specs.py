@@ -781,3 +781,13 @@ EXTRA_REQUEST_SPECS["port-run"] = {"required":["requirements","request"],"proper
 EXTRA_REQUEST_SPECS["port-export"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["port-audit"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-pack"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-import"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-evidence"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-ccos"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+
+EXTRA_REQUEST_SPECS["port-trust"] = {"required":["requirements","request"],"properties":{"requirements":{"type":"array","items":{"type":"object"}},"request":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}

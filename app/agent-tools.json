@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 915
+    "pro": 920
   },
   "daily": [
     {
@@ -9566,6 +9566,38 @@
     {
       "default": "ask",
       "effect": "write",
+      "name": "port-ccos",
+      "ops": [
+        "port-ccos"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-ccos"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-evidence",
+      "ops": [
+        "port-evidence"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-evidence"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
       "name": "port-export",
       "ops": [
         "port-export"
@@ -9598,6 +9630,22 @@
     {
       "default": "ask",
       "effect": "write",
+      "name": "port-import",
+      "ops": [
+        "port-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-import"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
       "name": "port-invoke",
       "ops": [
         "port-invoke"
@@ -9610,6 +9658,22 @@
         "export"
       ],
       "title": "port-invoke"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-pack",
+      "ops": [
+        "port-pack"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-pack"
     },
     {
       "default": "allow",
@@ -9690,6 +9754,22 @@
         "export"
       ],
       "title": "port-stale-diff"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "port-trust",
+      "ops": [
+        "port-trust"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "port-trust"
     },
     {
       "default": "allow",

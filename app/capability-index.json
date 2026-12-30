@@ -2,36 +2,36 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "7536b8af0f2d814a81f81644c1f1644f7dbfb55a5feaaa6e4580bfd63d2fdd9e"
+  "region_sha256": "826d7b1ec7b8e0400b846f86c76b0c8b1eb83c7a2c73d6aa6c4c52113e08ef2c"
  },
  "counts": {
-  "examples": 56,
+  "examples": 61,
   "examples_missing": 0,
   "groups": 153,
-  "ops": 879,
+  "ops": 884,
   "ops_without_example": 823,
   "read": 635,
   "read_examples": 16,
-  "write": 244,
-  "write_examples": 40
+  "write": 249,
+  "write_examples": 45
  },
  "generated_from": {
   "examples": {
-   "count": 56,
+   "count": 61,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "3d77dafc622b2c5d892d9daa2ad966ffc5ff3c7be9a28ab90452a13dcb5660b5"
+   "sha256": "0f3976cc76fd6b721e7f775b5a4c108130f879bf9ec00ab59ac3fc17227ddc6b"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
-   "sha256": "2721b7eafe831e7740e5ae27f13c758cb25ea223006c26750be64fac52402ec0"
+   "sha256": "c143ee21cb3d943c9ec5fedf749bf633345e9f954b9067efe79e505a63855224"
   },
   "registry": {
-   "digest": "9df14f43699dda4b5e9cdc7896312d4fcc5d078c4670bb9bd3770ccaef5e6bcf",
-   "entries": 879,
+   "digest": "8ae0f06fee4bce21458e3382631ea7e424d5442fb2cc330f3bd35c139ec4ed07",
+   "entries": 884,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
-   "version": "cap-reg-2026-12-29.45"
+   "version": "cap-reg-2026-12-29.46"
   },
   "schema": {
    "path": "app/schema/capability-index/nf-capability-index.schema.json",
@@ -1305,22 +1305,27 @@
    "write": 4
   },
   {
-   "count": 10,
+   "count": 15,
    "domain": "port",
    "ops": [
     "port-audit",
     "port-call",
+    "port-ccos",
+    "port-evidence",
     "port-export",
     "port-graph-check",
+    "port-import",
     "port-invoke",
+    "port-pack",
     "port-plan",
     "port-plan-stale",
     "port-route",
     "port-run",
-    "port-stale-diff"
+    "port-stale-diff",
+    "port-trust"
    ],
    "read": 6,
-   "write": 4
+   "write": 9
   },
   {
    "count": 3,
@@ -2148,8 +2153,8 @@
    "write": 0
   }
  ],
- "index_digest": "f1d5fd9f3de539d2b6cdf03a3f35e9fb799da66d9fad71076007a78716bdd33d",
- "index_id": "ci_f1d5fd9f3de539d2",
+ "index_digest": "2a36f5f429613937d25f871c3129a56d5be6b9e8fdf17d7925f2a63232470192",
+ "index_id": "ci_2a36f5f429613937",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2157,7 +2162,7 @@
   "path": "llms.txt",
   "region_bytes": 3416,
   "region_lines": 13,
-  "region_sha256": "6d0627d4b4966a3fce8e78d7e56c3abac787610e6a64b9cfabb3fcea3dc9877a"
+  "region_sha256": "c76c34c9c142abc571ac4b4e536a70aac3f329da4211a2f745ed7d4b068fe530"
  },
  "ops": [
   {
@@ -8357,7 +8362,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "dbc8071b8ca49409a0d7d53c79392bdd5ac01ff5fda443c87ccb3628f5faa0e9",
+    "expected_digest": "61703faae7667b8b82026bf7666c698909ad7e99fb9fcaed2f20bebb1284ba83",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -8417,7 +8422,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "37ce1eca924a758885cf6f65954b3450556ef89259aa02a526337fcfb4f27b4a",
+    "expected_digest": "735442ab9f4b71811007096ef48ccecd26be844261e1bfe4a29ac2241f23de9d",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -8469,7 +8474,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "77d5245ee714a5bdfb35dfcad21e6f57b77e507f064f1239ae98ec2073023eda",
+    "expected_digest": "563295b16f38b7655201d93eb6772704231a13032ac4a243f8cbd2ec17efcefb",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -32683,6 +32688,257 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
+   "capability": "ccos",
+   "consent_required": true,
+   "deprecated": false,
+   "description": "port-ccos（）",
+   "digest": "e899f9b614bb32eddb6a42de8b4202725b95c2fa5a477058bf7891aa09ac1e29",
+   "domain": "port",
+   "example": {
+    "example_name": "port-ccos-capture",
+    "expect_exit": 0,
+    "expect_ok": true,
+    "expected_digest": "158606e93c8bf4ba8683c53e3f4216ae4afd0fb1a57e6d16581373b557787de1",
+    "id": "port-ccos::port-ccos-capture",
+    "input": {
+     "request": {
+      "result": {
+       "artifacts": [
+        {
+         "bytes": 10,
+         "mime": "text/markdown",
+         "name": "result.md",
+         "path": "result.md",
+         "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+        }
+       ],
+       "evidence": [
+        {
+         "digest": "8888888888888888888888888888888888888888888888888888888888888888",
+         "kind": "log",
+         "ref": "run.log"
+        }
+       ],
+       "human_review": {
+        "required": true,
+        "state": "approved"
+       },
+       "provenance": {
+        "engine": "ccos",
+        "finished_at": "2026-01-01T00:01:00Z",
+        "started_at": "2026-01-01T00:00:00Z"
+       },
+       "report": {
+        "issues": [],
+        "summary": "ok"
+       },
+       "schema": "ccos-result/1",
+       "status": "succeeded",
+       "task_digest": "4f6ef28d1a96dbbe1963e4ccf08153a532a6b1a74609ecfd9f642bc947fd7cab",
+       "task_id": "demo-task-0001"
+      },
+      "task": {
+       "acceptance": [],
+       "budget": {
+        "max_chars": 4000,
+        "max_seconds": 60,
+        "max_tokens": 1000
+       },
+       "constraints": [],
+       "created_at": "2026-01-01T00:00:00Z",
+       "id": "demo-task-0001",
+       "inputs": [],
+       "md_spec": {
+        "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "id": "demo-spec",
+        "version": "1.0.0"
+       },
+       "pack": {
+        "id": "demo-pack",
+        "tree": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "version": "1.0.0"
+       },
+       "pipeline": {
+        "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+        "id": "demo-graph",
+        "version": "1.0.0"
+       },
+       "policy": {
+        "network": false,
+        "secrets": "ccos-only",
+        "tools": [
+         "assemble",
+         "export"
+        ]
+       },
+       "protocol": {
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "id": "demo-proto",
+        "version": "1.0.0"
+       },
+       "provenance": {
+        "app_version": "0.1.0",
+        "project_digest": "bfe06b5645b18329485059787dd7646234ed515dd3b1bb915b03ab9cdbed52ba",
+        "project_id": "demo-project"
+       },
+       "schema": "ccos-task/1",
+       "variables": {
+        "tone": "warm"
+       }
+      }
+     },
+     "requirements": [
+      {
+       "allow_write": true,
+       "available": [
+        "nf.op.ccos-import-result.in@1"
+       ],
+       "contract": "nf.op.ccos-import-result.out@1"
+      }
+     ]
+    },
+    "input_digest": "a354f05088c5c40f3b4359ae0d20ca724463702f605f653676c0e31c56f65740",
+    "kind": "write",
+    "normalize": [
+     "$TMP",
+     "$REPO"
+    ],
+    "op": "port-ccos",
+    "runner": "nf_app.core.call(op, input)；cwd=临时沙箱目录（隔离，不写仓库）；若 example.setup.copy_fixture 存在：把仓库相对 from 复制到 $TMP/root；input 中 $TMP→临时目录；result 递归还原后 sha256(canonical_bytes) == expected_digest",
+    "setup": {},
+    "source": "captured-golden"
+   },
+   "example_status": "verified",
+   "input_schema": {
+    "properties": {
+     "contracts": {
+      "type": "array"
+     },
+     "providers": {
+      "type": "array"
+     },
+     "request": {
+      "type": "object"
+     },
+     "requirements": {
+      "type": "array"
+     },
+     "root": {
+      "type": "string"
+     }
+    },
+    "property_count": 5,
+    "ref": "app/capability-registry.json#/entries/558/input_schema",
+    "required": [
+     "requirements",
+     "request"
+    ],
+    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+   },
+   "kind": "write",
+   "llms": {
+    "anchor": "capability-index",
+    "marker": "<!-- nf-capability-index:begin -->",
+    "path": "llms.txt"
+   },
+   "name": "port-ccos",
+   "read_write": "write",
+   "side_effect": "fs_write",
+   "status": "active",
+   "summary": "port-ccos（）",
+   "title": "port-ccos"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "capability": "evidence",
+   "consent_required": true,
+   "deprecated": false,
+   "description": "port-evidence（）",
+   "digest": "a3f97a94730794970086b4eeb58aac494b2eeffedc39fc836f3e8aff26c6c82c",
+   "domain": "port",
+   "example": {
+    "example_name": "port-evidence-capture",
+    "expect_exit": 0,
+    "expect_ok": true,
+    "expected_digest": "3621fa12124fdc612f8ae1f13fa0b7fc95acc5285f1500552ec17ef37bc152c3",
+    "id": "port-evidence::port-evidence-capture",
+    "input": {
+     "request": {
+      "seed": "0101010101010101010101010101010101010101010101010101010101010101"
+     },
+     "requirements": [
+      {
+       "allow_write": true,
+       "available": [
+        "nf.op.evidence-keygen.in@1"
+       ],
+       "contract": "nf.op.evidence-keygen.out@1"
+      }
+     ]
+    },
+    "input_digest": "e651c76b93349f5b3bfba5d087e161e923d902e1f45db86dcadb80082b9674da",
+    "kind": "write",
+    "normalize": [
+     "$TMP",
+     "$REPO"
+    ],
+    "op": "port-evidence",
+    "runner": "nf_app.core.call(op, input)；cwd=临时沙箱目录（隔离，不写仓库）；若 example.setup.copy_fixture 存在：把仓库相对 from 复制到 $TMP/root；input 中 $TMP→临时目录；result 递归还原后 sha256(canonical_bytes) == expected_digest",
+    "setup": {},
+    "source": "captured-golden"
+   },
+   "example_status": "verified",
+   "input_schema": {
+    "properties": {
+     "contracts": {
+      "type": "array"
+     },
+     "providers": {
+      "type": "array"
+     },
+     "request": {
+      "type": "object"
+     },
+     "requirements": {
+      "type": "array"
+     },
+     "root": {
+      "type": "string"
+     }
+    },
+    "property_count": 5,
+    "ref": "app/capability-registry.json#/entries/559/input_schema",
+    "required": [
+     "requirements",
+     "request"
+    ],
+    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+   },
+   "kind": "write",
+   "llms": {
+    "anchor": "capability-index",
+    "marker": "<!-- nf-capability-index:begin -->",
+    "path": "llms.txt"
+   },
+   "name": "port-evidence",
+   "read_write": "write",
+   "side_effect": "fs_write",
+   "status": "active",
+   "summary": "port-evidence（）",
+   "title": "port-evidence"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
    "capability": "export",
    "consent_required": true,
    "deprecated": false,
@@ -32743,7 +32999,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/558/input_schema",
+    "ref": "app/capability-registry.json#/entries/560/input_schema",
     "required": [
      "requirements",
      "request"
@@ -32794,7 +33050,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/559/input_schema",
+    "ref": "app/capability-registry.json#/entries/561/input_schema",
     "required": [
      "graph"
     ],
@@ -32812,6 +33068,99 @@
    "status": "active",
    "summary": "port-graph-check（）",
    "title": "port-graph-check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "capability": "import",
+   "consent_required": true,
+   "deprecated": false,
+   "description": "port-import（）",
+   "digest": "a58f155d97699cd3b85abc45e4a5df23b4b3e925a3ec094f13416ebba5df9ce1",
+   "domain": "port",
+   "example": {
+    "example_name": "port-import-capture",
+    "expect_exit": 0,
+    "expect_ok": true,
+    "expected_digest": "fae57c7888a1956cb4ad8942dc777e0d151ac3bf9dab78b53c70e1c2f5cd1eba",
+    "id": "port-import::port-import-capture",
+    "input": {
+     "request": {
+      "portable": {
+       "audit": null,
+       "created_at": "2026-01-01T00:00:00Z",
+       "manifest_sha256": "9d84c7909916f1e773310c1ab78545873b3aed18588a0ad983d5723e6d9a4577",
+       "packs": [],
+       "prefs": {},
+       "projects": [],
+       "schema": "nf-portable/1",
+       "trust": null
+      }
+     },
+     "requirements": [
+      {
+       "allow_write": true,
+       "available": [
+        "nf.op.portable-import.in@1"
+       ],
+       "contract": "nf.op.portable-import.out@1"
+      }
+     ]
+    },
+    "input_digest": "1621236821ce6ee224f78bb4d1e12a32c1a1f1cecbfa3878e62b096a62ba8fc6",
+    "kind": "write",
+    "normalize": [
+     "$TMP",
+     "$REPO"
+    ],
+    "op": "port-import",
+    "runner": "nf_app.core.call(op, input)；cwd=临时沙箱目录（隔离，不写仓库）；若 example.setup.copy_fixture 存在：把仓库相对 from 复制到 $TMP/root；input 中 $TMP→临时目录；result 递归还原后 sha256(canonical_bytes) == expected_digest",
+    "setup": {},
+    "source": "captured-golden"
+   },
+   "example_status": "verified",
+   "input_schema": {
+    "properties": {
+     "contracts": {
+      "type": "array"
+     },
+     "providers": {
+      "type": "array"
+     },
+     "request": {
+      "type": "object"
+     },
+     "requirements": {
+      "type": "array"
+     },
+     "root": {
+      "type": "string"
+     }
+    },
+    "property_count": 5,
+    "ref": "app/capability-registry.json#/entries/562/input_schema",
+    "required": [
+     "requirements",
+     "request"
+    ],
+    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+   },
+   "kind": "write",
+   "llms": {
+    "anchor": "capability-index",
+    "marker": "<!-- nf-capability-index:begin -->",
+    "path": "llms.txt"
+   },
+   "name": "port-import",
+   "read_write": "write",
+   "side_effect": "fs_write",
+   "status": "active",
+   "summary": "port-import（）",
+   "title": "port-import"
   },
   {
    "annotations": {
@@ -32884,7 +33233,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/560/input_schema",
+    "ref": "app/capability-registry.json#/entries/563/input_schema",
     "required": [
      "requirements",
      "request"
@@ -32903,6 +33252,102 @@
    "status": "active",
    "summary": "port-invoke（）",
    "title": "port-invoke"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "capability": "pack",
+   "consent_required": true,
+   "deprecated": false,
+   "description": "port-pack（）",
+   "digest": "293410c709b2927ecdfcf3404b82f8da1ab050e4074c4ae421a1f23d3cc5f41e",
+   "domain": "port",
+   "example": {
+    "example_name": "port-pack-capture",
+    "expect_exit": 0,
+    "expect_ok": true,
+    "expected_digest": "a7bfc477b5583c324d5bc8e8892cd5a4baf823e9bb1df7add2d1335cc11e9621",
+    "id": "port-pack::port-pack-capture",
+    "input": {
+     "request": {
+      "prefs": {
+       "theme_mode": "LIGHT"
+      },
+      "preset": {
+       "id": "accessible",
+       "name": "A",
+       "schema": "nf-preset/1",
+       "settings": {
+        "profile": "accessible",
+        "theme": "SYSTEM"
+       },
+       "version": 1
+      }
+     },
+     "requirements": [
+      {
+       "allow_write": true,
+       "available": [
+        "nf.op.preset-apply.in@1"
+       ],
+       "contract": "nf.op.preset-apply.out@1"
+      }
+     ]
+    },
+    "input_digest": "9c98862260c6310f44390d0a131f4c157c2aaa151346f6c1844dcc59e3336862",
+    "kind": "write",
+    "normalize": [
+     "$TMP",
+     "$REPO"
+    ],
+    "op": "port-pack",
+    "runner": "nf_app.core.call(op, input)；cwd=临时沙箱目录（隔离，不写仓库）；若 example.setup.copy_fixture 存在：把仓库相对 from 复制到 $TMP/root；input 中 $TMP→临时目录；result 递归还原后 sha256(canonical_bytes) == expected_digest",
+    "setup": {},
+    "source": "captured-golden"
+   },
+   "example_status": "verified",
+   "input_schema": {
+    "properties": {
+     "contracts": {
+      "type": "array"
+     },
+     "providers": {
+      "type": "array"
+     },
+     "request": {
+      "type": "object"
+     },
+     "requirements": {
+      "type": "array"
+     },
+     "root": {
+      "type": "string"
+     }
+    },
+    "property_count": 5,
+    "ref": "app/capability-registry.json#/entries/564/input_schema",
+    "required": [
+     "requirements",
+     "request"
+    ],
+    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+   },
+   "kind": "write",
+   "llms": {
+    "anchor": "capability-index",
+    "marker": "<!-- nf-capability-index:begin -->",
+    "path": "llms.txt"
+   },
+   "name": "port-pack",
+   "read_write": "write",
+   "side_effect": "fs_write",
+   "status": "active",
+   "summary": "port-pack（）",
+   "title": "port-pack"
   },
   {
    "annotations": {
@@ -32944,7 +33389,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/561/input_schema",
+    "ref": "app/capability-registry.json#/entries/565/input_schema",
     "required": [
      "goal"
     ],
@@ -33015,7 +33460,7 @@
      }
     },
     "property_count": 11,
-    "ref": "app/capability-registry.json#/entries/562/input_schema",
+    "ref": "app/capability-registry.json#/entries/566/input_schema",
     "required": [
      "previous"
     ],
@@ -33065,7 +33510,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/563/input_schema",
+    "ref": "app/capability-registry.json#/entries/567/input_schema",
     "required": [
      "requirements"
     ],
@@ -33168,7 +33613,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/564/input_schema",
+    "ref": "app/capability-registry.json#/entries/568/input_schema",
     "required": [
      "requirements",
      "request"
@@ -33213,7 +33658,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/565/input_schema",
+    "ref": "app/capability-registry.json#/entries/569/input_schema",
     "required": [
      "previous",
      "current"
@@ -33232,6 +33677,98 @@
    "status": "active",
    "summary": "port-stale-diff（）",
    "title": "port-stale-diff"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "capability": "trust",
+   "consent_required": true,
+   "deprecated": false,
+   "description": "port-trust（）",
+   "digest": "403eb22fc1ac8dd53c683427d630e33499503ce3eee35235531aa0fac2b239a2",
+   "domain": "port",
+   "example": {
+    "example_name": "port-trust-capture",
+    "expect_exit": 0,
+    "expect_ok": true,
+    "expected_digest": "a541490fdd015c90bbfcbdaae358dec0d0fc913043cbea6f2436fb8a2a334e89",
+    "id": "port-trust::port-trust-capture",
+    "input": {
+     "request": {
+      "root": {
+       "alg": "ed25519",
+       "fingerprint": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc",
+       "id": "r1",
+       "not_after": "2030-01-01",
+       "not_before": "2026-01-01",
+       "public_key": "1111111111111111111111111111111111111111111111111111111111111111",
+       "status": "active"
+      }
+     },
+     "requirements": [
+      {
+       "allow_write": true,
+       "available": [
+        "nf.op.trust-root-add.in@1"
+       ],
+       "contract": "nf.op.trust-root-add.out@1"
+      }
+     ]
+    },
+    "input_digest": "24931b9167eaa67cd020fb9340132fa97636b78a9b879371abd11ceb459115d4",
+    "kind": "write",
+    "normalize": [
+     "$TMP",
+     "$REPO"
+    ],
+    "op": "port-trust",
+    "runner": "nf_app.core.call(op, input)；cwd=临时沙箱目录（隔离，不写仓库）；若 example.setup.copy_fixture 存在：把仓库相对 from 复制到 $TMP/root；input 中 $TMP→临时目录；result 递归还原后 sha256(canonical_bytes) == expected_digest",
+    "setup": {},
+    "source": "captured-golden"
+   },
+   "example_status": "verified",
+   "input_schema": {
+    "properties": {
+     "contracts": {
+      "type": "array"
+     },
+     "providers": {
+      "type": "array"
+     },
+     "request": {
+      "type": "object"
+     },
+     "requirements": {
+      "type": "array"
+     },
+     "root": {
+      "type": "string"
+     }
+    },
+    "property_count": 5,
+    "ref": "app/capability-registry.json#/entries/570/input_schema",
+    "required": [
+     "requirements",
+     "request"
+    ],
+    "sha256": "fb7f83f1ebec13b82936d4e3c20cb539a8f1a7dd6c1a638a9f47f4f3ea7cf26b"
+   },
+   "kind": "write",
+   "llms": {
+    "anchor": "capability-index",
+    "marker": "<!-- nf-capability-index:begin -->",
+    "path": "llms.txt"
+   },
+   "name": "port-trust",
+   "read_write": "write",
+   "side_effect": "fs_write",
+   "status": "active",
+   "summary": "port-trust（）",
+   "title": "port-trust"
   },
   {
    "annotations": {
@@ -33276,7 +33813,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/566/input_schema",
+    "ref": "app/capability-registry.json#/entries/571/input_schema",
     "required": [
      "created_at",
      "packs",
@@ -33363,7 +33900,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/567/input_schema",
+    "ref": "app/capability-registry.json#/entries/572/input_schema",
     "required": [
      "created_at",
      "packs",
@@ -33438,7 +33975,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/568/input_schema",
+    "ref": "app/capability-registry.json#/entries/573/input_schema",
     "required": [],
     "sha256": "aede19b4af3b477d18f692c85ea7fd44c3f614eac78f7ec178d1244ae77025cf"
    },
@@ -33477,7 +34014,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/569/input_schema",
+    "ref": "app/capability-registry.json#/entries/574/input_schema",
     "required": [
      "root"
     ],
@@ -33521,7 +34058,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/570/input_schema",
+    "ref": "app/capability-registry.json#/entries/575/input_schema",
     "required": [
      "root",
      "archive"
@@ -33566,7 +34103,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/571/input_schema",
+    "ref": "app/capability-registry.json#/entries/576/input_schema",
     "required": [
      "root",
      "archive"
@@ -33608,7 +34145,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/572/input_schema",
+    "ref": "app/capability-registry.json#/entries/577/input_schema",
     "required": [
      "root"
     ],
@@ -33686,7 +34223,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/573/input_schema",
+    "ref": "app/capability-registry.json#/entries/578/input_schema",
     "required": [
      "preset"
     ],
@@ -33733,7 +34270,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/574/input_schema",
+    "ref": "app/capability-registry.json#/entries/579/input_schema",
     "required": [
      "preset"
     ],
@@ -33807,7 +34344,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/575/input_schema",
+    "ref": "app/capability-registry.json#/entries/580/input_schema",
     "required": [],
     "sha256": "c54e6f7112ac55ab23bbf48a7002c4b4858d0b2018410d1ecc3044024a035342"
    },
@@ -33879,7 +34416,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/576/input_schema",
+    "ref": "app/capability-registry.json#/entries/581/input_schema",
     "required": [],
     "sha256": "cdb36ded7a0c3fd7c73195aaa2627405fed1d835c60b4848eb5cd616eb4054ce"
    },
@@ -33927,7 +34464,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/577/input_schema",
+    "ref": "app/capability-registry.json#/entries/582/input_schema",
     "required": [
      "preview"
     ],
@@ -33988,7 +34525,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/578/input_schema",
+    "ref": "app/capability-registry.json#/entries/583/input_schema",
     "required": [
      "preview"
     ],
@@ -34032,7 +34569,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/579/input_schema",
+    "ref": "app/capability-registry.json#/entries/584/input_schema",
     "required": [
      "root"
     ],
@@ -34083,7 +34620,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/580/input_schema",
+    "ref": "app/capability-registry.json#/entries/585/input_schema",
     "required": [
      "root"
     ],
@@ -34173,7 +34710,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/581/input_schema",
+    "ref": "app/capability-registry.json#/entries/586/input_schema",
     "required": [
      "project"
     ],
@@ -34226,7 +34763,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/582/input_schema",
+    "ref": "app/capability-registry.json#/entries/587/input_schema",
     "required": [
      "confirm",
      "graph",
@@ -34272,7 +34809,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/583/input_schema",
+    "ref": "app/capability-registry.json#/entries/588/input_schema",
     "required": [
      "id",
      "root"
@@ -34317,7 +34854,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/584/input_schema",
+    "ref": "app/capability-registry.json#/entries/589/input_schema",
     "required": [
      "id",
      "root"
@@ -34359,7 +34896,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/585/input_schema",
+    "ref": "app/capability-registry.json#/entries/590/input_schema",
     "required": [
      "root"
     ],
@@ -34415,7 +34952,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/586/input_schema",
+    "ref": "app/capability-registry.json#/entries/591/input_schema",
     "required": [
      "confirm",
      "id",
@@ -34476,7 +35013,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/587/input_schema",
+    "ref": "app/capability-registry.json#/entries/592/input_schema",
     "required": [
      "confirm",
      "id",
@@ -34527,7 +35064,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/588/input_schema",
+    "ref": "app/capability-registry.json#/entries/593/input_schema",
     "required": [
      "id",
      "root"
@@ -34593,7 +35130,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/589/input_schema",
+    "ref": "app/capability-registry.json#/entries/594/input_schema",
     "required": [
      "confirm",
      "root",
@@ -34636,7 +35173,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/590/input_schema",
+    "ref": "app/capability-registry.json#/entries/595/input_schema",
     "required": [],
     "sha256": "993319ffb2cd21731f2b01ff6aabfa4a594ae634bb86bf3cc02f8fc2b47ac557"
    },
@@ -34690,7 +35227,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/591/input_schema",
+    "ref": "app/capability-registry.json#/entries/596/input_schema",
     "required": [
      "root",
      "spec"
@@ -34738,7 +35275,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/592/input_schema",
+    "ref": "app/capability-registry.json#/entries/597/input_schema",
     "required": [],
     "sha256": "e147db30a10347439f61db754699cf3f6735bf9c5fb2a971bfb549f46f80e1cb"
    },
@@ -34780,7 +35317,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/593/input_schema",
+    "ref": "app/capability-registry.json#/entries/598/input_schema",
     "required": [
      "spec"
     ],
@@ -34858,7 +35395,7 @@
      }
     },
     "property_count": 12,
-    "ref": "app/capability-registry.json#/entries/594/input_schema",
+    "ref": "app/capability-registry.json#/entries/599/input_schema",
     "required": [
      "root",
      "id",
@@ -34906,7 +35443,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/595/input_schema",
+    "ref": "app/capability-registry.json#/entries/600/input_schema",
     "required": [
      "graph"
     ],
@@ -34959,7 +35496,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/596/input_schema",
+    "ref": "app/capability-registry.json#/entries/601/input_schema",
     "required": [
      "spec"
     ],
@@ -35012,7 +35549,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/597/input_schema",
+    "ref": "app/capability-registry.json#/entries/602/input_schema",
     "required": [
      "root"
     ],
@@ -35084,7 +35621,7 @@
      }
     },
     "property_count": 11,
-    "ref": "app/capability-registry.json#/entries/598/input_schema",
+    "ref": "app/capability-registry.json#/entries/603/input_schema",
     "required": [
      "root",
      "target",
@@ -35132,7 +35669,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/599/input_schema",
+    "ref": "app/capability-registry.json#/entries/604/input_schema",
     "required": [
      "root",
      "target"
@@ -35193,7 +35730,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/600/input_schema",
+    "ref": "app/capability-registry.json#/entries/605/input_schema",
     "required": [
      "root"
     ],
@@ -35265,7 +35802,7 @@
      }
     },
     "property_count": 11,
-    "ref": "app/capability-registry.json#/entries/601/input_schema",
+    "ref": "app/capability-registry.json#/entries/606/input_schema",
     "required": [
      "root",
      "id",
@@ -35312,7 +35849,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/602/input_schema",
+    "ref": "app/capability-registry.json#/entries/607/input_schema",
     "required": [
      "root",
      "id"
@@ -35495,7 +36032,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/603/input_schema",
+    "ref": "app/capability-registry.json#/entries/608/input_schema",
     "required": [
      "pack",
      "values"
@@ -35671,7 +36208,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/604/input_schema",
+    "ref": "app/capability-registry.json#/entries/609/input_schema",
     "required": [
      "pack"
     ],
@@ -35712,7 +36249,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/605/input_schema",
+    "ref": "app/capability-registry.json#/entries/610/input_schema",
     "required": [
      "root"
     ],
@@ -35756,7 +36293,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/606/input_schema",
+    "ref": "app/capability-registry.json#/entries/611/input_schema",
     "required": [
      "root",
      "card"
@@ -35801,7 +36338,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/607/input_schema",
+    "ref": "app/capability-registry.json#/entries/612/input_schema",
     "required": [
      "root",
      "provider_id"
@@ -35849,7 +36386,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/608/input_schema",
+    "ref": "app/capability-registry.json#/entries/613/input_schema",
     "required": [],
     "sha256": "6684aa11c9db57d9e13c4faaa34753bf8034043f4f12e837f50dc9c4934f301d"
    },
@@ -35916,7 +36453,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/609/input_schema",
+    "ref": "app/capability-registry.json#/entries/614/input_schema",
     "required": [
      "root",
      "target",
@@ -35967,7 +36504,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/610/input_schema",
+    "ref": "app/capability-registry.json#/entries/615/input_schema",
     "required": [
      "root",
      "record"
@@ -36009,7 +36546,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/611/input_schema",
+    "ref": "app/capability-registry.json#/entries/616/input_schema",
     "required": [
      "root"
     ],
@@ -36053,7 +36590,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/612/input_schema",
+    "ref": "app/capability-registry.json#/entries/617/input_schema",
     "required": [
      "root",
      "record"
@@ -36101,7 +36638,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/613/input_schema",
+    "ref": "app/capability-registry.json#/entries/618/input_schema",
     "required": [
      "root",
      "record"
@@ -36164,7 +36701,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/614/input_schema",
+    "ref": "app/capability-registry.json#/entries/619/input_schema",
     "required": [
      "root",
      "id",
@@ -36229,7 +36766,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/615/input_schema",
+    "ref": "app/capability-registry.json#/entries/620/input_schema",
     "required": [
      "root",
      "id",
@@ -36300,7 +36837,7 @@
      }
     },
     "property_count": 10,
-    "ref": "app/capability-registry.json#/entries/616/input_schema",
+    "ref": "app/capability-registry.json#/entries/621/input_schema",
     "required": [
      "root",
      "id",
@@ -36359,7 +36896,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/617/input_schema",
+    "ref": "app/capability-registry.json#/entries/622/input_schema",
     "required": [
      "root",
      "graph_id",
@@ -36405,7 +36942,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/618/input_schema",
+    "ref": "app/capability-registry.json#/entries/623/input_schema",
     "required": [
      "root",
      "id"
@@ -36447,7 +36984,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/619/input_schema",
+    "ref": "app/capability-registry.json#/entries/624/input_schema",
     "required": [
      "root"
     ],
@@ -36506,7 +37043,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/620/input_schema",
+    "ref": "app/capability-registry.json#/entries/625/input_schema",
     "required": [
      "root",
      "id",
@@ -36549,7 +37086,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/621/input_schema",
+    "ref": "app/capability-registry.json#/entries/626/input_schema",
     "required": [],
     "sha256": "0d6f447c0f3cc91de12973a8cf281ef19c4ff1d42dc9e71744c155cf889a4a78"
    },
@@ -36600,7 +37137,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/622/input_schema",
+    "ref": "app/capability-registry.json#/entries/627/input_schema",
     "required": [
      "root",
      "rule",
@@ -36646,7 +37183,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/623/input_schema",
+    "ref": "app/capability-registry.json#/entries/628/input_schema",
     "required": [
      "id"
     ],
@@ -36690,7 +37227,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/624/input_schema",
+    "ref": "app/capability-registry.json#/entries/629/input_schema",
     "required": [
      "rule"
     ],
@@ -36737,7 +37274,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/625/input_schema",
+    "ref": "app/capability-registry.json#/entries/630/input_schema",
     "required": [
      "root",
      "id"
@@ -36785,7 +37322,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/626/input_schema",
+    "ref": "app/capability-registry.json#/entries/631/input_schema",
     "required": [
      "root",
      "id"
@@ -36830,7 +37367,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/627/input_schema",
+    "ref": "app/capability-registry.json#/entries/632/input_schema",
     "required": [
      "set"
     ],
@@ -36874,7 +37411,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/628/input_schema",
+    "ref": "app/capability-registry.json#/entries/633/input_schema",
     "required": [
      "draft"
     ],
@@ -36918,7 +37455,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/629/input_schema",
+    "ref": "app/capability-registry.json#/entries/634/input_schema",
     "required": [
      "value",
      "locale"
@@ -36960,7 +37497,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/630/input_schema",
+    "ref": "app/capability-registry.json#/entries/635/input_schema",
     "required": [],
     "sha256": "bdd21eae4112a8ade863d8546ca95f22d0bcbfbe35738a00e4fb4baf7c573546"
    },
@@ -37023,7 +37560,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/631/input_schema",
+    "ref": "app/capability-registry.json#/entries/636/input_schema",
     "required": [
      "display",
      "locale"
@@ -37092,7 +37629,7 @@
      }
     },
     "property_count": 10,
-    "ref": "app/capability-registry.json#/entries/632/input_schema",
+    "ref": "app/capability-registry.json#/entries/637/input_schema",
     "required": [],
     "sha256": "5dfdf899d40a1c65cacb16e7a95929059531bda0c9960618934378b5b9b61d6c"
    },
@@ -37131,7 +37668,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/633/input_schema",
+    "ref": "app/capability-registry.json#/entries/638/input_schema",
     "required": [],
     "sha256": "45856df67e1c1cae3bfde1037916fcc3f006f672e66968122b8beefeac5a6f16"
    },
@@ -37188,7 +37725,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/634/input_schema",
+    "ref": "app/capability-registry.json#/entries/639/input_schema",
     "required": [],
     "sha256": "da5d32557fd26b7ef7d51599d4dd6ba443118bf164d36ec8e19d626bc3ba3da2"
    },
@@ -37233,7 +37770,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/635/input_schema",
+    "ref": "app/capability-registry.json#/entries/640/input_schema",
     "required": [
      "draft"
     ],
@@ -37274,7 +37811,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/636/input_schema",
+    "ref": "app/capability-registry.json#/entries/641/input_schema",
     "required": [
      "draft"
     ],
@@ -37333,7 +37870,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/637/input_schema",
+    "ref": "app/capability-registry.json#/entries/642/input_schema",
     "required": [
      "root",
      "task_id",
@@ -37399,7 +37936,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/638/input_schema",
+    "ref": "app/capability-registry.json#/entries/643/input_schema",
     "required": [
      "root"
     ],
@@ -37459,7 +37996,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/639/input_schema",
+    "ref": "app/capability-registry.json#/entries/644/input_schema",
     "required": [
      "root"
     ],
@@ -37509,7 +38046,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/640/input_schema",
+    "ref": "app/capability-registry.json#/entries/645/input_schema",
     "required": [
      "root"
     ],
@@ -37550,7 +38087,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/641/input_schema",
+    "ref": "app/capability-registry.json#/entries/646/input_schema",
     "required": [
      "root"
     ],
@@ -37606,7 +38143,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/642/input_schema",
+    "ref": "app/capability-registry.json#/entries/647/input_schema",
     "required": [
      "root",
      "reading_set",
@@ -37656,7 +38193,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/643/input_schema",
+    "ref": "app/capability-registry.json#/entries/648/input_schema",
     "required": [
      "root",
      "reading_set_id"
@@ -37704,7 +38241,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/644/input_schema",
+    "ref": "app/capability-registry.json#/entries/649/input_schema",
     "required": [],
     "sha256": "ced06070b2a90736cd408ee03a6e827a166974c2a05271aeee32c5289b4868c0"
    },
@@ -37743,7 +38280,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/645/input_schema",
+    "ref": "app/capability-registry.json#/entries/650/input_schema",
     "required": [
      "root"
     ],
@@ -37799,7 +38336,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/646/input_schema",
+    "ref": "app/capability-registry.json#/entries/651/input_schema",
     "required": [
      "root",
      "report",
@@ -37855,7 +38392,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/647/input_schema",
+    "ref": "app/capability-registry.json#/entries/652/input_schema",
     "required": [],
     "sha256": "a424423ca22eb516634915759f1de25cdf0485cbd71bc00af0a0d6bcd7b24c4a"
    },
@@ -37906,7 +38443,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/648/input_schema",
+    "ref": "app/capability-registry.json#/entries/653/input_schema",
     "required": [],
     "sha256": "a424423ca22eb516634915759f1de25cdf0485cbd71bc00af0a0d6bcd7b24c4a"
    },
@@ -37984,7 +38521,7 @@
      }
     },
     "property_count": 12,
-    "ref": "app/capability-registry.json#/entries/649/input_schema",
+    "ref": "app/capability-registry.json#/entries/654/input_schema",
     "required": [
      "root"
     ],
@@ -38049,7 +38586,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/650/input_schema",
+    "ref": "app/capability-registry.json#/entries/655/input_schema",
     "required": [
      "recipe"
     ],
@@ -38090,7 +38627,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/651/input_schema",
+    "ref": "app/capability-registry.json#/entries/656/input_schema",
     "required": [
      "root"
     ],
@@ -38137,7 +38674,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/652/input_schema",
+    "ref": "app/capability-registry.json#/entries/657/input_schema",
     "required": [
      "graph",
      "recipe"
@@ -38179,7 +38716,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/653/input_schema",
+    "ref": "app/capability-registry.json#/entries/658/input_schema",
     "required": [
      "root"
     ],
@@ -38223,7 +38760,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/654/input_schema",
+    "ref": "app/capability-registry.json#/entries/659/input_schema",
     "required": [
      "from",
      "to"
@@ -38268,7 +38805,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/655/input_schema",
+    "ref": "app/capability-registry.json#/entries/660/input_schema",
     "required": [
      "root"
     ],
@@ -38343,7 +38880,7 @@
      }
     },
     "property_count": 12,
-    "ref": "app/capability-registry.json#/entries/656/input_schema",
+    "ref": "app/capability-registry.json#/entries/661/input_schema",
     "required": [
      "root",
      "order_id",
@@ -38416,7 +38953,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/657/input_schema",
+    "ref": "app/capability-registry.json#/entries/662/input_schema",
     "required": [
      "root"
     ],
@@ -38482,7 +39019,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/658/input_schema",
+    "ref": "app/capability-registry.json#/entries/663/input_schema",
     "required": [
      "root",
      "migration_id",
@@ -38531,7 +39068,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/659/input_schema",
+    "ref": "app/capability-registry.json#/entries/664/input_schema",
     "required": [
      "root",
      "migration_id"
@@ -38607,7 +39144,7 @@
      }
     },
     "property_count": 12,
-    "ref": "app/capability-registry.json#/entries/660/input_schema",
+    "ref": "app/capability-registry.json#/entries/665/input_schema",
     "required": [
      "root",
      "order_id",
@@ -38658,7 +39195,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/661/input_schema",
+    "ref": "app/capability-registry.json#/entries/666/input_schema",
     "required": [
      "root",
      "migration_id"
@@ -38700,7 +39237,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/662/input_schema",
+    "ref": "app/capability-registry.json#/entries/667/input_schema",
     "required": [
      "root"
     ],
@@ -38744,7 +39281,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/663/input_schema",
+    "ref": "app/capability-registry.json#/entries/668/input_schema",
     "required": [
      "root"
     ],
@@ -38785,7 +39322,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/664/input_schema",
+    "ref": "app/capability-registry.json#/entries/669/input_schema",
     "required": [
      "root"
     ],
@@ -38829,7 +39366,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/665/input_schema",
+    "ref": "app/capability-registry.json#/entries/670/input_schema",
     "required": [
      "root"
     ],
@@ -38876,7 +39413,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/666/input_schema",
+    "ref": "app/capability-registry.json#/entries/671/input_schema",
     "required": [
      "recipe"
     ],
@@ -38917,7 +39454,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/667/input_schema",
+    "ref": "app/capability-registry.json#/entries/672/input_schema",
     "required": [
      "root"
     ],
@@ -38961,7 +39498,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/668/input_schema",
+    "ref": "app/capability-registry.json#/entries/673/input_schema",
     "required": [
      "root",
      "recording_id"
@@ -39009,7 +39546,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/669/input_schema",
+    "ref": "app/capability-registry.json#/entries/674/input_schema",
     "required": [],
     "sha256": "f2fc03007ae987052e78bf96578092186e4f85b57913e6a89f234a6591efb876"
    },
@@ -39076,7 +39613,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/670/input_schema",
+    "ref": "app/capability-registry.json#/entries/675/input_schema",
     "required": [
      "root",
      "recording_id",
@@ -39123,7 +39660,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/671/input_schema",
+    "ref": "app/capability-registry.json#/entries/676/input_schema",
     "required": [
      "root",
      "recording_id"
@@ -39171,7 +39708,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/672/input_schema",
+    "ref": "app/capability-registry.json#/entries/677/input_schema",
     "required": [],
     "sha256": "f2fc03007ae987052e78bf96578092186e4f85b57913e6a89f234a6591efb876"
    },
@@ -39220,7 +39757,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/673/input_schema",
+    "ref": "app/capability-registry.json#/entries/678/input_schema",
     "required": [
      "root",
      "recording_id",
@@ -39266,7 +39803,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/674/input_schema",
+    "ref": "app/capability-registry.json#/entries/679/input_schema",
     "required": [
      "root",
      "recording_id"
@@ -39338,7 +39875,7 @@
      }
     },
     "property_count": 10,
-    "ref": "app/capability-registry.json#/entries/675/input_schema",
+    "ref": "app/capability-registry.json#/entries/680/input_schema",
     "required": [
      "root",
      "at"
@@ -39399,7 +39936,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/676/input_schema",
+    "ref": "app/capability-registry.json#/entries/681/input_schema",
     "required": [
      "root",
      "recording_id",
@@ -39449,7 +39986,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/677/input_schema",
+    "ref": "app/capability-registry.json#/entries/682/input_schema",
     "required": [
      "root",
      "recording_id"
@@ -39491,7 +40028,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/678/input_schema",
+    "ref": "app/capability-registry.json#/entries/683/input_schema",
     "required": [
      "root"
     ],
@@ -39532,7 +40069,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/679/input_schema",
+    "ref": "app/capability-registry.json#/entries/684/input_schema",
     "required": [
      "root"
     ],
@@ -39579,7 +40116,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/680/input_schema",
+    "ref": "app/capability-registry.json#/entries/685/input_schema",
     "required": [
      "root",
      "target"
@@ -39627,7 +40164,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/681/input_schema",
+    "ref": "app/capability-registry.json#/entries/686/input_schema",
     "required": [
      "root"
     ],
@@ -39680,7 +40217,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/682/input_schema",
+    "ref": "app/capability-registry.json#/entries/687/input_schema",
     "required": [
      "root",
      "target",
@@ -39730,7 +40267,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/683/input_schema",
+    "ref": "app/capability-registry.json#/entries/688/input_schema",
     "required": [
      "root"
     ],
@@ -39802,7 +40339,7 @@
      }
     },
     "property_count": 11,
-    "ref": "app/capability-registry.json#/entries/684/input_schema",
+    "ref": "app/capability-registry.json#/entries/689/input_schema",
     "required": [
      "root",
      "reflow",
@@ -39871,7 +40408,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/685/input_schema",
+    "ref": "app/capability-registry.json#/entries/690/input_schema",
     "required": [
      "reflow",
      "order",
@@ -39930,7 +40467,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/686/input_schema",
+    "ref": "app/capability-registry.json#/entries/691/input_schema",
     "required": [
      "reflow"
     ],
@@ -39985,7 +40522,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/687/input_schema",
+    "ref": "app/capability-registry.json#/entries/692/input_schema",
     "required": [
      "blocks"
     ],
@@ -40029,7 +40566,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/688/input_schema",
+    "ref": "app/capability-registry.json#/entries/693/input_schema",
     "required": [
      "root",
      "reflow_id"
@@ -40096,7 +40633,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/689/input_schema",
+    "ref": "app/capability-registry.json#/entries/694/input_schema",
     "required": [
      "order",
      "run",
@@ -40156,7 +40693,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/690/input_schema",
+    "ref": "app/capability-registry.json#/entries/695/input_schema",
     "required": [
      "root"
     ],
@@ -40197,7 +40734,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/691/input_schema",
+    "ref": "app/capability-registry.json#/entries/696/input_schema",
     "required": [
      "root"
     ],
@@ -40479,7 +41016,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/692/input_schema",
+    "ref": "app/capability-registry.json#/entries/697/input_schema",
     "required": [
      "root",
      "report",
@@ -40535,7 +41072,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/693/input_schema",
+    "ref": "app/capability-registry.json#/entries/698/input_schema",
     "required": [],
     "sha256": "de73df0cdf5521b24e11571fc1d5b8351940219368b91e49358d316d35ce1653"
    },
@@ -40586,7 +41123,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/694/input_schema",
+    "ref": "app/capability-registry.json#/entries/699/input_schema",
     "required": [],
     "sha256": "de73df0cdf5521b24e11571fc1d5b8351940219368b91e49358d316d35ce1653"
    },
@@ -40650,7 +41187,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/695/input_schema",
+    "ref": "app/capability-registry.json#/entries/700/input_schema",
     "required": [
      "root"
     ],
@@ -40691,7 +41228,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/696/input_schema",
+    "ref": "app/capability-registry.json#/entries/701/input_schema",
     "required": [
      "root"
     ],
@@ -40847,7 +41384,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/697/input_schema",
+    "ref": "app/capability-registry.json#/entries/702/input_schema",
     "required": [
      "root",
      "suite",
@@ -40900,7 +41437,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/698/input_schema",
+    "ref": "app/capability-registry.json#/entries/703/input_schema",
     "required": [],
     "sha256": "1acd2119a4522d12d2fd46b810ce955752cf1fefa2528363eb18bc5d9edd0884"
    },
@@ -40939,7 +41476,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/699/input_schema",
+    "ref": "app/capability-registry.json#/entries/704/input_schema",
     "required": [
      "suite"
     ],
@@ -40983,7 +41520,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/700/input_schema",
+    "ref": "app/capability-registry.json#/entries/705/input_schema",
     "required": [
      "root",
      "set"
@@ -41025,7 +41562,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/701/input_schema",
+    "ref": "app/capability-registry.json#/entries/706/input_schema",
     "required": [
      "root"
     ],
@@ -41069,7 +41606,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/702/input_schema",
+    "ref": "app/capability-registry.json#/entries/707/input_schema",
     "required": [
      "root",
      "note"
@@ -41111,7 +41648,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/703/input_schema",
+    "ref": "app/capability-registry.json#/entries/708/input_schema",
     "required": [
      "root"
     ],
@@ -41152,7 +41689,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/704/input_schema",
+    "ref": "app/capability-registry.json#/entries/709/input_schema",
     "required": [
      "root"
     ],
@@ -41193,7 +41730,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/705/input_schema",
+    "ref": "app/capability-registry.json#/entries/710/input_schema",
     "required": [
      "sdir"
     ],
@@ -41234,7 +41771,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/706/input_schema",
+    "ref": "app/capability-registry.json#/entries/711/input_schema",
     "required": [
      "sdir"
     ],
@@ -41309,7 +41846,7 @@
      }
     },
     "property_count": 12,
-    "ref": "app/capability-registry.json#/entries/707/input_schema",
+    "ref": "app/capability-registry.json#/entries/712/input_schema",
     "required": [
      "root",
      "order_id",
@@ -41352,7 +41889,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/708/input_schema",
+    "ref": "app/capability-registry.json#/entries/713/input_schema",
     "required": [
      "root"
     ],
@@ -41402,7 +41939,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/709/input_schema",
+    "ref": "app/capability-registry.json#/entries/714/input_schema",
     "required": [
      "root",
      "report"
@@ -41453,7 +41990,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/710/input_schema",
+    "ref": "app/capability-registry.json#/entries/715/input_schema",
     "required": [
      "root",
      "report"
@@ -41498,7 +42035,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/711/input_schema",
+    "ref": "app/capability-registry.json#/entries/716/input_schema",
     "required": [
      "bundle_dir",
      "root"
@@ -41546,7 +42083,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/712/input_schema",
+    "ref": "app/capability-registry.json#/entries/717/input_schema",
     "required": [
      "bundle_dir",
      "out"
@@ -41588,7 +42125,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/713/input_schema",
+    "ref": "app/capability-registry.json#/entries/718/input_schema",
     "required": [
      "dir"
     ],
@@ -41635,7 +42172,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/714/input_schema",
+    "ref": "app/capability-registry.json#/entries/719/input_schema",
     "required": [
      "changed",
      "index"
@@ -41677,7 +42214,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/715/input_schema",
+    "ref": "app/capability-registry.json#/entries/720/input_schema",
     "required": [
      "projects"
     ],
@@ -41718,7 +42255,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/716/input_schema",
+    "ref": "app/capability-registry.json#/entries/721/input_schema",
     "required": [
      "root"
     ],
@@ -41762,7 +42299,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/717/input_schema",
+    "ref": "app/capability-registry.json#/entries/722/input_schema",
     "required": [
      "root"
     ],
@@ -41803,7 +42340,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/718/input_schema",
+    "ref": "app/capability-registry.json#/entries/723/input_schema",
     "required": [
      "root"
     ],
@@ -41856,7 +42393,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/719/input_schema",
+    "ref": "app/capability-registry.json#/entries/724/input_schema",
     "required": [
      "root"
     ],
@@ -41909,7 +42446,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/720/input_schema",
+    "ref": "app/capability-registry.json#/entries/725/input_schema",
     "required": [
      "root"
     ],
@@ -41953,7 +42490,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/721/input_schema",
+    "ref": "app/capability-registry.json#/entries/726/input_schema",
     "required": [
      "root",
      "plan_id"
@@ -42001,7 +42538,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/722/input_schema",
+    "ref": "app/capability-registry.json#/entries/727/input_schema",
     "required": [
      "root"
     ],
@@ -42054,7 +42591,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/723/input_schema",
+    "ref": "app/capability-registry.json#/entries/728/input_schema",
     "required": [
      "catalog",
      "lock"
@@ -42123,7 +42660,7 @@
      }
     },
     "property_count": 10,
-    "ref": "app/capability-registry.json#/entries/724/input_schema",
+    "ref": "app/capability-registry.json#/entries/729/input_schema",
     "required": [],
     "sha256": "dee031ebea957b648d86a4e6e242e9f1d645aa6bc9e8c12341ba63b572faed69"
    },
@@ -42183,7 +42720,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/725/input_schema",
+    "ref": "app/capability-registry.json#/entries/730/input_schema",
     "required": [
      "at",
      "confirm",
@@ -42232,7 +42769,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/726/input_schema",
+    "ref": "app/capability-registry.json#/entries/731/input_schema",
     "required": [
      "catalog",
      "lock"
@@ -42283,7 +42820,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/727/input_schema",
+    "ref": "app/capability-registry.json#/entries/732/input_schema",
     "required": [
      "lock"
     ],
@@ -42324,7 +42861,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/728/input_schema",
+    "ref": "app/capability-registry.json#/entries/733/input_schema",
     "required": [
      "root"
     ],
@@ -42383,7 +42920,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/729/input_schema",
+    "ref": "app/capability-registry.json#/entries/734/input_schema",
     "required": [
      "root",
      "name",
@@ -42429,7 +42966,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/730/input_schema",
+    "ref": "app/capability-registry.json#/entries/735/input_schema",
     "required": [
      "root"
     ],
@@ -42479,7 +43016,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/731/input_schema",
+    "ref": "app/capability-registry.json#/entries/736/input_schema",
     "required": [
      "root",
      "target",
@@ -42525,7 +43062,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/732/input_schema",
+    "ref": "app/capability-registry.json#/entries/737/input_schema",
     "required": [
      "root",
      "target"
@@ -42567,7 +43104,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/733/input_schema",
+    "ref": "app/capability-registry.json#/entries/738/input_schema",
     "required": [
      "root"
     ],
@@ -42614,7 +43151,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/734/input_schema",
+    "ref": "app/capability-registry.json#/entries/739/input_schema",
     "required": [
      "root",
      "target",
@@ -42660,7 +43197,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/735/input_schema",
+    "ref": "app/capability-registry.json#/entries/740/input_schema",
     "required": [
      "root"
     ],
@@ -42701,7 +43238,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/736/input_schema",
+    "ref": "app/capability-registry.json#/entries/741/input_schema",
     "required": [
      "project"
     ],
@@ -42751,7 +43288,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/737/input_schema",
+    "ref": "app/capability-registry.json#/entries/742/input_schema",
     "required": [
      "docs"
     ],
@@ -42801,7 +43338,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/738/input_schema",
+    "ref": "app/capability-registry.json#/entries/743/input_schema",
     "required": [
      "from",
      "to"
@@ -43197,7 +43734,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/739/input_schema",
+    "ref": "app/capability-registry.json#/entries/744/input_schema",
     "required": [
      "sdir"
     ],
@@ -44454,7 +44991,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/740/input_schema",
+    "ref": "app/capability-registry.json#/entries/745/input_schema",
     "required": [
      "sources"
     ],
@@ -44541,7 +45078,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/741/input_schema",
+    "ref": "app/capability-registry.json#/entries/746/input_schema",
     "required": [
      "created_at"
     ],
@@ -44936,7 +45473,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/742/input_schema",
+    "ref": "app/capability-registry.json#/entries/747/input_schema",
     "required": [
      "sdir"
     ],
@@ -45442,7 +45979,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/743/input_schema",
+    "ref": "app/capability-registry.json#/entries/748/input_schema",
     "required": [
      "base",
      "ours",
@@ -46101,7 +46638,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/744/input_schema",
+    "ref": "app/capability-registry.json#/entries/749/input_schema",
     "required": [
      "sdir"
     ],
@@ -46142,7 +46679,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/745/input_schema",
+    "ref": "app/capability-registry.json#/entries/750/input_schema",
     "required": [
      "sdir"
     ],
@@ -46192,7 +46729,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/746/input_schema",
+    "ref": "app/capability-registry.json#/entries/751/input_schema",
     "required": [
      "inputs"
     ],
@@ -46233,7 +46770,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/747/input_schema",
+    "ref": "app/capability-registry.json#/entries/752/input_schema",
     "required": [
      "root"
     ],
@@ -46280,7 +46817,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/748/input_schema",
+    "ref": "app/capability-registry.json#/entries/753/input_schema",
     "required": [
      "root",
      "name"
@@ -46325,7 +46862,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/749/input_schema",
+    "ref": "app/capability-registry.json#/entries/754/input_schema",
     "required": [
      "root"
     ],
@@ -46366,7 +46903,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/750/input_schema",
+    "ref": "app/capability-registry.json#/entries/755/input_schema",
     "required": [
      "root"
     ],
@@ -46410,7 +46947,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/751/input_schema",
+    "ref": "app/capability-registry.json#/entries/756/input_schema",
     "required": [
      "root",
      "notification_id"
@@ -46452,7 +46989,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/752/input_schema",
+    "ref": "app/capability-registry.json#/entries/757/input_schema",
     "required": [
      "root"
     ],
@@ -46496,7 +47033,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/753/input_schema",
+    "ref": "app/capability-registry.json#/entries/758/input_schema",
     "required": [
      "root",
      "target"
@@ -46544,7 +47081,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/754/input_schema",
+    "ref": "app/capability-registry.json#/entries/759/input_schema",
     "required": [
      "root",
      "target"
@@ -46590,7 +47127,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/755/input_schema",
+    "ref": "app/capability-registry.json#/entries/760/input_schema",
     "required": [
      "root"
     ],
@@ -46631,7 +47168,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/756/input_schema",
+    "ref": "app/capability-registry.json#/entries/761/input_schema",
     "required": [
      "root"
     ],
@@ -46678,7 +47215,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/757/input_schema",
+    "ref": "app/capability-registry.json#/entries/762/input_schema",
     "required": [
      "root",
      "view"
@@ -46723,7 +47260,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/758/input_schema",
+    "ref": "app/capability-registry.json#/entries/763/input_schema",
     "required": [
      "root"
     ],
@@ -46780,7 +47317,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/759/input_schema",
+    "ref": "app/capability-registry.json#/entries/764/input_schema",
     "required": [
      "root",
      "view"
@@ -46822,7 +47359,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/760/input_schema",
+    "ref": "app/capability-registry.json#/entries/765/input_schema",
     "required": [
      "root"
     ],
@@ -46935,7 +47472,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/761/input_schema",
+    "ref": "app/capability-registry.json#/entries/766/input_schema",
     "required": [
      "root",
      "task_id",
@@ -46983,7 +47520,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/762/input_schema",
+    "ref": "app/capability-registry.json#/entries/767/input_schema",
     "required": [
      "root",
      "task_id"
@@ -47178,7 +47715,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/763/input_schema",
+    "ref": "app/capability-registry.json#/entries/768/input_schema",
     "required": [
      "root",
      "task",
@@ -47222,7 +47759,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/764/input_schema",
+    "ref": "app/capability-registry.json#/entries/769/input_schema",
     "required": [
      "root"
     ],
@@ -47269,7 +47806,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/765/input_schema",
+    "ref": "app/capability-registry.json#/entries/770/input_schema",
     "required": [
      "id"
     ],
@@ -47313,7 +47850,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/766/input_schema",
+    "ref": "app/capability-registry.json#/entries/771/input_schema",
     "required": [],
     "sha256": "64783cc1cfa1c03076063e900f07007bd5f109c1304cd535bb2e90cfe568359d"
    },
@@ -47378,7 +47915,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/767/input_schema",
+    "ref": "app/capability-registry.json#/entries/772/input_schema",
     "required": [
      "output"
     ],
@@ -47422,7 +47959,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/768/input_schema",
+    "ref": "app/capability-registry.json#/entries/773/input_schema",
     "required": [
      "task"
     ],
@@ -47475,7 +48012,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/769/input_schema",
+    "ref": "app/capability-registry.json#/entries/774/input_schema",
     "required": [],
     "sha256": "ef629bdce1c1dbc913a0ebba8fbf11f1bd07dabbe53b55d802e7811ca9547dea"
    },
@@ -47514,7 +48051,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/770/input_schema",
+    "ref": "app/capability-registry.json#/entries/775/input_schema",
     "required": [
      "root"
     ],
@@ -47555,7 +48092,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/771/input_schema",
+    "ref": "app/capability-registry.json#/entries/776/input_schema",
     "required": [
      "root"
     ],
@@ -47599,7 +48136,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/772/input_schema",
+    "ref": "app/capability-registry.json#/entries/777/input_schema",
     "required": [
      "root"
     ],
@@ -47678,7 +48215,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/773/input_schema",
+    "ref": "app/capability-registry.json#/entries/778/input_schema",
     "required": [
      "text"
     ],
@@ -47757,7 +48294,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/774/input_schema",
+    "ref": "app/capability-registry.json#/entries/779/input_schema",
     "required": [
      "sources"
     ],
@@ -47798,7 +48335,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/775/input_schema",
+    "ref": "app/capability-registry.json#/entries/780/input_schema",
     "required": [
      "chain"
     ],
@@ -47839,7 +48376,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/776/input_schema",
+    "ref": "app/capability-registry.json#/entries/781/input_schema",
     "required": [
      "root"
     ],
@@ -47897,7 +48434,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/777/input_schema",
+    "ref": "app/capability-registry.json#/entries/782/input_schema",
     "required": [
      "root",
      "coloring"
@@ -47942,7 +48479,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/778/input_schema",
+    "ref": "app/capability-registry.json#/entries/783/input_schema",
     "required": [
      "root"
     ],
@@ -48000,7 +48537,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/779/input_schema",
+    "ref": "app/capability-registry.json#/entries/784/input_schema",
     "required": [
      "root",
      "coloring"
@@ -48042,7 +48579,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/780/input_schema",
+    "ref": "app/capability-registry.json#/entries/785/input_schema",
     "required": [
      "source"
     ],
@@ -48248,7 +48785,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/781/input_schema",
+    "ref": "app/capability-registry.json#/entries/786/input_schema",
     "required": [
      "spec"
     ],
@@ -48292,7 +48829,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/782/input_schema",
+    "ref": "app/capability-registry.json#/entries/787/input_schema",
     "required": [
      "root"
     ],
@@ -48348,7 +48885,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/783/input_schema",
+    "ref": "app/capability-registry.json#/entries/788/input_schema",
     "required": [
      "root",
      "confirm",
@@ -48394,7 +48931,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/784/input_schema",
+    "ref": "app/capability-registry.json#/entries/789/input_schema",
     "required": [
      "root"
     ],
@@ -48450,7 +48987,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/785/input_schema",
+    "ref": "app/capability-registry.json#/entries/790/input_schema",
     "required": [
      "root",
      "confirm"
@@ -48495,7 +49032,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/786/input_schema",
+    "ref": "app/capability-registry.json#/entries/791/input_schema",
     "required": [
      "root"
     ],
@@ -48548,7 +49085,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/787/input_schema",
+    "ref": "app/capability-registry.json#/entries/792/input_schema",
     "required": [
      "root",
      "id",
@@ -48609,7 +49146,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/788/input_schema",
+    "ref": "app/capability-registry.json#/entries/793/input_schema",
     "required": [
      "root",
      "id",
@@ -48665,7 +49202,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/789/input_schema",
+    "ref": "app/capability-registry.json#/entries/794/input_schema",
     "required": [
      "root",
      "confirm"
@@ -48707,7 +49244,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/790/input_schema",
+    "ref": "app/capability-registry.json#/entries/795/input_schema",
     "required": [],
     "sha256": "0d6f447c0f3cc91de12973a8cf281ef19c4ff1d42dc9e71744c155cf889a4a78"
    },
@@ -48749,7 +49286,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/791/input_schema",
+    "ref": "app/capability-registry.json#/entries/796/input_schema",
     "required": [
      "root",
      "id"
@@ -48820,7 +49357,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/792/input_schema",
+    "ref": "app/capability-registry.json#/entries/797/input_schema",
     "required": [
      "root",
      "id",
@@ -48864,7 +49401,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/793/input_schema",
+    "ref": "app/capability-registry.json#/entries/798/input_schema",
     "required": [
      "root"
     ],
@@ -48908,7 +49445,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/794/input_schema",
+    "ref": "app/capability-registry.json#/entries/799/input_schema",
     "required": [
      "root"
     ],
@@ -48952,7 +49489,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/795/input_schema",
+    "ref": "app/capability-registry.json#/entries/800/input_schema",
     "required": [
      "draft",
      "suggestion"
@@ -49006,7 +49543,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/796/input_schema",
+    "ref": "app/capability-registry.json#/entries/801/input_schema",
     "required": [
      "base",
      "local",
@@ -49070,7 +49607,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/797/input_schema",
+    "ref": "app/capability-registry.json#/entries/802/input_schema",
     "required": [
      "created_at",
      "device_id",
@@ -49123,7 +49660,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/798/input_schema",
+    "ref": "app/capability-registry.json#/entries/803/input_schema",
     "required": [
      "base",
      "local",
@@ -49170,7 +49707,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/799/input_schema",
+    "ref": "app/capability-registry.json#/entries/804/input_schema",
     "required": [
      "objects"
     ],
@@ -49226,7 +49763,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/800/input_schema",
+    "ref": "app/capability-registry.json#/entries/805/input_schema",
     "required": [
      "root",
      "id",
@@ -49298,7 +49835,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/801/input_schema",
+    "ref": "app/capability-registry.json#/entries/806/input_schema",
     "required": [
      "root"
     ],
@@ -49355,7 +49892,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/802/input_schema",
+    "ref": "app/capability-registry.json#/entries/807/input_schema",
     "required": [
      "root",
      "id"
@@ -49423,7 +49960,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/803/input_schema",
+    "ref": "app/capability-registry.json#/entries/808/input_schema",
     "required": [
      "root",
      "id",
@@ -49485,7 +50022,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/804/input_schema",
+    "ref": "app/capability-registry.json#/entries/809/input_schema",
     "required": [
      "root",
      "id",
@@ -49532,7 +50069,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/805/input_schema",
+    "ref": "app/capability-registry.json#/entries/810/input_schema",
     "required": [
      "root",
      "id"
@@ -49621,7 +50158,7 @@
      }
     },
     "property_count": 12,
-    "ref": "app/capability-registry.json#/entries/806/input_schema",
+    "ref": "app/capability-registry.json#/entries/811/input_schema",
     "required": [
      "root",
      "kind",
@@ -49668,7 +50205,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/807/input_schema",
+    "ref": "app/capability-registry.json#/entries/812/input_schema",
     "required": [
      "root",
      "id"
@@ -49728,7 +50265,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/808/input_schema",
+    "ref": "app/capability-registry.json#/entries/813/input_schema",
     "required": [
      "root",
      "result_id",
@@ -49803,7 +50340,7 @@
      }
     },
     "property_count": 10,
-    "ref": "app/capability-registry.json#/entries/809/input_schema",
+    "ref": "app/capability-registry.json#/entries/814/input_schema",
     "required": [
      "root",
      "task_id",
@@ -49872,7 +50409,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/810/input_schema",
+    "ref": "app/capability-registry.json#/entries/815/input_schema",
     "required": [
      "root",
      "confirm",
@@ -49921,7 +50458,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/811/input_schema",
+    "ref": "app/capability-registry.json#/entries/816/input_schema",
     "required": [],
     "sha256": "8be0ede7ffff60becbfdf505e08c694dd1ff4fdae1958f5f63647b03f31f08c2"
    },
@@ -49960,7 +50497,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/812/input_schema",
+    "ref": "app/capability-registry.json#/entries/817/input_schema",
     "required": [
      "root"
     ],
@@ -50001,7 +50538,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/813/input_schema",
+    "ref": "app/capability-registry.json#/entries/818/input_schema",
     "required": [
      "root"
     ],
@@ -50045,7 +50582,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/814/input_schema",
+    "ref": "app/capability-registry.json#/entries/819/input_schema",
     "required": [
      "root",
      "result_id"
@@ -50096,7 +50633,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/815/input_schema",
+    "ref": "app/capability-registry.json#/entries/820/input_schema",
     "required": [],
     "sha256": "0ac38451e9520e861b1c326b5553582e868e9c169cae5a5486e5d0235dc80a6b"
    },
@@ -50144,7 +50681,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/816/input_schema",
+    "ref": "app/capability-registry.json#/entries/821/input_schema",
     "required": [
      "root",
      "run_id"
@@ -50192,7 +50729,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/817/input_schema",
+    "ref": "app/capability-registry.json#/entries/822/input_schema",
     "required": [],
     "sha256": "8be0ede7ffff60becbfdf505e08c694dd1ff4fdae1958f5f63647b03f31f08c2"
    },
@@ -50240,7 +50777,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/818/input_schema",
+    "ref": "app/capability-registry.json#/entries/823/input_schema",
     "required": [
      "root",
      "thread"
@@ -50282,7 +50819,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/819/input_schema",
+    "ref": "app/capability-registry.json#/entries/824/input_schema",
     "required": [
      "root"
     ],
@@ -50332,7 +50869,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/820/input_schema",
+    "ref": "app/capability-registry.json#/entries/825/input_schema",
     "required": [
      "root",
      "thread"
@@ -50377,7 +50914,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/821/input_schema",
+    "ref": "app/capability-registry.json#/entries/826/input_schema",
     "required": [
      "root"
     ],
@@ -50421,7 +50958,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/822/input_schema",
+    "ref": "app/capability-registry.json#/entries/827/input_schema",
     "required": [
      "root",
      "target"
@@ -50466,7 +51003,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/823/input_schema",
+    "ref": "app/capability-registry.json#/entries/828/input_schema",
     "required": [
      "docs"
     ],
@@ -50762,7 +51299,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/824/input_schema",
+    "ref": "app/capability-registry.json#/entries/829/input_schema",
     "required": [
      "sdir",
      "template"
@@ -50822,7 +51359,7 @@
      }
     },
     "property_count": 7,
-    "ref": "app/capability-registry.json#/entries/825/input_schema",
+    "ref": "app/capability-registry.json#/entries/830/input_schema",
     "required": [
      "template"
     ],
@@ -50863,7 +51400,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/826/input_schema",
+    "ref": "app/capability-registry.json#/entries/831/input_schema",
     "required": [
      "template"
     ],
@@ -50904,7 +51441,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/827/input_schema",
+    "ref": "app/capability-registry.json#/entries/832/input_schema",
     "required": [
      "root"
     ],
@@ -50951,7 +51488,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/828/input_schema",
+    "ref": "app/capability-registry.json#/entries/833/input_schema",
     "required": [
      "root",
      "old",
@@ -50997,7 +51534,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/829/input_schema",
+    "ref": "app/capability-registry.json#/entries/834/input_schema",
     "required": [
      "root"
     ],
@@ -51068,7 +51605,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/830/input_schema",
+    "ref": "app/capability-registry.json#/entries/835/input_schema",
     "required": [
      "root"
     ],
@@ -51152,7 +51689,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/831/input_schema",
+    "ref": "app/capability-registry.json#/entries/836/input_schema",
     "required": [
      "trust",
      "fingerprint"
@@ -51246,7 +51783,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/832/input_schema",
+    "ref": "app/capability-registry.json#/entries/837/input_schema",
     "required": [
      "trust",
      "root",
@@ -51312,7 +51849,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/833/input_schema",
+    "ref": "app/capability-registry.json#/entries/838/input_schema",
     "required": [
      "trust"
     ],
@@ -51359,7 +51896,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/834/input_schema",
+    "ref": "app/capability-registry.json#/entries/839/input_schema",
     "required": [
      "root",
      "tree"
@@ -51401,7 +51938,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/835/input_schema",
+    "ref": "app/capability-registry.json#/entries/840/input_schema",
     "required": [
      "root"
     ],
@@ -51448,7 +51985,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/836/input_schema",
+    "ref": "app/capability-registry.json#/entries/841/input_schema",
     "required": [
      "root",
      "tree"
@@ -51496,7 +52033,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/837/input_schema",
+    "ref": "app/capability-registry.json#/entries/842/input_schema",
     "required": [
      "root",
      "tree"
@@ -51541,7 +52078,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/838/input_schema",
+    "ref": "app/capability-registry.json#/entries/843/input_schema",
     "required": [
      "root",
      "tree"
@@ -51586,7 +52123,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/839/input_schema",
+    "ref": "app/capability-registry.json#/entries/844/input_schema",
     "required": [
      "root"
     ],
@@ -51838,7 +52375,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/840/input_schema",
+    "ref": "app/capability-registry.json#/entries/845/input_schema",
     "required": [
      "level",
      "markdown",
@@ -51897,7 +52434,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/841/input_schema",
+    "ref": "app/capability-registry.json#/entries/846/input_schema",
     "required": [],
     "sha256": "f5c390dd616b34f62934b4a331adc209b75a25a516aa0cf3f094596f65424bda"
    },
@@ -51939,7 +52476,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/842/input_schema",
+    "ref": "app/capability-registry.json#/entries/847/input_schema",
     "required": [
      "old",
      "new"
@@ -52048,7 +52585,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/843/input_schema",
+    "ref": "app/capability-registry.json#/entries/848/input_schema",
     "required": [
      "root",
      "confirm",
@@ -52091,7 +52628,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/844/input_schema",
+    "ref": "app/capability-registry.json#/entries/849/input_schema",
     "required": [
      "root"
     ],
@@ -52147,7 +52684,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/845/input_schema",
+    "ref": "app/capability-registry.json#/entries/850/input_schema",
     "required": [
      "root",
      "confirm",
@@ -52196,7 +52733,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/846/input_schema",
+    "ref": "app/capability-registry.json#/entries/851/input_schema",
     "required": [],
     "sha256": "5a7fb42076e27716fde9c3e96154df16b2efc22b958b16dacde93bb84699de71"
    },
@@ -52250,7 +52787,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/847/input_schema",
+    "ref": "app/capability-registry.json#/entries/852/input_schema",
     "required": [],
     "sha256": "ee5f2d2a1e28253a23c98121e904372cdf47d38df6e61bb7187f45ed71e8abef"
    },
@@ -52304,7 +52841,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/848/input_schema",
+    "ref": "app/capability-registry.json#/entries/853/input_schema",
     "required": [],
     "sha256": "f5c390dd616b34f62934b4a331adc209b75a25a516aa0cf3f094596f65424bda"
    },
@@ -52346,7 +52883,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/849/input_schema",
+    "ref": "app/capability-registry.json#/entries/854/input_schema",
     "required": [
      "draft"
     ],
@@ -52387,7 +52924,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/850/input_schema",
+    "ref": "app/capability-registry.json#/entries/855/input_schema",
     "required": [
      "root"
     ],
@@ -52431,7 +52968,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/851/input_schema",
+    "ref": "app/capability-registry.json#/entries/856/input_schema",
     "required": [
      "root",
      "confirm"
@@ -52476,7 +53013,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/852/input_schema",
+    "ref": "app/capability-registry.json#/entries/857/input_schema",
     "required": [
      "root",
      "manifest"
@@ -52521,7 +53058,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/853/input_schema",
+    "ref": "app/capability-registry.json#/entries/858/input_schema",
     "required": [
      "root",
      "manifest"
@@ -52563,7 +53100,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/854/input_schema",
+    "ref": "app/capability-registry.json#/entries/859/input_schema",
     "required": [
      "root"
     ],
@@ -52607,7 +53144,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/855/input_schema",
+    "ref": "app/capability-registry.json#/entries/860/input_schema",
     "required": [
      "root"
     ],
@@ -52669,7 +53206,7 @@
      }
     },
     "property_count": 8,
-    "ref": "app/capability-registry.json#/entries/856/input_schema",
+    "ref": "app/capability-registry.json#/entries/861/input_schema",
     "required": [
      "root",
      "name",
@@ -52734,7 +53271,7 @@
      }
     },
     "property_count": 5,
-    "ref": "app/capability-registry.json#/entries/857/input_schema",
+    "ref": "app/capability-registry.json#/entries/862/input_schema",
     "required": [
      "root"
     ],
@@ -52775,7 +53312,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/858/input_schema",
+    "ref": "app/capability-registry.json#/entries/863/input_schema",
     "required": [
      "root"
     ],
@@ -52819,7 +53356,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/859/input_schema",
+    "ref": "app/capability-registry.json#/entries/864/input_schema",
     "required": [
      "root"
     ],
@@ -52870,7 +53407,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/860/input_schema",
+    "ref": "app/capability-registry.json#/entries/865/input_schema",
     "required": [
      "root"
     ],
@@ -52911,7 +53448,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/861/input_schema",
+    "ref": "app/capability-registry.json#/entries/866/input_schema",
     "required": [
      "root"
     ],
@@ -52955,7 +53492,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/862/input_schema",
+    "ref": "app/capability-registry.json#/entries/867/input_schema",
     "required": [
      "root"
     ],
@@ -52999,7 +53536,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/863/input_schema",
+    "ref": "app/capability-registry.json#/entries/868/input_schema",
     "required": [],
     "sha256": "f000b5077cfa5beb2b527a4e56af0396aabe6343298be07a8b105ff14e590e53"
    },
@@ -53086,7 +53623,7 @@
      }
     },
     "property_count": 4,
-    "ref": "app/capability-registry.json#/entries/864/input_schema",
+    "ref": "app/capability-registry.json#/entries/869/input_schema",
     "required": [
      "draft"
     ],
@@ -53133,7 +53670,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/865/input_schema",
+    "ref": "app/capability-registry.json#/entries/870/input_schema",
     "required": [
      "home"
     ],
@@ -53198,7 +53735,7 @@
      }
     },
     "property_count": 9,
-    "ref": "app/capability-registry.json#/entries/866/input_schema",
+    "ref": "app/capability-registry.json#/entries/871/input_schema",
     "required": [
      "root",
      "order_id",
@@ -53257,7 +53794,7 @@
      }
     },
     "property_count": 6,
-    "ref": "app/capability-registry.json#/entries/867/input_schema",
+    "ref": "app/capability-registry.json#/entries/872/input_schema",
     "required": [
      "root",
      "zip",
@@ -53301,7 +53838,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/868/input_schema",
+    "ref": "app/capability-registry.json#/entries/873/input_schema",
     "required": [
      "root"
     ],
@@ -53348,7 +53885,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/869/input_schema",
+    "ref": "app/capability-registry.json#/entries/874/input_schema",
     "required": [],
     "sha256": "dbdf30b3958b4ec7400db55b4477acce58fc29b9811e71c3508da2b28dd16bce"
    },
@@ -53393,7 +53930,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/870/input_schema",
+    "ref": "app/capability-registry.json#/entries/875/input_schema",
     "required": [],
     "sha256": "dbdf30b3958b4ec7400db55b4477acce58fc29b9811e71c3508da2b28dd16bce"
    },
@@ -53432,7 +53969,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/871/input_schema",
+    "ref": "app/capability-registry.json#/entries/876/input_schema",
     "required": [
      "root"
     ],
@@ -53473,7 +54010,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/872/input_schema",
+    "ref": "app/capability-registry.json#/entries/877/input_schema",
     "required": [
      "root"
     ],
@@ -53514,7 +54051,7 @@
      }
     },
     "property_count": 1,
-    "ref": "app/capability-registry.json#/entries/873/input_schema",
+    "ref": "app/capability-registry.json#/entries/878/input_schema",
     "required": [
      "root"
     ],
@@ -53559,7 +54096,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/874/input_schema",
+    "ref": "app/capability-registry.json#/entries/879/input_schema",
     "required": [
      "root"
     ],
@@ -53606,7 +54143,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/875/input_schema",
+    "ref": "app/capability-registry.json#/entries/880/input_schema",
     "required": [
      "root",
      "name"
@@ -53651,7 +54188,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/876/input_schema",
+    "ref": "app/capability-registry.json#/entries/881/input_schema",
     "required": [
      "root",
      "name"
@@ -53699,7 +54236,7 @@
      }
     },
     "property_count": 3,
-    "ref": "app/capability-registry.json#/entries/877/input_schema",
+    "ref": "app/capability-registry.json#/entries/882/input_schema",
     "required": [
      "root"
     ],
@@ -53743,7 +54280,7 @@
      }
     },
     "property_count": 2,
-    "ref": "app/capability-registry.json#/entries/878/input_schema",
+    "ref": "app/capability-registry.json#/entries/883/input_schema",
     "required": [
      "text"
     ],

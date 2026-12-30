@@ -127,8 +127,8 @@ fn invoke_core_in_bucket(req: &Value, bucket: &str, label: &str) -> OpOutcome {
     let chosen = plan.pointer("/requirements/0/chosen").ok_or_else(|| CoreError::new("NF-PTR-021").with_message("no chosen provider"))?;
     let pid = chosen.get("provider_id").and_then(Value::as_str).unwrap_or("");
     let op = pid.strip_prefix("core_op:").ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("{label} can only execute core_op providers, got {pid}")))?;
-    if matches!(op, "port-call" | "port-invoke" | "port-run" | "port-export" | "port-audit") {
-        return Err(CoreError::new("NF-PTR-022").with_message(format!("{label} cannot execute {op}")));
+    if op.starts_with("port-") {
+        return Err(CoreError::new("NF-PTR-022").with_message(format!("{label} cannot execute port op {op}")));
     }
     let provider = rt.providers().iter().find(|p| p.get("id").and_then(Value::as_str) == Some(pid))
         .ok_or_else(|| CoreError::new("NF-PTR-022").with_message(format!("chosen provider {pid} missing from runtime")))?;
@@ -163,6 +163,21 @@ pub fn port_export(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "expor
 /// Write (audit capability bucket): route one requirement and execute the
 /// chosen audit-bucket write core_op under the outer audit consent gate.
 pub fn port_audit(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "audit", "port-audit") }
+
+/// Write (pack capability bucket): execute the chosen pack-bucket write core_op.
+pub fn port_pack(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "pack", "port-pack") }
+
+/// Write (import capability bucket): execute the chosen import-bucket write core_op.
+pub fn port_import(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "import", "port-import") }
+
+/// Write (evidence capability bucket): execute the chosen evidence-bucket write core_op.
+pub fn port_evidence(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "evidence", "port-evidence") }
+
+/// Write (ccos capability bucket): execute the chosen ccos-bucket write core_op.
+pub fn port_ccos(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "ccos", "port-ccos") }
+
+/// Write (trust capability bucket): execute the chosen trust-bucket write core_op.
+pub fn port_trust(req: &Value) -> OpOutcome { invoke_core_in_bucket(req, "trust", "port-trust") }
 
 /// Read-only: template-level closure planning over all contract-bearing slots.
 pub fn template_port_plan(req: &Value) -> OpOutcome {
@@ -312,6 +327,26 @@ mod tests {
         assert!(not_routable.is_err());
         let itself = port_call(&json!({"requirements":[{"contract":"nf.op.port-call.out@1","available":["nf.op.port-call.in@1"]}],"request":{"x":1}}));
         assert!(itself.is_err());
+    }
+    #[test]
+    fn port_pack_import_evidence_ccos_trust_execute_own_buckets_only() {
+        let reg: Value = serde_json::from_str(include_str!("../../capability-registry.json")).unwrap();
+        let ex = |name: &str| reg["entries"].as_array().unwrap().iter().find(|e| e["name"] == name).unwrap()["examples"][0]["input"].clone();
+        let req = |inner: &str| json!({"requirements":[{"contract":format!("nf.op.{inner}.out@1"),"allow_write":true,"available":[format!("nf.op.{inner}.in@1")]}],"request":ex(inner)});
+        for (label, out, inner) in [
+            ("port-pack", port_pack(&req("preset-apply")).unwrap().1, "preset-apply"),
+            ("port-import", port_import(&req("portable-import")).unwrap().1, "portable-import"),
+            ("port-evidence", port_evidence(&req("evidence-keygen")).unwrap().1, "evidence-keygen"),
+            ("port-ccos", port_ccos(&req("ccos-import-result")).unwrap().1, "ccos-import-result"),
+            ("port-trust", port_trust(&req("trust-root-add")).unwrap().1, "trust-root-add"),
+        ] {
+            assert_eq!(out["ok"], true, "{}: {:?}", label, out);
+            assert_eq!(out["provider_id"], format!("core_op:{inner}"));
+            assert!(crate::schema::validate("nf-port-exec-result", &out).is_empty());
+        }
+        assert!(port_pack(&req("trust-root-add")).is_err());
+        assert!(port_trust(&req("preset-apply")).is_err());
+        assert!(port_ccos(&req("evidence-keygen")).is_err());
     }
     #[test]
     fn port_export_and_port_audit_execute_their_own_buckets_only() {

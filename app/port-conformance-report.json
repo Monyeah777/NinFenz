@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "478bc10311462b2144e7778e11d92fcb46ad44c539d8ebc89f7cf761a014b3d3",
+  "catalog_digest": "c9571f1f33fc48a38d3f8ff456562183c54c340e6c5ce57e9ea93f84b0b0010a",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -14,7 +14,7 @@
       "required": true
     },
     {
-      "detail": "879 capabilities ↔ 879 providers",
+      "detail": "884 capabilities ↔ 884 providers",
       "id": "all-capabilities-have-provider",
       "ok": true,
       "required": true
@@ -26,7 +26,7 @@
       "required": true
     },
     {
-      "detail": "1758 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
+      "detail": "1768 op contracts + 10 legacy asset contracts + 17 semantic base contracts",
       "id": "contract-counts-match-registry",
       "ok": true,
       "required": true
@@ -224,6 +224,36 @@
       "required": true
     },
     {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-pack",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-import",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-evidence",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-ccos",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "present in capability registry",
+      "id": "registered-op-port-trust",
+      "ok": true,
+      "required": true
+    },
+    {
       "detail": "order run exposes explicit --reenter-asset and creates a candidate after a recorded run",
       "id": "post-run-reentry-opt-in-wired",
       "ok": true,
@@ -260,16 +290,16 @@
       "required": false
     },
     {
-      "detail": "semantic coverage 17/879",
+      "detail": "semantic coverage 17/884",
       "id": "all-capabilities-typed-in-semantic-domain",
       "ok": false,
       "required": false
     }
   ],
   "counts": {
-    "contracts": 1785,
-    "providers": 879,
-    "registry_entries": 879,
+    "contracts": 1795,
+    "providers": 884,
+    "registry_entries": 884,
     "semantic_contracts": 17
   },
   "limitations": [
@@ -278,8 +308,8 @@
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI acceptance proof is absent in this report"
   ],
-  "registry_digest": "9df14f43699dda4b5e9cdc7896312d4fcc5d078c4670bb9bd3770ccaef5e6bcf",
-  "report_digest": "9ff7029dbef98033d5dcb49ab44f66e9c8c8c6d32a253c642c3afea3949d409b",
+  "registry_digest": "8ae0f06fee4bce21458e3382631ea7e424d5442fb2cc330f3bd35c139ec4ed07",
+  "report_digest": "e6da156b569a260a78715db6fe1cec86218e0d1ba6ba306b89090498d6bb313d",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {
@@ -287,6 +317,6 @@
       "all-capabilities-typed-in-semantic-domain"
     ],
     "required_failed": 0,
-    "required_passed": 42
+    "required_passed": 47
   }
 }

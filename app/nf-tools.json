@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 879,
+  "count": 884,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -281,14 +281,19 @@
     "point-view-show",
     "port-audit",
     "port-call",
+    "port-ccos",
+    "port-evidence",
     "port-export",
     "port-graph-check",
+    "port-import",
     "port-invoke",
+    "port-pack",
     "port-plan",
     "port-plan-stale",
     "port-route",
     "port-run",
     "port-stale-diff",
+    "port-trust",
     "preservation-archive-list",
     "preservation-archive-open",
     "preservation-archive-show",
@@ -406,7 +411,7 @@
   ],
   "side_effects": {
     "none": 635,
-    "fs_write": 244,
+    "fs_write": 249,
     "unknown": 0
   },
   "ops": [
@@ -10784,6 +10789,46 @@
       ]
     },
     {
+      "name": "port-ccos",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "port-evidence",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "port-export",
       "documented": false,
       "request_fields": [
@@ -10823,7 +10868,47 @@
       ]
     },
     {
+      "name": "port-import",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "port-invoke",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "port-pack",
       "documented": false,
       "request_fields": [
         "contracts",
@@ -10940,6 +11025,26 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "port-trust",
+      "documented": false,
+      "request_fields": [
+        "contracts",
+        "providers",
+        "request",
+        "requirements",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -16770,7 +16875,7 @@
       ]
     }
   ],
-  "registry_digest": "9df14f43699dda4b5e9cdc7896312d4fcc5d078c4670bb9bd3770ccaef5e6bcf",
-  "registry_version": "cap-reg-2026-12-29.45",
-  "digest": "30de33772afad73ea46b5777bd60272ac6091735aa8ab505875a4d77e71781ac"
+  "registry_digest": "8ae0f06fee4bce21458e3382631ea7e424d5442fb2cc330f3bd35c139ec4ed07",
+  "registry_version": "cap-reg-2026-12-29.46",
+  "digest": "c9f24f64fed01598b3e65ec6529db3bde89b9b3d62219e290500a8d8ff9f062d"
 }

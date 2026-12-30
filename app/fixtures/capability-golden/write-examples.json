@@ -25516,6 +25516,158 @@
         }
       }
     ],
+    "port-ccos": [
+      {
+        "input": {
+          "request": {
+            "result": {
+              "artifacts": [
+                {
+                  "bytes": 10,
+                  "mime": "text/markdown",
+                  "name": "result.md",
+                  "path": "result.md",
+                  "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+                }
+              ],
+              "evidence": [
+                {
+                  "digest": "8888888888888888888888888888888888888888888888888888888888888888",
+                  "kind": "log",
+                  "ref": "run.log"
+                }
+              ],
+              "human_review": {
+                "required": true,
+                "state": "approved"
+              },
+              "provenance": {
+                "engine": "ccos",
+                "finished_at": "2026-01-01T00:01:00Z",
+                "started_at": "2026-01-01T00:00:00Z"
+              },
+              "report": {
+                "issues": [],
+                "summary": "ok"
+              },
+              "schema": "ccos-result/1",
+              "status": "succeeded",
+              "task_digest": "4f6ef28d1a96dbbe1963e4ccf08153a532a6b1a74609ecfd9f642bc947fd7cab",
+              "task_id": "demo-task-0001"
+            },
+            "task": {
+              "acceptance": [],
+              "budget": {
+                "max_chars": 4000,
+                "max_seconds": 60,
+                "max_tokens": 1000
+              },
+              "constraints": [],
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "demo-task-0001",
+              "inputs": [],
+              "md_spec": {
+                "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+                "id": "demo-spec",
+                "version": "1.0.0"
+              },
+              "pack": {
+                "id": "demo-pack",
+                "tree": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "version": "1.0.0"
+              },
+              "pipeline": {
+                "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+                "id": "demo-graph",
+                "version": "1.0.0"
+              },
+              "policy": {
+                "network": false,
+                "secrets": "ccos-only",
+                "tools": [
+                  "assemble",
+                  "export"
+                ]
+              },
+              "protocol": {
+                "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "id": "demo-proto",
+                "version": "1.0.0"
+              },
+              "provenance": {
+                "app_version": "0.1.0",
+                "project_digest": "bfe06b5645b18329485059787dd7646234ed515dd3b1bb915b03ab9cdbed52ba",
+                "project_id": "demo-project"
+              },
+              "schema": "ccos-task/1",
+              "variables": {
+                "tone": "warm"
+              }
+            }
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.ccos-import-result.in@1"
+              ],
+              "contract": "nf.op.ccos-import-result.out@1"
+            }
+          ]
+        },
+        "name": "port-ccos-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "ccos-import-result",
+          "provider_id": "core_op:ccos-import-result",
+          "requirement": "nf.op.ccos-import-result.out@1",
+          "result": {
+            "issues": [],
+            "review": {
+              "state": "approved"
+            },
+            "status": "succeeded"
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
+    "port-evidence": [
+      {
+        "input": {
+          "request": {
+            "seed": "0101010101010101010101010101010101010101010101010101010101010101"
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.evidence-keygen.in@1"
+              ],
+              "contract": "nf.op.evidence-keygen.out@1"
+            }
+          ]
+        },
+        "name": "port-evidence-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "evidence-keygen",
+          "provider_id": "core_op:evidence-keygen",
+          "requirement": "nf.op.evidence-keygen.out@1",
+          "result": {
+            "key_fingerprint": "34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+            "public_key": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "schema": "nf-evidence-key/1",
+            "seed": "0101010101010101010101010101010101010101010101010101010101010101"
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
     "port-export": [
       {
         "input": {
@@ -25556,6 +25708,50 @@
             },
             "schema": "nf-portable-export/1",
             "zip_sha256": null
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
+    "port-import": [
+      {
+        "input": {
+          "request": {
+            "portable": {
+              "audit": null,
+              "created_at": "2026-01-01T00:00:00Z",
+              "manifest_sha256": "9d84c7909916f1e773310c1ab78545873b3aed18588a0ad983d5723e6d9a4577",
+              "packs": [],
+              "prefs": {},
+              "projects": [],
+              "schema": "nf-portable/1",
+              "trust": null
+            }
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.portable-import.in@1"
+              ],
+              "contract": "nf.op.portable-import.out@1"
+            }
+          ]
+        },
+        "name": "port-import-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "portable-import",
+          "provider_id": "core_op:portable-import",
+          "requirement": "nf.op.portable-import.out@1",
+          "result": {
+            "conflicts": [],
+            "ok": true,
+            "projects": 0,
+            "requires_choice": false,
+            "schema": "nf-portable-import/1"
           },
           "route_plan_digest": null,
           "schema": "nf-port-exec-result/1"
@@ -25693,6 +25889,65 @@
               }
             },
             "title": "Golden invoke"
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
+    "port-pack": [
+      {
+        "input": {
+          "request": {
+            "prefs": {
+              "theme_mode": "LIGHT"
+            },
+            "preset": {
+              "id": "accessible",
+              "name": "A",
+              "schema": "nf-preset/1",
+              "settings": {
+                "profile": "accessible",
+                "theme": "SYSTEM"
+              },
+              "version": 1
+            }
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.preset-apply.in@1"
+              ],
+              "contract": "nf.op.preset-apply.out@1"
+            }
+          ]
+        },
+        "name": "port-pack-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "preset-apply",
+          "provider_id": "core_op:preset-apply",
+          "requirement": "nf.op.preset-apply.out@1",
+          "result": {
+            "prefs": {
+              "profile": "accessible",
+              "theme": "SYSTEM",
+              "theme_mode": "LIGHT"
+            },
+            "preset": {
+              "id": "accessible",
+              "name": "A",
+              "schema": "nf-preset/1",
+              "settings": {
+                "profile": "accessible",
+                "theme": "SYSTEM"
+              },
+              "version": 1
+            },
+            "reversible": true,
+            "schema": "nf-preset-apply/1"
           },
           "route_plan_digest": null,
           "schema": "nf-port-exec-result/1"
@@ -25895,6 +26150,60 @@
               ],
               "title": "Golden Draft",
               "version": "1.0.0"
+            }
+          },
+          "route_plan_digest": null,
+          "schema": "nf-port-exec-result/1"
+        }
+      }
+    ],
+    "port-trust": [
+      {
+        "input": {
+          "request": {
+            "root": {
+              "alg": "ed25519",
+              "fingerprint": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc",
+              "id": "r1",
+              "not_after": "2030-01-01",
+              "not_before": "2026-01-01",
+              "public_key": "1111111111111111111111111111111111111111111111111111111111111111",
+              "status": "active"
+            }
+          },
+          "requirements": [
+            {
+              "allow_write": true,
+              "available": [
+                "nf.op.trust-root-add.in@1"
+              ],
+              "contract": "nf.op.trust-root-add.out@1"
+            }
+          ]
+        },
+        "name": "port-trust-capture",
+        "output": {
+          "error": null,
+          "ok": true,
+          "op": "trust-root-add",
+          "provider_id": "core_op:trust-root-add",
+          "requirement": "nf.op.trust-root-add.out@1",
+          "result": {
+            "schema": "nf-trust-root/1",
+            "trust": {
+              "revoked": [],
+              "roots": [
+                {
+                  "alg": "ed25519",
+                  "fingerprint": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc",
+                  "id": "r1",
+                  "not_after": "2030-01-01",
+                  "not_before": "2026-01-01",
+                  "public_key": "1111111111111111111111111111111111111111111111111111111111111111",
+                  "status": "active"
+                }
+              ],
+              "schema": "nf-trust-root/1"
             }
           },
           "route_plan_digest": null,
