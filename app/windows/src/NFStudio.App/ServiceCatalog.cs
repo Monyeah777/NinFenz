@@ -37,6 +37,7 @@ internal sealed class ServiceCatalog
     public CardService? Cards { get; set; }
     public QaService? Qa { get; set; }
     public ConsistencyService? Consistency { get; set; }
+    public PortGraphService? PortGraph { get; set; }
     public FormTemplateService? FormTemplates { get; set; }
     public StartService? Starts { get; set; }
     public FormPreviewService? FormPreviews { get; set; }

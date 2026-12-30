@@ -77,6 +77,7 @@ internal sealed class ServiceGraphBuilder
         _next.Cards = new CardService(_client, home);
         _next.Qa = new QaService(_client, home);
         _next.Consistency = new ConsistencyService(_client, home);
+        _next.PortGraph = new PortGraphService(_client, home);
     }
 
     private void AddFormServices(string home)

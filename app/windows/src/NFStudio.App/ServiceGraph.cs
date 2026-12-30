@@ -92,6 +92,7 @@ public sealed class ServiceGraph
     public CardService? Cards => Volatile.Read(ref _catalog).Cards;
     public QaService? Qa => Volatile.Read(ref _catalog).Qa;
     public ConsistencyService? Consistency => Volatile.Read(ref _catalog).Consistency;
+    public PortGraphService? PortGraph => Volatile.Read(ref _catalog).PortGraph;
     public FormTemplateService? FormTemplates => Volatile.Read(ref _catalog).FormTemplates;
     public StartService? Starts => Volatile.Read(ref _catalog).Starts;
     public FormPreviewService? FormPreviews => Volatile.Read(ref _catalog).FormPreviews;

@@ -50,6 +50,7 @@ public static class AppServices
     public static CardService? Cards => ServiceGraph.Current.Cards;
     public static QaService? Qa => ServiceGraph.Current.Qa;
     public static ConsistencyService? Consistency => ServiceGraph.Current.Consistency;
+    public static PortGraphService? PortGraph => ServiceGraph.Current.PortGraph;
     public static FormTemplateService? FormTemplates => ServiceGraph.Current.FormTemplates;
     public static StartService? Starts => ServiceGraph.Current.Starts;
     public static FormPreviewService? FormPreviews => ServiceGraph.Current.FormPreviews;
