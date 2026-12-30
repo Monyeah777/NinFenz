@@ -82,6 +82,23 @@ try {
         if (-not ($el.Current.Name.Contains($needle))) { throw "$id text missing: " + $needle }
         return $el.Current.Name
     }
+    function Select-ComboItem($node, $id, $itemName) {
+        $combo = Wait-ById $node $id 10
+        if (-not $combo) { throw "$id not found" }
+        $expand = $combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+        $expand.Expand()
+        Start-Sleep -Milliseconds 400
+        $itemCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
+        $items = $combo.FindAll([System.Windows.Automation.TreeScope]::Descendants, $itemCond)
+        $target = $null
+        foreach ($item in $items) { if ($item.Current.Name -eq $itemName) { $target = $item; break } }
+        if (-not $target) { throw "$id item not found: $itemName" }
+        $sel = $target.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+        $sel.Select()
+        Start-Sleep -Milliseconds 300
+        try { $expand.Collapse() } catch {}
+        Start-Sleep -Milliseconds 200
+    }
     # UIA ToggleState can lag behind CheckBox.IsChecked after a page refresh; normalize to Off then On
     # immediately before a confirmed write so the page reads IsChecked==true.
     function Ensure-Check($node, $id) {
@@ -282,6 +299,10 @@ try {
     $rejectText = $null
     $candidatesAfterReject = $null
     $assetIdFromList = $null
+    $assetsCanonical = $null
+    $deprecateText = $null
+    $assetsAfterDeprecate = $null
+    $assetsDeprecated = $null
     if ($reviewText -ne $null) {
         $acceptedId = ($reviewText -split "\s+")[-1]
         $assetIdBox = Wait-ById $root "AssetIdBox" 10
@@ -305,6 +326,17 @@ try {
         Invoke-El $lifecycleBtn2
         $lifecycleText = Wait-TextStarts $root "LifecycleText" "lifecycle done: promote " 20
         $assetsAfterPromote = Wait-TextExact $root "AssetListHeader" "assets (accepted): 0" 10
+        Select-ComboItem $root "AssetFilterBox" "canonical"
+        $assetsCanonical = Wait-TextExact $root "AssetListHeader" "assets (canonical): 1" 10
+        Select-ComboItem $root "LifecycleActionBox" "deprecate"
+        $deprecateNoteBox = Wait-ById $root "LifecycleNoteBox" 10
+        Set-El $deprecateNoteBox "ui smoke deprecate"
+        Ensure-Confirm $root
+        Invoke-El $lifecycleBtn2
+        $deprecateText = Wait-TextStarts $root "LifecycleText" "lifecycle done: deprecate " 20
+        $assetsAfterDeprecate = Wait-TextExact $root "AssetListHeader" "assets (canonical): 0" 10
+        Select-ComboItem $root "AssetFilterBox" "deprecated"
+        $assetsDeprecated = Wait-TextExact $root "AssetListHeader" "assets (deprecated): 1" 10
         if ($ProvenancePath -ne "" -and $Contract -ne "") {
             $provBox = Wait-ById $root "ProvenancePathBox" 10
             Set-El $provBox $ProvenancePath
@@ -341,7 +373,7 @@ try {
         while ((Get-Date) -lt $wend -and -not ($watchEl.Current.Name -like "watch:*")) { Start-Sleep -Milliseconds 250 }
         $watchText = $watchEl.Current.Name
     }
-    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
+    @{ ok = $true; page = "Port Graph"; status_text = $status.Current.Name; closure_plan = $closureText.Current.Name; watch_status = $watchText; graph_check = $graphCheckText; stale_diff = $staleDiffText; route_text = $routeText; order_text = $orderText; template_text = $templateText; read_plan_text = $readPlanText; batch_text = $batchText; candidates_header = $candidatesHeader; assets_header = $assetHeader; import_done_text = $importDoneText; candidates_after_import = $candidatesAfterImport; review_text = $reviewText; assets_after_review = $assetsAfterReview; candidates_after_review = $candidatesAfterReview; lifecycle_text = $lifecycleText; assets_after_promote = $assetsAfterPromote; reenter_text = $reenterText; candidates_after_reenter = $candidatesAfterReenter; reject_text = $rejectText; candidates_after_reject = $candidatesAfterReject; stale_plan_text = $stalePlanText; write_plan_text = $writePlanText; write_closure_text = $writeClosureText; write_route_text = $writeRouteText; asset_id_from_list = $assetIdFromList; assets_canonical = $assetsCanonical; deprecate_text = $deprecateText; assets_after_deprecate = $assetsAfterDeprecate; assets_deprecated = $assetsDeprecated; exec_gate = $execGate; lifecycle_gate = $lifeGate; import_gate = $importGate; reenter_gate = $reenterGate } | ConvertTo-Json -Compress
     $code = 0
 } catch {
     @{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress
