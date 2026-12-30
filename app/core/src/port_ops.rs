@@ -15,6 +15,7 @@ fn runtime_for(req: &Value) -> Result<PortRuntime, CoreError> {
     let mut rt = PortRuntime::bundled()?;
     if let Some(root) = req.get("root").and_then(Value::as_str) { if !root.is_empty() { rt = rt.with_ledger(&AssetLedger::new(Path::new(root)))?; } }
     if let Some(extra) = req.get("providers").and_then(Value::as_array) { rt = rt.with_providers(extra); }
+    if let Some(extra) = req.get("contracts").and_then(Value::as_array) { rt = rt.with_contracts(extra)?; }
     Ok(rt)
 }
 
@@ -206,6 +207,13 @@ mod tests {
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("port-ops-test-{}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(), n))
     }
 
+    #[test]
+    fn port_route_op_accepts_extra_skill_contracts_and_provider() {
+        let bundle = crate::skillpack::skill_port_bundle("demo-project", "演示技能", "a", "b", "c").unwrap();
+        let plan = port_route(&json!({"requirements":[{"contract":"nf.skill.demo-project.result@1","available":["nf.skill.demo-project.request@1"]}],"contracts":bundle["contracts"],"providers":[bundle["provider"].clone()]})).unwrap().1;
+        assert_eq!(plan["routable"], true);
+        assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], "skill:demo-project@0.1.0");
+    }
     #[test]
     fn port_route_op_does_not_claim_op_is_routable_with_unresolved_inputs() {
         let plan = port_route(&json!({"requirements":[{"contract":"nf.op.assemble.out@1","allow_write":true}]})).unwrap().1;

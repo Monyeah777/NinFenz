@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "0ae885ff4aaf2290d44e04b10655e986d390270365beca3d2b7a4014c34780c9",
+  "catalog_digest": "433b1226b19310e24d1cabbf64803b0755a6a370e1bf6cbd35c6a14a4138c0f9",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -21802,6 +21802,12 @@
           "batch": {
             "type": "object"
           },
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "orders": {
             "items": {
               "type": "object"
@@ -22455,6 +22461,12 @@
           },
           "allow_write": {
             "type": "boolean"
+          },
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
           "order": {
             "type": "object"
@@ -25104,6 +25116,12 @@
         "additionalProperties": false,
         "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
         "properties": {
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "graph": {
             "type": "object"
           },
@@ -25154,6 +25172,12 @@
           },
           "batch": {
             "type": "object"
+          },
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
           "order": {
             "type": "object"
@@ -25221,6 +25245,12 @@
           "allow_write": {
             "type": "boolean"
           },
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "goal": {
             "type": "string"
           },
@@ -25269,6 +25299,12 @@
         "additionalProperties": false,
         "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
         "properties": {
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "providers": {
             "items": {
               "type": "object"
@@ -37418,6 +37454,12 @@
           },
           "allow_write": {
             "type": "boolean"
+          },
+          "contracts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
           "providers": {
             "items": {
@@ -55166,7 +55208,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "order-batch-port-plan（）",
-      "digest": "96128b35b7d87e773597e6bd473f5be6dbc7c2dc80037c7bb21709e2ce6d2f3d",
+      "digest": "498923673d99fb2097018646728af5c48701f9d3dfcaa4a297cb391a177fae67",
       "id": "core_op:order-batch-port-plan",
       "kind": "core_op",
       "provides": [
@@ -55614,7 +55656,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "order-port-plan（）",
-      "digest": "9053f0644cb0a5b95dc5a8afad3461b19a0c6a885e4d9005c2e17524cd54e034",
+      "digest": "f3d5241cf2f5e8bfcb8b89f18506ac9ab049b5c07ee92791c7a0de608a973798",
       "id": "core_op:order-port-plan",
       "kind": "core_op",
       "provides": [
@@ -57534,7 +57576,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "port-graph-check（）",
-      "digest": "9a932ec73083f4ba1bac92ca5ea60bccf80e688da48e4a08e8983d38fe08f50e",
+      "digest": "b54998f533173a44b3b9f1606f5f03c597587f2b8fa909aee24daac1d142c923",
       "id": "core_op:port-graph-check",
       "kind": "core_op",
       "provides": [
@@ -57566,7 +57608,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "port-plan（）",
-      "digest": "a105ded430511917103d525e0d35efd84f9b6c91aec9de03dd86f1ccf1ca1c8f",
+      "digest": "120e4357cea9b72542a66f9d50b728b5ec1d90bf280933341876a1bda0949f56",
       "id": "core_op:port-plan",
       "kind": "core_op",
       "provides": [
@@ -57598,7 +57640,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "port-plan-stale（）",
-      "digest": "cc1ad5887c293dbe155bfffe583dedd162eb3d2692c4ef55932d1fca36bb032f",
+      "digest": "4f5a4366e0cd69c8cb86cede4be4ebce2b5155b5e10b99923fbea209fa984057",
       "id": "core_op:port-plan-stale",
       "kind": "core_op",
       "provides": [
@@ -57630,7 +57672,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "port-route（）",
-      "digest": "881d5b623df32a0a27a062cd34597036e20f32fc8af61ca53f793d90f25e6117",
+      "digest": "440d43b8bfc072f39b729de7a070c47a56b5cea76180b27f55177615a1de55fe",
       "id": "core_op:port-route",
       "kind": "core_op",
       "provides": [
@@ -65982,7 +66024,7 @@
       "availability": "available",
       "consent_required": false,
       "description": "template-port-plan（）",
-      "digest": "b85e65cbdb601319c1f4bcb5b5b48a56fedb817cd9a2ce8310f3bb002293e879",
+      "digest": "b787fd4b62182b22250391b5cd6dbe293746414afc00eafdce5dcede8e9bebea",
       "id": "core_op:template-port-plan",
       "kind": "core_op",
       "provides": [
@@ -67702,7 +67744,7 @@
       "version": "1"
     }
   ],
-  "registry_digest": "d8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176",
+  "registry_digest": "5c62df6af7555ddb83d55f87bce5184ab73bc23b11f9b15e12344feec4d71e71",
   "registry_version": "cap-reg-2026-12-29.41",
   "schema": "nf-port-capability-catalog/1",
   "source": "app/capability-registry.json"

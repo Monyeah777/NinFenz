@@ -739,29 +739,29 @@ EXTRA_REQUEST_SPECS["clarification-box-ask"] = {"required": ["root", "task", "ki
     "properties": {"root": {"type": "string", "minLength": 1}, "task": {"type": "string", "minLength": 1},
                    "kind": {"type": "string", "enum": ["choice", "fill"]}, "prompt": {"type": "string", "minLength": 1}}}
 
-EXTRA_REQUEST_SPECS["port-route"] = {"required":["requirements"],"properties":{"requirements":{"type":"array","minItems":1,"items":{"type":"object"}},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
-EXTRA_REQUEST_SPECS["port-graph-check"] = {"required":["graph"],"properties":{"graph":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["port-route"] = {"required":["requirements"],"properties":{"requirements":{"type":"array","minItems":1,"items":{"type":"object"}},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["port-graph-check"] = {"required":["graph"],"properties":{"graph":{"type":"object"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 EXTRA_REQUEST_SPECS["port-stale-diff"] = {"required":["previous","current"],"properties":{"previous":{"type":"object"},"current":{"type":"object"}}}
 EXTRA_REQUEST_SPECS["asset-ledger-list"] = {"required":["root"],"properties":{"root":{"type":"string"},"status":{"enum":["candidate","accepted","canonical","deprecated","rejected"]},"contract":{"type":"string"},"route_eligible":{"type":"boolean"}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-propose"] = {"required":["root","asset"],"properties":{"root":{"type":"string"},"asset":{"type":"object"}}}
 EXTRA_REQUEST_SPECS["asset-ledger-review"] = {"required":["root","id","decision","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"decision":{"enum":["accept","reject"]},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
 
-EXTRA_REQUEST_SPECS["port-plan"] = {"required":["goal"],"properties":{"goal":{"type":"string"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["port-plan"] = {"required":["goal"],"properties":{"goal":{"type":"string"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["template-port-requirements"] = {"required":["template"],"properties":{"template":{"type":"object"}}}
 
-EXTRA_REQUEST_SPECS["template-port-plan"] = {"required":["template"],"properties":{"template":{"type":"object"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["template-port-plan"] = {"required":["template"],"properties":{"template":{"type":"object"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-import"] = {"required":["root","source","source_root","at"],"properties":{"root":{"type":"string"},"source":{"enum":["iade","reflow"]},"source_root":{"type":"string"},"at":{"type":"string"}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-reenter"] = {"required":["root","provenance","content_len","contract","at"],"properties":{"root":{"type":"string"},"provenance":{"type":"object"},"content_len":{"type":"integer","minimum":0},"contract":{"type":"string"},"at":{"type":"string"}}}
 
-EXTRA_REQUEST_SPECS["order-port-plan"] = {"required":["order"],"properties":{"order":{"type":"object"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["order-port-plan"] = {"required":["order"],"properties":{"order":{"type":"object"},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
-EXTRA_REQUEST_SPECS["order-batch-port-plan"] = {"required":["batch"],"properties":{"batch":{"type":"object"},"orders":{"type":"array","items":{"type":"object"}},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["order-batch-port-plan"] = {"required":["batch"],"properties":{"batch":{"type":"object"},"orders":{"type":"array","items":{"type":"object"}},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
-EXTRA_REQUEST_SPECS["port-plan-stale"] = {"required":["previous"],"properties":{"previous":{"type":"object"},"template":{"type":"object"},"order":{"type":"object"},"batch":{"type":"object"},"orders":{"type":"array","items":{"type":"object"}},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}}}}
+EXTRA_REQUEST_SPECS["port-plan-stale"] = {"required":["previous"],"properties":{"previous":{"type":"object"},"template":{"type":"object"},"order":{"type":"object"},"batch":{"type":"object"},"orders":{"type":"array","items":{"type":"object"}},"seeds":{"type":"array","items":{"type":"string"}},"allow_write":{"type":"boolean"},"allow_degraded":{"type":"boolean"},"root":{"type":"string"},"providers":{"type":"array","items":{"type":"object"}},"contracts":{"type":"array","items":{"type":"object"}}}}
 
 EXTRA_REQUEST_SPECS["asset-ledger-promote"] = {"required":["root","id","reviewer","at"],"properties":{"root":{"type":"string"},"id":{"type":"string"},"reviewer":{"type":"string"},"at":{"type":"string"},"note":{"type":"string"}}}
 

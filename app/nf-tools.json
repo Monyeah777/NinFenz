@@ -9349,6 +9349,7 @@
         "allow_degraded",
         "allow_write",
         "batch",
+        "contracts",
         "orders",
         "providers",
         "root",
@@ -9619,6 +9620,7 @@
       "request_fields": [
         "allow_degraded",
         "allow_write",
+        "contracts",
         "order",
         "providers",
         "root",
@@ -10740,6 +10742,7 @@
       "name": "port-graph-check",
       "documented": false,
       "request_fields": [
+        "contracts",
         "graph",
         "providers",
         "root"
@@ -10760,6 +10763,7 @@
       "request_fields": [
         "allow_degraded",
         "allow_write",
+        "contracts",
         "goal",
         "providers",
         "root",
@@ -10782,6 +10786,7 @@
         "allow_degraded",
         "allow_write",
         "batch",
+        "contracts",
         "order",
         "orders",
         "previous",
@@ -10804,6 +10809,7 @@
       "name": "port-route",
       "documented": false,
       "request_fields": [
+        "contracts",
         "providers",
         "requirements",
         "root"
@@ -15689,6 +15695,7 @@
       "request_fields": [
         "allow_degraded",
         "allow_write",
+        "contracts",
         "providers",
         "root",
         "seeds",
@@ -16658,7 +16665,7 @@
       ]
     }
   ],
-  "registry_digest": "d8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176",
+  "registry_digest": "5c62df6af7555ddb83d55f87bce5184ab73bc23b11f9b15e12344feec4d71e71",
   "registry_version": "cap-reg-2026-12-29.41",
-  "digest": "6d01d8bf602df796be66b09507764047182ad53fbe71235d2d4f1f6753b10c8b"
+  "digest": "53a6cbcc891e695a7e4ebeff4778d9db7f828e23d7afda3e43904b8f5566a5a0"
 }

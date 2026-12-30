@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "0ae885ff4aaf2290d44e04b10655e986d390270365beca3d2b7a4014c34780c9",
+  "catalog_digest": "433b1226b19310e24d1cabbf64803b0755a6a370e1bf6cbd35c6a14a4138c0f9",
   "checks": [
     {
       "detail": "registry_digest recomputed from registry body",
@@ -248,8 +248,8 @@
     "asset freshness/deprecation changes require explicit port-plan-stale recomputation; no background scheduler watches the ledger",
     "Studio UI acceptance proof is absent in this report"
   ],
-  "registry_digest": "d8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176",
-  "report_digest": "8a5046804004c4a48746c9d803f54001e5eb96d5059a5da84ce8e4d674fde549",
+  "registry_digest": "5c62df6af7555ddb83d55f87bce5184ab73bc23b11f9b15e12344feec4d71e71",
+  "report_digest": "e720a845334bea9da3407a5fa45c0b58010fdc23039442e2415f23c0a0da531b",
   "schema": "nf-port-conformance-report/1",
   "scope": "structural port-contract coverage only; not full product acceptance",
   "summary": {

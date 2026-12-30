@@ -55,6 +55,15 @@ impl PortRuntime {
         self
     }
 
+    /// Extend the contract catalog with explicitly supplied nf-port-contract/1
+    /// documents (for example skill package contracts). Invalid or duplicate
+    /// contracts fail closed before routing.
+    pub fn with_contracts(mut self, extra: &[Value]) -> Result<Self, CoreError> {
+        self.catalog = self.catalog.with_docs(extra)
+            .map_err(|es| CoreError::new("NF-PRT-011").with_message(format!("invalid extra contract: {} {}", es[0].path, es[0].message)))?;
+        Ok(self)
+    }
+
     pub fn route(&self, requirements: &[Value]) -> Result<Value, CoreError> {
         route_port_requirements(&self.catalog, &self.providers, requirements)
     }
@@ -92,4 +101,21 @@ mod tests {
         assert_eq!(base_plan["requirements"][0]["chosen"]["match"], "implements");
         let _ = std::fs::remove_dir_all(root);
     }
+    #[test]
+    fn extra_skill_contracts_and_provider_route_together() {
+        let bundle = crate::skillpack::skill_port_bundle("demo-project", "演示技能", "a", "b", "c").unwrap();
+        let contracts = bundle["contracts"].as_array().unwrap();
+        let rt = PortRuntime::bundled().unwrap().with_contracts(contracts).unwrap().with_providers(&[bundle["provider"].clone()]);
+        let in_id = "nf.skill.demo-project.request@1"; let out_id = "nf.skill.demo-project.result@1";
+        let plan = rt.route(&[json!({"contract": out_id, "available":[in_id]})]).unwrap();
+        assert_eq!(plan["routable"], true);
+        assert_eq!(plan["requirements"][0]["chosen"]["provider_id"], "skill:demo-project@0.1.0");
+        assert_eq!(plan["requirements"][0]["chosen"]["kind"], "skill");
+        let base = PortRuntime::bundled().unwrap().with_providers(&[bundle["provider"].clone()]);
+        let denied = base.route(&[json!({"contract": out_id, "available":[in_id]})]).unwrap();
+        assert_eq!(denied["routable"], false);
+        let dup = json!({"schema":"nf-port-contract/1","id":"nf.asset.text@1","title":"dup","description":"d","value_schema":{"type":"object"},"implements":[]});
+        assert!(PortRuntime::bundled().unwrap().with_contracts(&[dup]).is_err());
+    }
+
 }

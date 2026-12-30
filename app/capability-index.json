@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "a8aeb2af439c49e6b0b19ef40a4eaa589198daa02be9eb6a794d548ab261ed9c"
+  "region_sha256": "a3a279bf5755973a95c4f8c264ae6db9dff466e04a960cc9cb0c944ec6097d55"
  },
  "counts": {
   "examples": 52,
@@ -20,14 +20,14 @@
    "count": 52,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "9218facb126b9584c9c13bee0cc197cd63b1925fff4834a9629faa32338acc84"
+   "sha256": "438bfdbf6c776b389c837c32b06213668cd3cb44226634c5aef9727df4d258d5"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
    "sha256": "ee2750bba75fcb8d80853c1ed2c6399349474985227ab970a6f6a92b4f098d33"
   },
   "registry": {
-   "digest": "d8ca5b46d525cc7781d2ea28f249a9139942eb4434755df54ced2b86c019f176",
+   "digest": "5c62df6af7555ddb83d55f87bce5184ab73bc23b11f9b15e12344feec4d71e71",
    "entries": 874,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2143,8 +2143,8 @@
    "write": 0
   }
  ],
- "index_digest": "3ef525a06653b96a7022077bac48e70e678b76655482a339cf7c87da91bbb439",
- "index_id": "ci_3ef525a06653b96a",
+ "index_digest": "1d9af32372bac40ada9c455208cd83fa5fa26f0cb9535364b599fc9dd5a21883",
+ "index_id": "ci_1d9af32372bac40a",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2152,7 +2152,7 @@
   "path": "llms.txt",
   "region_bytes": 3415,
   "region_lines": 13,
-  "region_sha256": "f359286b07b820e920e1d7bbc062d678f89732a4490db43769f9722c32614d4a"
+  "region_sha256": "da2e15decc58599501453526fafd1aceb367046f3fe7f2a1532a88f40aa3c12a"
  },
  "ops": [
   {
@@ -8352,7 +8352,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "1a19070e671e23557c06ffbf023fc979aa73034dc02bf283e51933d2137daaa0",
+    "expected_digest": "d502779bc8012ebc7166b0dd6d0d59fc14a3950d44ce227318ecd5b47472a8d3",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -8412,7 +8412,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "2540959a45fdee21307045d3d0581d1e2fc4e6e986843d8d8b52a58e9504309e",
+    "expected_digest": "56230d93b79c197713a14655e4969c6f489823d44ab45b84b035cd381d142a5e",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -8464,7 +8464,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "eea46b9e44a1168f2a36143c9c02c40cfb631b78441c9e9ab5771e44923f8e88",
+    "expected_digest": "3044113a579940438cfe84ac0eba132ae024d3291a5b347c71716636ee69b557",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -28691,7 +28691,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "order-batch-port-plan（）",
-   "digest": "96128b35b7d87e773597e6bd473f5be6dbc7c2dc80037c7bb21709e2ce6d2f3d",
+   "digest": "498923673d99fb2097018646728af5c48701f9d3dfcaa4a297cb391a177fae67",
    "domain": "order",
    "example": null,
    "example_status": "not_included",
@@ -28706,6 +28706,9 @@
      "batch": {
       "type": "object"
      },
+     "contracts": {
+      "type": "array"
+     },
      "orders": {
       "type": "array"
      },
@@ -28719,12 +28722,12 @@
       "type": "array"
      }
     },
-    "property_count": 7,
+    "property_count": 8,
     "ref": "app/capability-registry.json#/entries/482/input_schema",
     "required": [
      "batch"
     ],
-    "sha256": "4a27fb4dad6f2f5ea5aa2d3c3b2e43823b274c621da6082650edb70614184b61"
+    "sha256": "67fd4061c5e84553ffe3f397096276d6c157cc51528c5d7abdf6a2456d65fc91"
    },
    "kind": "read",
    "llms": {
@@ -29432,7 +29435,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "order-port-plan（）",
-   "digest": "9053f0644cb0a5b95dc5a8afad3461b19a0c6a885e4d9005c2e17524cd54e034",
+   "digest": "f3d5241cf2f5e8bfcb8b89f18506ac9ab049b5c07ee92791c7a0de608a973798",
    "domain": "order",
    "example": null,
    "example_status": "not_included",
@@ -29443,6 +29446,9 @@
      },
      "allow_write": {
       "type": "boolean"
+     },
+     "contracts": {
+      "type": "array"
      },
      "order": {
       "type": "object"
@@ -29457,12 +29463,12 @@
       "type": "array"
      }
     },
-    "property_count": 6,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/496/input_schema",
     "required": [
      "order"
     ],
-    "sha256": "9fa38ddd073e8f5b678263da42d9e6307e70fcb0ca9841a63b4d2ab525c5e51e"
+    "sha256": "58f3c2dbf40265da9fce4f4118c72efba05e90da5f759ad437dc1ae61772ea69"
    },
    "kind": "read",
    "llms": {
@@ -32530,12 +32536,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "port-graph-check（）",
-   "digest": "9a932ec73083f4ba1bac92ca5ea60bccf80e688da48e4a08e8983d38fe08f50e",
+   "digest": "b54998f533173a44b3b9f1606f5f03c597587f2b8fa909aee24daac1d142c923",
    "domain": "port",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "contracts": {
+      "type": "array"
+     },
      "graph": {
       "type": "object"
      },
@@ -32546,12 +32555,12 @@
       "type": "string"
      }
     },
-    "property_count": 3,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/556/input_schema",
     "required": [
      "graph"
     ],
-    "sha256": "77d0dc64c3f2bde5e6742696e4599a696b66323b15f78f58a4b8b0ea45f6cac1"
+    "sha256": "5b74f480849df15349445fcd52155c88e4e9da7b101d8e74b6992060719d51cb"
    },
    "kind": "read",
    "llms": {
@@ -32577,7 +32586,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "port-plan（）",
-   "digest": "a105ded430511917103d525e0d35efd84f9b6c91aec9de03dd86f1ccf1ca1c8f",
+   "digest": "120e4357cea9b72542a66f9d50b728b5ec1d90bf280933341876a1bda0949f56",
    "domain": "port",
    "example": null,
    "example_status": "not_included",
@@ -32588,6 +32597,9 @@
      },
      "allow_write": {
       "type": "boolean"
+     },
+     "contracts": {
+      "type": "array"
      },
      "goal": {
       "type": "string"
@@ -32602,12 +32614,12 @@
       "type": "array"
      }
     },
-    "property_count": 6,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/557/input_schema",
     "required": [
      "goal"
     ],
-    "sha256": "c4ee2c4815d70d1a8beb21892764df9766773abd32c349a4b8706f069f92cc05"
+    "sha256": "ecd44d7cb7247bcbc39ba16f655d5c4902897ea71dc884d28634534e4cc76c36"
    },
    "kind": "read",
    "llms": {
@@ -32633,7 +32645,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "port-plan-stale（）",
-   "digest": "cc1ad5887c293dbe155bfffe583dedd162eb3d2692c4ef55932d1fca36bb032f",
+   "digest": "4f5a4366e0cd69c8cb86cede4be4ebce2b5155b5e10b99923fbea209fa984057",
    "domain": "port",
    "example": null,
    "example_status": "not_included",
@@ -32647,6 +32659,9 @@
      },
      "batch": {
       "type": "object"
+     },
+     "contracts": {
+      "type": "array"
      },
      "order": {
       "type": "object"
@@ -32670,12 +32685,12 @@
       "type": "object"
      }
     },
-    "property_count": 10,
+    "property_count": 11,
     "ref": "app/capability-registry.json#/entries/558/input_schema",
     "required": [
      "previous"
     ],
-    "sha256": "ce7a18ad432a0a537c318265fd9867353dd3dc8983f0d844265a4594d6eaa8c0"
+    "sha256": "2af5421aed950289d343364d8df3cc2e145b8ab798d3eb1312ec75fd925d1f8a"
    },
    "kind": "read",
    "llms": {
@@ -32701,12 +32716,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "port-route（）",
-   "digest": "881d5b623df32a0a27a062cd34597036e20f32fc8af61ca53f793d90f25e6117",
+   "digest": "440d43b8bfc072f39b729de7a070c47a56b5cea76180b27f55177615a1de55fe",
    "domain": "port",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "contracts": {
+      "type": "array"
+     },
      "providers": {
       "type": "array"
      },
@@ -32717,12 +32735,12 @@
       "type": "string"
      }
     },
-    "property_count": 3,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/559/input_schema",
     "required": [
      "requirements"
     ],
-    "sha256": "70c23fa6c1075b1b37fdc8b99d02d4f599b26d7faff9748f052a2021e425c8c0"
+    "sha256": "9d3004e8ca79b676df3fa9aecda2e3c744e5ace1a4d01df2deb558924bc4ed72"
    },
    "kind": "read",
    "llms": {
@@ -50342,7 +50360,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "template-port-plan（）",
-   "digest": "b85e65cbdb601319c1f4bcb5b5b48a56fedb817cd9a2ce8310f3bb002293e879",
+   "digest": "b787fd4b62182b22250391b5cd6dbe293746414afc00eafdce5dcede8e9bebea",
    "domain": "template",
    "example": null,
    "example_status": "not_included",
@@ -50353,6 +50371,9 @@
      },
      "allow_write": {
       "type": "boolean"
+     },
+     "contracts": {
+      "type": "array"
      },
      "providers": {
       "type": "array"
@@ -50367,12 +50388,12 @@
       "type": "object"
      }
     },
-    "property_count": 6,
+    "property_count": 7,
     "ref": "app/capability-registry.json#/entries/820/input_schema",
     "required": [
      "template"
     ],
-    "sha256": "b29fc4e88d620b0ef2df2567cd356f949f5ee6ba59b114ed47c4f63fdbdf783f"
+    "sha256": "01d28ddc05135a028b995c473315f5af70cb56c4b8089b99e3c8d8394605626c"
    },
    "kind": "read",
    "llms": {

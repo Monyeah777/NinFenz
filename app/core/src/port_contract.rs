@@ -156,6 +156,14 @@ impl ContractCatalog {
 
     pub fn contains(&self, id: &str) -> bool { self.by_id.contains_key(id) }
 
+    /// Extend the catalog with extra contract documents (for example a skill
+    /// package's nf-provider.json contracts). Duplicate ids are rejected.
+    pub fn with_docs(&self, extra: &[Value]) -> Result<Self, Vec<SchemaIssue>> {
+        let mut docs: Vec<Value> = self.by_id.values().cloned().collect();
+        docs.extend(extra.iter().cloned());
+        Self::from_docs(&docs)
+    }
+
     /// Canonical digest over all contract documents, independent of input order.
     pub fn canonical_digest(&self) -> Result<String, CoreError> {
         let docs: Vec<Value> = self.by_id.values().cloned().collect();
