@@ -91,7 +91,8 @@ class CoreAtomicWriteTest(unittest.TestCase):
         **公开边界**的馆藏件）。本件把整片脚本面钉住：不得再有裸写 sink。
         """
         faces = [ROOT / "scripts" / "nf.py"] + sorted((ROOT / "scripts").glob("*.py")) \
-            + sorted((ROOT / ".github" / "scripts").glob("*.py"))
+            + sorted((ROOT / ".github" / "scripts").glob("*.py")) \
+            + sorted((ROOT / "scripts" / "nf_commands").glob("*.py"))  # Port Graph 拆分后的命令分片
         raw = {}
         for p in dict.fromkeys(faces):          # 去重（nf.py 在上面的 glob 里会出现两次）
             text = p.read_text(encoding="utf-8", errors="replace")

@@ -114,9 +114,14 @@ def _finding(dim: str, severity: str, message: str, file: str = "", line: int = 
             "line": line, "fix": fix, "owner": "maintainers", "status": "open"}
 
 
+def _is_fixture(rel: str) -> bool:
+    """测试夹具（fixtures 目录）是故意造坏的负向输入（坏语法 / 坏 JSON），不是生产语法面。"""
+    return "fixtures" in rel.replace("\\", "/").split("/")
+
+
 def _scan_syntax(root: str, files: List[str]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     findings = []
-    py = [f for f in files if f.endswith(".py")]
+    py = [f for f in files if f.endswith(".py") and not _is_fixture(f)]
     for rel in py:
         try:
             source = (Path(root) / rel).read_bytes()
@@ -132,7 +137,7 @@ def _scan_syntax(root: str, files: List[str]) -> Tuple[Dict[str, Any], List[Dict
 
 def _scan_json(root: str, files: List[str]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     findings = []
-    js = [f for f in files if f.endswith(".json")]
+    js = [f for f in files if f.endswith(".json") and not _is_fixture(f)]
     for rel in js:
         try:
             json.loads((Path(root) / rel).read_text(encoding="utf-8"))

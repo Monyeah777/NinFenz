@@ -26,6 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NF = ROOT / "scripts" / "nf.py"
+sys.path.insert(0, str(ROOT / "desktop" / "tests"))
+from nf_source import nf_source  # noqa: E402 - CLI 源面 = nf.py + nf_commands/*.py
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import terminal as term  # noqa: E402
@@ -104,7 +106,7 @@ def flags_with_write_sinks(src: str) -> dict:
 class WriteFlagGateTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.src = NF.read_text(encoding="utf-8")
+        cls.src = nf_source()
         cls.hits = flags_with_write_sinks(cls.src)
         cls.gated = set(term.CONFIRM_FLAGS) | {f for _c, f in term.CONFIRM_FLAG_PAIRS}
 
@@ -133,7 +135,7 @@ class WriteFlagGateTest(unittest.TestCase):
         `--write`）。死条目不会漏拦，但会让**文档口径**与真实面分叉：读者按文档敲 `--re-sign`
         只会得到用法错误。本件把「表里有的必须真存在」钉住——将来再写错旗标名会当场红。
         """
-        src = (ROOT / "scripts" / "nf.py").read_text(encoding="utf-8")
+        src = nf_source()
         tree = ast.parse(src)
         flags, parsers = set(), set()
         for n in ast.walk(tree):

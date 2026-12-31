@@ -489,6 +489,14 @@
       "source": "negative_assertion"
     },
     {
+      "module": "test_combo_compat.py",
+      "source": "naming"
+    },
+    {
+      "module": "test_combo_workbench.py",
+      "source": "naming"
+    },
+    {
       "module": "test_combos_doc_contract.py",
       "source": "negative_assertion"
     },
@@ -743,6 +751,10 @@
     {
       "module": "test_domain_pack_render.py",
       "source": "negative_assertion"
+    },
+    {
+      "module": "test_domain_pack_wizard.py",
+      "source": "naming"
     },
     {
       "module": "test_domain_packs_doc_contract.py",
@@ -1345,6 +1357,10 @@
       "source": "none"
     },
     {
+      "module": "test_layers_declared_not_scanned.py",
+      "source": "none"
+    },
+    {
       "module": "test_layers_doc_contract.py",
       "source": "negative_assertion"
     },
@@ -1606,6 +1622,14 @@
     },
     {
       "module": "test_missing_sentinel.py",
+      "source": "naming"
+    },
+    {
+      "module": "test_mme_bridge_local.py",
+      "source": "naming"
+    },
+    {
+      "module": "test_mme_contract.py",
       "source": "naming"
     },
     {
@@ -1939,6 +1963,10 @@
     {
       "module": "test_plan_token.py",
       "source": "none"
+    },
+    {
+      "module": "test_plan_write_gate.py",
+      "source": "negative_assertion"
     },
     {
       "module": "test_plog.py",
@@ -2729,6 +2757,10 @@
       "source": "negative_assertion"
     },
     {
+      "module": "test_tui_v7_readonly.py",
+      "source": "negative_assertion"
+    },
+    {
       "module": "test_two_faces_jsonrpc.py",
       "source": "naming"
     },
@@ -2877,10 +2909,10 @@
       "source": "negative_assertion"
     }
   ],
-  "modules": 719,
+  "modules": 727,
   "note": "hard = negative_case + mutation；naming 只是代理指标",
   "schema": "nf-judge-red-evidence/1",
-  "suspect": 209,
-  "with_evidence": 361,
-  "without_evidence": 149
+  "suspect": 214,
+  "with_evidence": 363,
+  "without_evidence": 150
 }
