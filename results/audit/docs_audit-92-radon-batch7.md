@@ -7,8 +7,10 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/json_schema.py:b6e6f8a4aeb86ad431f3282aa7681078131685f8602c04106c37c87d57b8f3c3
-  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
+  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）

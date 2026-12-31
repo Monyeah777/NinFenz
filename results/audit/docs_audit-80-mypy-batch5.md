@@ -13,8 +13,10 @@ subjects:
   - desktop/src/core/world_slots.py:a9c62b459ede514fe081d3f357e947fcef8e7b8bfd020a041925043595939c74
   - desktop/src/core/pipelinerun.py:737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
+  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）

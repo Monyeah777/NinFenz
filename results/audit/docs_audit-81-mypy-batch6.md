@@ -10,8 +10,10 @@ subjects:
   - desktop/src/core/assemble_plan.py:d58dc4256f1aa3c598e0f38b2f9e3b16e96fd2141c6e8b37b3cd971ffc262726
   - desktop/src/core/asset_ledger.py:49b4190abf1532e37c03d89ebf5ad3a438cd99e92d91ac4c65cdf55901b13d02
   - desktop/src/core/atomic_write.py:8784d02c81782f8f3ef490ab00c01fe069d22a67d4d5342d7c12c26a74faf9ba
-  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
+  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）

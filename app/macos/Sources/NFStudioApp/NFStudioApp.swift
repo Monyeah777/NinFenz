@@ -256,11 +256,13 @@ final class StudioModel: ObservableObject {
     func importIadeSample() {
         guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
         do {
-            let text = "# IADE 示例
+            let text = """
+# IADE 示例
 
 Q3 revenue was 100, growth 10%.
 
-Q1 and Q2 are out of scope."
+Q1 and Q2 are out of scope.
+"""
             let response = try service.importText(name: "iade-sample.md", text: text)
             if !response.ok { iadeMessage = iadeFail(response); return }
             refreshIade()

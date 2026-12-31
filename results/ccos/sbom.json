@@ -1,7 +1,7 @@
 {
-  "bytes": 15036878,
+  "bytes": 15036937,
   "count": 1019,
-  "digest": "376c0755df9ed0f3c7b6e99bcc854b1bdcb9b572826877c01ac6b94b0f9ff30c",
+  "digest": "391d8ac3e2694c8fc0f4047d54a442bb5a15ab7cd6c21706e2d883476cb7147a",
   "materials": [
     {
       "bytes": 102,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "d478a1d99bae65aef378a5d3167a6f163898b398a074c5889693ad0694df15a7"
+      "sha256": "fc1bcf58bf7610a9725c48f57ef86ec052d5ddb9c55ab78d2a0ac202c8db5f86"
     },
     {
       "bytes": 6461,
@@ -3731,7 +3731,7 @@
     {
       "bytes": 57548,
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f"
+      "sha256": "8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e"
     },
     {
       "bytes": 81420,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "697a960dbbf22548c93f0332635c985dbe4670aee0778e8b233eef2e7f96bf70"
+      "sha256": "db066a04af981cadfbd06a3bea2465af46fff5b291f8a9eeed8066cde826b4b6"
     },
     {
       "bytes": 918,
@@ -4589,9 +4589,9 @@
       "sha256": "5981dbe8eb9ee67b164cb3d0b61419aed3bf68bbdf922c06b521e9f4d4ef25df"
     },
     {
-      "bytes": 11360,
+      "bytes": 11419,
       "path": "scripts/e2e_desktop_headless.py",
-      "sha256": "6cadc80257ed95c71a97e3576615da417a9eab50ec195de11179fff104d846c5"
+      "sha256": "91fb915990f30acda43f800487e9a10124a34f31365f8e99bff05839bd1e7efc"
     },
     {
       "bytes": 2607,

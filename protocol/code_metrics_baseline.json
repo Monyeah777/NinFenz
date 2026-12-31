@@ -1986,7 +1986,7 @@
       "max_fn_lines": 34
     },
     "scripts/e2e_desktop_headless.py": {
-      "lines": 238,
+      "lines": 231,
       "max_fn_cc": 3,
       "max_fn_lines": 6
     },
