@@ -9,8 +9,10 @@ subjects:
   - desktop/src/core/io_types.py:16442b2d12ff150c2013aaf702bb5c6dd4d97bd4802518b84e1b9daa56d59dad
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
   - desktop/src/core/knowledge.py:144a557cb795b791683e557c4822fb68327b52d8f139ed41710b9c3182052b76
-  - protocol/code_metrics_baseline.json:77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97
+  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
 ---
+> 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）

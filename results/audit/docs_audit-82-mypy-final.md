@@ -30,8 +30,10 @@ subjects:
   - desktop/src/core/daemon.py:2499de61595fe9b1284bb5d07076bad97fc3cbd4f2bfcac14fd5ad46f02599cd
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
   - desktop/src/core/exporter.py:7f8ee123b2d50318b526d08116c4d87003e47948165beb23d9cd90462939fafa
-  - protocol/code_metrics_baseline.json:77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97
+  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
 ---
+> 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）

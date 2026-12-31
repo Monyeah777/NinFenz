@@ -12,8 +12,10 @@ subjects:
   - engine/rust/src/drill_fidelity.rs:ed21dae2e9373b74095698eaf513120a329d5f7534a5d8705ce2755b9d123c2d
   - protocol/drill_fidelity.json:4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
-  - protocol/code_metrics_baseline.json:77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97
+  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
 ---
+> 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）

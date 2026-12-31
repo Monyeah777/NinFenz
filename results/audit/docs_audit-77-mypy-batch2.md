@@ -8,8 +8,10 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
   - desktop/src/core/prose_lint.py:b8f0f462da1ce364ef593ea1eb07039ffc5567d5be271317574e766c8f784971
-  - protocol/code_metrics_baseline.json:77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97
+  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
 ---
+> 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）

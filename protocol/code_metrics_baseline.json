@@ -291,7 +291,7 @@
       "max_fn_lines": 32
     },
     "desktop/src/core/combo_compat.py": {
-      "lines": 1040,
+      "lines": 1039,
       "max_fn_cc": 23,
       "max_fn_lines": 139
     },

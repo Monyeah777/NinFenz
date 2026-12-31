@@ -112,9 +112,9 @@
       "sha256": "9ce6d8b6e7d576cecdc91dfc5ca21e719c1a3682c437a987046541035b2b3166"
     },
     {
-      "cid": "bafyreidxcrpvrp4244mlbiqtaqblkpw2cv6u7lqr4etdc4thkvp47465s4",
+      "cid": "bafyreifkhomvpovosng5mu75kxpehoa2bnxmia34deoh4npy6grue423pa",
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97"
+      "sha256": "aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78"
     },
     {
       "cid": "bafyreiddhnje2bh4jvd3mitjnojunjcrndlyi6dlnqhaq7mdvye3d56kda",
@@ -192,9 +192,9 @@
       "sha256": "aedf5b200cda968317fc8fd556d3e9d6def4a2fb8ebddbc413a834faf7c28f5d"
     },
     {
-      "cid": "bafyreiawrka3yokd2k2ounkpdomip5kzdkwh5kwxe6hp4ya7mn6xwubbra",
+      "cid": "bafyreifyeragqsnhksmr2fimdaeokdjpduytqbwq2dx6if54wemsnft32q",
       "path": "protocol/locales.json",
-      "sha256": "168a81bc3943d2b4ea354f1b9887f5591aac7eaad7278efe601f637d7b502188"
+      "sha256": "b824406849a754991d150c1808e50d2f1d313806d0d0efe417bcb11926967bd4"
     },
     {
       "cid": "bafyreia7f7b7fi6bzixcnkf32fob5wffrhrjovvcdgskspefprzs2flmmy",

@@ -171,7 +171,7 @@
     {
       "@id": "nf:file/protocol/code_metrics_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97"
+      "nf:sha256": "aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78"
     },
     {
       "@id": "nf:file/protocol/community_asset_ledger.json",
@@ -261,7 +261,7 @@
     {
       "@id": "nf:file/protocol/locales.json",
       "@type": "prov:Entity",
-      "nf:sha256": "168a81bc3943d2b4ea354f1b9887f5591aac7eaad7278efe601f637d7b502188"
+      "nf:sha256": "b824406849a754991d150c1808e50d2f1d313806d0d0efe417bcb11926967bd4"
     },
     {
       "@id": "nf:file/protocol/mcp_package.json",

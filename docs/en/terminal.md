@@ -2,9 +2,9 @@
 
 > Last updated: 2026-11-13
 > **Review (2026-11-13)**: the three hard constraints, menu source of truth, write gate and non-interactive face are **unchanged**;
-> added verifiable status (read from `nf shell --verify`): commands **80** · capability families **8** · index rows **215** ·
+> added verifiable status (read from `nf shell --verify`): commands **82** · capability families **8** · index rows **232** ·
 > menu examples **15** · zone actions **34** · zones **9** (0–8) · write forms **13** · slash words **42** ·
-> blocked-in-session commands **4** (shell / serve / lsp / terminal) · write-confirm verbs **24** · tests **139**. See "§Status check".
+> blocked-in-session commands **4** (shell / serve / lsp / terminal) · write-confirm verbs **30** · tests **139**. See "§Status check".
 
 > ⛔ Operating instruction: this file contains directly executable commands and verdicts — read it and run it; do not read it as reference material.
 
@@ -391,8 +391,8 @@ python scripts/nf.py shell --file tour.nf --json             # the machine face 
 
 | Surface | Current value | How to re-check |
 |---|---|---|
-| Commands (top + second level) | **80** | `nf shell --verify` header |
-| Index rows | **215** | same / `--commands --json` |
+| Commands (top + second level) | **82** | `nf shell --verify` header |
+| Index rows | **232** | same / `--commands --json` |
 | Capability families | **8** (start / forge / shelf / verify / library / govern / integrate / meta) | same |
 | Zones | **9** (`0`–`8`) | `core/terminal.ZONES` |
 | Menu examples | **15** | `nf shell --verify` |
@@ -400,7 +400,7 @@ python scripts/nf.py shell --file tour.nf --json             # the machine face 
 | Write forms | **13** | `core/terminal.FORMS` |
 | Slash words | **42** | `core/terminal.SLASH_WORDS` |
 | Blocked in session | **4**: `shell` / `serve` / `lsp` / `terminal` | `core/terminal.BLOCKED_IN_SHELL` |
-| Write-confirm verbs | **24** | `core/terminal.CONFIRM_VERBS` |
+| Write-confirm verbs | **30** | `core/terminal.CONFIRM_VERBS` |
 | Tests | **139** | `test_terminal.py` |
 
 > Index only; numbers come from `nf shell --verify` and the core constants (no second table here).
