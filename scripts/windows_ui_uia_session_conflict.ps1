@@ -1,5 +1,5 @@
-﻿#requires -Version 5.1
-# NF Studio WorkbenchSession conflict dialog - real-window UIA smoke (Windows PowerShell 5.1).
+#requires -Version 7.0
+# NF Studio WorkbenchSession conflict dialog - real-window UIA smoke (PowerShell 7 / pwsh).
 #
 # Drives the real Release x64 NFStudio.App.exe window through UIAutomationClient:
 #   Home -> Workbench (3 seeded IADE docs; the auto-selected doc persists workbench-session.json)
