@@ -2,8 +2,8 @@
   "schema": "nf-reverse-failures/1",
   "note": "NF-Final §4A R4 失败考古机读件：git 失败史（fix/hotfix/security/refreeze/revert）→ 失败模式（触发/现有防护/缺口/测试建议）+ 环境性 skip 面 + 文档已知坑 → 缺口进 R6。判据 desktop/tests/test_reverse_failures.py：引用的 commit 必须真实存在、证据文件在场、skip 计数实时重算一致。人读：results/reverse/FAILURE_ARCHAEOLOGY.md。",
   "stats": {
-    "fix_commits_400": 45,
-    "window_end": "67098c856963be19e4ae7509faaca512bf1dba32",
+    "fix_commits_400": 40,
+    "window_end": "672ae622705d19b94696cc6501f960f6ca1d498a",
     "revert_commits_600": 1,
     "skip_files": 44,
     "known_pitfall_sections": 4
