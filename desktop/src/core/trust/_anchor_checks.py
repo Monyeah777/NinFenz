@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 from typing import Any
 
 from core import json_schema
@@ -122,7 +124,7 @@ def _invalid_detail_issues(details: list) -> list:
 def verify_anchor_set(doc: Any, target_digest: str, policy: dict,
                       verifiers: dict | None = None,
                       schema: dict | None = None,
-                      root: str = ".") -> dict:
+                      root: str = _DEFAULT_ROOT) -> dict:
     """核验锚件 → {facts, details, issues}。facts 供 verify.decide 使用。"""
     if schema is None:
         from core.trust.anchor import load_schema

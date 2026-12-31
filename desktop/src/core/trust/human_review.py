@@ -15,6 +15,8 @@ decision 必须是 approve。缺失记录 = PENDING，**永远不得读成通过
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -40,7 +42,7 @@ REASON_INVALID = "REVIEW-INVALID"
 REASON_SUBJECT = "REVIEW-SUBJECT-MISMATCH"
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 human review schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -59,7 +61,7 @@ class ReviewStatementOptions:
     rationale: str
     reviewed_at: str
     schema: dict | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 def build_statement(
@@ -112,7 +114,7 @@ class ReviewVerifyOptions:
     schema_envelope: dict | None = None
     schema_statement: dict | None = None
     now: str | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 def _invalid(detail: str = "") -> dict:

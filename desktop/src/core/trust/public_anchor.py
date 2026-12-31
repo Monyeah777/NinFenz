@@ -15,6 +15,8 @@ SET（signed entry timestamp）的签名。本模块离线复算这两者，并�
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import base64
 import binascii
 import hashlib
@@ -42,7 +44,7 @@ REASON_TARGET_UNBOUND = "PUBLIC-ANCHOR-TARGET-UNBOUND"
 REASON_TARGET_MISMATCH = "PUBLIC-ANCHOR-TARGET-MISMATCH"
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 public anchor schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -179,7 +181,7 @@ def _extract_target(body_bytes: bytes) -> str:
 class PublicAnchorOptions:
     """参数对象（审计 C-007：把成组参数收成不可变对象）。"""
     schema: dict | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
     require_target: bool = True
 
 

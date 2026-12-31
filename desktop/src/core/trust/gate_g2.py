@@ -10,6 +10,8 @@ HMAC key，不是秘密）跑真实模块组合，任何接线断裂/判据弱�
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import copy
 from pathlib import Path
 
@@ -164,7 +166,7 @@ def _check_composition(bundle: dict, envelope: dict, issues: list, stats: dict) 
         result = tv.verify(
             bundle,
             _policy(required),
-            '.',
+            _DEFAULT_ROOT,
             opts=tv.TrustVerifyOptions(
                 head_signature=envelope,
                 registry=_registry(),
@@ -186,7 +188,7 @@ def _check_composition(bundle: dict, envelope: dict, issues: list, stats: dict) 
     broken = tv.verify(
         bundle,
         _policy('T1'),
-        '.',
+        _DEFAULT_ROOT,
         opts=tv.TrustVerifyOptions(
             head_signature=envelope,
             registry=revoked,
@@ -199,7 +201,7 @@ def _check_composition(bundle: dict, envelope: dict, issues: list, stats: dict) 
                       f"exit={broken['exit_code']}（{GUIDE}吊销必须 fail-closed）")
 
 
-def scan(root: str = ".") -> tuple:
+def scan(root: str = _DEFAULT_ROOT) -> tuple:
     issues: list = []
     stats = {"schemas": 0, "signature_envelope": 0, "signature_verified": 0,
              "anchors": 0, "achieved": "none"}

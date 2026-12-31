@@ -15,6 +15,8 @@
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -33,7 +35,7 @@ STEP_FIELDS = ("schema", "process_id", "step", "prev", "actor", "authorization",
                "input_refs", "output_refs", "state_digest", "type")
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     """读冻结的 process schema（缺件/坏 JSON 直接抛，不静默降级）。"""
     path = Path(root) / rel
     if not path.is_file():

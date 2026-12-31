@@ -12,6 +12,8 @@
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -27,7 +29,7 @@ PAYLOAD_TYPE = "application/vnd.nf.chain-head+json"
 KINDS = ("bundle", "process-chain", "card", "event")
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 chain-head schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -40,7 +42,7 @@ def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
 
 def build_statement(subject_kind: str, subject_digest: str,
                     issued_at: str = "", note: str = "",
-                    schema: dict | None = None, root: str = ".") -> dict:
+                    schema: dict | None = None, root: str = _DEFAULT_ROOT) -> dict:
     """组装并自检签名语句；结构/绑定不过即抛（不产出半截语句）。"""
     if subject_kind not in KINDS:
         raise ValueError(f"subject_kind 越界：{subject_kind!r}（{GUIDE}取 {KINDS}）")
@@ -79,7 +81,7 @@ class SignHeadOptions:
     issued_at: str = ''
     note: str = ''
     schema: dict | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 def sign_head(
@@ -106,7 +108,7 @@ class VerifyHeadOptions:
     schema_envelope: dict | None = None
     schema_statement: dict | None = None
     now: str | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 def _statement_of(envelope: Any) -> tuple[dict | None, dict | None]:

@@ -10,6 +10,8 @@
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import copy
 from pathlib import Path
 
@@ -220,7 +222,7 @@ def _check_residuals(issues: list, stats: dict) -> None:
         stats["keygen"] = 1
 
 
-def scan(root: str = ".") -> tuple:
+def scan(root: str = _DEFAULT_ROOT) -> tuple:
     issues: list = []
     stats = {"t3": "none", "t3_exit": 0, "t4": "none", "parity_families": 0,
              "store": 0, "keygen": 0, "auto_anchor": 0}

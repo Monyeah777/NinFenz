@@ -12,6 +12,8 @@
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,7 +41,7 @@ REASON_CARD_REF_MISMATCH = "CARD-REF-MISMATCH"
 REASON_CONTEXT_REF_MISMATCH = "CONTEXT-REF-MISMATCH"
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 context lineage schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -149,7 +151,7 @@ def _card_issues(card: dict, card_schema, root: str, lineage: Any) -> list:
 
 
 def verify_lineage(lineage: Any, card: dict | None = None, schema: dict | None = None,
-                   card_schema: dict | None = None, root: str = ".") -> dict:
+                   card_schema: dict | None = None, root: str = _DEFAULT_ROOT) -> dict:
     """核验血缘链 + 链头 + 模型卡绑定；返回 {ok, issues, head?, lineage_digest?}。"""
     issues: list = []
     if schema is None:
@@ -187,7 +189,7 @@ class LineageOptions:
     card_schema: dict | None = None
     lineage_schema: dict | None = None
     expected_type: str = AI_EVIDENCE_TYPE
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 def _ref_matches(refs: list, digest: str) -> bool:

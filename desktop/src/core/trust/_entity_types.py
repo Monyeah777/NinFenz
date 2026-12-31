@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,7 +34,7 @@ REASON_CYCLE = "COMPOSITION-CYCLE"
 REASON_DEPTH = "COMPOSITION-TOO-DEEP"
 
 
-def load_type_schema(root: str = ".", rel: str = TYPE_REGISTRY_SCHEMA_REL) -> dict:
+def load_type_schema(root: str = _DEFAULT_ROOT, rel: str = TYPE_REGISTRY_SCHEMA_REL) -> dict:
     """读冻结的类型注册表 schema（缺件/坏 JSON 直接抛）。"""
     path = Path(root) / rel
     if not path.is_file():
@@ -132,7 +134,7 @@ def _type_edges_issues(types: dict) -> list:
 
 
 def validate_type_registry(doc: Any, schema: dict | None = None,
-                           root: str = ".") -> tuple:
+                           root: str = _DEFAULT_ROOT) -> tuple:
     """类型注册表体检 → (issues, stats)。结构 + 语义（唯一/目标存在/无自环/无环/max_refs）。"""
     issues: list = []
     stats = {"types": 0, "edges": 0}
@@ -170,7 +172,7 @@ class AdmissibilityOptions:
     schema: dict | None = None
     type_schema: dict | None = None
     issuer_schema: dict | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 
@@ -370,7 +372,7 @@ def _cycle_reason(adjacency: dict, limit: int) -> str:
 
 
 def composition_check(entities: list, type_registry: dict, type_schema: dict | None = None,
-                      max_depth: int = MAX_COMPOSE_DEPTH, root: str = ".") -> dict:
+                      max_depth: int = MAX_COMPOSE_DEPTH, root: str = _DEFAULT_ROOT) -> dict:
     """组合体检：ref 必须可解析到给定实体；类型对必须在 compose_with 内；深度有界、无环。"""
     issues, _stats = validate_type_registry(type_registry, type_schema, root)
     if issues:

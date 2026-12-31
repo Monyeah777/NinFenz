@@ -10,6 +10,8 @@ anchor 的职责，WP-22）；不读私钥、不生成密钥。
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,7 +31,7 @@ MAX_ISSUERS = 1024
 MAX_KEYS = 64
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 keys schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -153,7 +155,7 @@ def _delegation_issues(issuers: list, seen_issuers: dict, key_owner: dict) -> li
 
 
 def validate_registry(doc: Any, schema: dict | None = None,
-                      root: str = ".") -> tuple:
+                      root: str = _DEFAULT_ROOT) -> tuple:
     """注册表体检 → (issues, stats)。schema 结构 + 语义（唯一性/生命周期/轮换可寻址）。"""
     issues: list = []
     stats = {"issuers": 0, "keys": 0, "active": 0, "retired": 0, "revoked": 0}

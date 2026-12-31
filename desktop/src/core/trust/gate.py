@@ -11,6 +11,8 @@ splice / prev 链 / 等级判定。
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import copy
 from pathlib import Path
 
@@ -120,7 +122,7 @@ def _check_level(family: list, issues: list, stats: dict) -> None:
         stats["level"] += 1
 
 
-def scan(root: str = ".") -> tuple:
+def scan(root: str = _DEFAULT_ROOT) -> tuple:
     """返回 (issues, stats)；空 issues = check45 通过。"""
     issues: list[str] = []
     stats = {"merkle": 0, "process": 0, "level": 0, "bundles": 0, "claims": 0}

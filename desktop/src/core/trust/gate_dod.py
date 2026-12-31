@@ -7,6 +7,8 @@ CLAIM_MATRIX/BASELINE/THREAT_MODEL/WITNESS_SPEC）、claim 状态口径、自审
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 import re
 from pathlib import Path
 
@@ -150,7 +152,7 @@ def _verify_issues(base: Path) -> list:
     return issues
 
 
-def scan(root: str = ".") -> tuple:
+def scan(root: str = _DEFAULT_ROOT) -> tuple:
     stats = {"files": 0, "claims": 0, "supported": 0, "partial": 0,
              "todo": 0, "unsupported": 0, "p0": 0}
     base = Path(root)

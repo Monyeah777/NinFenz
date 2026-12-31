@@ -9,6 +9,8 @@
 """
 from __future__ import annotations
 
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
+
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +25,7 @@ REASON_TYPE = "TYPE-NOT-ALLOWED"
 REASON_POLICY = "POLICY-INVALID"
 
 
-def load_schema(root: str = ".", rel: str = ENTITY_SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = ENTITY_SCHEMA_REL) -> dict:
     """读冻结的实体 schema（缺件/坏 JSON 直接抛，不静默降级）。"""
     path = Path(root) / rel
     if not path.is_file():
