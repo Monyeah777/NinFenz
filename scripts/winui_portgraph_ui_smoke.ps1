@@ -40,7 +40,11 @@ try {
     Add-Type -AssemblyName UIAutomationClient
     Add-Type -AssemblyName UIAutomationTypes
     Trace "launch"
-    $proc = Start-Process -FilePath $Exe -ArgumentList @("--data-root", $DataRoot) -PassThru
+    $start = [System.Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = [System.IO.Path]::GetFullPath($Exe)
+    $start.UseShellExecute = $false
+    $start.Arguments = '--data-root "' + [System.IO.Path]::GetFullPath($DataRoot).TrimEnd('\') + '"'
+    $proc = [System.Diagnostics.Process]::Start($start)
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     $hwnd = 0
     while ((Get-Date) -lt $deadline) {
