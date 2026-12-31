@@ -76,7 +76,7 @@ public sealed class ExportVerifier
             // 核心 export 写的是 result.<format>（app/core/src/ops/export.rs），不是 export-<fmt>.<fmt>。
             var file = Path.Combine(outDir, "result." + format);
             cancellationToken.ThrowIfCancellationRequested();
-            try { result.Add(new ExportVerify(format, file, true, Sha(file, cancellationToken))); }
+            try { result.Add(new ExportVerify(format, file, true, Sha(file, cancellationToken.ThrowIfCancellationRequested))); }
             catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
             { result.Add(new ExportVerify(format, file, false, "")); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -85,7 +85,7 @@ public sealed class ExportVerifier
         return result;
     }
 
-    private static string Sha(string path, CancellationToken cancellationToken)
+    private static string Sha(string path, Action throwIfCancelled)
     {
         using var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.SequentialScan);
@@ -95,7 +95,7 @@ public sealed class ExportVerifier
             int read;
             while ((read = stream.Read(buffer)) != 0)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                throwIfCancelled();
                 sha.AppendData(buffer, 0, read);
             }
             return Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
