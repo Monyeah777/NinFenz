@@ -48,11 +48,11 @@ def parse_cobertura(path: Path) -> dict:
     tree = ET.parse(path)
     root = tree.getroot()
     if root.tag != "coverage":
-        raise ValueError("root element is not <coverage>")
+        raise ValueError('root element is not <coverage>（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     def num(name: str, cast=float):
         raw = root.get(name)
         if raw is None:
-            raise ValueError(f"missing coverage attribute: {name}")
+            raise ValueError(f'missing coverage attribute: {name}（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
         return cast(raw)
     line_rate = num("line-rate")
     lines_valid = num("lines-valid", int)

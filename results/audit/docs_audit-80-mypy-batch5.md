@@ -13,8 +13,10 @@ subjects:
   - desktop/src/core/world_slots.py:86860344463cbd5351dd612e18e6c248bb2f3ae43e209c671d9fa3847e16233e
   - desktop/src/core/pipelinerun.py:51f31b2dd0e39c3bff07f130a86faebb3a26c511d2abf5128f81c7589a4162c1
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - protocol/code_metrics_baseline.json:5931e9732b8a1082b0d984ad621b74694ae77d5ffe28417b207588e662169fb9
+  - protocol/code_metrics_baseline.json:75d277c692168acac06f286b8ab9d1b9a582d6c420b3920225214ac5dd10d376
 ---
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 MME 公开契约入仓（docs/ccos/mme-v0.md + protocol/mme_contract.json）+ plan_token 接写盘路径
 
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1

@@ -7,7 +7,7 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
-  - scripts/nf.py:541ecaf304ad85d404d518ff0b92ce28c5858857188e37a215c24fb65f818606
+  - scripts/nf.py:2ff25da364f892a5755d896d9b700f118adc5bceb3edd53fa9e183f99420bc30
   - desktop/src/core/repo_stats.py:e2fff7f8e9fbd7aabd365e6765c418214da366bb7213e834b2227277f1df0af5
   - desktop/src/core/quality_baseline.py:2cce25f5f9433ec25fa44fa5680526ace4516067dbf3e112b289be42891a0161
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
@@ -20,6 +20,8 @@ subjects:
   - results/interop-thirdparty-status.md:e57c95980dd8b36bf137d23db0cf3c93ba8aee5221d2d26f2a6c782c30df0469
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)

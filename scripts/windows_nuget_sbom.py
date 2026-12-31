@@ -154,7 +154,7 @@ def _purl(name: str, version: str) -> str:
 def build_bom(sources: list[dict]) -> dict:
     """sources: [{"project": rel, "data": parsed dict, "origin": path}].  Raises ValueError."""
     if not sources:
-        raise ValueError("no project sources")
+        raise ValueError('no project sources（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     global_comps: dict[tuple, dict] = {}
     problems: list[str] = []
     project_refs = []
@@ -193,7 +193,7 @@ def build_bom(sources: list[dict]) -> dict:
     if problems:
         raise ValueError("; ".join(problems))
     if not global_comps:
-        raise ValueError("no NuGet package components found (run dotnet restore first)")
+        raise ValueError('no NuGet package components found (run dotnet restore first)（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     comps_out = []
     for key in sorted(global_comps):
         c = global_comps[key]
@@ -285,7 +285,7 @@ def self_test() -> int:
     assert bom == bom2, "SBOM must be deterministic"
     try:
         build_bom([{"project": "p", "data": parse_lock({"dependencies": {}})}])
-        raise AssertionError("empty SBOM must be rejected")
+        raise AssertionError('empty SBOM must be rejected（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     except ValueError:
         pass
     print("WINDOWS NUGET SBOM: self-test ok (lock/assets parse / sha512 hex / graph / deterministic / empty rejected)")

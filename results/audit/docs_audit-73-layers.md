@@ -10,8 +10,8 @@ subjects:
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - desktop/tests/test_purity_scan.py:6979d6c7f88822141daf73d04ac6e86b29ae47e01f5f35a8be80145925fca2d3
-  - scripts/nf.py:541ecaf304ad85d404d518ff0b92ce28c5858857188e37a215c24fb65f818606
+  - desktop/tests/test_purity_scan.py:334a5aba5d994d39b75f5751d3bed6b8f5ed8818e1f65a95cecd7a604b1cfe64
+  - scripts/nf.py:2ff25da364f892a5755d896d9b700f118adc5bceb3edd53fa9e183f99420bc30
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/layers.md:c7defb75c9060444fd5e9ca8736897c2e5d868a9de8350d82ad3632e411e70a5
   - docs/L3_FROZEN.md:019608fb2660c25643679007d1b5b324cde5c4a689ee6d2c1dcda5146f950652
@@ -23,6 +23,8 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)

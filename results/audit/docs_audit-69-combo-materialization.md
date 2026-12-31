@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:541ecaf304ad85d404d518ff0b92ce28c5858857188e37a215c24fb65f818606
-  - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
+  - scripts/nf.py:2ff25da364f892a5755d896d9b700f118adc5bceb3edd53fa9e183f99420bc30
+  - docs/combos.md:77b9941cf33a814b1d33f967ff5270723edf73ca79899c2be42dd56e160e9147
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)

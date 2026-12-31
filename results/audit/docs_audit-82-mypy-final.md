@@ -30,8 +30,10 @@ subjects:
   - desktop/src/core/daemon.py:2499de61595fe9b1284bb5d07076bad97fc3cbd4f2bfcac14fd5ad46f02599cd
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
   - desktop/src/core/exporter.py:7f8ee123b2d50318b526d08116c4d87003e47948165beb23d9cd90462939fafa
-  - protocol/code_metrics_baseline.json:5931e9732b8a1082b0d984ad621b74694ae77d5ffe28417b207588e662169fb9
+  - protocol/code_metrics_baseline.json:75d277c692168acac06f286b8ab9d1b9a582d6c420b3920225214ac5dd10d376
 ---
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 MME 公开契约入仓（docs/ccos/mme-v0.md + protocol/mme_contract.json）+ plan_token 接写盘路径
 
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1

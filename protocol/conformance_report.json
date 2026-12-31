@@ -16,10 +16,10 @@
     },
     {
       "description": "架构纯度零违规",
-      "detail": "scripts/bench_capability_registry.py:24 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）; scripts/nf_capabilities.py:28 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）",
-      "digest": "da341a61f235b44eacaec7ba80b00dd7edffc20278e0fce8a7e8de56859fa8cb",
+      "detail": "纯度零违规",
+      "digest": "6b57502180b736a88428738996933891584a687b0bfee5041f2e03bf02485e6a",
       "id": "purity-clean",
-      "ok": false
+      "ok": true
     },
     {
       "description": "文档四型覆盖",
@@ -121,8 +121,8 @@
     },
     {
       "description": "内容建模三件（词表/规范说明件/数据契约）",
-      "detail": "词表 12 · 规范件 37 / 说明件 2840 · 数据契约 106",
-      "digest": "38a534317c580e0caf1d31c9a66a6e6235e4caadec14401817c8a60c08913acf",
+      "detail": "词表 12 · 规范件 37 / 说明件 3323 · 数据契约 106",
+      "digest": "8b05ca90d0789ece7d0da80ab87c86edec118208d39d9808b4b88c25a5b86b9e",
       "id": "modeling",
       "ok": true
     },
@@ -190,9 +190,9 @@
       "ok": true
     }
   ],
-  "passed": 26,
-  "root": "ec8da8f5ba3b9396b2ce9d5df295447cf0c25656ae74d858553cd3b0174c5588",
+  "passed": 27,
+  "root": "912072f373ce2a749c2d5ddb112fc96e85324339dadf4861a0d3d5d26c75b546",
   "schema": "nf-conformance/1",
   "total": 27,
-  "verdict": "non-conformant"
+  "verdict": "conformant"
 }

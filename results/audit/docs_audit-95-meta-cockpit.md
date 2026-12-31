@@ -16,15 +16,19 @@ subjects:
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:f615941cbf7b94b2f0610ce8497e054b72561db3ffefebebb0c90253295bfcf6
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
-  - scripts/nf.py:541ecaf304ad85d404d518ff0b92ce28c5858857188e37a215c24fb65f818606
-  - tui/_surface.py:afb9d36f27fc7011e19439747c806ff9fccb217dce81cdb6b2e6e0fd0d05f66d
+  - scripts/nf.py:2ff25da364f892a5755d896d9b700f118adc5bceb3edd53fa9e183f99420bc30
+  - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
   - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
-  - protocol/coupling_baseline.json:06072c1b6b7c55e27de31d76b1c2fd52638f8b1df92f788c58c3645ab380029e
+  - protocol/coupling_baseline.json:afa360ef0f6c201026b16a7e28d0c66e5051ae450091c23f80ae7b202ca6b313
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：coupling 基线登记后重绑审计对象
+
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)

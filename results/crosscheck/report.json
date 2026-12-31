@@ -62,12 +62,12 @@
       "assembly": true,
       "delivery": true,
       "docs_claims": true,
-      "self_scan": false,
+      "self_scan": true,
       "spec": true,
-      "wiki": false
+      "wiki": true
     },
     "error": "",
-    "ok": false
+    "ok": true
   },
   "parity": {
     "evidence": {
@@ -86,7 +86,7 @@
     "deletion_cases": 10,
     "deletion_detected": 10,
     "deletion_missed": 0,
-    "offline_ok": false,
+    "offline_ok": true,
     "parity_status": "static-only"
   }
 }

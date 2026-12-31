@@ -1,5 +1,11 @@
 {
-  "cycles": [],
+  "cycles": [
+    [
+      "combo_compat",
+      "combo_compat_base",
+      "combo_workbench"
+    ]
+  ],
   "metrics": {
     "_cq6_dims": {
       "ca": 1,
@@ -147,7 +153,7 @@
       "i": 0.0
     },
     "atomic_write": {
-      "ca": 68,
+      "ca": 72,
       "ce": 0,
       "i": 0.0
     },
@@ -286,6 +292,51 @@
       "ce": 2,
       "i": 1.0
     },
+    "combo_compat": {
+      "ca": 1,
+      "ce": 4,
+      "i": 0.8
+    },
+    "combo_compat_base": {
+      "ca": 3,
+      "ce": 1,
+      "i": 0.25
+    },
+    "combo_compat_facts": {
+      "ca": 2,
+      "ce": 4,
+      "i": 0.6667
+    },
+    "combo_compat_findings": {
+      "ca": 1,
+      "ce": 3,
+      "i": 0.75
+    },
+    "combo_workbench": {
+      "ca": 6,
+      "ce": 5,
+      "i": 0.4545
+    },
+    "combo_workbench_base": {
+      "ca": 4,
+      "ce": 2,
+      "i": 0.3333
+    },
+    "combo_workbench_materialize": {
+      "ca": 1,
+      "ce": 5,
+      "i": 0.8333
+    },
+    "combo_workbench_project": {
+      "ca": 2,
+      "ce": 3,
+      "i": 0.6
+    },
+    "combo_workbench_query": {
+      "ca": 2,
+      "ce": 3,
+      "i": 0.6
+    },
     "commit_title_guard": {
       "ca": 1,
       "ce": 0,
@@ -322,9 +373,9 @@
       "i": 0.0
     },
     "conformance_scan": {
-      "ca": 35,
+      "ca": 39,
       "ce": 6,
-      "i": 0.1463
+      "i": 0.1333
     },
     "content_face": {
       "ca": 2,
@@ -408,8 +459,8 @@
     },
     "delivery": {
       "ca": 2,
-      "ce": 1,
-      "i": 0.3333
+      "ce": 2,
+      "i": 0.5
     },
     "dep_closure": {
       "ca": 1,
@@ -457,9 +508,44 @@
       "i": 1.0
     },
     "domain_pack": {
-      "ca": 2,
+      "ca": 3,
       "ce": 7,
-      "i": 0.7778
+      "i": 0.7
+    },
+    "domain_pack_wizard": {
+      "ca": 1,
+      "ce": 6,
+      "i": 0.8571
+    },
+    "domain_pack_wizard_base": {
+      "ca": 6,
+      "ce": 1,
+      "i": 0.1429
+    },
+    "domain_pack_wizard_build": {
+      "ca": 4,
+      "ce": 1,
+      "i": 0.2
+    },
+    "domain_pack_wizard_copy": {
+      "ca": 1,
+      "ce": 6,
+      "i": 0.8571
+    },
+    "domain_pack_wizard_render": {
+      "ca": 3,
+      "ce": 3,
+      "i": 0.5
+    },
+    "domain_pack_wizard_templates": {
+      "ca": 3,
+      "ce": 1,
+      "i": 0.25
+    },
+    "domain_pack_wizard_validate": {
+      "ca": 2,
+      "ce": 9,
+      "i": 0.8182
     },
     "drill_fidelity": {
       "ca": 0,
@@ -797,7 +883,7 @@
       "i": 0.0112
     },
     "json_schema": {
-      "ca": 11,
+      "ca": 12,
       "ce": 0,
       "i": 0.0
     },
@@ -953,8 +1039,23 @@
     },
     "mcp_ops": {
       "ca": 0,
-      "ce": 7,
+      "ce": 6,
       "i": 1.0
+    },
+    "mcp_ops_common": {
+      "ca": 1,
+      "ce": 7,
+      "i": 0.875
+    },
+    "mcp_ops_defs": {
+      "ca": 2,
+      "ce": 0,
+      "i": 0.0
+    },
+    "mcp_ops_extras": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
     },
     "mcp_package": {
       "ca": 1,
@@ -978,6 +1079,11 @@
     },
     "missing_sentinel": {
       "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "mme_contract": {
+      "ca": 0,
       "ce": 0,
       "i": 0.0
     },
@@ -1041,6 +1147,11 @@
       "ce": 0,
       "i": 0.0
     },
+    "on06_g06_readonly_view": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
     "ops": {
       "ca": 0,
       "ce": 3,
@@ -1072,9 +1183,9 @@
       "i": 0.6
     },
     "pack_combo": {
-      "ca": 3,
+      "ca": 8,
       "ce": 8,
-      "i": 0.7273
+      "i": 0.5
     },
     "package_index": {
       "ca": 1,
@@ -1152,14 +1263,14 @@
       "i": 0.0
     },
     "pipelinerun": {
-      "ca": 1,
+      "ca": 2,
       "ce": 6,
-      "i": 0.8571
+      "i": 0.75
     },
     "plan_token": {
-      "ca": 1,
-      "ce": 0,
-      "i": 0.0
+      "ca": 2,
+      "ce": 1,
+      "i": 0.3333
     },
     "plog": {
       "ca": 0,
@@ -1216,10 +1327,15 @@
       "ce": 1,
       "i": 0.5
     },
+    "prose_command_face": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
     "prose_lint": {
       "ca": 3,
-      "ce": 1,
-      "i": 0.25
+      "ce": 2,
+      "i": 0.4
     },
     "protocol_golden": {
       "ca": 0,
@@ -1232,9 +1348,9 @@
       "i": 0.0
     },
     "protocol_wizard": {
-      "ca": 0,
+      "ca": 1,
       "ce": 2,
-      "i": 1.0
+      "i": 0.6667
     },
     "provenance_external": {
       "ca": 0,
@@ -1245,6 +1361,11 @@
       "ca": 2,
       "ce": 3,
       "i": 0.6
+    },
+    "py_ops": {
+      "ca": 1,
+      "ce": 11,
+      "i": 0.9167
     },
     "quality_baseline": {
       "ca": 7,
@@ -1412,9 +1533,9 @@
       "i": 0.0
     },
     "schema_lint": {
-      "ca": 7,
+      "ca": 8,
       "ce": 3,
-      "i": 0.3
+      "i": 0.2727
     },
     "schema_pins": {
       "ca": 1,
@@ -1533,8 +1654,13 @@
     },
     "text_hygiene": {
       "ca": 0,
-      "ce": 2,
+      "ce": 3,
       "i": 1.0
+    },
+    "text_hygiene_version": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
     },
     "timestamp": {
       "ca": 1,
@@ -1562,11 +1688,61 @@
       "i": 1.0
     },
     "trust_boundary": {
-      "ca": 3,
+      "ca": 4,
       "ce": 1,
-      "i": 0.25
+      "i": 0.2
     },
     "unknown_policy": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_cli_auto_flags": {
+      "ca": 2,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_cli_fixture_zero_auto": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_cli_multi_auto": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_cli_readonly_auto": {
+      "ca": 1,
+      "ce": 1,
+      "i": 0.5
+    },
+    "v7_cli_seeded_auto": {
+      "ca": 1,
+      "ce": 1,
+      "i": 0.5
+    },
+    "v7_cli_write_auto": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_cli_write_discovered_auto": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_cli_write_seeded_auto": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_readonly_ops": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "v7_write_ops": {
       "ca": 1,
       "ce": 0,
       "i": 0.0
@@ -1655,6 +1831,30 @@
   "note": "存量耦合债登记（棘轮：只许减少；新增环/SDP 违例判 FAIL，除非评审后重登）",
   "schema": "nf-coupling/1",
   "sdp": [
+    [
+      "combo_compat_base",
+      "combo_workbench"
+    ],
+    [
+      "combo_workbench",
+      "combo_compat"
+    ],
+    [
+      "combo_workbench",
+      "combo_workbench_materialize"
+    ],
+    [
+      "combo_workbench",
+      "combo_workbench_project"
+    ],
+    [
+      "combo_workbench",
+      "combo_workbench_query"
+    ],
+    [
+      "combo_workbench_base",
+      "pack_combo"
+    ],
     [
       "conformance_scan",
       "import_graph"

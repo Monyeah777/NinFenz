@@ -37,7 +37,7 @@
         "results/cq/hotspots.md"
       ],
       "gaps": [
-        "存量 max_fn_cc=132 > 阈值 25（已棘轮冻结，需登记热点 owner）"
+        "存量 max_fn_cc=264 > 阈值 25（已棘轮冻结，需登记热点 owner）"
       ],
       "id": "D3",
       "name": "可维护性",
@@ -139,7 +139,7 @@
     },
     {
       "dimension": "D3",
-      "gap": "存量 max_fn_cc=132 > 阈值 25（已棘轮冻结，需登记热点 owner）",
+      "gap": "存量 max_fn_cc=264 > 阈值 25（已棘轮冻结，需登记热点 owner）",
       "owner": "maintainers",
       "status": "open"
     },

@@ -21,7 +21,11 @@ REPO = Path(__file__).resolve().parents[1]
 TESTS = REPO / "app" / "tests"
 if str(TESTS) not in sys.path:
     sys.path.insert(0, str(TESTS))
-import windows_ux_contract as ux  # noqa: E402
+try:
+    import windows_ux_contract as ux  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/tests/windows_ux_contract.py（修复指引：恢复该测试辅助模块）", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def _csharp_sources() -> list[str]:

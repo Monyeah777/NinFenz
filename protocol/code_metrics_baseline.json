@@ -290,6 +290,51 @@
       "max_fn_cc": 9,
       "max_fn_lines": 32
     },
+    "desktop/src/core/combo_compat.py": {
+      "lines": 646,
+      "max_fn_cc": 23,
+      "max_fn_lines": 73
+    },
+    "desktop/src/core/combo_compat_base.py": {
+      "lines": 398,
+      "max_fn_cc": 16,
+      "max_fn_lines": 32
+    },
+    "desktop/src/core/combo_compat_facts.py": {
+      "lines": 408,
+      "max_fn_cc": 20,
+      "max_fn_lines": 43
+    },
+    "desktop/src/core/combo_compat_findings.py": {
+      "lines": 387,
+      "max_fn_cc": 22,
+      "max_fn_lines": 57
+    },
+    "desktop/src/core/combo_workbench.py": {
+      "lines": 609,
+      "max_fn_cc": 19,
+      "max_fn_lines": 60
+    },
+    "desktop/src/core/combo_workbench_base.py": {
+      "lines": 315,
+      "max_fn_cc": 14,
+      "max_fn_lines": 53
+    },
+    "desktop/src/core/combo_workbench_materialize.py": {
+      "lines": 197,
+      "max_fn_cc": 15,
+      "max_fn_lines": 45
+    },
+    "desktop/src/core/combo_workbench_project.py": {
+      "lines": 372,
+      "max_fn_cc": 24,
+      "max_fn_lines": 76
+    },
+    "desktop/src/core/combo_workbench_query.py": {
+      "lines": 271,
+      "max_fn_cc": 22,
+      "max_fn_lines": 34
+    },
     "desktop/src/core/commit_title_guard.py": {
       "lines": 22,
       "max_fn_cc": 5,
@@ -464,6 +509,41 @@
       "lines": 127,
       "max_fn_cc": 1,
       "max_fn_lines": 8
+    },
+    "desktop/src/core/domain_pack_wizard.py": {
+      "lines": 276,
+      "max_fn_cc": 21,
+      "max_fn_lines": 53
+    },
+    "desktop/src/core/domain_pack_wizard_base.py": {
+      "lines": 188,
+      "max_fn_cc": 7,
+      "max_fn_lines": 12
+    },
+    "desktop/src/core/domain_pack_wizard_build.py": {
+      "lines": 450,
+      "max_fn_cc": 21,
+      "max_fn_lines": 64
+    },
+    "desktop/src/core/domain_pack_wizard_copy.py": {
+      "lines": 525,
+      "max_fn_cc": 23,
+      "max_fn_lines": 82
+    },
+    "desktop/src/core/domain_pack_wizard_render.py": {
+      "lines": 367,
+      "max_fn_cc": 14,
+      "max_fn_lines": 31
+    },
+    "desktop/src/core/domain_pack_wizard_templates.py": {
+      "lines": 245,
+      "max_fn_cc": 3,
+      "max_fn_lines": 7
+    },
+    "desktop/src/core/domain_pack_wizard_validate.py": {
+      "lines": 645,
+      "max_fn_cc": 23,
+      "max_fn_lines": 103
     },
     "desktop/src/core/drill_fidelity.py": {
       "lines": 78,
@@ -956,9 +1036,24 @@
       "max_fn_lines": 32
     },
     "desktop/src/core/mcp_ops.py": {
-      "lines": 745,
-      "max_fn_cc": 22,
-      "max_fn_lines": 57
+      "lines": 380,
+      "max_fn_cc": 10,
+      "max_fn_lines": 30
+    },
+    "desktop/src/core/mcp_ops_common.py": {
+      "lines": 357,
+      "max_fn_cc": 18,
+      "max_fn_lines": 36
+    },
+    "desktop/src/core/mcp_ops_defs.py": {
+      "lines": 304,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
+    },
+    "desktop/src/core/mcp_ops_extras.py": {
+      "lines": 155,
+      "max_fn_cc": 10,
+      "max_fn_lines": 30
     },
     "desktop/src/core/mcp_package.py": {
       "lines": 134,
@@ -1049,6 +1144,11 @@
       "lines": 24,
       "max_fn_cc": 0,
       "max_fn_lines": 0
+    },
+    "desktop/src/core/on06_g06_readonly_view.py": {
+      "lines": 75,
+      "max_fn_cc": 8,
+      "max_fn_lines": 37
     },
     "desktop/src/core/ops.py": {
       "lines": 207,
@@ -1225,8 +1325,13 @@
       "max_fn_cc": 9,
       "max_fn_lines": 47
     },
+    "desktop/src/core/prose_command_face.py": {
+      "lines": 115,
+      "max_fn_cc": 8,
+      "max_fn_lines": 21
+    },
     "desktop/src/core/prose_lint.py": {
-      "lines": 311,
+      "lines": 239,
       "max_fn_cc": 9,
       "max_fn_lines": 21
     },
@@ -1254,6 +1359,11 @@
       "lines": 103,
       "max_fn_cc": 0,
       "max_fn_lines": 0
+    },
+    "desktop/src/core/py_ops.py": {
+      "lines": 137,
+      "max_fn_cc": 16,
+      "max_fn_lines": 38
     },
     "desktop/src/core/quality_baseline.py": {
       "lines": 65,
@@ -1541,9 +1651,14 @@
       "max_fn_lines": 0
     },
     "desktop/src/core/text_hygiene.py": {
-      "lines": 393,
+      "lines": 378,
       "max_fn_cc": 10,
       "max_fn_lines": 31
+    },
+    "desktop/src/core/text_hygiene_version.py": {
+      "lines": 64,
+      "max_fn_cc": 9,
+      "max_fn_lines": 17
     },
     "desktop/src/core/timestamp.py": {
       "lines": 225,
@@ -1579,6 +1694,56 @@
       "lines": 31,
       "max_fn_cc": 4,
       "max_fn_lines": 9
+    },
+    "desktop/src/core/v7_cli_auto_flags.py": {
+      "lines": 52,
+      "max_fn_cc": 15,
+      "max_fn_lines": 28
+    },
+    "desktop/src/core/v7_cli_fixture_zero_auto.py": {
+      "lines": 50,
+      "max_fn_cc": 23,
+      "max_fn_lines": 27
+    },
+    "desktop/src/core/v7_cli_multi_auto.py": {
+      "lines": 106,
+      "max_fn_cc": 13,
+      "max_fn_lines": 18
+    },
+    "desktop/src/core/v7_cli_readonly_auto.py": {
+      "lines": 137,
+      "max_fn_cc": 22,
+      "max_fn_lines": 35
+    },
+    "desktop/src/core/v7_cli_seeded_auto.py": {
+      "lines": 143,
+      "max_fn_cc": 25,
+      "max_fn_lines": 35
+    },
+    "desktop/src/core/v7_cli_write_auto.py": {
+      "lines": 65,
+      "max_fn_cc": 23,
+      "max_fn_lines": 29
+    },
+    "desktop/src/core/v7_cli_write_discovered_auto.py": {
+      "lines": 83,
+      "max_fn_cc": 10,
+      "max_fn_lines": 15
+    },
+    "desktop/src/core/v7_cli_write_seeded_auto.py": {
+      "lines": 108,
+      "max_fn_cc": 10,
+      "max_fn_lines": 22
+    },
+    "desktop/src/core/v7_readonly_ops.py": {
+      "lines": 205,
+      "max_fn_cc": 8,
+      "max_fn_lines": 18
+    },
+    "desktop/src/core/v7_write_ops.py": {
+      "lines": 76,
+      "max_fn_cc": 9,
+      "max_fn_lines": 40
     },
     "desktop/src/core/validator.py": {
       "lines": 100,
@@ -1698,7 +1863,7 @@
     "scripts/bench_capability_registry.py": {
       "lines": 99,
       "max_fn_cc": 4,
-      "max_fn_lines": 32
+      "max_fn_lines": 31
     },
     "scripts/bench_replace.py": {
       "lines": 127,
@@ -1865,6 +2030,11 @@
       "max_fn_cc": 6,
       "max_fn_lines": 34
     },
+    "scripts/gen_form_preview_fixtures.py": {
+      "lines": 155,
+      "max_fn_cc": 8,
+      "max_fn_lines": 65
+    },
     "scripts/gen_third_party_notices.py": {
       "lines": 284,
       "max_fn_cc": 12,
@@ -1936,24 +2106,79 @@
       "max_fn_lines": 26
     },
     "scripts/nf.py": {
-      "lines": 5434,
-      "max_fn_cc": 51,
-      "max_fn_lines": 312
+      "lines": 4744,
+      "max_fn_cc": 30,
+      "max_fn_lines": 279
     },
     "scripts/nf_capabilities.py": {
-      "lines": 1158,
-      "max_fn_cc": 60,
-      "max_fn_lines": 87
+      "lines": 426,
+      "max_fn_cc": 21,
+      "max_fn_lines": 59
+    },
+    "scripts/nf_capabilities_request_specs.py": {
+      "lines": 795,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
+    },
+    "scripts/nf_capabilities_schema.py": {
+      "lines": 470,
+      "max_fn_cc": 20,
+      "max_fn_lines": 56
+    },
+    "scripts/nf_capabilities_schema_overrides_a.py": {
+      "lines": 707,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
+    },
+    "scripts/nf_capabilities_schema_overrides_b.py": {
+      "lines": 470,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
+    },
+    "scripts/nf_capabilities_tables.py": {
+      "lines": 101,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
+    },
+    "scripts/nf_capabilities_views.py": {
+      "lines": 100,
+      "max_fn_cc": 13,
+      "max_fn_lines": 29
+    },
+    "scripts/nf_capability_index.py": {
+      "lines": 27,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "scripts/nf_client.py": {
       "lines": 187,
       "max_fn_cc": 11,
       "max_fn_lines": 42
     },
+    "scripts/nf_port_catalog.py": {
+      "lines": 216,
+      "max_fn_cc": 18,
+      "max_fn_lines": 52
+    },
+    "scripts/nf_port_conformance.py": {
+      "lines": 269,
+      "max_fn_cc": 264,
+      "max_fn_lines": 204
+    },
+    "scripts/nf_surface_matrix.py": {
+      "lines": 626,
+      "max_fn_cc": 16,
+      "max_fn_lines": 62
+    },
     "scripts/nf_tools.py": {
-      "lines": 310,
-      "max_fn_cc": 19,
-      "max_fn_lines": 64
+      "lines": 270,
+      "max_fn_cc": 5,
+      "max_fn_lines": 20
+    },
+    "scripts/nf_tools_build.py": {
+      "lines": 283,
+      "max_fn_cc": 11,
+      "max_fn_lines": 54
     },
     "scripts/nf_verify.py": {
       "lines": 887,
@@ -1964,6 +2189,16 @@
       "lines": 47,
       "max_fn_cc": 6,
       "max_fn_lines": 22
+    },
+    "scripts/on06_slice.py": {
+      "lines": 2570,
+      "max_fn_cc": 60,
+      "max_fn_lines": 392
+    },
+    "scripts/on10_migration_guard.py": {
+      "lines": 1185,
+      "max_fn_cc": 107,
+      "max_fn_lines": 281
     },
     "scripts/ops_drill.py": {
       "lines": 68,
@@ -1984,6 +2219,16 @@
       "lines": 128,
       "max_fn_cc": 23,
       "max_fn_lines": 45
+    },
+    "scripts/perf_gate_baseline.py": {
+      "lines": 107,
+      "max_fn_cc": 10,
+      "max_fn_lines": 65
+    },
+    "scripts/perf_gate_merge_captures.py": {
+      "lines": 191,
+      "max_fn_cc": 36,
+      "max_fn_lines": 150
     },
     "scripts/pkg.py": {
       "lines": 122,
@@ -2169,6 +2414,81 @@
       "lines": 330,
       "max_fn_cc": 10,
       "max_fn_lines": 43
+    },
+    "scripts/windows_csharp_coverage.py": {
+      "lines": 244,
+      "max_fn_cc": 14,
+      "max_fn_lines": 53
+    },
+    "scripts/windows_defect_hunter.py": {
+      "lines": 2004,
+      "max_fn_cc": 36,
+      "max_fn_lines": 213
+    },
+    "scripts/windows_docs_stats.py": {
+      "lines": 152,
+      "max_fn_cc": 15,
+      "max_fn_lines": 28
+    },
+    "scripts/windows_evidence_guard.py": {
+      "lines": 589,
+      "max_fn_cc": 22,
+      "max_fn_lines": 70
+    },
+    "scripts/windows_feature_ledger_gate.py": {
+      "lines": 244,
+      "max_fn_cc": 88,
+      "max_fn_lines": 133
+    },
+    "scripts/windows_gates_freshness.py": {
+      "lines": 189,
+      "max_fn_cc": 31,
+      "max_fn_lines": 60
+    },
+    "scripts/windows_i18n_lint.py": {
+      "lines": 362,
+      "max_fn_cc": 53,
+      "max_fn_lines": 107
+    },
+    "scripts/windows_internal_quality_ratchet.py": {
+      "lines": 335,
+      "max_fn_cc": 29,
+      "max_fn_lines": 80
+    },
+    "scripts/windows_nuget_audit.py": {
+      "lines": 219,
+      "max_fn_cc": 28,
+      "max_fn_lines": 66
+    },
+    "scripts/windows_nuget_sbom.py": {
+      "lines": 320,
+      "max_fn_cc": 27,
+      "max_fn_lines": 77
+    },
+    "scripts/windows_perf_gate.py": {
+      "lines": 471,
+      "max_fn_cc": 38,
+      "max_fn_lines": 104
+    },
+    "scripts/windows_perf_json.py": {
+      "lines": 177,
+      "max_fn_cc": 15,
+      "max_fn_lines": 28
+    },
+    "scripts/windows_risk_ledger.py": {
+      "lines": 387,
+      "max_fn_cc": 62,
+      "max_fn_lines": 109
+    },
+    "scripts/windows_startup_bench.py": {
+      "lines": 65,
+      "max_fn_cc": 5,
+      "max_fn_lines": 15
+    },
+    "scripts/windows_ux_contract_gate.py": {
+      "lines": 117,
+      "max_fn_cc": 8,
+      "max_fn_lines": 30
     },
     "scripts/workflow_policy.py": {
       "lines": 42,

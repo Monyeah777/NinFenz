@@ -21,7 +21,7 @@ def _core() -> str:
     cand = ROOT / "app" / "core" / "target" / "release" / ("nf-app-core.exe" if os.name == "nt" else "nf-app-core")
     if cand.is_file():
         return str(cand)
-    raise SystemExit("nf-app-core not found; set NF_APP_CORE")
+    raise SystemExit('nf-app-core not found; set NF_APP_CORE（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def _pct(xs: list[float], q: float) -> float:

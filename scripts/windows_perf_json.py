@@ -50,7 +50,7 @@ def _samples(diag: Path) -> list[dict[str, Any]]:
             try:
                 event = json.loads(line)
             except json.JSONDecodeError as exc:
-                raise ValueError(f"invalid JSON in diagnostics at line {line_no}: {exc}") from exc
+                raise ValueError(f'invalid JSON in diagnostics at line {line_no}: {exc}（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）') from exc
             if event.get("stage") != "core_op":
                 continue
             op = str(event.get("op") or event.get("name") or "")

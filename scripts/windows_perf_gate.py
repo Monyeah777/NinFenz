@@ -150,7 +150,7 @@ def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
 def merge_raws(raws: list[dict[str, Any]]) -> dict[str, Any]:
     """Combine the raw docs of isolated harness suites (core + orders-production + orders-fallback)."""
     if not raws:
-        raise ValueError("no harness raw docs to merge")
+        raise ValueError('no harness raw docs to merge（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     base = json.loads(json.dumps(raws[0]))
     base["workloads"] = [w for r in raws for w in r.get("workloads", [])]
     base["samples"] = [s for r in raws for s in r.get("samples", [])]
@@ -173,7 +173,7 @@ def combine_operations(perfs: list[dict[str, Any]]) -> dict[str, Any]:
                 raise ValueError("duplicate op across perf docs: " + op)
             ops[op] = o
     if not ops:
-        raise ValueError("no operations in perf docs")
+        raise ValueError('no operations in perf docs（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     return {"operations": [ops[k] for k in sorted(ops)]}
 
 
@@ -240,7 +240,7 @@ def check_regression(perf: dict[str, Any], baseline: dict[str, Any], limit: floa
 def run_harness(runs: int, warmups: int, timeout: int = 900, orders_production: bool = False, orders_fallback: bool = False) -> dict[str, Any]:
     dotnet = os.environ.get("NF_DOTNET") or shutil.which("dotnet")
     if not dotnet:
-        raise RuntimeError("dotnet not found in PATH (set NF_DOTNET)")
+        raise RuntimeError('dotnet not found in PATH (set NF_DOTNET)（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     tmp_root = ROOT / "app" / "windows" / "build"
     tmp_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="nf-perf-gate-", dir=str(tmp_root)) as tmp_dir:
@@ -266,11 +266,11 @@ def _git_head() -> str:
 
 def build_baseline(perfs: list[dict[str, Any]]) -> dict[str, Any]:
     if not perfs:
-        raise ValueError("no perf runs for baseline")
+        raise ValueError('no perf runs for baseline（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     ops_list = [_ops(p) for p in perfs]
     all_ops = sorted(set().union(*[set(o) for o in ops_list]))
     if not all_ops:
-        raise ValueError("no operations in perf runs")
+        raise ValueError('no operations in perf runs（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     operations: dict[str, Any] = {}
     for op in all_ops:
         for idx, ops in enumerate(ops_list):

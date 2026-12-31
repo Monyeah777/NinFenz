@@ -29,7 +29,11 @@ TESTS = ROOT / "app" / "tests"
 if str(TESTS) not in sys.path:
     sys.path.insert(0, str(TESTS))
 
-import perf_gate as pg  # noqa: E402
+try:
+    import perf_gate as pg  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/tests/perf_gate.py（修复指引：恢复 app/tests/perf_gate.py 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def main(argv: list[str] | None = None) -> int:

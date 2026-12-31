@@ -316,7 +316,10 @@ class PurityScanTest(unittest.TestCase):
         # 2026-12-20：23 -> 33（V6-14/15/17 新面的 11 处已登记站点：combo_compat 写锁 1、
         #   combo_workbench 写锁/物化回滚/建单回滚 5、domain_pack_wizard 校验临时根/安装回滚 5；
         #   均在 SINK_ALLOW 写明不可注入理由，未登记 sink 仍由上一断言判死）
-        self.assertLessEqual(stats.get("sinks", 0), 33)
+        # 2026-12-31：33 -> 38（CI 门禁收口：on06_slice.py 冻结评估器 exec 1 + 临时根 rmtree 1 +
+        #   blob 夹具 unlink 2、windows_evidence_guard.py 自测临时仓 rmtree 1；均已在 SINK_ALLOW
+        #   写明不可注入理由——落点均为本模块 tempfile 现建或仓内钉住来源，未登记 sink 仍判死）
+        self.assertLessEqual(stats.get("sinks", 0), 38)
 
 
 class SinkRegistryTest(unittest.TestCase):

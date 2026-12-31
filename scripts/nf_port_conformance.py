@@ -20,9 +20,17 @@ for p in (ROOT / "app" / "cli", ROOT / "scripts"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from nf_app.canonical import canonical_bytes  # noqa: E402
+try:
+    from nf_app.canonical import canonical_bytes  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/cli/nf_app（修复指引：恢复 app/cli 控制面或检查 PYTHONPATH 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 import nf_port_catalog  # noqa: E402
-from jsonschema import Draft202012Validator  # noqa: E402
+try:
+    from jsonschema import Draft202012Validator  # noqa: E402
+except ImportError:
+    print("✗ 缺 jsonschema（修复指引：pip install -r .github/requirements-ci.txt 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 
 OUT = ROOT / "app" / "port-conformance-report.json"
 SCHEMA = "nf-port-conformance-report/1"

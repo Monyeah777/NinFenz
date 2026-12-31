@@ -22,7 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / 'app' / 'tests'
 if str(TESTS) not in sys.path:
     sys.path.insert(0, str(TESTS))
-import perf_gate as pg  # noqa: E402
+try:
+    import perf_gate as pg  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/tests/perf_gate.py（修复指引：恢复 app/tests/perf_gate.py 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 
 REPORT = 'results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-PERF-BASELINE-REPORT.md'
 
@@ -78,12 +82,12 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             old = checks[cid]
             if str(rec.get('metric', '')).lower() != str(old['metric']).lower():
-                raise pg.PerfGateConfigError(f'{cid}: metric mismatch capture={rec.get("metric")} baseline={old["metric"]}')
+                raise pg.PerfGateConfigError(f"{cid}: metric mismatch capture={rec.get('metric')} baseline={old['metric']}（修复指引：按报错说明修正输入或环境后重试）")
             if abs(float(rec['budget_ms']) - float(old['budget_ms'])) > 1e-6:
-                raise pg.PerfGateConfigError(f'{cid}: budget mismatch capture={rec["budget_ms"]} baseline={old["budget_ms"]}')
+                raise pg.PerfGateConfigError(f"{cid}: budget mismatch capture={rec['budget_ms']} baseline={old['budget_ms']}（修复指引：按报错说明修正输入或环境后重试）")
             rms = [float(x) for x in (rec.get('round_metrics_ms') or [])]
             if not rms:
-                raise pg.PerfGateConfigError(f'{cid}: clean capture record has no round metrics')
+                raise pg.PerfGateConfigError(f'{cid}: clean capture record has no round metrics（修复指引：按报错说明修正输入或环境后重试）')
             baseline_ms = round(float(statistics.median(rms)), 4)
             worst = max(rms)
             spread_ratio = (worst / baseline_ms) if baseline_ms > 0 else 1.0

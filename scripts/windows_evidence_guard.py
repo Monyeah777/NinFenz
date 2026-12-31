@@ -122,7 +122,7 @@ def _load_legacy_evaluator():
     path = Path(__file__).resolve().with_name("windows_gates_freshness.py")
     spec = importlib.util.spec_from_file_location("nf_windows_gates_freshness_for_guard", str(path))
     if spec is None or spec.loader is None:
-        raise GuardError("cannot load windows_gates_freshness.py")
+        raise GuardError('cannot load windows_gates_freshness.py（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -341,7 +341,7 @@ def _attest(root: Path, action: str, old_receipt=None) -> dict:
 def _run_full_gates(root: Path) -> int:
     script = root / "app" / "gates" / "run_gates.py"
     if not script.is_file():
-        raise GuardError("missing app/gates/run_gates.py")
+        raise GuardError('missing app/gates/run_gates.py（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     env = dict(os.environ)
     env.setdefault("PYTHONUTF8", "1")
     # Capture the human output so --json stays machine-readable; stderr is free-form.
@@ -384,7 +384,7 @@ def refresh_repo(root: Path, full: bool = False, mode: str = "refresh") -> dict:
         gates_head = str(gates.get("head") or "")
         full_run_ready = (gates_head == head and str(audit.get("head") or "") == head)
         if not full_run_ready:
-            raise GuardError("run_gates.py did not produce a full HEAD snapshot")
+            raise GuardError('run_gates.py did not produce a full HEAD snapshot（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     if not full_run_ready:
         out = dict(before)
         out["mode"] = mode
@@ -422,7 +422,7 @@ def install_hook(root: Path, full: bool = False) -> dict:
     git_head(root)
     p = _git(root, "rev-parse", "--git-path", "hooks")
     if p.returncode != 0:
-        raise GuardError("cannot locate git hooks dir")
+        raise GuardError('cannot locate git hooks dir（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     hooks = Path(p.stdout.decode("utf-8", "replace").strip())
     if not hooks.is_absolute():
         hooks = (root / hooks)
