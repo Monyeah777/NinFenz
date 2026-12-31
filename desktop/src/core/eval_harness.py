@@ -19,6 +19,7 @@ from typing import Any
 from core import json_doc
 
 from ._eval_harness._base import GUIDE
+from ._eval_harness._compare import compare  # noqa: F401 - 拆片后的门面重导出（公开面：core.eval_harness.compare）
 
 PROTOCOL_SCHEMA = "nf-eval-protocol/1"
 RUN_SCHEMA = "nf-eval-run/1"

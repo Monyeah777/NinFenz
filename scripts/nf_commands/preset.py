@@ -36,7 +36,7 @@ def run(args, open_store, portable_path, machine_fail, rel_out) -> int:
         return next((p for p in store.list_presets() if p.name == want), None)
 
     if sub == "ls":
-        rows = [p.tojson() for p in store.list_presets()]
+        rows = [p.to_json() for p in store.list_presets()]
         if wantjson:
             print(json.dumps({"kind": "preset-ls", "home": home_txt,
                                "count": len(rows), "rows": rows},
@@ -57,7 +57,7 @@ def run(args, open_store, portable_path, machine_fail, rel_out) -> int:
                                  % args.name, 1)
         if wantjson:
             print(json.dumps({"kind": "preset-show", "home": home_txt,
-                               "preset": p.tojson()},
+                               "preset": p.to_json()},
                               ensure_ascii=False, indent=2, sort_keys=True))
         else:
             print("== nf preset show %s ==" % p.name)
@@ -101,7 +101,7 @@ def run(args, open_store, portable_path, machine_fail, rel_out) -> int:
         path = store.save_preset(p)
         if wantjson:
             print(json.dumps({"kind": "preset-save", "ok": True, "name": p.name,
-                               "path": portable_path(path), "preset": p.tojson()},
+                               "path": portable_path(path), "preset": p.to_json()},
                               ensure_ascii=False, indent=2, sort_keys=True))
         else:
             print("  ✓ 预设已保存：%s（%s）" % (p.name, portable_path(path)))
@@ -145,7 +145,7 @@ def run(args, open_store, portable_path, machine_fail, rel_out) -> int:
         store.save_preset(p)
     if wantjson:
         print(json.dumps({"kind": "preset-import", "ok": True, "name": p.name,
-                           "home": home_txt, "preset": p.tojson()},
+                           "home": home_txt, "preset": p.to_json()},
                           ensure_ascii=False, indent=2, sort_keys=True))
     else:
         print("  ✓ 预设已导入本机：%s（%s）" % (p.name, home_txt))

@@ -3274,7 +3274,7 @@ def _cmd_domain_pack(args):
     except ImportError:
         print("  ✗ 缺 scripts/nf_commands/domain_pack.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
-    return run(args, ROOT)
+    return run(args, ROOT, _portable_path)
 
 
 def _cmd_combine(args):
@@ -3463,7 +3463,9 @@ _PATH_FLAG_DESTS = ("out", "dest", "build_dest", "save_path", "store", "trace", 
                     # 认知工作台 / 桥 / 作业 / Ingress（2026-11-08 新增面）
                     "claim_file", "cc_result", "commitment", "obligation", "delta",
                     "receipt", "job_id", "ledger", "ingress_policy", "evidence", "pairs",
-                    "intent")
+                    "intent",
+                    # Port Graph 拆分后的新面（2026-12-31）：file/from_file/params_file/plan_token 收路径
+                    "file", "from_file", "params_file", "plan_token")
 
 
 def _path_writing_issue(args) -> str:
@@ -3501,6 +3503,10 @@ def _path_writing_issue(args) -> str:
 #: 就漏出闸门」——所以改成**枚举为准**，并由 `test_cli_error_framing.PathFlagCoverageTest`
 #: 的对账判据保证「枚举到的文本类参数都在这里，或写明为什么豁免」。
 _UTF8_BINARY_EXEMPT = {"key_file": "HMAC 密钥是字节", "ssh_key": "SSH 私钥是字节",
+                       # 非读盘输入（内联文字 / 整数 / hex 摘要）——列在豁免表里并说明，免得被当文件读
+                       "content": "--content 是内联的新文件内容（文字），不是路径",
+                       "revision": "--revision 是 revision 整数序号（快照序号），不是文件",
+                       "subject_digest": "--subject-digest 是 sha256 hex 摘要，不是文件",
                        "label_object": "被标注对象可以是任意字节（图片/音视频）",
                        "evidence_bundle": "证据包是 zip（二进制容器）",
                        "revocations_seed": "ed25519 种子是 32 字节原始值（不能按 UTF-8 读）",
@@ -3522,7 +3528,9 @@ _UTF8_TEXT_DESTS = ("a", "action", "artifact", "b", "baseline", "check", "check_
                     "claim_file", "cc_result", "commitment", "obligation", "delta",
                     "receipt", "ingress_policy", "evidence", "pairs",
                     "delta_json", "payload_json", "payload", "witness", "kt_keys",
-                    "research_topic", "sheet", "pairs", "pack_checklist", "intent")
+                    "research_topic", "sheet", "pairs", "pack_checklist", "intent",
+                    # Port Graph 拆分后的新面（2026-12-31）：读盘文本入口
+                    "from_file", "params_file", "plan_token", "token")
 
 
 def _utf8_text_issue(args) -> str:

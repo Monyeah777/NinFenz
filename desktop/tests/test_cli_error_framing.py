@@ -433,6 +433,9 @@ class PathFlagCoverageTest(unittest.TestCase):
         "payload": "--payload 是算子 witness 的 JSON 文本文件**内容**入口（读文本，不进路径闸门）",
         "research_topic": "--plan 的取值是**研究主题文字**（不是路径）",
         "witness": "--witness 是状态迁移见证的 JSON 文本（内联/文件两用，按文本过闸）",
+        "content": "--content 是内联的新文件内容（文字），不是落点",
+        "revision": "--revision 是 revision 整数序号（快照选择），不是路径",
+        "subject_digest": "--subject-digest 是 sha256 hex 摘要，不是路径",
     }
     PATHISH = re.compile(r"文件|路径|目录|JSON|快照|密钥|信封")
 

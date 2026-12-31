@@ -81,14 +81,19 @@ def dict_literal_faces(src: str):
 
 class JsonFaceStaticTest(unittest.TestCase):
     def setUp(self):
-        self.src = Path(NF).read_text(encoding="utf-8")
+        # 命令体已迁入 scripts/nf_commands/*.py（Port Graph 拆分）：静态面扫描必须整棵树扫，
+        # 否则只扫到 nf.py 里残留的 5 个字典面（实测 5 不 > 30，判据形同虚设）。
+        paths = [Path(NF), *sorted((ROOT / "scripts" / "nf_commands").glob("*.py"))]
+        self.sources = [(p.name, p.read_text(encoding="utf-8")) for p in paths]
 
     def test_scanner_is_not_vacuous(self):
         """判据不空转：必须真的扫到面（否则结构变了，本件形同虚设）。"""
-        self.assertGreater(len(dict_literal_faces(self.src)), 30)
+        total = sum(len(dict_literal_faces(src)) for _, src in self.sources)
+        self.assertGreater(total, 30)
 
     def test_dict_faces_carry_a_discriminant(self):
-        bad = sorted({"%s:%d" % (fn, ln) for ln, fn, ok in dict_literal_faces(self.src)
+        bad = sorted({"%s:%d" % (rel, ln) for rel, src in self.sources
+                      for ln, fn, ok in dict_literal_faces(src)
                       if not ok and fn not in STATIC_EXEMPT_FUNCS})
         self.assertEqual([], bad, "机器面字典缺面判别键（kind/schema）：%s" % bad[:12])
 
@@ -316,6 +321,18 @@ SKIP = {
     "label extract": "需参面（对象必填）——见 test_label_carrier.py::TestCli",
     "evidence batch": "需参面（TARGET 必填）——见 test_evidence_batch.py::TestCli",
     "label validate": "需参面（IR 文件必填）——见 test_label_ir.py::TestCli",
+    # 组合工作台 / 领域包向导 / 计划令牌（拆分后新增的面）：均需参或写面。
+    "combine workbench": "需参面（子命令必选）——真跑覆盖见 test_combo_workbench.py",
+    "domain-pack check": "写面/需参面（domain 必填）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack copy": "写面（改本机领域包）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack draft": "需参面（--params-file 必填）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack edit": "写面（改草稿）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack install": "写面（需 dpd_id + --confirm）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack new": "需参面（domain 必填）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack show": "需参面（dpd_id 必填）——真跑覆盖见 test_domain_pack_wizard.py",
+    "domain-pack validate": "需参面（dpd_id 必填）——真跑覆盖见 test_domain_pack_wizard.py",
+    "plan-token digest": "需参面（path 必填）——真跑覆盖见 test_plan_write_gate.py",
+    "plan-token show": "需参面（token 必填）——真跑覆盖见 test_plan_write_gate.py",
 }
 
 
