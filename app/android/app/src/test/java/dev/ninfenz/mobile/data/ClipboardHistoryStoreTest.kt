@@ -77,7 +77,7 @@ class ClipboardHistoryStoreTest {
         val dir = File(System.getProperty("java.io.tmpdir"), "clip-${System.nanoTime()}")
         dir.mkdirs()
         val s = store(dir)
-        assertTrue(s.record("api_key = sk-abcdefghijklmnop1234").isEmpty())
+        assertTrue(s.record("api_key = sk-abcdefghijklmnop").isEmpty())
         assertTrue(s.record("-----BEGIN PRIVATE KEY-----").isEmpty())
         assertTrue(s.record("ghp_abcdefghijklmnopqrstuvwxyz123456").isEmpty())
         assertTrue("普通文本仍可记录", s.record("普通正文").isNotEmpty())
