@@ -1391,6 +1391,11 @@ class NavigationConsistencyTest(unittest.TestCase):
         finally:
             fac.ZONES = original
 
+
+class TerminalEfficiencyTest(unittest.TestCase):
+    """终端效率：唯一前缀补全（少敲键）+ 宽度缓存（渲染热路径）。"""
+
+    @staticmethod
     def _index():
         return nf._shell_command_index()
 

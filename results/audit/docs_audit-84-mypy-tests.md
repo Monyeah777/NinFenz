@@ -31,9 +31,11 @@ subjects:
   - desktop/tests/test_cli_json_face.py:ab83d023dd24854cab36ffd0589355a24504d26d3757ee3197d8535fd39eeeef
   - desktop/tests/test_ccv3_adapter.py:22242c4ff06220fe095802a2762773ba5a0545e71166d515c86ea3af5eaf2de2
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
-  - desktop/tests/test_terminal.py:db48aac12ca28a7f88e4c013eee3b69a4742f83fc314d820e21fa52e2a62a9c4
+  - desktop/tests/test_terminal.py:9f37c5f9177bc6013c0caabdb42bf958383cd31e706e3a07a6cebd9e2507fa22
   - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
 ---
+> 重审（2026-12-31）：CI 门禁收口：terminal 测试类结构恢复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：terminal 判据取实际门面后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：terminal 判据 reload 修复后重绑（2026-12-31）
