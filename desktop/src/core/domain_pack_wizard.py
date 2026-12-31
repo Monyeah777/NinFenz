@@ -90,7 +90,7 @@ def _write_catalog(root: Optional[Any], doc: Dict[str, Any]) -> None:
                        json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
 def _assert_installable(rec: Dict[str, Any]) -> None:
     if rec["state"] == "installed":
-        raise _fail("草案已安装（%s）；不重复安装、不覆盖" % rec["id"], "NF-DPW-008",
+        raise _fail("草案已安装（%s）；不重复安装、不覆盖" % rec["id"], 'NF-DPW-008（修复指引：按报错说明修正输入或环境后重试）',
                           fix="用 nf domain-pack list 查看已安装记录；需要新版本请新建草案", exit_code=3)
     v = rec.get("validation")
     fresh_ok = (rec["state"] == "validated" and isinstance(v, dict) and v.get("ok") is True
@@ -98,12 +98,12 @@ def _assert_installable(rec: Dict[str, Any]) -> None:
                 and v.get("validated_digest") == rec["draft_digest"]
                 and not (v.get("issues") or []))
     if not fresh_ok:
-        raise _fail("安装被拒：草案不是 fresh validated（state=%s）" % rec["state"], "NF-DPW-006",
+        raise _fail("安装被拒：草案不是 fresh validated（state=%s）" % rec["state"], 'NF-DPW-006（修复指引：按报错说明修正输入或环境后重试）',
                           fix="先 nf domain-pack validate <id> 到 state=validated；修改后旧校验失效须重验",
                           path="$.validation", exit_code=3)
     sissues = _structural_issues(rec)
     if sissues:
-        raise _fail("安装被拒：草案结构/类别不完整（%s）" % sissues[0]["message"], "NF-DPW-020",
+        raise _fail("安装被拒：草案结构/类别不完整（%s）" % sissues[0]["message"], 'NF-DPW-020（修复指引：按报错说明修正输入或环境后重试）',
                           fix=sissues[0]["fix"], path=sissues[0]["path"], exit_code=3,
                           details={"issues": sissues})
 
@@ -121,7 +121,7 @@ def _write_staging(stage: Path, rec: Dict[str, Any]) -> None:
     for f in rec["files"]:
         rel = str(f["path"])
         if not _safe_rel(rel):
-            raise _fail("安装路径不安全：%r" % rel, "NF-DPW-015", fix="拒绝越界/绝对路径", exit_code=3)
+            raise _fail("安装路径不安全：%r" % rel, 'NF-DPW-015（修复指引：按报错说明修正输入或环境后重试）', fix="拒绝越界/绝对路径", exit_code=3)
         _write_staged_file(stage / Path(*rel.split("/")), str(f["content"]))
     for f in rec["files"]:
         sp = stage / Path(*str(f["path"]).split("/"))
@@ -158,7 +158,7 @@ def _install_fail(exc: Exception, catalog_file: Path, catalog_before: Optional[b
             shutil.rmtree(stage, ignore_errors=True)
     if isinstance(exc, WizardError):
         raise exc
-    raise _fail("安装失败（已回滚，无半成品）：%s: %s" % (type(exc).__name__, exc), "NF-DPW-016",
+    raise _fail("安装失败（已回滚，无半成品）：%s: %s" % (type(exc).__name__, exc), 'NF-DPW-016（修复指引：按报错说明修正输入或环境后重试）',
                       fix="检查数据根写权限/磁盘后重试；catalog 与既有包保持原状", path=str(target),
                       exit_code=1, details={"rolled_back": True}) from exc
 
@@ -181,7 +181,7 @@ def install_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_
     conflicts = _install_conflicts(rec, ns, catalog, target)
     if conflicts:
         raise _fail("安装目标已被占用：%s" % "；".join(
-            "%s:%s（%s）" % (c["namespace"], c["value"], c["owner"]) for c in conflicts[:4]), "NF-DPW-008",
+            "%s:%s（%s）" % (c["namespace"], c["value"], c["owner"]) for c in conflicts[:4]), 'NF-DPW-008（修复指引：按报错说明修正输入或环境后重试）',
             fix=conflicts[0]["fix"], path=conflicts[0]["value"], exit_code=3,
             details={"conflicts": conflicts})
     stage = staging_root(rt) / ("%s__%s__%s" % (pack, rec["id"][-8:], os.getpid()))
@@ -231,7 +231,7 @@ PY_OPS: Dict[str, str] = {
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     """registry 发布的 Python op（domain-pack-*）：MCP / nf_op / CLI 共用同一入口。"""
     if name not in PY_OPS:
-        raise _fail("未知域包向导 op：%r" % (name,), "NF-DPW-017",
+        raise _fail("未知域包向导 op：%r" % (name,), 'NF-DPW-017（修复指引：按报错说明修正输入或环境后重试）',
                           fix="只在 %s 内选" % ", ".join(sorted(PY_OPS)), exit_code=2)
     if req is None:
         req = {}
@@ -263,7 +263,7 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
         return validate_draft(root, repo, did, at=req.get("at"))
     if name == "domain-pack-install":
         return install_draft(root, repo, did, confirm=req.get("confirm") is True, at=req.get("at"))
-    raise _fail("未知域包向导 op：%r" % (name,), "NF-DPW-017", exit_code=2)
+    raise _fail("未知域包向导 op：%r" % (name,), 'NF-DPW-017（修复指引：按报错说明修正输入或环境后重试）', exit_code=2)
 __all__ = [
     "WizardError", "PY_OPS", "run_op", "DRAFT_SCHEMA", "TEMPLATE_SCHEMA", "SAMPLE_SCHEMA",
     "LIST_SCHEMA", "CATALOG_SCHEMA", "TEMPLATE_ID", "TEMPLATE_VERSION", "PARAM_KEYS",

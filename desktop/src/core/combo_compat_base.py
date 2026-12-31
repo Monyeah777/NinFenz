@@ -80,7 +80,7 @@ def _report_path(root: Optional[Any], report_id: str) -> Path:
 
 def _check_report_id(report_id: Any) -> str:
     if not isinstance(report_id, str) or not REPORT_ID_RE.fullmatch(report_id):
-        raise _err("报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,), "NF-CC-009",
+        raise _err("报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,), 'NF-CC-009（修复指引：按报错说明修正输入或环境后重试）',
                    fix="用 compat-list 查看已保存报告 id；不要用文件路径/前缀当 id", path="$.id", exit_code=2)
     return report_id
 
@@ -93,10 +93,10 @@ def _report_lock(root: Optional[Any], report_id: str) -> Iterator[Path]:
     try:
         fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError as exc:
-        raise _err("报告 %s 正被另一个写入者锁住：%s" % (report_id, lock), "NF-CC-011",
+        raise _err("报告 %s 正被另一个写入者锁住：%s" % (report_id, lock), 'NF-CC-011（修复指引：按报错说明修正输入或环境后重试）',
                    fix="等另一个写者完成；确认是残留锁后手工删除该 .lock 再试", path=str(lock)) from exc
     except OSError as exc:
-        raise _err("创建报告写锁失败：%s：%s" % (lock, exc), "NF-CC-012",
+        raise _err("创建报告写锁失败：%s：%s" % (lock, exc), 'NF-CC-012（修复指引：按报错说明修正输入或环境后重试）',
                    fix="检查数据根权限/磁盘") from exc
     try:
         os.write(fd, json.dumps({"pid": os.getpid(), "at": cw._now()}).encode("utf-8"))
@@ -116,7 +116,7 @@ def _write_report(root: Optional[Any], report_id: str, doc: Dict[str, Any]) -> P
     try:
         cw._atomic_write_text(path, cw._pretty(doc))
     except OSError as exc:
-        raise _err("报告写盘失败：%s：%s" % (path, exc), "NF-CC-012",
+        raise _err("报告写盘失败：%s：%s" % (path, exc), 'NF-CC-012（修复指引：按报错说明修正输入或环境后重试）',
                    fix="检查数据根权限/磁盘空间后重试；失败不得留下半截报告") from exc
     return path
 
@@ -218,17 +218,17 @@ def _finish(report: Dict[str, Any], acks: Optional[Sequence[Dict[str, Any]]] = N
 def _verify_report(doc: Dict[str, Any], *, require_saved: bool = False) -> None:
     errs = _validate_schema(doc)
     if errs:
-        raise _err("报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]), "NF-CC-001",
+        raise _err("报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]), 'NF-CC-001（修复指引：按报错说明修正输入或环境后重试）',
                    fix="按 app/schema/nf-combo-compat.schema.json 修正；不要手改报告文件硬过",
                    path=errs[0].split(":", 1)[0])
     digest = report_digest_of(doc)
     if digest != doc.get("report_digest"):
         raise _err("report_digest 与报告内容不一致（文件被改或损坏）：存 %s ≠ 复算 %s"
-                   % (doc.get("report_digest"), digest), "NF-CC-001",
+                   % (doc.get("report_digest"), digest), 'NF-CC-001（修复指引：按报错说明修正输入或环境后重试）',
                    fix="丢弃被改的报告，从工作台 compat-save 重新生成；不要手改 digest", path="$.report_digest")
     want_id = "ccp_" + digest[:16]
     if doc.get("id") != want_id:
-        raise _err("报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id), "NF-CC-001",
+        raise _err("报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id), 'NF-CC-001（修复指引：按报错说明修正输入或环境后重试）',
                    fix="重新 compat-save 生成", path="$.id")
     ids = [f.get("id") for f in doc.get("findings") or []]
     if len(ids) != len(set(ids)):
@@ -238,7 +238,7 @@ def _verify_report(doc: Dict[str, Any], *, require_saved: bool = False) -> None:
         f = by_id.get(a.get("finding_id"))
         if f is None or f.get("severity") != "soft":
             raise _err("acks 非法：finding %r 不存在或不是 soft（hard 永不可 ack）"
-                       % (a.get("finding_id"),), "NF-CC-001", fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
+                       % (a.get("finding_id"),), 'NF-CC-001（修复指引：按报错说明修正输入或环境后重试）', fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
                        path="$.acks")
         if a.get("report_digest") != doc.get("report_digest"):
             raise _err("acks 非法：report_digest 与本报告不符（旧报告的 ack 不可复用）；请核对输入后重试", "NF-CC-001",

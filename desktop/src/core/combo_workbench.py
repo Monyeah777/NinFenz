@@ -74,10 +74,10 @@ def _commit_revision(root: Optional[Any], old: Dict[str, Any], new: Dict[str, An
         try:
             existing = json.loads(snap.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            raise _fail("旧 revision 快照损坏：%s（%s）" % (snap, exc), "NF-CWB-001",
+            raise _fail("旧 revision 快照损坏：%s（%s）" % (snap, exc), 'NF-CWB-001（修复指引：按报错说明修正输入或环境后重试）',
                                  fix="不要覆盖历史；从备份恢复", path=str(snap)) from exc
         if canonical_bytes(existing) != canonical_bytes(old):
-            raise _fail("旧 revision 快照与当前内容不一致（拒绝覆盖历史）：%s" % snap, "NF-CWB-001",
+            raise _fail("旧 revision 快照与当前内容不一致（拒绝覆盖历史）：%s" % snap, 'NF-CWB-001（修复指引：按报错说明修正输入或环境后重试）',
                                  fix="保留历史快照；查清是否两个写者绕过 expected_revision", path=str(snap))
     else:
         _atomic_write_text(snap, _pretty(old))
@@ -96,7 +96,7 @@ def new_workbench(root: Optional[Any], repo: Optional[Any], name: str, selection
         raise _fail("name 不能为空（name 只是标签，不是身份）；请核对输入后重试", "NF-CWB-011", fix="给 --name <可读名称>", path="$.name")
     name = name.strip()
     if len(name) > MAX_NAME:
-        raise _fail("name 超长（>%d）" % MAX_NAME, "NF-CWB-011", fix="缩短显示名", path="$.name")
+        raise _fail("name 超长（>%d）" % MAX_NAME, 'NF-CWB-011（修复指引：按报错说明修正输入或环境后重试）', fix="缩短显示名", path="$.name")
     rp = _repo_path(repo)
     rt = _root_path(root)
     ts = _now(at)
@@ -129,7 +129,7 @@ def new_workbench(root: Optional[Any], repo: Optional[Any], name: str, selection
     with _locked(rt, wb_id):
         path = _wb_path(rt, wb_id)
         if path.exists():
-            raise _fail("工作台 id 冲突：%s 已存在" % wb_id, "NF-CWB-002", fix="重试或换 nonce")
+            raise _fail("工作台 id 冲突：%s 已存在" % wb_id, 'NF-CWB-002（修复指引：按报错说明修正输入或环境后重试）', fix="重试或换 nonce")
         _atomic_write_text(path, _pretty(doc))
     return doc
 
@@ -153,7 +153,7 @@ def _resolve_save_name(name: Optional[str], old_name: Any) -> str:
         raise _fail("name 不能为空；请核对输入后重试", "NF-CWB-011", fix="给 --name <可读名称>", path="$.name")
     new_name = new_name.strip()
     if len(new_name) > MAX_NAME:
-        raise _fail("name 超长（>%d）" % MAX_NAME, "NF-CWB-011", fix="缩短显示名", path="$.name")
+        raise _fail("name 超长（>%d）" % MAX_NAME, 'NF-CWB-011（修复指引：按报错说明修正输入或环境后重试）', fix="缩短显示名", path="$.name")
     return new_name
 
 
@@ -191,7 +191,7 @@ def save_workbench(root: Optional[Any], repo: Optional[Any], wb_id: str, expecte
     try:
         exp = int(expected_revision)
     except (TypeError, ValueError) as exc:
-        raise _fail("缺少合法的 expected_revision（收到 %r）" % (expected_revision,), "NF-CWB-002",
+        raise _fail("缺少合法的 expected_revision（收到 %r）" % (expected_revision,), 'NF-CWB-002（修复指引：按报错说明修正输入或环境后重试）',
                              fix="传 --expected-revision <show 里的 revision>；无 expected_revision 的更新会静默丢更新，必须拒绝",
                              path="$.expected_revision") from exc
     rp = _repo_path(repo)
@@ -202,7 +202,7 @@ def save_workbench(root: Optional[Any], repo: Optional[Any], wb_id: str, expecte
         cur_rev = int(old.get("revision") or 0)
         if exp != cur_rev:
             raise _fail("expected_revision=%d 与当前 revision=%d 不一致（并发写冲突，拒绝覆盖）" % (exp, cur_rev),
-                                 "NF-CWB-002",
+                                 'NF-CWB-002（修复指引：按报错说明修正输入或环境后重试）',
                                  fix="重新 show 看当前 revision，合并你的修改后再 save",
                                  path="$.expected_revision", result={"current_revision": cur_rev})
         new_name = _resolve_save_name(name, old["name"])
@@ -283,7 +283,7 @@ def materialize_workbench(root: Optional[Any], repo: Optional[Any], wb_id: str, 
         doc = _load_wb_doc(rt, wb_id, None)
         if expected_revision is not None and int(expected_revision) != int(doc.get("revision") or 0):
             raise _fail("expected_revision=%s 与当前 revision=%s 不一致" % (expected_revision, doc.get("revision")),
-                                 "NF-CWB-002",
+                                 'NF-CWB-002（修复指引：按报错说明修正输入或环境后重试）',
                                  fix="重新 show 后按当前 revision 重试", path="$.expected_revision")
         # V6-15：物化前必须有与当前 revision/selection/combo/源元数据一致的 fresh 相容性报告；
         # hard -> NF-CC-004、未 ack soft -> NF-CC-005、无/过期报告 -> NF-CC-006/003（在任何写盘前拒）。
@@ -307,7 +307,7 @@ def materialize_workbench(root: Optional[Any], repo: Optional[Any], wb_id: str, 
             raise
         except Exception as exc:  # noqa: BLE001
             _rollback_materialize(target_dir, tree_snap, existed, reg_snaps)
-            raise _fail("物化/登记失败并已回滚，无半成品：%s: %s" % (type(exc).__name__, exc), "NF-CWB-008",
+            raise _fail("物化/登记失败并已回滚，无半成品：%s: %s" % (type(exc).__name__, exc), 'NF-CWB-008（修复指引：按报错说明修正输入或环境后重试）',
                                  fix="检查源包/registry/磁盘权限后重试；失败不应留下 community/<package>",
                                  result={"rolled_back": True}) from exc
     saved_preview = _preview_result(doc, out, package, sel, int(new_doc["revision"]))
@@ -346,7 +346,7 @@ def _create_order_via_cli(root: Path, order_id: Optional[str], title: str, patch
             outcome = order_cmd.cmd_new(ns)
             return outcome.result
         except AppError as exc:
-            raise _fail("建单失败：%s %s" % (exc.code, exc.message), "NF-CWB-009",
+            raise _fail("建单失败：%s %s" % (exc.code, exc.message), 'NF-CWB-009（修复指引：按报错说明修正输入或环境后重试）',
                                  fix=exc.fix or "检查 order store / 核心二进制 / patch 字段",
                                  path=exc.path or "", result=exc.result) from exc
 
@@ -375,7 +375,7 @@ def _order_user_patch(patch: Optional[Dict[str, Any]]) -> Dict[str, Any]:
                "targets", "gates", "tags"}
     bad = sorted(set(user_patch) - allowed)
     if bad:
-        raise _fail("patch 含不允许/保留字段：%s" % ", ".join(bad), "NF-CWB-011",
+        raise _fail("patch 含不允许/保留字段：%s" % ", ".join(bad), 'NF-CWB-011（修复指引：按报错说明修正输入或环境后重试）',
                              fix="只用 title/intent/inputs/recipe/parameters/parameter_schema_digest/targets/gates/tags；combo_workbench 由工作台写入",
                              path="$.patch")
     return user_patch
@@ -450,7 +450,7 @@ def create_order(root: Optional[Any], repo: Optional[Any], wb_id: str, *,
         doc = _load_wb_doc(rt, wb_id, None)
         if expected_revision is not None and int(expected_revision) != int(doc.get("revision") or 0):
             raise _fail("expected_revision=%s 与当前 revision=%s 不一致" % (expected_revision, doc.get("revision")),
-                                 "NF-CWB-002",
+                                 'NF-CWB-002（修复指引：按报错说明修正输入或环境后重试）',
                                  fix="重新 show 后按当前 revision 重试", path="$.expected_revision")
         _ensure_fresh_or_surface_compat(root, repo, rp, wb_id, doc, report_id, "建生产单")
         union_n = len((doc.get("result") or {}).get("union", {}).get("modules") or [])
@@ -471,7 +471,7 @@ def create_order(root: Optional[Any], repo: Optional[Any], wb_id: str, *,
                 raise _fail("order-new 未返回 order 对象；请核对输入后重试", "NF-CWB-009", fix="检查核心版本/order-new")
             created_order_path = rt / "orders" / (str(order.get("id") or "") + ".json")
             if order.get("state") != "draft":
-                raise _fail("新建生产单不是 draft（实际 %r）；工作台不自动 release/run" % order.get("state"), "NF-CWB-009",
+                raise _fail("新建生产单不是 draft（实际 %r）；工作台不自动 release/run" % order.get("state"), 'NF-CWB-009（修复指引：按报错说明修正输入或环境后重试）',
                                      fix="检查 order-new 实现")
             ref = _order_ref_of(order, doc, combo, ts, compat=compat)
             new_doc = _order_new_doc(doc, ref, ts, actor, combo)
@@ -590,13 +590,13 @@ def _run_op_dispatch(name: str, root: Optional[Any], repo: Optional[Any],
                             actor=str(req.get("actor") or "user"),
                             confirm=req.get("confirm") is True,
                             report_id=req.get("report_id"))
-    raise _fail("未知组合工作台 op：%r" % (name,), "NF-CWB-011")
+    raise _fail("未知组合工作台 op：%r" % (name,), 'NF-CWB-011（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     """registry 发布的 Python op（combo-workbench-*）：MCP / nf_op / 直接调用同一入口。"""
     if name not in PY_OPS:
-        raise _fail("未知组合工作台 op：%r" % (name,), "NF-CWB-011", fix="只在 %s 内选" % ", ".join(sorted(PY_OPS)))
+        raise _fail("未知组合工作台 op：%r" % (name,), 'NF-CWB-011（修复指引：按报错说明修正输入或环境后重试）', fix="只在 %s 内选" % ", ".join(sorted(PY_OPS)))
     if name.startswith("combo-workbench-compat"):
         from core import combo_compat as _cc
         return _cc.run_op(name, req)

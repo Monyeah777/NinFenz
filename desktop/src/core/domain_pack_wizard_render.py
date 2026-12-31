@@ -283,7 +283,7 @@ def _schema_errors(doc: Any, name: str, path: str = "$") -> List[str]:
 def _assert_record_schema(record: Dict[str, Any]) -> None:
     errs = _schema_errors(record, "nf-domain-pack-draft")
     if errs:
-        raise _fail("草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400], "NF-DPW-001",
+        raise _fail("草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400], 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）',
                           fix="按 app/schema/nf-domain-pack-draft.schema.json 修正；或用向导重新生成草案",
                           path=(errs[0].split(":", 1)[0] if ":" in errs[0] else "$"), exit_code=1)
 
@@ -332,7 +332,7 @@ def _normalize_loaded(record: Any) -> Dict[str, Any]:
                                               rec.get("allocation") or {}, files,
                                               basis.get("copied_from"))
     except Exception as exc:  # noqa: BLE001
-        raise _fail("草案 draft_digest 复算失败：%s" % exc, "NF-DPW-001", fix="按 schema 修正记录", path="$")
+        raise _fail("草案 draft_digest 复算失败：%s" % exc, 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）', fix="按 schema 修正记录", path="$")
     if isinstance(rec.get("derived_from"), dict):
         rec["derived_from"]["params_digest"] = canonical_digest(rec.get("params") or {})
     rec["state"] = derive_state(rec)
@@ -343,21 +343,21 @@ def _load_draft(root: Optional[Any], draft_id: str) -> Dict[str, Any]:
     did = _check_draft_id(draft_id)
     p = draft_path(root, did)
     if not p.is_file():
-        raise _fail("草案不存在：%s" % did, "NF-DPW-002",
+        raise _fail("草案不存在：%s" % did, 'NF-DPW-002（修复指引：按报错说明修正输入或环境后重试）',
                           fix="用 nf domain-pack list 查看已有 dpd_ id，检查 --root / NFSTUDIO_HOME",
                           path=str(p), exit_code=1)
     try:
         raw = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise _fail("草案文件不可读/非 JSON：%s（%s）" % (p, exc), "NF-DPW-001",
+        raise _fail("草案文件不可读/非 JSON：%s（%s）" % (p, exc), 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）',
                           fix="从备份恢复或用向导重新生成；不得手改损坏记录", path=str(p))
     rec = _normalize_loaded(raw)
     if rec.get("id") != did:
-        raise _fail("草案文件 id 与文件名不一致：%s != %s" % (rec.get("id"), did), "NF-DPW-001",
+        raise _fail("草案文件 id 与文件名不一致：%s != %s" % (rec.get("id"), did), 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）',
                           fix="用 list 查有效 id；不要重命名草案文件", path="$.id")
     errs = _schema_errors(rec, "nf-domain-pack-draft")
     if errs:
-        raise _fail("草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400], "NF-DPW-001",
+        raise _fail("草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400], 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）',
                           fix="按 app/schema/nf-domain-pack-draft.schema.json 修正记录", path=errs[0][:120])
     return rec
 

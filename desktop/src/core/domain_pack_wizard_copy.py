@@ -40,13 +40,13 @@ def _copy_source(rt: Path, rp: Path, source_pack: str):
     cand = [rp / "community" / src_names, installed_root(rt) / src_names]
     src_dir = next((d for d in cand if (d / "protocol.yaml").is_file()), None)
     if src_dir is None:
-        raise _fail("源包不存在或没有 protocol.yaml：%s" % src_names, "NF-DPW-011",
+        raise _fail("源包不存在或没有 protocol.yaml：%s" % src_names, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix="检查源包名与 --repo；不得对缺 protocol.yaml 的目录复制", exit_code=1)
     before = _tree_digest_of(src_dir)
     try:
         src_doc = yaml.safe_load((src_dir / "protocol.yaml").read_text(encoding="utf-8")) or {}
     except Exception as exc:  # noqa: BLE001
-        raise _fail("源包 protocol.yaml 不可解析：%s（%s）" % (src_names, exc), "NF-DPW-011",
+        raise _fail("源包 protocol.yaml 不可解析：%s（%s）" % (src_names, exc), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix="修复源包或换一个源包；不近似复制损坏包") from exc
     return src_names, src_dir, before, src_doc.get("package") or {}
 
@@ -62,12 +62,12 @@ def _copy_source_modules(src_dir: Path, src_names: str, pkg: Dict[str, Any]):
     from core import conformance_scan as csc
     mod_files = sorted((src_dir / "modules").glob("*.md")) if (src_dir / "modules").is_dir() else []
     if not mod_files:
-        raise _fail("源包 %s 没有 modules/*.md（组合包/空包不能按域包模板复制）" % src_names, "NF-DPW-011",
+        raise _fail("源包 %s 没有 modules/*.md（组合包/空包不能按域包模板复制）" % src_names, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix="选择带模块的域包作为复制源", exit_code=1)
     range_ids = [str(x) for x in (pkg.get("module_id_range") or [])]
     if len(range_ids) != len(mod_files):
         raise _fail("源包 %s 的 module_id_range(%d) 与 modules 文件数(%d) 不一致，无法完整改写"
-                          % (src_names, len(range_ids), len(mod_files)), "NF-DPW-011",
+                          % (src_names, len(range_ids), len(mod_files)), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix="修复源包登记一致后再复制；不近似复制", exit_code=1)
     src_mods: List[Dict[str, Any]] = []
     for i, mf in enumerate(mod_files):
@@ -77,7 +77,7 @@ def _copy_source_modules(src_dir: Path, src_names: str, pkg: Dict[str, Any]):
         old_mid = str((mc or {}).get("id") or range_ids[i]) if isinstance(mc, dict) else range_ids[i]
         if old_mid not in range_ids:
             raise _fail("源包模块文档 %s 的 id=%s 不在 protocol.module_id_range 内，无法完整改写"
-                              % (mf.name, old_mid), "NF-DPW-011", fix="修复源包登记一致后再复制", exit_code=1)
+                              % (mf.name, old_mid), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）', fix="修复源包登记一致后再复制", exit_code=1)
         src_mods.append({"old_id": old_mid, "file": mf.name, "text": text,
                          "layer": str((mc or {}).get("layer") or "P40") if isinstance(mc, dict) else "P40",
                          "name": str((mc or {}).get("name") or mf.stem.split("_", 1)[-1]) if isinstance(mc, dict) else mf.stem,
@@ -91,14 +91,14 @@ def _copy_source_modules(src_dir: Path, src_names: str, pkg: Dict[str, Any]):
 def _copy_source_pipelines(src_dir: Path, src_names: str):
     pipe_files = sorted((src_dir / "pipelines").glob("*.md")) if (src_dir / "pipelines").is_dir() else []
     if not pipe_files:
-        raise _fail("源包 %s 没有 pipelines/*.md，无法完整复制" % src_names, "NF-DPW-011",
+        raise _fail("源包 %s 没有 pipelines/*.md，无法完整复制" % src_names, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix="选择带管线的域包作为复制源", exit_code=1)
     src_pipes: List[Dict[str, Any]] = []
     for pf in pipe_files:
         t = pf.read_text(encoding="utf-8")
         m = re.search(r"(?m)^\s*id:\s*(P[0-9]{2,3})\s*$", t)
         if not m:
-            raise _fail("源包管线文件 %s 缺 id，无法完整改写" % pf.name, "NF-DPW-011",
+            raise _fail("源包管线文件 %s 缺 id，无法完整改写" % pf.name, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                               fix="修复源包管线声明后再复制", exit_code=1)
         src_pipes.append({"old_id": m.group(1), "file": pf.name, "text": t})
     if len({p["old_id"] for p in src_pipes}) != len(src_pipes):
@@ -118,7 +118,7 @@ def _copy_source_assets(src_dir: Path, src_names: str, slug_src: str, first_old_
         try:
             src_prov = json.loads(prov_path.read_text(encoding="utf-8")) or {}
         except ValueError as exc:
-            raise _fail("源包 assets/provenance.json 不可解析：%s" % exc, "NF-DPW-011",
+            raise _fail("源包 assets/provenance.json 不可解析：%s" % exc, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                               fix="修复源包 provenance 后再复制", exit_code=1) from exc
     src_assets: List[Dict[str, Any]] = []
     for entry in (src_prov.get("assets") or []):
@@ -126,7 +126,7 @@ def _copy_source_assets(src_dir: Path, src_names: str, slug_src: str, first_old_
             continue
         f = str(entry.get("file") or "")
         if not f or f not in src_asset_files:
-            raise _fail("源包 provenance 指向缺失资产文件：%r，无法完整复制" % f, "NF-DPW-011",
+            raise _fail("源包 provenance 指向缺失资产文件：%r，无法完整复制" % f, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                               fix="修复源包资产台账后再复制（不近似复制）", exit_code=1)
         src_assets.append(dict(entry))
     listed = {str(a.get("file")) for a in src_assets}
@@ -163,7 +163,7 @@ def _copy_check_namespaces(ns: Dict[str, Any], new_pack: str, new_cat: str,
                "categories": [_suggest_free_category(new_cat, ns)],
                "pipeline_ids": available_pipeline_ids(ns, 3)}
         raise _fail("复制目标命名空间冲突：%s" % "；".join(
-            "%s:%s" % (c["namespace"], c["value"]) for c in conflicts[:4]), "NF-DPW-004",
+            "%s:%s" % (c["namespace"], c["value"]) for c in conflicts[:4]), 'NF-DPW-004（修复指引：按报错说明修正输入或环境后重试）',
             fix=conflicts[0]["fix"], path="$.allocation", exit_code=3,
             details={"conflicts": conflicts, "suggestions": sug})
 
@@ -172,18 +172,18 @@ def _copy_allocate_ids(ns: Dict[str, Any], src_mods: List[Dict[str, Any]], old_p
                        old_asset_keys: List[str], new_cat: str, slug_new: str):
     new_pipe_ids = available_pipeline_ids(ns, len(old_pipeline_ids))
     if len(new_pipe_ids) < len(old_pipeline_ids):
-        raise _fail("可用管线号不足（需要 %d 个）" % len(old_pipeline_ids), "NF-DPW-004",
+        raise _fail("可用管线号不足（需要 %d 个）" % len(old_pipeline_ids), 'NF-DPW-004（修复指引：按报错说明修正输入或环境后重试）',
                           fix="减少源包管线数量或清理占用", exit_code=3)
     stem_prefix = "Dp" + slug_new
     new_mod_ids = ["%s:M%02d" % (new_cat, i + 1) for i in range(len(src_mods))]
     for i, mid in enumerate(new_mod_ids):
         if mid in ns["module_ids"]:
-            raise _fail("新模块号已被占用：%s（属 %s）" % (mid, ns["module_ids"][mid]), "NF-DPW-004",
+            raise _fail("新模块号已被占用：%s（属 %s）" % (mid, ns["module_ids"][mid]), 'NF-DPW-004（修复指引：按报错说明修正输入或环境后重试）',
                               fix="换 --category 使类内段独占", exit_code=3)
     for i in range(len(src_mods)):
         st = stem_prefix + "M%02d" % (i + 1)
         if st in ns["module_stems"] or st in ns["core_stems"]:
-            raise _fail("新模块文件名裸号与已有冲突：%s" % st, "NF-DPW-004",
+            raise _fail("新模块文件名裸号与已有冲突：%s" % st, 'NF-DPW-004（修复指引：按报错说明修正输入或环境后重试）',
                               fix="换 --pack-id 改变哈希前缀", exit_code=3)
     used_keys = set(ns["asset_keys"])
     new_asset_keys: List[str] = []
@@ -261,7 +261,7 @@ def _copy_module_files(src_mods: List[Dict[str, Any]], new_mod_ids: List[str],
         nmc = parsed.get("machine_contract") if isinstance(parsed, dict) else None
         if not isinstance(nmc, dict) or str(nmc.get("id")) != new_mod_ids[i]:
             raise _fail("模块 %s 无法完整重写为新 id %s（machine_contract.id 不匹配）"
-                              % (om["file"], new_mod_ids[i]), "NF-DPW-011",
+                              % (om["file"], new_mod_ids[i]), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                               fix="源包模块文档格式特殊；请换源包或手写模板草案", exit_code=1)
         rest = om["file"].split("_", 1)[1] if "_" in om["file"] else om["file"]
         nrest = _rewrite_text(rest, pairs)
@@ -282,7 +282,7 @@ def _copy_pipeline_files(src_pipes: List[Dict[str, Any]], new_pipe_ids: List[str
     for i, op in enumerate(src_pipes):
         ptext = _rewrite_text(op["text"], pairs)
         if not re.search(r"(?m)^\s*id:\s*" + re.escape(new_pipe_ids[i]) + r"\s*$", ptext):
-            raise _fail("管线 %s 无法完整重写为新 id %s" % (op["file"], new_pipe_ids[i]), "NF-DPW-011",
+            raise _fail("管线 %s 无法完整重写为新 id %s" % (op["file"], new_pipe_ids[i]), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                               fix="源包管线声明格式特殊；请换源包", exit_code=1)
         oname = op["file"]
         if oname.startswith(op["old_id"]):
@@ -314,7 +314,7 @@ def _copy_asset_files(asset_dir: Path, src_assets: List[Dict[str, Any]], new_ass
         try:
             atext = srcf.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            raise _fail("资产文件不可读/非 UTF-8：%s（%s）" % (of, exc), "NF-DPW-011",
+            raise _fail("资产文件不可读/非 UTF-8：%s（%s）" % (of, exc), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                               fix="换一个纯文本资产源包或先修复源包", exit_code=1) from exc
         files.append({"kind": "asset", "path": "assets/" + nf, "content": _rewrite_text(atext, pairs)})
         omid = str(old_entry.get("module") or "")
@@ -358,7 +358,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         old_version = "1.0.0"
     old_cats = [str(c) for c in (pkg.get("categories") or []) if str(c).strip()]
     if not old_cats:
-        raise _fail("源包 %s 缺 categories，无法确定旧前缀并完整重写" % src_names, "NF-DPW-011",
+        raise _fail("源包 %s 缺 categories，无法确定旧前缀并完整重写" % src_names, 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix="选择带独占类别的域包作为复制源", exit_code=1)
     old_category = old_cats[0]
     ns = scan_namespace(rp, rt)
@@ -408,12 +408,12 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
     rec = compose_record(tref, params, allocation, files, cf, draft_id=did)
     sissues = _structural_issues(rec)
     if sissues:
-        raise _fail("复制无法完整重写/生成（%d 项）：%s" % (len(sissues), sissues[0]["message"]), "NF-DPW-011",
+        raise _fail("复制无法完整重写/生成（%d 项）：%s" % (len(sissues), sissues[0]["message"]), 'NF-DPW-011（修复指引：按报错说明修正输入或环境后重试）',
                           fix=sissues[0]["fix"], path=sissues[0]["path"], exit_code=1,
                           details={"issues": sissues, "conflicts": []})
     after = _tree_digest_of(src_dir)
     if after != before:
-        raise _fail("源包在复制过程中被修改（%s）" % src_names, "NF-DPW-019",
+        raise _fail("源包在复制过程中被修改（%s）" % src_names, 'NF-DPW-019（修复指引：按报错说明修正输入或环境后重试）',
                           fix="复制必须只读源包；检查并发写者后重试", exit_code=1,
                           details={"before": before, "after": after})
     path = draft_path(rt, did)
@@ -421,7 +421,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         existing = _load_draft(rt, did)
         if existing["draft_digest"] == rec["draft_digest"]:
             return existing
-        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, "NF-DPW-005",
+        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, 'NF-DPW-005（修复指引：按报错说明修正输入或环境后重试）',
                           fix="显式换 --pack-id/--category 或删除旧草案后重试", path="$.id", exit_code=3)
     _save_draft(rt, rec)
     return rec
@@ -433,7 +433,7 @@ def _load_catalog(root: Optional[Any]) -> Dict[str, Any]:
     try:
         doc = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise _fail("本地安装清单 catalog.json 不可读/非 JSON：%s" % exc, "NF-DPW-016",
+        raise _fail("本地安装清单 catalog.json 不可读/非 JSON：%s" % exc, 'NF-DPW-016（修复指引：按报错说明修正输入或环境后重试）',
                           fix="从备份恢复 catalog.json；不覆盖损坏清单；检查数据根权限", path=str(p)) from exc
     if not isinstance(doc, dict) or not isinstance(doc.get("entries"), list):
         raise _fail("本地安装清单 catalog.json 结构非法（entries 非数组）；请核对输入后重试", "NF-DPW-016",

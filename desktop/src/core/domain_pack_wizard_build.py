@@ -30,7 +30,7 @@ def _fill(text: str, mapping: Dict[str, Any]) -> str:
         out = out.replace("@@" + key + "@@", str(value))
     if "@@" in out:
         left = sorted(set(re.findall(r"@@[A-Z_]+@@", out)))
-        raise _fail("模板占位符未填：%s" % ", ".join(left), "NF-DPW-001",
+        raise _fail("模板占位符未填：%s" % ", ".join(left), 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）',
                           fix="内置模板与渲染器版本不一致；请用 template digest 对应版本", exit_code=4)
     return out
 
@@ -71,7 +71,7 @@ def normalize_params(raw: Any) -> Dict[str, Any]:
         raise _fail("params 必须是 JSON object", "NF-DPW-003", fix="传 {} 形式的参数", path="$.params", exit_code=2)
     unknown = sorted(set(raw) - set(PARAM_KEYS))
     if unknown:
-        raise _fail("params 含未知字段：%s" % ", ".join(unknown), "NF-DPW-003",
+        raise _fail("params 含未知字段：%s" % ", ".join(unknown), 'NF-DPW-003（修复指引：按报错说明修正输入或环境后重试）',
                           fix="只用 %s" % ", ".join(PARAM_KEYS), path="$.params", exit_code=2)
     raw2 = {k: raw[k] for k in raw}
     if raw2.get("category") in (None, ""):
@@ -86,19 +86,19 @@ def normalize_params(raw: Any) -> Dict[str, Any]:
         p["title"] = p["pack_id"]
     for key in ("domain", "category", "pack_id", "title", "module_prefix", "version", "license", "language"):
         if key not in p or p[key] is None or not str(p[key]).strip():
-            raise _fail("缺必填参数：%s" % key, "NF-DPW-003",
+            raise _fail("缺必填参数：%s" % key, 'NF-DPW-003（修复指引：按报错说明修正输入或环境后重试）',
                               fix="填 %s 后重试（标签见 nf-domain-pack-draft schema）" % key,
                               path="$.params.%s" % key, exit_code=2)
         p[key] = str(p[key]).strip()
     p["description"] = str(p.get("description") or "").strip()
     for key in ("module_count", "pipeline_count", "asset_count", "sample_count"):
         if isinstance(p[key], bool) or not isinstance(p[key], int):
-            raise _fail("%s 必须是整数" % key, "NF-DPW-003", fix="传整数（模块 1-8 / 管线 1-3 / 资产 1-3 / 样例 1-3）",
+            raise _fail("%s 必须是整数" % key, 'NF-DPW-003（修复指引：按报错说明修正输入或环境后重试）', fix="传整数（模块 1-8 / 管线 1-3 / 资产 1-3 / 样例 1-3）",
                               path="$.params.%s" % key, exit_code=2)
     problems = _param_problems(p)
     if problems:
         details = [{"path": a, "message": b, "fix": c} for a, b, c in problems]
-        raise _fail("参数校验失败：%s" % "；".join(x[1] for x in problems[:3]), "NF-DPW-003",
+        raise _fail("参数校验失败：%s" % "；".join(x[1] for x in problems[:3]), 'NF-DPW-003（修复指引：按报错说明修正输入或环境后重试）',
                           fix=problems[0][2], path=problems[0][0], exit_code=2, details=details)
     return {k: p[k] for k in PARAM_KEYS}
 
@@ -424,7 +424,7 @@ def allocate_new(params: Dict[str, Any], ns: Dict[str, Any]) -> Dict[str, Any]:
                 uniq.append(c)
         raise _fail(
             "编号/命名空间冲突：%s" % "；".join("%s:%s（属 %s）" % (c["namespace"], c["value"], c["owner"]) for c in uniq[:4]),
-            "NF-DPW-004",
+            'NF-DPW-004（修复指引：按报错说明修正输入或环境后重试）',
             fix=(uniq[0]["fix"] + "；可用候选见 details.suggestions"),
             path="$.allocation", exit_code=3,
             details={"conflicts": uniq, "suggestions": suggestions})
