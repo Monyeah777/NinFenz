@@ -32,12 +32,12 @@ internal static class MyersLineDiff
     {
         if (n == 0) { for (var j = 0; j < m; j++) edits.Add(new Edit('+', b[bOff + j])); return; }
         if (m == 0) { for (var i = 0; i < n; i++) edits.Add(new Edit('-', a[aOff + i])); return; }
-        var max = n + m;
+        var max = Math.Min(n + m, MaxTraceEdits);
         var offset = max;
         var v = new int[2 * max + 1];
         var trace = new List<int[]>();
         var found = -1;
-        for (var d = 0; d <= max && d <= MaxTraceEdits && found < 0; d++)
+        for (var d = 0; d <= max && found < 0; d++)
         {
             trace.Add(v.AsSpan(offset - d, 2 * d + 1).ToArray());
             for (var k = -d; k <= d; k += 2)
@@ -56,7 +56,7 @@ internal static class MyersLineDiff
     /// <summary>从 (n, m) 沿 trace 回溯 found 步，得到反向编辑序列后翻转追加。</summary>
     private static void Backtrack(List<Edit> edits, string[] a, int aOff, string[] b, int bOff, List<int[]> trace, int found, int n, int m)
     {
-        var reverse = new List<Edit>(n + m);
+        var middleStart = edits.Count;
         var x = n;
         var y = m;
         for (var d = found; d > 0; d--)
@@ -66,13 +66,12 @@ internal static class MyersLineDiff
             var prevK = k == -d || (k != d && prev[k - 1 + d] < prev[k + 1 + d]) ? k + 1 : k - 1;
             var prevX = prev[prevK + d];
             var prevY = prevX - prevK;
-            while (x > prevX && y > prevY) { x--; y--; reverse.Add(new Edit(' ', a[aOff + x])); }
-            if (x == prevX) { y--; reverse.Add(new Edit('+', b[bOff + y])); }
-            else { x--; reverse.Add(new Edit('-', a[aOff + x])); }
+            while (x > prevX && y > prevY) { x--; y--; edits.Add(new Edit(' ', a[aOff + x])); }
+            if (x == prevX) { y--; edits.Add(new Edit('+', b[bOff + y])); }
+            else { x--; edits.Add(new Edit('-', a[aOff + x])); }
         }
-        while (x > 0 && y > 0) { x--; y--; reverse.Add(new Edit(' ', a[aOff + x])); }
-        reverse.Reverse();
-        edits.AddRange(reverse);
+        while (x > 0 && y > 0) { x--; y--; edits.Add(new Edit(' ', a[aOff + x])); }
+        edits.Reverse(middleStart, edits.Count - middleStart);
     }
 
     /// <summary>trace 预算用尽且最短路径更长的兜底：整段删除 + 整段插入。内容精确，但不再声称最短。</summary>

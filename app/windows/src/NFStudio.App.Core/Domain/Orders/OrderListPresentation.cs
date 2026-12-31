@@ -50,11 +50,9 @@ public static class OrderListPresentation
     {
         var (status, glyph) = Classify(row);
         var label = Label(status);
-        var updatedAt = ParseUpdatedAt(row.UpdatedAt);
+        var updatedAt = row.UpdatedAtValue;
         var updated = RelativeTime(updatedAt, row.UpdatedAt, now);
-        var subtitle = shareSafe
-            ? (row.State == OrderState.Archived ? CoreUxText.Get("UxCode_OrderList_Archived") : CoreUxText.Get("UxCode_OrderList_NextPrefix") + NextActionLabel(row.NextAction))
-            : (row.State == OrderState.Archived ? CoreUxText.Get("UxCode_OrderList_ArchivedRevisionPrefix") + row.Revision : CoreUxText.Get("UxCode_OrderList_NextPrefix") + NextActionLabel(row.NextAction) + " · r" + row.Revision);
+        var subtitle = Subtitle(row, shareSafe);
         var action = status switch
         {
             OrderListStatus.Closed or OrderListStatus.Archived => shareSafe ? CoreUxText.Get("UxCode_OrderList_Open") : CoreUxText.Get("UxCode_OrderList_ViewEvidence"),
@@ -62,11 +60,23 @@ public static class OrderListPresentation
             _ => CoreUxText.Get("UxCode_OrderList_ContinueArrow"),
         };
         var address = shareSafe ? "" : "nf://order/" + row.Id.Value;
-        var automation = label + CoreUxText.Get("UxCode_OrderList_SepComma") + row.Title + CoreUxText.Get("UxCode_OrderList_SepComma") + subtitle + CoreUxText.Get("UxCode_OrderList_AutomationUpdatedSep") + updated + CoreUxText.Get("UxCode_OrderList_SepComma") + action;
+        var comma = CoreUxText.Get("UxCode_OrderList_SepComma");
+        var updatedSeparator = CoreUxText.Get("UxCode_OrderList_AutomationUpdatedSep");
+        var automation = $"{label}{comma}{row.Title}{comma}{subtitle}{updatedSeparator}{updated}{comma}{action}";
         return new OrderListRow(row, status, label, glyph, row.Title, subtitle, updated, action, address, automation, updatedAt);
     }
 
-    private static (OrderListStatus Status, string Glyph) Classify(OrderRowView row) =>
+    private static string Subtitle(OrderRowView row, bool shareSafe)
+    {
+        if (row.State == OrderState.Archived)
+            return shareSafe ? CoreUxText.Get("UxCode_OrderList_Archived")
+                : CoreUxText.Get("UxCode_OrderList_ArchivedRevisionPrefix") + row.Revision;
+        var prefix = CoreUxText.Get("UxCode_OrderList_NextPrefix");
+        var next = NextActionLabel(row.NextAction);
+        return shareSafe ? prefix + next : $"{prefix}{next} · r{row.Revision}";
+    }
+
+    internal static (OrderListStatus Status, string Glyph) Classify(OrderRowView row) =>
         (row.State, row.NextAction) switch
         {
             (OrderState.Archived, _) => (OrderListStatus.Archived, "▤"),
@@ -104,13 +114,6 @@ public static class OrderListPresentation
         "none" => CoreUxText.Get("UxCode_OrderList_ActionNone"),
         _ => CoreUxText.Get("UxCode_OrderList_ActionInspectOrder"),
     };
-
-    private static DateTimeOffset ParseUpdatedAt(string? text)
-    {
-        return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed)
-            ? parsed
-            : DateTimeOffset.MinValue;
-    }
 
     private static string RelativeTime(DateTimeOffset parsed, string raw, DateTimeOffset now)
     {

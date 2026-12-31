@@ -1,3 +1,4 @@
+using System.Globalization;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
 
@@ -27,6 +28,28 @@ public sealed record OrderRowView(
     string LatestRun,
     string Path)
 {
+    // Parse once per snapshot. A record copied with a different wire value must get a new sort key.
+    private readonly string _updatedAt = UpdatedAt;
+    public string UpdatedAt
+    {
+        get => _updatedAt;
+        init
+        {
+            _updatedAt = value;
+            UpdatedAtValue = ParseUpdatedAt(value);
+        }
+    }
+
+    internal DateTimeOffset UpdatedAtValue { get; private init; } = ParseUpdatedAt(UpdatedAt);
+
+    private static DateTimeOffset ParseUpdatedAt(string? text)
+    {
+        const DateTimeStyles styles = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
+        var invariant = CultureInfo.InvariantCulture;
+        if (DateTimeOffset.TryParseExact(text, "O", invariant, styles, out var parsed)) return parsed;
+        return DateTimeOffset.TryParse(text, invariant, styles, out parsed) ? parsed : DateTimeOffset.MinValue;
+    }
+
     public string DisplayText => "● " + OrderStates.ToWire(State) + " · " + Title + " · " + Id + " · r" + Revision + CoreUxText.Get("UxCode_CoreB_OrderService_001") + NextAction + " · " + UpdatedAt;
 
     public static OrderRowView FromSummary(ProductionOrderSummary summary)

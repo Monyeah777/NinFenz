@@ -7,19 +7,16 @@ namespace NFStudio.App.Core;
 public sealed class PageOperationScope
 {
     private readonly object _gate = new();
-    private CancellationTokenSource _cts = new();
+    private CancellationTokenSource? _active = new();
     private long _epoch;
 
     /// <summary>Token for work started now. After Cancel() it stays cancelled until EnsureActive().</summary>
-    public CancellationToken Token
-    {
-        get { lock (_gate) return _cts.Token; }
-    }
+    public CancellationToken Token => Begin().Token;
 
     /// <summary>Snapshot the current navigation so a continuation can be checked with IsCurrent.</summary>
     public PageOperationLease Begin()
     {
-        lock (_gate) return new PageOperationLease(_epoch, _cts.Token);
+        lock (_gate) return new PageOperationLease(_epoch, _active?.Token ?? new(canceled: true));
     }
 
     /// <summary>OnNavigatedTo: make sure a freshly entered page has a live CTS. Idempotent while active.</summary>
@@ -27,9 +24,8 @@ public sealed class PageOperationScope
     {
         lock (_gate)
         {
-            if (!_cts.IsCancellationRequested) return;
-            _cts.Dispose();
-            _cts = new CancellationTokenSource();
+            if (_active is not null) return;
+            _active = new CancellationTokenSource();
             _epoch++;
         }
     }
@@ -37,19 +33,25 @@ public sealed class PageOperationScope
     /// <summary>OnNavigatedFrom: cancel the live CTS and invalidate every lease issued before it.</summary>
     public void Cancel()
     {
+        CancellationTokenSource retired;
         lock (_gate)
         {
-            if (_cts.IsCancellationRequested) return;
+            if (_active is null) return;
+            retired = _active;
+            _active = null;
             _epoch++;
-            _cts.Cancel();
         }
+        // Callbacks can wait on work that re-enters the scope. Only the detached source is ours.
+        try { retired.Cancel(); }
+        catch (AggregateException ex) { StartupDiag.WriteCrash(ex, "page_cancellation"); }
+        finally { retired.Dispose(); }
     }
 
     /// <summary>True only while the lease is from the live, uncancelled navigation.</summary>
     public bool IsCurrent(PageOperationLease lease)
     {
         lock (_gate)
-            return lease.Epoch == _epoch && lease.Token == _cts.Token && !lease.Token.IsCancellationRequested;
+            return _active is not null && lease.Epoch == _epoch && lease.Token == _active.Token;
     }
 
     /// <summary>Await background work and apply its result only if the page is still the current lease.

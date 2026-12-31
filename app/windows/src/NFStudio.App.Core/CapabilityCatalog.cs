@@ -44,7 +44,7 @@ public sealed record StudioCapability(
 public sealed class CapabilityCatalog
 {
     public const string Schema = "nf-capability-registry/1";
-    private static readonly JsonSerializerOptions StringOptions = new()
+    private static readonly JsonWriterOptions WriterOptions = new()
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
@@ -66,8 +66,8 @@ public sealed class CapabilityCatalog
 
     public static CapabilityCatalog Load(string path)
     {
-        var raw = File.ReadAllText(path, Encoding.UTF8);
-        using var doc = JsonDocument.Parse(raw);
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        using var doc = JsonDocument.Parse(stream);
         var root = doc.RootElement;
         var header = ReadHeader(root);
         if (!root.TryGetProperty("entries", out var entriesEl) || entriesEl.ValueKind != JsonValueKind.Array)
@@ -95,7 +95,7 @@ public sealed class CapabilityCatalog
 
     private static List<StudioCapability> ReadEntries(JsonElement entriesEl)
     {
-        var entries = new List<StudioCapability>();
+        var entries = new List<StudioCapability>(entriesEl.GetArrayLength());
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var e in entriesEl.EnumerateArray())
         {
@@ -171,62 +171,41 @@ public sealed class CapabilityCatalog
     /// <summary>与 Python canonical_bytes 同口径：对象键序、无空白、UTF-8；排除 registry_digest。</summary>
     public static string CanonicalDigest(JsonElement root)
     {
-        var sb = new StringBuilder();
         if (root.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException(CoreUxText.Get("UxCode_CoreA_Capability_017"));
-        WriteObject(root, sb, skipDigest: true);
-        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
-        return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var bytes = new System.Buffers.ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(bytes, WriterOptions))
+            WriteObject(root, writer, skipDigest: true);
+        return Convert.ToHexString(SHA256.HashData(bytes.WrittenSpan)).ToLowerInvariant();
     }
 
-    private static void WriteObject(JsonElement obj, StringBuilder sb, bool skipDigest)
+    private static void WriteObject(JsonElement obj, Utf8JsonWriter writer, bool skipDigest)
     {
-        sb.Append('{');
-        var first = true;
-        foreach (var prop in obj.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal))
+        writer.WriteStartObject();
+        var fields = obj.EnumerateObject().Select(p => (p.Name, p.Value));
+        foreach (var (name, value) in fields.OrderBy(p => p.Name, StringComparer.Ordinal))
         {
-            if (skipDigest && prop.Name == "registry_digest") continue;
-            if (!first) sb.Append(',');
-            first = false;
-            sb.Append(JsonSerializer.Serialize(prop.Name, StringOptions));
-            sb.Append(':');
-            WriteValue(prop.Value, sb);
+            if (skipDigest && name == "registry_digest") continue;
+            writer.WritePropertyName(name);
+            WriteValue(value, writer);
         }
-        sb.Append('}');
+        writer.WriteEndObject();
     }
 
-    private static void WriteValue(JsonElement value, StringBuilder sb)
+    private static void WriteValue(JsonElement value, Utf8JsonWriter writer)
     {
         switch (value.ValueKind)
         {
             case JsonValueKind.Object:
-                WriteObject(value, sb, skipDigest: false);
+                WriteObject(value, writer, skipDigest: false);
                 break;
             case JsonValueKind.Array:
-                sb.Append('[');
-                var first = true;
-                foreach (var item in value.EnumerateArray())
-                {
-                    if (!first) sb.Append(',');
-                    first = false;
-                    WriteValue(item, sb);
-                }
-                sb.Append(']');
-                break;
-            case JsonValueKind.String:
-                sb.Append(JsonSerializer.Serialize(value.GetString(), StringOptions));
-                break;
-            case JsonValueKind.Number:
-                sb.Append(value.GetRawText());
-                break;
-            case JsonValueKind.True:
-                sb.Append("true");
-                break;
-            case JsonValueKind.False:
-                sb.Append("false");
+                writer.WriteStartArray();
+                foreach (var item in value.EnumerateArray()) WriteValue(item, writer);
+                writer.WriteEndArray();
                 break;
             default:
-                sb.Append("null");
+                value.WriteTo(writer);
                 break;
         }
     }

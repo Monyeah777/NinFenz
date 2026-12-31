@@ -164,7 +164,7 @@ public sealed partial class MainWindow : Window
                 StartupDiag.Mark("core_ready_late", new() { ["ms"] = sw.ElapsedMilliseconds });
                 SetCoreState(CoreLoadState.Ready, _svc.Workbench.Require().AbiVersion);
                 StartupBanner.IsOpen = false;
-                StartupDiag.CompleteBoot();
+                _ = BackgroundWork.Run(StartupDiag.CompleteBoot);
                 StartupDiag.Mark("ready");
             });
         }, TaskScheduler.Default);
@@ -184,7 +184,7 @@ public sealed partial class MainWindow : Window
             StartupBanner.IsOpen = true;
         }
         StartupDiag.Mark("ready");
-        StartupDiag.CompleteBoot();
+        await BackgroundWork.Run(StartupDiag.CompleteBoot);
         (Application.Current as App)?.FlushPendingActivation();
     }
 

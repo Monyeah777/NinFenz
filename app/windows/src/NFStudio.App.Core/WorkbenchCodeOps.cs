@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Core;
@@ -13,10 +12,22 @@ public static class WorkbenchCodeOps
         // P-01/SR-23：行级 Myers O(ND) 最短编辑脚本（MyersLineDiff），不再分配整表 O(n*m) LCS DP。
         // 输出格式不变："  " 相等 / "- " 删除 / "+ " 插入；超长分歧超过 trace 预算时退化为整段替换。
         var edits = MyersLineDiff.Compute(a, b);
-        var result = new StringBuilder();
+        var length = 0;
         foreach (var edit in edits)
-            result.Append(edit.Kind).Append(' ').Append(edit.Line).AppendLine();
-        return result.ToString();
+            length = checked(length + 2 + edit.Line.Length + Environment.NewLine.Length);
+        return string.Create(length, edits, static (output, script) =>
+        {
+            var newline = Environment.NewLine.AsSpan();
+            foreach (var edit in script)
+            {
+                output[0] = edit.Kind;
+                output[1] = ' ';
+                edit.Line.AsSpan().CopyTo(output[2..]);
+                output = output[(2 + edit.Line.Length)..];
+                newline.CopyTo(output);
+                output = output[newline.Length..];
+            }
+        });
     }
 
     public static (bool Ok, string Message) Check(string language, string text)

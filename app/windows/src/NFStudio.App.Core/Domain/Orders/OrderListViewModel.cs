@@ -233,13 +233,14 @@ public sealed class OrderListViewModel
             return;
         }
         var now = _clock();
-        IEnumerable<OrderListRow> cards = Rows.Select(row => OrderListPresentation.Card(row, now, ShareSafe));
+        IEnumerable<OrderRowView> filtered = Rows;
+        if (SearchText.Length > 0) filtered = filtered.Where(row => OrderListPresentation.Matches(row, SearchText));
         if (FilterIndex > 0)
         {
             var wanted = FilterStates[FilterIndex - 1];
-            cards = cards.Where(card => card.Status == wanted);
+            filtered = filtered.Where(row => OrderListPresentation.Classify(row).Status == wanted);
         }
-        if (SearchText.Length > 0) cards = cards.Where(card => OrderListPresentation.Matches(card.Source, SearchText));
+        var cards = filtered.Select(row => OrderListPresentation.Card(row, now, ShareSafe));
         cards = SortIndex switch
         {
             1 => cards.OrderBy(card => card.UpdatedAtValue).ThenBy(card => card.Id, StringComparer.Ordinal),

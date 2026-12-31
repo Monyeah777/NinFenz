@@ -65,15 +65,18 @@ public sealed class ProductionOrderService : IOrdersService
         if (!Directory.Exists(_root)) return new(Array.Empty<ProductionOrderSummary>(), Array.Empty<ProductionOrderIssue>());
         // Older cores only match lowercase ".json". Keep Windows extension semantics and
         // a complete diagnostic row for every file if a file changes during enumeration.
-        var paths = Directory.EnumerateFiles(_root, "*.json").ToArray();
-        if (_client is null || paths.Any(p => !p.EndsWith(".json", StringComparison.Ordinal)))
-            return ListIndividually();
+        var files = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var path in Directory.EnumerateFiles(_root, "*.json"))
+        {
+            if (!path.EndsWith(".json", StringComparison.Ordinal) || !files.Add(Path.GetFileName(path)))
+                return ListIndividually();
+        }
+        if (_client is null) return ListIndividually();
         var result = _client.Call("order-list", new JsonObject { ["dir"] = _root });
         if (!result.Ok || result.Result?["orders"] is not JsonArray orders ||
-            result.Result?["invalid"] is not JsonArray invalid || orders.Count + invalid.Count != paths.Length)
+            result.Result?["invalid"] is not JsonArray invalid || orders.Count + invalid.Count != files.Count)
             return ListIndividually();
 
-        var files = new HashSet<string>(paths.Select(p => Path.GetFileName(p)), StringComparer.Ordinal);
         var rows = new List<ProductionOrderSummary>(orders.Count);
         var issues = new List<ProductionOrderIssue>(invalid.Count);
         foreach (var node in orders)
@@ -141,8 +144,8 @@ public sealed class ProductionOrderService : IOrdersService
     public OrderListSnapshot ListOrders()
     {
         var legacy = List();
-        var rows = new List<OrderRowView>();
-        var invalid = new List<OrderIssueView>();
+        var rows = new List<OrderRowView>(legacy.Items.Count);
+        var invalid = new List<OrderIssueView>(legacy.Invalid.Count);
         foreach (var issue in legacy.Invalid)
             invalid.Add(new OrderIssueView(issue.File, issue.Message));
         foreach (var item in legacy.Items)
