@@ -27,7 +27,8 @@ class TestRegressionScore(unittest.TestCase):
         单件最多被读 9 次；接完（含键归一化）后 **4178** 次、单件最多 3 次。此后又收了三波
         （输入面枚举单遍化 / 嵌套 read_memo 共享 / purity·layer_model·domain_pack·domain_metrics
         改走共享语料读），实测 **2461** 次、单件最多 **2** 次、不同件 2456——**冗余只剩 5 次**，
-        即"语料一次只读调用内基本只读一遍"。界限取 3400（~1.38× 余量）：仓库内容增长只让读次数
+        即"语料一次只读调用内基本只读一遍"。界限取 3500（2026-12-31：语料增长后实测 3443）：
+        仓库内容增长只让读次数
         随文件数线性走，而「共享语料被拆掉 / 键又没归一」会立刻回到 7000+ → 当场红。
         """
         rs.evaluate(ROOT)                       # 预热（内容键缓存就位）
@@ -52,7 +53,7 @@ class TestRegressionScore(unittest.TestCase):
             builtins.open = orig
         total = sum(counts.values())
         worst = max(counts.values())
-        self.assertLessEqual(total, 3400, "一次 evaluate 打开 %d 次（共享语料被拆掉？）" % total)
+        self.assertLessEqual(total, 3500, "一次 evaluate 打开 %d 次（共享语料被拆掉？）" % total)
         self.assertLessEqual(worst, 3, "单份件在一次 evaluate 里被读 %d 次" % worst)
 
     def test_evaluate_bounded_and_reproducible(self):

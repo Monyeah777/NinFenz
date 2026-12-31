@@ -18,9 +18,9 @@
 | `desktop\src\core\v7_cli_fixture_zero_auto.py` | `run_op` | 24 | 66 |
 | `desktop\src\core\v7_cli_write_auto.py` | `run_op` | 24 | 63 |
 | `desktop\src\core\_mcp\_runtime\_part1.py` | `handle` | 23 | 81 |
-| `desktop\src\core\combo_compat.py` | `_delivery` | 23 | 157 |
-| `desktop\src\core\combo_compat.py` | `_generate_from_doc` | 23 | 335 |
-| `desktop\src\core\combo_compat.py` | `run_op` | 23 | 971 |
+| `desktop\src\core\combo_compat.py` | `_delivery` | 23 | 156 |
+| `desktop\src\core\combo_compat.py` | `_generate_from_doc` | 23 | 334 |
+| `desktop\src\core\combo_compat.py` | `run_op` | 23 | 970 |
 | `desktop\src\core\combo_compat_findings.py` | `_gap_findings` | 23 | 183 |
 | `desktop\src\core\combo_workbench_project.py` | `_collect_assets` | 23 | 200 |
 | `desktop\src\core\domain_pack_wizard.py` | `run_op` | 23 | 400 |

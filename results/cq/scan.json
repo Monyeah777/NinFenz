@@ -108,19 +108,19 @@
         {
           "complexity": 23,
           "file": "desktop\\src\\core\\combo_compat.py",
-          "lineno": 157,
+          "lineno": 156,
           "name": "_delivery"
         },
         {
           "complexity": 23,
           "file": "desktop\\src\\core\\combo_compat.py",
-          "lineno": 335,
+          "lineno": 334,
           "name": "_generate_from_doc"
         },
         {
           "complexity": 23,
           "file": "desktop\\src\\core\\combo_compat.py",
-          "lineno": 971,
+          "lineno": 970,
           "name": "run_op"
         },
         {
@@ -547,7 +547,7 @@
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-035",
       "line": 15,
-      "message": "B105 Possible hardcoded password: 'PASS／仅本切片谓词成立'",
+      "message": "B105 Possible hardcoded password: ‹PASS／仅本切片谓词成立‹",
       "owner": "maintainers",
       "severity": "P3",
       "status": "open"
@@ -558,7 +558,7 @@
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-036",
       "line": 19,
-      "message": "B105 Possible hardcoded password: 'nf-plan-token/1'",
+      "message": "B105 Possible hardcoded password: ‹nf-plan-token/1‹",
       "owner": "maintainers",
       "severity": "P3",
       "status": "open"
@@ -646,7 +646,7 @@
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-044",
       "line": 19,
-      "message": "B105 Possible hardcoded password: 'invalid'",
+      "message": "B105 Possible hardcoded password: ‹invalid‹",
       "owner": "maintainers",
       "severity": "P3",
       "status": "open"
@@ -657,7 +657,7 @@
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-045",
       "line": 98,
-      "message": "B105 Possible hardcoded password: 'none'",
+      "message": "B105 Possible hardcoded password: ‹none‹",
       "owner": "maintainers",
       "severity": "P3",
       "status": "open"
@@ -701,7 +701,7 @@
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-049",
       "line": 72,
-      "message": "B105 Possible hardcoded password: 'AAAA'",
+      "message": "B105 Possible hardcoded password: ‹AAAA‹",
       "owner": "maintainers",
       "severity": "P3",
       "status": "open"
@@ -767,7 +767,7 @@
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-055",
       "line": 90,
-      "message": "B105 Possible hardcoded password: 'none'",
+      "message": "B105 Possible hardcoded password: ‹none‹",
       "owner": "maintainers",
       "severity": "P3",
       "status": "open"
@@ -942,7 +942,7 @@
       "file": "desktop\\src\\core\\combo_compat.py",
       "fix": "拆分/降低复杂度",
       "id": "F-071",
-      "line": 157,
+      "line": 156,
       "message": "函数 CC=23 超阈值 15",
       "owner": "maintainers",
       "severity": "P2",
@@ -953,7 +953,7 @@
       "file": "desktop\\src\\core\\combo_compat.py",
       "fix": "拆分/降低复杂度",
       "id": "F-072",
-      "line": 335,
+      "line": 334,
       "message": "函数 CC=23 超阈值 15",
       "owner": "maintainers",
       "severity": "P2",
@@ -964,7 +964,7 @@
       "file": "desktop\\src\\core\\combo_compat.py",
       "fix": "拆分/降低复杂度",
       "id": "F-073",
-      "line": 971,
+      "line": 970,
       "message": "函数 CC=23 超阈值 15",
       "owner": "maintainers",
       "severity": "P2",
@@ -2033,7 +2033,7 @@
     "P2": 36,
     "P3": 133
   },
-  "fingerprint": "6530b0fcf4ca2d620de54f3d861f7242f1cabb995072d425c261a1f3b562291b",
+  "fingerprint": "a669e529b9247242ab83d9a9d05655f2581ef620dad860b6aac5dfcd86444821",
   "hotspots": [
     {
       "complexity": 32,
@@ -2122,19 +2122,19 @@
     {
       "complexity": 23,
       "file": "desktop\\src\\core\\combo_compat.py",
-      "lineno": 157,
+      "lineno": 156,
       "name": "_delivery"
     },
     {
       "complexity": 23,
       "file": "desktop\\src\\core\\combo_compat.py",
-      "lineno": 335,
+      "lineno": 334,
       "name": "_generate_from_doc"
     },
     {
       "complexity": 23,
       "file": "desktop\\src\\core\\combo_compat.py",
-      "lineno": 971,
+      "lineno": 970,
       "name": "run_op"
     },
     {
