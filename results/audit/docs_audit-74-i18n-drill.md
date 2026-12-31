@@ -25,8 +25,10 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
   - desktop/tests/fixtures/execution/rounds/bad_r3.json:985bc52b5a755bb6ca33a94817cb706beb9bfe6d9d13f7933f7bbcfe0ca46e8a
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
-  - protocol/code_metrics_baseline.json:b98f0739958163e5f002f4c2b84a95be8b849e7b688fe2f04511126fdde9cb9a
+  - protocol/code_metrics_baseline.json:77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97
 ---
+> 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

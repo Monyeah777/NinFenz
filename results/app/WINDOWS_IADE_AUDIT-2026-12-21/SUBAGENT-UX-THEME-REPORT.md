@@ -56,7 +56,7 @@
 | Core tests `dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --nologo` | **exit 0 / PASS**（含新增 AppearanceSettingsTests） | `logs/ux-p2-theme-core-tests.log` |
 | `python scripts/windows_internal_quality_ratchet.py --check` | **ok (20 metrics <= baseline)** | 最终命令输出 |
 | `python scripts/windows_i18n_lint.py --json` | **ok:true**；xaml_untagged 0；cjk_code_literals **2623** = baseline 2623 | 最终命令输出 |
-| 相关静态门 20 个文件（new p2_appearance + p2_help/illustration/screenshot + ux_a11y/responsive/shell/states/terms/home/design_gates/undo/i18n + i18n_resources/i18n_lint + xaml_wellformed + quality_ratchet/internal_quality_ratchet + v6_pages/v6_page_behaviors） | **120 passed**（其中 new gate 6 passed） | `logs/ux-p2-theme-related-gates.log`、`logs/ux-p2-theme-new-gate.log` |
+| 相关静态门 20 个文件（new p2_appearance + p2_help/illustration/screenshot + ux_a11y/responsive/shell/states/terms、home、design_gates、undo/i18n + i18n_resources/i18n_lint + xaml_wellformed + quality_ratchet/internal_quality_ratchet + v6_pages/v6_page_behaviors） | **120 passed**（其中 new gate 6 passed） | `logs/ux-p2-theme-related-gates.log`、`logs/ux-p2-theme-new-gate.log` |
 
 ### 2.1 UIA 运行时实测（Windows PowerShell UIAutomation；`NFSTUDIO_HOME=.nf-cache/ux-p2-theme-probe-data`）
 

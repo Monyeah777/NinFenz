@@ -24,8 +24,9 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from core import combo_workbench as cw
-from core.combo_workbench import WorkbenchError
+from core import combo_workbench_base as cw
+from core.combo_workbench_base import WorkbenchError
+from core.combo_workbench_query import _freshness, load_workbench
 from core.combo_compat_base import (
     SCHEMA as SCHEMA,
     LIST_SCHEMA as LIST_SCHEMA,
@@ -332,7 +333,7 @@ def _metadata_fingerprint(
 
 def _generate_from_doc(repo: Path, doc: Dict[str, Any]) -> Dict[str, Any]:
     """从已加载的工作台文档（已过 schema + digest 一致性）生成不含 acks/派生字段的规范报告。"""
-    # 注意：调用方已先经 _binding_fresh -> cw._freshness -> cw.project -> _ensure_pack_cache 刷新源面缓存；
+    # 注意：调用方已先经 _binding_fresh -> _freshness -> project -> _ensure_pack_cache 刷新源面缓存；
     # 这里不再重复 stat 全源面（大选择下 ~100ms/次）。
     sel_doc = doc.get("selection") or {}
     if not any((sel_doc.get(k) or []) for k in ("packs", "modules", "assets")):
@@ -437,7 +438,7 @@ def _binding_fresh(repo: Path, doc: Dict[str, Any], cur: Dict[str, Any]) -> Tupl
     ):
         return False, "source_changed"
     try:
-        fr = cw._freshness(repo, doc)
+        fr = _freshness(repo, doc)
     except WorkbenchError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -466,9 +467,9 @@ def generate_report(
     """只读生成 nf-combo-compat/1（不写盘）；附 fresh/state/summary（已有同 digest 报告的 acks 会被反映）。"""
     rt = cw._root_path(root)
     rp = cw._repo_path(repo)
-    doc = cw.load_workbench(rt, rp, wb_id, revision=revision)
+    doc = load_workbench(rt, rp, wb_id, revision=revision)
     cur = (
-        doc if revision is None else cw.load_workbench(rt, rp, wb_id)
+        doc if revision is None else load_workbench(rt, rp, wb_id)
     )  # 当前 revision 只读/校验一次
     fresh, reason = _binding_fresh(rp, doc, cur)
     report = _generate_from_doc(rp, doc)
@@ -497,8 +498,8 @@ def save_report(
         )
     rt = cw._root_path(root)
     rp = cw._repo_path(repo)
-    doc = cw.load_workbench(rt, rp, wb_id, revision=revision)
-    cur = doc if revision is None else cw.load_workbench(rt, rp, wb_id)
+    doc = load_workbench(rt, rp, wb_id, revision=revision)
+    cur = doc if revision is None else load_workbench(rt, rp, wb_id)
     fresh, reason = _binding_fresh(rp, doc, cur)
     if not fresh:
         raise _err(
@@ -538,7 +539,7 @@ def show_report(root: Optional[Any], repo: Optional[Any], report_id: str) -> Dic
     wb_id = str(ref.get("workbench_id") or "")
     fresh, reason = False, ""
     try:
-        cur = cw.load_workbench(rt, rp, wb_id)
+        cur = load_workbench(rt, rp, wb_id)
     except WorkbenchError as exc:
         cur = None
         reason = (

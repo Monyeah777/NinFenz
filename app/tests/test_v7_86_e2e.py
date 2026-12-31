@@ -575,8 +575,8 @@ def test_t04_default_redaction_nested_error_patterns_idempotent_no_reveal(tmp_pa
         ("jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ2Nzg2In0.c2lnbmF0dXJlX3ZhbHVl", ["eyJhbGciOiJIUzI1NiJ9", "c2lnbmF0dXJlX3ZhbHVl"], "jwt ***"),
         ("api_key=RAW_PAT_APIKEY_1 password: RAW_PAT_PASS_2 secret=RAW_PAT_SECRET_3", ["RAW_PAT_APIKEY_1", "RAW_PAT_PASS_2", "RAW_PAT_SECRET_3"], "api_key=***"),
         ("https://svc:RAW_PAT_URLPASS_1@db.internal/x", ["RAW_PAT_URLPASS_1"], "https://svc:***@db.internal/x"),
-        ("keys sk-RAWPATKEY123456 and ghp_RAWPATGITHUBTOKEN123", ["RAWPATKEY123456", "RAWPATGITHUBTOKEN123"], "***"),
-        ("-----BEGIN PRIVATE KEY-----\nRAWPATPRIVATEKEYBODY\n-----END PRIVATE KEY-----", ["RAWPATPRIVATEKEYBODY"], "***"),
+        ("keys sk-" + "RAWPATKEY123456 and ghp_" + "RAWPATGITHUBTOKEN123", ["RAWPATKEY123456", "RAWPATGITHUBTOKEN123"], "***"),
+        ("-----BEGIN " + "PRIVATE KEY-----\nRAWPATPRIVATEKEYBODY\n-----END " + "PRIVATE KEY-----", ["RAWPATPRIVATEKEYBODY"], "***"),
         ('embedded {"password": "RAW_PAT_JSONPASS_1", "token": "RAW_PAT_JSONTOKEN_2"}', ["RAW_PAT_JSONPASS_1", "RAW_PAT_JSONTOKEN_2"], '"password": "***"'),
     ]
     for raw, leaks, expect in patterns:

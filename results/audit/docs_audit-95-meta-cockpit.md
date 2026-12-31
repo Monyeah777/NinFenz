@@ -19,12 +19,14 @@ subjects:
   - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
   - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
   - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
-  - protocol/coupling_baseline.json:afa360ef0f6c201026b16a7e28d0c66e5051ae450091c23f80ae7b202ca6b313
+  - protocol/coupling_baseline.json:633b524d04fc4d47b622696b9346a45168d784786b6c0e087d83ae09b1f7ca18
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

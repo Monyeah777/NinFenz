@@ -1,7 +1,7 @@
 # 公共锚 live 证据（Sigstore Rekor，2026-11-14）
 
 > 只读公开日志：验证的是 **Rekor 公共实例的真实条目**，不是本仓自签条目。
-> 机器件：[PUBLIC_ANCHOR_LIVE.json](PUBLIC_ANCHOR_LIVE.json) · 公钥：[rekor-public-key.pem](rekor-public-key.pem)
+> 机器件：[PUBLIC_ANCHOR_LIVE.json](PUBLIC_ANCHOR_LIVE.json) · 公钥：`results/trust/rekor-public-key.pem`（公开密钥，`*.pem` 被 .gitignore 吸收不入库；需要时按下方复跑命令从 `https://rekor.sigstore.dev/api/v1/log/publicKey` 自取）
 
 ## 条目
 

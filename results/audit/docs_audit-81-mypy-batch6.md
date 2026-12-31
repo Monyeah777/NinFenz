@@ -10,8 +10,10 @@ subjects:
   - desktop/src/core/assemble_plan.py:d58dc4256f1aa3c598e0f38b2f9e3b16e96fd2141c6e8b37b3cd971ffc262726
   - desktop/src/core/asset_ledger.py:49b4190abf1532e37c03d89ebf5ad3a438cd99e92d91ac4c65cdf55901b13d02
   - desktop/src/core/atomic_write.py:291527615e6fafc012ac5935631471a9d3422b97ffc35370bb48f815882b7770
-  - protocol/code_metrics_baseline.json:b98f0739958163e5f002f4c2b84a95be8b849e7b688fe2f04511126fdde9cb9a
+  - protocol/code_metrics_baseline.json:77145f58bf9ae718b0a2130402b53eda157d4fae11e126317267555fcff3dd97
 ---
+> 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

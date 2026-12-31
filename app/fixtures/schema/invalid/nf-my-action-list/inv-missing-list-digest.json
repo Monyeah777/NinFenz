@@ -18,7 +18,7 @@
   "count": 1,
   "invalid": [],
   "invalid_count": 0,
-  "root": "C:/Users/mon_7/AppData/Local/Temp/ma-fx-qhlna6r8/root",
+  "root": "%TEMP%/ma-fx-qhlna6r8/root",
   "schema": "nf-my-action-list/1",
   "total": 1
 }

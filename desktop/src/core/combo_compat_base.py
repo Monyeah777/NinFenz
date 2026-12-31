@@ -11,8 +11,9 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-from core import combo_workbench as cw
-from core.combo_workbench import WorkbenchError
+from core import combo_workbench_base as cw
+from core.combo_workbench_base import WorkbenchError
+from core.combo_workbench_query import _validate_schema as _query_validate_schema
 
 SCHEMA = "nf-combo-compat/1"
 LIST_SCHEMA = "nf-combo-compat-list/1"
@@ -190,14 +191,14 @@ def report_digest_of(doc: Dict[str, Any]) -> str:
 
 def _validate_schema(doc: Any) -> List[str]:
     try:
-        return cw._validate_schema("nf-combo-compat", doc)
+        return _query_validate_schema("nf-combo-compat", doc)
     except Exception as exc:  # noqa: BLE001 - schema 自身缺失/损坏也要可读
         return ["$: 无法加载 nf-combo-compat schema：%s" % exc]
 
 
 def _validate_list_schema(doc: Any) -> List[str]:
     try:
-        return cw._validate_schema("nf-combo-compat-list", doc)
+        return _query_validate_schema("nf-combo-compat-list", doc)
     except Exception as exc:  # noqa: BLE001
         return ["$: 无法加载 nf-combo-compat-list schema：%s" % exc]
 

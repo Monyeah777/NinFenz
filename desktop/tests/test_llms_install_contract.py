@@ -140,8 +140,15 @@ def face_issues(text: str) -> list:
     for version in versions:
         if version not in text:
             issues.append(f"缺协议版本：{version}")
-    if "nf-repo-live" not in NF.read_text(encoding="utf-8"):
-        issues.append("live 面 serverInfo.name 的真源（scripts/nf.py）里没有 nf-repo-live")
+    nf_text = NF.read_text(encoding="utf-8")
+    # 拆分后的命令体（serve.py 在分片里）
+    cmds = ROOT / "scripts" / "nf_commands"
+    if cmds.is_dir():
+        nf_text += "\n" + "\n".join(p.read_text(encoding="utf-8", errors="replace")
+                                   for p in sorted(cmds.glob("*.py")))
+    if "nf-repo-live" not in nf_text:
+        issues.append("live 面 serverInfo.name 的真源（scripts/nf.py + nf_commands）"
+                      "里没有 nf-repo-live")
     return issues
 
 

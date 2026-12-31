@@ -18,6 +18,6 @@
       "verdict": "passed"
     }
   ],
-  "root": "C:/Users/mon_7/AppData/Local/Temp/v642-gen-yeg_azu3/root",
+  "root": "%TEMP%/v642-gen-yeg_azu3/root",
   "schema": "nf-regression-report-list/9"
 }

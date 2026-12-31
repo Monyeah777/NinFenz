@@ -19,7 +19,7 @@
   "invalid": [],
   "invalid_count": 0,
   "list_digest": "9836169e2347dbfdeac83ef98a61fde0ecc010fb5a3867b410e8c6b09d2c56f4",
-  "root": "C:/Users/mon_7/AppData/Local/Temp/ma-fx-qhlna6r8/root",
+  "root": "%TEMP%/ma-fx-qhlna6r8/root",
   "schema": "nf-my-action-list/1",
   "total": 1
 }

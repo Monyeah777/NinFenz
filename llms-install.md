@@ -37,7 +37,7 @@ git clone https://github.com/Monyeah777/NinFenz.git
 cd NinFenz
 python scripts/nf.py doctor        # 17 项体检（含「可选依赖 PyYAML 在场」）
 python scripts/nf.py stats --check # 自述数字与真源一致（退出码 0）
-bash verify.sh                     # 全量门禁：静态面 check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107（真源 protocol/repo_stats.json，`nf stats --check` 断言）；全量测试耗时视机器（分钟级到一刻钟量级），日常自检不必跑
+bash verify.sh                     # 全量门禁：静态面 check1-57 · PASS=107（真源 protocol/repo_stats.json，`nf stats --check` 断言）；全量测试耗时视机器（分钟级到一刻钟量级），日常自检不必跑
 ```
 
 ### C 只要 MCP 面（浅克隆）

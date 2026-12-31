@@ -427,12 +427,12 @@
       "sample": [],
       "source": "coupling_metrics.scan",
       "stats": {
-        "cycles": 1,
-        "metrics_drift": 0,
+        "cycles": 0,
+        "metrics_drift": 2,
         "metrics_missing": 0,
         "metrics_recorded": 364,
         "modules": 364,
-        "registered_cycles": 1,
+        "registered_cycles": 0,
         "registered_sdp": 12,
         "sdp": 12
       },
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "d1ca49c04164c7cd1fa0729ab6c3dadb5f992a4c418c84797a13dce3fcfd3bb2",
+  "root_digest": "c81e5fc04265666eee0a4841fa2327559d3052a76e45d90d7a12f8e5e2c8aeaa",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

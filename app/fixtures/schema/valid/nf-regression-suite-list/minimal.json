@@ -1,7 +1,7 @@
 {
   "count": 1,
   "invalid": [],
-  "root": "C:/Users/mon_7/AppData/Local/Temp/v642-gen-yeg_azu3/root",
+  "root": "%TEMP%/v642-gen-yeg_azu3/root",
   "schema": "nf-regression-suite-list/1",
   "suites": [
     {

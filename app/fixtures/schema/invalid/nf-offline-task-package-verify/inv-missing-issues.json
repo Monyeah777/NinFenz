@@ -34,6 +34,6 @@
   "task_id": "st_2f5378da73d459a1",
   "verify_digest": "90b74b7c5bc08db22a43f4969a5e80617cff0c624713196b9fbd72d8c16cd836",
   "zip_bytes": 5633,
-  "zip_path": "C:/Users/mon_7/AppData/Local/Temp/otp-golden-j4efix11/root/task-packages/otp_73456257eecf0fe2.zip",
+  "zip_path": "%TEMP%/otp-golden-j4efix11/root/task-packages/otp_73456257eecf0fe2.zip",
   "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
 }

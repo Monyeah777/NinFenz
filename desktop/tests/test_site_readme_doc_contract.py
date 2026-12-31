@@ -126,7 +126,11 @@ class SiteReadmeTest(unittest.TestCase):
 
     def test_contract_catches_mutations(self):
         """变异自证：改坏 npm 体积 / 缺机器面 / 缺判据项数 / 缺手抄口径。"""
-        bad = self.text.replace("25.21 MB", "24.74 MB")
+        m = re.search(r"npmjs\.com；\d+ 文件 / (\d+\.\d+) MB", self.text)
+        if m:
+            bad = self.text[:m.start(1)] + "24.74" + self.text[m.end(1):]
+        else:
+            bad = self.text.replace("29.59 MB", "24.74 MB")
         self.assertTrue(any("npm 体积" in i for i in doc_issues(bad)))
         no_machine = self.text.replace("facts.json", "数据")
         self.assertTrue(any("facts.json" in i or "机器面" in i for i in doc_issues(no_machine)))

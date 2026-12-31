@@ -54,7 +54,7 @@
 | `dotnet run --project app/windows/tests/NFStudio.App.Core.Tests -c Release --nologo` | **exit 0**，PASS（含新增 `ScreenshotModeTests`）；日志 `ux-p2-share-core-tests.log`。 |
 | `python scripts/windows_internal_quality_ratchet.py --check` | **ok（20 metrics <= baseline）**；日志 `ux-p2-share-ratchet.log`。 |
 | `python scripts/windows_i18n_lint.py --json` | **ok:true**；xaml_untagged 0；cjk_code_literals **2623** = baseline 2623；日志 `ux-p2-share-i18n-lint.log`。 |
-| 相关静态门（new p2_screenshot + ux_shell/p2_help/terms/design_gates/states/home/a11y/responsive/i18n/undo + i18n_resources/i18n_lint/xaml_wellformed/orders_typed_view/quality_ratchet/internal_quality_ratchet/v6_pages/v6_page_behaviors） | **113 passed**；日志 `ux-p2-share-related-gates.log`（其中 new p2_screenshot 6 passed）。 |
+| 相关静态门（new p2_screenshot + ux_shell/p2_help/terms/design_gates/states、home、a11y、responsive/i18n/undo + i18n_resources/i18n_lint/xaml_wellformed/orders_typed_view/quality_ratchet/internal_quality_ratchet/v6_pages/v6_page_behaviors） | **113 passed**；日志 `ux-p2-share-related-gates.log`（其中 new p2_screenshot 6 passed）。 |
 | 全量 Windows 静态门 `app/tests/test_windows_*.py` | **234 passed, 1 failed**；唯一失败 `test_windows_gates_freshness.py::test_gates_freshness_green_blocking`：GATES/SELF_AUDIT 的 head `a119481…` ≠ 当前 git HEAD `37bafac…`（本批未触碰这两份台账，按约束不改）；日志 `ux-p2-share-all-windows-static.log`。（含本批新增 p2_screenshot 的 6 条） |
 
 ### UIA 运行时实测（隔离构建输出 exe，Windows PowerShell + UIAutomation）

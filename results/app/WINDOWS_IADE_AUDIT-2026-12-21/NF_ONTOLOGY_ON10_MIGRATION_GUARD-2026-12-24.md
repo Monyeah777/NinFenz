@@ -259,8 +259,8 @@ findings=['NO_CONTROL_RECORD']
 
 ## 8. 文件与复跑
 
-- 报告：[NF_ONTOLOGY_ON10_MIGRATION_GUARD-2026-12-24.md](D:/NinFenz/results/app/WINDOWS_IADE_AUDIT-2026-12-21/NF_ONTOLOGY_ON10_MIGRATION_GUARD-2026-12-24.md)
-- 只读 guard：[scripts/on10_migration_guard.py](D:/NinFenz/scripts/on10_migration_guard.py)
-- 测试：[app/tests/test_windows_on10_migration_guard.py](D:/NinFenz/app/tests/test_windows_on10_migration_guard.py)
+- 报告：[NF_ONTOLOGY_ON10_MIGRATION_GUARD-2026-12-24.md](../../../results/app/WINDOWS_IADE_AUDIT-2026-12-21/NF_ONTOLOGY_ON10_MIGRATION_GUARD-2026-12-24.md)
+- 只读 guard：[scripts/on10_migration_guard.py](../../../scripts/on10_migration_guard.py)
+- 测试：[app/tests/test_windows_on10_migration_guard.py](../../../app/tests/test_windows_on10_migration_guard.py)
 
 本任务结束时 `git status --short` 除并行会话既有 `M app/results/GATES.json` / `M app/results/SELF_AUDIT.json` 外，只多出上述新增未跟踪文件；未 commit / 未 reset。

@@ -1,11 +1,5 @@
 {
-  "cycles": [
-    [
-      "combo_compat",
-      "combo_compat_base",
-      "combo_workbench"
-    ]
-  ],
+  "cycles": [],
   "metrics": {
     "_cq6_dims": {
       "ca": 1,
@@ -294,13 +288,13 @@
     },
     "combo_compat": {
       "ca": 1,
-      "ce": 4,
-      "i": 0.8
+      "ce": 6,
+      "i": 0.8571
     },
     "combo_compat_base": {
       "ca": 3,
-      "ce": 1,
-      "i": 0.25
+      "ce": 2,
+      "i": 0.4
     },
     "combo_compat_facts": {
       "ca": 2,
@@ -313,14 +307,14 @@
       "i": 0.75
     },
     "combo_workbench": {
-      "ca": 6,
+      "ca": 2,
       "ce": 5,
-      "i": 0.4545
+      "i": 0.7143
     },
     "combo_workbench_base": {
-      "ca": 4,
+      "ca": 8,
       "ce": 2,
-      "i": 0.3333
+      "i": 0.2
     },
     "combo_workbench_materialize": {
       "ca": 1,
@@ -328,14 +322,14 @@
       "i": 0.8333
     },
     "combo_workbench_project": {
-      "ca": 2,
+      "ca": 3,
       "ce": 3,
-      "i": 0.6
+      "i": 0.5
     },
     "combo_workbench_query": {
-      "ca": 2,
+      "ca": 4,
       "ce": 3,
-      "i": 0.6
+      "i": 0.4286
     },
     "commit_title_guard": {
       "ca": 1,
@@ -1833,7 +1827,7 @@
   "sdp": [
     [
       "combo_compat_base",
-      "combo_workbench"
+      "combo_workbench_query"
     ],
     [
       "combo_workbench",
@@ -1844,15 +1838,15 @@
       "combo_workbench_materialize"
     ],
     [
-      "combo_workbench",
+      "combo_workbench_base",
+      "pack_combo"
+    ],
+    [
+      "combo_workbench_query",
       "combo_workbench_project"
     ],
     [
-      "combo_workbench",
-      "combo_workbench_query"
-    ],
-    [
-      "combo_workbench_base",
+      "combo_workbench_query",
       "pack_combo"
     ],
     [

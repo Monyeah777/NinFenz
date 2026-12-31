@@ -291,17 +291,17 @@
       "max_fn_lines": 32
     },
     "desktop/src/core/combo_compat.py": {
-      "lines": 1038,
+      "lines": 1040,
       "max_fn_cc": 23,
       "max_fn_lines": 139
     },
     "desktop/src/core/combo_compat_base.py": {
-      "lines": 520,
+      "lines": 521,
       "max_fn_cc": 16,
       "max_fn_lines": 62
     },
     "desktop/src/core/combo_compat_facts.py": {
-      "lines": 408,
+      "lines": 409,
       "max_fn_cc": 20,
       "max_fn_lines": 43
     },

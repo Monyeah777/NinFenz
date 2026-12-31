@@ -15,8 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VECTORS = ROOT / "results" / "trust" / "trust_vectors.json"
 PROJECT = ROOT / "scripts" / "trust_parity" / "csharp" / "TrustParity.csproj"
-EXE = (ROOT / "scripts" / "trust_parity" / "csharp" / "bin" / "Release"
-       / "net8.0" / "TrustParity.exe")
+_BIN = ROOT / "scripts" / "trust_parity" / "csharp" / "bin" / "Release" / "net8.0"
+# Windows 出 apphost（.exe）；非 Windows 用 dotnet <dll> 跑同一产物
+EXE = _BIN / ("TrustParity.exe" if os.name == "nt" else "TrustParity.dll")
 
 
 def _dotnet() -> str:
@@ -53,7 +54,8 @@ class DotnetParityTest(unittest.TestCase):
         cls.vectors = json.loads(VECTORS.read_text(encoding="utf-8"))
 
     def _run(self, vectors_path):
-        proc = subprocess.run([str(EXE), "--vectors", str(vectors_path)],
+        cmd = ([str(EXE)] if os.name == "nt" else [DOTNET, str(EXE)])
+        proc = subprocess.run([*cmd, "--vectors", str(vectors_path)],
                               capture_output=True, text=True, encoding="utf-8", timeout=300)
         try:
             report = json.loads(proc.stdout)

@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from core import combo_workbench as cw
+from core import combo_workbench_base as cw
 from core.combo_compat_base import (
     _GAP_RULES, _INCOMPATIBLE_PAIRS, _rel
 )

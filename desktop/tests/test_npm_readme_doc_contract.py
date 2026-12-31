@@ -97,7 +97,8 @@ class NpmReadmeTest(unittest.TestCase):
 
     def test_contract_catches_mutations(self):
         """变异自证：体积数字改错 / 缺复核位 / 缺 sync 口径 / 写安装脚本。"""
-        bad = self.text.replace("3109 件", "3000 件")
+        m = VOLUME.search(self.text)
+        bad = self.text[:m.start(1)] + "3000" + self.text[m.end(1):]
         self.assertTrue(any("件数" in i for i in npm_issues(bad)))
         no_rev = self.text.replace("复核（2026-11-14）", "复核")
         self.assertTrue(any("复核位" in i for i in npm_issues(no_rev)))

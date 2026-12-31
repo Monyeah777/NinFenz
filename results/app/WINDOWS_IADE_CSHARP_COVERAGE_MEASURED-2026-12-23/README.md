@@ -55,7 +55,7 @@ sandbox. This is the same blocker the previous report recorded; `dotnet test` re
    method only registers a callback that kills testhost when its parent exits.
 2. **TEMP/TMP redirected into the workspace** for the vstest run
    (`app/windows/build/coverage-tests/tmp`). With the normal user TEMP, coverlet's
-   instrumented module could not write its hits file (`[coverlet]Hits file:'C:\Users\...\Temp\
+   instrumented module could not write its hits file (`[coverlet]Hits file:'%TEMP%\
    NFStudio.CoreClient_<guid>' not found for module: 'NFStudio.CoreClient'`, resulting in
    `lines-valid=68, lines-covered=0` — rejected by the evaluator, not recorded).
    With the redirected TEMP the hits file was written and real hit counts were collected.
