@@ -943,13 +943,15 @@ class ResourceSourceContainmentTest(unittest.TestCase):
                 mrt.load_snapshot(str(path))
 
     def test_outbound_message_has_a_hard_size_cap(self):
+        # 取当前门面对象：常驻层 reload core.* 后模块里抓到的 mrt 可能是旧对象
+        cur = sys.modules.get("core.mcp_runtime", mrt)
         stdout = StringIO()
-        with mock.patch.object(mrt, "MAX_RESPONSE_MESSAGE_BYTES", 64):
-            mrt._write_response(stdout, {"jsonrpc": "2.0", "id": 7,
+        with mock.patch.object(cur, "MAX_RESPONSE_MESSAGE_BYTES", 64):
+            cur._write_response(stdout, {"jsonrpc": "2.0", "id": 7,
                                          "result": {"text": "x" * 1000}})
         got = json.loads(stdout.getvalue())
         self.assertEqual(7, got["id"])
-        self.assertEqual(mrt.INTERNAL_ERROR, got["error"]["code"])
+        self.assertEqual(cur.INTERNAL_ERROR, got["error"]["code"])
 
 
 class DeclaredSurfaceVsHandlersTest(unittest.TestCase):

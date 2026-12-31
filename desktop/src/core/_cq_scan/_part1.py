@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -314,6 +315,22 @@ def _fingerprint(root: str, tc: Dict[str, Any]) -> str:
         digest.update(rel.encode("utf-8"))
         digest.update(b"\x00")
         digest.update(hashlib.sha256(data).digest())
-    versions = "|".join("%s=%s" % (e["id"], e["version"]) for e in tc.get("tools") or [])
+    # 只吸收口径稳定的钉版工具版本（requirements 固定）与 python 的 major.minor；
+    # 环境自带工具（node/cargo/dotnet/shellcheck）与非钉版工具（radon/mypy/vulture）
+    # 的版本串因 runner 而异，纳入会让本地生成的产物在 CI 必然判过期。
+    pinned = {"ruff", "bandit", "coverage"}
+    parts = []
+    for e in tc.get("tools") or []:
+        tid = str(e.get("id") or "")
+        ver = str(e.get("version") or "")
+        if tid == "python":
+            m = re.search(r"(\d+)\.(\d+)", ver)
+            if m:
+                parts.append("python=%s.%s" % (m.group(1), m.group(2)))
+        elif tid in pinned:
+            m = re.search(r"(\d+\.\d+(?:\.\d+)?)", ver)
+            if m:
+                parts.append("%s=%s" % (tid, m.group(1)))
+    versions = "|".join(sorted(parts))
     digest.update(("|" + versions + "|" + ",".join(DIMS)).encode("utf-8"))
     return digest.hexdigest()

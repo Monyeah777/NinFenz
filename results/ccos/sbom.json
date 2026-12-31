@@ -1,7 +1,7 @@
 {
-  "bytes": 15036937,
+  "bytes": 15037697,
   "count": 1019,
-  "digest": "391d8ac3e2694c8fc0f4047d54a442bb5a15ab7cd6c21706e2d883476cb7147a",
+  "digest": "d062e9799f9a5c9b44093b8e1d3a38567152101f25f88066213f84ceb6f936b3",
   "materials": [
     {
       "bytes": 102,
@@ -164,9 +164,9 @@
       "sha256": "1b2fefa169a30fdb4a614cf92b668f2f239c9bfce2eb370ccd515767a3b13006"
     },
     {
-      "bytes": 14293,
+      "bytes": 15053,
       "path": "desktop/src/core/_cq_scan/_part1.py",
-      "sha256": "e1a371cdee9b606b1932f926a6e92567f42f97bfa3eaa59a34464243329b9c04"
+      "sha256": "fc46e4d1a8f88451a34dcb3b343e86245bedbfed4866418d33a8f1478587206e"
     },
     {
       "bytes": 8514,

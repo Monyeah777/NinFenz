@@ -13,7 +13,7 @@ subjects:
   - desktop/tests/test_rust_fastlane.py:c5a2bbcea7277c6b960c1a33376711c3b0b81a41ac6639197d8bfcea6253c3e8
   - desktop/tests/test_quant_domain_package.py:e11700ea8f52a9d2a3c39838923f9264a099aa0997ce5e6890a9a96e65bc1709
   - desktop/tests/test_mcp_write_freedom.py:1d9b81ece139cb54946d3466e07600e16ac772f91136c4feb51647efd2c9c92d
-  - desktop/tests/test_mcp_runtime.py:802ea9dafb35a3269471ecfbc81ecd46df390a2d74a32840975ddaa71108d7b6
+  - desktop/tests/test_mcp_runtime.py:57d52f160de6651f94d61014e2f3d027ea51ccfce04bcbf6b3982373003b62e9
   - desktop/tests/test_live_doc_counts.py:5559c486dcf34b148038202e1c1cb58107385444764ed7050fefb0ee1e53985d
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/tests/test_knowledge_sig.py:a361079786e445b1bfa2679c66e2ba182b366e3642c81520f54f2d869c363347
@@ -34,6 +34,8 @@ subjects:
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
   - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
 ---
+> 重审（2026-12-31）：CI 门禁收口：CQ 指纹稳定化/第三方声明/MCP 判据修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：契约测试与文档数字修复后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）

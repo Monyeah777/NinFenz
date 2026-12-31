@@ -194,7 +194,7 @@
       "file": "desktop/src/core\\_cq_scan\\_part1.py",
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-003",
-      "line": 8,
+      "line": 9,
       "message": "B404 Consider possible security implications associated with the subprocess module.",
       "owner": "maintainers",
       "severity": "P3",
@@ -205,7 +205,7 @@
       "file": "desktop/src/core\\_cq_scan\\_part1.py",
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-004",
-      "line": 74,
+      "line": 75,
       "message": "B603 subprocess call - check for execution of untrusted input.",
       "owner": "maintainers",
       "severity": "P3",
@@ -2022,7 +2022,7 @@
     "P2": 36,
     "P3": 132
   },
-  "fingerprint": "e3be22e348305af9cc401151554020ac45b805c63aa5effd866e8589f67f0852",
+  "fingerprint": "8a4f402720e4aa3614f13bb2c4e920c1221f63331082ca0302aca582230b415a",
   "hotspots": [
     {
       "complexity": 32,
