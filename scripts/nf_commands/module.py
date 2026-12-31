@@ -8,8 +8,10 @@ import sys
 from core import module_lifecycle as ml
 
 
-def run(args, machine_fail) -> int:
+def run(args, root: str, machine_fail) -> int:
     """nf module：模块生命周期（v2.8.0 波B S5）。ls/verify 只读；deprecate/restore 写文件状态位。"""
+    global ROOT
+    ROOT = root
     import json as json
 
     from core import module_lifecycle as ml

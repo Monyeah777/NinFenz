@@ -293,6 +293,7 @@ def _revocations_verify(args):
     import json as _json
 
     from core import attest
+    from core import json_doc
     from core import revocations as rv
     try:
         doc = _revocations_load(args, args.revocation_feed)

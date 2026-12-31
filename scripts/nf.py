@@ -2408,7 +2408,7 @@ def _cmd_module(args) -> int:
     except ImportError:
         print("  ✗ 缺 scripts/nf_commands/module.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
-    return run(args, _machine_fail)
+    return run(args, ROOT, _machine_fail)
 
 
 def _cmd_demo(args) -> int:
