@@ -33,8 +33,8 @@ sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))
 # 下一行会对它做**递归删除**，故落点先过统一闸门（判据 = core.paths，单一真相源）：
 # 渗透实证 F-10 —— 原实现把 NF_TEST_HOME 原样当删除目标，`=~`/`=<仓库根>`/`=/` 时会
 # 静默递归删除主目录/仓库/盘根（本脚本 CI 每次 push 都跑），与 AGENTS.md 的 rm -rf 红线冲突。
-from core import paths as nf_paths  # noqa: E402  —— 须在 sys.path 就绪之后导入
 from core import atomic_write  # noqa: E402  —— 产物落盘走统一原子写（2026-10-01）
+from core import paths as nf_paths  # noqa: E402  —— 须在 sys.path 就绪之后导入
 
 HOME = nf_paths.guard_recursive_delete_target(
     os.environ.get("NF_TEST_HOME", ""), root=ROOT,
@@ -42,11 +42,11 @@ HOME = nf_paths.guard_recursive_delete_target(
 shutil.rmtree(HOME, ignore_errors=True)
 os.makedirs(HOME, exist_ok=True)
 
-from core.storage import Store                 # noqa: E402
-from core.parser import parse_module           # noqa: E402
-from core.validator import check_assembly      # noqa: E402
-from core.generator import generate_document   # noqa: E402
+from core.generator import generate_document  # noqa: E402
+from core.parser import parse_module  # noqa: E402
 from core.pipeline_loader import load_pipeline_file  # noqa: E402
+from core.storage import Store  # noqa: E402
+from core.validator import check_assembly  # noqa: E402
 
 MODULE_LIB = os.path.join(ROOT, "04_模块库")
 PKG_MODULES = os.path.join(ROOT, "community", "legacy-combo", "modules")
@@ -187,11 +187,13 @@ check("层序 P00 < P40 < P50 < P80", i00 < i40 < i50 < i80,
 
 # ---- [8] v2.0.0 导出战例：IR → 质检门 → CCV3 导出（战略验收自动化段）----
 print("[8] v2.0.0 导出战例（IR→quality_gate→export ccv3）")
+from pathlib import Path
+
+from core.composer import build_assembly
+from core.exporter import export
 from core.generator import render_ir
 from core.quality_gate import run_gate
-from core.exporter import export
-from core.composer import build_assembly
-from pathlib import Path
+
 OUT_DIR = HOME  # 与 MD 同目录（NF_TEST_HOME 临时目录）
 assemble_combo = build_assembly(store, p04, selected, include_references=True)
 ir = render_ir(p04, assemble_combo, asset_pack=None, title=title)
@@ -205,6 +207,7 @@ exported = {os.path.basename(f) for f in eres.files}
 check("chara.json 已导出", "chara.json" in exported,
       f"files={sorted(exported)}")
 import json as _json
+
 chara = _json.loads(
     Path(OUT_DIR, "chara.json").read_text(encoding="utf-8"))
 check("chara spec = chara_card_v3", chara.get("spec") == "chara_card_v3",

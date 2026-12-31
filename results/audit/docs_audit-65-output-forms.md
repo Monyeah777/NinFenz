@@ -6,19 +6,23 @@ scope: 作者指令「两个域包产出几乎都是文本…产出没有功能�
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
+  - desktop/src/core/output_forms.py:e8595aaf48e9136aaf3fbaac25a2d981583858a765978b72f4c820e04558bb43
   - desktop/src/core/quant_metrics.py:d00d5976b048078e843d2ef03efd5c4eafe9494281ca3f991c9f705628deb639
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - protocol/output_forms.json:aff71eccf1cd0b57c51a86681c613580e79d346bb6e5dfdd97a873a2436943e9
   - community/量化金融域包/outputs/INDEX.json:cfe9272a362e138f9cb6d15615176cbb348716336d31b372bf411645f74a7bb6
   - community/AI系统域包/outputs/INDEX.json:95103926c6736571fb38e5c95f8234b76dddf26ee286270e3bdbdf3fd4c33a99
   - docs/output-forms.md:12773b8a39735eee7d8d433afd1f8ce8744758b886dc63c8f69d782a3f67b1c0
-  - desktop/tests/test_output_forms.py:8ab8c36b9a44f3e2975ce9eaf995b7b11d08861a532a49d9a3c7b0e25f0df4cf
+  - desktop/tests/test_output_forms.py:a6eaac40a06ba5b5b3ffcd7e0f36d3baa4381f052d1d031b9a196ae3a99e53e7
   - desktop/tests/test_quant_metrics.py:d9caa12d2afcfc6652d5a67b05fe5172028676f1af0e59b4010f79eaccaf6286
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

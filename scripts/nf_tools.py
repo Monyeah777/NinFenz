@@ -26,14 +26,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import atomic_write  # noqa: E402
-from nf_tools_build import (
+from nf_tools_build import (  # noqa: E402
     ABI as ABI, CLI_DOC as CLI_DOC, DISPATCH as DISPATCH, ENDS as ENDS, GUIDE as GUIDE,
     OUT_REL as OUT_REL, REQUEST_ALIASES as REQUEST_ALIASES, SCHEMA as SCHEMA,
     SIDE_EFFECTS as SIDE_EFFECTS, _expand_cell as _expand_cell, _rel as _rel,
-    _request_fields as _request_fields, build_payload as _build_payload, classify as _classify_impl,
-    parse_dispatch as parse_dispatch, parse_doc as parse_doc, parse_fields as parse_fields,
-    render as render, STAGE2_PY_OPS as STAGE2_PY_OPS, STAGE4_PY_OPS as STAGE4_PY_OPS, STAGE5_WRITE_OPS as STAGE5_WRITE_OPS, STAGE7_WRITE_OPS as STAGE7_WRITE_OPS, STAGE8_WRITE_OPS as STAGE8_WRITE_OPS, STAGE9_PY_OPS as STAGE9_PY_OPS, STAGE10_PY_OPS as STAGE10_PY_OPS, STAGE8_WRITE_OPS as STAGE8_WRITE_OPS,
-    )
+    _request_fields as _request_fields, build_payload as _build_payload,
+    classify as _classify_impl, parse_dispatch as parse_dispatch, parse_doc as parse_doc,
+    parse_fields as parse_fields, render as render, STAGE2_PY_OPS as STAGE2_PY_OPS,
+    STAGE4_PY_OPS as STAGE4_PY_OPS, STAGE5_WRITE_OPS as STAGE5_WRITE_OPS,
+    STAGE7_WRITE_OPS as STAGE7_WRITE_OPS, STAGE8_WRITE_OPS as STAGE8_WRITE_OPS,
+    STAGE9_PY_OPS as STAGE9_PY_OPS, STAGE10_PY_OPS as STAGE10_PY_OPS,
+    STAGE8_WRITE_OPS as STAGE8_WRITE_OPS
+)
 
 #: 纯计算 / 校验 / 只读渲染：无落盘、无网络、无子进程（条目按名排序，一行多列）。
 READ_OPS = frozenset({

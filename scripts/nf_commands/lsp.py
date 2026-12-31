@@ -1,8 +1,6 @@
 """`nf lsp`：LSP 服务器（stdio）／客户端配置生成。"""
 from __future__ import annotations
 
-from core import lsp as lsp_mod
-
 
 def run(args, root: str) -> int:
     """nf lsp：LSP 服务器（stdio）／客户端配置生成。"""

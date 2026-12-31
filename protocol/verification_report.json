@@ -22,7 +22,7 @@
           "hits": 0
         },
         "import_residue": [],
-        "imports": 150,
+        "imports": 152,
         "layers": {
           "asset_levels": 5,
           "crosscut": 6,
@@ -31,7 +31,7 @@
           "surfaces": 4,
           "tiers": 4
         },
-        "raises": 658,
+        "raises": 657,
         "sinks": 38
       },
       "status": "pass",
@@ -371,7 +371,7 @@
         "files": 499,
         "max_fn_cc": 264,
         "max_fn_lines": 392,
-        "max_lines": 4752
+        "max_lines": 4652
       },
       "status": "pass",
       "warns": 0
@@ -428,7 +428,7 @@
       "source": "coupling_metrics.scan",
       "stats": {
         "cycles": 0,
-        "metrics_drift": 2,
+        "metrics_drift": 7,
         "metrics_missing": 0,
         "metrics_recorded": 364,
         "modules": 364,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "c81e5fc04265666eee0a4841fa2327559d3052a76e45d90d7a12f8e5e2c8aeaa",
+  "root_digest": "e48791a64c56d5cf7899068b33c08342dd37bba1b06889259a75a8e04713bc9e",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

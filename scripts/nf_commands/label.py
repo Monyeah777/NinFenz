@@ -5,7 +5,6 @@ import os
 import sys
 
 
-
 def run(args, root: str, machine_fail, rel_out, rel_display, rel_display_keys) -> int:
     global ROOT, _machine_fail, _rel_out, _rel_display, _rel_display_keys
     ROOT = root

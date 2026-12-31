@@ -158,7 +158,7 @@ def _report_lock(root: Optional[Any], report_id: str) -> Iterator[Path]:
     finally:
         try:
             lock.unlink()
-        except FileNotFoundError:
+        except FileNotFoundError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
 
 
@@ -362,7 +362,7 @@ def _sha256_bytes(data: bytes) -> str:
 def _read_text(path: Path) -> Optional[str]:
     try:
         return path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError):  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return None
 
 

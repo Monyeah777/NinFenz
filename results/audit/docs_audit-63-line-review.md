@@ -7,15 +7,19 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/gap_review.py:486e3ca052e3639ddf0178302daf3515072348afa3c2fc4fb983b25c8ffa9952
-  - desktop/src/core/payload_harvest.py:f766c64675d6011cb59d9802e82eab1053deebbd24822d10d9edb0b36bbe534e
+  - desktop/src/core/payload_harvest.py:dfddf3a3daee0e429d60cfad812c358a6fff5727ee6de15d8389efd4424cd003
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - protocol/assertions.json:7f0009dbfc308c35b924f4f943532489c9f9c916488c705ff22eaebce4993679
-  - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
+  - desktop/src/core/interop_export.py:b8caee12a4f8a2b9a8312b19ec7d567574f62209b3c94b9a1f20f1a191a49ec7
+  - desktop/src/core/text_hygiene.py:7371b52d7c736212b291289ac0a8e05b571b69769695b390758a9dddadd17b70
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

@@ -30,6 +30,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Frozen slice constants (ON-06)
 # ---------------------------------------------------------------------------
@@ -91,7 +97,6 @@ ELIGIBILITY = {
     "CONFLICT": "blocked",
 }
 OUTCOME_TO_STATE = {"pass": "PASS", "fail": "FAIL", "warn": "WARN", "error": "ERROR"}
-STATE_TO_OUTCOME = {v: k for k, v in OUTCOME_TO_STATE.items()}
 
 
 class SliceError(Exception):
@@ -437,7 +442,7 @@ def _put_blob(store: Store, data: bytes) -> str:
             raise SliceError("BLOB_COLLISION", f'blob {hexpart} exists with different bytes（修复指引：按报错说明修正输入或环境后重试）')
         return hexpart
     tmp = target.with_name(target.name + ".tmp-" + uuid.uuid4().hex)
-    tmp.write_bytes(data)
+    atomic_write.write_bytes(tmp, data)
     os.replace(tmp, target)
     return hexpart
 
@@ -525,8 +530,8 @@ def _replace_authority_for_fixture(store: Store, authority: dict) -> Store:
     validate_authority(authority)
     tmp_a = store.path / (".authority.tmp-" + uuid.uuid4().hex)
     tmp_g = store.path / (".gate_definition.tmp-" + uuid.uuid4().hex)
-    tmp_a.write_bytes(canon(authority))
-    tmp_g.write_bytes(canon(authority["gates"][0]["definition"]))
+    atomic_write.write_bytes(tmp_a, canon(authority))
+    atomic_write.write_bytes(tmp_g, canon(authority["gates"][0]["definition"]))
     os.replace(tmp_a, store.path / "authority.json")
     os.replace(tmp_g, store.path / "gate_definition.json")
     return load_store(store.path)
@@ -958,17 +963,20 @@ def replay_evaluator_subprocess(evaluator_bytes: bytes, inputs: dict) -> dict:
         (tmp / "scripts").mkdir(parents=True)
         (tmp / "app" / "gates").mkdir(parents=True)
         (tmp / "app" / "results").mkdir(parents=True)
-        (tmp / "scripts" / "windows_gates_freshness.py").write_bytes(evaluator_bytes)
-        (tmp / "app" / "gates" / "gates.json").write_bytes(inputs["files"]["app/gates/gates.json"])
-        (tmp / "app" / "results" / "GATES.json").write_bytes(inputs["files"]["app/results/GATES.json"])
-        (tmp / "app" / "results" / "SELF_AUDIT.json").write_bytes(inputs["files"]["app/results/SELF_AUDIT.json"])
+        atomic_write.write_bytes(tmp / "scripts" / "windows_gates_freshness.py", evaluator_bytes)
+        atomic_write.write_bytes(
+            tmp / "app" / "gates" / "gates.json", inputs["files"]["app/gates/gates.json"])
+        atomic_write.write_bytes(
+            tmp / "app" / "results" / "GATES.json", inputs["files"]["app/results/GATES.json"])
+        atomic_write.write_bytes(
+            tmp / "app" / "results" / "SELF_AUDIT.json", inputs["files"]["app/results/SELF_AUDIT.json"])
         try:
             init = subprocess.run(["git", "init", "-q"], cwd=str(tmp), capture_output=True, timeout=60)
         except Exception as exc:
             raise SliceError("EVALUATOR_UNAVAILABLE", f'git init failed: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         if init.returncode != 0:
             raise SliceError("EVALUATOR_UNAVAILABLE", 'git init failed in replay mirror（修复指引：按报错说明修正输入或环境后重试）')
-        (tmp / ".git" / "HEAD").write_text(inputs["head"] + "\n", encoding="ascii")
+        atomic_write.write_text(tmp / ".git" / "HEAD", inputs["head"] + "\n")
         try:
             proc = subprocess.run(
                 [sys.executable, str(tmp / "scripts" / "windows_gates_freshness.py"), "--check", "--json"],
@@ -1485,7 +1493,7 @@ def derive_payload(store: Any, subject: Any,
     subject = validate_subject_ref(subject)
     try:
         entries = read_ledger(store)
-    except LedgerInvalid as exc:
+    except LedgerInvalid:
         return _make_view(store, subject, {"seq": None, "head_digest": None, "ledger_digest": None},
                           None, "CONFLICT", reason_code="LEDGER_INVALID")
     prefix = ledger_prefix(entries)
@@ -1904,7 +1912,7 @@ def compare_files(cli_path: str, audit_path: str, ui_path: str, expect_state: Op
 # ---------------------------------------------------------------------------
 def _write_json(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write.write_text(path, json.dumps(obj, ensure_ascii=False, indent=2))
 
 
 def _three_wrappers(store: Store, subject: dict) -> dict[str, dict]:
@@ -2186,7 +2194,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         ev_hex = run["evidence_id"][len("ev:sha256:"):]
         target = store.blobs / ev_hex
         raw = target.read_bytes()
-        target.write_bytes(bytes([raw[0] ^ 0x01]) + raw[1:])
+        atomic_write.write_bytes(target, bytes([raw[0] ^ 0x01]) + raw[1:])
         wrappers = _three_wrappers(store, subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
@@ -2391,7 +2399,7 @@ def _cmd_capture(args: Any) -> int:
     subject, manifest = subject_from_inputs(inputs["head"], inputs["files"])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(canon(subject))
+    atomic_write.write_bytes(out, canon(subject))
     out_obj = {"ok": True, "subject": subject, "manifest": manifest, "subject_file": str(out),
                "head": inputs["head"],
                "input_sha256": {p: "sha256:" + raw_hex(inputs["files"][p]) for p in sorted(INPUT_PATHS)}}
@@ -2569,8 +2577,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     return 1
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     sys.exit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

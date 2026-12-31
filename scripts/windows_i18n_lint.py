@@ -17,6 +17,11 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "app" / "windows" / "src"
 PAGES = SRC / "NFStudio.App" / "Pages"
@@ -310,7 +315,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     cur = scan()
     if a.write:
-        BASELINE.write_text(json.dumps(cur, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        atomic_write.write_text(BASELINE, json.dumps(cur, ensure_ascii=False, indent=2) + "\n")
         src = cur["source"]
         print(json.dumps({
             "ok": True,

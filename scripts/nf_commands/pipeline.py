@@ -1,7 +1,6 @@
 """`nf pipeline`：P00 骨架派生新管线（v2.8.0 波B S4）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
 

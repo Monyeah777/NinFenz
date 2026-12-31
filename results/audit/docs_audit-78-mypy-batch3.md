@@ -7,10 +7,16 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/mcp_package.py:80c970032750a47cb653d4016704ec398d975964e9d0586d9d2a857b43dbc492
-  - desktop/src/core/conformance_scan.py:fa64386f1be22b22e39d83cb2f3a46d3a9e136f1c5a7403e64164c694c91a2ac
+  - desktop/src/core/conformance_scan.py:c61321e714d42ded2f6acf184d5df0de22e69793118f7af1ce4018aba2e42087
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
+  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）

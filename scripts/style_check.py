@@ -175,6 +175,8 @@ def main(argv=None) -> int:
     return 1 if issues else 0
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     # Windows 控制台 GBK 下 ✓/✗ 即 UnicodeEncodeError（与 scripts/nf.py 同纪律）。
     for _stream in (sys.stdout, sys.stderr):
@@ -182,5 +184,3 @@ if __name__ == "__main__":
             _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

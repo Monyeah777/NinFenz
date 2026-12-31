@@ -6,11 +6,17 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/io_types.py:16442b2d12ff150c2013aaf702bb5c6dd4d97bd4802518b84e1b9daa56d59dad
+  - desktop/src/core/io_types.py:9a9e5604cf1ad0654fcc9ef8da1e99c14df7d84bd4b177ce45f250965dd96b35
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
   - desktop/src/core/knowledge.py:144a557cb795b791683e557c4822fb68327b52d8f139ed41710b9c3182052b76
-  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
+  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）

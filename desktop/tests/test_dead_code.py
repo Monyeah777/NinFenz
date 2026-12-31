@@ -125,6 +125,7 @@ TEST_ONLY_ALLOWED: dict = {
     "i18n_checks": "语言面体检模块：由 verify 检查脚本导入，无 CLI 入口；保留待接线",
     "layer_reports": "分层报告生成：被校验脚本消费，无 CLI 入口；保留待接线",
     "privacy_scan": "隐私泄漏扫描：被验收脚本消费，无 CLI 入口；保留待接线",
+    "mme_contract": "MME 契约校验模块：被 docs/ccos/mme-v0.md 与判据引用，无 CLI 入口；保留待接线",
 }
 
 #: 零引用函数豁免（文档化人工入口）：(仓库相对路径, 函数名) → 理由。
@@ -349,6 +350,10 @@ IMPLICIT_HOOKS = {
     "scripts/serve_decision_model.py::Handler.do_HEAD": "同上（HEAD 路由：只回状态与表头，探活用）",
     "scripts/serve_decision_model.py::Handler.log_message":
         "http.server 的日志钩子——框架回调，不显式调用",
+    "scripts/windows_defect_hunter.py::_Mut.visit_Compare":
+        "ast.NodeVisitor 按名派发 visit_* 钩子（Mutator 遍历节点时隐式调用）",
+    "scripts/windows_defect_hunter.py::_Mut.visit_BoolOp":
+        "ast.NodeVisitor 按名派发 visit_* 钩子（Mutator 遍历节点时隐式调用）",
 }
 
 

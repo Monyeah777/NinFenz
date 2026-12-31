@@ -7,8 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import os
-from pathlib import Path
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List
 
 from core.atoms import hash as hash_atom

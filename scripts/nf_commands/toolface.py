@@ -1,10 +1,7 @@
 """`nf toolface`：浏览模块工具面（machine_contract.tool_face）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import tool_face as tf
 
 
 def run(args, root: str) -> int:

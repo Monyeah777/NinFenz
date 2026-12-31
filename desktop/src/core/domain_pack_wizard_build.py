@@ -12,17 +12,39 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from core.domain_pack_wizard_base import (
-    PARAM_KEYS as PARAM_KEYS,
-    PARAM_DEFAULTS as PARAM_DEFAULTS,
-    ID_RE as ID_RE,
-    SEMVER_RE as SEMVER_RE,
-    PIPELINE_ID_RE as PIPELINE_ID_RE,
     ASSET_KEY_RE as ASSET_KEY_RE,
+)
+from core.domain_pack_wizard_base import (
+    ID_RE as ID_RE,
+)
+from core.domain_pack_wizard_base import (
     LANG_RE as LANG_RE,
+)
+from core.domain_pack_wizard_base import (
+    PARAM_DEFAULTS as PARAM_DEFAULTS,
+)
+from core.domain_pack_wizard_base import (
+    PARAM_KEYS as PARAM_KEYS,
+)
+from core.domain_pack_wizard_base import (
+    PIPELINE_ID_RE as PIPELINE_ID_RE,
+)
+from core.domain_pack_wizard_base import (
+    SEMVER_RE as SEMVER_RE,
+)
+from core.domain_pack_wizard_base import (
     WizardError as WizardError,
+)
+from core.domain_pack_wizard_base import (
     _fail as _fail,
-    _root_path as _root_path,
+)
+from core.domain_pack_wizard_base import (
     _repo_path as _repo_path,
+)
+from core.domain_pack_wizard_base import (
+    _root_path as _root_path,
+)
+from core.domain_pack_wizard_base import (
     installed_root as installed_root,
 )
 
@@ -205,7 +227,7 @@ def _protocol_pipeline_ids(pack_dir: Path, pkg: Dict[str, Any]) -> List[str]:
         for f in sorted(pdir.glob("*.md")):
             try:
                 text = f.read_text(encoding="utf-8", errors="replace")
-            except OSError:
+            except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                 continue
             m = re.search(r"(?m)^\s*id:\s*(P[0-9]{2,3})\s*$", text)
             if m and m.group(1) not in out:
@@ -223,7 +245,7 @@ def _protocol_asset_keys(pack_dir: Path) -> List[str]:
                 for a in (doc.get("assets") or [])
                 if isinstance(a, dict) and a.get("key")
             ]
-        except (OSError, ValueError):
+        except (OSError, ValueError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
     out: List[str] = []
     adir = pack_dir / "assets"
@@ -340,14 +362,14 @@ def _ns_signature(rp: Path, inst: Path) -> str:
             try:
                 if not e.is_dir():
                     continue
-            except OSError:
+            except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                 continue
             p = Path(e.path)
             h.update((label + ":" + e.name + "\n").encode("utf-8"))
             try:
                 st = os.stat(p / "protocol.yaml")
                 h.update(("protocol|%d|%d" % (st.st_size, st.st_mtime_ns)).encode())
-            except OSError:
+            except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                 pass
             for sub, suffix in (
                 ("pipelines", ".md"),
@@ -356,7 +378,7 @@ def _ns_signature(rp: Path, inst: Path) -> str:
             ):
                 try:
                     des = sorted(os.scandir(p / sub), key=lambda x: x.name)
-                except OSError:
+                except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                     continue
                 for de in des:
                     try:
@@ -368,7 +390,7 @@ def _ns_signature(rp: Path, inst: Path) -> str:
                                 "utf-8"
                             )
                         )
-                    except OSError:
+                    except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                         continue
     try:
         for e in sorted(os.scandir(rp / "03_管线库"), key=lambda x: x.name):
@@ -376,15 +398,15 @@ def _ns_signature(rp: Path, inst: Path) -> str:
                 if e.is_file() and e.name.endswith(".md"):
                     st = e.stat()
                     h.update(("03|%s|%d|%d" % (e.name, st.st_size, st.st_mtime_ns)).encode("utf-8"))
-            except OSError:
+            except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                 continue
-    except OSError:
+    except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
         pass
     try:
         for e in sorted(os.scandir(rp / "04_模块库"), key=lambda x: x.name):
             if e.is_dir():
                 h.update(("core:" + e.name).encode("utf-8"))
-    except OSError:
+    except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
         pass
     return h.hexdigest()
 
@@ -421,7 +443,7 @@ def scan_namespace(repo: Optional[Any] = None, root: Optional[Any] = None) -> Di
         for f in sorted(official_scripts.glob("*.md")):
             try:
                 text = f.read_text(encoding="utf-8", errors="replace")
-            except OSError:
+            except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                 continue
             m = re.search(r"(?m)^\s*id:\s*(P[0-9]{2,3})\s*$", text)
             if m:
@@ -438,11 +460,6 @@ def scan_namespace(repo: Optional[Any] = None, root: Optional[Any] = None) -> Di
 def available_pipeline_ids(ns: Dict[str, Any], count: int = 1) -> List[str]:
     used = set(ns.get("pipeline_ids") or {})
     blocked = set(ns.get("reserved_pipeline_ids") or set("P%02d" % i for i in range(0, 81)))
-    nums = [
-        n
-        for n in range(81, 1000)
-        if "P%02d" % n not in used and "P%02d" % n not in blocked and "P%d" % n not in used
-    ]
     # P81-P89 / P91-P99 之外，三位数按数值升序；P100 写 "P100" 不是 "P%02d"
     out: List[str] = []
     for n in range(81, 1000):

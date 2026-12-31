@@ -1,10 +1,7 @@
 """`nf approve`：内容绑定批准记录（生成 / 校验）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import approval
 
 
 def run(args, root: str, machine_fail) -> int:

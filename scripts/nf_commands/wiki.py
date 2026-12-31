@@ -1,10 +1,7 @@
 """`nf wiki`：LLMWiki 编译/自检/取页/检索/邻居/上下文（投影，非第二真源）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import wiki_compiler as wc
 
 
 def run(args, root: str) -> int:

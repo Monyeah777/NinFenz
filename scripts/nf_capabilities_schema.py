@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 import nf_tools
+
 try:
     from nf_app.capability_contract import validate_instance
 except ImportError as exc:
@@ -21,10 +22,19 @@ from nf_capabilities_request_specs import EXTRA_REQUEST_SPECS
 from nf_capabilities_schema_overrides_a import DOCUMENTED_SCHEMA_OVERRIDES as _OVERRIDES_A
 from nf_capabilities_schema_overrides_b import DOCUMENTED_SCHEMA_OVERRIDES as _OVERRIDES_B
 from nf_capabilities_tables import (
-    ANY_FIELDS, ARRAY_FIELDS, BOOL_FIELDS, DIGEST_FIELDS, EXAMPLES, GOLDEN_WRITE_EXAMPLES,
-    INT_FIELDS, OBJECT_ARRAY_FIELDS, OBJECT_FIELDS, STRING_ARRAY_FIELDS, STRING_FIELDS,
+    ANY_FIELDS,
+    ARRAY_FIELDS,
+    BOOL_FIELDS,
+    DIGEST_FIELDS,
+    EXAMPLES,
+    GOLDEN_WRITE_EXAMPLES,
+    INT_FIELDS,
+    OBJECT_ARRAY_FIELDS,
+    OBJECT_FIELDS,
+    STRING_ARRAY_FIELDS,
+    STRING_FIELDS,
     UNION_FIELDS,
-    )
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUEST_ALIASES = nf_tools.REQUEST_ALIASES
@@ -338,7 +348,7 @@ def _golden_examples() -> dict[str, list[dict]]:
         for f in sorted(ops_dir.glob("*/*.json")):
             try:
                 d = json.loads(f.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
+            except (OSError, ValueError):  # 静默跳过理由：可选面缺失按缺省处理
                 continue
             if not isinstance(d, dict) or "request" not in d:
                 continue
@@ -362,7 +372,7 @@ def _golden_examples() -> dict[str, list[dict]]:
                 meta = json.loads(meta_p.read_text(encoding="utf-8"))
                 req = json.loads(req_p.read_text(encoding="utf-8"))
                 exp = json.loads(exp_p.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
+            except (OSError, ValueError):  # 静默跳过理由：可选面缺失按缺省处理
                 continue
             op = meta.get("op")
             if not isinstance(op, str) or exp.get("ok") is not True or "result" not in exp:
@@ -385,7 +395,7 @@ def _load_captured_write_examples() -> dict[str, list[dict]]:
         return {}
     try:
         doc = json.loads(GOLDEN_WRITE_EXAMPLES.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return {}
     if doc.get("schema") != "nf-capability-golden/1":
         return {}

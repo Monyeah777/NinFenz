@@ -1,12 +1,8 @@
 """`nf score`：基线相对回归评分（绝对门之上的 no-silent-worsening 面）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-from datetime import datetime, timezone
-
-from core import regression_score as rs
 
 
 def run(args, root: str, machine_fail, existing_nonfile_issue, rel_display) -> int:

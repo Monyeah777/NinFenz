@@ -1,12 +1,8 @@
 """`nf domain`：域包工厂（build / verify / specs）。"""
 from __future__ import annotations
 
-import glob
-import json
 import os
 import sys
-
-from core import domain_pack as dp
 
 
 def run(args, root: str, machine_fail) -> int:

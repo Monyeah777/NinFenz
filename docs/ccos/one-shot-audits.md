@@ -1,6 +1,6 @@
 # 一次性审计脚本（历史证据，不删）
 
-状态：**5 个**（2026-11-13 复核；原 6 个，`gen_third_party_notices` 已获判据入口，2026-11-11 移出）。这些脚本在各自阶段做过一次核对，结论已收口；
+状态：**8 个**（2026-12-31 复核：原 5 个 + Port Graph 工具 3 个；原 6 个，`gen_third_party_notices` 已获判据入口，2026-11-11 移出）。这些脚本在各自阶段做过一次核对，结论已收口；
 它们不再被任何流程调用，但保留为**可复核的证据**——需要复查某一项时，直接跑它。
 
 > **最后更新：2026-11-13（复核）**：五个脚本全部在场、`ORPHANS` 冻结集合与下表**逐项一致**；
@@ -14,6 +14,9 @@
 | `scripts/atom_invariants.py` | 原子不变量 A1–A5 与候选 B1–B5 | 改原子目录后复查 |
 | `scripts/engine_status.py` | 引擎（Python/Rust）状态与可装载性 | 换环境时体检（`--json`/`--check`） |
 | `scripts/plugin_promote.py` | 插件晋级的清单/工具链核对 | 引入插件时走一遍 |
+| `scripts/gen_form_preview_fixtures.py` | V6-37 形态专用预览夹具生成器（生成物 + 确定性） | 需要重建夹具时 `--write`；核对 `--check` |
+| `scripts/perf_gate_merge_captures.py` | 把干净 quiet-capture 合并进 perf 基线（provisional 条目） | 采到干净 capture 后合并一次 |
+| `scripts/verify_parallel.py` | 按模块并行跑测试套件（缩短全量门禁主峰） | 需要并行跑套件时用 |
 
 ## 为什么不删
 

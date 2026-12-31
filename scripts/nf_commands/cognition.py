@@ -1,11 +1,7 @@
 """`nf cognition`：行话术语表 / 执行分档 / 研究计划（切片 + 检索词 + 方法论路径）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import cognition as cg
-from core import cognition_plan as cp
 
 
 def run(args, root: str, machine_fail, rel_out, rel_display) -> int:

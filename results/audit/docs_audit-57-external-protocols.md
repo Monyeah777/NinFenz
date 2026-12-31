@@ -8,15 +8,15 @@ auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
-  - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
-  - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
+  - desktop/src/core/text_hygiene.py:7371b52d7c736212b291289ac0a8e05b571b69769695b390758a9dddadd17b70
+  - desktop/src/core/interop_export.py:b8caee12a4f8a2b9a8312b19ec7d567574f62209b3c94b9a1f20f1a191a49ec7
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - desktop/src/core/prose_lint.py:b8f0f462da1ce364ef593ea1eb07039ffc5567d5be271317574e766c8f784971
+  - desktop/src/core/prose_lint.py:1d553d2816d67d9474ebf8573ef6df2849f438b054cfc363035f2a6400e2dcc2
   - desktop/src/core/license_gate.py:a5c59479537e3a2e09a2cf7b9386ab937e8fb9558e1aa119ede05092ab083428
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
+  - desktop/src/core/endpoint.py:84a8595ccb922b42aebd7ae10a48fb0a46fc63479fa5de0dda3340496cca220c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
@@ -27,6 +27,10 @@ subjects:
   - llms.txt:36f4611436179b9ba6437c7e5b091ce2cd034e9e33c381067c64164e838763ac
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

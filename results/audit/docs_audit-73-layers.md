@@ -10,8 +10,8 @@ subjects:
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - desktop/tests/test_purity_scan.py:334a5aba5d994d39b75f5751d3bed6b8f5ed8818e1f65a95cecd7a604b1cfe64
-  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
+  - desktop/tests/test_purity_scan.py:4c0e6814f9f8896d498495af169f4da94f2a3c62df00d9545591bf74177ec627
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/layers.md:c7defb75c9060444fd5e9ca8736897c2e5d868a9de8350d82ad3632e411e70a5
   - docs/L3_FROZEN.md:fedff7fd591c834cd341b83161122f17938b5956082a8c644a0f0d2b9713114c
@@ -19,10 +19,14 @@ subjects:
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - protocol/normative.json:c1bbc14c92cea6bd66ff6cb54fdcf91bf3072f66adee7027f1d3f42e70fe1825
   - protocol/glossary.json:0af6a0f3b1f128b30c0eb88a8db0d2c143461910a889737dfdf4e38e89f85ba7
-  - desktop/src/core/receipts.py:5ef22ce4af32de0eeb82ab040650b1f83a9436c9577e068ee4ea36b7add965ab
+  - desktop/src/core/receipts.py:6e9839a87faff552a3a70316e5045c67b022725be684db6d134fd6cc8f1d799a
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：L3_FROZEN 等文档更新后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）

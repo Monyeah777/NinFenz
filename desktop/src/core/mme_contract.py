@@ -116,7 +116,7 @@ def build_report(root: str = ".") -> Dict[str, Any]:
         doc = load(root)
         status = str(doc.get("status") or "")
         gaps = [str(g.get("id")) for g in (doc.get("gaps") or []) if isinstance(g, dict)]
-    except ValueError:
+    except ValueError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
         pass
     return {"schema": REPORT_SCHEMA, "ok": not issues, "status": status,
             "gaps": len(gaps), "findings": issues}

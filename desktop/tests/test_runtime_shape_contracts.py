@@ -142,8 +142,8 @@ class DiskCacheStoreObservabilityTest(unittest.TestCase):
     """N7：写失败不再全吞——计数 + 最近原因可观测。"""
 
     def test_store_failure_is_counted(self):
-        from core import disk_cache as dc
         from core import atomic_write as aw
+        from core import disk_cache as dc
         if not dc.enabled():
             self.skipTest("本环境磁盘缓存被显式关闭")
         orig = aw.write_text

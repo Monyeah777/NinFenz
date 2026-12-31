@@ -6,10 +6,10 @@ INDEX / 机器人未引用声明件；以及 fail-closed：声明不可解析即
 """
 import json
 import sys
-from typing import Optional
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))

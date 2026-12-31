@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+
 from core import json_doc
 
 SLOT_KINDS = {"string", "integer", "number", "boolean", "array", "object"}

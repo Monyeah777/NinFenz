@@ -9,22 +9,22 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from core.combo_workbench_base import (
-    SOLVE_SCHEMA,
-    LIST_SCHEMA,
     CATALOG_SCHEMA,
+    LIST_SCHEMA,
+    SOLVE_SCHEMA,
     WorkbenchError,
-    _fail,
-    default_repo_root,
-    _root_path,
-    _repo_path,
-    canonical_bytes,
-    _now,
-    workbench_dir,
-    _wb_path,
-    _rev_path,
     _check_id,
-    selection_digest,
     _combo_digest_of,
+    _fail,
+    _now,
+    _repo_path,
+    _rev_path,
+    _root_path,
+    _wb_path,
+    canonical_bytes,
+    default_repo_root,
+    selection_digest,
+    workbench_dir,
 )
 from core.combo_workbench_project import project
 

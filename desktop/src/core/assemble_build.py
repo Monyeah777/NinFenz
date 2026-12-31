@@ -13,11 +13,9 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from core import json_doc
 

@@ -18,6 +18,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / 'app' / 'tests'
 if str(TESTS) not in sys.path:
@@ -131,8 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.accepted_out:
         out = Path(args.accepted_out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in accepted),
-                       encoding='utf-8', newline='\n')
+        atomic_write.write_text(out, ''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in accepted))
         try:
             relout = str(out.resolve().relative_to(ROOT)).replace('\\', '/')
         except ValueError:
@@ -173,19 +177,22 @@ def main(argv: list[str] | None = None) -> int:
                   f"{len(remaining)} provisional entries remain (unchanged nominal-budget references). See {REPORT}.")
     doc['note'] = base + sweep_txt + new_update
 
-    bp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    atomic_write.write_text(bp, json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
     print(f'merge: accepted {len(accepted)} provisional checks; quiet-capture baselines {len(all_quiet_capture)}; provisional remaining {len(remaining)}')
     for cid in sorted(chosen_entry):
         c = checks[cid]
         print(f'  {cid:52s} baseline_ms={c["baseline_ms"]} rel={c["relative_limit"]} budget={c["budget_ms"]}')
     if args.manifest:
-        Path(args.manifest).write_text(json.dumps({
+        atomic_write.write_text(Path(args.manifest), json.dumps({
             'at': now, 'baseline': str(bp), 'baseline_sha256': hashlib.sha256(bp.read_bytes()).hexdigest(),
             'accepted': [{'check_id': cid, 'source_capture': Path(accepted_src[i]).name, 'entry': chosen_entry[cid]} for i, cid in enumerate(chosen_entry)],
             'rejected_for_targets': rejected, 'still_provisional': remaining, 'still_provisional_count': len(remaining),
-        }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        }, ensure_ascii=False, indent=2) + '\n')
     return 0
 
 
 if __name__ == '__main__':
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

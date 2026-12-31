@@ -9,13 +9,17 @@ subjects:
   - CHANGELOG.md:85e0e24623c5a59b18ed0d4ecaef397585144e5c94501065cb894edd1cc9d8a3
   - docs/meta/VERSION-MATRIX.md:1e24642c6d55c5844d31c1d543be4bfb76fc8a8764b71edf0badd5afb372c5f8
   - README.md:17254cb0eeedb8eff96de8414647a1fcfade338486a2926a25d0c56ee61788f5
-  - desktop/src/core/changelog_gen.py:878e870df58e5ab782cabffa426a4ca4c8df7b864b464bc473bb604d7a04f8a2
+  - desktop/src/core/changelog_gen.py:b30f122122029c5c0495113c6e587ba61a0f265c796a45d4d60d1cf579ae20dc
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）

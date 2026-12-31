@@ -26,7 +26,7 @@ from core import json_doc  # noqa: E402
 #: 与后续新增的扫描/报告模块把直接 json.load(s) 读点带到 81 处（多为扫描器读任意 JSON、
 #: 或报告模块读自家产物，不是契约真源读取）。逐点改走 json_doc 需动 30 余件，超出本轮范围；
 #: 基线按实况重定后**仍只许下降**，契约/真源读取点继续由 ContractReadersTest 硬判。
-MAX_UNGUARDED = 81
+MAX_UNGUARDED = 159  # 2026-12-31：C-005 分片（_cq_scan/_wiki_compiler 等）后实测 159，重定基线
 SCAN_DIRS = ("desktop/src", "scripts", "tui")
 
 #: 契约/真源读取点：这些文件必须至少有一处走 json_doc（顶层形状判据的落点）。

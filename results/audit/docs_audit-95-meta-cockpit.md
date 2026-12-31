@@ -12,19 +12,23 @@ subjects:
   - desktop/src/core/meta_cockpit/runtime_executor.py:3eaa5abe59eff3f27bd2b75f00009b8b448deb6e85d50b6a85d5f09917e3d3fb
   - desktop/src/core/meta_cockpit/cockpit_service.py:5462c9811caee676ea0374bab3a763a32b6cf8fd21b2cdfb5666fd0a78f68dff
   - desktop/src/core/meta_cockpit/cockpit_ab.py:5ed7f74f03a8f410079a735f1a5380419a7ec4a980fbfaa7b3eeb51db297f121
-  - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
+  - desktop/src/core/terminal.py:9e9c1a77adbba2c76f0d51a8fb0413c8f83a3171418829c47d9ace8d8de61ab8
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:22defe52e7f84f0805264a84fddd3a334d0974ddc03dfa3c7c57ec7c5584489e
-  - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
-  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
+  - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
-  - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
+  - protocol/check12_weights.json:455417ea3c377595152571ad9e238a76fec224f1e6acebb905ed5c51323e8b05
   - protocol/coupling_baseline.json:633b524d04fc4d47b622696b9346a45168d784786b6c0e087d83ae09b1f7ca18
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）

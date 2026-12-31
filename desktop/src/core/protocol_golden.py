@@ -15,9 +15,9 @@ import json
 import os
 from typing import Any, Dict, List, Tuple
 
+from core import closure_scan as _clos
 from core import conformance_scan as _csc
 from core import schema_lint as _sl
-from core import closure_scan as _clos
 
 GENERATED_DIR = os.path.join("protocol", "generated")
 REPORT_NAME = "idl_report.json"
@@ -156,7 +156,7 @@ def write_golden(root: str) -> List[str]:
     written: List[str] = []
     for name, blob in ((REPORT_NAME, render_json(data)), (SUMMARY_NAME, render_markdown(data))):
         path = os.path.join(out_dir, name)
-        from core import atomic_write          # 在仓生成物：原子落盘（2026-10-01）
+        from core import atomic_write  # 在仓生成物：原子落盘（2026-10-01）
         atomic_write.write_bytes(path, blob)
         written.append(os.path.relpath(path, root).replace(os.sep, "/"))
     return written

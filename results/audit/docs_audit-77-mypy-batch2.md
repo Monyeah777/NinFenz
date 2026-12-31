@@ -7,9 +7,15 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
-  - desktop/src/core/prose_lint.py:b8f0f462da1ce364ef593ea1eb07039ffc5567d5be271317574e766c8f784971
-  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
+  - desktop/src/core/prose_lint.py:1d553d2816d67d9474ebf8573ef6df2849f438b054cfc363035f2a6400e2dcc2
+  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）

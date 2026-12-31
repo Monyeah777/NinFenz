@@ -1,10 +1,7 @@
 """`nf decisions`：决策记录（列表 / 单条 / 机检 / 投影重建）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import decisions as dc
 
 
 def run(args, root: str, machine_fail) -> int:

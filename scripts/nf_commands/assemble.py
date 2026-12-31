@@ -4,8 +4,6 @@ from __future__ import annotations
 import os
 import sys
 
-from core import assemble_plan as ap
-
 
 def run(args, root: str, machine_fail, session_load, session_write, write_trace_file) -> int:
     """nf assemble：需求 → 澄清漏斗 → 装配计划；--check 对成品完整版做机器验收。"""
@@ -117,9 +115,10 @@ def run(args, root: str, machine_fail, session_load, session_write, write_trace_
             os.makedirs(dest, exist_ok=True)
             text, bstats = ab.build(root, req_text, plan_)
             out_path = os.path.join(dest, "完整版_%s.md" % (plan_["package"] or "自定义世界"))
+            import time as _time
+
             from core import atomic_write  # 组装成品：原子写
             from core import plan_token as _pt
-            import time as _time
             token_path = getattr(args, "plan_token", None)
             if not token_path:
                 return machine_fail(

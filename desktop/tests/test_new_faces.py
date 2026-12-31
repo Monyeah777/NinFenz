@@ -125,7 +125,8 @@ class TestMachineContract(unittest.TestCase):
         `nf module contract --write` 正是「补机读块（幂等）」。实测接线时真仓
         `changed=0`（12 件候选、0 件需改）⇒ 不改变今天的产物，只补可达性。
         """
-        src = (ROOT / "scripts" / "nf.py").read_text(encoding="utf-8")
+        # 命令体已按绞杀者拆分迁入 nf_commands 分片（Port Graph 拆分），接线断言改扫分片
+        src = (ROOT / "scripts" / "nf_commands" / "module.py").read_text(encoding="utf-8")
         self.assertIn("mctl.apply_outputs(ROOT, write=True)", src,
                       "outputs 行补全未接线（能力仍不可达）")
         self.assertIn("mctl.apply(ROOT, write=True)", src)

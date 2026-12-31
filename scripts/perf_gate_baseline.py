@@ -24,6 +24,11 @@ import statistics
 import sys
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "app" / "tests"
 if str(TESTS) not in sys.path:
@@ -76,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
                        "core_spawn_calibration_ms": spawn_vals},
         }
         doc["updated_at"] = pg._iso()
-        out.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        atomic_write.write_text(out, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
         print(f"calibration refreshed (checks untouched): {out}")
         print(f"  python_cpu_ms={doc['calibration']['python_cpu_ms']} core_spawn_ms={doc['calibration']['core_spawn_ms']} "
               f"checks={len(doc.get('checks', {}))}")
@@ -104,4 +109,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

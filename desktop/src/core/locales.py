@@ -184,7 +184,7 @@ def stamp(root: str = ".", write: bool = False) -> Dict[str, Any]:
                 g["translations"][lang] = {"path": str(value), "source_sha256": digest}
             stamped.append("%s ← %s" % (lang, src))
     if write:
-        from core import atomic_write      # 真源件：原子写（与其余写面同待遇）
+        from core import atomic_write  # 真源件：原子写（与其余写面同待遇）
         atomic_write.write_text(str(p), json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     return {"ok": True, "stamped": stamped, "written": bool(write)}
 

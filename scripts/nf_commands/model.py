@@ -1,10 +1,7 @@
 """`nf model`：内容建模三件（词表 / 规范说明件 / 数据契约）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import modeling as M
 
 
 def run(args, root: str) -> int:

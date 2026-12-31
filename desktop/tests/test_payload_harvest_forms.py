@@ -27,8 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
-from core import gap_review as gr          # noqa: E402
-from core import payload_harvest as ph     # noqa: E402
+from core import gap_review as gr  # noqa: E402
+from core import payload_harvest as ph  # noqa: E402
 
 _FENCE = re.compile(r"```(?:yaml|yml)\n(.*?)```", re.S)
 _PAYLOAD_LINE = re.compile(r"(?m)^\s*payload\s*:\s*\{")

@@ -1,11 +1,8 @@
 """`nf asset`：资产供应链台账族（40 总纲 S2）。纯信息命令缺省只读，写操作显式子命令。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import asset_ledger as al
 
 
 def run(args, machine_fail, asset_contract) -> int:

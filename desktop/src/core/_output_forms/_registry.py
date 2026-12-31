@@ -5,16 +5,14 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
-
 import os
 from pathlib import Path
+from typing import Any, Dict, List, Tuple
 from urllib.parse import urlsplit
 
 from core import json_doc
 
-from ._const import INDEX_REL, REGISTRY_REL, STATUSES, TIERS, _EXT_FORM, _FORM_MAX_TIER
-
+from ._const import _EXT_FORM, _FORM_MAX_TIER, INDEX_REL, REGISTRY_REL, STATUSES, TIERS
 
 
 def _rel(root: str, rel: str) -> Path:

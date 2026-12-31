@@ -7,10 +7,15 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from core import combo_workbench_base as cw
-from core.combo_workbench_base import _source_signature, _SOURCE_SIG
 from core.combo_compat_base import (
-    _sha256_bytes, _read_text, _rel, _inside, _norm_slot, _license_atoms
+    _inside,
+    _license_atoms,
+    _norm_slot,
+    _read_text,
+    _rel,
+    _sha256_bytes,
 )
+from core.combo_workbench_base import _SOURCE_SIG, _source_signature
 
 _MODULE_META_CACHE: Dict[str, Dict[str, Any]] = {}
 _MODULE_META_CACHE_MAX = 8192
@@ -69,7 +74,7 @@ class _Meta:
                 try:
                     data = p.read_bytes()
                     text = data.decode("utf-8")
-                except (OSError, UnicodeDecodeError):
+                except (OSError, UnicodeDecodeError):  # 静默跳过理由：可选面缺失按缺省处理
                     continue
                 try:
                     fenced = csc._fence_yaml(text, "machine_contract") or {}

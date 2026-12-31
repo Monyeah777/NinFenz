@@ -9,25 +9,59 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from core.domain_pack_wizard_base import (
     DRAFT_SCHEMA as DRAFT_SCHEMA,
-    SAMPLE_SCHEMA as SAMPLE_SCHEMA,
-    TEMPLATE_DATE as TEMPLATE_DATE,
+)
+from core.domain_pack_wizard_base import (
     EVENT_RE as EVENT_RE,
-    LAYER_ORDER as LAYER_ORDER,
-    LAYER_NAMES as LAYER_NAMES,
+)
+from core.domain_pack_wizard_base import (
     LAYER_CORE_ALLOWED as LAYER_CORE_ALLOWED,
-    _fail as _fail,
-    default_repo_root as default_repo_root,
-    canonical_digest as canonical_digest,
-    _sha256_text as _sha256_text,
-    _pretty as _pretty,
+)
+from core.domain_pack_wizard_base import (
+    LAYER_NAMES as LAYER_NAMES,
+)
+from core.domain_pack_wizard_base import (
+    LAYER_ORDER as LAYER_ORDER,
+)
+from core.domain_pack_wizard_base import (
+    SAMPLE_SCHEMA as SAMPLE_SCHEMA,
+)
+from core.domain_pack_wizard_base import (
+    TEMPLATE_DATE as TEMPLATE_DATE,
+)
+from core.domain_pack_wizard_base import (
     _atomic_write_text as _atomic_write_text,
-    draft_path as draft_path,
+)
+from core.domain_pack_wizard_base import (
     _check_draft_id as _check_draft_id,
+)
+from core.domain_pack_wizard_base import (
+    _fail as _fail,
+)
+from core.domain_pack_wizard_base import (
+    _pretty as _pretty,
+)
+from core.domain_pack_wizard_base import (
+    _sha256_text as _sha256_text,
+)
+from core.domain_pack_wizard_base import (
+    canonical_digest as canonical_digest,
+)
+from core.domain_pack_wizard_base import (
+    default_repo_root as default_repo_root,
+)
+from core.domain_pack_wizard_base import (
+    draft_path as draft_path,
+)
+from core.domain_pack_wizard_build import (
+    _fill as _fill,
 )
 from core.domain_pack_wizard_build import (
     _q as _q,
+)
+from core.domain_pack_wizard_build import (
     _qlist as _qlist,
-    _fill as _fill,
+)
+from core.domain_pack_wizard_build import (
     _slug as _slug,
 )
 
@@ -113,7 +147,7 @@ def _new_context(
 
 
 def _render_protocol(ctx: Dict[str, Any], tpl: Dict[str, Any]) -> str:
-    p, alloc, ref = ctx["params"], ctx["allocation"], ctx["template"]
+    p, alloc = ctx["params"], ctx["allocation"]
     module_id_lines = "\n".join("    - %s" % _q(m) for m in alloc["module_ids"])
     desc_lines = "\n".join(
         "    - id: %s\n      desc: %s" % (_q(m["id"]), _q(m["desc"])) for m in ctx["modules"]
@@ -229,7 +263,7 @@ def _asset_title(idx: int) -> str:
 
 
 def _render_asset_doc(ctx: Dict[str, Any], tpl: Dict[str, Any], idx: int, key: str) -> str:
-    p, alloc = ctx["params"], ctx["allocation"]
+    p = ctx["params"]
     mod = ctx["modules"][idx % len(ctx["modules"])]["id"]
     return _fill(
         tpl["texts"]["asset"],
@@ -248,7 +282,7 @@ def _render_asset_doc(ctx: Dict[str, Any], tpl: Dict[str, Any], idx: int, key: s
 
 
 def _render_provenance(ctx: Dict[str, Any]) -> str:
-    p, alloc = ctx["params"], ctx["allocation"]
+    alloc = ctx["allocation"]
     assets = []
     for idx, key in enumerate(alloc["asset_keys"]):
         mod = ctx["modules"][idx % len(ctx["modules"])]["id"]

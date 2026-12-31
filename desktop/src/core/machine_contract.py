@@ -17,11 +17,12 @@
 """
 from __future__ import annotations
 
-from core import atomic_write, json_doc
 import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from core import atomic_write, json_doc
 
 _ID_TOKEN = re.compile(r"(?:[^\s、,，:：]{1,8}:)?M\d{2}")
 _EVENT_TOKEN = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*)`|(?<![\w`])([a-z][a-z0-9_]{3,})(?![\w`])")

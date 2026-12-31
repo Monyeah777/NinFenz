@@ -21,12 +21,18 @@ subjects:
   - desktop/src/core/execution_drill.py:4acc0b5f6197fc8a477856201eee419de8becb1e591a01a2cd7050cfebc72293
   - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
   - desktop/tests/test_execution_drill.py:f9af32b86df6a53425d592ad2df48e002c52d0ad020896173a56942329c57fdf
-  - desktop/tests/test_round_drill.py:0a0997e935ce8cd417a7400fbaf2c897853e82297867f25165c9889117667a1a
+  - desktop/tests/test_round_drill.py:c66c7de8b8fc3d365167b5c83c3001783325037639d4ddde8ab0a49944cda465
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
   - desktop/tests/fixtures/execution/rounds/bad_r3.json:985bc52b5a755bb6ca33a94817cb706beb9bfe6d9d13f7933f7bbcfe0ca46e8a
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
-  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
+  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）

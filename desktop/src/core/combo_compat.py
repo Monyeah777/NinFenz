@@ -25,96 +25,254 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from core import combo_workbench_base as cw
-from core.combo_workbench_base import WorkbenchError
-from core.combo_workbench_query import _freshness, load_workbench
+from core.combo_compat_base import (
+    _GAP_RULES as _GAP_RULES,
+)
+from core.combo_compat_base import (
+    _INCOMPATIBLE_PAIRS as _INCOMPATIBLE_PAIRS,
+)
+from core.combo_compat_base import (
+    _INSIDE_OK as _INSIDE_OK,
+)
+from core.combo_compat_base import (
+    _LICENSE_OPS as _LICENSE_OPS,
+)
+from core.combo_compat_base import (
+    _LICENSE_SPLIT_RE as _LICENSE_SPLIT_RE,
+)
+from core.combo_compat_base import (
+    _REPO_PREFIX as _REPO_PREFIX,
+)
+from core.combo_compat_base import (
+    _RESOLVED_BASE as _RESOLVED_BASE,
+)
+from core.combo_compat_base import (
+    _UNKNOWN_LICENSE_TOKENS as _UNKNOWN_LICENSE_TOKENS,
+)
+from core.combo_compat_base import (
+    CATEGORY_ORDER as CATEGORY_ORDER,
+)
+from core.combo_compat_base import (
+    CHECK_SCHEMA as CHECK_SCHEMA,
+)
+from core.combo_compat_base import (
+    DISCLAIMER as DISCLAIMER,
+)
+from core.combo_compat_base import (
+    FINDING_ID_RE as FINDING_ID_RE,
+)
+from core.combo_compat_base import (
+    LIST_SCHEMA as LIST_SCHEMA,
+)
+from core.combo_compat_base import (
+    MAX_REPORT_BYTES as MAX_REPORT_BYTES,
+)
+from core.combo_compat_base import (
+    REPORT_DIR as REPORT_DIR,
+)
+from core.combo_compat_base import (
+    REPORT_ID_RE as REPORT_ID_RE,
+)
 from core.combo_compat_base import (
     SCHEMA as SCHEMA,
-    LIST_SCHEMA as LIST_SCHEMA,
-    CHECK_SCHEMA as CHECK_SCHEMA,
-    REPORT_ID_RE as REPORT_ID_RE,
-    FINDING_ID_RE as FINDING_ID_RE,
-    REPORT_DIR as REPORT_DIR,
-    MAX_REPORT_BYTES as MAX_REPORT_BYTES,
-    CATEGORY_ORDER as CATEGORY_ORDER,
+)
+from core.combo_compat_base import (
     SEVERITY_ORDER as SEVERITY_ORDER,
-    DISCLAIMER as DISCLAIMER,
-    _GAP_RULES as _GAP_RULES,
-    _INCOMPATIBLE_PAIRS as _INCOMPATIBLE_PAIRS,
-    _UNKNOWN_LICENSE_TOKENS as _UNKNOWN_LICENSE_TOKENS,
-    _LICENSE_SPLIT_RE as _LICENSE_SPLIT_RE,
-    _LICENSE_OPS as _LICENSE_OPS,
+)
+from core.combo_compat_base import (
     CompatError as CompatError,
-    _err as _err,
-    report_dir as report_dir,
-    _report_path as _report_path,
+)
+from core.combo_compat_base import (
     _check_report_id as _check_report_id,
-    _report_lock as _report_lock,
-    _write_report as _write_report,
-    report_digest_of as report_digest_of,
-    _validate_schema as _validate_schema,
-    _validate_list_schema as _validate_list_schema,
-    _soft_ids as _soft_ids,
-    _valid_acks as _valid_acks,
-    _summarize as _summarize,
-    _state_of as _state_of,
+)
+from core.combo_compat_base import (
+    _err as _err,
+)
+from core.combo_compat_base import (
     _finish as _finish,
-    _verify_report as _verify_report,
-    _sha256_bytes as _sha256_bytes,
-    _read_text as _read_text,
-    _REPO_PREFIX as _REPO_PREFIX,
-    _rel as _rel,
-    _RESOLVED_BASE as _RESOLVED_BASE,
-    _INSIDE_OK as _INSIDE_OK,
+)
+from core.combo_compat_base import (
     _inside as _inside,
-    _norm_expr as _norm_expr,
-    _norm_slot as _norm_slot,
-    _slot_signature as _slot_signature,
+)
+from core.combo_compat_base import (
     _license_atoms as _license_atoms,
+)
+from core.combo_compat_base import (
+    _norm_expr as _norm_expr,
+)
+from core.combo_compat_base import (
+    _norm_slot as _norm_slot,
+)
+from core.combo_compat_base import (
+    _read_text as _read_text,
+)
+from core.combo_compat_base import (
+    _rel as _rel,
+)
+from core.combo_compat_base import (
+    _report_lock as _report_lock,
+)
+from core.combo_compat_base import (
+    _report_path as _report_path,
+)
+from core.combo_compat_base import (
+    _sha256_bytes as _sha256_bytes,
+)
+from core.combo_compat_base import (
+    _slot_signature as _slot_signature,
+)
+from core.combo_compat_base import (
+    _soft_ids as _soft_ids,
+)
+from core.combo_compat_base import (
+    _state_of as _state_of,
+)
+from core.combo_compat_base import (
+    _summarize as _summarize,
+)
+from core.combo_compat_base import (
+    _valid_acks as _valid_acks,
+)
+from core.combo_compat_base import (
+    _validate_list_schema as _validate_list_schema,
+)
+from core.combo_compat_base import (
+    _validate_schema as _validate_schema,
+)
+from core.combo_compat_base import (
+    _verify_report as _verify_report,
+)
+from core.combo_compat_base import (
+    _write_report as _write_report,
+)
+from core.combo_compat_base import (
+    report_digest_of as report_digest_of,
+)
+from core.combo_compat_base import (
+    report_dir as report_dir,
+)
+from core.combo_compat_facts import (
+    _META_SIG_BY_REPO as _META_SIG_BY_REPO,
 )
 from core.combo_compat_facts import (
     _MODULE_META_CACHE as _MODULE_META_CACHE,
+)
+from core.combo_compat_facts import (
     _MODULE_META_CACHE_MAX as _MODULE_META_CACHE_MAX,
-    _META_SIG_BY_REPO as _META_SIG_BY_REPO,
-    _Meta as _Meta,
-    _license_conflicts as _license_conflicts,
-    _pack_license as _pack_license,
-    _required_forms as _required_forms,
-    _pack_slots as _pack_slots,
-    _index_entry as _index_entry,
-    _outputs_index as _outputs_index,
-    _source_digest as _source_digest,
-    _pack_facts as _pack_facts,
-    _module_license_atoms as _module_license_atoms,
-    _module_slots as _module_slots,
-    _contributing_packs as _contributing_packs,
-    _pack_loc as _pack_loc,
-    _module_loc as _module_loc,
+)
+from core.combo_compat_facts import (
     _asset_loc as _asset_loc,
+)
+from core.combo_compat_facts import (
+    _contributing_packs as _contributing_packs,
+)
+from core.combo_compat_facts import (
+    _index_entry as _index_entry,
+)
+from core.combo_compat_facts import (
+    _license_conflicts as _license_conflicts,
+)
+from core.combo_compat_facts import (
+    _Meta as _Meta,
+)
+from core.combo_compat_facts import (
+    _module_license_atoms as _module_license_atoms,
+)
+from core.combo_compat_facts import (
+    _module_loc as _module_loc,
+)
+from core.combo_compat_facts import (
+    _module_slots as _module_slots,
+)
+from core.combo_compat_facts import (
+    _outputs_index as _outputs_index,
+)
+from core.combo_compat_facts import (
+    _pack_facts as _pack_facts,
+)
+from core.combo_compat_facts import (
+    _pack_license as _pack_license,
+)
+from core.combo_compat_facts import (
+    _pack_loc as _pack_loc,
+)
+from core.combo_compat_facts import (
+    _pack_slots as _pack_slots,
+)
+from core.combo_compat_facts import (
+    _required_forms as _required_forms,
+)
+from core.combo_compat_facts import (
+    _source_digest as _source_digest,
+)
+from core.combo_compat_findings import (
+    _ambiguous_module_evidence as _ambiguous_module_evidence,
+)
+from core.combo_compat_findings import (
+    _cert_evidence as _cert_evidence,
+)
+from core.combo_compat_findings import (
+    _conflict_module_evidence as _conflict_module_evidence,
+)
+from core.combo_compat_findings import (
+    _conflict_owner_packs as _conflict_owner_packs,
+)
+from core.combo_compat_findings import (
+    _conflict_owner_path as _conflict_owner_path,
+)
+from core.combo_compat_findings import (
+    _declared_licenses as _declared_licenses,
+)
+from core.combo_compat_findings import (
+    _dependency_gap_evidence as _dependency_gap_evidence,
+)
+from core.combo_compat_findings import (
+    _dependency_path as _dependency_path,
+)
+from core.combo_compat_findings import (
+    _event_gap_evidence as _event_gap_evidence,
+)
+from core.combo_compat_findings import (
+    _event_path as _event_path,
 )
 from core.combo_compat_findings import (
     _finding as _finding,
-    _cert_evidence as _cert_evidence,
-    _module_evidence as _module_evidence,
-    _conflict_module_evidence as _conflict_module_evidence,
-    _ambiguous_module_evidence as _ambiguous_module_evidence,
-    _dependency_gap_evidence as _dependency_gap_evidence,
-    _event_gap_evidence as _event_gap_evidence,
+)
+from core.combo_compat_findings import (
     _gap_evidence as _gap_evidence,
-    _conflict_owner_packs as _conflict_owner_packs,
-    _gap_path_list as _gap_path_list,
-    _conflict_owner_path as _conflict_owner_path,
-    _dependency_path as _dependency_path,
-    _event_path as _event_path,
-    _reference_path as _reference_path,
-    _gap_path as _gap_path,
+)
+from core.combo_compat_findings import (
     _gap_findings as _gap_findings,
+)
+from core.combo_compat_findings import (
+    _gap_path as _gap_path,
+)
+from core.combo_compat_findings import (
+    _gap_path_list as _gap_path_list,
+)
+from core.combo_compat_findings import (
     _id_conflict_findings as _id_conflict_findings,
-    _slot_findings as _slot_findings,
-    _declared_licenses as _declared_licenses,
-    _license_pair_hit as _license_pair_hit,
-    _license_pair_finding as _license_pair_finding,
+)
+from core.combo_compat_findings import (
     _license_findings as _license_findings,
 )
+from core.combo_compat_findings import (
+    _license_pair_finding as _license_pair_finding,
+)
+from core.combo_compat_findings import (
+    _license_pair_hit as _license_pair_hit,
+)
+from core.combo_compat_findings import (
+    _module_evidence as _module_evidence,
+)
+from core.combo_compat_findings import (
+    _reference_path as _reference_path,
+)
+from core.combo_compat_findings import (
+    _slot_findings as _slot_findings,
+)
+from core.combo_workbench_base import WorkbenchError
+from core.combo_workbench_query import _freshness, load_workbench
 
 
 def _load_report(root: Optional[Any], report_id: str) -> Dict[str, Any]:
@@ -774,7 +932,7 @@ def _gate_load_report(
             for f in sorted(d.glob("ccp_*.json")):
                 try:
                     r = _load_report(rt, f.stem)
-                except CompatError:
+                except CompatError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                     continue
                 if (r.get("workbench_ref") or {}).get("workbench_id") == wb_id:
                     stale_ids.append(r["id"])

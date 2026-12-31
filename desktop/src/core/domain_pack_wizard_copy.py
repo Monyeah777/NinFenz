@@ -11,45 +11,101 @@ from typing import Any, Dict, List, Optional
 
 from core.domain_pack_wizard_base import (
     CATALOG_SCHEMA as CATALOG_SCHEMA,
-    TEMPLATE_DATE as TEMPLATE_DATE,
+)
+from core.domain_pack_wizard_base import (
     SEMVER_RE as SEMVER_RE,
+)
+from core.domain_pack_wizard_base import (
+    TEMPLATE_DATE as TEMPLATE_DATE,
+)
+from core.domain_pack_wizard_base import (
     _fail as _fail,
-    _root_path as _root_path,
+)
+from core.domain_pack_wizard_base import (
     _repo_path as _repo_path,
-    canonical_digest as canonical_digest,
+)
+from core.domain_pack_wizard_base import (
+    _root_path as _root_path,
+)
+from core.domain_pack_wizard_base import (
     _sha256_text as _sha256_text,
-    draft_path as draft_path,
-    installed_root as installed_root,
+)
+from core.domain_pack_wizard_base import (
+    canonical_digest as canonical_digest,
+)
+from core.domain_pack_wizard_base import (
     catalog_path as catalog_path,
+)
+from core.domain_pack_wizard_base import (
+    draft_path as draft_path,
+)
+from core.domain_pack_wizard_base import (
+    installed_root as installed_root,
+)
+from core.domain_pack_wizard_base import (
     local_repo_dir as local_repo_dir,
 )
-from core.domain_pack_wizard_templates import (
-    builtin_template as builtin_template,
-    template_ref as template_ref,
+from core.domain_pack_wizard_build import (
+    _slug as _slug,
+)
+from core.domain_pack_wizard_build import (
+    _suggest_free_category as _suggest_free_category,
+)
+from core.domain_pack_wizard_build import (
+    _suggest_pack_id as _suggest_pack_id,
+)
+from core.domain_pack_wizard_build import (
+    available_pipeline_ids as available_pipeline_ids,
 )
 from core.domain_pack_wizard_build import (
     normalize_params as normalize_params,
-    _slug as _slug,
+)
+from core.domain_pack_wizard_build import (
     scan_namespace as scan_namespace,
-    available_pipeline_ids as available_pipeline_ids,
-    _suggest_pack_id as _suggest_pack_id,
-    _suggest_free_category as _suggest_free_category,
+)
+from core.domain_pack_wizard_render import (
+    _file_digest_rows as _file_digest_rows,
+)
+from core.domain_pack_wizard_render import (
+    _load_draft as _load_draft,
+)
+from core.domain_pack_wizard_render import (
+    _render_asset_doc as _render_asset_doc,
 )
 from core.domain_pack_wizard_render import (
     _render_protocol as _render_protocol,
-    _render_asset_doc as _render_asset_doc,
+)
+from core.domain_pack_wizard_render import (
     _render_sample_doc as _render_sample_doc,
-    _file_digest_rows as _file_digest_rows,
-    draft_id_of as draft_id_of,
-    compose_record as compose_record,
-    _load_draft as _load_draft,
+)
+from core.domain_pack_wizard_render import (
     _save_draft as _save_draft,
+)
+from core.domain_pack_wizard_render import (
+    compose_record as compose_record,
+)
+from core.domain_pack_wizard_render import (
+    draft_id_of as draft_id_of,
+)
+from core.domain_pack_wizard_templates import (
+    builtin_template as builtin_template,
+)
+from core.domain_pack_wizard_templates import (
+    template_ref as template_ref,
+)
+from core.domain_pack_wizard_validate import (
+    _force_conformance_l1 as _force_conformance_l1,
+)
+from core.domain_pack_wizard_validate import (
+    _rewrite_text as _rewrite_text,
 )
 from core.domain_pack_wizard_validate import (
     _structural_issues as _structural_issues,
+)
+from core.domain_pack_wizard_validate import (
     _tree_digest_of as _tree_digest_of,
-    _rewrite_text as _rewrite_text,
-    _force_conformance_l1 as _force_conformance_l1,
+)
+from core.domain_pack_wizard_validate import (
     _unique_asset_key as _unique_asset_key,
 )
 
@@ -851,7 +907,7 @@ def _link_dir(target: Path, link: Path) -> None:
 
             _winapi.CreateJunction(str(target), str(link))
             return
-        except (OSError, AttributeError):
+        except (OSError, AttributeError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
     try:
         os.symlink(str(target), str(link), target_is_directory=True)

@@ -1,11 +1,7 @@
 """`nf preset`：预设配置（一份存档 = 管线 + 模块 + 资产包 的一次组装）。"""
 from __future__ import annotations
 
-import json
 import os
-
-from core import preset_manager as pm
-from core.models import Preset
 
 
 def run(args, open_store, portable_path, machine_fail, rel_out) -> int:

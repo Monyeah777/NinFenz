@@ -20,16 +20,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
-from .ir import IRDocument, iter_md
 from core import atomic_write
+
 from .import_adapter import parse_ccv3, parse_skill
+from .ir import IRDocument, iter_md
 
 if TYPE_CHECKING:          # 静态引用（dead-code 判据可见），运行时按需 import
-    from .ccv3_adapter import map_ir_to_ccv3, world_entries  # noqa: F401
-    from .skill_adapter import export_skill  # noqa: F401
     from .agent_rules_adapter import export_agents, export_claude  # noqa: F401
+    from .ccv3_adapter import map_ir_to_ccv3, world_entries  # noqa: F401
     from .mcp_adapter import export_mcp  # noqa: F401
     from .mvu_adapter import export_mvu  # noqa: F401
+    from .skill_adapter import export_skill  # noqa: F401
 
 
 def _lazy(module: str, func: str) -> Callable[..., Any]:

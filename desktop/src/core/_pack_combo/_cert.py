@@ -10,10 +10,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Sequence, Tuple
 
 from core import atomic_write
-
 from core import pack_combo as _dm
+
 from ._base import _core_contracts, _read_json, indexes
-from ._const import CERT_REL, CERT_SCHEMA, _COMBO_CACHE, _COMBO_CACHE_MAX
+from ._const import _COMBO_CACHE, _COMBO_CACHE_MAX, CERT_REL, CERT_SCHEMA
 
 #: 参与见证的包声明字段（`module_recs` 由**模块契约面**统一覆盖，不在这里重复计入）。
 _COMBO_DECL_KEYS = ("package", "pipeline", "references", "assets", "layers",

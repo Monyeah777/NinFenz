@@ -13,13 +13,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.steelman import (  # noqa: E402
-    init_worksheet,
-    check_worksheet,
-    scan_steelman,
-    STEELMAN_SECTIONS,
-)
 from core import steelman as sm  # noqa: E402
+from core.steelman import (  # noqa: E402
+    STEELMAN_SECTIONS,
+    check_worksheet,
+    init_worksheet,
+    scan_steelman,
+)
 
 
 class TestSteelmanInit(unittest.TestCase):

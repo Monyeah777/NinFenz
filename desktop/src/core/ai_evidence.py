@@ -15,8 +15,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-from core import iso8601
-from core import json_schema
+from core import iso8601, json_schema
 from core.trust import context_lineage as tcl
 from core.trust import model_card as tmc
 

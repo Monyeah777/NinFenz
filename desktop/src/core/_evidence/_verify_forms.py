@@ -44,10 +44,10 @@ from ._verify_core import (
     _check_root,
 )
 from ._verify_forms_parts import (
-    _payload_find,  # noqa: F401  （门面再导出：evidence.py / _replay.py 从此处取）
     _attest_entries,
     _attest_tail,
     _attest_verdicts,
+    _payload_find,  # noqa: F401  （门面再导出：evidence.py / _replay.py 从此处取）
     _receipt_leaves,
     _receipts_tail,
 )

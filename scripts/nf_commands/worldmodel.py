@@ -1,13 +1,7 @@
 """`nf worldmodel`：浏览确定性抽象状态契约（machine_contract.world_model）。"""
 from __future__ import annotations
 
-import json
-import os
 import sys
-from pathlib import Path
-
-from core import conformance_scan as csc
-from core import world_model as wm
 
 
 def run(args, root: str, machine_fail, rel_out) -> int:

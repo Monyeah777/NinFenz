@@ -79,8 +79,6 @@ CLOSE_OK_DISPOSITIONS = frozenset({
 })
 RETIRE_OK_DISPOSITIONS = frozenset({"F2_archived_readonly", "permanently_noncanonical"})
 SUBJECT_RELATIONS = frozenset({"matches", "differs", "unknown"})
-DECISION_STATES = frozenset({"PASS", "FAIL", "WARN", "ERROR", "UNKNOWN", "STALE", "CONFLICT"})
-BLOCKING_STATES = frozenset({"FAIL", "WARN", "ERROR", "UNKNOWN", "STALE", "CONFLICT"})
 
 # A control log is governance/switch state ONLY.  A verdict or canonical state
 # written here would be a second truth source; these keys are forbidden outside

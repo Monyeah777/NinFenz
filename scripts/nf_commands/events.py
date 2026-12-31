@@ -1,10 +1,7 @@
 """`nf events`：全仓事件背书核对。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import registry_cross as rx
 
 
 def run(args, root: str) -> int:

@@ -30,8 +30,8 @@ import re
 import sys
 from typing import Any, Dict, List, Tuple
 
-from core import category_registry as cr
 from core import atomic_write, json_doc
+from core import category_registry as cr
 
 STATS_REL = "protocol/repo_stats.json"
 BEGIN = "<!-- nf:stats:begin -->"

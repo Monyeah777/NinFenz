@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
+from core import assemble_plan, round_drill  # noqa: E402
 from core import redos_scan as rs  # noqa: E402
-from core import round_drill, assemble_plan  # noqa: E402
 
 #: 探针规模与预算：坏形态在 48 KB 上稳定超过 600 ms（CI 实测 32 KB 仅 527 ms，
 #: 临界值会随宿主波动假红）；好形态仍为毫秒级。

@@ -1,9 +1,7 @@
 """`nf related`：41 波C C4 —— 图书馆 See-Also 人读引用链（含模块级依赖图）。"""
 from __future__ import annotations
 
-import json as _json
 import os
-import re as _re
 
 
 def run(args, root: str, machine_fail) -> int:

@@ -7,7 +7,6 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, Optional, Tuple
 
-
 #: **常驻层**（`_RESIDENT`）：跨调用、跨请求活着的一份「语料正文 + 目录条目」（依据：改一件后守护
 #: 第一条重命令要 1.6–2.0 s，作用域缓存出口即清）。不比响应缓存多信任任何东西：只在守护带监听且
 #: 监听健康时安装、只按**确知路径**失效、说不清即整批作废；只缓存监听根之下的件。

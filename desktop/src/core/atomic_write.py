@@ -23,7 +23,6 @@ import tempfile
 import time
 from pathlib import Path
 
-
 #: 瞬时写错重试参数（Windows 实测：杀软/句柄扫描会让临时件写入偶发 EINVAL(22)、
 #: 也让 `os.replace` 偶发 WinError 5——两者都是「等一个瞬间就好」，不是数据问题）
 _WRITE_ATTEMPTS = 5

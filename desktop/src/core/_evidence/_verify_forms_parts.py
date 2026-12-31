@@ -29,6 +29,7 @@ from ._revocation import (
     _apply_revocation_doc,
 )
 
+
 def _payload_find(read: Any, rel: str) -> bytes | None:
     """成员实体查找：先按原相对路径，再退化到 payload/ 前缀（bundle 形态用前缀）。"""
     for name in (rel, PAYLOAD_DIR + rel):

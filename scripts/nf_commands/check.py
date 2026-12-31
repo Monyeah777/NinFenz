@@ -1,10 +1,6 @@
 """`nf check`：单对象策略体检 + 意图编译器（cc_check 的判定面与编译面）。"""
 from __future__ import annotations
 
-import json
-
-from core import check_compile, check_policy
-
 
 def run(args, machine_fail, rel_out, check_intent_from_text, check_compile_cmd) -> int:
     """nf check：单对象策略体检 + 意图编译器（cc_check 的判定面与编译面）。"""

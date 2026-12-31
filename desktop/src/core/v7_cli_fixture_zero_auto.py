@@ -1,6 +1,7 @@
 """Phase1 自动只读批次 C：零参候选 + family fixture root 种子实跑成功且零写（5 个）。"""
 
 from __future__ import annotations
+
 import contextlib
 import io
 import json

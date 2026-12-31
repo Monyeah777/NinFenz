@@ -10,9 +10,9 @@ from pathlib import Path
 if str(Path(__file__).resolve().parent.parent / "src") not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core import purity_scan as ps  # noqa: E402
 from core import conformance_scan as csc  # noqa: E402
 from core import disk_cache as dc  # noqa: E402
+from core import purity_scan as ps  # noqa: E402
 
 ROOT = str(Path(__file__).resolve().parents[2])
 
@@ -411,6 +411,7 @@ class SinkRegistryTest(unittest.TestCase):
 
     def _ladder_tree(self, tmp, tiers=None):
         import json as _json
+
         from core import layer_model as _lm
         doc = dict(self.H_MIN)
         doc["tiers"] = tiers or self.H_MIN["tiers"]

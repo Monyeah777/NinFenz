@@ -5,19 +5,15 @@
 
 from __future__ import annotations
 
-from typing import List
-
 import hashlib
 import os
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from core import conformance_scan as _csc
 from core import import_graph as _ig
-
-from ._const import REGISTRY_INPUT
 from core import output_forms as _dm
 
-
+from ._const import REGISTRY_INPUT
 
 #: **逐包**产出面校验的内容键缓存：键 = (该包目录内容指纹, registry 内容指纹)。
 #: 为什么按包切：一次「改一页模块文档」只会让**那一个包**的键变，其余包直接命中——
@@ -60,7 +56,7 @@ def shared_face_key(root: str = ".") -> str:
     （读覆盖）与 `PackVerifyCacheTest`（面内/面外换键）。
     """
     raw = _csc.face_fingerprint(root, _PACK_FACE_SHARED)
-    from core import pack_combo as pc            # 惰性导入：避免模块级环
+    from core import pack_combo as pc  # 惰性导入：避免模块级环
     core = pc.core_contracts_fingerprint(root)
     return hashlib.sha256(("%s\x00%s" % (raw, core)).encode("utf-8")).hexdigest()
 

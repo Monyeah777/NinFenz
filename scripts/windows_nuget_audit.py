@@ -28,6 +28,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIRS = ("app/windows/src", "app/windows/tests", "app/tests/windows_csharp_coverage")
 PKG_RE = re.compile(r"<PackageReference\b", re.I)
@@ -200,8 +205,8 @@ def main(argv=None) -> int:
                "projects": results,
                "vulnerability_count": sum(len(r["vulnerabilities"]) for r in results)}
     if args.out:
-        Path(args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
-                                  encoding="utf-8")
+        atomic_write.write_text(
+            Path(args.out), json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:

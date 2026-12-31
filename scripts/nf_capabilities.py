@@ -11,13 +11,15 @@ TUI 能力目录）；`--check` 逐文件重算挡漂移；`--show NAME` 打一�
 from __future__ import annotations
 
 import argparse
-import copy
 import hashlib
 import json
-import pprint
-import re
 import sys
 from pathlib import Path
+
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 for p in (ROOT / "scripts", ROOT / "app" / "cli"):
@@ -25,6 +27,7 @@ for p in (ROOT / "scripts", ROOT / "app" / "cli"):
         sys.path.insert(0, str(p))
 
 import nf_tools  # noqa: E402
+
 try:
     from nf_app.canonical import canonical_bytes  # noqa: E402
     from nf_app.capability_contract import validate_instance  # noqa: E402
@@ -40,21 +43,47 @@ GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write
 VERSION = "cap-reg-2026-12-29.47"
 
 
-from nf_capabilities_request_specs import EXTRA_REQUEST_SPECS, _V7_ROOT_LIST_OPS  # noqa: F401
+from nf_capabilities_request_specs import _V7_ROOT_LIST_OPS, EXTRA_REQUEST_SPECS  # noqa: F401
+from nf_capabilities_schema import (  # noqa: F401 - schema 构建子域，保持既有调用面
+    _default_value,
+    _enum_values,
+    _errors,
+    _examples_for,
+    _explicit_type,
+    _field_specs,
+    _golden_examples,
+    _input_schema,
+    _load_captured_write_examples,
+    _output_schema,
+    _property_schema,
+    _replace_fixture_paths,
+    _shape_example,
+    _shape_value,
+    _split_segments,
+)
 from nf_capabilities_schema_overrides_a import DOCUMENTED_SCHEMA_OVERRIDES as _OVERRIDES_A
 from nf_capabilities_schema_overrides_b import DOCUMENTED_SCHEMA_OVERRIDES as _OVERRIDES_B
 from nf_capabilities_tables import (  # noqa: F401 - 拆出数据表，保持既有调用面
-    ANY_FIELDS, ARRAY_FIELDS, BOOL_FIELDS, DIGEST_FIELDS, EXAMPLES, GOLDEN_WRITE_EXAMPLES,
-    INT_FIELDS, OBJECT_ARRAY_FIELDS, OBJECT_FIELDS, STRING_ARRAY_FIELDS, STRING_FIELDS,
+    ANY_FIELDS,
+    ARRAY_FIELDS,
+    BOOL_FIELDS,
+    DIGEST_FIELDS,
+    EXAMPLES,
+    GOLDEN_WRITE_EXAMPLES,
+    INT_FIELDS,
+    OBJECT_ARRAY_FIELDS,
+    OBJECT_FIELDS,
+    STRING_ARRAY_FIELDS,
+    STRING_FIELDS,
     UNION_FIELDS,
 )
-from nf_capabilities_schema import (  # noqa: F401 - schema 构建子域，保持既有调用面
-    _default_value, _enum_values, _errors, _examples_for, _explicit_type, _field_specs,
-    _golden_examples, _input_schema, _load_captured_write_examples, _output_schema,
-    _property_schema, _replace_fixture_paths, _shape_example, _shape_value, _split_segments,
-)
 from nf_capabilities_views import (  # noqa: F401 - 视图渲染子域，保持既有调用面
-    _help_lines, help_module_text, mcp_payload, mcp_text, mcp_tool_defs, tui_catalog_text,
+    _help_lines,
+    help_module_text,
+    mcp_payload,
+    mcp_text,
+    mcp_tool_defs,
+    tui_catalog_text,
 )
 
 #: 拆出的 schema override 两段按原顺序合并（后段覆盖同键，不改键序）。
@@ -372,9 +401,9 @@ def drift(doc: dict) -> list[str]:
 
 
 def _write_views(doc: dict) -> None:
-    HELP_OUT.write_text(help_module_text(doc), encoding="utf-8", newline="\n")
-    MCP_OUT.write_text(mcp_text(doc), encoding="utf-8", newline="\n")
-    TUI_OUT.write_text(tui_catalog_text(doc), encoding="utf-8", newline="\n")
+    atomic_write.write_text(HELP_OUT, help_module_text(doc))
+    atomic_write.write_text(MCP_OUT, mcp_text(doc))
+    atomic_write.write_text(TUI_OUT, tui_catalog_text(doc))
 
 
 
@@ -397,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(e, ensure_ascii=False, indent=1)); return 0
         print("未知条目：" + a.show); return 2
     if a.write:
-        OUT.write_text(render(doc), encoding="utf-8", newline="\n")
+        atomic_write.write_text(OUT, render(doc))
         nf_rc = nf_tools.write(ROOT)
         _write_views(doc)
         print("wrote %s (%d entries, digest %s) + CLI help/MCP/TUI/nf-tools 视图"
@@ -423,8 +452,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     raise SystemExit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

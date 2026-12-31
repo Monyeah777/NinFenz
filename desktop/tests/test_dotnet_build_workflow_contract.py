@@ -9,15 +9,17 @@
 范围：只判 .github/workflows/dotnet-build.yml 与其输入 csproj。
 同族判据：test_rust_crate_workflow_contract（同构建家族）、test_cross_lang_workflow_contract。
 """
+import pathlib as _pathlib
+import sys as _sys
 import unittest
 from pathlib import Path
 
 import yaml
-import pathlib as _pathlib
-import sys as _sys
-_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
-from workflow_helpers import on as _on, steps as _steps, runs as _runs  # noqa: E402
 
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+from workflow_helpers import on as _on  # noqa: E402
+from workflow_helpers import runs as _runs
+from workflow_helpers import steps as _steps
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "dotnet-build.yml"

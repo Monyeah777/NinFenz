@@ -12,10 +12,9 @@ import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from core import json_doc
 
-from core import atomic_write
-from core import conformance_scan as csc   # 共享语料：一次只读调用内同文只读一遍
+from core import atomic_write, json_doc
+from core import conformance_scan as csc  # 共享语料：一次只读调用内同文只读一遍
 
 # 导入闭包指纹：由调用方算（持久层不再反向依赖解析层，见 2026-09-29 拆环）
 

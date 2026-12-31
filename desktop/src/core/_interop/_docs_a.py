@@ -3,13 +3,24 @@
 门面 core.interop_export 按原 API 重新导出；本文件只承载实现，不改变对外面。
 """
 from __future__ import annotations
-from typing import Any, Dict, List, Tuple
 
 import os
 import re
+from typing import Any, Dict, List, Tuple
 
-from ._base import CONTRACT_REL, EVENTS_REL, EXTERNAL_EVENTS_REL, LICENSE_NAME, RECEIPTS_REL, _DEP_ALIAS, _declared_max_date, _pinned_versions, _ptr, _read_json, _schema_for
-
+from ._base import (
+    _DEP_ALIAS,
+    CONTRACT_REL,
+    EVENTS_REL,
+    EXTERNAL_EVENTS_REL,
+    LICENSE_NAME,
+    RECEIPTS_REL,
+    _declared_max_date,
+    _pinned_versions,
+    _ptr,
+    _read_json,
+    _schema_for,
+)
 
 
 def openapi_doc(root: str = ".") -> Dict[str, Any]:

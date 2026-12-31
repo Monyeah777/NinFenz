@@ -4,8 +4,6 @@ from __future__ import annotations
 import os
 import sys
 
-from core import release_gate as rg
-
 
 def run(args, root: str, release_freeze) -> int:
     """nf release：发布前体检；--plan 出计划；--freeze [--apply] 按序走冻结链。"""

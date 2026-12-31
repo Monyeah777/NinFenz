@@ -9,11 +9,17 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from core.combo_workbench_base import (
-    MATERIALIZE_SCHEMA, PACKAGE_NAME_RE, _fail, _root_path, _repo_path, canonical_digest, _check_id, _new_history
+    MATERIALIZE_SCHEMA,
+    PACKAGE_NAME_RE,
+    _check_id,
+    _fail,
+    _new_history,
+    _repo_path,
+    _root_path,
+    canonical_digest,
 )
-from core.combo_workbench_query import (
-    _load_wb_doc, _require_fresh
-)
+from core.combo_workbench_query import _load_wb_doc, _require_fresh
+
 
 def _pkg_dir(repo: Path, package: str) -> Path:
     return repo / "community" / package
@@ -53,7 +59,7 @@ def _restore_file(p: Path, snap: Dict[str, Any]) -> None:
     else:
         try:
             p.unlink()
-        except FileNotFoundError:
+        except FileNotFoundError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
 def _registration_paths(repo: Path) -> List[Path]:
     from core import domain_pack as dpk

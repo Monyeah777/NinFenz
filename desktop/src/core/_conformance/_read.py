@@ -5,18 +5,16 @@
 
 from __future__ import annotations
 
-from typing import List
-
 import hashlib
 import os
+from typing import List
 
 from core import atomic_write
 
+from . import _memo as _memo
+from . import _resident as _rs
 from ._resident import _RESIDENT_RAW_MAX_BYTES, _RESIDENT_TEXT_MAX, _resident_key, _resident_under
 from ._walk import iter_files
-from . import _resident as _rs
-from . import _memo as _memo
-
 
 
 def read_text_cached(path) -> str:

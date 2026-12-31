@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "desktop" / "src"))    # core.*（原子写单源；2026-10-01 普查补齐）
 from core import atomic_write  # noqa: E402
+
 DOC = ROOT / "docs" / "verification-cards.md"
 VERIFY = ROOT / "verify.sh"
 

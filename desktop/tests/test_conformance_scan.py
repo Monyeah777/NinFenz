@@ -15,18 +15,18 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))
 
-from core import import_graph  # noqa: E402 - 闭包解析已迁到该件（2026-09-29 拆环）
 from core import asset_density as ad  # noqa: E402
 from core import asset_ledger_projection as alp  # noqa: E402
-from core import conformance_scan as cs  # noqa: E402
 from core import concept_graph as cg  # noqa: E402
-from core import repo_face as _repo_face  # noqa: E402
+from core import conformance_scan as cs  # noqa: E402
 from core import domain_pack as dpk  # noqa: E402
+from core import import_graph  # noqa: E402 - 闭包解析已迁到该件（2026-09-29 拆环）
 from core import layer_model as lm  # noqa: E402
 from core import output_forms as of  # noqa: E402
 from core import pack_combo as pcb  # noqa: E402
 from core import purity_scan as ps  # noqa: E402
 from core import quality_depth_scan as qd  # noqa: E402
+from core import repo_face as _repo_face  # noqa: E402
 from core import schema_lint as sl  # noqa: E402
 
 _ROOT_KEY = os.path.normcase(os.path.abspath(ROOT))
@@ -206,6 +206,7 @@ class FaceReuseBudgetTest(unittest.TestCase):
 
     def test_fingerprint_recompute_budget(self):
         import importlib
+
         from core import daemon as dm
         cs = importlib.import_module("core.conformance_scan")   # 绑**当前**实例（见类 docstring）
         rs = importlib.import_module("core.regression_score")
@@ -282,6 +283,7 @@ class FaceFingerprintTest(unittest.TestCase):
         将来 POSIX 监听落地时这里自动切回小写继续把关。
         """
         import pathlib
+
         from core import watch as _watch
         _spell = (lambda rel: rel.lower()) if _watch.available() else (lambda rel: rel)
         with tempfile.TemporaryDirectory() as tmp:
@@ -1034,7 +1036,7 @@ class YamlLoaderEquivalenceTest(unittest.TestCase):
         import yaml
         if getattr(yaml, "CSafeLoader", None) is None:
             self.skipTest("本机 PyYAML 无 libyaml（CSafeLoader 不可用）")
-        from yaml import SafeLoader, CSafeLoader
+        from yaml import CSafeLoader, SafeLoader
         texts = []
         # 面 = 仓库件（core.repo_face）：被 .gitignore 覆盖的生成物（npm 暂存面等）不算语料，
         # 否则同一份正文以第二份身份进面——既重复算，也会把生成物的排版差异算成真源问题。

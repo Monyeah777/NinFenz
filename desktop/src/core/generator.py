@@ -15,8 +15,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List, Optional, Tuple
 
-from .models import Module, Pipeline, AssetPack
-from .ir import IRDocument, IRLayer, IRModule, normalize_module_body, ir_to_md
+from .ir import IRDocument, IRLayer, IRModule, ir_to_md, normalize_module_body
+from .models import AssetPack, Module, Pipeline
 
 
 def order_modules(modules: List[Module],

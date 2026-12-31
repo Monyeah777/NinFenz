@@ -21,6 +21,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import nf_capabilities as nc  # noqa: E402
+
 try:
     from nf_app.capability_contract import validate_instance  # noqa: E402
 except ImportError as exc:

@@ -51,6 +51,11 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 SCHEMA = "nf-windows-evidence-freshness/1"
 SUBJECT_KIND = "gate-input-head-tree-sha256/1"
 GATES_REL = "app/results/GATES.json"
@@ -72,17 +77,6 @@ def _now() -> str:
 
 def _git(root: Path, *args: str, timeout: int = 120) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=timeout)
-
-
-def _git_text(root: Path, *args: str) -> str:
-    p = _git(root, *args)
-    if p.returncode != 0:
-        raise GuardError(
-            ("git %s failed: %s" % (" ".join(args), p.stderr.decode("utf-8", "replace").strip()))
-            + _RAISE_GUIDE
-        )
-    return p.stdout.decode("utf-8", "replace")
-
 
 def git_head(root: Path) -> str:
     p = _git(root, "rev-parse", "--verify", "HEAD")
@@ -135,7 +129,7 @@ def _registry_ids(root: Path):
     try:
         reg = json.loads((root / REGISTRY_REL).read_text(encoding="utf-8"))
         return [str(g["id"]) for g in reg.get("gates", [])]
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError):  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return None
 
 
@@ -156,7 +150,7 @@ def subject_digest(root: Path, head: str | None = None) -> dict:
             continue
         try:
             meta, raw_path = entry.split(b"\t", 1)
-        except ValueError:
+        except ValueError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         mode, typ, obj = meta.split(b" ", 2)
         rel = raw_path.decode("utf-8", "surrogateescape")
@@ -352,7 +346,7 @@ def _attest(root: Path, action: str, old_receipt=None) -> dict:
         "history": history,
     }
     _receipt_path(root).parent.mkdir(parents=True, exist_ok=True)
-    _receipt_path(root).write_text(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    atomic_write.write_text(_receipt_path(root), json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
     return receipt
 
 
@@ -462,10 +456,10 @@ def install_hook(root: Path, full: bool = False) -> dict:
     elif not text.endswith("\n"):
         text += "\n"
     text += block
-    hook.write_text(text, encoding="utf-8", newline="\n")
+    atomic_write.write_text(hook, text)
     try:
         os.chmod(hook, 0o755)
-    except OSError:
+    except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
         pass
     return {"ok": True, "mode": "install-hook", "action": "installed", "hook": str(hook), "full": full, "block": block}
 
@@ -500,8 +494,8 @@ def self_test() -> int:
         g("config", "user.name", "guard self-test")
         (root / "app" / "gates").mkdir(parents=True)
         (root / "app" / "results").mkdir(parents=True)
-        (root / REGISTRY_REL).write_text(json.dumps({"gates": [{"id": "QA0"}, {"id": "QA1"}]}), encoding="utf-8")
-        (root / "app" / "input.txt").write_text("v1\n", encoding="utf-8")
+        atomic_write.write_text(root / REGISTRY_REL, json.dumps({"gates": [{"id": "QA0"}, {"id": "QA1"}]}))
+        atomic_write.write_text(root / "app" / "input.txt", "v1\n")
         g("add", "-A")
         g("commit", "-q", "-m", "base")
 
@@ -518,8 +512,8 @@ def self_test() -> int:
                                "QA1": {"checks": 1, "pass": 0, "fail": 0, "open": 1}}}
             audit = {"schema": "nf-app-self-audit/1", "head": head, "summary": summary,
                      "dimensions": dims, "open_items": open_items}
-            (root / GATES_REL).write_text(json.dumps(gates, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-            (root / SELF_AUDIT_REL).write_text(json.dumps(audit, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            atomic_write.write_text(root / GATES_REL, json.dumps(gates, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+            atomic_write.write_text(root / SELF_AUDIT_REL, json.dumps(audit, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
         write_snapshot()
         r = refresh_repo(root)
@@ -532,7 +526,7 @@ def self_test() -> int:
         assert r2.get("state") == "fresh", r2.get("issues")
         assert r2["gates_head"] != r2["git_head"], "snapshot head must remain the run head"
         # changing a tracked gate input must go stale and fast refresh must refuse
-        (root / "app" / "input.txt").write_text("v2\n", encoding="utf-8")
+        atomic_write.write_text(root / "app" / "input.txt", "v2\n")
         assert evaluate_repo(root).get("state") == "stale"
         r3 = refresh_repo(root)
         assert r3.get("exit") == 3 and r3.get("action") == "needs_commit", r3
@@ -606,11 +600,11 @@ def main(argv=None) -> int:
         return 2
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

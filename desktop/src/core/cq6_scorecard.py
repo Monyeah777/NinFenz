@@ -11,11 +11,9 @@
 
 from __future__ import annotations
 
-from typing import Tuple
-
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 SCHEMA = "nf-cq6/1"
 REL = "protocol/cq6.json"
@@ -48,8 +46,8 @@ def load_registry(root: str = ".") -> Dict[str, Any]:
     return doc
 
 
-from ._cq6_io import read_json as _json
 from ._cq6_dims import _DIM_SCORERS
+from ._cq6_io import read_json as _json
 
 
 def _score_dimension(dim_id: str, root: str) -> Dict[str, Any]:

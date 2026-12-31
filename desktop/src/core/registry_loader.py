@@ -37,8 +37,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional, Union
 
-from .models import fid_key
 from core import atomic_write
+
+from .models import fid_key
 
 #: 技术文档领域派生实例挂载层（02 §7 P90）。modules 表登记 M90（source="核心（P90
 #: 实证样例）"）但 02 §9 声明 P90 领域实例不纳入 mount_points 投影——validate_assembly

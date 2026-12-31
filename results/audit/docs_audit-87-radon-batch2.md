@@ -7,9 +7,15 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/decisions.py:43d450bd083d3e971001667fb3afbdacbe5ad97c7ed9939a03c72296192870ea
-  - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
-  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
+  - desktop/src/core/endpoint.py:84a8595ccb922b42aebd7ae10a48fb0a46fc63479fa5de0dda3340496cca220c
+  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）

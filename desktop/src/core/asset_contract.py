@@ -36,23 +36,37 @@ import types as _types
 
 # 依赖面：逐字保留原模块 import 面（含函数内 core import 的边）——
 # 耦合图/纯度面按模块级 import 计算，勿删（见 re-export 说明）。
-from core import atomic_write, json_doc, repo_face
-from core.atoms import hash as hash_atom
-from core import json_schema as js
-from core import lazy_yaml
+from core import atomic_write, json_doc, lazy_yaml, repo_face
 from core import conformance_scan as csc
+from core import json_schema as js
+from core.atoms import hash as hash_atom
 
-from ._asset_contract._const import (
-    DECL_REL,
-    EXPORT_REL,
-    FACES,
-    FORMATS,
-    LANGS,
-    SCHEMA,
-    SCHEMA_REL,
-    _IO_RE,
-    _MISSING,
-    _MMD_KINDS,
+from ._asset_contract._aggregate import (
+    _FRIENDLY,
+    _export_drift,
+    _registry_issues,
+    _run_test_file,
+    _scan_impl,
+    _schema_self_check,
+    contracts_for_path,
+    freeze,
+    frictionless_export,
+    load,
+    run_tests,
+    scan,
+    write_export,
+)
+from ._asset_contract._ast import (
+    _always_exits,
+    _assigned_names,
+    _assigns_none,
+    _derefs,
+    _guard,
+    _head_exprs,
+    _is_none,
+    _none_deref,
+    _scan_block,
+    _walk_scope,
 )
 from ._asset_contract._base import (
     _REPO_FILES,
@@ -72,6 +86,33 @@ from ._asset_contract._base import (
     digest_of,
     resolve,
 )
+from ._asset_contract._code import (
+    _WARN_RULES,
+    _check_code,
+    _check_tests,
+    _code_structural,
+    _code_warns,
+    _denied_calls,
+    _dotted,
+    _is_code_line,
+    _line_no,
+    _warn_cut,
+    _warn_export_no_panic,
+    _warn_null_guard,
+    _warn_unsafe_safety,
+)
+from ._asset_contract._const import (
+    _IO_RE,
+    _MISSING,
+    _MMD_KINDS,
+    DECL_REL,
+    EXPORT_REL,
+    FACES,
+    FORMATS,
+    LANGS,
+    SCHEMA,
+    SCHEMA_REL,
+)
 from ._asset_contract._data import (
     _check_data,
     _csv_rows,
@@ -89,52 +130,10 @@ from ._asset_contract._data import (
     _schema_issues,
     _schema_of,
 )
-from ._asset_contract._ast import (
-    _always_exits,
-    _assigned_names,
-    _assigns_none,
-    _derefs,
-    _guard,
-    _head_exprs,
-    _is_none,
-    _none_deref,
-    _scan_block,
-    _walk_scope,
-)
-from ._asset_contract._code import (
-    _WARN_RULES,
-    _check_code,
-    _check_tests,
-    _code_structural,
-    _code_warns,
-    _denied_calls,
-    _dotted,
-    _is_code_line,
-    _line_no,
-    _warn_cut,
-    _warn_export_no_panic,
-    _warn_null_guard,
-    _warn_unsafe_safety,
-)
 from ._asset_contract._script import (
     _check_chain,
     _check_index,
     _check_script,
     observed_paths,
     parse_io_header,
-)
-from ._asset_contract._aggregate import (
-    _FRIENDLY,
-    _export_drift,
-    _registry_issues,
-    _run_test_file,
-    _scan_impl,
-    _schema_self_check,
-    contracts_for_path,
-    freeze,
-    frictionless_export,
-    load,
-    run_tests,
-    scan,
-    write_export,
 )

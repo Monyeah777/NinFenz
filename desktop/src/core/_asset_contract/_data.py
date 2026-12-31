@@ -5,15 +5,14 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
-
 import csv
 import io
 import re
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 from ._base import _dig, _read, _schema_doc, _strict_json, digest_of, resolve
-from ._const import FORMATS, _MISSING, _MMD_KINDS
+from ._const import _MISSING, _MMD_KINDS, FORMATS
 
 
 # ---------------------------------------------------------------- 数据面

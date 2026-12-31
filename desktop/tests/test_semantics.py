@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from core.ir import IRDocument, IRLayer, IRModule  # noqa: E402
-from core.semantics import classify_doc_semantics, PROJECT_RULES, SKILL  # noqa: E402
+from core.semantics import PROJECT_RULES, SKILL, classify_doc_semantics  # noqa: E402
 
 
 def _ir(title="协议生成规范", type_="techdoc", meta=None, mod_names=None):

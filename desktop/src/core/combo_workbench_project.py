@@ -8,7 +8,12 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from core.combo_workbench_base import (
-    _combo_digest_of, _gap, _module_maps, _repo_path, canonical_selection, selection_digest,
+    _combo_digest_of,
+    _gap,
+    _module_maps,
+    _repo_path,
+    canonical_selection,
+    selection_digest,
 )
 
 
@@ -39,7 +44,7 @@ def _module_doc_digest(repo: Path, pname: str, mid: str) -> str:
     for p in sorted(mdir.glob("*.md")):
         try:
             text = p.read_text(encoding="utf-8")
-        except OSError:
+        except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         fenced = _csc._fence_yaml(text, "machine_contract") or {}
         mc = fenced.get("machine_contract") if isinstance(fenced, dict) else None

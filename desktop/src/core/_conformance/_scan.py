@@ -5,15 +5,12 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Tuple
-
 import copy
 import os
-
-from core import import_graph as _ig
+from typing import Dict, List, Tuple
 
 from core import conformance_scan as _dm
-
+from core import import_graph as _ig
 
 
 def _mc_id_issues(rel: str, mid: str, seen_mc_id: dict) -> List[str]:

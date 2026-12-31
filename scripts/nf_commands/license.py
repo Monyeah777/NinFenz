@@ -1,10 +1,7 @@
 """`nf license`：图书馆许可证门（登记行 + 内联声明双源）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import license_gate as lg
 
 
 def run(args, root: str) -> int:

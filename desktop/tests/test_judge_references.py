@@ -25,7 +25,14 @@ TESTS = ROOT / "desktop" / "tests"
 #: 判据树：desktop 判据 + app 面判据（+ 原型自带单测，见 `_test_sources`）。
 TEST_DIRS = (TESTS, ROOT / "app" / "tests")
 #: 已知的外部/历史指认 → 理由（当前为空；有例外必须逐条写明）。
-KNOWN_EXTERNAL: dict = {}
+KNOWN_EXTERNAL: dict = {
+    "test_timing_fixture": "windows_defect_hunter 生成的合成夹具文件名（写临时根，非仓内判据）",
+    "test_copy_fixture": "windows_defect_hunter 生成的合成夹具文件名（写临时根，非仓内判据）",
+    "test_weak_fixture": "windows_defect_hunter 生成的合成夹具文件名（写临时根，非仓内判据）",
+    "test_mut_helper": "windows_defect_hunter 生成的合成夹具文件名（写临时根，非仓内判据）",
+    "test_windows_a": "windows_docs_stats 的样例统计口径（例名，不是判据）",
+    "test_file": "windows_risk_ledger 的负例路径样例 no/such/test_file.py（不是判据）",
+}
 
 _FILE_REF = re.compile(r"\b(test_[a-z0-9_]+)\.py\b")
 _MEMBER_REF = re.compile(r"\b(test_[a-z0-9_]+)\.(test_[a-z0-9_]+|Test[A-Za-z0-9_]*)\*?")

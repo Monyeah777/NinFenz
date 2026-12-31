@@ -12,7 +12,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from core.protocol_wizard import (  # noqa: E402
-    ProtocolForm, build_protocol_yaml, self_check, DEFAULT_CORE_MODULES)
+    DEFAULT_CORE_MODULES,
+    ProtocolForm,
+    build_protocol_yaml,
+    self_check,
+)
 
 
 def _sample_form():

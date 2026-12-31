@@ -1,11 +1,8 @@
 """`nf knowledge`：双源知识层（状态 / 顺序 / 巡检 / 消化记录）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import knowledge as kn
 
 
 def run(args, root: str, machine_fail) -> int:

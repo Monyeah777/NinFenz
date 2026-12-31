@@ -26,10 +26,10 @@ from core import posix_shell as _psh  # noqa: E402
 
 BASH = _psh.find_posix_shell()
 
-from core import daemon as dm  # noqa: E402
 from core import conformance_scan as csc  # noqa: E402
-from core import watch  # noqa: E402
+from core import daemon as dm  # noqa: E402
 from core import session_watch as sw  # noqa: E402
+from core import watch  # noqa: E402
 
 
 def _wait_generation(w, before: int, timeout: float = 5.0) -> bool:

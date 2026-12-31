@@ -16,9 +16,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core import lsp  # noqa: E402
-from core import lsp_client  # noqa: E402
-from core import lsp_doc  # noqa: E402   # 文档级能力已独立成模块（诊断/大纲/编辑）
+from core import (
+    lsp,  # noqa: E402
+    lsp_client,  # noqa: E402
+    lsp_doc,  # noqa: E402   # 文档级能力已独立成模块（诊断/大纲/编辑）
+)
 
 ROOT = str(Path(__file__).resolve().parents[2])
 

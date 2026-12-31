@@ -8,14 +8,16 @@ publish_results 被关掉、upload-sarif 与 codeql 版本错位、摘要丢掉 
 范围：只判 .github/workflows/scorecard.yml（交叉引用 codeql.yml 的 codeql-action SHA）。
 同族判据：test_codeql_workflow_contract、test_ci_supply_chain。
 """
+import pathlib as _pathlib
 import re
+import sys as _sys
 import unittest
 from pathlib import Path
-import pathlib as _pathlib
-import sys as _sys
-_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
-from workflow_helpers import on as _on, steps as _steps, runs as _runs  # noqa: E402
 
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+from workflow_helpers import on as _on  # noqa: E402
+from workflow_helpers import runs as _runs
+from workflow_helpers import steps as _steps
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "scorecard.yml"

@@ -12,7 +12,6 @@ import sys
 import unittest
 from pathlib import Path
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from core.protocol_projection import _layer_key, project_all, project_entry  # noqa: E402

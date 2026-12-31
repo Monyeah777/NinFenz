@@ -15,7 +15,6 @@ from ._const import (
     Intent,
 )
 
-
 _SLASH_SPECS = (
     (("quit", "exit", "q"), "quit", ""),
     (("help", "?"), "help", "tail"),

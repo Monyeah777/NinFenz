@@ -1,11 +1,7 @@
 """`nf lint`：机械检查/修复（与 doc_hygiene / prose_lint 同源判据）。"""
 from __future__ import annotations
 
-import json
 import os
-import sys
-
-from core import autofix
 
 
 def run(args, root: str, machine_fail) -> int:

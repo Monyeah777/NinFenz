@@ -144,7 +144,7 @@ def _locked(root: Optional[Any], wb_id: str) -> Iterator[Path]:
     finally:
         try:
             lock.unlink()
-        except FileNotFoundError:
+        except FileNotFoundError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
 
 
@@ -226,14 +226,14 @@ def _source_signature(repo: Path) -> str:
     def add(p: str) -> None:
         try:
             st = os.stat(p)
-        except OSError:
+        except OSError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
             return
         h.update(("%s|%d|%d\n" % (p, st.st_size, st.st_mtime_ns)).encode("utf-8"))
 
     def scan_dir(d: str, suffix: str = "") -> None:
         try:
             entries = list(os.scandir(d))
-        except OSError:
+        except OSError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
             return
         for e in entries:
             if not (not suffix or e.name.endswith(suffix)):

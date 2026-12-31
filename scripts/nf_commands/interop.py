@@ -1,11 +1,8 @@
 """`nf interop`：互操作导出面（纯派生；--check 走门禁）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import interop_export as ie
 
 
 def run(args, root: str, machine_fail, rel_out) -> int:

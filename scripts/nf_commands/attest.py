@@ -1,11 +1,8 @@
 """`nf attest`：内容 attestation 生成/校验（三级信任；缺锚一律拒绝）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import attest
 
 
 def run(args, root: str, machine_fail, rel_out, rel_to_root, rel_display) -> int:

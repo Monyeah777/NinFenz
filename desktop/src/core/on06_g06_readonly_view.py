@@ -9,8 +9,6 @@ taken verbatim from the common read model.
 """
 from __future__ import annotations
 
-from typing import Any
-
 STATE_LABELS = {
     "PASS": "PASS／仅本切片谓词成立",
     "FAIL": "FAIL／阻断",

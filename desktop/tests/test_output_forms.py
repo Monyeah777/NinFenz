@@ -74,6 +74,7 @@ class PackKeyReadCoverageTest(unittest.TestCase):
 
     def test_every_verify_pack_read_is_inside_the_key_face(self):
         import builtins
+
         from core import conformance_scan as csc
         shared = set(r for pat in of._PACK_FACE_SHARED for r in csc.iter_files(ROOT, pat))
         self.assertGreater(len(shared), 200, "共享面太小，判据没测到东西")

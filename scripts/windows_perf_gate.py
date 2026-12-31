@@ -42,6 +42,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SLO_PATH = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_SLO-2026-12-24.json"
 BASELINE_PATH = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_BASELINE-2026-12-26.json"
@@ -318,7 +324,7 @@ def build_baseline(perfs: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _dump(path: Path, doc: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write.write_text(path, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
 
 
 def self_test() -> int:
@@ -476,8 +482,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     raise SystemExit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

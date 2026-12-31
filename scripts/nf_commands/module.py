@@ -1,11 +1,8 @@
 """`nf module`：模块生命周期（v2.8.0 波B S5）。ls/verify 只读；deprecate/restore 写文件状态位。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import module_lifecycle as ml
 
 
 def run(args, root: str, machine_fail) -> int:

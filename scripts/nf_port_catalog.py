@@ -21,6 +21,11 @@ import re
 import sys
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 for p in (ROOT / "app" / "cli",):
     if str(p) not in sys.path:
@@ -209,14 +214,17 @@ def main() -> int:
             print("port capability catalog is stale or modified; run --write", file=sys.stderr)
             return 1
     else:
-        OUT.write_bytes((json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+        atomic_write.write_bytes(OUT, (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
     c = doc["counts"]
     print(f"port capability catalog: entries={c['entries']} providers={c['providers']} contracts={c['contracts']} missing={c['missing']} catalog_digest={doc['catalog_digest']}")
     return 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
-
 #: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
 _RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
+if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
+    raise SystemExit(main())
+

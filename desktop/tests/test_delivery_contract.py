@@ -118,6 +118,7 @@ class DeliveryContractTest(unittest.TestCase):
 
     def test_cli_deliver(self):
         import time
+
         from core import plan_token as pt
         with tempfile.TemporaryDirectory() as tmp:
             phrase = "确认交付写盘"

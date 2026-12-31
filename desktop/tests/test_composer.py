@@ -15,11 +15,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.storage import Store  # noqa: E402
+from core.composer import Combination, build_assembly, resolve_combination  # noqa: E402
 from core.models import fid_key  # noqa: E402
 from core.pipeline_loader import load_pipeline_file  # noqa: E402
-from core.composer import (  # noqa: E402
-    resolve_combination, build_assembly, Combination)
+from core.storage import Store  # noqa: E402
 
 _REPO = Path(__file__).resolve().parents[2]
 

@@ -37,8 +37,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from core import atomic_write, json_doc
-from core import receipts
+from core import atomic_write, json_doc, receipts
 
 SCHEMA = "nf-conformance/1"
 REPORT_REL = "protocol/conformance_report.json"

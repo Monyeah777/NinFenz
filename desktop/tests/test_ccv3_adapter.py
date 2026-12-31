@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import sys
 import unittest
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.ir import IRDocument, IRLayer, IRModule  # noqa: E402
 from core.ccv3_adapter import map_ir_to_ccv3, world_entries  # noqa: E402
+from core.ir import IRDocument, IRLayer, IRModule  # noqa: E402
 
 
 def _ir():

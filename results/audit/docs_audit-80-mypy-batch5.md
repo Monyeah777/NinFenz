@@ -6,15 +6,21 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/semantic_conflict.py:bd0dcfe2e66b947333230a24e727d1e7e1fde495a3043f5259a2289f83c46a3a
-  - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
-  - desktop/src/core/receipts.py:5ef22ce4af32de0eeb82ab040650b1f83a9436c9577e068ee4ea36b7add965ab
+  - desktop/src/core/semantic_conflict.py:cd326a142ae574894a94cf03fe09ce23277df135afedf12ca66702197cfd052e
+  - desktop/src/core/storage.py:71bdfc4e6ad78ec07a9d7a8f057dd6f727f12798c54f157033e423b9bc42baf4
+  - desktop/src/core/receipts.py:6e9839a87faff552a3a70316e5045c67b022725be684db6d134fd6cc8f1d799a
   - desktop/src/core/intake.py:9755628c00bbecbe6bb115aca6575715f6dae80a493031eb6c37a90d9a8c4ee8
-  - desktop/src/core/world_slots.py:86860344463cbd5351dd612e18e6c248bb2f3ae43e209c671d9fa3847e16233e
-  - desktop/src/core/pipelinerun.py:51f31b2dd0e39c3bff07f130a86faebb3a26c511d2abf5128f81c7589a4162c1
+  - desktop/src/core/world_slots.py:a9c62b459ede514fe081d3f357e947fcef8e7b8bfd020a041925043595939c74
+  - desktop/src/core/pipelinerun.py:737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - protocol/code_metrics_baseline.json:aa3b9957baae934dd653fd55de43b81a0b6ec4037c191c7e35f8f1a342735b78
+  - protocol/code_metrics_baseline.json:0897cdc838b08efa2c3340eb8e7edb3efa990f315579468d0a0ad918a61a5b5f
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）

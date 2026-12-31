@@ -13,15 +13,15 @@ from __future__ import annotations
 
 from typing import Any, Dict, Tuple
 
-from core import v7_readonly_ops as _v7_readonly
-from core import v7_write_ops as _v7_write
+from core import v7_cli_fixture_zero_auto as _v7_cli_zero
+from core import v7_cli_multi_auto as _v7_cli_multi
 from core import v7_cli_readonly_auto as _v7_cli_auto
 from core import v7_cli_seeded_auto as _v7_cli_seeded
-from core import v7_cli_fixture_zero_auto as _v7_cli_zero
 from core import v7_cli_write_auto as _v7_cli_write
-from core import v7_cli_write_seeded_auto as _v7_cli_write_seeded
 from core import v7_cli_write_discovered_auto as _v7_cli_write_disc
-from core import v7_cli_multi_auto as _v7_cli_multi
+from core import v7_cli_write_seeded_auto as _v7_cli_write_seeded
+from core import v7_readonly_ops as _v7_readonly
+from core import v7_write_ops as _v7_write
 
 _COMBO_PREFIX = "combo-workbench-"
 _DOMAIN_PREFIX = "domain-pack-"

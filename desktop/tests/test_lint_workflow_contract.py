@@ -9,15 +9,17 @@
 protocol/style_baseline.json）。同族判据：test_sast_workflow_contract。
 """
 import json
+import pathlib as _pathlib
 import re
+import sys as _sys
 import tomllib
 import unittest
 from pathlib import Path
-import pathlib as _pathlib
-import sys as _sys
-_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
-from workflow_helpers import on as _on, steps as _steps, runs as _runs  # noqa: E402
 
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+from workflow_helpers import on as _on  # noqa: E402
+from workflow_helpers import runs as _runs
+from workflow_helpers import steps as _steps
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "lint.yml"

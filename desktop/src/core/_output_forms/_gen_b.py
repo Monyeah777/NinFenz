@@ -7,10 +7,18 @@ from __future__ import annotations
 from typing import Any, Callable, Dict, List, Tuple
 
 from ._checkers import _check_json, json_schema_check
-from ._gen_a import _combo_doc, _gen_combo_cert, _gen_concept_closure, _gen_domain_report, _gen_mermaid, _gen_performance_report, _gen_vega, _gen_vega_metrics
+from ._gen_a import (
+    _combo_doc,
+    _gen_combo_cert,
+    _gen_concept_closure,
+    _gen_domain_report,
+    _gen_mermaid,
+    _gen_performance_report,
+    _gen_vega,
+    _gen_vega_metrics,
+)
 from ._registry import _read_json, _rel
 from ._util import _pkg_rel
-
 
 
 def _gen_vega_layer_stack(root: str, entry: dict):

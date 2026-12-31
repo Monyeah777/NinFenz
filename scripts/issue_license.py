@@ -343,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
     return 2
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
     # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
@@ -351,5 +353,3 @@ if __name__ == "__main__":
             _stream.reconfigure(encoding="utf-8")
     sys.exit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

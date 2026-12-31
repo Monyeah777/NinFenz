@@ -13,10 +13,10 @@ normative / informative 二分、ODCS 与 Data Contract Specification 的数据�
 """
 from __future__ import annotations
 
+import functools
 import importlib
 import json
 import re
-import functools
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Tuple

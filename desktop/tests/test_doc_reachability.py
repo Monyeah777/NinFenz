@@ -90,10 +90,18 @@ def _parser():
 
 def _subcommands() -> set:
     parser = _parser()
+    out = set()
     for action in parser._actions:
         if isinstance(action, argparse._SubParsersAction):
-            return set(action.choices)
-    return set()
+            out = set(action.choices)
+            break
+    # `nf` 对未拥有但 nf_app.cli 真实注册的顶层命令做同进程转发（nf.py::_forward_to_nf_app）；
+    # capability-index / dev / length 等真实命令不在 nf 自己的解析器里，可达性判据须并上转发面。
+    spec = importlib.util.spec_from_file_location(
+        'nfcli_reachability_fwd', ROOT / 'scripts' / 'nf.py')
+    nf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(nf)
+    return out | set(nf._nf_app_top_commands())
 
 
 class DocPathReachabilityTest(unittest.TestCase):
@@ -139,6 +147,15 @@ EXEMPT_DOCS = {
     "docs/42_M1_P03_演练集.md": "退役 P03 叙事语料的历史演练集（冻结历史）",
     "docs/42_M1_协议可执行性自测规范.md": "退役 P03 叙事语料的历史演练规范（冻结历史）",
     "docs/44_M1_执行演练扩展.md": "退役 P03 叙事语料的历史扩展记录（冻结历史）",
+    "app/fixtures/domain_scaffold/templates/nf-domain-basic/1.0.0/files/README.md":
+        "域包脚手架模板样例 README——`examples/sample.json` 是模板渲染到用户工作区后的"
+        "包内相对路径（非本仓件；模板受摘要 pin 不可改）",
+    "app/fixtures/domain_scaffold/templates/nf-domain-basic/1.1.0/files/README.md":
+        "同 1.0.0：模板样例文档里的包内相对路径",
+    "app/fixtures/domain_scaffold/templates/nf-domain-basic/1.2.0/files/README.md":
+        "同 1.0.0：模板样例文档里的包内相对路径",
+    "app/fixtures/domain_scaffold/templates/nf-domain-basic/1.2.0/files/docs/fields.md":
+        "同 1.0.0：模板样例文档里的包内相对路径（解析相对生成的域包根）",
 }
 #: 在场文档里**按设计指向在场外**的路径（生成物 / gitignored 内部档案）：fresh clone 不在场。
 #: 逐条写明理由；判定按**前缀边界**（`.rivet/scratchx` 不算命中 `.rivet/scratch`）。本表只许缩小。

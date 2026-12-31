@@ -1,7 +1,6 @@
 """`nf verify`：门禁单进程引擎入口（已迁入的 check 与 verify.sh 判据逐字等价）。"""
 from __future__ import annotations
 
-import os
 import sys
 
 

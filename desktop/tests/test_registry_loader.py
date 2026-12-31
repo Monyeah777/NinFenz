@@ -19,8 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.registry_loader import (  # noqa: E402
-    load_registry, Registry)
+from core.registry_loader import Registry, load_registry  # noqa: E402
 
 CORE_DIR = Path(__file__).resolve().parent.parent / "src" / "core"
 REGISTRY_JSON = CORE_DIR / "registry.json"

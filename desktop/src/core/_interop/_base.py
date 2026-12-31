@@ -3,15 +3,13 @@
 门面 core.interop_export 按原 API 重新导出；本文件只承载实现，不改变对外面。
 """
 from __future__ import annotations
-from typing import Any, Dict, List
 
 import glob
 import os
 import re
+from typing import Any, Dict, List
 
 from core import json_doc
-
-
 
 #: 依赖名别名（纯度登记的 import 名 → PyPI 项目名）：SBOM 的 purl/versionInfo 要用后者。
 _DEP_ALIAS = {"yaml": "pyyaml"}
@@ -66,7 +64,7 @@ def _pyproject_versions(root: str, out: Dict[str, str]) -> None:
     if not os.path.isfile(pp):
         return
     try:
-        import tomllib                      # 3.11+
+        import tomllib  # 3.11+
         with open(pp, "rb") as fh:
             doc = tomllib.load(fh)
     except (OSError, ValueError, TypeError):

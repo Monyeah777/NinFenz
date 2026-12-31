@@ -5,11 +5,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Sequence, Tuple
-
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Dict, List, Sequence, Tuple
 
 from core import conformance_scan as csc
 

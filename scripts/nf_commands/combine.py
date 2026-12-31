@@ -4,8 +4,6 @@ from __future__ import annotations
 import json
 import sys
 
-from core import pack_combo as pc
-
 
 def run(args, root: str) -> int:
     """nf combine：域包自由组合（plan / breadth / verify / materialize）。"""
@@ -264,8 +262,11 @@ def _run_workbench(args, repo_default: str) -> int:
                                        nonce=getattr(args, "nonce", None))
             else:
                 replace_flags = [getattr(args, f, None) for f in ("packs", "modules", "assets")]
-                add_flags = [_wb_csv(getattr(args, a, "")) for a in ("add_packs", "add_modules", "add_assets")]
-                remove_flags = [_wb_csv(getattr(args, r, "")) for r in ("remove_packs", "remove_modules", "remove_assets")]
+                add_flags = [_wb_csv(getattr(args, "add_packs", "")), _wb_csv(getattr(args, "add_modules", "")),
+                             _wb_csv(getattr(args, "add_assets", ""))]
+                remove_flags = [_wb_csv(getattr(args, "remove_packs", "")),
+                                _wb_csv(getattr(args, "remove_modules", "")),
+                                _wb_csv(getattr(args, "remove_assets", ""))]
                 has_replace = any(x is not None for x in replace_flags)
                 has_addremove = any(add_flags) or any(remove_flags)
                 if has_replace and has_addremove:

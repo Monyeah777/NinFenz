@@ -5,10 +5,30 @@ import copy
 from typing import Any, Dict, Optional
 
 from core.domain_pack_wizard_base import (
-    TEMPLATE_SCHEMA as TEMPLATE_SCHEMA, TEMPLATE_ID as TEMPLATE_ID, TEMPLATE_VERSION as TEMPLATE_VERSION,
-    TEMPLATE_DATE as TEMPLATE_DATE, RENDERER as RENDERER, canonical_digest as canonical_digest,
-    _TEMPLATE_FILES as _TEMPLATE_FILES, _TEMPLATE_PLACEHOLDERS as _TEMPLATE_PLACEHOLDERS,
+    _TEMPLATE_FILES as _TEMPLATE_FILES,
 )
+from core.domain_pack_wizard_base import (
+    _TEMPLATE_PLACEHOLDERS as _TEMPLATE_PLACEHOLDERS,
+)
+from core.domain_pack_wizard_base import (
+    RENDERER as RENDERER,
+)
+from core.domain_pack_wizard_base import (
+    TEMPLATE_DATE as TEMPLATE_DATE,
+)
+from core.domain_pack_wizard_base import (
+    TEMPLATE_ID as TEMPLATE_ID,
+)
+from core.domain_pack_wizard_base import (
+    TEMPLATE_SCHEMA as TEMPLATE_SCHEMA,
+)
+from core.domain_pack_wizard_base import (
+    TEMPLATE_VERSION as TEMPLATE_VERSION,
+)
+from core.domain_pack_wizard_base import (
+    canonical_digest as canonical_digest,
+)
+
 _TEXTS: Dict[str, str] = {
     "protocol": """# protocol.yaml — 第三方协议声明（@@PACK_ID@@）
 # 由 nf domain-pack 向导按内置模板 @@TPL_ID@@@@TPL_VERSION@@ 生成（template digest: @@TPL_DIGEST@@）
@@ -201,7 +221,7 @@ Pipeline:
 
 - 生成后必须先经现有校验器实跑：nf domain-pack validate @@DRAFT_ID@@（schema_lint + pipelinerun + conformance_scan + protocol_wizard.self_check + pack_combo 组合投影）。
 - 校验通过（validated）且显式确认后才可本地安装：nf domain-pack install @@DRAFT_ID@@ --confirm。
-- 安装位置是本地库（数据根 domain_packs/installed/@@PACK_ID@@），不改 community/* 的既有包；本地仓库视图 domain_packs/local_repo 供 nf combine workbench --repo <local_repo> 选中本包。
+- 安装位置是本地库（数据根 domain_packs/installed/@@PACK_ID@@），不改 community/* 的既有包；本地仓库视图 domain_packs/local_repo 供 nf combine workbench catalog --repo <local_repo> 选中本包。
 
 ## 4. 边界与不宣称
 

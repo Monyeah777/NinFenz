@@ -219,7 +219,7 @@ def code_scope_fingerprint(root: str, modules) -> Optional[str]:
     files = code_scope_files(root, modules)
     out = None
     if files is not None:
-        from core import content_face as _cf      # 同帧同口径（叶子件），缺件不计入
+        from core import content_face as _cf  # 同帧同口径（叶子件），缺件不计入
         have = _cf.list_core_files(str(root))
         digests = {}
         for rel in files:

@@ -23,96 +23,250 @@ import secrets
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from core.combo_workbench_base import (
+    _SOURCE_SIG as _SOURCE_SIG,
+)
+from core.combo_workbench_base import (
+    CATALOG_SCHEMA as CATALOG_SCHEMA,
+)
+from core.combo_workbench_base import (
+    LIST_SCHEMA as LIST_SCHEMA,
+)
+from core.combo_workbench_base import (
+    MATERIALIZE_SCHEMA as MATERIALIZE_SCHEMA,
+)
+from core.combo_workbench_base import (
+    MAX_NAME as MAX_NAME,
+)
+from core.combo_workbench_base import (
+    ORDER_SCHEMA as ORDER_SCHEMA,
+)
+from core.combo_workbench_base import (
+    PACKAGE_NAME_RE as PACKAGE_NAME_RE,
+)
 from core.combo_workbench_base import (
     SCHEMA as SCHEMA,
-    SOLVE_SCHEMA as SOLVE_SCHEMA,
-    LIST_SCHEMA as LIST_SCHEMA,
-    CATALOG_SCHEMA as CATALOG_SCHEMA,
-    MATERIALIZE_SCHEMA as MATERIALIZE_SCHEMA,
-    ORDER_SCHEMA as ORDER_SCHEMA,
+)
+from core.combo_workbench_base import (
     SELECTION_SCHEMA as SELECTION_SCHEMA,
+)
+from core.combo_workbench_base import (
+    SOLVE_SCHEMA as SOLVE_SCHEMA,
+)
+from core.combo_workbench_base import (
     WB_ID_RE as WB_ID_RE,
-    PACKAGE_NAME_RE as PACKAGE_NAME_RE,
+)
+from core.combo_workbench_base import (
     WORKBENCH_DIR as WORKBENCH_DIR,
-    MAX_NAME as MAX_NAME,
+)
+from core.combo_workbench_base import (
     WorkbenchError as WorkbenchError,
-    _fail as _fail,
-    default_repo_root as default_repo_root,
-    default_data_root as default_data_root,
-    _root_path as _root_path,
-    _repo_path as _repo_path,
-    canonical_bytes as canonical_bytes,
-    canonical_digest as canonical_digest,
-    _now as _now,
-    _pretty as _pretty,
-    workbench_dir as workbench_dir,
-    _wb_path as _wb_path,
-    _rev_path as _rev_path,
-    _check_id as _check_id,
-    _locked as _locked,
+)
+from core.combo_workbench_base import (
     _atomic_write_text as _atomic_write_text,
-    _norm_list as _norm_list,
-    normalize_selection as normalize_selection,
-    selection_digest as selection_digest,
-    _module_maps as _module_maps,
-    _SOURCE_SIG as _SOURCE_SIG,
-    _source_signature as _source_signature,
-    _ensure_pack_cache as _ensure_pack_cache,
-    canonical_selection as canonical_selection,
-    _gap as _gap,
+)
+from core.combo_workbench_base import (
+    _check_id as _check_id,
+)
+from core.combo_workbench_base import (
     _combo_digest_of as _combo_digest_of,
+)
+from core.combo_workbench_base import (
+    _ensure_pack_cache as _ensure_pack_cache,
+)
+from core.combo_workbench_base import (
+    _fail as _fail,
+)
+from core.combo_workbench_base import (
+    _gap as _gap,
+)
+from core.combo_workbench_base import (
+    _locked as _locked,
+)
+from core.combo_workbench_base import (
+    _module_maps as _module_maps,
+)
+from core.combo_workbench_base import (
     _new_history as _new_history,
 )
-from core.combo_workbench_project import (
-    _project_resolution as _project_resolution,
-    _module_doc_digest as _module_doc_digest,
-    _source_conflicts as _source_conflicts,
-    _choice_gaps as _choice_gaps,
-    _cert_gaps as _cert_gaps,
-    _project_gaps as _project_gaps,
-    _mention_module as _mention_module,
-    _collect_module_mentions as _collect_module_mentions,
-    _add_asset as _add_asset,
-    _collect_assets as _collect_assets,
-    _module_sources as _module_sources,
-    _pack_usage as _pack_usage,
-    _unresolved_count as _unresolved_count,
-    project as project,
+from core.combo_workbench_base import (
+    _norm_list as _norm_list,
 )
-from core.combo_workbench_query import (
-    _schema_path as _schema_path,
-    _validate_schema as _validate_schema,
-    _assert_schema as _assert_schema,
-    _check_consistency as _check_consistency,
-    _read_json_file as _read_json_file,
-    _load_wb_doc as _load_wb_doc,
-    _freshness as _freshness,
-    _require_fresh as _require_fresh,
-    load_workbench as load_workbench,
-    show_workbench as show_workbench,
-    list_workbenches as list_workbenches,
-    catalog as catalog,
-    solve as solve,
-    _SCHEMA_CACHE as _SCHEMA_CACHE,
-    _VALIDATED_OK_CACHE as _VALIDATED_OK_CACHE,
-    _VALIDATED_OK_CACHE_MAX as _VALIDATED_OK_CACHE_MAX,
+from core.combo_workbench_base import (
+    _now as _now,
+)
+from core.combo_workbench_base import (
+    _pretty as _pretty,
+)
+from core.combo_workbench_base import (
+    _repo_path as _repo_path,
+)
+from core.combo_workbench_base import (
+    _rev_path as _rev_path,
+)
+from core.combo_workbench_base import (
+    _root_path as _root_path,
+)
+from core.combo_workbench_base import (
+    _source_signature as _source_signature,
+)
+from core.combo_workbench_base import (
+    _wb_path as _wb_path,
+)
+from core.combo_workbench_base import (
+    canonical_bytes as canonical_bytes,
+)
+from core.combo_workbench_base import (
+    canonical_digest as canonical_digest,
+)
+from core.combo_workbench_base import (
+    canonical_selection as canonical_selection,
+)
+from core.combo_workbench_base import (
+    default_data_root as default_data_root,
+)
+from core.combo_workbench_base import (
+    default_repo_root as default_repo_root,
+)
+from core.combo_workbench_base import (
+    normalize_selection as normalize_selection,
+)
+from core.combo_workbench_base import (
+    selection_digest as selection_digest,
+)
+from core.combo_workbench_base import (
+    workbench_dir as workbench_dir,
+)
+from core.combo_workbench_materialize import (
+    _check_materialize_target as _check_materialize_target,
+)
+from core.combo_workbench_materialize import (
+    _materialize_execute as _materialize_execute,
+)
+from core.combo_workbench_materialize import (
+    _materialize_preview as _materialize_preview,
 )
 from core.combo_workbench_materialize import (
     _pkg_dir as _pkg_dir,
-    _snapshot_tree as _snapshot_tree,
-    _restore_tree as _restore_tree,
-    _snapshot_file as _snapshot_file,
-    _restore_file as _restore_file,
-    _registration_paths as _registration_paths,
-    _proposed_package_name as _proposed_package_name,
-    _check_materialize_target as _check_materialize_target,
+)
+from core.combo_workbench_materialize import (
     _preview_result as _preview_result,
-    preview_materialize as preview_materialize,
-    _materialize_preview as _materialize_preview,
-    _materialize_execute as _materialize_execute,
+)
+from core.combo_workbench_materialize import (
+    _proposed_package_name as _proposed_package_name,
+)
+from core.combo_workbench_materialize import (
+    _registration_paths as _registration_paths,
+)
+from core.combo_workbench_materialize import (
+    _restore_file as _restore_file,
+)
+from core.combo_workbench_materialize import (
+    _restore_tree as _restore_tree,
+)
+from core.combo_workbench_materialize import (
     _rollback_materialize as _rollback_materialize,
 )
-
+from core.combo_workbench_materialize import (
+    _snapshot_file as _snapshot_file,
+)
+from core.combo_workbench_materialize import (
+    _snapshot_tree as _snapshot_tree,
+)
+from core.combo_workbench_materialize import (
+    preview_materialize as preview_materialize,
+)
+from core.combo_workbench_project import (
+    _add_asset as _add_asset,
+)
+from core.combo_workbench_project import (
+    _cert_gaps as _cert_gaps,
+)
+from core.combo_workbench_project import (
+    _choice_gaps as _choice_gaps,
+)
+from core.combo_workbench_project import (
+    _collect_assets as _collect_assets,
+)
+from core.combo_workbench_project import (
+    _collect_module_mentions as _collect_module_mentions,
+)
+from core.combo_workbench_project import (
+    _mention_module as _mention_module,
+)
+from core.combo_workbench_project import (
+    _module_doc_digest as _module_doc_digest,
+)
+from core.combo_workbench_project import (
+    _module_sources as _module_sources,
+)
+from core.combo_workbench_project import (
+    _pack_usage as _pack_usage,
+)
+from core.combo_workbench_project import (
+    _project_gaps as _project_gaps,
+)
+from core.combo_workbench_project import (
+    _project_resolution as _project_resolution,
+)
+from core.combo_workbench_project import (
+    _source_conflicts as _source_conflicts,
+)
+from core.combo_workbench_project import (
+    _unresolved_count as _unresolved_count,
+)
+from core.combo_workbench_project import (
+    project as project,
+)
+from core.combo_workbench_query import (
+    _SCHEMA_CACHE as _SCHEMA_CACHE,
+)
+from core.combo_workbench_query import (
+    _VALIDATED_OK_CACHE as _VALIDATED_OK_CACHE,
+)
+from core.combo_workbench_query import (
+    _VALIDATED_OK_CACHE_MAX as _VALIDATED_OK_CACHE_MAX,
+)
+from core.combo_workbench_query import (
+    _assert_schema as _assert_schema,
+)
+from core.combo_workbench_query import (
+    _check_consistency as _check_consistency,
+)
+from core.combo_workbench_query import (
+    _freshness as _freshness,
+)
+from core.combo_workbench_query import (
+    _load_wb_doc as _load_wb_doc,
+)
+from core.combo_workbench_query import (
+    _read_json_file as _read_json_file,
+)
+from core.combo_workbench_query import (
+    _require_fresh as _require_fresh,
+)
+from core.combo_workbench_query import (
+    _schema_path as _schema_path,
+)
+from core.combo_workbench_query import (
+    _validate_schema as _validate_schema,
+)
+from core.combo_workbench_query import (
+    catalog as catalog,
+)
+from core.combo_workbench_query import (
+    list_workbenches as list_workbenches,
+)
+from core.combo_workbench_query import (
+    load_workbench as load_workbench,
+)
+from core.combo_workbench_query import (
+    show_workbench as show_workbench,
+)
+from core.combo_workbench_query import (
+    solve as solve,
+)
 
 # ------------------------------------------------------------------ persistence
 
@@ -658,7 +812,7 @@ def _order_cleanup(path: Optional[Path]) -> None:
     if path is not None and path.is_file():
         try:
             path.unlink()
-        except OSError:
+        except OSError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
 
 

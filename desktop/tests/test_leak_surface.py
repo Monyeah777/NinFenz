@@ -18,6 +18,7 @@ if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import repo_face as _repo_face  # noqa: E402
+
 EXTS = (".md", ".json", ".yaml", ".yml", ".txt", ".csv", ".cs", ".cmd", ".sh", ".py")
 #: 合成负例路径允许存在的仪器源码（测试「拦截本身」，非真实机器路径）。
 #: 2026-10-04 增补 `engine/rust/tools/`：快线侧的同款生成器（`gen_public_surface_branches.py`）用

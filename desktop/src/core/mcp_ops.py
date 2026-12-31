@@ -17,31 +17,50 @@
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
-from core import trust_boundary
 from core import py_ops
 from core._mcp._tool_defs import TOOL_DEFS
-from core._mcp._uris import _sources_of, _texts_of, _trust_note
-from core.mcp_runtime import McpRuntime
-from core.mcp_ops_defs import OPS_TOOL_DEFS
-from core.mcp_ops_extras import (
-    _tool_address_resolve, _tool_order_from_proposal, _tool_param_table,
-    _tool_recipe_card, _tool_repro_verify,
-)
 from core.mcp_ops_common import (  # noqa: F401 - 拆出公共子层，保持既有调用面
-    FREE_TEXT_FIELDS, LARGE_TEXT_FIELDS, MAX_FREE_TEXT, MAX_OP_PAYLOAD, MAX_SAMPLE_CHARS,
-    READONLY_PATH_FIELDS, STRUCTURED_FIELDS, STRUCTURED_LIST_FIELDS,
-    _call_arguments, _capability_entry, _capability_side_effects, _check_ops_arguments,
-    _check_registered_args, _cli_version, _core_binary, _git_state, _load_capability_grant,
-    _manifest_ops, _raise_cap_check_error, _read_json, _repo_root, _run_core,
-    _tool_assemble_build, _tool_assemble_plan, _tool_payload, _tool_verify,
+    FREE_TEXT_FIELDS,
+    LARGE_TEXT_FIELDS,
+    MAX_FREE_TEXT,
+    MAX_OP_PAYLOAD,
+    MAX_SAMPLE_CHARS,
+    READONLY_PATH_FIELDS,
+    STRUCTURED_FIELDS,
+    STRUCTURED_LIST_FIELDS,
+    _call_arguments,
+    _capability_entry,
+    _capability_side_effects,
+    _check_ops_arguments,
+    _check_registered_args,
+    _cli_version,
+    _core_binary,
+    _git_state,
+    _load_capability_grant,
+    _manifest_ops,
+    _raise_cap_check_error,
+    _read_json,
+    _repo_root,
+    _run_core,
+    _tool_assemble_build,
+    _tool_assemble_plan,
+    _tool_payload,
+    _tool_verify,
     _validate_capability_args,
 )
+from core.mcp_ops_defs import OPS_TOOL_DEFS
+from core.mcp_ops_extras import (
+    _tool_address_resolve,
+    _tool_order_from_proposal,
+    _tool_param_table,
+    _tool_recipe_card,
+    _tool_repro_verify,
+)
+from core.mcp_runtime import McpRuntime
 
 OPS_SURFACE = "nf-mcp-ops/1"
 #: 工具名 → 副作用等级（ingress 同意闸按此判；none 免同意）。
@@ -79,7 +98,7 @@ def _capability_tools(root: Path | None = None) -> List[Dict[str, Any]]:
     try:
         stamp = path.stat().st_mtime_ns
         reg_stamp = registry_path.stat().st_mtime_ns
-    except OSError:
+    except OSError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return []
     return list(_capability_tools_cached(str(root), stamp, reg_stamp))
 

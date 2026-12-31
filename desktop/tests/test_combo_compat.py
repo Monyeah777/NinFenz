@@ -12,7 +12,6 @@ import os
 import shutil
 import subprocess
 import sys
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -27,7 +26,6 @@ if str(REPO / "desktop" / "src") not in sys.path:
 
 from core import combo_compat as cc  # noqa: E402
 from core import combo_workbench as cw  # noqa: E402
-from core import pack_combo as pc  # noqa: E402
 
 SCHEMA_DIR = REPO / "app" / "schema"
 FENCE = chr(96) * 3
@@ -899,7 +897,7 @@ def test_concurrent_acks_do_not_lose_updates(tmp_path):
 
     with ThreadPoolExecutor(max_workers=2) as ex:
         futs = [ex.submit(one, fid) for fid in softs]
-        results = [f.result() for f in futs]
+        [f.result() for f in futs]
     # O_EXCL 写锁：撞锁的一方可被 NF-CC-011 拒（不丢更新）；落败者重试即可
     for fid in softs:
         shown = cc.show_report(data, repo, rep["id"])

@@ -28,11 +28,11 @@ retro-fit 取值规则（确定性、有据可依，非人工猜测）：
 from __future__ import annotations
 
 import json
-
-from core import atomic_write
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from core import atomic_write
 
 KINDS = ("string", "integer", "number", "boolean", "array", "object",
          "event", "state", "untyped")

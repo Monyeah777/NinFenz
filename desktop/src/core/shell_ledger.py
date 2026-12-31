@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+
 from core import json_doc
 
 #: 占位短语（命中任一即计一条空壳）

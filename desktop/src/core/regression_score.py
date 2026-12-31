@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 from typing import Any, Dict, List, Optional, Tuple
+
 from core import json_doc
 
 SCHEMA = "nf-score/1"
@@ -226,6 +227,6 @@ def save_baseline(path: str, evaluation: Dict[str, Any],
     parent = os.path.dirname(os.path.abspath(path))
     if parent:
         os.makedirs(parent, exist_ok=True)
-    from core import atomic_write              # 在仓协议件：原子落盘（2026-10-01）
+    from core import atomic_write  # 在仓协议件：原子落盘（2026-10-01）
     atomic_write.write_text(path, json.dumps(payload, ensure_ascii=False, indent=2,
                                              sort_keys=True) + "\n")

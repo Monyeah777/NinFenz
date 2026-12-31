@@ -10,12 +10,12 @@
 """
 from __future__ import annotations
 
-from core import report_module
-
 import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List
+
+from core import report_module
 
 SCHEMA = "nf-self-scan/1"
 REL = "protocol/self_scan.json"

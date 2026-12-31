@@ -10,10 +10,10 @@
 from __future__ import annotations
 
 import re
-
-from core import conformance_scan as csc
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+
+from core import conformance_scan as csc
 
 _ROOT = Path(__file__).resolve().parents[3]
 AUDIT_DOCS = [

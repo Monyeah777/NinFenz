@@ -60,6 +60,21 @@ class V7CliOpError(Exception):
         self.result = result
 
 
+def _result_or_raise(env: dict, rc: int):
+    if env.get("ok"):
+        res = env.get("result")
+        return res if isinstance(res, dict) else {"value": res}
+    e = env.get("error") or {}
+    raise V7CliOpError(
+        (str(e.get("code") or "NF-E-000")) + _RAISE_GUIDE,
+        str(e.get("message") or "CLI op 失败"),
+        str(e.get("fix") or ""),
+        str(e.get("path") or ""),
+        int(env.get("exit") or rc or 1),
+        env.get("result"),
+    )
+
+
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if name not in OPS:
         raise ValueError(("未知 V7 自动写 op：%r" % (name,)) + _RAISE_GUIDE)

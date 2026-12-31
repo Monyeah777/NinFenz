@@ -1,10 +1,6 @@
 """`nf design steelman`：钢人论证工作单（v2.6-A，可选决策辅助）。"""
 from __future__ import annotations
 
-from pathlib import Path
-
-from core.steelman import check_worksheet, init_worksheet, scan_steelman
-
 
 def run(args, machine_fail) -> int:
     """nf design steelman：钢人论证工作单（v2.6-A，可选决策辅助）。

@@ -16,6 +16,15 @@ from typing import Any
 from core import gate_inproc, gate_labels
 from core.gate_labels import Labels
 
+from ._cli import (
+    _apply_trust_env,
+    _json_payload,
+    _only_ids,
+    _parser,
+    _print_summary,
+    _quiet_flags,
+    _restore_trust_env,
+)
 from ._part1 import (
     _MISSING_VERIFY_SH,
     CODE_FACE,
@@ -34,16 +43,6 @@ from ._part1 import (
     _script,
     _trust_gate,
     emit,
-)
-
-from ._cli import (
-    _apply_trust_env,
-    _json_payload,
-    _only_ids,
-    _parser,
-    _print_summary,
-    _quiet_flags,
-    _restore_trust_env,
 )
 
 # ---------------------------------------------------------------- 内容寻址 memo

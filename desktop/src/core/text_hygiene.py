@@ -23,7 +23,11 @@ from typing import Any, Dict, List, Tuple
 from core import json_doc
 from core import repo_face as _repo_face
 from core.text_hygiene_version import (  # noqa: F401 - 拆出子域，保持既有调用面
-    VERSION_SOURCES, _SEMVER, _version_issues, semver_issue, version_issues,
+    _SEMVER,
+    VERSION_SOURCES,
+    _version_issues,
+    semver_issue,
+    version_issues,
 )
 
 #: 扫描面 = **仓库件**（`core.repo_face.walk_repo_paths` 单点定义：静态目录名 + `.gitignore`

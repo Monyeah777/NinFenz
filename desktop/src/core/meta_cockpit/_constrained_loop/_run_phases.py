@@ -29,6 +29,7 @@ from core.meta_cockpit._constrained_loop._run_common import (
     _stop_trace,
 )
 
+
 def _observations(turn_state: dict, injections: dict, turn: int) -> list[str]:
     observations = []
     for question in injections.get(turn, []):

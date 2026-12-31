@@ -36,9 +36,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.import_adapter import parse_ccv3, parse_frontmatter, parse_skill  # noqa: E402
 from core import exporter  # noqa: E402
 from core.exporter import export  # noqa: E402
+from core.import_adapter import parse_ccv3, parse_frontmatter, parse_skill  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "external"
 BOOTSTRAP_SKILL = FIXTURES / "技术文档装配战例" / "SKILL.md"

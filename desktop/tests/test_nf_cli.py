@@ -8,12 +8,12 @@ import argparse
 import ast
 import builtins
 import collections
-import re
 import contextlib
 import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile

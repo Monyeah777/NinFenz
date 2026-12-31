@@ -14,6 +14,7 @@ from ._completion import readline_available
 from ._forms import zone_action_dicts
 from ._parse import example_resolves
 
+
 @dataclass(frozen=True)
 class DeepCheckOptions:
     """参数对象（审计 C-007：把成组参数收成不可变对象）。"""

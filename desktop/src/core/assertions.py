@@ -17,8 +17,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from core import json_doc
-from core import redos_scan
+from core import json_doc, redos_scan
 
 DECL_REL = "protocol/assertions.json"
 SCHEMA = "nf-assertions/1"

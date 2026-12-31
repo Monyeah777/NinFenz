@@ -30,6 +30,7 @@ from core.trust import canonical as tc
 from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 from ._anchor_checks import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
+
 GUIDE = "修复指引："
 SCHEMA = "nf-anchor/1"
 SCHEMA_REL = "protocol/trust/anchor.schema.json"

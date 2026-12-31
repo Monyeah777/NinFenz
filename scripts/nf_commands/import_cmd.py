@@ -1,9 +1,7 @@
 """`nf import <file> [--register]`：读入外部产物（A4 遗留闭环）。"""
 from __future__ import annotations
 
-import json
 import sys
-from pathlib import Path
 
 from core import json_doc
 

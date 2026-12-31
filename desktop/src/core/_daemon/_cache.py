@@ -5,17 +5,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import os
 import threading
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 from core import response_cache as _rc
 
 from ._cli import _cli_module
 from ._const import RESIDENT_ENV_OFF
-
 
 
 def reset_process_caches() -> None:

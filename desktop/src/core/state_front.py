@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import hashlib
 import re
-from typing import Dict, List, Tuple, Any
+from typing import Any, Dict, List, Tuple
+
 from core import json_doc
 
 STATE_HEAD = "## 状态块（条件先行摘要）"

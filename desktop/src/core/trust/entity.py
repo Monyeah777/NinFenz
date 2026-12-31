@@ -16,6 +16,7 @@ from core import json_doc, json_schema
 from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 from ._entity_types import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
+
 GUIDE = "修复指引："
 ENTITY_SCHEMA_REL = "protocol/trust/entity.schema.json"
 REASON_SCHEMA = "SCHEMA-INVALID"

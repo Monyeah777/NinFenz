@@ -16,16 +16,56 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from core import absence_guard, artifact_manifest, ast_missing, calibration_state, case_schema
-from core import claim_labels, commit_title_guard, conformance_run, contract_pin, declined_ledger
-from core import delete_evidence, dep_closure, dirty_tree, doc_routing, error_codes
-from core import eval_collapse, eval_harness, face_coverage, feature_lifecycle, fence_health
-from core import fetch_guard, grain_units, graph_health, host_projection, injection_budget
-from core import injection_ledger, missing_sentinel, numeric_grounding, orphan_scan
-from core import output_envelope, path_moved, path_trigger, plan_token, policy_snapshot
-from core import report_meta, requirement_coverage, residual_registry, retry_semantics
-from core import rule_conflict, schema_pins, since_tags, skill_contract, strict_schema
-from core import style_dna, unknown_policy, value_replay, verifier_props, yaml_recheck
+from core import (
+    absence_guard,
+    artifact_manifest,
+    ast_missing,
+    calibration_state,
+    case_schema,
+    claim_labels,
+    commit_title_guard,
+    conformance_run,
+    contract_pin,
+    declined_ledger,
+    delete_evidence,
+    dep_closure,
+    dirty_tree,
+    doc_routing,
+    error_codes,
+    eval_collapse,
+    eval_harness,
+    face_coverage,
+    feature_lifecycle,
+    fence_health,
+    fetch_guard,
+    grain_units,
+    graph_health,
+    host_projection,
+    injection_budget,
+    injection_ledger,
+    missing_sentinel,
+    numeric_grounding,
+    orphan_scan,
+    output_envelope,
+    path_moved,
+    path_trigger,
+    plan_token,
+    policy_snapshot,
+    report_meta,
+    requirement_coverage,
+    residual_registry,
+    retry_semantics,
+    rule_conflict,
+    schema_pins,
+    since_tags,
+    skill_contract,
+    strict_schema,
+    style_dna,
+    unknown_policy,
+    value_replay,
+    verifier_props,
+    yaml_recheck,
+)
 
 CONTRACTS_REL = "protocol/capability_contracts.json"
 SCHEMA = "nf-capability-contracts/1"

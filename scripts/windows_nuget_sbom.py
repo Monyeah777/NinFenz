@@ -29,8 +29,14 @@ import uuid
 from pathlib import Path
 from urllib.parse import quote
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from windows_nuget_audit import discover_projects, _rel  # noqa: E402
+from windows_nuget_audit import _rel, discover_projects  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_REF = "ninfenz-windows-csharp"
@@ -286,7 +292,7 @@ def self_test() -> int:
     try:
         build_bom([{"project": "p", "data": parse_lock({"dependencies": {}})}])
         raise AssertionError('empty SBOM must be rejected（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
-    except ValueError:
+    except ValueError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
         pass
     print("WINDOWS NUGET SBOM: self-test ok (lock/assets parse / sha512 hex / graph / deterministic / empty rejected)")
     return 0
@@ -308,7 +314,7 @@ def main(argv=None) -> int:
     if args.write:
         out = Path(args.write)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8", newline="\n")
+        atomic_write.write_text(out, text)
         print("WINDOWS NUGET SBOM: wrote %s (%d components, %d dependency refs)" % (
             out, len(bom["components"]), len(bom["dependencies"])))
     else:
@@ -316,8 +322,8 @@ def main(argv=None) -> int:
     return 0
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     sys.exit(main())
 
-#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
-_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

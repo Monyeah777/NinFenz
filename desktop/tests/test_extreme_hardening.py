@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
-from core import conformance_scan as csc      # noqa: E402
-from core import library as nflib             # noqa: E402
-from core import machine_contract as mc       # noqa: E402
-from core import payload_registry as pr       # noqa: E402
+from core import conformance_scan as csc  # noqa: E402
+from core import library as nflib  # noqa: E402
+from core import machine_contract as mc  # noqa: E402
+from core import payload_registry as pr  # noqa: E402
 
 
 def _w(root: Path, rel: str, text: str) -> Path:

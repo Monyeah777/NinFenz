@@ -14,8 +14,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from core.impact_check import (  # noqa: E402
-    check_registry, impact_of_change, referenced_by_packages,
-    registry_integrity_issues, removal_impact, removal_impact_protocol,
+    check_registry,
+    impact_of_change,
+    referenced_by_packages,
+    registry_integrity_issues,
+    removal_impact,
+    removal_impact_protocol,
     rename_module_plan,
 )
 from core.registry_loader import Registry  # noqa: E402

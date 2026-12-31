@@ -9,8 +9,8 @@ if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import gate_datalog as gd  # noqa: E402
-from core import gate_faces as gf    # noqa: E402
-from core import gate_graph as gg    # noqa: E402
+from core import gate_faces as gf  # noqa: E402
+from core import gate_graph as gg  # noqa: E402
 
 
 def _expected(root, changed_modules, experts):

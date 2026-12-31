@@ -20,16 +20,15 @@
 
 from __future__ import annotations
 
-from typing import Tuple
-
 import hashlib
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
+
+from core import atomic_write
 
 from .ir import IRDocument
-from core import atomic_write
 
 ADAPTER_VERSION = "mvu_adapter/0.1"
 DOC_CHECK_DATE = "2026-09-16"

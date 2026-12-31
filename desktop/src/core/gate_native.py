@@ -16,7 +16,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-
 PASS, FAIL, WARN = "PASS", "FAIL", "WARN"
 
 #: 官方核心 13 件（`07 §1` 清单，与 verify.sh 的 core13 逐条对应）。

@@ -5,12 +5,15 @@ consent/capability/grant 闸由 CLI dev run 与 MCP OpsRuntime 按 registry 判�
 """
 
 from __future__ import annotations
+
 import contextlib
 import io
 import json
 import sys
 from pathlib import Path
 from typing import Any, Dict
+
+from core.v7_cli_write_auto import _result_or_raise  # 共享实现（去重复体）
 
 _REPO = Path(__file__).resolve().parents[3]
 OPS: Dict[str, dict] = {
@@ -144,23 +147,6 @@ OPS: Dict[str, dict] = {
 PY_OPS: Dict[str, str] = {_name: "fs_write" for _name in OPS}
 
 
-class V7CliOpError(Exception):
-    def __init__(
-        self,
-        code: str,
-        message: str,
-        fix: str = "",
-        path: str = "",
-        exit_code: int = 1,
-        result: Any = None,
-    ):
-        super().__init__("%s %s" % (code, message))
-        self.code = code
-        self.message = message
-        self.fix = fix
-        self.path = path
-        self.exit_code = int(exit_code)
-        self.result = result
 
 
 def _checked_inputs(name: str, spec: dict, req: dict):
@@ -214,19 +200,6 @@ def _invoke(argv, name: str):
         ) from exc
 
 
-def _result_or_raise(env: dict, rc: int):
-    if env.get("ok"):
-        res = env.get("result")
-        return res if isinstance(res, dict) else {"value": res}
-    e = env.get("error") or {}
-    raise V7CliOpError(
-        (str(e.get("code") or "NF-E-000")) + _RAISE_GUIDE,
-        str(e.get("message") or "CLI op 失败"),
-        str(e.get("fix") or ""),
-        str(e.get("path") or ""),
-        int(env.get("exit") or rc or 1),
-        env.get("result"),
-    )
 
 
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:

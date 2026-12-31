@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import re
 
+
 def _add_node(nodes: dict, node: dict) -> None:
     """去重入图（同 id 只留一次——同一投稿人/同一文件会自然重复出现）。"""
     nodes.setdefault(str(node.get("@id")), node)

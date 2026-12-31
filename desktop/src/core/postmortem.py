@@ -15,8 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from core import doc_family
-from core import json_doc
+from core import doc_family, json_doc
 from core.library import parse_frontmatter
 
 DECL_REL = "protocol/postmortem.json"

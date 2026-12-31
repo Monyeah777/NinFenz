@@ -5,7 +5,6 @@ import os
 import sys
 
 
-
 def run(args, machine_fail, rel_out, rel_display):
     global _machine_fail, _rel_out, _rel_display
     _machine_fail = machine_fail
@@ -292,8 +291,7 @@ def _revocations_verify(args):
     """校验 feed（签名 + 序号 + 前序链）。"""
     import json as _json
 
-    from core import attest
-    from core import json_doc
+    from core import attest, json_doc
     from core import revocations as rv
     try:
         doc = _revocations_load(args, args.revocation_feed)

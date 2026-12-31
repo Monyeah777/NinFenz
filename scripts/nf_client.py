@@ -140,7 +140,7 @@ def _maybe_autostart() -> bool:
         _src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                             "desktop", "src")
         sys.path.insert(0, _src)
-        from core import atomic_write              # noqa: PLC0415
+        from core import atomic_write  # noqa: PLC0415
         with atomic_write.lock_file(marker, what="daemon autostart"):
             try:
                 with open(marker, encoding="utf-8") as fh:

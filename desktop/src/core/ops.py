@@ -30,8 +30,8 @@ VENDORS_REL = "protocol/vendors.json"
 REPORT_REL = "results/ops/drills.json"
 #: 兼容对外面：EXPECTED_RUNBOOK 与 DR_KINDS 仍经 `core.ops` 暴露（测试/消费者按旧路径取）。
 #: 词表与存在性判据收敛到叶子件 `core._ops_shared`（门面与 checks 共用，避免模块级环）。
-from ._ops_shared import (  # noqa: F401 —— 对外转发面
-    DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES)
+from ._ops_shared import DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES  # noqa: F401 —— 对外转发面
+
 #: 桌面演练：某严重度可跳过的步骤（其余全部 required）——分级到流程的确定性映射。
 TABLE_TOP_SKIP = {"S0": (), "S1": (), "S2": ("IR-03",), "S3": ("IR-03", "IR-06")}
 

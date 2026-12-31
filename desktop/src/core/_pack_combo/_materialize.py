@@ -5,14 +5,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Sequence, Tuple
-
 import re
+from typing import Any, Dict, List, Sequence, Tuple
 
 from ._base import indexes, profiles
 from ._const import CERT_SCHEMA
-
-
 
 # ---------------------------------------------------------------- 组合包产物化
 
