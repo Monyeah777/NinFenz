@@ -8,8 +8,12 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
   - desktop/src/core/prose_lint.py:b8f0f462da1ce364ef593ea1eb07039ffc5567d5be271317574e766c8f784971
-  - protocol/code_metrics_baseline.json:75d277c692168acac06f286b8ab9d1b9a582d6c420b3920225214ac5dd10d376
+  - protocol/code_metrics_baseline.json:b98f0739958163e5f002f4c2b84a95be8b849e7b688fe2f04511126fdde9cb9a
 ---
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：quickstart 写盘闸/重导出修复后重算并重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）

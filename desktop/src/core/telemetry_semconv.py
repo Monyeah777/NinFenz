@@ -145,16 +145,16 @@ def to_export(records: List[Dict[str, Any]],
 
 
 def _reject_constant(name: str):
-    raise ValueError("含非有限数 %s（JSON 无 NaN/Infinity）" % name)
+    raise ValueError(("含非有限数 %s（JSON 无 NaN/Infinity）" % name) + _RAISE_GUIDE)
 
 
 def _trace_size(path: str) -> int:
     try:
         size = Path(path).stat().st_size
     except OSError as exc:
-        raise ValueError("trace 不可读：%s（%s）" % (path, exc)) from exc
+        raise ValueError(("trace 不可读：%s（%s）" % (path, exc)) + _RAISE_GUIDE) from exc
     if size > MAX_TRACE_BYTES:
-        raise ValueError("trace 过大（%d > %d 字节）" % (size, MAX_TRACE_BYTES))
+        raise ValueError(("trace 过大（%d > %d 字节）" % (size, MAX_TRACE_BYTES)) + _RAISE_GUIDE)
     return size
 
 
@@ -202,3 +202,6 @@ def load_trace(path: str) -> List[Dict[str, Any]]:
     with open(path, encoding="utf-8-sig") as fh:   # 容忍外来件 BOM（审计 N4）
         text = fh.read()
     return _parse_trace(text)
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

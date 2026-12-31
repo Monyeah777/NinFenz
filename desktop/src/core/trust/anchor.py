@@ -16,8 +16,6 @@
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 import base64
 import binascii
 import hashlib
@@ -29,8 +27,9 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import canonical as tc
-from ._anchor_checks import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
+from ._anchor_checks import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
 GUIDE = "修复指引："
 SCHEMA = "nf-anchor/1"
 SCHEMA_REL = "protocol/trust/anchor.schema.json"

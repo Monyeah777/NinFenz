@@ -14,8 +14,12 @@ subjects:
   - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:2ff25da364f892a5755d896d9b700f118adc5bceb3edd53fa9e183f99420bc30
+  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
 ---
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
 
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1

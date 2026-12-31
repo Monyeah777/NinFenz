@@ -16,13 +16,12 @@ bundle_id / index / claim 全部进叶：换包、换位置、换内容都会改
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 from pathlib import Path
 from typing import Any
 
 from core import json_doc, json_schema
 from core.receipts import fold_proof, inclusion_proof, leaf_hash, merkle_root
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 from core.trust.canonical import canonical_bytes, is_digest
 
 GUIDE = "修复指引："

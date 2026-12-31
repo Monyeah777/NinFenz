@@ -5,10 +5,10 @@
 用法错误按惯例除外）。扫出的余项已逐条修掉：`render`、`attest/lint/sig/state-front/
 telemetry`、`impact`、`market`。本件把其中可稳定复跑的几处钉住（全量扫见 CHANGELOG 记录）。
 """
-import re
-import json
 import importlib.util
+import json
 import os
+import re
 import shutil
 import sys
 import tempfile

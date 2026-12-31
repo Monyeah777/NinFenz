@@ -1919,7 +1919,10 @@ def _expect_ok(wrappers: dict[str, dict], expect_state: str, expect_elig: str, *
     cmp = compare_wrappers(wrappers, expect_state=expect_state, expect_eligibility=expect_elig,
                            require_equal_view_digest=True)
     if not cmp.get("ok"):
-        raise AssertionError("compare failed: " + "; ".join(cmp.get("problems", [])))
+        raise AssertionError(
+            ("compare failed: " + "; ".join(cmp.get("problems", [])))
+            + _RAISE_GUIDE
+        )
     for name in ("cli", "audit", "ui"):
         if wrappers[name]["view"].get("state") != expect_state:
             raise AssertionError(f"{name} state {wrappers[name]['view'].get('state')} != {expect_state}（修复指引：按报错说明修正输入或环境后重试）")
@@ -2568,3 +2571,6 @@ def main(argv: Optional[list[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

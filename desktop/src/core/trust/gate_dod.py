@@ -7,13 +7,12 @@ CLAIM_MATRIX/BASELINE/THREAT_MODEL/WITNESS_SPEC）、claim 状态口径、自审
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 import re
 from pathlib import Path
 
 from core import json_doc
 from core import quality_baseline as qb
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 DOD_REL = "results/trust/DOD.md"

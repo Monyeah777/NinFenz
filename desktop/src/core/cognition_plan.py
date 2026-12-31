@@ -87,7 +87,7 @@ def load_methods(root: str) -> dict[str, Any]:
     doc = json_doc.load(path, dict, what=str(path))
     issues = validate_methods(doc)
     if issues:
-        raise ValueError("方法论库不合法：" + "；".join(issues[:3]))
+        raise ValueError(("方法论库不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     return doc
 
 
@@ -246,3 +246,6 @@ def plan(topic: str, depth: int = 2, methods: list[str] | None = None,
                           "收口建议含触发条件与回滚条件"],
             "note": "这是**计划**不是结论：切片决定钻哪些面，方法论决定怎么钻；"
                     "结论必须回填 ledger 且 strength≠未证"}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

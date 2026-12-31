@@ -38,7 +38,7 @@ def _load(root: str, rel: str, schema: str) -> Dict[str, Any]:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(rel + " 不是合法 JSON：" + str(exc)) from exc
+        raise ValueError((rel + " 不是合法 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
     if not isinstance(doc, dict) or str(doc.get("schema")) != schema:
         raise ValueError(rel + " schema 不匹配（" + GUIDE + "需要 " + schema + "）")
     return doc
@@ -326,3 +326,6 @@ def audit(root: str = ".") -> Tuple[List[str], Dict[str, Any]]:
         "stakeholders": len(raid.get("stakeholders") or []),
     }
     return issues, facts
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

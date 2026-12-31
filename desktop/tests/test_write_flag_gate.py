@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NF = ROOT / "scripts" / "nf.py"
 sys.path.insert(0, str(ROOT / "desktop" / "tests"))
 from nf_source import nf_source  # noqa: E402 - CLI 源面 = nf.py + nf_commands/*.py
+
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import terminal as term  # noqa: E402

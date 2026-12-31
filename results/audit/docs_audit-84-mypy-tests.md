@@ -6,7 +6,7 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/tests/test_write_flag_gate.py:776fee2fb157903c3383b7207c2d7760db9b790ec00d130953e9f10259fca3f8
+  - desktop/tests/test_write_flag_gate.py:55914eb19cbb66d306847ed995113ecfa41e5fee39d74a1042d20ea6dd86ae8a
   - desktop/tests/test_verification_cards.py:f4486f2683676e0b9094eaad6a7a4d20c424c9e07bb101e3692a90b6d5828492
   - desktop/tests/test_serve_default.py:4a4d19c399ba06f70d8c7153a8d23dd29c3330466df1c0e86434b9500d00a65c
   - desktop/tests/test_selfcontained_rebuild.py:c1804902ab453ca60333c35b712b9e9a8a14aed34664aafe3b5ff184ad18ef20
@@ -28,12 +28,16 @@ subjects:
   - desktop/tests/test_daemon_parity.py:f9cd71ded4eafa37c0080c632bfd304f2fb76feb6a0109de6c73337b4ff44343
   - desktop/tests/test_concept_graph_gate.py:2a44468a58648d05497f14e25b782d2e2e55143900b1b19e9ecb18a8e3335c57
   - desktop/tests/test_commit_msg.py:b4dda2ec6229fdad0e94a9473f07dfb4d7766e1f35f9495ee3e126be6b4c5fcc
-  - desktop/tests/test_cli_json_face.py:0c0284b0ed9890eadaad7c2393e33a2ec8616b21e7a31f4e5f50ee93142815bd
+  - desktop/tests/test_cli_json_face.py:ab83d023dd24854cab36ffd0589355a24504d26d3757ee3197d8535fd39eeeef
   - desktop/tests/test_ccv3_adapter.py:2dc8c2d100da9eb1be5527536cd783cb5cb03e8f49118446d118ba3f51a05b01
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
 ---
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
 > 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑
 
 > 重审（2026-12-14）：2026-12-14 收口重绑

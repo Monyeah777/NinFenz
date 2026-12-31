@@ -13,14 +13,13 @@ T4 公共锚仍未建（G4）。缺材料一律记 "none" 并如实报缺项，�
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import bundle as tb
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 from core.trust._verify_sections import (
     anchor_section,
     public_section,

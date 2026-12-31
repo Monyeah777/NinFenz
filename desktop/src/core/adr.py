@@ -30,7 +30,7 @@ def _load(root: str, rel: str, schema: str) -> Any:
     try:
         doc = json_doc.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(rel + " 不是合法 JSON：" + str(exc)) from exc
+        raise ValueError((rel + " 不是合法 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
     if str(doc.get("schema") or "") != schema:
         raise ValueError(rel + " schema 不匹配（" + GUIDE + "需要 " + schema + "）")
     return doc
@@ -223,7 +223,7 @@ def load(root: str = ".") -> dict[str, Any]:
     ledger = _load(root, LEDGER_REL, LEDGER_SCHEMA)
     issues = validate_adr(adr_doc) + validate_ledger(ledger, adr_doc)
     if issues:
-        raise ValueError("ADR/台账不合法：" + "；".join(issues[:3]))
+        raise ValueError(("ADR/台账不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     return {"schema": "nf-adr-bundle/1", "adr": adr_doc, "ledger": ledger}
 
 
@@ -265,3 +265,6 @@ def reconcile(root: str = ".") -> dict[str, Any]:
             "counts": {"adrs": len(bundle["adr"]["adrs"]),
                        "docs": len(bundle["ledger"]["docs"]),
                        "current_docs": len(current_docs)}}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

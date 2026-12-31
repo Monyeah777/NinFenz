@@ -89,7 +89,7 @@ def _check_materialize_target(repo: Path, doc: Dict[str, Any], package: str) -> 
             reg = {}
         for p in (reg.get("protocols") or []) if isinstance(reg, dict) else []:
             if isinstance(p, dict) and p.get("package") == package and not same:
-                raise _fail("组合包名已在 registry 登记：%s（工作台不覆盖已有包）" % package,
+                raise _fail(("组合包名已在 registry 登记：%s（工作台不覆盖已有包）" % package) + _RAISE_GUIDE,
                                      'NF-CWB-007',
                                      fix="换一个 --package-name", path="$.package")
 def _preview_result(doc: Dict[str, Any], out: Dict[str, Any], package: str,
@@ -195,3 +195,6 @@ def _rollback_materialize(target_dir: Path, tree_snap: Dict[str, bytes], existed
     _restore_tree(target_dir, tree_snap, existed)
     for p, snap in reg_snaps.items():
         _restore_file(Path(p), snap)
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

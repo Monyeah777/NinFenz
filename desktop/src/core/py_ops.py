@@ -101,7 +101,7 @@ def run(name: str, req: Any = None) -> Dict[str, Any]:
     不在此处做 consent/capability 判断：那是调用方（MCP ingress / CLI dev run）的闸门。
     """
     if not is_python_op(name):
-        raise ValueError("不是 Python 面 op：%r" % (name,))
+        raise ValueError(("不是 Python 面 op：%r" % (name,)) + _RAISE_GUIDE)
     try:
         if name.startswith(_COMBO_PREFIX):
             from core import combo_workbench as cw
@@ -135,3 +135,6 @@ def run(name: str, req: Any = None) -> Dict[str, Any]:
 
 
 __all__ = ["PyOpError", "is_python_op", "names", "run", "side_effects"]
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

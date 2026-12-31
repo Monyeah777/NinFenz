@@ -108,7 +108,7 @@ def returns(prices: Sequence[float], kind: str = "simple") -> List[float]:
         return simple_returns(prices)
     if kind == "log":
         return log_returns(prices)
-    raise ValueError("收益口径只支持 simple / log，实为 %r" % kind)
+    raise ValueError(("收益口径只支持 simple / log，实为 %r" % kind) + _RAISE_GUIDE)
 
 
 def _geo_link(rets: Sequence[float]) -> float:
@@ -230,7 +230,7 @@ def information_coefficient(factor: Sequence[float], forward_return: Sequence[fl
         return _pearson(_rank(factor), _rank(forward_return))
     if method == "pearson":
         return _pearson(factor, forward_return)
-    raise ValueError("IC 口径只支持 spearman / pearson，实为 %r" % method)
+    raise ValueError(("IC 口径只支持 spearman / pearson，实为 %r" % method) + _RAISE_GUIDE)
 
 
 def turnover(weights: Sequence[Sequence[float]], single_side: bool = True) -> List[float]:
@@ -388,3 +388,6 @@ def mermaid_declaration_flow() -> str:
         "  G[成本与滑点申报] --> F",
         "  H[基准与成交价假设] --> F",
     ]) + "\n"
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

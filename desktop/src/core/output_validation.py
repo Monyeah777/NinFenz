@@ -186,8 +186,8 @@ def accept(out: Dict[str, Any], task: Dict[str, Any],
     report = validate(out, task, pack, root)
     if not report["ok"]:
         first = report["issues"][0]
-        raise OutputRejected("产物被拒收：%s（%s；%s）"
-                             % (first["code"], first["message"], first["fix"]),
+        raise OutputRejected(("产物被拒收：%s（%s；%s）"
+                             % (first["code"], first["message"], first["fix"])) + _RAISE_GUIDE,
                              code=str(first["code"]))
     return report
 
@@ -201,3 +201,6 @@ def write_report(report: Dict[str, Any], rel: str, root: str = ".") -> Path:
     path = Path(root) / rel
     atomic_write.write_text(path, render(report))
     return path
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

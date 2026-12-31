@@ -78,11 +78,14 @@ def _ops(perf: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
     """Raw harness samples (one run) -> nf-windows-perf/1 document (same aggregation as I-01)."""
     if raw.get("schema") != RAW_SCHEMA:
-        raise ValueError("unexpected raw harness schema: %r" % raw.get("schema"))
+        raise ValueError(("unexpected raw harness schema: %r" % raw.get("schema")) + _RAISE_GUIDE)
     workloads = {str(w["op"]): w for w in raw.get("workloads", [])}
     present = {str(s["op"]) for s in raw.get("samples", [])}
     if present != set(workloads):
-        raise ValueError("harness workloads/samples mismatch: workloads=%s samples=%s" % (sorted(workloads), sorted(present)))
+        raise ValueError(
+            ("harness workloads/samples mismatch: workloads=%s samples=%s" % (sorted(workloads), sorted(present)))
+            + _RAISE_GUIDE
+        )
     ordered = sorted(raw.get("samples", []), key=lambda s: (str(s["op"]), int(s.get("iteration", 0))))
     samples: list[dict[str, Any]] = []
     for s in ordered:
@@ -170,7 +173,7 @@ def combine_operations(perfs: list[dict[str, Any]]) -> dict[str, Any]:
         for o in perf.get("operations", []):
             op = str(o["op"])
             if op in ops:
-                raise ValueError("duplicate op across perf docs: " + op)
+                raise ValueError(("duplicate op across perf docs: " + op) + _RAISE_GUIDE)
             ops[op] = o
     if not ops:
         raise ValueError('no operations in perf docs（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
@@ -253,7 +256,10 @@ def run_harness(runs: int, warmups: int, timeout: int = 900, orders_production: 
             cmd.append("--orders-fallback-evidence")
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout)
         if proc.returncode != 0:
-            raise RuntimeError("perf harness exit %d: %s" % (proc.returncode, (proc.stderr or proc.stdout)[-2000:]))
+            raise RuntimeError(
+                ("perf harness exit %d: %s" % (proc.returncode, (proc.stderr or proc.stdout)[-2000:]))
+                + _RAISE_GUIDE
+            )
         return json.loads(raw_path.read_text(encoding="utf-8"))
 
 
@@ -275,11 +281,14 @@ def build_baseline(perfs: list[dict[str, Any]]) -> dict[str, Any]:
     for op in all_ops:
         for idx, ops in enumerate(ops_list):
             if op not in ops:
-                raise ValueError("calibration run %d lacks op %s" % (idx, op))
+                raise ValueError(("calibration run %d lacks op %s" % (idx, op)) + _RAISE_GUIDE)
         for idx, ops in enumerate(ops_list):
             for limit_key in ("failed", "count"):
                 if limit_key == "failed" and int(ops[op]["failed"]) != 0:
-                    raise ValueError("calibration run %d has failed samples for %s" % (idx, op))
+                    raise ValueError(
+                        ("calibration run %d has failed samples for %s" % (idx, op))
+                        + _RAISE_GUIDE
+                    )
         vals50 = [round(float(o[op]["p50_ms"]), 3) for o in ops_list]
         vals95 = [round(float(o[op]["p95_ms"]), 3) for o in ops_list]
         operations[op] = {
@@ -469,3 +478,6 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

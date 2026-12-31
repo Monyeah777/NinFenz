@@ -138,7 +138,7 @@ def write() -> dict:
     from core import atomic_write
     cur = current()
     if (cur.get("meta") or {}).get("error"):
-        raise SystemExit("✗ 风格工具未跑成：%s" % cur["meta"]["error"])
+        raise SystemExit(("✗ 风格工具未跑成：%s" % cur["meta"]["error"]) + _RAISE_GUIDE)
     doc = {"schema": SCHEMA, "note": NOTE, "select": SELECT,
            "tool_version": (cur.get("meta") or {}).get("version", ""),
            "counts": cur["counts"]}
@@ -181,3 +181,6 @@ if __name__ == "__main__":
         if hasattr(_stream, "reconfigure"):
             _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

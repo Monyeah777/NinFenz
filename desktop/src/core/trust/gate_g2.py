@@ -10,8 +10,6 @@ HMAC key，不是秘密）跑真实模块组合，任何接线断裂/判据弱�
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 import copy
 from pathlib import Path
 
@@ -22,6 +20,7 @@ from core.trust import canonical as tc
 from core.trust import dsse
 from core.trust import signature as tsig
 from core.trust import verify as tv
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 NOW = "2026-11-14T00:00:00Z"

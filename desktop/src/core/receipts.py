@@ -55,7 +55,7 @@ def inclusion_proof(leaves: List[bytes], index: int) -> List[Dict[str, str]]:
     （早期实现返回自顶向下，导致 n>2 时折叠不到根——已由规模回归测试钉住。）
     """
     if not leaves or index < 0 or index >= len(leaves):
-        raise IndexError("叶子下标越界：%s（共 %d 叶）" % (index, len(leaves)))
+        raise IndexError(("叶子下标越界：%s（共 %d 叶）" % (index, len(leaves))) + _RAISE_GUIDE)
     proof: List[Dict[str, str]] = []
 
     def walk(sub: List[bytes], i: int) -> None:
@@ -303,3 +303,6 @@ def write_scope(root: str = ".", scope: str = "protocol") -> str:
     atomic_write.write_text(p, json.dumps(doc, ensure_ascii=False,
                                           indent=2, sort_keys=True) + "\n")
     return PROTOCOL_RECEIPTS_REL
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

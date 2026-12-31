@@ -9,8 +9,12 @@ subjects:
   - desktop/src/core/io_types.py:16442b2d12ff150c2013aaf702bb5c6dd4d97bd4802518b84e1b9daa56d59dad
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
   - desktop/src/core/knowledge.py:144a557cb795b791683e557c4822fb68327b52d8f139ed41710b9c3182052b76
-  - protocol/code_metrics_baseline.json:75d277c692168acac06f286b8ab9d1b9a582d6c420b3920225214ac5dd10d376
+  - protocol/code_metrics_baseline.json:b98f0739958163e5f002f4c2b84a95be8b849e7b688fe2f04511126fdde9cb9a
 ---
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
 
 > 重审（2026-12-15）：2026-12-15 MME 公开契约入仓（docs/ccos/mme-v0.md + protocol/mme_contract.json）+ plan_token 接写盘路径

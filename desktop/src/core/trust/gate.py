@@ -11,8 +11,6 @@ splice / prev 链 / 等级判定。
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 import copy
 from pathlib import Path
 
@@ -20,6 +18,7 @@ from core import json_doc, json_schema
 from core.trust import bundle as tb
 from core.trust import process as tp
 from core.trust import verify as tv
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 VECTORS_REL = "results/trust/trust_vectors.json"

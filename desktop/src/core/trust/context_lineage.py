@@ -12,8 +12,6 @@
 """
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,6 +20,7 @@ from typing import Any
 from core import json_doc, json_schema
 from core.trust import canonical as tc
 from core.trust import model_card as tmc
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 SCHEMA = "nf-context-lineage/1"

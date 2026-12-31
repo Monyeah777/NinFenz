@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "desktop" / "tests"))
 from nf_source import nf_source  # noqa: E402 - CLI 源面 = nf.py + nf_commands/*.py
 
+
 def _no_replace():
     """打桩「替换失败」：必须打在**运行时**模块上（理由见 _live）。
 

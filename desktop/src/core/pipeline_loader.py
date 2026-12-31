@@ -62,8 +62,7 @@ def _parse_number(s: str) -> Any:
 
 
 def _is_quoted(s: str) -> bool:
-    return (s.startswith('"') and s.endswith('"')) or \
-           (s.startswith("'") and s.endswith("'"))
+    return (s.startswith('"') and s.endswith('"')) or (s.startswith("'") and s.endswith("'"))
 
 
 def _parse_scalar(s: str):
@@ -95,13 +94,14 @@ def _kv(line: str):
 class _Node:
     """简单缩进树节点"""
 
-    def __init__(self, indent: int, key: str, value=None,
-                 is_list_item: bool = False, list_key: str = ""):
+    def __init__(
+        self, indent: int, key: str, value=None, is_list_item: bool = False, list_key: str = ""
+    ):
         self.indent = indent
         self.key = key
-        self.value = value          # scalar 值（行内 list 已解析）
+        self.value = value  # scalar 值（行内 list 已解析）
         self.is_list_item = is_list_item
-        self.list_key = list_key    # 若属于某个 "- " 列表，记录列表键
+        self.list_key = list_key  # 若属于某个 "- " 列表，记录列表键
         self.children: List["_Node"] = []
 
 
@@ -214,9 +214,13 @@ def _pipeline_dependencies(pnode: Dict[str, Any]) -> List[Dict[str, str]]:
     # dependencies
     for dep in pnode.get("dependencies", []) or []:
         if isinstance(dep, dict):
-            deps.append({
-                "from": dep.get("from", ""), "to": dep.get("to", ""),
-                "reason": dep.get("reason", "")})
+            deps.append(
+                {
+                    "from": dep.get("from", ""),
+                    "to": dep.get("to", ""),
+                    "reason": dep.get("reason", ""),
+                }
+            )
     return deps
 
 
@@ -226,26 +230,31 @@ def _pipeline_layers(pnode: Dict[str, Any]) -> List[PipelineLayer]:
     for ly in pnode.get("layers", []) or []:
         if not isinstance(ly, dict):
             continue
-        layers.append(PipelineLayer(
-            id=str(ly.get("id", "")).strip(),
-            name=str(ly.get("name", "")).strip(),
-            description=str(ly.get("description", "")).strip(),
-            optional=bool(ly.get("optional", False)),
-            default_modules=[_norm_module_ref(x) for x in (ly.get("default_modules") or [])],
-            allowed_modules=[_norm_module_ref(x) for x in (ly.get("allowed_modules") or [])],
-        ))
+        layers.append(
+            PipelineLayer(
+                id=str(ly.get("id", "")).strip(),
+                name=str(ly.get("name", "")).strip(),
+                description=str(ly.get("description", "")).strip(),
+                optional=bool(ly.get("optional", False)),
+                default_modules=[_norm_module_ref(x) for x in (ly.get("default_modules") or [])],
+                allowed_modules=[_norm_module_ref(x) for x in (ly.get("allowed_modules") or [])],
+            )
+        )
     return layers
 
 
 def parse_pipeline_md(text: str) -> Optional[Pipeline]:
     """从管线 md 全文解析 Pipeline。失败返回 None。"""
     if len(text) > MAX_PIPELINE_BYTES:
-        raise ValueError("管线文本过大（%d > %d 字符）（修复指引：拆分管线或去掉内嵌正文）"
-                         % (len(text), MAX_PIPELINE_BYTES))
+        raise ValueError(
+            "管线文本过大（%d > %d 字符）（修复指引：拆分管线或去掉内嵌正文）"
+            % (len(text), MAX_PIPELINE_BYTES)
+        )
     m = YAML_FENCE_RE.search(text)
     if not m:
         return None
-    from core import conformance_scan as _csc   # 统一加载器（libyaml 优先，见 _csc.SAFE_LOADER）
+    from core import conformance_scan as _csc  # 统一加载器（libyaml 优先，见 _csc.SAFE_LOADER）
+
     if _csc.yaml is None:
         data = _parse_yaml_block(m.group(1))
     else:
@@ -267,8 +276,10 @@ def load_pipeline_file(path: Path | str) -> Optional[Pipeline]:
     if not p.exists():
         return None
     if p.stat().st_size > MAX_PIPELINE_BYTES:
-        raise ValueError("管线文件过大（%d > %d 字节）：%s" % (p.stat().st_size,
-                                                              MAX_PIPELINE_BYTES, p))
+        raise ValueError(
+            ("管线文件过大（%d > %d 字节）：%s" % (p.stat().st_size, MAX_PIPELINE_BYTES, p))
+            + _RAISE_GUIDE
+        )
     return parse_pipeline_md(p.read_text(encoding="utf-8"))
 
 
@@ -287,3 +298,7 @@ def discover_pipelines(directory: Path | str) -> List[Pipeline]:
             # 发现面只收可解析管线；损坏件由加载/门禁面单独报告。
             continue
     return out
+
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

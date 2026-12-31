@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT  # noqa: E402
-
 from typing import Any
 
 from core import json_schema
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 
 def _tsa_root(policy: dict, tsa_id: str) -> dict | None:

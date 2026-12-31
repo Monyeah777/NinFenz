@@ -77,14 +77,17 @@ def _git(root: Path, *args: str, timeout: int = 120) -> subprocess.CompletedProc
 def _git_text(root: Path, *args: str) -> str:
     p = _git(root, *args)
     if p.returncode != 0:
-        raise GuardError("git %s failed: %s" % (" ".join(args), p.stderr.decode("utf-8", "replace").strip()))
+        raise GuardError(
+            ("git %s failed: %s" % (" ".join(args), p.stderr.decode("utf-8", "replace").strip()))
+            + _RAISE_GUIDE
+        )
     return p.stdout.decode("utf-8", "replace")
 
 
 def git_head(root: Path) -> str:
     p = _git(root, "rev-parse", "--verify", "HEAD")
     if p.returncode != 0:
-        raise GuardError("not a git repository with a HEAD: " + str(root))
+        raise GuardError(("not a git repository with a HEAD: " + str(root)) + _RAISE_GUIDE)
     return p.stdout.decode("ascii", "replace").strip()
 
 
@@ -96,14 +99,14 @@ def _sha256_path(path: Path) -> str:
     try:
         return _sha256_bytes(path.read_bytes())
     except OSError as exc:
-        raise GuardError("cannot read %s: %s" % (path, exc)) from exc
+        raise GuardError(("cannot read %s: %s" % (path, exc)) + _RAISE_GUIDE) from exc
 
 
 def _load_json(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise GuardError("cannot read %s: %s" % (path, exc)) from exc
+        raise GuardError(("cannot read %s: %s" % (path, exc)) + _RAISE_GUIDE) from exc
 
 
 def _is_excluded(rel: str) -> bool:
@@ -141,7 +144,10 @@ def subject_digest(root: Path, head: str | None = None) -> dict:
     head = head or git_head(root)
     p = _git(root, "ls-tree", "-r", "-z", "--full-tree", head)
     if p.returncode != 0:
-        raise GuardError("git ls-tree failed: " + p.stderr.decode("utf-8", "replace").strip())
+        raise GuardError(
+            ("git ls-tree failed: " + p.stderr.decode("utf-8", "replace").strip())
+            + _RAISE_GUIDE
+        )
     h = hashlib.sha256()
     h.update(b"nf-windows-evidence-subject/1\0")
     files = 0
@@ -166,7 +172,10 @@ def gate_inputs_dirty(root: Path) -> list[str]:
     """Tracked/staged paths that differ from HEAD and are not generated evidence."""
     p = _git(root, "diff", "--name-only", "-z", "HEAD", "--")
     if p.returncode != 0:
-        raise GuardError("git diff failed: " + p.stderr.decode("utf-8", "replace").strip())
+        raise GuardError(
+            ("git diff failed: " + p.stderr.decode("utf-8", "replace").strip())
+            + _RAISE_GUIDE
+        )
     out = []
     for raw in p.stdout.split(b"\0"):
         if not raw:
@@ -309,12 +318,21 @@ def _attest(root: Path, action: str, old_receipt=None) -> dict:
     gates, audit, gates_path, audit_path = _read_pair(root)
     issues, gates_head, audit_head, snapshot_ok = snapshot_issues(root, gates, audit)
     if not snapshot_ok:
-        raise GuardError("cannot attest: snapshot is inconsistent: " + "; ".join(issues[:5]))
+        raise GuardError(
+            ("cannot attest: snapshot is inconsistent: " + "; ".join(issues[:5]))
+            + _RAISE_GUIDE
+        )
     if not (gates_head == audit_head == head):
-        raise GuardError("cannot attest: full-run snapshot head (%s) != current HEAD (%s)" % (gates_head, head))
+        raise GuardError(
+            ("cannot attest: full-run snapshot head (%s) != current HEAD (%s)" % (gates_head, head))
+            + _RAISE_GUIDE
+        )
     dirty = gate_inputs_dirty(root)
     if dirty:
-        raise GuardError("cannot attest: gate inputs differ from HEAD: " + ", ".join(dirty[:10]))
+        raise GuardError(
+            ("cannot attest: gate inputs differ from HEAD: " + ", ".join(dirty[:10]))
+            + _RAISE_GUIDE
+        )
     subj = subject_digest(root, head)
     gates_sha = _sha256_path(gates_path)
     audit_sha = _sha256_path(audit_path)
@@ -349,7 +367,10 @@ def _run_full_gates(root: Path) -> int:
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode not in (0, 1):
         tail = ((proc.stdout or "") + (proc.stderr or ""))[-2000:]
-        raise GuardError("run_gates.py exited %d: %s" % (proc.returncode, tail.strip()))
+        raise GuardError(
+            ("run_gates.py exited %d: %s" % (proc.returncode, tail.strip()))
+            + _RAISE_GUIDE
+        )
     return int(proc.returncode)
 
 
@@ -379,7 +400,10 @@ def refresh_repo(root: Path, full: bool = False, mode: str = "refresh") -> dict:
     if full and not full_run_ready:
         rc = _run_full_gates(root)
         if rc not in (0, 1):
-            raise GuardError("run_gates.py exited %d (usage/IO); evidence was not attested" % rc)
+            raise GuardError(
+                ("run_gates.py exited %d (usage/IO); evidence was not attested" % rc)
+                + _RAISE_GUIDE
+            )
         gates, audit, _gp, _ap = _read_pair(root)
         gates_head = str(gates.get("head") or "")
         full_run_ready = (gates_head == head and str(audit.get("head") or "") == head)
@@ -587,3 +611,6 @@ if __name__ == "__main__":
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

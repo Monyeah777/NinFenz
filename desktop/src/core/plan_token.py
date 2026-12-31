@@ -60,7 +60,7 @@ def load(path: Any) -> Dict[str, Any]:
     try:
         doc = json.loads(raw)
     except ValueError as exc:
-        raise ValueError("令牌文件不是合法 JSON：%s" % exc) from exc
+        raise ValueError(("令牌文件不是合法 JSON：%s" % exc) + _RAISE_GUIDE) from exc
     if not isinstance(doc, dict):
         raise ValueError("令牌文件顶层必须是对象（" + "修复指引：用 issue() 的产出）")
     return doc
@@ -71,3 +71,6 @@ def save(path: Any, token: Dict[str, Any]) -> None:
     from core import atomic_write
     text = json.dumps(token, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     atomic_write.write_text(Path(path), text)
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

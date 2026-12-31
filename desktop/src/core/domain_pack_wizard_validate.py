@@ -574,7 +574,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
         merged = {k: rec["params"].get(k) for k in PARAM_KEYS}
         for k, v in params.items():
             if k not in PARAM_KEYS:
-                raise _fail("未知参数：%s" % k, 'NF-DPW-003', fix="只用 %s" % ", ".join(PARAM_KEYS),
+                raise _fail("未知参数：%s（修复指引：只用 %s）" % (k, ", ".join(PARAM_KEYS)), 'NF-DPW-003', fix="只用 %s" % ", ".join(PARAM_KEYS),
                                   path="$.params.%s" % k, exit_code=2)
             merged[k] = v
         p = normalize_params(merged)

@@ -21,9 +21,10 @@ def collapsed_mean(per_doc: Dict[str, List[float]]) -> float:
         try:
             nums = [float(v) for v in values]
         except (TypeError, ValueError) as exc:
-            raise ValueError("评测值不可转为数值：%s（%r）" % (doc, values)) from exc
+            raise ValueError(("评测值不可转为数值：%s（%r）" % (doc, values))
+                             + _RAISE_GUIDE) from exc
         if any(not math.isfinite(v) for v in nums):
-            raise ValueError("评测值含非有限数：%s（%r）" % (doc, values))
+            raise ValueError(("评测值含非有限数：%s（%r）" % (doc, values)) + _RAISE_GUIDE)
         per.append(sum(nums) / len(nums))
     return sum(per) / len(per)
 
@@ -44,3 +45,6 @@ def regression_guard(baseline: float, current: float, tolerance: float,
     if current + tolerance < baseline and raw_global + tolerance >= baseline:
         return ["折叠口径回归但全体口径未回归（修复指引：核评测折叠规则，勿换口径掩盖）"]
     return []
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

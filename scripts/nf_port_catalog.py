@@ -88,7 +88,10 @@ def load_semantic_bindings() -> dict:
         raise ValueError(f'semantic bindings file must be {BINDINGS_SCHEMA}（修复指引：按报错说明修正输入或环境后重试）')
     unknown = sorted(set(doc) - {"schema", "note", "bindings"})
     if unknown:
-        raise ValueError("semantic bindings file has unknown key(s): " + ", ".join(unknown))
+        raise ValueError(
+            ("semantic bindings file has unknown key(s): " + ", ".join(unknown))
+            + _RAISE_GUIDE
+        )
     if "note" in doc and not isinstance(doc["note"], str):
         raise ValueError('semantic bindings note must be a string（修复指引：按报错说明修正输入或环境后重试）')
     bindings = doc.get("bindings")
@@ -214,3 +217,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

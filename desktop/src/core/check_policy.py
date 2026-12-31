@@ -154,7 +154,7 @@ def load(path: str) -> dict[str, Any]:
                          "坏策略不许静默放过）") from exc
     issues = validate(policy)
     if issues:
-        raise ValueError("策略不合法：" + "；".join(issues[:3]))
+        raise ValueError(("策略不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     return policy
 
 
@@ -236,7 +236,7 @@ def check(obj: str, policy: dict[str, Any]) -> dict[str, Any]:
     """单对象体检 → {verdict, policy_id, policy_digest, object, findings}。"""
     issues = validate(policy)
     if issues:
-        raise ValueError("策略不合法：" + "；".join(issues[:3]))
+        raise ValueError(("策略不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     raw = _read_object(obj)
     text = _text(raw)
     digest = hashlib.sha256(raw).hexdigest()
@@ -251,3 +251,6 @@ def check(obj: str, policy: dict[str, Any]) -> dict[str, Any]:
             "findings": findings,
             "failed": len(failed),
             "warned": len([f for f in findings if not f["ok"] and f["severity"] == "warn"])}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

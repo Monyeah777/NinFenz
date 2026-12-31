@@ -14,9 +14,9 @@ subjects:
   - desktop/src/core/meta_cockpit/cockpit_ab.py:5ed7f74f03a8f410079a735f1a5380419a7ec4a980fbfaa7b3eeb51db297f121
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
-  - desktop/tests/test_cli_error_framing.py:f615941cbf7b94b2f0610ce8497e054b72561db3ffefebebb0c90253295bfcf6
+  - desktop/tests/test_cli_error_framing.py:22defe52e7f84f0805264a84fddd3a334d0974ddc03dfa3c7c57ec7c5584489e
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
-  - scripts/nf.py:2ff25da364f892a5755d896d9b700f118adc5bceb3edd53fa9e183f99420bc30
+  - scripts/nf.py:c4ea1f707617b3d2215538d32cd3ac192c5dcf1c252fb83cdee9c3dafa4c5a5e
   - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
   - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
   - protocol/coupling_baseline.json:afa360ef0f6c201026b16a7e28d0c66e5051ae450091c23f80ae7b202ca6b313
@@ -25,6 +25,10 @@ subjects:
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：coupling 基线登记后重绑审计对象
 
 > 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）

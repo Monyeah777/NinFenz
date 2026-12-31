@@ -319,12 +319,23 @@ def _raise_facts(node) -> list:
     if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args):
         return []
     parts = []
+
+    def _collect(arg):
+        # 递归收参数表达式里的字符串常量（BinOp 的 % 格式化与 f-string 都要看见）。
+        nodes = [n for n in ast.walk(arg)
+                 if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+        nodes.sort(key=lambda n: (getattr(n, "lineno", 0), getattr(n, "col_offset", 0)))
+        parts.extend(n.value for n in nodes)
+        # `GUIDE` 是各模块的「修复指引：」常量（字符串拼在表达式里，AST 里只是 Name）
+        guide_names = ('GUIDE', '_RAISE_GUIDE')
+        if any(isinstance(n, ast.Name) and n.id in guide_names for n in ast.walk(arg)):
+            parts.append('修复指引')
+
     for arg in node.exc.args:
-        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-            parts.append(arg.value)
-        elif isinstance(arg, ast.JoinedStr):
-            parts.extend(v.value for v in arg.values
-                         if isinstance(v, ast.Constant) and isinstance(v.value, str))
+        _collect(arg)
+    # 关键字参数同样算消息面：错误类把修复指引放在 fix= 里（`_fail(msg, CODE, fix=...)`）。
+    for kw in node.exc.keywords:
+        _collect(kw.value)
     if not parts:
         return []
     return [(node.lineno, "".join(parts))]

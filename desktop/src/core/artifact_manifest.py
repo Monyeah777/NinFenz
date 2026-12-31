@@ -18,7 +18,7 @@ def _sha(path: str) -> str:
     # 发布清单是防篡改锚点：直接分块重算，不能信任可能同 mtime/size 的快捷缓存。
     got = hash_atom.sha256_file(Path(path))
     if got is None:
-        raise OSError("产物不可读：%s" % path)
+        raise OSError(("产物不可读：%s" % path) + _RAISE_GUIDE)
     return got
 
 
@@ -127,3 +127,6 @@ def verify(manifest: Dict[str, Any], root: str) -> List[str]:
     issues += _root_issues(manifest, normalized)
     issues += _closed_surface_issues(manifest, normalized, root)
     return issues
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

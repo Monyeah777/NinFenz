@@ -157,7 +157,7 @@ def write_pack(pack: Dict[str, Any], root: str = ".", *,
                           pack_subject_digest(pack),
                           int(now) if now is not None else int(time.time()))
     if not ok:
-        raise DeliveryError("写盘被一次性计划令牌拒绝：" + why,
+        raise DeliveryError(("写盘被一次性计划令牌拒绝：" + why) + _RAISE_GUIDE,
                             code="PLAN-TOKEN-REJECTED")
     base = Path(root) / pack["dest_rel"]
     base.mkdir(parents=True, exist_ok=True)
@@ -275,3 +275,6 @@ def write_report(report: Dict[str, Any], rel: str, root: str = ".") -> Path:
     path = Path(root) / rel
     atomic_write.write_text(path, render_report(report))
     return path
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

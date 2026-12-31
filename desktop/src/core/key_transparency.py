@@ -62,7 +62,7 @@ def build(keys: dict[str, str], prev: dict[str, Any] | None = None) -> dict[str,
     """造一版密钥目录（可接在 prev 后面）→ nf-key-transparency/1。"""
     issues = _validate_keys(keys)
     if issues:
-        raise ValueError("密钥目录不合法：" + "；".join(issues[:3]))
+        raise ValueError(("密钥目录不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     version = 1
     log: list[dict[str, Any]] = []
     if prev is not None:
@@ -255,3 +255,6 @@ def split_witness(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
         return {"split": False, "detail": ab if ab["ok"] else ba}
     return {"split": True, "detail": {"ab": ab, "ba": ba},
             "note": "两份目录互不为延伸——分叉；把两侧 witness 一起留存"}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

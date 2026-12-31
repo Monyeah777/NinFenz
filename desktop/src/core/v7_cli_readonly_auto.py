@@ -4,6 +4,7 @@
 schema 暂只开放 root（默认参数面，closed；optional flags 后续自动推断再扩展）；所有 op 已实跑成功且 root 零写。
 由一次性批量扫描发现（CLI.md §63-148 / parser 子命令 - 未注册 - 无 required flag - 无 --confirm - 空 root success & 不变）。
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -87,32 +88,57 @@ PY_OPS: Dict[str, str] = {_name: "none" for _name in OPS}
 
 
 class V7CliOpError(Exception):
-    def __init__(self, code: str, message: str, fix: str = "", path: str = "", exit_code: int = 1, result: Any = None):
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        fix: str = "",
+        path: str = "",
+        exit_code: int = 1,
+        result: Any = None,
+    ):
         super().__init__("%s %s" % (code, message))
-        self.code = code; self.message = message; self.fix = fix; self.path = path
-        self.exit_code = int(exit_code); self.result = result
+        self.code = code
+        self.message = message
+        self.fix = fix
+        self.path = path
+        self.exit_code = int(exit_code)
+        self.result = result
 
 
 def _ensure_nf_app() -> None:
     cli = str(_REPO / "app" / "cli")
-    if cli not in sys.path: sys.path.insert(0, cli)
+    if cli not in sys.path:
+        sys.path.insert(0, cli)
 
 
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
-    if name not in OPS: raise ValueError("未知 V7 CLI 只读 op：%r" % (name,))
-    if req is None: req = {}
-    if not isinstance(req, dict): raise ValueError("op 请求体必须是 JSON object")
+    if name not in OPS:
+        raise ValueError(("未知 V7 CLI 只读 op：%r" % (name,)) + _RAISE_GUIDE)
+    if req is None:
+        req = {}
+    if not isinstance(req, dict):
+        raise ValueError("op 请求体必须是 JSON object")
     extra = sorted(set(req) - {"root"} - _auto_flags.option_keys(name))
-    if extra: raise ValueError("V7 CLI 只读 op %s 收到未知字段 %s（root + 已登记 optional flags 之外）" % (name, extra))
+    if extra:
+        raise ValueError(
+            (
+                "V7 CLI 只读 op %s 收到未知字段 %s（root + 已登记 optional flags 之外）"
+                % (name, extra)
+            )
+            + _RAISE_GUIDE
+        )
     root = req.get("root")
-    if not isinstance(root, str) or not root: raise ValueError("V7 CLI 只读 op %s 需要非空 root" % (name,))
+    if not isinstance(root, str) or not root:
+        raise ValueError("V7 CLI 只读 op %s 需要非空 root" % (name,))
     family, verb = OPS[name]
     _ensure_nf_app()
     try:
         from nf_app import cli as nf_cli
     except ImportError as exc:
         raise ValueError("缺少 nf_app 控制面（app/cli）；请确认 app/cli/nf_app 在场后重试") from exc
-    out = io.StringIO(); err = io.StringIO()
+    out = io.StringIO()
+    err = io.StringIO()
     argv = ["--json", family, "--root", root, verb]
     _auto_flags.add_args(name, argv, req)
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -122,16 +148,34 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
             rc = int(exc.code or 0)
     lines = [x for x in out.getvalue().splitlines() if x.strip()]
     if not lines:
-        raise ValueError("V7 CLI 只读 op %s 无 JSON envelope（rc=%s，stderr=%s）" % (name, rc, err.getvalue()[-300:]))
+        raise ValueError(
+            (
+                "V7 CLI 只读 op %s 无 JSON envelope（rc=%s，stderr=%s）"
+                % (name, rc, err.getvalue()[-300:])
+            )
+            + _RAISE_GUIDE
+        )
     try:
         env = json.loads(lines[-1])
     except json.JSONDecodeError as exc:
-        raise ValueError("V7 CLI 只读 op %s 输出非 JSON：%s" % (name, exc)) from exc
+        raise ValueError(
+            ("V7 CLI 只读 op %s 输出非 JSON：%s" % (name, exc)) + _RAISE_GUIDE
+        ) from exc
     if env.get("ok"):
         result = env.get("result")
         return result if isinstance(result, dict) else {"value": result}
     e = env.get("error") or {}
-    raise V7CliOpError(str(e.get("code") or "NF-E-000"), str(e.get("message") or "CLI op 失败"),
-                        str(e.get("fix") or ""), str(e.get("path") or ""), int(env.get("exit") or rc or 1), env.get("result"))
+    raise V7CliOpError(
+        (str(e.get("code") or "NF-E-000")) + _RAISE_GUIDE,
+        str(e.get("message") or "CLI op 失败"),
+        str(e.get("fix") or ""),
+        str(e.get("path") or ""),
+        int(env.get("exit") or rc or 1),
+        env.get("result"),
+    )
+
 
 __all__ = ["OPS", "PY_OPS", "run_op"]
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

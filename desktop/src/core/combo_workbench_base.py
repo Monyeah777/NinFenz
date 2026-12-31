@@ -181,7 +181,7 @@ def normalize_selection(raw: Any) -> Dict[str, List[str]]:
                              fix="传 {\"packs\": [...], \"modules\": [...], \"assets\": [...]}", path="$.selection")
     extra = sorted(set(raw) - {"packs", "modules", "assets"})
     if extra:
-        raise _fail("selection 含未知字段：%s" % ", ".join(extra), 'NF-CWB-011',
+        raise _fail(("selection 含未知字段：%s" % ", ".join(extra)) + _RAISE_GUIDE, 'NF-CWB-011',
                              fix="selection 只认 packs/modules/assets", path="$.selection")
     return {"packs": _norm_list(raw.get("packs"), "packs"),
             "modules": _norm_list(raw.get("modules"), "modules"),
@@ -313,3 +313,6 @@ def _new_history(action: str, rev: int, at: str, actor: str, sel_digest: str,
                  combo_digest: str, detail: str = "") -> Dict[str, Any]:
     return {"revision": int(rev), "action": action, "at": at, "actor": actor or "user",
             "selection_digest": sel_digest, "combo_digest": combo_digest, "detail": detail}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

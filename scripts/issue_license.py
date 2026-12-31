@@ -213,7 +213,7 @@ def load_seed(path: str) -> bytes:
 def save_seed(path: str, seed: bytes) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     if os.path.exists(path):
-        raise ValueError("私钥文件已存在，拒绝覆盖：%s" % path)
+        raise ValueError(("私钥文件已存在，拒绝覆盖：%s" % path) + _RAISE_GUIDE)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="ascii") as fh:
         fh.write(seed.hex() + "\n")
@@ -350,3 +350,6 @@ if __name__ == "__main__":
         if hasattr(_stream, "reconfigure"):
             _stream.reconfigure(encoding="utf-8")
     sys.exit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

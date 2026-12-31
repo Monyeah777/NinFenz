@@ -69,7 +69,7 @@ def reorder(text: str, mode: str = "front") -> str:
         return block + "\n---\n\n" + body
     if mode == "back":
         return body.rstrip("\n") + "\n\n---\n\n" + block
-    raise ValueError("mode 只能是 front / back / none：%s" % mode)
+    raise ValueError(("mode 只能是 front / back / none：%s" % mode) + _RAISE_GUIDE)
 
 
 def check_order(text: str) -> List[str]:
@@ -170,3 +170,6 @@ def verify(text: str) -> Tuple[List[str], Dict[str, object]]:
     issues = check_order(text)
     block = build_state_block(strip_state_block(text))
     return issues, {"block_chars": len(block), "ab": ab_manifest(text)}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

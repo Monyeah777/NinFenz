@@ -5,8 +5,8 @@
     "floor": 5,
     "prod": 1014,
     "projection": 1105,
-    "support": 8885,
-    "verify": 1603
+    "support": 8886,
+    "verify": 1604
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -7525,6 +7525,12 @@
     {
       "function": "nf-verify/1",
       "path": "desktop/tests/fixtures/trust/schemas/valid/verify.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "nf CLI 源面：scripts/nf.py + scripts/nf_commands/*.py（Port Graph 拆分后的全量命令体）。",
+      "path": "desktop/tests/nf_source.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15744,16 +15750,16 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "337ea577d9fa8d7062cc50036b106ba243b4a9a183ab50d96ca75c3661232925",
+  "root_digest": "0ae496cebcab715b8ad4ea009067656ae6ff46c68d2b26d66e70539e649be11a",
   "rule_counts": {
     "R-app": 1500,
-    "R-catch": 8705,
+    "R-catch": 8706,
     "R-entry": 27,
     "R-floor": 5,
     "R-prod": 856,
     "R-projection": 1077,
     "R-support": 142,
-    "R-verify": 1465,
+    "R-verify": 1466,
     "auto:R-core": 362
   },
   "schema": "nf-role-coordinates/1"

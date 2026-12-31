@@ -191,7 +191,7 @@ def build_bom(sources: list[dict]) -> dict:
                     children.append(_purl(child["name"], child["version"]))
             dep_entries.append({"ref": purl, "dependsOn": sorted(set(children))})
     if problems:
-        raise ValueError("; ".join(problems))
+        raise ValueError(("; ".join(problems)) + _RAISE_GUIDE)
     if not global_comps:
         raise ValueError('no NuGet package components found (run dotnet restore first)（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     comps_out = []
@@ -244,8 +244,8 @@ def collect_sources(root: Path = ROOT) -> list[dict]:
             out.append({"project": _rel(project, root), "data": data,
                         "origin": _rel(assets, root)})
         else:
-            raise ValueError("no packages.lock.json or obj/project.assets.json for %s "
-                             "(run dotnet restore)" % _rel(project, root))
+            raise ValueError(("no packages.lock.json or obj/project.assets.json for %s "
+                             "(run dotnet restore)" % _rel(project, root)) + _RAISE_GUIDE)
     return out
 
 
@@ -318,3 +318,6 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

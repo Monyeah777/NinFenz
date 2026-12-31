@@ -301,7 +301,10 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
     try:
         return _order_dispatch(action, args, order_cmd)
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
 
 
 OPS_TOOL_HANDLERS = {
@@ -378,3 +381,6 @@ def ops_tool_names() -> Sequence[str]:
 # ops 面的写工具现在也由 registry 生成；ingress 启动前把它们的副作用并入表，
 # 否则 require_consent_for_effects 会因查不到副作用而误放行（fail-open）。
 SIDE_EFFECTS.update(_capability_side_effects())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

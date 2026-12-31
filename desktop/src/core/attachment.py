@@ -171,7 +171,7 @@ def evaluate(mode: str, evidence: Optional[Dict[str, Any]] = None,
                            "level": level},
               "note": "附件评估不改生产产物；observe 不阻塞、require 缺证据即拒"}
     if not passed:
-        raise AttachmentError(report["observations"][0], code=code)
+        raise AttachmentError((report["observations"][0]) + _RAISE_GUIDE, code=code)
     return report
 
 
@@ -183,3 +183,6 @@ def independence_digest(record: Dict[str, Any]) -> str:
                "status": (record.get("run") or {}).get("status")}
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

@@ -24,6 +24,7 @@ REGISTRY = ROOT / "02_联动注册表.md"
 NF = ROOT / "scripts" / "nf.py"
 sys.path.insert(0, str(ROOT / "desktop" / "tests"))
 from nf_source import nf_source  # noqa: E402 - CLI 源面 = nf.py + nf_commands/*.py
+
 NS_TEST = ROOT / "desktop" / "tests" / "test_module_namespace.py"
 TICK = chr(96)
 EIGHT_RANGE = "八段骨架（" + TICK + "## 0" + TICK + "–" + TICK + "## 7" + TICK + "）"

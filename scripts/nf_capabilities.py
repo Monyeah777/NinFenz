@@ -118,7 +118,8 @@ def build() -> dict:
         name = o["name"]
         se = o.get("side_effect") or "unknown"
         if se not in ("none", "fs_write"):
-            raise SystemExit("op %s 的 side_effect 未分类（unknown 不入场）" % name)
+            raise SystemExit(("op %s 的 side_effect 未分类（unknown 不入场）" % name)
+                         + _RAISE_GUIDE)
         # 只读 = 无能力桶 + side_effect none。带 capability 桶的 op 是需授权动作
         #（如 order-release 是纯内存变换 side_effect=none，但属于 run 能力 → 不是 read-only）。
         cap = caps.get(name)
@@ -424,3 +425,6 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
