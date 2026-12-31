@@ -31,7 +31,7 @@
           "surfaces": 4,
           "tiers": 4
         },
-        "raises": 161,
+        "raises": 277,
         "sinks": 38
       },
       "status": "pass",
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "e55f19d3133b88662f7a7f3172e5d747fad249f382f9953666395a05bafa19b1",
+  "root_digest": "af405817dbbe143dfbc7348709a7de4715f6daa01e05a404dcec4acf01fc4c0c",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

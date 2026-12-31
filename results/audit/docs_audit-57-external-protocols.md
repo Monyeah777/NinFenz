@@ -11,7 +11,7 @@ subjects:
   - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - desktop/src/core/prose_lint.py:b60db23dcbed9f936f5db256c3855bbdfd55dfa9910cce579714b65a42ec5868
+  - desktop/src/core/prose_lint.py:b8f0f462da1ce364ef593ea1eb07039ffc5567d5be271317574e766c8f784971
   - desktop/src/core/license_gate.py:a5c59479537e3a2e09a2cf7b9386ab937e8fb9558e1aa119ede05092ab083428
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
@@ -27,6 +27,8 @@ subjects:
   - llms.txt:36f4611436179b9ba6437c7e5b091ce2cd034e9e33c381067c64164e838763ac
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：quickstart 写盘闸/重导出修复后重算并重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
 
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1

@@ -218,7 +218,7 @@
         "id": "https://ninfenz.dev/builder/verify-sh"
       },
       "metadata": {
-        "invocationId": "dd32629adcecd730",
+        "invocationId": "9fed314da494a82e",
         "note": "本地门禁执行事实；**不构成 SLSA 等级声明**（无远程 builder）"
       }
     }
@@ -395,7 +395,7 @@
     },
     {
       "digest": {
-        "sha256": "67ec44fd271fa790e18223ade17dc53fe620c254c72548890b77a004e37d9b63"
+        "sha256": "7f484796171e0eab278268b6e78b97121d9c8806cd4005133cf35dab7436b864"
       },
       "name": "protocol/sast_baseline.json"
     },
