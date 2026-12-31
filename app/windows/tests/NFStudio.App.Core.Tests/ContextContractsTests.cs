@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -29,7 +30,7 @@ internal static class ContextContractsTests
                 check(probe.Last.In["task_id"]?.GetValue<string>() == "tk" && probe.Last.In["task"]?["id"]?.GetValue<string>() == "t"
                     && probe.Last.In["refs"] is JsonArray { Count: 2 } && probe.Last.In["by"]?.GetValue<string>() == "me"
                     && probe.Last.In["at"]?.GetValue<string>() == "2026-12-27" && probe.Last.In["token_budget"]?.GetValue<long>() == 50, p + "assemble full");
-                r = svc.Assemble(null, "   ", "  not-json  ", 0, "{bad", "   ", "   ");
+                r = svc.Assemble(NullText, "   ", "  not-json  ", 0, "{bad", "   ", "   ");
                 check(probe.Last.In["call_id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("task_id")
                     && probe.Last.In["task"]?.GetValue<string>() == "not-json" && probe.Last.In["refs"]?.GetValue<string>() == "{bad"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio" && !probe.Last.In.ContainsKey("at")
@@ -39,7 +40,7 @@ internal static class ContextContractsTests
 
                 r = svc.Show("  c1 ");
                 check(r.Ok && probe.Last.Op == "context-show" && probe.Last.In["call_id"]?.GetValue<string>() == "c1", p + "show trims");
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(probe.Last.In["call_id"]?.GetValue<string>() == "", p + "show null");
                 r = svc.List();
                 check(r.Ok && probe.Last.Op == "context-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list");

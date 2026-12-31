@@ -11,6 +11,15 @@ internal static class ProductionContinuityTests
         var row = new OrderRowView(OrderId.Parse("po_demo"), "Demo", OrderState.Released, 1, "run", "", "", "");
         var card = OrderListPresentation.Card(row, DateTimeOffset.UtcNow);
         check(card.Status == OrderListStatus.Ready && card.StatusLabel == "待运行", "released without a run waits");
+        var moment = new DateTimeOffset(2026, 12, 31, 8, 30, 0, TimeSpan.FromHours(8));
+        var dated = row with { UpdatedAt = moment.ToString("O") };
+        var older = dated with { UpdatedAt = "2026-12-30T00:30:00Z" };
+        check(OrderListPresentation.Card(dated, moment).UpdatedAtValue == moment.ToUniversalTime()
+            && OrderListPresentation.Card(older, moment).UpdatedAtValue == moment.AddDays(-1)
+            && card.UpdatedAtValue == DateTimeOffset.MinValue, "copying a row refreshes its timestamp without mutating earlier sort keys");
+        var malformed = OrderListPresentation.Card(older with { UpdatedAt = "not-a-time" }, moment);
+        check(malformed.UpdatedAtValue == DateTimeOffset.MinValue && malformed.UpdatedText == "not-a-time",
+            "unparseable dates retain their wire value and sort at the minimum");
         var empty = OrderTestData.View("draft", _ => { }) with { State = OrderState.Archived };
         var detail = OrderDetailView.From(empty, "draft");
         check(OrderChainPresentation.FindCurrent(detail) is null &&

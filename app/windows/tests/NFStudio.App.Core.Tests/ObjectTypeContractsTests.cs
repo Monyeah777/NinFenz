@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -28,7 +29,7 @@ internal static class ObjectTypeContractsTests
                 r = svc.TypeShow("  t1 ");
                 check(r.Ok && probe.Last.Op == "object-type-show" && probe.Last.In["id"]?.GetValue<string>() == "t1"
                     && !probe.Last.In.ContainsKey("version"), p + "type show");
-                r = svc.TypeShow(null, "  1.0 ");
+                r = svc.TypeShow(NullText, "  1.0 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["version"]?.GetValue<string>() == "1.0", p + "type null id + version");
                 r = svc.TypeShow("t1", "   ");
                 check(!probe.Last.In.ContainsKey("version"), p + "type blank version omitted");
@@ -51,7 +52,7 @@ internal static class ObjectTypeContractsTests
                 check(probe.Last.In["type_id"]?.GetValue<string>() == "t1", p + "instance list trims type");
                 r = svc.InstanceShow("  i1 ");
                 check(r.Ok && probe.Last.Op == "object-instance-show" && probe.Last.In["id"]?.GetValue<string>() == "i1", p + "instance show trims");
-                r = svc.InstanceShow(null);
+                r = svc.InstanceShow(NullText);
                 check(probe.Last.In["id"]?.GetValue<string>() == "", p + "instance show null");
 
                 r = svc.InstanceValidate("t1", fields);
@@ -87,7 +88,7 @@ internal static class ObjectTypeContractsTests
                 r = svc.InstanceSearch("q", "  t1 ", "  name ", 0);
                 check(probe.Last.In["type_id"]?.GetValue<string>() == "t1" && probe.Last.In["field"]?.GetValue<string>() == "name"
                     && !probe.Last.In.ContainsKey("limit"), p + "instance search zero limit omitted");
-                r = svc.InstanceSearch(null, "   ", "   ", -3);
+                r = svc.InstanceSearch(NullText, "   ", "   ", -3);
                 check(probe.Last.In["query"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("type_id")
                     && !probe.Last.In.ContainsKey("field") && !probe.Last.In.ContainsKey("limit"), p + "instance search negative limit omitted");
                 r = svc.InstanceSearch("q", "t1", "name", 10);
@@ -102,13 +103,13 @@ internal static class ObjectTypeContractsTests
                 r = svc.InstanceExport("  i1 ", "  out.json ", true);
                 check(r.Ok && probe.Last.Op == "object-instance-export" && probe.Last.In["id"]?.GetValue<string>() == "i1"
                     && probe.Last.In["out"]?.GetValue<string>() == "out.json" && probe.Last.In["confirm"]?.GetValue<bool>() == true, p + "instance export");
-                r = svc.InstanceExport(null, null, false);
+                r = svc.InstanceExport(NullText, NullText, false);
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["out"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false, p + "instance export nulls");
                 r = svc.InstanceDelete("  i1 ", true, "  dg ");
                 check(r.Ok && probe.Last.Op == "object-instance-delete" && probe.Last.In["id"]?.GetValue<string>() == "i1"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["if_match_digest"]?.GetValue<string>() == "dg", p + "instance delete");
-                r = svc.InstanceDelete(null, false, "   ");
+                r = svc.InstanceDelete(NullText, false, "   ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && !probe.Last.In.ContainsKey("if_match_digest"), p + "instance delete nulls");
 

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -26,7 +27,7 @@ internal static class PackageProviderContractsTests
                 check(svc.Root == home, p + "root explicit");
                 check(new PackageSourceService(probe.Client).Root == HomePaths.DataHome(), p + "root default");
 
-                var r = svc.SourceList(null, null);
+                var r = svc.SourceList(NullText, null);
                 check(r.Ok && probe.Last.Op == "package-source-list" && probe.Last.In["source"]?.GetValue<string>() == ""
                     && !probe.Last.In.ContainsKey("trust_path") && !probe.Last.In.ContainsKey("root"), p + "source list nulls");
                 r = svc.SourceList("  folderA ", "  trust ");
@@ -43,7 +44,7 @@ internal static class PackageProviderContractsTests
                 r = svc.SourceList("other", "   ");
                 check(!probe.Last.In.ContainsKey("trust_path") && !probe.Last.In.ContainsKey("root"), p + "source list blank trust omitted");
 
-                r = svc.SourceShow(null, null);
+                r = svc.SourceShow(NullText, NullText);
                 check(r.Ok && probe.Last.Op == "package-source-show" && probe.Last.In["source"]?.GetValue<string>() == ""
                     && probe.Last.In["id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("version")
                     && !probe.Last.In.ContainsKey("trust_path") && !probe.Last.In.ContainsKey("root"), p + "source show nulls");
@@ -69,7 +70,7 @@ internal static class PackageProviderContractsTests
                 r = svc.Show("  id1 ");
                 check(r.Ok && probe.Last.Op == "package-installed-show" && probe.Last.In["id"]?.GetValue<string>() == "id1"
                     && !probe.Last.In.ContainsKey("version") && !probe.Last.In.ContainsKey("trust_path"), p + "show installed defaults");
-                r = svc.Show(null, "  2.0 ", "  trust ");
+                r = svc.Show(NullText, "  2.0 ", "  trust ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["version"]?.GetValue<string>() == "2.0"
                     && probe.Last.In["trust_path"]?.GetValue<string>() == "trust", p + "show installed null id");
                 r = svc.Show("id1", "   ", "   ");
@@ -87,14 +88,14 @@ internal static class PackageProviderContractsTests
                 check(probe.Last.In["source"]?.GetValue<string>() == "installed:abc" && probe.Last.In["root"]?.GetValue<string>() == home, p + "verify installed source adds root");
                 r = svc.Verify("id1", null, "INSTALLED", null);
                 check(probe.Last.In["root"]?.GetValue<string>() == home, p + "verify installed source is case insensitive");
-                r = svc.Verify(null, "   ", null, "   ");
+                r = svc.Verify(NullText, "   ", null, "   ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("version")
                     && !probe.Last.In.ContainsKey("trust_path") && probe.Last.In["root"]?.GetValue<string>() == home, p + "verify null id");
 
                 r = svc.Audit();
                 check(r.Ok && probe.Last.Op == "package-audit-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "audit");
 
-                r = svc.Install(null, null, null, null, false);
+                r = svc.Install(NullText, NullText, null, null, false);
                 check(r.Ok && probe.Last.Op == "package-install" && probe.Last.In["source"]?.GetValue<string>() == ""
                     && probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && !probe.Last.In.ContainsKey("version") && !probe.Last.In.ContainsKey("trust_path")
@@ -104,7 +105,7 @@ internal static class PackageProviderContractsTests
                     && probe.Last.In["version"]?.GetValue<string>() == "1.0" && probe.Last.In["trust_path"]?.GetValue<string>() == "trust"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true, p + "install full");
 
-                r = svc.Upgrade(null, null, null, null, false);
+                r = svc.Upgrade(NullText, NullText, null, null, false);
                 check(r.Ok && probe.Last.Op == "package-upgrade" && probe.Last.In["id"]?.GetValue<string>() == ""
                     && probe.Last.In["source"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && !probe.Last.In.ContainsKey("version") && !probe.Last.In.ContainsKey("trust_path"), p + "upgrade nulls");
@@ -113,7 +114,7 @@ internal static class PackageProviderContractsTests
                     && probe.Last.In["version"]?.GetValue<string>() == "2.0" && probe.Last.In["trust_path"]?.GetValue<string>() == "trust"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true, p + "upgrade full");
 
-                r = svc.Uninstall(null, null, false);
+                r = svc.Uninstall(NullText, null, false);
                 check(r.Ok && probe.Last.Op == "package-uninstall" && probe.Last.In["id"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && !probe.Last.In.ContainsKey("version")
                     && !probe.Last.In.ContainsKey("ack_dependents"), p + "uninstall defaults");
@@ -160,7 +161,7 @@ internal static class PackageProviderContractsTests
                 check(r.Ok && probe.Last.Op == "provider-card-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list");
                 r = svc.Show("  pv1 ");
                 check(r.Ok && probe.Last.Op == "provider-card-show" && probe.Last.In["provider_id"]?.GetValue<string>() == "pv1", p + "show trims");
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(probe.Last.In["provider_id"]?.GetValue<string>() == "", p + "show null");
 
                 r = svc.Validate();
@@ -202,7 +203,7 @@ internal static class PackageProviderContractsTests
 
                 r = svc.ShowPlan("  rp1 ");
                 check(r.Ok && probe.Last.Op == "route-show" && probe.Last.In["plan_id"]?.GetValue<string>() == "rp1", p + "show plan trims");
-                r = svc.ShowPlan(null);
+                r = svc.ShowPlan(NullText);
                 check(probe.Last.In["plan_id"]?.GetValue<string>() == "", p + "show plan null");
                 r = svc.ListPlans();
                 check(r.Ok && probe.Last.Op == "route-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list plans");
@@ -218,7 +219,7 @@ internal static class PackageProviderContractsTests
                 r = svc.Verify("  rp1 ", "   ");
                 check(probe.Last.In["plan_id"]?.GetValue<string>() == "rp1", p + "verify blank inline falls back to id");
 
-                r = svc.AttachNeeds(null, null, null, "   ", false, null);
+                r = svc.AttachNeeds(NullText, null, null, "   ", false, NullText);
                 check(r.Ok && probe.Last.Op == "provider-needs-attach" && probe.Last.In["target"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio" && !probe.Last.In.ContainsKey("needs")

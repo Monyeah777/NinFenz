@@ -12,6 +12,10 @@ namespace NFStudio.App.Core.Tests;
 /// </summary>
 internal sealed class CoreWrapperProbe : IDisposable
 {
+    // Deliberately violate the non-null contract to exercise defensive handling at runtime.
+    // Keep ordinary null literals for parameters that genuinely support absent values.
+    public static string NullText => null!;
+
     private readonly List<(string Op, JsonObject In)> _calls = new();
     public CoreNative Client { get; }
     public bool Fail { get; set; }

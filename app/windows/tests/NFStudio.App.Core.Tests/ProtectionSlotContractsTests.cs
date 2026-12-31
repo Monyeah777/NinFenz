@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -38,7 +39,7 @@ internal static class ProtectionSlotContractsTests
                 r = svc.List("   ", "   ", "   ");
                 check(probe.Last.In.Count == 1, p + "list blank filters omitted");
 
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(r.Ok && probe.Last.Op == "protection-lock-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "show null");
                 r = svc.Show("  l1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "l1", p + "show trims");
@@ -56,7 +57,7 @@ internal static class ProtectionSlotContractsTests
                     && probe.Last.In["by_name"]?.GetValue<string>() == "Alice" && probe.Last.In["role"]?.GetValue<string>() == "owner"
                     && probe.Last.In["reason"]?.GetValue<string>() == "  why  " && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && probe.Last.In["at"]?.GetValue<string>() == "at", p + "create full");
-                r = svc.Create(NewTarget(), "dg2", "bob", null, null, null, false);
+                r = svc.Create(NewTarget(), "dg2", "bob", null, NullText, NullText, false);
                 check(probe.Last.In["digest"]?.GetValue<string>() == "dg2" && probe.Last.In["by"]?.GetValue<string>() == "bob"
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && !probe.Last.In.ContainsKey("by_name") && !probe.Last.In.ContainsKey("role")
@@ -65,7 +66,7 @@ internal static class ProtectionSlotContractsTests
                 probe.Clear();
                 probe.Result = new JsonObject { ["digest"] = "computed-dg" };
                 var reusableTarget = NewTarget();
-                r = svc.Create(reusableTarget, "   ", null, "   ", "   ", "r", false, "   ");
+                r = svc.Create(reusableTarget, "   ", NullText, "   ", "   ", "r", false, "   ");
                 check(r.Ok && probe.Count == 2 && probe.Calls[0].Op == "protection-lock-digest"
                     && probe.Calls[0].In["target"]?["path"]?.GetValue<string>() == "doc.md"
                     && probe.Last.Op == "protection-lock-create" && probe.Last.In["digest"]?.GetValue<string>() == "computed-dg"
@@ -73,17 +74,17 @@ internal static class ProtectionSlotContractsTests
                     && probe.Last.In["by"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("by_name")
                     && !probe.Last.In.ContainsKey("role") && !probe.Last.In.ContainsKey("at")
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false, p + "create blank digest recomputed");
-                r = svc.Create(reusableTarget, "explicit-dg", "bob", null, null, "r", true);
+                r = svc.Create(reusableTarget, "explicit-dg", "bob", null, NullText, "r", true);
                 check(r.Ok && probe.Last.Op == "protection-lock-create" && probe.Last.In["digest"]?.GetValue<string>() == "explicit-dg"
                     && probe.Last.In["target"]?["path"]?.GetValue<string>() == "doc.md", p + "create target remains reusable after blank-digest create");
                 probe.Result = null;
                 probe.Clear();
-                r = svc.Create(NewTarget(), null, "bob", null, null, "r", false);
+                r = svc.Create(NewTarget(), null, "bob", null, NullText, "r", false);
                 check(r.Ok && probe.Count == 2 && probe.Calls[0].Op == "protection-lock-digest"
                     && probe.Last.Op == "protection-lock-create" && !probe.Last.In.ContainsKey("digest"), p + "create missing digest result omits digest");
                 probe.Clear();
                 probe.Fail = true;
-                r = svc.Create(NewTarget(), null, "bob", null, null, "r", true);
+                r = svc.Create(NewTarget(), null, "bob", null, NullText, "r", true);
                 check(!r.Ok && r.Exit == 1 && r.Error?.Code == "NF-PROBE-001" && probe.Count == 1
                     && probe.Last.Op == "protection-lock-digest", p + "create digest failure short-circuits before create");
                 probe.Fail = false;
@@ -93,7 +94,7 @@ internal static class ProtectionSlotContractsTests
                     && probe.Last.In["by"]?.GetValue<string>() == "alice" && probe.Last.In["by_name"]?.GetValue<string>() == "Alice"
                     && probe.Last.In["role"]?.GetValue<string>() == "owner" && probe.Last.In["reason"]?.GetValue<string>() == "  why  "
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["at"]?.GetValue<string>() == "at", p + "release full");
-                r = svc.Release(null, null, null, null, null, false);
+                r = svc.Release(NullText, NullText, null, NullText, NullText, false);
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["by"]?.GetValue<string>() == ""
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && !probe.Last.In.ContainsKey("by_name") && !probe.Last.In.ContainsKey("role")
@@ -102,7 +103,7 @@ internal static class ProtectionSlotContractsTests
                 check(!probe.Last.In.ContainsKey("by_name") && !probe.Last.In.ContainsKey("role") && !probe.Last.In.ContainsKey("at"), p + "release blanks omitted");
 
                 probe.Fail = true;
-                var failed = svc.Release("l1", "bob", null, null, "r", true);
+                var failed = svc.Release("l1", "bob", null, NullText, "r", true);
                 check(!failed.Ok && failed.Exit == 1 && failed.Error?.Code == "NF-PROBE-001", p + "release error envelope propagates");
                 probe.Fail = false;
 
@@ -117,7 +118,7 @@ internal static class ProtectionSlotContractsTests
                 check(r.Ok && probe.Last.Op == "protection-lock-check-change" && probe.Last.In["changes"] is JsonArray { Count: 1 }, p + "reused changes check #1");
                 r = svc.CheckChange(reusedChanges);
                 check(r.Ok && probe.Last.In["changes"] is JsonArray { Count: 1 }, p + "reused changes check #2");
-                r = svc.Create(reusedTarget, "dg", "bob", null, null, "r", true);
+                r = svc.Create(reusedTarget, "dg", "bob", null, NullText, "r", true);
                 check(r.Ok && probe.Last.Op == "protection-lock-create" && probe.Last.In["target"]?["path"]?.GetValue<string>() == "doc.md", p + "reused target create");
                 check(reusedTarget.Parent is null && reusedTarget["path"]?.GetValue<string>() == "doc.md"
                     && reusedChanges.Parent is null && reusedChanges.Count == 1
@@ -157,7 +158,7 @@ internal static class ProtectionSlotContractsTests
                 check(r.Ok && probe.Last.Op == "slot-task-create" && probe.Last.In["task"]?["task_id"]?.GetValue<string>() == "st1"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "why"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "create task");
-                r = svc.Create("   ", false, null);
+                r = svc.Create("   ", false, NullText);
                 check(!probe.Last.In.ContainsKey("task") && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "", p + "create blank task and null reason");
                 before = probe.Count;
@@ -165,14 +166,14 @@ internal static class ProtectionSlotContractsTests
                 try { svc.Create("{bad", true, "r"); } catch (JsonException) { threw = true; }
                 check(threw && probe.Count == before, p + "create invalid json throws without calling core");
 
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(r.Ok && probe.Last.Op == "slot-task-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "show null");
                 r = svc.Show("  st1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "st1", p + "show trims");
                 r = svc.List();
                 check(r.Ok && probe.Last.Op == "slot-task-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list");
 
-                r = svc.Submit(null, null);
+                r = svc.Submit(NullText, NullText);
                 check(r.Ok && probe.Last.Op == "slot-task-submit" && probe.Last.In["task_id"]?.GetValue<string>() == ""
                     && !probe.Last.In.ContainsKey("output") && !probe.Last.In.ContainsKey("model"), p + "submit nulls");
                 r = svc.Submit("  t1 ", "{\"text\":\"x\"}");
@@ -181,22 +182,22 @@ internal static class ProtectionSlotContractsTests
                 r = svc.Submit("t1", "   ", "  prov ", null, null);
                 check(!probe.Last.In.ContainsKey("output") && probe.Last.In["model"] is JsonObject { Count: 1 } providerModel
                     && providerModel["provider"]?.GetValue<string>() == "prov", p + "submit provider-only model");
-                r = svc.Submit("t1", null, null, "  name ", null);
+                r = svc.Submit("t1", NullText, null, "  name ", null);
                 check(probe.Last.In["model"] is JsonObject { Count: 1 } nameModel && nameModel["name"]?.GetValue<string>() == "name", p + "submit name-only model");
-                r = svc.Submit("t1", null, null, null, "  id1 ");
+                r = svc.Submit("t1", NullText, null, null, "  id1 ");
                 check(probe.Last.In["model"] is JsonObject { Count: 1 } idModel && idModel["id"]?.GetValue<string>() == "id1", p + "submit id-only model");
-                r = svc.Submit("t1", null, "  prov ", "  name ", "  id1 ");
+                r = svc.Submit("t1", NullText, "  prov ", "  name ", "  id1 ");
                 check(probe.Last.In["model"]?["provider"]?.GetValue<string>() == "prov"
                     && probe.Last.In["model"]?["name"]?.GetValue<string>() == "name"
                     && probe.Last.In["model"]?["id"]?.GetValue<string>() == "id1", p + "submit full model");
-                r = svc.Submit("t1", null, "   ", "   ", "   ");
+                r = svc.Submit("t1", NullText, "   ", "   ", "   ");
                 check(!probe.Last.In.ContainsKey("model"), p + "submit blank model omitted");
                 before = probe.Count;
                 threw = false;
                 try { svc.Submit("t1", "{bad"); } catch (JsonException) { threw = true; }
                 check(threw && probe.Count == before, p + "submit invalid output json throws without calling core");
 
-                r = svc.Accept("  t1 ", "{\"text\":\"y\"}", false, null);
+                r = svc.Accept("  t1 ", "{\"text\":\"y\"}", false, NullText);
                 check(r.Ok && probe.Last.Op == "slot-task-accept" && probe.Last.In["task_id"]?.GetValue<string>() == "t1"
                     && probe.Last.In["output"]?["text"]?.GetValue<string>() == "y" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In["by"]?.GetValue<string>() == "studio"
@@ -205,18 +206,18 @@ internal static class ProtectionSlotContractsTests
                 check(probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "why"
                     && !probe.Last.In.ContainsKey("output") && probe.Last.In["model"]?["provider"]?.GetValue<string>() == "p"
                     && probe.Last.In["model"]?["name"]?.GetValue<string>() == "n" && probe.Last.In["model"]?["id"]?.GetValue<string>() == "i", p + "accept full");
-                r = svc.Accept("t1", null, false, null, "   ", "   ", "   ");
+                r = svc.Accept("t1", NullText, false, NullText, "   ", "   ", "   ");
                 check(!probe.Last.In.ContainsKey("output") && !probe.Last.In.ContainsKey("model") && probe.Last.In["reason"]?.GetValue<string>() == "", p + "accept nulls");
                 before = probe.Count;
                 threw = false;
                 try { svc.Accept("t1", "{bad", true, "r"); } catch (JsonException) { threw = true; }
                 check(threw && probe.Count == before, p + "accept invalid output json throws without calling core");
 
-                r = svc.Verify(null);
+                r = svc.Verify(NullText);
                 check(r.Ok && probe.Last.Op == "slot-task-verify" && probe.Last.In["task_id"]?.GetValue<string>() == "", p + "verify null");
                 r = svc.Verify("  t1 ");
                 check(probe.Last.In["task_id"]?.GetValue<string>() == "t1", p + "verify trims");
-                r = svc.Chain(null);
+                r = svc.Chain(NullText);
                 check(r.Ok && probe.Last.Op == "slot-task-chain" && probe.Last.In["task_id"]?.GetValue<string>() == "", p + "chain null");
                 r = svc.Chain("  t1 ");
                 check(probe.Last.In["task_id"]?.GetValue<string>() == "t1", p + "chain trims");

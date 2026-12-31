@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -27,17 +28,17 @@ internal static class ProjectionContractsTests
                 r = svc.Show("  g1 ");
                 check(r.Ok && probe.Last.Op == "projection-show" && probe.Last.In["id"]?.GetValue<string>() == "g1"
                     && !probe.Last.In.ContainsKey("digest"), p + "show without digest");
-                r = svc.Show(null, "   ");
+                r = svc.Show(NullText, "   ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("digest"), p + "show blanks");
                 r = svc.Show("g1", "  abc ");
                 check(probe.Last.In["digest"]?.GetValue<string>() == "abc", p + "show trims digest");
                 r = svc.History("  g1 ");
                 check(r.Ok && probe.Last.Op == "projection-history" && probe.Last.In["id"]?.GetValue<string>() == "g1", p + "history");
-                r = svc.History(null);
+                r = svc.History(NullText);
                 check(probe.Last.In["id"]?.GetValue<string>() == "", p + "history null");
                 r = svc.Impact("  g1 ");
                 check(r.Ok && probe.Last.Op == "projection-impact" && probe.Last.In["id"]?.GetValue<string>() == "g1", p + "impact trims");
-                r = svc.Impact(null);
+                r = svc.Impact(NullText);
                 check(probe.Last.In["id"]?.GetValue<string>() == "", p + "impact null");
                 r = svc.Validate(graph);
                 check(r.Ok && probe.Last.Op == "projection-validate" && probe.Last.In["graph"]?["id"]?.GetValue<string>() == "g1"
@@ -85,7 +86,7 @@ internal static class ProjectionContractsTests
                     && probe.Last.In["placement_id"]?.GetValue<string>() == "pl1" && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && !probe.Last.In.ContainsKey("expect_projection_digest") && !probe.Last.In.ContainsKey("at")
                     && !probe.Last.In.ContainsKey("by"), p + "reset defaults");
-                r = svc.Reset(null, null, false, "  pd ", "  at ", "  me ");
+                r = svc.Reset(NullText, NullText, false, "  pd ", "  at ", "  me ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["placement_id"]?.GetValue<string>() == ""
                     && probe.Last.In["expect_projection_digest"]?.GetValue<string>().Trim() == "pd"
                     && probe.Last.In["at"]?.GetValue<string>().Trim() == "at" && probe.Last.In["by"]?.GetValue<string>().Trim() == "me", p + "reset null ids plus full optionals");

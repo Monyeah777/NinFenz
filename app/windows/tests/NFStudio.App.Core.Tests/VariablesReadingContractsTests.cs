@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -51,21 +52,21 @@ internal static class VariablesReadingContractsTests
                 try { svc.Resolve("{bad"); } catch (JsonException) { threw = true; }
                 check(threw && probe.Count == before, p + "resolve invalid json throws without calling core");
 
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(r.Ok && probe.Last.Op == "var-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "show null");
                 r = svc.Show("  rv1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "rv1", p + "show trims");
                 r = svc.List();
                 check(r.Ok && probe.Last.Op == "var-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list");
 
-                r = svc.Usage(null);
+                r = svc.Usage(NullText);
                 check(r.Ok && probe.Last.Op == "var-usage" && probe.Last.In["id"]?.GetValue<string>() == "active"
                     && !probe.Last.In.ContainsKey("run_dir"), p + "usage null id defaults active");
                 r = svc.Usage("  rv1 ", "   ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "rv1" && !probe.Last.In.ContainsKey("run_dir"), p + "usage blank run dir omitted");
                 r = svc.Usage("rv1", "  runs/x ");
                 check(probe.Last.In["run_dir"]?.GetValue<string>() == "runs/x", p + "usage trims run dir");
-                r = svc.Audit(null);
+                r = svc.Audit(NullText);
                 check(r.Ok && probe.Last.Op == "var-audit" && probe.Last.In["id"]?.GetValue<string>() == "active"
                     && !probe.Last.In.ContainsKey("run_dir"), p + "audit null id defaults active");
                 r = svc.Audit("  rv1 ", "   ");
@@ -76,7 +77,7 @@ internal static class VariablesReadingContractsTests
                 check(r.Ok && probe.Last.Op == "var-diff" && probe.Last.In["old"]?["name"]?.GetValue<string>() == "m1"
                     && probe.Last.In["new"]?["name"]?.GetValue<string>() == "m2" && !probe.Last.In.ContainsKey("root"), p + "diff manifests");
 
-                r = svc.Freeze(null, null, false, null);
+                r = svc.Freeze(null, null, false, NullText);
                 check(r.Ok && probe.Last.Op == "var-freeze" && probe.Last.In["root"]?.GetValue<string>() == home
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio" && !probe.Last.In.ContainsKey("variables")
@@ -84,14 +85,14 @@ internal static class VariablesReadingContractsTests
                 r = svc.Freeze("{\"variables\":[{\"name\":\"a\"}]}", "  2026-12-27  ", true, "  why  ");
                 check(probe.Last.In["variables"] is JsonArray { Count: 1 } && probe.Last.In["at"]?.GetValue<string>() == "2026-12-27"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "why", p + "freeze full");
-                r = svc.Freeze("   ", "   ", false, null);
+                r = svc.Freeze("   ", "   ", false, NullText);
                 check(!probe.Last.In.ContainsKey("variables") && !probe.Last.In.ContainsKey("at"), p + "freeze blanks omitted");
                 before = probe.Count;
                 threw = false;
                 try { svc.Freeze("{bad", null, true, "r"); } catch (JsonException) { threw = true; }
                 check(threw && probe.Count == before, p + "freeze invalid json throws without calling core");
 
-                r = svc.Refresh(null, null, false, null);
+                r = svc.Refresh(null, null, false, NullText);
                 check(r.Ok && probe.Last.Op == "var-refresh" && probe.Last.In["root"]?.GetValue<string>() == home
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio" && !probe.Last.In.ContainsKey("variables")
@@ -99,7 +100,7 @@ internal static class VariablesReadingContractsTests
                 r = svc.Refresh("[{\"name\":\"b\"}]", "  2026-12-28  ", true, "  reason  ");
                 check(probe.Last.In["variables"] is JsonArray { Count: 1 } && probe.Last.In["at"]?.GetValue<string>() == "2026-12-28"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "reason", p + "refresh full");
-                r = svc.Refresh("   ", "   ", false, null);
+                r = svc.Refresh("   ", "   ", false, NullText);
                 check(!probe.Last.In.ContainsKey("variables") && !probe.Last.In.ContainsKey("at"), p + "refresh blanks omitted");
                 before = probe.Count;
                 threw = false;
@@ -138,7 +139,7 @@ internal static class VariablesReadingContractsTests
                 check(r.Ok && probe.Last.Op == "reading-set-build" && probe.Last.In["task_id"]?.GetValue<string>() == "t1"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio" && probe.Last.In["needs"]?["needs"]?.GetValue<bool>() == true
                     && probe.Last.In["index_path"]?.GetValue<string>() == "/index.json" && probe.Last.In["root"]?.GetValue<string>() == home, p + "build full");
-                r = svc.Build(null, "   ", "   ");
+                r = svc.Build(NullText, "   ", "   ");
                 check(probe.Last.In["task_id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("needs")
                     && !probe.Last.In.ContainsKey("index_path"), p + "build blanks omitted");
                 var before = probe.Count;
@@ -146,11 +147,11 @@ internal static class VariablesReadingContractsTests
                 try { svc.Build("t1", "{bad", ""); } catch (JsonException) { threw = true; }
                 check(threw && probe.Count == before, p + "build invalid needs json throws without calling core");
 
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(r.Ok && probe.Last.Op == "reading-set-show" && probe.Last.In["reading_set_id"]?.GetValue<string>() == "", p + "show null");
                 r = svc.Show("  rs1 ");
                 check(probe.Last.In["reading_set_id"]?.GetValue<string>() == "rs1", p + "show trims");
-                r = svc.Verify(null);
+                r = svc.Verify(NullText);
                 check(r.Ok && probe.Last.Op == "reading-set-verify" && probe.Last.In["reading_set_id"]?.GetValue<string>() == "", p + "verify null");
                 r = svc.Verify("  rs1 ");
                 check(probe.Last.In["reading_set_id"]?.GetValue<string>() == "rs1", p + "verify trims");
@@ -160,9 +161,9 @@ internal static class VariablesReadingContractsTests
                 r = svc.Gate("  t1 ", "rs1");
                 check(r.Ok && probe.Last.Op == "reading-set-gate" && probe.Last.In["task_id"]?.GetValue<string>() == "t1"
                     && !probe.Last.In.ContainsKey("reading_set_id"), p + "gate by task");
-                r = svc.Gate(null, "  rs1 ");
+                r = svc.Gate(NullText, "  rs1 ");
                 check(!probe.Last.In.ContainsKey("task_id") && probe.Last.In["reading_set_id"]?.GetValue<string>() == "rs1", p + "gate by set trims");
-                r = svc.Gate("   ", null);
+                r = svc.Gate("   ", NullText);
                 check(!probe.Last.In.ContainsKey("task_id") && probe.Last.In["reading_set_id"]?.GetValue<string>() == "", p + "gate blank task falls to set");
 
                 r = svc.Cites("  rs1 ", goodPath, "[\"item1\"]");
@@ -175,7 +176,7 @@ internal static class VariablesReadingContractsTests
                 r = svc.Cites("rs1", "   ", "  [\"item1\"]  ");
                 check(!probe.Last.In.ContainsKey("output") && probe.Last.In["citations"] is JsonArray { Count: 1 } cites
                     && cites[0]?.GetValue<string>() == "item1", p + "cites inline citations");
-                r = svc.Cites(null, null, null);
+                r = svc.Cites(NullText, NullText, NullText);
                 check(probe.Last.In["reading_set_id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("output")
                     && !probe.Last.In.ContainsKey("citations"), p + "cites nulls");
                 before = probe.Count;
@@ -187,20 +188,20 @@ internal static class VariablesReadingContractsTests
                 check(r.Ok && probe.Last.Op == "reading-set-save" && probe.Last.In["reading_set"]?["id"]?.GetValue<string>() == "rs-good"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "  why  "
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "save parsed file");
-                r = svc.Save(badPath, false, null, "   ");
+                r = svc.Save(badPath, false, NullText, "   ");
                 check(probe.Last.In.ContainsKey("reading_set") && probe.Last.In["reading_set"] is null
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "save malformed file sends null set and default by");
-                r = svc.Save("   ", false, null, "  me ");
+                r = svc.Save("   ", false, NullText, "  me ");
                 check(probe.Last.In["reading_set"] is null && probe.Last.In["by"]?.GetValue<string>() == "me", p + "save blank path");
-                r = svc.Save(missingPath, false, null, "  me ");
+                r = svc.Save(missingPath, false, NullText, "  me ");
                 check(probe.Last.In["reading_set"] is null && probe.Last.In["by"]?.GetValue<string>() == "me", p + "save missing file");
 
                 r = svc.Attach("  t1 ", "  rs1 ", true, "  why  ", "  me ");
                 check(r.Ok && probe.Last.Op == "reading-set-attach" && probe.Last.In["task_id"]?.GetValue<string>() == "t1"
                     && probe.Last.In["reading_set_id"]?.GetValue<string>() == "rs1" && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && probe.Last.In["reason"]?.GetValue<string>() == "  why  " && probe.Last.In["by"]?.GetValue<string>() == "me", p + "attach full");
-                r = svc.Attach(null, null, false, null, "   ");
+                r = svc.Attach(NullText, NullText, false, NullText, "   ");
                 check(probe.Last.In["task_id"]?.GetValue<string>() == "" && probe.Last.In["reading_set_id"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "attach nulls");

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -23,7 +24,7 @@ internal static class AssemblyViewContractsTests
                 var r = svc.Show("  o1 ");
                 check(r.Ok && probe.Last.Op == "assembly-view-show" && probe.Last.In["order_id"]?.GetValue<string>() == "o1"
                     && probe.Last.In["root"]?.GetValue<string>() == home, p + "show trims");
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(probe.Last.In["order_id"]?.GetValue<string>() == "", p + "show null");
 
                 r = svc.Actions(" o1 ", "   ");
@@ -31,7 +32,7 @@ internal static class AssemblyViewContractsTests
                     && !probe.Last.In.ContainsKey("node_id"), p + "actions blank node omitted");
                 r = svc.Actions("o1", "  n1 ");
                 check(probe.Last.In["node_id"]?.GetValue<string>() == "n1", p + "actions trims node");
-                r = svc.Actions(null, null);
+                r = svc.Actions(NullText, NullText);
                 check(probe.Last.In["order_id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("node_id"), p + "actions nulls");
 
                 r = svc.Select(" o1 ", " n1 ");
@@ -42,10 +43,10 @@ internal static class AssemblyViewContractsTests
                 check(probe.Last.In["against"]?.GetValue<string>() == "prev" && probe.Last.In["expected_view_digest"]?.GetValue<string>() == "dg", p + "select optionals trim");
                 r = svc.Select("o1", "n1", "   ", "   ");
                 check(!probe.Last.In.ContainsKey("against") && !probe.Last.In.ContainsKey("expected_view_digest"), p + "select blanks omitted");
-                r = svc.Select(null, null);
+                r = svc.Select(NullText, NullText);
                 check(probe.Last.In["order_id"]?.GetValue<string>() == "" && probe.Last.In["node_id"]?.GetValue<string>() == "", p + "select nulls");
 
-                r = svc.SubmitTask(null, null, "   ", null, false, null);
+                r = svc.SubmitTask(NullText, NullText, "   ", NullText, false, NullText);
                 check(r.Ok && probe.Last.Op == "assembly-view-submit-task" && probe.Last.In["order_id"]?.GetValue<string>() == ""
                     && probe.Last.In["node_id"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In["by"]?.GetValue<string>() == "studio"
@@ -60,7 +61,7 @@ internal static class AssemblyViewContractsTests
                     && probe.Last.In["by"]?.GetValue<string>() == "studio" && probe.Last.In["confirm"]?.GetValue<bool>() == false, p + "submit task blanks omitted");
                 r = svc.SubmitTask("o1", "n1", "assemble", "  body  ", true, "r");
                 check(probe.Last.In["content"]?.GetValue<string>() == "  body  ", p + "submit task content passthrough");
-                r = svc.SubmitTask("o1", "n1", null, "", true, null, null);
+                r = svc.SubmitTask("o1", "n1", NullText, "", true, NullText, NullText);
                 check(!probe.Last.In.ContainsKey("content") && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "submit task blank content and null reason");
 
@@ -68,7 +69,7 @@ internal static class AssemblyViewContractsTests
                 check(r.Ok && probe.Last.Op == "assembly-view-execute" && probe.Last.In["order_id"]?.GetValue<string>() == "o1"
                     && probe.Last.In["node_id"]?.GetValue<string>() == "n1" && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && probe.Last.In["reason"]?.GetValue<string>() == "  why  " && probe.Last.In["by"]?.GetValue<string>() == "me", p + "execute full");
-                r = svc.Execute(null, null, false, null, "   ");
+                r = svc.Execute(NullText, NullText, false, NullText, "   ");
                 check(probe.Last.In["order_id"]?.GetValue<string>() == "" && probe.Last.In["node_id"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "execute nulls");

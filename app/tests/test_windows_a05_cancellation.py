@@ -34,7 +34,9 @@ def test_every_page_has_page_scoped_cts_cancelled_on_navigated_from() -> None:
 
 def test_scope_cancels_and_rearms_with_stale_suppression() -> None:
     scope = _read(SRC / "NFStudio.App.Core" / "PageOperationScope.cs")
-    assert "public void Cancel()" in scope and "_epoch++;" in scope and "_cts.Cancel();" in scope
+    cancel = scope.split("public void Cancel()", 1)[1].split("public bool IsCurrent", 1)[0]
+    assert "_epoch++;" in cancel and "retired = _active;" in cancel
+    assert cancel.index("_active = null;") < cancel.index("retired.Cancel();") < cancel.index("retired.Dispose();")
     assert "public void EnsureActive()" in scope and "new CancellationTokenSource()" in scope
     assert "public async Task<bool> RunAsync<T>" in scope
     assert "if (!IsCurrent(lease)) return false;" in scope

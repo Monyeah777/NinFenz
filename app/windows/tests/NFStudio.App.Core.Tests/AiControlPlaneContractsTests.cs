@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -54,7 +55,7 @@ internal static class AiControlPlaneContractsTests
                 r = svc.Show(null, null, 0);
                 check(probe.Last.In["seq"]?.GetValue<int>() == 0 && probe.Last.In["action_id"] is null, p + "show null id / seq zero");
 
-                r = svc.Journal(null);
+                r = svc.Journal(NullText);
                 check(r.Ok && probe.Last.Op == "action-journal" && probe.Last.In["session_id"]?.GetValue<string>() == "", p + "journal null session");
                 r = svc.Journal("  s1  ");
                 check(probe.Last.In["session_id"]?.GetValue<string>() == "s1", p + "journal trims session");
@@ -67,7 +68,7 @@ internal static class AiControlPlaneContractsTests
                     && !probe.Last.In.ContainsKey("to_seq"), p + "replay without to_seq");
                 r = svc.Replay(" s1 ", 2);
                 check(probe.Last.In["session_id"]?.GetValue<string>() == "s1" && probe.Last.In["to_seq"]?.GetValue<int>() == 2, p + "replay with to_seq");
-                r = svc.Replay(null, 0);
+                r = svc.Replay(NullText, 0);
                 check(probe.Last.In["session_id"]?.GetValue<string>() == "" && probe.Last.In["to_seq"]?.GetValue<int>() == 0, p + "replay null session to_seq zero");
 
                 r = svc.Verify();
@@ -77,7 +78,7 @@ internal static class AiControlPlaneContractsTests
                 r = svc.Verify("  sess_2 ");
                 check(probe.Last.In["session_id"]?.GetValue<string>() == "sess_2", p + "verify trims session");
 
-                r = svc.Preview(null, null, null, null);
+                r = svc.Preview(NullText, NullText, NullText, NullText);
                 var actor = probe.Last.In["actor"] as JsonObject;
                 check(r.Ok && probe.Last.Op == "action-preview"
                     && probe.Last.In["kind"]?.GetValue<string>() == ""
@@ -115,7 +116,7 @@ internal static class AiControlPlaneContractsTests
                 r = svc.Apply("  act_2 ", true);
                 check(r.Ok && probe.Last.Op == "action-apply" && probe.Last.In["action_id"]?.GetValue<string>() == "act_2"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "apply confirmed trims");
-                r = svc.Apply(null, false);
+                r = svc.Apply(NullText, false);
                 check(probe.Last.In["action_id"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false, p + "apply null declines");
 
                 r = svc.Undo(null, null, false);
@@ -135,13 +136,13 @@ internal static class AiControlPlaneContractsTests
                 r = svc.Reject("  act_3 ", "   unsafe   ");
                 check(r.Ok && probe.Last.Op == "action-reject" && probe.Last.In["action_id"]?.GetValue<string>() == "act_3"
                     && probe.Last.In["reason"]?.GetValue<string>() == "unsafe", p + "reject trims");
-                r = svc.Reject(null, null);
+                r = svc.Reject(NullText, NullText);
                 check(probe.Last.In["action_id"]?.GetValue<string>() == "" && probe.Last.In["reason"]?.GetValue<string>() == "", p + "reject nulls");
 
                 r = svc.SessionUndo("  s9  ", 0, true);
                 check(r.Ok && probe.Last.Op == "action-session-undo" && probe.Last.In["session_id"]?.GetValue<string>() == "s9"
                     && probe.Last.In["to_seq"]?.GetValue<int>() == 0 && probe.Last.In["confirm"]?.GetValue<bool>() == true, p + "session undo");
-                r = svc.SessionUndo(null, -1, false);
+                r = svc.SessionUndo(NullText, -1, false);
                 check(probe.Last.In["session_id"]?.GetValue<string>() == "" && probe.Last.In["to_seq"]?.GetValue<int>() == -1
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false, p + "session undo boundary");
 
@@ -174,7 +175,7 @@ internal static class AiControlPlaneContractsTests
 
                 var r = svc.RuleList();
                 check(r.Ok && probe.Last.Op == "card-rule-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "rule list");
-                r = svc.RuleShow(null);
+                r = svc.RuleShow(NullText);
                 check(r.Ok && probe.Last.Op == "card-rule-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "rule show null");
                 r = svc.RuleShow("  cover ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "cover", p + "rule show trims");
@@ -207,16 +208,16 @@ internal static class AiControlPlaneContractsTests
                 check(r.Ok && probe.Last.Op == "card-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list");
                 r = svc.Show("  d1 ");
                 check(r.Ok && probe.Last.Op == "card-show" && probe.Last.In["id"]?.GetValue<string>() == "d1" && !probe.Last.In.ContainsKey("digest"), p + "show no digest");
-                r = svc.Show(null, "   ");
+                r = svc.Show(NullText, "   ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("digest"), p + "show blanks");
                 r = svc.Show("d1", "  abc ");
                 check(probe.Last.In["digest"]?.GetValue<string>() == "abc", p + "show trims digest");
-                r = svc.History(null);
+                r = svc.History(NullText);
                 check(r.Ok && probe.Last.Op == "card-history" && probe.Last.In["id"]?.GetValue<string>() == "", p + "history null");
                 r = svc.History("  d1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "d1", p + "history trims");
 
-                r = svc.Diff(null, null, null, null);
+                r = svc.Diff(NullText, null, NullText, null);
                 check(r.Ok && probe.Last.Op == "card-diff" && probe.Last.In["from_id"]?.GetValue<string>() == ""
                     && probe.Last.In["to_id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("from_digest")
                     && !probe.Last.In.ContainsKey("to_digest"), p + "diff nulls");
@@ -255,7 +256,7 @@ internal static class AiControlPlaneContractsTests
                     && probe.Last.In["card_id"]?.GetValue<string>() == "c1" && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && !probe.Last.In.ContainsKey("expect_deck_digest") && !probe.Last.In.ContainsKey("at")
                     && !probe.Last.In.ContainsKey("by"), p + "reset defaults");
-                r = svc.Reset(null, null, false, " exp ", " at ", " by ");
+                r = svc.Reset(NullText, NullText, false, " exp ", " at ", " by ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["card_id"]?.GetValue<string>() == ""
                     && probe.Last.In["expect_deck_digest"]?.GetValue<string>().Trim() == "exp"
                     && probe.Last.In["at"]?.GetValue<string>().Trim() == "at" && probe.Last.In["by"]?.GetValue<string>().Trim() == "by", p + "reset null ids plus full optionals");
@@ -292,12 +293,12 @@ internal static class AiControlPlaneContractsTests
                     && !probe.Last.In.ContainsKey("candidate_id"), p + "show batch");
                 r = svc.Show("  cd_1 ");
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "cd_1" && !probe.Last.In.ContainsKey("batch_id"), p + "show candidate trims");
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("batch_id"), p + "show null");
                 r = svc.Show("   ");
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "", p + "show blank");
 
-                r = svc.Diff(null);
+                r = svc.Diff(NullText);
                 check(r.Ok && probe.Last.Op == "candidate-diff" && probe.Last.In["candidate_id"]?.GetValue<string>() == "", p + "diff null");
                 r = svc.Diff("  cd_2 ");
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "cd_2", p + "diff trims");
@@ -327,7 +328,7 @@ internal static class AiControlPlaneContractsTests
                     && probe.Last.In["origin"]?["model"]?["provider"]?.GetValue<string>() == "prov"
                     && probe.Last.In["origin"]?["model"]?["name"]?.GetValue<string>() == "model-x"
                     && probe.Last.In["task_id"]?.GetValue<string>() == "task_1", p + "submit full origin trims");
-                r = svc.Submit(null, "   ", "   ", null, "  only-name ", "   ", "   ");
+                r = svc.Submit(NullText, "   ", "   ", null, "  only-name ", "   ", "   ");
                 check(probe.Last.In["target"]?.GetValue<string>() == "" && !probe.Last.In.ContainsKey("outputs")
                     && probe.Last.In["origin"]?["actor"]?.GetValue<string>() == "agent:studio"
                     && probe.Last.In["origin"]?["context_digest"]?.GetValue<string>() == ""
@@ -343,25 +344,25 @@ internal static class AiControlPlaneContractsTests
                 check(r.Ok && probe.Last.Op == "candidate-accept" && probe.Last.In["candidate_id"]?.GetValue<string>() == "cd_3"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "looks good"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "accept trims");
-                r = svc.Accept(null, false, null);
+                r = svc.Accept(NullText, false, NullText);
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "", p + "accept nulls");
                 r = svc.Reject("  cd_4 ", "  off scope  ");
                 check(r.Ok && probe.Last.Op == "candidate-reject" && probe.Last.In["candidate_id"]?.GetValue<string>() == "cd_4"
                     && probe.Last.In["reason"]?.GetValue<string>() == "off scope", p + "reject trims");
-                r = svc.Reject(null, null);
+                r = svc.Reject(NullText, NullText);
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "" && probe.Last.In["reason"]?.GetValue<string>() == "", p + "reject nulls");
                 r = svc.Revise("  cd_5 ", "{\"text\":\"rev\"}", "  fix  ");
                 check(r.Ok && probe.Last.Op == "candidate-revise" && probe.Last.In["candidate_id"]?.GetValue<string>() == "cd_5"
                     && probe.Last.In["output"]?["text"]?.GetValue<string>() == "rev" && probe.Last.In["reason"]?.GetValue<string>() == "fix", p + "revise with output");
                 r = svc.Revise("cd_5", "   ", "   ");
                 check(!probe.Last.In.ContainsKey("output") && probe.Last.In["reason"]?.GetValue<string>() == "", p + "revise blank output omitted");
-                r = svc.Revise(null, null, null);
+                r = svc.Revise(NullText, null, NullText);
                 check(probe.Last.In["candidate_id"]?.GetValue<string>() == "" && probe.Last.In["reason"]?.GetValue<string>() == "", p + "revise nulls");
                 r = svc.Discard("  cb_9 ", "  stale  ");
                 check(r.Ok && probe.Last.Op == "candidate-discard" && probe.Last.In["batch_id"]?.GetValue<string>() == "cb_9"
                     && probe.Last.In["reason"]?.GetValue<string>() == "stale", p + "discard trims");
-                r = svc.Discard(null, null);
+                r = svc.Discard(NullText, NullText);
                 check(probe.Last.In["batch_id"]?.GetValue<string>() == "" && probe.Last.In["reason"]?.GetValue<string>() == "", p + "discard nulls");
 
                 probe.Fail = true;
@@ -428,15 +429,15 @@ internal static class AiControlPlaneContractsTests
                 check(r.Ok && probe.Last.Op == "ai-ledger-append" && probe.Last.In["source_kind"]?.GetValue<string>() == "candidate"
                     && probe.Last.In["source_id"]?.GetValue<string>() == "cd_1" && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && probe.Last.In["reason"]?.GetValue<string>() == "  why  " && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "append payload");
-                r = svc.Append(null, null, false, null);
+                r = svc.Append(NullText, NullText, false, NullText);
                 check(probe.Last.In["source_kind"]?.GetValue<string>() == "" && probe.Last.In["source_id"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == "", p + "append nulls");
 
-                r = svc.Export("json", " out/a.json ", false, null);
+                r = svc.Export("json", " out/a.json ", false, NullText);
                 check(r.Ok && probe.Last.Op == "ai-ledger-export" && probe.Last.In["format"]?.GetValue<string>() == "json"
                     && probe.Last.In["out"]?.GetValue<string>() == "out/a.json" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In.Count == 6, p + "export defaults");
-                r = svc.Export(null, null, true, "  r  ", "provider:pr_1");
+                r = svc.Export(NullText, NullText, true, "  r  ", "provider:pr_1");
                 check(probe.Last.In["format"]?.GetValue<string>() == "" && probe.Last.In["out"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "  r  "
                     && probe.Last.In["kind"]?.GetValue<string>() == "provider" && probe.Last.In["id"]?.GetValue<string>() == "pr_1", p + "export objectRef splits");

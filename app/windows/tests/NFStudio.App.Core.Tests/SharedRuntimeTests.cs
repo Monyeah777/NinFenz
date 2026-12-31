@@ -18,14 +18,95 @@ internal static class SharedRuntimeTests
             CompetingEdits(check, home);
             ExportChecks(check, home);
             Lifetime(check);
+            Navigation(check);
+            Catalog(check);
             PortRouting(check, home);
             Diagnostics(check, home);
+            Recovery(check, home);
         }
         finally
         {
             StartupDiag.Init(previous);
             CoreTestSupport.TryDelete(home);
         }
+    }
+
+    private static void Catalog(Action<bool, string> check)
+    {
+        using var input = JsonDocument.Parse("""
+            {"z": [2.50,true,null,{"registry_digest":"keep","a":"\u4e2d\n"}], "registry_digest":"ignore","a":"<title>"}
+            """);
+        const string expected = """{"a":"<title>","z":[2.50,true,null,{"a":"中\n","registry_digest":"keep"}]}""";
+        var bytes = System.Text.Encoding.UTF8.GetBytes(expected);
+        var digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+        check(CapabilityCatalog.CanonicalDigest(input.RootElement) == digest,
+            "UTF-8 catalog canonicalization preserves nested digest fields, numeric spelling and escaped text");
+    }
+
+    private static void Navigation(Action<bool, string> check)
+    {
+        var scope = new PageOperationScope();
+        var prior = scope.Begin();
+        Task<bool>? reentry = null;
+        var completedInCallback = false;
+        using var registration = prior.Token.Register(() =>
+        {
+            reentry = Task.Run(() =>
+            {
+                if (scope.IsCurrent(prior)) return false;
+                scope.EnsureActive();
+                return scope.IsCurrent(scope.Begin());
+            });
+            completedInCallback = reentry.Wait(TimeSpan.FromSeconds(2));
+        });
+        scope.Cancel();
+        check(reentry?.GetAwaiter().GetResult() == true && completedInCallback, "navigation callback may re-enter without holding the scope lock");
+        check(!scope.IsCurrent(prior) && prior.Token.IsCancellationRequested && scope.IsCurrent(scope.Begin()),
+            "old callback cancellation cannot cancel a re-entered page");
+        scope.Cancel();
+        scope.Cancel();
+        check(scope.Token.IsCancellationRequested && !scope.IsCurrent(scope.Begin()), "leaving twice leaves the scope inactive");
+        scope.EnsureActive();
+        check(scope.IsCurrent(scope.Begin()), "new navigation after cancellation stays usable");
+        var notified = false;
+        using var notify = scope.Token.Register(() => notified = true);
+        using var failure = scope.Token.Register(() => throw new InvalidOperationException("callback test"));
+        scope.Cancel();
+        check(notified && scope.Token.IsCancellationRequested, "throwing cancellation listener cannot block navigation or other listeners");
+    }
+
+    private static void Recovery(Action<bool, string> check, string home)
+    {
+        var root = Path.Combine(home, "boot");
+        StartupDiag.Init(root);
+        var state = Path.Combine(root, "state");
+        var marks = Path.Combine(state, "boot-marks.json");
+        var now = DateTimeOffset.UtcNow;
+        var recent = new { boot = "prior", at = now, completed = false };
+        CoreTestSupport.WriteText(marks, JsonSerializer.Serialize(new object?[] { null, recent, recent,
+            new { boot = "later", at = now.AddHours(1), completed = false } }));
+        var windows = Enumerable.Range(0, 8).AsParallel().Select(_ => StartupDiag.BeginBoot()).ToArray();
+        check(windows.All(recovery => !recovery), "duplicate, corrupt, future and concurrent window markers cannot trigger recovery");
+        StartupDiag.CompleteBoot();
+        StartupDiag.BeginBoot();
+        using (var doc = JsonDocument.Parse(File.ReadAllText(marks)))
+        {
+            var current = doc.RootElement.EnumerateArray().Where(m => m.GetProperty("boot").GetString() == StartupDiag.BootId).ToArray();
+            check(current.Length == 1 && current[0].GetProperty("completed").GetBoolean(), "a second window never reopens the completed process boot");
+        }
+        CoreTestSupport.WriteText(marks, JsonSerializer.Serialize(new[] { recent, new { boot = "second", at = now, completed = false } }));
+        check(StartupDiag.BeginBoot(), "distinct incomplete process starts still trigger recovery");
+        CoreTestSupport.WriteText(Path.Combine(state, "notes.txt"), "unrelated workspace notes");
+        StartupDiag.Mark("bundle-probe");
+        var bundle = Path.Combine(root, "diagnostics.zip");
+        check(StartupDiag.ExportBundle(bundle) == bundle, "diagnostics export succeeds");
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(bundle))
+            check(zip.GetEntry("state/boot-marks.json") is not null && zip.GetEntry("state/notes.txt") is null,
+                "diagnostics include boot marks and omit unrelated state");
+        var saved = File.ReadAllBytes(bundle);
+        using var busy = new FileStream(marks, FileMode.Open, FileAccess.Read, FileShare.None);
+        check(StartupDiag.ExportBundle(bundle) is null && File.ReadAllBytes(bundle).SequenceEqual(saved),
+            "failed bundle assembly preserves the previous complete archive");
     }
 
     private static void ExportChecks(Action<bool, string> check, string home)

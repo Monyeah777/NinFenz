@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -26,7 +27,7 @@ internal static class OfflineDiffContractsTests
                 check(svc.Root == home, p + "root explicit");
                 check(new OfflineTaskPackageService(probe.Client).Root == HomePaths.DataHome(), p + "root default");
 
-                var r = svc.Export(null, null, null, false, null);
+                var r = svc.Export(NullText, NullText, NullText, false, NullText);
                 check(r.Ok && probe.Last.Op == "task-package-export" && probe.Last.In["task_id"]?.GetValue<string>() == ""
                     && probe.Last.In["call_id"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In["by"]?.GetValue<string>() == "studio"
@@ -40,11 +41,11 @@ internal static class OfflineDiffContractsTests
 
                 r = svc.Inspect("  pkg.zip ");
                 check(r.Ok && probe.Last.Op == "task-package-inspect" && probe.Last.In["zip"]?.GetValue<string>() == "pkg.zip", p + "inspect trims");
-                r = svc.Inspect(null);
+                r = svc.Inspect(NullText);
                 check(probe.Last.In["zip"]?.GetValue<string>() == "", p + "inspect null");
                 r = svc.Verify("  pkg.zip ");
                 check(r.Ok && probe.Last.Op == "task-package-verify" && probe.Last.In["zip"]?.GetValue<string>() == "pkg.zip", p + "verify trims");
-                r = svc.Verify(null);
+                r = svc.Verify(NullText);
                 check(probe.Last.In["zip"]?.GetValue<string>() == "", p + "verify null");
                 r = svc.List();
                 check(r.Ok && probe.Last.Op == "task-package-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list");
@@ -52,10 +53,10 @@ internal static class OfflineDiffContractsTests
                 r = svc.RunResult("   ", "  run1 ");
                 check(r.Ok && probe.Last.Op == "task-package-run-result" && probe.Last.In["run_id"]?.GetValue<string>() == "run1"
                     && !probe.Last.In.ContainsKey("zip") && probe.Last.In["root"]?.GetValue<string>() == home, p + "run result blank zip omitted");
-                r = svc.RunResult("  pkg.zip ", null);
+                r = svc.RunResult("  pkg.zip ", NullText);
                 check(probe.Last.In["zip"]?.GetValue<string>() == "pkg.zip" && probe.Last.In["run_id"]?.GetValue<string>() == "", p + "run result trims zip");
 
-                r = svc.ImportResult(null, null, false, null);
+                r = svc.ImportResult(NullText, NullText, false, NullText);
                 check(r.Ok && probe.Last.Op == "task-package-import-result" && probe.Last.In["zip"]?.GetValue<string>() == ""
                     && probe.Last.In["result_file"]?.GetValue<string>() == "" && probe.Last.In["confirm"]?.GetValue<bool>() == false
                     && probe.Last.In["reason"]?.GetValue<string>() == "" && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "import result nulls");
@@ -64,7 +65,7 @@ internal static class OfflineDiffContractsTests
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "  why  "
                     && probe.Last.In["by"]?.GetValue<string>() == "me", p + "import result full");
 
-                r = svc.Confirm(null, null, null, false);
+                r = svc.Confirm(NullText, NullText, NullText, false);
                 check(r.Ok && probe.Last.Op == "task-package-confirm" && probe.Last.In["result_id"]?.GetValue<string>() == ""
                     && probe.Last.In["by"]?.GetValue<string>() == "" && probe.Last.In["reason"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false, p + "confirm nulls");
@@ -74,11 +75,11 @@ internal static class OfflineDiffContractsTests
 
                 r = svc.ResultShow("  res1 ");
                 check(r.Ok && probe.Last.Op == "task-package-result-show" && probe.Last.In["result_id"]?.GetValue<string>() == "res1", p + "result show trims");
-                r = svc.ResultShow(null);
+                r = svc.ResultShow(NullText);
                 check(probe.Last.In["result_id"]?.GetValue<string>() == "", p + "result show null");
                 r = svc.ResultVerify("  res1 ");
                 check(r.Ok && probe.Last.Op == "task-package-result-verify" && probe.Last.In["result_id"]?.GetValue<string>() == "res1", p + "result verify trims");
-                r = svc.ResultVerify(null);
+                r = svc.ResultVerify(NullText);
                 check(probe.Last.In["result_id"]?.GetValue<string>() == "", p + "result verify null");
                 r = svc.ResultList();
                 check(r.Ok && probe.Last.Op == "task-package-result-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "result list");
@@ -143,11 +144,11 @@ internal static class OfflineDiffContractsTests
                 r = svc.Build("x", "y", 5);
                 check(probe.Last.In["context"]?.GetValue<int>() == 5 && probe.Last.In["from"]?["kind"]?.GetValue<string>() == "assembly", p + "build context");
 
-                r = svc.Show(null);
+                r = svc.Show(NullText);
                 check(r.Ok && probe.Last.Op == "diff-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "show null");
                 r = svc.Show("  ad1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "ad1", p + "show trims");
-                r = svc.Verify(null);
+                r = svc.Verify(NullText);
                 check(r.Ok && probe.Last.Op == "diff-verify" && probe.Last.In["id"]?.GetValue<string>() == "", p + "verify null");
                 r = svc.Verify("  ad1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "ad1", p + "verify trims");
@@ -159,14 +160,14 @@ internal static class OfflineDiffContractsTests
                 check(r.Ok && probe.Last.Op == "diff-save" && probe.Last.In["report"]?["id"]?.GetValue<string>() == "ad1"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "why"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "save full");
-                r = svc.Save(report, false, null);
+                r = svc.Save(report, false, NullText);
                 check(probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == "", p + "save null reason");
 
                 r = svc.Accept("  ad1 ", "  from ", true, "  why  ");
                 check(r.Ok && probe.Last.Op == "diff-accept" && probe.Last.In["id"]?.GetValue<string>() == "ad1"
                     && probe.Last.In["side"]?.GetValue<string>() == "from" && probe.Last.In["confirm"]?.GetValue<bool>() == true
                     && probe.Last.In["reason"]?.GetValue<string>() == "why" && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "accept full");
-                r = svc.Accept(null, null, false, null);
+                r = svc.Accept(NullText, NullText, false, NullText);
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["side"]?.GetValue<string>() == ""
                     && probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == "", p + "accept nulls");
                 r = svc.ListAcceptances();
@@ -180,7 +181,7 @@ internal static class OfflineDiffContractsTests
                 r = svc.Source("  ad1 ", "  change1 ");
                 check(r.Ok && probe.Last.Op == "diff-source" && probe.Last.In["id"]?.GetValue<string>() == "ad1"
                     && probe.Last.In["change_id"]?.GetValue<string>() == "change1", p + "source trims");
-                r = svc.Source(null, null);
+                r = svc.Source(NullText, NullText);
                 check(probe.Last.In["id"]?.GetValue<string>() == "" && probe.Last.In["change_id"]?.GetValue<string>() == "", p + "source nulls");
 
                 probe.Fail = true;

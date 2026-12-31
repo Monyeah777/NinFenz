@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using static NFStudio.App.Core.Tests.CoreWrapperProbe;
 
 namespace NFStudio.App.Core.Tests;
 
@@ -27,7 +28,7 @@ internal static class RegressionContractsTests
                     && probe.Last.In["suite"]?["id"]?.GetValue<string>() == "s1", p + "validate suite without root");
                 r = svc.ListSuites();
                 check(r.Ok && probe.Last.Op == "regression-suite-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list suites");
-                r = svc.ShowSuite(null);
+                r = svc.ShowSuite(NullText);
                 check(r.Ok && probe.Last.Op == "regression-suite-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "show suite null");
                 r = svc.ShowSuite("  s1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "s1", p + "show suite trims");
@@ -35,10 +36,10 @@ internal static class RegressionContractsTests
                 check(r.Ok && probe.Last.Op == "regression-suite-save" && probe.Last.In["suite"]?["id"]?.GetValue<string>() == "s1"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "why"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "save suite");
-                r = svc.SaveSuite(suite, false, null);
+                r = svc.SaveSuite(suite, false, NullText);
                 check(probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == "", p + "save suite null reason");
 
-                r = svc.Run(null, null, null, null, false, false, null);
+                r = svc.Run(null, null, null, null, false, false, NullText);
                 check(r.Ok && probe.Last.Op == "regression-run" && probe.Last.In.Count == 1, p + "run empty");
                 r = svc.Run(" sid ", suite, " path ", " a, ,b ", true, true, "r");
                 check(probe.Last.In["suite"]?["id"]?.GetValue<string>() == "s1" && !probe.Last.In.ContainsKey("suite_path")
@@ -50,16 +51,16 @@ internal static class RegressionContractsTests
                     && !probe.Last.In.ContainsKey("suite") && !probe.Last.In.ContainsKey("changed"), p + "run suite path wins over id");
                 r = svc.Run("  sid  ", null, "   ", " only ", false, false, "r");
                 check(probe.Last.In["suite_id"]?.GetValue<string>() == "sid" && probe.Last.In["changed"] is JsonArray { Count: 1 }, p + "run suite id and single changed");
-                r = svc.Run("   ", null, "   ", null, false, false, null);
+                r = svc.Run("   ", null, "   ", null, false, false, NullText);
                 check(probe.Last.In.Count == 1, p + "run blanks omitted");
 
                 r = svc.ListReports();
                 check(r.Ok && probe.Last.Op == "regression-report-list" && probe.Last.In["root"]?.GetValue<string>() == home, p + "list reports");
-                r = svc.ShowReport(null);
+                r = svc.ShowReport(NullText);
                 check(r.Ok && probe.Last.Op == "regression-report-show" && probe.Last.In["id"]?.GetValue<string>() == "", p + "show report null");
                 r = svc.ShowReport("  r1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "r1", p + "show report trims");
-                r = svc.VerifyReport(null);
+                r = svc.VerifyReport(NullText);
                 check(r.Ok && probe.Last.Op == "regression-report-verify" && probe.Last.In["id"]?.GetValue<string>() == "", p + "verify report null");
                 r = svc.VerifyReport("  r1 ");
                 check(probe.Last.In["id"]?.GetValue<string>() == "r1", p + "verify report trims");
@@ -67,7 +68,7 @@ internal static class RegressionContractsTests
                 check(r.Ok && probe.Last.Op == "regression-report-save" && probe.Last.In["report"]?["id"]?.GetValue<string>() == "r1"
                     && probe.Last.In["confirm"]?.GetValue<bool>() == true && probe.Last.In["reason"]?.GetValue<string>() == "why"
                     && probe.Last.In["by"]?.GetValue<string>() == "studio", p + "save report");
-                r = svc.SaveReport(report, false, null);
+                r = svc.SaveReport(report, false, NullText);
                 check(probe.Last.In["confirm"]?.GetValue<bool>() == false && probe.Last.In["reason"]?.GetValue<string>() == "", p + "save report null reason");
 
                 r = svc.Deliverable(null, null, null, null, null);
