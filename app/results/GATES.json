@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 524,
+        "scanned_files": 525,
         "void_hits": 0
       },
       "status": "covered",
@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "87205fff243d909f381eadcc2e326bb143a3d467",
+  "head": "700c4f542f8f7252e2928686aa3401001203382e",
   "open_items": [
     {
       "id": "S3",
