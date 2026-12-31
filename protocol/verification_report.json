@@ -524,7 +524,7 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 14142,
+        "files": 14144,
         "kernel": 2623,
         "kernel_no_self": 397,
         "rules": 9,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "e48791a64c56d5cf7899068b33c08342dd37bba1b06889259a75a8e04713bc9e",
+  "root_digest": "afade2255758d18d69aefcfeccaed7219cb6868d5e75c1abdf6cfcefd42c5ab2",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

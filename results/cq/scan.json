@@ -154,7 +154,7 @@
       "issues": 0
     },
     "syntax-python": {
-      "files": 2666,
+      "files": 2668,
       "issues": 0
     },
     "vulture": {
@@ -2022,7 +2022,7 @@
     "P2": 36,
     "P3": 132
   },
-  "fingerprint": "59426dafdb256ecb5606e76c16dcdb68d6051cb677cf923181a8f7c237e7fb67",
+  "fingerprint": "bd925eb2a250888be7d2e59418f681885e2e55da03a7b1c4585ab7d9c2b581f8",
   "hotspots": [
     {
       "complexity": 32,

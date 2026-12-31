@@ -1,7 +1,7 @@
 {
-  "bytes": 15036888,
+  "bytes": 15036873,
   "count": 1019,
-  "digest": "78aa6b222b136d790382163ddf789f547958aff57fc1a5f834dcce466e4885b1",
+  "digest": "5475f6f2d766b260e15dd08ddb18bc16e29069fd7d734346f963c42c0d017a9c",
   "materials": [
     {
       "bytes": 102,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "e9727ffc85981e3a9f672aaafbbb40f25eaba1baba3a161d63b27d877c028865"
+      "sha256": "578e4cce956138b10b8b98c56afa4a0413605b749a87d4944f992dc1f62f53bf"
     },
     {
       "bytes": 6461,
@@ -3659,9 +3659,9 @@
       "sha256": "c90f7b6e69c18d43e381b2789bf21eb0b7ccf677f8120ca78ba6c104658692b7"
     },
     {
-      "bytes": 306,
+      "bytes": 291,
       "path": "protocol/approvals/protocol__conformance_report.json",
-      "sha256": "c4a8401fd1d37cf9b48629bf8067dca64321f3a4b88b1b9e7d88a96e74bd2b4b"
+      "sha256": "28362ea8619c68d1679fd317346709e94bafc2139b434fe5c2bdec6887b6076c"
     },
     {
       "bytes": 46556,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "fe74fdaf3ccff683b37cafcfb1b5965cf2d440fd78093dbe23116c15a3526275"
+      "sha256": "7a5c64b82bab2bcfb6bae7dd4f3c5509bb178ba5cffeb9765b326fdef96c44db"
     },
     {
       "bytes": 918,
@@ -4231,7 +4231,7 @@
     {
       "bytes": 581210,
       "path": "protocol/role_coordinates.json",
-      "sha256": "1dfcfbf5c4e8ec827e96c34fb09476a9307088f680bf7f09119aad251266d692"
+      "sha256": "6543d14b5fad5f6454ba3fa02b322b01056f0209a75c88ae48c29624132558fe"
     },
     {
       "bytes": 25895,
@@ -4416,7 +4416,7 @@
     {
       "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "c6d6b9d20ca08a81eae4b7d804f6d87567fbc4ca2da15b027a3661e36940c732"
+      "sha256": "fac029713a473d07f6dfaf4b28332c61376543b019de1c6001cb858fe288a96f"
     },
     {
       "bytes": 4160,
