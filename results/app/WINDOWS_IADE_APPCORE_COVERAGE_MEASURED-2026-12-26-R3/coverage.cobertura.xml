@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <coverage line-rate="0.833320189274448" branch-rate="0.7020335985853228" complexity="14503" version="1.9" timestamp="1798222333" lines-covered="21133" lines-valid="25360" branches-covered="9528" branches-valid="13572">
   <packages>
     <package line-rate="0.833320189274448" branch-rate="0.7020335985853228" complexity="14503" name="NFStudio.App.Core">
