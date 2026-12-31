@@ -22,5 +22,5 @@
 # Optional real-PDF renderer for `nf multiform-export` format "pdf" (soft dependency;
 # when missing the pdf target fails honestly as render_failed / no fake artifacts).
 # Mirror of [project.optional-dependencies].render in pyproject.toml; install via
-#   pip install -e .[render]   (or: pip install reportlab==5.1.3)
+#   pip install -e .[render]   (or: pip install reportlab==5.2.0)
 reportlab==5.1.3
