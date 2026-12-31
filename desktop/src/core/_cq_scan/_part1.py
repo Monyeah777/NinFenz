@@ -326,11 +326,11 @@ def _fingerprint(root: str, tc: Dict[str, Any]) -> str:
         if tid == "python":
             m = re.search(r"(\d+)\.(\d+)", ver)
             if m:
-                parts.append("python=%s.%s" % (m.group(1), m.group(2)))
+                parts.append(f"python={m.group(1)}.{m.group(2)}")
         elif tid in pinned:
             m = re.search(r"(\d+\.\d+(?:\.\d+)?)", ver)
             if m:
-                parts.append("%s=%s" % (tid, m.group(1)))
+                parts.append(f"{tid}={m.group(1)}")
     versions = "|".join(sorted(parts))
     digest.update(("|" + versions + "|" + ",".join(DIMS)).encode("utf-8"))
     return digest.hexdigest()
