@@ -23,7 +23,7 @@ subjects:
   - desktop/tests/test_import_injection.py:b576a9c4ade045b686a888f0dd5c3fd8b46788bbcf9fbdc71b195d983f50b84b
   - desktop/tests/test_gap_review.py:abd7d8b73356ac7da02c62ce6f0c2c51a20cd26755253e0817d93751eab845a0
   - desktop/tests/test_explain_coverage.py:015b68d9207bfe43ff9669a3ea488b070bce3cd10efc96de7ee0aa12796264d6
-  - desktop/tests/test_doc_reachability.py:04442fb3912132a265fd3157e4ba4916fdb07cc95b43819f6b575e28e2d82ed3
+  - desktop/tests/test_doc_reachability.py:df3183d6b4973a3a4b817de4d5859d338b7a459878c1985aa075aae907849ded
   - desktop/tests/test_dead_code.py:7dea7cfecada1a601a49646ead05bdfab59665c8739c768fa3cbccf131fa494a
   - desktop/tests/test_daemon_parity.py:e22c8cd124901476720069544684962cc2e646c71e3ccb30f980bf26c586704c
   - desktop/tests/test_concept_graph_gate.py:2a44468a58648d05497f14e25b782d2e2e55143900b1b19e9ecb18a8e3335c57
@@ -34,6 +34,8 @@ subjects:
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
   - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
 ---
+> 重审（2026-12-31）：CI 门禁收口：契约测试与文档数字修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）

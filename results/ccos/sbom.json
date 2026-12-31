@@ -1,7 +1,7 @@
 {
-  "bytes": 15036873,
+  "bytes": 15036878,
   "count": 1019,
-  "digest": "5475f6f2d766b260e15dd08ddb18bc16e29069fd7d734346f963c42c0d017a9c",
+  "digest": "376c0755df9ed0f3c7b6e99bcc854b1bdcb9b572826877c01ac6b94b0f9ff30c",
   "materials": [
     {
       "bytes": 102,
@@ -3581,7 +3581,7 @@
     {
       "bytes": 3568,
       "path": "docs/ccos/one-shot-audits.md",
-      "sha256": "6c11ec9be9b34bfe5b8221d22921fac4c3690c4d002bfc61c755bdb350fd3622"
+      "sha256": "674ded8cd9b2e5cbbbd6aadca022ec2235755c04ca53ab3db563812a70d3981c"
     },
     {
       "bytes": 3563,
@@ -3604,9 +3604,9 @@
       "sha256": "ced8ef78460e3621be92c8188b827faa640c40d1656f9cd8218227d1270db9ba"
     },
     {
-      "bytes": 4745,
+      "bytes": 4749,
       "path": "docs/ccos/supply-chain-v0.md",
-      "sha256": "ed1bde4b4732f383334bf2bd8d629b576554898784fad8b3d03ea4818c42c5f4"
+      "sha256": "eb91d755262343fa805a13c3862aabfe7e09e87ba2850d6d6d602640be1bdca8"
     },
     {
       "bytes": 9854,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "578e4cce956138b10b8b98c56afa4a0413605b749a87d4944f992dc1f62f53bf"
+      "sha256": "d478a1d99bae65aef378a5d3167a6f163898b398a074c5889693ad0694df15a7"
     },
     {
       "bytes": 6461,
@@ -3754,9 +3754,9 @@
       "sha256": "f99383c4697f64c850fb87346eb9c4b490cdcd02ceccf18059d86c2afb2dd55e"
     },
     {
-      "bytes": 28222,
+      "bytes": 28223,
       "path": "protocol/coupling_baseline.json",
-      "sha256": "633b524d04fc4d47b622696b9346a45168d784786b6c0e087d83ae09b1f7ca18"
+      "sha256": "0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2"
     },
     {
       "bytes": 2588,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "7a5c64b82bab2bcfb6bae7dd4f3c5509bb178ba5cffeb9765b326fdef96c44db"
+      "sha256": "697a960dbbf22548c93f0332635c985dbe4670aee0778e8b233eef2e7f96bf70"
     },
     {
       "bytes": 918,
@@ -4416,7 +4416,7 @@
     {
       "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "fac029713a473d07f6dfaf4b28332c61376543b019de1c6001cb858fe288a96f"
+      "sha256": "948efa3570f47530c1c7cfba6788ee408b6d4d1d3c6be00d3b3992fdc255ed2c"
     },
     {
       "bytes": 4160,

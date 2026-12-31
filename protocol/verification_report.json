@@ -428,7 +428,7 @@
       "source": "coupling_metrics.scan",
       "stats": {
         "cycles": 0,
-        "metrics_drift": 7,
+        "metrics_drift": 0,
         "metrics_missing": 0,
         "metrics_recorded": 364,
         "modules": 364,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "afade2255758d18d69aefcfeccaed7219cb6868d5e75c1abdf6cfcefd42c5ab2",
+  "root_digest": "3ea273062fbcd43f7ea24446b4e25b233d16187cd2a009bc9f61fe43e2abf7f2",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

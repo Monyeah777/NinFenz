@@ -4,7 +4,7 @@
     "algorithm": "RFC6962-style sha256 domain-separated",
     "count": 66,
     "note": "派生自 protocol/RECEIPTS.json；inclusion proof 留在原回执单根内。",
-    "root": "3d0a6a3a8ebae31229a8b018ada255b2644c63b8c0fbca4636c5cc2725bccd27",
+    "root": "f733f23b51a15736fa6b966b78f82861acb20a8f223fc48be3e0254b4d99f5c3",
     "scope": "protocol"
   },
   "predicateType": "https://ninfenz.dev/attestation/protocol-receipts/v1",
@@ -149,7 +149,7 @@
     },
     {
       "digest": {
-        "sha256": "633b524d04fc4d47b622696b9346a45168d784786b6c0e087d83ae09b1f7ca18"
+        "sha256": "0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2"
       },
       "name": "protocol/coupling_baseline.json"
     },

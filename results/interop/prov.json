@@ -186,7 +186,7 @@
     {
       "@id": "nf:file/protocol/coupling_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "633b524d04fc4d47b622696b9346a45168d784786b6c0e087d83ae09b1f7ca18"
+      "nf:sha256": "0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2"
     },
     {
       "@id": "nf:file/protocol/data_contracts.json",

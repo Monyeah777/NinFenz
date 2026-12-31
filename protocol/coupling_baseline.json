@@ -288,8 +288,8 @@
     },
     "combo_compat": {
       "ca": 1,
-      "ce": 6,
-      "i": 0.8571
+      "ce": 5,
+      "i": 0.8333
     },
     "combo_compat_base": {
       "ca": 3,
@@ -322,9 +322,9 @@
       "i": 0.8333
     },
     "combo_workbench_project": {
-      "ca": 3,
+      "ca": 2,
       "ce": 3,
-      "i": 0.5
+      "i": 0.6
     },
     "combo_workbench_query": {
       "ca": 4,
@@ -1033,7 +1033,7 @@
     },
     "mcp_ops": {
       "ca": 0,
-      "ce": 6,
+      "ce": 5,
       "i": 1.0
     },
     "mcp_ops_common": {
@@ -1682,9 +1682,9 @@
       "i": 1.0
     },
     "trust_boundary": {
-      "ca": 4,
+      "ca": 3,
       "ce": 1,
-      "i": 0.2
+      "i": 0.25
     },
     "unknown_policy": {
       "ca": 1,
@@ -1703,8 +1703,8 @@
     },
     "v7_cli_multi_auto": {
       "ca": 1,
-      "ce": 0,
-      "i": 0.0
+      "ce": 1,
+      "i": 0.5
     },
     "v7_cli_readonly_auto": {
       "ca": 1,
@@ -1717,14 +1717,14 @@
       "i": 0.5
     },
     "v7_cli_write_auto": {
-      "ca": 1,
+      "ca": 3,
       "ce": 0,
       "i": 0.0
     },
     "v7_cli_write_discovered_auto": {
       "ca": 1,
-      "ce": 0,
-      "i": 0.0
+      "ce": 1,
+      "i": 0.5
     },
     "v7_cli_write_seeded_auto": {
       "ca": 1,

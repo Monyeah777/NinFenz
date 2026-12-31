@@ -99,7 +99,7 @@ class NpmReadmeTest(unittest.TestCase):
         """变异自证：体积数字改错 / 缺复核位 / 缺 sync 口径 / 写安装脚本。"""
         m = VOLUME.search(self.text)
         bad = self.text[:m.start(1)] + "3000" + self.text[m.end(1):]
-        # 件数不一致只在 payload 暂存清单在场时可判（payload/ 是 gitignored 生成物，CI 干净检出不在场）
+        # 件数不一致只在 payload 清单在场时可判（payload/ 是 gitignored 生成物）
         if MANIFEST.is_file():
             self.assertTrue(any("件数" in i for i in npm_issues(bad)))
         no_rev = self.text.replace("复核（2026-11-14）", "复核")

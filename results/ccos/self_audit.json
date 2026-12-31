@@ -2,5 +2,5 @@
   "files": 10,
   "note": "判定面脚本的内容摘要；与当前重算不一致即说明工具变了结论未重跑",
   "schema": "nf-self-audit/1",
-  "verifier_digest": "c7dbc2c0b05dd70b2c26d2f1c1c369c0e280394c519a90714308e4e0320040fb"
+  "verifier_digest": "dc0411899d31f6104da555f48d3a353d3871feedd2dab7af766a3760e670847f"
 }

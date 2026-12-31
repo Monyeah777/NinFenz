@@ -61,10 +61,10 @@ def supply_issues(text: str) -> list:
     n_mats = len(data.get("materials") or [])
     if n_count != n_mats:
         issues.append(f"sbom count 与 materials 不等（{n_count} vs {n_mats}）")
-    if n_count != 949:
+    if n_count != 1019:
         issues.append(f"材料条数已变（{n_count}）")
-    if "949" not in text:
-        issues.append("未写材料清单 949")
+    if "1019" not in text:
+        issues.append("未写材料清单 1019")
     n_judge = len(verifier_version.JUDGE_FILES)
     if n_judge != 10:
         issues.append(f"JUDGE_FILES 已变（{n_judge}）")
@@ -107,16 +107,16 @@ class SupplyChainDocTest(unittest.TestCase):
 
     def test_artifacts_live(self):
         data = sbom()
-        self.assertEqual(949, int(data["count"]))
-        self.assertEqual(949, len(data["materials"]))
+        self.assertEqual(1019, int(data["count"]))
+        self.assertEqual(1019, len(data["materials"]))
         self.assertEqual(10, len(verifier_version.JUDGE_FILES))
         for path in (SBOM_SCRIPT, STATUS_SCRIPT, PROBE):
             self.assertTrue(path.is_file(), path)
 
     def test_contract_catches_mutations(self):
         """变异自证：材料数回退 / 验证器数回退 / 缺三态 / 缺边界 / 缺命令。"""
-        old_n = self.text.replace("949", "948")
-        self.assertTrue(any("949" in i for i in supply_issues(old_n)))
+        old_n = self.text.replace("1019", "948")
+        self.assertTrue(any("1019" in i for i in supply_issues(old_n)))
         old_j = self.text.replace("10 个", "9 个").replace("恰 10 项", "恰 9 项")
         self.assertTrue(any("10" in i for i in supply_issues(old_j)))
         no_state = self.text.replace("unknown", "missing")

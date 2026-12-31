@@ -492,7 +492,8 @@ GUIDANCE_PATH_EXEMPT = {
     "docs/checks.md": "引的是**上游项目** ossf/scorecard 的仓内文件（非本仓路径）",
     "packaging/npm/payload/": "npm 一键包的暂存产物：由 npm run stage 生成，且被 "
                               "packaging/npm/.gitignore 忽略——fresh clone 本就不在场（生成物非仓库"
-                                  "件）",
+                                  "件）",    ".nf-logs/research/v2-100-plan.md":
+        "内部研究档案（gitignored）：agent_bench 报告脚注按设计引用，不在公开仓",
 }
 _CODE_FACE = ("desktop/src/core", "scripts")
 

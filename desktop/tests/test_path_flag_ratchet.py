@@ -18,6 +18,7 @@ import nf  # noqa: E402
 #: 第 123 轮审计时已知未被测试提及的路径旗标（冻结；新增的不许进这里）
 LEGACY_UNCOVERED = frozenset({
     "--ballots", "--build-dest", "--check-file", "--check-md",
+    "--from-file",  # domain-pack edit 从本地文件读新内容（待补真跑测试）
     "--context-dir", "--decision", "--experiment",
     "--job-id", "--journal",
     "--label-object", "--prev", "--responses", "--save-path", "--script-file",

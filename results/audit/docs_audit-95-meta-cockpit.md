@@ -19,12 +19,14 @@ subjects:
   - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
   - protocol/check12_weights.json:455417ea3c377595152571ad9e238a76fec224f1e6acebb905ed5c51323e8b05
-  - protocol/coupling_baseline.json:633b524d04fc4d47b622696b9346a45168d784786b6c0e087d83ae09b1f7ca18
+  - protocol/coupling_baseline.json:0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：契约测试与文档数字修复后重绑（2026-12-31）
+
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）

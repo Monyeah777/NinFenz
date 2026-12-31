@@ -76,16 +76,16 @@ def audit_issues(text: str) -> list:
     if "复核" not in text:
         issues.append("缺「复核」说明")
     names = doc_scripts(text)
-    if len(names) != 5:
-        issues.append(f"文档表脚本数应 5（实测 {len(names)}）：{names}")
+    if len(names) != 8:
+        issues.append(f"文档表脚本数应 8（实测 {len(names)}）：{names}")
     for name in names:
         if not (ROOT / "scripts" / (name + ".py")).is_file():
             issues.append(f"脚本不存在：scripts/{name}.py")
     fo = frozen()
     if frozenset(names) != fo:
         issues.append(f"ORPHANS 与文档表不一致：doc={sorted(names)} frozen={sorted(fo)}")
-    if "5 个" not in text:
-        issues.append("未写「5 个」")
+    if "8 个" not in text:
+        issues.append("未写「8 个」")
     if MOVED_OUT in fo:
         issues.append(f"移出件仍在 ORPHANS：{MOVED_OUT}")
     if not moved_out_has_entry():
@@ -138,8 +138,8 @@ class OneShotAuditsDocTest(unittest.TestCase):
         extra = self.text + "\n| scripts/fake_audit.py | x | y |\n"
         self.assertTrue(any("文档表脚本数" in i or "不一致" in i
                             for i in audit_issues(extra)))
-        old_n = self.text.replace("5 个", "4 个")
-        self.assertTrue(any("5 个" in i for i in audit_issues(old_n)))
+        old_n = self.text.replace("8 个", "7 个")
+        self.assertTrue(any("8 个" in i for i in audit_issues(old_n)))
         moved_back = self.text + "\n移出件 gen_third_party_notices 在 ORPHANS。\n"
         self.assertTrue(any("移出件" in i for i in audit_issues(moved_back)))
         no_cmd = self.text.replace(
