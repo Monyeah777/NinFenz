@@ -71,7 +71,7 @@ def _proposed_package_name(doc: Dict[str, Any], selection: Dict[str, List[str]],
 def _check_materialize_target(repo: Path, doc: Dict[str, Any], package: str) -> None:
     if not PACKAGE_NAME_RE.fullmatch(package):
         raise _fail("组合包名不合形：%r（需 2-40 位中文/字母/数字/_/-）" % package,
-                             'NF-CWB-007（修复指引：按报错说明修正输入或环境后重试）',
+                             'NF-CWB-007',
                              fix="用 --package-name 给一个已有的合法名称（不会覆盖已有包）", path="$.package")
     target = _pkg_dir(repo, package)
     mat = doc.get("materialized") or {}
@@ -79,7 +79,7 @@ def _check_materialize_target(repo: Path, doc: Dict[str, Any], package: str) -> 
         mat.get("selection_digest") == doc.get("selection_digest")
     if target.exists() and not same:
         raise _fail("组合包名已被占用：community/%s（工作台不覆盖已有包）" % package,
-                             'NF-CWB-007（修复指引：按报错说明修正输入或环境后重试）',
+                             'NF-CWB-007',
                              fix="换一个 --package-name；或先手工处理既有包", path="$.package")
     reg_path = repo / "desktop" / "src" / "core" / "registry.json"
     if reg_path.is_file():
@@ -90,7 +90,7 @@ def _check_materialize_target(repo: Path, doc: Dict[str, Any], package: str) -> 
         for p in (reg.get("protocols") or []) if isinstance(reg, dict) else []:
             if isinstance(p, dict) and p.get("package") == package and not same:
                 raise _fail("组合包名已在 registry 登记：%s（工作台不覆盖已有包）" % package,
-                                     'NF-CWB-007（修复指引：按报错说明修正输入或环境后重试）',
+                                     'NF-CWB-007',
                                      fix="换一个 --package-name", path="$.package")
 def _preview_result(doc: Dict[str, Any], out: Dict[str, Any], package: str,
                    selection: Dict[str, List[str]], revision: int) -> Dict[str, Any]:
@@ -116,7 +116,7 @@ def preview_materialize(root: Optional[Any], repo: Optional[Any], wb_id: str, *,
     doc = _load_wb_doc(rt, wb_id, None)
     if expected_revision is not None and int(expected_revision) != int(doc.get("revision") or 0):
         raise _fail("expected_revision=%s 与当前 revision=%s 不一致" % (expected_revision, doc.get("revision")),
-                             'NF-CWB-002（修复指引：按报错说明修正输入或环境后重试）',
+                             'NF-CWB-002',
                              fix="重新 show 后按当前 revision 预览", path="$.expected_revision")
     _require_fresh(rp, doc, "物化")
     sel = doc["selection"]
@@ -126,7 +126,7 @@ def preview_materialize(root: Optional[Any], repo: Optional[Any], wb_id: str, *,
     out = pc.materialize(str(rp), packs=sel["packs"], combo_id=package, category=category or "",
                          write=False, extra_modules=sel["modules"], extra_assets=sel["assets"])
     if not out.get("ok"):
-        raise _fail("不能物化：%s" % out.get("reason"), 'NF-CWB-007（修复指引：按报错说明修正输入或环境后重试）',
+        raise _fail("不能物化：%s" % out.get("reason"), 'NF-CWB-007',
                              fix="按 result.gaps 修复；组合包需要至少一个可借阅模块", path="$.result")
     if str((out.get("certificate") or {}).get("digest") or "") != str((doc["result"].get("certificate") or {}).get("digest") or ""):
         raise _fail("物化引擎重算的证书与工作台保存的证书不一致（源已变，结果陈旧）；请核对输入后重试", "NF-CWB-005",
@@ -139,7 +139,7 @@ def _materialize_preview(rp: Path, doc: Dict[str, Any], sel: Dict[str, List[str]
                                  category=category or "", write=False,
                                  extra_modules=sel["modules"], extra_assets=sel["assets"])
     if not preview_out.get("ok"):
-        raise _fail("不能物化：%s" % preview_out.get("reason"), 'NF-CWB-007（修复指引：按报错说明修正输入或环境后重试）',
+        raise _fail("不能物化：%s" % preview_out.get("reason"), 'NF-CWB-007',
                              fix="按 result.gaps 修复；组合包需要至少一个可借阅模块", path="$.result")
     if str((preview_out.get("certificate") or {}).get("digest") or "") != str((doc["result"].get("certificate") or {}).get("digest") or ""):
         raise _fail("物化引擎重算的证书与工作台保存的证书不一致（源已变，结果陈旧）；请核对输入后重试", "NF-CWB-005",
@@ -153,7 +153,7 @@ def _materialize_execute(rp: Path, doc: Dict[str, Any], sel: Dict[str, List[str]
                          category=category or "", write=True,
                          extra_modules=sel["modules"], extra_assets=sel["assets"])
     if not out.get("ok"):
-        raise _fail("物化失败：%s" % out.get("reason"), 'NF-CWB-008（修复指引：按报错说明修正输入或环境后重试）',
+        raise _fail("物化失败：%s" % out.get("reason"), 'NF-CWB-008',
                              fix="检查源包/registry/权限；未留下产物")
     packages_for_reg = list(sel["packs"])
     if not packages_for_reg:

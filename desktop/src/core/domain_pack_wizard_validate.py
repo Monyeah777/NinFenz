@@ -49,7 +49,7 @@ def new_draft(root: Optional[Any] = None, repo: Optional[Any] = None,
         existing = _load_draft(rt, did)
         if existing["draft_digest"] == rec["draft_digest"]:
             return existing
-        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, 'NF-DPW-005（修复指引：按报错说明修正输入或环境后重试）',
+        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, 'NF-DPW-005',
                           fix="换参数，或显式删除旧草案文件后重试", path="$.id", exit_code=3)
     _save_draft(rt, rec)
     return rec
@@ -85,7 +85,7 @@ def list_drafts(root: Optional[Any] = None) -> Dict[str, Any]:
            "drafts": drafts, "invalid": invalid}
     errs = _schema_errors(doc, "nf-domain-pack-list")
     if errs:
-        raise _fail("草案清单自检失败：%s" % errs[0][:300], 'NF-DPW-001（修复指引：按报错说明修正输入或环境后重试）',
+        raise _fail("草案清单自检失败：%s" % errs[0][:300], 'NF-DPW-001',
                           fix="报告为内部一致性缺陷；请重跑 list", path="$")
     return doc
 
@@ -560,7 +560,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
     rt, rp = _root_path(root), _repo_path(repo)
     rec = _load_draft(rt, draft_id)
     if rec["state"] == "installed" or (rec.get("install") or {}).get("status") == "installed":
-        raise _fail("已安装草案不可再改（%s）；安装包保留只读快照" % rec["id"], 'NF-DPW-023（修复指引：按报错说明修正输入或环境后重试）',
+        raise _fail("已安装草案不可再改（%s）；安装包保留只读快照" % rec["id"], 'NF-DPW-023',
                           fix="新建草案或直接编辑本地安装包（本向导不提供已安装草案回写）", exit_code=3)
     if params is not None and file_path is not None:
         raise _fail("edit 一次只能改参数或改一个文件；请核对输入后重试", "NF-DPW-012", fix="分两次 edit 调用", exit_code=2)
@@ -574,7 +574,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
         merged = {k: rec["params"].get(k) for k in PARAM_KEYS}
         for k, v in params.items():
             if k not in PARAM_KEYS:
-                raise _fail("未知参数：%s" % k, 'NF-DPW-003（修复指引：按报错说明修正输入或环境后重试）', fix="只用 %s" % ", ".join(PARAM_KEYS),
+                raise _fail("未知参数：%s" % k, 'NF-DPW-003', fix="只用 %s" % ", ".join(PARAM_KEYS),
                                   path="$.params.%s" % k, exit_code=2)
             merged[k] = v
         p = normalize_params(merged)
@@ -594,7 +594,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
         files = copy.deepcopy(rec["files"])
         hit = next((f for f in files if f["path"] == file_path), None)
         if hit is None:
-            raise _fail("草案无此文件：%s" % file_path, 'NF-DPW-012（修复指引：按报错说明修正输入或环境后重试）',
+            raise _fail("草案无此文件：%s" % file_path, 'NF-DPW-012',
                               fix="只能改既有生成文件；path 见 nf domain-pack show 的 files[]",
                               path="$.files", exit_code=2)
         if str(hit["content"]) == str(content):
