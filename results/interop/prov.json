@@ -316,7 +316,7 @@
     {
       "@id": "nf:file/protocol/sast_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "7f484796171e0eab278268b6e78b97121d9c8806cd4005133cf35dab7436b864"
+      "nf:sha256": "0dcae1e5f9b2de08b718b0a7c41f644cc53312ba3f6ff70243ee446f9bc6edc6"
     },
     {
       "@id": "nf:file/protocol/schema/asset.schema.json",
