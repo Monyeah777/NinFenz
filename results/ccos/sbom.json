@@ -1,7 +1,7 @@
 {
-  "bytes": 15037685,
+  "bytes": 15037682,
   "count": 1019,
-  "digest": "ad21c99765772596842a8eb72757a51222dc3a92ae3fe0d840618c829034526a",
+  "digest": "2357ebca906863c2d183a09776b561d192def65f946d3fad40716dcc783f1484",
   "materials": [
     {
       "bytes": 102,
@@ -3659,9 +3659,9 @@
       "sha256": "c90f7b6e69c18d43e381b2789bf21eb0b7ccf677f8120ca78ba6c104658692b7"
     },
     {
-      "bytes": 291,
+      "bytes": 288,
       "path": "protocol/approvals/protocol__conformance_report.json",
-      "sha256": "28362ea8619c68d1679fd317346709e94bafc2139b434fe5c2bdec6887b6076c"
+      "sha256": "af81edd45f8168d328e94fded0c5cd453cd509f644f4a05233ccdf6dfdebbc46"
     },
     {
       "bytes": 46556,
