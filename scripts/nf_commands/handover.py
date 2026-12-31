@@ -1,11 +1,8 @@
 """`nf handover`：接力协议（列表 / 单件机检 / 全量机检）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import handover as ho
 
 
 def run(args, root: str, machine_fail) -> int:

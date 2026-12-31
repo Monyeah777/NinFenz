@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from core import json_doc, json_schema
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
+
 from ._entity_types import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
 
 GUIDE = "修复指引："
@@ -23,7 +25,7 @@ REASON_TYPE = "TYPE-NOT-ALLOWED"
 REASON_POLICY = "POLICY-INVALID"
 
 
-def load_schema(root: str = ".", rel: str = ENTITY_SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = ENTITY_SCHEMA_REL) -> dict:
     """读冻结的实体 schema（缺件/坏 JSON 直接抛，不静默降级）。"""
     path = Path(root) / rel
     if not path.is_file():

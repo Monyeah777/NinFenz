@@ -14,10 +14,10 @@
 from __future__ import annotations
 
 import os
-
-from core import atomic_write
 from datetime import date as _date
 from typing import Dict, List
+
+from core import atomic_write
 
 LAST_UPDATED_PREFIX = "> 最后更新："
 INSTRUCTION_MARK = "⛔ 操作指令"

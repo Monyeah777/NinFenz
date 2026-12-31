@@ -1377,16 +1377,19 @@ class NavigationConsistencyTest(unittest.TestCase):
         self.assertEqual(term.zones_of_family("no-such-family"), [])
 
     def test_self_check_flags_bad_zone_family(self):
-        original = term.ZONES
+        # 取 self_check 实际读取的门面模块（reload 后测试模块里的 term 可能是旧对象）
+        from core._terminal import _selfcheck as sc_mod
+        fac = sc_mod._facade()
+        original = fac.ZONES
         bad = tuple([dict(original[0], family="no-such-family")] + list(original[1:]))
-        term.ZONES = bad
+        fac.ZONES = bad
         try:
             tree = nf._collect_cli_tree()
-            issues, _ = term.self_check(nf._shell_command_index(), tree["commands"],
-                                        tree["root_flags"])
+            issues, _ = sc_mod.self_check(nf._shell_command_index(), tree["commands"],
+                                          tree["root_flags"])
             self.assertTrue(any("family 不在能力族名单" in i for i in issues), issues)
         finally:
-            term.ZONES = original
+            fac.ZONES = original
 
 
 class TerminalEfficiencyTest(unittest.TestCase):

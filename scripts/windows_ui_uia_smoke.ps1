@@ -1,5 +1,5 @@
-﻿#requires -Version 5.1
-# NF Studio WinUI real-window UIA smoke - canonical repeatable command (Windows PowerShell 5.1).
+#requires -Version 7.0
+# NF Studio WinUI real-window UIA smoke - canonical repeatable command (PowerShell 7 / pwsh).
 #
 # What it does (no mocking, real process + real desktop):
 #   1. seeds an isolated throwaway data root through the real nf-app-core.exe CLI (journal + IADE doc),
@@ -12,7 +12,7 @@
 #      only when every check passed.
 #
 # Usage:
-#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/windows_ui_uia_smoke.ps1 -OutDir results/app/WINDOWS_IADE_AUDIT-2026-12-21/logs
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows_ui_uia_smoke.ps1 -OutDir results/app/WINDOWS_IADE_AUDIT-2026-12-21/logs
 # Optional: -KeepDataRoot (retain the per-run fixture root for manual inspection), -Exe, -CoreExe, -DataRoot.
 # Prerequisites: built Release x64 app (VS2022 MSBuild) + app/core/target/release/nf_app_core.dll,
 #                an unlocked interactive desktop session (a real window + foreground SendKeys).

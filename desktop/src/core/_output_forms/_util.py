@@ -5,14 +5,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import json
 import os
 import re
+from typing import Any
 
 from core import paths as _paths
-
 
 
 def _gen_id(entry: dict) -> str:

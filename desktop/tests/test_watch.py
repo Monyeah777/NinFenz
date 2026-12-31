@@ -26,10 +26,10 @@ from core import posix_shell as _psh  # noqa: E402
 
 BASH = _psh.find_posix_shell()
 
-from core import daemon as dm  # noqa: E402
 from core import conformance_scan as csc  # noqa: E402
-from core import watch  # noqa: E402
+from core import daemon as dm  # noqa: E402
 from core import session_watch as sw  # noqa: E402
+from core import watch  # noqa: E402
 
 
 def _wait_generation(w, before: int, timeout: float = 5.0) -> bool:
@@ -104,13 +104,13 @@ class ResponseCacheTest(unittest.TestCase):
         dm._code_fingerprint = lambda root: ("pinned-for-cache-test",)
         try:
             dm.set_watcher(_FakeWatcher(generation=11))
-            first = dm.execute(["verify", "--json"], Path(ROOT))  # 首跑（可能触发嵌套会话）
+            first = dm.execute(["verify", "--json"], Path(ROOT), cwd=ROOT)  # 首跑（cwd 锚根）
             dm.set_watcher(_FakeWatcher(generation=11))           # 会话收尾后重挂同代际
-            second = dm.execute(["verify", "--json"], Path(ROOT))
+            second = dm.execute(["verify", "--json"], Path(ROOT), cwd=ROOT)
             self.assertEqual(first, second, "同树两次响应必须逐字段相同（纯函数前提）")
             self.assertEqual(1, dm.cache_stats()["hits"], "同代际第二跑必须命中缓存")
             dm.set_watcher(_FakeWatcher(generation=12))           # 树变了
-            third = dm.execute(["verify", "--json"], Path(ROOT))
+            third = dm.execute(["verify", "--json"], Path(ROOT), cwd=ROOT)
             self.assertEqual(first, third)
             self.assertEqual(1, dm.cache_stats()["hits"], "树变了必须重算（不得回放旧判定）")
         finally:

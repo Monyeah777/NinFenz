@@ -229,6 +229,42 @@
       "referenced": true
     },
     {
+      "module": "combo_compat",
+      "referenced": true
+    },
+    {
+      "module": "combo_compat_base",
+      "referenced": false
+    },
+    {
+      "module": "combo_compat_facts",
+      "referenced": false
+    },
+    {
+      "module": "combo_compat_findings",
+      "referenced": false
+    },
+    {
+      "module": "combo_workbench",
+      "referenced": true
+    },
+    {
+      "module": "combo_workbench_base",
+      "referenced": false
+    },
+    {
+      "module": "combo_workbench_materialize",
+      "referenced": false
+    },
+    {
+      "module": "combo_workbench_project",
+      "referenced": false
+    },
+    {
+      "module": "combo_workbench_query",
+      "referenced": false
+    },
+    {
       "module": "commit_title_guard",
       "referenced": true
     },
@@ -367,6 +403,34 @@
     {
       "module": "domain_pack",
       "referenced": true
+    },
+    {
+      "module": "domain_pack_wizard",
+      "referenced": true
+    },
+    {
+      "module": "domain_pack_wizard_base",
+      "referenced": false
+    },
+    {
+      "module": "domain_pack_wizard_build",
+      "referenced": false
+    },
+    {
+      "module": "domain_pack_wizard_copy",
+      "referenced": false
+    },
+    {
+      "module": "domain_pack_wizard_render",
+      "referenced": false
+    },
+    {
+      "module": "domain_pack_wizard_templates",
+      "referenced": false
+    },
+    {
+      "module": "domain_pack_wizard_validate",
+      "referenced": false
     },
     {
       "module": "drill_fidelity",
@@ -765,6 +829,18 @@
       "referenced": true
     },
     {
+      "module": "mcp_ops_common",
+      "referenced": false
+    },
+    {
+      "module": "mcp_ops_defs",
+      "referenced": false
+    },
+    {
+      "module": "mcp_ops_extras",
+      "referenced": false
+    },
+    {
       "module": "mcp_package",
       "referenced": true
     },
@@ -782,6 +858,10 @@
     },
     {
       "module": "missing_sentinel",
+      "referenced": true
+    },
+    {
+      "module": "mme_contract",
       "referenced": true
     },
     {
@@ -831,6 +911,10 @@
     {
       "module": "official_core",
       "referenced": true
+    },
+    {
+      "module": "on06_g06_readonly_view",
+      "referenced": false
     },
     {
       "module": "ops",
@@ -973,6 +1057,10 @@
       "referenced": true
     },
     {
+      "module": "prose_command_face",
+      "referenced": false
+    },
+    {
       "module": "prose_lint",
       "referenced": true
     },
@@ -995,6 +1083,10 @@
     {
       "module": "purity_scan",
       "referenced": true
+    },
+    {
+      "module": "py_ops",
+      "referenced": false
     },
     {
       "module": "quality_baseline",
@@ -1229,6 +1321,10 @@
       "referenced": true
     },
     {
+      "module": "text_hygiene_version",
+      "referenced": false
+    },
+    {
       "module": "timestamp",
       "referenced": true
     },
@@ -1255,6 +1351,46 @@
     {
       "module": "unknown_policy",
       "referenced": true
+    },
+    {
+      "module": "v7_cli_auto_flags",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_fixture_zero_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_multi_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_readonly_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_seeded_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_write_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_write_discovered_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_cli_write_seeded_auto",
+      "referenced": false
+    },
+    {
+      "module": "v7_readonly_ops",
+      "referenced": false
+    },
+    {
+      "module": "v7_write_ops",
+      "referenced": false
     },
     {
       "module": "validator",
@@ -1321,9 +1457,9 @@
       "referenced": true
     }
   ],
-  "modules": 330,
+  "modules": 364,
   "note": "粗粒度名字匹配（代理指标），不做导入图分析",
-  "referenced": 321,
+  "referenced": 325,
   "schema": "nf-core-judge-map/1",
-  "unreferenced": 9
+  "unreferenced": 39
 }

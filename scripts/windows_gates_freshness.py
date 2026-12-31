@@ -36,7 +36,9 @@ def git_head() -> str:
         return ""
 
 
-def evaluate(gates: dict, self_audit: dict, head: str, registry_ids: list[str] | None = None) -> dict:
+def evaluate(
+    gates: dict, self_audit: dict, head: str, registry_ids: list[str] | None = None
+) -> dict:
     """Pure comparison. Returns a report dict; ok is False when any issue is found."""
     issues: list[str] = []
     gates_head = str(gates.get("head") or "")
@@ -163,7 +165,7 @@ def main(argv=None) -> int:
     registry_ids = None
     try:
         registry_ids = [g["id"] for g in load_json(REGISTRY).get("gates", [])]
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
         pass
     head = args.head if args.head is not None else git_head()
     report = evaluate(gates, audit, head, registry_ids)

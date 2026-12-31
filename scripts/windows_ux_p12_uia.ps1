@@ -2,7 +2,7 @@
 # Compatibility alias only. The canonical implementation is scripts/windows_ui_uia_smoke.ps1,
 # which keeps every assertion this script used to make and adds structured provenance/a11y evidence.
 # Use the canonical script directly for new work:
-#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/windows_ui_uia_smoke.ps1 -OutDir <dir>
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows_ui_uia_smoke.ps1 -OutDir <dir>
 [CmdletBinding()]
 param(
     [string]$Repo = '',

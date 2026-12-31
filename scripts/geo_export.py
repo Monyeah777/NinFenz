@@ -26,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))   # core.*（原子写单源；2026-10-01）
 from core import atomic_write  # noqa: E402
 from core import json_doc  # noqa: E402 - 承重件在 desktop/src，脚本须能独立运行
+
 CATALOG_REL = "protocol/standards_catalog.json"
 BINDING_REL = "protocol/standards_binding.json"
 INDEX_REL = "docs/standards/index.md"

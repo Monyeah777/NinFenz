@@ -23,8 +23,9 @@ import json
 import re
 from pathlib import Path
 
-from .ir import IRDocument
 from core import atomic_write
+
+from .ir import IRDocument
 
 
 def _slug(name: str) -> str:

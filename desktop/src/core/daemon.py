@@ -29,23 +29,21 @@
 
 from __future__ import annotations
 
-
-# 读点：请求体解析在 _daemon._proto 里仍走 json_doc.loads（N11）。
-
-from typing import List, Optional, Tuple
-import socket
-
 import contextlib
 import hmac
 import io
 import json
 import os
+import socket
 import sys
 
 # ruff: noqa: F401 — 门面按原模块面重新导出（re-export 是职责，不是未使用）
 import sys as _sys
 import types as _types
 from pathlib import Path
+
+# 读点：请求体解析在 _daemon._proto 里仍走 json_doc.loads（N11）。
+from typing import List, Optional, Tuple
 
 from core import (
     asset_contract,

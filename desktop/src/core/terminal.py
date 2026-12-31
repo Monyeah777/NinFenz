@@ -124,6 +124,11 @@ from ._terminal._script import (
     run_lines,
     run_script,
 )
+from ._terminal._selfcheck import (  # 门面 re-export：自检判据实现已拆到子包
+    DeepCheckOptions,
+    deep_check,
+    self_check,
+)
 from ._terminal._session import Session, SessionOptions
 from ._terminal._session_io import (
     load_session_state,
@@ -155,11 +160,4 @@ from ._terminal._ui import (
     resolve_color,
     style,
     term_width,
-)
-
-
-from ._terminal._selfcheck import (  # 门面 re-export：自检判据实现已拆到子包
-    DeepCheckOptions,
-    deep_check,
-    self_check,
 )

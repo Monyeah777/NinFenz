@@ -69,6 +69,20 @@
       "name": "numpy",
       "scope": "optional",
       "type": "library"
+    },
+    {
+      "bom-ref": "opt:perf_gate",
+      "description": "软依赖（可选，须守卫）：app/tests/perf_gate.py 性能门共享实现（仓库内测试辅助，非第三方）；scripts/perf_gate_* 工具按 sys.path 软导入，缺模块给修复指引",
+      "name": "perf_gate",
+      "scope": "optional",
+      "type": "library"
+    },
+    {
+      "bom-ref": "opt:windows_ux_contract",
+      "description": "软依赖（可选，须守卫）：app/tests 下的 Windows UX 文案契约辅助模块（仓库内测试辅助，非第三方）；scripts/windows_ux_contract_gate.py 通过 sys.path 软导入，缺模块给修复指引",
+      "name": "windows_ux_contract",
+      "scope": "optional",
+      "type": "library"
     }
   ],
   "metadata": {
@@ -94,7 +108,7 @@
         "value": "与 SPDX 面同源；timestamp 取仓内声明日期最大值（非墙钟）。"
       }
     ],
-    "timestamp": "2026-12-20T00:00:00Z",
+    "timestamp": "2026-12-31T00:00:00Z",
     "tools": [
       {
         "name": "nf interop --kind cyclonedx",

@@ -11,9 +11,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.models import Module, Pipeline, PipelineLayer, AssetPack  # noqa: E402
-from core.ir import IRDocument, ir_to_md, normalize_module_body  # noqa: E402
 from core.generator import render_ir  # noqa: E402
+from core.ir import IRDocument, ir_to_md, normalize_module_body  # noqa: E402
+from core.models import AssetPack, Module, Pipeline, PipelineLayer  # noqa: E402
 
 
 def _mk_module(mid, cat, layer, name, md, assets=None, enabled=True):

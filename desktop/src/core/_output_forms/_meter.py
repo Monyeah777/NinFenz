@@ -3,16 +3,15 @@
 门面 core.output_forms 按原 API 重新导出；本文件只承载实现，不改变对外面。
 """
 from __future__ import annotations
-from typing import Any, Dict, List, Sequence, Tuple
 
 import json
+from typing import Any, Dict, List, Sequence, Tuple
 
 from core import atomic_write
 from core import conformance_scan as _csc
 
 from ._const import BASELINE_REL, INDEX_REL
 from ._registry import _pack_dirs, _read_json, _rel
-
 
 
 def _count(rows: Sequence[Dict[str, Any]], key: str) -> Dict[str, int]:

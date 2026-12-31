@@ -117,6 +117,10 @@ def adr_9001_issues(text: str) -> list:
             if item not in adr_ids:
                 issues.append(f"evidence 引用了不在册 ADR：{item}")
             continue
+        if (item.startswith(("/", "\\")) or (len(item) > 1 and item[1] == ":")
+                or ".." in item.replace("\\", "/").split("/")):
+            issues.append(f"evidence 不是可解析文件（绝对/越界路径）：{item}")
+            continue
         if not (ROOT / item).is_file():
             issues.append(f"evidence 不是可解析文件：{item}")
     for section in SECTIONS:

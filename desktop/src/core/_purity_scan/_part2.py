@@ -64,6 +64,10 @@ SOFT_IMPORTS = {
         "仓库内部包而非第三方；入口仍由 scripts/nf.py 兼容",
     "nf_app": "app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导"
         "入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖",
+    "perf_gate": "app/tests/perf_gate.py 性能门共享实现（仓库内测试辅助，非第三方）；"
+        "scripts/perf_gate_* 工具按 sys.path 软导入，缺模块给修复指引",
+    "windows_ux_contract": "app/tests 下的 Windows UX 文案契约辅助模块（仓库内测试辅助，非第三方）；"
+        "scripts/windows_ux_contract_gate.py 通过 sys.path 软导入，缺模块给修复指引",
 }
 
 

@@ -20,7 +20,7 @@ import argparse
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 # argparse 的每个**内建** help 串都要过一次 `gettext.translation`（本机实测：建一次命令面 **432 次
 # → 0.11 s**，每次都去 stat locale 目录），而本 CLI 不做本地化（help 全是中文字面量）。把翻译钩子
@@ -38,7 +38,7 @@ if hasattr(sys.stderr, "reconfigure"):
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))
-from core import cli_bridge, interp_diet, json_doc  # noqa: E402 - 承重件在 desktop/src
+from core import cli_bridge, interp_diet  # noqa: E402 - 承重件在 desktop/src
 
 interp_diet.restore()
 
@@ -61,6 +61,18 @@ NF_CLI_EPILOG = (
 _PARSER_CACHE = None
 _TREE_CACHE = None
 _INDEX_CACHE = None
+
+
+def _fill_missing_descriptions(parser) -> None:
+    """二级以下子命令没显式给 description 时复用 help 文案（帮助页不再只剩一行用法）。"""
+    for action in parser._actions:
+        if not isinstance(action, argparse._SubParsersAction):
+            continue
+        helps = {a.dest: a.help for a in action._choices_actions}
+        for name, sub in action.choices.items():
+            if sub.description is None:
+                sub.description = helps.get(name) or sub.format_help().splitlines()[0]
+            _fill_missing_descriptions(sub)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -1089,16 +1101,16 @@ def _add_parser_validation(sub):
  help="看单条决策（frontmatter + 正文）",
  description="看单条决策")
     d_sh.add_argument("id", help="编号（如 ADR-0001）")
-    for _d in (dsub.add_parser("verify", help="机检决策记录", description="机检决策记录"),
-               dsub.add_parser("reindex", help="重建 INDEX 投影", description="重建 INDEX 投影"),
+    for _d in (dsub.add_parser("verify", help="机检决策记录"),
+               dsub.add_parser("reindex", help="重建 INDEX 投影"),
                d_sh):
         _d.add_argument("--json", action="store_true", help="输出结构化 JSON")
     ho = sub.add_parser("handover",
                         help="接力协议（SBAR：情境/背景/评估/建议 + 未决项带判据）",
                         description="接力协议（机制借鉴 SBAR；空未决即不合格交接）")
     hosub = ho.add_subparsers(dest="handover_cmd")
-    ho_ls = hosub.add_parser("ls", help="列全部交接件", description="列全部交接件")
-    ho_ck = hosub.add_parser("check", help="机检单件交接", description="机检单件交接")
+    ho_ls = hosub.add_parser("ls", help="列全部交接件")
+    ho_ck = hosub.add_parser("check", help="机检单件交接")
     ho_ck.add_argument("path", help="交接件路径（仓库相对）")
     for _h in (ho_ls, ho_ck, hosub.add_parser("verify", help="机检声明 + 全部交接件",
                                               description="机检声明 + 全部交接件")):
@@ -1106,17 +1118,17 @@ def _add_parser_validation(sub):
     pm = sub.add_parser("postmortem", help="复盘（无指责 + 根因指向机制 + 行动项闭环）",
                         description="复盘（机制借鉴 SRE postmortem）")
     pmsub = pm.add_subparsers(dest="postmortem_cmd")
-    pm_ck = pmsub.add_parser("check", help="机检单件复盘", description="机检单件复盘")
+    pm_ck = pmsub.add_parser("check", help="机检单件复盘")
     pm_ck.add_argument("path", help="复盘件路径（仓库相对）")
-    for _p in (pmsub.add_parser("ls", help="列全部复盘", description="列全部复盘"), pm_ck,
+    for _p in (pmsub.add_parser("ls", help="列全部复盘"), pm_ck,
                pmsub.add_parser("verify", help="机检声明 + 全部复盘件", description="机检")):
         _p.add_argument("--json", action="store_true", help="输出结构化 JSON")
     au = sub.add_parser("audit", help="审计/验收（列表 / 单件机检 / 全量机检 / 重审重绑）",
                         description="审计/验收（机制借鉴 Audit Report + Acceptance/Sign-off）")
     ausub = au.add_subparsers(dest="audit_cmd")
-    au_ck = ausub.add_parser("check", help="机检单件审计", description="机检单件审计")
+    au_ck = ausub.add_parser("check", help="机检单件审计")
     au_ck.add_argument("path", help="审计件路径（仓库相对）")
-    for _a in (ausub.add_parser("ls", help="列全部审计件", description="列全部审计件"), au_ck,
+    for _a in (ausub.add_parser("ls", help="列全部审计件"), au_ck,
                ausub.add_parser("verify", help="机检声明 + 全部审计件", description="机检")):
         _a.add_argument("--json", action="store_true", help="输出结构化 JSON")
     au_rb = ausub.add_parser("rebind", help="重审并更新 digest（对象改动后机械重绑 + 落重审理由）",
@@ -1227,7 +1239,7 @@ def _add_parser_validation(sub):
                          description="实践包品类（机制借鉴 ACP patterns：与内容域包并列的实践规范包"
                              "）")
     p2 = ptn.add_subparsers(dest="patterns_cmd")
-    pa_ls = p2.add_parser("ls", help="列出全部 pattern", description="列出全部 pattern")
+    pa_ls = p2.add_parser("ls", help="列出全部 pattern")
     pa_sh = p2.add_parser("show", help="看单条 pattern（frontmatter + 正文）",
                           description="看单条 pattern（frontmatter + 正文）")
     pa_sh.add_argument("id", help="pattern id（目录名）")
@@ -1246,8 +1258,8 @@ def _add_parser_validation(sub):
                          description="预设配置（指令集 F：端壳退役后按「端壳能力一律落 CLI」"
                                      "把预设接成命令；落点 = NF_HOME，非仓库）")
     pr2 = pre.add_subparsers(dest="preset_cmd")
-    pr_ls = pr2.add_parser("ls", help="列出本机预设", description="列出本机预设")
-    pr_sh = pr2.add_parser("show", help="看一条预设", description="看一条预设")
+    pr_ls = pr2.add_parser("ls", help="列出本机预设")
+    pr_sh = pr2.add_parser("show", help="看一条预设")
     pr_sh.add_argument("name", help="预设名")
     pr_ap = pr2.add_parser("apply", help="应用预设：解析成装配清单（管线+模块+资产包）",
                            description="应用预设：解析成装配清单（本地缺失模块如实进 warnings）")
@@ -1261,7 +1273,7 @@ def _add_parser_validation(sub):
  help="模块 full_id，逗号分隔（如 通用类:M00,轻混类:M91）")
     pr_sv.add_argument("--assets", default="", help="资产包名（如 legacy-sample-a）")
     pr_sv.add_argument("--force", action="store_true", help="同名预设已存在时覆盖")
-    pr_rm = pr2.add_parser("rm", help="删除本机预设", description="删除本机预设")
+    pr_rm = pr2.add_parser("rm", help="删除本机预设")
     pr_rm.add_argument("name", help="预设名")
     pr_ex = pr2.add_parser("export", help="导出预设到文件（跨机迁移）",
                            description="导出预设到文件（跨机迁移）")
@@ -1457,7 +1469,7 @@ def _add_parser_integration(sub):
     cwbsub = cb_wb.add_subparsers(dest="workbench_cmd", required=True)
 
     def _cwb(name, help_text):
-        p = cwbsub.add_parser(name, help=help_text)
+        p = cwbsub.add_parser(name, help=help_text, description=help_text)
         p.add_argument("--json", action="store_true", help="输出结构化 JSON")
         p.add_argument("--root", default=None, help="工作台/建单数据根（默认 NFSTUDIO_HOME/平台数据根）")
         p.add_argument("--repo", default=None, help="组合引擎仓库根（默认本仓库）")
@@ -2127,6 +2139,7 @@ def _make_parser() -> argparse.ArgumentParser:
                                      "（无用户函数/循环/赋值/IO）；用法见 docs/nfal.md")
     nfl.add_argument("nfal_args", nargs=argparse.REMAINDER,
                      help="透传给 NFA-L 的参数；完整用法见 nf nfal help")
+    _fill_missing_descriptions(p)
     return p
 
 
@@ -2351,6 +2364,7 @@ def _asset_contract(args) -> int:
     越过 code_metrics 冻结的函数长上限（棘轮只增不减）。
     """
     import json as _json
+
     from core import asset_contract as ac
     if args.export:
         n = ac.write_export(args.root)
@@ -2408,7 +2422,7 @@ def _cmd_module(args) -> int:
     except ImportError:
         print("  ✗ 缺 scripts/nf_commands/module.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
-    return run(args, _machine_fail)
+    return run(args, ROOT, _machine_fail)
 
 
 def _cmd_demo(args) -> int:
@@ -2929,6 +2943,7 @@ def _cmd_resolve(args):
 def _check_intent_from_text(args):
     """nf check --intent-from-text：法规原文 → 意图草稿（规则抽取，不是法律理解）。"""
     import json as _json
+
     from core import atomic_write, check_text_to_intent
     path = _rel_out(args.intent_from_text)
     try:
@@ -2984,6 +2999,7 @@ def _cmd_check(args):
 def _check_compile(args):
     """nf check --compile：意图 → 策略（编不出来就说清楚为什么，不静默丢要求）。"""
     import json as _json
+
     from core import atomic_write, check_compile, check_policy, json_doc
     path = _rel_out(args.compile)
     try:
@@ -3274,7 +3290,7 @@ def _cmd_domain_pack(args):
     except ImportError:
         print("  ✗ 缺 scripts/nf_commands/domain_pack.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
-    return run(args, ROOT)
+    return run(args, ROOT, _portable_path)
 
 
 def _cmd_combine(args):
@@ -3463,7 +3479,9 @@ _PATH_FLAG_DESTS = ("out", "dest", "build_dest", "save_path", "store", "trace", 
                     # 认知工作台 / 桥 / 作业 / Ingress（2026-11-08 新增面）
                     "claim_file", "cc_result", "commitment", "obligation", "delta",
                     "receipt", "job_id", "ledger", "ingress_policy", "evidence", "pairs",
-                    "intent")
+                    "intent",
+                    # 2026-12-31 拆分后的新面：收路径的旗标
+                    "file", "from_file", "params_file", "plan_token")
 
 
 def _path_writing_issue(args) -> str:
@@ -3501,6 +3519,10 @@ def _path_writing_issue(args) -> str:
 #: 就漏出闸门」——所以改成**枚举为准**，并由 `test_cli_error_framing.PathFlagCoverageTest`
 #: 的对账判据保证「枚举到的文本类参数都在这里，或写明为什么豁免」。
 _UTF8_BINARY_EXEMPT = {"key_file": "HMAC 密钥是字节", "ssh_key": "SSH 私钥是字节",
+                       # 非读盘输入（内联文字 / 整数 / hex 摘要）
+                       "content": "--content 是内联的新文件内容（文字），不是路径",
+                       "revision": "--revision 是 revision 整数序号（快照序号），不是文件",
+                       "subject_digest": "--subject-digest 是 sha256 hex 摘要，不是文件",
                        "label_object": "被标注对象可以是任意字节（图片/音视频）",
                        "evidence_bundle": "证据包是 zip（二进制容器）",
                        "revocations_seed": "ed25519 种子是 32 字节原始值（不能按 UTF-8 读）",
@@ -3522,7 +3544,9 @@ _UTF8_TEXT_DESTS = ("a", "action", "artifact", "b", "baseline", "check", "check_
                     "claim_file", "cc_result", "commitment", "obligation", "delta",
                     "receipt", "ingress_policy", "evidence", "pairs",
                     "delta_json", "payload_json", "payload", "witness", "kt_keys",
-                    "research_topic", "sheet", "pairs", "pack_checklist", "intent")
+                    "research_topic", "sheet", "pairs", "pack_checklist", "intent",
+                    # Port Graph 拆分后的新面（2026-12-31）：读盘文本入口
+                    "from_file", "params_file", "plan_token", "token")
 
 
 def _utf8_text_issue(args) -> str:
@@ -4011,6 +4035,7 @@ def _release_freeze(args):
     """
     import shlex
     import subprocess  # nosec B404 —— argv 列表直调，无 shell
+
     from core import release_gate as rg
     by = (getattr(args, "by", None) or "").strip()
     note = (getattr(args, "note", None) or "").strip()
@@ -4305,51 +4330,15 @@ def _cmd_wiki(args) -> int:
 
 def _cmd_plan_token(args) -> int:
     """nf plan-token：一次性计划令牌的签发/摘要/查看（写盘必须消费）。"""
-    import time as _time
-    from core import plan_token as pt
-    cmd = getattr(args, "plan_token_cmd", "")
-    if cmd == "digest":
-        try:
-            text = Path(args.path).read_text(encoding="utf-8")
-        except OSError as exc:
-            print("✗ 读不出文件：%s" % exc, file=sys.stderr)
-            return 1
-        digest = pt.digest_text(text)
-        if getattr(args, "json", False):
-            print('{"sha256": "%s"}' % digest)
-        else:
-            print(digest)
-        return 0
-    if cmd == "issue":
-        try:
-            tok = pt.issue(args.plan, args.subject_digest, args.confirm_phrase, args.ttl,
-                           int(_time.time()) if args.now is None else int(args.now))
-        except ValueError as exc:
-            print("✗ 签发失败：%s" % exc, file=sys.stderr)
-            return 1
-        try:
-            pt.save(args.out, tok)
-        except OSError as exc:
-            print("✗ 令牌落盘失败：%s（修复指引：给可写文件路径）" % exc, file=sys.stderr)
-            return 1
-        print("✓ 令牌已签发：%s（TTL %ds · 单次消费）" % (args.out, args.ttl))
-        return 0
-    if cmd == "show":
-        try:
-            tok = pt.load(args.token)
-        except ValueError as exc:
-            print("✗ %s" % exc, file=sys.stderr)
-            return 1
-        if getattr(args, "json", False):
-            import json as _json
-            print(_json.dumps(tok, ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("令牌：%s" % args.token)
-            print("  主体摘要：%s" % tok.get("subject_digest"))
-            print("  到期：%s · 已消费：%s" % (tok.get("expires_at"), tok.get("consumed")))
-        return 0
-    print("✗ 未知 plan-token 子命令", file=sys.stderr)
-    return 2
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.plan_token import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/plan_token.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 _COMMAND_HANDLERS = {
@@ -4589,97 +4578,16 @@ def main(argv=None) -> int:
 
 
 def _cmd_run(args) -> int:
-    # --pipeline 收「管线 md 路径」**或**「在场管线编号」（极端渗透 D8 实证：此前只当路径，
-    # 传最自然的编号 `--pipeline P01` 会报「管线解析失败：P01」——P01 明明是合法管线，
-    # 属**错误归因**且无修复指引；`nf pipeline dryrun` 的同类参数则明写「管线 md 路径」）。
-    import glob as _glob
-
-    from core.pipeline import PipeOptions, pipe
-    from core.pipeline_loader import load_pipeline_file
-    _pl_arg = str(args.pipeline)
-    _pl_path = _pl_arg if os.path.isfile(_pl_arg) else ""
-    _dirs = [os.path.join(ROOT, "03_管线库")] + sorted(
-        _glob.glob(os.path.join(ROOT, "community", "*", "pipelines")))
-    _avail = [os.path.basename(p)[:-3] for d in _dirs
-              for p in sorted(_glob.glob(os.path.join(d, "*.md")))]
-    if not _pl_path:
-        for _d in _dirs:
-            for _p in sorted(_glob.glob(os.path.join(_d, "*.md"))):
-                _base = os.path.basename(_p)[:-3]
-                if _base.split("_", 1)[0] == _pl_arg or _base == _pl_arg:
-                    _pl_path = _p
-                    break
-            if _pl_path:
-                break
-    pipeline = load_pipeline_file(_pl_path or _pl_arg)
-    if pipeline is None:
-        print("✗ 管线解析失败：%s" % _pl_arg, file=sys.stderr)
-        print("  修复指引：--pipeline 收**管线 md 路径**（如 03_管线库/P01_标准管线.md）"
-              "或在场的管线编号；当前可用：%s"
-              % ("（文件在场但解析失败：检查 frontmatter 与结构）" if _pl_path and not _avail
-                 else "、".join(_avail) or "（未发现任何管线）"), file=sys.stderr)
-        return 1
-
-    store, err = _open_store(args, args.store)   # 落点不可用 ⇒ 干净拒绝（含 OSError：盘/权限）
-    if err is not None:
-        return err
-    if args.seed:
-        stats = _seed_store(store)
-        print(f"  seed 装载：官方核心 {stats['core']} 件"
-              f" + 轻混组合包 {stats['combo']} 件 → {_portable_path(store.home)}")
-    else:
-        print(f"  store：{_portable_path(store.home)}")
-
-    selected = [m.strip() for m in args.modules.split(",") if m.strip()]
-    # B2 变体：--variant-add/--variant-remove 经 apply_variant 变换 selected
-    if args.variant_add or args.variant_remove:
-        from core.variants import apply_variant
-        v = apply_variant(selected, {
-            "add": [x.strip() for x in args.variant_add.split(",") if x.strip()],
-            "remove": [x.strip() for x in args.variant_remove.split(",") if x.strip()],
-        })
-        selected = v.selected
-        print(f"  [变体] selected {args.modules.split(',')} → {selected}"
-              + (f"（移除 {args.variant_remove}）" if args.variant_remove else ""))
-    dest = args.dest
-    r = pipe(
-        store,
-        pipeline,
-        selected,
-        opts=PipeOptions(
-            include_references=not args.no_include_refs,
-            fmt=args.fmt,
-            dest_dir=dest,
-            fail_on_gate=not args.force_export,
-            doc_semantics=args.doc_semantics,
-        ),
-    )
-
-    print(f"\n== 质量门 ==\n  PASS {r.gate.n_pass} · WARN {r.gate.n_warn}"
-          f" · FAIL {r.gate.n_fail}" + ("（可产出）" if r.ok else "（存在 FAIL）"))
-    # B1 可解释化：逐条含修复建议（quality_gate 报告样式，warn/fail 都 actionable）
-    for issue in r.gate.issues:
-        if issue.level in ("fail", "warn"):
-            print(f"  [{issue.level.upper()}] {issue.message}")
-            if issue.suggestion:
-                print(f"      建议：{issue.suggestion}")
-    for w in r.warnings:
-        print(f"  [INFO] {w}")
-    if r.export is not None:
-        print("\n== 导出 ==")
-        if r.export.files:
-            for f in r.export.files:
-                print(f"  ✓ {f}")
-        if r.export.warnings:
-            for w in r.export.warnings:
-                print(f"  [导出] {w}")
-    if not r.ok:
-        print("\n✗ 质量门 FAIL（可信任度不变量）"
-              + ("；已按 --force-export 导出诊断产物" if args.force_export
-                 else "——修复装配后重跑或加 --force-export 看坏产物"), file=sys.stderr)
-        return 1
-    print("\n★ 全链管道 PASSED ✓")
-    return 0
+    """nf run：全链装配（管线 → 装配 → 质量门 → 导出）。"""
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.run_cmd import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/run_cmd.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT, _open_store, _seed_store, _portable_path)
 
 
 def guarded_main(argv=None) -> int:

@@ -21,6 +21,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "app" / "windows" / "src"
 PAGES = ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages"
@@ -319,7 +324,7 @@ def main() -> int:
                     print("  " + b)
                 return 1
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
-        BASELINE.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        atomic_write.write_text(BASELINE, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
         print("wrote " + str(BASELINE))
         print(json.dumps(_flat(doc), ensure_ascii=False, indent=2))
         return 0

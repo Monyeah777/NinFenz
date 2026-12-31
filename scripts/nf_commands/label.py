@@ -5,7 +5,6 @@ import os
 import sys
 
 
-
 def run(args, root: str, machine_fail, rel_out, rel_display, rel_display_keys) -> int:
     global ROOT, _machine_fail, _rel_out, _rel_display, _rel_display_keys
     ROOT = root
@@ -209,7 +208,7 @@ def _label_ir(args):
     import hashlib
     import json as _json
 
-    from core import atomic_write, label_ir
+    from core import atomic_write, json_doc, label_ir
     obj = str(args.label_object)
     src = _rel_out(obj) if not os.path.isabs(obj) else obj
     if not os.path.isfile(src):

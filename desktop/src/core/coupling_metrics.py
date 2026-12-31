@@ -18,11 +18,11 @@
 from __future__ import annotations
 
 import ast
-
-from core import atomic_write, json_doc
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
+
+from core import atomic_write, json_doc
 
 BASELINE_REL = "protocol/coupling_baseline.json"
 SCHEMA = "nf-coupling/1"

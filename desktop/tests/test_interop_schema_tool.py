@@ -5,9 +5,9 @@
 这里钉住两件事：① 目标 schema 表覆盖全部派生面；② 官方无 JSON Schema 的面必须
 **如实记 no-schema**（不许假称校验过）；③ 拒写 protocol/ 的纪律。
 """
+import contextlib
 import importlib.util
 import io
-import contextlib
 import sys
 import unittest
 from pathlib import Path

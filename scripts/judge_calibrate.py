@@ -25,9 +25,9 @@ def _read_jsonl(path: str) -> list[dict[str, Any]]:
         try:
             row = json.loads(line)
         except json.JSONDecodeError as exc:
-            raise ValueError("第 " + str(i) + " 行不是 JSON：" + str(exc)) from exc
+            raise ValueError(("第 " + str(i) + " 行不是 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
         if not isinstance(row, dict):
-            raise ValueError("第 " + str(i) + " 行不是对象")
+            raise ValueError(("第 " + str(i) + " 行不是对象") + _RAISE_GUIDE)
         rows.append(row)
     return rows
 
@@ -77,8 +77,11 @@ def main(argv=None) -> int:
     return 0
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     for _stream in (sys.stdout, sys.stderr):
         if hasattr(_stream, "reconfigure"):
             _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
+

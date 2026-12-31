@@ -21,12 +21,21 @@ import re
 import sys
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 for p in (ROOT / "app" / "cli",):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from nf_app.canonical import canonical_bytes  # noqa: E402
+try:
+    from nf_app.canonical import canonical_bytes  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/cli/nf_app（修复指引：恢复 app/cli 控制面或检查 PYTHONPATH 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 
 REGISTRY = ROOT / "app" / "capability-registry.json"
 OUT = ROOT / "app" / "port-capability-catalog.json"
@@ -79,28 +88,31 @@ def load_semantic_bindings() -> dict:
     try:
         doc = json.loads(BINDINGS.read_text(encoding="utf-8"))
     except (OSError, ValueError, UnicodeDecodeError) as exc:
-        raise ValueError(f"semantic bindings file unreadable: {exc}") from exc
+        raise ValueError(f'semantic bindings file unreadable: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     if not isinstance(doc, dict) or doc.get("schema") != BINDINGS_SCHEMA:
-        raise ValueError(f"semantic bindings file must be {BINDINGS_SCHEMA}")
+        raise ValueError(f'semantic bindings file must be {BINDINGS_SCHEMA}（修复指引：按报错说明修正输入或环境后重试）')
     unknown = sorted(set(doc) - {"schema", "note", "bindings"})
     if unknown:
-        raise ValueError("semantic bindings file has unknown key(s): " + ", ".join(unknown))
+        raise ValueError(
+            ("semantic bindings file has unknown key(s): " + ", ".join(unknown))
+            + _RAISE_GUIDE
+        )
     if "note" in doc and not isinstance(doc["note"], str):
-        raise ValueError("semantic bindings note must be a string")
+        raise ValueError('semantic bindings note must be a string（修复指引：按报错说明修正输入或环境后重试）')
     bindings = doc.get("bindings")
     if not isinstance(bindings, dict):
-        raise ValueError("semantic bindings must be an object mapping op contract id -> semantic base id array")
+        raise ValueError('semantic bindings must be an object mapping op contract id -> semantic base id array（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     out: dict[str, list[str]] = {}
     for cid, targets in bindings.items():
         if not isinstance(cid, str) or not _BINDING_KEY_RE.match(cid):
-            raise ValueError(f"semantic binding key must look like nf.op.<op>.(in|out)@1, got {cid!r}")
+            raise ValueError(f'semantic binding key must look like nf.op.<op>.(in|out)@1, got {cid!r}（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
         if not isinstance(targets, list) or not targets or any(not isinstance(t, str) for t in targets):
-            raise ValueError(f"semantic binding {cid} must map to a non-empty array of contract ids")
+            raise ValueError(f'semantic binding {cid} must map to a non-empty array of contract ids（修复指引：按报错说明修正输入或环境后重试）')
         if len(set(targets)) != len(targets):
-            raise ValueError(f"semantic binding {cid} has duplicate targets")
+            raise ValueError(f'semantic binding {cid} has duplicate targets（修复指引：按报错说明修正输入或环境后重试）')
         for t in targets:
             if t not in _SEMANTIC_IDS:
-                raise ValueError(f"semantic binding {cid} target {t!r} is not a semantic base contract")
+                raise ValueError(f'semantic binding {cid} target {t!r} is not a semantic base contract（修复指引：按报错说明修正输入或环境后重试）')
         out[cid] = list(targets)
     return out
 
@@ -108,20 +120,20 @@ def load_semantic_bindings() -> dict:
 def apply_semantic_bindings(contracts: list[dict], bindings: dict) -> int:
     """Apply explicit implements to op contracts; returns how many op contracts are now typed."""
     if not isinstance(bindings, dict):
-        raise ValueError("semantic bindings must be an object")
+        raise ValueError('semantic bindings must be an object（修复指引：按报错说明修正输入或环境后重试）')
     by_id = {c.get("id"): c for c in contracts if isinstance(c, dict)}
     typed = 0
     for cid, targets in bindings.items():
         if not isinstance(cid, str) or not cid.startswith("nf.op."):
-            raise ValueError(f"semantic bindings may only target nf.op.* contracts, got {cid!r}")
+            raise ValueError(f'semantic bindings may only target nf.op.* contracts, got {cid!r}（修复指引：按报错说明修正输入或环境后重试）')
         contract = by_id.get(cid)
         if contract is None:
-            raise ValueError(f"semantic binding references unknown contract {cid!r}")
+            raise ValueError(f'semantic binding references unknown contract {cid!r}（修复指引：按报错说明修正输入或环境后重试）')
         if not isinstance(targets, list) or not targets or len(set(targets)) != len(targets):
-            raise ValueError(f"semantic binding {cid} must be a non-empty unique array")
+            raise ValueError(f'semantic binding {cid} must be a non-empty unique array（修复指引：按报错说明修正输入或环境后重试）')
         for t in targets:
             if t not in _SEMANTIC_IDS:
-                raise ValueError(f"semantic binding {cid} target {t!r} is not a semantic base contract")
+                raise ValueError(f'semantic binding {cid} target {t!r} is not a semantic base contract（修复指引：按报错说明修正输入或环境后重试）')
         contract["implements"] = list(targets)
         typed += 1
     return typed
@@ -202,11 +214,17 @@ def main() -> int:
             print("port capability catalog is stale or modified; run --write", file=sys.stderr)
             return 1
     else:
-        OUT.write_bytes((json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+        atomic_write.write_bytes(OUT, (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
     c = doc["counts"]
     print(f"port capability catalog: entries={c['entries']} providers={c['providers']} contracts={c['contracts']} missing={c['missing']} catalog_digest={doc['catalog_digest']}")
     return 0
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
+

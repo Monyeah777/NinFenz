@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from core.exporter import ExportResult, export, write_png_card  # noqa: E402
 from core.ir import IRDocument, IRLayer, IRModule  # noqa: E402
-from core.exporter import export, ExportResult, write_png_card  # noqa: E402
 
 
 def _ir():

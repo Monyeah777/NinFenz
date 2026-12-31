@@ -13,8 +13,8 @@ isinstance 检查——顶层是 [1,2,3] / "hello" / 42 / null 时，读点要�
     doc = json_doc.load(path, dict, what="协议件 LAYERS.json")
     rows = json_doc.loads(text, list, what="trace 记录")
 """
-import json
 import functools
+import json
 from pathlib import Path
 from typing import Any
 

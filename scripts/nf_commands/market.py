@@ -1,14 +1,10 @@
 """`nf market`：依赖闭包 + 挂载冲突预检（B4 CLI 先行；信息查询，冲突不阻断）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
 
 from core import json_doc
-from core.market_analyzer import conflicts, dependencies, grades_of_package, list_market
-from core.registry_loader import load_registry
-from core.registry_sync import check_registerable
 
 
 def run(args, root: str, machine_fail) -> int:

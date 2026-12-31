@@ -1,11 +1,11 @@
 """core.pack_combo 私有实现分片 2/2（对外只经 core.pack_combo 门面导入）：breadth 等"""
 
 from __future__ import annotations
-from typing import Any, Dict, List, Set, Tuple
 
 import copy
 import itertools
 import random
+from typing import Any, Dict, List, Set, Tuple
 
 from core import conformance_scan as csc
 from core import import_graph as _ig

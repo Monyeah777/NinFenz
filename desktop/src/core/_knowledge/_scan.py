@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from ._part1 import (
+    _DATED,
     AUTHORITIES,
     DECL_REL,
     FRESH_CONTRACT,
@@ -21,7 +22,6 @@ from ._part1 import (
     TIERS,
     TRIGGERS,
     VISIBILITIES,
-    _DATED,
     _auth,
     _module_ids,
     load_decl,

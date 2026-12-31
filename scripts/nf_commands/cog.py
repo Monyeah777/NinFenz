@@ -49,6 +49,7 @@ def run(args, root: str, machine_fail, rel_out, rel_display) -> int:
         try:
             from core import boot_check as cg_boot
             from core import job_ledger as cg_job
+            from core import json_doc
             boot = cg_boot.check(root)
             blocked = cg_boot.safe_mode_write_gate(boot)
             if blocked and getattr(args, "job_cmd", "") in ("create", "transition", "receipt"):

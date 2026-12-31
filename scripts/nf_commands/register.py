@@ -5,8 +5,6 @@ import os
 import sys
 
 from core import json_doc
-from core.protocol_projection import project_entry
-from core.registry_sync import check_registerable, merge_protocols
 
 
 def run(args, root: str) -> int:

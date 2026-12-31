@@ -3,8 +3,8 @@
 
 > 最后更新：2026-11-13
 > **复核（2026-11-13）**：三条硬约束、菜单真源、写盘闸门、非交互面**复核不变**；补可核现状（`nf shell --verify` 实读）：
-> 命令 **80** · 能力族 **8** · 索引条目 **215** · 菜单示例 **15** · 区动作 **34** · 能力区 **9**（0–8）·
-> 写盘表单 **13** 张 · 斜杠词 **42** · 会话内阻塞命令 **4**（shell / serve / lsp / terminal）· 写盘确认动词 **24** 条 ·
+> 命令 **82** · 能力族 **8** · 索引条目 **232** · 菜单示例 **15** · 区动作 **34** · 能力区 **9**（0–8）·
+> 写盘表单 **13** 张 · 斜杠词 **42** · 会话内阻塞命令 **4**（shell / serve / lsp / terminal）· 写盘确认动词 **30** 条 ·
 > 判据 `test_terminal` **139 例**。见「§现状对照」。
 
 ## 这个终端是什么
@@ -515,8 +515,8 @@ python scripts/nf.py shell --file tour.nf --json             # 同一执行链�
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| 命令（顶层 + 二级） | **80** | `nf shell --verify` 头行 |
-| 索引条目 | **215** | 同上 / `--commands --json` |
+| 命令（顶层 + 二级） | **82** | `nf shell --verify` 头行 |
+| 索引条目 | **232** | 同上 / `--commands --json` |
 | 能力族 | **8**（start / forge / shelf / verify / library / govern / integrate / meta） | 同上 |
 | 能力区 | **9**（`0`–`8`） | `core/terminal.ZONES` |
 | 菜单示例 | **15** | `nf shell --verify` |
@@ -524,7 +524,7 @@ python scripts/nf.py shell --file tour.nf --json             # 同一执行链�
 | 写盘表单 | **13** | `core/terminal.FORMS` |
 | 斜杠词 | **42** | `core/terminal.SLASH_WORDS` |
 | 会话内阻塞命令 | **4**：`shell` / `serve` / `lsp` / `terminal` | `core/terminal.BLOCKED_IN_SHELL` |
-| 写盘确认动词 | **24** 条 | `core/terminal.CONFIRM_VERBS` |
+| 写盘确认动词 | **30** 条 | `core/terminal.CONFIRM_VERBS` |
 | 常驻判据 | **139 例** | `test_terminal.py` |
 
 > 本表只作「当时 → 现行」导航；数字以 `nf shell --verify` 与 core 常量为准，本文不另维护第二份表。

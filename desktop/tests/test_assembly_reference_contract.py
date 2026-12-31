@@ -12,6 +12,7 @@ test_doc_truth.TestSkillCommandFace（skills/** 命令须在 CLI 注册表）/ t
 契约：六步循环 + §0–§6 按序、编号两条通道与裸号不变量在场、八段骨架 ↔ 指令包「## 0 到 ## 7」、
 CLI exit 2 两条口径 ↔ nf.py 源码、验收真源命令在场、命令面核心命令在场。
 """
+import sys
 import unittest
 from pathlib import Path
 
@@ -21,6 +22,9 @@ PACK = ROOT / "docs" / "agent" / "agent_组装指令包_v0.2.md"
 PROTOCOL = ROOT / "01_核心协议.md"
 REGISTRY = ROOT / "02_联动注册表.md"
 NF = ROOT / "scripts" / "nf.py"
+sys.path.insert(0, str(ROOT / "desktop" / "tests"))
+from nf_source import nf_source  # noqa: E402 - CLI 源面 = nf.py + nf_commands/*.py
+
 NS_TEST = ROOT / "desktop" / "tests" / "test_module_namespace.py"
 TICK = chr(96)
 EIGHT_RANGE = "八段骨架（" + TICK + "## 0" + TICK + "–" + TICK + "## 7" + TICK + "）"
@@ -76,7 +80,7 @@ def assembly_issues(text: str) -> list:
     registry = REGISTRY.read_text(encoding="utf-8")
     if "类内段" not in registry:
         issues.append("02 §8.3 缺类内段口径")
-    nf = NF.read_text(encoding="utf-8")
+    nf = nf_source()
     for token in ("未执行验收", "未执行漂移断言"):
         if token not in nf:
             issues.append(f"CLI 源码缺退出码口径：{token}")
@@ -101,8 +105,9 @@ class AssemblyReferenceContractTest(unittest.TestCase):
         self.assertIn("八段骨架", PACK.read_text(encoding="utf-8"))
         self.assertIn("M91-M99", PROTOCOL.read_text(encoding="utf-8"))
         self.assertIn("类内段", REGISTRY.read_text(encoding="utf-8"))
-        self.assertIn("未执行验收", NF.read_text(encoding="utf-8"))
-        self.assertIn("未执行漂移断言", NF.read_text(encoding="utf-8"))
+        nf_src = nf_source()
+        self.assertIn("未执行验收", nf_src)
+        self.assertIn("未执行漂移断言", nf_src)
 
     def test_numbering_channels_both_present(self):
         self.assertIn("M91–M99", self.text)

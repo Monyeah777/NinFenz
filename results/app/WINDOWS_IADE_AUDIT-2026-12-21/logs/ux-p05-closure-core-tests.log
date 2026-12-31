@@ -1,5 +1,0 @@
-A-01 ServiceGraph race: readers=4 snapshots=20005 currentPropertyReads=1220305 publishes=1645660
-P01 DiffLines 5000 lines/25 edits: 3ms
-P01 DiffLines 10000 lines/~1MB/50 edits: 10ms
-P01 DiffLines divergent 4000x4000 fallback: 59ms
-PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library

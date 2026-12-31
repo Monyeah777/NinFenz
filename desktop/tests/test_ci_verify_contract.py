@@ -8,13 +8,15 @@
 范围：只判 .github/workflows/ci-verify.yml。同族判据：test_ci_supply_chain（action 固定面 /
 dependabot 在场）、test_dependabot_contract（跟进面覆盖）。
 """
-import unittest
-from pathlib import Path
 import pathlib as _pathlib
 import sys as _sys
-_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
-from workflow_helpers import on as _on, steps as _steps, runs as _runs  # noqa: E402
+import unittest
+from pathlib import Path
 
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+from workflow_helpers import on as _on  # noqa: E402
+from workflow_helpers import runs as _runs
+from workflow_helpers import steps as _steps
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "ci-verify.yml"

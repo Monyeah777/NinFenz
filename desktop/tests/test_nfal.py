@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
-from core import nfal                                        # noqa: E402
+from core import nfal  # noqa: E402
 from core.nf_expr import LexError, ParseError, parse, strip_pos, tokenize  # noqa: E402
 
 P01 = ROOT / "03_管线库" / "P01_标准管线.md"

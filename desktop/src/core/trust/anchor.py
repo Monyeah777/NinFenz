@@ -27,6 +27,8 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import canonical as tc
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
+
 from ._anchor_checks import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
 
 GUIDE = "修复指引："
@@ -37,7 +39,7 @@ MAX_ANCHORS = 1024
 WITNESS_STATEMENT = "nf-anchor-witness/1"
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 anchor schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -49,7 +51,7 @@ def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
 
 
 def build_anchor_set(target_digest: str, anchors: list, schema: dict | None = None,
-                     root: str = ".") -> dict:
+                     root: str = _DEFAULT_ROOT) -> dict:
     """组装并自检 nf-anchor/1；结构不过即抛（不产出半截锚件）。"""
     if not tc.is_digest(target_digest):
         raise ValueError(f"target_digest 必须是 64 位小写 hex（{GUIDE}用 sha256 摘要）")
@@ -78,7 +80,7 @@ def _b64d(text: Any) -> bytes:
 class AnchorOptions:
     """参数对象（审计 C-007：把成组参数收成不可变对象）。"""
     schema: dict | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
     head: dict | None = None
     registry: dict | None = None
     material: dict | None = None

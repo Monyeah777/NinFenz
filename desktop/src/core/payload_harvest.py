@@ -20,12 +20,10 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from core import json_doc
 
@@ -245,7 +243,7 @@ def apply(root: str = ".", write: bool = False) -> Dict[str, Any]:
         for f, kind in sorted(fields.items()):
             _merge_field(ev, f, kind, fmap, report)
     if write:
-        from core import atomic_write          # 在仓协议件：原子落盘（半截件不留，2026-10-01）
+        from core import atomic_write  # 在仓协议件：原子落盘（半截件不留，2026-10-01）
         atomic_write.write_text(reg_path, json.dumps(data, ensure_ascii=False, indent=2,
                                                      sort_keys=True) + "\n")
     return {"added": report["added"], "narrowed": report["narrowed"],
@@ -296,7 +294,7 @@ def backlog(root: str = ".", write: bool = False) -> Dict[str, Any]:
                     "纪律：不得新增无 note 的 untyped。"),
            "count": len(rows), "missing_note": missing_note, "fields": rows}
     if write:
-        from core import atomic_write          # 在仓协议件：原子落盘（2026-10-01）
+        from core import atomic_write  # 在仓协议件：原子落盘（2026-10-01）
         p = Path(root) / "protocol" / "type_backlog.json"
         atomic_write.write_text(p, json.dumps(doc, ensure_ascii=False, indent=2,
                                               sort_keys=True) + "\n")

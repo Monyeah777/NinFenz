@@ -145,7 +145,7 @@ def init_worksheet(question: str, context: str = "",
     txt = _frontmatter(question, context, decider) + head + "\n".join(body)
     txt += "\n\n## 引导模板（填充后删除本段）\n\n" + templates
     if path is not None:
-        from core import atomic_write          # 工件落盘：原子写（2026-10-01）
+        from core import atomic_write  # 工件落盘：原子写（2026-10-01）
         atomic_write.write_text(path, txt)
     return txt
 

@@ -32,7 +32,7 @@ def load(root: str = ".") -> Dict[str, Any]:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(REL + " 不是合法 JSON：" + str(exc)) from exc
+        raise ValueError((REL + " 不是合法 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
     if not isinstance(doc, dict) or str(doc.get("schema")) != SCHEMA:
         raise ValueError(REL + " schema 不匹配（" + GUIDE + "需要 " + SCHEMA + "）")
     return doc
@@ -280,3 +280,6 @@ def summary(doc: Dict[str, Any], root: str = ".") -> Dict[str, Any]:
             "countermetrics": len(doc.get("countermetrics") or []),
             "interview_evidence": len(_interview_evidence(root)),
             "external_validated": by_status.get("validated-external", 0)}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

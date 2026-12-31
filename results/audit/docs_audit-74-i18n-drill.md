@@ -6,14 +6,14 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——对应 62
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - protocol/locales.json:168a81bc3943d2b4ea354f1b9887f5591aac7eaad7278efe601f637d7b502188
+  - protocol/locales.json:b824406849a754991d150c1808e50d2f1d313806d0d0efe417bcb11926967bd4
   - docs/locales.md:49d614fa22cbeacff6166c292b6785566ea07b505556e2d842dfeb515127277a
   - docs/en/locales.md:7190d1a17094cccd0be4a780230e5777e61694eb5b7f0003c9c3370d1d9ce3c1
   - docs/ja/locales.md:a2e563172139d5fb7549acd1aca06463f6f5add713ab84aea713ac06af1be86d
   - docs/en/mcp.md:333b580565595c01dc8fea640a9c2114a295d076cbdbcabcae26462d4e59f3e2
   - docs/ja/mcp.md:b3c1cf3a9ba549590951460b99f28e64b5f63bdc6087e4fa5510089d5047d81f
-  - docs/en/terminal.md:18e7409bb6bc45d54833d80eb8da3b39d8ef1086b95728c1205f288f34db9797
-  - docs/ja/terminal.md:3e78de96aae2d8ebead903f64646299d5c4048812dd24f581ab95d2ee3ae0ec1
+  - docs/en/terminal.md:493b0ea76db18c46a7b1831328ad839b324e35396535911d9bcec52e6365ee5e
+  - docs/ja/terminal.md:cf22ce0ce7d8863d13bfa6af626cac4956a82e74d834b824c9e267bde6ef3bad
   - docs/en/layers.md:71e9d99723c8c5c1c7bcd9e21e991f7dc932d3a528333e7bdafa3f5e718479ac
   - docs/ja/layers.md:ffd6d02dc518b893e5f9c1c2f60d4572d128b6c438c8261e9d58f2cb8717a086
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
@@ -21,12 +21,30 @@ subjects:
   - desktop/src/core/execution_drill.py:4acc0b5f6197fc8a477856201eee419de8becb1e591a01a2cd7050cfebc72293
   - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
   - desktop/tests/test_execution_drill.py:f9af32b86df6a53425d592ad2df48e002c52d0ad020896173a56942329c57fdf
-  - desktop/tests/test_round_drill.py:0a0997e935ce8cd417a7400fbaf2c897853e82297867f25165c9889117667a1a
+  - desktop/tests/test_round_drill.py:c66c7de8b8fc3d365167b5c83c3001783325037639d4ddde8ab0a49944cda465
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
   - desktop/tests/fixtures/execution/rounds/bad_r3.json:985bc52b5a755bb6ca33a94817cb706beb9bfe6d9d13f7933f7bbcfe0ca46e8a
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
-  - protocol/code_metrics_baseline.json:5931e9732b8a1082b0d984ad621b74694ae77d5ffe28417b207588e662169fb9
+  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 MME 公开契约入仓（docs/ccos/mme-v0.md + protocol/mme_contract.json）+ plan_token 接写盘路径
 
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1

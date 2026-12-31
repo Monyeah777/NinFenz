@@ -1,11 +1,8 @@
 """`nf sig`：41 波C C1 —— 结构化签名（知识指纹）。"""
 from __future__ import annotations
 
-import json as _json
 import os
 import sys
-
-from core import knowledge_sig as ks
 
 
 def run(args, root: str, machine_fail, rel_to_root) -> int:

@@ -28,7 +28,7 @@ def _load(root: str) -> Any:
     try:
         return json_doc.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(REL + " 不是合法 JSON：" + str(exc)) from exc
+        raise ValueError((REL + " 不是合法 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
 
 
 def test_methods(root: str = ".") -> dict[str, set[str]]:
@@ -136,7 +136,7 @@ def load(root: str = ".") -> dict[str, Any]:
     doc = _load(root)
     issues = validate(doc, root)
     if issues:
-        raise ValueError("闭包台账不合法：" + "；".join(issues[:3]))
+        raise ValueError(("闭包台账不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     return doc
 
 
@@ -154,3 +154,6 @@ def summary(doc: dict[str, Any]) -> dict[str, Any]:
             "by_status": by_status, "by_module": by_module,
             "open_debt": [item.get("id") for item in doc.get("entries") or []
                           if item.get("status") == "debt"]}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

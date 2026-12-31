@@ -17,14 +17,13 @@
 from __future__ import annotations
 
 import datetime as _dt
-
-from core import atomic_write
 import hashlib
 import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
-from core import json_doc
+
+from core import atomic_write, json_doc
 
 DECL_REL = "protocol/instruction_evidence.json"
 SCHEMA = "nf-instruction-evidence/1"

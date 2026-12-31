@@ -74,16 +74,16 @@ def terminal_issues(text: str) -> list:
         issues.append(f"斜杠词数已变（{len(tm.SLASH_WORDS)}）")
     if len(tm.BLOCKED_IN_SHELL) != 4:
         issues.append(f"阻塞命令数已变（{len(tm.BLOCKED_IN_SHELL)}）")
-    if len(tm.CONFIRM_VERBS) != 24:
+    if len(tm.CONFIRM_VERBS) != 30:
         issues.append(f"确认动词数已变（{len(tm.CONFIRM_VERBS)}）")
-    for label in ("**80**", "**215**", "**8**", "**9**", "**15**", "**34**",
-                  "**13**", "**42**", "**4**", "**24**", "**139 例**"):
+    for label in ("**82**", "**232**", "**8**", "**9**", "**15**", "**34**",
+                  "**13**", "**42**", "**4**", "**30**", "**139 例**"):
         if label not in text:
             issues.append(f"现状缺要素：{label}")
     c = counts()
-    if c.get("cmds") != 80:
+    if c.get("cmds") != 82:
         issues.append(f"命令数已变（{c.get('cmds')}）")
-    if c.get("index") != 215:
+    if c.get("index") != 232:
         issues.append(f"索引条目已变（{c.get('index')}）")
     if "example_resolves" not in text:
         issues.append("缺「菜单只许指向真实命令」判据名 example_resolves")
@@ -118,13 +118,13 @@ class TerminalDocTest(unittest.TestCase):
         self.assertEqual(13, len(tm.FORMS))
         self.assertEqual(42, len(tm.SLASH_WORDS))
         self.assertEqual(4, len(tm.BLOCKED_IN_SHELL))
-        self.assertEqual(24, len(tm.CONFIRM_VERBS))
+        self.assertEqual(30, len(tm.CONFIRM_VERBS))
         self.assertIn("通过", verify_out())
 
     def test_contract_catches_mutations(self):
         """变异自证：命令数回退 / 区数回退 / 表单数回退 / 缺判据名 / 缺命令。"""
-        old = self.text.replace("**80**", "**70**")
-        self.assertTrue(any("80" in i for i in terminal_issues(old)))
+        old = self.text.replace("**82**", "**72**")
+        self.assertTrue(any("82" in i for i in terminal_issues(old)))
         old_z = self.text.replace("**9**", "**7**")
         self.assertTrue(any("9" in i for i in terminal_issues(old_z)))
         old_f = self.text.replace("**13**", "**10**")

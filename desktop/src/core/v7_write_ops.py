@@ -34,7 +34,7 @@ def _root(req: Dict[str, Any]) -> Path:
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     """执行一个 V7 写 op；业务错误保留 nf_app AppError 的 code/message/fix 由 core.py_ops 转 PyOpError。"""
     if name not in PY_OPS:
-        raise ValueError("未知 V7 写 op：%r" % (name,))
+        raise ValueError(("未知 V7 写 op：%r" % (name,)) + _RAISE_GUIDE)
     if req is None:
         req = {}
     if not isinstance(req, dict):
@@ -70,7 +70,10 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
             )
     except ImportError as exc:
         raise ValueError("缺少 nf_app 写引擎（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-    raise ValueError("未知 V7 写 op：%r" % (name,))
+    raise ValueError(("未知 V7 写 op：%r" % (name,)) + _RAISE_GUIDE)
 
 
 __all__ = ["PY_OPS", "run_op"]
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

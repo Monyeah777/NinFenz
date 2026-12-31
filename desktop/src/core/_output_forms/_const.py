@@ -7,7 +7,6 @@ from __future__ import annotations
 import re
 from typing import Tuple
 
-
 REGISTRY_REL = "protocol/output_forms.json"
 
 BASELINE_REL = "protocol/output_forms_baseline.json"

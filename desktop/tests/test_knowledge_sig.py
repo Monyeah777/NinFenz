@@ -12,8 +12,8 @@ sys_path = str(Path(__file__).resolve().parent.parent / "src")
 if sys_path not in sys.path:
     sys.path.insert(0, sys_path)
 
-from core import contract_history, knowledge_sig as ks  # noqa: E402
-
+from core import contract_history  # noqa: E402
+from core import knowledge_sig as ks  # noqa: E402
 
 DOC_A = """# 01 · 样例协议 v1.0
 

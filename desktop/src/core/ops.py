@@ -30,8 +30,8 @@ VENDORS_REL = "protocol/vendors.json"
 REPORT_REL = "results/ops/drills.json"
 #: 兼容对外面：EXPECTED_RUNBOOK 与 DR_KINDS 仍经 `core.ops` 暴露（测试/消费者按旧路径取）。
 #: 词表与存在性判据收敛到叶子件 `core._ops_shared`（门面与 checks 共用，避免模块级环）。
-from ._ops_shared import (  # noqa: F401 —— 对外转发面
-    DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES)
+from ._ops_shared import DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES  # noqa: F401 —— 对外转发面
+
 #: 桌面演练：某严重度可跳过的步骤（其余全部 required）——分级到流程的确定性映射。
 TABLE_TOP_SKIP = {"S0": (), "S1": (), "S2": ("IR-03",), "S3": ("IR-03", "IR-06")}
 
@@ -43,7 +43,7 @@ def _load(root: str, rel: str, schema: str) -> Dict[str, Any]:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(rel + " 不是合法 JSON：" + str(exc)) from exc
+        raise ValueError((rel + " 不是合法 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
     if not isinstance(doc, dict) or str(doc.get("schema")) != schema:
         raise ValueError(rel + " schema 不匹配（" + GUIDE + "需要 " + schema + "）")
     return doc
@@ -89,7 +89,7 @@ def tabletop(doc: Dict[str, Any], severity: str) -> Dict[str, Any]:
 def disclosure_drill(doc: Dict[str, Any], severity: str) -> Dict[str, Any]:
     """披露演练：私密通道 + 确认/披露窗口有序（逻辑口径；通道权威 = SECURITY.md）。"""
     if severity not in SEVERITIES:
-        raise ValueError("未知严重度：%r" % severity)
+        raise ValueError(("未知严重度：%r" % severity) + _RAISE_GUIDE)
     disc = doc.get("disclosure") or {}
     ok = (bool(str(disc.get("channel") or "").strip())
           and isinstance(disc.get("ack_within_days"), int)
@@ -205,3 +205,6 @@ def check_committed(root: str = ".") -> List[str]:
     if want != have:
         return ["演练报告与实时重算不一致（%s 跑 python scripts/ops_drill.py --run）" % GUIDE]
     return []
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

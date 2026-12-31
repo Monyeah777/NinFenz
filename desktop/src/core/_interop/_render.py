@@ -7,9 +7,15 @@ from __future__ import annotations
 import json
 
 from ._docs_a import asyncapi_doc, intoto_statement, openapi_doc, sbom_doc, slsa_provenance
-from ._docs_b import a2a_agent_card, c2pa_manifest, cid_index, cyclonedx_doc, decision_surface, prov_document, vc_document
-
-
+from ._docs_b import (
+    a2a_agent_card,
+    c2pa_manifest,
+    cid_index,
+    cyclonedx_doc,
+    decision_surface,
+    prov_document,
+    vc_document,
+)
 
 KINDS = {
     "openapi": (openapi_doc, "OpenAPI 3.1 服务端点文档"),

@@ -1,6 +1,8 @@
 """absence_guard 单测。"""
-import sys, unittest
+import sys
+import unittest
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from core import absence_guard as G  # noqa: E402
 

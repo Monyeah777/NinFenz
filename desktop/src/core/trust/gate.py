@@ -18,6 +18,7 @@ from core import json_doc, json_schema
 from core.trust import bundle as tb
 from core.trust import process as tp
 from core.trust import verify as tv
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 VECTORS_REL = "results/trust/trust_vectors.json"
@@ -120,7 +121,7 @@ def _check_level(family: list, issues: list, stats: dict) -> None:
         stats["level"] += 1
 
 
-def scan(root: str = ".") -> tuple:
+def scan(root: str = _DEFAULT_ROOT) -> tuple:
     """返回 (issues, stats)；空 issues = check45 通过。"""
     issues: list[str] = []
     stats = {"merkle": 0, "process": 0, "level": 0, "bundles": 0, "claims": 0}

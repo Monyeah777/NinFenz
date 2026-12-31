@@ -1,5 +1,5 @@
 {
-  "built_for_date": "2026-12-15",
+  "built_for_date": "2026-12-31",
   "declared": {
     "check_label": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57",
     "coverage_note": "判据级抽查面 32 条，各对应 verify.sh 的一道或多道门禁；≠ 声明 check 总数 57（两者不可互替）",
@@ -11,13 +11,9 @@
   "items": [
     {
       "id": "purity",
-      "issues": 3,
+      "issues": 0,
       "name": "架构纯度体检（R1-R7 + 分层阶梯 L1-L4）",
-      "sample": [
-        "scripts/bench_capability_registry.py:24 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）",
-        "scripts/nf_capabilities.py:28 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）",
-        "scripts/nf_capabilities.py:29 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）"
-      ],
+      "sample": [],
       "source": "purity_scan.scan",
       "stats": {
         "docs": 4,
@@ -26,7 +22,7 @@
           "hits": 0
         },
         "import_residue": [],
-        "imports": 111,
+        "imports": 152,
         "layers": {
           "asset_levels": 5,
           "crosscut": 6,
@@ -35,10 +31,10 @@
           "surfaces": 4,
           "tiers": 4
         },
-        "raises": 86,
-        "sinks": 22
+        "raises": 657,
+        "sinks": 38
       },
-      "status": "fail",
+      "status": "pass",
       "warns": 0
     },
     {
@@ -299,9 +295,9 @@
       "source": "conformance_report.verify_committed",
       "stats": {
         "contracts": 27,
-        "passed": 26,
-        "root": "ec8da8f5ba3b9396b2ce9d5df295447cf0c25656ae74d858553cd3b0174c5588",
-        "verdict": "non-conformant"
+        "passed": 27,
+        "root": "912072f373ce2a749c2d5ddb112fc96e85324339dadf4861a0d3d5d26c75b546",
+        "verdict": "conformant"
       },
       "status": "pass",
       "warns": 0
@@ -366,21 +362,18 @@
     },
     {
       "id": "code_metrics",
-      "issues": 2,
+      "issues": 0,
       "name": "代码规模/复杂度上限（棘轮冻结）",
-      "sample": [
-        "desktop/src/core/mcp_ops.py 模块行数 749 > 冻结值 745（修复指引：拆分该模块/函数；确需上调须评审后重冻基线 python scripts/code_metrics.py --write）",
-        "desktop/src/core/mcp_ops.py 最长函数行数 58 > 冻结值 57（修复指引：拆分该模块/函数；确需上调须评审后重冻基线 python scripts/code_metrics.py --write）"
-      ],
+      "sample": [],
       "source": "code_metrics.scan",
       "stats": {
-        "baseline": 435,
-        "files": 435,
-        "max_fn_cc": 78,
-        "max_fn_lines": 335,
-        "max_lines": 5434
+        "baseline": 499,
+        "files": 499,
+        "max_fn_cc": 264,
+        "max_fn_lines": 392,
+        "max_lines": 4652
       },
-      "status": "fail",
+      "status": "pass",
       "warns": 0
     },
     {
@@ -392,8 +385,8 @@
       "stats": {
         "budget_ms": 1500.0,
         "n": 65536,
-        "patterns": 284,
-        "probed": 284
+        "patterns": 322,
+        "probed": 322
       },
       "status": "pass",
       "warns": 0
@@ -435,13 +428,13 @@
       "source": "coupling_metrics.scan",
       "stats": {
         "cycles": 0,
-        "metrics_drift": 3,
-        "metrics_missing": 1,
-        "metrics_recorded": 330,
-        "modules": 331,
+        "metrics_drift": 0,
+        "metrics_missing": 0,
+        "metrics_recorded": 364,
+        "modules": 364,
         "registered_cycles": 0,
-        "registered_sdp": 6,
-        "sdp": 6
+        "registered_sdp": 12,
+        "sdp": 12
       },
       "status": "pass",
       "warns": 0
@@ -498,10 +491,10 @@
       "sample": [],
       "source": "workflow_policy.scan",
       "stats": {
-        "pinned_uses": 95,
+        "pinned_uses": 107,
         "requirements_files": 4,
-        "with_explicit_permissions": 26,
-        "workflows": 26
+        "with_explicit_permissions": 28,
+        "workflows": 28
       },
       "status": "pass",
       "warns": 0
@@ -531,8 +524,8 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 8943,
-        "kernel": 2587,
+        "files": 14144,
+        "kernel": 2623,
         "kernel_no_self": 397,
         "rules": 9,
         "uncovered": 0,
@@ -552,7 +545,7 @@
         "dynamic_allow": 1,
         "forbidden_edges": 0,
         "governance": 42,
-        "modules": 376,
+        "modules": 409,
         "production": 31,
         "shared": 27
       },
@@ -560,12 +553,12 @@
       "warns": 0
     }
   ],
-  "root_digest": "e40e3726888f522dafb779098f6d3739c9923ece3f9546b7522beff6223b64e4",
+  "root_digest": "3ea273062fbcd43f7ea24446b4e25b233d16187cd2a009bc9f61fe43e2abf7f2",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
-    "fail": 2,
-    "pass": 28,
+    "fail": 0,
+    "pass": 30,
     "warn": 2
   }
 }

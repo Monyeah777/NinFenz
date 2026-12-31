@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))
 
-from core import atomic_write, verify_report as vr  # noqa: E402
-
+from core import atomic_write  # noqa: E402
+from core import verify_report as vr  # noqa: E402
 
 #: Rust `verify-report` **不自算**的 5 条（其余 26 条由 engine/rust 自算并逐字节对账）。
 #: 必须与 `engine/rust/src/verify_report.rs` 的 native 分派同步；`test_rust_fastlane` 的

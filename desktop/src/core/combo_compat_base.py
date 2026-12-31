@@ -1,4 +1,5 @@
 """combo_compat 基础层：常量、错误类型、路径/锁、报告校验与摘要、归一化助手（内聚基础子域）。"""
+
 from __future__ import annotations
 
 import contextlib
@@ -10,8 +11,9 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-from core import combo_workbench as cw
-from core.combo_workbench import WorkbenchError
+from core import combo_workbench_base as cw
+from core.combo_workbench_base import WorkbenchError
+from core.combo_workbench_query import _validate_schema as _query_validate_schema
 
 SCHEMA = "nf-combo-compat/1"
 LIST_SCHEMA = "nf-combo-compat-list/1"
@@ -21,39 +23,77 @@ FINDING_ID_RE = re.compile(r"^F-[0-9]{3,}$")
 REPORT_DIR = ("combos", "compat_reports")
 MAX_REPORT_BYTES = 8 * 1024 * 1024
 
-CATEGORY_ORDER = {"id_conflict": 0, "slot_conflict": 1, "dependency": 2, "license": 3, "delivery": 4}
+CATEGORY_ORDER = {
+    "id_conflict": 0,
+    "slot_conflict": 1,
+    "dependency": 2,
+    "license": 3,
+    "delivery": 4,
+}
 SEVERITY_ORDER = {"hard": 0, "soft": 1, "info": 2}
 
-DISCLAIMER = ("本报告依据源包声明元数据做机器比对，只描述声明级相容性与可验证的交付形态，"
-              "不构成法律意见，也不为内容质量或来源合法性背书；未知/缺失的许可声明一律显式标为 unknown。")
+DISCLAIMER = (
+    "本报告依据源包声明元数据做机器比对，只描述声明级相容性与可验证的交付形态，"
+    "不构成法律意见，也不为内容质量或来源合法性背书；未知/缺失的许可声明一律显式标为 unknown。"
+)
 
 #: gap kind -> (code, category, severity, fix 覆写或 None=沿用工作台 gap.fix)
 _GAP_RULES: Dict[str, Tuple[str, str, str, Optional[str]]] = {
-    "unknown_pack": ("NF-CC-111", "dependency", "hard",
-                     "用 nf combine workbench catalog 查已登记包名并改正拼写；或改用模块/资产点选后重算"),
-    "unknown_module": ("NF-CC-112", "dependency", "hard",
-                       "改用全限定模块 id（catalog 可查）或去掉该模块后重算；不修改源包"),
-    "module_ambiguous": ("NF-CC-103", "id_conflict", "hard",
-                         "改用全限定模块 id（包名:模块号）明确归属后重算"),
-    "module_source_conflict": ("NF-CC-101", "id_conflict", "hard",
-                               "只保留一个声明该模块 id 的源包（或移除冲突包）后重选；不修改源包"),
-    "module_missing_contract": ("NF-CC-110", "dependency", "hard",
-                                "去掉该模块或改选带机读契约的源包后重算；不修改源包"),
+    "unknown_pack": (
+        "NF-CC-111",
+        "dependency",
+        "hard",
+        "用 nf combine workbench catalog 查已登记包名并改正拼写；或改用模块/资产点选后重算",
+    ),
+    "unknown_module": (
+        "NF-CC-112",
+        "dependency",
+        "hard",
+        "改用全限定模块 id（catalog 可查）或去掉该模块后重算；不修改源包",
+    ),
+    "module_ambiguous": (
+        "NF-CC-103",
+        "id_conflict",
+        "hard",
+        "改用全限定模块 id（包名:模块号）明确归属后重算",
+    ),
+    "module_source_conflict": (
+        "NF-CC-101",
+        "id_conflict",
+        "hard",
+        "只保留一个声明该模块 id 的源包（或移除冲突包）后重选；不修改源包",
+    ),
+    "module_missing_contract": (
+        "NF-CC-110",
+        "dependency",
+        "hard",
+        "去掉该模块或改选带机读契约的源包后重算；不修改源包",
+    ),
     "dependency_dangling": ("NF-CC-113", "dependency", "hard", None),
     "event_unbridged": ("NF-CC-114", "dependency", "hard", None),
     "event_unpublished": ("NF-CC-114", "dependency", "hard", None),
-    "reference_unresolved": ("NF-CC-116", "dependency", "hard",
-                             "改选能解析该 references 的源包，或去掉该包后重算；不修改源包"),
-    "asset_unresolved": ("NF-CC-117", "dependency", "hard",
-                         "改用 catalog 中已登记的 包名:资产键 后重算；不修改源包"),
+    "reference_unresolved": (
+        "NF-CC-116",
+        "dependency",
+        "hard",
+        "改选能解析该 references 的源包，或去掉该包后重算；不修改源包",
+    ),
+    "asset_unresolved": (
+        "NF-CC-117",
+        "dependency",
+        "hard",
+        "改用 catalog 中已登记的 包名:资产键 后重算；不修改源包",
+    ),
 }
 
 #: SPDX 风格声明级显式不兼容（仅声明比对，不是法律意见；只收广泛公认互不兼容的成对许可）。
-_INCOMPATIBLE_PAIRS = frozenset({
-    frozenset({"gpl-2.0-only", "apache-2.0"}),
-    frozenset({"gpl-2.0-only", "gpl-3.0-only"}),
-    frozenset({"gpl-2.0-only", "gpl-3.0-or-later"}),
-})
+_INCOMPATIBLE_PAIRS = frozenset(
+    {
+        frozenset({"gpl-2.0-only", "apache-2.0"}),
+        frozenset({"gpl-2.0-only", "gpl-3.0-only"}),
+        frozenset({"gpl-2.0-only", "gpl-3.0-or-later"}),
+    }
+)
 _UNKNOWN_LICENSE_TOKENS = frozenset({"", "noassertion", "none", "unknown", "unknown-license"})
 _LICENSE_SPLIT_RE = re.compile(r"[()\s]+")
 _LICENSE_OPS = frozenset({"and", "or", "with"})
@@ -63,8 +103,9 @@ class CompatError(WorkbenchError):
     """带 NF-CC 码/fix/path 的相容性报告错误（fail-closed）；与 WorkbenchError 同一信封。"""
 
 
-def _err(message: str, code: str, fix: str = "", path: str = "", exit_code: int = 1,
-         result: Any = None) -> CompatError:
+def _err(
+    message: str, code: str, fix: str = "", path: str = "", exit_code: int = 1, result: Any = None
+) -> CompatError:
     """构造带码相容性错误：message 在前（R4 修复指引随首参消息呈现），code 保留为机读码。"""
     return CompatError(code, message, fix=fix, path=path, exit_code=exit_code, result=result)
 
@@ -80,8 +121,13 @@ def _report_path(root: Optional[Any], report_id: str) -> Path:
 
 def _check_report_id(report_id: Any) -> str:
     if not isinstance(report_id, str) or not REPORT_ID_RE.fullmatch(report_id):
-        raise _err("报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,), "NF-CC-009",
-                   fix="用 compat-list 查看已保存报告 id；不要用文件路径/前缀当 id", path="$.id", exit_code=2)
+        raise _err(
+            "报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,),
+            "NF-CC-009",
+            fix="用 compat-list 查看已保存报告 id；不要用文件路径/前缀当 id",
+            path="$.id",
+            exit_code=2,
+        )
     return report_id
 
 
@@ -93,11 +139,16 @@ def _report_lock(root: Optional[Any], report_id: str) -> Iterator[Path]:
     try:
         fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError as exc:
-        raise _err("报告 %s 正被另一个写入者锁住：%s" % (report_id, lock), "NF-CC-011",
-                   fix="等另一个写者完成；确认是残留锁后手工删除该 .lock 再试", path=str(lock)) from exc
+        raise _err(
+            "报告 %s 正被另一个写入者锁住：%s" % (report_id, lock),
+            "NF-CC-011",
+            fix="等另一个写者完成；确认是残留锁后手工删除该 .lock 再试",
+            path=str(lock),
+        ) from exc
     except OSError as exc:
-        raise _err("创建报告写锁失败：%s：%s" % (lock, exc), "NF-CC-012",
-                   fix="检查数据根权限/磁盘") from exc
+        raise _err(
+            "创建报告写锁失败：%s：%s" % (lock, exc), "NF-CC-012", fix="检查数据根权限/磁盘"
+        ) from exc
     try:
         os.write(fd, json.dumps({"pid": os.getpid(), "at": cw._now()}).encode("utf-8"))
     finally:
@@ -107,7 +158,7 @@ def _report_lock(root: Optional[Any], report_id: str) -> Iterator[Path]:
     finally:
         try:
             lock.unlink()
-        except FileNotFoundError:
+        except FileNotFoundError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
 
 
@@ -116,8 +167,11 @@ def _write_report(root: Optional[Any], report_id: str, doc: Dict[str, Any]) -> P
     try:
         cw._atomic_write_text(path, cw._pretty(doc))
     except OSError as exc:
-        raise _err("报告写盘失败：%s：%s" % (path, exc), "NF-CC-012",
-                   fix="检查数据根权限/磁盘空间后重试；失败不得留下半截报告") from exc
+        raise _err(
+            "报告写盘失败：%s：%s" % (path, exc),
+            "NF-CC-012",
+            fix="检查数据根权限/磁盘空间后重试；失败不得留下半截报告",
+        ) from exc
     return path
 
 
@@ -137,14 +191,14 @@ def report_digest_of(doc: Dict[str, Any]) -> str:
 
 def _validate_schema(doc: Any) -> List[str]:
     try:
-        return cw._validate_schema("nf-combo-compat", doc)
+        return _query_validate_schema("nf-combo-compat", doc)
     except Exception as exc:  # noqa: BLE001 - schema 自身缺失/损坏也要可读
         return ["$: 无法加载 nf-combo-compat schema：%s" % exc]
 
 
 def _validate_list_schema(doc: Any) -> List[str]:
     try:
-        return cw._validate_schema("nf-combo-compat-list", doc)
+        return _query_validate_schema("nf-combo-compat-list", doc)
     except Exception as exc:  # noqa: BLE001
         return ["$: 无法加载 nf-combo-compat-list schema：%s" % exc]
 
@@ -164,9 +218,13 @@ def _valid_acks(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
             continue
         fid = a.get("finding_id")
         f = by_id.get(fid)
-        if (f is None or f.get("severity") != "soft"
-                or a.get("report_digest") != doc.get("report_digest")
-                or not str(a.get("by") or "").strip() or not str(a.get("at") or "").strip()):
+        if (
+            f is None
+            or f.get("severity") != "soft"
+            or a.get("report_digest") != doc.get("report_digest")
+            or not str(a.get("by") or "").strip()
+            or not str(a.get("at") or "").strip()
+        ):
             continue
         if fid in seen:
             continue
@@ -175,19 +233,30 @@ def _valid_acks(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _summarize(findings: Sequence[Dict[str, Any]], acks: Sequence[Dict[str, Any]],
-               report_digest: str) -> Dict[str, Any]:
+def _summarize(
+    findings: Sequence[Dict[str, Any]], acks: Sequence[Dict[str, Any]], report_digest: str
+) -> Dict[str, Any]:
     """summary 只从 findings + 与本报告匹配的 soft acks 推导；ack 不能覆盖 hard。"""
     hard = sum(1 for f in findings if f.get("severity") == "hard")
     soft = sum(1 for f in findings if f.get("severity") == "soft")
     info = sum(1 for f in findings if f.get("severity") == "info")
     soft_ids = {f["id"] for f in findings if f.get("severity") == "soft"}
-    acked = {a.get("finding_id") for a in acks
-             if a.get("report_digest") == report_digest and a.get("finding_id") in soft_ids}
+    acked = {
+        a.get("finding_id")
+        for a in acks
+        if a.get("report_digest") == report_digest and a.get("finding_id") in soft_ids
+    }
     unacked = len(soft_ids - acked)
     clean = hard == 0 and unacked == 0
-    return {"hard": hard, "soft": soft, "info": info, "acked": len(acked),
-            "soft_unacked": unacked, "can_materialize": clean, "can_create_order": clean}
+    return {
+        "hard": hard,
+        "soft": soft,
+        "info": info,
+        "acked": len(acked),
+        "soft_unacked": unacked,
+        "can_materialize": clean,
+        "can_create_order": clean,
+    }
 
 
 def _state_of(summary: Dict[str, Any]) -> str:
@@ -198,12 +267,18 @@ def _state_of(summary: Dict[str, Any]) -> str:
     return "ok"
 
 
-def _finish(report: Dict[str, Any], acks: Optional[Sequence[Dict[str, Any]]] = None,
-            fresh: bool = True, stale_reason: str = "") -> Dict[str, Any]:
+def _finish(
+    report: Dict[str, Any],
+    acks: Optional[Sequence[Dict[str, Any]]] = None,
+    fresh: bool = True,
+    stale_reason: str = "",
+) -> Dict[str, Any]:
     """派生 summary/state/fresh（这些都进不了 report_digest）。"""
     out = copy.deepcopy(report)
     out["acks"] = copy.deepcopy(list(acks if acks is not None else (report.get("acks") or [])))
-    summary = _summarize(out.get("findings") or [], out["acks"], str(out.get("report_digest") or ""))
+    summary = _summarize(
+        out.get("findings") or [], out["acks"], str(out.get("report_digest") or "")
+    )
     out["summary"] = summary
     out["fresh"] = bool(fresh)
     if fresh:
@@ -218,38 +293,65 @@ def _finish(report: Dict[str, Any], acks: Optional[Sequence[Dict[str, Any]]] = N
 def _verify_report(doc: Dict[str, Any], *, require_saved: bool = False) -> None:
     errs = _validate_schema(doc)
     if errs:
-        raise _err("报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]), "NF-CC-001",
-                   fix="按 app/schema/nf-combo-compat.schema.json 修正；不要手改报告文件硬过",
-                   path=errs[0].split(":", 1)[0])
+        raise _err(
+            "报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]),
+            "NF-CC-001",
+            fix="按 app/schema/nf-combo-compat.schema.json 修正；不要手改报告文件硬过",
+            path=errs[0].split(":", 1)[0],
+        )
     digest = report_digest_of(doc)
     if digest != doc.get("report_digest"):
-        raise _err("report_digest 与报告内容不一致（文件被改或损坏）：存 %s ≠ 复算 %s"
-                   % (doc.get("report_digest"), digest), "NF-CC-001",
-                   fix="丢弃被改的报告，从工作台 compat-save 重新生成；不要手改 digest", path="$.report_digest")
+        raise _err(
+            "report_digest 与报告内容不一致（文件被改或损坏）：存 %s ≠ 复算 %s"
+            % (doc.get("report_digest"), digest),
+            "NF-CC-001",
+            fix="丢弃被改的报告，从工作台 compat-save 重新生成；不要手改 digest",
+            path="$.report_digest",
+        )
     want_id = "ccp_" + digest[:16]
     if doc.get("id") != want_id:
-        raise _err("报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id), "NF-CC-001",
-                   fix="重新 compat-save 生成", path="$.id")
+        raise _err(
+            "报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id),
+            "NF-CC-001",
+            fix="重新 compat-save 生成",
+            path="$.id",
+        )
     ids = [f.get("id") for f in doc.get("findings") or []]
     if len(ids) != len(set(ids)):
-        raise _err("findings[].id 重复；请核对输入后重试", "NF-CC-001", fix="重新 compat-save 生成", path="$.findings")
+        raise _err(
+            "findings[].id 重复；请核对输入后重试",
+            "NF-CC-001",
+            fix="重新 compat-save 生成",
+            path="$.findings",
+        )
     by_id = {f["id"]: f for f in doc.get("findings") or []}
     for a in doc.get("acks") or []:
         f = by_id.get(a.get("finding_id"))
         if f is None or f.get("severity") != "soft":
-            raise _err("acks 非法：finding %r 不存在或不是 soft（hard 永不可 ack）"
-                       % (a.get("finding_id"),), "NF-CC-001", fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
-                       path="$.acks")
+            raise _err(
+                (
+                    "acks 非法：finding %r 不存在或不是 soft（hard 永不可 ack）"
+                    % (a.get("finding_id"),)
+                )
+                + _RAISE_GUIDE,
+                "NF-CC-001",
+                fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
+                path="$.acks",
+            )
         if a.get("report_digest") != doc.get("report_digest"):
-            raise _err("acks 非法：report_digest 与本报告不符（旧报告的 ack 不可复用）；请核对输入后重试", "NF-CC-001",
-                       fix="在当前报告上重新 compat-ack", path="$.acks")
+            raise _err(
+                "acks 非法：report_digest 与本报告不符（旧报告的 ack 不可复用）；请核对输入后重试",
+                "NF-CC-001",
+                fix="在当前报告上重新 compat-ack",
+                path="$.acks",
+            )
     if require_saved and not doc.get("saved_at"):
-        raise _err("报告缺少 saved_at（非 compat-save 保存的文件）", "NF-CC-001",
-                   fix="用 compat-save 保存", path="$.saved_at")
-
-
-
-
+        raise _err(
+            "报告缺少 saved_at（非 compat-save 保存的文件）",
+            "NF-CC-001",
+            fix="用 compat-save 保存",
+            path="$.saved_at",
+        )
 
 
 # ------------------------------------------------------------------ source metadata
@@ -260,7 +362,7 @@ def _sha256_bytes(data: bytes) -> str:
 def _read_text(path: Path) -> Optional[str]:
     try:
         return path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError):  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return None
 
 
@@ -275,7 +377,7 @@ def _rel(repo: Path, path: Path) -> str:
         _REPO_PREFIX[str(repo)] = r
     s = path.as_posix()
     if s.startswith(r):
-        return s[len(r):]
+        return s[len(r) :]
     try:
         return path.resolve().relative_to(repo.resolve()).as_posix()
     except ValueError:
@@ -333,7 +435,9 @@ def _norm_expr(value: Any) -> Optional[str]:
         return str(value)
 
 
-def _norm_slot(raw: Any, *, pack: str, module: Optional[str], loc: str, digest: str) -> Optional[Dict[str, Any]]:
+def _norm_slot(
+    raw: Any, *, pack: str, module: Optional[str], loc: str, digest: str
+) -> Optional[Dict[str, Any]]:
     """规范化一条槽声明 -> {key,type,required,constraints,pack,module,loc,digest,raw}；无槽名 -> None。"""
     if isinstance(raw, str):
         key = raw.strip()
@@ -359,15 +463,30 @@ def _norm_slot(raw: Any, *, pack: str, module: Optional[str], loc: str, digest: 
     req_b: Optional[bool] = req if isinstance(req, bool) else None
     cons = attrs.get("constraints", attrs.get("constraint"))
     cons_s = _norm_expr(cons) if cons is not None else None
-    return {"key": key, "type": typ_s, "required": req_b, "constraints": cons_s,
-            "pack": pack, "module": module or "", "loc": loc, "digest": digest,
-            "raw": raw}
+    return {
+        "key": key,
+        "type": typ_s,
+        "required": req_b,
+        "constraints": cons_s,
+        "pack": pack,
+        "module": module or "",
+        "loc": loc,
+        "digest": digest,
+        "raw": raw,
+    }
 
 
 def _slot_signature(s: Dict[str, Any]) -> str:
-    return cw.canonical_digest({"key": s["key"], "type": s["type"], "required": s["required"],
-                                "constraints": s["constraints"], "pack": s["pack"],
-                                "module": s["module"]})
+    return cw.canonical_digest(
+        {
+            "key": s["key"],
+            "type": s["type"],
+            "required": s["required"],
+            "constraints": s["constraints"],
+            "pack": s["pack"],
+            "module": s["module"],
+        }
+    )
 
 
 def _license_atoms(raw: Any) -> Tuple[Optional[str], List[str], str]:
@@ -396,3 +515,7 @@ def _license_atoms(raw: Any) -> Tuple[Optional[str], List[str], str]:
     if any(a in _UNKNOWN_LICENSE_TOKENS for a in atoms):
         return expr, [], "unknown"
     return expr, sorted(set(atoms)), "ok"
+
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

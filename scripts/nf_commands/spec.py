@@ -1,7 +1,6 @@
 """`nf spec`：Spec Registry 查询（ls）/ intent→spec→task 编译（compile，WP-11）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
 

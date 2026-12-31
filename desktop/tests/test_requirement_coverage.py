@@ -1,6 +1,8 @@
 """requirement_coverage 单测。"""
-import sys, unittest
+import sys
+import unittest
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from core import requirement_coverage as C  # noqa: E402
 

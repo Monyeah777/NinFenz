@@ -4,7 +4,6 @@
 """
 from __future__ import annotations
 
-
 PROTO = 1
 
 #: 监听地址：**只允许回环**（与 scripts/serve_decision_model.py 同一条纪律；本模块不提供

@@ -55,6 +55,16 @@ def _text(path):
         return fh.read()
 
 
+def _gitignored(rel: str) -> bool:
+    """gitignored 路径在干净检出按设计不在场（如 packaging/npm/payload/ 生成物）。"""
+    try:
+        proc = subprocess.run(["git", "check-ignore", "-q", "--", rel], cwd=str(ROOT),
+                              capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return proc.returncode == 0
+
+
 def registry_issues(doc, root=ROOT):
     """登记表判据（供正例与变异共用）。"""
     issues = []
@@ -90,7 +100,7 @@ def registry_issues(doc, root=ROOT):
             issues.append("%s 缺 locations" % cid)
         if c.get("repo_local"):
             for rel in locs:
-                if not (Path(root) / rel).exists():
+                if not (Path(root) / rel).exists() and not _gitignored(rel):
                     issues.append("%s 的仓库位置不在场：%s" % (cid, rel))
         elif not str(c.get("external_reason") or "").strip():
             issues.append("%s 非仓库位置必须写 external_reason" % cid)

@@ -6,19 +6,39 @@ scope: 作者指令「删除 NF 中的 GUI，且为 NF 构建一个终端（CLI 
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
-  - scripts/nf.py:541ecaf304ad85d404d518ff0b92ce28c5858857188e37a215c24fb65f818606
-  - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
+  - desktop/src/core/terminal.py:9e9c1a77adbba2c76f0d51a8fb0413c8f83a3171418829c47d9ace8d8de61ab8
+  - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
+  - desktop/tests/test_terminal.py:9f37c5f9177bc6013c0caabdb42bf958383cd31e706e3a07a6cebd9e2507fa22
   - scripts/nf:406c221f9f16fb6e318e230b0b0120e3a6d3c9231d57f66285e0e4615e18ca91
   - scripts/nf.cmd:d1e7ea3a9e99c0822102884cddafe1cdf3893d9b75d19abebe7a8d2a8abeec5a
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - desktop/src/core/quality_baseline.py:2cce25f5f9433ec25fa44fa5680526ace4516067dbf3e112b289be42891a0161
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - docs/terminal.md:31f4a02adfea81fd2caea48e2799da48ad01a446bf24d31265fbdbe4ea95fb87
-  - docs/L3_FROZEN.md:019608fb2660c25643679007d1b5b324cde5c4a689ee6d2c1dcda5146f950652
+  - docs/terminal.md:59faec53f872fdbf216ce12b10361a496725113517152fba9f9f1150ad959e03
+  - docs/L3_FROZEN.md:fedff7fd591c834cd341b83161122f17938b5956082a8c644a0f0d2b9713114c
   - protocol/CONFORMANCE.md:617127a215fac4263deb4f0ce17b3e560ac64d2ce0184837ef83132b676aabba
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：terminal 测试类结构恢复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：terminal 判据取实际门面后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：terminal 判据 reload 修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：L3_FROZEN 等文档更新后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)

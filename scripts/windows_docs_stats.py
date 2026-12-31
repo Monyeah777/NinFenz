@@ -20,6 +20,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SF_APP = ROOT / "app" / "windows" / "src" / "NFStudio.App"
 PAGES_DIR = SF_APP / "Pages"
@@ -101,7 +106,6 @@ def advisories(stats: dict, readme: str) -> list[str]:
 
 
 def self_test() -> int:
-    import copy
     stats = {"pages": 82, "test_projects": 8, "smoke_projects": 6, "main_window_buttons": 77, "page_buttons": 685,
              "windows_static_test_files": ["test_windows_a.py"]}
     readme = "MainWindow + 82 页；8 个测试项目（6 个可执行冒烟）；NFStudio.UiSmoke"
@@ -135,7 +139,7 @@ def main(argv=None) -> int:
         doc = {"schema": SCHEMA, "generated_at": datetime.now(timezone.utc).isoformat(),
                "head": _head(), "stats": stats, "issues": issues, "advisories": notes}
         SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
-        SNAPSHOT.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        atomic_write.write_text(SNAPSHOT, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
         print("wrote " + str(SNAPSHOT))
     if args.check:
         print(json.dumps({"stats": stats, "issues": issues, "advisories": notes}, ensure_ascii=False, indent=2))

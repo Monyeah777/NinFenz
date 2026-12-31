@@ -9,9 +9,11 @@ subjects:
   - .github/PULL_REQUEST_TEMPLATE.md:db180228f1b4c29177b8bc27ccdbca028f58f8c046ff24c66268c30db5454829
   - CONTRIBUTING.md:78bc1303c96bef891e2dc42e329a7fe278f65d9b130bb40eef562dc73ebed861
   - desktop/src/core/asset_density.py:5899962b943ab05cfd98893dd0e072eac061bab973a196549c0c1a3c88a0bd3a
-  - desktop/src/core/asset_line_baseline.py:e2b83fe7d87f2e63cd36288f95f1663abef8ff3bdf6ee3779cf98a270e7b4842
+  - desktop/src/core/asset_line_baseline.py:dc7ba529b3fe46d580162d0f2c4ee2f4d45c08c1437fcd6096ceaf8d348503f0
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
 > 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

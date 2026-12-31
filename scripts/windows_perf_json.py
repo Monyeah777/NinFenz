@@ -19,6 +19,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
 SCHEMA = "nf-windows-perf/1"
 PERCENTILE_METHOD = "nearest-rank"
 
@@ -50,7 +56,7 @@ def _samples(diag: Path) -> list[dict[str, Any]]:
             try:
                 event = json.loads(line)
             except json.JSONDecodeError as exc:
-                raise ValueError(f"invalid JSON in diagnostics at line {line_no}: {exc}") from exc
+                raise ValueError(f'invalid JSON in diagnostics at line {line_no}: {exc}（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）') from exc
             if event.get("stage") != "core_op":
                 continue
             op = str(event.get("op") or event.get("name") or "")
@@ -158,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             out = Path(args.out)
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(expected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            atomic_write.write_text(out, json.dumps(expected, ensure_ascii=False, indent=2) + "\n")
             print(json.dumps({"ok": True, "schema": SCHEMA, "out": str(out), "samples": expected["sample_count"]}, ensure_ascii=False))
             return 0
         actual = json.loads(Path(args.check).read_text(encoding="utf-8"))

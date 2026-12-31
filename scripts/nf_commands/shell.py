@@ -5,7 +5,6 @@ import os
 import sys
 
 
-
 def run(args, root, machine_fail, collect_cli_tree, page_text, portable_path, shell_baseline, shell_command_index, surface_module_on_disk, main_fn):
     global ROOT, _machine_fail, _collect_cli_tree, _page_text, _portable_path, _shell_baseline, _shell_command_index, _surface_module_on_disk, main
     ROOT = root

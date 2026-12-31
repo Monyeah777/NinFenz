@@ -6,34 +6,54 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/tests/test_write_flag_gate.py:776fee2fb157903c3383b7207c2d7760db9b790ec00d130953e9f10259fca3f8
+  - desktop/tests/test_write_flag_gate.py:55914eb19cbb66d306847ed995113ecfa41e5fee39d74a1042d20ea6dd86ae8a
   - desktop/tests/test_verification_cards.py:f4486f2683676e0b9094eaad6a7a4d20c424c9e07bb101e3692a90b6d5828492
   - desktop/tests/test_serve_default.py:4a4d19c399ba06f70d8c7153a8d23dd29c3330466df1c0e86434b9500d00a65c
   - desktop/tests/test_selfcontained_rebuild.py:c1804902ab453ca60333c35b712b9e9a8a14aed34664aafe3b5ff184ad18ef20
   - desktop/tests/test_rust_fastlane.py:c5a2bbcea7277c6b960c1a33376711c3b0b81a41ac6639197d8bfcea6253c3e8
   - desktop/tests/test_quant_domain_package.py:e11700ea8f52a9d2a3c39838923f9264a099aa0997ce5e6890a9a96e65bc1709
   - desktop/tests/test_mcp_write_freedom.py:1d9b81ece139cb54946d3466e07600e16ac772f91136c4feb51647efd2c9c92d
-  - desktop/tests/test_mcp_runtime.py:802ea9dafb35a3269471ecfbc81ecd46df390a2d74a32840975ddaa71108d7b6
+  - desktop/tests/test_mcp_runtime.py:57d52f160de6651f94d61014e2f3d027ea51ccfce04bcbf6b3982373003b62e9
   - desktop/tests/test_live_doc_counts.py:5559c486dcf34b148038202e1c1cb58107385444764ed7050fefb0ee1e53985d
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
-  - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
-  - desktop/tests/test_judgement_coverage.py:d63adb43b766905494859941818d5eb6c5fc5eb4f19d9f5353df7b0d869c9f24
-  - desktop/tests/test_judge_references.py:32c3a49f1ec950046c42ca1e6969b05f961b105a38c202bc0c27dfaaea2aa919
-  - desktop/tests/test_intake_gate.py:3c6786fe00d913603509ac1345208c031def063287c2230682636af439ae5a48
+  - desktop/tests/test_knowledge_sig.py:a361079786e445b1bfa2679c66e2ba182b366e3642c81520f54f2d869c363347
+  - desktop/tests/test_judgement_coverage.py:bb21510529d3b2f1e25e0ba35bfb9c6f1fe71fd5cb535b73880654b1d38866da
+  - desktop/tests/test_judge_references.py:7c5fd95cc08ce931b5847c013f6b3f9022beaea3c8d36127f1824d5e80acbeea
+  - desktop/tests/test_intake_gate.py:3e8194a591f8cc6a363ee6b8bd67e8fdd3fed1314d2ea156cc0e9e93321178f7
   - desktop/tests/test_import_injection.py:b576a9c4ade045b686a888f0dd5c3fd8b46788bbcf9fbdc71b195d983f50b84b
   - desktop/tests/test_gap_review.py:abd7d8b73356ac7da02c62ce6f0c2c51a20cd26755253e0817d93751eab845a0
   - desktop/tests/test_explain_coverage.py:015b68d9207bfe43ff9669a3ea488b070bce3cd10efc96de7ee0aa12796264d6
-  - desktop/tests/test_doc_reachability.py:873c6b1b3fbdcfdac92135df1ea7c600c38bbebc07eac0a927459446990d5e91
-  - desktop/tests/test_dead_code.py:daa36b350361e432db1b128171585fc81711427245987ab3080aa58b1eee21d9
-  - desktop/tests/test_daemon_parity.py:f9cd71ded4eafa37c0080c632bfd304f2fb76feb6a0109de6c73337b4ff44343
+  - desktop/tests/test_doc_reachability.py:df3183d6b4973a3a4b817de4d5859d338b7a459878c1985aa075aae907849ded
+  - desktop/tests/test_dead_code.py:7dea7cfecada1a601a49646ead05bdfab59665c8739c768fa3cbccf131fa494a
+  - desktop/tests/test_daemon_parity.py:e22c8cd124901476720069544684962cc2e646c71e3ccb30f980bf26c586704c
   - desktop/tests/test_concept_graph_gate.py:2a44468a58648d05497f14e25b782d2e2e55143900b1b19e9ecb18a8e3335c57
   - desktop/tests/test_commit_msg.py:b4dda2ec6229fdad0e94a9473f07dfb4d7766e1f35f9495ee3e126be6b4c5fcc
-  - desktop/tests/test_cli_json_face.py:0c0284b0ed9890eadaad7c2393e33a2ec8616b21e7a31f4e5f50ee93142815bd
-  - desktop/tests/test_ccv3_adapter.py:2dc8c2d100da9eb1be5527536cd783cb5cb03e8f49118446d118ba3f51a05b01
+  - desktop/tests/test_cli_json_face.py:ab83d023dd24854cab36ffd0589355a24504d26d3757ee3197d8535fd39eeeef
+  - desktop/tests/test_ccv3_adapter.py:22242c4ff06220fe095802a2762773ba5a0545e71166d515c86ea3af5eaf2de2
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
-  - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
-  - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
+  - desktop/tests/test_terminal.py:9f37c5f9177bc6013c0caabdb42bf958383cd31e706e3a07a6cebd9e2507fa22
+  - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
 ---
+> 重审（2026-12-31）：CI 门禁收口：terminal 测试类结构恢复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：terminal 判据取实际门面后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：terminal 判据 reload 修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：CQ 指纹稳定化/第三方声明/MCP 判据修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：契约测试与文档数字修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
 > 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑
 
 > 重审（2026-12-14）：2026-12-14 收口重绑

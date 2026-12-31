@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 
 
@@ -97,9 +96,10 @@ def _print_draft(args, rec, code: int = 0) -> int:
     return code
 
 
-def run(args, repo_default: str) -> int:
+def run(args, repo_default: str, portable_path=None) -> int:
     from core import domain_pack_wizard as w
     from core.domain_pack_wizard import WizardError
+    portable = portable_path or (lambda p: str(p or ""))
     verb = getattr(args, "domain_pack_cmd", "") or ""
     root = getattr(args, "root", None) or None
     repo = getattr(args, "repo", None) or repo_default
@@ -115,6 +115,8 @@ def run(args, repo_default: str) -> int:
             return 0
         if verb == "list":
             doc = w.list_drafts(root)
+            # 机器面不回吐本机绝对路径（portable：NF home → <NF_HOME>；见 _portable_path）
+            doc["root"] = portable(doc.get("root"))
             if getattr(args, "json", False):
                 print(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True))
             else:
@@ -194,13 +196,14 @@ def run(args, repo_default: str) -> int:
         if verb == "repo":
             view = w.ensure_local_repo(root, repo)
             packs = sorted(p.name for p in (view / "community").iterdir()) if (view / "community").is_dir() else []
-            doc = {"kind": "domain-pack-repo", "root": root or str(w.default_data_root()),
-                   "path": str(view), "packs": len(packs),
-                   "workbench_hint": "nf combine workbench catalog --repo %s" % view}
+            view_txt = portable(str(view))
+            doc = {"kind": "domain-pack-repo", "root": portable(root or str(w.default_data_root())),
+                   "path": view_txt, "packs": len(packs),
+                   "workbench_hint": "nf combine workbench catalog --repo %s" % view_txt}
             if getattr(args, "json", False):
                 print(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True))
             else:
-                print("本地仓库视图：%s（%d 包）" % (view, len(packs)))
+                print("本地仓库视图：%s（%d 包）" % (view_txt, len(packs)))
                 print("  %s" % doc["workbench_hint"])
             return 0
         raise WizardError("NF-DPW-017", "未知 domain-pack 子命令：%r" % (verb,),

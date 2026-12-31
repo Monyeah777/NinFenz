@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import List, Optional
 
-from .models import Preset, Module
+from .models import Module, Preset
 from .storage import Store
 
 PRESET_SCHEMA_VERSION = 1
@@ -100,7 +100,7 @@ def import_preset_file(store: Store, path: Path | str) -> Optional[Preset]:
 def export_preset_file(preset: Preset, path: Path | str) -> bool:
     """导出预设到外部文件。"""
     try:
-        from core import atomic_write          # 交付件：原子写（半截迁移件不留，2026-10-01）
+        from core import atomic_write  # 交付件：原子写（半截迁移件不留，2026-10-01）
         atomic_write.write_text(path, export_preset_json(preset))
         return True
     except Exception:  # 落盘失败 ⇒ False（调用方据返回值报失败）

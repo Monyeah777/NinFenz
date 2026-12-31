@@ -66,6 +66,7 @@ class TestAttest(unittest.TestCase):
         """
         import subprocess as _sp
         from unittest import mock
+
         from core import attest as att_mod
         with tempfile.TemporaryDirectory() as tmp:
             signers = Path(tmp, "allowed_signers")
@@ -86,6 +87,7 @@ class TestAttest(unittest.TestCase):
         """签名侧超时：抛带修复指引的 `ValueError`，不静默、不返回半成品。"""
         import subprocess as _sp
         from unittest import mock
+
         from core import attest as att_mod
         with tempfile.TemporaryDirectory() as tmp:
             key = Path(tmp, "k")

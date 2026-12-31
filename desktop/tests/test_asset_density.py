@@ -62,7 +62,7 @@ class KeyCountEquivalenceTest(unittest.TestCase):
             for rel in csc.iter_files(ROOT, pat):
                 if rel.rsplit("/", 1)[-1] == "README.md":
                     continue
-                for k in ad._keys_of(Path(rel)):
+                for k in ad._keys_of(Path(ROOT) / rel):
                     keys.setdefault(k, rel)
         picked = sorted(keys)[:200]
         corpus = []
@@ -97,7 +97,7 @@ class KeyCountEquivalenceTest(unittest.TestCase):
             for rel in csc.iter_files(ROOT, pat):
                 if rel.rsplit("/", 1)[-1] == "README.md":
                     continue
-                for k in ad._keys_of(Path(rel)):
+                for k in ad._keys_of(Path(ROOT) / rel):
                     picked.setdefault(k, rel)
         subset = sorted(picked)[:150]
         corpus = []

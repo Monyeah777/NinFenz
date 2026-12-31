@@ -1,10 +1,7 @@
 """`nf locales`：语言面自检；--write 重签文档译件的源件摘要。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import locales as lc
 
 
 def run(args, root: str) -> int:

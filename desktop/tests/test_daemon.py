@@ -183,7 +183,7 @@ class DaemonFreshnessTest(DaemonHarness):
         real_reset = dm.reset_process_caches
 
         def _spy_reset():
-            from core import pack_combo as fresh        # 重载后这才是"当前"模块
+            from core import pack_combo as fresh  # 重载后这才是"当前"模块
             orig = fresh.cache_clear
             fresh.cache_clear = lambda: (calls.append(1), orig())[1]
             try:

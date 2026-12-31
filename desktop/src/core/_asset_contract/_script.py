@@ -5,16 +5,14 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
-
 import ast
 import re
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 from ._base import _read, _strict_json, resolve
 from ._code import _dotted
-from ._const import LANGS, _IO_RE
-
+from ._const import _IO_RE, LANGS
 
 
 # ---------------------------------------------------------------- 脚本面

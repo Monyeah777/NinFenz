@@ -1,12 +1,12 @@
 {
   "counts": {
-    "app": 1498,
+    "app": 1500,
     "entry": 27,
     "floor": 5,
-    "prod": 993,
-    "projection": 623,
-    "support": 4207,
-    "verify": 1589
+    "prod": 1014,
+    "projection": 1105,
+    "support": 8888,
+    "verify": 1604
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -5447,6 +5447,54 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "V6-15 组合相容性报告（nf-combo-compat/1）：物化前的可复算、可保存、可重开解释报告。",
+      "path": "desktop/src/core/combo_compat.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "combo_compat 基础层：常量、错误类型、路径/锁、报告校验与摘要、归一化助手（内聚基础子域）。",
+      "path": "desktop/src/core/combo_compat_base.py",
+      "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "combo_compat 源包事实层：_Meta 缓存与 _pack_facts / 槽位、许可、来源证据采集。",
+      "path": "desktop/src/core/combo_compat_facts.py",
+      "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "combo_compat findings 层：gap/冲突/槽位/许可发现项构建（纯函数，依赖基础层与事实层）。",
+      "path": "desktop/src/core/combo_compat_findings.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "V6-14 组合工作台（nf-combo-workbench/1）：命名、可存、可重开、可再编辑的跨域组合选择。",
+      "path": "desktop/src/core/combo_workbench.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "combo_workbench 基础层：错误/路径、规范化、选择 digest、源面签名缓存、pack 投影助手。",
+      "path": "desktop/src/core/combo_workbench_base.py",
+      "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "combo_workbench 物化子域：预览/写盘编排助手、快照回滚与只读 materialize 预览。",
+      "path": "desktop/src/core/combo_workbench_materialize.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "combo_workbench 查询/持久化只读面：schema 校验、加载、freshness、list/catalog/solve。",
+      "path": "desktop/src/core/combo_workbench_query.py",
+      "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "提交标题禁内部流水账/内部编号/金额（机制借鉴 nuke AGENTS.md:113-128；对齐 STRATEGY §四公开文案纪律）。",
       "path": "desktop/src/core/commit_title_guard.py",
       "role": "verify",
@@ -5617,6 +5665,42 @@
     {
       "function": "域包工厂：从一个「域规格」生成整套**过门禁**的社区域包（AI 品类清单工程的机制面）。",
       "path": "desktop/src/core/domain_pack.py",
+      "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "V6-17 域包制作向导（nf-domain-pack-draft/1）。",
+      "path": "desktop/src/core/domain_pack_wizard.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "domain_pack_wizard 参数规范化、命名空间扫描与分配、新模块合约与渲染。",
+      "path": "desktop/src/core/domain_pack_wizard_build.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "domain_pack_wizard 从既有包复制、本地仓库与安装辅助。",
+      "path": "desktop/src/core/domain_pack_wizard_copy.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "domain_pack_wizard 草案渲染、文件清单、digest 与草稿读写。",
+      "path": "desktop/src/core/domain_pack_wizard_render.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "domain_pack_wizard 内置模板文本与模板摘要/manifest。",
+      "path": "desktop/src/core/domain_pack_wizard_templates.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "domain_pack_wizard 草案校验：结构/残留检查与既有校验器实跑、edit。",
+      "path": "desktop/src/core/domain_pack_wizard_validate.py",
       "role": "verify",
       "rule": "auto:R-core"
     },
@@ -6137,6 +6221,12 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "MME 公开契约（`nf-mme-contract/1`）：定位/边界/接口的机读真源。",
+      "path": "desktop/src/core/mme_contract.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "内容建模三件门禁：词表登记册 / 规范与说明件之分 / 数据契约登记。",
       "path": "desktop/src/core/modeling.py",
       "role": "verify",
@@ -6194,6 +6284,12 @@
       "function": "官方核心件清单的**唯一实现**（审计 Z1 F6：「官方核心 13 件」曾 4 处硬编码、1 处写成 12）。",
       "path": "desktop/src/core/official_core.py",
       "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "ON-06 G-06 只读状态 view model（shared Core projection；非 WinUI 真窗）。",
+      "path": "desktop/src/core/on06_g06_readonly_view.py",
+      "role": "prod",
       "rule": "auto:R-core"
     },
     {
@@ -6386,6 +6482,12 @@
       "function": "42 M3：架构纯度体检（verify check27 · 文档级 grep 断言族）。",
       "path": "desktop/src/core/purity_scan.py",
       "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Registry 发布的 Python 面 op（combo-workbench-* / domain-pack-*）共享路由。",
+      "path": "desktop/src/core/py_ops.py",
+      "role": "prod",
       "rule": "auto:R-core"
     },
     {
@@ -6677,6 +6779,12 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "版本面词法：SemVer 2.0.0 体检与声明件版本值扫描（`core.text_hygiene` 的内聚子域）。",
+      "path": "desktop/src/core/text_hygiene_version.py",
+      "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "45 · 模块工具面扫描器（machine_contract.tool_face 可选建议层）。",
       "path": "desktop/src/core/tool_face.py",
       "role": "verify",
@@ -6703,6 +6811,60 @@
     {
       "function": "词表外取值策略 unknown_policy（机制借鉴 tinychannels capabilities.rs:1-14,66-81）。",
       "path": "desktop/src/core/unknown_policy.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Auto read-only ops 的 optional flags 元数据/argv 映射（从 argparse 自动推断，JSON 数据在 app/fixtures）。",
+      "path": "desktop/src/core/v7_cli_auto_flags.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Phase1 自动只读批次 C：零参候选 + family fixture root 种子实跑成功且零写（5 个）。",
+      "path": "desktop/src/core/v7_cli_fixture_zero_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "阶段9 通用多 required 自动发现：5 只读 + 3 写（2-required，fixture 种子，真实成功）。",
+      "path": "desktop/src/core/v7_cli_multi_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Phase1 自动化只读批次：从 CLI parser 枚举→空 root 实跑成功且零写，generic CLI mirror 路由。",
+      "path": "desktop/src/core/v7_cli_readonly_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Phase1 自动化只读批次 B：从 fixture root + 真实参数候选自动发现并实跑成功的 one-required 子命令。",
+      "path": "desktop/src/core/v7_cli_seeded_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Phase2 自动化写批次：零参 + root-only 的 4 个 V7 写子命令（fixture/空 root 实跑成功且有写）。",
+      "path": "desktop/src/core/v7_cli_write_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Phase2 写自动发现 B：one-required 无 --confirm 但真实写临时 root 的 12 个 V7 子命令。",
+      "path": "desktop/src/core/v7_cli_write_discovered_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "Phase2 写批次 B：自动发现的两个真实写 op（saved-view-unpin、verify-only-manifest-generate）。",
+      "path": "desktop/src/core/v7_cli_write_seeded_auto.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "V7 写能力垂直切片（Phase2）：4 个真实写 op 的 Python 路由。",
+      "path": "desktop/src/core/v7_write_ops.py",
       "role": "prod",
       "rule": "auto:R-core"
     },
@@ -7363,6 +7525,12 @@
     {
       "function": "nf-verify/1",
       "path": "desktop/tests/fixtures/trust/schemas/valid/verify.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "nf CLI 源面：scripts/nf.py + scripts/nf_commands/*.py（Port Graph 拆分后的全量命令体）。",
+      "path": "desktop/tests/nf_source.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -8099,6 +8267,18 @@
       "rule": "R-verify"
     },
     {
+      "function": "V6-15 组合相容性报告 S1–S5：schema/digest、五类 findings 分级、交付覆盖、保存/重开/stale/ack、",
+      "path": "desktop/tests/test_combo_compat.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "V6-14 组合工作台 S1–S5：选择模型/投影/持久化/物化/建单/三面同 digest/性能/失败矩阵。",
+      "path": "desktop/tests/test_combo_workbench.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "docs/combos.md 契约：组合引擎文档必须「包数/广度/证书/产物化与实跑一致」。",
       "path": "desktop/tests/test_combos_doc_contract.py",
       "role": "verify",
@@ -8479,6 +8659,12 @@
     {
       "function": "域包工厂**渲染面**在无内部档案时的回归（合成规格，不依赖 `.rivet` 私档）。",
       "path": "desktop/tests/test_domain_pack_render.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "V6-17 域包制作向导 S1-S5：草案模型/编号查重/完整生成/复制/现有校验实跑/本地安装原子回滚/",
+      "path": "desktop/tests/test_domain_pack_wizard.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -9785,6 +9971,18 @@
       "rule": "R-verify"
     },
     {
+      "function": "MME 只读桥（CCOS → MME）本地闭环证据：mme-request/1 → mme-plan/1。",
+      "path": "desktop/tests/test_mme_bridge_local.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "MME 公开契约（nf-mme-contract/1）判据：形状可复核 + 诚实边界 + 缺口带 owner/next。",
+      "path": "desktop/tests/test_mme_contract.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "内容建模三件（词表 / 规范说明件 / 数据契约）正式与否定用例。",
       "path": "desktop/tests/test_modeling.py",
       "role": "verify",
@@ -10279,6 +10477,12 @@
     {
       "function": "plan_token 单测。",
       "path": "desktop/tests/test_plan_token.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "plan_token 写盘接线（2026-12-15）：写路径必须消费一次性计划令牌，不再是纪律。",
+      "path": "desktop/tests/test_plan_write_gate.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -11461,6 +11665,12 @@
     {
       "function": "tui/README.md 契约：TUI 说明的「动作数 / 区数 / 闸门三表 / 自检 9 条 / 退出码」与实跑一致。",
       "path": "desktop/tests/test_tui_readme_doc_contract.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "Phase0.3：TUI 的 V7 只读子命令白名单（经 scripts/nf.py 转发到 nf_app.cli）。",
+      "path": "desktop/tests/test_tui_v7_readonly.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -14927,7 +15137,7 @@
       "rule": "R-verify"
     },
     {
-      "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
+      "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）；2026-12-31 增量实测 8 个新增测试模块（5 个 unittest + 3 个 pytest-only，逐模块独立子进程墙钟），total_s +80.3 s",
       "path": "protocol/check12_weights.json",
       "role": "verify",
       "rule": "R-verify"
@@ -15169,6 +15379,12 @@
     {
       "function": "B 线（内容质检 MCP 包）的包装声明（机制：把「上架材料」里最易漂移的三样——工具面、类目、红线——变成可机检数据）。**只读面红线**由门禁钉死：声明的工具/提示必须与 mcp_runtime 的运行时面**逐名一致**，多一个少一个即 FAIL。上架材料（安装三步 + 中英说明 + 提交文案）落在 docs/mcp.md「上架材料」节，与本声明同源。",
       "path": "protocol/mcp_package.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "MME 元方法论引擎 · CCOS 认知层公开契约",
+      "path": "protocol/mme_contract.json",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15534,17 +15750,17 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "8faf73e36bfd15ce02975437957d1e3bacb773df4c84b426a6eae3c37468b9a6",
+  "root_digest": "19ef8928bc2305a2d6b7573966e248fff068543570ef15bb743d5b8c5aec0540",
   "rule_counts": {
-    "R-app": 1498,
-    "R-catch": 4035,
+    "R-app": 1500,
+    "R-catch": 8708,
     "R-entry": 27,
     "R-floor": 5,
     "R-prod": 856,
-    "R-projection": 596,
-    "R-support": 140,
-    "R-verify": 1457,
-    "auto:R-core": 328
+    "R-projection": 1077,
+    "R-support": 142,
+    "R-verify": 1466,
+    "auto:R-core": 362
   },
   "schema": "nf-role-coordinates/1"
 }

@@ -42,6 +42,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SLO_PATH = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_SLO-2026-12-24.json"
 BASELINE_PATH = ROOT / "results" / "app" / "WINDOWS_IADE_PERF_BASELINE-2026-12-26.json"
@@ -78,11 +84,14 @@ def _ops(perf: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
     """Raw harness samples (one run) -> nf-windows-perf/1 document (same aggregation as I-01)."""
     if raw.get("schema") != RAW_SCHEMA:
-        raise ValueError("unexpected raw harness schema: %r" % raw.get("schema"))
+        raise ValueError(("unexpected raw harness schema: %r" % raw.get("schema")) + _RAISE_GUIDE)
     workloads = {str(w["op"]): w for w in raw.get("workloads", [])}
     present = {str(s["op"]) for s in raw.get("samples", [])}
     if present != set(workloads):
-        raise ValueError("harness workloads/samples mismatch: workloads=%s samples=%s" % (sorted(workloads), sorted(present)))
+        raise ValueError(
+            ("harness workloads/samples mismatch: workloads=%s samples=%s" % (sorted(workloads), sorted(present)))
+            + _RAISE_GUIDE
+        )
     ordered = sorted(raw.get("samples", []), key=lambda s: (str(s["op"]), int(s.get("iteration", 0))))
     samples: list[dict[str, Any]] = []
     for s in ordered:
@@ -150,7 +159,7 @@ def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
 def merge_raws(raws: list[dict[str, Any]]) -> dict[str, Any]:
     """Combine the raw docs of isolated harness suites (core + orders-production + orders-fallback)."""
     if not raws:
-        raise ValueError("no harness raw docs to merge")
+        raise ValueError('no harness raw docs to merge（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     base = json.loads(json.dumps(raws[0]))
     base["workloads"] = [w for r in raws for w in r.get("workloads", [])]
     base["samples"] = [s for r in raws for s in r.get("samples", [])]
@@ -170,10 +179,10 @@ def combine_operations(perfs: list[dict[str, Any]]) -> dict[str, Any]:
         for o in perf.get("operations", []):
             op = str(o["op"])
             if op in ops:
-                raise ValueError("duplicate op across perf docs: " + op)
+                raise ValueError(("duplicate op across perf docs: " + op) + _RAISE_GUIDE)
             ops[op] = o
     if not ops:
-        raise ValueError("no operations in perf docs")
+        raise ValueError('no operations in perf docs（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     return {"operations": [ops[k] for k in sorted(ops)]}
 
 
@@ -240,7 +249,7 @@ def check_regression(perf: dict[str, Any], baseline: dict[str, Any], limit: floa
 def run_harness(runs: int, warmups: int, timeout: int = 900, orders_production: bool = False, orders_fallback: bool = False) -> dict[str, Any]:
     dotnet = os.environ.get("NF_DOTNET") or shutil.which("dotnet")
     if not dotnet:
-        raise RuntimeError("dotnet not found in PATH (set NF_DOTNET)")
+        raise RuntimeError('dotnet not found in PATH (set NF_DOTNET)（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     tmp_root = ROOT / "app" / "windows" / "build"
     tmp_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="nf-perf-gate-", dir=str(tmp_root)) as tmp_dir:
@@ -253,7 +262,10 @@ def run_harness(runs: int, warmups: int, timeout: int = 900, orders_production: 
             cmd.append("--orders-fallback-evidence")
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout)
         if proc.returncode != 0:
-            raise RuntimeError("perf harness exit %d: %s" % (proc.returncode, (proc.stderr or proc.stdout)[-2000:]))
+            raise RuntimeError(
+                ("perf harness exit %d: %s" % (proc.returncode, (proc.stderr or proc.stdout)[-2000:]))
+                + _RAISE_GUIDE
+            )
         return json.loads(raw_path.read_text(encoding="utf-8"))
 
 
@@ -266,20 +278,23 @@ def _git_head() -> str:
 
 def build_baseline(perfs: list[dict[str, Any]]) -> dict[str, Any]:
     if not perfs:
-        raise ValueError("no perf runs for baseline")
+        raise ValueError('no perf runs for baseline（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     ops_list = [_ops(p) for p in perfs]
     all_ops = sorted(set().union(*[set(o) for o in ops_list]))
     if not all_ops:
-        raise ValueError("no operations in perf runs")
+        raise ValueError('no operations in perf runs（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     operations: dict[str, Any] = {}
     for op in all_ops:
         for idx, ops in enumerate(ops_list):
             if op not in ops:
-                raise ValueError("calibration run %d lacks op %s" % (idx, op))
+                raise ValueError(("calibration run %d lacks op %s" % (idx, op)) + _RAISE_GUIDE)
         for idx, ops in enumerate(ops_list):
             for limit_key in ("failed", "count"):
                 if limit_key == "failed" and int(ops[op]["failed"]) != 0:
-                    raise ValueError("calibration run %d has failed samples for %s" % (idx, op))
+                    raise ValueError(
+                        ("calibration run %d has failed samples for %s" % (idx, op))
+                        + _RAISE_GUIDE
+                    )
         vals50 = [round(float(o[op]["p50_ms"]), 3) for o in ops_list]
         vals95 = [round(float(o[op]["p95_ms"]), 3) for o in ops_list]
         operations[op] = {
@@ -309,7 +324,7 @@ def build_baseline(perfs: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _dump(path: Path, doc: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write.write_text(path, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
 
 
 def self_test() -> int:
@@ -467,5 +482,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -14,19 +14,33 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.models import (  # noqa: E402
-    Module, Pipeline, PipelineLayer, AssetPack, Preset, CATEGORIES, LAYER_IDS)
-from core.parser import (  # noqa: E402
-    parse_module, parse_asset_entries_from_text)
-from core.validator import validate_module, check_assembly  # noqa: E402
 from core.generator import (  # noqa: E402
-    order_modules, generate_document, default_filename, collect_asset_keys)
-from core.pipeline_loader import (  # noqa: E402
-    parse_pipeline_md, discover_pipelines)
-from core.storage import Store  # noqa: E402
+    collect_asset_keys,
+    default_filename,
+    generate_document,
+    order_modules,
+)
+from core.models import (  # noqa: E402
+    CATEGORIES,
+    LAYER_IDS,
+    AssetPack,
+    Module,
+    Pipeline,
+    PipelineLayer,
+    Preset,
+)
+from core.parser import parse_asset_entries_from_text, parse_module  # noqa: E402
+from core.pipeline_loader import discover_pipelines, parse_pipeline_md  # noqa: E402
 from core.preset_manager import (  # noqa: E402
-    snapshot_preset, apply_preset, export_preset_json, import_preset_json,
-    import_preset_file, export_preset_file)
+    apply_preset,
+    export_preset_file,
+    export_preset_json,
+    import_preset_file,
+    import_preset_json,
+    snapshot_preset,
+)
+from core.storage import Store  # noqa: E402
+from core.validator import check_assembly, validate_module  # noqa: E402
 
 # ------------------------------------------------------------------ 样例数据
 DIRECTIVE_MD = """# M44：社团竞争系统

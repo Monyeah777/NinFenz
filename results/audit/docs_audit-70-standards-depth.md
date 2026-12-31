@@ -8,11 +8,13 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
   - desktop/src/core/retriever.py:db7109e1b00a31a7cf85b2a6bab4f9b1e23f167053d0b8251a4fdd91ebde30e9
-  - desktop/tests/test_retriever.py:9b0b12d4cefe3eadebd5bf1f6723a147eccf5199b1ee4c7c89a56788a8be7690
+  - desktop/tests/test_retriever.py:f736a2a551641e6751455bdb050efc879aad959ac529be8f1b821cb2f94f19db
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/domain-packs.md:a48788e747d3b7e2c83abcedaebeb968e6444339ecd960b0a172488b1114c8ce
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
 > 重审（2026-12-14）：2026-12-14 收口重绑
 
 > 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要

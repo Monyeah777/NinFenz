@@ -60,7 +60,10 @@ def _blocks(lines: list, pipeline_src: str) -> list:
     for k, (idx, src) in enumerate(marks):
         op = _next_nonblank(lines, idx)
         if lines[op].strip() != FENCE + "markdown":
-            raise SystemExit("标记行 L%d 之后不是 ```markdown 包裹：%r" % (idx + 1, lines[op]))
+            raise SystemExit(
+                ("标记行 L%d 之后不是 ```markdown 包裹：%r" % (idx + 1, lines[op]))
+                + _RAISE_GUIDE
+            )
         if k + 1 < len(marks):
             cl = marks[k + 1][0] - 1
             while cl > op and not lines[cl].strip():
@@ -71,7 +74,10 @@ def _blocks(lines: list, pipeline_src: str) -> list:
  len(lines))
             cl = max(i for i in range(op, trailer) if lines[i].strip() == FENCE)
         if lines[cl].strip() != FENCE:
-            raise SystemExit("段 %d 的收尾围栏不在预期位置（L%d）：%r" % (k + 1, cl + 1, lines[cl]))
+            raise SystemExit(
+                ("段 %d 的收尾围栏不在预期位置（L%d）：%r" % (k + 1, cl + 1, lines[cl]))
+                + _RAISE_GUIDE
+            )
         out.append({"open": op, "close": cl, "src": src, "kind": "module"})
     # 管线段：以「管线声明原文（内嵌）：」为引，紧跟 ```markdown 包裹
     for i, ln in enumerate(lines):
@@ -85,7 +91,7 @@ def _blocks(lines: list, pipeline_src: str) -> list:
  len(lines))
             close_idx = max((j for j in range(op, stop) if lines[j].strip() == FENCE), default=None)
             if close_idx is None:
-                raise SystemExit("管线段收尾围栏未找到（引 L%d）" % (i + 1))
+                raise SystemExit(("管线段收尾围栏未找到（引 L%d）" % (i + 1)) + _RAISE_GUIDE)
             out.append({"open": op, "close": close_idx, "src": pipeline_src, "kind": "pipeline"})
     return sorted(out, key=lambda b: b["open"])
 
@@ -151,9 +157,12 @@ def main(argv=None) -> int:
     return 0
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     # stdio 钉 UTF-8（2026-10-01）：同一纪律——中文结论行不该依赖宿主控制台编码。
     for _stream in (sys.stdout, sys.stderr):
         if hasattr(_stream, "reconfigure"):
             _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())
+

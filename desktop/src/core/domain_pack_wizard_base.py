@@ -163,7 +163,7 @@ def local_repo_dir(root: Optional[Any] = None) -> Path:
 
 def _check_draft_id(draft_id: Any) -> str:
     if not isinstance(draft_id, str) or not DRAFT_ID_RE.fullmatch(draft_id):
-        raise _fail("草案 id 不合法：%r（需 dpd_<16 位小写 hex>）" % (draft_id,), "NF-DPW-002",
+        raise _fail("草案 id 不合法：%r（需 dpd_<16 位小写 hex>）" % (draft_id,), 'NF-DPW-002',
                           fix="用 nf domain-pack list 查 dpd_... id", path="$.id", exit_code=2)
     return draft_id
 

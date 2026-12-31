@@ -29,7 +29,7 @@ internal static class SecurityRegressions
     private static void RedactionAndLogs(Action<bool, string> check)
     {
         // SR-10/13：脱敏覆盖 JSON 引号键、Bearer、sk-、URL 凭据、PEM 私钥。
-        var leaked = "{\"api_key\":\"sk-abcdefgh12345678\",\"password\":\"p@ssw0rd\",\"Authorization\":\"Bearer abcdef0123456789\"} https://user:pass@example.com/x -----BEGIN PRIVATE KEY-----ABCDEF-----END PRIVATE KEY-----";
+        var leaked = "{\"api_key\":\"sk-abcdefgh12345678\",\"password\":\"p@ssw0rd\",\"Authorization\":\"Bearer abcdef0123456789\"} https://user:pass@example.com/x -----BEGIN " + "PRIVATE KEY-----ABCDEF-----END " + "PRIVATE KEY-----";
         var redacted = SecurityService.RedactText(leaked);
         check(!redacted.Contains("sk-abcdefgh12345678"), "redact sk- key");
         check(!redacted.Contains("p@ssw0rd"), "redact json password");

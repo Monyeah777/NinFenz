@@ -19,6 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from core import atomic_write as aw  # noqa: E402 —— 静态面（非打桩）用；打桩走 _no_replace
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "desktop" / "tests"))
+from nf_source import nf_source  # noqa: E402 - CLI 源面 = nf.py + nf_commands/*.py
+
 
 def _no_replace():
     """打桩「替换失败」：必须打在**运行时**模块上（理由见 _live）。
@@ -61,7 +64,7 @@ class RepoTruthWritersUseAtomicWriteTest(unittest.TestCase):
     """
 
     def test_registry_writers_are_not_bare(self):
-        text = (ROOT / "scripts" / "nf.py").read_text(encoding="utf-8")
+        text = nf_source()
         self.assertNotIn('open(reg_path, "w"', text,
                          "registry.json 不得再出现裸写（半截真源会被并发 readers 判成不可读）")
         self.assertIn("atomic_write.write_text(reg_path", text,
@@ -298,7 +301,7 @@ class AtomicWriteTest(unittest.TestCase):
 
     def test_registry_writers_use_the_lock(self):
         """在仓真源写入口必须套锁（静态钉住，防回退；配合上一条的行为判据）。"""
-        src = (ROOT / "scripts" / "nf.py").read_text(encoding="utf-8")
+        src = nf_source()
         self.assertIn('atomic_write.lock_file(reg_path', src,
                       "registry.json 的 --apply 写入口未套排他锁（并发会丢更新）")
 

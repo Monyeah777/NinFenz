@@ -282,6 +282,7 @@ class TestOrderSurface(unittest.TestCase):
         import os
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
         from types import SimpleNamespace
+
         from nf_app.commands import order_cmd
         os.environ["NFSTUDIO_HOME"] = home
         res = order_cmd.cmd_new(SimpleNamespace(root=None, order_id="po_mcp-0001", title="MCP 单",
@@ -289,7 +290,11 @@ class TestOrderSurface(unittest.TestCase):
         return res
 
     def test_nf_order_list_and_show_same_canonical_digest_as_cli(self):
-        import os, tempfile
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
+        import os
+        import tempfile
         from unittest import mock
         with tempfile.TemporaryDirectory() as td:
             with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
@@ -312,7 +317,8 @@ class TestOrderSurface(unittest.TestCase):
                 self.assertEqual(len(bad["invalid"]), 1)
 
     def test_nf_order_show_missing_is_error(self):
-        import os, tempfile
+        import os
+        import tempfile
         from unittest import mock
         with tempfile.TemporaryDirectory() as td:
             with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
@@ -321,7 +327,11 @@ class TestOrderSurface(unittest.TestCase):
                 self.assertIn("NF-ORD-006", got["error"]["message"])
 
     def test_nf_order_dry_run_same_result_as_cli(self):
-        import os, tempfile
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
+        import os
+        import tempfile
         from types import SimpleNamespace
         from unittest import mock
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
@@ -365,7 +375,13 @@ class TestOrderSurface(unittest.TestCase):
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)
         self.assertIn("plan", got["error"]["message"])
     def test_nf_order_explain_same_card_as_cli(self):
-        import os, tempfile, hashlib, subprocess
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
+        import hashlib
+        import os
+        import subprocess
+        import tempfile
         from unittest import mock
         repo = Path(__file__).resolve().parents[2]
         cli = str(repo / "app" / "cli")
@@ -439,7 +455,11 @@ class TestOrderSurface(unittest.TestCase):
 
 
     def test_nf_order_from_goal_same_result_as_cli(self):
-        import os, tempfile
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
+        import os
+        import tempfile
         from unittest import mock
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
         from nf_app.commands import order_cmd
@@ -462,7 +482,8 @@ class TestOrderSurface(unittest.TestCase):
                 self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
 
     def test_nf_order_from_proposal_tool_writes_only_draft(self):
-        import os, tempfile
+        import os
+        import tempfile
         from unittest import mock
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
         from nf_app.commands import order_cmd
@@ -500,7 +521,11 @@ class TestOrderSurface(unittest.TestCase):
 
 
     def test_nf_order_can_build_same_result_as_cli(self):
-        import os, tempfile
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
+        import os
+        import tempfile
         from types import SimpleNamespace
         from unittest import mock
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
@@ -555,12 +580,13 @@ class TestOrderSurface(unittest.TestCase):
 
 
     def test_nf_order_can_build_length_blockers_and_stale_same_as_cli(self):
-        import os, tempfile
+        import os
+        import tempfile
         from types import SimpleNamespace
         from unittest import mock
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
-        from nf_app.commands import order_cmd
         from nf_app import core as nf_core
+        from nf_app.commands import order_cmd
         from nf_app.errors import AppError
         spec = {
             "schema": "nf-md-spec/1", "id": "v625-spec", "title": "长度规范", "domain": "写作",
@@ -648,11 +674,15 @@ class TestAddressSurface(unittest.TestCase):
     """V6-07 nf_address_resolve：与 CLI address resolve 同一 resolver/同一 result。"""
 
     def test_nf_address_resolve_same_result_as_cli(self):
-        import os, tempfile
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
+        import os
+        import tempfile
         from types import SimpleNamespace
         from unittest import mock
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
-        from nf_app.commands import order_cmd, address_cmd
+        from nf_app.commands import address_cmd, order_cmd
         with tempfile.TemporaryDirectory() as td:
             with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
                 order_cmd.cmd_new(SimpleNamespace(root=None, order_id="po_mcp-addr-0001", title="地址 MCP 单",
@@ -679,9 +709,12 @@ class TestRecipeCardSurface(unittest.TestCase):
     """V6-08 nf_recipe_card：与 CLI recipe card 同一 core 派生 / 同一 digest。"""
 
     def test_nf_recipe_card_matches_cli_card(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
-        from nf_app.canonical import digest as dv
         from nf_app import core
+        from nf_app.canonical import digest as dv
         fix = Path(__file__).resolve().parents[2] / "app" / "fixtures" / "recipe_card"
         spec = json.loads((fix / "spec.json").read_text(encoding="utf-8"))
         graph = json.loads((fix / "graph.json").read_text(encoding="utf-8"))
@@ -723,6 +756,9 @@ class TestParamTableSurface(unittest.TestCase):
     """V6-09 nf_param_table：与 core/CLI param-table 同一结果。"""
 
     def test_nf_param_table_same_as_core(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
         from nf_app import core
         recipe = {"schema": "nf-recipe/1", "id": "rcp-params", "version": "1.0.0", "title": "参数",
@@ -748,6 +784,9 @@ class TestReproVerifySurface(unittest.TestCase):
     """V6-10 nf_repro_verify：只读校验 BagIt/RO-Crate/nf-repro，与 CLI/core 同一 nf-repro-verify/1 报告。"""
 
     def test_nf_repro_verify_matches_cli_and_reports_failures_as_result(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         import tempfile
         from unittest import mock
         repo = Path(__file__).resolve().parents[2]
@@ -798,6 +837,9 @@ class TestReflowSurface(unittest.TestCase):
     """V6-11 回槽：MCP 生成工具（只读 reflow-*）与 CLI/core 同 report/digest；写 reflow-apply 走 consent + cap-check。"""
 
     def test_reflow_cli_core_mcp_same_digest_and_consent_gate(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         from unittest import mock
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / 'app' / 'tests')
@@ -911,6 +953,9 @@ class TestInductionSurface(unittest.TestCase):
     """V6-12 样例反推：MCP 生成工具（只读 induction-*）与 CLI/core 同报告/digest；写 induction-apply 走 consent + cap-check。"""
 
     def test_induction_cli_core_mcp_same_digest_and_consent_gate(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         from unittest import mock
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / 'app' / 'tests')
@@ -1003,6 +1048,9 @@ class TestRecordingSurface(unittest.TestCase):
     """V6-13 录制为做法：MCP 生成工具（只读 recording-show/check/replay）与 CLI/core 同 report/digest；写面 start/step/stop/decide/recompile/save 走 consent + cap-check。"""
 
     def test_recording_cli_core_mcp_same_digest_and_consent_gate(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         from unittest import mock
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / 'app' / 'tests')
@@ -1125,6 +1173,9 @@ class TestDeliveryFormRegistryMcp(unittest.TestCase):
     """V6-29：form-* 只读 op 经 MCP 与 core 同 registry_digest；order-new delivery_form 归档；缺选 NF-DF-007。"""
 
     def test_form_registry_and_order_new_over_mcp(self):
+        _skip_bin = mcp_ops._core_binary(mcp_ops._repo_root())
+        if _skip_bin is None:
+            self.skipTest("nf-app-core 未构建")
         rt = _runtime()
         got = _call(rt, "form-list", {})
         self.assertIn("result", got, got)
@@ -1658,6 +1709,7 @@ class TestFormTemplatesMcp(unittest.TestCase):
             if p not in sys.path:
                 sys.path.insert(0, p)
         import hashlib
+
         from conftest import run_cli
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
         if binary is None:
@@ -2308,7 +2360,6 @@ class TestEnvironmentMcp(unittest.TestCase):
     consent+grant+confirm+reason 才保存；同摘要 already=true；被改快照 show→NF-ENV-002 / list valid=false。"""
 
     def test_environment_mcp_same_digest_and_consent_gate(self):
-        import hashlib
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / "app" / "tests")
         cli_dir = str(repo / "app" / "cli")
@@ -2699,7 +2750,6 @@ class TestVariablesMcp(unittest.TestCase):
     consent+grant+confirm+reason 才冻结/刷新；同配置 freeze 幂等 already=true；被改清单 show → NF-VAR-002。"""
 
     def test_variables_mcp_same_digest_and_consent_gate(self):
-        import hashlib
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / "app" / "tests")
         cli_dir = str(repo / "app" / "cli")
@@ -2819,7 +2869,6 @@ class TestSlotTaskMcp(unittest.TestCase):
     consent+grant+confirm+reason 才保存/入稿；无效输出 accept → NF-STASK-020 零写不入稿；同 task 换模型 task_digest 不变；被改任务 show → 拒。"""
 
     def test_slottask_mcp_same_digest_consent_gate_and_model_independence(self):
-        import hashlib
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / "app" / "tests")
         cli_dir = str(repo / "app" / "cli")
@@ -3134,7 +3183,6 @@ class TestAiActionMcp(unittest.TestCase):
     append-text→NF-ACT-002；preview 只写 journal 不改 target；apply 才写 target；undo/redo/session-undo 可回退；tamper→NF-ACT-040。"""
 
     def test_ai_action_mcp_consent_grant_preview_apply_undo_replay(self):
-        import hashlib
         repo = Path(__file__).resolve().parents[2]
         app_tests = str(repo / "app" / "tests")
         cli_dir = str(repo / "app" / "cli")
@@ -3460,7 +3508,6 @@ class TestConstraintPackMcp(unittest.TestCase):
                 rdoc = json.loads(recipe_path.read_text(encoding="utf-8"))
                 self.assertEqual(rdoc["constraint_packs"], [got["attachment"]])
                 root2 = tdp / "root2"; shutil.copytree(root, root2)
-                rp2 = root2 / "recipes" / "rcp-mcp-demo.json"
                 # recipe on root2 already has the attachment → CLI attach is idempotent already=true
                 env2 = run_cli("--json", "constraint", "attach", "--root", str(root2), "--target", "recipe", "--recipe-path", "recipes/rcp-mcp-demo.json", "--id", "cp_mcp", "--version", "1.0.0", "--confirm", "--reason", "mcp attach", "--by", "mcp", "--at", at)
                 cli_got = env2.envelope()["result"]
@@ -3998,7 +4045,6 @@ class TestReadingSetMcp(unittest.TestCase):
     gate 缺挂接读集→blocked，保存+挂接+全过后 allowed=true；cites 只允许引用读集 item id。"""
 
     def test_reading_set_mcp_consent_grant_gate_and_citations(self):
-        import subprocess
         repo = Path(__file__).resolve().parents[2]
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
         if binary is None:
@@ -4177,8 +4223,6 @@ class TestHumanConfirmMcp(unittest.TestCase):
     无确认 AI-origin gate blocked；具名人类确认后 allow；gate-apply blocked NF-HC-030 零写；确认可 list 追到人。"""
 
     def test_human_confirm_mcp_consent_grant_gate(self):
-        import subprocess
-        repo = Path(__file__).resolve().parents[2]
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
         if binary is None:
             self.skipTest("nf-app-core 未构建")
@@ -4257,8 +4301,6 @@ class TestTaskCenterMcp(unittest.TestCase):
     三面同一列表（submitted_via=mcp）；失败给 error/fix；retry 生成新 attempt。"""
 
     def test_task_center_mcp_consent_grant_and_flow(self):
-        import subprocess
-        repo = Path(__file__).resolve().parents[2]
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
         if binary is None:
             self.skipTest("nf-app-core 未构建")
@@ -4361,7 +4403,6 @@ class TestWorkspaceBundleMcp(unittest.TestCase):
 
     def test_workspace_bundle_mcp_consent_grant_and_flow(self):
         import hashlib
-        repo = Path(__file__).resolve().parents[2]
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
         if binary is None:
             self.skipTest("nf-app-core 未构建")
@@ -4617,7 +4658,6 @@ class TestProtectionLockMcp(unittest.TestCase):
     且核心另需 confirm + 非空 reason + 具名人类 by（缺→NF-PL-009/007/008 零写）。被锁内容 check-change→blocked 提示锁 id/原因/路径/fix。"""
 
     def test_protection_lock_mcp_consent_grant_and_guard(self):
-        repo = Path(__file__).resolve().parents[2]
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
         if binary is None:
             self.skipTest("nf-app-core 未构建")

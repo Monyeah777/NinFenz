@@ -5,17 +5,15 @@
 
 from __future__ import annotations
 
-from typing import List
-
 import functools
 import os
 import re
 from pathlib import Path
+from typing import List
 
-from ._resident import _Entry, _RESIDENT_DIR_MAX, _resident_key, _resident_under
-from . import _resident as _rs
 from . import _memo as _memo
-
+from . import _resident as _rs
+from ._resident import _RESIDENT_DIR_MAX, _Entry, _resident_key, _resident_under
 
 
 def matches_any(rel: str, patterns) -> bool:

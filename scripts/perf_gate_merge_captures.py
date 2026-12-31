@@ -18,11 +18,20 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / 'app' / 'tests'
 if str(TESTS) not in sys.path:
     sys.path.insert(0, str(TESTS))
-import perf_gate as pg  # noqa: E402
+try:
+    import perf_gate as pg  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/tests/perf_gate.py（修复指引：恢复 app/tests/perf_gate.py 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 
 REPORT = 'results/app/WINDOWS_IADE_AUDIT-2026-12-21/SUBAGENT-PERF-BASELINE-REPORT.md'
 
@@ -78,12 +87,12 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             old = checks[cid]
             if str(rec.get('metric', '')).lower() != str(old['metric']).lower():
-                raise pg.PerfGateConfigError(f'{cid}: metric mismatch capture={rec.get("metric")} baseline={old["metric"]}')
+                raise pg.PerfGateConfigError(f"{cid}: metric mismatch capture={rec.get('metric')} baseline={old['metric']}（修复指引：按报错说明修正输入或环境后重试）")
             if abs(float(rec['budget_ms']) - float(old['budget_ms'])) > 1e-6:
-                raise pg.PerfGateConfigError(f'{cid}: budget mismatch capture={rec["budget_ms"]} baseline={old["budget_ms"]}')
+                raise pg.PerfGateConfigError(f"{cid}: budget mismatch capture={rec['budget_ms']} baseline={old['budget_ms']}（修复指引：按报错说明修正输入或环境后重试）")
             rms = [float(x) for x in (rec.get('round_metrics_ms') or [])]
             if not rms:
-                raise pg.PerfGateConfigError(f'{cid}: clean capture record has no round metrics')
+                raise pg.PerfGateConfigError(f'{cid}: clean capture record has no round metrics（修复指引：按报错说明修正输入或环境后重试）')
             baseline_ms = round(float(statistics.median(rms)), 4)
             worst = max(rms)
             spread_ratio = (worst / baseline_ms) if baseline_ms > 0 else 1.0
@@ -127,8 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.accepted_out:
         out = Path(args.accepted_out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in accepted),
-                       encoding='utf-8', newline='\n')
+        atomic_write.write_text(out, ''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in accepted))
         try:
             relout = str(out.resolve().relative_to(ROOT)).replace('\\', '/')
         except ValueError:
@@ -169,19 +177,22 @@ def main(argv: list[str] | None = None) -> int:
                   f"{len(remaining)} provisional entries remain (unchanged nominal-budget references). See {REPORT}.")
     doc['note'] = base + sweep_txt + new_update
 
-    bp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    atomic_write.write_text(bp, json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
     print(f'merge: accepted {len(accepted)} provisional checks; quiet-capture baselines {len(all_quiet_capture)}; provisional remaining {len(remaining)}')
     for cid in sorted(chosen_entry):
         c = checks[cid]
         print(f'  {cid:52s} baseline_ms={c["baseline_ms"]} rel={c["relative_limit"]} budget={c["budget_ms"]}')
     if args.manifest:
-        Path(args.manifest).write_text(json.dumps({
+        atomic_write.write_text(Path(args.manifest), json.dumps({
             'at': now, 'baseline': str(bp), 'baseline_sha256': hashlib.sha256(bp.read_bytes()).hexdigest(),
             'accepted': [{'check_id': cid, 'source_capture': Path(accepted_src[i]).name, 'entry': chosen_entry[cid]} for i, cid in enumerate(chosen_entry)],
             'rejected_for_targets': rejected, 'still_provisional': remaining, 'still_provisional_count': len(remaining),
-        }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        }, ensure_ascii=False, indent=2) + '\n')
     return 0
 
 
 if __name__ == '__main__':
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

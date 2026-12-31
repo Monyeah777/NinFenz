@@ -682,6 +682,7 @@ EXTRA_REQUEST_SPECS["verify-only-manifest-generate"] = {"required": ["root", "co
 #: 覆盖此前 root-only/root+arg 的 schema；新增 optional 属性，required 不变，closed 仍 closed。
 import json as _v7_auto_json  # noqa: E402
 from pathlib import Path as _v7_auto_path  # noqa: E402
+
 _V7_AUTO_FLAG_DOC = _v7_auto_json.loads((_v7_auto_path(__file__).resolve().parents[1] / "app" / "fixtures" / "v7_cli_auto_flags.json").read_text(encoding="utf-8"))
 for _v7_name, _v7_doc in _V7_AUTO_FLAG_DOC["ops"].items():
     EXTRA_REQUEST_SPECS[_v7_name] = _v7_doc["schema"]

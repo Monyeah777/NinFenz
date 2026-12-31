@@ -21,6 +21,7 @@ if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import repo_face as _repo_face  # noqa: E402
+
 #: 扫描面按**「agent 可能读到」**取，而不是按「像代码」取（2026-10-01 扩面）：
 #: 生成图（`.mmd` / `.graphml`：节点标签是人话）、PowerShell 门禁脚本（`.ps1`）、
 #: 逐行记录（`.jsonl`）、构建配置（`.csproj` / `.props` / `.toml`）此前都不在面内——

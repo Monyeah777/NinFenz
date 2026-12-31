@@ -5,19 +5,15 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 import copy
 import os
 import re
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
-from core import lazy_yaml as _lyaml
 from core import json_doc
+from core import lazy_yaml as _lyaml
 
 from ._read import read_text_cached
-
-
 
 FENCE = re.compile(r"(?ms)```yaml\s*(.*?)```")
 

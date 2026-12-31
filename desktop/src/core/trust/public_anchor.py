@@ -28,6 +28,7 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import canonical as tc
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 SCHEMA = "nf-public-anchor/1"
@@ -42,7 +43,7 @@ REASON_TARGET_UNBOUND = "PUBLIC-ANCHOR-TARGET-UNBOUND"
 REASON_TARGET_MISMATCH = "PUBLIC-ANCHOR-TARGET-MISMATCH"
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 public anchor schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -179,7 +180,7 @@ def _extract_target(body_bytes: bytes) -> str:
 class PublicAnchorOptions:
     """参数对象（审计 C-007：把成组参数收成不可变对象）。"""
     schema: dict | None = None
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
     require_target: bool = True
 
 

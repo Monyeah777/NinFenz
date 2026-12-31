@@ -3,9 +3,6 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
-
-from core.rules_render import render_protocol
 
 
 def run(args, machine_fail) -> int:

@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import re
 
-
 DECL_REL = "protocol/asset_contracts.json"
 
 EXPORT_REL = "protocol/generated/asset_contract.frictionless.json"

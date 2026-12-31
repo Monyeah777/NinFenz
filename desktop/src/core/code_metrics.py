@@ -19,11 +19,11 @@
 from __future__ import annotations
 
 import ast
-
-from core import atomic_write
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+
+from core import atomic_write
 
 BASELINE_REL = "protocol/code_metrics_baseline.json"
 SCHEMA = "nf-code-metrics/1"

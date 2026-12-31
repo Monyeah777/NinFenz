@@ -171,7 +171,8 @@ def load_pack(root: str, pack_id: str) -> dict[str, Any]:
         doc = _load_json(Path(root) / rel)
         issues = validate_pack(doc)
         if issues:
-            raise ValueError("方法包 " + pack_id + " 不合法：" + "；".join(issues[:3]))
+            raise ValueError(("方法包 " + pack_id + " 不合法：" + "；".join(issues[:3]))
+                         + _RAISE_GUIDE)
         if str(doc.get("id")) != pack_id:
             raise ValueError("索引 id 与包内 id 不一致（" + GUIDE + pack_id + " vs " +
                     str(doc.get("id")) +
@@ -289,7 +290,7 @@ def checklist(pack: dict[str, Any]) -> dict[str, Any]:
     """
     bad = validate_pack(pack)
     if bad:
-        raise ValueError("方法包不合法：" + "；".join(bad[:2]))
+        raise ValueError(("方法包不合法：" + "；".join(bad[:2])) + _RAISE_GUIDE)
     moves = list(pack.get("expert_moves") or [])
     stds = list(pack.get("evidence_standards") or [])
     items = _checklist_items(moves)
@@ -316,3 +317,6 @@ def vocabulary_mismatches(packs: list[dict[str, Any]],
         for std in pack.get("evidence_standards") or []:
             used.add(str(std.get("claim_kind")))
     return {"unknown": sorted(used - vocab), "unused": sorted(vocab - used)}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

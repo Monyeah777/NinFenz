@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from .models import Module, Pipeline, LAYER_IDS, fid_key
+from .models import LAYER_IDS, Module, Pipeline, fid_key
 
 
 def _required_errors(parsed: Module) -> List[str]:

@@ -1,11 +1,8 @@
 """`nf postmortem`：复盘（列表 / 单件机检 / 全量机检）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import postmortem as pm
 
 
 def run(args, root: str, machine_fail, rel_out) -> int:

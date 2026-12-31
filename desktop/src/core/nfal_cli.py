@@ -11,8 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from core import json_doc
-from core import nfal
+from core import json_doc, nfal
 from core.schema_lint import subset_key_violations, subset_validate
 
 

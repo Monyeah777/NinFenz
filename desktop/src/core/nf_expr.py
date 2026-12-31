@@ -89,7 +89,7 @@ def tokenize(src: str) -> List[Dict[str, Any]]:
             continue
         found = _number_token(src, i) or _ident_token(src, i) or _punct_token(src, i)
         if found is None:
-            raise LexError("非法字符 %r" % ch + _GUIDE, i)
+            raise LexError(("非法字符 %r" % ch + _GUIDE) + _RAISE_GUIDE, i)
         out.append(found[0])
         i = found[1]
     out.append({"k": "eof", "v": None, "pos": n})
@@ -102,17 +102,17 @@ def _scan_string(src: str, i: int):
     while j < len(src) and src[j] != '"':
         if src[j] == "\\":
             if j + 1 >= len(src):
-                raise LexError("字符串转义未闭合" + _GUIDE, j)
+                raise LexError(("字符串转义未闭合" + _GUIDE) + _RAISE_GUIDE, j)
             esc = src[j + 1]
             if esc not in _ESCAPES:
-                raise LexError("未知转义 \\%s" % esc + _GUIDE, j)
+                raise LexError(("未知转义 \\%s" % esc + _GUIDE) + _RAISE_GUIDE, j)
             buf.append(_ESCAPES[esc])
             j += 2
             continue
         buf.append(src[j])
         j += 1
     if j >= len(src):
-        raise LexError("字符串未闭合" + _GUIDE, i)
+        raise LexError(("字符串未闭合" + _GUIDE) + _RAISE_GUIDE, i)
     return {"k": "str", "v": "".join(buf), "pos": i}, j + 1
 
 
@@ -141,7 +141,8 @@ class Parser:
         node = self._ternary()
         t = self.peek()
         if t["k"] != "eof":
-            raise ParseError("表达式后有多余记号 %r" % (t["v"],) + _GUIDE, t["pos"])
+            raise ParseError(("表达式后有多余记号 %r" % (t["v"],) + _GUIDE)
+                             + _RAISE_GUIDE, t["pos"])
         return node
 
     def _ternary(self) -> Dict[str, Any]:
@@ -186,7 +187,7 @@ class Parser:
             if not (t["k"] == "punct" and t["v"] == "("):
                 return node
             if node["k"] != "ref" or len(node["path"]) != 1:
-                raise ParseError("只有具名函数可调用" + _GUIDE, t["pos"])
+                raise ParseError(("只有具名函数可调用" + _GUIDE) + _RAISE_GUIDE, t["pos"])
             self.next()
             args: List[Dict[str, Any]] = []
             if not (self.peek()["k"] == "punct" and self.peek()["v"] == ")"):
@@ -211,7 +212,7 @@ class Parser:
             return self._list(t)
         if t["k"] == "punct" and t["v"] == "{":
             return self._map(t)
-        raise ParseError("意外的记号 %r" % (t["v"],) + _GUIDE, t["pos"])
+        raise ParseError(("意外的记号 %r" % (t["v"],) + _GUIDE) + _RAISE_GUIDE, t["pos"])
 
     def _ident(self, t: Dict[str, Any]) -> Dict[str, Any]:
         word = t["v"]
@@ -222,7 +223,7 @@ class Parser:
         if word == "null":
             return {"k": "lit", "t": "null", "v": None, "pos": t["pos"]}
         if word == "in":
-            raise ParseError("'in' 只能作中缀运算符" + _GUIDE, t["pos"])
+            raise ParseError(("'in' 只能作中缀运算符" + _GUIDE) + _RAISE_GUIDE, t["pos"])
         path = [word]
         while self.peek()["k"] == "punct" and self.peek()["v"] == ".":
             self.next()
@@ -289,3 +290,6 @@ def strip_pos(node: Any) -> Any:
     if isinstance(node, list):
         return [strip_pos(x) for x in node]
     return node
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

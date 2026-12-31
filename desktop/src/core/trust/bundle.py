@@ -21,6 +21,7 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.receipts import fold_proof, inclusion_proof, leaf_hash, merkle_root
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 from core.trust.canonical import canonical_bytes, is_digest
 
 GUIDE = "修复指引："
@@ -34,7 +35,7 @@ LEAF_SEP = b"\x00"
 MAX_PROOF_DEPTH = 64
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     """读冻结的 claim-bundle schema（缺件/坏 JSON 直接抛，不静默降级）。"""
     path = Path(root) / rel
     if not path.is_file():

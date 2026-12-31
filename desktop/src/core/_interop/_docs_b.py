@@ -5,12 +5,18 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
-
 import os
 import re
+from typing import Any, Dict, List
 
-from ._base import CONTRACT_REL, LICENSE_NAME, RECEIPTS_REL, _DEP_ALIAS, _pinned_versions, _read_json
+from ._base import (
+    _DEP_ALIAS,
+    CONTRACT_REL,
+    LICENSE_NAME,
+    RECEIPTS_REL,
+    _pinned_versions,
+    _read_json,
+)
 from ._docs_a import sbom_doc
 from ._prov import (
     _add_node,
@@ -21,7 +27,6 @@ from ._prov import (
     _transform_activities,
     _verify_agent,
 )
-
 
 
 def prov_document(root: str = ".") -> Dict[str, Any]:

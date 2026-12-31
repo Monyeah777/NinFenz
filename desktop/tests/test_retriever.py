@@ -12,9 +12,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core.models import Module, AssetPack, Pipeline, PipelineLayer  # noqa: E402
+from core.models import AssetPack, Module, Pipeline, PipelineLayer  # noqa: E402
+from core.retriever import Hit, referenced_by, search  # noqa: E402
 from core.storage import Store  # noqa: E402
-from core.retriever import search, Hit, referenced_by  # noqa: E402
 
 
 def _mk_store():

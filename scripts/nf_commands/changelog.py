@@ -1,11 +1,7 @@
 """`nf changelog`：从变更条目 + 约定式提交生成版本节（默认预览；--write 落盘并归档）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import changelog_gen as cg
-from core import release_gate as rg
 
 
 def run(args, root: str) -> int:

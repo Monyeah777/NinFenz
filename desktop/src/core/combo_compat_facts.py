@@ -6,10 +6,16 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from core import combo_workbench as cw
+from core import combo_workbench_base as cw
 from core.combo_compat_base import (
-    _sha256_bytes, _read_text, _rel, _inside, _norm_slot, _license_atoms
+    _inside,
+    _license_atoms,
+    _norm_slot,
+    _read_text,
+    _rel,
+    _sha256_bytes,
 )
+from core.combo_workbench_base import _SOURCE_SIG, _source_signature
 
 _MODULE_META_CACHE: Dict[str, Dict[str, Any]] = {}
 _MODULE_META_CACHE_MAX = 8192
@@ -35,12 +41,12 @@ class _Meta:
         self._pmd: Dict[Tuple[str, str], Tuple[Optional[Path], str, Optional[str]]] = {}
         self._facts_cache: Dict[str, Dict[str, Any]] = {}
         self._mslots: Dict[str, List[Dict[str, Any]]] = {}
-        # 模块文档缓存按「repo 源面 stat 签名」整批失效（cw._source_signature 走 scandir 的 DirEntry.stat，
+        # 模块文档缓存按「repo 源面 stat 签名」整批失效（_source_signature 走 scandir 的 DirEntry.stat，
         # ~10ms/1,000 模块；比逐模块 Path.stat 便宜 ~10 倍）。签名变 -> 清空模块元数据缓存，无陈旧。
-        sig = cw._SOURCE_SIG.get(str(repo))  # 调用方 _binding_fresh -> _ensure_pack_cache 刚算过
+        sig = _SOURCE_SIG.get(str(repo))  # 调用方 _binding_fresh -> _ensure_pack_cache 刚算过
         if not sig:
-            sig = cw._source_signature(repo)
-            cw._SOURCE_SIG[str(repo)] = sig
+            sig = _source_signature(repo)
+            _SOURCE_SIG[str(repo)] = sig
         if _META_SIG_BY_REPO.get(str(repo)) != sig:
             _MODULE_META_CACHE.clear()
             _META_SIG_BY_REPO[str(repo)] = sig
@@ -68,7 +74,7 @@ class _Meta:
                 try:
                     data = p.read_bytes()
                     text = data.decode("utf-8")
-                except (OSError, UnicodeDecodeError):
+                except (OSError, UnicodeDecodeError):  # 静默跳过理由：可选面缺失按缺省处理
                     continue
                 try:
                     fenced = csc._fence_yaml(text, "machine_contract") or {}

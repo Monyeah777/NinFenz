@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from ._ops_shared import DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES, exists as _exists
+from ._ops_shared import DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES
+from ._ops_shared import exists as _exists
 
 
 # ---------------------------------------------------------------- ops 面

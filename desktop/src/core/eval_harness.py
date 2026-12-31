@@ -19,6 +19,9 @@ from typing import Any
 from core import json_doc
 
 from ._eval_harness._base import GUIDE
+from ._eval_harness._compare import (
+    compare,  # noqa: F401 - 拆片后的门面重导出（公开面：core.eval_harness.compare）
+)
 
 PROTOCOL_SCHEMA = "nf-eval-protocol/1"
 RUN_SCHEMA = "nf-eval-run/1"
@@ -46,10 +49,10 @@ def load_protocol(root: str = ".") -> dict[str, Any]:
     try:
         doc = json_doc.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(REL + " 不是合法 JSON：" + str(exc)) from exc
+        raise ValueError((REL + " 不是合法 JSON：" + str(exc)) + _RAISE_GUIDE) from exc
     issues = validate_protocol(doc)
     if issues:
-        raise ValueError("评测协议不合法：" + "；".join(issues[:3]))
+        raise ValueError(("评测协议不合法：" + "；".join(issues[:3])) + _RAISE_GUIDE)
     return doc
 
 
@@ -190,7 +193,7 @@ def record_run(protocol: dict[str, Any], run: Any) -> dict[str, Any]:
         cond, task, sample = _check_item(item, cond_ids, task_ids, dim_ids, samples)
         key = (cond, task, sample)
         if key in seen:
-            raise ValueError("重复记录：" + str(key))
+            raise ValueError(("重复记录：" + str(key)) + _RAISE_GUIDE)
         seen.add(key)
     out = {"schema": RUN_SCHEMA, "protocol_version": str(protocol.get("version")),
            "source": source, "items": items,
@@ -387,3 +390,6 @@ def validate_collection(root: str, sheet: Any) -> dict[str, Any]:
     return {"ok": True, "ready": ready, "counts": counts,
             "cells": len(cells), "expected_cells": expected,
             "blockers": blockers[:20], "blockers_total": len(blockers)}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

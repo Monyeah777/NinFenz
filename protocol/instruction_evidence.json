@@ -3,16 +3,16 @@
     "code_metrics": {
       "cmd": "python scripts/code_metrics.py",
       "exit_code": 0,
-      "output_sha256": "293926c35234296c4168b9c804829f6d006db0cd55645546a5a3068cf79248e1",
-      "output_tail": "== 代码规模/复杂度上限 ==\n  文件 432（基线 432）· 最大行数 9994 · 最长函数 443 行 · 最大圈复杂度 132",
-      "ran_at": "2026-12-14"
+      "output_sha256": "1509c8284f23798fddc135062f2d8418323d542de2202fd61b11c578e816f9bf",
+      "output_tail": "== 代码规模/复杂度上限 ==\n  文件 499（基线 499）· 最大行数 4744 · 最长函数 392 行 · 最大圈复杂度 264",
+      "ran_at": "2026-12-31"
     },
     "conformance": {
       "cmd": "python scripts/nf.py conformance",
       "exit_code": 0,
-      "output_sha256": "6e767671f2e049e83135cd50cd7264b91d6e2e5b3819389fa4d4d34ee0623075",
+      "output_sha256": "4ccfc70a5cbe2bdc1c404bce71326011b736db69e6712591b0bf5a965c30fca9",
       "output_tail": "  ✓ mcp-package                    工具 12 · 提示 1 · 类目 content-creation · 目标平台 4\n  ✓ state-front                    单件 0 · 族规则 1 · 族成员 3\n  ✓ public-surface                 公开导出面零泄漏",
-      "ran_at": "2026-12-14"
+      "ran_at": "2026-12-31"
     },
     "release": {
       "cmd": "python scripts/nf.py release",
@@ -23,17 +23,17 @@
     },
     "report": {
       "cmd": "python scripts/verify_report.py --fresh",
-      "exit_code": 1,
-      "output_sha256": "6a10ed6380002332eb2df649b403e94a7cd03ab64c9f3c2c12b0dc63bce844fb",
-      "output_tail": "== 门禁机器可读报告 check ==\n  判据 32 条：PASS 29 · FAIL 1 · WARN 2 · ERROR 0；声明 check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 / PASS=107 · verify v2.35（判据级抽查面，非 check 全量）\n  ✗ protocol/verification_report.json 与实时重算不一致（记录=5aba09bf4e26 实测=5b786d4419ae）（修复指引：重跑 python scripts/verify_report.py --write）",
-      "ran_at": "2026-12-14"
+      "exit_code": 0,
+      "output_sha256": "a899d0004065615a58d682c1af332fa6b1d2533e96de5605e6d225fed3b808a0",
+      "output_tail": "== 门禁机器可读报告 check ==\n  判据 32 条：PASS 28 · FAIL 2 · WARN 2 · ERROR 0；声明 check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 / PASS=107 · verify v2.35（判据级抽查面，非 check 全量）\n  ✓ 已落盘报告与实时重算一致",
+      "ran_at": "2026-12-31"
     },
     "stats_check": {
       "cmd": "python scripts/nf.py stats --check",
       "exit_code": 0,
       "output_sha256": "4c35691dec73cea11ea9193c446771d8e6e95df19663cfcfe654765a71c31cdc",
       "output_tail": "  标准目录：370 条（可达 332 / 不可达 38 · 机构 194 · 206 边） · 绑定 1200 条\n  质量凭证：verify check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 常驻（脚本 v2.35） · 馆藏 3 件\n  模式：check（只校验）",
-      "ran_at": "2026-12-14"
+      "ran_at": "2026-12-31"
     },
     "verify": {
       "cmd": "python scripts/verify_run.py",

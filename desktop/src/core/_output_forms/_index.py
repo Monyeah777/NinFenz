@@ -5,23 +5,34 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional, Tuple
-from pathlib import Path
-
 import json
 import re
-from typing import Callable, Dict, List
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from core import atomic_write
 from core.json_schema import pattern_issue as _pattern_issue
 
-from ._checkers import _check_csv, _check_domain_report, _check_domain_spec, _check_dot, _check_graphml, _check_json, _check_jsonl, _check_markdown, _check_mermaid, _check_quant_metrics, _check_toml, _check_vega_lite, _check_xml, _check_yaml
+from ._checkers import (
+    _check_csv,
+    _check_domain_report,
+    _check_domain_spec,
+    _check_dot,
+    _check_graphml,
+    _check_json,
+    _check_jsonl,
+    _check_markdown,
+    _check_mermaid,
+    _check_quant_metrics,
+    _check_toml,
+    _check_vega_lite,
+    _check_xml,
+    _check_yaml,
+)
 from ._const import INDEX_REL
 from ._gen_b import GENERATORS, _check_combo_cert
 from ._registry import _pack_dirs, _read_bytes_cached, _read_json, _read_text_cached, _rel
 from ._util import _declared_out_rel, _dump, _gen_id
-
-
 
 _FORM_CHECK: Dict[str, Callable[[str, str], List[str]]] = {
     "json": _check_json, "json-schema": _check_json, "vega-lite": _check_vega_lite,

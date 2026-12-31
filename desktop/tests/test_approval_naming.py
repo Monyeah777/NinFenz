@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """批准记录命名（审计 W7：protocol/approvals/*.json.json 双扩展名）。"""
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))

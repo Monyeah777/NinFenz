@@ -7,7 +7,6 @@ from __future__ import annotations
 from pathlib import Path
 
 
-
 def _cli_module(root: Path):
     """加载 CLI 真源 `scripts/nf.py`（与单测同一手法：按路径 import，不走包导入）。"""
     import importlib.util

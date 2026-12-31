@@ -19,8 +19,14 @@ import re
 from typing import Dict, List, Optional
 
 from core.prose_command_face import (  # noqa: F401 - 拆出子域，保持既有调用面
-    FACE_DOCS, _command_snippets, _doc_face_issues, _face_docs,
-    _forwarded_app_commands, _snippet_issues, cli_commands,
+    _NF_CALL,
+    FACE_DOCS,
+    _command_snippets,
+    _doc_face_issues,
+    _face_docs,
+    _forwarded_app_commands,
+    _snippet_issues,
+    cli_commands,
 )
 
 CLICHES = ("在这个", "随着时代", "众所周知", "不言而喻", "无论如何", "某种程度上",

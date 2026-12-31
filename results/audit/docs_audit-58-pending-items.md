@@ -7,9 +7,9 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
-  - desktop/src/core/transparency_log.py:2a64d4d97c4fd2610abce4aa9cb332b58bf5dc709d19ce0efacbd6c33b64e25e
-  - desktop/src/core/rating_gate.py:468759e5d971fbe9319ab86e84d95031c13bc3df2c44dbffac0af3fcb071f74e
-  - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
+  - desktop/src/core/transparency_log.py:a24eb4a4ff74a0f903a5a66c68e83b532b97a36a210fdd85f653c05666e521ac
+  - desktop/src/core/rating_gate.py:008613f65f8b05ddccfc82e216719b29f0bc43a237872ced99f583816ff17c12
+  - desktop/src/core/interop_export.py:b8caee12a4f8a2b9a8312b19ec7d567574f62209b3c94b9a1f20f1a191a49ec7
   - desktop/src/core/ccv3_adapter.py:ec9bfacffcb0dd6a73f88652a7273d631e40c4efd8cecfb00a5f0be831a511ad
   - desktop/src/core/export_schema.py:223c5e5e00c5f3ce65981280950fd22a8b38303d3be717c4292940b0c12df972
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
@@ -21,6 +21,8 @@ subjects:
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
 
 ---
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
 > 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
 
 > 重审（2026-12-14）：check11 改为 Python 台账对账（全 community，无题材硬编码）

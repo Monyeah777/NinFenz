@@ -8,30 +8,48 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/silent_skip.py:c1a8b2d237b652f57a38b7d57737b644e8f2d17ca0fba3aeeb9ec38d4eea985b
   - desktop/src/core/round_drill.py:274d36009a70469454520f94caebfb8a2c4677301d92f1a0e051bbeefbdf4e0d
-  - desktop/src/core/quant_metrics.py:988069e28093e239dba65ef1efd5838ea3adba041e80cb07a8167c26648e2005
+  - desktop/src/core/quant_metrics.py:d00d5976b048078e843d2ef03efd5c4eafe9494281ca3f991c9f705628deb639
   - desktop/src/core/module_lifecycle.py:c0c9d6741a45980f70648f32680460ab0b46822ecdce4356bb0148a218f8cf11
-  - desktop/src/core/market_analyzer.py:c678b89489ea633012585f1ecc13a69f5f7a13d7eb59f75fe6822479b7f33f37
-  - desktop/src/core/protocol_golden.py:4578ec263e8d89c3252d0d4fa8e7652e7e4e038ec0732801c454245156eabcbb
+  - desktop/src/core/market_analyzer.py:fcfab095f9fbd761832345611d51e05d1b75547254f77a4596aee02b70237b3b
+  - desktop/src/core/protocol_golden.py:8286f103c49f74c74002bc7b4610a502b23ba411d70816479b057d778033bfe1
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
-  - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
-  - desktop/src/core/pipeline_loader.py:7f544b2b03a78b400d907c215cdc0edc1dca06ded7d8ce82011f179d6fa6e429
+  - desktop/src/core/output_forms.py:e8595aaf48e9136aaf3fbaac25a2d981583858a765978b72f4c820e04558bb43
+  - desktop/src/core/pipeline_loader.py:598073c24f4367e8112d18e5592a35042f0f3f27a7ca2cce1812759154ab90f0
   - desktop/src/core/community_inventory.py:18e7683ebfb7e58c00888a0c58a0dcdf1508c4a2f197ae9e540ab78ff7634949
   - desktop/src/core/retriever.py:db7109e1b00a31a7cf85b2a6bab4f9b1e23f167053d0b8251a4fdd91ebde30e9
   - desktop/src/core/lazy_yaml.py:127a18733214df1a721ad9e2fad8c0bc8cc195a4ee2f7fc782a60f85eb24d641
   - desktop/src/core/json_schema.py:b6e6f8a4aeb86ad431f3282aa7681078131685f8602c04106c37c87d57b8f3c3
   - desktop/src/core/export_schema.py:223c5e5e00c5f3ce65981280950fd22a8b38303d3be717c4292940b0c12df972
   - desktop/src/core/orchestration.py:367fa641c231b9ce431d2cc2de2291239892fcfbf5fdfecc82c6b6c3eb72df4b
-  - desktop/src/core/machine_contract.py:ea6529edb31dae60e12031a36ab415838e53f09ad6ee2fd9b3176b11ba128783
+  - desktop/src/core/machine_contract.py:59dc60e14a4a0c676003c1657a03eabe3c2236c046c1e1a7c64cb30ba7090be1
   - desktop/src/core/decisions.py:43d450bd083d3e971001667fb3afbdacbe5ad97c7ed9939a03c72296192870ea
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
-  - desktop/src/core/import_graph.py:12df85986c93d204eeb29e4344c443a1076f24f80b183bfa4b8c32b1658c01f1
+  - desktop/src/core/import_graph.py:9b959c9dad1fac3c03e3593446b23cf51d9401ff5ea185aa20957306fb6fdab9
   - desktop/src/core/bench.py:e31276263985dcc62a0e09a4e44124fd00de2e2325c1cfd3ad3af71e538d2441
   - desktop/src/core/import_adapter.py:31940e92841335fdec2c9d6d7dfe6f88f9981dfd1418ca15f58543b8ef6b5bc4
-  - desktop/src/core/daemon.py:2499de61595fe9b1284bb5d07076bad97fc3cbd4f2bfcac14fd5ad46f02599cd
-  - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
-  - desktop/src/core/exporter.py:7f8ee123b2d50318b526d08116c4d87003e47948165beb23d9cd90462939fafa
-  - protocol/code_metrics_baseline.json:5931e9732b8a1082b0d984ad621b74694ae77d5ffe28417b207588e662169fb9
+  - desktop/src/core/daemon.py:d2448176d70d0ae3d3094e47dd1a93b157703cba2b3b97d5af0b9052ea61fa46
+  - desktop/src/core/decision_layer.py:841a556f2719165b32e858d591a78f7e5233c099c3fea864e6188b52223ed733
+  - desktop/src/core/exporter.py:85cb7bda1b59e75f0d0f40d1fb3cb3b90fde7be2c7c19457f26c0a267b0c49c5
+  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：夹具 LF 修复后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：译文重签后重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：内容修复后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：纯度 raise 指引/风格换行后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：trust 默认根/纯度扫描/CLI 源面重构后重算重绑（2026-12-31）
+
+> 重审（2026-12-31）：CI 门禁收口：编码卫生与纯度审计整改后重算代码度量并重绑被审对象（text_hygiene.py/prose_lint.py）
+
 > 重审（2026-12-15）：2026-12-15 MME 公开契约入仓（docs/ccos/mme-v0.md + protocol/mme_contract.json）+ plan_token 接写盘路径
 
 > 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1

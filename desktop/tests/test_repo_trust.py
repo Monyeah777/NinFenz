@@ -8,8 +8,8 @@
 - 引擎 inproc 面拒绝不可信仓库（如实 FAIL，不执行代码）；
 - `gate_inproc` 纵深防御：直接调用 exec 入口也拒绝，且**没有产生任何执行副作用**。
 """
-import os
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile

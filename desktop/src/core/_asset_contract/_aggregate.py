@@ -5,23 +5,29 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Tuple
-
 import hashlib
 import importlib.util
 import io
 import json
 import unittest
 from pathlib import Path
+from typing import Any, Dict, Iterable, List, Tuple
 
 from core import atomic_write
 
-from ._base import _begin_repo_scope, _declaration_doc, _end_repo_scope, _schema_doc, _strict_json, digest_of, resolve
+from ._base import (
+    _begin_repo_scope,
+    _declaration_doc,
+    _end_repo_scope,
+    _schema_doc,
+    _strict_json,
+    digest_of,
+    resolve,
+)
 from ._code import _check_code, _code_warns
 from ._const import DECL_REL, EXPORT_REL, FACES, SCHEMA, SCHEMA_REL
 from ._data import _check_data, _schema_of
 from ._script import _check_chain, _check_index, _check_script
-
 
 
 # ---------------------------------------------------------------- 聚合 / 入口

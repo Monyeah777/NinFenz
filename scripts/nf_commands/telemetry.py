@@ -1,11 +1,8 @@
 """`nf telemetry`：trace 记录 → OTel GenAI semconv 属性 / OTLP 形状。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import telemetry_semconv as ts
 
 
 def run(args, root: str, machine_fail) -> int:

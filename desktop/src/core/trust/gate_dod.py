@@ -12,6 +12,7 @@ from pathlib import Path
 
 from core import json_doc
 from core import quality_baseline as qb
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 DOD_REL = "results/trust/DOD.md"
@@ -150,7 +151,7 @@ def _verify_issues(base: Path) -> list:
     return issues
 
 
-def scan(root: str = ".") -> tuple:
+def scan(root: str = _DEFAULT_ROOT) -> tuple:
     stats = {"files": 0, "claims": 0, "supported": 0, "partial": 0,
              "todo": 0, "unsupported": 0, "p0": 0}
     base = Path(root)

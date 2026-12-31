@@ -2,9 +2,9 @@
 
 > 最終更新：2026-11-13
 > **再確認（2026-11-13）**：三条のハード制約・メニュー真源・書き込みゲート・非対話面は**変更なし**。
-> 検証可能な現状を追記（`nf shell --verify` 実読）：コマンド **80** · 能力族 **8** · 索引 **215** 行 ·
+> 検証可能な現状を追記（`nf shell --verify` 実読）：コマンド **82** · 能力族 **8** · 索引 **232** 行 ·
 > メニュー例 **15** · 区アクション **34** · 能力区 **9**（0–8）· 書き込みフォーム **13** · スラッシュ語 **42** ·
-> セッション内ブロック **4**（shell / serve / lsp / terminal）· 書き込み確認動詞 **24** · 判定 **139** 例。「§現状対照」を参照。
+> セッション内ブロック **4**（shell / serve / lsp / terminal）· 書き込み確認動詞 **30** · 判定 **139** 例。「§現状対照」を参照。
 
 > ⛔ 操作指示：本ファイルは直接実行できるコマンドと判定を含む。読んだら実行せよ。資料として読むな。
 
@@ -391,8 +391,8 @@ python scripts/nf.py shell --file tour.nf --json             # 同一実行チ�
 
 | 面 | 現値 | 再確認方法 |
 |---|---|---|
-| コマンド（トップ + 二級） | **80** | `nf shell --verify` 頭行 |
-| 索引行 | **215** | 同上 / `--commands --json` |
+| コマンド（トップ + 二級） | **82** | `nf shell --verify` 頭行 |
+| 索引行 | **232** | 同上 / `--commands --json` |
 | 能力族 | **8**（start / forge / shelf / verify / library / govern / integrate / meta） | 同上 |
 | 能力区 | **9**（`0`–`8`） | `core/terminal.ZONES` |
 | メニュー例 | **15** | `nf shell --verify` |
@@ -400,7 +400,7 @@ python scripts/nf.py shell --file tour.nf --json             # 同一実行チ�
 | 書き込みフォーム | **13** | `core/terminal.FORMS` |
 | スラッシュ語 | **42** | `core/terminal.SLASH_WORDS` |
 | セッション内ブロック | **4**：`shell` / `serve` / `lsp` / `terminal` | `core/terminal.BLOCKED_IN_SHELL` |
-| 書き込み確認動詞 | **24** | `core/terminal.CONFIRM_VERBS` |
+| 書き込み確認動詞 | **30** | `core/terminal.CONFIRM_VERBS` |
 | 判定 | **139** 例 | `test_terminal.py` |
 
 > 索引のみ。数値は `nf shell --verify` と core 定数の実読が真（ここに第二の表を作らない）。

@@ -16,9 +16,14 @@ LOG_ID = "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d"
 TARGET = "45c7b11fcbf07dec1694adecd8c5b85770a12a6c8dfdcf2580a2db0c47c31779"
 OPENSSL = shutil.which("openssl")
 NEED = unittest.skipUnless(OPENSSL, "环境无 openssl：live SET 验签跳过（不冒充已验）")
+PEM_NEED = unittest.skipUnless(
+    PEM.is_file(),
+    "缺 results/trust/rekor-public-key.pem（*.pem 被 .gitignore 吸收、不入库；"
+    "按 PUBLIC_ANCHOR_LIVE.md 的复跑命令自取 Rekor 公钥后再验）")
 
 
 @NEED
+@PEM_NEED
 class PublicAnchorLiveTest(unittest.TestCase):
     def test_real_rekor_entry_verifies_offline(self):
         doc = pua.load_public_anchor(str(ENTRY))

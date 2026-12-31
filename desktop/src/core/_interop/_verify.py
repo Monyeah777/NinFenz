@@ -5,15 +5,37 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Tuple
 
-import os
-
 from ._base import CONTRACT_REL, EVENTS_REL, EXTERNAL_EVENTS_REL, RECEIPTS_REL, _read_json
-from ._checks import _arr, _check_a2a, _check_asyncapi, _check_c2pa, _check_cid, _check_cyclonedx, _check_decision, _check_determinism, _check_intoto, _check_openapi, _check_prov, _check_sbom, _check_slsa, _check_vc, _obj
+from ._checks import (
+    _arr,
+    _check_a2a,
+    _check_asyncapi,
+    _check_c2pa,
+    _check_cid,
+    _check_cyclonedx,
+    _check_decision,
+    _check_determinism,
+    _check_intoto,
+    _check_openapi,
+    _check_prov,
+    _check_sbom,
+    _check_slsa,
+    _check_vc,
+    _obj,
+)
 from ._docs_a import asyncapi_doc, intoto_statement, openapi_doc, sbom_doc, slsa_provenance
-from ._docs_b import a2a_agent_card, c2pa_manifest, cid_index, cyclonedx_doc, decision_surface, prov_document, vc_document
-
+from ._docs_b import (
+    a2a_agent_card,
+    c2pa_manifest,
+    cid_index,
+    cyclonedx_doc,
+    decision_surface,
+    prov_document,
+    vc_document,
+)
 
 
 def verify(root: str = ".") -> Tuple[List[str], Dict[str, Any]]:

@@ -32,6 +32,11 @@ FAILED=0
 WORK=''
 AUDIT_ONLY=0
 SECONDS=0
+# 写盘闸（2026-12 起）：assemble --build 必须消费一次性计划令牌；subject-digest 为该需求装配计划文本的
+# 摘要（core.plan_token.digest_text，报错提示里会给出准确值）。需求句变更时同步这里与 docs/quickstart.md。
+PLAN_REQ='写一份关于雨天的叙事短篇'
+PLAN_DIGEST='49dd4fe807048778db5d8468262ce5e20475461c89674e49905bebbcf46e374c'
+CONFIRM_PHRASE='我确认按此装配计划写盘'
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -187,7 +192,11 @@ step_demo(){
 step_assemble(){
   enter_step 4 assemble
   rm -rf "$WORK/out1"
-  "$PY" scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest "$WORK/out1" \
+  "$PY" scripts/nf.py plan-token issue --plan "$PLAN_REQ" --subject-digest "$PLAN_DIGEST" \
+    --confirm-phrase "$CONFIRM_PHRASE" --out "$WORK/token4.json" >"$WORK/04a.log" 2>&1 \
+    || die '步 4 失败：plan-token issue 退出码非 0'
+  "$PY" scripts/nf.py assemble "$PLAN_REQ" --build --dest "$WORK/out1" \
+    --plan-token "$WORK/token4.json" --confirm-phrase "$CONFIRM_PHRASE" \
     >"$WORK/04.log" 2>&1 \
     || die '步 4 失败：nf assemble --build 退出码非 0'
   A1="$(find "$WORK/out1" -maxdepth 1 -name '*.md' -type f 2>/dev/null | head -1)"
@@ -199,7 +208,11 @@ step_assemble(){
 step_reproducible(){
   enter_step 5 reproducible
   rm -rf "$WORK/out2"
-  "$PY" scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest "$WORK/out2" \
+  "$PY" scripts/nf.py plan-token issue --plan "$PLAN_REQ" --subject-digest "$PLAN_DIGEST" \
+    --confirm-phrase "$CONFIRM_PHRASE" --out "$WORK/token5.json" >"$WORK/05a.log" 2>&1 \
+    || die '步 5 失败：plan-token issue 退出码非 0'
+  "$PY" scripts/nf.py assemble "$PLAN_REQ" --build --dest "$WORK/out2" \
+    --plan-token "$WORK/token5.json" --confirm-phrase "$CONFIRM_PHRASE" \
     >"$WORK/05.log" 2>&1 \
     || die '步 5 失败：第二次 nf assemble --build 退出码非 0'
   A2="$(find "$WORK/out2" -maxdepth 1 -name '*.md' -type f 2>/dev/null | head -1)"

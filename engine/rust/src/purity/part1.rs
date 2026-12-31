@@ -53,7 +53,7 @@ pub(crate) const DOMAIN_TERMS: [&str; 28] = [
 pub(crate) const HARD_ALLOW: [&str; 1] = ["yaml"];
 
 /// 真源 `SOFT_IMPORTS`：第三方可选依赖（须 try/except ImportError 守卫）。值只用于消息。
-pub(crate) const SOFT_IMPORTS: [(&str, &str); 8] = [
+pub(crate) const SOFT_IMPORTS: [(&str, &str); 10] = [
     (
         "numpy",
         "水印鲁棒性基准（watermark_bench）里按像素构造噪声/亮度攻击；软导入 + 缺依赖给修复指引",
@@ -85,6 +85,14 @@ pub(crate) const SOFT_IMPORTS: [(&str, &str); 8] = [
     (
         "nf_commands",
         "scripts/nf_commands 是 CLI 命令分片（绞杀者），仓库内部包而非第三方；入口仍由 scripts/nf.py 兼容",
+    ),
+    (
+        "windows_ux_contract",
+        "app/tests 下的 Windows UX 文案契约辅助模块（仓库内测试辅助，非第三方）；scripts/windows_ux_contract_gate.py 通过 sys.path 软导入，缺模块给修复指引",
+    ),
+    (
+        "perf_gate",
+        "app/tests/perf_gate.py 性能门共享实现（仓库内测试辅助，非第三方）；scripts/perf_gate_* 工具按 sys.path 软导入，缺模块给修复指引",
     ),
 ];
 

@@ -234,6 +234,28 @@ pub(crate) fn backtick_join(items: &[&Json]) -> String {
         .join("、")
 }
 
+/// 声明但不扫描的实现面：单独成段（render_markdown 的子块，拆出以守住函数行数上限）。
+fn push_declared_not_scanned(doc: &Json, lines: &mut Vec<String>) {
+    let mut declared: Vec<Vec<String>> = Vec::new();
+    for t in arr_items(get(doc, "tiers")) {
+        for row in arr_items(get(t, "source").and_then(|s| get(s, "declared_not_scanned"))) {
+            declared.push(vec![
+                format!("`{}`", plain_str_opt(get(row, "path"))),
+                plain_str_opt(get(row, "reason")),
+                plain_str_opt(get(row, "evidence")),
+            ]);
+        }
+    }
+    if !declared.is_empty() {
+        lines.push("### 声明但不扫描的实现面".into());
+        lines.push(String::new());
+        lines.push("> 同属引擎阶，但为守住 `layers --verify` 热路径不纳入 `source.globs`；路径在场性由 `test_layers_declared_not_scanned` 守护。".into());
+        lines.push(String::new());
+        lines.extend(table(&declared, &["路径", "为何不扫", "证据"]));
+        lines.push(String::new());
+    }
+}
+
 /// 真源 `render_markdown`：把阶梯真源渲染成 markdown 生成区（确定性）。
 pub(crate) fn render_markdown(doc: &Json) -> String {
     let mut lines: Vec<String> = Vec::new();
@@ -270,24 +292,7 @@ pub(crate) fn render_markdown(doc: &Json) -> String {
         ],
     ));
     lines.push(String::new());
-    let mut declared: Vec<Vec<String>> = Vec::new();
-    for t in arr_items(get(doc, "tiers")) {
-        for row in arr_items(get(t, "source").and_then(|s| get(s, "declared_not_scanned"))) {
-            declared.push(vec![
-                format!("`{}`", plain_str_opt(get(row, "path"))),
-                plain_str_opt(get(row, "reason")),
-                plain_str_opt(get(row, "evidence")),
-            ]);
-        }
-    }
-    if !declared.is_empty() {
-        lines.push("### 声明但不扫描的实现面".into());
-        lines.push(String::new());
-        lines.push("> 同属引擎阶，但为守住 `layers --verify` 热路径不纳入 `source.globs`；路径在场性由 `test_layers_declared_not_scanned` 守护。".into());
-        lines.push(String::new());
-        lines.extend(table(&declared, &["路径", "为何不扫", "证据"]));
-        lines.push(String::new());
-    }
+    push_declared_not_scanned(doc, &mut lines);
     lines.push("### 资产阶五子级（同一格内异质，分开看代价）".into());
     lines.push(String::new());
     let mut rows2: Vec<Vec<String>> = Vec::new();

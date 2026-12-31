@@ -9,7 +9,6 @@ if str(Path(__file__).resolve().parent.parent / "src") not in sys.path:
 
 from core.market_analyzer import related_of  # noqa: E402
 
-
 PROTS = {
     "官方核心基础包": {
         "id": "官方核心基础包", "module_ids": ["M00", "M90", "M80"], "references": []},

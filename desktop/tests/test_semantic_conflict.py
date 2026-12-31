@@ -11,7 +11,6 @@ if str(Path(__file__).resolve().parent.parent / "src") not in sys.path:
 
 from core import semantic_conflict as sc  # noqa: E402
 
-
 M90 = """# 模块 M90 · 技术文档结构
 
 > 类别：技术文档｜来源：官方｜挂载点：P90（active）｜依赖：M00

@@ -112,6 +112,8 @@ class NonNfDocumentedCommandTest(unittest.TestCase):
         "docs/45_执行遥测规范.md": "JSON 遥测样例（数据，不是命令行）",
         "docs/lsp.md": "客户端配置（JSON / Lua 各一处），路径由编辑器填",
         "docs/mcp.md": "MCP 客户端配置（JSON 两处），路径由用户填",
+        "docs/quickstart.md": "首行 `mkdir -p .nf-quickstart` 是建目录前置（非 nf 命令）；"
+                              "其后的 nf 步骤由 scripts/quickstart_check.sh 真跑",
         "skills/ninfenz/references/quickstart.md"
             "": "首行是仓库外动作（`git clone`），其后的 nf 命令由 doc-examples 覆盖",
     }

@@ -3,9 +3,6 @@ from __future__ import annotations
 
 import os
 
-from core.impact_check import impact_of_change
-from core.registry_loader import load_registry
-
 
 def run(args, root: str) -> int:
     """nf impact <target>：拟删除目标（module/protocol）的破坏性影响预检（A4 前置）。

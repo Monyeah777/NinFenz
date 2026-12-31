@@ -79,7 +79,7 @@
       "status": "covered"
     },
     {
-      "detail": "判据模块 719 · 抽查项 32；覆盖率/全仓变异未测（QD-10）",
+      "detail": "判据模块 727 · 抽查项 32；覆盖率/全仓变异未测（QD-10）",
       "evidence": [
         "protocol/check12_weights.json",
         "desktop/tests"
@@ -156,7 +156,7 @@
       "status": "covered-by-existing"
     },
     {
-      "detail": "wiki 问题：['页面 wiki:protocol:production/assembly 陈旧（源 digest 已变；修复指引： 重新 build）']",
+      "detail": "wiki 校验全绿",
       "evidence": [
         "wiki",
         "desktop/src/core/wiki_compiler.py"
@@ -166,7 +166,7 @@
       "next": "",
       "note": "",
       "owner": "",
-      "status": "gap"
+      "status": "covered"
     },
     {
       "detail": "样例 spec→task 可编译且可校验",
@@ -219,9 +219,9 @@
     "open"
   ],
   "summary": {
-    "covered": 8,
+    "covered": 9,
     "covered-by-existing": 5,
-    "gap": 2,
+    "gap": 1,
     "open": 1
   }
 }

@@ -140,8 +140,15 @@ def face_issues(text: str) -> list:
     for version in versions:
         if version not in text:
             issues.append(f"缺协议版本：{version}")
-    if "nf-repo-live" not in NF.read_text(encoding="utf-8"):
-        issues.append("live 面 serverInfo.name 的真源（scripts/nf.py）里没有 nf-repo-live")
+    nf_text = NF.read_text(encoding="utf-8")
+    # 拆分后的命令体（serve.py 在分片里）
+    cmds = ROOT / "scripts" / "nf_commands"
+    if cmds.is_dir():
+        nf_text += "\n" + "\n".join(p.read_text(encoding="utf-8", errors="replace")
+                                   for p in sorted(cmds.glob("*.py")))
+    if "nf-repo-live" not in nf_text:
+        issues.append("live 面 serverInfo.name 的真源（scripts/nf.py + nf_commands）"
+                      "里没有 nf-repo-live")
     return issues
 
 
@@ -149,14 +156,16 @@ def numeric_issues(text: str) -> list:
     """运行数字与 repo_stats / 实时 doctor 对账。"""
     issues = []
     stats = json.loads(STATS.read_text(encoding="utf-8"))
-    for num in re.findall(r"check1-(\d+)", text):
-        if int(num) != int(stats["verify_checks"]):
-            issues.append(f"check1-{num} 与真源 check1-{stats['verify_checks']} 不一致")
+    for label in re.findall(r"check1-\d+(?:/\d+)*", text):
+        last = label.rsplit("/", 1)[-1].replace("check1-", "")
+        if int(last) != int(stats["verify_checks"]):
+            issues.append(f"{label} 与真源 check1-{stats['verify_checks']} 不一致")
     for num in re.findall(r"PASS=(\d+)", text):
         if int(num) != int(stats["baseline_pass"]):
             issues.append(f"PASS={num} 与真源 PASS={stats['baseline_pass']} 不一致")
     passed, total = doctor_live()
-    for got in re.findall(r"(\d+)\s*/\s*(\d+)", text):
+    scrubbed = re.sub(r"check1-\d+(?:/\d+)*", "", text)
+    for got in re.findall(r"(\d+)\s*/\s*(\d+)", scrubbed):
         if got != (str(passed), str(total)):
             issues.append(f"doctor {got[0]}/{got[1]} 与实时 {passed}/{total} 不一致")
     for num in re.findall(r"doctor[^\n]{0,12}?(\d+)\s*项", text):

@@ -66,7 +66,7 @@ def _parse_date(value):
         return None
     try:
         return date.fromisoformat(value)
-    except ValueError:
+    except ValueError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return None
 
 

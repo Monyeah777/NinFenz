@@ -22,6 +22,7 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import canonical as tc
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 SCHEMA = "nf-model-card/1"
@@ -36,7 +37,7 @@ REASON_EVAL_CHANGED = "EVAL-PROTOCOL-CHANGED"
 REASON_CURRENT_INVALID = "CURRENT-CARD-INVALID"
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     path = Path(root) / rel
     if not path.is_file():
         raise ValueError(f"缺 model card schema：{rel}（{GUIDE}先落 protocol/trust 定义）")
@@ -54,7 +55,7 @@ def load_card(path: str) -> dict:
     return json_doc.load(target, dict, what="model card")
 
 
-def validate_card(card: Any, schema: dict | None = None, root: str = ".") -> list:
+def validate_card(card: Any, schema: dict | None = None, root: str = _DEFAULT_ROOT) -> list:
     """结构 + pinned 语义校验；返回问题清单（空 = 合法）。"""
     check_schema = schema if schema is not None else load_schema(root)
     issues = json_schema.json_schema_check(card, check_schema)
@@ -137,7 +138,7 @@ def _current_outcome(
 
 def check_binding(entity: Any, bound_card: dict, current_card: dict | None = None,
                   schema: dict | None = None, expected_type: str = AI_EVIDENCE_TYPE,
-                  root: str = ".") -> dict:
+                  root: str = _DEFAULT_ROOT) -> dict:
     """AI 证据 ↔ 模型卡绑定判定。返回 {ok, reason?, warning?, bound_digest?}。"""
     check_schema = schema if schema is not None else load_schema(root)
     failure = _card_failure(bound_card, check_schema)

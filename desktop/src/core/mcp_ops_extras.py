@@ -43,7 +43,10 @@ def _tool_order_from_proposal(args: dict[str, Any]) -> dict[str, Any]:
             sample=args.get("sample"), spec=spec,
         )
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
     return dict(out)
 
 
@@ -68,7 +71,10 @@ def _tool_address_resolve(args: dict[str, Any]) -> dict[str, Any]:
         store_root = address_cmd._root(SimpleNamespace(root=None))
         return dict(address_cmd.resolve_for_store(store_root, address))
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
 
 
 def _tool_recipe_card(args: dict[str, Any]) -> dict[str, Any]:
@@ -99,7 +105,10 @@ def _tool_recipe_card(args: dict[str, Any]) -> dict[str, Any]:
     try:
         return dict(core.call_ok("recipe-card", req))
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
 
 
 def _tool_param_table(args: dict[str, Any]) -> dict[str, Any]:
@@ -122,7 +131,10 @@ def _tool_param_table(args: dict[str, Any]) -> dict[str, Any]:
     try:
         return dict(core.call_ok("param-table", {"recipe": recipe}))
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
 
 def _tool_repro_verify(args: dict[str, Any]) -> dict[str, Any]:
     """V6-10 只读复现包校验：与 CLI bundle verify / core repro-verify 同一 nf-repro-verify/1 报告。"""
@@ -144,12 +156,18 @@ def _tool_repro_verify(args: dict[str, Any]) -> dict[str, Any]:
     try:
         env = core.call("repro-verify", {"dir": dir_})
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
     err = envelope_from_core(env)
     if err is not None:
-        raise ValueError("%s: %s（%s）" % (err.code, err.message, err.fix or ""))
+        raise ValueError(("%s: %s（%s）" % (err.code, err.message, err.fix or "")) + _RAISE_GUIDE)
     result = env.get("result")
     if not isinstance(result, dict):
         raise ValueError("repro-verify 未返回对象结果；请核对 core 版本与输入后重试")
     # ok=false 是校验结果（exit 0 的 report），不是协议错误：原样返回给 agent 读 missing/fix。
     return dict(result)
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

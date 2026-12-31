@@ -3,7 +3,7 @@
   "comment": "派生面非真源；created = max(仓内声明日期: score_baseline / provenance / approvals)（保确定性，非墙钟）。",
   "creationInfo": {
     "comment": "由纯度扫描登记面（HARD_ALLOW / SOFT_IMPORTS）实时派生；created = 仓内声明日期最大值（非墙钟，保确定性）",
-    "created": "2026-12-20T00:00:00Z",
+    "created": "2026-12-31T00:00:00Z",
     "creators": [
       "Tool: nf interop --kind sbom"
     ]
@@ -107,6 +107,20 @@
       "downloadLocation": "NOASSERTION",
       "licenseConcluded": "NOASSERTION",
       "name": "numpy"
+    },
+    {
+      "SPDXID": "SPDXRef-Optional-perf_gate",
+      "comment": "软依赖（可选，须 try/except 守卫）：app/tests/perf_gate.py 性能门共享实现（仓库内测试辅助，非第三方）；scripts/perf_gate_* 工具按 sys.path 软导入，缺模块给修复指引",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "name": "perf_gate"
+    },
+    {
+      "SPDXID": "SPDXRef-Optional-windows_ux_contract",
+      "comment": "软依赖（可选，须 try/except 守卫）：app/tests 下的 Windows UX 文案契约辅助模块（仓库内测试辅助，非第三方）；scripts/windows_ux_contract_gate.py 通过 sys.path 软导入，缺模块给修复指引",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "name": "windows_ux_contract"
     }
   ],
   "relationships": [
@@ -159,6 +173,16 @@
       "relatedSpdxElement": "SPDXRef-Package-ninfenz",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF",
       "spdxElementId": "SPDXRef-Optional-numpy"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-ninfenz",
+      "relationshipType": "OPTIONAL_DEPENDENCY_OF",
+      "spdxElementId": "SPDXRef-Optional-perf_gate"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-ninfenz",
+      "relationshipType": "OPTIONAL_DEPENDENCY_OF",
+      "spdxElementId": "SPDXRef-Optional-windows_ux_contract"
     }
   ],
   "spdxVersion": "SPDX-2.3"

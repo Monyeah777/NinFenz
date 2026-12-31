@@ -1,10 +1,7 @@
 """`nf assertions`：跑数据化断言表（封闭 kind 集，不引第三方）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import assertions as at
 
 
 def run(args, root: str) -> int:

@@ -15,14 +15,28 @@ import re
 import sys
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 for p in (ROOT / "app" / "cli", ROOT / "scripts"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from nf_app.canonical import canonical_bytes  # noqa: E402
+try:
+    from nf_app.canonical import canonical_bytes  # noqa: E402
+except ImportError:
+    print("✗ 缺 app/cli/nf_app（修复指引：恢复 app/cli 控制面或检查 PYTHONPATH 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 import nf_port_catalog  # noqa: E402
-from jsonschema import Draft202012Validator  # noqa: E402
+
+try:
+    from jsonschema import Draft202012Validator  # noqa: E402
+except ImportError:
+    print("✗ 缺 jsonschema（修复指引：pip install -r .github/requirements-ci.txt 后重跑）", file=sys.stderr)
+    raise SystemExit(2)
 
 OUT = ROOT / "app" / "port-conformance-report.json"
 SCHEMA = "nf-port-conformance-report/1"
@@ -251,11 +265,14 @@ def main():
         if json.loads(OUT.read_text(encoding="utf-8")) != doc:
             print("port conformance report stale; run --write", file=sys.stderr); return 1
     else:
-        OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        atomic_write.write_text(OUT, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
     s = doc["summary"]
     print("port conformance: required %d passed / %d failed; advisory open=%s" % (s["required_passed"], s["required_failed"], ",".join(s["advisory_open"]) or "none"))
     return 0 if s["required_failed"] == 0 else 1
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

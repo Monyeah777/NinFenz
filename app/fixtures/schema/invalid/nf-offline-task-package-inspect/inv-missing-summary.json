@@ -129,6 +129,6 @@
   "ok": true,
   "schema": "nf-offline-task-package-inspect/1",
   "zip_bytes": 5633,
-  "zip_path": "C:/Users/mon_7/AppData/Local/Temp/otp-golden-j4efix11/root/task-packages/otp_73456257eecf0fe2.zip",
+  "zip_path": "%TEMP%/otp-golden-j4efix11/root/task-packages/otp_73456257eecf0fe2.zip",
   "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
 }

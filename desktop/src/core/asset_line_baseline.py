@@ -17,14 +17,13 @@
 from __future__ import annotations
 
 import glob
-
-from core import atomic_write
 import hashlib
 import json
 import os
 from datetime import date
 from typing import Any, Dict, List, Tuple
-from core import json_doc
+
+from core import atomic_write, json_doc
 
 SCHEMA = "nf-asset-line-baseline/1"
 BASELINE_REL = "protocol/asset_line_baseline.json"

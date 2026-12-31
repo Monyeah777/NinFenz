@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """43 A3 —— 扩展策略 + nf diff 影响度三档单测。"""
 import os
-import unittest
-
 import sys
+import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))

@@ -14,9 +14,9 @@ R3 类别漂移：模块头元信息「类别」与 machine_contract.category �
 from __future__ import annotations
 
 import re
+from typing import Any, Dict, List
 
 from core import module_lifecycle as ml
-from typing import Any, Dict, List
 
 _YAML_FENCE = re.compile(r"^```[ \t]*[Yy][Aa][Mm][Ll]?[ \t]*$", re.M)
 _EVENT_LIST = re.compile(r"^\s*(publish|subscribe):\s*\[(.*?)\]\s*$", re.M)

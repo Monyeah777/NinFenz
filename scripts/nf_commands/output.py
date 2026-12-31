@@ -1,11 +1,8 @@
 """`nf output`：产出形态面（清单 / 判件 / 全量机检 / 渲染 / 机验率）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import output_forms as of
 
 
 def run(args, root: str) -> int:

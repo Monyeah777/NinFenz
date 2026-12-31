@@ -10,23 +10,97 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from core.domain_pack_wizard_base import (
-    LIST_SCHEMA as LIST_SCHEMA, KINDS as KINDS, REQUIRED_KINDS as REQUIRED_KINDS, PARAM_KEYS as PARAM_KEYS,
-    VALIDATOR_LABEL as VALIDATOR_LABEL, WizardError as WizardError, _fail as _fail, _root_path as _root_path,
-    _repo_path as _repo_path, _now as _now, canonical_digest as canonical_digest, _sha256_text as _sha256_text,
-    _atomic_write_text as _atomic_write_text, store_root as store_root, drafts_dir as drafts_dir,
+    KINDS as KINDS,
+)
+from core.domain_pack_wizard_base import (
+    LIST_SCHEMA as LIST_SCHEMA,
+)
+from core.domain_pack_wizard_base import (
+    PARAM_KEYS as PARAM_KEYS,
+)
+from core.domain_pack_wizard_base import (
+    REQUIRED_KINDS as REQUIRED_KINDS,
+)
+from core.domain_pack_wizard_base import (
+    VALIDATOR_LABEL as VALIDATOR_LABEL,
+)
+from core.domain_pack_wizard_base import (
+    WizardError as WizardError,
+)
+from core.domain_pack_wizard_base import (
+    _atomic_write_text as _atomic_write_text,
+)
+from core.domain_pack_wizard_base import (
+    _fail as _fail,
+)
+from core.domain_pack_wizard_base import (
+    _now as _now,
+)
+from core.domain_pack_wizard_base import (
+    _repo_path as _repo_path,
+)
+from core.domain_pack_wizard_base import (
+    _root_path as _root_path,
+)
+from core.domain_pack_wizard_base import (
+    _sha256_text as _sha256_text,
+)
+from core.domain_pack_wizard_base import (
+    canonical_digest as canonical_digest,
+)
+from core.domain_pack_wizard_base import (
     draft_path as draft_path,
 )
-from core.domain_pack_wizard_templates import (
-    builtin_template as builtin_template, template_manifest as template_manifest, template_ref as template_ref,
+from core.domain_pack_wizard_base import (
+    drafts_dir as drafts_dir,
+)
+from core.domain_pack_wizard_base import (
+    store_root as store_root,
 )
 from core.domain_pack_wizard_build import (
-    normalize_params as normalize_params, scan_namespace as scan_namespace, allocate_new as allocate_new,
+    allocate_new as allocate_new,
+)
+from core.domain_pack_wizard_build import (
+    normalize_params as normalize_params,
+)
+from core.domain_pack_wizard_build import (
+    scan_namespace as scan_namespace,
 )
 from core.domain_pack_wizard_render import (
-    _new_context as _new_context, _new_files as _new_files, draft_id_of as draft_id_of,
-    derive_state as derive_state, _schema_errors as _schema_errors, compose_record as compose_record,
-    _load_draft as _load_draft, _save_draft as _save_draft,
+    _load_draft as _load_draft,
 )
+from core.domain_pack_wizard_render import (
+    _new_context as _new_context,
+)
+from core.domain_pack_wizard_render import (
+    _new_files as _new_files,
+)
+from core.domain_pack_wizard_render import (
+    _save_draft as _save_draft,
+)
+from core.domain_pack_wizard_render import (
+    _schema_errors as _schema_errors,
+)
+from core.domain_pack_wizard_render import (
+    compose_record as compose_record,
+)
+from core.domain_pack_wizard_render import (
+    derive_state as derive_state,
+)
+from core.domain_pack_wizard_render import (
+    draft_id_of as draft_id_of,
+)
+from core.domain_pack_wizard_templates import (
+    builtin_template as builtin_template,
+)
+from core.domain_pack_wizard_templates import (
+    template_manifest as template_manifest,
+)
+from core.domain_pack_wizard_templates import (
+    template_ref as template_ref,
+)
+
+
 def list_templates() -> Dict[str, Any]:
     return template_manifest()
 
@@ -49,7 +123,7 @@ def new_draft(root: Optional[Any] = None, repo: Optional[Any] = None,
         existing = _load_draft(rt, did)
         if existing["draft_digest"] == rec["draft_digest"]:
             return existing
-        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, "NF-DPW-005",
+        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, 'NF-DPW-005',
                           fix="换参数，或显式删除旧草案文件后重试", path="$.id", exit_code=3)
     _save_draft(rt, rec)
     return rec
@@ -85,7 +159,7 @@ def list_drafts(root: Optional[Any] = None) -> Dict[str, Any]:
            "drafts": drafts, "invalid": invalid}
     errs = _schema_errors(doc, "nf-domain-pack-list")
     if errs:
-        raise _fail("草案清单自检失败：%s" % errs[0][:300], "NF-DPW-001",
+        raise _fail("草案清单自检失败：%s" % errs[0][:300], 'NF-DPW-001',
                           fix="报告为内部一致性缺陷；请重跑 list", path="$")
     return doc
 
@@ -167,7 +241,7 @@ def _residual_issues(rec: Dict[str, Any]) -> List[Dict[str, str]]:
                     return x
 
                 text = json.dumps(_strip_cf(_obj), ensure_ascii=False, sort_keys=True)
-            except ValueError:
+            except ValueError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
                 pass
         if str(f.get("path") or "") == "README.md":
             text = "\n".join(ln for ln in text.splitlines() if not ln.strip().startswith(
@@ -372,7 +446,7 @@ def _build_validation_root(rec: Dict[str, Any], rp: Path, vroot: Path) -> None:
                     src = rp / str(ev)
                     if src.is_file():
                         _copy_file(src, vroot / Path(*str(ev).replace("\\", "/").split("/")))
-        except (OSError, ValueError):
+        except (OSError, ValueError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
     if (rp / "verify.sh").is_file():
         _copy_file(rp / "verify.sh", vroot / "verify.sh")
@@ -560,7 +634,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
     rt, rp = _root_path(root), _repo_path(repo)
     rec = _load_draft(rt, draft_id)
     if rec["state"] == "installed" or (rec.get("install") or {}).get("status") == "installed":
-        raise _fail("已安装草案不可再改（%s）；安装包保留只读快照" % rec["id"], "NF-DPW-023",
+        raise _fail("已安装草案不可再改（%s）；安装包保留只读快照" % rec["id"], 'NF-DPW-023',
                           fix="新建草案或直接编辑本地安装包（本向导不提供已安装草案回写）", exit_code=3)
     if params is not None and file_path is not None:
         raise _fail("edit 一次只能改参数或改一个文件；请核对输入后重试", "NF-DPW-012", fix="分两次 edit 调用", exit_code=2)
@@ -574,7 +648,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
         merged = {k: rec["params"].get(k) for k in PARAM_KEYS}
         for k, v in params.items():
             if k not in PARAM_KEYS:
-                raise _fail("未知参数：%s" % k, "NF-DPW-003", fix="只用 %s" % ", ".join(PARAM_KEYS),
+                raise _fail("未知参数：%s（修复指引：只用 %s）" % (k, ", ".join(PARAM_KEYS)), 'NF-DPW-003', fix="只用 %s" % ", ".join(PARAM_KEYS),
                                   path="$.params.%s" % k, exit_code=2)
             merged[k] = v
         p = normalize_params(merged)
@@ -594,7 +668,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
         files = copy.deepcopy(rec["files"])
         hit = next((f for f in files if f["path"] == file_path), None)
         if hit is None:
-            raise _fail("草案无此文件：%s" % file_path, "NF-DPW-012",
+            raise _fail("草案无此文件：%s" % file_path, 'NF-DPW-012',
                               fix="只能改既有生成文件；path 见 nf domain-pack show 的 files[]",
                               path="$.files", exit_code=2)
         if str(hit["content"]) == str(content):

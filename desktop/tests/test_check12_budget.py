@@ -37,7 +37,12 @@ WEIGHTS_REL = "protocol/check12_weights.json"
 #: 子进程烟测——命令面成本不可省），2185→2195；仍为容量调整，非判据放宽。
 #: 2026-12-14（目标轮 U-017）：新增 test_nf_commands_contract（+4.3 s 实测），预算 2195→2200；
 #: 仍为容量调整，不放松模块集合/逐测试覆盖/单模块上限判据。
-BUDGET_S = 2200.0
+#: 2026-12-31（CI 门禁收口）：新增 8 个测试模块（test_combo_compat / test_combo_workbench /
+#: test_domain_pack_wizard 等）逐模块独立子进程实测合计 +80.3 s（5 个 unittest 模块 17.8 s +
+#: 3 个 pytest-only 模块 62.5 s），2200→2280；容量调整，非判据放宽。
+#: test_domain_pack_wizard 等）逐模块独立子进程实测合计 +80.3 s（5 个 unittest 模块 17.8 s +
+#: 3 个 pytest-only 模块 62.5 s），2200→2280；容量调整，非判据放宽。
+BUDGET_S = 2280.0
 #: 单模块上限（秒）：超过说明该模块该被拆（或该被优化），不是"正常重"。
 MODULE_CAP_S = 300.0
 

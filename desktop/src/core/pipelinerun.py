@@ -19,8 +19,8 @@ import json
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from core import json_doc
 
+from core import json_doc
 from core.models import fid_key
 from core.pipeline_loader import load_pipeline_file
 
@@ -372,7 +372,7 @@ def advisory_report(root: str = ".", write: bool = False) -> Dict[str, Any]:
            "pipelines": total["pipelines"], "counts": total["advisory_buckets"],
            "total": total["notes"], "items": total["advisory_items"]}
     if write:
-        from core import atomic_write          # 在仓协议件：原子落盘（2026-10-01）
+        from core import atomic_write  # 在仓协议件：原子落盘（2026-10-01）
         p = Path(root) / "protocol" / "pipeline_advisory.json"
         atomic_write.write_text(p, json.dumps(doc, ensure_ascii=False, indent=2,
                                               sort_keys=True) + "\n")

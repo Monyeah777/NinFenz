@@ -17,31 +17,50 @@
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
-from core import trust_boundary
 from core import py_ops
 from core._mcp._tool_defs import TOOL_DEFS
-from core._mcp._uris import _sources_of, _texts_of, _trust_note
-from core.mcp_runtime import McpRuntime
-from core.mcp_ops_defs import OPS_TOOL_DEFS
-from core.mcp_ops_extras import (
-    _tool_address_resolve, _tool_order_from_proposal, _tool_param_table,
-    _tool_recipe_card, _tool_repro_verify,
-)
 from core.mcp_ops_common import (  # noqa: F401 - 拆出公共子层，保持既有调用面
-    FREE_TEXT_FIELDS, LARGE_TEXT_FIELDS, MAX_FREE_TEXT, MAX_OP_PAYLOAD, MAX_SAMPLE_CHARS,
-    READONLY_PATH_FIELDS, STRUCTURED_FIELDS, STRUCTURED_LIST_FIELDS,
-    _call_arguments, _capability_entry, _capability_side_effects, _check_ops_arguments,
-    _check_registered_args, _cli_version, _core_binary, _git_state, _load_capability_grant,
-    _manifest_ops, _raise_cap_check_error, _read_json, _repo_root, _run_core,
-    _tool_assemble_build, _tool_assemble_plan, _tool_payload, _tool_verify,
+    FREE_TEXT_FIELDS,
+    LARGE_TEXT_FIELDS,
+    MAX_FREE_TEXT,
+    MAX_OP_PAYLOAD,
+    MAX_SAMPLE_CHARS,
+    READONLY_PATH_FIELDS,
+    STRUCTURED_FIELDS,
+    STRUCTURED_LIST_FIELDS,
+    _call_arguments,
+    _capability_entry,
+    _capability_side_effects,
+    _check_ops_arguments,
+    _check_registered_args,
+    _cli_version,
+    _core_binary,
+    _git_state,
+    _load_capability_grant,
+    _manifest_ops,
+    _raise_cap_check_error,
+    _read_json,
+    _repo_root,
+    _run_core,
+    _tool_assemble_build,
+    _tool_assemble_plan,
+    _tool_payload,
+    _tool_verify,
     _validate_capability_args,
 )
+from core.mcp_ops_defs import OPS_TOOL_DEFS
+from core.mcp_ops_extras import (
+    _tool_address_resolve,
+    _tool_order_from_proposal,
+    _tool_param_table,
+    _tool_recipe_card,
+    _tool_repro_verify,
+)
+from core.mcp_runtime import McpRuntime
 
 OPS_SURFACE = "nf-mcp-ops/1"
 #: 工具名 → 副作用等级（ingress 同意闸按此判；none 免同意）。
@@ -79,7 +98,7 @@ def _capability_tools(root: Path | None = None) -> List[Dict[str, Any]]:
     try:
         stamp = path.stat().st_mtime_ns
         reg_stamp = registry_path.stat().st_mtime_ns
-    except OSError:
+    except OSError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return []
     return list(_capability_tools_cached(str(root), stamp, reg_stamp))
 
@@ -301,7 +320,10 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
     try:
         return _order_dispatch(action, args, order_cmd)
     except AppError as exc:
-        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+        raise ValueError(
+            ("%s: %s（%s）" % (exc.code, exc.message, exc.fix or ""))
+            + _RAISE_GUIDE
+        ) from exc
 
 
 OPS_TOOL_HANDLERS = {
@@ -378,3 +400,6 @@ def ops_tool_names() -> Sequence[str]:
 # ops 面的写工具现在也由 registry 生成；ingress 启动前把它们的副作用并入表，
 # 否则 require_consent_for_effects 会因查不到副作用而误放行（fail-open）。
 SIDE_EFFECTS.update(_capability_side_effects())
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

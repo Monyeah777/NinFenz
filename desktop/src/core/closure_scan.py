@@ -15,6 +15,7 @@ import json
 import os
 from typing import Any, Dict, List, Tuple
 
+
 def _module_contracts(root: str) -> List[Dict[str, Any]]:
     from core import conformance_scan as csc
 

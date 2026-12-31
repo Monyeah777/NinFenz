@@ -97,7 +97,7 @@ internal static class DomainPackWizardViewTests
          "validation":{"ok":"true","evaluated_digest":"ed","validated_digest":"vd","validated_at":"t0","validator":"v",
            "issues":[{"code":"C1","source":"schema_lint","path":"$","message":"m","fix":"f"},42,{"code":"C2","source":"s","path":"$.x","message":"m2","fix":"f2"}],
            "checks":[{"name":"schema_lint","ok":true},{"name":"pipelinerun","ok":false},"junk",{"name":"weird","ok":"TRUE"}]},
-         "install":{"status":"installed","path":"/home/installed/pack-x","installed_at":"t0","tree_digest":"tdig","local_repo":"/home/local_repo"}
+         "install":{"status":"installed","path":"/srv/installed/pack-x","installed_at":"t0","tree_digest":"tdig","local_repo":"/srv/local_repo"}
         }
         """));
         check(draft is not null, "wizard draft typed parsed");
@@ -116,7 +116,7 @@ internal static class DomainPackWizardViewTests
         check(draft.Validation is { Checks.Count: 3 } && draft.Validation.Checks[0] is { Name: "schema_lint", Ok: true } && draft.Validation.Checks[1] is { Name: "pipelinerun", Ok: false } && draft.Validation.Checks[2] is { Name: "weird", Ok: true }, "wizard draft validation checks");
         check(draft.Validation is { Issues.Count: 2 } && draft.Validation.Issues[0] is { Code: "C1", Source: "schema_lint", Path: "$", Message: "m", Fix: "f" }, "wizard draft validation issues");
         check(draft.Validation?.Issues[1] is { Code: "C2", Source: "s", Path: "$.x", Message: "m2", Fix: "f2" }, "wizard draft validation issue 2");
-        check(draft.Install is { Status: "installed", Path: "/home/installed/pack-x", InstalledAt: "t0", TreeDigest: "tdig", LocalRepo: "/home/local_repo" }, "wizard draft install");
+        check(draft.Install is { Status: "installed", Path: "/srv/installed/pack-x", InstalledAt: "t0", TreeDigest: "tdig", LocalRepo: "/srv/local_repo" }, "wizard draft install");
     }
 
     private static void DraftEdgeShapes(Action<bool, string> check)

@@ -25,6 +25,7 @@ PATTERNS = (
 #: 文件 → 为什么必须读此刻（**只登记「构造样本」与「计时」两类**，不许写「反正没事」）
 ALLOW = {
     "test_daemon.py": "守护进程超时判定，需要真实单调时间",
+    "test_delivery_contract.py": "计划令牌 issue 显式传 now（构造未过期令牌的测试样本）",
     "test_disk_cache_bounds.py": "缓存 TTL 过期，需要推进真实时间",
     "test_gate_faces.py": "门禁面的耗时测量",
     "test_instruction_evidence.py": "构造「今天 / 30 天前」的指令证据样本",

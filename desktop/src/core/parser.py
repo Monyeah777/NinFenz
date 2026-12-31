@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-from .models import Module, CATEGORIES
+from .models import CATEGORIES, Module
 
 
 def _norm_list(v) -> list:

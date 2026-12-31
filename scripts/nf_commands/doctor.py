@@ -1,7 +1,6 @@
 """`nf doctor`：环境自检（快速只读体检；不开 verify 慢跑）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
 

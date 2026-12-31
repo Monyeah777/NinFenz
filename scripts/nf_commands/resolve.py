@@ -1,10 +1,7 @@
 """`nf resolve`：对象 → 契约集（cc_resolve：这个文件该守哪些契约）。"""
 from __future__ import annotations
 
-import json
 import os
-
-from core import asset_contract
 
 
 def run(args, root: str, machine_fail, rel_out) -> int:

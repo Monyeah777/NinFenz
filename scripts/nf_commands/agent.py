@@ -1,10 +1,7 @@
 """`nf agent`：list / run（adapter 只接有界 task；输出契约 + parity）。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import agent_adapter as aa
 
 
 def run(args, root: str) -> int:

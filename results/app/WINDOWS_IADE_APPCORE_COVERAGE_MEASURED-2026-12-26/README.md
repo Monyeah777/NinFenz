@@ -75,7 +75,7 @@ zero-line XML (and the branch floor rejects zero branch data), so it was never r
 ## Sandbox-only workarounds (not needed on a GitHub runner)
 
 * `TEMP` / `TMP` were redirected to `.nf-logs/appcore-cov-tmp`: with the normal user TEMP
-  dotnet-coverage failed with `Access to the path 'C:\Users\...\Temp\<guid>' is denied`
+  dotnet-coverage failed with `Access to the path '%TEMP%\<guid>' is denied`
   when creating its session directory.
 * `-o results/...` failed with `Access to the path ... is denied`; the tool wrote under
   `.nf-logs/` and PowerShell copied the unchanged XML to this evidence folder.

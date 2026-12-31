@@ -5,19 +5,17 @@
 
 from __future__ import annotations
 
-from typing import List
-
 import csv
 import io
 import re
 import xml.etree.ElementTree as ET
+from typing import List
 
 from core import json_doc
 from core.json_schema import json_schema_check as _js_check
 
 from ._const import _DTD_RE, _MERMAID_KINDS
 from ._registry import _read_bytes_cached, _read_json, _read_text_cached, _rel
-
 
 json_schema_check = _js_check          # 兼容别名：本模块既有调用点（1115/1429 等）不变
 

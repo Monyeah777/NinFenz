@@ -25,60 +25,33 @@
 
 from __future__ import annotations
 
+import copy
+
 # ruff: noqa: F401 — 门面按原模块面重新导出（re-export 是职责，不是未使用）
 import sys as _sys
 import types as _types
+from typing import Any, Dict, List, Tuple
 
 # 依赖面：逐字保留原模块 import 面（含函数内 core import 的边）——
 # 耦合图/纯度面按模块级 import 计算，勿删（见 re-export 说明）。
-from core import json_doc
-from core import atomic_write
-from core import conformance_scan as _csc   # 共享语料（读缓存 / 列目录缓存 / 内容指纹）
+from core import atomic_write, disk_cache, json_doc
+from core import concept_graph as cg
+from core import conformance_scan as _csc  # 共享语料（读缓存 / 列目录缓存 / 内容指纹）
+from core import domain_metrics as dm
+
 # 导入闭包指纹：由调用方算（持久层不再反向依赖解析层，见 2026-09-29 拆环）
 from core import import_graph as _ig
-from core import paths as _paths            # 仓库内包含性判据（单一真相源）
-# ---------------------------------------------------------------- JSON Schema 子集
+from core import pack_combo as pc  # 惰性导入：避免模块级环
+from core import paths as _paths  # 仓库内包含性判据（单一真相源）
+from core import quant_metrics as qm
 
+# ---------------------------------------------------------------- JSON Schema 子集
 # JSON Schema 校验器已迁到**叶子件** `core/json_schema.py`（2026-09-29）：原先
 # `output_forms ↔ pack_combo` 是模块级双向对（pack_combo 只用这一个纯函数），迁出后
 # 两边都单向依赖叶子，零环由 `coupling_metrics` 机检。
 from core.json_schema import json_schema_check as _js_check
 from core.json_schema import pattern_issue as _pattern_issue
-from core import conformance_scan as _csc
-from core import quant_metrics as qm
-from core import domain_metrics as dm
-from core import pack_combo as pc            # 惰性导入：避免模块级环
-from core import disk_cache
-from core import concept_graph as cg
-from core import pack_combo as pc
 
-import copy
-from typing import Any, Dict, List, Tuple
-from core import conformance_scan as _csc
-from core import import_graph as _ig
-
-from ._output_forms._const import (
-    BASELINE_REL,
-    INDEX_REL,
-    REGISTRY_INPUT,
-    REGISTRY_REL,
-    STATUSES,
-    TIERS,
-    _DTD_RE,
-    _EXT_FORM,
-    _FORM_MAX_TIER,
-    _MERMAID_KINDS,
-)
-from ._output_forms._registry import (
-    _pack_dirs,
-    _read_bytes_cached,
-    _read_json,
-    _read_text_cached,
-    _rel,
-    detect,
-    load_registry,
-    registry_verify,
-)
 from ._output_forms._checkers import (
     _check_csv,
     _check_domain_report,
@@ -97,23 +70,17 @@ from ._output_forms._checkers import (
     _xml_guard,
     json_schema_check,
 )
-from ._output_forms._pack import (
-    _PACK_FACE_PARSED,
-    _PACK_FACE_SHARED,
-    _PACK_FACE_SLICE,
-    _PACK_KEY_MEMO,
-    _PACK_KEY_MEMO_MAX,
-    _PACK_VERIFY_CACHE,
-    _PACK_VERIFY_MAX,
-    _matches_any,
-    _pack_key_reusable,
-    _pack_slice_patterns,
-    _pack_verify_ok,
-    _verify_pack_cached,
-    _verify_pack_io,
-    pack_content_key,
-    pack_slice_index,
-    shared_face_key,
+from ._output_forms._const import (
+    _DTD_RE,
+    _EXT_FORM,
+    _FORM_MAX_TIER,
+    _MERMAID_KINDS,
+    BASELINE_REL,
+    INDEX_REL,
+    REGISTRY_INPUT,
+    REGISTRY_REL,
+    STATUSES,
+    TIERS,
 )
 from ._output_forms._gen_a import (
     _combo_doc,
@@ -150,6 +117,34 @@ from ._output_forms._meter import (
     meter,
     write_baseline,
 )
+from ._output_forms._pack import (
+    _PACK_FACE_PARSED,
+    _PACK_FACE_SHARED,
+    _PACK_FACE_SLICE,
+    _PACK_KEY_MEMO,
+    _PACK_KEY_MEMO_MAX,
+    _PACK_VERIFY_CACHE,
+    _PACK_VERIFY_MAX,
+    _matches_any,
+    _pack_key_reusable,
+    _pack_slice_patterns,
+    _pack_verify_ok,
+    _verify_pack_cached,
+    _verify_pack_io,
+    pack_content_key,
+    pack_slice_index,
+    shared_face_key,
+)
+from ._output_forms._registry import (
+    _pack_dirs,
+    _read_bytes_cached,
+    _read_json,
+    _read_text_cached,
+    _rel,
+    detect,
+    load_registry,
+    registry_verify,
+)
 from ._output_forms._util import (
     _declared_out_rel,
     _dump,
@@ -157,20 +152,6 @@ from ._output_forms._util import (
     _pkg_rel,
     _reject_escape_forms,
 )
-from ._output_forms._meter import (
-    _count,
-    baseline_verify,
-)
-from ._output_forms._pack import (
-    _verify_pack_cached,
-    pack_slice_index,
-    shared_face_key,
-)
-from ._output_forms._registry import (
-    _pack_dirs,
-    registry_verify,
-)
-
 
 
 #: 一次**只读**校验内共享「同文件读一次」。**真源是 conformance_scan 的共享语料缓存**——

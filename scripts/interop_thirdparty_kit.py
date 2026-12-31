@@ -27,6 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))   # core.*（原子写单源；2026-10-01）
 from core import atomic_write  # noqa: E402
 from core import json_doc  # noqa: E402 - 必须在 sys.path 插入之后（本脚本也作为独立件被第三方复制运行）
+
 DOC_REL = "docs/interop-thirdparty.md"
 STATUS_REL = "results/interop-thirdparty-status.md"
 UNFILLED = "未回填（通道就绪）"

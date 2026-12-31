@@ -5,14 +5,12 @@
 
 from __future__ import annotations
 
-from typing import Any, List
-
 import os
 import re
+from typing import Any, List
 
 from ._base import _read_json
 from ._render import KINDS, render
-
 
 
 def _obj(v: Any) -> dict:

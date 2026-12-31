@@ -5,15 +5,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
-
 import ast
 import re
 from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
 from ._ast import _none_deref
 from ._base import _read, resolve
-
 
 
 def _dotted(node: ast.AST) -> str:

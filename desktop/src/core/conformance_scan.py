@@ -12,9 +12,6 @@
 
 from __future__ import annotations
 
-# 读点：围栏 YAML / registry 读取在 _conformance._fence 里仍走 json_doc.loads（N11）。
-from typing import Optional
-
 import copy
 import os
 
@@ -23,8 +20,9 @@ import sys as _sys
 import types as _types
 from dataclasses import dataclass
 
+# 读点：围栏 YAML / registry 读取在 _conformance._fence 里仍走 json_doc.loads（N11）。
 # 导入闭包指纹：由调用方算（持久层不再反向依赖解析层，见 2026-09-29 拆环）
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from core import (
     atomic_write,

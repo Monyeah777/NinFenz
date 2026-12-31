@@ -5,7 +5,6 @@ import os
 import sys
 
 
-
 def run(args, root, machine_fail, rel_out, rel_display, rel_to_root, portable_out, cmd_revocations, timestamp_stamp, timestamp_verify):
     global ROOT, _machine_fail, _rel_out, _rel_display, _rel_to_root, _portable_out, _cmd_revocations, _timestamp_stamp, _timestamp_verify
     ROOT = root

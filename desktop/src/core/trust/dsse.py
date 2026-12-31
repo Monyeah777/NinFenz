@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from core import json_doc, json_schema
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 
 GUIDE = "修复指引："
 SCHEMA = "nf-dsse/1"
@@ -31,7 +32,7 @@ ALGS = ("hmac-sha256", "ed25519", "ecdsa-p256")
 MAX_SIGNATURES = 64
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     """读冻结的 dsse schema（缺件/坏 JSON 直接抛，不静默降级）。"""
     path = Path(root) / rel
     if not path.is_file():

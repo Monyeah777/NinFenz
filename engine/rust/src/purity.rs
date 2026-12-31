@@ -1,7 +1,7 @@
 //! 架构纯度体检 R1–R7（`purity` 判据 / `purity-clean` 契约 / `score` 的 `purity_clean` 信号源）
 //! —— 与真源 `desktop/src/core/purity_scan.py` 的 `scan` 对账。
 //!
-//! **R1–R3**（协议层文档）：端壳/APK 残留（仅前两份文档判）、私货/可变物（绝对路径 / TODO 等）、
+//! **R1–R3**（协议层文档）：端壳/APK 残留（仅前两份文档判）、私货/可变物（绝对路径 / 待办标记等）、
 //! 重复标题。**R4**（`desktop/src/core/*.py`）：`raise` 消息须带修复指引。**R5**：第三方 import
 //! 须登记（或软导入 + 守卫）。**R6**：危险 sink（动态执行 / shell / 不安全反序列化 / 删除面）
 //! + 登记表自洽（每个 sink 类目须带 CWE 对齐、放行键须指向已登记 sink）。**R7**：分层阶梯（走

@@ -196,7 +196,7 @@ def write(root: str = ".",
  use_commits=use_commits)
     cl = r / "CHANGELOG.md"
     txt = cl.read_text(encoding="utf-8") if cl.is_file() else (_HEADER + "\n")
-    from core import atomic_write          # 活文档：原子写（半截文件会被门禁当漂移）
+    from core import atomic_write  # 活文档：原子写（半截文件会被门禁当漂移）
     try:
         new_text = insert_into_changelog(txt, section, version)
     except ValueError as exc:              # 丢内容守卫：如实报出，不落半截/不静默删历史

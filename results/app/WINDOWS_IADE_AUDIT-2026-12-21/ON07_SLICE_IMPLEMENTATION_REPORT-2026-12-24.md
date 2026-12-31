@@ -5,9 +5,9 @@
 
 ## 0. 先给结论
 
-1. 已新增 [scripts/on06_slice.py](D:/NinFenz/scripts/on06_slice.py)：包含 append-only JSONL 账本、content-addressed blobs、冻结 gate definition/authority、只读 capture、真实/夹具 run、独立审计重放、七状态派生、共享 read model、compare、隔离演练 release、acceptance 命令。
-2. 已新增 [desktop/src/core/on06_g06_readonly_view.py](D:/NinFenz/desktop/src/core/on06_g06_readonly_view.py)：与 CLI/audit 共用同一 state view 的只读 view model；ui-probe 如实标为**非真窗**，未驱动 WinUI、未使用 UIA。
-3. 已新增 [app/tests/test_windows_on06_slice.py](D:/NinFenz/app/tests/test_windows_on06_slice.py)：16 条测试全部通过（16 passed in 20.16s）。
+1. 已新增 [scripts/on06_slice.py](../../../scripts/on06_slice.py)：包含 append-only JSONL 账本、content-addressed blobs、冻结 gate definition/authority、只读 capture、真实/夹具 run、独立审计重放、七状态派生、共享 read model、compare、隔离演练 release、acceptance 命令。
+2. 已新增 [desktop/src/core/on06_g06_readonly_view.py](../../../desktop/src/core/on06_g06_readonly_view.py)：与 CLI/audit 共用同一 state view 的只读 view model；ui-probe 如实标为**非真窗**，未驱动 WinUI、未使用 UIA。
+3. 已新增 [app/tests/test_windows_on06_slice.py](../../../app/tests/test_windows_on06_slice.py)：16 条测试全部通过（16 passed in 20.16s）。
 4. 验收命令 `python scripts/on06_slice.py acceptance --root D:/NinFenz --workdir .nf-logs\on06-acceptance --json` 返回 **ok=true，12/12 cases ok，exit 0**；结果保存在 `.nf-logs/on06-acceptance/acceptance-20261224T165524Z-2e780cfc/`。
 5. 独立真实快照（非夹具）：冷启动查询为 **UNKNOWN(NO_ADJUDICATION)**；真实运行现有 `windows_gates_freshness.py --check --json` 得 exit 1 / ok=false，经独立审计登记裁决后 canonical state 为 **FAIL**、eligibility 为 **blocked**；三消费者 view_digest 相同；授权演练决定只能是 **withheld**，`released` 被拒且不写账本。
 

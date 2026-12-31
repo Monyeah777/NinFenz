@@ -5,12 +5,10 @@ core.pack_combo.materialize；本测试不重写五条不变量。
 """
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import os
 import shutil
-import statistics
 import subprocess
 import sys
 import time
@@ -468,7 +466,7 @@ def test_materialize_component_only_selection_uses_extras(tmp_path):
     _compat_accept(data, repo, doc["id"])
     pre = cw.preview_materialize(data, repo, doc["id"])
     assert pre["package"].startswith("组合包-") and pre["modules"] == 2
-    res = cw.materialize_workbench(data, repo, doc["id"], package_name="组合包-组件级", confirm=True)
+    cw.materialize_workbench(data, repo, doc["id"], package_name="组合包-组件级", confirm=True)
     proto = (repo / "community" / "组合包-组件级" / "protocol.yaml").read_text(encoding="utf-8")
     assert "包甲:M01" in proto and "包乙:M01" in proto
     cert = json.loads((repo / "community" / "组合包-组件级" / "outputs" / "COMBO_CERT.json").read_text(encoding="utf-8"))
@@ -569,7 +567,7 @@ def test_create_order_has_provenance_and_enters_can_build_and_dry_run(tmp_path):
     # 缺件被拦：只建单不给 inputs/recipe/targets 的 draft -> can-build 不能 can_build
     doc2 = cw.new_workbench(data, repo, "缺件", {"packs": ["包甲"]}, at="2026-12-16T00:02:00Z", confirm=True, nonce="o2")
     _compat_accept(data, repo, doc2["id"])
-    res2 = cw.create_order(data, repo, doc2["id"], order_id="po_cwb-0002", confirm=True)
+    cw.create_order(data, repo, doc2["id"], order_id="po_cwb-0002", confirm=True)
     rc, envl, err = _run_nf_app("order", "can-build", "po_cwb-0002", "--root", str(data),
                                 "--plan", str(tmp_path / "plan.json"), "--inventory", str(tmp_path / "inv.json"), "--json")
     assert rc == 0 and envl.get("ok") is True, (envl, err)

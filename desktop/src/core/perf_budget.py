@@ -180,7 +180,7 @@ def record(root: str = ".", only: str = "", runner=None, today: _dt.date | None 
         if _is_bad_entry(e, only, ev, runner, today):
             bad.append(str((e or {}).get("id") or ""))
     p = Path(root) / DECL_REL
-    from core import atomic_write              # 在仓协议件：原子落盘（2026-10-01）
+    from core import atomic_write  # 在仓协议件：原子落盘（2026-10-01）
     atomic_write.write_text(p, json.dumps(doc, ensure_ascii=False, indent=2,
                                           sort_keys=True) + "\n")
     return bad, doc

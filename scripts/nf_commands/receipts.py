@@ -1,11 +1,8 @@
 """`nf receipts`：协议层回执单根（生成 / 校验 / 单条验证）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
-
-from core import receipts as rc
 
 
 def run(args, root: str, machine_fail) -> int:

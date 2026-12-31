@@ -10,7 +10,6 @@ import copy
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -670,8 +669,7 @@ def test_performance_budgets_warm(tmp_path):
     w.list_templates()
     t0 = time.perf_counter(); w.scan_namespace(str(REPO), root); scan_ms = (time.perf_counter() - t0) * 1000
     t0 = time.perf_counter(); rec = w.new_draft(root, str(REPO), _params("性能")); new_ms = (time.perf_counter() - t0) * 1000
-    rec2 = w.new_draft(root, str(REPO), _params("性能二"))
-    t0 = time.perf_counter(); rec2 = w.new_draft(root, str(REPO), _params("性能三")); new2_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); w.new_draft(root, str(REPO), _params("性能三")); new2_ms = (time.perf_counter() - t0) * 1000
     t0 = time.perf_counter(); rec = w.validate_draft(root, str(REPO), rec["id"]); val_ms = (time.perf_counter() - t0) * 1000
     t0 = time.perf_counter(); rec = w.validate_draft(root, str(REPO), rec["id"]); val2_ms = (time.perf_counter() - t0) * 1000
     t0 = time.perf_counter(); rec = w.install_draft(root, str(REPO), rec["id"], confirm=True); inst_ms = (time.perf_counter() - t0) * 1000

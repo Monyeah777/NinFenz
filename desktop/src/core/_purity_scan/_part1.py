@@ -81,6 +81,18 @@ METHOD_SINKS = {
 
 #: R6 已登记放行（键 = "<文件基名>:<调用名>"；放行须可审计）
 SINK_ALLOW = {
+    "on06_slice.py:exec":
+        "on06 切片证据的冻结评估器：exec 的对象是本文件内嵌的 pinned evaluator 文本（compile 后执行，"
+        "来源=仓库内钉住的评估器，非用户输入）；只在临时命名空间 ns 中定义 evaluate 后调用",
+    "on06_slice.py:shutil.rmtree":
+        "夹具/自测清理：只删本脚本用 tempfile 现建的临时目录 tmp（落点由本脚本 mkdtemp 决定、"
+        "非外部可控路径）；真实仓内文件不删",
+    "on06_slice.py:unlink":
+        "切片夹具清理：只删 store.blobs 下本脚本写入的 blob 文件（路径由 sha256 摘要拼出，"
+        "落在临时/自建 blob 库内）；不删仓库内真实资产",
+    "windows_evidence_guard.py:shutil.rmtree":
+        "自测夹具清理：只删 self-test 用 tempfile 现建的临时 git 仓库副本（tmp，非外部可控路径）；"
+        "不触真实仓",
     "release_conclusion.py:unlink":
         "快照互斥锁的**自清**：只删 .worktrees/gate-snap/.snapshot.lock 这一个自己写的锁文件，"
         "落点由 snapshot_base 单源决定（仓内 .worktrees，不是外部可控路径），且删除前先核对"
@@ -303,17 +315,30 @@ def _ast_facts(tree: ast.AST) -> tuple:
 
 
 def _raise_facts(node) -> list:
-    """Raise 节点的消息事实（R4）。"""
+    """Raise 节点的消息事实（R4）：合并全部字符串参数（异常常为 (code, message) 形式）。"""
     if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args):
         return []
-    arg = node.exc.args[0]
-    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-        return [(node.lineno, arg.value)]
-    if isinstance(arg, ast.JoinedStr):
-        parts = [v.value for v in arg.values
-                 if isinstance(v, ast.Constant) and isinstance(v.value, str)]
-        return [(node.lineno, "".join(parts))]
-    return []
+    parts = []
+
+    def _collect(arg):
+        # 递归收参数表达式里的字符串常量（BinOp 的 % 格式化与 f-string 都要看见）。
+        nodes = [n for n in ast.walk(arg)
+                 if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+        nodes.sort(key=lambda n: (getattr(n, "lineno", 0), getattr(n, "col_offset", 0)))
+        parts.extend(n.value for n in nodes)
+        # `GUIDE` 是各模块的「修复指引：」常量（字符串拼在表达式里，AST 里只是 Name）
+        guide_names = ('GUIDE', '_RAISE_GUIDE')
+        if any(isinstance(n, ast.Name) and n.id in guide_names for n in ast.walk(arg)):
+            parts.append('修复指引')
+
+    for arg in node.exc.args:
+        _collect(arg)
+    # 关键字参数同样算消息面：错误类把修复指引放在 fix= 里（`_fail(msg, CODE, fix=...)`）。
+    for kw in node.exc.keywords:
+        _collect(kw.value)
+    if not parts:
+        return []
+    return [(node.lineno, "".join(parts))]
 
 
 def _import_facts(node) -> list:

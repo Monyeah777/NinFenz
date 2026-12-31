@@ -1,6 +1,8 @@
 """graph_health 单测。"""
-import sys, unittest
+import sys
+import unittest
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from core import graph_health as H  # noqa: E402
 

@@ -10,14 +10,13 @@
 """
 from __future__ import annotations
 
-from core import report_module
-
 import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List
 
 from core import quality_baseline as qb
+from core import report_module
 
 SCHEMA = "nf-docs-claims/1"
 REL = "protocol/docs_claims.json"

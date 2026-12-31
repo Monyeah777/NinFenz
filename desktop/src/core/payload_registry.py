@@ -12,7 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from core import conformance_scan as csc   # 共享语料：同一次只读调用内同文只读一遍
+from core import conformance_scan as csc  # 共享语料：同一次只读调用内同文只读一遍
 from core import json_doc
 
 _ROOT = Path(__file__).resolve().parents[3]

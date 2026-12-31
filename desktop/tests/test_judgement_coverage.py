@@ -7,10 +7,10 @@
 """
 import json
 import sys
-from typing import Optional
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "desktop" / "src") not in sys.path:

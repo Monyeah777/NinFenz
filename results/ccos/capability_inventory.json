@@ -1,5 +1,5 @@
 {
-  "digest": "3a0767b81344012383c8c18d7ffeac584871492e5bba609464c1e525118dd930",
+  "digest": "88be9108e34443c4d6d1fb5d8c3008b6bec0847b88cc8ac39c3fa34ce45e3b6c",
   "entries": [
     {
       "doc": "其余 ABI 调用的判定向量：cc_label（IR 校验）→ 期望结论（跨语言可复核）。",
@@ -83,6 +83,15 @@
         "--write"
       ],
       "path": "scripts/atom_invariants.py",
+      "subcommands": []
+    },
+    {
+      "doc": "V6-04 S5 性能基准：1000 个能力契约的生成/投影耗时（内部预算，不是外部 gate）。",
+      "flags": [
+        "--json",
+        "--times"
+      ],
+      "path": "scripts/bench_capability_registry.py",
       "subcommands": []
     },
     {
@@ -433,6 +442,15 @@
       "subcommands": []
     },
     {
+      "doc": "V6-37 形态专用预览夹具生成器（生成物，请勿手改）。",
+      "flags": [
+        "--check",
+        "--write"
+      ],
+      "path": "scripts/gen_form_preview_fixtures.py",
+      "subcommands": []
+    },
+    {
       "doc": "生成 THIRD-PARTY-NOTICES.md：把 CI/开发工具链依赖的真实许可证汇总成一份声明。",
       "flags": [
         "--write"
@@ -473,7 +491,8 @@
       "flags": [
         "--list",
         "--only",
-        "--record"
+        "--record",
+        "--timeout"
       ],
       "path": "scripts/instruction_evidence.py",
       "subcommands": []
@@ -598,7 +617,11 @@
       "flags": [
         "--a",
         "--ab",
+        "--actor",
         "--adapter",
+        "--add-assets",
+        "--add-modules",
+        "--add-packs",
         "--all",
         "--allow-protected-dest",
         "--anchor",
@@ -607,6 +630,7 @@
         "--artifact",
         "--as",
         "--assembly",
+        "--asset-count",
         "--assets",
         "--at",
         "--b",
@@ -635,6 +659,9 @@
         "--commitment",
         "--compile",
         "--complete",
+        "--confirm",
+        "--confirm-phrase",
+        "--content",
         "--context",
         "--contract",
         "--criterion",
@@ -646,6 +673,7 @@
         "--delta",
         "--delta-json",
         "--depth",
+        "--description",
         "--dest",
         "--doc-semantics",
         "--domain",
@@ -656,12 +684,14 @@
         "--evidence",
         "--exceptions",
         "--exec",
+        "--expected-revision",
         "--expires-at",
         "--export",
         "--face",
         "--failed",
         "--fast",
         "--file",
+        "--finding",
         "--fix",
         "--fmt",
         "--force",
@@ -669,6 +699,7 @@
         "--form",
         "--freeze",
         "--from",
+        "--from-file",
         "--gate",
         "--harvest",
         "--history",
@@ -689,9 +720,11 @@
         "--kind",
         "--kinds",
         "--label",
+        "--language",
         "--layer",
         "--ledger",
         "--level",
+        "--license",
         "--limit",
         "--list",
         "--list-methods",
@@ -702,6 +735,8 @@
         "--mode",
         "--model",
         "--module",
+        "--module-count",
+        "--module-prefix",
         "--modules",
         "--move",
         "--name",
@@ -711,28 +746,36 @@
         "--no-include-refs",
         "--no-render",
         "--no-start",
+        "--nonce",
         "--note",
+        "--now",
         "--object",
         "--obligation",
         "--only",
         "--op",
         "--ops",
+        "--order-id",
         "--otlp",
         "--out",
         "--out-prefix",
         "--outcome",
         "--pack",
         "--pack-checklist",
+        "--pack-id",
         "--package",
+        "--package-name",
         "--packs",
         "--packs-list",
         "--pager",
         "--pairs",
+        "--params-file",
         "--payload",
         "--payload-json",
         "--pipeline",
+        "--pipeline-count",
         "--pkg",
         "--plan",
+        "--plan-token",
         "--policy",
         "--policy-digest",
         "--port",
@@ -751,9 +794,14 @@
         "--refresh",
         "--register",
         "--registry",
+        "--remove-assets",
+        "--remove-modules",
+        "--remove-packs",
+        "--repo",
         "--report",
         "--require-fresh-revocations",
         "--require-trust",
+        "--revision",
         "--revocations",
         "--role",
         "--root",
@@ -761,6 +809,7 @@
         "--run",
         "--run-tests",
         "--runs",
+        "--sample-count",
         "--save",
         "--scheme",
         "--scope",
@@ -785,6 +834,7 @@
         "--steps-max",
         "--store",
         "--strict",
+        "--subject-digest",
         "--subject-pub",
         "--surface",
         "--surface-write",
@@ -796,6 +846,7 @@
         "--time-record",
         "--time-untrusted",
         "--timeout",
+        "--title",
         "--to",
         "--tolerance",
         "--top",
@@ -856,6 +907,7 @@
         "context",
         "contract",
         "control",
+        "copy",
         "create",
         "criteria",
         "daemon",
@@ -866,10 +918,14 @@
         "deprecate",
         "design",
         "diff",
+        "digest",
         "doctor",
         "domain",
+        "domain-pack",
+        "draft",
         "driver",
         "dryrun",
+        "edit",
         "embed",
         "endpoint",
         "events",
@@ -886,9 +942,11 @@
         "help",
         "impact",
         "import",
+        "install",
         "interop",
         "inventory",
         "ir",
+        "issue",
         "job",
         "keywords",
         "knowledge",
@@ -922,6 +980,7 @@
         "patterns",
         "pipeline",
         "plan",
+        "plan-token",
         "postmortem",
         "preset",
         "promote",
@@ -937,6 +996,7 @@
         "rename",
         "render",
         "replay",
+        "repo",
         "report",
         "resolve",
         "restore",
@@ -969,6 +1029,7 @@
         "stop",
         "supersede",
         "telemetry",
+        "templates",
         "thickness",
         "timestamp",
         "toolface",
@@ -984,15 +1045,97 @@
         "visible",
         "who-refers",
         "wiki",
+        "workbench",
         "workloop",
         "worldmodel",
         "write"
       ]
     },
     {
+      "doc": "V6-04 统一能力注册表生成器（nf-capability-registry/1）。",
+      "flags": [
+        "--check",
+        "--show",
+        "--write"
+      ],
+      "path": "scripts/nf_capabilities.py",
+      "subcommands": []
+    },
+    {
+      "doc": "能力注册表请求字段补录数据（CLI.md 未登记、按 core handler 实读的 op 字段/必填/类型）。",
+      "flags": [],
+      "path": "scripts/nf_capabilities_request_specs.py",
+      "subcommands": []
+    },
+    {
+      "doc": "能力注册表 schema 构建子域：字段规格解析 → typed-closed input_schema / output_schema / examples。",
+      "flags": [],
+      "path": "scripts/nf_capabilities_schema.py",
+      "subcommands": []
+    },
+    {
+      "doc": "DOCUMENTED_SCHEMA_OVERRIDES 数据（第一段：基线 + 早期版本补正）。",
+      "flags": [],
+      "path": "scripts/nf_capabilities_schema_overrides_a.py",
+      "subcommands": []
+    },
+    {
+      "doc": "DOCUMENTED_SCHEMA_OVERRIDES 数据（第二段：后续版本补正，按原顺序覆盖合并）。",
+      "flags": [],
+      "path": "scripts/nf_capabilities_schema_overrides_b.py",
+      "subcommands": []
+    },
+    {
+      "doc": "能力注册表的静态表：examples、字段名→JSON Schema 类型映射、golden 写例路径。",
+      "flags": [],
+      "path": "scripts/nf_capabilities_tables.py",
+      "subcommands": []
+    },
+    {
+      "doc": "能力注册表的派生视图渲染：CLI help 文本、MCP tool 定义/payload、TUI 能力目录。",
+      "flags": [],
+      "path": "scripts/nf_capabilities_views.py",
+      "subcommands": []
+    },
+    {
+      "doc": "V6-65 能力索引自动生成器 CLI（stdlib）。",
+      "flags": [],
+      "path": "scripts/nf_capability_index.py",
+      "subcommands": []
+    },
+    {
       "doc": "NF 守护快路客户端（**纯 stdlib**，`python -S` 可跑）——Windows 默认路径的毫秒级入口。",
       "flags": [],
       "path": "scripts/nf_client.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Generate the port-provider coverage view from the canonical capability registry.",
+      "flags": [
+        "--check",
+        "--write"
+      ],
+      "path": "scripts/nf_port_catalog.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Structural conformance report for the NF Port Graph contract layer.",
+      "flags": [
+        "--check",
+        "--write"
+      ],
+      "path": "scripts/nf_port_conformance.py",
+      "subcommands": []
+    },
+    {
+      "doc": "V6-57 三面一致性矩阵生成器（nf-surface-consistency-matrix/1）。",
+      "flags": [
+        "--check",
+        "--root",
+        "--show",
+        "--write"
+      ],
+      "path": "scripts/nf_surface_matrix.py",
       "subcommands": []
     },
     {
@@ -1003,6 +1146,12 @@
         "--write"
       ],
       "path": "scripts/nf_tools.py",
+      "subcommands": []
+    },
+    {
+      "doc": "nf-tools 生成逻辑（从 scripts/nf_tools.py 拆出的构建子域）：dispatch/CLI 文档解析与 payload 组装。",
+      "flags": [],
+      "path": "scripts/nf_tools_build.py",
       "subcommands": []
     },
     {
@@ -1035,6 +1184,52 @@
         "--json"
       ],
       "path": "scripts/nfal_rules.py",
+      "subcommands": []
+    },
+    {
+      "doc": "ON-06 G-06 freshness read-only vertical slice (isolated prototype).",
+      "flags": [
+        "--audit",
+        "--by",
+        "--cli",
+        "--consumer",
+        "--decision",
+        "--expect-eligibility",
+        "--expect-state",
+        "--json",
+        "--out",
+        "--reason",
+        "--require-equal-view-digest",
+        "--root",
+        "--store",
+        "--subject-file",
+        "--ui",
+        "--workdir"
+      ],
+      "path": "scripts/on06_slice.py",
+      "subcommands": [
+        "acceptance",
+        "adjudicate",
+        "audit",
+        "capture",
+        "compare",
+        "init",
+        "release",
+        "release-status",
+        "run",
+        "state",
+        "ui-probe"
+      ]
+    },
+    {
+      "doc": "ON-10 migration guard: read-only checks for the migration period.",
+      "flags": [
+        "--control",
+        "--json",
+        "--root",
+        "--subject-file"
+      ],
+      "path": "scripts/on10_migration_guard.py",
       "subcommands": []
     },
     {
@@ -1078,6 +1273,30 @@
         "--record"
       ],
       "path": "scripts/perf_budget.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Build results/app/perf-gate/BASELINE.json from a quiet capture run.",
+      "flags": [
+        "--allow-noisy",
+        "--calibration-snapshots",
+        "--capture",
+        "--from-references",
+        "--out",
+        "--refresh-calibration"
+      ],
+      "path": "scripts/perf_gate_baseline.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Merge clean quiet-capture records into results/app/perf-gate/BASELINE.json.",
+      "flags": [
+        "--accepted-out",
+        "--baseline",
+        "--capture",
+        "--manifest"
+      ],
+      "path": "scripts/perf_gate_merge_captures.py",
       "subcommands": []
     },
     {
@@ -1521,6 +1740,186 @@
       "subcommands": []
     },
     {
+      "doc": "G-04: Windows C# coverage evaluator (Cobertura XML).",
+      "flags": [
+        "--check",
+        "--cobertura",
+        "--results-dir",
+        "--scope",
+        "--self-test",
+        "--summary-json"
+      ],
+      "path": "scripts/windows_csharp_coverage.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Windows low-level defect hunter: standing, offline, repeatable.",
+      "flags": [
+        "--as-of",
+        "--exemptions",
+        "--fail-on",
+        "--hunter",
+        "--json",
+        "--list",
+        "--max-per-rule",
+        "--mutate",
+        "--mutate-max",
+        "--no-exemptions",
+        "--out",
+        "--root",
+        "--self-test"
+      ],
+      "path": "scripts/windows_defect_hunter.py",
+      "subcommands": []
+    },
+    {
+      "doc": "G-07: Windows doc numbers generated from code / baseline (single source).",
+      "flags": [
+        "--check",
+        "--self-test",
+        "--write"
+      ],
+      "path": "scripts/windows_docs_stats.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Lightweight evidence-freshness guard for the APP gate snapshot (GATES/SELF_AUDIT).",
+      "flags": [
+        "--after-commit",
+        "--check",
+        "--full",
+        "--install-hook",
+        "--json",
+        "--quiet",
+        "--refresh",
+        "--root",
+        "--self-test"
+      ],
+      "path": "scripts/windows_evidence_guard.py",
+      "subcommands": []
+    },
+    {
+      "doc": "T-01: feature ledger <-> evidence consistency gate (read-only, replayable).",
+      "flags": [
+        "--check",
+        "--json",
+        "--self-test"
+      ],
+      "path": "scripts/windows_feature_ledger_gate.py",
+      "subcommands": []
+    },
+    {
+      "doc": "G-06: read-only freshness check for app/results/GATES.json (+ SELF_AUDIT.json).",
+      "flags": [
+        "--check",
+        "--head",
+        "--json",
+        "--self-test"
+      ],
+      "path": "scripts/windows_gates_freshness.py",
+      "subcommands": []
+    },
+    {
+      "doc": "I-02: hardcoded CJK lint.",
+      "flags": [
+        "--check",
+        "--json",
+        "--write"
+      ],
+      "path": "scripts/windows_i18n_lint.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Windows IADE internal quality baseline + ratchet.",
+      "flags": [
+        "--check",
+        "--force",
+        "--self-test",
+        "--write"
+      ],
+      "path": "scripts/windows_internal_quality_ratchet.py",
+      "subcommands": []
+    },
+    {
+      "doc": "G-05: fail-closed NuGet vulnerability audit for the Windows C# package surfaces.",
+      "flags": [
+        "--json",
+        "--out",
+        "--project",
+        "--self-test"
+      ],
+      "path": "scripts/windows_nuget_audit.py",
+      "subcommands": []
+    },
+    {
+      "doc": "G-05: CycloneDX 1.5 SBOM (JSON) for the Windows C# NuGet dependencies.",
+      "flags": [
+        "--self-test",
+        "--write"
+      ],
+      "path": "scripts/windows_nuget_sbom.py",
+      "subcommands": []
+    },
+    {
+      "doc": "P-01: App.Core perf harness runner + SLO budget + >10% regression gate.",
+      "flags": [
+        "--check",
+        "--harness-json",
+        "--orders-evidence-out",
+        "--perf-out",
+        "--runs",
+        "--self-test",
+        "--warmups",
+        "--write-baseline"
+      ],
+      "path": "scripts/windows_perf_gate.py",
+      "subcommands": []
+    },
+    {
+      "doc": "I-01: perf.json producer + consumer for StartupDiag core-op diagnostics.",
+      "flags": [
+        "--check",
+        "--diag",
+        "--out"
+      ],
+      "path": "scripts/windows_perf_json.py",
+      "subcommands": []
+    },
+    {
+      "doc": "G-08: structured risk ledger gate (DEBT_LEDGER -> risk.json) with evidence ageing.",
+      "flags": [
+        "--as-of",
+        "--check",
+        "--json",
+        "--ledger",
+        "--self-test",
+        "--strict-freshness",
+        "--summary"
+      ],
+      "path": "scripts/windows_risk_ledger.py",
+      "subcommands": []
+    },
+    {
+      "doc": "P-01：Windows core 启动 benchmark + SLO gate（同机 p95；不用外部依赖）。",
+      "flags": [
+        "--check",
+        "--json",
+        "--runs"
+      ],
+      "path": "scripts/windows_startup_bench.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Stable Windows UX copy contract gate.",
+      "flags": [
+        "--check",
+        "--json",
+        "--self-test"
+      ],
+      "path": "scripts/windows_ux_contract_gate.py",
+      "subcommands": []
+    },
+    {
       "doc": "工作流供应链策略机检（CLI）：`python scripts/workflow_policy.py [--json]`。",
       "flags": [
         "--json"
@@ -1529,8 +1928,8 @@
       "subcommands": []
     }
   ],
-  "flags": 661,
+  "flags": 814,
   "note": "静态接口面（docs/flags/subcommands），不含缺省行为语义",
   "schema": "nf-capability-inventory/1",
-  "scripts": 101
+  "scripts": 134
 }

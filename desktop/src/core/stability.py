@@ -9,13 +9,13 @@
 """
 from __future__ import annotations
 
-from core import report_module
-
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, List
+
+from core import report_module
 
 SCHEMA = "nf-stability/1"
 REL = "protocol/stability.json"
@@ -52,16 +52,16 @@ def _sha(text: str) -> str:
 
 
 def _digest_check(check_id: str, root: str) -> str:
+    from core import agent_adapter as aa
     from core import ai_evidence as ae
-    from core import assembly_runtime as ar
     from core import aibom_export as ax
+    from core import assembly_runtime as ar
+    from core import context_packer as cp
     from core import delivery as dv
     from core import docs_claims as dc
     from core import output_validation as ov
     from core import production_metrics as pm
     from core import spec_compiler as sc
-    from core import context_packer as cp
-    from core import agent_adapter as aa
     if check_id == "S-01":
         return _sha(ar.render(ar.run(INTENT, "mock", root)))
     if check_id == "S-02":

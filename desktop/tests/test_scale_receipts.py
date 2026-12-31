@@ -3,9 +3,9 @@
 本文件的存在本身来自一个真 bug：inclusion proof 早期返回**自顶向下**顺序，而折叠按
 自底向上——馆藏只有 2 件时（单步证明）完全掩盖了它，n≥3 全部折叠不到根。
 """
-import hashlib
 import builtins
 import collections
+import hashlib
 import io
 import os
 import subprocess

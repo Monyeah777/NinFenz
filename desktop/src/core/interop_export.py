@@ -24,47 +24,27 @@ import types as _types
 # 依赖面：逐字保留原模块 import 面（含函数内 core import 的边）——
 # 耦合图/纯度面按模块级 import 计算，勿删（见 re-export 说明）。
 from core import json_doc
-from core import purity_scan as ps
-from core import quality_baseline as qb
-from core import quality_baseline as _qb
 from core import purity_scan as _ps
+from core import purity_scan as ps
+from core import quality_baseline as _qb
+from core import quality_baseline as qb
 
 from ._interop._base import (
-    CONTRACT_REL,
-    EVENTS_REL,
-    EXTERNAL_EVENTS_REL,
-    LICENSE_NAME,
-    RECEIPTS_REL,
     _DATE_RE,
     _DATE_SOURCES,
     _DEP_ALIAS,
     _HEAD,
     _TYPE_MAP,
+    CONTRACT_REL,
+    EVENTS_REL,
+    EXTERNAL_EVENTS_REL,
+    LICENSE_NAME,
+    RECEIPTS_REL,
     _declared_max_date,
     _pinned_versions,
     _ptr,
     _read_json,
     _schema_for,
-)
-from ._interop._docs_a import (
-    asyncapi_doc,
-    intoto_statement,
-    openapi_doc,
-    sbom_doc,
-    slsa_provenance,
-)
-from ._interop._docs_b import (
-    a2a_agent_card,
-    c2pa_manifest,
-    cid_index,
-    cyclonedx_doc,
-    decision_surface,
-    prov_document,
-    vc_document,
-)
-from ._interop._render import (
-    KINDS,
-    render,
 )
 from ._interop._checks import (
     _arr,
@@ -86,6 +66,26 @@ from ._interop._checks import (
     _check_vc,
     _obj,
     _vc_issuer_ok,
+)
+from ._interop._docs_a import (
+    asyncapi_doc,
+    intoto_statement,
+    openapi_doc,
+    sbom_doc,
+    slsa_provenance,
+)
+from ._interop._docs_b import (
+    a2a_agent_card,
+    c2pa_manifest,
+    cid_index,
+    cyclonedx_doc,
+    decision_surface,
+    prov_document,
+    vc_document,
+)
+from ._interop._render import (
+    KINDS,
+    render,
 )
 from ._interop._verify import (
     summary,

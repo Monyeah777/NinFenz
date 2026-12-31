@@ -4,10 +4,10 @@
 标准出处：`ossf/scorecard` `docs/checks.md` §Pinned-Dependencies（构建/发布依赖须钉具体哈希）
 与 §Token-Permissions（GITHUB_TOKEN 权限须显式且最小）。
 """
+import re
 import sys
 import tempfile
 import unittest
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

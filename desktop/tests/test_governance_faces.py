@@ -9,9 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from core import bench, conformance_decl as cd, driver, endpoint  # noqa: E402
-from core import patterns as pt, rfc  # noqa: E402
+from core import bench, driver, endpoint, rfc  # noqa: E402
+from core import conformance_decl as cd  # noqa: E402
 from core import conformance_report as cr  # noqa: E402
+from core import patterns as pt  # noqa: E402
 
 
 def _p(*parts):

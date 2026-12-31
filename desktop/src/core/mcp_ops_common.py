@@ -127,7 +127,7 @@ def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
         raise ValueError("nf_app 控制面不可用：%s（修复指引：确认 app/cli 在场并可用）" % exc)
     issues = validate_request(load_registry(), name, args)
     if issues:
-        raise ValueError(format_issues(name, issues, source="input_schema"))
+        raise ValueError((format_issues(name, issues, source="input_schema")) + _RAISE_GUIDE)
 
 
 def _core_binary(root: Path) -> Path | None:
@@ -167,7 +167,7 @@ def _run_core(binary: Path, op: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     except ValueError as exc:
         raise ValueError("core op %s 输出不是单行 JSON（修复指引：检查核心实现）" % op) from exc
     if not isinstance(env, dict) or "ok" not in env:
-        raise ValueError("core op %s 输出不是 nf-app-core 信封" % op)
+        raise ValueError(("core op %s 输出不是 nf-app-core 信封" % op) + _RAISE_GUIDE)
     return env
 
 
@@ -355,3 +355,6 @@ def _tool_payload(result: Any) -> dict:
     if note:
         payload.setdefault("_meta", {}).update(note)
     return payload
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

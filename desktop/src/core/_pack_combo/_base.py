@@ -5,20 +5,31 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Set, Tuple
-
 import copy
 import hashlib
 import json
 import os
 import re
 from pathlib import Path
+from typing import Any, Dict, List, Set, Tuple
 
-from core import json_doc
 from core import conformance_scan as csc
 from core import import_graph as _ig
+from core import json_doc
 
-from ._const import CORE13, CORE_CONTRACT_PATTERNS, INPUT_PATTERNS, MODULE_CONTRACT_PATTERNS, PROFILE_PATTERNS, _CACHE, _CACHE_MAX, _CONTENT_CACHE, _CONTENT_CACHE_MAX, _CONTRACTS_CACHE, _CONTRACTS_CACHE_MAX
+from ._const import (
+    _CACHE,
+    _CACHE_MAX,
+    _CONTENT_CACHE,
+    _CONTENT_CACHE_MAX,
+    _CONTRACTS_CACHE,
+    _CONTRACTS_CACHE_MAX,
+    CORE13,
+    CORE_CONTRACT_PATTERNS,
+    INPUT_PATTERNS,
+    MODULE_CONTRACT_PATTERNS,
+    PROFILE_PATTERNS,
+)
 
 
 def _root_cache(key: str) -> Dict[str, Any]:

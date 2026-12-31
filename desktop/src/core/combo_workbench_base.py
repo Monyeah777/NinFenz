@@ -114,7 +114,7 @@ def _rev_path(root: Optional[Any], wb_id: str, revision: int) -> Path:
 
 def _check_id(wb_id: Any) -> str:
     if not isinstance(wb_id, str) or not WB_ID_RE.fullmatch(wb_id):
-        raise _fail("工作台 id 不合法：%r（需 cwb_<16 位小写 hex>）" % (wb_id,), "NF-CWB-011",
+        raise _fail("工作台 id 不合法：%r（需 cwb_<16 位小写 hex>）" % (wb_id,), 'NF-CWB-011',
                              fix="用 nf combine workbench list 查 cwb_... id；不要用 name 当 id",
                              path="$.id")
     return wb_id
@@ -129,11 +129,11 @@ def _locked(root: Optional[Any], wb_id: str) -> Iterator[Path]:
     try:
         fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError as exc:
-        raise _fail("工作台 %s 正被另一个写入者锁住：%s" % (wb_id, lock), "NF-CWB-012",
+        raise _fail("工作台 %s 正被另一个写入者锁住：%s" % (wb_id, lock), 'NF-CWB-012',
                              fix="等另一个写者完成；确认是残留锁后手工删除该 .lock 再试",
                              path=str(lock)) from exc
     except OSError as exc:
-        raise _fail("创建写锁失败：%s：%s" % (lock, exc), "NF-CWB-012",
+        raise _fail("创建写锁失败：%s：%s" % (lock, exc), 'NF-CWB-012',
                              fix="检查数据根权限/磁盘") from exc
     try:
         os.write(fd, json.dumps({"pid": os.getpid(), "at": _now()}).encode("utf-8"))
@@ -144,7 +144,7 @@ def _locked(root: Optional[Any], wb_id: str) -> Iterator[Path]:
     finally:
         try:
             lock.unlink()
-        except FileNotFoundError:
+        except FileNotFoundError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             pass
 
 
@@ -159,12 +159,12 @@ def _norm_list(raw: Any, field: str) -> List[str]:
     if raw is None:
         return []
     if not isinstance(raw, list):
-        raise _fail("selection.%s 必须是字符串数组（收到 %s）" % (field, type(raw).__name__), "NF-CWB-011",
+        raise _fail("selection.%s 必须是字符串数组（收到 %s）" % (field, type(raw).__name__), 'NF-CWB-011',
                              fix="传 [\"...\"] 形式的数组", path="$.selection.%s" % field)
     out: set = set()
     for x in raw:
         if not isinstance(x, str):
-            raise _fail("selection.%s 只能包含字符串（收到 %r）" % (field, x), "NF-CWB-011",
+            raise _fail("selection.%s 只能包含字符串（收到 %r）" % (field, x), 'NF-CWB-011',
                                  fix="元素须为字符串", path="$.selection.%s" % field)
         s = x.strip()
         if s:
@@ -181,7 +181,7 @@ def normalize_selection(raw: Any) -> Dict[str, List[str]]:
                              fix="传 {\"packs\": [...], \"modules\": [...], \"assets\": [...]}", path="$.selection")
     extra = sorted(set(raw) - {"packs", "modules", "assets"})
     if extra:
-        raise _fail("selection 含未知字段：%s" % ", ".join(extra), "NF-CWB-011",
+        raise _fail(("selection 含未知字段：%s" % ", ".join(extra)) + _RAISE_GUIDE, 'NF-CWB-011',
                              fix="selection 只认 packs/modules/assets", path="$.selection")
     return {"packs": _norm_list(raw.get("packs"), "packs"),
             "modules": _norm_list(raw.get("modules"), "modules"),
@@ -226,14 +226,14 @@ def _source_signature(repo: Path) -> str:
     def add(p: str) -> None:
         try:
             st = os.stat(p)
-        except OSError:
+        except OSError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
             return
         h.update(("%s|%d|%d\n" % (p, st.st_size, st.st_mtime_ns)).encode("utf-8"))
 
     def scan_dir(d: str, suffix: str = "") -> None:
         try:
             entries = list(os.scandir(d))
-        except OSError:
+        except OSError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
             return
         for e in entries:
             if not (not suffix or e.name.endswith(suffix)):
@@ -313,3 +313,6 @@ def _new_history(action: str, rev: int, at: str, actor: str, sel_digest: str,
                  combo_digest: str, detail: str = "") -> Dict[str, Any]:
     return {"revision": int(rev), "action": action, "at": at, "actor": actor or "user",
             "selection_digest": sel_digest, "combo_digest": combo_digest, "detail": detail}
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

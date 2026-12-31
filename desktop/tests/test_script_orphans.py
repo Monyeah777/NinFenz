@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 ORPHANS = frozenset({
     "abi_call_vectors", "adr_check", "atom_invariants",
     "engine_status", "plugin_promote",
+    # 2026-12-31 复核：Port Graph 落地工具（夹具生成器 / perf 证据合并器 / 并行测试执行器），
+    # 由本次工作流临时调用、暂无常驻入口；按 ORPHANS 纪律登记并写入 one-shot-audits 清单。
+    "gen_form_preview_fixtures", "perf_gate_merge_captures", "verify_parallel",
 })
 
 

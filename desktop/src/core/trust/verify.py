@@ -19,6 +19,7 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import bundle as tb
+from core.trust._defaults import DEFAULT_ROOT as _DEFAULT_ROOT
 from core.trust._verify_sections import (
     anchor_section,
     public_section,
@@ -53,7 +54,7 @@ MISSING_GUIDE = {
 }
 
 
-def load_schema(root: str = ".", rel: str = SCHEMA_REL) -> dict:
+def load_schema(root: str = _DEFAULT_ROOT, rel: str = SCHEMA_REL) -> dict:
     """读冻结的 verify/policy schema（缺件/坏 JSON 直接抛，不静默降级）。"""
     path = Path(root) / rel
     if not path.is_file():
@@ -95,7 +96,7 @@ class TrustReportOptions:
     checks: list
     issues: list
     trust_roots: dict
-    root: str = '.'
+    root: str = _DEFAULT_ROOT
 
 
 def build_report(
@@ -190,7 +191,7 @@ def _trust_roots(policy: Any) -> dict:
 def verify(
     bundle: dict,
     policy: dict,
-    root: str = '.',
+    root: str = _DEFAULT_ROOT,
     opts: TrustVerifyOptions | None = None,
 ) -> dict:
     """验证 claim bundle：返回 {"report","decision","exit_code"}（不打印、不退出）。

@@ -25,8 +25,8 @@ layers 4.2× / receipts 6.4× / conformance 封缄 130×，见 engine/rust/READM
 """
 from __future__ import annotations
 
-import json
 import atexit
+import json
 import os
 import socket
 import subprocess

@@ -28,6 +28,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "app" / "fixtures" / "form-previews"
 AT = "2026-12-17T20:10:00+08:00"
@@ -78,7 +83,7 @@ def generate(tmp: Path) -> dict[str, str]:
     for i, (title, statement) in enumerate(POINTS):
         ev = root / "evidence" / f"evidence-{i}.md"
         ev.parent.mkdir(parents=True, exist_ok=True)
-        ev.write_text(f"证据摘录 {i + 1}：{statement}\n", encoding="utf-8", newline="\n")
+        atomic_write.write_text(ev, f"证据摘录 {i + 1}：{statement}\n")
         digest = hashlib.sha256(ev.read_bytes()).hexdigest()
         r = call("point-create", {
             "root": str(root), "title": title, "statement": statement,
@@ -133,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         for name, text in sorted(out.items()):
-            (OUT_DIR / name).write_text(text, encoding="utf-8", newline="\n")
+            atomic_write.write_text(OUT_DIR / name, text)
             print("wrote app/fixtures/form-previews/" + name)
         return 0
     bad = []
@@ -152,4 +157,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

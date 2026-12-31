@@ -20,9 +20,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .ir import IRDocument
-from .semantics import classify_doc_semantics, PROJECT_RULES
 from core import atomic_write
+
+from .ir import IRDocument
+from .semantics import PROJECT_RULES, classify_doc_semantics
 
 
 def _slug(name: str) -> str:

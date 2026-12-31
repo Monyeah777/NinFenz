@@ -1,11 +1,7 @@
 """`nf bench`：执行结果跑分（run / compare / report）。"""
 from __future__ import annotations
 
-import json
 import os
-from pathlib import Path
-
-from core import bench
 
 
 def run(args, root: str, machine_fail, file_shape_issue, rel_out, load_runs) -> int:

@@ -1,11 +1,7 @@
 """`nf state-front`：条件先行排布（确定性；不调模型）。"""
 from __future__ import annotations
 
-import json
 import os
-from pathlib import Path as _Path
-
-from core import state_front as sf
 
 
 def run(args, root: str, machine_fail) -> int:

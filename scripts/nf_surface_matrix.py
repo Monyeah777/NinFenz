@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """V6-57 三面一致性矩阵生成器（nf-surface-consistency-matrix/1）。
 
-真源：app/capability-registry.json 的 entries（当前 579 op）。五面 presence 由真实面清单/源码扫描得出，
-不手抄 op 名单：
+真源：app/capability-registry.json 的 entries（当前 579 op）。
+五面 presence 由真实面清单/源码扫描得出，不手抄 op 名单：
   studio  = app/windows/src/**/*.cs 中 CoreClient.Call("<op>") 字面绑定（排除 obj/bin）
   cli     = app/agent-tools.json pro 映射（evaluate 放行依据）且真实可路由：Rust dispatch match arm 或
             Python core.py_ops（combo-workbench-* / domain-pack-*；与 nf dev run 同一路）
@@ -23,6 +23,12 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_ID = "nf-surface-consistency-matrix/1"
@@ -228,7 +234,7 @@ def scan_tui(root: Path, registry_digest: str) -> dict:
         target = node.targets[0].id
         try:
             value = ast.literal_eval(node.value)
-        except (ValueError, SyntaxError):
+        except (ValueError, SyntaxError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         if target == "REGISTRY_DIGEST":
             digest = value
@@ -602,7 +608,7 @@ def main(argv: list | None = None) -> int:
         new_text = dump_text(doc)
         old_text = path.read_text(encoding="utf-8") if path.is_file() else None
         if old_text != new_text:
-            path.write_text(new_text, encoding="utf-8", newline="\n")
+            atomic_write.write_text(path, new_text)
         print("surface-matrix: wrote %s ops=%d digest=%s" % (MATRIX_REL, len(doc["ops"]), doc["digest"][:16]))
         return 0
     if args.check:

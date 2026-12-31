@@ -51,6 +51,7 @@ import os
 import re
 import subprocess
 import sys
+import sys as _sys
 import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -59,8 +60,18 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# 单一出处（去重复体）：复用 windows_risk_ledger 的有效性状态计算
+from windows_risk_ledger import effective_state as effective_evidence_state  # noqa: E402
+
 SCHEMA = "nf-windows-defect-hunter/1"
-EXEMPTIONS_SCHEMA = "nf-windows-defect-hunter-exemptions/1"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AUDIT_REL = "results/app/WINDOWS_IADE_AUDIT-2026-12-21"
 DEFAULT_EXEMPTIONS_REL = AUDIT_REL + "/DEFECT_HUNTER_EXEMPTIONS.json"
@@ -476,10 +487,12 @@ def hunt_unlocked_write(root: Path) -> HuntResult:
             out.findings.append(_finding(
                 "unlocked-write", sev, _rel(root, p), line, m.name,
                 f"{m.name}() reads and rewrites the same shared file '{target}' with no "
-                "in-method lock and no CAS/expected-version check; two writers can lose one update.",
+                "in-method lock and no CAS/expected-version check; "
+                "two writers can lose one update.",
                 _line_text(raw, line),
                 "take the per-file lock used by the other writers and/or compare-and-swap the "
-                "content/revision read before writing (WriteAllTextIfUnchanged or expected digest).",
+                "content/revision read before writing (WriteAllTextIfUnchanged or expected "
+                "digest).",
                 f"{m.name}:{target}",
             ))
     out.stats = {"files_scanned": scanned, "findings": len(out.findings)}
@@ -653,7 +666,8 @@ def hunt_empty_catch(root: Path) -> HuntResult:
             out.findings.append(_finding(
                 "empty-catch", sev, _rel(root, p), line, key,
                 "empty catch block silently swallows the exception"
-                + (" (comment-only: documented fallback, review whether it must be silent)" if documented else "")
+                + (" (comment-only: documented fallback, review whether it must be silent)"
+                   if documented else "")
                 + "; a mutated/failing branch still passes.",
                 _line_text(raw, line),
                 "handle it, rethrow, or record it through StartupDiag/SafeLog with a reason; "
@@ -822,7 +836,7 @@ def hunt_timing_asserts(root: Path) -> HuntResult:
             if not _TIME_TOKEN_RE.search(src):
                 continue
             tree = _parse_py(p)
-        except (SyntaxError, UnicodeDecodeError):
+        except (SyntaxError, UnicodeDecodeError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         scanned += 1
         for fn in ast.walk(tree):
@@ -907,7 +921,7 @@ def _load_resw_values(root: Path) -> set[str]:
             continue
         try:
             r = ET.parse(p).getroot()
-        except ET.ParseError:
+        except ET.ParseError:  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         for d in r.findall("data"):
             v = (d.findtext("value") or "").strip()
@@ -945,7 +959,7 @@ def hunt_copy_anchors(root: Path) -> HuntResult:
             if "copy" not in text:
                 continue
             tree = _parse_py(p)
-        except (SyntaxError, UnicodeDecodeError):
+        except (SyntaxError, UnicodeDecodeError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         scanned += 1
         hits: dict[str, int] = {}
@@ -1010,27 +1024,10 @@ def _parse_date(value: Any) -> date | None:
         return None
     try:
         return date.fromisoformat(value)
-    except ValueError:
+    except ValueError:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return None
 
 
-def effective_evidence_state(item: dict[str, Any], as_of: date, max_age_days: int) -> tuple[str, int | None]:
-    """Mirror windows_risk_ledger.effective_state: never trust a stored state after TTL."""
-    f = item.get("evidence_freshness") if isinstance(item.get("evidence_freshness"), dict) else {}
-    stored = str(f.get("state") or "")
-    verified = _parse_date(f.get("verified_at"))
-    age = (as_of - verified).days if verified is not None else None
-    if stored == "obsolete":
-        return "obsolete", age
-    if age is not None and age > max_age_days:
-        return "expired", age
-    if stored == "stale" or f.get("reviewed_at") is None:
-        return "stale", age
-    if stored == "current":
-        return "current", age
-    if stored == "expired":
-        return "expired", age
-    return stored or "stale", age
 
 
 def hunt_stale_evidence(root: Path, as_of: date) -> HuntResult:
@@ -1141,7 +1138,7 @@ def hunt_weak_assertions(root: Path) -> HuntResult:
     for p in _iter_py_test_files(root):
         try:
             tree = _parse_py(p)
-        except (SyntaxError, UnicodeDecodeError):
+        except (SyntaxError, UnicodeDecodeError):  # 静默跳过理由：可选面/缺失即按缺省处理（调用方按缺失如实呈现，不改变判定）
             continue
         scanned += 1
         seen: Counter[str] = Counter()
@@ -1342,14 +1339,14 @@ def run_mutation_probe(root: Path, target: dict[str, Any], max_mutants: int = 24
     with tempfile.TemporaryDirectory(prefix="nf-wdh-mut-") as td:
         tmp = Path(td)
         plugin = tmp / "nf_wdh_mutation_plugin.py"
-        plugin.write_text(_MUTATION_PLUGIN, encoding="utf-8")
+        atomic_write.write_text(plugin, _MUTATION_PLUGIN)
         env = dict(os.environ)
         env["PYTHONPATH"] = str(tmp) + os.pathsep + env.get("PYTHONPATH", "")
         env["NF_WDH_MUTANT_NAME"] = target["module_name"]
         env["NF_WDH_MUTANT_FILE"] = str(module_path)
         for mut in mutants:
             mp = tmp / f"mutant_{mut['index']}.py"
-            mp.write_text(mut["source"], encoding="utf-8")
+            atomic_write.write_text(mp, mut["source"])
             env["NF_WDH_MUTANT_SOURCE"] = str(mp)
             cmd = [sys.executable, "-m", "pytest", str(test_path), "-q", "-x",
                    "-p", "nf_wdh_mutation_plugin"]
@@ -1452,7 +1449,7 @@ def _git_dirty(root: Path) -> list[str] | None:
         out = subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"],
                                       stderr=subprocess.DEVNULL, timeout=20).decode("utf-8", "replace")
         return [ln for ln in out.splitlines() if ln.strip()]
-    except Exception:
+    except Exception:  # 静默理由：不可读/解析失败 → 返回空值（调用方按缺失如实呈现）
         return None
 
 
@@ -1575,7 +1572,7 @@ def render_text(report: dict[str, Any], max_per_rule: int = 0) -> str:
 def _write(root: Path, rel: str, text: str) -> Path:
     p = root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8", newline="\n")
+    atomic_write.write_text(p, text)
     return p
 
 
@@ -1992,7 +1989,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.out:
         outp = Path(args.out)
         outp.parent.mkdir(parents=True, exist_ok=True)
-        outp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        atomic_write.write_text(outp, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

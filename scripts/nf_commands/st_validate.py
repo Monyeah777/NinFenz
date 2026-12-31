@@ -1,11 +1,7 @@
 """`nf st-validate`：ST 制卡校验器原型（A-S3）。"""
 from __future__ import annotations
 
-import json
 import os
-from pathlib import Path
-
-from core import st_validator as sv
 
 
 def run(args, root: str, machine_fail) -> int:

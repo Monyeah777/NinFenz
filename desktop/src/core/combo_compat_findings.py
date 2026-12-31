@@ -6,13 +6,17 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from core import combo_workbench as cw
-from core.combo_compat_base import (
-    _GAP_RULES, _INCOMPATIBLE_PAIRS, _rel
-)
+from core import combo_workbench_base as cw
+from core.combo_compat_base import _GAP_RULES, _INCOMPATIBLE_PAIRS, _rel
 from core.combo_compat_facts import (
-    _Meta, _module_slots, _contributing_packs, _pack_loc, _module_loc, _asset_loc
+    _asset_loc,
+    _contributing_packs,
+    _Meta,
+    _module_loc,
+    _module_slots,
+    _pack_loc,
 )
+
 
 # ------------------------------------------------------------------ findings builders
 def _finding(category: str, severity: str, code: str, message: str, fix: str, path: str,

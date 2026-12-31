@@ -64,6 +64,7 @@ class CompositeFaceCoverageTest(unittest.TestCase):
 
     def test_union_covers_declared_sub_faces(self):
         import importlib
+
         from core import conformance_scan as csc
         covered = set(r for pat in qds.QD_INPUTS for r in csc.iter_files(ROOT, pat))
         self.assertTrue(covered, "并集面为空")

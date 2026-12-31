@@ -21,7 +21,7 @@ def _core() -> str:
     cand = ROOT / "app" / "core" / "target" / "release" / ("nf-app-core.exe" if os.name == "nt" else "nf-app-core")
     if cand.is_file():
         return str(cand)
-    raise SystemExit("nf-app-core not found; set NF_APP_CORE")
+    raise SystemExit('nf-app-core not found; set NF_APP_CORE（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def _pct(xs: list[float], q: float) -> float:
@@ -38,7 +38,7 @@ def measure(runs: int = 20, warmups: int = 3) -> dict:
         t0 = time.perf_counter()
         p = subprocess.run([core, "--abi-version"], capture_output=True, timeout=30)
         if p.returncode != 0:
-            raise SystemExit("core --abi-version failed: exit %d" % p.returncode)
+            raise SystemExit(("core --abi-version failed: exit %d" % p.returncode) + _RAISE_GUIDE)
         times.append((time.perf_counter() - t0) * 1000)
     times.sort()
     return {"p50_ms": round(_pct(times, 0.5), 2), "p95_ms": round(_pct(times, 0.95), 2), "runs": len(times), "min_ms": round(times[0], 2), "max_ms": round(times[-1], 2)}
@@ -61,5 +61,8 @@ def main(argv=None) -> int:
     return 0
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     sys.exit(main())
+

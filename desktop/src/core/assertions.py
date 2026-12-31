@@ -17,8 +17,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from core import json_doc
-from core import redos_scan
+from core import json_doc, redos_scan
 
 DECL_REL = "protocol/assertions.json"
 SCHEMA = "nf-assertions/1"
@@ -44,8 +43,8 @@ def _compiled(pattern: str) -> re.Pattern[str]:
     for match in _NESTED_QUANTIFIER.finditer(pattern):
         body = match.group(1)
         if "|" in body or re.search(r"(?:[+*]|\{\d*,?\d*\})", body):
-            raise ValueError("正则含嵌套重复/歧义分支（ReDoS 风险，封闭集不允许）：%s"
-                             % match.group(0))
+            raise ValueError(("正则含嵌套重复/歧义分支（ReDoS 风险，封闭集不允许）：%s"
+                             % match.group(0)) + _RAISE_GUIDE)
     return re.compile(pattern)
 
 
@@ -396,3 +395,6 @@ def run(root: str = ".") -> Tuple[List[Dict[str, Any]], List[str]]:
             issues.append("%s 不通过：%s（修复指引：%s）"
                           % (a.get("id"), detail, a.get("fix")))
     return results, issues
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

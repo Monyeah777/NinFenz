@@ -65,6 +65,10 @@ def telemetry_issues(text: str) -> list:
     if all(p >= 0 for p in positions) and positions != sorted(positions):
         issues.append("节顺序不对")
     nf = NF.read_text(encoding="utf-8")
+    cmds = ROOT / "scripts" / "nf_commands"  # Port Graph 拆分后的命令体（assemble 在分片里）
+    if cmds.is_dir():
+        nf += "\n" + "\n".join(p.read_text(encoding="utf-8", errors="replace")
+                                  for p in sorted(cmds.glob("*.py")))
     for phase in PHASES:
         if '"phase": "' + phase + '"' not in nf:
             issues.append(f"nf.py 缺 --trace 写入点：phase={phase}")
@@ -109,6 +113,10 @@ class TelemetryDocContractTest(unittest.TestCase):
 
     def test_phases_and_mapping_live(self):
         nf = NF.read_text(encoding="utf-8")
+        cmds = ROOT / "scripts" / "nf_commands"  # 拆分后的命令体
+        if cmds.is_dir():
+            nf += "\n" + "\n".join(p.read_text(encoding="utf-8", errors="replace")
+                                      for p in sorted(cmds.glob("*.py")))
         for phase in PHASES:
             self.assertIn('"phase": "' + phase + '"', nf)
         for attr in ATTRS:

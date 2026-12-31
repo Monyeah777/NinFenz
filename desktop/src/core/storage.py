@@ -11,8 +11,8 @@ NF_HOME 默认 ~/.NinFenz，可用环境变量 NARRATIVE_FORGE_HOME 覆盖（测
 """
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -22,8 +22,8 @@ from typing import Any, List, Optional
 
 from core import json_doc
 
-from .models import Module, AssetPack, Preset, now_str, fid_key
 from . import paths as nf_paths
+from .models import AssetPack, Module, Preset, fid_key, now_str
 
 #: 文件名主干上限（字符）：给「截断 + 摘要后缀」留出余量，稳稳落在各文件系统 255 字节上限内。
 MAX_FILE_STEM = 120
@@ -209,7 +209,7 @@ class Store:
             except Exception:  # 尽力而为：跳过不可读/不可解析项（该类缺口由对应门禁与 AUD-0016 静默跳过清单另行报出）  # nosec B112 —— 尽力而为：跳过不可读/不可解析项（对应门禁另报；见 AUD-0016）
                 continue  # best-effort 显式忽略（不可读/不可用属预期，由上层门禁另行报出）
             if fid_key(om.full_id) == key:
-                import shutil          # 惰性：`import shutil` 子树 ~9 ms，而写/删路径很少走（实测）
+                import shutil  # 惰性：`import shutil` 子树 ~9 ms，而写/删路径很少走（实测）
                 shutil.rmtree(old, ignore_errors=True)
         d.mkdir(parents=True, exist_ok=True)
         (d / "module.json").write_text(

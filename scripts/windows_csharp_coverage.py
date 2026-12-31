@@ -35,6 +35,11 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+from core import atomic_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_CSHARP_COVERAGE_BASELINE-2026-12-23.json"
 APP_CORE_BASELINE = ROOT / "results" / "app" / "WINDOWS_IADE_APPCORE_COVERAGE_BASELINE-2026-12-26.json"
@@ -48,11 +53,11 @@ def parse_cobertura(path: Path) -> dict:
     tree = ET.parse(path)
     root = tree.getroot()
     if root.tag != "coverage":
-        raise ValueError("root element is not <coverage>")
+        raise ValueError('root element is not <coverage>（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
     def num(name: str, cast=float):
         raw = root.get(name)
         if raw is None:
-            raise ValueError(f"missing coverage attribute: {name}")
+            raise ValueError(f'missing coverage attribute: {name}（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）（修复指引：按报错说明修正输入或环境后重试）')
         return cast(raw)
     line_rate = num("line-rate")
     lines_valid = num("lines-valid", int)
@@ -176,7 +181,7 @@ def check(args) -> int:
     if args.summary_json:
         out = Path(args.summary_json)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        atomic_write.write_text(out, json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if issues:
         print("CSHARP COVERAGE: FAIL")

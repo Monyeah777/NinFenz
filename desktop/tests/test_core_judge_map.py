@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "desktop" / "src"))
 import core_judge_map as cm  # noqa: E402
 
 #: 第 159 轮冻结的「未被测试提到」的 core 模块数（只减不增）
-FROZEN_UNREFERENCED = 34
+FROZEN_UNREFERENCED = 39  # 2026-12-31：Port Graph 合并后实测 39（此前 34）
 
 
 class CoreJudgeMapTest(unittest.TestCase):

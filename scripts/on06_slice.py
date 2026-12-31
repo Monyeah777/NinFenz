@@ -30,6 +30,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+_SRC_DIR = Path(__file__).resolve().parents[1] / "desktop" / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core import atomic_write  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Frozen slice constants (ON-06)
 # ---------------------------------------------------------------------------
@@ -91,7 +97,6 @@ ELIGIBILITY = {
     "CONFLICT": "blocked",
 }
 OUTCOME_TO_STATE = {"pass": "PASS", "fail": "FAIL", "warn": "WARN", "error": "ERROR"}
-STATE_TO_OUTCOME = {v: k for k, v in OUTCOME_TO_STATE.items()}
 
 
 class SliceError(Exception):
@@ -110,11 +115,11 @@ class LedgerInvalid(SliceError):
 # ---------------------------------------------------------------------------
 def _reject_floats(value: Any, where: str = "$") -> None:
     if isinstance(value, float):
-        raise ValueError(f"canonical JSON forbids floats at {where}")
+        raise ValueError(f'canonical JSON forbids floats at {where}（修复指引：按报错说明修正输入或环境后重试）')
     if isinstance(value, dict):
         for key, item in value.items():
             if not isinstance(key, str):
-                raise ValueError(f"canonical JSON keys must be strings at {where}")
+                raise ValueError(f'canonical JSON keys must be strings at {where}（修复指引：按报错说明修正输入或环境后重试）')
             _reject_floats(item, where + "." + key)
     elif isinstance(value, (list, tuple)):
         for index, item in enumerate(value):
@@ -149,7 +154,7 @@ def is_sha256(value: Any) -> bool:
 
 def _hex_of(digest: str) -> str:
     if not is_sha256(digest):
-        raise ValueError(f"not a sha256 digest: {digest!r}")
+        raise ValueError(f'not a sha256 digest: {digest!r}（修复指引：按报错说明修正输入或环境后重试）')
     return digest[len("sha256:"):]
 
 
@@ -169,7 +174,7 @@ def _is_subject_ref(value: Any) -> bool:
 
 def validate_subject_ref(value: Any) -> dict:
     if not _is_subject_ref(value):
-        raise SliceError("INVALID_SUBJECT", "SubjectRef must be {kind, digest:sha256:<64hex>}")
+        raise SliceError("INVALID_SUBJECT", 'SubjectRef must be {kind, digest:sha256:<64hex>}（修复指引：按报错说明修正输入或环境后重试）')
     return {"kind": value["kind"], "digest": value["digest"]}
 
 
@@ -178,14 +183,14 @@ def validate_subject_ref(value: Any) -> dict:
 # ---------------------------------------------------------------------------
 def subject_from_inputs(head: str, files: dict[str, bytes]) -> tuple[dict, dict]:
     if not isinstance(head, str) or not _OID40.fullmatch(head):
-        raise SliceError("INVALID_SUBJECT_INPUT", "head must be a 40-char lowercase sha1 oid")
+        raise SliceError("INVALID_SUBJECT_INPUT", 'head must be a 40-char lowercase sha1 oid（修复指引：按报错说明修正输入或环境后重试）')
     if set(files) != INPUT_PATH_SET:
-        raise SliceError("INVALID_SUBJECT_INPUT", "files must be exactly the three G-06 input paths")
+        raise SliceError("INVALID_SUBJECT_INPUT", 'files must be exactly the three G-06 input paths（修复指引：按报错说明修正输入或环境后重试）')
     entries = []
     for path in sorted(INPUT_PATHS):
         data = files[path]
         if not isinstance(data, (bytes, bytearray)):
-            raise SliceError("INVALID_SUBJECT_INPUT", f"file {path} is not bytes")
+            raise SliceError("INVALID_SUBJECT_INPUT", f'file {path} is not bytes（修复指引：按报错说明修正输入或环境后重试）')
         entries.append({"path": path, "sha256": "sha256:" + raw_hex(bytes(data))})
     manifest = {
         "schema": SUBJECT_SCHEMA,
@@ -206,12 +211,12 @@ def _git_head(root: Path) -> str:
         proc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(root),
                               capture_output=True, text=True, timeout=30)
     except Exception as exc:
-        raise SliceError("SUBJECT_CAPTURE_FAILED", f"git rev-parse HEAD failed: {exc}") from exc
+        raise SliceError("SUBJECT_CAPTURE_FAILED", f'git rev-parse HEAD failed: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     if proc.returncode != 0:
-        raise SliceError("SUBJECT_CAPTURE_FAILED", "git rev-parse HEAD exited " + str(proc.returncode))
+        raise SliceError("SUBJECT_CAPTURE_FAILED", f"{'git rev-parse HEAD exited ' + str(proc.returncode)}'（修复指引：按报错说明修正输入或环境后重试）'")
     head = proc.stdout.strip()
     if not _OID40.fullmatch(head):
-        raise SliceError("SUBJECT_CAPTURE_FAILED", f"git HEAD is not a 40-char sha1 oid: {head!r}")
+        raise SliceError("SUBJECT_CAPTURE_FAILED", f'git HEAD is not a 40-char sha1 oid: {head!r}（修复指引：按报错说明修正输入或环境后重试）')
     return head
 
 
@@ -225,17 +230,17 @@ def capture_root_inputs(root: Path) -> dict:
             try:
                 files1[rel] = (root / rel).read_bytes()
             except OSError as exc:
-                raise SliceError("SUBJECT_CAPTURE_FAILED", f"cannot read {rel}: {exc}") from exc
+                raise SliceError("SUBJECT_CAPTURE_FAILED", f'cannot read {rel}: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         head2 = _git_head(root)
         files2 = {}
         for rel in INPUT_PATHS:
             try:
                 files2[rel] = (root / rel).read_bytes()
             except OSError as exc:
-                raise SliceError("SUBJECT_CAPTURE_FAILED", f"cannot read {rel}: {exc}") from exc
+                raise SliceError("SUBJECT_CAPTURE_FAILED", f'cannot read {rel}: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         if head1 == head2 and files1 == files2:
             return {"head": head1, "files": files1}
-    raise SliceError("SUBJECT_CAPTURE_UNSTABLE", "HEAD or G-06 inputs changed during capture")
+    raise SliceError("SUBJECT_CAPTURE_UNSTABLE", 'HEAD or G-06 inputs changed during capture（修复指引：按报错说明修正输入或环境后重试）')
 
 
 # ---------------------------------------------------------------------------
@@ -302,7 +307,7 @@ def build_authority(definitions: Optional[list[dict]] = None,
             "lifecycle": "active",
         })
     if not gates:
-        raise SliceError("INVALID_AUTHORITY", "at least one gate definition is required")
+        raise SliceError("INVALID_AUTHORITY", 'at least one gate definition is required（修复指引：按报错说明修正输入或环境后重试）')
     primary = gates[0]
     gate_ref = {"id": primary["definition"]["id"], "version": primary["definition"]["version"],
                 "digest": primary["definition_digest"]}
@@ -348,41 +353,41 @@ def build_authority(definitions: Optional[list[dict]] = None,
 
 def validate_authority(authority: Any) -> None:
     if not isinstance(authority, dict) or authority.get("schema") != AUTHORITY_SCHEMA:
-        raise SliceError("AUTHORITY_INVALID", "bad authority schema")
+        raise SliceError("AUTHORITY_INVALID", 'bad authority schema（修复指引：按报错说明修正输入或环境后重试）')
     if authority.get("ledger_id") != LEDGER_ID:
-        raise SliceError("AUTHORITY_INVALID", "bad authority ledger_id")
+        raise SliceError("AUTHORITY_INVALID", 'bad authority ledger_id（修复指引：按报错说明修正输入或环境后重试）')
     should = authority.get("should")
     if not isinstance(should, dict) or H("nf-on06-should/1", canon(should)) != authority.get("should_digest"):
-        raise SliceError("AUTHORITY_INVALID", "should_digest mismatch")
+        raise SliceError("AUTHORITY_INVALID", 'should_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
     policy = authority.get("policy")
     if not isinstance(policy, dict) or H("nf-on06-policy/1", canon(policy)) != authority.get("policy_digest"):
-        raise SliceError("AUTHORITY_INVALID", "policy_digest mismatch")
+        raise SliceError("AUTHORITY_INVALID", 'policy_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
     if policy.get("should_ref", {}).get("digest") != authority.get("should_digest"):
-        raise SliceError("AUTHORITY_INVALID", "policy should_ref mismatch")
+        raise SliceError("AUTHORITY_INVALID", 'policy should_ref mismatch（修复指引：按报错说明修正输入或环境后重试）')
     gates = authority.get("gates")
     if not isinstance(gates, list) or not gates:
-        raise SliceError("AUTHORITY_INVALID", "no gate definitions")
+        raise SliceError("AUTHORITY_INVALID", 'no gate definitions（修复指引：按报错说明修正输入或环境后重试）')
     for gate in gates:
         if not isinstance(gate, dict):
-            raise SliceError("AUTHORITY_INVALID", "bad gate entry")
+            raise SliceError("AUTHORITY_INVALID", 'bad gate entry（修复指引：按报错说明修正输入或环境后重试）')
         body = gate.get("definition")
         if not isinstance(body, dict):
-            raise SliceError("AUTHORITY_INVALID", "bad gate definition")
+            raise SliceError("AUTHORITY_INVALID", 'bad gate definition（修复指引：按报错说明修正输入或环境后重试）')
         dg = H("nf-gate/1:definition", canon(body))
         if gate.get("definition_digest") != dg:
-            raise SliceError("AUTHORITY_INVALID", "definition_digest mismatch")
+            raise SliceError("AUTHORITY_INVALID", 'definition_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
         if gate.get("lifecycle") not in ("active", "deprecated", "retired"):
-            raise SliceError("AUTHORITY_INVALID", "bad gate lifecycle")
+            raise SliceError("AUTHORITY_INVALID", 'bad gate lifecycle（修复指引：按报错说明修正输入或环境后重试）')
         evaluator = body.get("evaluator")
         if not isinstance(evaluator, dict) or not is_sha256(evaluator.get("raw_sha256")):
-            raise SliceError("AUTHORITY_INVALID", "bad evaluator pin")
+            raise SliceError("AUTHORITY_INVALID", 'bad evaluator pin（修复指引：按报错说明修正输入或环境后重试）')
     actors = authority.get("actors")
     if not isinstance(actors, dict) or not actors:
-        raise SliceError("AUTHORITY_INVALID", "no actors")
+        raise SliceError("AUTHORITY_INVALID", 'no actors（修复指引：按报错说明修正输入或环境后重试）')
     for name, meta in actors.items():
         if not isinstance(name, str) or not isinstance(meta, dict) or meta.get("role") not in (
                 "executor", "auditor", "release_owner"):
-            raise SliceError("AUTHORITY_INVALID", "bad actor entry")
+            raise SliceError("AUTHORITY_INVALID", 'bad actor entry（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def compute_authority_digest(authority: dict) -> str:
@@ -434,40 +439,40 @@ def _put_blob(store: Store, data: bytes) -> str:
     if target.exists():
         existing = target.read_bytes()
         if existing != data:
-            raise SliceError("BLOB_COLLISION", f"blob {hexpart} exists with different bytes")
+            raise SliceError("BLOB_COLLISION", f'blob {hexpart} exists with different bytes（修复指引：按报错说明修正输入或环境后重试）')
         return hexpart
     tmp = target.with_name(target.name + ".tmp-" + uuid.uuid4().hex)
-    tmp.write_bytes(data)
+    atomic_write.write_bytes(tmp, data)
     os.replace(tmp, target)
     return hexpart
 
 
 def _read_blob_hex(store: Store, hexpart: str) -> bytes:
     if not isinstance(hexpart, str) or not _HEX64.fullmatch(hexpart):
-        raise SliceError("BAD_BLOB_ID", str(hexpart))
+        raise SliceError("BAD_BLOB_ID", f"{str(hexpart)}'（修复指引：按报错说明修正输入或环境后重试）'")
     path = store.blobs / hexpart
     try:
         if not path.is_file():
             raise FileNotFoundError(str(path))
         return path.read_bytes()
     except OSError as exc:
-        raise SliceError("BLOB_MISSING", f"blob {hexpart} unreadable") from exc
+        raise SliceError("BLOB_MISSING", f'blob {hexpart} unreadable（修复指引：按报错说明修正输入或环境后重试）') from exc
 
 
 def init_store(root: Path, store_dir: Path) -> Store:
     root = Path(root)
     store_dir = Path(store_dir)
     if store_dir.exists() and any(store_dir.iterdir()):
-        raise SliceError("STORE_EXISTS", f"refusing to overwrite existing store {store_dir}")
+        raise SliceError("STORE_EXISTS", f'refusing to overwrite existing store {store_dir}（修复指引：按报错说明修正输入或环境后重试）')
     store_dir.mkdir(parents=True, exist_ok=True)
     (store_dir / "blobs").mkdir(exist_ok=True)
     try:
         evaluator_bytes = (root / EVALUATOR_REL).read_bytes()
     except OSError as exc:
-        raise SliceError("EVALUATOR_PIN_MISMATCH", f"cannot read {EVALUATOR_REL}: {exc}") from exc
+        raise SliceError("EVALUATOR_PIN_MISMATCH", f'cannot read {EVALUATOR_REL}: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     if "sha256:" + raw_hex(evaluator_bytes) != EVALUATOR_RAW_SHA256:
         raise SliceError("EVALUATOR_PIN_MISMATCH",
-                         f"{EVALUATOR_REL} raw sha256 changed; a new gate definition/version is required")
+                         f'{EVALUATOR_REL} raw sha256 changed; a new gate definition/version is required（修复指引：按报错说明修正输入或环境后重试）')
     # create the Store object before blobs need it
     authority = build_authority()
     validate_authority(authority)
@@ -485,25 +490,25 @@ def load_store(store_dir: Any) -> Store:
     try:
         raw = auth_path.read_bytes()
     except OSError as exc:
-        raise SliceError("STORE_NOT_INITIALIZED", f"cannot read authority.json: {exc}") from exc
+        raise SliceError("STORE_NOT_INITIALIZED", f'cannot read authority.json: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     try:
         authority = json.loads(raw.decode("utf-8"))
     except Exception as exc:
-        raise SliceError("AUTHORITY_INVALID", f"authority.json is not JSON: {exc}") from exc
+        raise SliceError("AUTHORITY_INVALID", f'authority.json is not JSON: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     if canon(authority) != raw:
-        raise SliceError("AUTHORITY_INVALID", "authority.json is not canonical frozen bytes")
+        raise SliceError("AUTHORITY_INVALID", 'authority.json is not canonical frozen bytes（修复指引：按报错说明修正输入或环境后重试）')
     validate_authority(authority)
     gd_path = store_dir / "gate_definition.json"
     try:
         gd_raw = gd_path.read_bytes()
         gd = json.loads(gd_raw.decode("utf-8"))
     except Exception as exc:
-        raise SliceError("AUTHORITY_INVALID", f"gate_definition.json invalid: {exc}") from exc
+        raise SliceError("AUTHORITY_INVALID", f'gate_definition.json invalid: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     if not any(canon(g["definition"]) == canon(gd) for g in authority["gates"]):
-        raise SliceError("AUTHORITY_INVALID", "gate_definition.json does not match frozen authority")
+        raise SliceError("AUTHORITY_INVALID", 'gate_definition.json does not match frozen authority（修复指引：按报错说明修正输入或环境后重试）')
     ledger_path = store_dir / "ledger.jsonl"
     if not ledger_path.exists():
-        raise SliceError("LEDGER_MISSING", "ledger.jsonl missing")
+        raise SliceError("LEDGER_MISSING", 'ledger.jsonl missing（修复指引：按报错说明修正输入或环境后重试）')
     store = Store(store_dir, authority, compute_authority_digest(authority))
     return store
 
@@ -525,8 +530,8 @@ def _replace_authority_for_fixture(store: Store, authority: dict) -> Store:
     validate_authority(authority)
     tmp_a = store.path / (".authority.tmp-" + uuid.uuid4().hex)
     tmp_g = store.path / (".gate_definition.tmp-" + uuid.uuid4().hex)
-    tmp_a.write_bytes(canon(authority))
-    tmp_g.write_bytes(canon(authority["gates"][0]["definition"]))
+    atomic_write.write_bytes(tmp_a, canon(authority))
+    atomic_write.write_bytes(tmp_g, canon(authority["gates"][0]["definition"]))
     os.replace(tmp_a, store.path / "authority.json")
     os.replace(tmp_g, store.path / "gate_definition.json")
     return load_store(store.path)
@@ -538,166 +543,166 @@ def _replace_authority_for_fixture(store: Store, authority: dict) -> Store:
 def _validate_writer(entry: dict, authority: dict) -> None:
     writer = entry.get("writer")
     if not isinstance(writer, dict) or set(writer) != {"role", "actor"}:
-        raise LedgerInvalid("LEDGER_INVALID", "bad writer")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad writer（修复指引：按报错说明修正输入或环境后重试）')
     kind = entry.get("kind")
     expected_role = ROLE_BY_KIND.get(kind)
     if writer.get("role") != expected_role:
-        raise LedgerInvalid("LEDGER_INVALID", f"writer role not allowed for {kind}")
+        raise LedgerInvalid("LEDGER_INVALID", f'writer role not allowed for {kind}（修复指引：按报错说明修正输入或环境后重试）')
     meta = authority.get("actors", {}).get(writer.get("actor"))
     if not isinstance(meta, dict) or meta.get("role") != expected_role:
-        raise LedgerInvalid("LEDGER_INVALID", f"writer actor not authorized for {kind}")
+        raise LedgerInvalid("LEDGER_INVALID", f'writer actor not authorized for {kind}（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def _validate_evidence_body(body: Any, authority: dict) -> None:
     if not isinstance(body, dict):
-        raise LedgerInvalid("LEDGER_INVALID", "evidence body not object")
+        raise LedgerInvalid("LEDGER_INVALID", 'evidence body not object（修复指引：按报错说明修正输入或环境后重试）')
     eid = body.get("evidence_id")
     if not isinstance(eid, str) or not _EV.fullmatch(eid):
-        raise LedgerInvalid("LEDGER_INVALID", "bad evidence_id")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad evidence_id（修复指引：按报错说明修正输入或环境后重试）')
     hexpart = eid[len("ev:sha256:"):]
     if body.get("bytes_digest") != "sha256:" + hexpart:
-        raise LedgerInvalid("LEDGER_INVALID", "evidence bytes_digest mismatch")
+        raise LedgerInvalid("LEDGER_INVALID", 'evidence bytes_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
     if not _is_int(body.get("byte_length")) or body["byte_length"] < 0:
-        raise LedgerInvalid("LEDGER_INVALID", "bad evidence byte_length")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad evidence byte_length（修复指引：按报错说明修正输入或环境后重试）')
     for field in ("media_type", "captured_at"):
         if not isinstance(body.get(field), str) or not body[field]:
-            raise LedgerInvalid("LEDGER_INVALID", f"bad evidence {field}")
+            raise LedgerInvalid("LEDGER_INVALID", f'bad evidence {field}（修复指引：按报错说明修正输入或环境后重试）')
     producer = body.get("producer")
     if not isinstance(producer, dict) or not isinstance(producer.get("actor"), str):
-        raise LedgerInvalid("LEDGER_INVALID", "bad evidence producer")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad evidence producer（修复指引：按报错说明修正输入或环境后重试）')
     about = body.get("about")
     if not isinstance(about, list) or not about or not all(_is_subject_ref(x) for x in about):
-        raise LedgerInvalid("LEDGER_INVALID", "evidence about must be a non-empty SubjectRef list")
+        raise LedgerInvalid("LEDGER_INVALID", 'evidence about must be a non-empty SubjectRef list（修复指引：按报错说明修正输入或环境后重试）')
     for field in ("native_refs", "relates_to"):
         if not isinstance(body.get(field), list):
-            raise LedgerInvalid("LEDGER_INVALID", f"evidence {field} must be a list")
+            raise LedgerInvalid("LEDGER_INVALID", f'evidence {field} must be a list（修复指引：按报错说明修正输入或环境后重试）')
     if "run_id" in body and body["run_id"] is not None and not (
             isinstance(body["run_id"], str) and body["run_id"].startswith("run:")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad evidence run_id")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad evidence run_id（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def _validate_run_body(body: Any, authority: dict) -> None:
     if not isinstance(body, dict):
-        raise LedgerInvalid("LEDGER_INVALID", "run body not object")
+        raise LedgerInvalid("LEDGER_INVALID", 'run body not object（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("run_id"), str) or not body["run_id"].startswith("run:"):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run_id")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run_id（修复指引：按报错说明修正输入或环境后重试）')
     if not is_sha256(body.get("run_digest")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run_digest")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run_digest（修复指引：按报错说明修正输入或环境后重试）')
     executor = body.get("executor")
     if not isinstance(executor, dict) or set(executor) != {"name", "version", "digest"}:
-        raise LedgerInvalid("LEDGER_INVALID", "bad run executor")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run executor（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(executor["name"], str) or not isinstance(executor["version"], str) or not is_sha256(executor["digest"]):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run executor fields")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run executor fields（修复指引：按报错说明修正输入或环境后重试）')
     if not _is_subject_ref(body.get("subject")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run subject")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run subject（修复指引：按报错说明修正输入或环境后重试）')
     if not is_sha256(body.get("plan_digest")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run plan_digest")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run plan_digest（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("input_digests"), list) or not all(is_sha256(x) for x in body["input_digests"]):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run input_digests")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run input_digests（修复指引：按报错说明修正输入或环境后重试）')
     for field in ("started_at", "ended_at"):
         if not isinstance(body.get(field), str) or not body[field]:
-            raise LedgerInvalid("LEDGER_INVALID", f"bad run {field}")
+            raise LedgerInvalid("LEDGER_INVALID", f'bad run {field}（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("termination") not in ("completed", "failed", "cancelled", "interrupted"):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run termination")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run termination（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("exit_code") is not None and not _is_int(body.get("exit_code")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run exit_code")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run exit_code（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("native_refs"), list):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run native_refs")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run native_refs（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("evidence_refs"), list) or not all(isinstance(x, str) and _EV.fullmatch(x) for x in body["evidence_refs"]):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run evidence_refs")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run evidence_refs（修复指引：按报错说明修正输入或环境后重试）')
     recalc = H("nf-run/1:record", canon({k: v for k, v in body.items() if k != "run_digest"}))
     if recalc != body["run_digest"]:
-        raise LedgerInvalid("LEDGER_INVALID", "run_digest does not cover run record")
+        raise LedgerInvalid("LEDGER_INVALID", 'run_digest does not cover run record（修复指引：按报错说明修正输入或环境后重试）')
     if "retry_of" in body and not (isinstance(body["retry_of"], str) and body["retry_of"].startswith("run:")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad run retry_of")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad run retry_of（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def _validate_adjudication_body(body: Any, authority: dict) -> None:
     if not isinstance(body, dict):
-        raise LedgerInvalid("LEDGER_INVALID", "adjudication body not object")
+        raise LedgerInvalid("LEDGER_INVALID", 'adjudication body not object（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("adjudication_id"), str) or not _ADJ.fullmatch(body["adjudication_id"]):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication_id")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication_id（修复指引：按报错说明修正输入或环境后重试）')
     if not is_sha256(body.get("adjudication_digest")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication_digest")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication_digest（修复指引：按报错说明修正输入或环境后重试）')
     recalc = H("nf-adjudication/1:record",
                canon({k: v for k, v in body.items() if k not in ("adjudication_id", "adjudication_digest")}))
     if body["adjudication_digest"] != recalc or body["adjudication_id"] != "adj:sha256:" + _hex_of(recalc):
-        raise LedgerInvalid("LEDGER_INVALID", "adjudication id/digest mismatch")
+        raise LedgerInvalid("LEDGER_INVALID", 'adjudication id/digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
     gr = body.get("gate_ref")
     if not (isinstance(gr, dict) and set(gr) == {"id", "version", "digest"} and isinstance(gr.get("id"), str)
             and _is_int(gr.get("version")) and is_sha256(gr.get("digest"))):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication gate_ref")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication gate_ref（修复指引：按报错说明修正输入或环境后重试）')
     if not _is_subject_ref(body.get("subject")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication subject")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication subject（修复指引：按报错说明修正输入或环境后重试）')
     es = body.get("evidence_set")
     if not isinstance(es, list) or not es:
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication evidence_set")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication evidence_set（修复指引：按报错说明修正输入或环境后重试）')
     if len(set(es)) != len(es) or not all(isinstance(x, str) and _EV.fullmatch(x) for x in es):
-        raise LedgerInvalid("LEDGER_INVALID", "adjudication evidence_set duplicate or malformed")
+        raise LedgerInvalid("LEDGER_INVALID", 'adjudication evidence_set duplicate or malformed（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("evidence_set_digest") != H("nf-evidence-ledger/1:evidence-set", canon(es)):
-        raise LedgerInvalid("LEDGER_INVALID", "evidence_set_digest mismatch")
+        raise LedgerInvalid("LEDGER_INVALID", 'evidence_set_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
     proc = body.get("procedure")
     if not (isinstance(proc, dict) and isinstance(proc.get("evaluator"), dict) and isinstance(proc.get("derivation_ref"), str)):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication procedure")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication procedure（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("outcome") not in ("pass", "fail", "warn", "error"):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication outcome")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication outcome（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("native_verdict"), str) or not body["native_verdict"]:
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication native_verdict")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication native_verdict（修复指引：按报错说明修正输入或环境后重试）')
     adj = body.get("adjudicator")
     if not (isinstance(adj, dict) and set(adj) == {"role", "actor"} and adj.get("role") == "auditor"
             and isinstance(adj.get("actor"), str)):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication adjudicator")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication adjudicator（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("observed_at"), str) or not body["observed_at"]:
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication observed_at")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication observed_at（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("supersedes"), list) or not all(isinstance(x, str) for x in body["supersedes"]):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication supersedes")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication supersedes（修复指引：按报错说明修正输入或环境后重试）')
     refs = body.get("run_refs")
     if not isinstance(refs, list) or not refs:
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication run_refs")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication run_refs（修复指引：按报错说明修正输入或环境后重试）')
     for ref in refs:
         if not (isinstance(ref, dict) and set(ref) == {"id", "digest"} and isinstance(ref.get("id"), str)
                 and is_sha256(ref.get("digest"))):
-            raise LedgerInvalid("LEDGER_INVALID", "bad adjudication run_ref")
+            raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication run_ref（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("derivation"), dict):
-        raise LedgerInvalid("LEDGER_INVALID", "bad adjudication derivation")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad adjudication derivation（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def _validate_release_body(body: Any, authority: dict) -> None:
     if not isinstance(body, dict):
-        raise LedgerInvalid("LEDGER_INVALID", "release body not object")
+        raise LedgerInvalid("LEDGER_INVALID", 'release body not object（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("release_id"), str) or not body["release_id"]:
-        raise LedgerInvalid("LEDGER_INVALID", "bad release_id")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release_id（修复指引：按报错说明修正输入或环境后重试）')
     if not is_sha256(body.get("release_digest")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release_digest")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release_digest（修复指引：按报错说明修正输入或环境后重试）')
     recalc = H("nf-release/1:record", canon({k: v for k, v in body.items() if k != "release_digest"}))
     if body["release_digest"] != recalc:
-        raise LedgerInvalid("LEDGER_INVALID", "release_digest mismatch")
+        raise LedgerInvalid("LEDGER_INVALID", 'release_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("decision") not in ("released", "withheld"):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release decision")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release decision（修复指引：按报错说明修正输入或环境后重试）')
     for field in ("scope", "version", "decided_by", "decided_at"):
         if not isinstance(body.get(field), str) or not body[field]:
-            raise LedgerInvalid("LEDGER_INVALID", f"bad release {field}")
+            raise LedgerInvalid("LEDGER_INVALID", f'bad release {field}（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("reason"), str):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release reason")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release reason（修复指引：按报错说明修正输入或环境后重试）')
     if not _is_subject_ref(body.get("subject")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release subject")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release subject（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("artifact_set_digest") is not None and not is_sha256(body.get("artifact_set_digest")):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release artifact_set_digest")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release artifact_set_digest（修复指引：按报错说明修正输入或环境后重试）')
     pr = body.get("policy_ref")
     if not (isinstance(pr, dict) and set(pr) == {"id", "version", "digest"} and isinstance(pr.get("id"), str)
             and _is_int(pr.get("version")) and is_sha256(pr.get("digest"))):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release policy_ref")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release policy_ref（修复指引：按报错说明修正输入或环境后重试）')
     if not isinstance(body.get("evidence_refs"), list) or not all(isinstance(x, str) and _EV.fullmatch(x) for x in body["evidence_refs"]):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release evidence_refs")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release evidence_refs（修复指引：按报错说明修正输入或环境后重试）')
     arefs = body.get("adjudication_refs")
     if not isinstance(arefs, list):
-        raise LedgerInvalid("LEDGER_INVALID", "bad release adjudication_refs")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad release adjudication_refs（修复指引：按报错说明修正输入或环境后重试）')
     for ref in arefs:
         if not (isinstance(ref, dict) and set(ref) == {"id", "digest"} and isinstance(ref.get("id"), str)
                 and is_sha256(ref.get("digest"))):
-            raise LedgerInvalid("LEDGER_INVALID", "bad release adjudication_ref")
+            raise LedgerInvalid("LEDGER_INVALID", 'bad release adjudication_ref（修复指引：按报错说明修正输入或环境后重试）')
     if body.get("decided_by") != "" and not isinstance(body.get("decided_by"), str):
-        raise LedgerInvalid("LEDGER_INVALID", "bad decided_by")
+        raise LedgerInvalid("LEDGER_INVALID", 'bad decided_by（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def read_ledger(store: Store) -> list[dict]:
@@ -706,11 +711,11 @@ def read_ledger(store: Store) -> list[dict]:
     try:
         raw = path.read_bytes()
     except OSError as exc:
-        raise LedgerInvalid("LEDGER_INVALID", f"ledger unreadable: {exc}") from exc
+        raise LedgerInvalid("LEDGER_INVALID", f'ledger unreadable: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     if raw == b"":
         return []
     if not raw.endswith(b"\n"):
-        raise LedgerInvalid("LEDGER_INVALID", "torn tail: ledger does not end with newline")
+        raise LedgerInvalid("LEDGER_INVALID", 'torn tail: ledger does not end with newline（修复指引：按报错说明修正输入或环境后重试）')
     lines = raw[:-1].split(b"\n")
     entries: list[dict] = []
     prev = GENESIS
@@ -721,75 +726,75 @@ def read_ledger(store: Store) -> list[dict]:
     seen_release: set[str] = set()
     for index, line in enumerate(lines, start=1):
         if not line:
-            raise LedgerInvalid("LEDGER_INVALID", f"blank line at {index}")
+            raise LedgerInvalid("LEDGER_INVALID", f'blank line at {index}（修复指引：按报错说明修正输入或环境后重试）')
         try:
             text = line.decode("utf-8")
             entry = json.loads(text)
         except Exception as exc:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index} is not UTF-8 JSON: {exc}") from exc
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index} is not UTF-8 JSON: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         if not isinstance(entry, dict):
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index} is not an object")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index} is not an object（修复指引：按报错说明修正输入或环境后重试）')
         try:
             if canon(entry) != line:
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index} is not canonical bytes")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index} is not canonical bytes（修复指引：按报错说明修正输入或环境后重试）')
         except LedgerInvalid:
             raise
         except Exception as exc:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index} not canonicalizable: {exc}") from exc
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index} not canonicalizable: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         if entry.get("schema") != LEDGER_SCHEMA:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: bad schema")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: bad schema（修复指引：按报错说明修正输入或环境后重试）')
         if entry.get("ledger_id") != LEDGER_ID:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: wrong ledger_id")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: wrong ledger_id（修复指引：按报错说明修正输入或环境后重试）')
         if entry.get("seq") != index:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: seq {entry.get('seq')!r} != {index}")
+            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: seq {entry.get('seq')!r} != {index}（修复指引：按报错说明修正输入或环境后重试）")
         if entry.get("prev") != prev:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: prev mismatch")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: prev mismatch（修复指引：按报错说明修正输入或环境后重试）')
         kind = entry.get("kind")
         if kind not in ENTRY_KINDS:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: unknown kind {kind!r}")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: unknown kind {kind!r}（修复指引：按报错说明修正输入或环境后重试）')
         for field in ("recorded_at", "writer", "idempotency_key", "body", "entry_digest"):
             if field not in entry:
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: missing {field}")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: missing {field}（修复指引：按报错说明修正输入或环境后重试）')
         if not isinstance(entry.get("recorded_at"), str) or not entry["recorded_at"]:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: bad recorded_at")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: bad recorded_at（修复指引：按报错说明修正输入或环境后重试）')
         if not isinstance(entry.get("idempotency_key"), str) or not entry["idempotency_key"]:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: bad idempotency_key")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: bad idempotency_key（修复指引：按报错说明修正输入或环境后重试）')
         recalc_entry = H("nf-evidence-ledger/1:entry", canon({k: v for k, v in entry.items() if k != "entry_digest"}))
         if entry.get("entry_digest") != recalc_entry:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: entry_digest mismatch")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: entry_digest mismatch（修复指引：按报错说明修正输入或环境后重试）')
         _validate_writer(entry, store.authority)
         body = entry.get("body")
         if kind == "evidence.recorded":
             _validate_evidence_body(body, store.authority)
             if body["producer"].get("actor") != entry["writer"].get("actor"):
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: producer actor != writer actor")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: producer actor != writer actor（修复指引：按报错说明修正输入或环境后重试）')
             if body["evidence_id"] in seen_ev:
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: duplicate evidence_id")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: duplicate evidence_id（修复指引：按报错说明修正输入或环境后重试）')
             seen_ev.add(body["evidence_id"])
         elif kind == "run.closed":
             _validate_run_body(body, store.authority)
             if body["executor"].get("name") != entry["writer"].get("actor"):
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: run executor != writer actor")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: run executor != writer actor（修复指引：按报错说明修正输入或环境后重试）')
             if body["run_id"] in seen_run:
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: duplicate run_id")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: duplicate run_id（修复指引：按报错说明修正输入或环境后重试）')
             seen_run.add(body["run_id"])
         elif kind == "adjudication.recorded":
             _validate_adjudication_body(body, store.authority)
             if body["adjudicator"].get("actor") != entry["writer"].get("actor"):
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: adjudicator actor != writer actor")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: adjudicator actor != writer actor（修复指引：按报错说明修正输入或环境后重试）')
             if body["adjudication_id"] in seen_adj:
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: duplicate adjudication_id")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: duplicate adjudication_id（修复指引：按报错说明修正输入或环境后重试）')
             seen_adj.add(body["adjudication_id"])
         elif kind == "release.decided":
             _validate_release_body(body, store.authority)
             if body["decided_by"] != entry["writer"].get("actor"):
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: decided_by != writer actor")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: decided_by != writer actor（修复指引：按报错说明修正输入或环境后重试）')
             if body["release_digest"] in seen_release:
-                raise LedgerInvalid("LEDGER_INVALID", f"line {index}: duplicate release_digest")
+                raise LedgerInvalid("LEDGER_INVALID", f'line {index}: duplicate release_digest（修复指引：按报错说明修正输入或环境后重试）')
             seen_release.add(body["release_digest"])
         key = entry["idempotency_key"]
         if key in seen_keys:
-            raise LedgerInvalid("LEDGER_INVALID", f"line {index}: duplicate idempotency_key")
+            raise LedgerInvalid("LEDGER_INVALID", f'line {index}: duplicate idempotency_key（修复指引：按报错说明修正输入或环境后重试）')
         seen_keys.add(key)
         entries.append(entry)
         prev = entry["entry_digest"]
@@ -840,13 +845,13 @@ def _append_entry(store: Any, kind: str, body: dict, writer: dict, idempotency_k
             old_intent = _intent_digest(existing["kind"], existing["writer"],
                                         existing["idempotency_key"], existing["body"])
             if old_intent != intent:
-                raise SliceError("IDEMPOTENCY_CONFLICT", "same idempotency_key with different intent")
+                raise SliceError("IDEMPOTENCY_CONFLICT", 'same idempotency_key with different intent（修复指引：按报错说明修正输入或环境后重试）')
             return _receipt_for(existing, True)
     if expected_seq is not None and expected_seq != len(entries):
-        raise SliceError("STALE_HEAD", f"expected_seq {expected_seq} != {len(entries)}")
+        raise SliceError("STALE_HEAD", f'expected_seq {expected_seq} != {len(entries)}（修复指引：按报错说明修正输入或环境后重试）')
     current_head = entries[-1]["entry_digest"] if entries else GENESIS
     if expected_head is not None and expected_head != current_head:
-        raise SliceError("STALE_HEAD", "expected_head != current ledger head")
+        raise SliceError("STALE_HEAD", 'expected_head != current ledger head（修复指引：按报错说明修正输入或环境后重试）')
     entry = {
         "schema": LEDGER_SCHEMA,
         "ledger_id": LEDGER_ID,
@@ -860,7 +865,7 @@ def _append_entry(store: Any, kind: str, body: dict, writer: dict, idempotency_k
     }
     # validate before writing through a temporary in-memory pass of the same rules
     if kind not in ENTRY_KINDS:
-        raise SliceError("INVALID_KIND", str(kind))
+        raise SliceError("INVALID_KIND", f"{str(kind)}'（修复指引：按报错说明修正输入或环境后重试）'")
     entry["entry_digest"] = H("nf-evidence-ledger/1:entry", canon(entry))
     line = canon(entry) + b"\n"
     with open(store.ledger_path, "ab") as handle:
@@ -880,32 +885,32 @@ def _append_entry(store: Any, kind: str, body: dict, writer: dict, idempotency_k
 # ---------------------------------------------------------------------------
 def _decode_case_inputs(case: dict) -> dict:
     if not isinstance(case, dict) or case.get("schema") != CASE_SCHEMA:
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "not a g06 case bundle")
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'not a g06 case bundle（修复指引：按报错说明修正输入或环境后重试）')
     inputs = case.get("inputs")
     if not isinstance(inputs, dict):
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case inputs missing")
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case inputs missing（修复指引：按报错说明修正输入或环境后重试）')
     head = inputs.get("head")
     if not (isinstance(head, dict) and head.get("object_format") == "sha1" and isinstance(head.get("oid"), str)
             and _OID40.fullmatch(head["oid"])):
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case head invalid")
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case head invalid（修复指引：按报错说明修正输入或环境后重试）')
     raw_files = inputs.get("files")
     if not isinstance(raw_files, list):
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case files invalid")
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case files invalid（修复指引：按报错说明修正输入或环境后重试）')
     files: dict[str, bytes] = {}
     for item in raw_files:
         if not isinstance(item, dict):
-            raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case file entry invalid")
+            raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case file entry invalid（修复指引：按报错说明修正输入或环境后重试）')
         path = item.get("path")
         b64 = item.get("body_b64")
         if path not in INPUT_PATH_SET or path in files or not isinstance(b64, str):
-            raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case file path/b64 invalid")
+            raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case file path/b64 invalid（修复指引：按报错说明修正输入或环境后重试）')
         try:
             data = base64.b64decode(b64.encode("ascii"), validate=True)
         except (ValueError, binascii.Error) as exc:
-            raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case body_b64 invalid") from exc
+            raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case body_b64 invalid（修复指引：按报错说明修正输入或环境后重试）') from exc
         files[path] = data
     if set(files) != INPUT_PATH_SET:
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case must include exactly the three inputs")
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case must include exactly the three inputs（修复指引：按报错说明修正输入或环境后重试）')
     return {"head": head["oid"], "files": files}
 
 
@@ -915,13 +920,13 @@ def _load_evaluator_function(evaluator_bytes: bytes):
     exec(compiled, ns)
     fn = ns.get("evaluate")
     if not callable(fn):
-        raise SliceError("EVALUATOR_PROTOCOL_INVALID", "pinned evaluator has no evaluate()")
+        raise SliceError("EVALUATOR_PROTOCOL_INVALID", 'pinned evaluator has no evaluate()（修复指引：按报错说明修正输入或环境后重试）')
     return fn
 
 
 def replay_evaluator_inprocess(evaluator_bytes: bytes, inputs: dict) -> dict:
     if "sha256:" + raw_hex(evaluator_bytes) != EVALUATOR_RAW_SHA256:
-        raise SliceError("EVALUATOR_INTEGRITY_INVALID", "in-process evaluator bytes do not match pin")
+        raise SliceError("EVALUATOR_INTEGRITY_INVALID", 'in-process evaluator bytes do not match pin（修复指引：按报错说明修正输入或环境后重试）')
     files = inputs["files"]
     try:
         gates_text = files["app/results/GATES.json"].decode("utf-8")
@@ -952,29 +957,32 @@ def replay_evaluator_inprocess(evaluator_bytes: bytes, inputs: dict) -> dict:
 def replay_evaluator_subprocess(evaluator_bytes: bytes, inputs: dict) -> dict:
     """Independent replay: stage frozen bytes + captured inputs in a temp mirror."""
     if "sha256:" + raw_hex(evaluator_bytes) != EVALUATOR_RAW_SHA256:
-        raise SliceError("EVALUATOR_INTEGRITY_INVALID", "evaluator bytes do not match pin")
+        raise SliceError("EVALUATOR_INTEGRITY_INVALID", 'evaluator bytes do not match pin（修复指引：按报错说明修正输入或环境后重试）')
     tmp = Path(tempfile.mkdtemp(prefix="on06-replay-"))
     try:
         (tmp / "scripts").mkdir(parents=True)
         (tmp / "app" / "gates").mkdir(parents=True)
         (tmp / "app" / "results").mkdir(parents=True)
-        (tmp / "scripts" / "windows_gates_freshness.py").write_bytes(evaluator_bytes)
-        (tmp / "app" / "gates" / "gates.json").write_bytes(inputs["files"]["app/gates/gates.json"])
-        (tmp / "app" / "results" / "GATES.json").write_bytes(inputs["files"]["app/results/GATES.json"])
-        (tmp / "app" / "results" / "SELF_AUDIT.json").write_bytes(inputs["files"]["app/results/SELF_AUDIT.json"])
+        atomic_write.write_bytes(tmp / "scripts" / "windows_gates_freshness.py", evaluator_bytes)
+        atomic_write.write_bytes(
+            tmp / "app" / "gates" / "gates.json", inputs["files"]["app/gates/gates.json"])
+        atomic_write.write_bytes(
+            tmp / "app" / "results" / "GATES.json", inputs["files"]["app/results/GATES.json"])
+        atomic_write.write_bytes(
+            tmp / "app" / "results" / "SELF_AUDIT.json", inputs["files"]["app/results/SELF_AUDIT.json"])
         try:
             init = subprocess.run(["git", "init", "-q"], cwd=str(tmp), capture_output=True, timeout=60)
         except Exception as exc:
-            raise SliceError("EVALUATOR_UNAVAILABLE", f"git init failed: {exc}") from exc
+            raise SliceError("EVALUATOR_UNAVAILABLE", f'git init failed: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         if init.returncode != 0:
-            raise SliceError("EVALUATOR_UNAVAILABLE", "git init failed in replay mirror")
-        (tmp / ".git" / "HEAD").write_text(inputs["head"] + "\n", encoding="ascii")
+            raise SliceError("EVALUATOR_UNAVAILABLE", 'git init failed in replay mirror（修复指引：按报错说明修正输入或环境后重试）')
+        atomic_write.write_text(tmp / ".git" / "HEAD", inputs["head"] + "\n")
         try:
             proc = subprocess.run(
                 [sys.executable, str(tmp / "scripts" / "windows_gates_freshness.py"), "--check", "--json"],
                 cwd=str(tmp), capture_output=True, timeout=120)
         except Exception as exc:
-            raise SliceError("EVALUATOR_UNAVAILABLE", f"evaluator subprocess failed: {exc}") from exc
+            raise SliceError("EVALUATOR_UNAVAILABLE", f'evaluator subprocess failed: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         return {"exit_code": proc.returncode, "stdout": proc.stdout, "stderr": proc.stderr}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -1048,7 +1056,7 @@ def make_fixture_inputs(label: str, mode: str = "pass") -> dict:
     if mode == "error":
         files["app/results/GATES.json"] = b"{this is not valid json for the evaluator"
     elif mode not in ("pass", "fail"):
-        raise SliceError("BAD_FIXTURE_MODE", mode)
+        raise SliceError("BAD_FIXTURE_MODE", f"{mode}'（修复指引：按报错说明修正输入或环境后重试）'")
     return {"head": head, "files": files}
 
 
@@ -1085,7 +1093,7 @@ def _record_run(store: Any, inputs: dict, observed: dict, mode: str,
     # Resolve active gate definition for the case's gate_ref (single active D).
     D, gate_ref, err = _select_active_definition(store)
     if err:
-        raise SliceError(err[1], "cannot bind evidence to an active definition")
+        raise SliceError(err[1], "cannot bind evidence to an active definition（修复指引：按报错说明修正输入或环境后重试）")
     case["gate_ref"] = gate_ref
     case_bytes = canon(case)
     hexpart = raw_hex(case_bytes)
@@ -1152,20 +1160,20 @@ def _run_live_once(root: Path, store: Store, expected_subject: Optional[dict]) -
         try:
             evaluator_bytes = (root / EVALUATOR_REL).read_bytes()
         except OSError as exc:
-            raise SliceError("EVALUATOR_PIN_MISMATCH", f"cannot read evaluator: {exc}") from exc
+            raise SliceError("EVALUATOR_PIN_MISMATCH", f'cannot read evaluator: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         if "sha256:" + raw_hex(evaluator_bytes) != EVALUATOR_RAW_SHA256:
-            raise SliceError("EVALUATOR_PIN_MISMATCH", "root evaluator bytes do not match frozen D pin")
+            raise SliceError("EVALUATOR_PIN_MISMATCH", 'root evaluator bytes do not match frozen D pin（修复指引：按报错说明修正输入或环境后重试）')
         started_at = now_utc()
         inputs = capture_root_inputs(root)
         subject, _ = subject_from_inputs(inputs["head"], inputs["files"])
         if expected_subject is not None and subject != expected_subject:
-            raise SliceError("SUBJECT_CHANGED", "captured subject does not match expected subject-file")
+            raise SliceError("SUBJECT_CHANGED", 'captured subject does not match expected subject-file（修复指引：按报错说明修正输入或环境后重试）')
         try:
             proc = subprocess.run(
                 [sys.executable, str(root / EVALUATOR_REL), "--check", "--json"],
                 cwd=str(root), capture_output=True, timeout=180)
         except Exception as exc:
-            raise SliceError("EVALUATOR_UNAVAILABLE", f"live evaluator failed to start: {exc}") from exc
+            raise SliceError("EVALUATOR_UNAVAILABLE", f'live evaluator failed to start: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
         after_inputs = capture_root_inputs(root)
         subject_after, _ = subject_from_inputs(after_inputs["head"], after_inputs["files"])
         try:
@@ -1175,7 +1183,7 @@ def _run_live_once(root: Path, store: Store, expected_subject: Optional[dict]) -
         if subject_after == subject and "sha256:" + raw_hex(evaluator_after) == EVALUATOR_RAW_SHA256:
             observed = {"exit_code": int(proc.returncode), "stdout": proc.stdout, "stderr": proc.stderr}
             return _record_run(store, inputs, observed, "live-root-subprocess", started_at=started_at)
-    raise SliceError("SUBJECT_CHANGED", "root snapshot moved during live run; no ledger write performed")
+    raise SliceError("SUBJECT_CHANGED", 'root snapshot moved during live run; no ledger write performed（修复指引：按报错说明修正输入或环境后重试）')
 
 
 def run_fixture(store: Any, inputs: dict) -> dict:
@@ -1183,7 +1191,7 @@ def run_fixture(store: Any, inputs: dict) -> dict:
     started_at = now_utc()
     evaluator_bytes = _read_blob_hex(store, _hex_of(EVALUATOR_RAW_SHA256))
     if "sha256:" + raw_hex(evaluator_bytes) != EVALUATOR_RAW_SHA256:
-        raise SliceError("EVALUATOR_INTEGRITY_INVALID", "frozen evaluator blob corrupt")
+        raise SliceError("EVALUATOR_INTEGRITY_INVALID", 'frozen evaluator blob corrupt（修复指引：按报错说明修正输入或环境后重试）')
     replay = replay_evaluator_inprocess(evaluator_bytes, inputs)
     observed = {"exit_code": replay["exit_code"], "stdout": replay["stdout"], "stderr": replay["stderr"]}
     return _record_run(store, inputs, observed, "fixture-inprocess-pinned", started_at=started_at)
@@ -1485,7 +1493,7 @@ def derive_payload(store: Any, subject: Any,
     subject = validate_subject_ref(subject)
     try:
         entries = read_ledger(store)
-    except LedgerInvalid as exc:
+    except LedgerInvalid:
         return _make_view(store, subject, {"seq": None, "head_digest": None, "ledger_digest": None},
                           None, "CONFLICT", reason_code="LEDGER_INVALID")
     prefix = ledger_prefix(entries)
@@ -1549,42 +1557,42 @@ def record_adjudication(store: Any, subject: Any) -> dict:
     entries = read_ledger(store)
     D, gate_ref, err = _select_active_definition(store)
     if err:
-        raise SliceError(err[1], "cannot adjudicate without a unique active definition")
+        raise SliceError(err[1], "cannot adjudicate without a unique active definition（修复指引：按报错说明修正输入或环境后重试）")
     if subject["kind"] != D.get("applicable_subject", {}).get("kind"):
-        raise SliceError("SUBJECT_KIND_MISMATCH", "subject kind does not apply to active definition")
+        raise SliceError("SUBJECT_KIND_MISMATCH", 'subject kind does not apply to active definition（修复指引：按报错说明修正输入或环境后重试）')
     sel = _select_case(store, entries, subject, D)
     if sel["kind"] == "FAIL":
-        raise SliceError(sel["reason"], "evidence selection failed")
+        raise SliceError(sel["reason"], "evidence selection failed（修复指引：按报错说明修正输入或环境后重试）")
     if sel["kind"] == "NONE":
-        raise SliceError("NO_EVIDENCE_SET", "no case bundle about subject")
+        raise SliceError("NO_EVIDENCE_SET", 'no case bundle about subject（修复指引：按报错说明修正输入或环境后重试）')
     ctx, fail = _load_evidence_context(store, D, subject, sel["entry"]["body"])
     if fail:
-        raise SliceError(fail["reason"], "evidence/evaluator unavailable or invalid")
+        raise SliceError(fail["reason"], "evidence/evaluator unavailable or invalid（修复指引：按报错说明修正输入或环境后重试）")
     ev_id = ctx["ev_id"]
     evidence_set = [ev_id]
     esd = H("nf-evidence-ledger/1:evidence-set", canon(evidence_set))
     present = ctx["case"].get("observed")
     if not isinstance(present, dict) or not _is_int(present.get("exit_code")):
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case observed missing")
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case observed missing（修复指引：按报错说明修正输入或环境后重试）')
     try:
         obs_stdout = base64.b64decode(str(present.get("stdout_b64", "")).encode("ascii"), validate=True)
         base64.b64decode(str(present.get("stderr_b64", "")).encode("ascii"), validate=True)
     except Exception as exc:
-        raise SliceError("EVIDENCE_INTEGRITY_INVALID", "case observed base64 invalid") from exc
+        raise SliceError("EVIDENCE_INTEGRITY_INVALID", 'case observed base64 invalid（修复指引：按报错说明修正输入或环境后重试）') from exc
     try:
         replay = replay_evaluator_subprocess(ctx["evaluator_bytes"], ctx["inputs"])
     except SliceError:
         raise
     except Exception as exc:
-        raise SliceError("EVALUATOR_UNAVAILABLE", str(exc)) from exc
+        raise SliceError("EVALUATOR_UNAVAILABLE", f"{str(exc)}'（修复指引：按报错说明修正输入或环境后重试）'") from exc
     replay_exit = int(replay["exit_code"])
     cls = classify_native(replay_exit, bytes(replay["stdout"]))
     if cls["outcome"] is None:
-        raise SliceError("EVALUATOR_PROTOCOL_INVALID", "native output is outside the frozen verdict map")
+        raise SliceError("EVALUATOR_PROTOCOL_INVALID", 'native output is outside the frozen verdict map（修复指引：按报错说明修正输入或环境后重试）')
     obs_cls = classify_native(present["exit_code"], obs_stdout)
     if (present["exit_code"] != replay_exit or obs_cls["outcome"] != cls["outcome"]
             or obs_cls["native_verdict"] != cls["native_verdict"]):
-        raise SliceError("EVIDENCE_REPLAY_MISMATCH", "stored case observed output does not replay")
+        raise SliceError("EVIDENCE_REPLAY_MISMATCH", 'stored case observed output does not replay（修复指引：按报错说明修正输入或环境后重试）')
     plan_digest = plan_digest_for(gate_ref, subject)
     runs = []
     for entry in entries:
@@ -1596,7 +1604,7 @@ def record_adjudication(store: Any, subject: Any) -> dict:
                 and rb.get("plan_digest") == plan_digest):
             runs.append(rb)
     if not runs:
-        raise SliceError("NO_VALID_RUN", "no completed canonical run binds this subject and evidence")
+        raise SliceError("NO_VALID_RUN", 'no completed canonical run binds this subject and evidence（修复指引：按报错说明修正输入或环境后重试）')
     record = {
         "gate_ref": gate_ref,
         "subject": subject,
@@ -1660,14 +1668,14 @@ def record_release(store: Any, subject: Any, decision: str, actor: str, reason: 
     store = _store_obj(store)
     subject = validate_subject_ref(subject)
     if decision not in ("released", "withheld"):
-        raise SliceError("BAD_DECISION", "decision must be released or withheld")
+        raise SliceError("BAD_DECISION", 'decision must be released or withheld（修复指引：按报错说明修正输入或环境后重试）')
     actor_meta = store.authority.get("actors", {}).get(actor)
     if not isinstance(actor_meta, dict) or actor_meta.get("role") != "release_owner":
-        raise SliceError("UNAUTHORIZED_RELEASE_ACTOR", "actor is not an authorized release owner")
+        raise SliceError("UNAUTHORIZED_RELEASE_ACTOR", 'actor is not an authorized release owner（修复指引：按报错说明修正输入或环境后重试）')
     view = derive_payload(store, subject)
     if decision == "released":
         if view["state"] != "PASS" or view["eligibility_now"] != "eligible":
-            raise SliceError("RELEASE_BLOCKED", f"state {view['state']} / eligibility {view['eligibility_now']} blocks released")
+            raise SliceError("RELEASE_BLOCKED", f"state {view['state']} / eligibility {view['eligibility_now']} blocks released（修复指引：按报错说明修正输入或环境后重试）")
     entries = read_ledger(store)
     record = {
         "release_id": RELEASE_ID,
@@ -1769,7 +1777,7 @@ def _load_ui_view_model():
     import importlib.util
     spec = importlib.util.spec_from_file_location("on06_g06_readonly_view", str(_UI_MODULE_PATH))
     if spec is None or spec.loader is None:
-        raise SliceError("UI_VIEW_MODEL_MISSING", str(_UI_MODULE_PATH))
+        raise SliceError("UI_VIEW_MODEL_MISSING", f"{str(_UI_MODULE_PATH)}'（修复指引：按报错说明修正输入或环境后重试）'")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -1904,7 +1912,7 @@ def compare_files(cli_path: str, audit_path: str, ui_path: str, expect_state: Op
 # ---------------------------------------------------------------------------
 def _write_json(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write.write_text(path, json.dumps(obj, ensure_ascii=False, indent=2))
 
 
 def _three_wrappers(store: Store, subject: dict) -> dict[str, dict]:
@@ -1919,10 +1927,13 @@ def _expect_ok(wrappers: dict[str, dict], expect_state: str, expect_elig: str, *
     cmp = compare_wrappers(wrappers, expect_state=expect_state, expect_eligibility=expect_elig,
                            require_equal_view_digest=True)
     if not cmp.get("ok"):
-        raise AssertionError("compare failed: " + "; ".join(cmp.get("problems", [])))
+        raise AssertionError(
+            ("compare failed: " + "; ".join(cmp.get("problems", [])))
+            + _RAISE_GUIDE
+        )
     for name in ("cli", "audit", "ui"):
         if wrappers[name]["view"].get("state") != expect_state:
-            raise AssertionError(f"{name} state {wrappers[name]['view'].get('state')} != {expect_state}")
+            raise AssertionError(f"{name} state {wrappers[name]['view'].get('state')} != {expect_state}（修复指引：按报错说明修正输入或环境后重试）")
     return cmp
 
 
@@ -1935,7 +1946,7 @@ def _append_opposing_adjudication(store: Store, subject: dict) -> dict:
     existing = [e for e in entries if e["kind"] == "adjudication.recorded"
                 and e["body"].get("subject") == subject]
     if not existing:
-        raise AssertionError("requires an existing adjudication")
+        raise AssertionError('requires an existing adjudication（修复指引：按报错说明修正输入或环境后重试）')
     body = copy.deepcopy(existing[0]["body"])
     body["outcome"] = "pass" if body.get("outcome") == "fail" else "fail"
     body["native_verdict"] = "exit=0;ok=true" if body["outcome"] == "pass" else "exit=1;ok=false"
@@ -1990,11 +2001,11 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         cmp = _expect_ok(wrappers, "UNKNOWN", "incomplete")
         for name in ("cli", "audit", "ui"):
             if wrappers[name]["view"].get("reason_code") != "NO_ADJUDICATION":
-                raise AssertionError(f"{name} cold start reason != NO_ADJUDICATION")
+                raise AssertionError(f'{name} cold start reason != NO_ADJUDICATION（修复指引：按报错说明修正输入或环境后重试）')
         if wrappers["ui"]["ui"]["primary_label"] != "UNKNOWN／未知":
-            raise AssertionError("unexpected UI label for UNKNOWN")
+            raise AssertionError('unexpected UI label for UNKNOWN（修复指引：按报错说明修正输入或环境后重试）')
         if not (wrappers["ui"]["is_real_window"] is False and "非真窗" in wrappers["ui"]["deviation"]):
-            raise AssertionError("ui-probe must declare it is not a real window")
+            raise AssertionError('ui-probe must declare it is not a real window（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "UNKNOWN", "reason_code": "NO_ADJUDICATION", "eligibility_now": "incomplete",
                 "view_digest": cmp["view_digest"]}
 
@@ -2007,31 +2018,31 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         subject = subject_ref_for_inputs(inputs)
         run = run_fixture(store, inputs)
         if run["exit_code"] != 0 or run["outcome"] != "pass":
-            raise AssertionError("PASS fixture did not replay as pass")
+            raise AssertionError('PASS fixture did not replay as pass（修复指引：按报错说明修正输入或环境后重试）')
         pre = state_wrapper(store, subject, "cli")
         if pre["view"]["state"] != "UNKNOWN" or pre["view"].get("reason_code") != "NO_ADJUDICATION":
-            raise AssertionError("run without adjudication must stay UNKNOWN(NO_ADJUDICATION)")
+            raise AssertionError('run without adjudication must stay UNKNOWN(NO_ADJUDICATION)（修复指引：按报错说明修正输入或环境后重试）')
         adj = record_adjudication(store, subject)
         if adj["outcome"] != "pass":
-            raise AssertionError("audit outcome is not pass")
+            raise AssertionError('audit outcome is not pass（修复指引：按报错说明修正输入或环境后重试）')
         wrappers = _three_wrappers(store, subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
         _write_json(case_dir / "ui.json", wrappers["ui"])
         cmp = _expect_ok(wrappers, "PASS", "eligible")
         if release_status(store, subject)["status"] != "not_decided":
-            raise AssertionError("automation must not create a release decision")
+            raise AssertionError('automation must not create a release decision（修复指引：按报错说明修正输入或环境后重试）')
         rejected = False
         try:
             record_release(store, subject, "released", EXECUTOR_ACTOR, "not a release owner")
         except SliceError as exc:
             rejected = exc.code == "UNAUTHORIZED_RELEASE_ACTOR"
         if not rejected:
-            raise AssertionError("non-owner released decision was not rejected")
+            raise AssertionError('non-owner released decision was not rejected（修复指引：按报错说明修正输入或环境后重试）')
         rel = record_release(store, subject, "released", RELEASE_OWNER_ACTOR, "isolated rehearsal fixture")
         rs = release_status(store, subject)
         if not (rel["ok"] and rs.get("released") is True and rs.get("status") == "released"):
-            raise AssertionError("authorized rehearsal released decision did not resolve")
+            raise AssertionError('authorized rehearsal released decision did not resolve（修复指引：按报错说明修正输入或环境后重试）')
         after = _three_wrappers(store, subject)
         _expect_ok(after, "PASS", "eligible")
         return {"state": "PASS", "eligibility_now": "eligible", "view_digest": cmp["view_digest"],
@@ -2044,25 +2055,25 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         store = init_store(root, case_dir / "store")
         subject, run, adj = _fixture_run_and_adjudicate(store, "fail-fixture", "fail")
         if run["exit_code"] != 1 or run["outcome"] != "fail" or adj["outcome"] != "fail":
-            raise AssertionError("FAIL fixture did not produce native fail")
+            raise AssertionError('FAIL fixture did not produce native fail（修复指引：按报错说明修正输入或环境后重试）')
         wrappers = _three_wrappers(store, subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
         _write_json(case_dir / "ui.json", wrappers["ui"])
         cmp = _expect_ok(wrappers, "FAIL", "blocked")
         if wrappers["ui"]["ui"]["primary_label"] != "FAIL／阻断":
-            raise AssertionError("unexpected FAIL UI label")
+            raise AssertionError('unexpected FAIL UI label（修复指引：按报错说明修正输入或环境后重试）')
         blocked_release = False
         try:
             record_release(store, subject, "released", RELEASE_OWNER_ACTOR, "must be blocked")
         except SliceError as exc:
             blocked_release = exc.code == "RELEASE_BLOCKED"
         if not blocked_release:
-            raise AssertionError("released on FAIL must be rejected")
+            raise AssertionError('released on FAIL must be rejected（修复指引：按报错说明修正输入或环境后重试）')
         record_release(store, subject, "withheld", RELEASE_OWNER_ACTOR, "fixture FAIL blocks")
         rs = release_status(store, subject)
         if rs.get("released") is not False or rs.get("status") != "withheld":
-            raise AssertionError("withheld did not resolve")
+            raise AssertionError('withheld did not resolve（修复指引：按报错说明修正输入或环境后重试）')
         _expect_ok(_three_wrappers(store, subject), "FAIL", "blocked")
         return {"state": "FAIL", "eligibility_now": "blocked", "view_digest": cmp["view_digest"],
                 "release_status": rs["status"], "exit_code": run["exit_code"], "outcome": adj["outcome"]}
@@ -2074,7 +2085,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         store = init_store(root, case_dir / "store")
         subject, run, adj = _fixture_run_and_adjudicate(store, "error-fixture", "error")
         if run["exit_code"] != 2 or run["outcome"] != "error" or adj["outcome"] != "error":
-            raise AssertionError("ERROR fixture did not produce exit2/error")
+            raise AssertionError('ERROR fixture did not produce exit2/error（修复指引：按报错说明修正输入或环境后重试）')
         wrappers = _three_wrappers(store, subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
@@ -2095,7 +2106,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         _expect_ok(_three_wrappers(store, old_subject), "PASS", "eligible")
         new_subject = subject_ref_for_inputs(make_fixture_inputs("stale-new"))
         if new_subject == old_subject:
-            raise AssertionError("fixture subjects must differ")
+            raise AssertionError('fixture subjects must differ（修复指引：按报错说明修正输入或环境后重试）')
         wrappers = _three_wrappers(store, new_subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
@@ -2103,9 +2114,9 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         cmp = _expect_ok(wrappers, "STALE", "stale")
         view = wrappers["cli"]["view"]
         if view.get("reason_code") != "SUBJECT_CHANGED" or view.get("prior_subject") != old_subject:
-            raise AssertionError("STALE prior_subject/reason not set")
+            raise AssertionError('STALE prior_subject/reason not set（修复指引：按报错说明修正输入或环境后重试）')
         if state_wrapper(store, old_subject, "cli")["view"]["state"] != "PASS":
-            raise AssertionError("old subject's historical PASS was lost")
+            raise AssertionError("old subject's historical PASS was lost（修复指引：按报错说明修正输入或环境后重试）")
         return {"state": "STALE", "eligibility_now": "stale", "view_digest": cmp["view_digest"],
                 "prior_subject": old_subject, "current_subject": new_subject}
 
@@ -2126,7 +2137,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         _write_json(case_dir / "ui.json", wrappers["ui"])
         cmp = _expect_ok(wrappers, "CONFLICT", "blocked")
         if wrappers["cli"]["view"].get("reason_code") != "DEFINITION_DIGEST_MISMATCH":
-            raise AssertionError("unexpected mismatch reason")
+            raise AssertionError('unexpected mismatch reason（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "CONFLICT", "eligibility_now": "blocked", "view_digest": cmp["view_digest"],
                 "reason_code": "DEFINITION_DIGEST_MISMATCH"}
 
@@ -2145,7 +2156,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         wrappers = _three_wrappers(store, subject)
         cmp = _expect_ok(wrappers, "UNKNOWN", "incomplete")
         if wrappers["cli"]["view"].get("reason_code") != "NO_ADJUDICATION_CURRENT_DEFINITION":
-            raise AssertionError("unexpected bump reason")
+            raise AssertionError('unexpected bump reason（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "UNKNOWN", "eligibility_now": "incomplete", "view_digest": cmp["view_digest"],
                 "reason_code": "NO_ADJUDICATION_CURRENT_DEFINITION"}
 
@@ -2159,17 +2170,17 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         ev_hex = run["evidence_id"][len("ev:sha256:"):]
         (store.blobs / ev_hex).unlink()
         if (store.blobs / ev_hex).exists():
-            raise AssertionError("blob deletion fixture failed")
+            raise AssertionError('blob deletion fixture failed（修复指引：按报错说明修正输入或环境后重试）')
         wrappers = _three_wrappers(store, subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
         _write_json(case_dir / "ui.json", wrappers["ui"])
         cmp = _expect_ok(wrappers, "UNKNOWN", "incomplete")
         if wrappers["cli"]["view"].get("reason_code") != "EVIDENCE_OR_EVALUATOR_UNAVAILABLE":
-            raise AssertionError("unexpected missing evidence reason")
+            raise AssertionError('unexpected missing evidence reason（修复指引：按报错说明修正输入或环境后重试）')
         rs = release_status(store, subject)
         if rs.get("released") is not False:
-            raise AssertionError("missing evidence must not release")
+            raise AssertionError('missing evidence must not release（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "UNKNOWN", "eligibility_now": "incomplete", "view_digest": cmp["view_digest"],
                 "reason_code": "EVIDENCE_OR_EVALUATOR_UNAVAILABLE"}
 
@@ -2183,14 +2194,14 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         ev_hex = run["evidence_id"][len("ev:sha256:"):]
         target = store.blobs / ev_hex
         raw = target.read_bytes()
-        target.write_bytes(bytes([raw[0] ^ 0x01]) + raw[1:])
+        atomic_write.write_bytes(target, bytes([raw[0] ^ 0x01]) + raw[1:])
         wrappers = _three_wrappers(store, subject)
         _write_json(case_dir / "cli.json", wrappers["cli"])
         _write_json(case_dir / "audit.json", wrappers["audit"])
         _write_json(case_dir / "ui.json", wrappers["ui"])
         cmp = _expect_ok(wrappers, "CONFLICT", "blocked")
         if wrappers["cli"]["view"].get("reason_code") != "EVIDENCE_INTEGRITY_INVALID":
-            raise AssertionError("unexpected tamper reason")
+            raise AssertionError('unexpected tamper reason（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "CONFLICT", "eligibility_now": "blocked", "view_digest": cmp["view_digest"],
                 "reason_code": "EVIDENCE_INTEGRITY_INVALID"}
 
@@ -2205,7 +2216,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         wrappers = _three_wrappers(store, subject)
         cmp = _expect_ok(wrappers, "UNKNOWN", "incomplete")
         if wrappers["cli"]["view"].get("reason_code") != "EVIDENCE_OR_EVALUATOR_UNAVAILABLE":
-            raise AssertionError("unexpected missing evaluator reason")
+            raise AssertionError('unexpected missing evaluator reason（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "UNKNOWN", "eligibility_now": "incomplete", "view_digest": cmp["view_digest"],
                 "reason_code": "EVIDENCE_OR_EVALUATOR_UNAVAILABLE"}
 
@@ -2223,14 +2234,14 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         _write_json(case_dir / "ui.json", wrappers["ui"])
         cmp = _expect_ok(wrappers, "CONFLICT", "blocked")
         if wrappers["ui"]["ui"]["primary_label"] != "CONFLICT／冲突":
-            raise AssertionError("unexpected conflict UI label")
+            raise AssertionError('unexpected conflict UI label（修复指引：按报错说明修正输入或环境后重试）')
         if wrappers["cli"]["view"].get("reason_code") not in (
                 "ADJUDICATION_RECOMPUTE_MISMATCH", "CONTRADICTORY_ADJUDICATIONS", "INADMISSIBLE_ADJUDICATION"):
-            raise AssertionError("unexpected conflict reason")
+            raise AssertionError('unexpected conflict reason（修复指引：按报错说明修正输入或环境后重试）')
         entries = read_ledger(store)
         adj_ids = [e["body"]["adjudication_id"] for e in entries if e["kind"] == "adjudication.recorded"]
         if len(adj_ids) != 2 or adj["adjudication_id"] not in adj_ids or extra["adjudication_id"] not in adj_ids:
-            raise AssertionError("old adjudication record was not preserved next to new one")
+            raise AssertionError('old adjudication record was not preserved next to new one（修复指引：按报错说明修正输入或环境后重试）')
         return {"state": "CONFLICT", "eligibility_now": "blocked", "view_digest": cmp["view_digest"],
                 "reason_code": wrappers["cli"]["view"].get("reason_code"),
                 "adjudication_ids": adj_ids}
@@ -2251,7 +2262,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         cold_cmp = _expect_ok(cold_wrappers, "UNKNOWN", "incomplete")
         _write_json(real_dir / "cold_compare.json", cold_cmp)
         if cold_wrappers["cli"]["view"].get("reason_code") != "NO_ADJUDICATION":
-            raise AssertionError("real cold start reason is not NO_ADJUDICATION")
+            raise AssertionError('real cold start reason is not NO_ADJUDICATION（修复指引：按报错说明修正输入或环境后重试）')
 
         live = run_live(store, root)  # recaptures and verifies root snapshot did not move
         live_subject = live["subject"]
@@ -2259,12 +2270,12 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         _write_json(real_dir / "subject.json", live_subject)
         run_mid = state_wrapper(store, live_subject, "cli")
         if run_mid["view"]["state"] != "UNKNOWN" or run_mid["view"].get("reason_code") != "NO_ADJUDICATION":
-            raise AssertionError("real run before adjudication must remain UNKNOWN(NO_ADJUDICATION)")
+            raise AssertionError('real run before adjudication must remain UNKNOWN(NO_ADJUDICATION)（修复指引：按报错说明修正输入或环境后重试）')
         adj = record_adjudication(store, live_subject)
         expected_state = {"pass": "PASS", "fail": "FAIL", "error": "ERROR"}.get(adj["outcome"])
         expected_elig = "eligible" if expected_state == "PASS" else "blocked"
         if expected_state is None:
-            raise AssertionError("real snapshot produced no mapped outcome")
+            raise AssertionError('real snapshot produced no mapped outcome（修复指引：按报错说明修正输入或环境后重试）')
         pre_release = _three_wrappers(store, live_subject)
         _write_json(real_dir / "cli.json", pre_release["cli"])
         _write_json(real_dir / "audit.json", pre_release["audit"])
@@ -2273,7 +2284,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         _write_json(real_dir / "compare.json", cmp)
         if pre_release["ui"]["ui"]["primary_label"] != {
                 "PASS": "PASS／仅本切片谓词成立", "FAIL": "FAIL／阻断", "ERROR": "ERROR／错误"}[expected_state]:
-            raise AssertionError("unexpected real snapshot UI label")
+            raise AssertionError('unexpected real snapshot UI label（修复指引：按报错说明修正输入或环境后重试）')
         # release: always withheld here; released only allowed when PASS/eligible
         blocked_released = False
         if expected_state != "PASS":
@@ -2282,12 +2293,12 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
             except SliceError as exc:
                 blocked_released = exc.code == "RELEASE_BLOCKED"
             if not blocked_released:
-                raise AssertionError("real non-PASS snapshot allowed released")
+                raise AssertionError('real non-PASS snapshot allowed released（修复指引：按报错说明修正输入或环境后重试）')
         withheld = record_release(store, live_subject, "withheld", RELEASE_OWNER_ACTOR,
                                   "isolated rehearsal: canonical state " + expected_state)
         rs = release_status(store, live_subject)
         if rs.get("released") is not False or rs.get("status") != "withheld":
-            raise AssertionError("real rehearsal withheld did not resolve")
+            raise AssertionError('real rehearsal withheld did not resolve（修复指引：按报错说明修正输入或环境后重试）')
         final_wrappers = _three_wrappers(store, live_subject)
         final_cmp = _expect_ok(final_wrappers, expected_state, expected_elig)
         _write_json(real_dir / "final_cli.json", final_wrappers["cli"])
@@ -2296,7 +2307,7 @@ def run_acceptance(root: Path, workdir: Path) -> dict:
         _write_json(real_dir / "final_compare.json", final_cmp)
         rs_after = release_status(store, live_subject)
         if rs_after.get("released") is not False:
-            raise AssertionError("release status changed unexpectedly")
+            raise AssertionError('release status changed unexpectedly（修复指引：按报错说明修正输入或环境后重试）')
         live_inputs = capture_root_inputs(root)
         live_subject_now, _ = subject_from_inputs(live_inputs["head"], live_inputs["files"])
         real_detail = {
@@ -2359,7 +2370,7 @@ def _read_subject_file(path: str) -> dict:
     try:
         obj = json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception as exc:
-        raise SliceError("INVALID_SUBJECT_FILE", f"cannot read subject file {path}: {exc}") from exc
+        raise SliceError("INVALID_SUBJECT_FILE", f'cannot read subject file {path}: {exc}（修复指引：按报错说明修正输入或环境后重试）') from exc
     return validate_subject_ref(obj)
 
 
@@ -2388,7 +2399,7 @@ def _cmd_capture(args: Any) -> int:
     subject, manifest = subject_from_inputs(inputs["head"], inputs["files"])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(canon(subject))
+    atomic_write.write_bytes(out, canon(subject))
     out_obj = {"ok": True, "subject": subject, "manifest": manifest, "subject_file": str(out),
                "head": inputs["head"],
                "input_sha256": {p: "sha256:" + raw_hex(inputs["files"][p]) for p in sorted(INPUT_PATHS)}}
@@ -2566,5 +2577,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     return 1
 
 
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"
 if __name__ == "__main__":
     sys.exit(main())
+

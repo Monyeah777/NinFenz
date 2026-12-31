@@ -33,7 +33,7 @@ Issues = "https://github.com/Monyeah777/NinFenz/issues"
 
 [project.optional-dependencies]
 # 版本真源 = .github/requirements-*.txt（改这里也要同步那边；dependabot 两处都覆盖）。
-ci = ["pyyaml==6.0.3", "PySide6==6.11.2", "jsonschema==4.26.0", "coverage==7.16.1"]
+ci = ["pyyaml==6.0.3", "PySide6==6.11.2", "jsonschema==4.26.0", "coverage==7.16.1", "pytest==9.2.0"]
 lint = ["ruff==0.16.8"]
 audit = ["pip-audit==2.10.1"]
 sast = ["bandit==1.9.4"]
@@ -42,5 +42,6 @@ cockpit = ["jsonschema==4.26.0"]
 render = ["reportlab==5.1.3"]
 dev = [
   "pyyaml==6.0.3", "PySide6==6.11.2", "jsonschema==4.26.0", "coverage==7.16.1",
+  "pytest==9.2.0",
   "ruff==0.16.8", "bandit==1.9.4", "pip-audit==2.10.1",
 ]

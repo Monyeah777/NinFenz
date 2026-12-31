@@ -5,12 +5,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
-
 import json
 import os
 import threading
 from pathlib import Path
+from typing import Any, Dict, Optional
 
 from ._const import PROTO, STATE_NAME
 

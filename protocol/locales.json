@@ -70,11 +70,11 @@
       "translations": {
         "en": {
           "path": "docs/en/terminal.md",
-          "source_sha256": "31f4a02adfea81fd2caea48e2799da48ad01a446bf24d31265fbdbe4ea95fb87"
+          "source_sha256": "59faec53f872fdbf216ce12b10361a496725113517152fba9f9f1150ad959e03"
         },
         "ja": {
           "path": "docs/ja/terminal.md",
-          "source_sha256": "31f4a02adfea81fd2caea48e2799da48ad01a446bf24d31265fbdbe4ea95fb87"
+          "source_sha256": "59faec53f872fdbf216ce12b10361a496725113517152fba9f9f1150ad959e03"
         }
       }
     },

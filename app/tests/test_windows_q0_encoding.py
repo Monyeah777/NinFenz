@@ -32,7 +32,7 @@ def test_machine_path_scan_prunes_target(monkeypatch, tmp_path):
     source = tmp_path / "app" / "core"
     ignored = source / "target" / "release"
     ignored.mkdir(parents=True)
-    (ignored / "artifact.txt").write_text("C:/Users/example", encoding="utf-8")
-    (source / "source.rs").write_text("C:/Users/example", encoding="utf-8")
+    (ignored / "artifact.txt").write_text("D:/data/example", encoding="utf-8")
+    (source / "source.rs").write_text("D:/data/example", encoding="utf-8")
     ok, _, bad = run_gates.check_no_machine_paths()
     assert not ok and bad == ["app/core/source.rs:1"]

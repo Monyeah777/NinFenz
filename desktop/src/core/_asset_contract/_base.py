@@ -12,8 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from core import json_doc, repo_face
 from core.atoms import hash as hash_atom
 
-from ._const import DECL_REL, SCHEMA, _MISSING
-
+from ._const import _MISSING, DECL_REL, SCHEMA
 
 
 # ---------------------------------------------------------------- 基础

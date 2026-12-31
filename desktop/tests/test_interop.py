@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
-from core import interop as ip            # noqa: E402
-from core import lsp_framing as framing   # noqa: E402
+from core import interop as ip  # noqa: E402
+from core import lsp_framing as framing  # noqa: E402
 
 
 def _d():

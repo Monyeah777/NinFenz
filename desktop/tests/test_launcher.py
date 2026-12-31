@@ -182,7 +182,7 @@ class LongRunningNeverTakesTheFastPathTest(unittest.TestCase):
     """
 
     def test_alias_terminal_still_runs_for_real_when_daemon_is_up(self):
-        from core import daemon as dm          # noqa: PLC0415 - 只有本用例需要守护
+        from core import daemon as dm  # noqa: PLC0415 - 只有本用例需要守护
         home = tempfile.mkdtemp(prefix="nf_longrun_")
         self.addCleanup(shutil.rmtree, home, ignore_errors=True)
         env = dict(os.environ, NARRATIVE_FORGE_HOME=home)

@@ -1,10 +1,7 @@
 """`nf keywords`：§17 标签/关键词索引 + §18 扩展口一致性检查。"""
 from __future__ import annotations
 
-import json
 import sys
-
-from core import keywords as kw
 
 
 def run(args, root: str) -> int:

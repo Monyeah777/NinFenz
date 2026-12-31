@@ -5,12 +5,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
-
 import os
 import re
-
-
+from typing import Any, Dict, List, Tuple
 
 #: 门禁函数体里「可能红」的字面落点；一个都不含 ⇒ 该 check 不可能失败（判据空转）
 _GATE_FAIL_TOKENS = ("err=1", "problems.append", 'no "', "no '")

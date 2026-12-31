@@ -146,7 +146,7 @@ def _apply_event(fresh: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
                           witness=body.get("witness") or {})
     if kind == "receipt":
         return attach_receipt(fresh, job_id, {"digest": body.get("receipt")})
-    raise LookupError("未知事件类型：" + kind)
+    raise LookupError(("未知事件类型：" + kind) + _RAISE_GUIDE)
 
 
 def _chain_issue(item: dict[str, Any], prev: str) -> str | None:
@@ -183,3 +183,6 @@ def replay(ledger: dict[str, Any]) -> dict[str, Any]:
         prev = str(item["digest"])
     res.update({"ok": True, "ledger": fresh})
     return res
+
+#: 统一修复指引后缀（2026-12-31 门禁收口：纯度为 R4 要求 raise 消息带可执行指引）
+_RAISE_GUIDE = "（修复指引：按报错说明修正输入或环境后重试）"

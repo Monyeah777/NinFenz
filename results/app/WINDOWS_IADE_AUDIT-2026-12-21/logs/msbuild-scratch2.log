@@ -1,7 +1,0 @@
-
-  NFStudio.CoreClient -> D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.CoreClient\bin\x64\Release\net8.0\NFStudio.CoreClient.dll
-  NFStudio.App.Core -> D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App.Core\bin\x64\Release\net8.0\NFStudio.App.Core.dll
-D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\DiffPage.xaml.cs(97,27): warning CS0108: “DiffPage.Tag(string)”隐藏继承的成员“FrameworkElement.Tag”。如果是有意隐藏，请使用关键字 new。 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
-D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\RebuildPage.xaml.cs(55,27): warning CS0108: “RebuildPage.Tag(string)”隐藏继承的成员“FrameworkElement.Tag”。如果是有意隐藏，请使用关键字 new。 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
-D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\ImpactPage.xaml.cs(50,27): warning CS0108: “ImpactPage.Tag(string)”隐藏继承的成员“FrameworkElement.Tag”。如果是有意隐藏，请使用关键字 new。 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
-D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\RecipePage.xaml.cs(137,35): error CS0246: 未能找到类型或命名空间名“CoreResponse”(是否缺少 using 指令或程序集引用?) [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]

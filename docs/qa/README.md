@@ -20,3 +20,7 @@
 复算：`python -c "import sys;sys.path.insert(0,'desktop/src');from core import layer_reports as l;l.write('.')"` → `python -m pytest desktop/tests/test_layer_reports.py -q`
 
 边界：映射是内部证据索引，不是认证；partial 项保持 partial，外部 OPEN 不因收口关闭。
+
+## 专项手册
+
+- Windows 低层缺陷猎手：[docs/qa/WINDOWS_DEFECT_HUNTER.md](WINDOWS_DEFECT_HUNTER.md)（常驻低层缺陷扫描手册）。
