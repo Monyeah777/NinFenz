@@ -194,7 +194,7 @@ def test_orders_typed_view_model_gains_share_safe_derivation() -> None:
     assert "bool shareSafe = false" in pres
     assert 'shareSafe ? CoreUxText.Get("UxCode_OrderList_Open") : CoreUxText.Get("UxCode_OrderList_ViewEvidence")' in pres
     assert 'shareSafe ? "" : "nf://order/"' in pres
-    assert 'row.State == OrderState.Archived ? CoreUxText.Get("UxCode_OrderList_Archived")' in pres
+    assert 'return shareSafe ? CoreUxText.Get("UxCode_OrderList_Archived")' in pres
     zh = _resw("zh-CN")
     assert zh.get("UxCode_OrderList_Open") == "打开" and zh.get("UxCode_OrderList_ViewEvidence") == "查看证据"
     assert zh.get("UxCode_OrderList_Archived") == "已归档"
