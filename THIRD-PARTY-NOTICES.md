@@ -1,7 +1,7 @@
 # 第三方组件声明（THIRD-PARTY NOTICES）
 
 本文件由 `scripts/gen_third_party_notices.py` 从 **PyPI 官方元数据**生成，**请勿手改**；
-版本真源 = `.github/requirements-*.txt` 的 pin（跨文件去重），机读对照面 = `results/ccos/sbom.json`，新鲜度锚 = 锁文件摘要 `sha256:5e671cfd2031d377`。
+版本真源 = `.github/requirements-*.txt` 的 pin（跨文件去重），机读对照面 = `results/ccos/sbom.json`，新鲜度锚 = 锁文件摘要 `sha256:6d38b3b6e9dfd0be`。
 生成失败时脚本**不写盘**（fail-closed），不会把「查询失败」写进本文件。
 
 ## 归属声明（Attribution）
@@ -27,6 +27,8 @@
 | `lxml` | 6.2.1 | **BSD-3-Clause** | [链接](https://github.com/lxml/lxml) |
 | `pycparser` | 3.12 | **BSD-3-Clause** | [链接](https://github.com/eliben/pycparser) |
 | `pypdf` | 7.4.2 | **BSD-3-Clause** | [链接](https://github.com/py-pdf/pypdf) |
+| `execnet` | 2.1.2 | **MIT** | [链接](https://execnet.readthedocs.io/en/latest/) |
+| `pytest-xdist` | 3.9.0 | **MIT** | [链接](https://github.com/pytest-dev/pytest-xdist) |
 | `boolean-py` | 5.0 | **BSD-2-Clause** | [链接](https://github.com/bastikr/boolean.py) |
 | `cachecontrol` | 0.14.4 | **Apache-2.0** | [链接](https://github.com/psf/cachecontrol) |
 | `certifi` | 2026.10.23 | **MPL-2.0** | [链接](https://github.com/certifi/python-certifi) |
