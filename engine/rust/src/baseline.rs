@@ -32,6 +32,20 @@ fn expected_label(root: &Path) -> String {
     crate::stats::py_str_const(&text, "CHECK_LABEL").unwrap_or_default()
 }
 
+/// 真源 `verify_report._declared`：`getattr(qb, "CHECK_LABEL", None) or ("check1-" + str(EXPECTED_CHECKS))`。
+pub fn check_label(root: &Path) -> String {
+    let lbl = expected_label(root);
+    if !lbl.is_empty() {
+        return lbl;
+    }
+    let text = std::fs::read_to_string(root.join("desktop/src/core/quality_baseline.py"))
+        .unwrap_or_default();
+    match crate::stats::py_int_const(&text, "EXPECTED_CHECKS") {
+        Some(n) => format!("check1-{}", n),
+        None => "check1-None".to_string(),
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct BaselineStats {
     pub verify_version: String,

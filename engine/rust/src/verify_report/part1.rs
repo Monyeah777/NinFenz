@@ -18,7 +18,7 @@ impl Spec {
 }
 
 /// 真源 `SPECS` 逐字（次序即报告 items 的次序）。
-pub(crate) const SPECS: [Spec; 31] = [
+pub(crate) const SPECS: [Spec; 32] = [
     Spec {
         id: "purity",
         name: "架构纯度体检（R1-R7 + 分层阶梯 L1-L4）",
@@ -203,6 +203,12 @@ pub(crate) const SPECS: [Spec; 31] = [
         id: "role_coordinates",
         name: "职能坐标（ADR-0006：核内逐件 / 规则不漂 / verify 只读）",
         module: "role_model",
+        entry: "scan",
+    },
+    Spec {
+        id: "independence",
+        name: "生产/治理双平面 import 边界（闭包零跨界 + 报告可复算）",
+        module: "independence",
         entry: "scan",
     },
 ];

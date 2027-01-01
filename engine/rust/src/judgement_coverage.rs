@@ -115,7 +115,8 @@ fn consumers_of(name: &str, root: &Path, cache: &mut TextCache) -> Vec<String> {
             out.push(rel.to_string());
         }
     }
-    let mut cores = crate::glob::expand(root, "desktop/src/core/*.py");
+    // 真源用 (r / CORE_DIR).rglob("*.py")：含 core/_*/ 私有子包；只列直属会漏消费方。
+    let mut cores = crate::glob::expand(root, "desktop/src/core/**/*.py");
     cores.sort();
     for rel in cores {
         let stem = rel
@@ -135,7 +136,9 @@ fn consumers_of(name: &str, root: &Path, cache: &mut TextCache) -> Vec<String> {
                 .map(|r| r.is_match(text))
                 .unwrap_or(false)
         {
-            out.push(rel.clone());
+            // 真源写作 "%s/%s" % (CORE_DIR, p.name)：只记基名，不带子包目录。
+            let file_name = rel.rsplit('/').next().unwrap_or(&rel);
+            out.push(format!("desktop/src/core/{}", file_name));
         }
     }
     out.sort();

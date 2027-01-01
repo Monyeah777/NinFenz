@@ -254,12 +254,18 @@ pub(crate) fn check_entry_attestation(
                 ));
             }
         }
-        if !scheme.is_empty() {
-            // 本线无 --key-file/SSH 上下文：与真源同口径 —— 缺材料属 WARN「本轮无法校验」，不是 FAIL。
-            warns.push(format!(
-                "{} 有 {} 签名锚但未提供密钥 → 本轮无法校验（修复指引：--key-file <同一密钥>）",
-                eid, scheme
-            ));
+        // 本线无 --key-file/SSH 上下文：与真源 _anchor_material_issues 同口径 ——
+        // 缺材料属 WARN「本轮无法校验」，不是 FAIL；文案按 scheme 分支（hmac 锚不写算法全名）。
+        match scheme.as_str() {
+            "hmac-sha256" => warns.push(format!(
+                "{} 有 hmac 签名锚但未提供密钥 → 本轮无法校验（修复指引：--key-file <同一密钥>）",
+                eid
+            )),
+            "ssh-sig" => warns.push(format!(
+                "{} 有 ssh-sig 锚但未提供 allowed_signers → 本轮无法校验（修复指引：--ssh-allowed-signers <文件>）",
+                eid
+            )),
+            _ => {}
         }
     }
 

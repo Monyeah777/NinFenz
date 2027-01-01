@@ -199,6 +199,51 @@ impl past::Visitor for MetricCollector<'_> {
 }
 
 
+/// 收集一个表达式里的字符串常量（按源码位置）与 GUIDE/_RAISE_GUIDE 名称。
+struct MsgCollector<'a> {
+    out: &'a mut Vec<(u32, String)>,
+    guide: &'a mut bool,
+}
+
+impl past::Visitor for MsgCollector<'_> {
+    fn visit_expr(&mut self, node: past::Expr) {
+        match &node {
+            past::Expr::Constant(k) => {
+                if let past::Constant::Str(s) = &k.value {
+                    self.out.push((u32::from(node.range().start()), s.to_string()));
+                }
+            }
+            past::Expr::Name(n) => {
+                let id = n.id.as_str();
+                if id == "GUIDE" || id == "_RAISE_GUIDE" {
+                    *self.guide = true;
+                }
+            }
+            _ => {}
+        }
+        self.generic_visit_expr(node);
+    }
+
+    fn visit_keyword(&mut self, node: past::Keyword) {
+        d_keyword(self, node);
+    }
+    fn visit_comprehension(&mut self, node: past::Comprehension) {
+        d_comprehension(self, node);
+    }
+    fn visit_arguments(&mut self, node: past::Arguments) {
+        d_arguments(self, node);
+    }
+    fn visit_arg(&mut self, node: past::Arg) {
+        d_arg(self, node);
+    }
+}
+
+/// 把一个参数表达式里的字符串常量 / GUIDE 名称收进 (out, guide)。
+fn collect_msg_parts(e: &past::Expr, out: &mut Vec<(u32, String)>, guide: &mut bool) {
+    let mut v = MsgCollector { out, guide };
+    v.visit_expr(e.clone());
+}
+
 /// JoinedStr 的常量片段拼接（非常量片段忽略）。
 fn joined_str_parts(js: &past::ExprJoinedStr) -> String {
     js.values
@@ -225,25 +270,33 @@ impl Collector<'_> {
         }
     }
 
-    /// raise：首个实参为常量 / 拼接串时记 Raise 事件。
+    /// raise：合并全部实参（位置 + 关键字）里的字符串常量与 f-string 常量段，
+    /// 并按源码位置排序；识别 `GUIDE` / `_RAISE_GUIDE` 名称（真源 `_raise_facts`）。
     fn collect_raise(&mut self, r: &past::StmtRaise, ln: u32, d: usize) {
         let Some(exc) = &r.exc else { return };
         let past::Expr::Call(c) = exc.as_ref() else {
             return;
         };
-        let Some(a0) = c.args.first() else { return };
-        match a0 {
-            past::Expr::Constant(k) => {
-                if let past::Constant::Str(s) = &k.value {
-                    self.push(d, Ev::Raise(ln, s.to_string()));
-                }
-            }
-            past::Expr::JoinedStr(js) => {
-                let parts = joined_str_parts(js);
-                self.push(d, Ev::Raise(ln, parts));
-            }
-            _ => {}
+        if c.args.is_empty() {
+            return;
         }
+        let mut out: Vec<(u32, String)> = Vec::new();
+        let mut guide = false;
+        for a in &c.args {
+            collect_msg_parts(a, &mut out, &mut guide);
+        }
+        for kw in &c.keywords {
+            collect_msg_parts(&kw.value, &mut out, &mut guide);
+        }
+        if out.is_empty() && !guide {
+            return;
+        }
+        out.sort_by_key(|(pos, _)| *pos);
+        let mut msg: String = out.into_iter().map(|(_, s)| s).collect();
+        if guide {
+            msg.push_str("修复指引");
+        }
+        self.push(d, Ev::Raise(ln, msg));
     }
 
     /// import：逐个别名取头部名。
