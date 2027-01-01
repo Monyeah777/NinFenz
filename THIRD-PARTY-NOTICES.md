@@ -1,7 +1,7 @@
 # 第三方组件声明（THIRD-PARTY NOTICES）
 
 本文件由 `scripts/gen_third_party_notices.py` 从 **PyPI 官方元数据**生成，**请勿手改**；
-版本真源 = `.github/requirements-*.txt` 的 pin（跨文件去重），机读对照面 = `results/ccos/sbom.json`，新鲜度锚 = 锁文件摘要 `sha256:7971628e9c92a3bb`。
+版本真源 = `.github/requirements-*.txt` 的 pin（跨文件去重），机读对照面 = `results/ccos/sbom.json`，新鲜度锚 = 锁文件摘要 `sha256:5e671cfd2031d377`。
 生成失败时脚本**不写盘**（fail-closed），不会把「查询失败」写进本文件。
 
 ## 归属声明（Attribution）
@@ -22,6 +22,11 @@
 
 | 组件 | 版本（pin） | 许可证 | 主页 |
 |---|---|---|---|
+| `cffi` | 2.1.1 | **MIT-0** | [链接](https://github.com/python-cffi/cffi) |
+| `cryptography` | 51.0.1 | **Apache-2.0 OR BSD-3-Clause** | [链接](https://pypi.org/project/cryptography/) |
+| `lxml` | 6.2.1 | **BSD-3-Clause** | [链接](https://github.com/lxml/lxml) |
+| `pycparser` | 3.12 | **BSD-3-Clause** | [链接](https://github.com/eliben/pycparser) |
+| `pypdf` | 7.4.2 | **BSD-3-Clause** | [链接](https://github.com/py-pdf/pypdf) |
 | `boolean-py` | 5.0 | **BSD-2-Clause** | [链接](https://github.com/bastikr/boolean.py) |
 | `cachecontrol` | 0.14.4 | **Apache-2.0** | [链接](https://github.com/psf/cachecontrol) |
 | `certifi` | 2026.10.23 | **MPL-2.0** | [链接](https://github.com/certifi/python-certifi) |
@@ -75,6 +80,7 @@
 双许可选择：以下表达式含 OR，本仓使用时应择一履行（当前按最宽松可行项）：
 
 - **Apache-2.0 OR BSD-2-Clause**：`packaging`
+- **Apache-2.0 OR BSD-3-Clause**：`cryptography`
 - **LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only**：`pyside6`, `pyside6-addons`, `pyside6-essentials`, `shiboken6`
 
 PySide6 系列取 **LGPL-3.0-only**，仅门禁/测试链使用，不随 npm 包或 CLI 分发。
