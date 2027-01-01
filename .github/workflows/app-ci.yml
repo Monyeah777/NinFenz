@@ -51,6 +51,8 @@ jobs:
           cache-dependency-path: .github/requirements-ci.txt
       - name: install test deps
         run: pip install -r .github/requirements-ci.txt
+      - name: install app test extras
+        run: pip install --require-hashes -r .github/requirements-app.txt
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
       - name: build core for probes
         run: cargo build --release --manifest-path app/core/Cargo.toml

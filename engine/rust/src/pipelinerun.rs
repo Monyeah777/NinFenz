@@ -44,9 +44,7 @@ mod tests {
     /// `sweep` 路径上**不可达**——`layer_of` 只在处理当前层时写入，层按升序处理 ⇒ 任何值都
     /// ≤ 当前 idx，`>` 永不成立。**不编造夹具去"覆盖"死代码**。
     const PB_KITCHEN: [(&str, &str); 7] = [
-        (
-            "03_管线库/P01_测试.md",
-            r#"```yaml
+        ("03_管线库/P01_测试.md", r#"```yaml
 Pipeline:
   id: P01
   name: 测试
@@ -60,31 +58,22 @@ Pipeline:
     - id: L3
       default_modules: [样本类（已退役）]
 ```
-"#,
-        ),
-        (
-            "04_模块库/关联类/M22_c.md",
-            r#"```yaml
+"#),
+        ("04_模块库/关联类/M22_c.md", r#"```yaml
 machine_contract:
   id: 关联类:M22
   outputs: [toke]
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M00_基座.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M00_基座.md", r#"```yaml
 machine_contract:
   id: M00
   outputs: [tok0]
   events:
     publish: [ev_base]
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M10_a.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M10_a.md", r#"```yaml
 machine_contract:
   id: M10
   inputs: [M99, M11, Ghostx]
@@ -97,11 +86,8 @@ machine_contract:
     inputs:
       M11: object
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M11_b.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M11_b.md", r#"```yaml
 machine_contract:
   id: M11
   outputs: [tokd]
@@ -110,47 +96,29 @@ machine_contract:
       tokc: string
       tokd: number
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/README.md",
-            r#"# 说明，必须被跳过
-"#,
-        ),
-        (
-            "desktop/src/core/registry.json",
-            r#"{"modules": [{"id": "M00"}, {"id": "M99"}]}"#,
-        ),
+"#),
+        ("04_模块库/通用类/README.md", r#"# 说明，必须被跳过
+"#),
+        ("desktop/src/core/registry.json", r#"{"modules": [{"id": "M00"}, {"id": "M99"}]}"#),
     ];
     const PB_BAD: [(&str, &str); 7] = [
-        (
-            "03_管线库/P02_坏件.md",
-            r#"没有围栏的正文
-"#,
-        ),
-        (
-            "04_模块库/关联类/M22_c.md",
-            r#"```yaml
+        ("03_管线库/P02_坏件.md", r#"没有围栏的正文
+"#),
+        ("04_模块库/关联类/M22_c.md", r#"```yaml
 machine_contract:
   id: 关联类:M22
   outputs: [toke]
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M00_基座.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M00_基座.md", r#"```yaml
 machine_contract:
   id: M00
   outputs: [tok0]
   events:
     publish: [ev_base]
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M10_a.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M10_a.md", r#"```yaml
 machine_contract:
   id: M10
   inputs: [M99, M11, Ghostx]
@@ -163,11 +131,8 @@ machine_contract:
     inputs:
       M11: object
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M11_b.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M11_b.md", r#"```yaml
 machine_contract:
   id: M11
   outputs: [tokd]
@@ -176,42 +141,27 @@ machine_contract:
       tokc: string
       tokd: number
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/README.md",
-            r#"# 说明，必须被跳过
-"#,
-        ),
-        (
-            "desktop/src/core/registry.json",
-            r#"{"modules": [{"id": "M00"}, {"id": "M99"}]}"#,
-        ),
+"#),
+        ("04_模块库/通用类/README.md", r#"# 说明，必须被跳过
+"#),
+        ("desktop/src/core/registry.json", r#"{"modules": [{"id": "M00"}, {"id": "M99"}]}"#),
     ];
     const PB_NONE: [(&str, &str); 6] = [
-        (
-            "04_模块库/关联类/M22_c.md",
-            r#"```yaml
+        ("04_模块库/关联类/M22_c.md", r#"```yaml
 machine_contract:
   id: 关联类:M22
   outputs: [toke]
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M00_基座.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M00_基座.md", r#"```yaml
 machine_contract:
   id: M00
   outputs: [tok0]
   events:
     publish: [ev_base]
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M10_a.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M10_a.md", r#"```yaml
 machine_contract:
   id: M10
   inputs: [M99, M11, Ghostx]
@@ -224,11 +174,8 @@ machine_contract:
     inputs:
       M11: object
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/M11_b.md",
-            r#"```yaml
+"#),
+        ("04_模块库/通用类/M11_b.md", r#"```yaml
 machine_contract:
   id: M11
   outputs: [tokd]
@@ -237,17 +184,10 @@ machine_contract:
       tokc: string
       tokd: number
 ```
-"#,
-        ),
-        (
-            "04_模块库/通用类/README.md",
-            r#"# 说明，必须被跳过
-"#,
-        ),
-        (
-            "desktop/src/core/registry.json",
-            r#"{"modules": [{"id": "M00"}, {"id": "M99"}]}"#,
-        ),
+"#),
+        ("04_模块库/通用类/README.md", r#"# 说明，必须被跳过
+"#),
+        ("desktop/src/core/registry.json", r#"{"modules": [{"id": "M00"}, {"id": "M99"}]}"#),
     ];
 
     fn build_pb_fixture(scenario: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
@@ -263,7 +203,7 @@ machine_contract:
     #[test]
     fn sweep_matches_truth_source_branch_by_branch() {
         for (scenario, files, want_issues, want_pipelines, want_notes, want_err, want_detail) in [
-            ("kitchen", &PB_KITCHEN[..], &["P01：模块未在仓库找到：GhostMod（层 L2）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）", "P01：类型冲突：token tokc 同时被声明为 number 与 string（修复指引：对齐各模块 io_types.outputs）", "P01：类型不匹配：M10 期望 M11 提供 object，而 M11 声明输出类型 ['number', 'string']（修复指引：对齐 io_types 或调整依赖）"] as &[&str], 1, 3, None, "P01：模块未在仓库找到：GhostMod（层 L2）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）; P01：类型冲突：token tokc 同时被声明为 number 与 string（修复指引：对齐各模块 io_types.outputs）"),
+            ("kitchen", &PB_KITCHEN[..], &["P01：模块未在仓库找到：GhostMod（层 L2）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）", "P01：模块未在仓库找到：样本类（已退役）（层 L3）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）", "P01：类型冲突：token tokc 同时被声明为 number 与 string（修复指引：对齐各模块 io_types.outputs）", "P01：类型不匹配：M10 期望 M11 提供 object，而 M11 声明输出类型 ['number', 'string']（修复指引：对齐 io_types 或调整依赖）"] as &[&str], 1, 3, None, "P01：模块未在仓库找到：GhostMod（层 L2）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）; P01：模块未在仓库找到：样本类（已退役）（层 L3）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）"),
             ("parsefail", &PB_BAD[..], &[] as &[&str], 0, 0, Some(r#"管线解析失败：<ROOT>/03_管线库/P02_坏件.md（修复指引：检查 frontmatter 与代码围栏闭合）"#), "契约执行异常：管线解析失败：<ROOT>/03_管线库/P02_坏件.md（修复指引：检查 frontmatter 与代码围栏闭合）"),
             ("nopipelines", &PB_NONE[..], &[] as &[&str], 0, 0, None, "管线 0 条零 hard 缺陷（advisory 0）"),
         ] {

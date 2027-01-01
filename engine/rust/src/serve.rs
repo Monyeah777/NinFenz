@@ -69,8 +69,7 @@ mod tests {
     #[test]
     fn argv_root_must_match_worker_root() {
         let allowed = std::env::temp_dir();
-        let denied = std::env::temp_dir().join("nf-serve-denied");
-        std::fs::create_dir_all(&denied).unwrap();
+        let denied = crate::testutil::fixture("serve-denied");
         let err = validate_argv(
             &[
                 "stats".into(),

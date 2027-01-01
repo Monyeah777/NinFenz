@@ -116,13 +116,33 @@ TEMPLATE = r'''
         panic!("真仓库源码里找不到常量 {}", name);
     }
 
+    /// 从真仓库源码里取一个 `NAME = "<字符串>"` 常量。
+    fn baseline_str_const(name: &str) -> String {
+        let src = real_baseline_source();
+        for line in src.lines() {
+            let line = line.trim();
+            if let Some(rest) = line.strip_prefix(name) {
+                let rest = rest.trim_start();
+                if let Some(rest) = rest.strip_prefix('=') {
+                    let rest = rest.trim();
+                    if let Some(rest) = rest.strip_prefix('"') {
+                        if let Some(end) = rest.find('"') {
+                            return rest[..end].to_string();
+                        }
+                    }
+                }
+            }
+        }
+        panic!("真仓库源码里找不到字符串常量 {}", name);
+    }
+
     /// 「基线」那一条把真源当时的两个常量拼进消息——期望串也得按**同一份**常量构造，
     /// 否则真源一改就假红（并发会话正在改它）。
     fn want_for(s: &str) -> String {
         if s.starts_with("声明与真源不一致：基线 ") {
             return format!(
-                "声明与真源不一致：基线 声明=(缺) 真源=? · check1-{} · PASS={}（修复指引：改声明对齐真源）",
-                baseline_const("EXPECTED_CHECKS"),
+                "声明与真源不一致：基线 声明=(缺) 真源=? · {} · PASS={}（修复指引：改声明对齐真源）",
+                baseline_str_const("CHECK_LABEL"),
                 baseline_const("EXPECTED_PASS")
             );
         }
