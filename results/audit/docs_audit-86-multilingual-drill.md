@@ -9,11 +9,13 @@ subjects:
   - desktop/src/core/execution_drill.py:4acc0b5f6197fc8a477856201eee419de8becb1e591a01a2cd7050cfebc72293
   - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
   - desktop/tests/fixtures/execution/p07_en_drill_cases.json:0fea6393ea0cbaf089e0499dd59364ca10f5f51c0ef9080cf34a747cafde9bb7
-  - engine/rust/src/drill_fidelity.rs:ed21dae2e9373b74095698eaf513120a329d5f7534a5d8705ce2755b9d123c2d
+  - engine/rust/src/drill_fidelity.rs:736453a34b6754ebf0cc2b264718f95e2cd420af73e6ef0c15fcef173aa8f8b2
   - protocol/drill_fidelity.json:4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
   - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2027-01-01）：门禁收口：rust 真源夹具/C# 诊断/依赖补充后重绑（2027-01-01）
+
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）

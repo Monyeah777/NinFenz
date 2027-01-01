@@ -114,7 +114,7 @@ l2
         (
             r#"{"format": "json", "glob": "community/*/outputs/*.json", "id": "pack-outputs-vs-schemas", "note": "包产物 ↔ 同名 schema 约定（D2 自动发现）：实测 216 对全绿；无 schema 的件计入 no_schema 缺口，不判死", "schema_siblings": ["schemas/{stem}.schema.json"]}"#,
             &[],
-            r#"{"fields": 0, "files": 422, "format": "json", "no_schema": 206}"#
+            r#"{"fields": 0, "files": 418, "format": "json", "no_schema": 205}"#
         ),
         (
             r#"{"format": "json", "glob": "community/*/outputs/REPORT.json", "id": "pack-reports-io", "link": {"path_field": "sample", "rows_field": "sample_rows"}, "note": "输入输出一致性：REPORT.sample 指向的 CSV 行数必须等于 sample_rows（base 缺省按产物目录与其父目录两候选解析）", "schema_siblings": ["schemas/{stem}.schema.json", "schemas/DOMAIN_REPORT.schema.json"]}"#,
@@ -132,24 +132,24 @@ l2
             r#"{"files": 1, "format": "markdown", "tables": 2}"#
         ),
         (
-            r#"{"format": "json", "id": "ladder-truth", "path": "protocol/LAYERS.json", "required_fields": ["schema", "rules", "tiers"], "sha256": "e4fb9d0b14915a6d249e3f453ba6e8e3a726eacbdf0cd7777588cfcd87151d0d"}"#,
+            r#"{"format": "json", "id": "ladder-truth", "path": "protocol/LAYERS.json", "required_fields": ["schema", "rules", "tiers"], "sha256": "aedf5b200cda968317fc8fd556d3e9d6def4a2fb8ebddbc413a834faf7c28f5d"}"#,
             &[],
             r#"{"fields": 3, "files": 1, "format": "json"}"#
         ),
         (
             r#"{"format": "yaml", "glob": "community/*/protocol.yaml", "id": "pack-protocol-yaml", "note": "包协议声明：YAML 解析后过 check28 用的同一份 protocol.schema.json（不另造方言）", "schema": "protocol/schema/protocol.schema.json"}"#,
             &[],
-            r#"{"fields": 0, "files": 111, "format": "yaml"}"#
+            r#"{"fields": 0, "files": 107, "format": "yaml"}"#
         ),
         (
             r#"{"format": "mmd", "glob": "community/*/outputs/charts/*.mmd", "id": "pack-charts-mermaid", "note": "图表资产：只判「首关键词是合法 Mermaid 图型」，不解析图内容"}"#,
             &[],
-            r#"{"files": 106, "format": "mmd", "kind": "flowchart"}"#
+            r#"{"files": 105, "format": "mmd", "kind": "flowchart"}"#
         ),
         (
             r#"{"format": "graphml", "glob": "community/*/outputs/**/*.graphml", "id": "pack-charts-graphml", "min_nodes": 1, "note": "图结构资产：XML 良构 + 节点/边计数"}"#,
             &[],
-            r#"{"edges": 49, "files": 105, "format": "graphml", "nodes": 24}"#
+            r#"{"edges": 49, "files": 104, "format": "graphml", "nodes": 24}"#
         ),
         (
             r#"{"format": "json", "id": "asset-contracts-self", "note": "本册自检（自指但可证）：声明件自身必须含 schema 与三面键——check40 因此成为它自己的判据", "path": "protocol/asset_contracts.json", "required_fields": ["schema", "data", "code", "script"]}"#,
@@ -211,7 +211,7 @@ l2
         (
             r#"schema-missing"#,
             r#"{"format": "json", "id": "s5", "path": "ok.json", "schema": "nope.json"}"#,
-            &[r#"数据件 ok.json 的 schema 读不到：读不到 nope.json：[WinError 2] 系统找不到指定的文件。: 'D:\\NinFenz\\engine\\rust\\target\\test-fixtures\\asset-data-cases\\nope.json'（修复指引：核对声明里的路径在场）"#],
+            &[r#"数据件 ok.json 的 schema 读不到：读不到 nope.json：[WinError 2] 系统找不到指定的文件。: 'D:\\NinFenz\\app\\windows\\build\\ci-r11-wt\\engine\\rust\\target\\test-fixtures\\asset-data-cases\\nope.json'（修复指引：核对声明里的路径在场）"#],
             r#"{"fields": 0, "files": 1, "format": "json"}"#
         ),
         (
@@ -501,7 +501,7 @@ l2
         assert_eq!(ac_norm(&issues), &[] as &[&str], "聚合 issues 不一致");
         assert_eq!(warns, &[] as &[&str], "聚合 warns 不一致");
         let want: Json = crate::jsonread::convert(
-            &serde_json::from_str::<serde_json::Value>(r#"{"chains": 1, "code": 7, "data": 10, "files": 1378, "index": 1, "no_schema": 206, "script": 4}"#).unwrap(),
+            &serde_json::from_str::<serde_json::Value>(r#"{"chains": 1, "code": 7, "data": 10, "files": 1367, "index": 1, "no_schema": 205, "script": 4}"#).unwrap(),
         )
         .unwrap();
         assert!(crate::jsonread::json_eq(&stats, &want),

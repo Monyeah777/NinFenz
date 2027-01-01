@@ -57,7 +57,7 @@ GATE_VERSION = 1
 GATE_SUITE = "windows-iade"
 GATE_STABLE = "g06-freshness"
 EVALUATOR_REL = "scripts/windows_gates_freshness.py"
-EVALUATOR_RAW_SHA256 = "sha256:8138a334300b2e925bead379edd897ec237d715eb2407526982b5373a100dd92"
+EVALUATOR_RAW_SHA256 = "sha256:01354272d3a899efcdfef37cc71ec7b626f08dba0add1e582d7aa536da3266f3"
 EVALUATOR_VERSION = "1"
 
 SHOULD_ID = "should:on06:g06-required-pass@1"

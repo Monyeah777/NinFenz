@@ -1,7 +1,7 @@
 {
-  "bytes": 15037682,
+  "bytes": 15038313,
   "count": 1019,
-  "digest": "2357ebca906863c2d183a09776b561d192def65f946d3fad40716dcc783f1484",
+  "digest": "c11d50c7952ef8ab42ba7a87e1896c0a7f43318867b7302ce06ae65286c50052",
   "materials": [
     {
       "bytes": 102,
@@ -164,9 +164,9 @@
       "sha256": "1b2fefa169a30fdb4a614cf92b668f2f239c9bfce2eb370ccd515767a3b13006"
     },
     {
-      "bytes": 15041,
+      "bytes": 15672,
       "path": "desktop/src/core/_cq_scan/_part1.py",
-      "sha256": "31f742259b89efcca025742df9f0a517c5f06146428180cbb8d5b6d5cef6b758"
+      "sha256": "40d7db31e7e59034dc44dbd497db864c3760a0425ce5a96aaaa44eba7ede1954"
     },
     {
       "bytes": 8514,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "fc1bcf58bf7610a9725c48f57ef86ec052d5ddb9c55ab78d2a0ac202c8db5f86"
+      "sha256": "ad9b01c139e96f5f0ff271dfd6196537f5debbf15a8067e57383822de615d963"
     },
     {
       "bytes": 6461,
@@ -3661,7 +3661,7 @@
     {
       "bytes": 288,
       "path": "protocol/approvals/protocol__conformance_report.json",
-      "sha256": "af81edd45f8168d328e94fded0c5cd453cd509f644f4a05233ccdf6dfdebbc46"
+      "sha256": "8456e6b8e4a645d22b3eaba4739214fed8775eb02da31d19940e95a0d4e7d3dc"
     },
     {
       "bytes": 46556,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "db066a04af981cadfbd06a3bea2465af46fff5b291f8a9eeed8066cde826b4b6"
+      "sha256": "717bc98e6361f27aa1b8398488633efc262a93760f8f7e414b4f338e87d22a68"
     },
     {
       "bytes": 918,
@@ -4231,7 +4231,7 @@
     {
       "bytes": 581210,
       "path": "protocol/role_coordinates.json",
-      "sha256": "6543d14b5fad5f6454ba3fa02b322b01056f0209a75c88ae48c29624132558fe"
+      "sha256": "09807e8e59f7d1dbabb3aa50d72209f0985cd19006249219e49efb62d70e3226"
     },
     {
       "bytes": 25895,
@@ -4416,7 +4416,7 @@
     {
       "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "948efa3570f47530c1c7cfba6788ee408b6d4d1d3c6be00d3b3992fdc255ed2c"
+      "sha256": "a572f39740ea5bf571c899e0fa3d1bd4f0384d464e24e0344b99e96bc0f1c400"
     },
     {
       "bytes": 4160,
@@ -4796,7 +4796,7 @@
     {
       "bytes": 140488,
       "path": "scripts/on06_slice.py",
-      "sha256": "4438225b9266861fa2400277f1a12905e58ad47ca0372cd9acf1aaef1047ecb0"
+      "sha256": "a5d6b3f9b6e6f71dd7d6a52039925575e2698ba26328b0315d64d72fcf65a5b0"
     },
     {
       "bytes": 57839,

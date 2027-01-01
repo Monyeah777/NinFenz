@@ -223,6 +223,10 @@ pub(crate) fn declared(root: &Path) -> Json {
             ep.map(Json::Int).unwrap_or(Json::Null),
         ),
         (
+            "check_label".to_string(),
+            Json::Str(baseline::check_label(root)),
+        ),
+        (
             "verify_version".to_string(),
             vv.map(Json::Str).unwrap_or(Json::Null),
         ),

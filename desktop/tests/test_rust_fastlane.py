@@ -623,7 +623,9 @@ class RustFastLaneParityTest(unittest.TestCase):
         """
         from core import purity_scan as ps
 
-        rust = (ROOT / "engine" / "rust" / "src" / "purity.rs").read_text(encoding="utf-8")
+        src = ROOT / "engine" / "rust" / "src"
+        files = [src / "purity.rs", *sorted((src / "purity").glob("*.rs"))]
+        rust = "\n".join(p.read_text(encoding="utf-8") for p in files if p.is_file())
         block = rust.split("const SINK_ALLOW:", 1)
         self.assertEqual(2, len(block), "Rust 侧找不到 SINK_ALLOW 常量（判据面被缩小）")
         body = block[1].split("];", 1)[0]

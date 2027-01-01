@@ -30,6 +30,14 @@ FINDINGS_REL = DIR_REL + "/findings.jsonl"
 
 HOTSPOTS_REL = DIR_REL + "/hotspots.md"
 
+#: 证据链产物（windows_evidence_guard 刷新时只改其中的 head 字段）：是门禁输出而非 CQ 输入。
+#: 不排除会死循环：刷新证据 → CQ 扫描件过期 → 重跑 CQ → 证据 subject 变。
+GENERATED_EVIDENCE = frozenset({
+    "app/results/GATES.json",
+    "app/results/SELF_AUDIT.json",
+    "app/results/EVIDENCE_FRESHNESS.json",
+})
+
 
 GUIDE = "修复指引："
 
@@ -299,14 +307,16 @@ SCANNERS = (("syntax-python", _scan_syntax), ("json-parse", _scan_json),
 
 
 def _fingerprint(root: str, tc: Dict[str, Any]) -> str:
-    """指纹 = 被扫输入件内容（tracked，排除本目录产物）+ 工具版本。
+    """指纹 = 被扫输入件内容（tracked，排除本目录产物与证据链产物）+ 工具版本。
 
     为什么不用 HEAD/工作树状态：产物自身写盘/入库会改状态，导致「刚算完即过期」死循环；
     内容哈希在 commit 前后不变（commit 不改文件内容），只在输入件或工具版本变化时失效。
+    证据链产物（app/results/GATES.json 等）同样排除：windows_evidence_guard 刷新只改
+    其 head 字段，纳入会让「刷新证据 → CQ 过期 → 重跑 CQ → 证据 subject 变」无解。
     """
     digest = hashlib.sha256()
     for rel in _tracked(root):
-        if rel.startswith(DIR_REL + "/"):
+        if rel.startswith(DIR_REL + "/") or rel in GENERATED_EVIDENCE:
             continue
         try:
             data = (Path(root) / rel).read_bytes()

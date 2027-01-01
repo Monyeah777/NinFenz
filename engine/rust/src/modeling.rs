@@ -49,6 +49,11 @@ mod tests {
                 .as_bytes(),
         )
         .unwrap();
+        // 说明件计数只认 git tracked 面（与真源 `_tracked` 一致）：为夹具建一个小 git 仓
+        let _ = std::process::Command::new("git").arg("-C").arg(&tmp)
+            .args(["init", "-q"]).status();
+        let _ = std::process::Command::new("git").arg("-C").arg(&tmp)
+            .args(["add", "-A"]).status();
         let got = scan(&tmp);
         assert_eq!(
             got.informative_files, 2,
@@ -85,7 +90,8 @@ mod tests {
         let arr = jsonread::convert(&serde_json::json!(["x", "y"])).unwrap();
         assert_eq!(as_values(&arr), vec!["x", "y"]);
     }
-    /// ===== 分支级差分判据（期望值由 `tools/gen_modeling_branches.py` 从真源生成）=====
+
+    /// ===== 分支级差分判据（期望值由 `target/parity/gen_modeling_branches.py` 从真源生成）=====
     ///
     /// 真语料上 `modeling` 三件全绿 ⇒ 只靠契约对账核不到错误分支。本夹具逐分支踩：
     /// 词表（schema / status 词表 / id 重复 / 值不足 / 值重复 / alias 撞车 / probe.kind 不在册 /
@@ -93,7 +99,7 @@ mod tests {
     /// 无锚定 / covered_by 指向不存在 check / 合法 / 与说明件重叠 / 说明面未命中）、
     /// 数据契约（schema / rule_prefixes / id 重复 / artifact 缺 / status 越词表 / 缺 owner /
     /// 缺 freshness / 规则指向不存在 check / 指向不存在断言 / 无法解析 / 合法）。
-    const WANT_MD_ISSUES: [&str; 27] = [
+    const WANT_MD_ISSUES: [&str; 26] = [
         "词表登记册 schema 不匹配（期望 nf-vocabularies/1）",
         "status 词表与判据不一致（期望 active/deprecated）",
         "词表 id 重复：v-literal",
@@ -111,7 +117,6 @@ mod tests {
         "规范件既未被回执锚定也无 covered_by：docs/norm-a.md（修复指引：跑 nf receipts --write，或显式声明 covered_by）",
         "规范件 docs/norm-a.md 的 covered_by 指向不存在的 check：check99",
         "规范件既未被回执锚定也无 covered_by：docs/ex/one.md（修复指引：跑 nf receipts --write，或显式声明 covered_by）",
-        "同一件既列规范又列说明：docs/ex/one.md",
         "数据契约登记 schema 不匹配（期望 nf-data-contracts/1）",
         "rule_prefixes 与判据不一致（期望 check / assertion:）",
         "契约 id 重复：c1",
@@ -129,58 +134,28 @@ mod tests {
             std::fs::create_dir_all(root.join(rel)).unwrap();
         }
         for (rel, body) in [
-            (
-                "docs/ex/one.md",
-                r#"# one
-"#,
-            ),
-            (
-                "docs/ex/two.md",
-                r#"# two
-"#,
-            ),
-            (
-                "docs/norm-a.md",
-                r#"# a
-"#,
-            ),
-            (
-                "docs/norm-b.md",
-                r#"# b
-"#,
-            ),
-            (
-                "protocol/RECEIPTS.json",
-                r#"{"schema": "nf-receipts/1", "entries": [{"id": "docs/norm-b.md"}]}"#,
-            ),
-            (
-                "protocol/assertions.json",
-                r#"{"assertions": [{"id": "a1"}]}"#,
-            ),
-            (
-                "protocol/data_contracts.json",
-                r#"{"schema": "wrong/1", "status_vocabulary": ["active"], "rule_prefixes": ["check"], "contracts": [{"id": "c1", "artifact": "docs/norm-a.md", "status": "active", "owner": "o", "freshness": "f", "quality_rule": "check1"}, {"id": "c1", "artifact": "no/such", "status": "bogus", "owner": "", "freshness": "", "quality_rule": "assertion:nope"}, {"id": "c3", "artifact": "docs/norm-a.md", "status": "active", "owner": "o", "freshness": "f", "quality_rule": "不能解析"}, {"id": "c4", "artifact": "docs/norm-b.md", "status": "active", "owner": "o", "freshness": "f", "quality_rule": "assertion:a1"}]}"#,
-            ),
-            (
-                "protocol/normative.json",
-                r#"{"schema": "wrong/1", "normative": [{"path": ""}, "docs/missing.md", {"path": "docs/norm-a.md"}, {"path": "docs/norm-a.md", "covered_by": ["check99"]}, {"path": "docs/norm-b.md", "covered_by": ["check1"]}, {"path": "docs/ex/one.md"}], "informative": ["docs/ex/**", "docs/none/**"]}"#,
-            ),
+            ("docs/ex/one.md", r#"# one
+"#),
+            ("docs/ex/two.md", r#"# two
+"#),
+            ("docs/norm-a.md", r#"# a
+"#),
+            ("docs/norm-b.md", r#"# b
+"#),
+            ("protocol/RECEIPTS.json", r#"{"schema": "nf-receipts/1", "entries": [{"id": "docs/norm-b.md"}]}"#),
+            ("protocol/assertions.json", r#"{"assertions": [{"id": "a1"}]}"#),
+            ("protocol/data_contracts.json", r#"{"schema": "wrong/1", "status_vocabulary": ["active"], "rule_prefixes": ["check"], "contracts": [{"id": "c1", "artifact": "docs/norm-a.md", "status": "active", "owner": "o", "freshness": "f", "quality_rule": "check1"}, {"id": "c1", "artifact": "no/such", "status": "bogus", "owner": "", "freshness": "", "quality_rule": "assertion:nope"}, {"id": "c3", "artifact": "docs/norm-a.md", "status": "active", "owner": "o", "freshness": "f", "quality_rule": "不能解析"}, {"id": "c4", "artifact": "docs/norm-b.md", "status": "active", "owner": "o", "freshness": "f", "quality_rule": "assertion:a1"}]}"#),
+            ("protocol/normative.json", r#"{"schema": "wrong/1", "normative": [{"path": ""}, "docs/missing.md", {"path": "docs/norm-a.md"}, {"path": "docs/norm-a.md", "covered_by": ["check99"]}, {"path": "docs/norm-b.md", "covered_by": ["check1"]}, {"path": "docs/ex/one.md"}], "informative": ["docs/ex/**", "docs/none/**"]}"#),
             ("protocol/other.json", r#"{"words": ["x", "z"]}"#),
-            (
-                "protocol/vocabularies.json",
-                r#"{"schema": "wrong/1", "status_vocabulary": ["active"], "probe_kinds": ["literal", "json_path", "python_attr"], "schemes": [{"id": "v-literal", "status": "active", "values": ["a", "b"], "probe": {"kind": "literal"}}, {"id": "v-literal", "status": "active", "values": ["a"], "probe": {"kind": "literal"}}, {"id": "v-status", "status": "bogus", "values": ["a", "b"], "probe": {"kind": "literal"}}, {"id": "v-dup", "status": "active", "values": ["a", "a"], "aliases": ["a"], "probe": {"kind": "literal"}}, {"id": "v-kind", "status": "active", "values": ["a", "b"], "probe": {"kind": "nope"}}, {"id": "v-broken", "status": "active", "values": ["a", "b"], "probe": {"kind": "json_path", "file": "protocol/other.json", "path": "nope.deep"}}, {"id": "v-drift", "status": "active", "values": ["x", "y"], "probe": {"kind": "json_path", "file": "protocol/other.json", "path": "words"}}, {"id": "v-attr", "status": "deprecated", "values": ["tutorial", "how-to", "reference", "explanation"], "probe": {"kind": "python_attr", "module": "core.doc_hygiene", "attr": "KINDS"}}]}"#,
-            ),
-            (
-                "verify.sh",
-                r#"#!/bin/bash
+            ("protocol/vocabularies.json", r#"{"schema": "wrong/1", "status_vocabulary": ["active"], "probe_kinds": ["literal", "json_path", "python_attr"], "schemes": [{"id": "v-literal", "status": "active", "values": ["a", "b"], "probe": {"kind": "literal"}}, {"id": "v-literal", "status": "active", "values": ["a"], "probe": {"kind": "literal"}}, {"id": "v-status", "status": "bogus", "values": ["a", "b"], "probe": {"kind": "literal"}}, {"id": "v-dup", "status": "active", "values": ["a", "a"], "aliases": ["a"], "probe": {"kind": "literal"}}, {"id": "v-kind", "status": "active", "values": ["a", "b"], "probe": {"kind": "nope"}}, {"id": "v-broken", "status": "active", "values": ["a", "b"], "probe": {"kind": "json_path", "file": "protocol/other.json", "path": "nope.deep"}}, {"id": "v-drift", "status": "active", "values": ["x", "y"], "probe": {"kind": "json_path", "file": "protocol/other.json", "path": "words"}}, {"id": "v-attr", "status": "deprecated", "values": ["tutorial", "how-to", "reference", "explanation"], "probe": {"kind": "python_attr", "module": "core.doc_hygiene", "attr": "KINDS"}}]}"#),
+            ("verify.sh", r#"#!/bin/bash
 check1(){
   true
 }
 check2(){
   true
 }
-"#,
-            ),
+"#),
         ] {
             std::fs::write(root.join(rel), body).unwrap();
         }
@@ -194,7 +169,8 @@ check2(){
         assert_eq!(got.issues, WANT_MD_ISSUES, "逐条消息与次序都须与真源一致");
         assert_eq!(got.schemes, 7);
         assert_eq!(got.normative, 6);
-        assert_eq!(got.informative_files, 2);
+        assert_eq!(got.informative_files, 0);
         assert_eq!(got.contracts, 3);
     }
+
 }

@@ -1,20 +1,20 @@
 {
   "attestation": {
     "action": "full_run",
-    "attested_at": "2026-12-31T03:41:24Z",
+    "attested_at": "2027-01-01T09:33:10Z",
     "attested_by": "windows_evidence_guard.py",
-    "run_head": "9bb1ab4cf9060d9b32fed7741d3a9b27ab817beb"
+    "run_head": "622b80029b1b6a9514eed47eb13974fdf79ede9b"
   },
   "evidence": {
     "gates": {
-      "head": "9bb1ab4cf9060d9b32fed7741d3a9b27ab817beb",
+      "head": "622b80029b1b6a9514eed47eb13974fdf79ede9b",
       "path": "app/results/GATES.json",
-      "sha256": "sha256:bdd135e3d685efca47406792143ba1206f00d08ca76c3343f29ffe9329ecfe5b"
+      "sha256": "sha256:141b4500171a56baa0824b91f0d262e3909634cde6a535f932e6f6b7782dee4e"
     },
     "self_audit": {
-      "head": "9bb1ab4cf9060d9b32fed7741d3a9b27ab817beb",
+      "head": "622b80029b1b6a9514eed47eb13974fdf79ede9b",
       "path": "app/results/SELF_AUDIT.json",
-      "sha256": "sha256:d2b44eb0ade13ab932c8860d6fc9f388a4caf6bc64404de98f89227d655eee7e"
+      "sha256": "sha256:573a8600bfe9e53803d3de06da62a7c0c599b88ca0124c186c254bc2c134cbe6"
     }
   },
   "history": [
@@ -167,6 +167,56 @@
       },
       "run_head": "9bb1ab4cf9060d9b32fed7741d3a9b27ab817beb",
       "subject_digest": "sha256:930d4d17dd53d9d2b8854749c53daa92990a01263d174fbab96f15f0b27bc774"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-01T03:04:43Z",
+      "evidence_sha256": {
+        "gates": "sha256:4fc7059307413afba71b43cddb820b2137d98b20cee8b24fb63f68199df928c7",
+        "self_audit": "sha256:02a7ac98f8d16ae879dee64a95f5fefa120115d902bd27e226e1c4a29a455488"
+      },
+      "run_head": "a368248d3459039b10bca1b104f03355fb1a1182",
+      "subject_digest": "sha256:2e10f1a8fd957724c144ba79cc222f585891421dfe63b093e904c109dfd37ce4"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-01T07:09:45Z",
+      "evidence_sha256": {
+        "gates": "sha256:dadc80c9456b58110e0abbef370e75fe23131cf982ae6548ba13292f5c4b94bd",
+        "self_audit": "sha256:1f2ae89d635b59cdb4fccde02eb954f1f0d7afe500583de77aeebe1dfc268592"
+      },
+      "run_head": "acaccf34913a85025ad8be071376b322b116378f",
+      "subject_digest": "sha256:4a2aa93c10541e4ff24c8e5ab2451cd4e4aaee53698b612c84627f4310461ae8"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-01T08:05:53Z",
+      "evidence_sha256": {
+        "gates": "sha256:2dd95b3b0b46acaddb1075c195f88b3c347cd493f1416603abff2fb355cdb58e",
+        "self_audit": "sha256:a0b96c3ef8601b5ac72590d6e7f395331496368f7b53757e140ee6b0888d50bf"
+      },
+      "run_head": "72f4275ba87a27906c09426d96c7e7475acc1a88",
+      "subject_digest": "sha256:ab34a8a92a95bea10ea6f6e226a1b2a6da821163cf405f6fe97fe29a4c30a38e"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-01T09:05:45Z",
+      "evidence_sha256": {
+        "gates": "sha256:4eb3430b88c44a15951df3b7728fc3bd2f24708ea84906a9e04f99d9ab41aeba",
+        "self_audit": "sha256:0bce7bbb4ae2063a7a01adac1c967e6d40e2b5e22535af47f89784f150187b3d"
+      },
+      "run_head": "fc65b8c40e3bd3626fd58f124e936acadc31a3fa",
+      "subject_digest": "sha256:03d13ae1a72fcfe50495f4d03d792e07ef98e95c0519a800b01d00f90b30ae53"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-01T09:33:10Z",
+      "evidence_sha256": {
+        "gates": "sha256:141b4500171a56baa0824b91f0d262e3909634cde6a535f932e6f6b7782dee4e",
+        "self_audit": "sha256:573a8600bfe9e53803d3de06da62a7c0c599b88ca0124c186c254bc2c134cbe6"
+      },
+      "run_head": "622b80029b1b6a9514eed47eb13974fdf79ede9b",
+      "subject_digest": "sha256:a522c7c64b6ac882ffa96c0cb2a5abf870eb3eb01748cdb986b9ef895862abf4"
     }
   ],
   "policy": {
@@ -187,9 +237,9 @@
   },
   "schema": "nf-windows-evidence-freshness/1",
   "subject": {
-    "digest": "sha256:930d4d17dd53d9d2b8854749c53daa92990a01263d174fbab96f15f0b27bc774",
-    "file_count": 13890,
+    "digest": "sha256:a522c7c64b6ac882ffa96c0cb2a5abf870eb3eb01748cdb986b9ef895862abf4",
+    "file_count": 13895,
     "kind": "gate-input-head-tree-sha256/1",
-    "tree": "9bb1ab4cf9060d9b32fed7741d3a9b27ab817beb"
+    "tree": "622b80029b1b6a9514eed47eb13974fdf79ede9b"
   }
 }

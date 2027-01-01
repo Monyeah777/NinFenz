@@ -61,6 +61,14 @@ public sealed class ComboWorkbenchService
 
     private CoreResponse Run(params string[] args) => Run(default, args);
 
+    private static string ExitMsg(int exitCode, string stdout, string stderr)
+    {
+        var outTail = stdout.Length > 200 ? stdout[..200] : stdout;
+        var errTail = stderr.Length > 200 ? stderr[..200] : stderr;
+        var msg = CoreUxText.Get("UxCode_CoreA_Combo_005") + exitCode + CoreUxText.Get("UxCode_CoreA_Combo_006") + outTail;
+        return errTail.Length > 0 ? msg + " stderr: " + errTail : msg;
+    }
+
     private CoreResponse Run(CancellationToken cancellationToken, params string[] args)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -97,7 +105,8 @@ public sealed class ComboWorkbenchService
                 var exitObj = node as JsonObject;
                 var exitErr = exitObj?["error"] as JsonObject;
                 var exitMsg = S(exitErr?["message"]);
-                if (exitMsg.Length == 0) exitMsg = CoreUxText.Get("UxCode_CoreA_Combo_005") + run.ExitCode + CoreUxText.Get("UxCode_CoreA_Combo_006") + (stdout.Length > 200 ? stdout[..200] : stdout);
+                if (exitMsg.Length == 0)
+                    exitMsg = ExitMsg(run.ExitCode, stdout, stderr);
                 return Err(S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), run.ExitCode);
             }
             if (node is JsonObject okObj && okObj["schema"] is not null)
