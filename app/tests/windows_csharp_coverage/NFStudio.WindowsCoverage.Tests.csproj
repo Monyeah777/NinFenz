@@ -17,6 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../windows/tests/NFStudio.CoreClient.Tests/CoreResponseTests.cs" Link="CoreResponseTests.cs" />
+    <Compile Include="../../windows/tests/NFStudio.CoreClient.Tests/CoreClientCoverageTests.cs" Link="CoreClientCoverageTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

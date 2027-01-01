@@ -491,7 +491,7 @@
       "sample": [],
       "source": "workflow_policy.scan",
       "stats": {
-        "pinned_uses": 108,
+        "pinned_uses": 110,
         "requirements_files": 5,
         "with_explicit_permissions": 28,
         "workflows": 28
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "d325483bc080e07ca89b4a057972443a33db0bd9643f1e347cf5e34fcc4fa723",
+  "root_digest": "290493d5ed6ec6f3697ddb2ab2608fbd60eeaa9f048c697fbd0d296b6cceacf1",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

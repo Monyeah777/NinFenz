@@ -42,8 +42,8 @@ def _openssl(*args, cwd=None):
 
 def _make_tsa(tmp: Path) -> tuple[Path, Path]:
     (tmp / "tsa.cnf").write_text(
-        "[ req ]\ndistinguished_name = dn\nprompt = no\n"
-        "[ dn ]\nCN = NF Test TSA CA\nO = NF Test\n"
+        "[ req ]\ndistinguished_name = dn_tsa\nprompt = no\n"
+        "[ dn_tsa ]\nCN = NF Test TSA\nO = NF Test\n"
         "[ tsa ]\ndefault_tsa = tsa_config\n"
         "[ tsa_config ]\n"
         f"serial = {_win(tmp)}/tsaserial\ncrypto_device = builtin\n"
@@ -57,9 +57,12 @@ def _make_tsa(tmp: Path) -> tuple[Path, Path]:
         "basicConstraints=critical,CA:FALSE\n"
         "keyUsage=critical,digitalSignature,nonRepudiation\n"
         "extendedKeyUsage=critical,timeStamping\n", encoding="utf-8")
+    (tmp / "ca.cnf").write_text(
+        "[ req ]\ndistinguished_name = dn_ca\nprompt = no\n"
+        "[ dn_ca ]\nCN = NF Test TSA CA\nO = NF Test\n", encoding="utf-8")
     _openssl("req", "-new", "-x509", "-newkey", "rsa:2048", "-nodes",
              "-keyout", str(tmp / "ca.key"), "-out", str(tmp / "ca.crt"), "-days", "3650",
-             "-config", str(tmp / "tsa.cnf"),
+             "-config", str(tmp / "ca.cnf"),
              "-addext", "basicConstraints=critical,CA:TRUE",
              "-addext", "keyUsage=critical,keyCertSign,cRLSign")
     _openssl("req", "-new", "-newkey", "rsa:2048", "-nodes",
