@@ -630,6 +630,7 @@ NFStudio.App.Core.Tests.HomePathsLifecycleTests.Run(Check);
 NFStudio.App.Core.Tests.OrderFileLockBoundaryTests.Run(Check);
 NFStudio.App.Core.Tests.ProductionOrderServiceContractTests.Run(Check);
 NFStudio.App.Core.Tests.UxStatesTests.Run(Check);
+NFStudio.App.Core.Tests.ThinServicesBranchTests.Run(Check);
 NFStudio.App.Core.Tests.AccessibilityZoomLayoutTests.Run(Check);
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
 NFStudio.App.Core.Tests.SharedRuntimeTests.Run(Check);
