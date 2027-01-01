@@ -623,6 +623,13 @@ var ptiny = WindowPlacement.Clamp(new WindowBounds(10, 10, 100, 100), 0, 0, 800,
 if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement tiny work area clamp failed");
 // 2026-12-26 I-01: core op trace lifecycle (op_id/run/session/duration/ok/error_code) + perf.json 同源 + 50 文件可配置轮转
 NFStudio.App.Core.Tests.I01DiagnosticsLifecycleTests.Run(Check);
+// W0：以下是已入仓但主运行器一直未接线的 coverage-gaps 边界套件（用户可见状态/订单锁/生产单契约/Home 生命周期/交付包校验/UX 状态）。
+NFStudio.App.Core.Tests.DatasetTextBoundaryTests.Run(Check);
+NFStudio.App.Core.Tests.DeliveryVerificationBoundaryTests.Run(Check);
+NFStudio.App.Core.Tests.HomePathsLifecycleTests.Run(Check);
+NFStudio.App.Core.Tests.OrderFileLockBoundaryTests.Run(Check);
+NFStudio.App.Core.Tests.ProductionOrderServiceContractTests.Run(Check);
+NFStudio.App.Core.Tests.UxStatesTests.Run(Check);
 NFStudio.App.Core.Tests.AccessibilityZoomLayoutTests.Run(Check);
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
 NFStudio.App.Core.Tests.SharedRuntimeTests.Run(Check);
