@@ -205,7 +205,7 @@
       "file": "desktop/src/core\\_cq_scan\\_part1.py",
       "fix": "按 bandit 报告人工复核/修",
       "id": "F-004",
-      "line": 75,
+      "line": 83,
       "message": "B603 subprocess call - check for execution of untrusted input.",
       "owner": "maintainers",
       "severity": "P3",
@@ -2022,7 +2022,7 @@
     "P2": 36,
     "P3": 132
   },
-  "fingerprint": "0807dadd1c93ff0436a20e95360df1628f79c19a496396e3054b8aa5ef5d27ae",
+  "fingerprint": "d863ccf45e8008d8031ae5951634d7653ebb3bc36cf0181f5a0466febaae21ab",
   "hotspots": [
     {
       "complexity": 32,
