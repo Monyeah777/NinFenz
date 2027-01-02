@@ -101,8 +101,8 @@
     "original_passed": true,
     "passed": 3,
     "problems": [],
-    "sha256": "ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
-    "source": "library/NF-TECHDOC-Monyeah777-1.md",
+    "sha256": "433f139d59f7248fd1b7ab5a5cc4b84999c4a9307537320bde9865c7aaf42bd0",
+    "source": "desktop/tests/fixtures/execution/frozen/techdoc-2027-01-02.md",
     "source_lines": 1642,
     "total": 3
   },
@@ -118,9 +118,9 @@
     "raw_round_turns": 0,
     "rules": {},
     "sample": "selfrun-2026-10-20.json",
-    "sha256": "ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
+    "sha256": "433f139d59f7248fd1b7ab5a5cc4b84999c4a9307537320bde9865c7aaf42bd0",
     "sha256_matched": true,
-    "source": "library/NF-TECHDOC-Monyeah777-1.md",
+    "source": "desktop/tests/fixtures/execution/frozen/techdoc-2027-01-02.md",
     "tp": 0
   },
   "rounds": {

@@ -60,7 +60,7 @@
 
 以下四条是「按文档做事却把仓改坏」的实测高发点，接手前先读，能省一次返工：
 
-- **`docs/` 下不全是普通文档**：有**生成物**（`scripts/geo_export.py --write` 产出的标准索引/层页/答题卡；`scripts/build_verification_cards.py --write` 的卡册生成区；`nf layers --write` 的 `docs/layers.md` 生成区）与**冻结证据**（`library/NF-TECHDOC-Monyeah777-1.md` 被 `desktop/src/core/drill_fidelity.py` 的 real_corpus 按字节摘要钉住）。动笔前先确认「这件是生成物 / 冻结件 / 普通文档」，生成物改生成器，冻结件不改。
+- **`docs/` 下不全是普通文档**：有**生成物**（`scripts/geo_export.py --write` 产出的标准索引/层页/答题卡；`scripts/build_verification_cards.py --write` 的卡册生成区；`nf layers --write` 的 `docs/layers.md` 生成区）与**冻结证据**（`desktop/tests/fixtures/execution/frozen/techdoc-2027-01-02.md`（馆藏 library/NF-TECHDOC-Monyeah777-1.md 的历史字节快照）被 `desktop/src/core/drill_fidelity.py` 的 real_corpus 按字节摘要钉住；另永久保留 desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md 历史快照；现行馆藏修订须保留冻结快照并单独核验回执）。动笔前先确认「这件是生成物 / 冻结件 / 普通文档」，生成物改生成器，冻结件不改。
 - **一致性报告重算后必须重新批准**：跑完 `nf conformance --write` 要接着 `nf approve <对象> --by <批准人> --note <说明>`；否则 `nf approve --verify` 报「批准已失效」，`verify.sh` 直接红。
 - **带译件的文档要同步三处**：改登记译件的原文 → 同步 `docs/en/…` 与 `docs/ja/…` → `nf locales --write` 重签；`⛔ 操作指令` 必须**紧跟标题**（banner 插在它前面会让 `doc_markers` 判红）。
 - **没跑完的门禁不许写成全绿**：本机全量 check12 实测会跑到数小时未完成时，如实写「未跑」，用「静态面全量 + 受影响面全量 + 仓库原生新鲜度命令」三件套取证；把「部分通过」写成「全绿」属于台账造假。

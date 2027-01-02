@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-29.47'
-REGISTRY_DIGEST = '7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a'
+REGISTRY_DIGEST = '6f3feca93a4a9b7eccb75d88d419f48693a60c6de27a9515dbff457d60cc5654'
 CAPABILITIES = [{'name': 'a11y-route-init',
   'title': 'a11y-route-init',
   'summary': 'a11y-route-init（）',

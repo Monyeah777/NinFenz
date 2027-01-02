@@ -34,10 +34,10 @@ class TestPipelineDryRun(unittest.TestCase):
         p = ("community/长文本与小说创作域包/pipelines/"
              "P82_长文本与小说创作装配流管线.md")
         g = pr.graph(p, ROOT, overrides={"P40": ["M02"]})
-        ids = [m["id"] for s in g["steps"] for m in s["modules"]]
-        self.assertIn("长文本与小说创作:M02", ids)
-        self.assertNotIn("长文本与小说创作:M01", ids,
-                         "override 应替换该层 default（M01）")
+        layers = {s["layer"]: [m["id"] for m in s["modules"]] for s in g["steps"]}
+        self.assertEqual(layers["P40"], [])
+        self.assertEqual(layers["P60"], ["长文本与小说创作:M02"])
+        self.assertTrue(any("P40" in issue for issue in g["issues"]))
 
 
 if __name__ == "__main__":

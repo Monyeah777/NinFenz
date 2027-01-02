@@ -63,6 +63,10 @@ class SelfContainedRebuildTest(unittest.TestCase):
                                       "流管线.md"),
                                   str(ROOT))
             self.assertEqual(lines, text.splitlines(), "%s 应无编码漂移" % rel)
+        from core import state_front
+        entry = (ROOT / "library/NF-TECHDOC-Monyeah777-1.md").read_text(encoding="utf-8")
+        front = (ROOT / "docs/examples/state-front/techdoc_front.md").read_text(encoding="utf-8")
+        self.assertEqual(state_front.reorder(entry, "front"), front, "状态块须由现行馆藏确定性重算")
 
 
 if __name__ == "__main__":

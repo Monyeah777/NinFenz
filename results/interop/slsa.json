@@ -218,7 +218,7 @@
         "id": "https://ninfenz.dev/builder/verify-sh"
       },
       "metadata": {
-        "invocationId": "f0b11f572636ba84",
+        "invocationId": "dce630ebdf08ba55",
         "note": "本地门禁执行事实；**不构成 SLSA 等级声明**（无远程 builder）"
       }
     }
@@ -257,7 +257,7 @@
     },
     {
       "digest": {
-        "sha256": "36f4611436179b9ba6437c7e5b091ce2cd034e9e33c381067c64164e838763ac"
+        "sha256": "a729ec3737dc59b44dfedbf56382de8090363729f9a928c60fcb2eb2732eab56"
       },
       "name": "llms.txt"
     },
@@ -353,7 +353,7 @@
     },
     {
       "digest": {
-        "sha256": "7f29fd71b4389f52ceb09880bfd2c72f70ff787a9231775063fa8f6f7699d07f"
+        "sha256": "936ffc7443e7e0426e9554f326856a0c19daa382c8060c94898415f245cf32ae"
       },
       "name": "protocol/role_coordinates.json"
     },
@@ -365,13 +365,13 @@
     },
     {
       "digest": {
-        "sha256": "6a15432261c03dbb5ce6e43a410166172a7e725c31081fcce79816c50b44cd3f"
+        "sha256": "61c4ed909081689bb2e2076de81f46659b5c145b9482c8dc08e13770fd6d8772"
       },
       "name": "protocol/coupling_baseline.json"
     },
     {
       "digest": {
-        "sha256": "4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3"
+        "sha256": "efd7de94ecf49c73d9f3e25c46f9fdd3016774d595aa07260147aad7bdc6c424"
       },
       "name": "protocol/drill_fidelity.json"
     },

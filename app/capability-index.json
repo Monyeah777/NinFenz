@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "64921ccd281013133863cdc3e6af3aa6035cc625ee6dfbfd225ebedbcd5f2239"
+  "region_sha256": "312a190a2ba964838e33d103e682a48e65b438ae850af570bb4dc2d848940fff"
  },
  "counts": {
   "examples": 61,
@@ -27,7 +27,7 @@
    "sha256": "d47b691afaf7ac2c24393cc31040f867088d35c2e72e3da1e64f81ec4f5535f3"
   },
   "registry": {
-   "digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
+   "digest": "6f3feca93a4a9b7eccb75d88d419f48693a60c6de27a9515dbff457d60cc5654",
    "entries": 885,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2154,8 +2154,8 @@
    "write": 0
   }
  ],
- "index_digest": "02c70b91eacb1987bbbd0a95b304f24006df84b3235d3f220f89ce1dbea6c7e2",
- "index_id": "ci_02c70b91eacb1987",
+ "index_digest": "14580f1afdbb964a2fa09110e7040a1e6665b774bc803550db0f2a24c20cfa84",
+ "index_id": "ci_14580f1afdbb964a",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2163,7 +2163,7 @@
   "path": "llms.txt",
   "region_bytes": 3416,
   "region_lines": 13,
-  "region_sha256": "bd34362c2c05ad807390ae38a02901b57ae94c2b10eddfb2619d8bab11d0428e"
+  "region_sha256": "0fe969feb7ba928375d966cceb68e5b9efe6199cfb035a2ca105b740720d97aa"
  },
  "ops": [
   {
@@ -18012,7 +18012,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "export（`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**）",
-   "digest": "7f7511578a759b8c90abc9c936ed7f36e7daa2f16c52356fd15b2ececdabeeac",
+   "digest": "9fe94f45c55fc883d552cbcda12a5017dc4b20a666df1ef53ec1b7e44c42ea85",
    "domain": "export",
    "example": null,
    "example_status": "not_included",

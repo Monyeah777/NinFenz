@@ -8,7 +8,7 @@
 | NF 编号 | NF-TECHDOC-Monyeah777-1 |
 | 二级标题数 | 91 |
 | 要点行数 | 261 |
-| 原文 sha256 | `2d3310c38fee2075` |
+| 原文 sha256 | `433f139d59f7248f` |
 
 **关键设置点（原文摘录，非改写）**：
 
@@ -42,8 +42,8 @@ tags:
   - 技术文档
   - 自包含
   - 装配样本
-attestation: 79b7adda54863275c0437c148b93b5507802282b3e7cceda207631bf0fa9d2b2
-attested_at: 2026-12-13
+attestation: 947b8be8d8611f2f5b3a0b89e61a3e51ebb82fdda5f99a29bf3125ab9e8e6702
+attested_at: 2027-01-02
 ---
 
 > 📚 NF 云端图书馆条目 **NF-TECHDOC-Monyeah777-1** · 入库 2026-09-15 · 投稿人：Monyeah777 · 类型：装配样本（内容自包含）

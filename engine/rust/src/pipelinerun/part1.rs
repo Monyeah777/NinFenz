@@ -21,6 +21,7 @@ pub(crate) fn bare(s: &str) -> &str {
 pub(crate) struct Rec {
     pub(crate) id: String,
     pub(crate) cat_id: String,
+    pub(crate) path: String,
     pub(crate) has_contract: bool,
     pub(crate) inputs: Vec<String>,
     pub(crate) outputs: Vec<String>,
@@ -29,9 +30,58 @@ pub(crate) struct Rec {
     pub(crate) io_types: Option<Json>,
 }
 
+#[derive(Default)]
+pub(crate) struct ModuleIndex {
+    records: BTreeMap<String, Rec>,
+    pub(crate) ambiguous: BTreeSet<String>,
+}
+
+fn record_keys(rec: &Rec) -> BTreeSet<String> {
+    let mut keys = BTreeSet::from([rec.cat_id.clone(), fid_key(&rec.cat_id)]);
+    if !rec.cat_id.contains(':') && rec.path.starts_with("04_模块库/") {
+        let category = rec.path.split('/').nth(1).unwrap_or("");
+        if category.ends_with('类') {
+            keys.insert(format!("{}:{}", category, rec.cat_id));
+        }
+    } else if rec.path.starts_with("community/") && !rec.id.contains(':')
+        && rec.id.as_str() == bare(&rec.cat_id)
+    {
+        keys.insert(rec.id.clone());
+    }
+    keys
+}
+
+fn index_records(records: Vec<Rec>) -> ModuleIndex {
+    let mut index = ModuleIndex::default();
+    let mut by_identity: BTreeMap<String, Vec<Rec>> = BTreeMap::new();
+    for rec in records {
+        by_identity.entry(fid_key(&rec.cat_id)).or_default().push(rec);
+    }
+    for candidates in by_identity.values() {
+        if candidates.len() != 1 {
+            for rec in candidates {
+                index.ambiguous.extend(record_keys(rec));
+            }
+            continue;
+        }
+        let rec = &candidates[0];
+        for key in record_keys(rec) {
+            if index.records.get(&key).is_some_and(|old| old.path != rec.path) {
+                index.ambiguous.insert(key);
+            } else {
+                index.records.insert(key, rec.clone());
+            }
+        }
+    }
+    for key in &index.ambiguous {
+        index.records.remove(key);
+    }
+    index
+}
+
 /// 真源 `_module_files`：仓库模块索引（文件名即 id，机读契约在场则挂上）。
-pub(crate) fn module_files(root: &Path) -> BTreeMap<String, Rec> {
-    let mut out: BTreeMap<String, Rec> = BTreeMap::new();
+pub(crate) fn module_files(root: &Path) -> ModuleIndex {
+    let mut records = Vec::new();
     let mut seen: BTreeSet<String> = BTreeSet::new();
     for pat in MODULE_GLOBS {
         for rel in crate::glob::expand(root, pat) {
@@ -39,13 +89,14 @@ pub(crate) fn module_files(root: &Path) -> BTreeMap<String, Rec> {
                 continue;
             }
             seen.insert(rel.clone());
-            let name = rel.rsplit('/').next().unwrap_or("").to_string();
+            let name = Path::new(&rel).file_stem().and_then(|s| s.to_str()).unwrap_or("");
             let stem = name.split('_').next().unwrap_or("").to_string();
             let parent = rel.rsplit_once('/').map(|(p, _)| p).unwrap_or("");
             let cat = parent.rsplit('/').next().unwrap_or("").replace('类', "");
             let mut rec = Rec {
                 id: stem.clone(),
                 cat_id: format!("{}:{}", cat, stem),
+                path: rel.clone(),
                 has_contract: false,
                 inputs: Vec::new(),
                 outputs: Vec::new(),
@@ -73,12 +124,10 @@ pub(crate) fn module_files(root: &Path) -> BTreeMap<String, Rec> {
                     rec.io_types = crate::io_types::parse_io_types(&text);
                 }
             }
-            for key in [stem, rec.cat_id.clone(), fid_key(&rec.cat_id)] {
-                out.entry(key).or_insert_with(|| rec.clone());
-            }
+            records.push(rec);
         }
     }
-    out
+    index_records(records)
 }
 
 /// 真源 `_core_ids`：官方核心基座 id（`registry.json` `modules[]`）。
@@ -98,11 +147,12 @@ pub(crate) fn core_ids(root: &Path) -> Vec<String> {
 }
 
 /// 真源 `_resolve`。
-pub(crate) fn resolve<'a>(r: &str, index: &'a BTreeMap<String, Rec>) -> Option<&'a Rec> {
-    index
-        .get(r)
-        .or_else(|| index.get(&fid_key(r)))
-        .or_else(|| index.get(bare(r)))
+pub(crate) fn resolve<'a>(r: &str, index: &'a ModuleIndex) -> Option<&'a Rec> {
+    let key = fid_key(r);
+    if index.ambiguous.contains(r) || index.ambiguous.contains(&key) {
+        return None;
+    }
+    index.records.get(r).or_else(|| index.records.get(&key))
 }
 
 /// 真源 `published.setdefault(ev, mid)` —— **首个**发布方胜出。
@@ -139,7 +189,7 @@ pub(crate) struct Graph {
 pub(crate) fn graph_with(
     pipeline_path: &str,
     root: &Path,
-    index: &BTreeMap<String, Rec>,
+    index: &ModuleIndex,
     core: &[String],
 ) -> Result<Graph, String> {
     let pl = load_graph_pipeline(root, pipeline_path)?;
@@ -154,6 +204,9 @@ pub(crate) fn graph_with(
         layer_of: BTreeMap::new(),
         executed: Vec::new(),
     };
+    for key in &index.ambiguous {
+        st.issues.push(format!("模块身份歧义：{}（修复指引：修正重复规范身份或使用唯一限定 ID）", key));
+    }
     seed_core(core, index, &mut st);
     run_layers(&pl, index, &mut st);
     check_event_closure(&mut st);
@@ -176,7 +229,7 @@ pub(crate) struct PipeState {
     pub(crate) done: BTreeSet<String>,
     pub(crate) published: Vec<(String, String)>,
     pub(crate) subscribed: Vec<(String, Vec<String>)>,
-    pub(crate) layer_of: BTreeMap<String, usize>,
+    pub(crate) layer_of: BTreeMap<String, Vec<usize>>,
     pub(crate) executed: Vec<String>,
 }
 
@@ -195,14 +248,10 @@ pub(crate) fn load_graph_pipeline(root: &Path, pipeline_path: &str) -> Result<Pi
 }
 
 /// 基座先跑：官方核心的产出/事件进入池。
-pub(crate) fn seed_core(core: &[String], index: &BTreeMap<String, Rec>, st: &mut PipeState) {
-    for x in core {
-        st.done.insert(x.clone());
-        st.done.insert(fid_key(x));
-        st.done.insert(bare(x).to_string());
-    }
+pub(crate) fn seed_core(core: &[String], index: &ModuleIndex, st: &mut PipeState) {
     for r in core {
         if let Some(rec) = resolve(r, index) {
+            st.done.insert(rec.cat_id.clone());
             for tok in &rec.outputs {
                 if !st.tokens.contains(tok) {
                     st.tokens.push(tok.clone());
@@ -214,6 +263,8 @@ pub(crate) fn seed_core(core: &[String], index: &BTreeMap<String, Rec>, st: &mut
             for ev in &rec.subscribe {
                 append_sub(&mut st.subscribed, ev, &rec.cat_id);
             }
+        } else {
+            st.issues.push(format!("核心基座模块未在仓库找到：{}（修复指引：核对 registry.json 与模块身份）", r));
         }
     }
 }

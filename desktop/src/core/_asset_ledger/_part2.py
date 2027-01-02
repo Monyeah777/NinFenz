@@ -214,8 +214,19 @@ def verify_shelf_shape(root: str = ".") -> tuple:
     return issues, {"shelves": shelves}
 
 
+def _official_parent_ledger(shelf: str) -> bool:
+    path = os.path.join(os.path.dirname(shelf), LEDGER_FILE)
+    if not os.path.isfile(path) or os.path.islink(path):
+        return False
+    try:
+        load_ledger(path)
+    except (AssetLedgerError, OSError, ValueError):
+        return False  # 缺失/坏件不得被当成已覆盖
+    return True
+
+
 def _shelf_ledger_gaps(root: str) -> list:
-    """资产货架里**没有 provenance.json** 的目录 → [(rel_dir, 未入账 .md 数)]。
+    """未被台账反向扫描覆盖的资产货架 → [(rel_dir, 未入账 .md 数)]。
 
     历史缺口（2026-12-13 实证）：legacy 两包 52 个资产没有台账，而 verify_root 只遍历
     含台账的目录，于是它们既不算托管也不算未托管——check23 报「未托管 0」但分母里没有
@@ -227,6 +238,10 @@ def _shelf_ledger_gaps(root: str) -> list:
             if not os.path.isdir(shelf):
                 continue
             if os.path.isfile(os.path.join(shelf, LEDGER_FILE)):
+                continue
+            # 05 §1/§5：官方自定义槽由 05 根台账托管；该册反向扫描递归覆盖货架，
+            # 已登记件计入 assets，未登记件已计入 untracked/orphans，不可重复当无台账。
+            if pattern == SHELF_GLOBS[1] and _official_parent_ledger(shelf):
                 continue
             n = 0
             for name in os.listdir(shelf):

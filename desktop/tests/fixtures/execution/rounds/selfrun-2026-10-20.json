@@ -61,7 +61,7 @@
   },
   "adjudication": [],
   "real_corpus": {
-    "source": "docs/完整版样本_叙事样本流P03.md",
+    "source": "desktop/tests/fixtures/execution/frozen/techdoc-2027-01-02.md",
     "sha256": "433f139d59f7248fd1b7ab5a5cc4b84999c4a9307537320bde9865c7aaf42bd0",
     "nonblank_lines": 1330,
     "real_ids": [

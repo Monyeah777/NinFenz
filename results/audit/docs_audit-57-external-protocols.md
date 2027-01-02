@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:36f4611436179b9ba6437c7e5b091ce2cd034e9e33c381067c64164e838763ac
+  - llms.txt:a729ec3737dc59b44dfedbf56382de8090363729f9a928c60fcb2eb2732eab56
 
 ---
+> 重审（2027-01-02）：作者批准精确对象重绑：能力索引生成器同步冻结 ZIP 示例，llms.txt 仅两行摘要变化；端口合规 94/94。
+
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：命令迁出/原子写/权重基线后重绑（2026-12-31）
