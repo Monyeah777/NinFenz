@@ -83,7 +83,7 @@
       "version": "13.0.0"
     }
   ],
-  "generated_at": "2027-01-02T05:40:35Z",
+  "generated_at": "2027-01-02T06:30:08Z",
   "informational": [
     {
       "aliases": [],
@@ -349,7 +349,7 @@
     }
   ],
   "note": "独立复扫；CI 绿不等于零漏洞，UNKNOWN 不当作零漏洞，零已知不等于绝对安全。",
-  "osv_queried_at": "2027-01-02T05:40:23Z",
+  "osv_queried_at": "2027-01-02T06:29:57Z",
   "osv_queries": 365,
   "schema": "nf-supply-chain-scan/1",
   "summary": {

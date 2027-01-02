@@ -11,15 +11,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import re
-import subprocess
+import subprocess  # nosec B404 - fixed local interpreter, fixed args
 import sys
 import tempfile
 import tomllib
-import urllib.request
 from datetime import UTC, datetime
+from importlib import metadata as importlib_metadata
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SCHEMA = "nf-supply-chain-scan/1"
 OSV_BATCH = "https://api.osv.dev/v1/querybatch"
@@ -48,13 +50,24 @@ def _walk(root: Path, names: set[str]) -> list[Path]:
 
 def _fetch_json(url: str, body: dict | None = None, retries: int = 2):
     data = None if body is None else json.dumps(body).encode("utf-8")
-    req = urllib.request.Request(url, data=data, method="POST" if data else "GET")
-    req.add_header("Content-Type", "application/json")
+    parts = urlsplit(url)
     last = None
     for _ in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+            if parts.scheme != "https" or not parts.hostname:
+                raise RuntimeError("OSV 只允许 HTTPS")
+            conn = http.client.HTTPSConnection(parts.hostname, parts.port, timeout=60)
+            try:
+                path = parts.path + (("?" + parts.query) if parts.query else "")
+                headers = {"Content-Type": "application/json"} if data else {}
+                conn.request("POST" if data else "GET", path, body=data, headers=headers)
+                resp = conn.getresponse()
+                raw = resp.read()
+                if resp.status >= 400:
+                    raise RuntimeError(f"HTTP {resp.status}")
+                return json.loads(raw.decode("utf-8"))
+            finally:
+                conn.close()
         except Exception as exc:
             last = exc
     raise RuntimeError(
@@ -84,7 +97,7 @@ def _osv(queries: list[dict]) -> tuple[list[dict], str]:
 def _pip_audit(root: Path, rel: str) -> tuple[list[dict], list[dict], str]:
     """对一份 requirements 做解析图审计。返回 (依赖, 漏洞, 错误)。"""
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nosec B603 - fixed local interpreter, fixed args
             [sys.executable, "-m", "pip_audit", "--progress-spinner", "off",
              "-r", rel, "--format", "json"],
             cwd=str(root), capture_output=True, text=True, encoding="utf-8", timeout=900,
@@ -410,10 +423,8 @@ def scan(root: Path) -> dict:
     info = sorted(info, key=lambda x: (x["ecosystem"], x["package"], x["version"], x["id"]))
 
     try:
-        pa = subprocess.run([sys.executable, "-m", "pip_audit", "--version"],
-                            capture_output=True, text=True, timeout=60)
-        pa_version = (pa.stdout or pa.stderr).strip()
-    except (OSError, subprocess.SubprocessError):
+        pa_version = "pip-audit " + importlib_metadata.version("pip-audit")
+    except importlib_metadata.PackageNotFoundError:
         pa_version = ""
 
     return {
