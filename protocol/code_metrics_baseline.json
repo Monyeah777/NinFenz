@@ -856,7 +856,7 @@
       "max_fn_lines": 10
     },
     "desktop/src/core/io_types.py": {
-      "lines": 522,
+      "lines": 581,
       "max_fn_cc": 25,
       "max_fn_lines": 62
     },
