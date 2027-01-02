@@ -1,0 +1,188 @@
+{
+  "schema": "nf-supply-chain-triage/1",
+  "at": "2027-01-02T06:56:22Z",
+  "scan_ref": "results/security/supply-chain-scan.json",
+  "scanner": "scripts/supply_chain_scan.py (pip-audit + OSV batch; OSV queried_at 2027-01-02T06:56:22Z)",
+  "fixed": [
+    {
+      "id": "RUSTSEC-2026-0649",
+      "package": "serde_json",
+      "before": "1.0.151/1.0.154",
+      "after": "1.0.158",
+      "route": "app/core/Cargo.toml + app/core/Cargo.lock; engine/rust/Cargo.lock; engine/rust/pyo3/Cargo.lock; engine/wasm/sha256-component/Cargo.lock",
+      "verified": "cargo test --release app/core 全绿；cargo build --release engine/rust rc=0"
+    },
+    {
+      "id": "RUSTSEC-2026-0650",
+      "package": "serde_json",
+      "before": "1.0.151/1.0.154",
+      "after": "1.0.158",
+      "route": "同上",
+      "verified": "同上"
+    },
+    {
+      "id": "RUSTSEC-2026-0659",
+      "package": "serde_json",
+      "before": "1.0.151/1.0.154",
+      "after": "1.0.158",
+      "route": "同上",
+      "verified": "同上"
+    },
+    {
+      "id": "RUSTSEC-2026-0367",
+      "package": "zip",
+      "before": "2.6.1",
+      "after": "9.0.5",
+      "route": "app/core/Cargo.toml zip=9.0.5（default-features=false, deflate）；zipsec.rs 适配 name() -> Result 并显式 System::Unix 保持跨平台确定性；golden export-zip 由 golden-gen 重生成",
+      "verified": "cargo test --release app/core 全绿（含 golden/ops_export/security）"
+    },
+    {
+      "id": "RUSTSEC-2026-0368",
+      "package": "zip",
+      "before": "2.6.1",
+      "after": "9.0.5",
+      "route": "同上",
+      "verified": "同上"
+    },
+    {
+      "id": "RUSTSEC-2026-0369",
+      "package": "zip",
+      "before": "2.6.1",
+      "after": "9.0.5",
+      "route": "同上",
+      "verified": "同上"
+    },
+    {
+      "id": "RUSTSEC-2026-0429",
+      "package": "zip",
+      "before": "2.6.1",
+      "after": "9.0.5",
+      "route": "同上",
+      "verified": "同上"
+    },
+    {
+      "id": "RUSTSEC-2026-0545",
+      "package": "zip",
+      "before": "2.6.1",
+      "after": "9.0.5",
+      "route": "同上",
+      "verified": "同上"
+    },
+    {
+      "id": "RUSTSEC-2026-0548",
+      "package": "zip",
+      "before": "2.6.1",
+      "after": "9.0.5",
+      "route": "同上",
+      "verified": "同上"
+    }
+  ],
+  "informational": [
+    {
+      "id": "RUSTSEC-2024-0436",
+      "package": "paste",
+      "version": "1.0.15",
+      "kind": "unmaintained",
+      "provenance": "malachite-bigint <- rustpython-ast/rustpython-parser (engine/rust)",
+      "decision": "no security advisory; informational only; tracked until upstream parser replacement",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0081",
+      "package": "unic-char-property",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-emoji-char/unic-ucd-category <- rustpython-parser/rustpython-literal (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0075",
+      "package": "unic-char-range",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-* <- rustpython-parser/rustpython-literal (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0080",
+      "package": "unic-common",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-* <- rustpython-parser/rustpython-literal (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0090",
+      "package": "unic-emoji-char",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-* <- rustpython-parser (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0094",
+      "package": "unic-ucd-category",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-* <- rustpython-literal/rustpython-parser (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0100",
+      "package": "unic-ucd-ident",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-* <- rustpython-parser (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    },
+    {
+      "id": "RUSTSEC-2025-0098",
+      "package": "unic-ucd-version",
+      "version": "0.9.0",
+      "kind": "unmaintained",
+      "provenance": "unic-* <- rustpython-parser/rustpython-literal (engine/rust)",
+      "decision": "informational only; tracked",
+      "owner": "core"
+    }
+  ],
+  "open_exceptions": [
+    {
+      "id": "CVE-2026-137940",
+      "package": "pillow",
+      "version": "13.0.0",
+      "source": "pip-audit (PyPI advisory DB)",
+      "fixed": "无（PyPI 最新版仍为 13.0.0）",
+      "reachability": "requirements.txt -> reportlab==5.1.3（optional render extra，仅 PDF 导出）；NF 本体不调用 PIL.ImageMath，不对攻击者 TIFF 做 ImageMath 运算",
+      "severity": "本地/被诱导崩溃（ImageMath divide/modulo INT32_MIN/-1 FPE）",
+      "decision": "OPEN - 待作者批准例外；不隐去、不冒充已修",
+      "owner": "author",
+      "due": "pillow 发布修复版后升级；或作者裁决替换 PDF 渲染依赖",
+      "approval": "pending-author"
+    }
+  ],
+  "unknown": [
+    {
+      "ecosystem": "Android",
+      "path": "app/android",
+      "reason": "无 Gradle 依赖锁/解析图落盘；需 CI/真机构建产出实际 runtime graph",
+      "status": "UNKNOWN/BLOCKED"
+    },
+    {
+      "ecosystem": "Swift",
+      "path": "Package.resolved",
+      "reason": "仓库内无 Package.resolved/Package.swift；Swift 原生清单解析器未接入",
+      "status": "N/A/UNKNOWN"
+    }
+  ],
+  "notes": [
+    "CI 四份 requirements 固定集与根 requirements.txt 由 pip-audit 实测解析（requirements.txt 因 -r 固定集 + 无 hash 软依赖，按其直接 pin 回退解析 reportlab 图）。",
+    ".NET packages.lock.json 34 个包经 OSV NuGet 查询无命中；NPM 仅 5 个无依赖 manifest，无 lock、无声明包；CI 110 个 action 均为 40 位 SHA 固定。",
+    "零已知不等于绝对安全；本报告为独立复扫，不替代 CI dependency-audit。"
+  ]
+}

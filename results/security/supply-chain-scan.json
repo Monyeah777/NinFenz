@@ -1,0 +1,377 @@
+{
+  "ecosystems": {
+    ".NET": {
+      "files": {
+        "app/tests/windows_csharp_coverage/packages.lock.json": 15,
+        "app/windows/src/NFStudio.App.Core/packages.lock.json": 1,
+        "app/windows/src/NFStudio.App/packages.lock.json": 4,
+        "app/windows/src/NFStudio.CoreClient/packages.lock.json": 0,
+        "app/windows/tests/NFStudio.CoreClient.Tests/packages.lock.json": 14
+      },
+      "packages": 34
+    },
+    "Android": {
+      "files": 6,
+      "resolved_graph": "UNKNOWN"
+    },
+    "CI": {
+      "action_pins": 110,
+      "unpinned": []
+    },
+    "NPM": {
+      "declared_packages": 0,
+      "locks": 0,
+      "manifests": 5
+    },
+    "Python": {
+      "deps": 59,
+      "files": {
+        ".github/requirements-audit.txt": 29,
+        ".github/requirements-ci.txt": 18,
+        ".github/requirements-lint.txt": 1,
+        ".github/requirements-sast.txt": 8,
+        "requirements.txt": 3
+      },
+      "pyproject_pins": 18,
+      "tool": "pip-audit"
+    },
+    "Rust": {
+      "files": {
+        "app/core/Cargo.lock": {
+          "local": 2,
+          "registry": 51
+        },
+        "engine/rust/Cargo.lock": {
+          "local": 1,
+          "registry": 106
+        },
+        "engine/rust/canonical/Cargo.lock": {
+          "local": 1,
+          "registry": 0
+        },
+        "engine/rust/ffi/Cargo.lock": {
+          "local": 1,
+          "registry": 0
+        },
+        "engine/rust/pyo3/Cargo.lock": {
+          "local": 2,
+          "registry": 113
+        },
+        "engine/wasm/sha256-component/Cargo.lock": {
+          "local": 1,
+          "registry": 43
+        },
+        "engine/wasm/sha256/Cargo.lock": {
+          "local": 1,
+          "registry": 0
+        }
+      },
+      "local_packages": 9,
+      "registry_packages": 313
+    },
+    "Swift": {
+      "files": 1
+    }
+  },
+  "findings": [
+    {
+      "ecosystem": "Python",
+      "fixed": [],
+      "id": "CVE-2026-137940",
+      "package": "pillow",
+      "source": "pip-audit",
+      "version": "13.0.0"
+    }
+  ],
+  "generated_at": "2027-01-02T06:56:33Z",
+  "informational": [
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2024-0436",
+      "informational": "unmaintained",
+      "package": "paste",
+      "source": "OSV",
+      "summary": "paste - no longer maintained",
+      "version": "1.0.15"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0081",
+      "informational": "unmaintained",
+      "package": "unic-char-property",
+      "source": "OSV",
+      "summary": "`unic-char-property` is unmaintained",
+      "version": "0.9.0"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0075",
+      "informational": "unmaintained",
+      "package": "unic-char-range",
+      "source": "OSV",
+      "summary": "`unic-char-range` is unmaintained",
+      "version": "0.9.0"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0080",
+      "informational": "unmaintained",
+      "package": "unic-common",
+      "source": "OSV",
+      "summary": "`unic-common` is unmaintained",
+      "version": "0.9.0"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0090",
+      "informational": "unmaintained",
+      "package": "unic-emoji-char",
+      "source": "OSV",
+      "summary": "`unic-emoji-char` is unmaintained",
+      "version": "0.9.0"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0094",
+      "informational": "unmaintained",
+      "package": "unic-ucd-category",
+      "source": "OSV",
+      "summary": "`unic-ucd-category` is unmaintained",
+      "version": "0.9.0"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0100",
+      "informational": "unmaintained",
+      "package": "unic-ucd-ident",
+      "source": "OSV",
+      "summary": "`unic-ucd-ident` is unmaintained",
+      "version": "0.9.0"
+    },
+    {
+      "aliases": [],
+      "ecosystem": "Rust",
+      "id": "RUSTSEC-2025-0098",
+      "informational": "unmaintained",
+      "package": "unic-ucd-version",
+      "source": "OSV",
+      "summary": "`unic-ucd-version` is unmaintained",
+      "version": "0.9.0"
+    }
+  ],
+  "inputs": [
+    {
+      "ecosystem": ".NET",
+      "packages": 15,
+      "path": "app/tests/windows_csharp_coverage/packages.lock.json",
+      "sha256": "7b5a745defd48ee0227b4ad18a9157cb7b92202870d8d7d3a1f06700ef413fe6"
+    },
+    {
+      "ecosystem": ".NET",
+      "packages": 1,
+      "path": "app/windows/src/NFStudio.App.Core/packages.lock.json",
+      "sha256": "e70b94004e1b7899d74d9874432bf8635cc0dbcbf3aee8452084d3d6c17c50e3"
+    },
+    {
+      "ecosystem": ".NET",
+      "packages": 4,
+      "path": "app/windows/src/NFStudio.App/packages.lock.json",
+      "sha256": "14e717dc20f812cd86af65b98f4e24815c44376574df3750c2451f2521553afc"
+    },
+    {
+      "ecosystem": ".NET",
+      "packages": 0,
+      "path": "app/windows/src/NFStudio.CoreClient/packages.lock.json",
+      "sha256": "22308ad23ccd417b5d96020fb92e203b85fad8c3788b3feadb2ca403d8ad596c"
+    },
+    {
+      "ecosystem": ".NET",
+      "packages": 14,
+      "path": "app/windows/tests/NFStudio.CoreClient.Tests/packages.lock.json",
+      "sha256": "1d13604523db848a6153b947cd3204766ff8584c554eec9d57b700359db9f0a6"
+    },
+    {
+      "ecosystem": "Android",
+      "packages": 0,
+      "path": "app/android/app/build.gradle.kts",
+      "sha256": "d8bd9898d8b9deae71b4b84818c88196161435605d1fb5f29d4b06e46bd87d5c"
+    },
+    {
+      "ecosystem": "Android",
+      "packages": 0,
+      "path": "app/android/benchmark/build.gradle.kts",
+      "sha256": "5124744854a33aba52556735390f8e33e0dcfb3b820a77c7dc734a35a06b5c28"
+    },
+    {
+      "ecosystem": "Android",
+      "packages": 0,
+      "path": "app/android/build.gradle.kts",
+      "sha256": "7649084be43d4d95da38e61b3336108b570acb4d4fee1e7eebe14269d0689402"
+    },
+    {
+      "ecosystem": "Android",
+      "packages": 0,
+      "path": "app/android/feature/ocr/build.gradle.kts",
+      "sha256": "19a5158f466842ddbe32c925a4186ad9bff533c036edfc4ed014f20afe8b6996"
+    },
+    {
+      "ecosystem": "Android",
+      "packages": 0,
+      "path": "app/desktop/build.gradle.kts",
+      "sha256": "1c9726fea73b71dc0ec3eaf267e96a5f1cc547d1aedca7e482c52ea3e3d57f71"
+    },
+    {
+      "ecosystem": "Android",
+      "packages": 0,
+      "path": "app/shared/build.gradle.kts",
+      "sha256": "7fcf1e1050b8ff25173fcafac9fba53d6dc7a92a8743402ed97b02e1c8159c98"
+    },
+    {
+      "ecosystem": "NPM",
+      "packages": 0,
+      "path": "app/fixtures/adapters/broken-missing-output/package.json",
+      "sha256": "0a67a056d60a510c6c54d9f847206284b767c8e23239697530fc4bc55ed5d685"
+    },
+    {
+      "ecosystem": "NPM",
+      "packages": 0,
+      "path": "app/fixtures/adapters/broken-roundtrip/package.json",
+      "sha256": "9957adb155309e827b0d5dd33363c1b36489b32f2e970183458cab7ac7961d39"
+    },
+    {
+      "ecosystem": "NPM",
+      "packages": 0,
+      "path": "app/fixtures/adapters/csv-json/package.json",
+      "sha256": "67f022ef1eac6f0911064c0fcc27e0d5e9e25f04a10ffc3affd29d53e02f50c8"
+    },
+    {
+      "ecosystem": "NPM",
+      "packages": 0,
+      "path": "app/fixtures/adapters/rename-json/package.json",
+      "sha256": "f3a1470eec59b2e2f8fafafdf7be0ebb466640e334adc172a6c36412ccf85781"
+    },
+    {
+      "ecosystem": "NPM",
+      "packages": 0,
+      "path": "packaging/npm/package.json",
+      "sha256": "1fa8541e18912a324fb46c9d3043355693d51e08f159addb09023861ff0654b6"
+    },
+    {
+      "ecosystem": "Python",
+      "packages": 29,
+      "path": ".github/requirements-audit.txt",
+      "sha256": "317a9f8f61394bd6546026c9c912f04ae4e9b7dc5c03287b8dd05f265bcbd8ca"
+    },
+    {
+      "ecosystem": "Python",
+      "packages": 18,
+      "path": ".github/requirements-ci.txt",
+      "sha256": "c9ab9888ac941b316760abee9b4ff44ff3316d5406bb026c71e68a4df981622f"
+    },
+    {
+      "ecosystem": "Python",
+      "packages": 1,
+      "path": ".github/requirements-lint.txt",
+      "sha256": "e0f8f3d03193ca7b93a9943fab0d20d9dc3c4eb8d44e7089f82eb437653501cf"
+    },
+    {
+      "ecosystem": "Python",
+      "packages": 8,
+      "path": ".github/requirements-sast.txt",
+      "sha256": "dcc9643b253329c8bed647ebae0b0a7e14f0aa3d6f4e8a53d77d56c7a06b0733"
+    },
+    {
+      "ecosystem": "Python",
+      "packages": 18,
+      "path": "pyproject.toml",
+      "sha256": "fe6eb8aadb773a71fb58df5ab25c1b595f251715334afce6152cce1000f7a120"
+    },
+    {
+      "ecosystem": "Python",
+      "packages": 3,
+      "path": "requirements.txt",
+      "sha256": "7fbf0aed2791f452fb9fcf4d89ec0ff92a3abde04a90eee169fc4575b714d1e5"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 51,
+      "path": "app/core/Cargo.lock",
+      "sha256": "895d05bd8cda102c162c47a1e130d4f579ccfa229507ab9ec0b402f24d112d11"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 106,
+      "path": "engine/rust/Cargo.lock",
+      "sha256": "f5f6d73fa3f8718eea720e1ebf69de459a2747b6993cdf0cf0a01fcb586b212a"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 0,
+      "path": "engine/rust/canonical/Cargo.lock",
+      "sha256": "ddc7bebf6222b8398ae06ad89b6128c4ed3f0d1b16a4b345c8cd4157012245a2"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 0,
+      "path": "engine/rust/ffi/Cargo.lock",
+      "sha256": "d2b11716f9ffd136d9b2f744605efc66ec9c03e9a138de18ca1dee7b69da722e"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 113,
+      "path": "engine/rust/pyo3/Cargo.lock",
+      "sha256": "c71f585e044d74691ca58c22e3b8c9b874cac9cd128fb4d9590460a89f689962"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 43,
+      "path": "engine/wasm/sha256-component/Cargo.lock",
+      "sha256": "917bdd20f45b1c92e76cedb7fb6d90b78a8fd80a971cfdf228a42ec89ca666be"
+    },
+    {
+      "ecosystem": "Rust",
+      "packages": 0,
+      "path": "engine/wasm/sha256/Cargo.lock",
+      "sha256": "09fbc1fcf703dd25858aa7b7af7a0a7c38169640a9d8c72facbfa2cc70e398ac"
+    },
+    {
+      "ecosystem": "Swift",
+      "packages": 0,
+      "path": "app/macos/Package.swift",
+      "sha256": "83dca4f13024f5ad38f5639fb8334cb4f3c54f01366df971e3df98ea8677bac1"
+    }
+  ],
+  "note": "独立复扫；CI 绿不等于零漏洞，UNKNOWN 不当作零漏洞，零已知不等于绝对安全。",
+  "osv_queried_at": "2027-01-02T06:56:22Z",
+  "osv_queries": 365,
+  "schema": "nf-supply-chain-scan/1",
+  "summary": {
+    "informational_advisories": 8,
+    "known_vulnerabilities": 1,
+    "unknown_or_blocked": 2
+  },
+  "tools": {
+    "osv_api": "https://api.osv.dev/v1/querybatch",
+    "pip-audit": "pip-audit 2.10.1",
+    "python": "3.11.9"
+  },
+  "unknown": [
+    {
+      "ecosystem": "Android",
+      "path": "app/android",
+      "reason": "无 Gradle 依赖锁/解析图落盘（无 gradle 离线解析），实际 runtime graph 待 CI/真机构建产出"
+    },
+    {
+      "ecosystem": "Swift",
+      "path": "Package.resolved",
+      "reason": "Swift 原生清单解析器未接入，需人工核对"
+    }
+  ]
+}

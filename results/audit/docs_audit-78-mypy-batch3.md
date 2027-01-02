@@ -9,8 +9,10 @@ subjects:
   - desktop/src/core/mcp_package.py:80c970032750a47cb653d4016704ec398d975964e9d0586d9d2a857b43dbc492
   - desktop/src/core/conformance_scan.py:c61321e714d42ded2f6acf184d5df0de22e69793118f7af1ce4018aba2e42087
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
+  - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
 ---
+> 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
+
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）

@@ -1,7 +1,7 @@
 {
-  "bytes": 15038694,
-  "count": 1019,
-  "digest": "72107c0ee365dfd18854e26003586d49442f6d0d1241af5c57dd9442dbcad147",
+  "bytes": 15059825,
+  "count": 1020,
+  "digest": "16e03a1c91754623f9397165e888554df4d79ca7e1a6f1525ed69fbc9f6e6590",
   "materials": [
     {
       "bytes": 102,
@@ -3606,7 +3606,7 @@
     {
       "bytes": 4749,
       "path": "docs/ccos/supply-chain-v0.md",
-      "sha256": "eb91d755262343fa805a13c3862aabfe7e09e87ba2850d6d6d602640be1bdca8"
+      "sha256": "ee9e020a0307b633da02e309e1be1a850c69cd1c7a93fc6642a38b5e137f10b5"
     },
     {
       "bytes": 9854,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "029072997aef709443b1d702b1c98dfbf6142abd7056dd06497dc62cfa230a0a"
+      "sha256": "48f6be04239d5b92cdea3a1c66fc5ac0051e27b1ebb9bc88d9aafb1193c84419"
     },
     {
       "bytes": 6461,
@@ -3661,7 +3661,7 @@
     {
       "bytes": 291,
       "path": "protocol/approvals/protocol__conformance_report.json",
-      "sha256": "ccb31b6ed2f408b3367f4e8b485d2c2c7d3de115497056caa69e2bb56e92db93"
+      "sha256": "9ce47ebce80d32397ef8d507339adb147a006b0ba98a8d813937310edf91a4e6"
     },
     {
       "bytes": 46556,
@@ -3714,9 +3714,9 @@
       "sha256": "c2402950e34e3ff9bd0f09171c8bee821bf0f57c33f32d0dbc4bb4b3e6157914"
     },
     {
-      "bytes": 522910,
+      "bytes": 523122,
       "path": "protocol/check12_weights.json",
-      "sha256": "455417ea3c377595152571ad9e238a76fec224f1e6acebb905ed5c51323e8b05"
+      "sha256": "4a4dd4fc6a94f52bbe80baa259a0a9c96948248d597db84374c79e12ab7ee7f5"
     },
     {
       "bytes": 13093,
@@ -3729,9 +3729,9 @@
       "sha256": "5545028d82662ee8f4f4051bdc14876b0357f0d9548963f3836f6f8f6d417285"
     },
     {
-      "bytes": 57548,
+      "bytes": 57662,
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e"
+      "sha256": "329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531"
     },
     {
       "bytes": 81420,
@@ -3746,7 +3746,7 @@
     {
       "bytes": 7260,
       "path": "protocol/conformance_report.json",
-      "sha256": "4c56e7895b84fc0a3adf3353c1adec10618eeea50b9d8c89f3df07fc23f9d51f"
+      "sha256": "c4179930b0cf86e1145d400628c4717a3f74f52565517f0dee6b1357adb507a8"
     },
     {
       "bytes": 2785,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "3f448f1e753bb75c146d5c7c72c72fe2757755dda81d7cff5a79035569fbecea"
+      "sha256": "958c75cd2d4a61a6ed633cdf32c7f678a134115fcab7b4866055be0d9881fc4b"
     },
     {
       "bytes": 918,
@@ -4229,14 +4229,14 @@
       "sha256": "87de7ac68f9846b333323efecdbb7555adf24215ae8145d573fe8d0688b8e86d"
     },
     {
-      "bytes": 581210,
+      "bytes": 581330,
       "path": "protocol/role_coordinates.json",
-      "sha256": "09e8f8bceb1569949c95a3a8dc6f59672d7948a7529095dc78380285688e74a7"
+      "sha256": "7f29fd71b4389f52ceb09880bfd2c72f70ff787a9231775063fa8f6f7699d07f"
     },
     {
-      "bytes": 25799,
+      "bytes": 25897,
       "path": "protocol/sast_baseline.json",
-      "sha256": "7533a7f181621c84bef0920a0258fb1b1838e89a469e31cd9ced4eccb560ae75"
+      "sha256": "4d95ec5ef94d548e93c41118754d66e253a569788e1bc78f97f18e07baaa55f2"
     },
     {
       "bytes": 896,
@@ -4416,7 +4416,7 @@
     {
       "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "aca49e4132de2651f1f1cb5e799ead843bc4aa8620b3a704d35c89b815acecb2"
+      "sha256": "62c34d8e586e316dc6b6f052aee28a0da635e98ab8894b8a21e6ea4fe256bd94"
     },
     {
       "bytes": 4160,
@@ -4932,6 +4932,11 @@
       "bytes": 9415,
       "path": "scripts/style_check.py",
       "sha256": "4cf803a4baae5d6a869710b45ef3911f3c5c340cae985e32a58495773c61869b"
+    },
+    {
+      "bytes": 20587,
+      "path": "scripts/supply_chain_scan.py",
+      "sha256": "0bf5ef5aa784ce36ce2f3a9217e519417f8ad1158b9c5d0c37813496910ff890"
     },
     {
       "bytes": 1761,

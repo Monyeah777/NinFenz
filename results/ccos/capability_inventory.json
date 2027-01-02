@@ -1,5 +1,5 @@
 {
-  "digest": "88be9108e34443c4d6d1fb5d8c3008b6bec0847b88cc8ac39c3fa34ce45e3b6c",
+  "digest": "85d63f957783ec9e695a89efdb6f061c6f47237238b29f2568835c9b6f702f02",
   "entries": [
     {
       "doc": "其余 ABI 调用的判定向量：cc_label（IR 校验）→ 期望结论（跨语言可复核）。",
@@ -1519,6 +1519,16 @@
       "subcommands": []
     },
     {
+      "doc": "独立依赖供应链复扫器（nf-supply-chain-scan/1）。",
+      "flags": [
+        "--json",
+        "--out",
+        "--root"
+      ],
+      "path": "scripts/supply_chain_scan.py",
+      "subcommands": []
+    },
+    {
       "doc": "Synchronize the repository-root llms-full.txt with its site source.",
       "flags": [
         "--check",
@@ -1928,8 +1938,8 @@
       "subcommands": []
     }
   ],
-  "flags": 814,
+  "flags": 817,
   "note": "静态接口面（docs/flags/subcommands），不含缺省行为语义",
   "schema": "nf-capability-inventory/1",
-  "scripts": 134
+  "scripts": 135
 }

@@ -109,7 +109,10 @@ fn read_zip_bytes_with(
         let mut f = archive
             .by_index(i)
             .map_err(|e| zip_err("读取 zip entry 失败", e))?;
-        let raw_name = f.name().to_string();
+        let raw_name = f
+            .name()
+            .map_err(|e| zip_err("读取 zip entry 名称失败", e))?
+            .to_string();
         let enclosed = match f.enclosed_name() {
             Some(p) => p,
             None => {
@@ -214,6 +217,8 @@ fn read_zip_bytes_with(
 
 fn fixed_options() -> SimpleFileOptions {
     SimpleFileOptions::default()
+        // zip 9 在 Windows 默认 System::Dos（unix_mode 合成 0664）；显式固定 Unix 使各平台字节/权限一致。
+        .system(zip::System::Unix)
         .compression_method(CompressionMethod::Deflated)
         .compression_level(Some(6))
         .last_modified_time(DateTime::from_date_and_time(1980, 1, 1, 0, 0, 0).expect("固定 mtime"))
@@ -223,6 +228,7 @@ fn fixed_options() -> SimpleFileOptions {
 
 fn stored_options() -> SimpleFileOptions {
     SimpleFileOptions::default()
+        .system(zip::System::Unix)
         .compression_method(CompressionMethod::Stored)
         .last_modified_time(DateTime::from_date_and_time(1980, 1, 1, 0, 0, 0).expect("固定 mtime"))
         .unix_permissions(0o644)
@@ -283,7 +289,9 @@ pub fn inspect_zip(
             None => "none".to_string(),
         };
         out.push((
-            f.name().to_string(),
+            f.name()
+                .map_err(|e| zip_err("读取 zip 文件名失败", e))?
+                .to_string(),
             when,
             f.unix_mode(),
             f.extra_data().map(|d| d.to_vec()),

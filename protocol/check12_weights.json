@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-31",
+  "measured_at": "2027-01-02",
   "modules": {
     "test_a11y_i18n_contract": 0.3,
     "test_absence_guard": 0.2,
@@ -640,6 +640,7 @@
     "test_suite_isolation": 0.2,
     "test_suite_wiring": 0.8,
     "test_supply_chain_doc_contract": 0.2,
+    "test_supply_chain_scan_contract": 0.2,
     "test_support_contract": 0.2,
     "test_tech_rules_contract": 0.3,
     "test_tech_templates_contract": 0.3,
@@ -729,7 +730,7 @@
     "test_yaml_recheck": 0.2,
     "test_zenodo_contract": 0.2
   },
-  "note": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）；2026-12-31 增量实测 8 个新增测试模块（5 个 unittest + 3 个 pytest-only，逐模块独立子进程墙钟），total_s +80.3 s",
+  "note": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
   "schema": "nf-check12-weights/1",
   "tests": {
     "test_a11y_i18n_contract.A11yI18nContractTest.test_bidi_scan_detects_injected_file": 0.01,
@@ -5728,6 +5729,9 @@
     "test_supply_chain_doc_contract.SupplyChainDocTest.test_artifacts_live": 0.0,
     "test_supply_chain_doc_contract.SupplyChainDocTest.test_contract_catches_mutations": 0.0,
     "test_supply_chain_doc_contract.SupplyChainDocTest.test_supply_chain_matches_contract": 0.0,
+    "test_supply_chain_scan_contract.SupplyChainScanContractTest.test_committed_report_is_structured": 0.0,
+    "test_supply_chain_scan_contract.SupplyChainScanContractTest.test_script_surface": 0.0,
+    "test_supply_chain_scan_contract.SupplyChainScanContractTest.test_triage_does_not_hide_open_items": 0.0,
     "test_support_contract.SupportContractTest.test_appeal_reviewer_matches_maintainers": 0.0,
     "test_support_contract.SupportContractTest.test_backtick_paths_resolve": 0.0,
     "test_support_contract.SupportContractTest.test_contract_catches_broken_support": 0.04,
@@ -6563,5 +6567,5 @@
     "test_zenodo_contract.ZenodoContractTest.test_no_stale_file_references": 0.0,
     "test_zenodo_contract.ZenodoContractTest.test_zenodo_matches_contract": 0.0
   },
-  "total_s": 2278.0
+  "total_s": 2278.2
 }

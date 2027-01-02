@@ -2330,6 +2330,11 @@
       "max_fn_cc": 19,
       "max_fn_lines": 36
     },
+    "scripts/supply_chain_scan.py": {
+      "lines": 480,
+      "max_fn_cc": 57,
+      "max_fn_lines": 246
+    },
     "scripts/sync_llms.py": {
       "lines": 59,
       "max_fn_cc": 5,

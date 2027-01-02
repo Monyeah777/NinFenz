@@ -30,8 +30,10 @@ subjects:
   - desktop/src/core/daemon.py:d2448176d70d0ae3d3094e47dd1a93b157703cba2b3b97d5af0b9052ea61fa46
   - desktop/src/core/decision_layer.py:841a556f2719165b32e858d591a78f7e5233c099c3fea864e6188b52223ed733
   - desktop/src/core/exporter.py:85cb7bda1b59e75f0d0f40d1fb3cb3b90fde7be2c7c19457f26c0a267b0c49c5
-  - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
+  - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
 ---
+> 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
+
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）
