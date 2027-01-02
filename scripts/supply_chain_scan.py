@@ -136,18 +136,6 @@ def _pip_audit(root: Path, rel: str) -> tuple[list[dict], list[dict], str]:
     return deps, vulns, ""
 
 
-def _parse_requirements_pins(path: Path) -> list[dict]:
-    pins = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.split("#", 1)[0].strip()
-        if not line or line.startswith("-"):
-            continue
-        m = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]*\])?==([^\s;]+)", line)
-        if m:
-            pins.append({"name": m.group(1), "version": m.group(2)})
-    return pins
-
-
 def _pyproject_pins(path: Path) -> tuple[list[dict], list[str]]:
     doc = tomllib.loads(path.read_text(encoding="utf-8"))
     proj = doc.get("project") or {}
