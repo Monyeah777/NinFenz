@@ -19,7 +19,7 @@ REPORT_REL = "protocol/drill_fidelity.json"
 
 
 #: 唯一真实战例（仓内非自造语料）；真实语料裁定表从待裁定回合样本的 `real_corpus` 块读取。
-REAL_CORPUS_REL = "library/NF-TECHDOC-Monyeah777-1.md"
+REAL_CORPUS_REL = "desktop/tests/fixtures/execution/frozen/techdoc-2027-01-02.md"
 
 
 #: 注册表投影行（`| M00 | 数据结构 | …`）——用于核对裁定表 `real_ids` 没被裁剪。
@@ -161,6 +161,8 @@ def _corpus_meta_problems(block: dict[str, Any], text: str, sha: str,
                           allowed: list[str]) -> tuple[list[str], list[str]]:
     """裁定表元数据对账（防语料换了/允许集被裁剪后仍报旧数）→ (problems, real_ids)。"""
     problems: list[str] = []
+    if block.get("source") != REAL_CORPUS_REL:
+        problems.append(f"真实语料来源不一致——裁定表须指向实际语料：{REAL_CORPUS_REL}")
     if block.get("sha256") and block["sha256"] != sha:
         problems.append(f"真实语料已变（sha256 不匹配）"
                         f"——逐条裁定表须重做：{REAL_CORPUS_REL}")

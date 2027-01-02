@@ -3,10 +3,10 @@
     "app": 1500,
     "entry": 27,
     "floor": 5,
-    "prod": 1014,
+    "prod": 1015,
     "projection": 1107,
     "support": 8892,
-    "verify": 1605
+    "verify": 1608
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -6383,6 +6383,12 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "GraphSpec module identity index: canonical IDs, allowed aliases and ambiguity.",
+      "path": "desktop/src/core/pipeline_graph_index.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "v2.8.0 波B S4：管线脚手架（`nf pipeline new` 库实现）。",
       "path": "desktop/src/core/pipeline_scaffold.py",
       "role": "prod",
@@ -6991,6 +6997,18 @@
     {
       "function": "跑分用例：AI 系统域装配流（P07）产物。",
       "path": "desktop/tests/fixtures/benchmark/suite/p07-ai-system/case.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "0. 装配记录",
+      "path": "desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "0. 装配记录",
+      "path": "desktop/tests/fixtures/execution/frozen/techdoc-2027-01-02.md",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -10459,6 +10477,12 @@
     {
       "function": "管线抽象执行（dry-run → GraphSpec）单测。",
       "path": "desktop/tests/test_pipelinerun.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "Regression cases for GraphSpec identity, layer admission and dependency order.",
+      "path": "desktop/tests/test_pipelinerun_contract_regression.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15756,7 +15780,7 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "43c3750ede2ac6e21f7aec8446985719c15f05a556143e817c6c2bae94ee4b50",
+  "root_digest": "5a701a30d76c150468602a5f4d0930e934a05f472b95be8394004420736a46f7",
   "rule_counts": {
     "R-app": 1500,
     "R-catch": 8711,
@@ -15765,8 +15789,8 @@
     "R-prod": 856,
     "R-projection": 1079,
     "R-support": 143,
-    "R-verify": 1467,
-    "auto:R-core": 362
+    "R-verify": 1470,
+    "auto:R-core": 363
   },
   "schema": "nf-role-coordinates/1"
 }

@@ -67,8 +67,8 @@
 ## 八、能力索引（生成物 · 禁手改）
 
 > 由 `scripts/nf_capability_index.py --write` 自动生成；本区不是手写清单。
-- 机器可读全量能力索引：`app/capability-index.json`（nf-capability-index/1）· index_id=ci_02c70b91eacb1987 · index_digest=02c70b91eacb1987bbbd0a95b304f24006df84b3235d3f220f89ce1dbea6c7e2
-- 源：`app/capability-registry.json` · entries=885 · registry_digest=7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a
+- 机器可读全量能力索引：`app/capability-index.json`（nf-capability-index/1）· index_id=ci_14580f1afdbb964a · index_digest=14580f1afdbb964a2fa09110e7040a1e6665b774bc803550db0f2a24c20cfa84
+- 源：`app/capability-registry.json` · entries=885 · registry_digest=6f3feca93a4a9b7eccb75d88d419f48693a60c6de27a9515dbff457d60cc5654
 - 检索/校验（只读）：`nf capability-index show [--op <name>]` · `nf capability-index search <关键词>` · `nf capability-index verify`
 - 一键重建：`python scripts/nf_capability_index.py --write`；过期检查：`--check`。
 - 可跑例子：61 个 op（read=16 / write=45），见 ops[].example；其余 op 的 example 为 null（未抽样）。

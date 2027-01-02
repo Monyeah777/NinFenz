@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "7b4cdf6008da68e44663162a0b082dc063e730d10ef20a823fe3ff27b5e21d26",
+  "catalog_digest": "640f3787ad7ac6326fba6ac082fe95feee6073901ed4c4a3a41411b566ee9263",
   "contracts": [
     {
       "description": "Explicit semantic base contract grounded in an existing NF enum label; only contracts that explicitly implement it are compatible.",
@@ -49566,7 +49566,7 @@
       "availability": "available",
       "consent_required": true,
       "description": "export（`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**）",
-      "digest": "7f7511578a759b8c90abc9c936ed7f36e7daa2f16c52356fd15b2ececdabeeac",
+      "digest": "9fe94f45c55fc883d552cbcda12a5017dc4b20a666df1ef53ec1b7e44c42ea85",
       "id": "core_op:export",
       "kind": "core_op",
       "provides": [
@@ -68726,7 +68726,7 @@
       "version": "1"
     }
   ],
-  "registry_digest": "7f8acd6da67944b90cf11e96f3667d170d953bdc1cd2a90721ba73c28fa50f5a",
+  "registry_digest": "6f3feca93a4a9b7eccb75d88d419f48693a60c6de27a9515dbff457d60cc5654",
   "registry_version": "cap-reg-2026-12-29.47",
   "schema": "nf-port-capability-catalog/1",
   "semantic_bindings": {

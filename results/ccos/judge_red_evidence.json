@@ -1953,6 +1953,10 @@
       "source": "negative_assertion"
     },
     {
+      "module": "test_pipelinerun_contract_regression.py",
+      "source": "negative_assertion"
+    },
+    {
       "module": "test_pipelinerun_doc_contract.py",
       "source": "negative_assertion"
     },
@@ -2913,10 +2917,10 @@
       "source": "negative_assertion"
     }
   ],
-  "modules": 728,
+  "modules": 729,
   "note": "hard = negative_case + mutation；naming 只是代理指标",
   "schema": "nf-judge-red-evidence/1",
   "suspect": 214,
-  "with_evidence": 363,
+  "with_evidence": 364,
   "without_evidence": 151
 }

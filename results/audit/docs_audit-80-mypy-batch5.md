@@ -11,10 +11,12 @@ subjects:
   - desktop/src/core/receipts.py:6e9839a87faff552a3a70316e5045c67b022725be684db6d134fd6cc8f1d799a
   - desktop/src/core/intake.py:9755628c00bbecbe6bb115aca6575715f6dae80a493031eb6c37a90d9a8c4ee8
   - desktop/src/core/world_slots.py:a9c62b459ede514fe081d3f357e947fcef8e7b8bfd020a041925043595939c74
-  - desktop/src/core/pipelinerun.py:737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca
+  - desktop/src/core/pipelinerun.py:83fce424167d28c6fe790499cec5c94d4a73bae252cb4629025c19b9a5da027b
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
   - protocol/code_metrics_baseline.json:fd836f5fa28028da25f2eb4ea2a75d0fc461e55af62a41326afa859fa447f021
 ---
+> 重审（2027-01-02）：A 线迁移复审：5242f207 基线上工件逐字节等于已获授权的独立分支对象；62 项受影响面测试通过（1 项投影尚未重算时未选），仅重绑 pipelinerun 原审对象，不作签收或发布。
+
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）

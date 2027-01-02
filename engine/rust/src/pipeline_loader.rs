@@ -11,9 +11,8 @@
 //! 当作"解析不出管线"⇒ 走 `graph` 的 `ValueError` 分支（记「管线解析失败：…」）。
 //! 两边**都是红的**，但消息文本不同——无法逐字复刻（那要复刻 PyYAML 的报错文本）。
 //!
-//! **移植面按消费者界定**：`graph` 只读 `Pipeline` 的 `id` / `name` / `structure_type` /
-//! `layers[].{id,name,optional,default_modules}`；`description` / `tags` / `dependencies` /
-//! `allowed_modules` 在本链上**无人读**，故不纳入（`discover_pipelines` 同理，`sweep` 不用它）。
+//! **移植面按消费者界定**：sweep 判决消费 id、structure_type 与层的 id、
+//! default_modules、allowed_modules；不构造完整 GraphSpec。
 
 use crate::miniyaml;
 use crate::pyjson::Json;
@@ -28,18 +27,17 @@ fn yaml_fence_re() -> &'static regex::Regex {
 
 /// 真源 `PipelineLayer` 里**本链真正读到**的字段。
 ///
-/// `name` / `optional` / `description` / `allowed_modules` 在 `sweep` 的消费面上**无人读**
-/// （它们只进 `graph` 的 `steps[]` 明细，而 `steps` 不被 `sweep` 消费），故不收——
-/// 收了就是"没人核的代码"。`id` 是例外：它进「模块未在仓库找到」的消息。
+/// sweep 没有 overrides 参数，故只读默认挂载及允许集。
 pub struct PipelineLayer {
     pub id: String,
     pub default_modules: Vec<String>,
+    pub allowed_modules: Vec<String>,
 }
 
-/// 真源 `Pipeline` 里**本链真正读到**的字段（`name` / `structure_type` 只进 GraphSpec 头部，
-/// 而 `sweep` 不读 GraphSpec 头部；`layers` 的 `id`/`default_modules` 才参与判决）。
+/// structure_type 用于判断声明层序是否严格。
 pub struct Pipeline {
     pub id: String,
+    pub structure_type: String,
     pub layers: Vec<PipelineLayer>,
 }
 
@@ -88,7 +86,11 @@ pub fn parse_pipeline_md(text: &str) -> Option<Pipeline> {
             }
         }
     }
-    Some(Pipeline { id: pid, layers })
+    let structure_type = get(&pnode, "structure")
+        .and_then(|s| get(s, "type"))
+        .map(|v| py_str(Some(v)))
+        .unwrap_or_else(|| "linear".to_string());
+    Some(Pipeline { id: pid, structure_type, layers })
 }
 
 /// 单层声明：id + default_modules（非对象 → None）。
@@ -109,6 +111,7 @@ fn parse_pipeline_layer(ly: &Json) -> Option<PipelineLayer> {
     Some(PipelineLayer {
         id: lv("id"),
         default_modules: mods("default_modules"),
+        allowed_modules: mods("allowed_modules"),
     })
 }
 
