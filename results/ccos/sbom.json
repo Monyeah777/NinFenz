@@ -1,7 +1,7 @@
 {
-  "bytes": 15038313,
-  "count": 1019,
-  "digest": "c11d50c7952ef8ab42ba7a87e1896c0a7f43318867b7302ce06ae65286c50052",
+  "bytes": 15045526,
+  "count": 1020,
+  "digest": "599b9a7e2a57b372d1e561128d869f2ae2573fadd758971f6df4df8efc3cdbc8",
   "materials": [
     {
       "bytes": 102,
@@ -2709,6 +2709,11 @@
       "sha256": "f97979fa85d37419cef4735ba95f7df4d41cc748184e456015259d8e7e11488d"
     },
     {
+      "bytes": 4903,
+      "path": "desktop/src/core/pipeline_graph_index.py",
+      "sha256": "12a937ec14f6fdfac2b78fe7eaeb11d1265aa182d5a2167be5f12419ff1c9372"
+    },
+    {
       "bytes": 9643,
       "path": "desktop/src/core/pipeline_loader.py",
       "sha256": "598073c24f4367e8112d18e5592a35042f0f3f27a7ca2cce1812759154ab90f0"
@@ -2719,9 +2724,9 @@
       "sha256": "f0a6b7dda713763df8943eb755d774a13da7d21e373f948d470115ee0abe0c0f"
     },
     {
-      "bytes": 18171,
+      "bytes": 18248,
       "path": "desktop/src/core/pipelinerun.py",
-      "sha256": "737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca"
+      "sha256": "d06b5aa39dd37b7d1d5bd2c2490754f4881d646ebdbca4a076160cfcb310d408"
     },
     {
       "bytes": 3704,
@@ -3714,9 +3719,9 @@
       "sha256": "c2402950e34e3ff9bd0f09171c8bee821bf0f57c33f32d0dbc4bb4b3e6157914"
     },
     {
-      "bytes": 522910,
+      "bytes": 524830,
       "path": "protocol/check12_weights.json",
-      "sha256": "455417ea3c377595152571ad9e238a76fec224f1e6acebb905ed5c51323e8b05"
+      "sha256": "dc17737a4aceb72f16cae18e64ca58de95192b17e801ee1126d4000848dd91b2"
     },
     {
       "bytes": 13093,
@@ -4229,9 +4234,9 @@
       "sha256": "87de7ac68f9846b333323efecdbb7555adf24215ae8145d573fe8d0688b8e86d"
     },
     {
-      "bytes": 581210,
+      "bytes": 581523,
       "path": "protocol/role_coordinates.json",
-      "sha256": "09807e8e59f7d1dbabb3aa50d72209f0985cd19006249219e49efb62d70e3226"
+      "sha256": "80155e05adfda8243d914b9d3e64ec4247ddff1abd5b68ee4822e1262bed099f"
     },
     {
       "bytes": 25895,

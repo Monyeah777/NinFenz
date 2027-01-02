@@ -1,13 +1,13 @@
 """Regression cases for GraphSpec identity, layer admission and dependency order."""
 import sys
-import unittest
 import tempfile
+import unittest
 from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from core import pipelinerun as pr  # noqa: E402
+from core import pipelinerun as pr
 
 ROOT = str(Path(__file__).resolve().parents[2])
 P82 = "community/长文本与小说创作域包/pipelines/P82_长文本与小说创作装配流管线.md"
@@ -160,7 +160,8 @@ class TestPipelineContractRegression(unittest.TestCase):
             invalid = wizard.validate_draft(tmp, ROOT, draft["id"], at="2026-12-17T00:00:10Z")
             self.assertEqual(invalid["state"], "invalid")
             self.assertTrue(any(i["source"] == "pipelinerun" and "模块不在允许集" in i["message"]
-                                and i["path"] == f["path"] for i in invalid["validation"]["issues"]))
+                                and i["path"] == f["path"]
+                                for i in invalid["validation"]["issues"]))
 
     def test_invalid_override_value_is_rejected(self):
         with self.assertRaises(ValueError):

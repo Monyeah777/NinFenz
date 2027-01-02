@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-31",
+  "measured_at": "2027-01-01",
   "modules": {
     "test_a11y_i18n_contract": 0.3,
     "test_absence_guard": 0.2,
@@ -489,6 +489,7 @@
     "test_pipeline_p90_contract": 0.2,
     "test_pipeline_scaffold": 0.2,
     "test_pipelinerun": 0.5,
+    "test_pipelinerun_contract_regression": 0.4,
     "test_pipelinerun_doc_contract": 1.1,
     "test_pkg_cli": 1.9,
     "test_plan_token": 0.1,
@@ -729,7 +730,7 @@
     "test_yaml_recheck": 0.2,
     "test_zenodo_contract": 0.2
   },
-  "note": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）；2026-12-31 增量实测 8 个新增测试模块（5 个 unittest + 3 个 pytest-only，逐模块独立子进程墙钟），total_s +80.3 s",
+  "note": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
   "schema": "nf-check12-weights/1",
   "tests": {
     "test_a11y_i18n_contract.A11yI18nContractTest.test_bidi_scan_detects_injected_file": 0.01,
@@ -4689,6 +4690,23 @@
     "test_pipelinerun.TestPipelineDryRun.test_layer_override": 0.06,
     "test_pipelinerun.TestPipelineDryRun.test_missing_pipeline_raises": 0.0,
     "test_pipelinerun.TestPipelineDryRun.test_sweep_zero_hard_issues": 0.17,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_bare_override_is_not_success": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_baseline_layers": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_determinism": 0.01,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_domain_pack_wizard_admission": 0.13,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_explicit_empty_optional_layer_is_not_default": 0.01,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_explicit_empty_required_layer_is_hard_not_default": 0.01,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_explicit_empty_skeleton_preserves_core": 0.01,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_forward_dependency_is_hard": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_invalid_mount_does_not_publish": 0.01,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_invalid_override_value_is_rejected": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_missing_registry_core_is_hard": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_reject_disallowed_qualified_override": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_unique_identity_alias_and_collisions": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_unknown_category_never_falls_back": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_unknown_layer_is_visible": 0.0,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_unrestricted_allowed_and_bad_allowlist": 0.01,
+    "test_pipelinerun_contract_regression.TestPipelineContractRegression.test_valid_replacement_changes_only_target_layer": 0.01,
     "test_pipelinerun_doc_contract.PipelineRunDocTest.test_contract_catches_mutations": 0.71,
     "test_pipelinerun_doc_contract.PipelineRunDocTest.test_pipelinerun_matches_contract": 0.12,
     "test_pipelinerun_doc_contract.PipelineRunDocTest.test_sweep_live": 0.11,
@@ -6563,5 +6581,5 @@
     "test_zenodo_contract.ZenodoContractTest.test_no_stale_file_references": 0.0,
     "test_zenodo_contract.ZenodoContractTest.test_zenodo_matches_contract": 0.0
   },
-  "total_s": 2278.0
+  "total_s": 2278.4
 }
