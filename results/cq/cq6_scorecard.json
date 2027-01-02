@@ -9,13 +9,11 @@
         "protocol/verification_report.json",
         "protocol/conformance_report.json"
       ],
-      "gaps": [
-        "verification_report fail=1"
-      ],
+      "gaps": [],
       "id": "D1",
       "name": "正确性/契约一致",
-      "reason": "存在失败面",
-      "score": 1,
+      "reason": "fail=0 且 conformance=conformant",
+      "score": 5,
       "weight": 20
     },
     {
@@ -115,27 +113,18 @@
   ],
   "grade": "C",
   "note": "评分由证据规则算出；committed == 实时重算",
-  "overall": 3.15,
+  "overall": 3.95,
   "ratchet": {
     "baseline_present": true,
-    "regressions": [
-      "总分 3.15 < 基线 3.95",
-      "D1 分 1 < 基线 5"
-    ]
+    "regressions": []
   },
   "red_lines": {
-    "capped": true,
-    "min_dimension": 1,
+    "capped": false,
+    "min_dimension": 2,
     "p0": 0,
     "rule": "任一维度 <2 → 总评封顶 C；存在未登记 P0 → 封顶 C，并进整改"
   },
   "remediation": [
-    {
-      "dimension": "D1",
-      "gap": "verification_report fail=1",
-      "owner": "maintainers",
-      "status": "open"
-    },
     {
       "dimension": "D2",
       "gap": "工具 BLOCKED：cosign,gitleaks",

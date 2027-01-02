@@ -1,7 +1,7 @@
 {
-  "bytes": 15071521,
+  "bytes": 15070850,
   "count": 1020,
-  "digest": "f1ad127414eba99a6d7a9e44b51f73f796bb5e4cb9fe8fca068eb80512545b00",
+  "digest": "72a906b7210826f0a4dce634e3813c0cdf69f682fbae829da2f9d666e467862b",
   "materials": [
     {
       "bytes": 102,
@@ -4414,9 +4414,9 @@
       "sha256": "f8b4e395d74463211763280e34c780275b2994a654e194f277a9b60e7c00cd53"
     },
     {
-      "bytes": 14394,
+      "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "2d780c8d6201e020bf3476e357acd8bd4ff6448b8532cb81b75996e22dcb7688"
+      "sha256": "88408042cc35b8218cb338ad2118b31ca1bda244e4c6bdd7e986772afdfd2bd8"
     },
     {
       "bytes": 4160,
