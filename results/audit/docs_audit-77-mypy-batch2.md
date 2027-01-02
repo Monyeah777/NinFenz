@@ -8,7 +8,7 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
   - desktop/src/core/prose_lint.py:1d553d2816d67d9474ebf8573ef6df2849f438b054cfc363035f2a6400e2dcc2
-  - protocol/code_metrics_baseline.json:dfaeb56a7e39581bc922008f527aa15e120ffc87db151451f97fe6a7408d56b7
+  - protocol/code_metrics_baseline.json:eea1df08922e5a60275f583a2e608b05586874db88aa70a809c7f73e97279c54
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
