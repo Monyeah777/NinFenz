@@ -367,8 +367,8 @@
       "sample": [],
       "source": "code_metrics.scan",
       "stats": {
-        "baseline": 499,
-        "files": 499,
+        "baseline": 500,
+        "files": 500,
         "max_fn_cc": 264,
         "max_fn_lines": 392,
         "max_lines": 4652
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "972f1589157922348a5aebdc35e0076de1e8bd41d6e60b11617cb78f12029012",
+  "root_digest": "8825187c28ae6c3b5bd5bf9671e377c5b221e5486edc21686b721f2aa2f7835c",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
