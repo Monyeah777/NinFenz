@@ -740,19 +740,21 @@ class TerminalSurfaceTest(unittest.TestCase):
                          sum(len(term.zone_action_dicts(z)) for z in term.zone_table()))
 
     def test_self_check_catches_dead_action(self):
-        original = term.ZONES
+        # 同 CommandFaceTest：daemon 重载后须运行时取当前门面再 patch。
+        from core import terminal as live_term
+        original = live_term.ZONES
         bad = dict(original[0])
         bad["actions"] = tuple(bad["actions"]) + (
             {"key": "zzz", "title": "假动作", "argv": ("zzz-fake",), "params": (), "note": ""},)
-        term.ZONES = (bad,) + tuple(original[1:])
+        live_term.ZONES = (bad,) + tuple(original[1:])
         try:
             tree = self._tree()
-            issues, stats = term.self_check(nf._shell_command_index(), tree["commands"],
-                                            tree["root_flags"])
+            issues, stats = live_term.self_check(nf._shell_command_index(), tree["commands"],
+                                                 tree["root_flags"])
             self.assertTrue(any("菜单动作指向死命令" in i for i in issues), issues)
             self.assertGreaterEqual(stats["actions"], 1)
         finally:
-            term.ZONES = original
+            live_term.ZONES = original
 
     def test_human_face_lists_every_zone(self):
         tree = self._tree()
