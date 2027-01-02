@@ -146,8 +146,12 @@ def m13_issues(text: str) -> list:
     if parsed_io is None:
         issues.append("缺 io_types 类型面")
     else:
-        ev_types = io_types.event_field_types(str(ROOT))
-        expected = io_types.derive(outputs, header.get("inputs") or [], ev_types)
+        _pub = header.get("publish") or []
+        expected = io_types.derive_for(
+            outputs,
+            header.get("inputs") or [],
+            _pub,
+            str(ROOT))
         if parsed_io != expected:
             issues.append("io_types 未按「同名事件字段」规则推导")
     reg = registry_module()

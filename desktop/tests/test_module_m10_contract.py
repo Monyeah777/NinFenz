@@ -168,8 +168,12 @@ def m10_issues(text: str) -> list:
     if parsed_io is None:
         issues.append("缺 io_types 类型面")
     else:
-        ev_types = io_types.event_field_types(str(ROOT))
-        expected = io_types.derive(outputs, header.get("inputs") or [], ev_types)
+        _pub = header.get("publish") or []
+        expected = io_types.derive_for(
+            outputs,
+            header.get("inputs") or [],
+            _pub,
+            str(ROOT))
         if parsed_io != expected:
             issues.append("io_types 未按「同名事件字段」规则推导")
     quoted = toolface_outputs_line(text)
@@ -239,8 +243,11 @@ class ModuleM10ContractTest(unittest.TestCase):
         header = mc_fields(self.text)
         parsed = io_types.parse_io_types(self.text)
         self.assertIsNotNone(parsed, "缺 io_types")
-        expected = io_types.derive(header.get("outputs") or [], header.get("inputs") or [],
-                                   io_types.event_field_types(str(ROOT)))
+        expected = io_types.derive_for(
+            header.get("outputs") or [],
+            header.get("inputs") or [],
+            header.get("publish") or [],
+            str(ROOT))
         self.assertEqual(expected, parsed)
 
     def test_contract_catches_mutations(self):
@@ -248,7 +255,7 @@ class ModuleM10ContractTest(unittest.TestCase):
         drop = self.text.replace("  outputs: [tick, day, is_new_day, season, season_ctx, minute]",
                                  "  outputs: [tick, day, season]", 1)
         self.assertTrue(any("outputs" in i for i in m10_issues(drop)))
-        fake_type = self.text.replace("minute: number", "minute: string", 1)
+        fake_type = self.text.replace("minute: untyped", "minute: string", 1)
         self.assertTrue(any("io_types" in i for i in m10_issues(fake_type)))
         fake_field = self.text.replace("payload: {tick, minute}",
                                        "payload: {tick, minute, x_field}", 1)

@@ -157,8 +157,12 @@ def m50_issues(text: str) -> list:
     if parsed_io is None:
         issues.append("缺 io_types 类型面")
     else:
-        ev_types = io_types.event_field_types(str(ROOT))
-        expected = io_types.derive(outputs, [str(x) for x in (mc.get("inputs") or [])], ev_types)
+        _pub = [str(x) for x in ((mc.get("events") or {}).get("publish") or [])]
+        expected = io_types.derive_for(
+            outputs,
+            [str(x) for x in (mc.get("inputs") or [])],
+            _pub,
+            str(ROOT))
         if parsed_io != expected:
             issues.append("io_types 未按「同名事件字段」规则推导")
     quote = quote_fields(text)
