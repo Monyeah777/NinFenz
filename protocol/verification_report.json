@@ -296,7 +296,7 @@
       "stats": {
         "contracts": 27,
         "passed": 27,
-        "root": "912072f373ce2a749c2d5ddb112fc96e85324339dadf4861a0d3d5d26c75b546",
+        "root": "ce10d5db29706125b499e4d078cb561d80436b03ac4d8d572cd14d8af03af4f4",
         "verdict": "conformant"
       },
       "status": "pass",
@@ -524,7 +524,7 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 14147,
+        "files": 14150,
         "kernel": 2623,
         "kernel_no_self": 397,
         "rules": 9,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "8825187c28ae6c3b5bd5bf9671e377c5b221e5486edc21686b721f2aa2f7835c",
+  "root_digest": "49379e50400c9be81447ca4c64799b378c6f8fab304d25cfd9597547391cc982",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
