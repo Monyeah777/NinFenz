@@ -110,10 +110,10 @@ class JudgeDesignQuestionsDocTest(unittest.TestCase):
 
     def test_registry_live(self):
         reg = registry()
-        self.assertEqual(727, reg["modules"])
+        self.assertEqual(728, reg["modules"])
         self.assertEqual(363, reg["with_evidence"])
         self.assertEqual(214, reg["suspect"])
-        self.assertEqual(150, reg["without_evidence"])
+        self.assertEqual(151, reg["without_evidence"])
         self.assertLessEqual(reg["without_evidence"] / reg["modules"], RATIO_LIMIT)
         self.assertEqual(jr.render(jr.collect(ROOT)), jr.render(reg))
 
