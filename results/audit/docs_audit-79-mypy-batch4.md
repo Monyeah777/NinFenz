@@ -9,7 +9,7 @@ subjects:
   - desktop/src/core/lsp.py:fc8e7c988159ba52f8325256f862f8958970878fa63c1df90b8386196e0c6598
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/src/core/asset_contract.py:309d8dd272b7a9edc39baba3d59baec9acdc041dc661f28e5786c44c39154b17
-  - protocol/code_metrics_baseline.json:7649301c2652e4f1d8891b30625824226d6ad23c1743bc1816158a886d8b5bfe
+  - protocol/code_metrics_baseline.json:9b97d0fed7917a4af1b2dde8826db85ec4e25c08018011d29cccd70035a0cf04
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 

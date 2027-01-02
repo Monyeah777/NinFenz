@@ -14,7 +14,7 @@ subjects:
   - scripts/geo_export.py:d6ca3e62eb8eb4cb3b8084255f349aeda83b0ac8e9bf47fd490a786c20ec63bd
   - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
-  - protocol/code_metrics_baseline.json:7649301c2652e4f1d8891b30625824226d6ad23c1743bc1816158a886d8b5bfe
+  - protocol/code_metrics_baseline.json:9b97d0fed7917a4af1b2dde8826db85ec4e25c08018011d29cccd70035a0cf04
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 

@@ -1,7 +1,7 @@
 {
-  "bytes": 15058654,
+  "bytes": 15059904,
   "count": 1020,
-  "digest": "10e4968a7bab72082cb91b38ad642425720bbbbf7b198d18822395864ca07681",
+  "digest": "2d820bce306a277547480485dabc477275fd6cce87242c921b2a065808aecfb0",
   "materials": [
     {
       "bytes": 102,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "86dea69f32ac698b49687d605bceb556548b30d9dd3b2986635d5aeafa68cff8"
+      "sha256": "fe9ede929ab3c73b58b0c04ceae22c685b448630b726289886f388843d7f9487"
     },
     {
       "bytes": 6461,
@@ -3731,7 +3731,7 @@
     {
       "bytes": 57662,
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "7649301c2652e4f1d8891b30625824226d6ad23c1743bc1816158a886d8b5bfe"
+      "sha256": "9b97d0fed7917a4af1b2dde8826db85ec4e25c08018011d29cccd70035a0cf04"
     },
     {
       "bytes": 81420,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "3315d9a97a5d5db738dd254804b523f0e8e62d538ef2739cd5ec6750388457b7"
+      "sha256": "1e536a954f4bcdafe6146a9fa6381cb4f1a266e1ea3d39115d681d5811bc8e14"
     },
     {
       "bytes": 918,
@@ -4229,14 +4229,14 @@
       "sha256": "87de7ac68f9846b333323efecdbb7555adf24215ae8145d573fe8d0688b8e86d"
     },
     {
-      "bytes": 581210,
+      "bytes": 581471,
       "path": "protocol/role_coordinates.json",
-      "sha256": "226108d92125f404b4f00515aa86248f34a8a4d1b9391b7ec134ebcfe186fe7e"
+      "sha256": "3202d80b576c88ed64834210030ffc1e8e91e5a6e9d76015cf951745c5e7f53f"
     },
     {
-      "bytes": 25799,
+      "bytes": 25897,
       "path": "protocol/sast_baseline.json",
-      "sha256": "7533a7f181621c84bef0920a0258fb1b1838e89a469e31cd9ced4eccb560ae75"
+      "sha256": "4d95ec5ef94d548e93c41118754d66e253a569788e1bc78f97f18e07baaa55f2"
     },
     {
       "bytes": 896,
@@ -4416,7 +4416,7 @@
     {
       "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "546bf722388dfe7b25d58b4dc266a6cf50fbee813f6ee52b1335b61c752d8397"
+      "sha256": "62c34d8e586e316dc6b6f052aee28a0da635e98ab8894b8a21e6ea4fe256bd94"
     },
     {
       "bytes": 4160,
@@ -4934,9 +4934,9 @@
       "sha256": "4cf803a4baae5d6a869710b45ef3911f3c5c340cae985e32a58495773c61869b"
     },
     {
-      "bytes": 19846,
+      "bytes": 20737,
       "path": "scripts/supply_chain_scan.py",
-      "sha256": "7175c83e339d560e9c147b947478771a56533b3698cc42636541ff480cffe074"
+      "sha256": "0ae89e6f57e761508de2c5bd1c458fc4e85ed7be3116642607f887ea32c92acf"
     },
     {
       "bytes": 1761,

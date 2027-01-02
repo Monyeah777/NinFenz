@@ -6,7 +6,7 @@
     "prod": 1014,
     "projection": 1107,
     "support": 8892,
-    "verify": 1604
+    "verify": 1605
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -11369,6 +11369,12 @@
       "rule": "R-verify"
     },
     {
+      "function": "独立依赖供应链复扫器契约：脚本可导入、报告/triage 结构完备且不隐瞒 OPEN/UNKNOWN。",
+      "path": "desktop/tests/test_supply_chain_scan_contract.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "SUPPORT 契约判据：支持入口不得与表单 / 入口配置 / 声明件分叉（2026-11-10）。",
       "path": "desktop/tests/test_support_contract.py",
       "role": "verify",
@@ -15750,7 +15756,7 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "e1c0c5f689a2ca6a2367a29b84556f0ced0212cee5c23f7f0d5417094fa24b0e",
+  "root_digest": "38184e9ee8560151c0b3cd05601e53a5dce7930d9bfdeeb07e63f41d48b949fa",
   "rule_counts": {
     "R-app": 1500,
     "R-catch": 8711,
@@ -15759,7 +15765,7 @@
     "R-prod": 856,
     "R-projection": 1079,
     "R-support": 143,
-    "R-verify": 1466,
+    "R-verify": 1467,
     "auto:R-core": 362
   },
   "schema": "nf-role-coordinates/1"

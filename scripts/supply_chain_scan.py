@@ -55,7 +55,10 @@ def _fetch_json(url: str, body: dict | None = None, retries: int = 2):
     for _ in range(retries + 1):
         try:
             if parts.scheme != "https" or not parts.hostname:
-                raise RuntimeError("OSV 只允许 HTTPS")
+                raise RuntimeError(
+                    "OSV 只允许 HTTPS"
+                    "（修复指引：确认 OSV_* 常量使用 https URL 后重跑 scripts/supply_chain_scan.py）"
+                )
             conn = http.client.HTTPSConnection(parts.hostname, parts.port, timeout=60)
             try:
                 path = parts.path + (("?" + parts.query) if parts.query else "")
@@ -64,7 +67,10 @@ def _fetch_json(url: str, body: dict | None = None, retries: int = 2):
                 resp = conn.getresponse()
                 raw = resp.read()
                 if resp.status >= 400:
-                    raise RuntimeError(f"HTTP {resp.status}")
+                    raise RuntimeError(
+                        f"HTTP {resp.status}"
+                        "（修复指引：检查 OSV 服务可用性后重跑 scripts/supply_chain_scan.py）"
+                    )
                 return json.loads(raw.decode("utf-8"))
             finally:
                 conn.close()

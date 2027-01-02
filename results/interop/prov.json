@@ -171,7 +171,7 @@
     {
       "@id": "nf:file/protocol/code_metrics_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "7649301c2652e4f1d8891b30625824226d6ad23c1743bc1816158a886d8b5bfe"
+      "nf:sha256": "9b97d0fed7917a4af1b2dde8826db85ec4e25c08018011d29cccd70035a0cf04"
     },
     {
       "@id": "nf:file/protocol/community_asset_ledger.json",
@@ -311,12 +311,12 @@
     {
       "@id": "nf:file/protocol/role_coordinates.json",
       "@type": "prov:Entity",
-      "nf:sha256": "226108d92125f404b4f00515aa86248f34a8a4d1b9391b7ec134ebcfe186fe7e"
+      "nf:sha256": "3202d80b576c88ed64834210030ffc1e8e91e5a6e9d76015cf951745c5e7f53f"
     },
     {
       "@id": "nf:file/protocol/sast_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "7533a7f181621c84bef0920a0258fb1b1838e89a469e31cd9ced4eccb560ae75"
+      "nf:sha256": "4d95ec5ef94d548e93c41118754d66e253a569788e1bc78f97f18e07baaa55f2"
     },
     {
       "@id": "nf:file/protocol/schema/asset.schema.json",
