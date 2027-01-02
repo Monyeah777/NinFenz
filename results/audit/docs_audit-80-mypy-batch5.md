@@ -11,10 +11,12 @@ subjects:
   - desktop/src/core/receipts.py:6e9839a87faff552a3a70316e5045c67b022725be684db6d134fd6cc8f1d799a
   - desktop/src/core/intake.py:9755628c00bbecbe6bb115aca6575715f6dae80a493031eb6c37a90d9a8c4ee8
   - desktop/src/core/world_slots.py:a9c62b459ede514fe081d3f357e947fcef8e7b8bfd020a041925043595939c74
-  - desktop/src/core/pipelinerun.py:737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca
+  - desktop/src/core/pipelinerun.py:0283a2bac56ead0526b1e12568c35f01b5c7da37c3b8962d3cc8894baf0d0adf
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
   - protocol/code_metrics_baseline.json:8f69811e92326a57946454b913e6740e8ff2a7355841497602c31de6c717799e
 ---
+> 重审（2027-01-02）：AUD-0032/AUD-0047 定向复审：mypy 2.3.1 同环境 main 173744fa 与候选错误集合完全相同（217 条/97 文件，七原审模块及新增身份索引 0 错）；两条新增 var-annotated 已修；关联 201 项 pytest、驾驶舱及预算 18 项 pytest 均通过，历史权重逐项不变、新 17 用例总权重 2278.0→2278.4 秒（上限 2280 不变）；仅更新两项漂移绑定，不主张全仓类型归零或签收
+
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）
 
 > 重审（2026-12-31）：CI 门禁收口：风格/导入整理后重绑（2026-12-31）

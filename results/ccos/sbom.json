@@ -1,7 +1,7 @@
 {
-  "bytes": 15038313,
-  "count": 1019,
-  "digest": "c11d50c7952ef8ab42ba7a87e1896c0a7f43318867b7302ce06ae65286c50052",
+  "bytes": 15045585,
+  "count": 1020,
+  "digest": "a271652b6881e549cf3985be78a05172111e734dd6405b83da014f37fb9def39",
   "materials": [
     {
       "bytes": 102,
@@ -2709,6 +2709,11 @@
       "sha256": "f97979fa85d37419cef4735ba95f7df4d41cc748184e456015259d8e7e11488d"
     },
     {
+      "bytes": 4952,
+      "path": "desktop/src/core/pipeline_graph_index.py",
+      "sha256": "b0b930e88182d63c0885c9e16311036efc33b7fae501e65abb4aee9cd64f596b"
+    },
+    {
       "bytes": 9643,
       "path": "desktop/src/core/pipeline_loader.py",
       "sha256": "598073c24f4367e8112d18e5592a35042f0f3f27a7ca2cce1812759154ab90f0"
@@ -2719,9 +2724,9 @@
       "sha256": "f0a6b7dda713763df8943eb755d774a13da7d21e373f948d470115ee0abe0c0f"
     },
     {
-      "bytes": 18171,
+      "bytes": 18258,
       "path": "desktop/src/core/pipelinerun.py",
-      "sha256": "737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca"
+      "sha256": "0283a2bac56ead0526b1e12568c35f01b5c7da37c3b8962d3cc8894baf0d0adf"
     },
     {
       "bytes": 3704,
@@ -3626,7 +3631,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "ad9b01c139e96f5f0ff271dfd6196537f5debbf15a8067e57383822de615d963"
+      "sha256": "4502f8d2ca7cfb4f351f314bea5ab0b43f8162a4e01f82d3263ecc6e98a43429"
     },
     {
       "bytes": 6461,
@@ -3714,9 +3719,9 @@
       "sha256": "c2402950e34e3ff9bd0f09171c8bee821bf0f57c33f32d0dbc4bb4b3e6157914"
     },
     {
-      "bytes": 522910,
+      "bytes": 524830,
       "path": "protocol/check12_weights.json",
-      "sha256": "455417ea3c377595152571ad9e238a76fec224f1e6acebb905ed5c51323e8b05"
+      "sha256": "dc17737a4aceb72f16cae18e64ca58de95192b17e801ee1126d4000848dd91b2"
     },
     {
       "bytes": 13093,
@@ -3886,7 +3891,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "717bc98e6361f27aa1b8398488633efc262a93760f8f7e414b4f338e87d22a68"
+      "sha256": "606658658ef3dead580823c348a46598284210026cf6ce961a7af00384934289"
     },
     {
       "bytes": 918,
@@ -4229,9 +4234,9 @@
       "sha256": "87de7ac68f9846b333323efecdbb7555adf24215ae8145d573fe8d0688b8e86d"
     },
     {
-      "bytes": 581210,
+      "bytes": 581523,
       "path": "protocol/role_coordinates.json",
-      "sha256": "09807e8e59f7d1dbabb3aa50d72209f0985cd19006249219e49efb62d70e3226"
+      "sha256": "80155e05adfda8243d914b9d3e64ec4247ddff1abd5b68ee4822e1262bed099f"
     },
     {
       "bytes": 25895,

@@ -1,45 +1,69 @@
 use super::*;
 
-/// 逐层执行：解析模块、记录依赖序 / 类型面所需状态。
-pub(crate) fn run_layers(pl: &Pipeline, index: &BTreeMap<String, Rec>, st: &mut PipeState) {
+/// 两阶段：先准入并登记所有位置，再按既有层序执行。
+pub(crate) fn run_layers(pl: &Pipeline, index: &ModuleIndex, st: &mut PipeState) {
+    let strict_order = matches!(pl.structure_type.as_str(), "linear" | "techdoc");
+    let mut plans: Vec<Vec<&Rec>> = Vec::new();
     for (idx0, layer) in pl.layers.iter().enumerate() {
-        let idx = idx0 + 1;
-        // 真源 overrides 在 sweep 下恒为 None ⇒ 取 layer.default_modules
-        let refs: Vec<String> = layer.default_modules.clone();
-        let same_layer: BTreeSet<String> = refs.iter().cloned().collect();
-        for r in &refs {
-            run_module(r, &layer.id, idx, &same_layer, index, st);
+        let mut allowed = BTreeSet::new();
+        let mut valid_allowed = true;
+        for r in &layer.allowed_modules {
+            match resolve(r, index) {
+                Some(rec) => { allowed.insert(rec.cat_id.clone()); }
+                None => {
+                    st.issues.push(format!(
+                        "允许集引用无效：{}（层 {}）（修复指引：核对 allowed_modules 的身份）",
+                        r, layer.id
+                    ));
+                    valid_allowed = false;
+                }
+            }
+        }
+        let mut records = Vec::new();
+        for r in &layer.default_modules {
+            let Some(rec) = resolve(r, index) else {
+                st.issues.push(format!(
+                    "模块未在仓库找到：{}（层 {}）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）",
+                    r, layer.id
+                ));
+                continue;
+            };
+            if !valid_allowed || (!layer.allowed_modules.is_empty() && !allowed.contains(&rec.cat_id)) {
+                st.issues.push(format!(
+                    "模块不在允许集：{}（层 {}）（修复指引：核对 allowed_modules）",
+                    r, layer.id
+                ));
+                continue;
+            }
+            st.layer_of.entry(rec.cat_id.clone()).or_default().push(idx0 + 1);
+            records.push(rec);
+        }
+        plans.push(records);
+    }
+    for (idx0, records) in plans.iter().enumerate() {
+        let same_layer: BTreeSet<String> = records.iter().map(|r| r.cat_id.clone()).collect();
+        for rec in records {
+            run_module(rec, idx0 + 1, &same_layer, strict_order, index, st);
         }
     }
 }
 
-/// 单模块执行：解析 / 依赖序核对 / done 与事件登记。
+/// 只执行已通过准入的模块。
 fn run_module(
-    r: &str,
-    layer_id: &str,
+    rec: &Rec,
     idx: usize,
     same_layer: &BTreeSet<String>,
-    index: &BTreeMap<String, Rec>,
+    strict_order: bool,
+    index: &ModuleIndex,
     st: &mut PipeState,
 ) {
-    let Some(rec) = resolve(r, index) else {
-        st.issues.push(format!(
-            "模块未在仓库找到：{}（层 {}）（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）",
-            r, layer_id
-        ));
-        return;
-    };
     let mid = rec.cat_id.clone();
     st.executed.push(mid.clone());
     st.modules_count += 1;
-    st.layer_of.insert(mid.clone(), idx);
     for dep in &rec.inputs {
-        dep_order_issues(&mid, dep, idx, same_layer, index, st);
+        dep_order_issues(&mid, dep, idx, same_layer, strict_order, index, st);
     }
     st.done.insert(mid.clone());
-    st.done.insert(fid_key(&mid));
-    st.done.insert(bare(&mid).to_string());
-    st.done.insert(rec.id.clone());
     for tok in &rec.outputs {
         if !st.tokens.contains(tok) {
             st.tokens.push(tok.clone());
@@ -53,39 +77,37 @@ fn run_module(
     }
 }
 
-/// 单条输入的依赖序核对：已做 / 同层 / 越层。
+/// 只接受规范身份；后层仅在严格声明层序中判 hard。
 fn dep_order_issues(
     mid: &str,
     dep: &str,
     idx: usize,
     same_layer: &BTreeSet<String>,
-    index: &BTreeMap<String, Rec>,
+    strict_order: bool,
+    index: &ModuleIndex,
     st: &mut PipeState,
 ) {
-    let dep_id = match resolve(dep, index) {
-        Some(d) => d.cat_id.clone(),
-        None => dep.to_string(),
-    };
-    let bare_dep = bare(&dep_id).to_string();
-    let dep_layer = st
-        .layer_of
-        .get(&dep_id)
-        .or_else(|| st.layer_of.get(&bare_dep))
-        .copied();
-    if st.done.contains(&dep_id) || st.done.contains(dep) || st.done.contains(&bare_dep) {
-        // 真源在此记一条 edge；sweep 不消费 edge ⇒ 本线不计
-    } else if same_layer.contains(dep)
-        || same_layer.contains(&dep_id)
-        || same_layer.contains(&bare_dep)
-    {
-        st.notes += 1; // 真源：category=同层依赖序
-    } else if dep_layer.is_some_and(|dl| dl > idx) {
-        st.issues.push(format!(
-            "依赖序违约：{} 依赖 {}，但 {} 未在其之前执行（修复指引：前移提供方层位，或把该模块移出本层 default）",
-            mid, dep_id, dep_id
-        ));
+    if index.ambiguous.contains(dep) || index.ambiguous.contains(&fid_key(dep)) {
+        st.issues.push(format!("依赖身份歧义：{} ← {}（修复指引：使用唯一规范身份）", mid, dep));
+        return;
+    }
+    let rec = resolve(dep, index);
+    let dep_id = rec.map(|r| r.cat_id.as_str()).unwrap_or(dep);
+    if rec.is_some() && st.done.contains(dep_id) {
+        // 真源记 edge，sweep 不消费。
+    } else if rec.is_some() && same_layer.contains(dep_id) {
+        st.notes += 1;
+    } else if st.layer_of.get(dep_id).and_then(|positions| positions.iter().min()).is_some_and(|&pos| pos > idx) {
+        if strict_order {
+            st.issues.push(format!(
+                "依赖序违约：{} 依赖 {}，但 {} 未在其之前执行（修复指引：前移提供方层位，或把该模块移出本层 default）",
+                mid, dep_id, dep_id
+            ));
+        } else {
+            st.notes += 1;
+        }
     } else {
-        st.notes += 1; // 真源：category=跨包/外部依赖
+        st.notes += 1;
     }
 }
 
@@ -105,7 +127,7 @@ pub(crate) fn check_event_closure(st: &mut PipeState) {
 }
 
 /// 类型面（io_types）：仅在本执行集内判可证事项。
-pub(crate) fn check_types(index: &BTreeMap<String, Rec>, executed: &[String], issues: &mut Vec<String>) {
+pub(crate) fn check_types(index: &ModuleIndex, executed: &[String], issues: &mut Vec<String>) {
     // 类型面（io_types）：仅在本执行集内判可证事项（未收窄不判死）
     let mut kind_of_token: Vec<(String, String)> = Vec::new();
     for mid in executed {
@@ -149,7 +171,7 @@ fn record_output_kind(
 }
 
 /// 输入类型面：期望类型须在提供方输出类型集内。
-fn check_input_types(mid: &str, index: &BTreeMap<String, Rec>, issues: &mut Vec<String>) {
+fn check_input_types(mid: &str, index: &ModuleIndex, issues: &mut Vec<String>) {
     let Some(rec) = resolve(mid, index) else {
         return;
     };

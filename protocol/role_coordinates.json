@@ -3,10 +3,10 @@
     "app": 1500,
     "entry": 27,
     "floor": 5,
-    "prod": 1014,
+    "prod": 1015,
     "projection": 1105,
     "support": 8889,
-    "verify": 1604
+    "verify": 1605
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -6383,6 +6383,12 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "GraphSpec module identity index: canonical IDs, allowed aliases and ambiguity.",
+      "path": "desktop/src/core/pipeline_graph_index.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "v2.8.0 波B S4：管线脚手架（`nf pipeline new` 库实现）。",
       "path": "desktop/src/core/pipeline_scaffold.py",
       "role": "prod",
@@ -10459,6 +10465,12 @@
     {
       "function": "管线抽象执行（dry-run → GraphSpec）单测。",
       "path": "desktop/tests/test_pipelinerun.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "Regression cases for GraphSpec identity, layer admission and dependency order.",
+      "path": "desktop/tests/test_pipelinerun_contract_regression.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15137,7 +15149,7 @@
       "rule": "R-verify"
     },
     {
-      "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）；2026-12-31 增量实测 8 个新增测试模块（5 个 unittest + 3 个 pytest-only，逐模块独立子进程墙钟），total_s +80.3 s",
+      "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
       "path": "protocol/check12_weights.json",
       "role": "verify",
       "rule": "R-verify"
@@ -15750,7 +15762,7 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "1e569e2b1f82308edb4fbb6a9bfa03577beef8e61a8cbaae599b3624f2c18ce2",
+  "root_digest": "af81e0a70089802a4737e292e429054d253b6255569dd50c206f4e7590945581",
   "rule_counts": {
     "R-app": 1500,
     "R-catch": 8708,
@@ -15759,8 +15771,8 @@
     "R-prod": 856,
     "R-projection": 1077,
     "R-support": 143,
-    "R-verify": 1466,
-    "auto:R-core": 362
+    "R-verify": 1467,
+    "auto:R-core": 363
   },
   "schema": "nf-role-coordinates/1"
 }
