@@ -40,6 +40,8 @@ except ImportError:
 REGISTRY = ROOT / "app" / "capability-registry.json"
 OUT = ROOT / "app" / "port-capability-catalog.json"
 SCHEMA = "nf-port-capability-catalog/1"
+REVIEW_OUT = ROOT / "results" / "port" / "binding-review.json"
+REVIEW_SCHEMA = "nf-port-binding-review/1"
 
 
 def sha(value: object) -> str:
@@ -193,12 +195,74 @@ def build() -> dict:
     return doc
 
 
+def _example_payloads(entry: dict, direction: str) -> list[dict]:
+    """取该合同侧的真实 example payload 键（input/output），作为评审证据索引。"""
+    key = "input" if direction == "in" else "output"
+    out = []
+    for ex in entry.get("examples") or []:
+        if not isinstance(ex, dict):
+            continue
+        payload = ex.get(key)
+        if isinstance(payload, dict) and payload:
+            out.append({"name": str(ex.get("name") or ""),
+                        "keys": sorted(str(k) for k in payload)})
+    return out
+
+
+def review() -> dict:
+    """W2 绑定评审表（证据就绪度）：1770 op 合同逐条索引证据，语义裁定不猜测。"""
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    rows: list[dict] = []
+    counts = {"examples-payload": 0, "schema-structure": 0,
+              "envelope-description-only": 0, "no-evidence": 0}
+    for e in sorted(reg["entries"], key=lambda x: x["name"]):
+        name = e["name"]
+        for direction in ("in", "out"):
+            cid = f"nf.op.{name}.{direction}@1"
+            schema = (e.get("input_schema") if direction == "in" else e.get("output_schema")) or {}
+            props = sorted(str(k) for k in (schema.get("properties") or {}))
+            required = sorted(str(k) for k in (schema.get("required") or []))
+            payloads = _example_payloads(e, direction)
+            desc = str(schema.get("description") or "")
+            if payloads:
+                kind = "examples-payload"
+            elif props:
+                kind = "schema-structure"
+            elif desc:
+                kind = "envelope-description-only"
+            else:
+                kind = "no-evidence"
+            counts[kind] += 1
+            rows.append({"contract": cid, "op": name, "direction": direction,
+                         "evidence": kind, "schema_properties": props,
+                         "schema_required": required, "example_payloads": payloads,
+                         "description": desc[:200],
+                         "semantic_verdict": "unknown-needs-evidence"})
+    doc = {"schema": REVIEW_SCHEMA, "source": "app/capability-registry.json",
+           "registry_digest": reg.get("registry_digest"),
+           "note": "W2 绑定评审（证据就绪度分桶）；语义裁定保持 unknown-needs-evidence，"
+                   "不把 envelope 当业务资产；semantic_verdict 仅在有显式绑定后另表记录。",
+           "contracts_total": len(rows), "counts": counts, "rows": rows}
+    doc["review_digest"] = sha(doc)
+    return doc
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
+    g.add_argument("--review-write", action="store_true")
     args = ap.parse_args()
+    if args.review_write:
+        rdoc = review()
+        REVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(rdoc, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+        atomic_write.write_bytes(REVIEW_OUT, text.encode("utf-8"))
+        c = rdoc["counts"]
+        print(f"port binding review: contracts={rdoc['contracts_total']} "
+              f"counts={c} digest={rdoc['review_digest']}")
+        return 0
     try:
         doc = build()
     except ValueError as exc:
