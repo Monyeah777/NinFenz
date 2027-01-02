@@ -3,7 +3,7 @@
     "dynamic_allow": 1,
     "forbidden_edges": 0,
     "governance": 42,
-    "modules": 409,
+    "modules": 411,
     "planes": {
       "governance": 42,
       "production": 31,

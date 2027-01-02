@@ -3,10 +3,10 @@
     "app": 1500,
     "entry": 27,
     "floor": 5,
-    "prod": 1014,
+    "prod": 1016,
     "projection": 1107,
     "support": 8892,
-    "verify": 1605
+    "verify": 1607
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -6005,6 +6005,12 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "Event-scoped I/O type evidence; historical concrete declarations remain reviewable.",
+      "path": "desktop/src/core/io_type_evidence.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "模块 I/O 类型面（`machine_contract.io_types`，字段级新增 · 01 §7 V1）。",
       "path": "desktop/src/core/io_types.py",
       "role": "verify",
@@ -6380,6 +6386,12 @@
       "function": "性能预算（ISO 25010 性能效率面 · 顶层化「更多维度」）。",
       "path": "desktop/src/core/perf_budget.py",
       "role": "verify",
+      "rule": "auto:R-core"
+    },
+    {
+      "function": "GraphSpec module identity index: canonical IDs, allowed aliases and ambiguity.",
+      "path": "desktop/src/core/pipeline_graph_index.py",
+      "role": "prod",
       "rule": "auto:R-core"
     },
     {
@@ -6991,6 +7003,12 @@
     {
       "function": "跑分用例：AI 系统域装配流（P07）产物。",
       "path": "desktop/tests/fixtures/benchmark/suite/p07-ai-system/case.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "0. 装配记录",
+      "path": "desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -10459,6 +10477,12 @@
     {
       "function": "管线抽象执行（dry-run → GraphSpec）单测。",
       "path": "desktop/tests/test_pipelinerun.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "Regression cases for GraphSpec identity, layer admission and dependency order.",
+      "path": "desktop/tests/test_pipelinerun_contract_regression.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15756,7 +15780,7 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "43c3750ede2ac6e21f7aec8446985719c15f05a556143e817c6c2bae94ee4b50",
+  "root_digest": "6796a17a6fde927b3b89e6ecd17c7aacd4a512a9d40379925faf2e67fc1379ce",
   "rule_counts": {
     "R-app": 1500,
     "R-catch": 8711,
@@ -15765,8 +15789,8 @@
     "R-prod": 856,
     "R-projection": 1079,
     "R-support": 143,
-    "R-verify": 1467,
-    "auto:R-core": 362
+    "R-verify": 1469,
+    "auto:R-core": 364
   },
   "schema": "nf-role-coordinates/1"
 }

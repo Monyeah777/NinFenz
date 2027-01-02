@@ -7,13 +7,15 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/execution_drill.py:4acc0b5f6197fc8a477856201eee419de8becb1e591a01a2cd7050cfebc72293
-  - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
+  - desktop/src/core/drill_fidelity.py:af1ba84f8fe92adfa9460879a6dfeede411da6cdc03db0b75ef5eabf3ded50fc
   - desktop/tests/fixtures/execution/p07_en_drill_cases.json:0fea6393ea0cbaf089e0499dd59364ca10f5f51c0ef9080cf34a747cafde9bb7
   - engine/rust/src/drill_fidelity.rs:736453a34b6754ebf0cc2b264718f95e2cd420af73e6ef0c15fcef173aa8f8b2
-  - protocol/drill_fidelity.json:4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3
+  - protocol/drill_fidelity.json:422199f2ef644a0e631b2ee53fc6f1f1379ae5461c381fcf37a788a40dde51b0
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
   - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
 ---
+> 重审（2027-01-02）：冻结历史 NF-TECHDOC 字节证据迁址，状态前置重算断言及报告源路径同步；原 SHA 与裁定不变，专项测试复验通过
+
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
 > 重审（2027-01-01）：门禁收口：rust 真源夹具/C# 诊断/依赖补充后重绑（2027-01-01）

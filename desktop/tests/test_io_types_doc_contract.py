@@ -66,11 +66,11 @@ def io_issues(text: str) -> list:
     total = int(c["typed_fields"]) + int(c["untyped_fields"])
     if total != 995:
         issues.append(f"字段总数已变（{total}）")
-    if int(c["typed_fields"]) != 247:
+    if int(c["typed_fields"]) != 249:
         issues.append(f"已标注字段已变（{c['typed_fields']}）")
-    if format(float(c["coverage"]), ".1f") != "24.8":
+    if format(float(c["coverage"]), ".1f") != "25.0":
         issues.append(f"覆盖率已变（{c['coverage']}）")
-    for marker in ("**223**", "**247**", "995", "24.8%", "**0**"):
+    for marker in ("**223**", "**249**", "995", "25.0%", "**0**"):
         if marker not in text:
             issues.append(f"现状对照缺要素：{marker}")
     for rule in ("越词表", "无一匹配", "WARN", "不判死"):
@@ -115,8 +115,8 @@ class IoTypesDocTest(unittest.TestCase):
         """变异自证：词表回退 / 覆盖率回退 / 缺判定原则 / 缺命令 / 缺幂等口径。"""
         no_kind = self.text.replace("untyped", "any")
         self.assertTrue(any("untyped" in i for i in io_issues(no_kind)))
-        old_c = self.text.replace("24.8%", "30.0%")
-        self.assertTrue(any("24.8" in i for i in io_issues(old_c)))
+        old_c = self.text.replace("25.0%", "30.0%")
+        self.assertTrue(any("25.0" in i for i in io_issues(old_c)))
         no_rule = self.text.replace("无一匹配", "不确定")
         self.assertTrue(any("判定原则" in i for i in io_issues(no_rule)))
         no_cmd = self.text.replace("python scripts/nf.py module types", "看覆盖率")

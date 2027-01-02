@@ -345,12 +345,56 @@ class ShelfShapeTest(unittest.TestCase):
 class UntrackedShelfReportTest(unittest.TestCase):
     """无台账货架必须被如实报告（叙事包退役后，用户自定义/未托管槽仍要可见）。"""
 
-    def test_repo_reports_shelves_without_ledger(self):
-        repo = str(Path(__file__).resolve().parents[2])
-        issues, stats = al.verify_root(repo)
-        self.assertGreaterEqual(stats.get("no_ledger_assets", 0), 1)
-        dirs = stats.get("no_ledger_dirs") or []
-        self.assertFalse(any("叙事样本" in d or "旧样本生存" in d for d in dirs), dirs)
+    def test_parent_ledger_counts_registered_and_unregistered_separately(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp, "05_资产库")
+            shelf = base / "用户自定义"
+            shelf.mkdir(parents=True)
+            (shelf / "registered.md").write_text("# registered", encoding="utf-8")
+            al.add_asset(str(base), "用户自定义/registered.md", "REGISTERED", source="fixture")
+            issues, stats = al.verify_root(tmp)
+            self.assertEqual([], issues)
+            self.assertEqual(1, stats["assets"])
+            self.assertEqual(0, stats["no_ledger_assets"])
+            (shelf / "new.md").write_text("# unregistered", encoding="utf-8")
+            issues, stats = al.verify_root(tmp)
+            self.assertEqual([], issues)
+            self.assertEqual(0, stats["no_ledger_assets"])
+            self.assertEqual(1, stats["untracked"], "上级台账未登记的新文件仍须可见")
+
+    def test_invalid_parent_ledger_does_not_hide_shelf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp, "05_资产库")
+            shelf = base / "用户自定义"
+            shelf.mkdir(parents=True)
+            (base / "provenance.json").write_text('{"schema_version":"1"}', encoding="utf-8")
+            (shelf / "new.md").write_text("# unregistered", encoding="utf-8")
+            issues, stats = al.verify_root(tmp)
+            self.assertTrue(issues)
+            self.assertEqual(1, stats["no_ledger_assets"])
+
+    def test_shelf_without_any_ledger_is_still_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shelf = Path(tmp, "community", "fixture", "assets")
+            shelf.mkdir(parents=True)
+            (shelf / "new.md").write_text("# unregistered", encoding="utf-8")
+            issues, stats = al.verify_root(tmp)
+            self.assertEqual([], issues)
+            self.assertEqual(1, stats["no_ledger_assets"])
+            self.assertEqual(0, stats["assets"])
+
+    def test_repo_official_shelf_is_registered_by_parent(self):
+        repo = Path(__file__).resolve().parents[2]
+        issues, stats = al.verify_root(str(repo))
+        self.assertEqual([], issues)
+        ledger = al.load_ledger(str(repo / "05_资产库" / "provenance.json"))
+        registered = {entry["file"] for entry in ledger["assets"]}
+        files = {"用户自定义/" + p.name for p in (repo / "05_资产库" / "用户自定义").glob("*.md")
+                 if p.name != "README.md"}
+        self.assertEqual(files, registered)
+        self.assertEqual(0, stats["no_ledger_assets"])
+        self.assertEqual(0, stats["untracked"])
+        self.assertEqual(0, stats["orphans"])
 
 
 if __name__ == "__main__":

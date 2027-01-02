@@ -26,6 +26,7 @@ if str(ROOT / "desktop" / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import io_types  # noqa: E402
+from core.io_type_evidence import published_kind  # noqa: E402
 
 M22 = ROOT / "04_模块库" / "事件类" / "M22_事件编排.md"
 REGISTRY_DOC = ROOT / "02_联动注册表.md"
@@ -153,9 +154,10 @@ def m22_issues(text: str) -> list:
         issues.append("缺 io_types 类型面")
     else:
         ev_types = io_types.event_field_types(str(ROOT))
+        ev_types["type"] = published_kind("type", header.get("publish") or [], event_registry())
         expected = io_types.derive(outputs, header.get("inputs") or [], ev_types)
         if parsed_io != expected:
-            issues.append("io_types 未按「同名事件字段」规则推导")
+            issues.append("io_types 未按发布事件直接证据（type）及既有字段规则推导")
     reg = registry_module()
     if not reg:
         issues.append("registry.json 缺 事件:M22 模块条目")

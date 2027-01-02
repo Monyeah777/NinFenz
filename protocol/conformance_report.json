@@ -58,8 +58,8 @@
     },
     {
       "description": "I/O 类型面（可证不匹配）",
-      "detail": "可证不匹配 0 · 类型覆盖 24.8%（247/995 字段）",
-      "digest": "4efe9d620b561033fa4c6e65e42d88ebbc14809061b214882d67ca0219b31f84",
+      "detail": "可证不匹配 0 · 类型覆盖 25.0%（249/995 字段）",
+      "digest": "7e933d7b1e88469059b33a24d94807aef2d90189f559fdbf2969ba8aa9bf7679",
       "id": "io-types",
       "ok": true
     },
@@ -191,7 +191,7 @@
     }
   ],
   "passed": 27,
-  "root": "ce10d5db29706125b499e4d078cb561d80436b03ac4d8d572cd14d8af03af4f4",
+  "root": "00e8e9e35c11e9cfe5ac2e9e84cd098ece7c25ab12c7ea08aa5b7a5a6140965a",
   "schema": "nf-conformance/1",
   "total": 27,
   "verdict": "conformant"

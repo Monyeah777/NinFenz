@@ -35,7 +35,7 @@ SECTIONS = ("## 0. 装配记录", "## 1. 文档域速览", "## 2. 管线", "## 3
             "## 4. 模块库", "## 5. 资产", "## 6.", "## 7. 自检清单", "## 8. 取件与核验")
 SECTION8_MARKERS = ("rebuild_selfcontained_sample", "nf library attest", "nf library reindex",
                     "check34", "无漂移", "stale_after", "协议层缺口", "digest_only")
-GAP_MARKERS = ("缺口声明", "协议层不自足", "2026-11-12 仓库快照", "内嵌 15 件")
+GAP_MARKERS = ("缺口声明", "协议层不自足", "2027-01-02 仓库快照", "内嵌 15 件")
 
 
 def _rebuild_module():
@@ -196,11 +196,11 @@ class LibraryTechdocContractTest(unittest.TestCase):
         self.assertTrue(any("漂移" in i for i in techdoc_issues(drift)))
         no_att = re.sub(r"attestation: [0-9a-f]{64}\n", "", self.text, count=1)
         self.assertTrue(any("attestation" in i for i in techdoc_issues(no_att)))
-        bad_date = self.text.replace("verified: 2026-11-12", "verified: 2026-09-15", 1)
+        bad_date = self.text.replace("verified: 2027-01-02", "verified: 2026-09-15", 1)
         self.assertTrue(any("verified" in i for i in techdoc_issues(bad_date)))
         no_s8 = self.text.replace("## 8. 取件与核验（本条机检面）", "## 8. 取件")
         self.assertTrue(any("缺节" in i for i in techdoc_issues(no_s8)))
-        no_snap = self.text.replace("2026-11-12 仓库快照", "历史快照", 1)
+        no_snap = self.text.replace("2027-01-02 仓库快照", "历史快照", 1)
         self.assertTrue(any("快照" in i for i in techdoc_issues(no_snap)))
         with self.assertRaises(ValueError):
             load_text(ROOT / "no_such_techdoc.md")

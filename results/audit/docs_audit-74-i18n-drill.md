@@ -19,7 +19,7 @@ subjects:
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
   - docs/45_M2_回合级drill.md:90b57abcdee39848dfff6c8a46c9f9591dff1e1e6c60d5d90a08b66d789b859c
   - desktop/src/core/execution_drill.py:4acc0b5f6197fc8a477856201eee419de8becb1e591a01a2cd7050cfebc72293
-  - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
+  - desktop/src/core/drill_fidelity.py:af1ba84f8fe92adfa9460879a6dfeede411da6cdc03db0b75ef5eabf3ded50fc
   - desktop/tests/test_execution_drill.py:f9af32b86df6a53425d592ad2df48e002c52d0ad020896173a56942329c57fdf
   - desktop/tests/test_round_drill.py:c66c7de8b8fc3d365167b5c83c3001783325037639d4ddde8ab0a49944cda465
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
@@ -27,6 +27,8 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
   - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
 ---
+> 重审（2027-01-02）：冻结历史 NF-TECHDOC 字节证据迁址，状态前置重算断言及报告源路径同步；原 SHA 与裁定不变，专项测试复验通过
+
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）

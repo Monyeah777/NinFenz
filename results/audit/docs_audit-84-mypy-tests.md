@@ -9,7 +9,7 @@ subjects:
   - desktop/tests/test_write_flag_gate.py:55914eb19cbb66d306847ed995113ecfa41e5fee39d74a1042d20ea6dd86ae8a
   - desktop/tests/test_verification_cards.py:f4486f2683676e0b9094eaad6a7a4d20c424c9e07bb101e3692a90b6d5828492
   - desktop/tests/test_serve_default.py:4a4d19c399ba06f70d8c7153a8d23dd29c3330466df1c0e86434b9500d00a65c
-  - desktop/tests/test_selfcontained_rebuild.py:c1804902ab453ca60333c35b712b9e9a8a14aed34664aafe3b5ff184ad18ef20
+  - desktop/tests/test_selfcontained_rebuild.py:2f391dd03653abf90e291d2f49c6559f2ca83b99f17635fc21c019afd272c023
   - desktop/tests/test_rust_fastlane.py:923310da02f3431bec680d4c7d1d06317c15b1cc9a7a98da19b626b5ab44f831
   - desktop/tests/test_quant_domain_package.py:e11700ea8f52a9d2a3c39838923f9264a099aa0997ce5e6890a9a96e65bc1709
   - desktop/tests/test_mcp_write_freedom.py:1d9b81ece139cb54946d3466e07600e16ac772f91136c4feb51647efd2c9c92d
@@ -34,6 +34,8 @@ subjects:
   - desktop/tests/test_terminal.py:9f37c5f9177bc6013c0caabdb42bf958383cd31e706e3a07a6cebd9e2507fa22
   - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
 ---
+> 重审（2027-01-02）：冻结历史 NF-TECHDOC 字节证据迁址，状态前置重算断言及报告源路径同步；原 SHA 与裁定不变，专项测试复验通过
+
 > 重审（2027-01-01）：门禁收口：rust parity/CQ 指纹修复后重绑（2027-01-01）
 
 > 重审（2026-12-31）：CI 门禁收口：terminal 测试类结构恢复后重绑（2026-12-31）

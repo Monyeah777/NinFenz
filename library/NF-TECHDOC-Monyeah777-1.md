@@ -7,7 +7,7 @@ author: Monyeah777
 rating: general
 license: MIT
 generated: 2026-09-15
-verified: 2026-11-12
+verified: 2027-01-02
 status: active
 stale_after: 2027-03-15
 sources:
@@ -17,8 +17,8 @@ tags:
   - 技术文档
   - 自包含
   - 装配样本
-attestation: 2f0c132b7a1de881f864917456deb8e592822cabbd4c0efa80ee51ec71f40545
-attested_at: 2026-12-14
+attestation: 33e017b97b7ad5be070db6dc409e2881302b427b892851b0b963eab818fde834
+attested_at: 2027-01-02
 ---
 
 > 📚 NF 云端图书馆条目 **NF-TECHDOC-Monyeah777-1** · 入库 2026-09-15 · 投稿人：Monyeah777 · 类型：装配样本（内容自包含）
@@ -44,7 +44,7 @@ attested_at: 2026-12-14
 - **缺口声明（如实）**：
   - ① 本件内嵌的是**模块层**正文与管线声明；`01_核心协议`/`02_联动注册表`/`06_Agent执行协议` 三份协议件不内嵌——
     它们是全库共用的上位规范，非本装配的专属件（引用式样本同样如此）。
-  - ② 内嵌正文为 **2026-11-12 仓库快照**的**逐字节复制**（重嵌工具 = `scripts/rebuild_selfcontained_sample.py`，可按 `溯源：` 标记从源文件幂等重嵌；`--check` 无漂移即快照与当前源一致）。上游模块若变更，本件须重新生成并重签回执。
+  - ② 内嵌正文为 **2027-01-02 仓库快照**的**逐字节复制**（重嵌工具 = `scripts/rebuild_selfcontained_sample.py`，可按 `溯源：` 标记从源文件幂等重嵌；`--check` 无漂移即快照与当前源一致）。上游模块若变更，本件须重新生成并重签回执。
   - ③ 回执级：`digest_only`（frontmatter `attestation` + `attested_at`，摘要自指安全）；如需 HMAC/SSH 非对称签名锚另走 `nf library attest --key-file/--ssh-key`。
 
 ## 1. 文档域速览
@@ -819,7 +819,7 @@ machine_contract:
   io_types:
     outputs:
       seq_no: untyped
-      type: untyped
+      type: string
       beats: array
       pov: untyped
       causal_chain: untyped
@@ -1633,10 +1633,11 @@ revision_log:
 - **双源一致**：frontmatter 是唯一真源；INDEX 与 ALIAS 为投影（`nf library reindex` 重建）；许可 MIT 与分级 general 两处同值。
 - **内嵌一致性**：`python scripts/rebuild_selfcontained_sample.py --check 本文件` —— 按 `溯源：` 标记逐段与源文件比对，**段 16（模块 15 + 管线 1）无漂移**即内嵌与当前源一致；有漂移（上游模块变更）→ `--write` 重嵌后重签回执。
 - **回执与重签**：`attestation` 是正文+元数据摘要锚点——任何内容改动后 `nf library attest NF-TECHDOC-Monyeah777-1` 重签，否则 `nf library verify` / check34 报 WARN；欲加非对称签名锚用 `--ssh-key`。
-- **时效**：`generated 2026-09-15`（首次入库）/ `verified 2026-11-12`（本次重嵌核对）/ `stale_after 2027-03-15`（超期重核）。
+- **版本溯源**：2026-12-14 已回执版本的冻结字节保存在 `desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md`（SHA-256 `ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc`）；本修订仅重嵌 M22 类型声明和更新核验元数据，不新增真实模型战例。
+- **时效**：`generated 2026-09-15`（首次入库）/ `verified 2027-01-02`（本次重嵌核对）/ `stale_after 2027-03-15`（超期重核）。
 - **协议层缺口**：01/02/06 不内嵌——执行顺序（02 §6）与编号在册校验须另取 02；内容层自包含 ≠ 规范层自包含（见 §0 缺口 ①）。
 - **机检入口**：`nf library verify`、`verify check34`、`nf library reindex`（投影重建，勿手改生成区）。
 
 ---
 
-*—— 自包含样本 · 由 scripts/rebuild_selfcontained_sample.py 重嵌（可复现）· 2026-11-12 快照 · 内嵌 15 件*
+*—— 自包含样本 · 由 scripts/rebuild_selfcontained_sample.py 重嵌（可复现）· 2027-01-02 快照 · 内嵌 15 件*

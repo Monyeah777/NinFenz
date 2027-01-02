@@ -16,6 +16,8 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
+from urllib.error import URLError
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -155,6 +157,21 @@ class ThirdPartyNoticesContractTest(unittest.TestCase):
                 self.assertIn(lic, manual, f"{name} 的许可未点名人工核对")
             else:
                 self.assertTrue(spdx_ok(lic), f"{name} 的许可不可机读：{lic}")
+
+    def test_pypi_timeout_retries_once_but_other_failures_remain_red(self):
+        timeout = URLError(TimeoutError("TLS handshake timed out"))
+        with mock.patch.object(gen.urllib.request, "urlopen",
+                               side_effect=[timeout, io.BytesIO(b'{"info": {}}')]) as opened:
+            self.assertEqual({"info": {}}, gen.pypi("packageurl-python"))
+            self.assertEqual(2, opened.call_count)
+        with mock.patch.object(gen.urllib.request, "urlopen", side_effect=timeout) as opened:
+            with self.assertRaises(URLError):
+                gen.pypi("packageurl-python")
+            self.assertEqual(2, opened.call_count)
+        with mock.patch.object(gen.urllib.request, "urlopen", side_effect=URLError("bad response")) as opened:
+            with self.assertRaises(URLError):
+                gen.pypi("packageurl-python")
+            self.assertEqual(1, opened.call_count)
 
     def test_generator_fails_closed(self):
         """生成器任一查询失败：不写盘且返回非零（降级结果不许落盘）。"""

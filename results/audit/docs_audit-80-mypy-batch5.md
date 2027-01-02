@@ -11,10 +11,12 @@ subjects:
   - desktop/src/core/receipts.py:6e9839a87faff552a3a70316e5045c67b022725be684db6d134fd6cc8f1d799a
   - desktop/src/core/intake.py:9755628c00bbecbe6bb115aca6575715f6dae80a493031eb6c37a90d9a8c4ee8
   - desktop/src/core/world_slots.py:a9c62b459ede514fe081d3f357e947fcef8e7b8bfd020a041925043595939c74
-  - desktop/src/core/pipelinerun.py:737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca
+  - desktop/src/core/pipelinerun.py:83fce424167d28c6fe790499cec5c94d4a73bae252cb4629025c19b9a5da027b
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
   - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
 ---
+> 重审（2027-01-02）：A 线在 ee374a4d 定向复审：71 项管线相关、29 项治理相关测试通过（集合有交叠不相加）；原审七模块与新增索引 mypy 零错误，110 管线零 hard，SDP 12 与环 0 集合逐项不变；17 新增回归原生增量测量 0.6 秒，总权重 2278.2→2278.8 秒，原上限 2280 不变；仅重绑 pipelinerun、check12_weights、coupling_baseline 三原审对象，不签收/发布。
+
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）

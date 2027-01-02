@@ -20,47 +20,33 @@ machine_contract:
 的既有措辞一致；**不得**为省事编造具体类型。
 
 retro-fit 取值规则（确定性、有据可依，非人工猜测）：
-1. `outputs[token]` = `event_registry.json` 里同名事件字段的类型（**证据来源**）；
-   未命中 → `untyped`。
+1. `outputs[token]` 新收窄仅用自身 publish 事件同名字段的一致类型；混合/缺证 → `untyped`。
+   历史具体声明与旧推导一致时保留，待逐件复核，不以全局同名推导新增类型。
 2. `inputs[M00]` = `state`（数据槽基座）；其余依赖 → `untyped`。
 3. 无机读契约（L0）的模块**无法承载**本字段——计入覆盖缺口，不假装已标。
 """
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from core import atomic_write
+from core.io_type_evidence import (
+    EVENT_REGISTRY as EVENT_REGISTRY,
+    KINDS as KINDS,
+    event_field_types as event_field_types,
+    legacy_field_types,
+    output_evidence,
+    registry_events,
+)
 
-KINDS = ("string", "integer", "number", "boolean", "array", "object",
-         "event", "state", "untyped")
-EVENT_REGISTRY = "protocol/event_registry.json"
 _IO_RE = re.compile(r"^(\s*)io_types:\s*$")
 _SUB_RE = re.compile(r"^(\s*)(outputs|inputs):\s*(\{\})?\s*$")
 #: 键**允许冒号**（跨包依赖键写作 `AI保险:M01`）——旧模式 `[^:\s]+` 会把这类键整条读不出来，
 #: 于是「写出去的键读不回来」（YAML 读者认、本行式读者不认，两个 reader 不同源；2026-10-02）。
 #: 非贪婪键 + 锚定行尾：`AI保险:M01: untyped` 会正确地切成 键=`AI保险:M01` / 值=`untyped`。
 _PAIR_RE = re.compile(r"^(\s*)(\S+?):\s*(\S+)\s*$")
-
-
-def event_field_types(root: str = ".") -> Dict[str, str]:
-    """事件载荷字段 → 类型（跨事件取首个声明；NF 既有类型证据源）。"""
-    p = Path(root) / EVENT_REGISTRY
-    if not p.is_file():
-        return {}
-    try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-    except ValueError:  # 事件注册表坏件 ⇒ 字段面留空（保守：不凭空造字段）
-        return {}
-    out: Dict[str, str] = {}
-    for body in (data.get("events") or {}).values():
-        for field, spec in (body.get("fields") or {}).items():
-            kind = spec.get("type") if isinstance(spec, dict) else None
-            if kind in KINDS:
-                out.setdefault(field, kind)
-    return out
 
 
 def derive(outputs: List[str], inputs: List[str],
@@ -179,13 +165,15 @@ def _modules(root: str = ".") -> List[Tuple[str, str, Dict[str, Any], Any]]:
 
 def apply(root: str = ".", write: bool = False) -> List[Dict[str, Any]]:
     """给全部**有机读契约**的模块补 io_types（幂等）→ 变更清单。"""
-    ev = event_field_types(root)
+    events = registry_events(root)
+    legacy = legacy_field_types(events)
     out = []
     for rel, text, mc, doc in _modules(root):
         if not mc or not mc.get("id"):
             continue
         io = derive([str(x) for x in (mc.get("outputs") or [])],
-                    [str(x) for x in (mc.get("inputs") or [])], ev)
+                    [str(x) for x in (mc.get("inputs") or [])],
+                    output_evidence(mc, parse_io_types(text), events, legacy))
         new = inject(text, io)
         changed = new != text
         if changed and write:

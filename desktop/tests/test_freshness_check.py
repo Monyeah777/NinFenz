@@ -72,6 +72,18 @@ class TestCli(unittest.TestCase):
         self.assertTrue(doc["ok"])
         self.assertEqual(4, doc["checked"])
 
+    def test_unknown_only_selector_fails_closed(self):
+        for selector in ("not_a_check", "role_coordinates,not_a_check"):
+            with self.subTest(selector=selector):
+                proc = subprocess.run([sys.executable, str(SCRIPT), "--only", selector,
+                                       "--json"], cwd=str(ROOT), capture_output=True,
+                                      text=True, encoding="utf-8", errors="replace")
+                self.assertNotEqual(0, proc.returncode, proc.stdout)
+                doc = json.loads(proc.stdout)
+                self.assertFalse(doc["ok"])
+                self.assertEqual(0, doc["checked"])
+                self.assertIn("not_a_check", str(doc["issues"]))
+
     def test_only_mode_is_cheap_and_parseable(self):
         proc = subprocess.run([sys.executable, str(SCRIPT), "--only", "role_coordinates",
                                "--json"], cwd=str(ROOT), capture_output=True, text=True,

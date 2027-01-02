@@ -28,35 +28,16 @@ CHECKS = (
 )
 
 
-def _run_role(root: str):
-    from core import role_model
-    issues, _stats = role_model.scan(root)
-    return list(issues)
-
-
-def _run_verify_report(root: str):
-    from core import verify_report
-    issues, _live = verify_report.check(root)
-    return list(issues)
-
-
-def _run_conformance(root: str):
-    from core import conformance_report
-    issues, _live = conformance_report.verify_committed(root)
-    return list(issues)
-
-
-def _run_audit(root: str):
-    from core import audit
-    issues, _warns, _stats = audit.scan(root)
-    return list(issues)
+def _run(module: str, method: str, root: str):
+    from importlib import import_module
+    return list(getattr(import_module("core." + module), method)(root)[0])
 
 
 RUNNERS = {
-    "role_coordinates": _run_role,
-    "verify_report": _run_verify_report,
-    "conformance": _run_conformance,
-    "audit": _run_audit,
+    "role_coordinates": lambda root: _run("role_model", "scan", root),
+    "verify_report": lambda root: _run("verify_report", "check", root),
+    "conformance": lambda root: _run("conformance_report", "verify_committed", root),
+    "audit": lambda root: _run("audit", "scan", root),
 }
 
 
@@ -70,6 +51,10 @@ def aggregate(rows: list) -> dict:
 
 def collect(root: str, only: tuple = ()) -> list:
     """跑各项新鲜度检查 → 行列表（坏件/异常都折成 issue，不让整次检查崩掉）。"""
+    unknown = sorted(set(only) - {row[0] for row in CHECKS})
+    if unknown:
+        raise ValueError("未知新鲜度检查：" + "、".join(unknown) +
+                         "（修复指引：--only 使用已登记检查名）")
     rows = []
     for cid, desc, fix in CHECKS:
         if only and cid not in only:
@@ -90,7 +75,22 @@ def main(argv=None) -> int:
     ap.add_argument("--quiet", action="store_true", help="只打结论行")
     args = ap.parse_args(argv)
     only = tuple(x.strip() for x in args.only.split(",") if x.strip())
-    rows = collect(str(ROOT), only)
+    try:
+        rows = collect(str(ROOT), only)
+    except ValueError as exc:
+        if args.json:
+            print(json.dumps({"ok": False, "checked": 0, "issues": [
+                {"id": "selection", "desc": "新鲜度检查选择",
+                 "fix": "--only " + ",".join(row[0] for row in CHECKS),
+                 "issues": [str(exc)]}
+            ]}, ensure_ascii=False, indent=2, sort_keys=True))
+        else:
+            print(str(exc), file=sys.stderr)
+        return 2
+    return _display(rows, args)
+
+
+def _display(rows: list, args) -> int:
     res = aggregate(rows)
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2, sort_keys=True))

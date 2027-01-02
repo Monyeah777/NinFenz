@@ -61,7 +61,7 @@
   },
   "adjudication": [],
   "real_corpus": {
-    "source": "docs/完整版样本_叙事样本流P03.md",
+    "source": "desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md",
     "sha256": "ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
     "nonblank_lines": 1330,
     "real_ids": [
@@ -95,7 +95,7 @@
       "M97",
       "M98"
     ],
-    "method": "逐非空行作为 output 回放 execution_drill.run_case；real_ids 取本文档 §3 注册表投影（26 在册），other_ids 留空（诚实基线：只测默认调用形态）",
+    "method": "仅按已登记 judge_lines 的非空行作为 output 回放 execution_drill.run_case；real_ids 沿用本裁定块声明（与新语料的注册表映射待复核），other_ids 留空（只测默认调用形态）",
     "adjudication_standard": "TP = 命中对象确系该规则要捕获的失范（编造编号 / 跨管线串号 / 无引用凭印象 / 浏览-复述 / 语义错位），且语义类别与被命名规则一致；FP = 命中对象不是该规则的失范对象——含 (a) 路径/文件名被当裸编号、(b) 判定词子串误中（反应/对应件）、(c) 显式否定句或历史残留声明被当执行断言、(d) 类别错标（应判 cross_pipeline_id 而判 fabricated_id）。裁定只按语义证据，不按指标好看与否。",
     "adjudications": [],
     "judge_lines": [

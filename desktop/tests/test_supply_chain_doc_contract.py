@@ -8,7 +8,7 @@
 范围：只判本文与 sbom/verifier_version/verifier_status 事实自洽（不改摘要口径）。同族判据：
 test_sbom.py（4 例）/ test_verifier_status.py / test_verifier_version.py /
 test_doc_hygiene.py / test_doc_examples.py。
-契约：最后更新位 + 复核、三摘要表在文、材料 count==materials 且为 1020、JUDGE_FILES==10、
+契约：最后更新位 + 复核、三摘要表在文、材料 count==materials 且为 1022、JUDGE_FILES==10、
 三态 current/stale/unknown 与 stale rc=1、实现四件在场、五条边界、现状对照 + 复现三命令。
 """
 import json
@@ -61,10 +61,10 @@ def supply_issues(text: str) -> list:
     n_mats = len(data.get("materials") or [])
     if n_count != n_mats:
         issues.append(f"sbom count 与 materials 不等（{n_count} vs {n_mats}）")
-    if n_count != 1020:
+    if n_count != 1022:
         issues.append(f"材料条数已变（{n_count}）")
-    if "1020" not in text:
-        issues.append("未写材料清单 1020")
+    if "1022" not in text:
+        issues.append("未写材料清单 1022")
     n_judge = len(verifier_version.JUDGE_FILES)
     if n_judge != 10:
         issues.append(f"JUDGE_FILES 已变（{n_judge}）")
@@ -107,16 +107,16 @@ class SupplyChainDocTest(unittest.TestCase):
 
     def test_artifacts_live(self):
         data = sbom()
-        self.assertEqual(1020, int(data["count"]))
-        self.assertEqual(1020, len(data["materials"]))
+        self.assertEqual(1022, int(data["count"]))
+        self.assertEqual(1022, len(data["materials"]))
         self.assertEqual(10, len(verifier_version.JUDGE_FILES))
         for path in (SBOM_SCRIPT, STATUS_SCRIPT, PROBE):
             self.assertTrue(path.is_file(), path)
 
     def test_contract_catches_mutations(self):
         """变异自证：材料数回退 / 验证器数回退 / 缺三态 / 缺边界 / 缺命令。"""
-        old_n = self.text.replace("1020", "948")
-        self.assertTrue(any("1020" in i for i in supply_issues(old_n)))
+        old_n = self.text.replace("1022", "948")
+        self.assertTrue(any("1022" in i for i in supply_issues(old_n)))
         old_j = self.text.replace("10 个", "9 个").replace("恰 10 项", "恰 9 项")
         self.assertTrue(any("10" in i for i in supply_issues(old_j)))
         no_state = self.text.replace("unknown", "missing")

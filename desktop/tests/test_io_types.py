@@ -1,4 +1,5 @@
 """I/O 类型面（io_types）单测：推导规则、注入幂等、可证不匹配、覆盖统计。"""
+import json
 import sys
 import tempfile
 import unittest
@@ -7,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from core import io_types as iot  # noqa: E402
+from core.io_type_evidence import published_kind  # noqa: E402
 
 ROOT = str(Path(__file__).resolve().parents[2])
 
@@ -95,6 +97,67 @@ class TestIoTypes(unittest.TestCase):
         cov = iot.coverage(ROOT)
         self.assertIn("coverage", cov)
         self.assertLessEqual(cov["coverage"], 100.0)
+
+    def test_retrofit_uses_own_published_field_not_global_first_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = MOD.replace("publish: []", "publish: [direct]")
+            _tree(tmp, text)
+            reg = Path(tmp, "protocol", "event_registry.json")
+            reg.parent.mkdir()
+            reg.write_text(json.dumps({"events": {
+                "unrelated": {"fields": {"tick": {"type": "untyped"},
+                                         "weird_token": {"type": "string"}}},
+                "direct": {"fields": {"tick": {"type": "number"}}},
+            }}), encoding="utf-8")
+            got = iot.apply(tmp)[0]["io_types"]["outputs"]
+            self.assertEqual({"tick": "number", "weird_token": "untyped"}, got)
+
+    def test_retrofit_does_not_guess_mixed_or_missing_publications(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = MOD.replace("publish: []", "publish: [one, two]")
+            _tree(tmp, text)
+            reg = Path(tmp, "protocol", "event_registry.json")
+            reg.parent.mkdir()
+            reg.write_text(json.dumps({"events": {
+                "one": {"fields": {"tick": {"type": "number"}}},
+                "two": {"fields": {"tick": {"type": "untyped"}}},
+                "unrelated": {"fields": {"weird_token": {"type": "string"}}},
+            }}), encoding="utf-8")
+            got = iot.apply(tmp)[0]["io_types"]["outputs"]
+            self.assertEqual({"tick": "untyped", "weird_token": "untyped"}, got)
+
+    def test_publication_conflict_order_and_unknown_event(self):
+        events = {
+            "one": {"fields": {"tick": {"type": "number"}}},
+            "two": {"fields": {"tick": {"type": "string"}}},
+            "same": {"fields": {"tick": {"type": "number"}}},
+        }
+        for publications in (["one", "two"], ["two", "one"], ["one", "missing"], []):
+            self.assertEqual("untyped", published_kind("tick", publications, events))
+        self.assertEqual("number", published_kind("tick", ["one", "same"], events))
+
+    def test_legacy_concrete_is_preserved_but_not_inferred_for_new_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = {"outputs": {"tick": "number", "weird_token": "untyped"},
+                   "inputs": {"M00": "state", "M10": "untyped"}}
+            _tree(tmp, iot.inject(MOD, old))
+            reg = Path(tmp, "protocol", "event_registry.json")
+            reg.parent.mkdir()
+            reg.write_text(json.dumps({"events": {"unrelated": {"fields": {
+                "tick": {"type": "number"}, "weird_token": {"type": "string"},
+            }}}}), encoding="utf-8")
+            result = iot.apply(tmp)[0]
+            self.assertEqual(old, result["io_types"])
+            self.assertFalse(result["changed"])
+
+    def test_real_direct_evidence_narrows_only_confirmed_fields(self):
+        rows = {r["id"]: r["io_types"]["outputs"] for r in iot.apply(ROOT)}
+        self.assertEqual("string", rows["事件:M22"]["type"])
+        self.assertEqual("string", rows["M93"]["mode"])
+        self.assertEqual("string", rows["M08"]["season"])
+        self.assertEqual("array", rows["M13"]["context"])
+        self.assertEqual("number", rows["通用:M10"]["tick"])
+        self.assertEqual("number", rows["通用:M10"]["minute"])
 
 
 class LiveFaceConsistencyTest(unittest.TestCase):

@@ -60,7 +60,7 @@ python scripts/nf.py demo
 ```bash
 mkdir -p .nf-quickstart
 python scripts/nf.py plan-token issue --plan "写一份关于雨天的叙事短篇" \
-  --subject-digest 49dd4fe807048778db5d8468262ce5e20475461c89674e49905bebbcf46e374c \
+  --subject-digest df9c005363dd6e1fb2536604edd3a501419c4403311dac8ef5874ec4c7917668 \
   --confirm-phrase "我确认按此装配计划写盘" --out .nf-quickstart/token4.json
 python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest .nf-quickstart/out1 \
   --plan-token .nf-quickstart/token4.json --confirm-phrase "我确认按此装配计划写盘"
@@ -74,7 +74,7 @@ python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --d
 
 ```bash
 python scripts/nf.py plan-token issue --plan "写一份关于雨天的叙事短篇" \
-  --subject-digest 49dd4fe807048778db5d8468262ce5e20475461c89674e49905bebbcf46e374c \
+  --subject-digest df9c005363dd6e1fb2536604edd3a501419c4403311dac8ef5874ec4c7917668 \
   --confirm-phrase "我确认按此装配计划写盘" --out .nf-quickstart/token5.json
 python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest .nf-quickstart/out2 \
   --plan-token .nf-quickstart/token5.json --confirm-phrase "我确认按此装配计划写盘"

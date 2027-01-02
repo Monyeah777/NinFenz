@@ -6,11 +6,13 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/io_types.py:9a9e5604cf1ad0654fcc9ef8da1e99c14df7d84bd4b177ce45f250965dd96b35
+  - desktop/src/core/io_types.py:5d503058177abbc2a730bfb41b920430b6b5e0003932f6554a58be7021bdefd6
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
   - desktop/src/core/knowledge.py:144a557cb795b791683e557c4822fb68327b52d8f139ed41710b9c3182052b76
   - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
 ---
+> 重审（2027-01-02）：B1 定向复审：223 模块、995 字段逐件对比，仅 M93.mode 与 事件:M22.type 从 untyped 收窄为 string；直接发布事件证据一致，159 项受影响测试通过，两实现模块 mypy 零错误、110 管线零 hard；仅重绑本次两受审对象，历史边界等价结论不外推至本次授权收窄。
+
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
 > 重审（2026-12-31）：CI 门禁收口：e2e 指向 P108/llms-install 数字/Swift 字符串修复后重绑（2026-12-31）

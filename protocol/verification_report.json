@@ -31,7 +31,7 @@
           "surfaces": 4,
           "tiers": 4
         },
-        "raises": 657,
+        "raises": 659,
         "sinks": 38
       },
       "status": "pass",
@@ -282,7 +282,7 @@
       "source": "receipts.verify_wrapped",
       "stats": {
         "entries": 3,
-        "root": "5ce667d65b92ca6f887aa3b73a05585aa3fa3386e1cd46746a623cbb27fe0b50"
+        "root": "157611f74fb4319800ab992382d9d6379c17efdd21f8fc0c2d699d096b5aaf6d"
       },
       "status": "pass",
       "warns": 0
@@ -296,7 +296,7 @@
       "stats": {
         "contracts": 27,
         "passed": 27,
-        "root": "ce10d5db29706125b499e4d078cb561d80436b03ac4d8d572cd14d8af03af4f4",
+        "root": "00e8e9e35c11e9cfe5ac2e9e84cd098ece7c25ab12c7ea08aa5b7a5a6140965a",
         "verdict": "conformant"
       },
       "status": "pass",
@@ -368,7 +368,7 @@
       "source": "code_metrics.scan",
       "stats": {
         "baseline": 500,
-        "files": 500,
+        "files": 502,
         "max_fn_cc": 264,
         "max_fn_lines": 392,
         "max_lines": 4652
@@ -430,8 +430,8 @@
         "cycles": 0,
         "metrics_drift": 0,
         "metrics_missing": 0,
-        "metrics_recorded": 364,
-        "modules": 364,
+        "metrics_recorded": 366,
+        "modules": 366,
         "registered_cycles": 0,
         "registered_sdp": 12,
         "sdp": 12
@@ -524,8 +524,8 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 14151,
-        "kernel": 2624,
+        "files": 14155,
+        "kernel": 2628,
         "kernel_no_self": 397,
         "rules": 9,
         "uncovered": 0,
@@ -545,7 +545,7 @@
         "dynamic_allow": 1,
         "forbidden_edges": 0,
         "governance": 42,
-        "modules": 409,
+        "modules": 411,
         "production": 31,
         "shared": 27
       },
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "25a5e939ba9e980f225c43e08b3fced6e862293d3cacdd080990a4e02e7be671",
+  "root_digest": "92914eba6cd1a3999e9308aebf5034e62137a36891b670281aec41bc05720c73",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

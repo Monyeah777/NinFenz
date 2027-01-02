@@ -1,13 +1,10 @@
 #!/usr/bin/env python
 """生成 THIRD-PARTY-NOTICES.md：把 CI/开发工具链依赖的真实许可证汇总成一份声明。
 
-为什么需要：本仓**运行时零第三方依赖**（stdlib only），但门禁工具链依赖一批第三方包。
-专业仓库对「分发/再分发所含第三方组件」必须有可见的许可声明；CI 与合规审计也需要一份
-机器可追溯的清单。许可证信息**取自 PyPI 官方 JSON API**（不手写、不猜）。
+运行时零第三方依赖（stdlib only）；门禁工具链许可须可见、可追溯，取自 PyPI 官方 JSON API（不猜）。
 
 纪律（2026-11-10 收紧）：
-  * **失败即不写盘**：任一依赖查询失败 → 打印失败清单、返回 2、保持旧文件不动；
-    旧版把「（查询失败：URLError）」写进文档，等于把降级当结果（已实测发生过）。
+  * **失败即不写盘**：查询最终失败 → 打印清单、返回 2、保持旧文件；超时仅重试一次，禁止降级落盘。
   * 版本真源 = .github/requirements-*.txt 的 pin（不读已安装环境，避免「本机恰好装了」的假象）。
   * 许可解析顺序 = license_expression（PEP 639）→ license → OSI classifier；
     未知写法**原样保留**（宁可显示上游原文，也不编造 SPDX 标识）。
@@ -85,16 +82,19 @@ def pypi(name: str) -> dict:
 
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or parsed.netloc != "pypi.org":
-        raise ValueError(
-            f"拒绝非 PyPI 官方地址：{url}（修复指引：只允许 https 的 pypi.org —— 本脚本仅取"
-            "官方元数据，不访问任意站点）"
-        )
-    with urllib.request.urlopen(url, timeout=25) as resp:  # nosec B310
-        raw = resp.read(MAX_PYPI_RESPONSE_BYTES + 1)
-        if len(raw) > MAX_PYPI_RESPONSE_BYTES:
-            raise ValueError(f"PyPI 响应超过上限 {MAX_PYPI_RESPONSE_BYTES} 字节"
-                             "（修复指引：检查上游是否返回异常大页）")
-        return json_doc.loads(raw.decode("utf-8"), dict, what="PyPI " + name)
+        raise ValueError(f"拒绝非 PyPI 官方地址：{url}（修复指引：只允许 https 的 pypi.org）")
+    for attempt in (0, 1):
+        try:
+            with urllib.request.urlopen(url, timeout=25) as resp:  # nosec B310
+                raw = resp.read(MAX_PYPI_RESPONSE_BYTES + 1)
+            break
+        except OSError as exc:
+            if attempt or not isinstance(getattr(exc, "reason", exc), TimeoutError):
+                raise
+    if len(raw) > MAX_PYPI_RESPONSE_BYTES:
+        raise ValueError(f"PyPI 响应超过上限 {MAX_PYPI_RESPONSE_BYTES} 字节"
+                         "（修复指引：检查上游是否返回异常大页）")
+    return json_doc.loads(raw.decode("utf-8"), dict, what="PyPI " + name)
 
 
 def _squash(text: str) -> str:

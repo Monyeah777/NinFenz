@@ -35,7 +35,7 @@ SECONDS=0
 # 写盘闸（2026-12 起）：assemble --build 必须消费一次性计划令牌；subject-digest 为该需求装配计划文本的
 # 摘要（core.plan_token.digest_text，报错提示里会给出准确值）。需求句变更时同步这里与 docs/quickstart.md。
 PLAN_REQ='写一份关于雨天的叙事短篇'
-PLAN_DIGEST='49dd4fe807048778db5d8468262ce5e20475461c89674e49905bebbcf46e374c'
+PLAN_DIGEST='df9c005363dd6e1fb2536604edd3a501419c4403311dac8ef5874ec4c7917668'
 CONFIRM_PHRASE='我确认按此装配计划写盘'
 
 while [ $# -gt 0 ]; do

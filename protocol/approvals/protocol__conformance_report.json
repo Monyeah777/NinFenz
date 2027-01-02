@@ -1,8 +1,8 @@
 {
   "approved_at": "2027-01-02",
   "approved_by": "Monyeah777",
-  "note": "W0 基线收口：重算重批（2027-01-01）",
+  "note": "作者本人明确批准 B1 精确报告 root=00e8e9e35c11e9cfe5ac2e9e84cd098ece7c25ab12c7ea08aa5b7a5a6140965a（27/27）；仅协议内容绑定，不是发布签名或发布批准。",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "c4179930b0cf86e1145d400628c4717a3f74f52565517f0dee6b1357adb507a8"
+  "subject_digest": "5630c5fbed6d5e52f708ff5a89d77e343e61ff1210ebc3835e5d3ec43f0043ed"
 }

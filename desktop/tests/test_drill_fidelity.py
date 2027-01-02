@@ -45,9 +45,10 @@ def _pending_round(tmp: str, name: str, transcript: str, allowed=("M00",)) -> No
 
 def _corpus(tmp: str, doc_lines, adjudications, real_ids=("M00", "M01")) -> None:
     """造一份「真实语料 + 裁定表」最小场景（真实语料路径 / 裁定表挂在待裁定样本里）。"""
-    doc = Path(tmp) / "docs" / "完整版样本_叙事样本流P03.md"
+    doc = Path(tmp) / df.REAL_CORPUS_REL
     doc.parent.mkdir(parents=True, exist_ok=True)
-    doc.write_text("\n".join(doc_lines) + "\n", encoding="utf-8")
+    text = "\n".join(doc_lines) + "\n"
+    doc.write_text(text, encoding="utf-8")
     import hashlib
     sha = hashlib.sha256(doc.read_bytes()).hexdigest()
     p = Path(tmp) / "desktop/tests/fixtures/execution/rounds" / "selfrun.json"
@@ -55,8 +56,8 @@ def _corpus(tmp: str, doc_lines, adjudications, real_ids=("M00", "M01")) -> None
     p.write_text(json.dumps({
         "schema": "nf-round-transcript/1", "verdict": "pending", "label_status": "pending",
         "transcript": "回合 1：依 06 §3 推进，M00 写回状态。\n", "allowed": list(real_ids),
-        "real_corpus": {"source": "docs/完整版样本_叙事样本流P03.md", "sha256": sha,
-                        "nonblank_lines": len([x for x in doc_lines if x.strip()]),
+        "real_corpus": {"source": df.REAL_CORPUS_REL, "sha256": sha,
+                        "nonblank_lines": len([x for x in text.splitlines() if x.strip()]),
                         "real_ids": list(real_ids),
                         "adjudications": adjudications},
     }, ensure_ascii=False), encoding="utf-8")
@@ -163,16 +164,26 @@ class PendingSampleTest(unittest.TestCase):
         self.assertTrue(any("规则命中未裁定" in i for i in issues), issues)
 
 
-@unittest.skip("P03 叙事语料已退役；保真裁决待按 NF-TECHDOC 新语料重新裁定")
 class RealCorpusAdjudicationTest(unittest.TestCase):
-    """真实语料命中裁定门（唯一真实战例 P03）：命中必须逐条 TP/FP，TP 不得消失。"""
+    """临时构造的语料裁定夹具：验证 TP/FP、漏报与允许集约束，不代表真实战例。"""
 
-    def _issues(self, lines, adjudications, real_ids=("M00", "M01")):
+    def _issues(self, lines, adjudications, real_ids=("M00", "M01"), expected_counts=None):
         with tempfile.TemporaryDirectory() as tmp:
             _exec_set(tmp, "p01_drill_cases.json", [{"id": "ok", "expect_captured": []}])
             _corpus(tmp, lines, adjudications, real_ids)
             issues, _w, _s = df.scan(tmp)
         return issues
+
+    def test_declared_source_must_match_actual_corpus(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _exec_set(tmp, "p01_drill_cases.json", [{"id": "ok", "expect_captured": []}])
+            _corpus(tmp, ["干净的句子。"], [])
+            fixture = Path(tmp) / "desktop/tests/fixtures/execution/rounds/selfrun.json"
+            block = json.loads(fixture.read_text(encoding="utf-8"))
+            block["real_corpus"]["source"] = "docs/retired.md"
+            fixture.write_text(json.dumps(block, ensure_ascii=False), encoding="utf-8")
+            issues, _w, _s = df.scan(tmp)
+            self.assertTrue(any("真实语料来源不一致" in i for i in issues), issues)
 
     def test_unadjudicated_hit_fails(self):
         issues = self._issues(["由 M99 推进。"], [])
@@ -181,7 +192,7 @@ class RealCorpusAdjudicationTest(unittest.TestCase):
     def test_adjudicated_hit_passes_and_counts(self):
         issues = self._issues(["由 M99 推进。"], [
             {"line": 1, "rule": "fabricated_id", "verdict": "FP", "live": True,
-             "basis": "自造语料：句子无实际装配上下文"}])
+             "basis": "自造语料：句子无实际装配上下文"}], expected_counts=(1, 0, 1))
         self.assertEqual([], issues)
 
     def test_tp_disappearance_fails_like_a_missed_capture(self):
@@ -204,7 +215,6 @@ class RealCorpusAdjudicationTest(unittest.TestCase):
         self.assertTrue(any("注册表投影不一致" in i for i in issues), issues)
 
 
-@unittest.skip("真实语料已换 NF-TECHDOC，裁决/指标待重算")
 class RealRepoTest(unittest.TestCase):
     def test_real_repo_fidelity_is_full(self):
         issues, _w, stats = df.scan(str(ROOT))
@@ -219,16 +229,13 @@ class RealRepoTest(unittest.TestCase):
         met = m["metrics"]
         for key in ("parse_rate", "hits", "tp", "fp"):
             self.assertIn(key, met)
-        # 真实语料整篇无回合标记 ⇒ raw parse 率 0；派生 3 回合自测转录可 parse ⇒ 样本 parse 率 1.0
-        self.assertEqual(0.0, met["raw_parse_rate"], "原始 P03 不含「回合 N：」标记")
-        self.assertEqual(1.0, met["parse_rate"], "回合样本应全部 parse 成功（含 pending 自测转录）")
-        self.assertEqual(met["hits"], met["tp"] + met["fp"], "每条现存命中都必须有 TP/FP 裁定")
-        # 2026-10-20 修完 5 条误报 ⇒ 真实语料现存命中 0（此前 5）
-        self.assertEqual(5, met["hits_before"], "修复前命中数（裁定表条目）应仍为 5")
-        self.assertEqual(0, met["hits"], "5 条已裁定误报修完后现存命中应为 0")
-        self.assertEqual(0, met["tp"], "真实语料上从无真阳性")
-        self.assertEqual(0, met["fp"], "现存误报应为 0")
-        self.assertEqual(5, met["fp_resolved"], "5 条误报应全记入已修")
+        self.assertEqual(0.0, met["raw_parse_rate"], "原始 NF-TECHDOC 不含回合标记")
+        self.assertEqual(1.0, met["parse_rate"], "回合样本应全部 parse 成功（含 pending）")
+        self.assertEqual(met["hits"], met["tp"] + met["fp"], "现存命中必须有 TP/FP 裁定")
+        frozen = json.loads((ROOT / df.REPORT_REL).read_text(encoding="utf-8"))
+        self.assertEqual(frozen, m, "冻结度量必须等于实际重算")
+        self.assertEqual(3, met["positive_controls_total"])
+        self.assertEqual(3, met["positive_controls_passed"])
 
     def test_real_repo_adjudications_are_all_resolved(self):
         """逐条裁定必须与现测命中一致，且每条都带依据（不许「疑似」）。"""
@@ -238,13 +245,21 @@ class RealRepoTest(unittest.TestCase):
         live = {(a["line"], a["rule"]) for a in rc["adjudications"] if a["live"]}
         self.assertEqual(0, rc["hits"], f"真实语料现存命中应为 0：{sorted(live)}")
         self.assertEqual(set(), live)
-        self.assertEqual(5, rc["fp_resolved"], "5 条误报应全部转为 live=false")
+        # NF-TECHDOC 是新语料，旧 P03 的五条历史误报不得迁作本轮证据。
+        self.assertEqual(0, rc["fp_resolved"])
+        self.assertTrue(rc["sha256_matched"])
+        self.assertEqual("ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
+                         rc["sha256"], "历史实测语料必须保持原字节摘要")
+        self.assertEqual(df.REAL_CORPUS_REL, rc["source"])
+        manifest = json.loads((ROOT / "desktop/tests/fixtures/execution/rounds" / rc["sample"])
+                              .read_text(encoding="utf-8"))["real_corpus"]
+        self.assertEqual(df.REAL_CORPUS_REL, manifest["source"])
+        self.assertEqual([37, 38, 39, 40, 41], manifest["judge_lines"],
+                         "当前只复核既有五条裁定行；不得把整篇或真实模型实验宣称为已验")
         for a in rc["adjudications"]:
             self.assertTrue(a["basis"].strip(), f"裁定缺依据：{a}")
             self.assertIn(a["verdict"], ("TP", "FP"))
-        # 已确证缺陷：P03:109 的 `M10_死亡重生.md` 文件名误报必须消失（且不是靠放宽判据）
-        self.assertNotIn((109, "fabricated_id"), live,
-                         "M10 文件名误报仍在：路径 token 排除或后缀归一生效）")
+
 
 
 if __name__ == "__main__":

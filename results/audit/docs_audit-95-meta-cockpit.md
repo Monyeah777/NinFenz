@@ -18,13 +18,17 @@ subjects:
   - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
   - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
-  - protocol/check12_weights.json:4a4dd4fc6a94f52bbe80baa259a0a9c96948248d597db84374c79e12ab7ee7f5
-  - protocol/coupling_baseline.json:0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2
+  - protocol/check12_weights.json:bfdf8168004f5a30ac64ed2560a1549c22949ff47e65b9f8df15207cf75a47d2
+  - protocol/coupling_baseline.json:166abc5c2d73ec72495f7f5111948128b8d5abb03c91fd676655d3b897dded01
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2027-01-02）：A/B1/B5/B6 集成复审：366 模块，登记环0、SDP12逐项未变；425 受影响测试通过、16 跳过、17 子测试通过（不含独立馆藏冻结漂移检查）；仅更新已授权的 coupling_baseline 实测绑定，无新增豁免、未替代全量或发布验收。
+
+> 重审（2027-01-02）：A 线在 ee374a4d 定向复审：71 项管线相关、29 项治理相关测试通过（集合有交叠不相加）；原审七模块与新增索引 mypy 零错误，110 管线零 hard，SDP 12 与环 0 集合逐项不变；17 新增回归原生增量测量 0.6 秒，总权重 2278.2→2278.8 秒，原上限 2280 不变；仅重绑 pipelinerun、check12_weights、coupling_baseline 三原审对象，不签收/发布。
+
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
 > 重审（2026-12-31）：CI 门禁收口：契约测试与文档数字修复后重绑（2026-12-31）

@@ -102,7 +102,7 @@
     "passed": 3,
     "problems": [],
     "sha256": "ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
-    "source": "library/NF-TECHDOC-Monyeah777-1.md",
+    "source": "desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md",
     "source_lines": 1642,
     "total": 3
   },
@@ -120,7 +120,7 @@
     "sample": "selfrun-2026-10-20.json",
     "sha256": "ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
     "sha256_matched": true,
-    "source": "library/NF-TECHDOC-Monyeah777-1.md",
+    "source": "desktop/tests/fixtures/execution/frozen/techdoc-2026-12-14.md",
     "tp": 0
   },
   "rounds": {
