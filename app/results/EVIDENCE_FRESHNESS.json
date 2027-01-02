@@ -1,20 +1,20 @@
 {
   "attestation": {
     "action": "full_run",
-    "attested_at": "2027-01-02T09:55:03Z",
+    "attested_at": "2027-01-02T10:23:27Z",
     "attested_by": "windows_evidence_guard.py",
-    "run_head": "44c076893a24fe8871043d5076d47a6ceefd3fb4"
+    "run_head": "d5365800b69ab7b376e21d92fa28f60359537c2d"
   },
   "evidence": {
     "gates": {
-      "head": "44c076893a24fe8871043d5076d47a6ceefd3fb4",
+      "head": "d5365800b69ab7b376e21d92fa28f60359537c2d",
       "path": "app/results/GATES.json",
-      "sha256": "sha256:fd43da36d43705e5a5b49e690d8bd55e943a88121feb9e24ce1670ff0043b460"
+      "sha256": "sha256:255654204c17b8e8c25cbe4d7df66c40586216610c7a91936b7cb8b1f1f01cdb"
     },
     "self_audit": {
-      "head": "44c076893a24fe8871043d5076d47a6ceefd3fb4",
+      "head": "d5365800b69ab7b376e21d92fa28f60359537c2d",
       "path": "app/results/SELF_AUDIT.json",
-      "sha256": "sha256:89bf24cfa918c6865ed13e0f48b2ee4638d38af5b811dcf2077bc5a58db5f456"
+      "sha256": "sha256:de2eec6ba65cdf92845f873927359202eb9f9d7b5c00bd870c4945af0ae947cb"
     }
   },
   "history": [
@@ -347,6 +347,16 @@
       },
       "run_head": "44c076893a24fe8871043d5076d47a6ceefd3fb4",
       "subject_digest": "sha256:2f33e95708be5f8390b2e54ccd17187c23f9ee22e8118dd084346c89757ce006"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T10:23:27Z",
+      "evidence_sha256": {
+        "gates": "sha256:255654204c17b8e8c25cbe4d7df66c40586216610c7a91936b7cb8b1f1f01cdb",
+        "self_audit": "sha256:de2eec6ba65cdf92845f873927359202eb9f9d7b5c00bd870c4945af0ae947cb"
+      },
+      "run_head": "d5365800b69ab7b376e21d92fa28f60359537c2d",
+      "subject_digest": "sha256:13c52ebe201098e8ef261393e8047f6774c5934e369450f4849c015f1f01b17a"
     }
   ],
   "policy": {
@@ -367,9 +377,9 @@
   },
   "schema": "nf-windows-evidence-freshness/1",
   "subject": {
-    "digest": "sha256:2f33e95708be5f8390b2e54ccd17187c23f9ee22e8118dd084346c89757ce006",
+    "digest": "sha256:13c52ebe201098e8ef261393e8047f6774c5934e369450f4849c015f1f01b17a",
     "file_count": 13901,
     "kind": "gate-input-head-tree-sha256/1",
-    "tree": "44c076893a24fe8871043d5076d47a6ceefd3fb4"
+    "tree": "d5365800b69ab7b376e21d92fa28f60359537c2d"
   }
 }
