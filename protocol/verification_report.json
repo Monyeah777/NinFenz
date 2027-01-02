@@ -1,5 +1,5 @@
 {
-  "built_for_date": "2027-01-01",
+  "built_for_date": "2027-01-02",
   "declared": {
     "check_label": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57",
     "coverage_note": "判据级抽查面 32 条，各对应 verify.sh 的一道或多道门禁；≠ 声明 check 总数 57（两者不可互替）",
@@ -524,7 +524,7 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 14146,
+        "files": 14147,
         "kernel": 2623,
         "kernel_no_self": 397,
         "rules": 9,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "7b6c56ca68879f6d036da1f942a4827ca7cd6fd621f32aabc2e186008769b032",
+  "root_digest": "972f1589157922348a5aebdc35e0076de1e8bd41d6e60b11617cb78f12029012",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
