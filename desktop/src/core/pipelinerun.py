@@ -31,7 +31,7 @@ def _module_files(root: str = ".") -> Dict[str, Dict[str, Any]]:
     """仓库模块索引：文件名即 id（全限定由类别限定补），机读契约在场则挂上。"""
     from core import conformance_scan as csc
 
-    out: Dict[str, Dict[str, Any]] = {}
+    records: List[Dict[str, Any]] = []
     r = Path(root)
     seen = set()
     for pat in _MODULE_GLOBS:
@@ -43,8 +43,54 @@ def _module_files(root: str = ".") -> Dict[str, Dict[str, Any]]:
             stem = p.stem.split("_", 1)[0]
             cat = p.parent.name.replace("类", "")
             rec = _module_record(p, rel, stem, cat, csc)
-            for key in (stem, rec["cat_id"], fid_key(rec["cat_id"])):
-                out.setdefault(key, rec)
+            records.append(rec)
+    return _index_records(records)
+
+
+class _ModuleIndex(dict):
+    """Unique module keys with explicit evidence of rejected collisions."""
+
+    def __init__(self):
+        super().__init__()
+        self.ambiguous = set()
+
+
+def _record_keys(rec: Dict[str, Any]) -> set:
+    """Canonical identity; only documented filename and core aliases."""
+    mid = rec["cat_id"]
+    keys = {mid, fid_key(mid)}
+    path = Path(rec["path"])
+    if ":" not in mid and path.parts[0] == "04_模块库":
+        category = path.parent.name
+        if category.endswith("类"):
+            keys.add(category + ":" + mid)
+    elif path.parts[0] == "community":
+        # Community bare references are permitted only for actual bare stems.
+        if ":" not in rec["id"] and rec["id"] == mid.rsplit(":", 1)[-1]:
+            keys.add(rec["id"])
+    return keys
+
+
+def _index_records(records: List[Dict[str, Any]]) -> _ModuleIndex:
+    out = _ModuleIndex()
+    by_identity: Dict[str, List[Dict[str, Any]]] = {}
+    for rec in records:
+        candidates = by_identity.setdefault(fid_key(rec["cat_id"]), [])
+        if not any(old["path"] == rec["path"] for old in candidates):
+            candidates.append(rec)
+    for candidates in by_identity.values():
+        if len(candidates) != 1:
+            for rec in candidates:
+                out.ambiguous.update(_record_keys(rec))
+            continue
+        rec = candidates[0]
+        for key in sorted(_record_keys(rec)):
+            if key in out and out[key]["path"] != rec["path"]:
+                out.ambiguous.add(key)
+            else:
+                out[key] = rec
+    for key in out.ambiguous:
+        out.pop(key, None)
     return out
 
 
@@ -96,7 +142,9 @@ def _core_ids(root: str = ".") -> List[str]:
 
 
 def _resolve(ref: str, index: Dict[str, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    return index.get(ref) or index.get(fid_key(ref)) or index.get(ref.split(":")[-1])
+    if ref in getattr(index, "ambiguous", set()) or fid_key(ref) in getattr(index, "ambiguous", set()):
+        return None
+    return index.get(ref) or index.get(fid_key(ref))
 
 
 def graph(pipeline_path: str, root: str = ".",
@@ -116,16 +164,32 @@ def graph(pipeline_path: str, root: str = ".",
                          % pipeline_path)
     if index is None:
         index = _module_files(root)
+    if not isinstance(index, _ModuleIndex):
+        index = _index_records(list(index.values()))
     if core is None:
         core = _core_ids(root)
     st: Dict[str, Any] = {"issues": [], "notes": [], "steps": [], "edges": [],
                           "tokens": [], "published": {}, "subscribed": {},
-                          "layer_of": {}, "executed": [], "done": _done_set(core)}
-    # 基座先跑：官方核心的产出/事件进入池
+                          "layer_of": {}, "executed": [], "done": set()}
+    _validate_overrides(overrides, pl, st["issues"])
+    for key in sorted(index.ambiguous):
+        st["issues"].append("模块身份歧义：%s（修复指引：修正重复规范身份或使用唯一限定 ID）" % key)
     _base_pool(core, index, st)
+    plans = []
     for idx, layer in enumerate(pl.layers, 1):
-        refs = list((overrides or {}).get(layer.id) or layer.default_modules or [])
-        st["steps"].append(_run_layer(idx, layer, refs, index, st))
+        overridden = overrides is not None and layer.id in overrides
+        refs = list(overrides[layer.id] if overridden else (layer.default_modules or []))
+        if overridden and not refs and not layer.optional and layer.default_modules:
+            st["issues"].append("非可选层不能清空：%s（修复指引：保留允许集中的有效模块）" % layer.id)
+        lctx = _plan_layer(idx, layer, refs, index, st)
+        lctx["strict_order"] = pl.structure_type in {"linear", "techdoc"}
+        plans.append(lctx)
+        for rec in lctx["records"]:
+            st["layer_of"].setdefault(rec["cat_id"], []).append(idx)
+    for lctx in plans:
+        for rec in lctx["records"]:
+            _run_layer_record(rec, lctx, index, st)
+        st["steps"].append(lctx["step"])
     _event_notes(st)
     # 类型面（io_types）：仅在本执行集内判**可证**事项（未收窄不判死）
     type_issues_before = len(st["issues"])
@@ -141,52 +205,74 @@ def graph(pipeline_path: str, root: str = ".",
             "issues": st["issues"], "notes": st["notes"], "stats": stats}
 
 
-def _done_set(core: List[str]) -> set:
-    return set(core) | {fid_key(x) for x in core} | {x.split(":")[-1] for x in core}
+def _validate_overrides(overrides, pl, issues: List[str]) -> None:
+    if overrides is None:
+        return
+    if not isinstance(overrides, dict):
+        raise ValueError("overrides 必须为层 ID 到模块 ID 列表的映射（修复指引：传入对象）")
+    layers = {layer.id for layer in pl.layers}
+    for key, refs in overrides.items():
+        if not isinstance(key, str) or not isinstance(refs, list) or not all(
+                isinstance(ref, str) and ref for ref in refs):
+            raise ValueError("overrides 的层 ID 与模块 ID 必须为字符串、值必须为列表（修复指引：检查参数）")
+        if key not in layers:
+            issues.append("未知覆盖层：%s（修复指引：使用管线声明的层 ID）" % key)
 
 
 def _base_pool(core: List[str], index: Dict[str, Dict[str, Any]],
                st: Dict[str, Any]) -> None:
-    """基座先跑：官方核心的产出/事件进入池。"""
+    """基座先跑：已解析的核心件进入池，不以裸号代替身份。"""
     for ref in core:
         rec = _resolve(ref, index)
         if rec:
+            st["done"].add(rec["cat_id"])
             _record_events(rec["cat_id"], rec, st)
+        else:
+            st["issues"].append("核心基座模块未在仓库找到：%s（修复指引：核对 registry.json 与模块身份）" % ref)
 
 
-def _run_layer(idx: int, layer, refs: List[str],
-               index: Dict[str, Dict[str, Any]], st: Dict[str, Any]) -> Dict[str, Any]:
-    """跑一层声明 → step 记录。"""
-    # 本层成员集合（先算出来：同层依赖是「顺序由注册表裁决」，不判死）
-    lctx: Dict[str, Any] = {
-        "idx": idx, "layer": layer,
-        "same_layer": {str(r) for r in refs},
-        "step": {"index": idx, "layer": layer.id, "layer_name": layer.name,
-                 "optional": bool(layer.optional), "modules": [], "missing": []}}
+def _plan_layer(idx: int, layer, refs: List[str],
+                index: Dict[str, Dict[str, Any]], st: Dict[str, Any]) -> Dict[str, Any]:
+    """先准入，再执行；非法声明不能将允许集退化为不限。"""
+    step = {"index": idx, "layer": layer.id, "layer_name": layer.name,
+            "optional": bool(layer.optional), "modules": [], "missing": []}
+    allowed = set()
+    valid_allowed = True
+    for ref in layer.allowed_modules:
+        rec = _resolve(ref, index)
+        if rec is None:
+            st["issues"].append("允许集引用无效：%s（层 %s）（修复指引：核对 allowed_modules 的身份）"
+                                % (ref, layer.id))
+            valid_allowed = False
+        else:
+            allowed.add(rec["cat_id"])
+    records = []
     for ref in refs:
-        _run_layer_ref(ref, lctx, index, st)
-    return lctx["step"]
+        rec = _resolve(str(ref), index)
+        if rec is None:
+            step["missing"].append(str(ref))
+            st["issues"].append("模块未在仓库找到：%s（层 %s）"
+                                "（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）"
+                                % (ref, layer.id))
+        elif not valid_allowed or (layer.allowed_modules and rec["cat_id"] not in allowed):
+            step["missing"].append(str(ref))
+            st["issues"].append("模块不在允许集：%s（层 %s）（修复指引：核对 allowed_modules）"
+                                % (ref, layer.id))
+        else:
+            records.append(rec)
+    return {"idx": idx, "step": step, "records": records,
+            "same_layer": {rec["cat_id"] for rec in records}}
 
 
-def _run_layer_ref(ref: str, lctx: Dict[str, Any],
-                   index: Dict[str, Dict[str, Any]], st: Dict[str, Any]) -> None:
-    """处理一层里的单个模块引用。"""
-    step = lctx["step"]
-    rec = _resolve(str(ref), index)
-    if rec is None:
-        step["missing"].append(str(ref))
-        st["issues"].append("模块未在仓库找到：%s（层 %s）"
-                            "（修复指引：核对 04_模块库/community/*/modules 的文件名与类别限定）"
-                            % (ref, lctx["layer"].id))
-        return
+def _run_layer_record(rec: Dict[str, Any], lctx: Dict[str, Any],
+                      index: Dict[str, Dict[str, Any]], st: Dict[str, Any]) -> None:
     mid = rec["cat_id"]
     st["executed"].append(mid)
-    step["modules"].append({"id": mid, "path": rec["path"],
-                            "has_contract": rec["has_contract"]})
-    st["layer_of"][mid] = lctx["idx"]
+    lctx["step"]["modules"].append({"id": mid, "path": rec["path"],
+                                    "has_contract": rec["has_contract"]})
     for dep in rec["inputs"]:
         _dep_edge(dep, mid, lctx, index, st)
-    _mark_done(mid, rec, st)
+    st["done"].add(mid)
     _record_events(mid, rec, st)
 
 
@@ -195,43 +281,33 @@ def _dep_edge(dep: str, mid: str, lctx: Dict[str, Any],
     """判一条依赖：已执行 / 同层 / 违约 / 跨包外部。"""
     done = st["done"]
     rec_dep = _resolve(dep, index)
+    ambiguous = getattr(index, "ambiguous", set())
+    if dep in ambiguous or fid_key(dep) in ambiguous:
+        st["issues"].append("依赖身份歧义：%s ← %s（修复指引：使用唯一规范身份）" % (mid, dep))
+        return
     dep_id = rec_dep["cat_id"] if rec_dep else dep
-    bare = dep_id.split(":")[-1]
-    if _contains(done, dep_id, dep, bare):
+    if rec_dep is not None and dep_id in done:
         st["edges"].append({"from": dep_id, "to": mid, "kind": "input"})
         return
-    if _contains(lctx["same_layer"], dep, dep_id, bare):
+    if rec_dep is not None and dep_id in lctx["same_layer"]:
         st["notes"].append({"category": "同层依赖序",
                             "detail": "%s ← %s（以注册表合并顺序为准）" % (mid, dep_id)})
         st["edges"].append({"from": dep_id, "to": mid, "kind": "input"})
         return
-    dep_layer = st["layer_of"].get(dep_id, st["layer_of"].get(bare))
-    if _orders_before(dep_layer, lctx["idx"]):
-        st["issues"].append("依赖序违约：%s 依赖 %s，但 %s 未在其之前执行"
-                            "（修复指引：前移提供方层位，或把该模块移出本层 default）"
-                            % (mid, dep_id, dep_id))
+    dep_layers = st["layer_of"].get(dep_id, [])
+    if dep_layers and min(dep_layers) > lctx["idx"]:
+        if lctx["strict_order"]:
+            st["issues"].append("依赖序违约：%s 依赖 %s，但 %s 未在其之前执行"
+                                "（修复指引：前移提供方层位，或把该模块移出本层 default）"
+                                % (mid, dep_id, dep_id))
+        else:
+            st["notes"].append({"category": "非线性依赖序待裁决",
+                                "detail": "%s ← %s（声明层序不足以证明运行顺序）" % (mid, dep_id)})
         return
     # 既不在本执行集、也不在更后层：可能由 references 跨包闭包或外部域包提供
     st["notes"].append({"category": "跨包/外部依赖",
                         "detail": "%s ← %s（可能由 references 闭包或外部域包提供）"
                                   % (mid, dep_id)})
-
-
-def _contains(coll, *values) -> bool:
-    return any(v in coll for v in values)
-
-
-def _orders_before(dep_layer, idx: int) -> bool:
-    return dep_layer is not None and dep_layer > idx
-
-
-def _mark_done(mid: str, rec: Dict[str, Any], st: Dict[str, Any]) -> None:
-    """把模块的四种 id 形态记入已执行集。"""
-    done = st["done"]
-    done.add(mid)
-    done.add(fid_key(mid))
-    done.add(mid.split(":")[-1])
-    done.add(rec["id"])
 
 
 def _record_events(mid: str, rec: Dict[str, Any], st: Dict[str, Any]) -> None:
