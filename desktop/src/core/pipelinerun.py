@@ -194,7 +194,7 @@ def _dep_edge(dep: str, mid: str, lctx: Dict[str, Any],
     """判一条依赖：已执行 / 同层 / 违约 / 跨包外部。"""
     done = st["done"]
     rec_dep = _resolve(dep, index)
-    ambiguous = getattr(index, "ambiguous", set())
+    ambiguous: set[str] = getattr(index, "ambiguous", set())
     if dep in ambiguous or fid_key(dep) in ambiguous:
         st["issues"].append(f"依赖身份歧义：{mid} ← {dep}（修复指引：使用唯一规范身份）")
         return

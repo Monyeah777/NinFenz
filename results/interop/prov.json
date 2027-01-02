@@ -311,7 +311,7 @@
     {
       "@id": "nf:file/protocol/role_coordinates.json",
       "@type": "prov:Entity",
-      "nf:sha256": "09807e8e59f7d1dbabb3aa50d72209f0985cd19006249219e49efb62d70e3226"
+      "nf:sha256": "80155e05adfda8243d914b9d3e64ec4247ddff1abd5b68ee4822e1262bed099f"
     },
     {
       "@id": "nf:file/protocol/sast_baseline.json",

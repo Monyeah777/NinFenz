@@ -30,12 +30,12 @@ def _module_files(root: str = ".") -> dict[str, dict[str, Any]]:
     return _index_records(records)
 
 
-class _ModuleIndex(dict):
+class _ModuleIndex(dict[str, dict[str, Any]]):
     """Unique module keys with explicit evidence of rejected collisions."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
-        self.ambiguous = set()
+        self.ambiguous: set[str] = set()
 
 
 def _record_keys(rec: dict[str, Any]) -> set:
@@ -125,7 +125,7 @@ def _core_ids(root: str = ".") -> list[str]:
 
 
 def _resolve(ref: str, index: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
-    ambiguous = getattr(index, "ambiguous", set())
+    ambiguous: set[str] = getattr(index, "ambiguous", set())
     if ref in ambiguous or fid_key(ref) in ambiguous:
         return None
     return index.get(ref) or index.get(fid_key(ref))
