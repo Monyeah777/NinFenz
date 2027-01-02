@@ -34,10 +34,10 @@ def _make_tsa(tmp: Path) -> tuple[Path, Path, Path]:
     """起一个本地 TSA → (ca.pem, tsa.cnf, serial)；返回后可直接 openssl ts -reply。"""
     (tmp / "tsa.cnf").write_text(
         "[ req ]\n"
-        "distinguished_name = dn\n"
+        "distinguished_name = dn_tsa\n"
         "prompt = no\n"
-        "[ dn ]\n"
-        "CN = NF Test TSA CA\n"
+        "[ dn_tsa ]\n"
+        "CN = NF Test TSA\n"
         "O = NF Test\n"
         "[ tsa ]\n"
         "default_tsa = tsa_config\n"
@@ -61,9 +61,12 @@ def _make_tsa(tmp: Path) -> tuple[Path, Path, Path]:
         "basicConstraints=critical,CA:FALSE\n"
         "keyUsage=critical,digitalSignature,nonRepudiation\n"
         "extendedKeyUsage=critical,timeStamping\n", encoding="utf-8")
+    (tmp / "ca.cnf").write_text(
+        "[ req ]\ndistinguished_name = dn_ca\nprompt = no\n"
+        "[ dn_ca ]\nCN = NF Test TSA CA\nO = NF Test\n", encoding="utf-8")
     _openssl("req", "-new", "-x509", "-newkey", "rsa:2048", "-nodes",
              "-keyout", str(tmp / "ca.key"), "-out", str(tmp / "ca.crt"), "-days", "3650",
-             "-config", str(tmp / "tsa.cnf"),
+             "-config", str(tmp / "ca.cnf"),
              "-addext", "basicConstraints=critical,CA:TRUE",
              "-addext", "keyUsage=critical,keyCertSign,cRLSign")
     _openssl("req", "-new", "-newkey", "rsa:2048", "-nodes",

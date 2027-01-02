@@ -107,9 +107,9 @@
       "sha256": "c9e39d009b8753805982b81ffb4b0f55fe94b009452fd42039dd97183e62ec7e"
     },
     {
-      "cid": "bafyreiajqb7i4wpx2hn2xm5kkdlsecpqtbondeagesjbtze67nrnodrsey",
+      "cid": "bafyreiaj5d4lz2yvngkjzfndvdog6wlhfv4urj2ssck5y6byakcwrdtuu4",
       "path": "protocol/role_coordinates.json",
-      "sha256": "09807e8e59f7d1dbabb3aa50d72209f0985cd19006249219e49efb62d70e3226"
+      "sha256": "09e8f8bceb1569949c95a3a8dc6f59672d7948a7529095dc78380285688e74a7"
     },
     {
       "cid": "bafyreiepngar5ersnjlzizcuxej6m5aor7zkonkyifexmawddxtmof3zty",
@@ -142,9 +142,9 @@
       "sha256": "83bc8d3ba559398cdeffb59f849afb5a4fd4eefbc75a4ade0223a7be33fe170c"
     },
     {
-      "cid": "bafyreianzlq6l6ns3yelogfqu7cb6zcmyuzrfor7n73qeq7oirxzxrxnyy",
+      "cid": "bafyreidvgot7dalcdscl54esbibfr6y3da4orgsgtyy43hhnj3glkyfoou",
       "path": "protocol/sast_baseline.json",
-      "sha256": "0dcae1e5f9b2de08b718b0a7c41f644cc53312ba3f6ff70243ee446f9bc6edc6"
+      "sha256": "7533a7f181621c84bef0920a0258fb1b1838e89a469e31cd9ced4eccb560ae75"
     },
     {
       "cid": "bafyreidboet2efp2yqtd322pbtqxwpswblde2lhadbedp34dcmvwo2vlxi",

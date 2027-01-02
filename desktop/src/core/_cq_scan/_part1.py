@@ -159,8 +159,15 @@ def _scan_json(root: str, files: List[str]) -> Tuple[Dict[str, Any], List[Dict[s
 def _scan_shell(root: str, files: List[str]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     findings = []
     sh = [f for f in files if f.endswith(".sh")]
+    # 统一走 core.posix_shell：Windows 上 PATH 里的 bash 可能是 WSL 桩，直接调用会把
+    # 所有 .sh 误报成语法错误；解析不到 shell 记 blocked（不判零命中、也不假红）。
+    from core import posix_shell as _psh
+    shell = _psh.find_posix_shell()
+    if not shell:
+        return {"files": len(sh), "issues": 0, "status": "blocked",
+                "blocked_reason": "POSIX shell 不在场（find_posix_shell 为空）"}, findings
     for rel in sh:
-        res = _run(["bash", "-n", str(Path(root) / rel)], timeout=30, cwd=root)
+        res = _run([shell, "-n", str(Path(root) / rel)], timeout=30, cwd=root)
         if res["rc"] not in (0, None):
             findings.append(_finding("shell-syntax", "P0", "shell 语法错误：%s"
                                      % (res["err"].strip().splitlines()[-1:] or [""])[0],
