@@ -257,6 +257,7 @@ def main() -> int:
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     g.add_argument("--review-write", action="store_true")
+    g.add_argument("--review-check", action="store_true")
     args = ap.parse_args()
     if args.review_write:
         rdoc = review()
@@ -266,6 +267,14 @@ def main() -> int:
         c = rdoc["counts"]
         print(f"port binding review: contracts={rdoc['contracts_total']} "
               f"counts={c} digest={rdoc['review_digest']}")
+        return 0
+    if args.review_check:
+        rdoc = review()
+        expected = json.dumps(rdoc, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+        if not REVIEW_OUT.is_file() or REVIEW_OUT.read_bytes() != expected.encode("utf-8"):
+            print("port binding review is stale or modified; run --review-write", file=sys.stderr)
+            return 1
+        print(f"port binding review: OK ({rdoc['contracts_total']} contracts)")
         return 0
     try:
         doc = build()
