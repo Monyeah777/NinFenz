@@ -17,8 +17,8 @@ tags:
   - 技术文档
   - 自包含
   - 装配样本
-attestation: 2f0c132b7a1de881f864917456deb8e592822cabbd4c0efa80ee51ec71f40545
-attested_at: 2026-12-14
+attestation: 947b8be8d8611f2f5b3a0b89e61a3e51ebb82fdda5f99a29bf3125ab9e8e6702
+attested_at: 2027-01-02
 ---
 
 > 📚 NF 云端图书馆条目 **NF-TECHDOC-Monyeah777-1** · 入库 2026-09-15 · 投稿人：Monyeah777 · 类型：装配样本（内容自包含）
@@ -366,7 +366,7 @@ machine_contract:
   io_types:
     outputs:
       region: untyped
-      season: string
+      season: untyped
       weather: untyped
       day_phase: untyped
       modifiers: object
@@ -468,12 +468,12 @@ machine_contract:
         常见坑: 子刻推进只在需要的域包启用；跨日只发布一次 tick_day；禁止模块自行推进时间
   io_types:
     outputs:
-      tick: number
+      tick: untyped
       day: number
       is_new_day: boolean
       season: string
       season_ctx: untyped
-      minute: number
+      minute: untyped
     inputs:
       M00: state
 ```
@@ -644,7 +644,7 @@ machine_contract:
       result: string
       tick: number
       affinity_delta: untyped
-      context: array
+      context: untyped
       flags: array
       type: untyped
     inputs:
@@ -819,7 +819,7 @@ machine_contract:
   io_types:
     outputs:
       seq_no: untyped
-      type: untyped
+      type: string
       beats: array
       pov: untyped
       causal_chain: untyped

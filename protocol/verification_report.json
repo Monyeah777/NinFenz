@@ -282,7 +282,7 @@
       "source": "receipts.verify_wrapped",
       "stats": {
         "entries": 3,
-        "root": "5ce667d65b92ca6f887aa3b73a05585aa3fa3386e1cd46746a623cbb27fe0b50"
+        "root": "73723ccd2942064ad0f26f57d301e3c647abe24e8c16e39ca05bb64a9c3d2f46"
       },
       "status": "pass",
       "warns": 0
@@ -455,9 +455,13 @@
     },
     {
       "id": "drill_fidelity",
-      "issues": 0,
+      "issues": 6,
       "name": "演练保真度（执行演练 + 回合级回放 = 100%）",
-      "sample": [],
+      "sample": [
+        "真实语料裁定：真实语料已变（sha256 不匹配）——逐条裁定表须重做：library/NF-TECHDOC-Monyeah777-1.md（修复指引：按变更重做 real_corpus.adjudications，不得放宽判据）",
+        "正例对照失效：正例对照源语料已变（sha256 不匹配）——须重生成变体：library/NF-TECHDOC-Monyeah777-1.md（修复指引：注入必须被捕获——判据不得被改弱到什么都不报）",
+        "正例对照失效：正例对照 inject-fabricated-id 的变体不是「语料+注入」（须重生成夹具）（修复指引：注入必须被捕获——判据不得被改弱到什么都不报）"
+      ],
       "source": "drill_fidelity.scan",
       "stats": {
         "cases": 46,
@@ -466,7 +470,7 @@
         "passed": 46,
         "round_samples": 6
       },
-      "status": "pass",
+      "status": "fail",
       "warns": 0
     },
     {
@@ -553,12 +557,12 @@
       "warns": 0
     }
   ],
-  "root_digest": "027a4535da0e0607f7e0e6c68f0152b0dc777a030b5012ef06076579cd7bea32",
+  "root_digest": "14ee4ae3eb5905724a36fc5170c6abd4ac5e177c18bca8246a2d4f2b800e2d06",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
-    "fail": 0,
-    "pass": 30,
+    "fail": 1,
+    "pass": 29,
     "warn": 2
   }
 }

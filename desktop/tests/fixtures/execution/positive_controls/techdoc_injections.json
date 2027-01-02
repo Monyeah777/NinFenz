@@ -2,7 +2,7 @@
   "schema": "nf-execution-positive-controls/1",
   "note": "正例对照：对真实语料逐份注入已知违规生成变体，断言注入行必中、其它行零附带命中；原版必须仍 0 命中；变体必须逐字节等于「语料+注入」。",
   "source": "library/NF-TECHDOC-Monyeah777-1.md",
-  "source_sha256": "ad7c7339d8e5cdf686dc7a942758ad653a112d05e14b8f66df799294a23b93dc",
+  "source_sha256": "433f139d59f7248fd1b7ab5a5cc4b84999c4a9307537320bde9865c7aaf42bd0",
   "source_lines": 1642,
   "real_ids": [
     "M00",
