@@ -1,8 +1,8 @@
 {
   "schema": "nf-supply-chain-triage/1",
-  "at": "2027-01-02T06:29:57Z",
+  "at": "2027-01-02T06:56:22Z",
   "scan_ref": "results/security/supply-chain-scan.json",
-  "scanner": "scripts/supply_chain_scan.py (pip-audit + OSV batch; OSV queried_at 2027-01-02T06:29:57Z)",
+  "scanner": "scripts/supply_chain_scan.py (pip-audit + OSV batch; OSV queried_at 2027-01-02T06:56:22Z)",
   "fixed": [
     {
       "id": "RUSTSEC-2026-0649",

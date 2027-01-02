@@ -23,6 +23,10 @@ from importlib import metadata as importlib_metadata
 from pathlib import Path
 from urllib.parse import urlsplit
 
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "desktop" / "src"))
+from core import atomic_write, json_doc  # noqa: E402 - 承重件在 desktop/src，脚本须能独立运行
+
 SCHEMA = "nf-supply-chain-scan/1"
 OSV_BATCH = "https://api.osv.dev/v1/querybatch"
 OSV_VULN = "https://api.osv.dev/v1/vulns/"
@@ -48,7 +52,7 @@ def _walk(root: Path, names: set[str]) -> list[Path]:
     return sorted(out)
 
 
-def _fetch_json(url: str, body: dict | None = None, retries: int = 2):
+def _fetch_json(url: str, body: dict | None = None, retries: int = 2) -> dict:
     data = None if body is None else json.dumps(body).encode("utf-8")
     parts = urlsplit(url)
     last = None
@@ -57,7 +61,8 @@ def _fetch_json(url: str, body: dict | None = None, retries: int = 2):
             if parts.scheme != "https" or not parts.hostname:
                 raise RuntimeError(
                     "OSV 只允许 HTTPS"
-                    "（修复指引：确认 OSV_* 常量使用 https URL 后重跑 scripts/supply_chain_scan.py）"
+                    "（修复指引：确认 OSV_* 常量使用 https URL 后重跑 "
+                    "scripts/supply_chain_scan.py）"
                 )
             conn = http.client.HTTPSConnection(parts.hostname, parts.port, timeout=60)
             try:
@@ -71,7 +76,7 @@ def _fetch_json(url: str, body: dict | None = None, retries: int = 2):
                         f"HTTP {resp.status}"
                         "（修复指引：检查 OSV 服务可用性后重跑 scripts/supply_chain_scan.py）"
                     )
-                return json.loads(raw.decode("utf-8"))
+                return json_doc.loads(raw.decode("utf-8"), None, what="OSV 响应")
             finally:
                 conn.close()
         except Exception as exc:
@@ -111,7 +116,7 @@ def _pip_audit(root: Path, rel: str) -> tuple[list[dict], list[dict], str]:
     except (OSError, subprocess.SubprocessError) as exc:
         return [], [], str(exc)
     try:
-        doc = json.loads(proc.stdout)
+        doc = json_doc.loads(proc.stdout, None, what="pip-audit 输出")
     except ValueError:
         msg = proc.stderr or proc.stdout or f"rc={proc.returncode}"
         return [], [], msg[:400]
@@ -173,7 +178,7 @@ def _cargo_packages(path: Path) -> tuple[list[dict], list[dict]]:
 
 
 def _nuget_packages(path: Path) -> list[dict]:
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc = json_doc.load(path, None, what=path.name)
     seen = {}
     for fw in (doc.get("dependencies") or {}).values():
         for name, meta in (fw or {}).items():
@@ -232,7 +237,7 @@ def scan(root: Path) -> dict:
                       if ln.strip() and not ln.lstrip().startswith(("#", "-"))]
             with tempfile.TemporaryDirectory(prefix="nf-supply-req-") as tmpdir:
                 tmp = Path(tmpdir) / "requirements.txt"
-                tmp.write_text("\n".join(direct) + "\n", encoding="utf-8")
+                atomic_write.write_text(tmp, "\n".join(direct) + "\n")
                 deps, vulns, err = _pip_audit(root, str(tmp))
         if err:
             unknown.append({"ecosystem": "Python", "path": rel, "reason": "pip-audit 失败: " + err})
@@ -302,7 +307,7 @@ def scan(root: Path) -> dict:
     locks = _walk(root, {"package-lock.json", "npm-shrinkwrap.json"})
     npm["locks"] = len(locks)
     for path in locks:
-        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc = json_doc.load(path, None, what=path.name)
         pkgs = doc.get("packages") or {}
         count = 0
         for key, meta in pkgs.items():
@@ -317,7 +322,7 @@ def scan(root: Path) -> dict:
             query_labels.append(("NPM", name, str(meta["version"])))
         add_input("NPM", path, count)
     for path in _walk(root, {"package.json"}):
-        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc = json_doc.load(path, None, what=path.name)
         deps = {**(doc.get("dependencies") or {}), **(doc.get("devDependencies") or {})}
         npm["manifests"] += 1
         npm["declared_packages"] += len(deps)
@@ -465,7 +470,7 @@ def main(argv=None) -> int:
         if not out.is_absolute():
             out = root / out
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8", newline="\n")
+        atomic_write.write_text(out, text)
     if args.json:
         print(json.dumps({"schema": SCHEMA, "summary": doc["summary"],
                           "findings": len(doc["findings"]), "unknown": len(doc["unknown"]),
