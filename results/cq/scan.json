@@ -22,6 +22,12 @@
       "files": 597,
       "hotspots": [
         {
+          "complexity": 39,
+          "file": "desktop\\src\\core\\io_types.py",
+          "lineno": 331,
+          "name": "apply"
+        },
+        {
           "complexity": 32,
           "file": "desktop\\src\\core\\_mcp\\_runtime\\_part2.py",
           "lineno": 140,
@@ -38,12 +44,6 @@
           "file": "desktop\\src\\core\\domain_pack_wizard_build.py",
           "lineno": 128,
           "name": "normalize_params"
-        },
-        {
-          "complexity": 28,
-          "file": "desktop\\src\\core\\io_types.py",
-          "lineno": 331,
-          "name": "apply"
         },
         {
           "complexity": 27,
@@ -143,7 +143,7 @@
         }
       ],
       "issues": 57,
-      "max_cc": 32
+      "max_cc": 39
     },
     "ruff": {
       "files": 2,
@@ -774,9 +774,20 @@
     },
     {
       "dim": "radon-cc",
-      "file": "desktop\\src\\core\\_mcp\\_runtime\\_part2.py",
+      "file": "desktop\\src\\core\\io_types.py",
       "fix": "拆分/降低复杂度",
       "id": "F-056",
+      "line": 331,
+      "message": "函数 CC=39 超阈值 15",
+      "owner": "maintainers",
+      "severity": "P2",
+      "status": "open"
+    },
+    {
+      "dim": "radon-cc",
+      "file": "desktop\\src\\core\\_mcp\\_runtime\\_part2.py",
+      "fix": "拆分/降低复杂度",
+      "id": "F-057",
       "line": 140,
       "message": "函数 CC=32 超阈值 15",
       "owner": "maintainers",
@@ -787,7 +798,7 @@
       "dim": "radon-cc",
       "file": "desktop\\src\\core\\combo_workbench_query.py",
       "fix": "拆分/降低复杂度",
-      "id": "F-057",
+      "id": "F-058",
       "line": 318,
       "message": "函数 CC=30 超阈值 15",
       "owner": "maintainers",
@@ -798,19 +809,8 @@
       "dim": "radon-cc",
       "file": "desktop\\src\\core\\domain_pack_wizard_build.py",
       "fix": "拆分/降低复杂度",
-      "id": "F-058",
-      "line": 128,
-      "message": "函数 CC=28 超阈值 15",
-      "owner": "maintainers",
-      "severity": "P2",
-      "status": "open"
-    },
-    {
-      "dim": "radon-cc",
-      "file": "desktop\\src\\core\\io_types.py",
-      "fix": "拆分/降低复杂度",
       "id": "F-059",
-      "line": 331,
+      "line": 128,
       "message": "函数 CC=28 超阈值 15",
       "owner": "maintainers",
       "severity": "P2",
@@ -1085,7 +1085,7 @@
       "file": "desktop\\src\\core\\io_types.py",
       "fix": "拆分/降低复杂度",
       "id": "F-084",
-      "line": 430,
+      "line": 454,
       "message": "函数 CC=21 超阈值 15",
       "owner": "maintainers",
       "severity": "P2",
@@ -2044,8 +2044,14 @@
     "P2": 38,
     "P3": 132
   },
-  "fingerprint": "488ac45d5bb0b12f0450e0e2b26cb2bf3c9eaaa833ea5334de59277f14b00ccd",
+  "fingerprint": "81b042cc2d8c57a7bf0d7dd1e8af6f23f32ca4cf55116b94289ea63160bd29ca",
   "hotspots": [
+    {
+      "complexity": 39,
+      "file": "desktop\\src\\core\\io_types.py",
+      "lineno": 331,
+      "name": "apply"
+    },
     {
       "complexity": 32,
       "file": "desktop\\src\\core\\_mcp\\_runtime\\_part2.py",
@@ -2063,12 +2069,6 @@
       "file": "desktop\\src\\core\\domain_pack_wizard_build.py",
       "lineno": 128,
       "name": "normalize_params"
-    },
-    {
-      "complexity": 28,
-      "file": "desktop\\src\\core\\io_types.py",
-      "lineno": 331,
-      "name": "apply"
     },
     {
       "complexity": 27,

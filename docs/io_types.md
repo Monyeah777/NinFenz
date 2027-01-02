@@ -23,6 +23,7 @@
 
 1. `outputs[token]`：取该模块 `events.publish` 所列事件的 `event_registry.json` 载荷字段证据（事件 ID + 字段）；唯一已知类型 → 该类型；已知与 `untyped` 并存 → 歧义保持 `untyped`；多个已知类型 → 证据冲突；无证据 → `untyped`。
 2. `inputs[M00]`（含跨包 `通用:M00`）= `state`；其余依赖 → `untyped`。
+2b. 消费方可写 `inputs["M10#tick"] = number` 精确绑定提供方输出 token：token 不存在或已声明类型不同 → **FAIL**；token 为 `untyped` → 未知不误报（不 FAIL）；`apply` 保留显式 token 项且不再生成同 base 的普通派生项。
 3. 旧自动值识别：裸字段跨事件首个声明只用于识别旧自动派生值并迁移；不得作为新推导证据，显式类型不被覆盖。
 
 ## 怎么用
@@ -52,7 +53,7 @@ python scripts/nf.py module types --write    # 按上述规则补标（幂等）
 
 ```bash
 python scripts/nf.py module types            # 覆盖率 + 可证不匹配（0 即绿）
-python -m pytest desktop/tests/test_io_types.py -q   # 18 项
+python -m pytest desktop/tests/test_io_types.py -q   # 20 项
 ```
 
 - 引用本文时：「只判可证，不编造类型；`untyped` 是合法缺口」= 长期口径；数字以 `coverage()` 实读为准。

@@ -277,5 +277,59 @@ class PublishScopedEvidenceTest(unittest.TestCase):
             self.assertEqual(0.0, cov["coverage"])
 
 
+class ConsumerTokenBindingTest(unittest.TestCase):
+    """消费方用 provider#token 精确绑定提供方输出 token（untyped=未知不误报）。"""
+
+    CONS = (
+        "# 模块 M98 · 消费\n> 类别：通用｜挂载点：P00\n\n"
+        "```yaml\nmachine_contract:\n  schema: \"1\"\n  id: M98\n  name: 消费\n"
+        "  category: 通用\n  layer: P00\n  inputs: [M00, M10]\n  outputs: []\n"
+        "  events:\n    publish: []\n    subscribe: []\n  interfaces: []\n```\n\n"
+        "## 1. 职责\n测试用。\n"
+    )
+
+    def _tree(self, tmp, consumer_io, provider_io=None):
+        _write_registry(tmp, {"e1": {"fields": {"tick": {"type": "number"}}}})
+        prov_mod = (MOD.replace("id: M99", "id: M10").replace(
+            "outputs: [tick, weird_token]", "outputs: [tick]").replace(
+            "inputs: [M00, M10]", "inputs: [M00]").replace(
+            "publish: []", "publish: [e1]"))
+        prov_io = provider_io or {"outputs": {"tick": "number"},
+                                  "inputs": {"M00": "state"}}
+        _tree(tmp, iot.inject(prov_mod, prov_io), "M10_节拍推进.md")
+        _tree(tmp, iot.inject(self.CONS, consumer_io), "M98_消费.md")
+
+    def test_token_binding_valid_mismatch_missing_and_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"outputs": {},
+                             "inputs": {"M00": "state", "M10#tick": "number"}})
+            issues, _w, _st = iot.scan(tmp)
+            self.assertFalse(any("类型不匹配" in i for i in issues), issues)
+            self.assertFalse(any("键集不一致" in i for i in issues), issues)
+            rows = iot.apply(tmp, write=False)
+            cons = [r for r in rows if r["id"] == "M98"][0]
+            self.assertEqual("number", cons["io_types"]["inputs"].get("M10#tick"))
+            self.assertNotIn("M10", cons["io_types"]["inputs"])
+            self.assertEqual("explicit", cons["provenance"]["inputs"]["M10#tick"]["source"])
+            self.assertFalse(cons["changed"])
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"outputs": {},
+                             "inputs": {"M00": "state", "M10#tick": "string"}})
+            issues, _w, _st = iot.scan(tmp)
+            self.assertTrue(any("类型不匹配" in i for i in issues), issues)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"outputs": {},
+                             "inputs": {"M00": "state", "M10#nope": "number"}})
+            issues, _w, _st = iot.scan(tmp)
+            self.assertTrue(any("不存在的输出 token" in i for i in issues), issues)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"outputs": {},
+                             "inputs": {"M00": "state", "M10#tick": "number"}},
+                       provider_io={"outputs": {"tick": "untyped"},
+                                    "inputs": {"M00": "state"}})
+            issues, _w, _st = iot.scan(tmp)
+            self.assertFalse(any("类型不匹配" in i for i in issues), issues)
+
+
 if __name__ == "__main__":
     unittest.main()

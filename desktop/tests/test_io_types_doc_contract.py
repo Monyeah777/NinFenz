@@ -7,7 +7,7 @@ untyped 的合法地位，任何一项漂移都会让读者以为「类型面已
 本判据把 KINDS（9）、coverage() 四项统计、判定原则三条、write 幂等口径全部活绑定。
 
 范围：只判本文与 io_types 实现/CLI/判据事实自洽（不改类型面）。
-同族判据：test_io_types.py（18 例）/ test_machine_contract*.py / test_doc_hygiene.py。
+同族判据：test_io_types.py（20 例）/ test_machine_contract*.py / test_doc_hygiene.py。
 契约：最后更新位 + 复核、9 值词表逐值在文、248/0/308/1141/27.0% 与 coverage() 相等、
 三条判定原则在文、untyped 合法在文、现状对照 + 复现两命令。
 """

@@ -352,8 +352,12 @@ def apply(root: str = ".", write: bool = False) -> list[dict[str, Any]]:
         final: dict[str, dict[str, str]] = {"outputs": {}, "inputs": {}}
         warnings: list[str] = []
         conflicts: list[str] = []
+        existing_inputs = (existing or {}).get("inputs") or {}
+        token_bases = {k.split("#", 1)[0] for k in existing_inputs if "#" in k}
         for sec in ("outputs", "inputs"):
             for key in new[sec]:
+                if sec == "inputs" and key in token_bases and key in inputs:
+                    continue  # 该依赖已用显式 provider#token 绑定，不再生成普通派生项
                 nv = new[sec][key]
                 lv = legacy[sec].get(key, "untyped")
                 old = (existing or {}).get(sec, {}).get(key)
@@ -373,6 +377,16 @@ def apply(root: str = ".", write: bool = False) -> list[dict[str, Any]]:
                     warnings.append(
                         "{} io_types.{}.{} 保留显式类型 {}（证据派生建议 {}）".format(
                             str(mc.get("id")), sec, key, val, nv))
+        for key, val in existing_inputs.items():
+            if "#" not in key:
+                continue
+            base, token = key.split("#", 1)
+            if base not in inputs or not token:
+                continue
+            final["inputs"][key] = val
+            detail["inputs"][key] = {"value": val, "status": "explicit", "evidence": [],
+                                     "reason": "显式 provider output token 绑定",
+                                     "source": "explicit", "existing": val}
         for key, d in detail["outputs"].items():
             if d["status"] == "conflict":
                 conflicts.append(
@@ -390,6 +404,14 @@ def apply(root: str = ".", write: bool = False) -> list[dict[str, Any]]:
                     "io_types": final, "provenance": detail,
                     "warnings": warnings, "conflicts": conflicts})
     return out
+
+
+def _split_input_key(key: str) -> tuple[str, str]:
+    """输入键 `provider` 或 `provider#token` → (provider, token)；无 token 返回空串。"""
+    if "#" in key:
+        base, token = key.split("#", 1)
+        return base, token
+    return key, ""
 
 
 def _io_type_issues(mid: str, io: dict[str, dict[str, str]]) -> tuple[list[str], int, int]:
@@ -420,10 +442,12 @@ def _io_key_issues(mid: str, mc: dict[str, Any],
     # 没有任何对账 ⇒ 盲区不可见。口径与 outputs 侧一致（键集对齐，不判死、但可数）。
     declared_in = {str(x) for x in (mc.get("inputs") or [])}
     marked_in = set((io.get("inputs") or {}).keys())
-    if declared_in != marked_in:
+    marked_bases = {_split_input_key(k)[0] for k in marked_in}
+    if declared_in != marked_bases:
         issues.append(
             f"{mid} io_types.inputs 与 inputs 键集不一致"
-            f"（缺 {sorted(declared_in - marked_in)} / 多 {sorted(marked_in - declared_in)}）")
+            f"（缺 {sorted(declared_in - marked_bases)} / "
+            f"多 {sorted(marked_bases - declared_in)}）")
     return issues
 
 
@@ -488,7 +512,19 @@ def _mismatch_issues(rows: list[Any], provided: dict[str, Any]) -> list[str]:
         for dep, want in (io.get("inputs") or {}).items():
             if want in ("untyped", "state"):
                 continue
-            got = provided.get(dep)
+            base, token = _split_input_key(dep)
+            got = provided.get(base)
+            if token:
+                if not got or token not in got:
+                    issues.append(
+                        f"消费绑定指向不存在的输出 token：{mid} 期望 {base}#{token}={want}"
+                        "（修复指引：对齐提供方 outputs/io_types 或改依赖）")
+                elif got[token] not in ("untyped", None) and got[token] != want:
+                    issues.append(
+                        f"类型不匹配：{mid} 期望 {base}#{token}={want}，"
+                        f"但提供方输出类型为 {got[token]}"
+                        "（修复指引：对齐 io_types 或改依赖）")
+                continue
             if got and want not in set(got.values()):
                 issues.append(
                     f"类型不匹配：{mid} 期望 {dep} 提供 {want}，但 {dep} "
