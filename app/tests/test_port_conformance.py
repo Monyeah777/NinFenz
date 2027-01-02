@@ -38,6 +38,34 @@ def test_report_is_honest_about_semantic_and_product_gaps():
     assert any("Studio UI" in x for x in d["limitations"])
 
 
+REVIEW = ROOT / "results/port/binding-review.json"
+CATALOG = ROOT / "app/port-capability-catalog.json"
+
+
+def test_binding_review_covers_every_op_contract_with_evidence_buckets():
+    d = json.loads(REVIEW.read_text(encoding="utf-8"))
+    assert d["schema"] == "nf-port-binding-review/1"
+    cat = json.loads(CATALOG.read_text(encoding="utf-8"))
+    op_ids = {c["id"] for c in cat["contracts"] if str(c["id"]).startswith("nf.op.")}
+    ids = [r["contract"] for r in d["rows"]]
+    assert len(ids) == len(set(ids)) == d["contracts_total"] == len(op_ids)
+    assert set(ids) == op_ids
+    assert sum(d["counts"].values()) == d["contracts_total"]
+    assert set(d["counts"]) == {"examples-payload", "schema-structure",
+                                "envelope-description-only", "no-evidence"}
+    assert all(r["semantic_verdict"] == "unknown-needs-evidence" for r in d["rows"])
+    assert len(str(d["review_digest"])) == 64
+
+
+def test_binding_review_keeps_real_payload_evidence_for_chain_ops():
+    d = json.loads(REVIEW.read_text(encoding="utf-8"))
+    rows = {r["contract"]: r for r in d["rows"]}
+    out = rows["nf.op.assemble.out@1"]
+    assert out["evidence"] == "examples-payload"
+    assert "markdown" in out["example_payloads"][0]["keys"]
+    assert out["semantic_verdict"] == "unknown-needs-evidence"
+
+
 def test_report_digest_is_self_consistent():
     import hashlib
     sys.path.insert(0, str(ROOT / "app/cli"))
