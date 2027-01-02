@@ -22,7 +22,7 @@
           "side": "right"
         },
         {
-          "hash": "b2ef195032b807a17b1d8ea5223b1d67026ee46a829d56d522d05b27e4826366",
+          "hash": "5c7275e939dbe83d1fc8d15757b77d23297fe8ee83b888301eaedf6e4a425a3c",
           "side": "right"
         }
       ]
@@ -47,16 +47,16 @@
           "side": "left"
         },
         {
-          "hash": "b2ef195032b807a17b1d8ea5223b1d67026ee46a829d56d522d05b27e4826366",
+          "hash": "5c7275e939dbe83d1fc8d15757b77d23297fe8ee83b888301eaedf6e4a425a3c",
           "side": "right"
         }
       ]
     },
     {
       "anchor": null,
-      "digest": "2f0c132b7a1de881f864917456deb8e592822cabbd4c0efa80ee51ec71f40545",
+      "digest": "947b8be8d8611f2f5b3a0b89e61a3e51ebb82fdda5f99a29bf3125ab9e8e6702",
       "id": "NF-TECHDOC-Monyeah777-1",
-      "leaf": "b2ef195032b807a17b1d8ea5223b1d67026ee46a829d56d522d05b27e4826366",
+      "leaf": "5c7275e939dbe83d1fc8d15757b77d23297fe8ee83b888301eaedf6e4a425a3c",
       "path": "library/NF-TECHDOC-Monyeah777-1.md",
       "proof": [
         {
@@ -66,6 +66,6 @@
       ]
     }
   ],
-  "root": "5ce667d65b92ca6f887aa3b73a05585aa3fa3386e1cd46746a623cbb27fe0b50",
+  "root": "73723ccd2942064ad0f26f57d301e3c647abe24e8c16e39ca05bb64a9c3d2f46",
   "schema": "nf-receipts/1"
 }

@@ -391,7 +391,7 @@ machine_contract:
   io_types:
     outputs:
       region: untyped
-      season: string
+      season: untyped
       weather: untyped
       day_phase: untyped
       modifiers: object
@@ -493,12 +493,12 @@ machine_contract:
         常见坑: 子刻推进只在需要的域包启用；跨日只发布一次 tick_day；禁止模块自行推进时间
   io_types:
     outputs:
-      tick: number
+      tick: untyped
       day: number
       is_new_day: boolean
       season: string
       season_ctx: untyped
-      minute: number
+      minute: untyped
     inputs:
       M00: state
 ```
@@ -669,7 +669,7 @@ machine_contract:
       result: string
       tick: number
       affinity_delta: untyped
-      context: array
+      context: untyped
       flags: array
       type: untyped
     inputs:
@@ -844,7 +844,7 @@ machine_contract:
   io_types:
     outputs:
       seq_no: untyped
-      type: untyped
+      type: string
       beats: array
       pov: untyped
       causal_chain: untyped
