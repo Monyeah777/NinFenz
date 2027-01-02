@@ -14,7 +14,7 @@
       "issues": 0
     },
     "json-parse": {
-      "files": 2728,
+      "files": 2729,
       "issues": 0
     },
     "radon-cc": {
@@ -2044,7 +2044,7 @@
     "P2": 38,
     "P3": 132
   },
-  "fingerprint": "81b042cc2d8c57a7bf0d7dd1e8af6f23f32ca4cf55116b94289ea63160bd29ca",
+  "fingerprint": "cff2c7ffdb480d2918ad0c9a99ce6f4d68a31b195dfba6a8f7b7ecbdb9f6bbc4",
   "hotspots": [
     {
       "complexity": 39,

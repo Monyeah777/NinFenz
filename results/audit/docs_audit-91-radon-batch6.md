@@ -7,7 +7,7 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
-  - protocol/code_metrics_baseline.json:fd836f5fa28028da25f2eb4ea2a75d0fc461e55af62a41326afa859fa447f021
+  - protocol/code_metrics_baseline.json:dfaeb56a7e39581bc922008f527aa15e120ffc87db151451f97fe6a7408d56b7
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 

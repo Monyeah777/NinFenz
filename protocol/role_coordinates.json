@@ -4,7 +4,7 @@
     "entry": 27,
     "floor": 5,
     "prod": 1014,
-    "projection": 1107,
+    "projection": 1108,
     "support": 8892,
     "verify": 1605
   },
@@ -15756,14 +15756,14 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "43c3750ede2ac6e21f7aec8446985719c15f05a556143e817c6c2bae94ee4b50",
+  "root_digest": "32cce9b81ad729667beb4fccf6d44537d47daa3e0462b5e2f39763afa20f040e",
   "rule_counts": {
     "R-app": 1500,
     "R-catch": 8711,
     "R-entry": 27,
     "R-floor": 5,
     "R-prod": 856,
-    "R-projection": 1079,
+    "R-projection": 1080,
     "R-support": 143,
     "R-verify": 1467,
     "auto:R-core": 362
