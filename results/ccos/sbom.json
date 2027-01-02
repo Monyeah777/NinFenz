@@ -1,7 +1,7 @@
 {
   "bytes": 15059825,
   "count": 1020,
-  "digest": "bf74d4daf2415b394b042ff60959f689ef66d8eda89c6b533bc597c5dcf511ae",
+  "digest": "16e03a1c91754623f9397165e888554df4d79ca7e1a6f1525ed69fbc9f6e6590",
   "materials": [
     {
       "bytes": 102,
@@ -3606,7 +3606,7 @@
     {
       "bytes": 4749,
       "path": "docs/ccos/supply-chain-v0.md",
-      "sha256": "eb91d755262343fa805a13c3862aabfe7e09e87ba2850d6d6d602640be1bdca8"
+      "sha256": "ee9e020a0307b633da02e309e1be1a850c69cd1c7a93fc6642a38b5e137f10b5"
     },
     {
       "bytes": 9854,
