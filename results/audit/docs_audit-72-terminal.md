@@ -8,7 +8,7 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/terminal.py:9e9c1a77adbba2c76f0d51a8fb0413c8f83a3171418829c47d9ace8d8de61ab8
   - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
-  - desktop/tests/test_terminal.py:80f6267a729ebf2587b6d311ed236cc4e358c4fb130972f2fc1467206751eb39
+  - desktop/tests/test_terminal.py:a78828866096bd59d832c97bdad74e37dce2b9e60168b25cba387cde6dcb9963
   - scripts/nf:406c221f9f16fb6e318e230b0b0120e3a6d3c9231d57f66285e0e4615e18ca91
   - scripts/nf.cmd:d1e7ea3a9e99c0822102884cddafe1cdf3893d9b75d19abebe7a8d2a8abeec5a
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3

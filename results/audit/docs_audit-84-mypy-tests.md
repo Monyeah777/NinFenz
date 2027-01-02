@@ -31,7 +31,7 @@ subjects:
   - desktop/tests/test_cli_json_face.py:ab83d023dd24854cab36ffd0589355a24504d26d3757ee3197d8535fd39eeeef
   - desktop/tests/test_ccv3_adapter.py:22242c4ff06220fe095802a2762773ba5a0545e71166d515c86ea3af5eaf2de2
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
-  - desktop/tests/test_terminal.py:80f6267a729ebf2587b6d311ed236cc4e358c4fb130972f2fc1467206751eb39
+  - desktop/tests/test_terminal.py:a78828866096bd59d832c97bdad74e37dce2b9e60168b25cba387cde6dcb9963
   - desktop/tests/test_nf_cli.py:e0038a34e4a716435c04b1ba53d830feed16e996da0abe3cad414f52324afcf6
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
