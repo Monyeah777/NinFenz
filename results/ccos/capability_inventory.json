@@ -1,5 +1,5 @@
 {
-  "digest": "e1449e2d95367b9041734d53079c889535ddcf0fdc6e0ddd5cd3e9b7d1bfce5b",
+  "digest": "2ea3a9ad7195f3304a5b71e1db47c27c1be7e520b181f234a03cdb643a151b38",
   "entries": [
     {
       "doc": "其余 ABI 调用的判定向量：cc_label（IR 校验）→ 期望结论（跨语言可复核）。",
@@ -1113,6 +1113,7 @@
       "doc": "Generate the port-provider coverage view from the canonical capability registry.",
       "flags": [
         "--check",
+        "--review-check",
         "--review-write",
         "--write"
       ],
@@ -1939,7 +1940,7 @@
       "subcommands": []
     }
   ],
-  "flags": 818,
+  "flags": 819,
   "note": "静态接口面（docs/flags/subcommands），不含缺省行为语义",
   "schema": "nf-capability-inventory/1",
   "scripts": 135

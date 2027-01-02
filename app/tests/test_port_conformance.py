@@ -66,6 +66,14 @@ def test_binding_review_keeps_real_payload_evidence_for_chain_ops():
     assert out["semantic_verdict"] == "unknown-needs-evidence"
 
 
+def test_binding_review_check_is_current():
+    import subprocess
+    p = subprocess.run([sys.executable, str(ROOT / "scripts/nf_port_catalog.py"),
+                        "--review-check"], cwd=str(ROOT), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=120)
+    assert p.returncode == 0, p.stdout + p.stderr
+
+
 def test_report_digest_is_self_consistent():
     import hashlib
     sys.path.insert(0, str(ROOT / "app/cli"))
