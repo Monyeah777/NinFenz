@@ -45,12 +45,14 @@ python scripts/nf.py module types --write    # 按上述规则补标（幂等）
 | `--write` 幂等 | 是（本轮迁移 5 件，复跑 0 件） | 连跑两次第二次必为 0 |
 
 > 覆盖率只随「模块是否显式声明 outputs」变；本轮按证据撤回 4 个无证据旧类型、新增 2 个真证据类型，总标注 247→245、有唯一证据的 outputs 31→33（无证据 4→0）。
+>
+> **口径重测（2027-01-02）**：分母 `declared_fields` = 已标注 + untyped + **未标 io_types 模块声明字段**（995 = 245 + 750 + 0，防删标提分）；来源 `explicit/derived/migrated/untyped` = 0/245/0/750；非法类型 0 · 可证 mismatch 0；`evidence_coverage` = 100.0%（outputs 33/33）。统计键见 `coverage()` / `provenance()`。
 
 ## 复现与引用口径
 
 ```bash
 python scripts/nf.py module types            # 覆盖率 + 可证不匹配（0 即绿）
-python -m pytest desktop/tests/test_io_types.py -q   # 16 项
+python -m pytest desktop/tests/test_io_types.py -q   # 18 项
 ```
 
 - 引用本文时：「只判可证，不编造类型；`untyped` 是合法缺口」= 长期口径；数字以 `coverage()` 实读为准。

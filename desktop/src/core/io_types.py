@@ -503,20 +503,79 @@ def scan(root: str = ".") -> tuple[list[str], list[str], dict[str, Any]]:
     table = event_field_table(root)
     (issues, warns, provided, l0, typed, untyped,
      typed_ev, typed_noev) = _module_io_issues(rows, table)
-    issues += _mismatch_issues(rows, provided)
+    mismatch_issues = _mismatch_issues(rows, provided)
+    issues += mismatch_issues
     stats = {"modules_with_contract": len(rows) - len(l0), "l0_modules": len(l0),
              "typed_fields": typed, "untyped_fields": untyped,
              "typed_outputs_with_evidence": typed_ev,
-             "typed_outputs_without_evidence": typed_noev}
+             "typed_outputs_without_evidence": typed_noev,
+             "provable_mismatches": len(mismatch_issues)}
     if l0:
         warns.append("无机读契约（L0，无法承载 io_types）共 %d 件：%s"
                      % (len(l0), "、".join(l0[:3])))
     return issues, warns, stats
 
 
+def provenance(root: str = ".") -> dict[str, Any]:
+    """逐字段来源汇总：explicit / derived / migrated / untyped（按当前文档现场重算）。"""
+    counts = {"derived": 0, "migrated": 0, "explicit": 0, "untyped": 0}
+    fields: list[dict[str, Any]] = []
+    for row in apply(root, write=False):
+        detail = row.get("provenance") or {}
+        for sec in ("outputs", "inputs"):
+            for key, d in (detail.get(sec) or {}).items():
+                src = str(d.get("source") or "untyped")
+                counts[src] = counts.get(src, 0) + 1
+                fields.append({"module": row.get("id"), "section": sec, "field": key,
+                               "value": d.get("value"), "source": src,
+                               "evidence": d.get("evidence") or [],
+                               "reason": d.get("reason") or ""})
+    return {"schema": "nf-io-types-provenance/1", "counts": counts, "fields": fields}
+
+
+def _unmarked_fields(root: str) -> int:
+    """没有 io_types 的模块，其声明 outputs+inputs 也计入分母（防删标提分）。"""
+    n = 0
+    for _rel, text, mc, _doc in _modules(root):
+        if not str(mc.get("id") or ""):
+            continue
+        if parse_io_types(text) is None:
+            n += len(mc.get("outputs") or []) + len(mc.get("inputs") or [])
+    return n
+
+
+def _invalid_type_fields(root: str) -> int:
+    n = 0
+    for _rel, text, mc, _doc in _modules(root):
+        if not str(mc.get("id") or ""):
+            continue
+        io = parse_io_types(text)
+        if io is None:
+            continue
+        for sec in ("outputs", "inputs"):
+            for kind in (io.get(sec) or {}).values():
+                if kind not in KINDS:
+                    n += 1
+    return n
+
+
 def coverage(root: str = ".") -> dict[str, Any]:
-    """类型面覆盖率（供报告/门禁展示，不用来判死）。"""
+    """类型面覆盖率 + 重新测量的分母/来源口径（供报告/门禁展示，不用来判死）。"""
     _i, _w, stats = scan(root)
-    total = stats["typed_fields"] + stats["untyped_fields"]
-    stats["coverage"] = round(100.0 * stats["typed_fields"] / total, 1) if total else 0.0
+    prov = provenance(root)
+    unmarked = _unmarked_fields(root)
+    invalid = _invalid_type_fields(root)
+    total = stats["typed_fields"] + stats["untyped_fields"] + unmarked
+    typed_out = stats["typed_outputs_with_evidence"] + stats["typed_outputs_without_evidence"]
+    stats.update({
+        "declared_fields": total,
+        "unmarked_fields": unmarked,
+        "invalid_type_fields": invalid,
+        "explicit_fields": prov["counts"].get("explicit", 0),
+        "derived_fields": prov["counts"].get("derived", 0),
+        "migrated_fields": prov["counts"].get("migrated", 0),
+        "coverage": round(100.0 * stats["typed_fields"] / total, 1) if total else 0.0,
+        "evidence_coverage": round(100.0 * stats["typed_outputs_with_evidence"] / typed_out, 1)
+        if typed_out else 0.0,
+    })
     return stats

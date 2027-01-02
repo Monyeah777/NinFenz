@@ -250,6 +250,32 @@ class PublishScopedEvidenceTest(unittest.TestCase):
             issues, _warn, _st = iot.scan(tmp)
             self.assertTrue(any("事件证据冲突" in i for i in issues), issues)
 
+    def test_coverage_measures_denominator_and_provenance(self):
+        cov = iot.coverage(ROOT)
+        for key in ("declared_fields", "unmarked_fields", "invalid_type_fields",
+                    "provable_mismatches", "explicit_fields", "derived_fields",
+                    "migrated_fields", "evidence_coverage"):
+            self.assertIn(key, cov)
+        self.assertEqual(cov["typed_fields"] + cov["untyped_fields"] + cov["unmarked_fields"],
+                         cov["declared_fields"])
+        self.assertEqual(0, cov["unmarked_fields"])
+        self.assertEqual(0, cov["invalid_type_fields"])
+        self.assertEqual(0, cov["provable_mismatches"])
+        self.assertGreater(cov["derived_fields"], 0)
+        prov = iot.provenance(ROOT)
+        self.assertEqual("nf-io-types-provenance/1", prov["schema"])
+        self.assertEqual({"derived", "migrated", "explicit", "untyped"}, set(prov["counts"]))
+        self.assertEqual(cov["declared_fields"], sum(prov["counts"].values()))
+        self.assertTrue(all(f["source"] in prov["counts"] for f in prov["fields"]))
+
+    def test_unmarked_module_fields_count_in_denominator(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _tree(tmp, MOD)
+            cov = iot.coverage(tmp)
+            self.assertEqual(4, cov["unmarked_fields"])
+            self.assertEqual(4, cov["declared_fields"])
+            self.assertEqual(0.0, cov["coverage"])
+
 
 if __name__ == "__main__":
     unittest.main()
