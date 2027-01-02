@@ -15143,7 +15143,7 @@
       "rule": "R-verify"
     },
     {
-      "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）；2026-12-31 增量实测 8 个新增测试模块（5 个 unittest + 3 个 pytest-only，逐模块独立子进程墙钟），total_s +80.3 s",
+      "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
       "path": "protocol/check12_weights.json",
       "role": "verify",
       "rule": "R-verify"
@@ -15756,7 +15756,7 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "38184e9ee8560151c0b3cd05601e53a5dce7930d9bfdeeb07e63f41d48b949fa",
+  "root_digest": "43c3750ede2ac6e21f7aec8446985719c15f05a556143e817c6c2bae94ee4b50",
   "rule_counts": {
     "R-app": 1500,
     "R-catch": 8711,

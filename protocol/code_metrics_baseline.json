@@ -2331,7 +2331,7 @@
       "max_fn_lines": 36
     },
     "scripts/supply_chain_scan.py": {
-      "lines": 487,
+      "lines": 492,
       "max_fn_cc": 57,
       "max_fn_lines": 246
     },

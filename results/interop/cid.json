@@ -107,14 +107,14 @@
       "sha256": "c9e39d009b8753805982b81ffb4b0f55fe94b009452fd42039dd97183e62ec7e"
     },
     {
-      "cid": "bafyreibsalmawv3mrdwwja2ccabq77a6r2i6ljxj25qblt4vc5c4lz7vh4",
+      "cid": "bafyreid7fh6xdnbyt5jm5meyqc75frzpod7xq6usgf3vay72r5xxngoqp4",
       "path": "protocol/role_coordinates.json",
-      "sha256": "3202d80b576c88ed64834210030ffc1e8e91e5a6e9d76015cf951745c5e7f53f"
+      "sha256": "7f29fd71b4389f52ceb09880bfd2c72f70ff787a9231775063fa8f6f7699d07f"
     },
     {
-      "cid": "bafyreie3s7ip5v4rpjfpdmw55cbg3oc6ytrfycabqai5fhgm24adligpaq",
+      "cid": "bafyreidtyyz5mva42b6ghgf5voamsknbknfj3aj6hovz4pk7hbzrxrzcgy",
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "9b97d0fed7917a4af1b2dde8826db85ec4e25c08018011d29cccd70035a0cf04"
+      "sha256": "73c633d6541cd07c6398bdab80c929a1534a9d813e3bab9e3d5f38731bc72236"
     },
     {
       "cid": "bafyreiaoxtmtpf3lccckndsaflltwkeit2kieadxc7mma4ppozahs5a2wi",
