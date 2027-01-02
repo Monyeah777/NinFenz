@@ -12,7 +12,7 @@ subjects:
   - engine/rust/src/drill_fidelity.rs:736453a34b6754ebf0cc2b264718f95e2cd420af73e6ef0c15fcef173aa8f8b2
   - protocol/drill_fidelity.json:4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
-  - protocol/code_metrics_baseline.json:c0fadc7b1aa3d465a36c43e88d8a5a254c64b714b5c4411f27c3d3c6b4dfcb09
+  - protocol/code_metrics_baseline.json:fd836f5fa28028da25f2eb4ea2a75d0fc461e55af62a41326afa859fa447f021
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 
