@@ -141,8 +141,12 @@ def apply_semantic_bindings(contracts: list[dict], bindings: dict) -> int:
     return typed
 
 
+def _registry() -> dict:
+    return json.loads(REGISTRY.read_text(encoding="utf-8"))
+
+
 def build() -> dict:
-    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    reg = _registry()
     entries = reg["entries"]
     contracts: list[dict] = []
     providers: list[dict] = []
@@ -211,7 +215,7 @@ def _example_payloads(entry: dict, direction: str) -> list[dict]:
 
 def review() -> dict:
     """W2 绑定评审表（证据就绪度）：1770 op 合同逐条索引证据，语义裁定不猜测。"""
-    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    reg = _registry()
     rows: list[dict] = []
     counts = {"examples-payload": 0, "schema-structure": 0,
               "envelope-description-only": 0, "no-evidence": 0}
