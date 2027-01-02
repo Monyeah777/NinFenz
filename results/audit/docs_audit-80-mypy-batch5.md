@@ -13,7 +13,7 @@ subjects:
   - desktop/src/core/world_slots.py:a9c62b459ede514fe081d3f357e947fcef8e7b8bfd020a041925043595939c74
   - desktop/src/core/pipelinerun.py:737415d8df4e41a486bacd3f66c7818b0a02f94e738da604bba04b1abb8747ca
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - protocol/code_metrics_baseline.json:eea1df08922e5a60275f583a2e608b05586874db88aa70a809c7f73e97279c54
+  - protocol/code_metrics_baseline.json:643ee5a69e9e775ed0e8221f4a0bfda83a4ba0a8bd0b340a0c02a0f20d5a1c6a
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 

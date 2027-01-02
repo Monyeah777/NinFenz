@@ -171,7 +171,7 @@
     {
       "@id": "nf:file/protocol/code_metrics_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "eea1df08922e5a60275f583a2e608b05586874db88aa70a809c7f73e97279c54"
+      "nf:sha256": "643ee5a69e9e775ed0e8221f4a0bfda83a4ba0a8bd0b340a0c02a0f20d5a1c6a"
     },
     {
       "@id": "nf:file/protocol/community_asset_ledger.json",
