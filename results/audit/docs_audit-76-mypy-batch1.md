@@ -6,10 +6,10 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/io_types.py:9a9e5604cf1ad0654fcc9ef8da1e99c14df7d84bd4b177ce45f250965dd96b35
+  - desktop/src/core/io_types.py:8f6a6f83dcf679231dc68eefaf2df6cd44e33a0e90bc05f894e2bf5d22b30780
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
   - desktop/src/core/knowledge.py:144a557cb795b791683e557c4822fb68327b52d8f139ed41710b9c3182052b76
-  - protocol/code_metrics_baseline.json:329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531
+  - protocol/code_metrics_baseline.json:c3d8ad9e2c2f0963c9f06d1ab4e48103a56434e12d53ce9836dffef2fe6eb787
 ---
 > 重审（2027-01-02）：W0 基线收口：TSA 夹具/CQ shell 解析/覆盖补测后重绑（2027-01-01）
 

@@ -1,4 +1,5 @@
 """I/O 类型面（io_types）单测：推导规则、注入幂等、可证不匹配、覆盖统计。"""
+import json
 import sys
 import tempfile
 import unittest
@@ -138,6 +139,116 @@ class LiveFaceConsistencyTest(unittest.TestCase):
             "    inputs:\n      M00: state\n      'AI保险:M01': untyped")
         got = iot.parse_io_types(legacy)
         self.assertEqual("untyped", (got or {}).get("inputs", {}).get("AI保险:M01"))
+
+
+def _write_registry(tmp, events):
+    d = Path(tmp, "protocol")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "event_registry.json").write_text(
+        json.dumps({"events": events}, ensure_ascii=False), encoding="utf-8")
+
+
+class PublishScopedEvidenceTest(unittest.TestCase):
+    """W1：outputs 只用本模块 publish 事件证据；歧义/冲突/显式保留/围栏/编码。"""
+
+    def test_outputs_only_use_module_publish_events(self):
+        table = {
+            "ev_pub": {"season": "untyped", "tick": "number", "amp": "number"},
+            "ev_other": {"season": "string", "context": "array"},
+            "ev_c1": {"kind": "number", "amb": "number"},
+            "ev_c2": {"kind": "string", "amb": "untyped"},
+        }
+        io, detail = iot.derive_detail(
+            ["season", "tick", "context", "kind", "amb"], [],
+            event_fields=table, publish=["ev_pub", "ev_c1", "ev_c2"])
+        self.assertEqual("untyped", io["outputs"]["season"])
+        self.assertEqual("untyped", detail["outputs"]["season"]["status"])
+        self.assertEqual(["ev_pub"], detail["outputs"]["season"]["evidence"])
+        self.assertEqual("number", io["outputs"]["tick"])
+        self.assertEqual("derived", detail["outputs"]["tick"]["status"])
+        self.assertEqual("untyped", io["outputs"]["context"])
+        self.assertEqual("untyped", detail["outputs"]["context"]["status"])
+        self.assertEqual("untyped", io["outputs"]["kind"])
+        self.assertEqual("conflict", detail["outputs"]["kind"]["status"])
+        self.assertEqual("untyped", io["outputs"]["amb"])
+        self.assertEqual("ambiguous", detail["outputs"]["amb"]["status"])
+
+    def test_apply_migrates_legacy_and_preserves_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _write_registry(tmp, {
+                "ev_other": {"fields": {"season": {"type": "string"}}},
+                "ev_pub": {"fields": {"season": {"type": "untyped"},
+                                       "tick": {"type": "number"}}},
+            })
+            mod = (MOD.replace("outputs: [tick, weird_token]", "outputs: [season, tick]")
+                   .replace("publish: []", "publish: [ev_pub]"))
+            # season：旧规则取 ev_other(string) → 迁移 untyped；tick 显式 string 保留
+            text = iot.inject(mod, {"outputs": {"season": "string", "tick": "string"},
+                                    "inputs": {"M00": "state", "M10": "untyped"}})
+            _tree(tmp, text)
+            rows = iot.apply(tmp, write=False)
+            row = [r for r in rows if r["id"] == "M99"][0]
+            self.assertEqual("untyped", row["io_types"]["outputs"]["season"])
+            self.assertEqual("migrated", row["provenance"]["outputs"]["season"]["source"])
+            self.assertEqual("string", row["io_types"]["outputs"]["tick"])
+            self.assertEqual("explicit", row["provenance"]["outputs"]["tick"]["source"])
+            self.assertTrue(any("保留显式类型" in w for w in row["warnings"]))
+            self.assertTrue(row["changed"])
+
+    def test_inject_targets_machine_contract_fence_only(self):
+        io = {"outputs": {"tick": "number"}, "inputs": {"M00": "state"}}
+        other = ("# 文档\n\n```yaml\nexample:\n  io_types:\n    outputs:\n"
+                 "      fake: string\n```\n\n" + MOD)
+        self.assertIsNone(iot.parse_io_types(other))
+        out = iot.inject(other, io)
+        self.assertIn("fake: string", out)
+        self.assertEqual(io, iot.parse_io_types(out))
+        self.assertEqual(out, iot.inject(out, io))
+
+    def test_inject_preserves_crlf_and_bom(self):
+        io = {"outputs": {"tick": "number"}, "inputs": {"M00": "state"}}
+        crlf = MOD.replace("\n", "\r\n")
+        out = iot.inject(crlf, io)
+        self.assertIn("\r\n", out)
+        self.assertNotIn("\n", out.replace("\r\n", ""))
+        self.assertTrue(out.endswith("\r\n"))
+        self.assertEqual(io, iot.parse_io_types(out))
+        self.assertEqual(out, iot.inject(out, io))
+        bom = "\ufeff" + MOD
+        out_bom = iot.inject(bom, io)
+        self.assertTrue(out_bom.startswith("\ufeff"))
+        self.assertEqual(io, iot.parse_io_types(out_bom))
+        self.assertEqual(out_bom, iot.inject(out_bom, io))
+
+    def test_duplicate_keys_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _tree(tmp, MOD)
+            io = {"outputs": {"tick": "number", "weird_token": "untyped"},
+                  "inputs": {"M00": "state", "M10": "untyped"}}
+            doc = Path(tmp, "04_模块库", "通用类", "M99_测试.md")
+            text = iot.inject(MOD, io).replace(
+                "      tick: number", "      tick: number\n      tick: number")
+            doc.write_text(text, encoding="utf-8")
+            parsed, issues = iot.parse_io_types_report(text)
+            self.assertEqual("number", parsed["outputs"]["tick"])
+            self.assertTrue(any("重复键" in i for i in issues))
+            scan_issues, _warn, _st = iot.scan(tmp)
+            self.assertTrue(any("重复键" in i for i in scan_issues))
+            dedup = text.replace("      tick: number\n      tick: number", "      tick: number")
+            self.assertEqual(dedup, iot.inject(dedup, io))
+
+    def test_scan_flags_evidence_conflict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _write_registry(tmp, {
+                "e1": {"fields": {"tick": {"type": "number"}}},
+                "e2": {"fields": {"tick": {"type": "string"}}},
+            })
+            mod = MOD.replace("publish: []", "publish: [e1, e2]")
+            doc = iot.inject(mod, {"outputs": {"tick": "untyped", "weird_token": "untyped"},
+                                   "inputs": {"M00": "state", "M10": "untyped"}})
+            _tree(tmp, doc)
+            issues, _warn, _st = iot.scan(tmp)
+            self.assertTrue(any("事件证据冲突" in i for i in issues), issues)
 
 
 if __name__ == "__main__":

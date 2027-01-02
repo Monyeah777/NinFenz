@@ -19,7 +19,7 @@ subjects:
   - scripts/nf.py:543fcf46b2ecbad02bf958970f99cd1e8efc2b9d07d2da6538328856054a3915
   - tui/_surface.py:638663d1d067ec43d02b7931e746f71371967e64260512b06f7e1594866b3b5e
   - protocol/check12_weights.json:4a4dd4fc6a94f52bbe80baa259a0a9c96948248d597db84374c79e12ab7ee7f5
-  - protocol/coupling_baseline.json:0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2
+  - protocol/coupling_baseline.json:6a15432261c03dbb5ce6e43a410166172a7e725c31081fcce79816c50b44cd3f
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a

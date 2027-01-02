@@ -282,7 +282,7 @@
       "source": "receipts.verify_wrapped",
       "stats": {
         "entries": 3,
-        "root": "5ce667d65b92ca6f887aa3b73a05585aa3fa3386e1cd46746a623cbb27fe0b50"
+        "root": "73723ccd2942064ad0f26f57d301e3c647abe24e8c16e39ca05bb64a9c3d2f46"
       },
       "status": "pass",
       "warns": 0
@@ -296,7 +296,7 @@
       "stats": {
         "contracts": 27,
         "passed": 27,
-        "root": "ce10d5db29706125b499e4d078cb561d80436b03ac4d8d572cd14d8af03af4f4",
+        "root": "362a799db9aab474214ba4bc4be3c7de14ec25da59f39c7513ac6116d3b66571",
         "verdict": "conformant"
       },
       "status": "pass",
@@ -385,8 +385,8 @@
       "stats": {
         "budget_ms": 1500.0,
         "n": 65536,
-        "patterns": 322,
-        "probed": 322
+        "patterns": 323,
+        "probed": 323
       },
       "status": "pass",
       "warns": 0
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "25a5e939ba9e980f225c43e08b3fced6e862293d3cacdd080990a4e02e7be671",
+  "root_digest": "4a43606a780fb3a298e999cebc8c0b367c21e052a7df82d7deec6166f90a4012",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

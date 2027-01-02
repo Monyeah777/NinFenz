@@ -4,7 +4,7 @@
 
 环境：Linux / macOS / Windows Git Bash；**Python ≥ 3.11**（与 `pyproject.toml` 的 `requires-python` 一致；旧版本文中曾写 3.10，属笔误，本次已按真源更正）。若系统里解释器命令是 `python3`，把命令里的 `python` 换成 `python3`。
 
-> **最后更新：2026-12-31（复核）**：步骤 4/5 纳入写盘闸——`assemble --build` 必须消费一次性计划令牌（`nf plan-token issue` 签发 → `--plan-token` + `--confirm-phrase` 消费，一次性）；其余 6 步 / 三条机读判据 / check39 挂载复核不变。2026-11-13 记录：：6 步 / 三条机读判据 / check39 挂载**复核不变**；修一处**真漂移**（Python 版本 `≥ 3.10` → **`≥ 3.11`**，真源 `pyproject.toml: requires-python`），并补可核现状：
+> **最后更新：2027-01-02（复核）**：步骤 4/5 纳入写盘闸——`assemble --build` 必须消费一次性计划令牌（`nf plan-token issue` 签发 → `--plan-token` + `--confirm-phrase` 消费，一次性）；其余 6 步 / 三条机读判据 / check39 挂载复核不变。2026-11-13 记录：：6 步 / 三条机读判据 / check39 挂载**复核不变**；修一处**真漂移**（Python 版本 `≥ 3.10` → **`≥ 3.11`**，真源 `pyproject.toml: requires-python`），并补可核现状：
 > 文档步 **6** == 脚本步 **6**（slug 序列 version/doctor/demo/assemble/assemble/assemble，`--audit` 静态审计即验）· 墙钟上限 **300 s** · 判据挂载于 `verify.sh` 的 **check39**。见「§现状对照」。
 
 ## 一条命令自检
@@ -60,7 +60,7 @@ python scripts/nf.py demo
 ```bash
 mkdir -p .nf-quickstart
 python scripts/nf.py plan-token issue --plan "写一份关于雨天的叙事短篇" \
-  --subject-digest 49dd4fe807048778db5d8468262ce5e20475461c89674e49905bebbcf46e374c \
+  --subject-digest df24f29be34ac3cab274b6d08a0f392f5e5ce78b81e1b39ed33d1bdd00a4eec7 \
   --confirm-phrase "我确认按此装配计划写盘" --out .nf-quickstart/token4.json
 python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest .nf-quickstart/out1 \
   --plan-token .nf-quickstart/token4.json --confirm-phrase "我确认按此装配计划写盘"
@@ -74,7 +74,7 @@ python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --d
 
 ```bash
 python scripts/nf.py plan-token issue --plan "写一份关于雨天的叙事短篇" \
-  --subject-digest 49dd4fe807048778db5d8468262ce5e20475461c89674e49905bebbcf46e374c \
+  --subject-digest df24f29be34ac3cab274b6d08a0f392f5e5ce78b81e1b39ed33d1bdd00a4eec7 \
   --confirm-phrase "我确认按此装配计划写盘" --out .nf-quickstart/token5.json
 python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest .nf-quickstart/out2 \
   --plan-token .nf-quickstart/token5.json --confirm-phrase "我确认按此装配计划写盘"

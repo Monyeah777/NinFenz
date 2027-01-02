@@ -1,20 +1,20 @@
 {
   "attestation": {
     "action": "full_run",
-    "attested_at": "2027-01-02T07:48:52Z",
+    "attested_at": "2027-01-02T11:06:35Z",
     "attested_by": "windows_evidence_guard.py",
-    "run_head": "aeff0968eeb2b7b3ddefd46b8cb40e12a8fbc802"
+    "run_head": "5642d8a3b21cafdbb2a4746e74692d8b85aa3b3c"
   },
   "evidence": {
     "gates": {
-      "head": "aeff0968eeb2b7b3ddefd46b8cb40e12a8fbc802",
+      "head": "5642d8a3b21cafdbb2a4746e74692d8b85aa3b3c",
       "path": "app/results/GATES.json",
-      "sha256": "sha256:5acd6e999b58dcfc5d9d9613d10859d3b4c4238172de1414550820b1cefdc7a0"
+      "sha256": "sha256:7ec8bf69c5425fb9e4259a4cc967e1ae2742afcddee3f27a0962c37dd50206ed"
     },
     "self_audit": {
-      "head": "aeff0968eeb2b7b3ddefd46b8cb40e12a8fbc802",
+      "head": "5642d8a3b21cafdbb2a4746e74692d8b85aa3b3c",
       "path": "app/results/SELF_AUDIT.json",
-      "sha256": "sha256:cdad1593dfb0f6dee3c8d0b460eaec8c74998a82a9ee5ea31e21c66d498bb136"
+      "sha256": "sha256:9548d0341addc34aefa34a7e130bec8befc09d38da49e8db3e91d3c59eb14c9a"
     }
   },
   "history": [
@@ -317,6 +317,66 @@
       },
       "run_head": "aeff0968eeb2b7b3ddefd46b8cb40e12a8fbc802",
       "subject_digest": "sha256:ca49f6a8e542d4abc15af384c2ee65ed12f9b8350428a99297dba7b0c4fb5711"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T08:50:06Z",
+      "evidence_sha256": {
+        "gates": "sha256:d621c2157cb57f6656682407f45c6436aeed0fa85ccc66222ff032f309369474",
+        "self_audit": "sha256:d33112bc903d95df3652e2bb256dff135ecf8fcfd62a3b0b11131e3758caa440"
+      },
+      "run_head": "535471a85337924fa4faadb14581892b8261e2dd",
+      "subject_digest": "sha256:2d0c5860a2896abd5a935b15d46f689614f53c87d2ef219b9534d918f86b3fc3"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T09:03:05Z",
+      "evidence_sha256": {
+        "gates": "sha256:c306e4c3a614318f866a7928f57c09b76f19913b8ef0888046fad629012875d0",
+        "self_audit": "sha256:2920e5ed6d03ca1bef42b82b5fc397e47ac3c421716b261f4d62b14fc1645e5f"
+      },
+      "run_head": "4dc29b20cbdeb7d51c89b4193671a5374beecd68",
+      "subject_digest": "sha256:d8fac6fa4e82746c95788512f168690caabf50aa20c65ad2cbf4d805d30d11bc"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T09:55:03Z",
+      "evidence_sha256": {
+        "gates": "sha256:fd43da36d43705e5a5b49e690d8bd55e943a88121feb9e24ce1670ff0043b460",
+        "self_audit": "sha256:89bf24cfa918c6865ed13e0f48b2ee4638d38af5b811dcf2077bc5a58db5f456"
+      },
+      "run_head": "44c076893a24fe8871043d5076d47a6ceefd3fb4",
+      "subject_digest": "sha256:2f33e95708be5f8390b2e54ccd17187c23f9ee22e8118dd084346c89757ce006"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T10:23:27Z",
+      "evidence_sha256": {
+        "gates": "sha256:255654204c17b8e8c25cbe4d7df66c40586216610c7a91936b7cb8b1f1f01cdb",
+        "self_audit": "sha256:de2eec6ba65cdf92845f873927359202eb9f9d7b5c00bd870c4945af0ae947cb"
+      },
+      "run_head": "d5365800b69ab7b376e21d92fa28f60359537c2d",
+      "subject_digest": "sha256:13c52ebe201098e8ef261393e8047f6774c5934e369450f4849c015f1f01b17a"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T10:43:05Z",
+      "evidence_sha256": {
+        "gates": "sha256:5cebfe8e79fd12fe10edd4e4636f5b250d6699c95c61e9461c649cd1c96f8cab",
+        "self_audit": "sha256:6a4b26fccb4ef391f9e391ded687a820a9566a48cc334b323d54b47f7237ced7"
+      },
+      "run_head": "e71aee2c83fca0b54988cf11885911b2085e15c2",
+      "subject_digest": "sha256:34d3598f707868365d6e0ca970429fd9acb622369601229879dd5bbfdeeb492f"
+    },
+    {
+      "action": "full_run",
+      "at": "2027-01-02T11:06:35Z",
+      "evidence_sha256": {
+        "gates": "sha256:7ec8bf69c5425fb9e4259a4cc967e1ae2742afcddee3f27a0962c37dd50206ed",
+        "self_audit": "sha256:9548d0341addc34aefa34a7e130bec8befc09d38da49e8db3e91d3c59eb14c9a"
+      },
+      "run_head": "5642d8a3b21cafdbb2a4746e74692d8b85aa3b3c",
+      "subject_digest": "sha256:53a8835daceb753d09179deb8fed5de54116c7380e39463de16f9d6f87a6d8e5"
     }
   ],
   "policy": {
@@ -337,9 +397,9 @@
   },
   "schema": "nf-windows-evidence-freshness/1",
   "subject": {
-    "digest": "sha256:ca49f6a8e542d4abc15af384c2ee65ed12f9b8350428a99297dba7b0c4fb5711",
+    "digest": "sha256:53a8835daceb753d09179deb8fed5de54116c7380e39463de16f9d6f87a6d8e5",
     "file_count": 13901,
     "kind": "gate-input-head-tree-sha256/1",
-    "tree": "aeff0968eeb2b7b3ddefd46b8cb40e12a8fbc802"
+    "tree": "5642d8a3b21cafdbb2a4746e74692d8b85aa3b3c"
   }
 }

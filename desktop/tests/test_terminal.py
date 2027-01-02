@@ -644,16 +644,19 @@ class CommandFaceTest(unittest.TestCase):
         self.assertTrue(any("未被能力地图策展" in i for i in issues), issues)
 
     def test_self_check_catches_unknown_family_command(self):
-        original = term.FAMILIES
+        # 运行时重取当前门面：daemon 的 _sync_code 可能已把 core.* 从 sys.modules 重载，
+        # 模块级 term 会变成旧对象，patch 旧对象不会影响 _selfcheck._facade() 取到的新模块。
+        from core import terminal as live_term
+        original = live_term.FAMILIES
         bad = tuple([dict(original[0], commands=tuple(original[0]["commands"]) + ("zzz-fake",))]
                     + list(original[1:]))
-        term.FAMILIES = bad
+        live_term.FAMILIES = bad
         try:
             tree = nf._collect_cli_tree()
-            issues, _ = term.self_check(self._index(), tree["commands"], tree["root_flags"])
+            issues, _ = live_term.self_check(self._index(), tree["commands"], tree["root_flags"])
             self.assertTrue(any("含不存在的命令" in i for i in issues), issues)
         finally:
-            term.FAMILIES = original
+            live_term.FAMILIES = original
 
     def test_parse_map_words(self):
         self.assertEqual(term.parse("/map").kind, "map")

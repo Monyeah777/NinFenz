@@ -1,7 +1,7 @@
 {
-  "bytes": 15059825,
+  "bytes": 15070850,
   "count": 1020,
-  "digest": "16e03a1c91754623f9397165e888554df4d79ca7e1a6f1525ed69fbc9f6e6590",
+  "digest": "72a906b7210826f0a4dce634e3813c0cdf69f682fbae829da2f9d666e467862b",
   "materials": [
     {
       "bytes": 102,
@@ -1949,9 +1949,9 @@
       "sha256": "f4f23c3ee713c099ada7f2c161cd773416857b4f1bacbc75e903e8bfd3188281"
     },
     {
-      "bytes": 12296,
+      "bytes": 23321,
       "path": "desktop/src/core/io_types.py",
-      "sha256": "9a9e5604cf1ad0654fcc9ef8da1e99c14df7d84bd4b177ce45f250965dd96b35"
+      "sha256": "8f6a6f83dcf679231dc68eefaf2df6cd44e33a0e90bc05f894e2bf5d22b30780"
     },
     {
       "bytes": 7086,
@@ -3626,7 +3626,7 @@
     {
       "bytes": 79590,
       "path": "protocol/RECEIPTS.json",
-      "sha256": "48f6be04239d5b92cdea3a1c66fc5ac0051e27b1ebb9bc88d9aafb1193c84419"
+      "sha256": "b985459be078e4be99f8ecde3b9934981a80bff81d206a678bc056b0de2ed9ac"
     },
     {
       "bytes": 6461,
@@ -3661,7 +3661,7 @@
     {
       "bytes": 291,
       "path": "protocol/approvals/protocol__conformance_report.json",
-      "sha256": "9ce47ebce80d32397ef8d507339adb147a006b0ba98a8d813937310edf91a4e6"
+      "sha256": "fae35e67601243b4e4e2945ab7516e746926d7dad151cfbfa89d567879356e82"
     },
     {
       "bytes": 46556,
@@ -3731,7 +3731,7 @@
     {
       "bytes": 57662,
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "329d3a485c371d320b44c068122d9704c942721ecd9a77de79e2fd5ef80fe531"
+      "sha256": "c3d8ad9e2c2f0963c9f06d1ab4e48103a56434e12d53ce9836dffef2fe6eb787"
     },
     {
       "bytes": 81420,
@@ -3746,7 +3746,7 @@
     {
       "bytes": 7260,
       "path": "protocol/conformance_report.json",
-      "sha256": "c4179930b0cf86e1145d400628c4717a3f74f52565517f0dee6b1357adb507a8"
+      "sha256": "fc653082544cfb2c9a4e9b0a86d13fb86492cdace8d41ea7d3be8528eb260e0b"
     },
     {
       "bytes": 2785,
@@ -3756,7 +3756,7 @@
     {
       "bytes": 28223,
       "path": "protocol/coupling_baseline.json",
-      "sha256": "0ebcd937976b1084a68e402ad73b28889e9482007717d8c071ef764079741ab2"
+      "sha256": "6a15432261c03dbb5ce6e43a410166172a7e725c31081fcce79816c50b44cd3f"
     },
     {
       "bytes": 2588,
@@ -3886,7 +3886,7 @@
     {
       "bytes": 27560,
       "path": "protocol/generated/receipt_chain.json",
-      "sha256": "958c75cd2d4a61a6ed633cdf32c7f678a134115fcab7b4866055be0d9881fc4b"
+      "sha256": "7b9a5ca05e3e222f401dde6c325eaa480fce1bf41bc0d2b8c6c8681ca5bf269e"
     },
     {
       "bytes": 918,
@@ -4101,7 +4101,7 @@
     {
       "bytes": 50407,
       "path": "protocol/module_signatures.json",
-      "sha256": "ff0fed712f3729a993a69a888ad19d94f3c7dbac2e06058035ca0e612792d8f0"
+      "sha256": "92c92fd50c227079a90be237bcb1e0cf8514f55a616e4015520c754c69c1181b"
     },
     {
       "bytes": 2694,
@@ -4416,7 +4416,7 @@
     {
       "bytes": 13723,
       "path": "protocol/verification_report.json",
-      "sha256": "62c34d8e586e316dc6b6f052aee28a0da635e98ab8894b8a21e6ea4fe256bd94"
+      "sha256": "88408042cc35b8218cb338ad2118b31ca1bda244e4c6bdd7e986772afdfd2bd8"
     },
     {
       "bytes": 4160,

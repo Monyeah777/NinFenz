@@ -114,7 +114,7 @@
       "path": "04_模块库/事件类/M06_流程状态机.md"
     },
     "M08": {
-      "digest": "fb7935e007674962b5d1b9a651d62056ab538d10846961805a2992d8c97c13c3",
+      "digest": "3ed94c960e18c7e451325aab4a1cc9e8b71346ac201895673cacab3af3b0ff0d",
       "path": "04_模块库/世界类/M08_环境状态.md"
     },
     "M12": {
@@ -122,7 +122,7 @@
       "path": "04_模块库/事件类/M12_模板检索库.md"
     },
     "M13": {
-      "digest": "645d60f7daded414b3053df2860007f42bd329c2012cefe03fbff02d761b7e03",
+      "digest": "6346cb7aa515cc11619c0a45ccfa250cea1bcd74e740c36d9f9803b78c70c1fd",
       "path": "04_模块库/事件类/M13_实体交互.md"
     },
     "M20": {
@@ -150,7 +150,7 @@
       "path": "04_模块库/技术文档类/M90_结构装配.md"
     },
     "M93": {
-      "digest": "0e80a095f06336c850c4318e16157e41f2bc0f04d8b769a7f6196570de50e35f",
+      "digest": "06b880247d97bc2ee27c401d797c573451d775c3f283281e28b84f75af01d3c5",
       "path": "community/通用核心基础包/modules/M93_通用状态快照.md"
     },
     "M94": {
@@ -206,7 +206,7 @@
       "path": "community/个人助理与日常生活域包/modules/E16b_个人助理与日常生活收口与形态派生.md"
     },
     "事件:M22": {
-      "digest": "9f69a0760838ba595183ac2b4b22ff3f5c963e6a5f5c64ce6a1ee9ae53c9071a",
+      "digest": "a4c879ef2d0d0a1eaf3b57368fb060284e2a678491b4b67f7cf02a1933a7c94c",
       "path": "04_模块库/事件类/M22_事件编排.md"
     },
     "交通与出行:M01": {
@@ -826,7 +826,7 @@
       "path": "community/语音转写与会议记录域包/modules/B13b_语音转写与会议记录收口与形态派生.md"
     },
     "通用:M10": {
-      "digest": "738d9a0b1e7b3f3eece7d870424262ec00df646737d64cc7ebdabb05f779c3aa",
+      "digest": "67166b7bead6dfd5ecd772cfd12ab405c0efb2f0f1fd79abd7af979b5ea11557",
       "path": "04_模块库/通用类/M10_节拍推进.md"
     },
     "量化金融:M31": {

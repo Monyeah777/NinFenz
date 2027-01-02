@@ -152,8 +152,12 @@ def m08_issues(text: str) -> list:
     if parsed_io is None:
         issues.append("缺 io_types 类型面")
     else:
-        ev_types = io_types.event_field_types(str(ROOT))
-        expected = io_types.derive(outputs, contract_inputs(text), ev_types)
+        _pub = header.get("publish") or []
+        expected = io_types.derive_for(
+            outputs,
+            contract_inputs(text),
+            _pub,
+            str(ROOT))
         if parsed_io != expected:
             issues.append(f"io_types 未按「同名事件字段」规则推导：{parsed_io} ≠ {expected}")
     reg = registry_module()
@@ -213,15 +217,18 @@ class ModuleM08ContractTest(unittest.TestCase):
     def test_io_types_are_evidence_based(self):
         parsed = io_types.parse_io_types(self.text)
         self.assertIsNotNone(parsed, "缺 io_types")
-        expected = io_types.derive(contract_outputs(self.text), contract_inputs(self.text),
-                                   io_types.event_field_types(str(ROOT)))
+        expected = io_types.derive_for(
+            contract_outputs(self.text),
+            contract_inputs(self.text),
+            io_types.publish_of(self.text),
+            str(ROOT))
         self.assertEqual(expected, parsed, "io_types 与事件注册表证据不一致")
 
     def test_contract_catches_mutations(self):
         """变异自证：id / io_types / publish / 缺段 / 引用块 / 围栏 六类漂移。"""
         bad_id = self.text.replace("  id: M08", "  id: M99", 1)
         self.assertTrue(any("id" in i for i in m08_issues(bad_id)))
-        fake_type = self.text.replace("season: string", "season: integer", 1)
+        fake_type = self.text.replace("season: untyped", "season: integer", 1)
         self.assertTrue(any("io_types" in i for i in m08_issues(fake_type)))
         bad_publish = self.text.replace("publish: [weather_state]", "publish: [weather_x]", 1)
         self.assertTrue(any("publish" in i or "在册" in i for i in m08_issues(bad_publish)))

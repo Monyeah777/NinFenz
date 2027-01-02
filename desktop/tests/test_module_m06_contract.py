@@ -135,8 +135,12 @@ def m06_issues(text: str) -> list:
     if parsed_io is None:
         issues.append("缺 io_types 类型面")
     else:
-        ev_types = io_types.event_field_types(str(ROOT))
-        expected = io_types.derive(outputs, header.get("inputs") or [], ev_types)
+        _pub = header.get("publish") or []
+        expected = io_types.derive_for(
+            outputs,
+            header.get("inputs") or [],
+            _pub,
+            str(ROOT))
         if parsed_io != expected:
             issues.append(f"io_types 未按「同名事件字段」规则推导：{parsed_io} ≠ {expected}")
     reg = registry_module()
@@ -197,8 +201,11 @@ class ModuleM06ContractTest(unittest.TestCase):
         header = mc_fields(self.text)
         parsed = io_types.parse_io_types(self.text)
         self.assertIsNotNone(parsed, "缺 io_types")
-        expected = io_types.derive(header.get("outputs") or [], header.get("inputs") or [],
-                                   io_types.event_field_types(str(ROOT)))
+        expected = io_types.derive_for(
+            header.get("outputs") or [],
+            header.get("inputs") or [],
+            header.get("publish") or [],
+            str(ROOT))
         self.assertEqual(expected, parsed, "io_types 与事件注册表证据不一致")
 
     def test_contract_catches_mutations(self):

@@ -7,6 +7,7 @@
 | `desktop\src\core\_mcp\_runtime\_part2.py` | `_list_resources` | 32 | 140 |
 | `desktop\src\core\combo_workbench_query.py` | `catalog` | 30 | 318 |
 | `desktop\src\core\domain_pack_wizard_build.py` | `normalize_params` | 28 | 128 |
+| `desktop\src\core\io_types.py` | `apply` | 28 | 331 |
 | `desktop\src\core\_world_model\_part3.py` | `validate_state` | 27 | 36 |
 | `desktop\src\core\domain_pack_wizard_copy.py` | `_copy_source_modules` | 27 | 162 |
 | `desktop\src\core\combo_compat_findings.py` | `_slot_findings` | 26 | 260 |
@@ -23,4 +24,3 @@
 | `desktop\src\core\combo_compat.py` | `run_op` | 23 | 1128 |
 | `desktop\src\core\combo_compat_findings.py` | `_gap_findings` | 23 | 187 |
 | `desktop\src\core\combo_workbench_project.py` | `_collect_assets` | 23 | 205 |
-| `desktop\src\core\domain_pack_wizard.py` | `run_op` | 23 | 651 |
