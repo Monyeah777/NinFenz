@@ -289,32 +289,37 @@
     },
     {
       "id": "conformance_report",
-      "issues": 0,
+      "issues": 2,
       "name": "一致性报告（已提交 == 实时重算）",
-      "sample": [],
+      "sample": [
+        "报告过期或被改：root 记录=362a799db9aab474 实测=b2c6968b296b7b65（修复指引：nf conformance --write）",
+        "verdict 不一致：记录=conformant 实测=non-conformant"
+      ],
       "source": "conformance_report.verify_committed",
       "stats": {
         "contracts": 27,
-        "passed": 27,
-        "root": "ce10d5db29706125b499e4d078cb561d80436b03ac4d8d572cd14d8af03af4f4",
-        "verdict": "conformant"
+        "passed": 26,
+        "root": "b2c6968b296b7b656f2506eb0b3d7aadcf745ba6af2d03b4a981c777982744a0",
+        "verdict": "non-conformant"
       },
-      "status": "pass",
+      "status": "fail",
       "warns": 0
     },
     {
       "id": "audit",
-      "issues": 0,
+      "issues": 1,
       "name": "审计件被审对象 digest",
-      "sample": [],
+      "sample": [
+        "AUD-0047：被审对象已变，旧审计失效：protocol/coupling_baseline.json（修复指引：重审并更新 digest）"
+      ],
       "source": "audit.scan",
       "stats": {
         "audits": 59,
         "legacy": 11,
-        "subjects_ok": 413,
+        "subjects_ok": 412,
         "with_header": 48
       },
-      "status": "warn",
+      "status": "fail",
       "warns": 1
     },
     {
@@ -385,8 +390,8 @@
       "stats": {
         "budget_ms": 1500.0,
         "n": 65536,
-        "patterns": 322,
-        "probed": 322
+        "patterns": 323,
+        "probed": 323
       },
       "status": "pass",
       "warns": 0
@@ -553,12 +558,12 @@
       "warns": 0
     }
   ],
-  "root_digest": "25a5e939ba9e980f225c43e08b3fced6e862293d3cacdd080990a4e02e7be671",
+  "root_digest": "863a1c94d491d8f04a28ee770231b140f00c38e59b797c6e838b9d1b37e8d820",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
-    "fail": 0,
-    "pass": 30,
-    "warn": 2
+    "fail": 2,
+    "pass": 29,
+    "warn": 1
   }
 }
